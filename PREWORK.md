@@ -1,132 +1,209 @@
-STATUS: BLOCKED owner ruling owed on owning tests/entities.py and tests/features.py (budget-grader surface H); codeowners_gap.py --check refuses the head until it lands
+STATUS: READY
 
 Issue: #4595 (D11-k1-3, D11-k3-1, D11-k1-1)
-Base SHA (origin/main at branch cut): 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34
-Head SHA (code, measured): e1104aa9f1f205e1dd8e833a9f7ff6473efac647 — PREWORK.md is the only later commit
-(the harness, mutant and check figures were taken at fde864d786; e1104aa9f1 only restores
-one field_coverage.mjs string to its origin/main text, see below)
-Measured at: 2026-12-19T20:53Z, origin/main tip 346ae68de9
+Base SHA (origin/main at branch cut, unchanged at re-measure): 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34
+Head SHA (code, measured): 8f387a1a8a01e4792f63a4841ccf306081925aa3 — PREWORK.md is the only later commit
+Measured at: 2026-12-19, origin/main tip 346ae68de9
 
-## What the branch does
+## Ruling applied
 
-- `dev/audit/rounds/round6/D11/fix/codeowners_gap.py`: two must-own surface groups,
-  never pinnable (a restore cannot hold for a file the `tests / fast` job runs from
-  the PR's copy, nor is a policy file graded by a job):
-  - G, the policy corpus: `policy_lint.mjs`'s exported `policyFiles()`, each through
-    `tests/layout.py` `locate`. One owner for "what is policy", no second list.
-  - H, budget graders: a tracked script a non-comment line of `tests/run.sh` names
-    by path whose code (comments and docstrings blanked) quotes the basename of a
-    tracked `*_budgets.json`. Over-approximates, as group F does.
-  - `--check` refuses when G or H derives empty (node missing, corpus unreadable).
-  - `--self-test` gains 8 rows (4 cap-read predicate, 2 run.sh-line, 2 last-match
-    un-own), each with a null.
-- `.github/CODEOWNERS`: drops `/tools/audit/briefs/COMMON.md` and
-  `/dev/governance/roles/COMMON.md` (the ownerless lines) and the comment
-  "COMMON.md is the finder's contract and is not policy (CLAUDE.md says so)", which
-  CLAUDE.md's "Everything named here but dev/programme/HANDOVER.md is policy" and its
-  role-contract COMMON.md row now contradict; owns `/tests/structure.py` and
-  `/tests/cycle_lane.py` (precedent in the same block: stress.py, typing_ruler.py,
-  ci_ratchet.py are owned graders).
-- `tools/policy/field_coverage.mjs`: drops the `pinned tests/structure.py` DECLARED
-  row (structure.py is now COVERED by an owner, no longer PINNED, so the row read
-  DEAD). Its codeowners_gap row is left at main's text: editing it made a new citation
-  of the retired path tools/audit/round6/, which `tests/layout.py --guard` refused
-  (ci_predict LAYOUT new-reference); reverted in e1104aa9f1, guard 0 refusals.
+The previous PREWORK.md was BLOCKED on owner choice (a), (b) or (c) for
+`tests/entities.py` and `tests/features.py`, the two budget graders rule H derives
+and no CODEOWNERS line holds. Ruling (owner delegated decisions to the sweep's
+recommendation, 2026-12-19): (c), accept both as a stated residue of rule H, named
+with the reason in H's docstring; no CODEOWNERS line for them.
 
-## Why BLOCKED
+Applied in 8f387a1a8a (`dev/audit/rounds/round6/D11/fix/codeowners_gap.py`):
 
-Rule H at the head returns 6 graders: cycle_lane.py, entities.py, features.py,
-stress.py, structure.py, typing_ruler.py (enumerator:
-`python3 -I dev/audit/rounds/round6/D11/fix/codeowners_gap.py --check`, the
-`# surface:` line's `budget grader(s)` and the `UNCOVERED` lines). Two stay unowned:
+- H's docstring names the residue and its reason: both quote cap files, they are the
+  suite's two largest scripts, owning them changes what a seat must do, and no
+  syntactic shape narrows H to exclude them.
+- `H_RESIDUE = ("tests/entities.py", "tests/features.py")` and `h_residue()`. H does
+  not demand an owner for a residue entry. Any other group the file is in still
+  grades it: `tests/features.py` is also in B (exec'd by a workflow), so it stays
+  covered only by a pin or an owner. At the head it is tagged NO-PR-JOB.
+- The run prints `#   RESIDUE <path>` per applied entry, and `RESULT h_residue_files`
+  and `RESULT stale_residue_entries`. `--check` refuses a stale entry: one H no longer
+  derives, or one an owner now holds. So the list cannot outlast its reason. A later
+  CODEOWNERS line for either file must drop it from `H_RESIDUE` in the same PR.
+- `--self-test` gains 3 RESIDUE rows: one applied entry, and two nulls (not derived,
+  owner-held).
 
-- `tests/entities.py` quotes coverage_budgets.json, features_frozen_budgets.json,
-  machinery_budgets.json, policy_budgets.json, typing_budgets.json (the issue names
-  it as the features-freeze reader).
-- `tests/features.py` quotes structure_budgets.json.
+A residue list is the hand-kept exclusion shape the earlier PREWORK.md called refused
+by fixer.md step 8. It is here only under the owner's ruling (c), and the staleness
+refusal bounds it.
 
-Owning them puts every PR touching the two largest test scripts behind the owner's
-review — a change in what a seat must do, so not made here. Owner rules one of:
-(a) add `/tests/entities.py @tvofi` and `/tests/features.py @tvofi` to CODEOWNERS;
-(b) narrow rule H (e.g. to a script that compares a measured value with a cap read
-from the file — no syntactic shape found for that; a hand-kept exclusion list is the
-shape step 8 refuses); (c) accept them as a stated residue in H's docstring.
-Until then `--check` exits 1 at the head with `uncovered_files=2`.
+## Policy-file change on the branch (merges only on the owner's approving review)
 
-No budget raise and no policy-file edit is in this branch. Not touched, and owed a
-look by the round-12 fixer: `dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md:58`
-repeats the stale "CLAUDE.md says COMMON.md is not policy" rationale; a decision is a
-record (fixer.md step 10: a record that recounts stays as written), so whether to
-annotate it is the orchestrator's call.
+`.github/CODEOWNERS` (commit 71685ec7c8) is a policy-file change, left as made:
+- It drops the ownerless `/tools/audit/briefs/` COMMON.md line, the ownerless
+  `/dev/governance/roles/COMMON.md` line, and the comment calling COMMON.md
+  not policy.
+- It owns `/tests/structure.py` and `/tests/cycle_lane.py`.
 
-## Harness, before (base 346ae68de9) and after (head fde864d786)
+It merges only on the owner's approving GitHub review (code-owner rule of
+`main-protect-checks`). This branch adds no further policy edit. It edits no
+`*_budgets.json` and raises no budget.
 
-Harnesses from refs/heads/r12pre/find/D11-k3 (harnesses/AE/harness/) and
-r12pre/find/D11-k1 (harness/), run from the tree root with PYTHONPATH=tests/hastub:
+Still owed a look, not touched: `dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md:58`
+repeats the stale "COMMON.md is not policy" rationale. A decision is a record, so
+whether to annotate it is the orchestrator's call.
+
+## Harness, before (base 346ae68de9) and after (head 8f387a1a8a)
+
+The harnesses come from r12pre/find/D11-k3 (harnesses/AE/harness/) and r12pre/find/D11-k1
+(harness/). The sha1 values were checked this run. Each was run from the tree root
+with PYTHONPATH=tests/hastub. The base was run in a detached worktree.
 
 | harness (sha1) | base | head |
 |---|---|---|
-| policy_owner_gap.py (a7cd02d89abea5025e713b0839ea59c873d3a11c) | policy_files=54, unowned_policy_files=1 (dev/governance/roles/COMMON.md) | policy_files=54, unowned_policy_files=0 |
+| policy_owner_gap.py (a7cd02d89abe…) | policy_files=54, unowned_policy_files=1 (dev/governance/roles/COMMON.md) | policy_files=54, unowned_policy_files=0 |
 | policy_owner_gap.py over CODEOWNERS.null (554dae1c3e4e…), null control | — | unowned_policy_files=11 (the matcher reads ownership) |
-| G2_3.py (e75683561ba137a92e6ecb7f2a49e2c6a057c2d9) | policy files: 86, unowned_policy_files=1 (COMMON.md) | unowned_policy_files=0 |
-| G1_1.sh (edf87f73b498fa0e566679477d698936f8c5809d) | grader_edit_owner_gated=0; owner structure.py 0, cycle_lane.py 0, entities.py 0 | grader_edit_owner_gated=1; owner structure.py 1, cycle_lane.py 1, entities.py 0 |
+| G2_3.py (e75683561ba1…) | policy files: 86, unowned_policy_files=1 (COMMON.md) | unowned_policy_files=0 |
+| G1_1.sh (edf87f73b498…) | grader_edit_owner_gated=0 | grader_edit_owner_gated=1; owner structure.py 1, cycle_lane.py 1, entities.py 0 (the stated residue) |
 | G1_1.sh control arms (both ends) | budget_file_raise_refused_by_brg=1, grader_loosening_refused_by_brg=0, structure_py_green_grow_plus_clamp=1, grow_only=0 | same |
 
-Tree's own rule, the new check (`codeowners_gap.py --check`):
-- head code over base CODEOWNERS: exit 1, UNCOVERED = COMMON.md, cycle_lane.py,
-  entities.py, features.py, structure.py (the failing test, first commit 038792b654).
-- base code over base CODEOWNERS: exit 0, uncovered_files=0 (the gap invisible to the
-  existing check, which is the finding).
-- head code over head CODEOWNERS: exit 1, uncovered_files=2 (entities.py, features.py);
-  surface 323 = 20 workflows, 204 exec'd, 28 imported, 5 run by path, 5 hooks,
-  1 settings, 58 policy, 6 graders.
-- base code over head CODEOWNERS (what CI's pinned step runs on this PR): exit 0.
+The tree's own rule (`python3 -I <codeowners_gap.py> --check`), code × CODEOWNERS:
 
-## PROOF (hand mutants; no LINE_REVERT is drawn: `mutant_run.py --diff 346ae68de9...HEAD --list` prints nothing, dev/ is outside its draw)
+| code | CODEOWNERS | exit | result |
+|---|---|---|---|
+| head | base | 1 | UNCOVERED COMMON.md, cycle_lane.py, structure.py; RESIDUE entities.py, features.py (the failing test) |
+| base | base | 0 | uncovered_files=0 (the gap the existing check cannot see, which is the finding) |
+| head | head | **0** | uncovered_files=0, h_residue_files=2, stale_residue_entries=0 |
+| base | head | 0 | uncovered_files=0 (what CI's pinned step runs on this PR) |
 
-Killing check K: `--self-test` exits 0, AND `--check` over head CODEOWNERS prints
-exactly `tests/entities.py tests/features.py` UNCOVERED, AND over origin/main's
-CODEOWNERS exactly the five above. Unmutated: PASS.
+The head-over-head surface has 322 files: 20 workflows, 204 exec'd, 28 imported, 5 run
+by path, 5 hooks, 1 settings, 58 policy, and 6 graders derived (4 demanded, 2 residue).
+features.py counts once, through B.
 
-PROOF: 7/7 KILLED —
-M1 CODEOWNERS revert, COMMON.md un-owned again: KILLED (head uncovered gains COMMON.md);
-M2 CODEOWNERS revert, structure.py line dropped: KILLED (head gains structure.py);
-M3 G,H dropped from the surface: KILLED;
-M4 G,H pinnable: KILLED (head uncovered: entities.py only);
-M5 comment lines read as code: KILLED (self-test red) — first run SURVIVED; the null
-   row used an unquoted name QUOTED never matched; fixed in b74917b827, re-run KILLED;
-M6 policy corpus not located (old paths): KILLED (base loses COMMON.md);
-M7 commented run.sh lines counted: KILLED (self-test red).
-Driver: the round-12 fixer should land it under dev/audit/harnesses/ (fixer.md step 18);
-it was run from scratch here.
+## PROOF (hand mutants; `mutant_run.py` draws no LINE_REVERT here, because dev/ is outside its draw)
 
-## Tests run (head fde864d786 unless stated)
+The killing check K passes only if all three hold:
+- `--self-test` exits 0.
+- `--check` over the head CODEOWNERS exits 0, prints no UNCOVERED, prints RESIDUE for
+  exactly {entities.py, features.py}, and tags features.py NO-PR-JOB, PINNED or COVERED.
+- `--check` over the base CODEOWNERS prints UNCOVERED for exactly {COMMON.md,
+  cycle_lane.py, structure.py}.
+
+Unmutated: PASS.
+
+PROOF: 13/13 KILLED. The driver is in the appendix (sha1 bc2ae02522b2…):
+
+| mutant | how K killed it |
+|---|---|
+| M1 CODEOWNERS: COMMON.md un-owned again | head uncovered COMMON.md |
+| M2 CODEOWNERS: structure.py line dropped | head uncovered structure.py |
+| M3 G and H dropped from the surface | base uncovered set wrong |
+| M4 G and H pinnable | base uncovered set wrong |
+| M5 comment lines read as code | self-test red |
+| M6 policy corpus not located | base loses COMMON.md |
+| M7 commented run.sh lines counted | self-test red |
+| M8 residue never stale | self-test red |
+| M9 residue entry need not be derived by H | self-test red |
+| M10 residue ignores an owner | self-test red |
+| M11 residue drops the file from every group | features.py left B |
+| M12 residue emptied | head uncovered entities.py, features.py |
+| M13 residue widened to every grader | self-test red |
+
+## Tests run
+
+These ran at the head, in a scratch commit with PREWORK.md removed, which is the PR's
+real diff, unless a line says otherwise:
 
 - `closure.py select --diff $(git merge-base origin/main HEAD)`: MODE: SCOPED -- 2
   script(s) run (tests/entities.py, tests/harness_headers.py), 41 scoped out.
-- tests/entities.py: ALL 3238 ENTITY CHECKS PASSED (at b74917b827; re-run at fde864d786:
-  see ENT2 line below).
+  With PREWORK.md present it is MODE: FULL, because no closure mentions it.
+- tests/entities.py: ALL 3238 ENTITY CHECKS PASSED (exit 0).
 - tests/harness_headers.py: ALL 112 HARNESS HEADER CHECKS PASSED.
 - tests/structure.py: STRUCTURE RATCHET PASSED.
-- codeowners_gap.py --self-test: 59 probes, 20 nulls, 0 wrong (plus 8 new rows ok).
-- node tools/policy/field_coverage.mjs: FIELD COVERAGE ok (dead=0) after the row
-  drop; DEAD=1 before it.
-- node tools/policy/policy_lint.mjs: 0 errors across 58 policy files.
-- node tools/policy/rules_sync.mjs --check: ok.
+- codeowners_gap.py --self-test: 59 probe(s), 20 null(s), 0 wrong, with the GRADER,
+  OWNER and RESIDUE rows all ok.
+- node tools/policy/field_coverage.mjs: FIELD COVERAGE ok.
+- node tools/policy/policy_lint.mjs: FIXTURE ok. node tools/policy/rules_sync.mjs --check: ok.
+- tests/layout.py --guard: 0 refusals. With PREWORK.md present it gives 3 refusals,
+  all in PREWORK.md's old text: placement, and two citations of retired paths.
+- tools/pr/ci_predict.py --base origin/main: "no closures, fast, governance or
+  instrument red predicted against 346ae68de9e2 (a data-file read is not seen)". The
+  field-coverage BOOTSTRAP red that the earlier PREWORK.md expected is not predicted.
+  Watch for it anyway, because ci_predict does not see a data-file read.
+- Pre-existing, not introduced here: a SyntaxWarning for `"\;"` in the PROBES table
+  (the `find -exec` row). It is present at base.
 
 ## What the round-12 fixer must still do to open the PR
 
-1. Obtain the owner's ruling on entities.py / features.py (above) and apply it, or
-   carry it as `pending owner confirmation`.
-2. Delete PREWORK.md (a new unclassified tracked file: `tests/entities.py` would
-   refuse it as forcing FULL).
-3. Expect a BOOTSTRAP red in governance's field-coverage step: CI runs the base's
-   pinned field_coverage.mjs (which still declares `pinned tests/structure.py`) over
-   the base's codeowners_gap, which, with this CODEOWNERS, tags structure.py COVERED,
-   so the base copy reads DEAD. Run `tools/pr/ci_predict.py --base origin/main`
-   (result at this head: see CIP line below) and answer by fixer.md step 5
-   (split p1/p2 or register in unpinned data).
-4. Land the mutant driver as a harness, `ci_predict.py --apply-inert` it, run
-   `prepr.sh` scoped, write the body (`Closes #4595`), push via `app_push.sh`.
-5. Root-cause seat (defect-root-cause.md) is not triggered by a released defect;
-   the stale rationale dates from a801d7c7a6 (per the issue).
+1. Delete PREWORK.md. It is an unclassified tracked file, and it forces FULL and
+   trips the layout guard.
+2. Land the appendix driver as a harness under dev/audit/harnesses/ (fixer.md step 18),
+   classify it (closure or `INERT`, `ci_predict.py --apply-inert`), and give it its
+   harness header.
+3. Run `prepr.sh` scoped. Write the body (`Closes #4595`). State the ruling (c)
+   residue and that the CODEOWNERS change needs the owner's approving review. Push via
+   `app_push.sh`.
+4. Re-run steps 2–8 of fixer.md if main has moved since 346ae68de9.
+5. No root-cause seat is triggered: no released defect.
+
+## Appendix: mutant driver (run from the tree root at the head: `python3 -I mutants.py <copy of base CODEOWNERS>`)
+
+```python
+#!/usr/bin/env python3
+"""Hand-mutant driver for #4595's codeowners_gap rule G/H and H's residue.
+Run from the tree root at the head: python3 -I <this> <base-CODEOWNERS-copy>.
+K (the killing check): --self-test exits 0; --check over the head CODEOWNERS
+exits 0, prints RESIDUE exactly {entities.py, features.py}, no UNCOVERED, and
+tags features.py NO-PR-JOB/PINNED/COVERED in the surface; over the base
+CODEOWNERS prints UNCOVERED exactly {COMMON.md, cycle_lane.py, structure.py}."""
+import re, subprocess, sys, shutil
+F = "dev/audit/rounds/round6/D11/fix/codeowners_gap.py"; CO = ".github/CODEOWNERS"
+BASE_CO = open(sys.argv[1]).read()
+HEAD_SRC, HEAD_CO = open(F).read(), open(CO).read()
+def gap(arg):
+    p = subprocess.run(["python3", "-I", F, arg], capture_output=True, text=True)
+    return p.returncode, p.stdout
+def tags(out, tag):
+    return {m.group(1) for m in re.finditer(rf"^#   {tag} (\S+)", out, re.M)}
+def K():
+    e, _ = gap("--self-test")
+    if e: return "self-test red"
+    open(CO, "w").write(HEAD_CO if CUR_CO is None else CUR_CO)
+    e, out = gap("--check")
+    if e or tags(out, "UNCOVERED") or tags(out, "RESIDUE") != {"tests/entities.py", "tests/features.py"}:
+        return f"head: exit {e} uncovered {sorted(tags(out,'UNCOVERED'))} residue {sorted(tags(out,'RESIDUE'))}"
+    if not any("tests/features.py" in tags(out, t) for t in ("NO-PR-JOB", "PINNED", "COVERED")):
+        return "head: features.py left its other group"
+    open(CO, "w").write(BASE_CO)
+    e, out = gap("--check")
+    want = {"dev/governance/roles/COMMON.md", "tests/cycle_lane.py", "tests/structure.py"}
+    if tags(out, "UNCOVERED") != want:
+        return f"base: uncovered {sorted(tags(out,'UNCOVERED'))}"
+    return None
+def src(a, b, n=1):
+    assert a in HEAD_SRC, a
+    return HEAD_SRC.replace(a, b, n)
+M = [
+ ("M1 CODEOWNERS: COMMON.md un-owned again", None, HEAD_CO.replace("/dev/governance/dimensions/", "/dev/governance/roles/COMMON.md\n/dev/governance/dimensions/", 1)),
+ ("M2 CODEOWNERS: structure.py line dropped", None, HEAD_CO.replace("/tests/structure.py                       @tvofi\n", "")),
+ ("M3 G and H dropped from the surface", src('+ s["policy"] + demanded))', '))'), None),
+ ("M4 G and H pinnable", src('owner_only = set(s["policy"]) | set(demanded)', 'owner_only = set()'), None),
+ ("M5 comment lines read as code", src('        if ln.lstrip().startswith(("#", "//", "*")):\n            continue\n', ''), None),
+ ("M6 policy corpus not located", src('(p := locate(n)) in have', '(p := n) in have'), None),
+ ("M7 commented run.sh lines counted", src('for ln in run_text.splitlines() if not ln.lstrip().startswith("#")', 'for ln in run_text.splitlines()'), None),
+ ("M8 residue never stale (staleness dropped)", src('return applied, [f for f in residue if f not in applied]', 'return applied, []'), None),
+ ("M9 residue entry need not be derived by H", src('applied = [f for f in residue if f in graders and not covered([f], rules)]', 'applied = [f for f in residue if not covered([f], rules)]'), None),
+ ("M10 residue ignores an owner", src('applied = [f for f in residue if f in graders and not covered([f], rules)]', 'applied = [f for f in residue if f in graders]'), None),
+ ("M11 residue drops the file from every group", src('files = sorted(set(s["workflows"] + s["execs"]', 'files = sorted(set(f for f in s["workflows"] + s["execs"]').replace('+ s["policy"] + demanded))', '+ s["policy"] + demanded if f not in residue))', 1), None),
+ ("M12 residue emptied", src('H_RESIDUE = ("tests/entities.py", "tests/features.py")', 'H_RESIDUE = ()'), None),
+ ("M13 residue widened to every grader", src('applied = [f for f in residue if f in graders and not covered([f], rules)]', 'applied = [f for f in graders if not covered([f], rules)]'), None),
+]
+CUR_CO = None
+try:
+    r = K(); print("UNMUTATED:", "PASS" if r is None else "FAIL " + r)
+    killed = 0
+    for name, s, co in M:
+        open(F, "w").write(s or HEAD_SRC); CUR_CO = co
+        r = K(); killed += r is not None
+        print(f"{name}: {'KILLED (' + r + ')' if r else 'SURVIVED'}")
+        CUR_CO = None
+    print(f"PROOF: {killed}/{len(M)} KILLED")
+finally:
+    open(F, "w").write(HEAD_SRC); open(CO, "w").write(HEAD_CO)
+```
