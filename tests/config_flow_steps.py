@@ -1753,8 +1753,8 @@ def price_hass():
 # reader setup uses (price_model.prices_from_entity_state) yields a
 # PriceFailure for each, so an entry created from it never sets up (#4463).
 _UNREADABLE_PRICE_ENTITIES = (
-    ("sensor.not_there", "price_entity_unavailable"),
-    ("sensor.price_dead", "price_entity_unavailable"),
+    ("sensor.not_there", "price_entity_empty"),
+    ("sensor.price_dead", "price_entity_empty"),
     ("sensor.indoor_temp", "price_entity_no_series"),
 )
 

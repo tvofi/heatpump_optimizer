@@ -387,7 +387,7 @@ from .thermal_model import (
     two_zone_from_config,
 )
 from .currency import figure_currency, money_scale
-from .price_model import ENTITY_NO_SERIES, price_feed, prices_from_entity_state
+from .price_model import price_feed, prices_from_entity_state
 from .dhw_schedule import (
     ERROR_TOO_SHORT as DHW_ERROR_TOO_SHORT,
     MIN_WINDOW_MINUTES,
@@ -440,18 +440,23 @@ async def validate_tibber_token(hass: HomeAssistant, token: str) -> str:
         return "cannot_connect"
 
 
-def price_entity_error(hass: HomeAssistant, entity_id: str) -> str | None:
-    """The form error for a price entity setup cannot read, else ``None``.
+async def tibber_token_error(hass: HomeAssistant, token: str | None, kept: str | None = None) -> str | None:
+    """The form error for a Tibber token Tibber refuses or cannot be asked about; ``kept`` is not re-asked."""
+    if not token:
+        return "tibber_token_required"
+    verdict = "ok" if token == kept else await validate_tibber_token(hass, token)
+    return None if verdict == "ok" else "invalid_tibber_token" if verdict == "invalid_auth" else "cannot_connect"
 
-    Read with the reader setup itself uses, so a sensor that is absent,
-    unavailable or carries no price series is refused here rather than
-    created as an entry that raises ConfigEntryNotReady at every setup --
-    the entity counterpart of :func:`validate_tibber_token` (#4463).
+
+def price_entity_error(hass: HomeAssistant, entity_id: str | None, kept: str | None = None) -> str | None:
+    """The form error for a price entity setup's own reader cannot read, keyed on its failure (#4463).
+
+    ``kept``, an entity already stored, is not re-read: a feed down for now does not block a save.
     """
-    parsed = prices_from_entity_state(hass.states.get(entity_id))
-    if not isinstance(parsed, str):
-        return None
-    return "price_entity_no_series" if parsed.kind == ENTITY_NO_SERIES else "price_entity_unavailable"
+    if not entity_id:
+        return "price_entity_required"
+    parsed = None if entity_id == kept else prices_from_entity_state(hass.states.get(entity_id))
+    return f"price_{parsed.kind}" if isinstance(parsed, str) else None
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -2744,24 +2749,12 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         if user_input is not None:
             source = user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE)
             if source == PRICE_SOURCE_ENTITY:
-                entity_id = user_input.get(CONF_PRICE_ENTITY)
-                unreadable = price_entity_error(self.hass, entity_id) if entity_id else "price_entity_required"
-                if unreadable:
-                    errors[CONF_PRICE_ENTITY] = unreadable
-                else:
-                    return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
+                field, error = CONF_PRICE_ENTITY, price_entity_error(self.hass, user_input.get(CONF_PRICE_ENTITY))
             else:
-                token = user_input.get(CONF_TIBBER_TOKEN)
-                if not token:
-                    errors[CONF_TIBBER_TOKEN] = "tibber_token_required"
-                else:
-                    verdict = await validate_tibber_token(self.hass, token)
-                    if verdict == "invalid_auth":
-                        errors[CONF_TIBBER_TOKEN] = "invalid_tibber_token"
-                    elif verdict != "ok":
-                        errors[CONF_TIBBER_TOKEN] = "cannot_connect"
-                    else:
-                        return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
+                field, error = CONF_TIBBER_TOKEN, await tibber_token_error(self.hass, user_input.get(CONF_TIBBER_TOKEN))
+            if not error:
+                return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
+            errors[field] = error
 
         fields = _user_credentials_fields()
         if self._reconfigure_entry is None:
@@ -3347,10 +3340,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Ask for the one credential that can have gone bad."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            verdict = await validate_tibber_token(
-                self.hass, user_input[CONF_TIBBER_TOKEN]
-            )
-            if verdict == "ok":
+            if not (error := await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])):
                 entry = self._reauth_entry
                 assert entry is not None
                 data, options = placed(
@@ -3366,9 +3356,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                 )
                 await self.hass.config_entries.async_reload(entry.entry_id)
                 return self.async_abort(reason="reauth_successful")
-            errors[CONF_TIBBER_TOKEN] = (
-                "invalid_tibber_token" if verdict == "invalid_auth" else "cannot_connect"
-            )
+            errors[CONF_TIBBER_TOKEN] = error
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=vol.Schema(
@@ -3672,41 +3660,22 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async def _entities_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The price source must name its feed; a new feed must work.
-
-        A new Tibber token is tested, and a newly chosen price entity read,
-        as the user step does; an unchanged one is not, so a feed down for
-        the moment does not block saving the rest of the page.
+        """The price source must name its feed; a new token or price entity must work.
 
         The source and its entity are judged over what would be stored: a
         cleared price entity reaches here as ``None`` (``_clear_absent``), so
         clearing it under an entity source is refused rather than saved as a
         source with no feed -- the rule ``_disinfection_errors`` applies.
         """
-        errors: dict[str, str] = {}
         view = {**current, **submit}
         source = view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE)
         if source == PRICE_SOURCE_ENTITY:
-            entity_id = view.get(CONF_PRICE_ENTITY)
-            if not entity_id:
-                errors[CONF_PRICE_ENTITY] = "price_entity_required"
-            elif (
-                entity_id != current.get(CONF_PRICE_ENTITY)
-                or current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRICE_SOURCE_ENTITY
-            ) and (unreadable := price_entity_error(self.hass, entity_id)):
-                errors[CONF_PRICE_ENTITY] = unreadable
-            return errors
-        if not (submit.get(CONF_TIBBER_TOKEN) or current.get(CONF_TIBBER_TOKEN)):
-            errors[CONF_TIBBER_TOKEN] = "tibber_token_required"
-            return errors
-        submitted = submit.get(CONF_TIBBER_TOKEN)
-        if submitted and submitted != current.get(CONF_TIBBER_TOKEN):
-            verdict = await validate_tibber_token(self.hass, submitted)
-            if verdict == "invalid_auth":
-                errors[CONF_TIBBER_TOKEN] = "invalid_tibber_token"
-            elif verdict != "ok":
-                errors[CONF_TIBBER_TOKEN] = "cannot_connect"
-        return errors
+            kept = current.get(CONF_PRICE_ENTITY) if current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == source else None
+            field, error = CONF_PRICE_ENTITY, price_entity_error(self.hass, view.get(CONF_PRICE_ENTITY), kept)
+        else:
+            token = submit.get(CONF_TIBBER_TOKEN) or current.get(CONF_TIBBER_TOKEN)
+            field, error = CONF_TIBBER_TOKEN, await tibber_token_error(self.hass, token, current.get(CONF_TIBBER_TOKEN))
+        return {field: error} if error else {}
 
     # Solar, power and compressor frequency sensors.
     async_step_entities_metering = _registry_step("entities_metering")
