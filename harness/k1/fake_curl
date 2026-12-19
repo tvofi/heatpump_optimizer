@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fake curl for indep.mjs k2: logs each call; answers 502 when the URL contains $FAILPATH, else 200 with a minimal JSON.
+for a; do u=$a; done; cat >/dev/null; echo "$u" >> "$LEDGER"
+case "$u" in *"$FAILPATH"*) [ -n "$FAILPATH" ] && { printf '{"message":"bad gateway"}\n502'; exit 0; };; esac
+case "$u" in */comments*|*/reviews*) printf '[]\n200';; *) printf '{"title":"t","body":""}\n200';; esac
