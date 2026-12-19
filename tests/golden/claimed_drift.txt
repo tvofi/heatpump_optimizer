@@ -65,8 +65,12 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.17
-config_flow  # role-slot pickers widened to the slot's domains; room thermometer filters reordered; R11-OWNER-TWO-TANK-COUPLING-COP P1: thermal_model page gains heat_pump_max_outlet_temp (ADD-ONLY)
+# claims-for: 10.4.18
+config_flow  # R11-OWNER-TWO-TANK-COUPLING-COP P1: thermal_model page gains heat_pump_max_outlet_temp (ADD-ONLY)
+#
+# v10.4.18: climate entity back within minutes of a restart, holiday comfort pair and role slot pickers. The stamp empties the list; the
+# next branch restates its own footprint, claims included.
+#
 #
 # v10.4.17: room-side heat sources, consolidated settings menu, card startup loading, legionella, monthly savings and unload fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.

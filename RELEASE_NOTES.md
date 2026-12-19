@@ -1,3 +1,15 @@
+## v10.4.18
+
+**Patch stamp: 3 merges since v10.4.17: the climate entity is available again within minutes of a restart (`#4350`), comfort options accept a holiday pair inside the new comfort band (`#4339`), and each role slot's options picker offers every domain the slot accepts (`#4347`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4350 After a restart, a cycle publishes returned sensor readings before its solve, so the climate entity is available again within minutes instead of waiting for the first plan.
+- #4339 The comfort options accept a holiday temperature pair that lies within the new comfort band, instead of refusing it against the old band (`R11-OWNER-COMFORT-HOLIDAY-BAND`).
+- #4347 Each role slot's picker in the options flow offers every domain that slot accepts, and the room thermometer picker uses the same filter (`R11-OWNER-ROLE-SLOT-PICKERS`).
+
 ## v10.4.17
 
 **Patch stamp: 15 merges since v10.4.16: room-side masonry and stove heat sources (`#4301`), one consolidated settings menu (`#4324`), a card loading state while the integration starts (`#4341`), the legionella cycle completing and being recorded (`#4343`), the monthly savings sensor no longer reporting unavailable (`#4340`), integration unload no longer failing after a setup that did not finish (`#4338`), and one COP pricing pump heat in the hybrid source, wood advisor and plan chart (`#4330`, `#4348`).**
