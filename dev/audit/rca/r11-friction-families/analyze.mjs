@@ -23,7 +23,7 @@ for (const [prs, f] of Object.entries(reads)) {
   const vs = []
   for (const r of rows) {
     const first = String(r.body ?? '').trim().split('\n')[0]
-    if (!/^Fix review:/i.test(first)) continue
+    // The wave grammar is anchored at `^Fix review:`, so it alone selects verdict lines.
     const m = re.exec(first)
     if (!m) continue
     const word = m[1] ? m[1] : m[5] ? m[5].toLowerCase() : 'other'

@@ -9,8 +9,14 @@ import subprocess
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 repo, ledger = sys.argv[1], sys.argv[2]
+# The nonce grammar has one owner, review_strength.py; this harness reads it unanchored (the first
+# bus-nonce anywhere in the body), which is the reading red-timing.txt was produced with.
+sys.path.insert(0, str(Path(repo) / "tools/audit/seat"))
+import review_strength  # noqa: E402
+NONCE = re.compile(review_strength.NONCE_RE.pattern.removeprefix("^"))
 RED = {"ci-red", "introduced-red", "tests-red", "test-red", "red-check", "red-head", "required-red",
        "ci-red-inherited", "code-red", "inherited-red", "self-test-red", "ci-unread"}
 # Reds a dispatch is not meant to hold on: main's nightly grade, a raise awaiting the owner, the umbrella.
@@ -31,7 +37,7 @@ for pr, f in reads.items():
         m = VERD.match(body.split("\n")[0])
         if not m or m.group(2).lower() not in RED:
             continue
-        n = re.search(r"bus-nonce:\s*([0-9a-f]{32})", body)
+        n = NONCE.search(body)
         items.append((pr, m.group(1), m.group(2).lower(), c["created_at"], n.group(1) if n else None))
 
 
