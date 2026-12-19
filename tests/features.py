@@ -68077,6 +68077,35 @@ R.check(
 )
 
 
+# ---- D16-k2-11: an idle step the minimum run holds the switch on through asks no tank charge ----
+async def _r11awa_idle_held(select, options):
+    c = _r11awa_coord(
+        {"select.pump_mode": FakeState(select, attributes={"options": list(options)}),
+         "number.dhw_set": FakeState("30", attributes={"min": 10, "max": 63, "step": 1}),
+         "switch.hp": FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=3))},
+        duties="--------")
+    c._current_state.dhw_temperature = 40.0
+    c._current_state.dhw_start_hysteresis_k = 5.0
+    await _r11ar_cycle(c, 1)
+    _r11ar_settle(c.hass)
+    return c.hass.states.get("switch.hp").state, float(c.hass.states.get("number.dhw_set").state)
+
+
+_r11awa_ih = _r11ar_try(_r11ar_aio.run, _r11awa_idle_held("Heat + DHW", _R11AR_MODBUS))
+_r11awa_ih0 = _r11ar_try(_r11ar_aio.run, _r11awa_idle_held("Heating", _R11AR_TUYA))
+R.check(
+    "D16-k2-11: an idle step on a running pump whose select reads Heat + DHW writes the tank gate "
+    "(DHW_GATE_C, below tank 40 + hysteresis 5), not the configured 50",
+    _r11ar_ok(_r11awa_ih, lambda r: r == ("on", _r11ar_pa.DHW_GATE_C)),
+    f"{_r11awa_ih!r}",
+)
+R.check(
+    "D16-k2-11 null control: the same idle step on a select reading Heating writes the configured 50",
+    _r11ar_ok(_r11awa_ih0, lambda r: r == ("on", 50.0)),
+    f"{_r11awa_ih0!r}",
+)
+
+
 # ---- D16-s1-03: a live space boost on an indoor set-point writes the boosted action's set-point ----
 async def _r11awa_indoor(boosted):
     c = _r11awa_coord(
