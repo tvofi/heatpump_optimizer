@@ -1,0 +1,3 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT place rc=1 1 FAIL lines
+  FAIL a published room-source slot carries its entity, place, domains and class  [{'key': 'room_source_a_surface_entity', 'label': 'Room heat source A surface temperature', 'place': 'lower_zone', 'en

@@ -1,0 +1,4 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT kindonly rc=1 2 FAIL lines
+  FAIL room-source roles are setup slots exactly when the model reads them  [rows=18 two_tank=[False, True] bad=[('none', 'A stored', ['room_source_a_flag_entity', 'room_source_a_power_entity', 'room_
+  FAIL every published room-source slot label is translated on a Swedish install  [en={'room_source_a_surface_entity': 'Room heat source A surface temperature', 'room_source_a_power_entity': 'Room hea
