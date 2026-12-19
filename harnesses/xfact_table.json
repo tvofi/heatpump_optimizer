@@ -1,0 +1,485 @@
+[
+ {
+  "lang": "da",
+  "kp": "config/step/quick_setup/data_description/wood_buffer_tank",
+  "sentence": "Optimeringen planlægger kun med modellen med to tanke, når en føler er tildelt, og en drosslende blandeventil også er sat op under Indstillinger; uden en registrerer dette kun tanken.",
+  "group": "two_tank_conditions",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#ceaa60c98a"
+ },
+ {
+  "lang": "de",
+  "kp": "config/step/quick_setup/data_description/wood_buffer_tank",
+  "sentence": "Mit dem Zwei-Speicher-Modell plant der Optimierer erst, wenn ein Fühler zugewiesen und in den Optionen auch ein drosselndes Mischventil eingerichtet ist; ohne eines erfasst dies nur den Speicher.",
+  "group": "two_tank_conditions",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#abc02a5741"
+ },
+ {
+  "lang": "en",
+  "kp": "config/step/quick_setup/data_description/wood_buffer_tank",
+  "sentence": "The optimizer only plans with the two-tank model once a probe is assigned and a throttling mixing valve is set up too, in Options; without one this only records the tank.",
+  "group": "two_tank_conditions",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#7511e20d8a"
+ },
+ {
+  "lang": "da",
+  "kp": "config/step/quick_setup/data_description/wood_furnace",
+  "sentence": "Optimeringen planlægger kun omkring ildens varme, når en drosslende blandeventil også er sat op under Indstillinger, og den lader kun pumpen hvile, mens der er fyret, når Registrer en brændekedel eller anden varmekilde er slået til der.",
+  "group": "wood_valve_gate",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#87dbbb8bcd"
+ },
+ {
+  "lang": "de",
+  "kp": "config/step/quick_setup/data_description/wood_furnace",
+  "sentence": "Seine Wärme plant der Optimierer erst ein, wenn in den Optionen auch ein drosselndes Mischventil eingerichtet ist, und die Pumpe pausiert er nur, solange das Feuer brennt, wenn dort „Holzkessel oder andere Wärmequelle erkennen“ eingeschaltet ist.",
+  "group": "wood_valve_gate",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#e6bfda3fde"
+ },
+ {
+  "lang": "en",
+  "kp": "config/step/quick_setup/data_description/wood_furnace",
+  "sentence": "The optimizer only plans around the fire's heat once a throttling mixing valve is set up too, in Options, and it only stands the pump down while the fire is lit once Detect a wood furnace or other heat source is switched on there.",
+  "group": "wood_valve_gate",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#fa220c62c6"
+ },
+ {
+  "lang": "da",
+  "kp": "config/step/temperature/data_description/max_temperature",
+  "sentence": "Prissat på samme måde som minimum og lige så fast ved enhver reel pris.",
+  "group": "max_temp_pricing",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#879d289076"
+ },
+ {
+  "lang": "de",
+  "kp": "config/step/temperature/data_description/max_temperature",
+  "sentence": "Gleich bepreist wie das Minimum und bei allen realen Preisen genauso verbindlich.",
+  "group": "max_temp_pricing",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#2fece275c9"
+ },
+ {
+  "lang": "en",
+  "kp": "config/step/temperature/data_description/max_temperature",
+  "sentence": "Priced the same way as the minimum, and just as firm at any real price.",
+  "group": "max_temp_pricing",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#8f6712b12f"
+ },
+ {
+  "lang": "da",
+  "kp": "config/step/thermal/data_description/comfort_weight",
+  "sentence": "Omkring 5 lader huset drive frit inden for dit tilladte interval og giver de største besparelser; 10 holder det mærkbart tættere på målet; 20 eller mere opfører sig næsten som en almindelig termostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#466af14440"
+ },
+ {
+  "lang": "de",
+  "kp": "config/step/thermal/data_description/comfort_weight",
+  "sentence": "Etwa 5 lässt das Haus innerhalb deines erlaubten Bereichs frei schwanken und bringt die größten Einsparungen; 10 hält es spürbar näher am Ziel; 20 oder mehr verhält sich fast wie ein gewöhnlicher Thermostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#9d0a874ad8"
+ },
+ {
+  "lang": "en",
+  "kp": "config/step/thermal/data_description/comfort_weight",
+  "sentence": "Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 or more behaves almost like an ordinary thermostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#a524d4afde"
+ },
+ {
+  "lang": "da",
+  "kp": "config/step/user/data_description/tibber_token",
+  "sentence": "Bruges til at læse dine timepriser på el.",
+  "group": "tibber_hourly",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#acbd99e3fa"
+ },
+ {
+  "lang": "de",
+  "kp": "config/step/user/data_description/tibber_token",
+  "sentence": "Wird verwendet, um deine stündlichen Strompreise abzufragen.",
+  "group": "tibber_hourly",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#231596d292"
+ },
+ {
+  "lang": "en",
+  "kp": "config/step/user/data_description/tibber_token",
+  "sentence": "Used to read your hourly electricity prices.",
+  "group": "tibber_hourly",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#0a2f06617f"
+ },
+ {
+  "lang": "da",
+  "kp": "exceptions/assistant_bad_format/message",
+  "sentence": "Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage.",
+  "group": "bad_format_goback",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#b1be78ce19.1"
+ },
+ {
+  "lang": "de",
+  "kp": "exceptions/assistant_bad_format/message",
+  "sentence": "Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
+  "group": "bad_format_goback",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#5e181b89a4.1"
+ },
+ {
+  "lang": "en",
+  "kp": "exceptions/assistant_bad_format/message",
+  "sentence": "Paste the assistant's JSON reply and try again, or leave it empty to go back.",
+  "group": "bad_format_goback",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#fee5c6b261.1"
+ },
+ {
+  "lang": "da",
+  "kp": "issues/comfort_band_contradiction/description",
+  "sentence": "De gemte komfortindstillinger kan ikke alle opfyldes på én gang: {problem}.",
+  "group": "comfort_band_base",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#7a03d9c9c8"
+ },
+ {
+  "lang": "de",
+  "kp": "issues/comfort_band_contradiction/description",
+  "sentence": "Die gespeicherten Komforteinstellungen lassen sich nicht alle gleichzeitig erfüllen: {problem}.",
+  "group": "comfort_band_base",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#e327926630"
+ },
+ {
+  "lang": "en",
+  "kp": "issues/comfort_band_contradiction/description",
+  "sentence": "The stored comfort settings cannot all be satisfied at once: {problem}.",
+  "group": "comfort_band_base",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#38856ca635"
+ },
+ {
+  "lang": "da",
+  "kp": "options/error/invalid_grid_fee_rules",
+  "sentence": "Disse gebyrregler kunne ikke læses. Én regel pr. linje, som \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
+  "group": "GRIDFEE",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#d2d29d6c25"
+ },
+ {
+  "lang": "de",
+  "kp": "options/error/invalid_grid_fee_rules",
+  "sentence": "Eine Regel pro Zeile, etwa „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“.",
+  "group": "GRIDFEE",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#31450a4121"
+ },
+ {
+  "lang": "en",
+  "kp": "options/error/invalid_grid_fee_rules",
+  "sentence": "One rule per line, like \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
+  "group": "GRIDFEE",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#cb9551c937"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/assistant/data_description/comfort_weight",
+  "sentence": "Omkring 5 lader huset drive frit inden for dit tilladte interval og giver de største besparelser; 10 holder det mærkbart tættere på målet; 20 eller mere opfører sig næsten som en almindelig termostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#466af14440.2"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/assistant/data_description/comfort_weight",
+  "sentence": "Um 5 lässt das Haus innerhalb deines erlaubten Bereichs frei driften, für die größten Einsparungen; 10 hält es spürbar näher am Zielwert; 20 oder mehr verhält sich fast wie ein gewöhnlicher Thermostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#ad0850c54e.1"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/assistant/data_description/comfort_weight",
+  "sentence": "Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 or more behaves almost like an ordinary thermostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#a524d4afde.2"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/assistant/data_description/internal_gains_learning_enabled",
+  "sentence": "Dette lærer en profil pr. time ud fra forudsigelsesfejl i de mørke timer, løst bundet til den konfigurerede værdi, så det forbliver en finjustering og ikke en omskrivning.",
+  "group": "internal_gains",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#4014a7c590.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/assistant/data_description/internal_gains_learning_enabled",
+  "sentence": "Dies lernt ein Stundenprofil aus Vorhersagefehlern in den dunklen Stunden, sanft an den konfigurierten Wert gebunden, sodass es eine Verfeinerung bleibt und keine Neuschreibung wird.",
+  "group": "internal_gains",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#ddd6d1daa4.1"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/assistant/data_description/internal_gains_learning_enabled",
+  "sentence": "This learns a per-hour profile from dark-hour prediction errors, gently tethered to the configured value so it stays a refinement, not a rewrite.",
+  "group": "internal_gains",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#55ebb13bf8.1"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/assistant/data_description/outage_recovery_enabled",
+  "sentence": "Når dette er slået til, åbner et langt hul i opdateringerne et to timers genopretningsvindue, hvor effektgebyret tages alvorligt fra den første kW, og varmt vand står i kø 45 minutter bag rumopvarmning, medmindre tanken reelt er lav.",
+  "group": "outage_first_kw",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#058e42fc4e.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/assistant/data_description/outage_recovery_enabled",
+  "sentence": "Ist dies aktiviert, öffnet eine lange Lücke bei den Aktualisierungen ein zweistündiges Wiederanlauffenster, in dem der Leistungspreis vom ersten kW an ernst genommen wird und Warmwasser 45 Minuten hinter der Raumheizung ansteht, außer der Speicher ist wirklich knapp.",
+  "group": "outage_first_kw",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#d1c133c39e.1"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/assistant/data_description/outage_recovery_enabled",
+  "sentence": "With this on, a long gap in updates opens a two-hour recovery window where the capacity charge is taken seriously from the first kW and hot water queues 45 minutes behind space heating, unless the tank is genuinely low.",
+  "group": "outage_first_kw",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#7105b82ba3.1"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/assistant/data_description/solar_aperture_learning_enabled",
+  "sentence": "Dette sammenligner forudsigelser for solrige timer med det, der faktisk skete, og skalerer solvarmen derefter, mellem en tredjedel og det dobbelte af den konfigurerede værdi.",
+  "group": "aperture_bound_b",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#7375b24fe4.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/assistant/data_description/solar_aperture_learning_enabled",
+  "sentence": "Dies vergleicht Vorhersagen für sonnige Stunden mit dem tatsächlichen Verlauf und skaliert den solaren Wärmeeintrag entsprechend, zwischen einem Drittel und dem Doppelten des konfigurierten Werts.",
+  "group": "aperture_bound_b",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#a15fa75155.1"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/assistant/data_description/solar_aperture_learning_enabled",
+  "sentence": "This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between a third and double the configured value.",
+  "group": "aperture_bound_b",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#cc8db4299b.1"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/comfort/sections/band/data_description/max_temperature",
+  "sentence": "Prissat på samme måde som minimum og lige så fast ved enhver reel pris.",
+  "group": "max_temp_pricing",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#879d289076.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/comfort/sections/band/data_description/max_temperature",
+  "sentence": "Wird wie das Minimum bepreist und ist bei jedem realen Preis ebenso fest.",
+  "group": "max_temp_pricing",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#8ab1b86e0d"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/comfort/sections/band/data_description/max_temperature",
+  "sentence": "Priced the same way as the minimum, and just as firm at any real price.",
+  "group": "max_temp_pricing",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#8f6712b12f.1"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/entities/sections/credentials/data_description/tibber_token",
+  "sentence": "Bruges til at læse dine timepriser på el.",
+  "group": "tibber_hourly",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#acbd99e3fa.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/entities/sections/credentials/data_description/tibber_token",
+  "sentence": "Dient zum Lesen deiner stündlichen Strompreise.",
+  "group": "tibber_hourly",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#35cf8b7ead"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/entities/sections/credentials/data_description/tibber_token",
+  "sentence": "Used to read your hourly electricity prices.",
+  "group": "tibber_hourly",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#0a2f06617f.1"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/entities/sections/indoor/data_description/space_setpoint_low_limit_entity",
+  "sentence": "Bruges kun af den indstilling; hvis feltet er tomt, ændres intet.",
+  "group": "lowlimit_only",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#451e3959fd"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/entities/sections/indoor/data_description/space_setpoint_low_limit_entity",
+  "sentence": "Nur von dieser Option verwendet; leer ändert sich nichts.",
+  "group": "lowlimit_only",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#9925deb261"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/entities/sections/indoor/data_description/space_setpoint_low_limit_entity",
+  "sentence": "Used by that option alone; left empty, nothing changes.",
+  "group": "lowlimit_only",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#26f99528c2"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/grid_fees/data_description/grid_fee_rules",
+  "sentence": "Én regel pr. linje, f.eks.",
+  "group": "GRIDFEE",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#9efa8e63fc"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/grid_fees/data_description/grid_fee_rules",
+  "sentence": "Eine Regel pro Zeile, zum Beispiel „Nov-Mar Mon-Fri 06:00-22:00 = 0.25“.",
+  "group": "GRIDFEE",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#bfa9ebdd3a"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/grid_fees/data_description/grid_fee_rules",
+  "sentence": "One rule per line, for example \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
+  "group": "GRIDFEE",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#e8f69548b5"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/learning_features/sections/model/data_description/internal_gains_learning_enabled",
+  "sentence": "Dette lærer en profil pr. time ud fra forudsigelsesfejl i de mørke timer, løst bundet til den konfigurerede værdi, så det forbliver en finjustering og ikke en omskrivning.",
+  "group": "internal_gains",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#4014a7c590"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/learning_features/sections/model/data_description/internal_gains_learning_enabled",
+  "sentence": "Dies lernt ein Stundenprofil aus Vorhersagefehlern in den dunklen Stunden, sanft an den konfigurierten Wert gebunden, sodass es eine Verfeinerung bleibt und keine Neuschreibung wird.",
+  "group": "internal_gains",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#ddd6d1daa4"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/learning_features/sections/model/data_description/internal_gains_learning_enabled",
+  "sentence": "This learns a per-hour profile from dark-hour prediction errors, gently tethered to the configured value so it stays a refinement, not a rewrite.",
+  "group": "internal_gains",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#55ebb13bf8"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/learning_features/sections/model/data_description/solar_aperture_learning_enabled",
+  "sentence": "Dette sammenligner forudsigelser for solrige timer med det, der faktisk skete, og skalerer solvarmen derefter, mellem en tredjedel og det dobbelte af den konfigurerede værdi.",
+  "group": "aperture_bound_b",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#7375b24fe4"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/learning_features/sections/model/data_description/solar_aperture_learning_enabled",
+  "sentence": "Dies vergleicht Vorhersagen für sonnige Stunden mit dem tatsächlichen Verlauf und skaliert den solaren Wärmeeintrag entsprechend, zwischen einem Drittel und dem Doppelten des konfigurierten Werts.",
+  "group": "aperture_bound_b",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#a15fa75155"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/learning_features/sections/model/data_description/solar_aperture_learning_enabled",
+  "sentence": "This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between a third and double the configured value.",
+  "group": "aperture_bound_b",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#cc8db4299b"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/learning_features/sections/weather/data_description/outage_recovery_enabled",
+  "sentence": "Når dette er slået til, åbner et langt hul i opdateringerne et to timers genopretningsvindue, hvor effektgebyret tages alvorligt fra den første kW, og varmt vand står i kø 45 minutter bag rumopvarmning, medmindre tanken reelt er lav.",
+  "group": "outage_first_kw",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#058e42fc4e"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/learning_features/sections/weather/data_description/outage_recovery_enabled",
+  "sentence": "Ist dies aktiviert, öffnet eine lange Lücke bei den Aktualisierungen ein zweistündiges Wiederanlauffenster, in dem der Leistungspreis vom ersten kW an ernst genommen wird und Warmwasser 45 Minuten hinter der Raumheizung ansteht, außer der Speicher ist wirklich knapp.",
+  "group": "outage_first_kw",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#d1c133c39e"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/learning_features/sections/weather/data_description/outage_recovery_enabled",
+  "sentence": "With this on, a long gap in updates opens a two-hour recovery window where the capacity charge is taken seriously from the first kW and hot water queues 45 minutes behind space heating, unless the tank is genuinely low.",
+  "group": "outage_first_kw",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#7105b82ba3"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/quick_setup/data_description/wood_buffer_tank",
+  "sentence": "Optimeringen planlægger kun med modellen med to tanke, når en føler er tildelt, og en drosslende blandeventil også er sat op under Indstillinger; uden en registrerer dette kun tanken.",
+  "group": "two_tank_conditions",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#ceaa60c98a.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/quick_setup/data_description/wood_buffer_tank",
+  "sentence": "Mit dem Zwei-Speicher-Modell plant der Optimierer erst, sobald ein Fühler zugewiesen und in den Optionen auch ein drosselndes Mischventil eingerichtet ist; ohne eines erfasst dies nur den Speicher.",
+  "group": "two_tank_conditions",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#9b34cd41f1"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/quick_setup/data_description/wood_buffer_tank",
+  "sentence": "The optimizer only plans with the two-tank model once a probe is assigned and a throttling mixing valve is set up too, in Options; without one this only records the tank.",
+  "group": "two_tank_conditions",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#7511e20d8a.1"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/quick_setup/data_description/wood_furnace",
+  "sentence": "Optimeringen planlægger kun omkring ildens varme, når en drosslende blandeventil også er sat op under Indstillinger, og den lader kun pumpen hvile, mens der er fyret, når Registrer en brændekedel eller anden varmekilde er slået til der.",
+  "group": "wood_valve_gate",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#87dbbb8bcd.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/quick_setup/data_description/wood_furnace",
+  "sentence": "Seine Wärme plant der Optimierer erst ein, wenn in den Optionen auch ein drosselndes Mischventil eingerichtet ist, und die Wärmepumpe pausiert er nur, solange das Feuer brennt, wenn dort „Holzkessel oder andere Wärmequelle erkennen“ eingeschaltet ist.",
+  "group": "wood_valve_gate",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#06b9c8c342"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/quick_setup/data_description/wood_furnace",
+  "sentence": "The optimizer only plans around the fire's heat once a throttling mixing valve is set up too, in Options, and it only stands the pump down while the fire is lit once Detect a wood furnace or other heat source is switched on there.",
+  "group": "wood_valve_gate",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#fa220c62c6.1"
+ },
+ {
+  "lang": "da",
+  "kp": "options/step/tuning/sections/weights/data_description/comfort_weight",
+  "sentence": "Omkring 5 lader huset drive frit inden for dit tilladte interval og giver de største besparelser; 10 holder det mærkbart tættere på målet; 20 eller mere opfører sig næsten som en almindelig termostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#466af14440.1"
+ },
+ {
+  "lang": "de",
+  "kp": "options/step/tuning/sections/weights/data_description/comfort_weight",
+  "sentence": "Um 5 lässt das Haus innerhalb deines erlaubten Bereichs frei driften, für die größten Einsparungen; 10 hält es spürbar näher am Zielwert; 20 oder mehr verhält sich fast wie ein gewöhnlicher Thermostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#ad0850c54e"
+ },
+ {
+  "lang": "en",
+  "kp": "options/step/tuning/sections/weights/data_description/comfort_weight",
+  "sentence": "Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 or more behaves almost like an ordinary thermostat.",
+  "group": "comfort_weight_max",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#a524d4afde.1"
+ },
+ {
+  "lang": "da",
+  "kp": "services/simulate_plan/fields/wood_price_sek_m3/description",
+  "sentence": "What-if-pris på brænde i SEK pr. afregnet kubikmeter.",
+  "group": "wood_price_currency",
+  "uid": "custom_components/heatpump_optimizer/translations/da.json#ae3e99beea"
+ },
+ {
+  "lang": "de",
+  "kp": "services/simulate_plan/fields/wood_price_sek_m3/description",
+  "sentence": "Was-wäre-wenn-Brennholzpreis in SEK pro abgerechnetem Kubikmeter.",
+  "group": "wood_price_currency",
+  "uid": "custom_components/heatpump_optimizer/translations/de.json#d873f6abd0"
+ },
+ {
+  "lang": "en",
+  "kp": "services/simulate_plan/fields/wood_price_sek_m3/description",
+  "sentence": "What-if firewood price in SEK per billed cubic metre.",
+  "group": "wood_price_currency",
+  "uid": "custom_components/heatpump_optimizer/translations/en.json#83c297f850"
+ }
+]
