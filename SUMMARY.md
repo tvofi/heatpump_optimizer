@@ -1,0 +1,18 @@
+STATUS: FINAL
+
+# R12 pre-intake verifier, D9, lens 3 of 3 (V3: reach and class)
+
+Baseline 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674, detached worktrees. Input: refs/heads/r12pre/find/D9-k1 (1 finding), -k2 (0), -k3 (5): 6 findings, all examined. Security/privacy findings dropped: 0.
+Every finding's harness, stated perturbation and null control were re-run, with readings quoted per finding in verdicts.jsonl. Threads were pinned (thread_factor 1.000-1.0004). load1 was 0.25-10.6 while three sub-seats ran in parallel, so timing readings (D9-k1-1 CPU, D9-k3-3 CPU ratios) are provisional; counts and bytes are final.
+Real Home Assistant is not installed here. Reach statements are reasoned from the cited code, except two that were executed outside FakeHass: the D9-k3-5 worker reuse (1 worker PID over 30 jobs through the real _ensure_worker/process_worker path) and the D9-k3-2 executor split.
+
+| id | verdict | severity finder -> V3 | class | V3 point |
+|---|---|---|---|---|
+| D9-k1-1 | confirm | medium -> medium | bug | msm/cycle 6 (mean 5.33) vs null 2 reproduced exactly; drop_unpriced moves 6->4 and lowers CPU in 10/10 cells. Reach is real: an unoptioned clamped install gets start_price 0.1 (optimizer.py:3013-3015), and one stop episode keeps priced > 0 indefinitely (decay never zeroes, duty_switch.py:220-235). Magnitude overstated: B1 breached in 7/12 cycles here, not 11/12 (provisional), and grid 2/10 cells, not 7/10. The 12/12 / 246 Pi s arm depends on opt-in price tiles (const.py:1347) plus the weekly fuse advisor (coordinator.py:8736-8743), not every cycle. The d9-solves enumerator misses the _commit_runs/_best_runs L-BFGS-B re-descents (optimizer.py:653, 658), which the msm count also omits |
+| D9-k3-1 | confirm | medium -> medium | bug (gate) | leak:8192 passes 5/5 (10.5-12.0 KB/cycle vs 16384 floor), 32 KiB fails 5/5. Clean max 3673 B over 7 readings, so the floor is 4.5x measured noise, and the 2x8406 B basis cited at cycle_lane.py:82-85 has no harness in the tree. No other gate sees a leak of this size. The finding's own clean range (2133-3124) disagrees with its log (2608-3557). Even with no floor, the 3-difference lane's clean baseline is 11-18x B4 |
+| D9-k3-2 | confirm | low -> low | bug (gate) | census 73404/218223 = 0.336 reproduced exactly; a const.finite_float doubling is bit-identical to clean, and a coordinator doubling reddens 2/5. The executor split shows all counted non-coordinator calls run loop-side (0 non-solve executor jobs), so this holds in real HA |
+| D9-k3-3 | confirm | low -> low | bug (gate) | tariff 8/54 at 2x: median 1.004, 0 fired; dhw 36/54 (re-run): median 1.947, 1 fired; null 0 fired. The stress.py:1975-1994 comment hands the <half case to per-scenario channels that cannot see 2x (budget 3.0x). Tariff-only closures take 17.3% of a winter tariff solve, so the shape is reachable |
+| D9-k3-4 | confirm | low -> low | bug (gate) | perturbation and null reproduce exactly; production warm-seeds every cycle after the first (coordinator.py:6332, 2413-2432, 6360). 'Warm shape is dearer' holds in 19/20 cells, not all |
+| D9-k3-5 | confirm | medium -> medium | bug (gate) | slope delta 2150.8 B/solve (finder 2081.6), probe passes the 2 KiB leak 3/3 and trips on 1 MiB. One long-lived worker runs every solve (measured), and the lane's traced pass replays (5/0 optimize calls). Growth is capped by restarts or respawns; no leak exists today (null late slope 36.6 B/solve) |
+
+Totals: confirm 6, refute 0, void 0, unresolved 0. Severity disputes: none (D9-k3-5 low defensible). Factual corrections the judge should carry: D9-k1-1 magnitude and auxiliary-solve frequency; D9-k3-1 null range; D9-k3-4 19/20.
