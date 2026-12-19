@@ -1,0 +1,240 @@
+{
+ "dimension": "D4",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "inputs": {
+  "find/D4-k1": "cdb0a63fc66d02f6d634ae98ff3dd5f7d6d55c75",
+  "find/D4-k2": "9532696b513dcad1f3b832cafc4b2f98779ea31d",
+  "find/D4-k3": "02d3213eed41efe0b1a6756beb352cb0099a488a",
+  "verify/D4-L1": "7162d25fdae8c1b69bd3557e78bd42ae821c7e89",
+  "verify/D4-L2": "26489c68da590f983feb0d29d3a0616fb65fe489",
+  "verify/D4-L3": "d4ce9b693a5b927b10daef93f819365836a24ffa"
+ },
+ "cross_dimension_checked": {
+  "judge/D15": "062e202db210c65d1bba0212a30936bd0d7f1257",
+  "judge/D16": "0828ec1ea53e9874f32fb4ec7632a68a3335d571",
+  "judge/D5": "593878adcd762e9e141cf08287157cff9f9b6301",
+  "judge/D8": "f13de47bbf38def158ac716b9ab9becfda9c248b"
+ },
+ "counts": {
+  "received": 19,
+  "real": 19,
+  "void": 0,
+  "duplicate": 0,
+  "security_privacy_dropped": 0,
+  "issues": 16
+ },
+ "new_classes": {
+  "N-text-pitch": {
+   "nearest": "P9",
+   "differs": "two text boxes are placed at a pitch below their own line box; no clipping ancestor, token or hit target is involved"
+  },
+  "N-focus-order": {
+   "nearest": "P9",
+   "differs": "keyboard focus order follows markup emission order rather than drawn position; not a clip, token or hit size"
+  },
+  "N-field-grouping": {
+   "nearest": "N-name-sort",
+   "differs": "form fields of one group are split by emission or registry order, not entity display-name sort"
+  },
+  "N-error-no-bound": {
+   "nearest": "N-copy-style",
+   "differs": "an error string omits the accepted value or range the validator holds, rather than breaking a sibling style rule"
+  },
+  "N-editor-no-helper": {
+   "nearest": "N-copy-style",
+   "differs": "explanatory copy is absent from a form surface, rather than inconsistent with siblings"
+  }
+ },
+ "rulings": {
+  "D4-k1-1": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: value-axis pairs 232 in 35 of 100 cells (all p1 238, 6 of them setup-chip pairs) -> VALUE_LABEL_CLEAR_EM 0.8 -> 1.25: 0 value-axis pairs (the 6 setup-chip pairs remain). Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 2 and 3: the drawn glyphs never touch (min ink gap 0.49-0.71 px); this fails P1's text-box measure, not a visible ink collision. Holds under Roboto. Full 5400-cell grid (1284 cells) is the finder's count, not re-run by the judge.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-text-pitch",
+   "issue": "[D4] Value-axis tick labels kept 0.8 em apart; their text boxes overlap"
+  },
+  "D4-k1-2": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: p1=12 in 12 of 36 cells -> Configure baseline yTop+13 -> yTop+11: p1=0. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 2 and 3: wider than stated. Element getBoundingClientRect reads 0.63 px at 768x1024 and, with Roboto (HA's font), the overlap holds at every viewport; the finder's 375-px-only null control depends on its Range-box rounding and the fallback font. Seam rule should include wrapped SETUP_CHIP_LINE page-name lines.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-text-pitch",
+   "issue": "[D4] Setup Configure chip: its two 11 px text lines overlap"
+  },
+  "D4-k1-3": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: outOfOrder=21 in 12 of 12 cells, unreached=0 -> tab arm: outOfOrder=0, unreached=0; tabpipe arm: 9 in 3 cells. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 2: the perturbation's pipes tabindex -1 removes keyboard pipe removal and is not a shippable fix; give each pipe's stop after its source box instead.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-focus-order",
+   "issue": "[D4] Layout editor Tab order follows emission order, not drawn position"
+  },
+  "D4-k2-A1": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: unscaled_money_fields=4, refused_at_huf=4, refused_at_sek_null=0 -> --perturb-scale1: 11/11; --perturb-route-pv: 3/3. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Real HA NumberSelector refuses over-max with 'Value X is too large', naming neither currency nor bound; not stub-only. Limited to the currencies in currency._UNITS_PER_SEK.",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "issue": "[D4] Four money fields skip _money: no currency unit, SEK-sized max refuses HUF"
+  },
+  "D4-k2-A2": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: pairs=14 caught=13 accepted=1; folded_under_saved=0, folded_under_ordered=200 -> --perturb-drop-power-check: accepted=4 caught=10; judge's seam arm (one-line min>=max guard in HeatPumpOptimizerOptionsFlow._metering_errors): accepted=0 caught=14. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Severity narrowed: freq_control.resolve_reading uses a number entity's own min/max attributes, so the inverted options range stops learning only on sensor-only (observe) installs or an entity lacking the attributes (200/200 learned with attributes). The finder's perturbation shows the harness reads production validators; the judge's seam arm shows the count closes when the pair is guarded. Medium kept: learning is silently disabled with nothing shown; the workaround is re-entering the values in order.",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "issue": "[D4] Inverted compressor Hz min/max saves without error; freq map learns nothing"
+  },
+  "D4-k2-A3": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: split_groups=4 -> --perturb-wizard-order: split_groups=0, freq_split_sections stays 1. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 3: the rule over-counts on the DHW page; the split is still what ha-form renders (schema order).",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-field-grouping",
+   "issue": "[D4] Config-flow field order splits related groups (wizard pages, compressor)"
+  },
+  "D4-k2-A4": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: freq_split_sections=1 -> --perturb-freq-rows: 0, split_groups stays 4. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Section title names flow as a second topic, which partly mitigates.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-field-grouping",
+   "issue": "[D4] Config-flow field order splits related groups (wizard pages, compressor)"
+  },
+  "D4-k2-A5": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: number_field_codes_without_range=6 over 1631 submits, missing=0 -> --perturb-reword min_power_above_max: 5. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 1: for night_above_day and day_window_empty, BandViolation.numbers holds the conflicting submitted values rather than an accepted range. Lens 3: these strings do name their field, so F3's fail clause is not met; they fail its pass clause (no accepted value). --perturb-reword raises IndexError without a code argument.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-error-no-bound",
+   "issue": "[D4] Range and conflict errors on number fields name no accepted value"
+  },
+  "D4-k2-A6": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: shortest_path_pages=4, required_free_no_default=1 -> --perturb-entity-default: 0. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). HA has no conditional-required marker; the page description says the token is Tibber-only. Lens 2: with price_source=entity, price_entity is likewise vol.Optional and refused blank, so the perturbation moves the problem rather than removing it; a fix covers both.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "P2",
+   "issue": "[D4] tibber_token is vol.Optional but refused blank on the shortest setup path"
+  },
+  "D4-k2-B1": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: range_cells_no_bound=28 of 28; null_control_no_bound=0 of 7 -> not re-run by the judge (one-line translation edit); all three lenses read 28 -> 27. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 2: assistant_flow.py:398 also returns stored_value_out_of_range, whose text ('range was widened') does not fit that context. Lens 3: the scenario_invalid_number half is reached only by NaN, which NumberSelector bounds pre-empt for finite input; stored_value_out_of_range is the reachable half. The perturbation adds a placeholder the flow never supplies.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-error-no-bound",
+   "issue": "[D4] Range and conflict errors on number fields name no accepted value"
+  },
+  "D4-k2-B2": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: help_anchor_loss=5 of 2680; null_control_en_loss=0 -> not re-run by the judge; all three lenses read 5 -> 4. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). ",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-copy-style",
+   "issue": "[D4] Five translations drop room_source_a_factor's reference values"
+  },
+  "D4-k2-C1": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: wrong_entity_silent=3 (space 3, dhw 3, solar 1 series lost); default_series_with_data=9 -> plan_kind check at card.js:9731: wrong_entity_silent=0, default 9. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 2: the 23 attrRaw call sites also read resolveEntity('space'), so a wrong space_entity loses those attributes too. Reached by actively picking a wrong sensor in the editor picker; a nonexistent id is rescued by plan_kind discovery.",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "issue": "[D4] Card: a wrong configured plan-sensor id drops that kind's series silently"
+  },
+  "D4-k2-C2": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: malformed_accepted=3, malformed_rejected_named=13 -> currency type throw before card.js:18959: malformed_accepted=0. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Reach narrow: YAML only (the editor emits a string), and real plan sensors always publish currency (sensor.py _PlanSensorBase), which the card reads first; the garbage renders only when the plan sensor lacks it (lens 2: 0 of 3 with real-shaped plan states).",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "P1",
+   "issue": "[D4] Card setConfig accepts a non-string currency and renders it raw"
+  },
+  "D4-k2-C3": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: editor_fields_term_no_helper=13 of 23 fields; editor_label_raw_keys=0 -> computeHelper for hours at card.js:20239: 12. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lens 3: the TERM regex over-includes plain labels; a strict acronym/physics regex gives 4 of 23. HA's ha-form supports computeHelper, so the effect is real in the frontend.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-editor-no-helper",
+   "issue": "[D4] Card editor sets no helper text on any field"
+  },
+  "D4-k2-C4": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: integration_entity_selectors_unfiltered=4 -> integration filter after charge_ev_from_grid_headroom.yaml:23: 3. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). The integration filter would also exclude a user's own template wrapper sensor; the picker stays searchable.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "P2",
+   "issue": "[D4] Four blueprint entity selectors lack the integration filter"
+  },
+  "D4-k3-1": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: series_split=4, lane_marks_below_3=2 of 6 -> lanes.patch: series_split=0, lane_marks_below_3=0. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Lanes are on by default (what_if true); literals ignore the theme.",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P9",
+   "issue": "[D4] Slot-editor lanes paint literal colours: series split, lanes under 3:1"
+  },
+  "D4-k3-2": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: chip_active_below_4_5=4 of 4, min ratio 2.63 -> scen.patch: 0 of 4, min ratio 6.54. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Chip appears only with scenario savings on (off by default); 2.63:1 is for HA's default --primary-color and is theme-dependent. The banner rgba literal half is unmeasured. The patch's crit fill demonstrates the metric moves; it is not a prescribed colour.",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P9",
+   "issue": "[D4] Savings scenario active chip: white on --primary-color reads 2.63:1"
+  },
+  "D4-k3-3": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: offscale_font_selectors=7 of 856 text runs -> type.patch: 0. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Narrowed: div.empty (tile) inherits the host size and is on-scale under HA's 14 px body, so drop it (6 seams remain); lens 3 adds that receipt-total is em-scaled and follows the scale, but 2em has no step in the scale.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "P9",
+   "issue": "[D4] Card text off the type tokens: literal 12px sizes, assistant buttons' font"
+  },
+  "D4-k3-4": {
+   "ruling": "real",
+   "verdict": "verified",
+   "reason": "Judge re-ran the harness and perturbation at baseline: font_family_off_selectors=3 -> asst.patch: 0. Votes L1/L2/L3 confirm/confirm/confirm; metric definitions comparable (lenses reran the finder's harness; independent metrics in L2 agree). Present in 8 grid states, not 6 as the claim's prose says.",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "P9",
+   "issue": "[D4] Card text off the type tokens: literal 12px sizes, assistant buttons' font"
+  }
+ }
+}
