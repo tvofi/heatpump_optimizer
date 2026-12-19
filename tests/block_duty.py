@@ -898,6 +898,29 @@ def main() -> int:
         "a DHW block turns both into space",
         lambda: arb._without_block(dhw_only_block, "both", NOW) == "space",
     )
+    # #4458: the step's duty stays idle for the ledger, but the pass serves the
+    # unblocked duty's row, so the mode the block's own duty left is gated off.
+    tuya = FakeHass()
+    tuya.states.set("select.hp_mode", FakeState("Heating", attributes={
+        "options": ["Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling", "Off"]}))
+    tuya_snap = replace(warm, hass=tuya, config={"heat_pump_mode_entity": "select.hp_mode"})
+    space_blocked, dhw_blocked, both_off_pre = _Coord(tuya_snap), _Coord(tuya_snap), _Coord(tuya_snap)
+    boost_mod.held_for(space_blocked).set("space", True, NOW, block=True)
+    boost_mod.held_for(dhw_blocked).set("dhw", True, NOW, block=True)
+    for channel in ("space", "dhw"):
+        boost_mod.held_for(both_off_pre).set(channel, True, NOW, block=True)
+    check(
+        "a space-blocked space step serves the DHW-only row; a DHW-blocked hot-water step serves Heating",
+        lambda: arb._served(space_blocked, tuya_snap, arb._without_block(space_blocked, "space", NOW), NOW) == "dhw"
+        and arb._mode_for(tuya_snap, arb._served(space_blocked, tuya_snap, "idle", NOW)) == "DHW"
+        and arb._served(dhw_blocked, tuya_snap, arb._without_block(dhw_blocked, "dhw", NOW), NOW) == "space"
+        and arb._mode_for(tuya_snap, arb._served(dhw_blocked, tuya_snap, "idle", NOW)) == "heat",
+    )
+    check(
+        "null control: no block and a full block both leave an idle pass idle",
+        lambda: arb._served(_Coord(tuya_snap), tuya_snap, "idle", NOW) == "idle"
+        and arb._served(both_off_pre, tuya_snap, "idle", NOW) == "idle",
+    )
     equal = _snap(
         state=SimpleNamespace(outdoor_temperature=-11.0, room_temperature=21.0),
         plan=SimpleNamespace(timestamps=[NOW], optimal_setpoints=[21.0]),

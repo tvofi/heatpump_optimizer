@@ -47,8 +47,9 @@ to the other duty (tvofi, 2026-09-27); a learned stop reorders or merges the
 legs by ``duty_legs.leg_rule``, the rule the planner prices, and so do the
 minimum mode legs, which ``duty_switch.served_leg`` also holds at execution.
 A block drops its duty out of :func:`_planned_duty` and again out of
-whatever :func:`_share` and the hot-water lease return, so a blocked
-duty is served as idle and a lease expiry cannot hand it back. The
+whatever :func:`_share` and the hot-water lease return, so a lease expiry
+cannot hand it back; a pass left with no duty under a one-duty block serves
+the other duty's row, whose gate holds the blocked one off (:func:`_gated`). The
 arbitration never writes the power switch; :func:`switch_supply` below is
 that switch's one writer, shared by the cycle's plan write, the step tick
 (:func:`supply_tick`) and the early cut-off (``early_cutoff.py``), so the
@@ -1933,8 +1934,24 @@ def _step_duty(coord: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
     """The duty this pass serves: a both step's share, its block dropped again; a frost
     hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
-    return "space" if state_for(coord).frost_holding else _without_block(
-        coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now)
+    if state_for(coord).frost_holding:
+        return "space"
+    return _gated(coord, _without_block(coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now), now)
+
+
+def _gated(coord: Any, served: str | None, now: datetime) -> str | None:
+    """An idle pass under a one-duty block serves the other duty's row (#4458).
+
+    The idle row writes no mode because the mode left served a duty the plan
+    has just satisfied. A block has satisfied nothing: the mode left may serve
+    the blocked duty with the supply still on (``boost._zero_blocked``), so the
+    pass serves the unblocked duty's row, whose mode or set-point gate holds
+    the blocked one off. The step's duty stays idle for the ledger and lease."""
+    held = boost.held_for(coord)
+    space_off = held.block_in_force(boost.CHANNEL_SPACE, now)
+    if served != "idle" or space_off == held.block_in_force(boost.CHANNEL_DHW, now):
+        return served
+    return "dhw" if space_off else "space"
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:
