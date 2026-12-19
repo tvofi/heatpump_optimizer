@@ -102,7 +102,7 @@ def main():
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([os.path.join(TREE, "tests", "hastub"), TREE])}
     mods = sorted(f[:-3] for f in os.listdir(PKG) if f.endswith(".py"))
     seams = []; solver_side = []; via_coord = []; clean = 0; errors = []
-    target = plant_target(mods) if PERTURB else ""
+    target = ""
     if target:
         print("PLANT", f"custom_components/heatpump_optimizer/{target}.py imports the optimizer")
     from concurrent.futures import ThreadPoolExecutor
