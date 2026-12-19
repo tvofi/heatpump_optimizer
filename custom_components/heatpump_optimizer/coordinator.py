@@ -9066,8 +9066,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         state, model = ctx._current_state, self._thermal_model
         outdoor, hum = float(state.outdoor_temperature), model.params.ambient_humidity
         bucket = int(np.floor(outdoor / 3.0))
-        thermal_kw *= model.compute_cop(bucket * 3.0, humidity=hum) / max(
-            model.compute_cop(outdoor, humidity=hum, flow_temp=state.buffer_tank_temperature), 1e-6)
+        thermal_kw *= model.compute_cop(bucket * 3.0, humidity=hum) / model.compute_cop(  # both floored at 1.0
+            outdoor, humidity=hum, flow_temp=state.buffer_tank_temperature)
         entry = self._capacity_envelope.setdefault(bucket, [thermal_kw, 0])
         entry[0] = max(thermal_kw, float(entry[0]) * (CAPACITY_FORGET if nameplate else 1.0))
         entry[1] = int(entry[1]) + int(nameplate)
