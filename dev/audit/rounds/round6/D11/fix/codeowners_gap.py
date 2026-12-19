@@ -48,6 +48,19 @@ THE SURFACE (derived, never carried -- the run prints each group's size):
      `.claude/settings.json`; `always-fails.sh` is a deliberate unwired
      control -- the whole directory is the surface)
   D  `.claude/settings.json`, the wiring that gives a session its hooks
+  G  the policy corpus (#4595): `policy_lint.mjs`'s `policyFiles()`, each at
+     its current path through `tests/layout.py`'s `locate`. CLAUDE.md calls
+     every file it names policy and makes the owner's approving review, which
+     this ruleset's code-owner rule requires, the approval of a change to one;
+     a policy file no owner pattern holds is approved by nobody.
+  H  the budget graders `tests/run.sh` executes (#4595): a tracked script that
+     a non-comment line of `tests/run.sh` names by path and whose code -- not
+     its comments or docstrings -- quotes the basename of a tracked
+     `*_budgets.json`. The `tests / fast` job runs the pull request's copy of
+     each, so no restore can pin one, and a grader that stops counting what its
+     cap file caps loosens the cap with no edit `budget-raise-gate` reads. A
+     name is not proof of a comparison, so H over-approximates, like F.
+  G and H are never pinned: a file in either is covered only by an owner.
 
 THE METRIC. Count of surface files COVERED: matched by a CODEOWNERS pattern
 that carries an owner, last-match-wins (GitHub's rule; a later ownerless line
@@ -132,6 +145,7 @@ def repo_root(start):
             return cand
     raise RuntimeError(f"no repository root above {start}")
 
+import json
 import os
 import re
 import subprocess
@@ -145,6 +159,12 @@ CODEOWNERS = ".github/CODEOWNERS"
 WF_DIR = ".github/workflows"
 HOOKS_DIR = ".claude/hooks"
 SETTINGS = ".claude/settings.json"
+RUN_SH = "tests/run.sh"
+BUDGET_SUFFIX = "_budgets.json"
+# A script tests/run.sh names by path on a line that is not a comment (H).
+RUN_SH_EXEC = re.compile(r"(?<![\w./-])((?:tests|tools|dev)/[A-Za-z0-9_./-]+\.(?:py|mjs|sh))\b")
+POLICY_FILES_JS = ("import('./tools/policy/policy_lint.mjs')"
+                   ".then(m => console.log(JSON.stringify(m.policyFiles())))")
 
 # A script the workflows execute: invoked with an interpreter on a line that
 # is not a comment.
@@ -222,6 +242,42 @@ def tracked() -> set[str]:
     return set(out)
 
 
+def policy_corpus(have: set[str]) -> list[str]:
+    """Group G: `policy_lint.mjs`'s policy corpus at current paths. The corpus
+    has one owner, that module; this reads it rather than keeping a second
+    list. An unreadable corpus is an empty one, which `--check` refuses."""
+    try:
+        out = subprocess.run(["node", "-e", POLICY_FILES_JS], cwd=ROOT,
+                             capture_output=True, text=True, timeout=120)
+        names = json.loads(out.stdout.strip().splitlines()[-1])
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return []
+    return sorted({p for n in names if (p := locate(n)) in have})
+
+
+def budget_graders(have: set[str], run_text: str | None = None) -> list[str]:
+    """Group H: scripts `tests/run.sh` names whose code quotes a tracked
+    `*_budgets.json` basename."""
+    if run_text is None:
+        run_text = (ROOT / RUN_SH).read_text() if RUN_SH in have else ""
+    caps = {f.rsplit("/", 1)[-1] for f in have if f.endswith(BUDGET_SUFFIX)}
+    runs = {m.group(1) for ln in run_text.splitlines() if not ln.lstrip().startswith("#")
+            for m in RUN_SH_EXEC.finditer(ln)}
+    return sorted(f for f in runs & have if quotes_cap(
+        (ROOT / f).read_text(errors="replace"), caps))
+
+
+def quotes_cap(text: str, caps: set[str]) -> bool:
+    """Whether a code line -- docstrings, block and line comments blanked --
+    holds a string literal naming one of `caps`."""
+    for ln in BLOCKS.sub("", text).splitlines():
+        if ln.lstrip().startswith(("#", "//", "*")):
+            continue
+        if any(c in q for q in QUOTED.findall(ln) for c in caps):
+            return True
+    return False
+
+
 def surface() -> dict[str, list[str]]:
     """The enforcement surface, grouped by how it is derived."""
     have = tracked()
@@ -259,7 +315,8 @@ def surface() -> dict[str, list[str]]:
     hooks = sorted(f for f in have if f.startswith(HOOKS_DIR + "/"))
     settings = [f for f in sorted(have) if f == SETTINGS]
     return {"workflows": workflows, "execs": sorted(execs), "imports": sorted(imported),
-            "evaluated": sorted(evaluated), "hooks": hooks, "settings": settings}
+            "evaluated": sorted(evaluated), "hooks": hooks, "settings": settings,
+            "policy": policy_corpus(have), "graders": budget_graders(have)}
 
 
 # A restore names its pathspecs after `git checkout "$PINNED" --`, or, listed
@@ -803,7 +860,8 @@ def covered(files: list[str], rules: list[tuple[str, list[str]]]) -> list[str]:
 def run(arm: str) -> int:
     s = surface()
     files = sorted(set(s["workflows"] + s["execs"] + s["imports"] + s["evaluated"]
-                       + s["hooks"] + s["settings"]))
+                       + s["hooks"] + s["settings"] + s["policy"] + s["graders"]))
+    owner_only = set(s["policy"]) | set(s["graders"])
     rules = patterns()
     ex = executions(tracked())
 
@@ -817,14 +875,15 @@ def run(arm: str) -> int:
         ex = [(w, j, f, False, iso) for (w, j, f, _, iso) in ex]
 
     owned = covered(files, rules)
-    pins = [f for f in pinned(files, ex, s) if f not in owned]
+    pins = [f for f in pinned(files, ex, s) if f not in owned and f not in owner_only]
     cov = sorted(set(owned) | set(pins))
     unrun = {f for f in pins if not any(e[2] == f for e in ex)}
 
     print(f"# arm {arm}: {len(rules)} pattern(s), {len(cov)} covered ({len(pins)} of them pinned, not owned)")
     print(f"# surface: {len(s['workflows'])} workflow(s), {len(s['execs'])} exec'd script(s), "
           f"{len(s['imports'])} imported by them, {len(s['evaluated'])} run by path, "
-          f"{len(s['hooks'])} hook(s), {len(s['settings'])} settings file = {len(files)}")
+          f"{len(s['hooks'])} hook(s), {len(s['settings'])} settings file, "
+          f"{len(s['policy'])} policy file(s), {len(s['graders'])} budget grader(s) = {len(files)}")
     for path in files:
         tag = ("COVERED" if path in owned else "NO-PR-JOB" if path in unrun
                else "PINNED" if path in pins else "UNCOVERED")
@@ -834,6 +893,10 @@ def run(arm: str) -> int:
     print(f"RESULT pinned_by_base_restore={len(pins)} count")
     print(f"RESULT of_which_no_pr_job_runs={len(unrun)} count")
     print(f"RESULT uncovered_files={len(files) - len(cov)} count")
+    if not s["policy"] or not s["graders"]:
+        print("# a must-own group derived empty: " + ", ".join(
+            g for g in ("policy", "graders") if not s[g]))
+        return -1
     return len(files) - len(cov) if files else -1
 
 
@@ -1087,6 +1150,36 @@ def self_test() -> int:
         ok = got == want
         bad += not ok
         print(f"  {'ok  ' if ok else 'FAIL'} REACH {name}: {got}")
+    # Group H's two predicates on synthetic input (#4595): a quoted cap name in
+    # code is a read; the same name in a comment, a docstring or bare is not.
+    caps = {"structure_budgets.json"}
+    for name, text, want in (
+            ("a cap path in a code string is a read", 'B = ROOT / "tests/structure_budgets.json"\n', True),
+            ("a cap name in a comment is not (null)", '# reads structure_budgets.json\nx = 1\n', False),
+            ("a cap name in a docstring is not (null)", '"""structure_budgets.json"""\nx = 1\n', False),
+            ("another file's name is not (null)", 'B = "tests/closures.json"\n', False)):
+        got = quotes_cap(text, caps)
+        ok = got == want
+        bad += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'} GRADER {name}: {got}")
+    for name, run_text, want in (
+            ("a script run.sh runs that quotes a cap is a grader",
+             'run "$PYTHON" tests/structure.py\n', ["tests/structure.py"]),
+            ("a commented-out run is not (null)", '# run "$PYTHON" tests/structure.py\n', [])):
+        got = budget_graders(have, run_text)
+        ok = got == want
+        bad += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'} GRADER {name}: {got}")
+    # Last-match-wins un-owns a policy file the way #4595 found COMMON.md.
+    pol = "dev/governance/roles/COMMON.md"
+    for name, rules, want in (
+            ("an owned directory owns its file", [("/dev/governance/roles/", ["@tvofi"])], [pol]),
+            ("a later ownerless line un-owns it (the #4595 shape)",
+             [("/dev/governance/roles/", ["@tvofi"]), ("/" + pol, [])], [])):
+        got = covered([pol], rules)
+        ok = got == want
+        bad += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'} OWNER {name}: {got}")
     print(f"SELF-TEST: {len(PROBES)} probe(s), {len(NULLS)} null(s), {bad} wrong")
     return 1 if bad else 0
 
@@ -1102,9 +1195,9 @@ def main() -> int:
                   f"({', '.join(bad)}); it runs the pull request's own copies, so it cannot grade")
             return 1
         if gap:
-            print("REFUSED: " + ("the surface is empty -- nothing was derived" if gap < 0 else
-                  f"{gap} file(s) a workflow executes or loads carry no CODEOWNERS owner; "
-                  "own each above, or restore it from the base before every PR-reachable job runs it, "
+            print("REFUSED: " + ("the surface, the policy corpus or the grader set derived empty -- nothing to check" if gap < 0 else
+                  f"{gap} file(s) a workflow executes or loads, a policy file or a budget grader carry no CODEOWNERS owner; "
+                  "own each above, or (a workflow-run file only) restore it from the base before every PR-reachable job runs it, "
                   "or the pull request can change the check it is graded by (#1515)"))
             return 1
         return 0
