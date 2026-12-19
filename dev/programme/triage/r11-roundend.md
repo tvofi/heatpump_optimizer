@@ -1,7 +1,8 @@
 # Proposal triage, round 11, round end, first pass (P801 to P816)
 
 The once-a-round triage (`dev/governance/roles/proposal-triage.md`). ACCEPTs are built at round 12's
-start; a final delta pass at round end rules only proposals added after this pass's inputs.
+start; the delta pass (P817 to P834) and the final delta pass (P835 to P848) rule only proposals added
+after the inputs before them.
 
 Sources:
 - The 61 proposal files and the round-end list at 9c8b3a9c33 (`dispatch/r11-roundend-proposals`):
@@ -153,6 +154,9 @@ Binding: the classes widen to any `Co-authored-by:` trailer naming a tool accoun
 session link, with both readers held to one answer by `agreement.mjs`; control: a human
 co-author trailer with a numbered noreply address stays accepted.
 
+Finder gate: `gates_finders` false (owner ruling 2026-12-19 ~14:45Z, chat): round 12's finders do
+not wait for this group; ROSTER-EDITS sets it when the group is appended.
+
 ## P806: openers and updaters run the prepr the owner ruled
 
 Verdict: ACCEPT, under the owner's ruling (restated 2026-12-05) that prepr runs scoped only; as
@@ -182,6 +186,9 @@ Control: an opener with no variables set runs exactly what `PREPR_SKIP_CODE=1
 PREPR_SKIP_CLOSURES=1` runs today. The check_scopes arm is shown red on #3897's head f532e6f0e8 and
 green on 6ec1a7e485.
 
+Finder gate: `gates_finders` false (owner ruling 2026-12-19 ~14:45Z, chat): round 12's finders do
+not wait for this group; ROSTER-EDITS sets it when the group is appended.
+
 ## P807: a stress row is judged on the scoped gate that touches it, and no record sits in the noise
 
 Verdict: ACCEPT, as the round-12 group R12-CI-STRESS-SCOPE, size S. A red on main skips the
@@ -203,6 +210,9 @@ One S group, one non-production merge. Capped files: `git grep -l -F tests/stres
 
 Binding: (a) as stated; (b) refuses a memory record under 1.0 MiB; control: a planted 0.2 MiB row
 is refused, the current rows pass.
+
+Finder gate: `gates_finders` false (owner ruling 2026-12-19 ~14:45Z, chat): round 12's finders do
+not wait for this group; ROSTER-EDITS sets it when the group is appended.
 
 ## P808: a pull-request-local ratchet row is judged by the pull request's own delta
 
@@ -229,6 +239,9 @@ update_pr.sh, cloud_relay.sh, bus.sh, merge_train.py) is named in a `*_budgets.j
 Binding: for a row absent from the merge base, pass iff measure(HEAD) - measure(merge base) is
 within the allowed delta. Control: #3735's run pair reads red under the absolute rule and green
 under the delta; a planted growth in the pull request's own code stays red.
+
+Finder gate: `gates_finders` false (owner ruling 2026-12-19 ~14:45Z, chat): round 12's finders do
+not wait for this group; ROSTER-EDITS sets it when the group is appended.
 
 ## P809: owed lines for a revised design, a non-required red and an unowned pull request
 
@@ -261,6 +274,9 @@ when no `dispatch/designer-<topic>` is newer than a revise verdict; the postmerg
 non-required red OWNED, INHERITED or OWED and never greens by skipping; an open pull request with
 no live holder is a board line. Each arm has a self-test row and an unreadable arm.
 
+Finder gate: `gates_finders` false (owner ruling 2026-12-19 ~14:45Z, chat): round 12's finders do
+not wait for this group; ROSTER-EDITS sets it when the group is appended.
+
 ## P810: pre-review readiness and the cloud CI flow, one design
 
 Verdict: ACCEPT, as the round-12 design group R12-DESIGN-REVIEW-READINESS (`designer.md`), size L,
@@ -292,6 +308,9 @@ Binding: the design states one readiness verdict read by the review gate and the
 sources it accepts (GitHub checks, a ciproxy result at the exact head) and the bot commits a
 result survives. P-R11-CIPROXY-SELFTEST-DRIVER's interim rule stays: only the gate leg of a
 ciproxy result is read.
+
+Finder gate: `gates_finders` false (owner ruling 2026-12-19 ~14:45Z, chat): round 12's finders do
+not wait for this group; ROSTER-EDITS sets it when the group is appended.
 
 ## P811: the update path's author check
 
@@ -423,8 +442,9 @@ Instances:
 - P-R11-74 was ordered for immediate build by the owner on 2026-11-18 as `fix/r11-base-fresh`;
   `git ls-files | grep -i base_fresh` and `git log origin/main -i --grep=base-fresh` print nothing
   at 88962284d8. Null control: `git ls-files | grep -i loop_ledger` prints its two files.
-- Class-open: 5 of 7 review blocks (71%) against a 30% bar at 2026-12-18T06:12Z, after the
-  countermeasure merged as #4255 on 2026-12-13; earlier 6 of 19 (32%, P-R11-20).
+- Class-open: 5 of 7 review blocks (71%) against a 30% bar at 2026-12-18T06:12Z, after #4255
+  merged its analysis on 2026-12-13 (its countermeasures stayed proposals: the final delta pass's
+  correction, P841, P842); earlier 6 of 19 (32%, P-R11-20).
 
 Cost: nothing here.
 
@@ -786,11 +806,355 @@ Cost: inside P810's.
 Binding: the design's one readiness verdict says which source wins when a required GitHub check and
 a ciproxy result at the same head disagree.
 
+## Final delta pass (2026-12-19)
+
+Inputs, each filed after the delta pass's read at 2026-12-18T12:13Z:
+- `r11/proposals-roundend.txt` (orchestrator, out of tree): P-CIPROXY-MUTATION and
+  P-CIPROXY-STAMP-BASE, both 2026-12-19. Its third line, P-R11-CARRY24-TRAIN-BENCH (07:34Z), is P813's.
+- `r11/proposals/P-R11-CLASS-OPEN-RECUR.md`, the addendum of 2026-12-18 by the class-open root-cause
+  seat (`r11/rca/class-open-20261218.md`).
+- The six records of the friction RCA, `dev/audit/rca/R11-FRICTION-*.md` at 5610ca0c97
+  (`fix/r11-friction-rca-1219`, #4357, open), whose section 6 files five P-R11-FRICTION-* proposals
+  and carries P-R11-DISPATCH-UNIT-REDS and the three D12 proposals of `R11-RCA-CLASS-OPEN-AXIS-D12.md`
+  to this triage. Roster `handoff/audit-r11-roster` at 974f8079f7 holds both as carries of
+  R11-ROUNDEND-PROPOSAL-TRIAGE (body items 01f9fbfa and 5647209b).
+- `seat-ledger.md` (out of tree), `grep -n -E 'WORKAROUND|PROPOSAL-NOTE|round-end proposal'` over
+  lines dated 2026-12-18 and 2026-12-19, each cited by its line number below. Two of them
+  (70367, 71679) predate 12:13Z and were not ruled by the delta pass; they are ruled here.
+- Merged pull requests since 12:13Z (`gh pr list --state merged --search "merged:>=2026-12-18T12:13:00Z"`,
+  13 pull requests, #4301 to #4354): no body names a proposal id.
+- `r11/proposals-inbox.txt`, `r11/proposals-pending.txt`, `r11/R11-PROPOSALS.md` and `r11/PROPOSAL-*.md`
+  are unchanged since 2026-12-11 (`ls -lT`); the first pass read them.
+
+Every "on main" line below is a `git grep`, `git ls-files` or `git log` at origin/main 20d2f3a9e5,
+read 2026-12-19T15:00Z.
+
+State of the bars at 20d2f3a9e5:
+- `python3 tools/audit/machinery_ratchet.py --measure`: nonproduction_merges 404, target 406,
+  merges_past_anchor 321. Two under target, so a new non-production merge still spends the headroom;
+  every ACCEPT below is an item of a round-12 group P805 to P810 already priced, or an out-of-tree
+  template change with no merge.
+- Kill criterion: `python3 tools/audit/seat/loop_ledger.py` prints `k none (no countermeasure)` and
+  hotfix share 5 of 64 for W50 and 0 of 17 for W51 (its last two weeks). Neither arm is met.
+- Card L5, `git log --first-parent --since=2026-11-15 --format=%h origin/main -- <file> | wc -l`:
+  prepr.sh 19, bus.sh 10, mutation_table.py 7, stress.py 6, review_packet.py 5; under four:
+  review_strength.py 3, mutant_run.py 3, review_carry.py 1, `dev/governance/rules/ci-autofix.md` 1.
+- The friction RCA's records are root-cause countermeasures; card P2 lets a root-cause countermeasure
+  skip the 10% and 20% machinery bars, so each entry below states its share of its family's measured
+  cost and is ruled on whether its benefit clearly outweighs its cost.
+
+Correction to P816 (from the 2026-12-18 addendum, checked): #4255 (bc53152a0b) adds
+`dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md`, its four analysis scripts, a `bugclasses.json` entry and
+its delivery row, and no file under `tools/` or `dev/governance/` (`git show --stat bc53152a0b`). It
+landed the analysis; its three countermeasures stayed proposals, ruled here at P841 and P842.
+
+## P835: the review returns early when an owed unit concludes red
+
+Verdict: ACCEPT, as a design input of R12-DESIGN-REVIEW-READINESS (P810); no new group or merge.
+
+Source: P-R11-FRICTION-REVIEW-EARLY-RED (`R11-FRICTION-RED-AT-REVIEW.md` sections 5 and 6, CM-1).
+
+Instances:
+- The red-at-review family: 114 blocked verdicts over the round (`red_timing.py`, `ITEMS 114`), 2.11 a
+  release cycle, at a 51.0-min median reviewer turn: 108 min a cycle.
+- 65 of the 114 were in flight when the owed unit concluded red (`red-timing.txt`); returning at the
+  red's conclusion saves 51.0 - 22.8 min each, 34 min a cycle: 31% of the family's cost.
+
+Cost: about 10 check-run reads a review, 287 a cycle at 28.7 dispatches; one read measured 1.08 s and
+8.1 s on two hosts. The API side is unmeasured at load, so the record makes a shadow run of 20
+dispatches its first step.
+
+Binding: P810's readiness design states the reviewer's early return: on an owed unit's red
+conclusion it posts the taught mechanical `ci-red` block naming the unit and stops. Its shadow log is
+read before it posts; it fires on an in-flight red head from `red-timing.txt` and stays silent on a
+head that goes green. It never changes the merge decision.
+
+## P836: the dispatch read judges the gating set
+
+Verdict: ACCEPT, as a design input of R12-DESIGN-REVIEW-READINESS (P810); no new group or merge.
+
+Source: P-R11-DISPATCH-UNIT-REDS (`dev/audit/rca/r11-tests-red-at-review.md`, on main; CM-2 of
+`R11-FRICTION-RED-AT-REVIEW.md`).
+
+Instances: 18 of the round's red-at-review blocks went to a head whose owed unit was already red at
+dispatch (`R11-FRICTION-RED-AT-REVIEW.md` section 5), 0.33 a cycle x 51.0 min = 17 min a cycle, 16% of
+the family's 108. The prototype is the overlay `unit_reds.py` (out of tree, `r11/proto/P-R11-DISPATCH-UNIT-REDS/`).
+
+Cost: 1.08 s a dispatch, 31 s a cycle (the RCA's measure). `bus.sh` has 10 changes this round, so the
+read lands in P810's redesign, never as a patch.
+
+Binding: the readiness verdict reads `gating_names(required)` at the head before a dispatch; rc 1 sends
+the head back to its fixer with the named unit. Control: a head whose only red is a non-required unit
+dispatches.
+
+## P837: record the carry's answer at every reviewer dispatch, shadow only
+
+Verdict: ACCEPT, as a design input of R12-DESIGN-REVIEW-READINESS (P810); no new group or merge.
+
+Source: P-R11-FRICTION-CARRY-SHADOW (`R11-FRICTION-HEAD-MOVED.md` sections 5 and 6).
+
+Instances: 147 re-verifications of a moved head over the round (`stats-A.txt`), 2.72 a cycle, 139 min a
+cycle at 51.0 min a turn. 78 of the 107 main-only moves returned `merge`; if all would have carried,
+74 min a cycle (53%) is the upper bound the shadow measures.
+
+Cost: 147 replays of `review_carry.py --verdict-only` took 77 s at 6 in parallel, about 3 s each, 86 s a
+cycle; no routing change.
+
+Binding: the design appends `review_carry.py`'s answer to the dispatch ledger at each reviewer dispatch.
+After a week of shadow rows, round 12's round-end triage rules whether a CARRY answer routes the head
+to the mechanical turn. The file-disjointness carry stays refused (it would pass 6 heads the review
+blocked, 4 of them red).
+
+## P838: verdict classes read one taught vocabulary
+
+Verdict: ACCEPT, as a design input of R12-DESIGN-REVIEW-READINESS (P810); no new group or merge.
+
+Source: P-R11-FRICTION-VERDICT-VOCAB (`R11-FRICTION-UNTAUGHT.md` sections 5 and 6).
+
+Instances: the untaught family reads 37 PRs / 46 entries in window A and 3 / 5 in window B; 58 entries
+are red spellings with a taught sibling `ci-red`, 17 conflict spellings with `conflict`. 27 dispatches
+needed a re-cut or a `--past-three` decision, about 5 min each (estimated), 2.5 min a cycle as a lower
+bound; the fold removes all 27, the whole measured cost.
+
+Cost: one alias literal beside `VERDICT_CLASSES`, read by `parseVerdict`, `mechanical_block` and
+`review_strength.py`; about 0 s a parse. `bus.sh` (10 changes) is past its third change; the literal
+lands with P810's verdict reader.
+
+Binding: `introduced-red` is taught; the red spellings fold to `ci-red`, the conflict spellings to
+`conflict`; every writer of a class word, `review_packet.py`'s prefixes included, writes a taught or
+aliased word, with a self-test that scans them. Demonstration: `mechanical_block` on #3907's
+2026-11-29 block reads rc 1 today and rc 0 under the change. Control: `class-open` still refuses at round
+3 or later.
+
+## P839: a mutation-proof rule for a 1:1-modified line
+
+Verdict: ACCEPT, as an item of R12-INSTR-PREPR-SIMPLIFY (P806); no new group or merge.
+
+Source: P-R11-FRICTION-MUTATION-RULE-C (`R11-FRICTION-MUTATION.md` sections 5 and 6).
+
+Instances: 82 `mutation-vacuous` blocks over the round, 1.52 a cycle, 78 min a cycle; the per-verdict
+rate did not move after rules A and B landed (12.6 to 12.2 per 100 `merge` verdicts). Rule C reaches 5
+blocks in the 16.5 days since, 7.5 min a cycle: 9.6% of the family's cost, which clears the bar only by
+card P2's root-cause skip.
+
+Cost: about 1.6 s a run (rules A and B's measure, same inputs), 42 s a cycle. `unpinned_line` is in
+`tools/pr/prepr.sh` (line 686), 19 changes this round: the rule joins the simplified step 7d, not a
+patch.
+
+Binding: a body that names no result for a 1:1-modified line LINE_REVERT draws prints the line,
+advisory. It fires on #4159 at the head its 2026-12-10 block names (`coordinator.py:4661`, `:8995`) and
+is silent at the repaired head; null control, silence on the last 20 merged PRs with a mutation proof.
+
+## P840: the pin-killed handoff clause
+
+Verdict: ACCEPT, as a policy item of R12-INSTR-PREPR-SIMPLIFY (P806), which removes local runs the
+CI already does; it merges only on the owner's approving review (policy). Conditional on P843.
+
+Source: P-R11-FRICTION-PIN-KILLED-CLAUSE (`R11-FRICTION-FIXER-MD.md` sections 5 and 6).
+
+Instances:
+- `dev/governance/rules/ci-autofix.md` line 79 at 20d2f3a9e5: "The handoff runs `--pin-killed` on its
+  own head", against `fixer.md` step 2's assignment.
+- 15 PRs / 19 `## Friction` entries name a stopped or skipped local `--pin-killed` run, 0.28 a cycle; at
+  about 1 h each (estimated) 17 min a cycle.
+- The clause's invariant, "a site the diff adds merges only pinned or triaged", holds through
+  `tests / mutation` only where that job runs before the merge: #4349 merged at e531741484 on a
+  ciproxy PASS, and `tests / mutation` failed on main at 08:57:53Z (634 against 584 unpinned, 50 added in
+  `room_source.py`) until 82fd691f54 at 10:52:53Z, 1.9 h (`gh api .../commits/<sha>/check-runs`).
+
+Cost: negative standing cost (it removes runs); one policy line and its two generated mirrors.
+
+Binding: the clause is deleted once every merge path runs `tests/mutation_table.py` before the merge
+(GitHub's required checks, or the ciproxy lane under P843); until then it stands. The brief-template
+half (pin `hpo-fixer` in the standing terms) is the orchestrator's, out of tree (P848).
+
+## P841: a language-subset line in prepr
+
+Verdict: ACCEPT, as an item of R12-INSTR-PREPR-SIMPLIFY (P806): an advisory step in its redesigned
+step list; no new group or merge.
+
+Source: P-R11-LANG-SUBSET-LINE (`dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md`, candidate 1, on main).
+
+Instances: at 2e068d4f and 89f1a265 `lang_subsets.py --diff` prints `SUBSET tests/features_surface.py:3220
+missing=da,en,fi,nb`; 0 at the repaired 61505848. Shadow over 18 merge-verdict heads: 1 line, #4219's
+legitimate superset precondition. Benefit, #4222's two blocks, 4.1 h of lead time a day over the RCA's
+window, against a class cost of 26.4 h a day (16%); `R11-FRICTION-CLASS-OPEN.md` reads 3 language
+blocks of the round's 32 axis blocks.
+
+Cost: 0.34 s a run plus about 5 min per line at 1 in 18 heads, 0.19 h a day: 20-fold under the benefit.
+The script is `dev/audit/rca/r11-class-open-axis/lang_subsets.py`; the group moves it under `tools/`.
+P806's cost line, "adds no step but the check_scopes arm", now reads "and this line".
+
+Binding: each `SUBSET` line is answered in the body as a precondition or widened; it never gates.
+
+## P842: the D12 cell ledger, the caller line and writer-reader tracing
+
+Verdict: DEFER, each on its own condition.
+
+Source: P-R11-D12-CELL-LEDGER and P-R11-WRITER-READERS (`R11-RCA-CLASS-OPEN-AXIS-D12.md`), the caller
+line and the widening of the 2026-12-18 addendum (`r11/rca/class-open-20261218.md`), carried here by
+`R11-FRICTION-CLASS-OPEN.md` section 6.
+
+Instances:
+- The class: 78 `class-open` blocks over the round, 1.44 a cycle, 73 min a cycle; 32 axis blocks in
+  14.5 days from 2026-12-05, 22 of them `axis d12`. Since 2026-12-12, 1.81 class-open blocks a day,
+  about 10.8 h of lead time a day.
+- Cell ledger as proposed: 1 of 3 caught in the 12-12 window, 0 of 5 fully in the 12-18 window (#4331
+  partly; #4330's pair and #4324's pages are not cells). The widened form (boolean and numeric options,
+  combi `custom`, a join on a test that asserts the value) has no catch measured.
+- Caller line: catches #4327 at e2a25025 in under 1 s (`closeout.py:257`); 1 to 2 of 11 since 12-12,
+  1.0 to 2.0 h a day. Its false-positive rate is unmeasured; the addendum owes a 20-head shadow.
+- Writer-reader clause: #4252 (12-12) and #4330's callee read-set (12-18), 1 of 3 and 1 of 11; its class's
+  shadow (`R11-RCA-3729-OPEN-AXIS`) has not reported.
+
+Cost: unmeasured for the widened ledger; the caller line's induced work turns on its false-positive
+rate.
+
+Binding, what changes each: the widened ledger is ACCEPTed by the next triage that reads it catching
+one or more of #4331, #4324 and #4330 at their blocked heads; the caller line, by its 20-head shadow
+reading one false line or fewer, then as a step of R12-INSTR-PREPR-SIMPLIFY's list; the writer-reader
+clause, by the 3729 shadow's report. `R11-FRICTION-CLASS-OPEN.md`'s withdrawal test binds any of them
+built: if round 12's axis rate does not fall below 2.2 a day, it is withdrawn under L6.
+
+## P843: the ciproxy lane runs the mutation table
+
+Verdict: ACCEPT, for the orchestrator's ciproxy template (out of tree, no group, no merge), applied now:
+a red required check on main skips the machinery bars, and CI tooling is not under the freeze.
+
+Source: P-CIPROXY-MUTATION (`r11/proposals-roundend.txt`, 2026-12-19); `seat-ledger.md` lines 83264 and
+84583.
+
+Instances: #4349 passed its ciproxy and review and merged at e531741484; `tests / mutation` failed on
+main at 08:57:53Z and passed at 82fd691f54 (10:52:53Z), 1.9 h red; one opus hotfix seat was fired
+(`fixer-hotfix-mutpins-4349`, 09:27Z). The beat's 10:32Z BOTTLENECK names the same family. The template's
+steps 3a to 3f (`r11/proto/ciproxy/mkfire.py`) run the scoped gate, the selected self-tests,
+`structure.py`, the two linters, `owed-reds` and `no-copies`; none runs `tests/mutation_table.py`.
+
+Cost: 1 to 3 min a ciproxy run on diffs under `custom_components/` (the proposal's estimate), run beside
+the gate step. 125 ciproxy fires are logged 2026-12-16 to 19 (`grep 'FIRED ciproxy' seat-ledger.md`),
+about 31 a day across all diffs.
+
+Binding: on a diff under `custom_components/`, the ciproxy runs `python3 tests/mutation_table.py --base
+origin/main` and its PASS requires it green. Control: #4349's head reads red, a diff with no added site
+reads green. It is the precondition P840 names.
+
+## P844: the ciproxy grades the head merged into main's tip
+
+Verdict: ACCEPT, for the orchestrator's ciproxy template (out of tree, no group, no merge).
+
+Source: P-CIPROXY-STAMP-BASE (`r11/proposals-roundend.txt`, 2026-12-19); `seat-ledger.md` line 83879.
+
+Instances: after the v10.4.22 stamp f7c25200, the ciproxy graded #4333 against its merge base e5317414
+and read a false `STAMPED WITH CLAIMS`; one run of about 100 min was spent, then re-fired against
+f7c25200 (`ciproxy-4333-b6ef3c1a-r2`). The template (`r11/proto/ciproxy/mkfire.py` step 3a) already merges
+origin/main into the head (step 2) but writes `GOLDEN_REF=$(git merge-base origin/main HEAD)`, where the
+prompt also names the pull request's head sha HEAD; read as that sha, the reference is the stale merge
+base.
+
+Cost: one line of the template; no added run time.
+
+Binding: step 3a writes `GOLDEN_REF=<MAIN>`, the origin/main sha step 2 records, so the reference is
+the main the head was merged into, as on GitHub's `pull_request` run. Control: #4333 at b6ef3c1a reads no stamp refusal; a
+branch claiming at a superseded `claims-for` still reads it.
+
+## P845: stress sweep margin, second instance
+
+Verdict: ACCEPT, as an item of R12-CI-STRESS-SCOPE (P807): P831's condition is met.
+
+Source: P-R11-STRESS-SWEEP-MARGIN (P831); `seat-ledger.md` line 80798.
+
+Instances: first, #4301's ciproxy read 71.98x against `SWEEP_BUDGET_RATIO` 68.54 with solver CPU B/A 1.003
+(P831). Second, 2026-12-19T03:42Z, #4349's A/B read BASE 68.98/69.69x and HEAD 68.89/69.93x (delta +0.11%),
+the base itself over budget on that box: a host-relative miss on a head whose A/B reads noise. Each
+cost a stress A/B seat and a ciproxy re-run.
+
+Cost: inside P807's; the item changes one constant's derivation in `tests/stress.py` (6 changes, so it
+is part of P807's simplification, not a patch).
+
+Binding: the sweep budget is judged against the same host's base read in one run, or carries a margin
+the round's recorded noise clears; control: both instances read pass, a planted 10% solver slowdown
+reads fail.
+
+## P846: carries already closed at base
+
+Verdict: ACCEPT, by P813's binding, as an item of R12-INSTR-OWED-LINES (P809): one beat row.
+
+Source: P-R11-CARRY-BASE-RECHECK (P813). Carry 24 (P-R11-CARRY24-TRAIN-BENCH) stays DEFER under P813:
+no closeout pull request carries its output yet.
+
+Instances: P813 ACCEPTs on one CLOSED-CANDIDATE or more a week over round 11's last week. The
+prototype (`r11/proto/carry-base-recheck`, out of tree) wrote 551 state files since 2026-12-12; they
+name 18 distinct closed-at-base carries (`grep -h CLOSED-CANDIDATE` over them, unique group and carry),
+among them R11-NIGHTLY-COLD-RANK c0 and c1, re-read 28 and 27 times. The 2026-12-09 event cost about
+22 min for each of four groups cut on closed carries.
+
+Cost: inside P809's; one beat row, read-only against roster and git.
+
+Binding: the row prints each closed-at-base carry once until it is disposed (the 28 re-reads of one
+key are the duplication this removes); control: a carry whose key is absent from main's log prints
+nothing.
+
+## P847: reviewer-mint and admin-merge reads at the live head
+
+Verdict: ACCEPT, as design inputs of R12-DESIGN-REVIEW-READINESS (P810); no new group or merge.
+
+Source: the review_packet carry audit at the PR's tree (`seat-ledger.md` lines 70367, 71679),
+P-R11-ADMIN-MERGE-CARRY and its mint extension (lines 77485, 77540, 77557, 78170),
+P-R11-MINT-FIRES-REVIEWER (line 76230).
+
+Instances, 2026-12-18:
+- `review_packet.py` (5 changes) audits carries in the mint worktree at main, where #4330's new
+  `dev/programme/carries/carry-4001.json` is absent: a false `no owner` refusal; 5 and 15 min.
+- A ciproxy PASS read only at the exact head: a mutation-pin bot commit moved #4339 1b55d6c2 to e1be8680
+  (4 min), and main-only merges moved two heads past their PASS (about 40 and 60 min); the overlay
+  `carried_pass.sh` (out of tree) accepts a PASS at an ancestor whose `review_carry` to the live head is
+  CARRY (control: #4347 rc 0, #4352 rc 1).
+- A mint that succeeds fires no reviewer: #4348 80 min, #4332 over 3 h.
+- Together at least 6.4 h in one day, the head-to-reviewer measure P810 is re-scored on.
+
+Cost: inside P810's.
+
+Binding: the design states the tree the carry audit reads (the PR head's), the CARRY rule by which a
+result survives a bot or main-only move (P810 already names bot commits), and that a successful mint
+fires the reviewer or raises a board line, as P833.
+
+## P848: logged, not built
+
+Verdict: LOG.
+
+Source and evidence:
+- P-R11-UPDATE-ON-DONE (line 76201): `upd/run.sh` is out of tree; one wrong-head update, one ciproxy
+  and one update cycle.
+- The verdict-bus self-test load flake (line 81448): `#4333`'s ciproxy failed 1 of 261 under concurrent
+  load and passed 261 of 261 alone; one re-run. P810's interim rule reads only the gate leg; `bus.sh`
+  is past its third change.
+- The ciproxy self-test waiter replay (line 80802) and the artifact 403 (lines 74916, 74918, 2 min): one
+  instance each, no text filed.
+- The stacked-parts review chain (line 74210, decision O1): an orchestrator decision with an exit rule;
+  no outcome measured.
+- The friction RCA's brief-template line (pin `hpo-fixer` in the standing terms): 13 contradiction
+  lines over the round, out of tree, the orchestrator's templates.
+- The Darwin self-test re-emits of 2026-12-19 (lines 84605 to 84615): no open PR touches the files;
+  P812's DEFER stands.
+- R11-CARRY-MERGE-TRAIN-P3's board key (line 83873): the group is `done`, #4103 merged
+  2026-12-05T15:04Z at 96ddd13eff; its carries are implemented, dismissed or moved to
+  R11-TOOLCHAIN-FRESHNESS, so nothing is left to rule.
+
+Cost: nothing built.
+
+Binding: P815's.
+
 ## Round-12 build list
 
-R12-INSTR-REF-PRIVACY-ATTRIB (P805), R12-INSTR-PREPR-SIMPLIFY (P806, with P811 and P822 carry 3),
-R12-CI-STRESS-SCOPE (P807, P831 deferred to it), R12-RATCHET-LOCAL-ROWS (P808, with R11-RATCHET-NEW-ROW-OWN-PR
-by P826), R12-INSTR-OWED-LINES (P809), R12-DESIGN-REVIEW-READINESS (P810, with P833 and P834).
+R12-INSTR-REF-PRIVACY-ATTRIB (P805), R12-INSTR-PREPR-SIMPLIFY (P806, with P811, P822 carry 3, P839,
+P840 and P841), R12-CI-STRESS-SCOPE (P807, with P845; P831 deferred to it), R12-RATCHET-LOCAL-ROWS (P808,
+with R11-RATCHET-NEW-ROW-OWN-PR by P826), R12-INSTR-OWED-LINES (P809, with P846), R12-DESIGN-REVIEW-READINESS
+(P810, with P833 to P838 and P847). The final delta pass adds no group. Out of tree, for the
+orchestrator's ciproxy template now: P843 and P844.
+
+Each of the six has `gates_finders` false (owner ruling 2026-12-19 ~14:45Z, chat): round 12's finders
+start without waiting for any of them; they are still built at round 12's start
+(`proposal-triage.md`).
 
 ```ROSTER-EDITS
 python3 tools/audit/seat/roster_edit.py set-stage R11-GH-READ-PRCONTRACT-WIRE refused
@@ -811,4 +1175,16 @@ python3 tools/audit/seat/roster_edit.py set-stage R11-ORCH-LIVE-CHECKS refused
 python3 tools/audit/seat/roster_edit.py set-stage R11-MUTATION-INSTRUMENT-FIDELITY refused
 ```
 
-proposals filed after 2026-12-18T12:13Z: none
+After the orchestrator appends each round-12 group above (owner ruling 2026-12-19 ~14:45Z, chat):
+
+```ROSTER-EDITS
+python3 tools/audit/seat/roster_edit.py set-field R12-INSTR-REF-PRIVACY-ATTRIB gates_finders false
+python3 tools/audit/seat/roster_edit.py set-field R12-INSTR-PREPR-SIMPLIFY gates_finders false
+python3 tools/audit/seat/roster_edit.py set-field R12-CI-STRESS-SCOPE gates_finders false
+python3 tools/audit/seat/roster_edit.py set-field R12-RATCHET-LOCAL-ROWS gates_finders false
+python3 tools/audit/seat/roster_edit.py set-field R12-INSTR-OWED-LINES gates_finders false
+python3 tools/audit/seat/roster_edit.py set-field R12-DESIGN-REVIEW-READINESS gates_finders false
+```
+
+proposals filed after 2026-12-18T12:13Z: ruled by the final delta pass, P835 to P848.
+proposals filed after 2026-12-19T15:00Z: none
