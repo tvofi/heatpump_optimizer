@@ -351,11 +351,11 @@ async def _land(
     a baseline entry's target is always an entity (D16-k3-2).
     """
     try:
+        err: Any = "the entity takes no set-point write"
         if (restorer is None or restorer.is_entity) and not delivers_to(hass.states.get(entity_id)):
             sent, err = False, "the entity is unavailable, so Home Assistant would drop the call"
         else:
             sent = await write(hass, entity_id, value) is not False or not refusable
-            err = "the entity takes no set-point write"
     except Exception as exc:  # noqa: BLE001 - a restore never raises into off or unload
         sent, err = False, exc
     if log_held(entry, f"off_restore_{key}", not sent,
