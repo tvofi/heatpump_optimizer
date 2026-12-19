@@ -3151,18 +3151,11 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
     """48 constant hourly rows from a weather entity's current attributes.
 
     What a failed first fetch plans on, converted like a fetched forecast
-    (#1513): the temperature in degC and the wind in m/s. The wind used to
-    be scaled here and again in ``_forecast_arrays``, so a km/h entity was
-    planned at 1/3.6 of it.
-
-    Windowed like a fetched forecast too (round-9 D1-s2-02): these rows are
-    built from a live entity's attributes, the same class of input, so an
-    absurd one drops to ``None`` here instead of reaching the solve. A wind
-    takes the consumers' 0.0. A temperature that is missing, unparseable or
-    absurd -- an unavailable entity carries none -- leaves nothing to
-    fabricate from, so no rows come back and ``_weather_series`` plans on the
-    measured outdoor temperature. Those rows used to carry an invented 5.0 C
-    for the whole horizon (#4492, D1-k2-13).
+    (#1513): the temperature in degC, the wind in m/s, scaled here only.
+    Windowed like one too (D1-s2-02): an absurd wind drops to ``None``, the
+    consumers' 0.0. A temperature missing (an unavailable entity), unparseable
+    or absurd leaves nothing to fabricate from: no rows, so ``_weather_series``
+    plans on the measured outdoor temperature, not an invented 5.0 C (#4492).
     """
     attrs = getattr(state, "attributes", None) or {}
     start = dt_util.now()
@@ -6854,10 +6847,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         stale forecast forever with no signal at all. Failures now mark
         the forecast stale (``_weather_stale_since``, published as
         ``weather_forecast_stale_hours``) and the outage logs once, not
-        per cycle. The fabricated constant trajectory is only built when
-        nothing better exists -- a first fetch failure with no prior
-        forecast and an entity temperature to build it from (#4492) -- and
-        it is stale from birth.
+        per cycle. The fabricated constant trajectory, stale from birth, is
+        built only from an entity temperature on a first failure (#4492).
         """
         weather_entity = getattr(self, "_ctx", self)._config.weather_entity
         if not weather_entity:
