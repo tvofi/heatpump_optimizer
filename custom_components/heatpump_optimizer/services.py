@@ -38,6 +38,7 @@ from . import debugger
 from . import mixing_valve
 from . import quiet_windows
 from . import settings_index
+from . import setup_slots
 from . import topology, valve_store
 from .accuracy import REFIT_SETTLED_DAYS
 from .drift import utc_shift
@@ -231,7 +232,7 @@ SERVICE_SCHEMA_SET_BOOST = vol.Schema(
 # or the diagram becomes a one-way door.
 SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
     {
-        vol.Required("key"): vol.In(sorted(topology.ASSIGNABLE_KEYS)),
+        vol.Required("key"): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)),
         vol.Required("entity_id"): cv.string,
         vol.Optional("entry_id"): cv.string,
         # Indoor °C the valve holds when no target entity is assigned.
@@ -1096,7 +1097,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
                 translation_key="assign_entity_missing",
                 translation_placeholders={"entity_id": raw},
             )
-        domains = topology.ASSIGNABLE_KEYS[key]
+        domains = setup_slots.ASSIGNABLE_KEYS[key]
         domain = raw.split(".", 1)[0]
         if domain not in domains:
             raise ServiceValidationError(

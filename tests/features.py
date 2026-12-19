@@ -14272,6 +14272,7 @@ R.check(
 R.section("Setup topology: one description for every picture (items 32/33)")
 
 from heatpump_optimizer import topology as _topo  # noqa: E402
+from heatpump_optimizer import setup_slots as _slots  # noqa: E402
 
 _full_cfg = {
     "indoor_temp_entity": "sensor.indoor",
@@ -14388,14 +14389,14 @@ _flow_text = _topo.render_text_summary(_full)
 R.check(
     "every assignable slot carries the domains it accepts",
     all(s.get("domains") for s in _full["slots"])
-    and {s["key"] for s in _full["slots"]} <= set(_topo.ASSIGNABLE_KEYS),
+    and {s["key"] for s in _full["slots"]} <= set(_slots.ASSIGNABLE_KEYS),
     "the picker filters and the service validates from one list, so a "
     "diagram cannot offer what the service would refuse",
 )
 R.check(
     "a temperature slot does not accept a switch",
-    "switch" not in _topo.ASSIGNABLE_KEYS[hp_const.CONF_INDOOR_TEMP_ENTITY]
-    and "switch" in _topo.ASSIGNABLE_KEYS[
+    "switch" not in _slots.ASSIGNABLE_KEYS[hp_const.CONF_INDOOR_TEMP_ENTITY]
+    and "switch" in _slots.ASSIGNABLE_KEYS[
         hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY
     ],
     "assigning a switch to a temperature slot is the mistake a clickable "
@@ -70926,7 +70927,7 @@ R.section("Actuation routing: every accepted domain reaches its consumer (#1526)
 # resolves against `switch.*` entities only: those installs never followed the
 # plan. This census is the class barrier. It reads every slot's accepted
 # domains from both producers (the config and options flows' entity pickers,
-# and `topology.ASSIGNABLE_KEYS`, which `assign_entity` validates against),
+# and `setup_slots.ASSIGNABLE_KEYS`, which `assign_entity` validates against),
 # drives the REAL consumer of every written slot once per accepted domain, and
 # refuses a recorded call the target's domain does not implement. A domain
 # added to an accept-list without a route fails here by construction.
@@ -70941,7 +70942,6 @@ import asyncio as _p6_aio  # noqa: E402
 from harness import FakeEntry as _P6Entry  # noqa: E402
 from heatpump_optimizer import config_flow as _p6_cf  # noqa: E402
 from heatpump_optimizer import inputs as _p6_inputs  # noqa: E402
-from heatpump_optimizer import topology as _p6_topo  # noqa: E402
 from heatpump_optimizer.disinfection import DisinfectionSwitch as _P6Dis  # noqa: E402
 
 _P6_IMPLEMENTS = {
@@ -71005,7 +71005,7 @@ def _p6_accepts():
         return [d for f in (getattr(widget, "config", None) or {}).get("filter", [])
                 for d in f.get("domain", [])]
 
-    for key, domains in _p6_topo.ASSIGNABLE_KEYS.items():
+    for key, domains in _slots.ASSIGNABLE_KEYS.items():
         acc.setdefault(key, set()).update(domains)
     fields = [(r.key, r.widget) for r in _p6_cf._OPTION_FIELDS]
     fields += list(_p6_cf._user_sensors_fields(FakeHass()).items())
