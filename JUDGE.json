@@ -1,0 +1,45 @@
+{
+ "dimension": "D0",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "judge_box": "4 vCPU, 1 BLAS thread per process; thread_factor 1.000-1.001, load1 1.00-3.21 across re-runs (all metrics deterministic objective values, not wall-clock)",
+ "dedup": "Checked against every judged dimension's issues.jsonl on r12pre/judge/* (D1, D2, D4-D17). Nearest: D2 'Terminal credit values end-of-horizon heat at a 25th-percentile refill price' (credit valuation, not the docstring's floor claim) and D9 'Priced duty switch multiplies every solve's multi-starts' (CPU cost of start count, not the start set's basin coverage). Neither one's perturbation moves a D0 harness; no D0 finding is a duplicate.",
+ "security_privacy_dropped": 0,
+ "findings": [
+  {
+   "id": "D0-k1-1",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "class": "P4",
+   "votes": "L1 confirm, L2 refute (causal start shape; no closed-loop money survives the flat null), L3 confirm",
+   "judge_readings": "shipj.py base: winter_moderate/twozone-dhw-24h J=106.856303 bill=85.7678 step0=1.4128; flat/twozone-dhw-24h J=108.459112 (reproduced to 1e-6). startset.patch: J=106.021341 bill=92.4041 step0=1.5237 (+0.781 %); flat J=108.459112 (unchanged). Same patch with the added level at 0.7, 0.8 and 1.0 instead of 0.75: winter_moderate J=106.856303 at all three (gap not closed); winter_extreme 131.249617 / 131.359434 / 131.359434 against 130.876645 at 0.75.",
+   "reason": "Reproduced and not void: the perturbation moves the harness in the stated direction and the flat twin does not move. The phenomenon is real: the shipped two-zone winter plan sits in a basin 0.37-0.78 % of J above one the same objective reaches from another start. The causal claim (a missing high constant-level start) is not supported: levels 0.7, 0.8 and 1.0 leave the headline cell unchanged, so only the exact 0.75 level reaches the basin, which reads as a basin-coverage gap, not a missing start shape. In the headline cell J falls while the energy bill rises 85.77 -> 92.40 SEK, and L2's closed loop shows no realised money surviving the flat null. Weakened to low. Grouped with D0-k2-1: same owning seam (the space multi-start start set), same mechanism, one fix."
+  },
+  {
+   "id": "D0-k2-1",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "class": "P4",
+   "votes": "L1 confirm, L2 refute (realised gain depends on re-plan cadence; proposed fix not shown), L3 confirm",
+   "judge_readings": "mpc.py --days 1 --replan 8 winter_typical/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h: realised_gap_pct=1.2529 (reproduced). RACE_SEEDS_OFF=1: 0.0 (perturbation moves, arms symmetric, not void). --replan 4 (re-plan every 1 h): -0.1058 (reproduces L2's knife-edge reading). thread_factor=1.000.",
+   "reason": "The deterministic one-shot missed basin reproduces, and the harness is not void. The realised closed-loop gain does not hold up: it is +1.25 % at a 2 h re-plan and -0.11 % at a 1 h re-plan. L2 also reads -0.36 % at R16, and finds 93 % of the 5.92 SEK/day is end-state drawdown repaid the next day. L1, L2 and L3 agree that the proposed 0.8x rung recovers only about 6-10 % of the gap; the finder's 0.7250 -> 0.0002 % closure comes from the challenger moving. Weakened to low. Grouped with D0-k1-1."
+  },
+  {
+   "id": "D0-k3-1",
+   "ruling": "void",
+   "verdict": "refuted",
+   "severity_finder": "low",
+   "severity_judge": "n/a",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "votes": "L1 refute, L2 refute, L3 refute",
+   "judge_readings": "terminal_claim.py --perturb learned_min on flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h: tail_breach_worse_cells=1/1, breach credit 0.0000 -> nocredit 0.0533 K-steps (tail energy 12.0 -> 0.0 kWh); unperturbed on the same cell: 0/1. On summer_typical/winter_cold/two-zone/no-dhw/valve-storage/48h and winter_typical/winter_cold/two-zone/no-dhw/plain/24h at learned_min: 0/2.",
+   "reason": "Not filed. The harness moves (weak_floor 0 -> 1/40), so it is not void by the harness rule. But the claim it supports is refuted by the finder's own harness: at COMFORT_WEIGHT_MIN, a range the finding names, removing the credit breaches the tail floor (0 -> 0.0533 K-steps) while the credit-in plan holds it. L2 and L3 extend this to the default weight and to shipped configurations. The docstring's floor-breach sentence is therefore conditionally true, and the proposed fix would make it false. Recorded as void/refuted; nothing to file."
+  }
+ ]
+}
