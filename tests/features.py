@@ -89627,13 +89627,14 @@ R.check(
 )
 
 
-def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True):
+def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True, served=False):
     """Three one-hour spans of half-hour reads on a pump reading ``heat`` throughout,
     3 kW of space heat. Between reads 3 and 4 the counter steps ``gap_kwh`` plus
     ``charge_kwh``; with ``moved`` the mode's ``last_changed`` moves inside that gap,
     an unseen excursion (#4587); ``moved="seen"`` reads hot water at read 4 (since
     minute 68, back on heat at 95); ``live`` false reads read 4 not live, unobserved
-    with no excursion. Each span's close, as the coordinator reads it."""
+    with no excursion; ``served`` reads the actual-duty role's ``space`` since that
+    stamp in place of the mode. Each span's close, as the coordinator reads it."""
     m, heat, elec, out = _he.HeatEnergyMeter(), 100.0, 50.0, []
     for i in range(7):
         at = NOW + timedelta(minutes=30 * i)
@@ -89644,7 +89645,10 @@ def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True):
         if moved == "seen" and i >= 3:
             duty, changed = (pump_mode.MODE_DHW, 68) if i == 3 else (pump_mode.MODE_HEAT, 95)
             changed = NOW + timedelta(minutes=changed)
-        m.observe_mode(at, duty, live or i != 3, changed)
+        if served:
+            m.observe_mode(at, None, False, None, "space", changed)
+        else:
+            m.observe_mode(at, duty, live or i != 3, changed)
         m.observe_counters(at, heat, elec, configured=True, cadence_h=0.5, bounds_h=(0.5, 1.2), max_heat_kw=30.0)
         close = _he.close_span(m, {"house": True, "lower": True, "cop": True}, (3.0, 0.0), "s", at, 3.0,
                                "u", lambda *a: "iv", "b")
@@ -89653,7 +89657,8 @@ def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True):
 
 
 _he_unseen = {k: _he_unseen_spans(*k) for k in (
-    (True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0), (False, 0.0, 1.5, False), ("seen",))}
+    (True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0), (False, 0.0, 1.5, False), ("seen",),
+    (True, 4.0, 1.5, True, True), (False, 4.0, 1.5, True, True))}
 R.check(
     "a span whose counter stepped inside an unseen excursion (the mode left 'heat' and came "
     "back between two reads, its last_changed moved) reads no space figure and refuses the "
@@ -89661,7 +89666,8 @@ R.check(
     "space heat; the spans either side read their 3 kW (null controls: the same reads with "
     "last_changed unmoved, the excursion with the counter flat through it, no charge, and a "
     "read not live with no excursion, which keeps the plan's whole-unit rule; the charge the "
-    "mode read saw is subtracted by its own steps' dwell shares)",
+    "mode read saw is subtracted by its own steps' dwell shares); the actual-duty role's "
+    "reading refuses alike, its stamp unmoved reading the span whole",
     _he_unseen[(True,)] == [(3.0, True, True, True, None), (None, False, False, True, "b"),
                             (3.0, True, True, True, None)]
     and _he_unseen[(False, 0.0)] == [(3.0, True, True, True, None)] * 3
@@ -89669,7 +89675,9 @@ R.check(
     and _he_unseen[(True, 0.0)][1][:2] == (None, False)
     and _he_unseen[(False, 0.0, 1.5, False)] == [(3.0, True, True, True, None)] * 3
     and abs(_he_unseen[("seen",)][1][0] - (7.0 - 5.5 * 22 / 30 - 1.5 * 5 / 30)) < 1e-9
-    and _he_unseen[("seen",)][1][1:] == (True, True, True, None),
+    and _he_unseen[("seen",)][1][1:] == (True, True, True, None)
+    and _he_unseen[(True, 4.0, 1.5, True, True)] == _he_unseen[(True,)]
+    and _he_unseen[(False, 4.0, 1.5, True, True)][1][4] is None,
     f"{_he_unseen}",
 )
 
