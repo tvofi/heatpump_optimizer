@@ -63585,6 +63585,80 @@ R.check(
     ._legionella.disinfect.owned == [],
 )
 
+
+def _g5_lost_run():
+    """The renamed switch dropped into lost, its repair standing."""
+    coord = _g5_control()
+    _g5_tick(coord, _LG_REASON)
+    coord = _g5_restart(coord, **{_G5_ENTITY: _G5_OTHER, _G5_MODE: _G5_CONTROL})
+    on_state = coord.hass.states._states.pop(_G5_SWITCH)
+    coord.hass.states.set(_G5_OTHER, FakeState("off"))
+    _g5_tick(coord, "idle")
+    _g5_expire_grace(coord)
+    _g5_tick(coord, "idle")
+    return coord, on_state
+
+
+def _g5_restart_keeping_issues(old, **over):
+    """A restart on which Home Assistant restores the persistent repairs."""
+    coord = _g5_restart(old, **over)
+    coord.hass.issues = [i for i in getattr(old.hass, "issues", []) if i[2].get("is_persistent")]
+    return coord
+
+
+# The lost switch reads a state again (renamed back, re-paired): its repair
+# no longer describes the install and goes. While it still has none, the
+# repair stands -- the null control.
+_g5_r, _ = _g5_lost_run()
+for _ in range(3):
+    _g5_tick(_g5_r, "idle")
+_g5_still_missing = len(_g5_lost(_g5_r))
+_g5_r.hass.states.set(_G5_SWITCH, FakeState("off"))
+_g5_tick(_g5_r, "idle")
+R.check(
+    "a lost switch that reads off again takes its persistent repair down; "
+    "while it has no state the repair stands",
+    _g5_still_missing == 1
+    and _g5_lost(_g5_r) == []
+    and _g5_r._legionella.disinfect.lost_standing == []
+    and _g5_r._legionella.disinfect.owned == []
+    and _g5_writes(_g5_r) == [],
+    f"missing={_g5_still_missing} lost={_g5_lost(_g5_r)} "
+    f"standing={_g5_r._legionella.disinfect.lost_standing} writes={_g5_writes(_g5_r)}",
+)
+
+# Across a restart: the repair is persistent, so the record of it is too.
+_g5_r, _ = _g5_lost_run()
+_g5_r2 = _g5_restart_keeping_issues(_g5_r, **{_G5_ENTITY: _G5_OTHER, _G5_MODE: _G5_CONTROL})
+_g5_tick(_g5_r2, "idle")
+_g5_after_restart = (len(_g5_lost(_g5_r2)), list(_g5_r2._legionella.disinfect.lost_standing))
+_g5_r2.hass.states.set(_G5_SWITCH, FakeState("off"))
+_g5_tick(_g5_r2, "idle")
+R.check(
+    "…and after a restart the stored record still takes the repair down once it reads off",
+    _g5_after_restart == (1, [_G5_SWITCH])
+    and _g5_lost(_g5_r2) == []
+    and _g5_restart(_g5_r2, **{_G5_ENTITY: _G5_OTHER, _G5_MODE: _G5_CONTROL})
+    ._legionella.disinfect.lost_standing == [],
+    f"after_restart={_g5_after_restart} lost={_g5_lost(_g5_r2)}",
+)
+
+# Back and still ON: never seen off, so it is this integration's again --
+# turned OFF, and the repair goes.
+_g5_r, _g5_on_state = _g5_lost_run()
+_g5_r.hass.states.set(_G5_SWITCH, _g5_on_state)
+_g5_tick(_g5_r, "idle")
+_g5_tick(_g5_r, "idle")
+R.check(
+    "a lost switch back and still on is owned again, turned OFF, and its repair goes",
+    _g5_writes(_g5_r) == [_OFF]
+    and _g5_state(_g5_r) == "off"
+    and _g5_lost(_g5_r) == []
+    and _g5_r._legionella.disinfect.owned == []
+    and _g5_r._legionella.disinfect.lost_standing == [],
+    f"writes={_g5_writes(_g5_r)} lost={_g5_lost(_g5_r)} owned={_g5_r._legionella.disinfect.owned}",
+)
+
 # Deleted, and a new switch configured: the next boost turns the new switch on
 # and off while the old record is still inside its grace -- it does not block.
 _g5_c = _g5_control()

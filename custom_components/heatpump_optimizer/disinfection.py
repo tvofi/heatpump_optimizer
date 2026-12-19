@@ -29,6 +29,10 @@ never on memory:
   wait -- and then dropped into ``lost``, which the guard turns into a repair
   saying the switch may still be on. A stale record never blocks the
   configured switch: ON to it proceeds while older records resolve.
+* **Recovery.** A dropped switch stays in ``lost_standing``, persisted with
+  ``owned``, for as long as its repair stands, and is read every cycle. Once
+  it reads a state again its repair goes (``recover``): read off, the record
+  ends; read on, it was never seen off, so it is owned again and released.
 * **Unload.** ``release_blind`` writes OFF without waiting for a cycle's
   reading and drops each record whose OFF landed, so a program the user
   starts while the integration is unloaded is not switched off at the next
@@ -114,6 +118,9 @@ class DisinfectionSwitch:
         self.owned: list[str] = []
         #: Records dropped as unreadable, for the owner to report and drain.
         self.lost: list[str] = []
+        #: Records dropped as unreadable whose repair still stands, read every
+        #: cycle until one reads a state again (``recover``).
+        self.lost_standing: list[str] = []
         self._readings: dict[str, tuple[bool | None, str | None]] = {}
         self._unreadable_since: dict[str, datetime] = {}
         self._blocked_logged: bool = False
@@ -213,12 +220,27 @@ class DisinfectionSwitch:
             self._unreadable_since.pop(owned, None)
             self.owned.remove(owned)
             self.lost.append(owned)
+            if owned not in self.lost_standing:
+                self.lost_standing.append(owned)
             _LOGGER.warning(
                 "Disinfection switch %s has been unreadable for %.0f min; the "
                 "optimizer can no longer turn it off, and it may still be on",
                 owned,
                 DHW_DISINFECTION_LOST_MINUTES,
             )
+
+    def recover(self) -> list[str]:
+        """The dropped switches that read a state again: their repairs go.
+
+        One that reads on was never seen off, so it is owned again and the
+        next ``release`` turns it off; one that reads off simply ends.
+        """
+        back = [lost for lost in self.lost_standing if self._readings.get(lost, (None, None))[0] is not None]
+        for lost in back:
+            self.lost_standing.remove(lost)
+            if self._readings[lost][0] and lost not in self.owned:
+                self.owned.append(lost)
+        return back
 
     async def release_blind(self) -> None:
         """On unload: OFF to every owned switch unread; drop what landed."""
@@ -266,9 +288,9 @@ class DisinfectionSwitch:
         return True
 
     def observe(self, reader: Any) -> None:
-        """Read the configured switch and every owned one through the reader."""
+        """Read the configured switch, every owned one and every lost one."""
         self._readings = {}
-        for target in dict.fromkeys([*self.owned, self.entity_id]):
+        for target in dict.fromkeys([*self.owned, *self.lost_standing, self.entity_id]):
             if target is None:
                 continue
             reading = reader.read_bool(
