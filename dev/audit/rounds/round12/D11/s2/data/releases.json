@@ -1,0 +1,332 @@
+[
+ {
+  "tag_name": "v10.4.22",
+  "created_at": "2026-12-19T09:18:54Z",
+  "published_at": "2026-12-19T09:20:47Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "f7c25200b361996a1ef9845244048871cbf72ce8",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.21",
+  "created_at": "2026-12-19T07:17:03Z",
+  "published_at": "2026-12-19T07:18:38Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.20",
+  "created_at": "2026-12-19T03:36:10Z",
+  "published_at": "2026-12-19T03:37:39Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "f68df35fe70128e73dc88fa28f593d08fcc17a5c",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.19",
+  "created_at": "2026-12-19T00:19:28Z",
+  "published_at": "2026-12-19T00:21:29Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.18",
+  "created_at": "2026-12-18T23:40:28Z",
+  "published_at": "2026-12-18T23:42:04Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "dc6e86855da7441868a1509344131b5d1781d8ea",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.17",
+  "created_at": "2026-12-18T18:54:30Z",
+  "published_at": "2026-12-18T18:55:56Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "c98544d0236123eb73d1920b19c518d5f5190dc8",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.16",
+  "created_at": "2026-12-17T19:24:10Z",
+  "published_at": "2026-12-17T19:25:58Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "266f81f4cfac90d32bb953263ba4eaea495c81c7",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.15",
+  "created_at": "2026-12-17T11:57:41Z",
+  "published_at": "2026-12-17T11:59:32Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "9700a28d8b56671e0ee926c029df3eb1c675c69c",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.14",
+  "created_at": "2026-12-17T01:50:41Z",
+  "published_at": "2026-12-17T01:52:40Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "870a610b01925eacfc0f9cba97b60791ba08c83c",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.13",
+  "created_at": "2026-12-16T22:03:28Z",
+  "published_at": "2026-12-16T22:05:15Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "3efca419f5cf325ea99f6190ce0aa23aa48b92f3",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.12",
+  "created_at": "2026-12-16T16:42:05Z",
+  "published_at": "2026-12-16T16:44:44Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "b1b1132c97abd8f6b2781aa563056b175cb7319e",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.11",
+  "created_at": "2026-12-15T09:54:18Z",
+  "published_at": "2026-12-15T09:56:22Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "95f76069047561463196c9130d214f463a79e396",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.10",
+  "created_at": "2026-12-14T21:44:53Z",
+  "published_at": "2026-12-14T21:54:38Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "62a4f29c3df507d2fd3c6fb3310c0b1da137ee94",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.9",
+  "created_at": "2026-12-14T15:07:14Z",
+  "published_at": "2026-12-14T15:09:10Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "240838661218ac7ac4f571b86baad9beb1ffc4a0",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.8",
+  "created_at": "2026-12-14T10:47:00Z",
+  "published_at": "2026-12-14T10:49:43Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "68501a2054e48a4d479fad2c41ff25f5ce6fa13e",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.7",
+  "created_at": "2026-12-14T07:13:21Z",
+  "published_at": "2026-12-14T07:15:59Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "e44d291e342383d22105b3c292b3e2a1c6b4b490",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.6",
+  "created_at": "2026-12-14T00:32:53Z",
+  "published_at": "2026-12-14T00:35:23Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "de753ebf0b35824c835c7b6173d27df0905b1c26",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.5",
+  "created_at": "2026-12-13T09:02:21Z",
+  "published_at": "2026-12-13T09:05:17Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "5c7dbfa97ddc23cdb91d9c6f0ade8e4ba96013e3",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.4",
+  "created_at": "2026-12-13T05:36:32Z",
+  "published_at": "2026-12-13T05:38:57Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "cd57fb6bd6096ae452fa92a992cde25cd6620841",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.3",
+  "created_at": "2026-12-12T23:07:15Z",
+  "published_at": "2026-12-12T23:10:11Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "main",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.2",
+  "created_at": "2026-12-12T19:55:02Z",
+  "published_at": "2026-12-12T20:17:14Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "a794834e32ad205bc95611cf3a17ce553baccaa5",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.1",
+  "created_at": "2026-12-12T17:21:37Z",
+  "published_at": "2026-12-12T17:24:56Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "06ec32cd4eb813ca492a43e1ff22a73c467993b7",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.4.0",
+  "created_at": "2026-12-11T09:58:59Z",
+  "published_at": "2026-12-11T10:03:49Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "86376ab448247b5e178948834d01d488c32c617a",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.3.1",
+  "created_at": "2026-12-11T07:04:18Z",
+  "published_at": "2026-12-11T07:06:15Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "13ff565ec038a724f60cce53b01092b03ed9f7e2",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.3.0",
+  "created_at": "2026-12-10T18:34:16Z",
+  "published_at": "2026-12-10T18:35:56Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "5b7302256300126daa30a94ed99f67cf615c8861",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.2.6",
+  "created_at": "2026-12-10T01:49:14Z",
+  "published_at": "2026-12-10T01:51:02Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "a08cade3091db865bf7b0497af1d7fb43b5f0ed6",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.2.5",
+  "created_at": "2026-12-09T18:09:44Z",
+  "published_at": "2026-12-09T18:16:59Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "53a7d0b2c4377239a35341e4a17fb4f36a944d29",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.2.4",
+  "created_at": "2026-12-09T01:27:34Z",
+  "published_at": "2026-12-09T01:29:21Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "0f62c9d2cc74fede129f514a484e58f5d0f5da92",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.2.3",
+  "created_at": "2026-12-07T10:47:08Z",
+  "published_at": "2026-12-07T10:50:51Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "bd8cfa6d12f76b68a77977f7e846d4b2bd8834d5",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ },
+ {
+  "tag_name": "v10.2.2",
+  "created_at": "2026-12-06T21:52:49Z",
+  "published_at": "2026-12-06T21:58:30Z",
+  "draft": false,
+  "immutable": false,
+  "target_commitish": "0dca3ae40a2b4215429fef610fdf3c5f73770c04",
+  "assets": [
+   "heatpump_optimizer.zip"
+  ]
+ }
+]

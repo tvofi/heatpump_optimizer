@@ -1,0 +1,38 @@
+[
+ {
+  "step": "M3",
+  "item": "duplication: policy-set text units",
+  "enumerator": "{ git ls-files | node tools/policy/policy_lint.mjs --corpus-filter; git ls-files dev/governance/decisions dev/programme/RULINGS.md; } | xargs python3 tools/audit/text_ledger.py units --dim D6",
+  "universe": 4141,
+  "examined": 4141,
+  "breakdown": {
+   "rule_copies_.claude/rules (10 files, held by rules_sync.mjs --check: RULES-SYNC ok)": 378,
+   "units paired (dup_pairs.py, J3>=0.2 or JC>=0.35, cross-file)": 3763,
+   "units in >=1 candidate pair, every pair judged (judged_pairs.tsv, 345 pairs)": 340,
+   "units with no candidate above threshold": 3423
+  },
+  "files": 87,
+  "not_reached": []
+ },
+ {
+  "step": "M3",
+  "item": "duplication: candidate pairs judged",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/dup_pairs.py --out pairs.tsv",
+  "universe": 345,
+  "examined": 345,
+  "not_reached": []
+ },
+ {
+  "step": "M3",
+  "item": "rulings file entries (above '## Superseded')",
+  "enumerator": "awk '/^## Superseded/{exit} /^- /{n++} END{print n+0}' dev/programme/RULINGS.md",
+  "universe": 98,
+  "examined": 98,
+  "reading": {
+   "entries": 98,
+   "bytes": 30309,
+   "previous_baseline": "none (first reading)"
+  },
+  "not_reached": []
+ }
+]

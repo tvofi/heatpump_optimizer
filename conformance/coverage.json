@@ -1,0 +1,9 @@
+[
+ {"step": "M3-conformance",
+  "enumerator": "git log --first-parent --merges --since=2026-12-12T14:15:42Z --format=%H 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 | while read s; do gh api repos/tvofi/heatpump_optimizer/commits/$s/pulls --jq '.[0].number'; done",
+  "universe": 116,
+  "examined": 116,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "each PR examined on 5 obligations (O1/O1w/O1wc, O2, O3, O4, O5); exempt or n/a cells are listed per PR in conformance.md; offline re-enumeration: python3 dev/audit/rounds/round12/D11/s2/conformance.py prints enum_api_prs=116 and both set differences 0"}
+]

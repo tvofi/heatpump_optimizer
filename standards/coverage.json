@@ -1,0 +1,7 @@
+[
+ {"step": "M2", "part": "(a)-(d) criteria", "enumerator": "python3 dev/audit/rounds/round12/D11/s2/criteria.py", "universe": 64, "examined": 64, "not_reached": [], "redispatched": [],
+  "note": "SLSA 8, Badge 24 (Change Control 9, Reporting 8, Quality test 7), NIST AI 100-1 GOVERN 19 (AI 600-1 GV actions folded per subcategory), ISO/IEC 42001 clause 10: 10, OWASP 3"},
+ {"step": "M2", "part": "(d) OWASP sites", "enumerator": "python3 dev/audit/rounds/round12/D11/s2/untrusted_sites.py", "universe": 49, "examined": 49, "not_reached": [], "redispatched": [],
+  "note": "files in the job/hook/workflow-script surface (99 files: workflows, tools/ci, .claude/hooks, .claude/workflows/*.js, plus live-invoked scripts) with >=1 untrusted-text read; 459 matched lines"},
+ {"step": "M2", "part": "(c) accountability over merges", "enumerator": "git log --first-parent --merges --since=2026-12-12T14:15:42Z --format=%H 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674", "universe": 116, "examined": 116, "not_reached": [], "redispatched": []}
+]

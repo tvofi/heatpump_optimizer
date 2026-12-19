@@ -1,0 +1,413 @@
+{
+ "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674": {
+  "author": "hpo-author[bot]",
+  "committer": "web-flow",
+  "message": "Merge pull request #4337 from tvofi/handoff/selftest-absorb",
+  "date": "2026-12-19T14:15:42Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4337,
+    "merged_at": "2026-12-19T14:15:43Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "base": "main"
+   }
+  ]
+ },
+ "d45831798dba2f6938b34b6ceec8451e30da5673": {
+  "author": "hpo-author[bot]",
+  "committer": "web-flow",
+  "message": "Merge pull request #4351 from tvofi/record/autofix",
+  "date": "2026-12-19T13:58:31Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4351,
+    "merged_at": "2026-12-19T13:58:32Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "base": "main"
+   }
+  ]
+ },
+ "361b0cba038f0635d758a2b5c668b1a394890fb2": {
+  "author": "tvofi",
+  "committer": "web-flow",
+  "message": "Merge pull request #4327 from tvofi/fix/r11-closeout-branch-cleanup-prep",
+  "date": "2026-12-19T13:56:39Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4327,
+    "merged_at": "2026-12-19T13:56:40Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "base": "main"
+   }
+  ]
+ },
+ "99eb4ec1c37e4644dedd5d4fc5e55b5ae602bbbe": {
+  "author": "hpo-ledger[bot]",
+  "committer": "hpo-ledger[bot]",
+  "message": "ci: record nightly kills",
+  "date": "2026-12-19T13:42:21Z",
+  "parents": 1,
+  "prs": []
+ },
+ "2deba45f7cbc2e46d9eeb6573527972fff8f92dd": {
+  "author": "tvofi",
+  "committer": "web-flow",
+  "message": "Merge pull request #4332 from tvofi/fix/r11-ci-coverage-runtime-1217",
+  "date": "2026-12-19T13:39:45Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4332,
+    "merged_at": "2026-12-19T13:39:46Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "base": "main"
+   }
+  ]
+ },
+ "9cd6be16867c65d8d1b11044d71e19a4a124ce5d": {
+  "author": "hpo-author[bot]",
+  "committer": "hpo-author[bot]",
+  "message": "selftest-absorb: main's measured self-test reads at 82fd691f5474",
+  "date": "2026-12-19T13:16:09Z",
+  "parents": 1,
+  "prs": [
+   {
+    "number": 4337,
+    "merged_at": "2026-12-19T14:15:43Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "base": "main"
+   }
+  ]
+ },
+ "e0827a846b3b9f27b95f3d412c088d9011e52efb": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "Merge remote-tracking branch 'origin/main' into record/autofix",
+  "date": "2026-12-19T13:10:49Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4351,
+    "merged_at": "2026-12-19T13:58:32Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "base": "main"
+   }
+  ]
+ },
+ "1980f384d2774f21b81b87b938a87a6f9cc024c3": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "Merge remote-tracking branch 'origin/main' into fix/r11-closeout-branch-cleanup-prep",
+  "date": "2026-12-19T13:04:36Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4327,
+    "merged_at": "2026-12-19T13:56:40Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "base": "main"
+   }
+  ]
+ },
+ "82fd691f54742ebb498b9e79363e1ec14a6a2eda": {
+  "author": "hpo-ledger[bot]",
+  "committer": "hpo-ledger[bot]",
+  "message": "ci: record nightly kills",
+  "date": "2026-12-19T10:50:09Z",
+  "parents": 1,
+  "prs": []
+ },
+ "f7c25200b361996a1ef9845244048871cbf72ce8": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "v10.4.22: stamp masonry heater learns its surface coefficient and decay time",
+  "date": "2026-12-19T09:18:54Z",
+  "parents": 1,
+  "prs": []
+ },
+ "e531741484487565dd21ed7f26bd7663bb5072a7": {
+  "author": "tvofi",
+  "committer": "web-flow",
+  "message": "Merge pull request #4349 from tvofi/fix/r11-outside-wood-masonry-heater-p2-mm-1218",
+  "date": "2026-12-19T08:54:27Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4349,
+    "merged_at": "2026-12-19T08:54:27Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "base": "main"
+   }
+  ]
+ },
+ "53aa12f88f57910cc470425ccbabebee717929a0": {
+  "author": "hpo-ledger[bot]",
+  "committer": "hpo-ledger[bot]",
+  "message": "ci: record nightly kills",
+  "date": "2026-12-19T08:00:22Z",
+  "parents": 1,
+  "prs": []
+ },
+ "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "v10.4.21: stamp room-source entity roles as setup role slots",
+  "date": "2026-12-19T07:17:03Z",
+  "parents": 1,
+  "prs": []
+ },
+ "23590501c7492be2d58cd7df158d95ece591dbbd": {
+  "author": "tvofi",
+  "committer": "web-flow",
+  "message": "Merge pull request #4353 from tvofi/fix/r11-room-source-role-slots",
+  "date": "2026-12-19T07:11:17Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4353,
+    "merged_at": "2026-12-19T07:11:18Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "base": "main"
+   }
+  ]
+ },
+ "a342aedd3c5ca522d0705240b2f7b09865a7fe7c": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "Merge remote-tracking branch 'origin/main' into fix/r11-outside-wood-masonry-heater-p2-mm-1218",
+  "date": "2026-12-19T05:23:33Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4349,
+    "merged_at": "2026-12-19T08:54:27Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "base": "main"
+   }
+  ]
+ },
+ "3b50a93ddc92ca8d5ad41f8b39713af70dc03790": {
+  "author": "hpo-ledger[bot]",
+  "committer": "hpo-ledger[bot]",
+  "message": "ci: record nightly kills",
+  "date": "2026-12-19T05:18:09Z",
+  "parents": 1,
+  "prs": []
+ },
+ "e20eaad7ff60427e7cf8e52cb5020fabb7e16496": {
+  "author": "hpo-ledger[bot]",
+  "committer": "hpo-ledger[bot]",
+  "message": "ci: record nightly kills",
+  "date": "2026-12-19T05:03:24Z",
+  "parents": 1,
+  "prs": []
+ },
+ "86d835f9e962fd0744ae68e79615a72bddc40e78": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "Merge remote-tracking branch 'origin/main' into fix-4353-f2",
+  "date": "2026-12-19T04:20:59Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4353,
+    "merged_at": "2026-12-19T07:11:18Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "base": "main"
+   }
+  ]
+ },
+ "148d90f96a1517cbbe5a7321d1d07bd64c0e4db3": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "test(room-source): split the decay-clamp comment under the 40-word comment ratchet",
+  "date": "2026-12-19T04:17:49Z",
+  "parents": 1,
+  "prs": [
+   {
+    "number": 4349,
+    "merged_at": "2026-12-19T08:54:27Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "base": "main"
+   }
+  ]
+ },
+ "f68df35fe70128e73dc88fa28f593d08fcc17a5c": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "v10.4.20: stamp Pump and power guard follow a delivered setback",
+  "date": "2026-12-19T03:36:10Z",
+  "parents": 1,
+  "prs": []
+ },
+ "78d56ed819908061b52b117e1200e21dc0052722": {
+  "author": "hpo-ledger[bot]",
+  "committer": "hpo-ledger[bot]",
+  "message": "ci: record nightly kills",
+  "date": "2026-12-19T03:32:05Z",
+  "parents": 1,
+  "prs": []
+ },
+ "3994baebe9f45aea39a6c8b39c54ab7de0b4ba1f": {
+  "author": "tvofi",
+  "committer": "web-flow",
+  "message": "Merge pull request #4354 from tvofi/fix/r11-setback-runtime-rails",
+  "date": "2026-12-19T03:30:38Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4354,
+    "merged_at": "2026-12-19T03:30:38Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "base": "main"
+   }
+  ]
+ },
+ "38a2fd7d0555e7d05cd63faee2a725be08b8b7d7": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "test(room-source): drive the learned folds' clamps and the two-slot zone host",
+  "date": "2026-12-19T03:25:12Z",
+  "parents": 1,
+  "prs": [
+   {
+    "number": 4349,
+    "merged_at": "2026-12-19T08:54:27Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "base": "main"
+   }
+  ]
+ },
+ "b284abb1ea4d777e36b0100addf15b61a9c6cbb4": {
+  "author": "hpo-ledger[bot]",
+  "committer": "hpo-ledger[bot]",
+  "message": "ci: record nightly kills",
+  "date": "2026-12-19T01:32:36Z",
+  "parents": 1,
+  "prs": []
+ },
+ "c890799f90c0fee79f937d76570d55b64400f4b2": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "fix(topology): translate the room-source setup slot labels into de, fi, nb and da",
+  "date": "2026-12-19T00:57:39Z",
+  "parents": 1,
+  "prs": [
+   {
+    "number": 4353,
+    "merged_at": "2026-12-19T07:11:18Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "base": "main"
+   }
+  ]
+ },
+ "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "structure: record the row the main merge lowered (- \"module_excess_loc\": 21495, + \"module_excess_loc\": 21493, - \"recorded_at\": \"ac252be60bbf5ae0a342182c40417cc9d6b6d3dd\", + \"recorded_at\": \"734967f4b4c46e93318711bd9c53f6f3cd439a50\", )",
+  "date": "2026-12-19T00:49:41Z",
+  "parents": 1,
+  "prs": [
+   {
+    "number": 4354,
+    "merged_at": "2026-12-19T03:30:38Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "base": "main"
+   }
+  ]
+ },
+ "0761b01dde804547bc4315553c4868bb23798414": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "Merge remote-tracking branch 'origin/main' into fix/r11-setback-runtime-rails",
+  "date": "2026-12-19T00:46:24Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4354,
+    "merged_at": "2026-12-19T03:30:38Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "base": "main"
+   }
+  ]
+ },
+ "5a0fe7e3878c032cd7d2303e776a7985feb8c1c1": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "Merge remote-tracking branch 'origin/main' into fix/r11-outside-wood-masonry-heater-p2-mm-1218",
+  "date": "2026-12-19T00:43:39Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4349,
+    "merged_at": "2026-12-19T08:54:27Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "base": "main"
+   }
+  ]
+ },
+ "734967f4b4c46e93318711bd9c53f6f3cd439a50": {
+  "author": "tvofi",
+  "committer": "tvofi",
+  "message": "v10.4.19: stamp AI setup assistant answers visibly",
+  "date": "2026-12-19T00:19:28Z",
+  "parents": 1,
+  "prs": []
+ },
+ "a93a3d2199af8dd8c0cebc28d4f183448f42c49e": {
+  "author": "tvofi",
+  "committer": "web-flow",
+  "message": "Merge pull request #4352 from tvofi/fix/r11-hotfix-ai-ask-visible",
+  "date": "2026-12-19T00:17:17Z",
+  "parents": 2,
+  "prs": [
+   {
+    "number": 4352,
+    "merged_at": "2026-12-19T00:17:18Z",
+    "user": "hpo-author[bot]",
+    "user_type": "Bot",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "base": "main"
+   }
+  ]
+ }
+}

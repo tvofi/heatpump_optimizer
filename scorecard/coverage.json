@@ -1,0 +1,101 @@
+[
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check all --enumerate",
+  "universe": 10,
+  "examined": 10,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "the ten Scorecard checks the D11 brief names"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Branch-Protection --enumerate",
+  "universe": 16,
+  "examined": 16,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Branch-Protection"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Code-Review --enumerate",
+  "universe": 30,
+  "examined": 30,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Code-Review"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Dangerous-Workflow --enumerate",
+  "universe": 493,
+  "examined": 493,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Dangerous-Workflow"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Token-Permissions --enumerate",
+  "universe": 86,
+  "examined": 86,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Token-Permissions"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Pinned-Dependencies --enumerate",
+  "universe": 674,
+  "examined": 674,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Pinned-Dependencies"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check CI-Tests --enumerate",
+  "universe": 8,
+  "examined": 8,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of CI-Tests"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check SAST --enumerate",
+  "universe": 28,
+  "examined": 28,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of SAST"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Maintained --enumerate",
+  "universe": 62,
+  "examined": 62,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Maintained"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Security-Policy --enumerate",
+  "universe": 12,
+  "examined": 12,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Security-Policy"
+ },
+ {
+  "step": "M2",
+  "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D11/s2/scorecard_checks.py --check Signed-Releases --enumerate",
+  "universe": 5,
+  "examined": 5,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "sub-universe of Signed-Releases"
+ }
+]

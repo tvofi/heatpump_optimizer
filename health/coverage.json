@@ -1,0 +1,71 @@
+[
+ {
+  "step": "M3 size: per-file and aggregate caps",
+  "enumerator": "node tools/policy/policy_lint.mjs --budgets | grep -E '^\\S+\\s+[0-9]+\\s+[0-9]+|tokens, cap'",
+  "universe": 63,
+  "examined": 63,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "58 per-file rows + 5 aggregates; liveness perturbed on D11.md and on a rule source"
+ },
+ {
+  "step": "M3 direction: corpus lines added per deleted",
+  "enumerator": "git log --first-parent --merges --since=2026-12-12T14:15:42Z --format=%H 20d2f3a9e5",
+  "universe": 116,
+  "examined": 116,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "each merge's M^1..M numstat over the 68-file corpus (git ls-files | node tools/policy/policy_lint.mjs --corpus-filter)"
+ },
+ {
+  "step": "M3 recurrence: ids at/over FRICTION_THRESHOLD over the window",
+  "enumerator": "python3 dev/audit/rounds/round12/D11/s2/recurrence_rca.py | grep ^KEY",
+  "universe": 14,
+  "examined": 14,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "--stats itself cannot enumerate the window at baseline (finding stamp-subject); histogram taken from policy_lint's statsHistogram over all 116 PRs"
+ },
+ {
+  "step": "M3 staleness (a): decisions",
+  "enumerator": "ls dev/governance/decisions/*.md",
+  "universe": 18,
+  "examined": 18,
+  "not_reached": [],
+  "redispatched": []
+ },
+ {
+  "step": "M3 staleness (b): HANDOVER traps",
+  "enumerator": "python3 dev/audit/rounds/round12/D11/s2/handover_traps.py --list",
+  "universe": 48,
+  "examined": 48,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "all 48: citations and flags resolved; premise read for each, probed by script for the 7 that name an instrument defect or owed/unrouted fix (trap_liveness.py); the rest are process or external-platform lessons with no tree-checkable premise"
+ },
+ {
+  "step": "M3 staleness (c): plan citations and steps",
+  "enumerator": "python3 dev/audit/rounds/round12/D11/s2/plan_citations.py --list",
+  "universe": 640,
+  "examined": 640,
+  "not_reached": [],
+  "redispatched": []
+ },
+ {
+  "step": "M3 index: governance files named by CLAUDE.md, names resolve",
+  "enumerator": "git ls-files dev/governance/rules dev/governance/roles dev/governance/dimensions; grep -o '`[^` ]*\\.md`' CLAUDE.md | sort -u",
+  "universe": 115,
+  "examined": 115,
+  "not_reached": [],
+  "redispatched": [],
+  "note": "51 governance files + 64 distinct names"
+ },
+ {
+  "step": "M3 generated rules in sync",
+  "enumerator": "ls dev/governance/rules/*.md",
+  "universe": 10,
+  "examined": 10,
+  "not_reached": [],
+  "redispatched": []
+ }
+]

@@ -1,0 +1,4309 @@
+{
+ "4327": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "tvofi",
+  "merged_at": "2026-12-19T13:56:40Z",
+  "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+  "reviews": [
+   {
+    "user": "tvofi",
+    "user_type": "User",
+    "state": "APPROVED",
+    "commit_id": "1980f384d2774f21b81b87b938a87a6f9cc024c3"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "pr-contract / pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / nightly-ha",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / fast (3.14, 1/2)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / fast (3.14, 2/2)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / mutation-pins",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "1980f384d2774f21b81b87b938a87a6f9cc024c3",
+    "name": "CodeQL",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ },
+ "4332": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "tvofi",
+  "merged_at": "2026-12-19T13:39:46Z",
+  "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+  "reviews": [
+   {
+    "user": "tvofi",
+    "user_type": "User",
+    "state": "APPROVED",
+    "commit_id": "3b975923fabf980c0f27c13ce89fa40fe84353ca"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "pr-contract / pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / fast (3.14, 1/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / fast (3.14, 4/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / fast (3.14, 3/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / fast (3.14, 2/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / nightly-ha",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / mutation-pins",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "pr-contract / pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "3b975923fabf980c0f27c13ce89fa40fe84353ca",
+    "name": "CodeQL",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ },
+ "4337": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "hpo-author[bot]",
+  "merged_at": "2026-12-19T14:15:43Z",
+  "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+  "reviews": [
+   {
+    "user": "hpo-approver[bot]",
+    "user_type": "Bot",
+    "state": "DISMISSED",
+    "commit_id": "3b46f810e95d1d62ff33d801d50e845b5ca99501"
+   },
+   {
+    "user": "hpo-approver[bot]",
+    "user_type": "Bot",
+    "state": "APPROVED",
+    "commit_id": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d"
+   },
+   {
+    "user": "tvofi",
+    "user_type": "User",
+    "state": "APPROVED",
+    "commit_id": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "pr-contract / pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / mutation-pins",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / fast (3.14, 4/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / fast (3.14, 1/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / nightly-ha",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / fast (3.14, 2/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests / fast (3.14, 3/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "9cd6be16867c65d8d1b11044d71e19a4a124ce5d",
+    "name": "CodeQL",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ },
+ "4349": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "tvofi",
+  "merged_at": "2026-12-19T08:54:27Z",
+  "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+  "reviews": [
+   {
+    "user": "tvofi",
+    "user_type": "User",
+    "state": "APPROVED",
+    "commit_id": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (7)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (8)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (3)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (2)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (9)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (1)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (10)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (5)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation-pins (6)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / nightly-ha",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / fast (3.14, 1/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / fast (3.14, 4/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / fast (3.14, 3/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / fast (3.14, 2/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "CodeQL",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "a342aedd3c5ca522d0705240b2f7b09865a7fe7c",
+    "name": "cancel-superseded",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ },
+ "4351": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "hpo-author[bot]",
+  "merged_at": "2026-12-19T13:58:32Z",
+  "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+  "reviews": [
+   {
+    "user": "hpo-approver[bot]",
+    "user_type": "Bot",
+    "state": "APPROVED",
+    "commit_id": "e0827a846b3b9f27b95f3d412c088d9011e52efb"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "pr-contract / pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / mutation-pins",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / nightly-ha",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / fast (3.14, 1/2)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / fast (3.14, 2/2)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "CodeQL",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "e0827a846b3b9f27b95f3d412c088d9011e52efb",
+    "name": "prelude",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ },
+ "4352": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "tvofi",
+  "merged_at": "2026-12-19T00:17:18Z",
+  "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+  "reviews": [
+   {
+    "user": "tvofi",
+    "user_type": "User",
+    "state": "APPROVED",
+    "commit_id": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "pr-contract / pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / fast (3.14, 4/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / fast (3.14, 3/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / mutation-pins",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / nightly-ha (floor)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / fast (3.14, 2/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / nightly-ha (stable)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / fast (3.14, 1/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "f7f671f550d9512b0f6eb6e9818919761b7eaeb5",
+    "name": "CodeQL",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ },
+ "4353": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "tvofi",
+  "merged_at": "2026-12-19T07:11:18Z",
+  "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+  "reviews": [
+   {
+    "user": "tvofi",
+    "user_type": "User",
+    "state": "APPROVED",
+    "commit_id": "86d835f9e962fd0744ae68e79615a72bddc40e78"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "pr-contract / pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / fast (3.14, 3/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / nightly-ha",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / fast (3.14, 1/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / mutation-pins",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / fast (3.14, 4/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / fast (3.14, 2/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "86d835f9e962fd0744ae68e79615a72bddc40e78",
+    "name": "CodeQL",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ },
+ "4354": {
+  "user": "hpo-author[bot]",
+  "user_type": "Bot",
+  "merged_by": "tvofi",
+  "merged_at": "2026-12-19T03:30:38Z",
+  "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+  "reviews": [
+   {
+    "user": "tvofi",
+    "user_type": "User",
+    "state": "APPROVED",
+    "commit_id": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9"
+   }
+  ],
+  "check_runs": [
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / mutation-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / ci-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / closures-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / graders-head-copy",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / coverage-ratchet",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / lane-proofs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / claims-autofix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / mutation-pins (5)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / mutation-pins (3)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / mutation-pins (1)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / mutation-pins (2)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / mutation-pins (4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / nightly-ha",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / fast (3.14, 2/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / fast (3.14, 4/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / fast (3.14, 3/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / fast (3.14, 1/4)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / closures",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "cancelled",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / coverage",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / replay",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / arch-instrument",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / browser",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / typing",
+    "status": "completed"
+   },
+   {
+    "app": "github-advanced-security",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "CodeQL",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "sweep-self",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "pr-contract",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "governance / record",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "governance / policy-docs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / nightly-status",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "failure",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / mutation",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / closure-scope",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "governance / wave-script",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests / briefs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "hassfest / hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "codeql / Analyze (actions)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "governance / env-matrix",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "governance / instrument-self-tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "codeql / Analyze (javascript-typescript)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "codeql / Analyze (python)",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "validate / validate-hacs",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "validate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "codeql",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "hassfest",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "tests",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "kernel-points",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "governance",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "budget-raise-gate / budget-raise-gate",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "arch-score / arch-score",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "cancel-superseded",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "prelude",
+    "status": "completed"
+   },
+   {
+    "app": "github-actions",
+    "conclusion": "success",
+    "head_sha": "13ab81c67c0c2ba8171a13a59ce3ddc04d118dd9",
+    "name": "cancel-superseded",
+    "status": "completed"
+   }
+  ],
+  "statuses": []
+ }
+}

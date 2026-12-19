@@ -1,0 +1,489 @@
+{
+ "_doc": "Judged duplicated-mandate clusters, D11 M3 duplication, baseline 20d2f3a9e5. Each copy: file + regex matched against the file's whitespace-collapsed text. A cluster counts as duplicated when >= 2 copies match; as diverging when every copy listed in 'diverge' matches.",
+ "clusters": [
+  {
+   "id": "C1-red-check-answer",
+   "finding": "F1",
+   "diverge": [
+    "steward",
+    "drc",
+    "fixrev"
+   ],
+   "copies": [
+    {
+     "key": "steward",
+     "file": ".claude/skills/steward/SKILL.md",
+     "re": "answer it: the cheaper detector, or that none exists\\. .{0,300}An unanswered one is a blocked verdict"
+    },
+    {
+     "key": "drc",
+     "file": "dev/governance/rules/defect-root-cause.md",
+     "re": "the cheaper detector and its standing cost, or the recorded finding that none exists\\. .{0,120}an unanswered red is the note `root-cause-unanswered: <check>`, resolved at merge"
+    },
+    {
+     "key": "fixrev",
+     "file": "dev/governance/roles/fix-review.md",
+     "re": "An unanswered owed red is a `Note:` line, never a block"
+    }
+   ]
+  },
+  {
+   "id": "C2-approval-review-ruleset",
+   "finding": "F2",
+   "diverge": [
+    "claude",
+    "d0007"
+   ],
+   "copies": [
+    {
+     "key": "claude",
+     "file": "CLAUDE.md",
+     "re": "Approval is the owner's approving GitHub review, which `main-protect-checks`'s code-owner rule requires \\(0009 step 6\\)"
+    },
+    {
+     "key": "d0007",
+     "file": "dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md",
+     "re": "approval of a policy change is given as an approving GitHub review\\*\\*, which `main-protect`'s code-owner rule requires"
+    }
+   ]
+  },
+  {
+   "id": "C3a-steward-autofix-wait",
+   "finding": "F3",
+   "copies": [
+    {
+     "file": ".claude/skills/steward/SKILL.md",
+     "re": "THEN wait for the autofix job's commit and push nothing"
+    },
+    {
+     "file": "dev/governance/rules/ci-autofix.md",
+     "re": "`tests / mutation` refuses unpinned sites, \\*\\*wait\\*\\*"
+    }
+   ]
+  },
+  {
+   "id": "C3b-steward-mode-line",
+   "finding": "F3",
+   "copies": [
+    {
+     "file": ".claude/skills/steward/SKILL.md",
+     "re": "Both modes can print zero, and they mean opposite things\\. A full push to the default branch prints no mode line at all"
+    },
+    {
+     "file": "CLAUDE.md",
+     "re": "both print zero and mean opposite things\\.\\*\\* Key on the mode line, never the count .{0,20}a `full` push prints none at all"
+    }
+   ]
+  },
+  {
+   "id": "C3c-never-move-version",
+   "finding": "F3",
+   "copies": [
+    {
+     "file": ".claude/skills/steward/SKILL.md",
+     "re": "IF your change would touch `VERSION`, the integration manifest version, or the release-notes heading, THEN stop"
+    },
+    {
+     "file": "CLAUDE.md",
+     "re": "Never touch `VERSION`, the manifest version, or the `RELEASE_NOTES.md` heading in a branch"
+    },
+    {
+     "file": "dev/governance/roles/fixer.md",
+     "re": "Never touch `VERSION`, the manifest version or the `RELEASE_NOTES.md` heading\\*\\*"
+    }
+   ]
+  },
+  {
+   "id": "C3d-claim-files-byte-identical",
+   "finding": "F3",
+   "copies": [
+    {
+     "file": ".claude/skills/steward/SKILL.md",
+     "re": "IF your branch moves no fixture, THEN both claim files stay byte-identical"
+    },
+    {
+     "file": "dev/governance/rules/claim-files.md",
+     "re": "byte-identical to its fork point's claims nothing and cannot conflict"
+    }
+   ]
+  },
+  {
+   "id": "C4-gate-lease-mechanics",
+   "finding": "F4",
+   "copies": [
+    {
+     "file": "dev/governance/rules/gate-scoping.md",
+     "re": "The owner file carries your label and a 30-minute `expires_at`\\. `renew` exits 75 while another label waits"
+    },
+    {
+     "file": "tests/README.md",
+     "re": "carries your label and an `expires_at` lease \\(30 minutes, above the longest observed stress run\\)\\. Waiters queue by priority band, then arrival .{0,80}`renew` exits 75 while one waits"
+    }
+   ]
+  },
+  {
+   "id": "C5-root-cause-product",
+   "finding": "F5",
+   "copies": [
+    {
+     "file": "CLAUDE.md",
+     "re": "a named cause and process state, a cost test with numbers, and a countermeasure \\*or a recorded decision not to build one\\*"
+    },
+    {
+     "file": "dev/governance/roles/root-cause.md",
+     "re": "a named cause, a named process state, a cost test with numbers, and either a countermeasure or a recorded decision not to build one"
+    }
+   ]
+  },
+  {
+   "id": "C6-perturbation-definition",
+   "finding": "F6",
+   "copies": [
+    {
+     "file": "dev/governance/roles/COMMON.md",
+     "re": "\\*\\*A perturbation\\*\\*: a config change or one-line production edit under which the number must move, and the direction"
+    },
+    {
+     "file": "dev/audit/README.md",
+     "re": "a config change or a one-line production edit under which the number must change in a stated direction"
+    }
+   ]
+  },
+  {
+   "id": "C6b-private-plandata",
+   "finding": "F6",
+   "copies": [
+    {
+     "file": "dev/governance/roles/COMMON.md",
+     "re": "Set a private `HPO_PLANDATA` under the temp root before any Node harness"
+    },
+    {
+     "file": "dev/audit/README.md",
+     "re": "It sets a private `HPO_PLANDATA` under that root before any Node harness"
+    }
+   ]
+  },
+  {
+   "id": "C7-rulings-bind",
+   "finding": "F7",
+   "copies": [
+    {
+     "file": "CLAUDE.md",
+     "re": "the owner's rulings, verbatim and dated: they bind every seat, though the file is not policy"
+    },
+    {
+     "file": "dev/governance/roles/orchestrator.md",
+     "re": "The owner's rulings in `dev/programme/RULINGS.md` bind you and whoever you brief, though that file is not policy"
+    },
+    {
+     "file": "dev/governance/roles/fixer.md",
+     "re": "The owner's rulings in `dev/programme/RULINGS.md` bind you\\."
+    }
+   ]
+  },
+  {
+   "id": "C8-measurement-exempt-20pct",
+   "finding": "F8",
+   "copies": [
+    {
+     "file": "dev/governance/dimensions/D11.md",
+     "re": "are measurements, and so exempt from the 20% bar `proposal-triage.md` sets on machinery"
+    },
+    {
+     "file": "dev/governance/dimensions/D13.md",
+     "re": "being measurements, no 20% bar of `proposal-triage.md` applies"
+    }
+   ]
+  },
+  {
+   "id": "C9a-criterion-names-statement",
+   "finding": "F9",
+   "copies": [
+    {
+     "file": "dev/governance/dimensions/criteria/D4-criteria.md",
+     "re": "A finding names the statement it fails\\."
+    },
+    {
+     "file": "dev/governance/dimensions/criteria/D5-criteria.md",
+     "re": "A finding names the statement it fails\\."
+    },
+    {
+     "file": "dev/governance/dimensions/criteria/D9-criteria.md",
+     "re": "A finding names the statement it fails\\."
+    },
+    {
+     "file": "dev/governance/dimensions/criteria/D10-criteria.md",
+     "re": "A finding names the statement it fails\\."
+    },
+    {
+     "file": "dev/governance/dimensions/D4.md",
+     "re": "for D4: a finding names the statement it fails"
+    },
+    {
+     "file": "dev/governance/dimensions/D10.md",
+     "re": "for D10: a finding names the statement it fails"
+    }
+   ]
+  },
+  {
+   "id": "C9b-owner-brief-D10",
+   "finding": "F9",
+   "copies": [
+    {
+     "file": "dev/governance/dimensions/D10.md",
+     "re": "Adherence to home assistant integration platinum quality requirements"
+    },
+    {
+     "file": "dev/governance/dimensions/criteria/D10-criteria.md",
+     "re": "Adherence to home assistant integration platinum quality requirements"
+    }
+   ]
+  },
+  {
+   "id": "C9c-owner-brief-D9",
+   "finding": "F9",
+   "copies": [
+    {
+     "file": "dev/governance/dimensions/D9.md",
+     "re": "CPU and memory resource efficiency .{1,3} target hardware is Raspberry-Pi-class running all of Home Assistant"
+    },
+    {
+     "file": "dev/governance/dimensions/criteria/D9-criteria.md",
+     "re": "CPU and memory resource efficiency .{1,3} target hardware is > Raspberry-Pi-class running all of Home Assistant"
+    }
+   ]
+  },
+  {
+   "id": "C10a-design-first-LXL",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0014-design-seats-and-the-end-of-0012s-moratorium.md",
+     "re": "Every roster group of size L or XL with no approved design, pre-study or prototype gets a pipelined design"
+    },
+    {
+     "file": "dev/governance/roles/designer.md",
+     "re": "for a roster group of size L or XL with no approved design, pre-study or prototype on record"
+    },
+    {
+     "file": "dev/governance/roles/orchestrator.md",
+     "re": "An L or XL group with no approved design, pre-study or prototype is designed first"
+    }
+   ]
+  },
+  {
+   "id": "C10b-critical-path-caps",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md",
+     "re": "Critical-path groups start regardless of every cap"
+    },
+    {
+     "file": "dev/governance/roles/orchestrator.md",
+     "re": "A ready critical-path group starts regardless of every cap"
+    }
+   ]
+  },
+  {
+   "id": "C10c-p3-plan-flow",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md",
+     "re": "The orchestrator's P4 executes the approved plan and records each deviation against it"
+    },
+    {
+     "file": "dev/governance/roles/architect-planner.md",
+     "re": "the orchestrator's P4 executes the approved plan and records each deviation against it"
+    }
+   ]
+  },
+  {
+   "id": "C10d-class-spanning-seams",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md",
+     "re": "A class that spans seams is split into one group per seam"
+    },
+    {
+     "file": "dev/governance/roles/architect-planner.md",
+     "re": "a class spanning seams is one group per seam"
+    }
+   ]
+  },
+  {
+   "id": "C10e-raise-justification",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md",
+     "re": "Its body carries `## Raise justification`: a `Payments tried:` line"
+    },
+    {
+     "file": "CLAUDE.md",
+     "re": "The body's `## Raise justification` records each payment tried and its `Architecture score: dS` line, or the gate refuses"
+    }
+   ]
+  },
+  {
+   "id": "C10f-same-information-oracle",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0018-objective-function.md",
+     "re": "`C_same`, the \\*\\*same-information oracle\\*\\*: the least cost on the \\*\\*measured house\\*\\*"
+    },
+    {
+     "file": "dev/governance/dimensions/D0.md",
+     "re": "least cost on the measured house given only the exogenous inputs that existed at each decision time"
+    }
+   ]
+  },
+  {
+   "id": "C10g-cost-test-formula",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0002-self-witnessed-proxy-assertion.md",
+     "re": "cost\\(countermeasure, recurring\\) < cost\\(defect\\) x P\\(recurrence\\)"
+    },
+    {
+     "file": "dev/governance/rules/defect-root-cause.md",
+     "re": "cost\\(countermeasure, recurring\\) < cost\\(defect\\) x P\\(recurrence\\)"
+    }
+   ]
+  },
+  {
+   "id": "C10h-verdict-not-author-app",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0011-app-authored-identity.md",
+     "re": "a verdict must never post as an author App"
+    },
+    {
+     "file": "dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md",
+     "re": "A verdict never posts as the author App"
+    }
+   ]
+  },
+  {
+   "id": "C10i-approval-section-stays",
+   "finding": "F10",
+   "copies": [
+    {
+     "file": "dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md",
+     "re": "`pr-contract`'s `## Approval` section and the verdict comment stay: they carry what GitHub's review event does not"
+    },
+    {
+     "file": "dev/governance/decisions/0009-agent-identities-for-author-and-approver.md",
+     "re": "`pr-contract`'s `## Approval` section and the verdict comment stay: they carry what GitHub's review event does not"
+    }
+   ]
+  },
+  {
+   "id": "R1-ruling-advisory-fork",
+   "finding": "RF1",
+   "copies": [
+    {
+     "file": "dev/programme/RULINGS.md",
+     "re": "a pull request inside that fork is exempt from decision 0011's authorship rule and `pr-contract`'s author check"
+    },
+    {
+     "file": "dev/governance/decisions/0011-app-authored-identity.md",
+     "re": "is exempt from this decision's authorship rule and from `pr-contract`'s author check"
+    },
+    {
+     "file": "CLAUDE.md",
+     "re": "but a draft security advisory and its private fork"
+    }
+   ]
+  },
+  {
+   "id": "R2-ruling-instrument-freeze",
+   "finding": "RF1",
+   "copies": [
+    {
+     "file": "dev/programme/RULINGS.md",
+     "re": "P11: Freeze, except production defects, owner orders and red main"
+    },
+    {
+     "file": "dev/governance/roles/orchestrator.md",
+     "re": "Exempt: a production defect, an owner order, a red required check on main"
+    }
+   ]
+  },
+  {
+   "id": "R3-ruling-fold-outside-owner",
+   "finding": "RF1",
+   "copies": [
+    {
+     "file": "dev/programme/RULINGS.md",
+     "re": "outside and owner filed findings and requests should always fold into the ongoing round if not explicitly deferred"
+    },
+    {
+     "file": "dev/governance/roles/orchestrator.md",
+     "re": "a mid-round finding goes to the next round's unless expedite, a size-S fly-in, or an undeferred owner or outside item"
+    }
+   ]
+  },
+  {
+   "id": "R4-ruling-reread-rulings",
+   "finding": "RF1",
+   "copies": [
+    {
+     "file": "dev/programme/RULINGS.md",
+     "re": "This file should be excluded by the corpus but still needs to be re-read on changes"
+    },
+    {
+     "file": "dev/governance/roles/orchestrator.md",
+     "re": "`dev/programme/RULINGS.md` the liveness hook's `policy-corpus.txt` carries as changed"
+    }
+   ]
+  },
+  {
+   "id": "R5-ruling-raise-under-mandate",
+   "finding": "RF1",
+   "copies": [
+    {
+     "file": "dev/programme/RULINGS.md",
+     "re": "The raise is ok, but you can rule such cases under your mandate"
+    },
+    {
+     "file": "CLAUDE.md",
+     "re": "Except under a mandate in force scoped `budget-raise` or `all` \\(0013\\)\\*\\*: an agent may approve a raise"
+    }
+   ]
+  },
+  {
+   "id": "R6-ruling-kill-criterion-L7-L8",
+   "finding": "RF1",
+   "copies": [
+    {
+     "file": "dev/programme/RULINGS.md",
+     "re": "L7 kill criterion: Yes, at 0.8 spawn ratio or 15% hotfix share · L8 machinery rca timing: Once per family at round end"
+    },
+    {
+     "file": "dev/governance/rules/defect-root-cause.md",
+     "re": "\\*\\*Kill criterion\\*\\* \\(L7\\): after two weeks of `loop_ledger.py` reading k at or above 0.8 or `hotfix share` above 15%"
+    }
+   ]
+  },
+  {
+   "id": "R7-ruling-session-grant-dies",
+   "finding": "RF1",
+   "copies": [
+    {
+     "file": "dev/programme/RULINGS.md",
+     "re": "Record a grant in his words with its scope; a session grant dies with the session"
+    },
+    {
+     "file": "dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md",
+     "re": "still naming its session and reverting when it ends"
+    }
+   ]
+  }
+ ]
+}
