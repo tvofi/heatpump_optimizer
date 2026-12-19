@@ -64,7 +64,7 @@ THE SURFACE (derived, never carried -- the run prints each group's size):
 
 THE METRIC. Count of surface files COVERED: matched by a CODEOWNERS pattern
 that carries an owner, last-match-wins (GitHub's rule; a later ownerless line
-un-owns a path -- this file's own header relies on that for COMMON.md), or
+un-owns a path, the shape #4595 found un-owning COMMON.md), or
 PINNED (decision 0013): a file in B, E or F that no job reachable from a pull
 request executes from the pull request's own copy. A job is reachable unless
 its `if:` names `github.event_name` only against other events; a job whose
