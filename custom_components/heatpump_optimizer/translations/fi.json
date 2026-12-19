@@ -2150,6 +2150,7 @@
       "invalid_dhw_windows": "Noita aikajaksoja ei voitu lukea. Käytä 24 tunnin kellonaikoja pilkuilla erotettuna, esimerkiksi \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "Lämpimän veden aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso olisi voimassa koko askeleen, pidempään kuin annettu. Jos lämmintä vettä tarvitaan tiettyyn aikaan, aloita jakso sitä edeltävältä tai samalta varttitunnilta.",
       "freq_control_needs_number": "Ohjaus kirjoittaa taajuuden numeroentiteetin kautta. Valitse sellainen tai pidä tila arvossa Tarkkaile: pelkkää taajuusanturia voi vain tarkkailla.",
+      "freq_min_not_below_max": "Pienimmän kompressoritaajuuden on oltava suurinta pienempi. Anna pienempi arvo pienimmäksi: tyhjällä tai käänteisellä alueella taajuuskartta ei opi mitään.",
       "flow_meter_needs_probes": "Vesivirtausanturi tarvitsee sekä lämpöpumpun menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne lämpöpumppusivulla tai tyhjennä virtausanturi.",
       "cop_entity_needs_power": "COP-anturi tarvitsee lämpöpumpun tehomittarin tai lämpöenergiamittarin lukemiensa painottamiseen. Aseta jompikumpi tai tyhjennä COP-anturi.",
       "house_flow_meter_needs_probes": "Talon lämmityspiirin virtausanturi tarvitsee sekä talon lämmityspiirin menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne tai tyhjennä talon lämmityspiirin virtausanturi.",

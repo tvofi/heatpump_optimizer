@@ -4949,6 +4949,33 @@ async def residual_statement_branches():
         "entities_metering",
         {const.CONF_COMPRESSOR_FREQ_ENTITY: "number.freq", const.CONF_FREQ_CONTROL_MODE: "control", **SAVE_CLOSE},
     )
+    # #4417: an inverted or empty compressor Hz range leaves FrequencyMap
+    # nothing to learn (span <= 0), so it is refused on the min field with
+    # nothing saved. A min submitted alone is judged against the stored max,
+    # and an ordered range saves.
+    for answers, stored in (
+        ({const.CONF_COMPRESSOR_FREQ_MIN_HZ: 250, const.CONF_COMPRESSOR_FREQ_MAX_HZ: 1}, {}),
+        ({const.CONF_COMPRESSOR_FREQ_MIN_HZ: 60, const.CONF_COMPRESSOR_FREQ_MAX_HZ: 60}, {}),
+        ({const.CONF_COMPRESSOR_FREQ_MIN_HZ: 90}, {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 80.0}),
+    ):
+        flow, entry, _ = fresh_options(stored)
+        await flow.async_step_entities_metering(None)
+        result = await submit(flow, "entities_metering", answers)
+        check(
+            "opt_entities_metering",
+            "error",
+            f"compressor Hz range {answers} over {stored} is refused on the min field (#4417)",
+            shows(result, "entities_metering")
+            and result.get("errors", {}).get(const.CONF_COMPRESSOR_FREQ_MIN_HZ)
+            == "freq_min_not_below_max"
+            and dict(entry.options) == stored,
+            f"type={result.get('type')} errors={result.get('errors')} options={entry.options!r}",
+        )
+        await recover(
+            flow,
+            "entities_metering",
+            {const.CONF_COMPRESSOR_FREQ_MIN_HZ: 30, const.CONF_COMPRESSOR_FREQ_MAX_HZ: 110, **SAVE_CLOSE},
+        )
     # R11-OWNER-FLOW-METER-HEAT (b): a flow sensor is measured heat only with
     # both of the heat pump's water probes, so saving one without them is
     # refused (``flow_meter.needs_probes``); with both stored it saves.

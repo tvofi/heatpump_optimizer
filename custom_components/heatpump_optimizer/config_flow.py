@@ -3686,12 +3686,20 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async_step_entities_metering = _registry_step("entities_metering")
 
     async def _metering_errors(
-        self, submit: dict[str, Any], _current: dict[str, Any]
+        self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """Only a number entity can be written; a sensor alone observes."""
+        """Only a number entity can be written; a sensor alone observes. A Hz
+        range that would be stored empty or inverted leaves the frequency map
+        nothing to learn (``FrequencyMap.observe`` drops every reading)."""
         errors: dict[str, str] = {}
         if submit.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL and not submit.get(CONF_COMPRESSOR_FREQ_ENTITY):
             errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
+        if comfort_band.effective(
+            submit, current, CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ
+        ) >= comfort_band.effective(
+            submit, current, CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ
+        ):
+            errors[CONF_COMPRESSOR_FREQ_MIN_HZ] = "freq_min_not_below_max"
         return errors
 
     async_step_entities_pump = _registry_step("entities_pump")

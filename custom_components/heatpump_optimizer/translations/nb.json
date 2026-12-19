@@ -2150,6 +2150,7 @@
       "invalid_dhw_windows": "Tidsrommene kunne ikke leses. Bruk 24-timers klokkeslett atskilt med komma, for eksempel \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "Et varmtvannstidsrom er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom ville gjelde et helt trinn, lenger enn angitt. For varmtvann til et bestemt tidspunkt, start tidsrommet på kvarteret ved eller før det.",
       "freq_control_needs_number": "Styr skriver frekvensen gjennom en number-entitet. Velg en, eller la modusen stå på observer: en frekvenssensor alene kan bare observeres.",
+      "freq_min_not_below_max": "Laveste kompressorfrekvens må være lavere enn høyeste. Angi den laveste verdien som laveste: med et tomt eller omvendt intervall lærer frekvenskartet ingenting.",
       "flow_meter_needs_probes": "En vannstrømsensor trenger begge varmepumpens sensorer for tur- og returtemperatur, på samme vann. Sett dem på varmepumpesiden, eller fjern vannstrømsensoren.",
       "cop_entity_needs_power": "En COP-sensor trenger varmepumpens effektmåler eller en varmeenergimåler for å vekte avlesningene sine. Sett en, eller tøm COP-sensoren.",
       "house_flow_meter_needs_probes": "En vannstrømsensor for huskretsen trenger både huskretsens sensor for tur- og returtemperatur, på samme vann. Sett dem, eller fjern vannstrømsensoren for huskretsen.",
