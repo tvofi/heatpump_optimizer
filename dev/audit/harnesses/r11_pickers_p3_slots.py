@@ -9,10 +9,13 @@ with/without wood heater x hot water off/on), each role assigned vs not, the
 role's slot is drawn exactly when assigned and its place is drawn, at a place,
 device class and domain list read from no production table; assigning it moves
 nothing but its own slot; it is labelled differently from English in every
-language ``topology._TRANSLATIONS`` ships. Prints one BAD line per departure,
-then
+language ``topology._TRANSLATIONS`` ships; and the two other readers of the
+slot table agree with it -- the ``assign_entity`` service's schema accepts each
+role and its handler refuses a domain the role's row does not list, and each
+role's options picker offers exactly the row's domains. Prints one BAD line
+per departure, then
 
-    RESULT p3_cells=16 p3_roles=10 p3_bad=0 p3_untranslated=0
+    RESULT p3_cells=16 p3_roles=10 p3_bad=0 p3_untranslated=0 p3_surfaces_bad=0
 
 and exits 1 on any BAD.
 
@@ -20,6 +23,7 @@ EXPECTED RESULT p3_cells=16
 EXPECTED RESULT p3_roles=10
 EXPECTED RESULT p3_bad=0
 EXPECTED RESULT p3_untranslated=0
+EXPECTED RESULT p3_surfaces_bad=0
 
 ``--null-base`` arm: dumps ``describe_setup`` and ``render_text_summary`` over
 1536 cells (the axes above x every mixing-valve mode x no buffer / a 500 l
@@ -64,6 +68,35 @@ def _cfg(const, hyb, tz, wood, dhw):
     }
 
 
+def surfaces() -> list[str]:
+    """The assign service and the options pickers read the same rows."""
+    import asyncio
+    from types import SimpleNamespace
+
+    from heatpump_optimizer import config_flow, services
+
+    bad: list[str] = []
+    pickers = {row.key: row.widget for row in config_flow._OPTION_FIELDS}
+    hass = SimpleNamespace(states=SimpleNamespace(get=lambda _eid: object()))
+    for key, (_place, _class, domains) in WANT.items():
+        try:
+            services.SERVICE_SCHEMA_ASSIGN_ENTITY({"key": key, "entity_id": ""})
+        except Exception as err:  # noqa: BLE001 - any refusal is the departure
+            bad.append(f"assign_entity schema refuses {key}: {err!r}")
+        call = SimpleNamespace(data={"key": key, "entity_id": "climate.not_a_reading"})
+        try:
+            asyncio.run(services.handle_assign_entity(hass, call))
+            bad.append(f"assign_entity accepted a climate entity for {key}")
+        except Exception as err:  # noqa: BLE001 - the refusal's key is the check
+            if getattr(err, "translation_key", None) != "assign_entity_wrong_domain":
+                bad.append(f"assign_entity refused {key} for another reason: {err!r}")
+        widget = pickers.get(key)
+        offered = widget.config["filter"][0]["domain"] if widget is not None else None
+        if offered is None or sorted(offered) != sorted(domains):
+            bad.append(f"the {key} picker offers {offered}")
+    return bad
+
+
 def matrix() -> int:
     from heatpump_optimizer import const, topology
 
@@ -93,11 +126,12 @@ def matrix() -> int:
     untranslated = [f"{lg}/{sl['key']}" for lg in topology._TRANSLATIONS
                     for sl in topology.describe_setup(every, lg)["slots"]
                     if sl["key"] in WANT and sl["label"] == en.get(sl["key"])]
-    for line in bad + [f"untranslated {u}" for u in untranslated]:
+    surface_bad = surfaces()
+    for line in bad + [f"untranslated {u}" for u in untranslated] + surface_bad:
         print("BAD", line)
     print(f"RESULT p3_cells={len(cells)} p3_roles={len(WANT)} p3_bad={len(bad)} "
-          f"p3_untranslated={len(untranslated)}")
-    return 1 if bad or untranslated else 0
+          f"p3_untranslated={len(untranslated)} p3_surfaces_bad={len(surface_bad)}")
+    return 1 if bad or untranslated or surface_bad else 0
 
 
 _DUMP = r"""
