@@ -1,0 +1,549 @@
+{
+ "dimension": "D6",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "security_privacy_dropped": 0,
+ "findings": [
+  {
+   "id": "D6-k1-1",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] README states a slab-house sysid refusal and an assumed 21 °C the code lacks",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-2",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/index.html figure says three ways to finish; the flow offers four or five",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-3",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] README states a slab-house sysid refusal and an assumed 21 °C the code lacks",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-4",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/configuration.md: typing steps, counts, refusals and a picker the code lacks",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-5",
+   "ruling": "duplicate-of D5: [D5] docs/configuration.md puts fields on screens that lack them; repeats a table",
+   "reason": "D5-k1-2 names the same rows (Weekend/Holiday comfort on screen 4, COP loss at max power on Thermal model) against the same config_flow.py:3020-3048/3120-3149 field sets; its doc edit moves this harness too.",
+   "votes": "confirm/confirm/confirm"
+  },
+  {
+   "id": "D6-k1-6",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/configuration.md: typing steps, counts, refusals and a picker the code lacks",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-7",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/configuration.md: typing steps, counts, refusals and a picker the code lacks",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-8",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/configuration.md: typing steps, counts, refusals and a picker the code lacks",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-9",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/heat-curve.md says off commands the minimum displace; off writes displace 0",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-10",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/setup.md misstates Reconfigure, the Quick setup wood furnace and pre-fill",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-11",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran wood_quick.py: `quick_wood_yes detector_enabled=False` / `RESULT wood_row_mismatch=1`, null `mismatch=0`: reproduced. The finding's side remark that the fire's heat credit also needs a throttling mixing valve is not upheld: D6-k3-1 sub-fact (4), re-run by the judge (h_woodvalve.py: no-valve plant, detector on, `free_heat_kw 1.714`, slab delta 0.0857 K vs 0.0 at zero heat, `RESULT false_rows=2`), shows the fire's heat reaches the plan with no valve. The fix should name only the detector condition.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/setup.md misstates Reconfigure, the Quick setup wood furnace and pre-fill",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-12",
+   "ruling": "real (weakened)",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran prefill_fields.py: `RESULT undocumented_prefill_fields=7` reproduced, but the harness feeds modbus_prefill.candidates(prefix) -- the options page's register route. The setup page resolves through device_prefill.resolve_with_fallback, whose reachable roles (name_match.ROLE_FILTERS + the Tuya table) exclude the window/unit registers. Judge's setup-only variant (same infer + _prefill_fits, roles restricted to those resolve_with_fallback can fill): `RESULT undocumented_setup_prefill_fields=5` (compressor_freq_sensor, dhw_legionella_temperature, heat_pump_fault_entity, heat_pump_fault_text_entities, heat_pump_max_power). dhw_windows, silent_mode_windows and space_setpoint_unit are not suggestable on the setup page (agrees with the D17 issue 'Five documented device pre-fill fields never shown on the setup Pre-fill page'). Ruling: real, weakened to five setup-page keys.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/setup.md misstates Reconfigure, the Quick setup wood furnace and pre-fill",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-13",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge checked git: first-parent v10.2.5..v10.2.6 = 11 PR merges (stamp says 12); v10.4.10..v10.4.11 = 9 (stamp says 8): reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] RELEASE_NOTES.md v10.2.6 and v10.4.11 stamps miscount their merges",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-14",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/dashboard-card.md: axis font, animation, tab list and two more rows are stale",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-15",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply. Sub-fact (1) (five candidate profiles) is a duplicate of the D5 issue 'docs/how-it-works.md states one-zone mechanics where two-zone code differs' (D5-k2-40) and is dropped here; sub-facts (2)-(4) survive.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/how-it-works.md names a sysid button and settings by labels the UI lacks",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-16",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Card heat-price note and machine-grade text misstate how the figures are computed",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-17",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Card heat-price note and machine-grade text misstate how the figures are computed",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-18",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran valve_unit.mjs: `RESULT valve_celsius_mislabels_imperial=4 null_metric=0` reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Card valve advisor labels a Fahrenheit-converted state as °C and applies it",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D6-k1-19",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] docs/CONTRIBUTING.md says every PR heading takes n/a; licence section refuses it",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-20",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] dev/programme/plan-2026-09-open-issues.md cites 29 moved paths and stale counts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-21",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] dev/programme/plan-2026-09-open-issues.md cites 29 moved paths and stale counts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-22",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] dev/programme/plan-2026-09-open-issues.md cites 29 moved paths and stale counts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k1-23",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Translations name UI items that do not exist and repeat the en.json false facts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-1",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran h_price.py: `published 1.5 spot 1.0 MISMATCH=1`; null h_price_null.py `MISMATCH=0`: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Economy blueprint says the price sensor is spot; it publishes spot plus grid fee",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-2",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Dimension briefs cite gone code, wrong names and stale counts (D7-D17)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-3",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] tests/README.md states five stale facts (fixture counts, skip, policy path, scope)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-4",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] dev/programme/HANDOVER.md states a moved tree as current",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-5",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-6",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-7",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran h3.py: `1 off` -> MODE_WRITES=1 (select_option Heating), `1 observe` -> MODE_WRITES=1, null `0 off` -> MODE_WRITES=0: reproduced. supply_hold.py:310 guard has no pump_duty_mode term.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Pump duty control text says Off never writes the mode; No cooling circuit writes it",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-8",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] services.yaml header lists eight admin-only actions; services.py registers ten",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-9",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] strings.json/en.json state twelve facts the production code contradicts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-10",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Notifications blueprint says input-stale covers required sensors; optional ones fire",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-11",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Setup and README figures draw five first-screen fields and Tibber-only prices",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-12",
+   "ruling": "duplicate-of D5: [D5] docs/setup.md counts the finish menu as three answers; the flow renders four",
+   "reason": "that issue folds D5-k2-36, docs/img/setup/03-menu.png's three buttons, with the re-render in its fix.",
+   "votes": "confirm/confirm/confirm"
+  },
+  {
+   "id": "D6-k2-13",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Setup and README figures draw five first-screen fields and Tibber-only prices",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-14",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Dimension briefs cite gone code, wrong names and stale counts (D7-D17)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-15",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Dimension briefs cite gone code, wrong names and stale counts (D7-D17)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-16",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Dimension briefs cite gone code, wrong names and stale counts (D7-D17)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-17",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Dimension briefs cite gone code, wrong names and stale counts (D7-D17)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-18",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Dimension briefs cite gone code, wrong names and stale counts (D7-D17)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-19",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Dimension briefs cite gone code, wrong names and stale counts (D7-D17)",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-20",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge checked: `ls docs/decisions` fails; the cited files exist under dev/governance/decisions/: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Policy files cite docs/decisions/, a wrong decision number and two dead path globs",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-21",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] dev/README, dev/audit/README, archscore ABOUT state stale jobs and counts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-22",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] dev/README, dev/audit/README, archscore ABOUT state stale jobs and counts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-23",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] dev/README, dev/audit/README, archscore ABOUT state stale jobs and counts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-24",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge checked: 0013 is 0013-verdicts-post-as-the-approver-app.md; no decision mentions /tmp or reusable instruments except 0006 (unrelated): reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Policy files cite docs/decisions/, a wrong decision number and two dead path globs",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-25",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge checked: tools/audit/briefs absent at baseline: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Policy files cite docs/decisions/, a wrong decision number and two dead path globs",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-26",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge checked: tools/audit/README.md absent at baseline: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Policy files cite docs/decisions/, a wrong decision number and two dead path globs",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-27",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-28",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-29",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-30",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-31",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-32",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Seat instrument pages misstate defaults, self-test isolation, CI wiring and paths",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-33",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Translations name UI items that do not exist and repeat the en.json false facts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-34",
+   "ruling": "duplicate-of D6: [D6] strings.json/en.json state twelve facts the production code contradicts",
+   "reason": "identical to D6-k3-1 sub-fact (1) (Tibber token 'hourly' vs quarter-hourly first, price_model.py:951-965).",
+   "votes": "confirm/confirm/confirm"
+  },
+  {
+   "id": "D6-k2-35",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] strings.json/en.json state twelve facts the production code contradicts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-36",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] strings.json/en.json state twelve facts the production code contradicts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k2-37",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Translations name UI items that do not exist and repeat the en.json false facts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-1",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran `run_file.sh en.json` at baseline: 13 phenomena, `RESULT false_rows=18`, every sub-harness non-zero as the finder stated: reproduced. Sub-fact (2) (max_temperature pricing) is a duplicate of the D17 issue 'max_temperature not priced like the minimum; plan overshoots at negative prices' and is dropped here.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] strings.json/en.json state twelve facts the production code contradicts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-2",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply. Sub-fact (2) (maximum priced like the minimum) is a duplicate of the D17 issue 'max_temperature not priced like the minimum; plan overshoots at negative prices' and is dropped here; the language-independent facts in (3)-(6) follow the en.json fix in the strings issue.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Translations name UI items that do not exist and repeat the en.json false facts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-3",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; not re-run by the judge (spot-check sample); finder and three verifiers report the perturbation moving the harness and the null control holding, so the void rule does not apply. Sub-fact (2) (solar aperture 'a third') follows the strings.json/en.json fix in the strings issue.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] Translations name UI items that do not exist and repeat the en.json false facts",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-4",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran `run_file.sh topology.py`: fold false_arms=2 null 0, req_two 1, novalve_loss 1, `RESULT false_rows=4`: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] topology.py layout texts misstate the wood caption, probe and tank loss",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-5",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran `run_file.sh entry_config.py`: `RESULT false_rows=2`: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] entry_config, sensor and climate texts state defaults, attributes and a set as done",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-6",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran `run_file.sh sensor.py`: `RESULT false_rows=2`: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] entry_config, sensor and climate texts state defaults, attributes and a set as done",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-7",
+   "ruling": "real",
+   "reason": "Verifiers confirm/confirm/confirm; Judge re-ran `run_file.sh climate.py`: `RESULT false_rows=1`: reproduced.",
+   "votes": "confirm/confirm/confirm",
+   "issue": "[D6] entry_config, sensor and climate texts state defaults, attributes and a set as done",
+   "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D6-k3-8",
+   "ruling": "duplicate-of D6: [D6] strings.json/en.json state twelve facts the production code contradicts",
+   "reason": "identical to D6-k3-1 sub-fact (12) (suggest_settings 'leave it empty to go back', services.py:1643 vs :1606-1611).",
+   "votes": "confirm/confirm/confirm"
+  },
+  {
+   "id": "D6-k3-9",
+   "ruling": "duplicate-of D17: [D17] Grid fee rules: a rate line merges with a following line that starts with a time",
+   "reason": "same parse_rules newline->comma merge at grid_fee.py:257-259; the D17 --fix (split lines before the decimal-comma split) makes the de.json sentence true.",
+   "votes": "confirm/confirm/confirm"
+  }
+ ]
+}
