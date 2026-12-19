@@ -105532,7 +105532,7 @@ def _cf_coord_ask(drawn):
     c._accuracy.draw.config = (float(p.min_electrical_power), float(p.max_electrical_power))
     c._accuracy.draw.floor_kw = 1.5
     c._measured_power = drawn
-    return _cf_ask(c)
+    return _cf_ask(c, p)
 
 
 _cf_asks = {k: _cf_coord_ask(v) for k, v in {"floor": 1.5, "top_4": 4.0, "unread": None}.items()}
