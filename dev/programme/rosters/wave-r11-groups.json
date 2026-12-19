@@ -20444,6 +20444,52 @@
     "stage": "not-started",
     "branch": null
    }
+  },
+  {
+   "group": "R11-OWNER-ROLE-SLOT-PICKERS-P3",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "production",
+   "severity": "low",
+   "size": "M",
+   "source": "user",
+   "seam": "setup topology",
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "hot_files": [
+    "topology.py",
+    "const.py"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "tests/entities.py"
+   ],
+   "brief": "Follow-on on the setup-topology seam, cut by the orchestrator under mandate 7761231887 on 2026-12-19 (owner decision D1 of the round-11 closure plan, default applied after five minutes' silence): R11-OWNER-SETUP-PROCESS-VIEW is carries-open and its fixer handed off, and R11-OWNER-ROLE-SLOT-PICKERS-P2 handed off without these, so no live group on the seam can receive them (finding-propagation.md). Build the two carries moved here: publish the ten roles that tests/entities.py keeps unpublished as `_FANOUT` by moving the slot table out of topology.py into a module of its own (no structural budget raise), each new role a slot row the setup view and the process view consume, with strings in every language the integration ships. Failing test first; mutation proof on the moved table; null control: an install assigning none of the ten roles describes byte-identically to main.",
+   "carry": [
+    "From r11-owner-topology-role-slots, body item e8d8bad2: Ten further measured roles stay unpublished in `tests/entities.py` `_UNPUBLISHED_ROLES` (reason `_FANOUT`): COP, heat energy, compressor-frequency sensor, backup heater, DHW booster, capacity limit, cold-water inlet, buffer-room temperature, indoor humidity, disinfection switch. Publishing them needs `topology._SLOTS` moved to a module of its own, or an owner raise of `const_modules_over_50`. Carry: R11-OWNER-SETUP-PROCESS-VIEW (items e8d8bad2)",
+    "From r11-owner-setup-process-view-p1-mm-1217, body item 93ed3cfb: Carry 2 (from #4321, item e8d8bad2, ten roles unpublished for `_FANOUT`): not built in P1, which publishes no slot; the roles are slot-table rows the P2 process view consumes (design section 7a). Carry: R11-OWNER-SETUP-PROCESS-VIEW (items 93ed3cfb)"
+   ],
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R11-OWNER-ROLE-SLOT-PICKERS-P2): P2 handed off at 817cc9d6 (test pin only, no production file touched) and opens as its own PR; P3 nests above it on the same seam"
+   }
   }
  ]
 }
