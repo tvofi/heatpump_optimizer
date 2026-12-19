@@ -9039,27 +9039,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # -- T4b learners (#17 #36 #53), each fully behind its flag ------------
 
     def _fold_capacity_envelope(self, observed_cop: float, heat_kw: float | None = None) -> None:
-        """#17: remember the most heat the unit has delivered per bucket.
+        """#17: remember the most heat the unit has delivered per bucket, held at its floor temperature.
 
-        Fed only from ``_learn_measured_cop``'s vetted tail, so frost,
-        immersion, freezes and low duty are already filtered. The envelope
-        is an upper bound with slow forgetting — a one-off spike decays
-        instead of pinning the bucket forever.
-
-        Only near-nameplate commands count as evidence: a partial-load
-        interval says nothing about what the machine COULD deliver, and
-        folding it would make the envelope self-censoring — the caps limit
-        the plan, the plan limits the samples, and every bucket would
-        ratchet down to the floor within weeks. A measured ``heat_kw``
-        (#1955 fold e) is sampled at every load all the same, as a floor:
-        delivered heat is a lower bound on capacity, so it may raise a
-        bucket, and never decays or counts towards capping one.
-
-        A sample is stored as the heat it implies at the bucket's floor
-        temperature (#4653): the delivered heat times the plan's COP there over
-        the plan's COP at the interval's own outdoor, humidity and flow (the
-        buffer tank, behind a throttling valve). Samples from one bucket then
-        compare like for like, and ``_capacity_caps`` round-trips to them.
+        Fed only from ``_learn_measured_cop``'s vetted tail (frost, immersion, freezes and low duty
+        filtered). An upper bound with slow forgetting: a one-off spike decays. Only near-nameplate
+        commands count as evidence: partial load says nothing about what the machine COULD deliver,
+        and folding it would ratchet every bucket down to the floor (the caps limit the plan, the
+        plan limits the samples). A measured ``heat_kw`` (#1955 fold e) is sampled at every load as
+        a floor: it may raise a bucket, and never decays or counts towards capping one. A sample is
+        scaled by the plan's COP at the floor over its COP at the interval's outdoor, humidity and
+        flow (the buffer tank behind a throttling valve), so one bucket's samples compare like for
+        like and ``_capacity_caps`` round-trips to them (#4653).
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.capacity_curve_enabled:
@@ -9084,19 +9074,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _capacity_caps(
         self, outdoor_temps: np.ndarray, humidity: Any = None, model: Any = None, run_floor_kw: float | None = None
     ) -> np.ndarray | None:
-        """#17's per-step electrical ceiling from the learned envelope.
+        """#17's per-step electrical ceiling from the learned envelope, through T2's ``power_caps_extra``.
 
-        The bucket's heat is held at its floor temperature
-        (``_fold_capacity_envelope``), so it is divided by the plan's COP
-        there, at the step's forecast ``humidity`` (R8-P3): the plan's own
-        step law then delivers, in the evidence's conditions -- outdoor,
-        humidity and flow -- the heat the evidence did (#4653).
-        Composes through T2's ``power_caps_extra`` channel — never a new
-        one. Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped
-        pump's ``run_floor_kw``, since a cap under it is off. A starved house at −15 °C
-        is this program's worst failure mode, so the cap may trim optimism but can never take the pump away. Buckets still
-        under ``CAPACITY_MIN_SAMPLES`` cap nothing. Returns None when no
-        bucket caps anything.
+        A bucket's heat, held at its floor temperature, is divided by the plan's COP there at the
+        step's forecast ``humidity`` (R8-P3), so the plan's step law delivers the evidence's heat in
+        its conditions (#4653). Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped
+        pump's ``run_floor_kw`` (a cap under it is off): a starved house at −15 °C is the worst failure
+        mode, so the cap trims optimism, never the pump. Buckets under ``CAPACITY_MIN_SAMPLES`` cap
+        nothing; None when no bucket caps anything.
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.capacity_curve_enabled:
