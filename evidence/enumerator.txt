@@ -1,0 +1,13 @@
+e531741484 Merge pull request #4349 from tvofi/fix/r11-outside-wood-masonry-heater-p2-mm-1218
+23590501c7 Merge pull request #4353 from tvofi/fix/r11-room-source-role-slots
+3994baebe9 Merge pull request #4354 from tvofi/fix/r11-setback-runtime-rails
+a93a3d2199 Merge pull request #4352 from tvofi/fix/r11-hotfix-ai-ask-visible
+76c0bc629b Merge pull request #4350 from tvofi/fix/r11-hotfix-climate-restored-reading-1218-b
+841de52392 Merge pull request #4347 from tvofi/fix/r11-owner-role-slot-pickers-pr
+ac252be60b Merge pull request #4339 from tvofi/fix/r11-owner-comfort-holiday-band-1217
+54c3ed19a1 Merge pull request #4348 from tvofi/fix/r11-outside-hybrid-source-p6
+88f91c73b8 Merge pull request #4301 from tvofi/fix/r11-outside-wood-masonry-heater
+3f85f410e7 Merge pull request #4342 from tvofi/record/autofix
+860a9d61df Merge pull request #4345 from tvofi/fix/r11-friction-vocabulary
+7bf6b58b01 Merge pull request #4341 from tvofi/fix/r11-owner-card-startup-loading-1217
+88962284d8 Merge pull request #4335 from tvofi/fix/r11-hotfix-codescan-1217
