@@ -6269,11 +6269,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _LOGGER.debug("An optimization is already in flight; recording a re-run")
             return None
 
-        # Announce the flip: the Optimize Now button disables itself off this
-        # flag, and without a listener update the change is invisible until
-        # the next scheduled refresh — after the solve is already over.
-        self.async_update_listeners()
         try:
+            # Announce the flip (the Optimize Now button disables itself off it),
+            # inside the try: a listener loop with no per-listener fence lets one
+            # entity's raise out here, and the finally must still free the gate (#4360).
+            self.async_update_listeners()
             # One clock reading for the whole solve. The snapped anchor and
             # the forecast grid must derive from the same instant: two
             # separate ``dt_util.now()`` calls straddling a quarter boundary

@@ -103388,6 +103388,38 @@ R.check(
     _sg_midsolve == ("shutdown", 0, False),
     f"{_sg_midsolve}",
 )
+
+
+async def _sg_listener_raise(raises):
+    """The solve's opening listener update raises (#4360: a listener loop with no per-listener
+    fence, as Home Assistant before 2026.12 and this stub run it): the gate is freed."""
+    _hass, _entry, coord = _r9f13_make(f"sg_listener_raise_{raises}")
+    real = coord.async_update_listeners
+    first = [raises]
+
+    def _update():
+        if first[0]:
+            first[0] = False
+            raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+        real()
+
+    coord.async_update_listeners = _update
+    try:
+        reason = await coord.async_run_optimization()
+    except Exception as err:  # noqa: BLE001 - the defect let it escape before the try
+        reason = f"escaped {type(err).__name__}"
+    return reason, solve_gate.gate_for(coord).solving
+
+
+_r9f13_dt.freeze(_R9F13_NOW)
+_sg_lr, _sg_lr_null = _sg_aio.run(_sg_listener_raise(True)), _sg_aio.run(_sg_listener_raise(False))
+_r9f13_dt.freeze(None)
+R.check(
+    "#4360: a listener raising in the solve's opening update frees the solve gate and reads "
+    "'solve_failed', never a latched gate; null control, the same solve with no raise frees it too",
+    _sg_lr == ("solve_failed", False) and _sg_lr_null[1] is False and _sg_lr_null[0] != "solve_failed",
+    f"raise {_sg_lr}; null {_sg_lr_null}",
+)
 _sg_view = _r9f13_make("sg_view")[2]
 _sg_view_idle = _sg_view.optimization_running
 solve_gate.gate_for(_sg_view).solving = True
@@ -104536,6 +104568,39 @@ R.check(
     _rh_rep1 is _rh_rep2 and _rh_rep1["rows"] == 3 and _rh_rep3["rows"] == 4,
     f"{_rh_rep1} {_rh_rep3}",
 )
+
+
+def _rh_zero_room_report(owner, raw=None):
+    """report_of after one cycle on a loaded record that holds no room ring yet."""
+    if raw is not None:
+        _rh_storage._DISK[f"heatpump_optimizer_{owner.entry.entry_id}_room_history"] = _fi_json.dumps(raw)
+    _rh_aio.run(_rh_cycles(owner, 1, [_RhReading("sensor.a", 20.0)], first=2000))
+    try:
+        rep = _rr.report_of(owner)
+    except Exception as err:  # noqa: BLE001 - the defect raised here (#4360)
+        return f"raised {type(err).__name__}: {err}"
+    return rep and (rep["rooms"], _rh.separable_count({"rooms": {}}))
+
+
+# #4360: a fresh record (no row closed yet) and a stored ring whose every room loaded() drops
+# both hold zero rooms; the report reads no room, never a reshape error. Null control: the
+# same stored ring healthy loads its rooms.
+_rh_zero_fresh = _rh_zero_room_report(_RhOwner("rh_zero_fresh"))
+_rh_zero_dropped = _rh_zero_room_report(_RhOwner("rh_zero_dropped"), _rh_bad | {"rooms": {"climate.a": _rh_bad["rooms"]["climate.a"]}})
+_rh_zero_null = _rh_zero_room_report(_RhOwner("rh_zero_null"), _rh_doc)
+R.check(
+    "#4360: report_of on a loaded record holding zero rooms (a fresh install's first cycle; a stored "
+    "ring whose every room is dropped on load) reports no room, never raises; null control, the healthy "
+    "stored ring reports its rooms",
+    _rh_zero_fresh == ({}, 0) and _rh_zero_dropped == ({}, 0)
+    and isinstance(_rh_zero_null, tuple) and set(_rh_zero_null[0]) == {"climate.a", "climate.b"},
+    f"fresh {_rh_zero_fresh}; dropped {_rh_zero_dropped}; healthy {_rh_zero_null}",
+)
+try:
+    _rh_zero_r = _rh._correlations({}).shape
+except Exception as _rh_err:  # noqa: BLE001 - the defect raised here (#4360)
+    _rh_zero_r = f"raised {type(_rh_err).__name__}"
+R.check("#4360: the pairwise correlation matrix of zero rooms is 0 x 0", _rh_zero_r == (0, 0), f"{_rh_zero_r}")
 _rh_storage._DISK["heatpump_optimizer_rh_load_room_history"] = _fi_json.dumps(_rh.stored(_rh_two))
 _rh_load_owner = _RhOwner("rh_load")
 _rh_aio.run(_rr.async_note_cycle(_rh_load_owner, _RH_T0 + _rh_td(days=1), [_RhReading("climate.a", 20.0)], _rh_house()))
