@@ -1,0 +1,41 @@
+RESULT prs=197 verdicts=325 merge=176 blocked=149 outside_grammar=0 taught_classes=27 unbucketed_taught=none
+ROW class-open                           36 prs=31  e.g. #4067 issue comment 7444127901: Fix review: blocked 18a499c9f19caf153b93fa46edb117a6551571b6 class-open: axis d12 unenumerated (e.g. wood remo
+ROW mutation-vacuous                     27 prs=21  e.g. #4104 issue comment 7440978920: Fix review: blocked 906ea2f3c48e77e3ce27dc8b7e92282b531a9695 mutation-vacuous: 5 mutants on lines this PR adds
+ROW ci-red                               17 prs=10  e.g. #4067 issue comment 7572163532: Fix review: blocked efbbad0e09f5efc9de6729406cc9a43186d079c2 ci-red: tests / fast (3.14, 4/4) and governance /
+ROW harness                               7 prs=7  e.g. #4164 issue comment 7536742659: Fix review: blocked 68ba01adff79f90ee5321e525a67d4b4aefc8761 harness: dev/audit/harnesses/r11_seam_docs/mutant
+ROW untaught:introduced-red               6 prs=5  e.g. #4164 issue comment 7569856412: Fix review: blocked 730c8dffcf9d581cef73700e76c9973d33cac376 introduced-red: governance / instrument-self-test
+ROW untaught:tests-red                    5 prs=5  e.g. #4208 issue comment 7569934152: Fix review: blocked 27876fec6b450e7e2d315907ada6e538b5b92228 tests-red: tests/features.py is 106257 lines at t
+ROW untaught:code-defect                  4 prs=4  e.g. #4067 issue comment 7436275023: Fix review: blocked 7c412fc19c872178e519f21ffbb4494943c0f940 code-defect: a wood month's saving_wood_cost labe
+ROW metric-gamed                          4 prs=4  e.g. #4175 issue comment 7664691046: Fix review: blocked 81b547365806ec71fb1f2c0e18bc9bf340830108 metric-gamed: tests/structure_budgets.json: an un
+ROW conflict                              3 prs=3  e.g. #4146 issue comment 7460924047: Fix review: blocked 604a0cbefcc15928767ba5f3551fb7c403de5615 conflict: tests/guard_pins.py conflicts with orig
+ROW untaught:merge-conflict               3 prs=3  e.g. #4164 issue comment 7582050657: Fix review: blocked 8c5d6e954213f4910b467aa8dfd9b31c2031905a merge-conflict: docs/automations.md conflicts wit
+ROW untaught:ci-red-inherited             3 prs=2  e.g. #4202 issue comment 7569898261: Fix review: blocked 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b ci-red-inherited: instrument-self-tests red on ma
+ROW absorb-verify                         3 prs=2  e.g. #4214 issue comment 7579972785: Fix review: blocked 841dafdcaa84d758a677987664dc6901c9c6d99a absorb-verify: SELFTEST-ABSORB VERIFY-REFUSED 841
+ROW untaught:code-red                     3 prs=1  e.g. #4276 issue comment 7673126245: Fix review: blocked ddf65e5611b0dde22ac271748b962b1160fdf94e code-red: tests / typing is red on a code defect 
+ROW untaught:main-conflict                2 prs=2  e.g. #4067 issue comment 7429636975: Fix review: blocked 9822eebb88580487feb1d7dadc1e09128fca4f52 main-conflict: the head no longer merges with ori
+ROW head-moved                            2 prs=2  e.g. #4154 issue comment 7567188410: Fix review: blocked e2dbc43c718ef65877613c01f97d4ad7d60c7ca9 head-moved: dispatched e2dbc43c718ef65877613c01f9
+ROW untaught:red-head                     2 prs=1  e.g. #4154 issue comment 7569834276: Fix review: blocked db756d99bb68c55724f557cbf85311c7f995b816 red-head: governance / instrument-self-tests step
+ROW untaught:seat-stopped                 2 prs=2  e.g. #4175 issue comment 7618490672: Fix review: blocked e41f2537218d3dbec7be3838d114c66a750f9a90 seat-stopped: orchestrator CMD 1 STOP received be
+ROW carry-missing                         2 prs=2  e.g. #4177 issue comment 7511068101: Fix review: blocked 34959205ec0532bb399efc0394eca316b9dd1efa carry-missing: own-group: Carry 0 routes fix (2),
+ROW untaught:mutant-survives              2 prs=1  e.g. #4249 issue comment 7655211416: Fix review: blocked 751b441b8fb8fc353c0f822e2b55f35096576b9c mutant-survives: two production lines the diff ad
+ROW untaught:bug                          2 prs=1  e.g. #4295 issue comment 7722143066: Fix review: blocked 72302d372700a08ab742bba535c8a99bc85d4f76 bug: hybrid settlement poisons full month on DHW/
+ROW untaught:comment-displaced            1 prs=1  e.g. #4118 issue comment 7456137769: Fix review: blocked e2f6bd1978f1869953ae78391a920f1b591d28c4 comment-displaced: the diff moves overrides()' do
+ROW untaught:budget-stale                 1 prs=1  e.g. #4138 issue comment 7545147355: Fix review: blocked 7f164b6dcb0b7e18026669c2d25b6d49a0e994e2 budget-stale: tests/mutation_budgets.json max_unp
+ROW untaught:red-check                    1 prs=1  e.g. #4139 issue comment 7593605248: Fix review: blocked 15ec786c02d50aa009bba0abbc47190bf30670c3 red-check: gate red only through pr-contract's De
+ROW untaught:inherited-red                1 prs=1  e.g. #4148 issue comment 7572175493: Fix review: blocked e5de5d12c3283141fcb76b7f41ee3cbf0a1ba87d inherited-red: classify --pr reads RED with two I
+ROW untaught:golden-stale                 1 prs=1  e.g. #4154 issue comment 7667437592: Fix review: blocked c330432a54109459ff6a9d16ee04c03f4b2eda9b golden-stale: tests/golden/config_flow.json stale
+ROW untaught:test-red                     1 prs=1  e.g. #4159 issue comment 7612395007: Fix review: blocked 716a96c053dd724e03fd86e3c9c951366815fe0c test-red: tests/harness_headers.py fails at the h
+ROW untaught:ci-unread                    1 prs=1  e.g. #4164 issue comment 7577775687: Fix review: blocked 730c8dffcf9d581cef73700e76c9973d33cac376 ci-unread: classify exits 2, the head's only CI r
+ROW untaught:defect                       1 prs=1  e.g. #4183 issue comment 7556791997: Fix review: blocked 7544061ff488bdf568a1498ed7c3c1116c703e47 defect: the cold all-off ranking in HeatPumpOptim
+ROW untaught:functionality-lost           1 prs=1  e.g. #4194 issue comment 7548252454: Fix review: blocked aa3031365479b80b01ef54a388d5c770492f6bfb functionality-lost: on an install with one tank e
+ROW untaught:frozen-growth                1 prs=1  e.g. #4223 issue comment 7614964701: Fix review: blocked cae10994d559d79d11dffd9613bb206a30b2656d frozen-growth: tests/features.py 106246 lines ove
+ROW untaught:unguarded-failure            1 prs=1  e.g. #4261 issue comment 7664331485: Fix review: blocked 0e1a0f0e0967bfe1f6166f9068181a4d5a0ea8a1 unguarded-failure: drain_batches lets a blast_bat
+ROW untaught:mutation-survivor            1 prs=1  e.g. #4295 issue comment 7797933799: Fix review: blocked e782404ea294355cec7b42bde3cbc2eeec47bee1 mutation-survivor: coordinator.py:1093 RETURN_DEL
+ROW untaught:fix-incomplete               1 prs=1  e.g. #4339 issue comment 7836518656: Fix review: blocked c9abe0422351510b88908cf83d506103f072b440 fix-incomplete: a holiday pair below min_temperat
+ROW untaught:under-scoped                 1 prs=1  e.g. #4341 issue comment 7828705177: Fix review: blocked d714c8b7beedde57ffe957e9d2bdcc4f517cc587 under-scoped: tests / closures red at head, closu
+BUCKET engineering 91
+BUCKET unrouted 48
+BUCKET orchestration 5
+BUCKET record-body 5
+RESULT untaught_verdicts=48 untaught_words=25 of_blocked=149 fix_review_lines_outside_population=0
+RESULT taught_never_used=18 null-control,claims,version,root-cause-unanswered,preflight-mismatch,other,product-tradeoff-regression,architecture-unsound,root-cause-detectable,root-cause-unrecorded,ci-wait,ci-pending,ci-cancelled,red-unanswered,body,contract,carry,ungated

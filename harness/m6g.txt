@@ -1,0 +1,19 @@
+ROLE COMMON             bare=VERBATIM suffixed=VERBATIM pr_body_accepts_suffixed=false file_id_key=tools/audit/briefs/COMMON.md (NOT IN TREE)
+ROLE architect-planner  bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/architect-planner.md
+ROLE design-review      bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/design-review.md
+ROLE designer           bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/designer.md
+ROLE evaluator          bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/evaluator.md
+ROLE fix-review         bare=VERBATIM suffixed=VERBATIM pr_body_accepts_suffixed=false file_id_key=tools/audit/briefs/fix-review.md (NOT IN TREE)
+ROLE fixer              bare=VERBATIM suffixed=VERBATIM pr_body_accepts_suffixed=false file_id_key=tools/audit/briefs/fixer.md (NOT IN TREE)
+ROLE judge              bare=VERBATIM suffixed=VERBATIM pr_body_accepts_suffixed=false file_id_key=tools/audit/briefs/judge.md (NOT IN TREE)
+ROLE orchestrator       bare=VERBATIM suffixed=VERBATIM pr_body_accepts_suffixed=false file_id_key=tools/audit/briefs/orchestrator.md (NOT IN TREE)
+ROLE plan-review        bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/plan-review.md
+ROLE proposal-triage    bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/proposal-triage.md
+ROLE root-cause         bare=VERBATIM suffixed=VERBATIM pr_body_accepts_suffixed=false file_id_key=tools/audit/briefs/root-cause.md (NOT IN TREE)
+ROLE standing-dispatch  bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/standing-dispatch.md
+ROLE standing-merge     bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/standing-merge.md
+ROLE standing-roster    bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/standing-roster.md
+ROLE standing-tick      bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/standing-tick.md
+ROLE standing           bare=RESOLVED suffixed=RESOLVED pr_body_accepts_suffixed=true file_id_key=dev/governance/roles/standing.md
+ROLE verifier           bare=VERBATIM suffixed=VERBATIM pr_body_accepts_suffixed=false file_id_key=tools/audit/briefs/verifier.md (NOT IN TREE)
+RESULT contracts=18 bare_resolved=11 suffixed_resolved=11 filed_under_missing_path=7 pr_body_accepts_suffixed=11

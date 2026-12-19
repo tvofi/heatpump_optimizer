@@ -1,0 +1,169 @@
+RESULT prs=197 prs_with_friction=84 entries=219 budgets_paths=58
+RESULT names_one_file=71 ambiguous=0 names_no_file=148 unparsed=0 share_one=0.324 share_one_of_parsed=0.324
+FILE dev/governance/roles/fixer.md fixer.md=36 fixer.md#step-6=1 fixer=3 fixer.md#2=3 fixer.md#5=2 dev/governance/roles/fixer.md=5
+FILE .claude/rules/gate-scoping.md gate-scoping=7 gate-scoping.md=3
+FILE .claude/rules/ci-autofix.md ci-autofix.md=3 ci-autofix=3
+FILE .claude/rules/finding-propagation.md finding-propagation.md=2
+FILE dev/governance/roles/root-cause.md root-cause.md=1
+FILE dev/governance/roles/fix-review.md fix-review.md=1
+FILE .claude/rules/ratchet-budgets.md ratchet-budgets=1
+NONE prepr-closures=7
+NONE seat-identity=7
+NONE brief=5
+NONE handoff-wip-stale=4
+NONE closure-check-usage=4
+NONE fixer-identity=4
+NONE frugal-routing=4
+NONE r11-nightly-slow-lane-4183-coldrank-p2=3
+NONE r11-nightly-slow-lane-4183-rewrap2=3
+NONE pin-killed=3
+NONE dev/governance/rules/gate-scoping.md=3
+NONE wip-ref=2
+NONE fixer.md-step-5=2
+NONE dispatch=2
+NONE fixer.md-step-2=2
+NONE r11-nightly-slow-lane-4183-coldrank-mergemain=2
+NONE r11-nightly-slow-lane-4183-coldrank-mergemain2=2
+NONE features-freeze=2
+NONE fixer-brief-pin-killed=2
+NONE brief-source=2
+NONE brief-closure-check=2
+NONE fixer-step-5=2
+NONE codeql_scope.py=2
+NONE dev/governance/rules/ci-autofix.md=2
+NONE mutant-copy-unmeasured=1
+NONE mutant-probe-cmd=1
+NONE dispatch-resume=1
+NONE prepr-fill-red=1
+NONE fixer-d09=1
+NONE merge-semantic=1
+NONE merge-conflict=1
+NONE derive-closures=1
+NONE step-ref=1
+NONE brief-carry-marker=1
+NONE mutant-probe-inert-edit=1
+NONE ruling-reading=1
+NONE tests/run.sh=1
+NONE tests/closure.py=1
+NONE tests/config_flow_steps.py=1
+NONE PROMPT.md=1
+NONE replay-local-box=1
+NONE fixer-design-test-home=1
+NONE harness-gh-flag=1
+NONE seat-output=1
+NONE mutation-table-const-literal=1
+NONE fixer-continuation=1
+NONE cloud-graphql=1
+NONE ruling-premise=1
+NONE brief-seven-start-cost=1
+NONE replay-cost-box=1
+NONE mutant-run-json-inert=1
+NONE closure-classification=1
+NONE harness-output-side-effect=1
+NONE features-block-scope=1
+NONE ciproxy-concurrency=1
+NONE prepr-scoped=1
+NONE seat-identity-pin=1
+NONE features_freeze.py=1
+NONE run.sh=1
+NONE tools/audit/seat/remerge_main.sh=1
+NONE guard_pins=1
+NONE prepr.sh=1
+NONE module-drain-scripts=1
+NONE freeze-closure-check=1
+NONE freeze-pin-killed=1
+NONE mergemain5-pin-killed=1
+NONE mergemain4-closure-check=1
+NONE mergemain4-identity=1
+NONE fixer-brief-identity=1
+NONE fixer-brief-closure-check=1
+NONE mergemain-identity=1
+NONE mergemain-pin-killed=1
+NONE mergemain-closure-check=1
+NONE dispatch/fixer-r11-outside-hybrid-source-p3a-4249-repair3/PROMPT.md=1
+NONE review-rig=1
+NONE background-limit=1
+NONE r11-d0-combi-dhw-breach-price=1
+NONE features-block=1
+NONE brief-null-control=1
+NONE seam-number-only-merge-subject=1
+NONE evaluator-review-sha=1
+NONE evaluator-builder-done-form=1
+NONE PREPR_SKIP_CLOSURES=1
+NONE fixer-step-3=1
+NONE fixer-step2-features-block=1
+NONE fixer-step3-harness-clock=1
+NONE repair-4276-scope=1
+NONE mergemain-4276-pin-killed=1
+NONE repair2-pin-killed=1
+NONE repair2-prepr-closures=1
+NONE mutation=1
+NONE builders=1
+NONE gh-floor-record=1
+NONE closure-derive=1
+NONE dev/governance/rules/ratchet-budgets.md=1
+NONE environment=1
+NONE closure.py=1
+NONE standards_scorecard.py=1
+NONE fixer-pin-killed=1
+RESULT diverge=60
+DIVERGE #4130 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4130 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4130 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4130 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4130 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4159 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4159 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4159 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4172 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4172 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4173 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4173 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4173 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4173 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4175 id=fixer.md#step-6 brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4192 id=fixer brief=dev/governance/roles/fixer.md frictionKey=fixer
+DIVERGE #4192 id=fixer brief=dev/governance/roles/fixer.md frictionKey=fixer
+DIVERGE #4200 id=fixer.md#2 brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4200 id=fixer.md#5 brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4200 id=fixer.md#5 brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4200 id=fixer.md#2 brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4224 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4229 id=root-cause.md brief=dev/governance/roles/root-cause.md frictionKey=tools/audit/briefs/root-cause.md
+DIVERGE #4234 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4250 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4256 id=fix-review.md brief=dev/governance/roles/fix-review.md frictionKey=tools/audit/briefs/fix-review.md
+DIVERGE #4264 id=evaluator-review-sha brief=(none:evaluator-review-sha) frictionKey=dev/governance/roles/evaluator.md
+DIVERGE #4264 id=evaluator-builder-done-form brief=(none:evaluator-builder-done-form) frictionKey=dev/governance/roles/evaluator.md
+DIVERGE #4298 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4298 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4301 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4308 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4308 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4308 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4314 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4314 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4319 id=fixer.md#2 brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4327 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4327 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4330 id=fixer brief=dev/governance/roles/fixer.md frictionKey=fixer
+DIVERGE #4332 id=dev/governance/rules/gate-scoping.md brief=(none:dev/governance/rules/gate-scoping.md) frictionKey=.claude/rules/gate-scoping.md
+DIVERGE #4332 id=dev/governance/rules/ratchet-budgets.md brief=(none:dev/governance/rules/ratchet-budgets.md) frictionKey=.claude/rules/ratchet-budgets.md
+DIVERGE #4332 id=dev/governance/roles/fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4335 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4335 id=fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4339 id=dev/governance/rules/ci-autofix.md brief=(none:dev/governance/rules/ci-autofix.md) frictionKey=.claude/rules/ci-autofix.md
+DIVERGE #4339 id=dev/governance/rules/gate-scoping.md brief=(none:dev/governance/rules/gate-scoping.md) frictionKey=.claude/rules/gate-scoping.md
+DIVERGE #4339 id=dev/governance/roles/fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4339 id=dev/governance/roles/fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4339 id=dev/governance/rules/ci-autofix.md brief=(none:dev/governance/rules/ci-autofix.md) frictionKey=.claude/rules/ci-autofix.md
+DIVERGE #4339 id=dev/governance/rules/gate-scoping.md brief=(none:dev/governance/rules/gate-scoping.md) frictionKey=.claude/rules/gate-scoping.md
+DIVERGE #4353 id=dev/governance/roles/fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
+DIVERGE #4354 id=dev/governance/roles/fixer.md brief=dev/governance/roles/fixer.md frictionKey=tools/audit/briefs/fixer.md
