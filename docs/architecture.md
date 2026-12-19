@@ -435,7 +435,7 @@ says `requires-python = ">=3.13.2"`, still inside the declared Python 3.13.
 away from the measurement.
 
 One consequence: config-flow `section()` grouping was rejected in part because
-the floor predated it. Since the 2025.2.0 floor that objection is gone. The compatibility
+the floor predated it. Since the 2025.2.0 floor, and so under the current 2025.6.0 one, that objection is gone. The compatibility
 shims written for older releases are left in place — removing them is a
 separate change.
 
