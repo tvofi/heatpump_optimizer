@@ -109,7 +109,7 @@ def verify_app_verdict(repo_dir: Path, repo: str, pr: int, reviewed: str, run_fn
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE the approver App's newest verdict on #{pr} is {first[:120]!r}, not 'Fix review: merge {reviewed}'")
 
 
-def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = default_run, repo: str = DEFAULT_REPO) -> str:
+def verify_verdict(repo_dir: Path, repo: str, pr: int, head: str, run_fn: Callable = default_run) -> str:
     """Verify origin refs/heads/verdict/<pr> carries a merge verdict valid for `head`,
     posted by the approver App at the same reviewed head."""
     ref = f"refs/heads/verdict/{pr}"
@@ -217,7 +217,7 @@ def run_admin_merge(
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has mergeStateStatus=DIRTY (merge conflicts)")
 
     # 2. Verify verdict & Cloud CI receipt BEFORE touching any ruleset
-    reviewed_head = verify_verdict(repo_dir, pr, head, run_fn=run_fn, repo=repo)
+    reviewed_head = verify_verdict(repo_dir, repo, pr, head, run_fn=run_fn)
     receipt = verify_receipt(repo_dir, pr, head, run_fn=run_fn)
     covered_gh, _ = check_gh_ci_coverage(prd.get("statusCheckRollup") or [], receipt["checks"])
 
@@ -369,6 +369,9 @@ def run_self_test() -> int:
             if "ls-remote" in argv and f"refs/heads/probe/ci-4271-{head[:8]}" in argv:
                 return (0, f"{'c'*40}\trefs/heads/probe/ci-4271-{head[:8]}\n", "") if state["has_receipt"] else (0, "", "")
             if argv[:2] == ["gh", "api"] and "issues/4271/comments" in cmd:
+                state["comments_read"] = argv[-1]
+                if state.get("fail_comments"):
+                    return 1, "", "HTTP 502"
                 return 0, json.dumps(state.get("comments", [app_comment(f"Fix review: merge {head}")])), ""
             if "fetch" in argv:
                 return 0, "", ""
@@ -475,13 +478,24 @@ def run_self_test() -> int:
                  "comments": [app_comment(f"Fix review: blocked {head} harness: x", cid=1),
                               app_comment(f"Fix review: merge {head}", at="2026-12-02T00:00:00Z", cid=2),
                               app_comment(f"Fix review: blocked {head} x: y", user=human, at="2026-12-03T00:00:00Z", cid=3)]}
-        verify_verdict(repo_dir, 4271, head, run_fn=make_runner(st_ok), repo=DEFAULT_REPO)
+        verify_verdict(repo_dir, "o/r", 4271, head, run_fn=make_runner(st_ok))
         chk("null control: the App's newest verdict is merge at the head, a later human line ignored", True)
+        chk("... read off the named repository's pull request", st_ok.get("comments_read") == "repos/o/r/issues/4271/comments?per_page=100",
+            str(st_ok.get("comments_read")))
+        st_fc = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": [],
+                 "fail_comments": True}
+        try:
+            run_admin_merge("o/r", 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_fc))
+            chk("refuse when the comments cannot be read, without touching ruleset", False)
+        except SystemExit as e:
+            chk("refuse when the comments cannot be read, without touching ruleset",
+                "could not read the comments" in str(e) and st_fc["ruleset_puts"] == []
+                and st_fc.get("comments_read") == "repos/o/r/issues/4271/comments?per_page=100", str(e))
         st_nr = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": [],
                  "comments": [app_comment(f"Fix review: merge {head}")]}
         (repo_dir / "tools" / "pr" / "app_approve.sh").write_text("# no allowlist\n", encoding="utf-8")
         try:
-            verify_verdict(repo_dir, 4271, head, run_fn=make_runner(st_nr), repo=DEFAULT_REPO)
+            verify_verdict(repo_dir, "o/r", 4271, head, run_fn=make_runner(st_nr))
             chk("refuse when the approver allowlist is unreadable (fail closed)", False)
         except SystemExit as e:
             chk("refuse when the approver allowlist is unreadable (fail closed)", "allowlist" in str(e), str(e))
