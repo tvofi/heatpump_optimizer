@@ -1,0 +1,8 @@
+[1/1] summer_negative/summer_cool/two-zone/dhw/wood/6h 0.0
+RESULT universe=1 gap cells
+RESULT examined=1 cells
+RESULT same_nonflat: n=1 realised_gap_pos=0 neg=0 mean=0.00000 min=0.00000 max=0.00000 loo_drop_max_mean=nan
+RESULT mis_nonflat: n=1 realised_gap_pos=0 neg=0 mean=0.00000 min=0.00000 max=0.00000 loo_drop_max_mean=nan
+RESULT thread_factor=1.000
+RESULT load1=5.93
+RESULT swapins=0

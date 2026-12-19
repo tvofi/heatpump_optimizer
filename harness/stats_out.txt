@@ -1,0 +1,76 @@
+RACE examined=1220 ok=1220 errors=0
+  summer_typical: n=305 gap>0.0001=81 rel>1%=4 step0_differs=8 mean_rel=0.00032 drop_max_mean_rel=0.00025 max_rel=0.0216 arms={'warm': 56, 'seeds': 17, 'de_block': 8}
+     summer_typical/summer_cool/single-zone/dhw/valve-storage/6h gap=0.1179 rel=0.0216 step0=False arm=seeds
+     summer_typical/summer_cool/single-zone/dhw/wood/6h gap=0.1179 rel=0.0216 step0=False arm=seeds
+     summer_typical/summer_cool/single-zone/dhw/flow-setpoint-behind-valve/6h gap=0.1179 rel=0.0212 step0=False arm=seeds
+     summer_typical/shoulder/two-zone/dhw/flow-setpoint-behind-valve/48h gap=0.1770 rel=0.0105 step0=False arm=de_block
+     summer_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/48h gap=0.0902 rel=0.0090 step0=False arm=seeds
+  summer_negative: n=305 gap>0.0001=100 rel>1%=10 step0_differs=8 mean_rel=0.00060 drop_max_mean_rel=0.00024 max_rel=0.1096 arms={'de_block': 13, 'warm': 55, 'seeds': 32}
+     summer_negative/shoulder/single-zone/no-dhw/plain/24h gap=0.0335 rel=0.1096 step0=False arm=seeds
+     summer_negative/shoulder/two-zone/no-dhw/manual-valve-buffer/48h gap=0.0262 rel=0.0405 step0=False arm=de_block
+     summer_negative/summer_cool/two-zone/dhw/wood/24h gap=0.1868 rel=0.0234 step0=False arm=warm
+     summer_negative/summer_cool/single-zone/dhw/valve-storage/6h gap=0.1260 rel=0.0217 step0=False arm=seeds
+     summer_negative/summer_cool/single-zone/dhw/wood/6h gap=0.1260 rel=0.0217 step0=False arm=seeds
+  shoulder: n=305 gap>0.0001=102 rel>1%=0 step0_differs=10 mean_rel=0.00031 drop_max_mean_rel=0.00028 max_rel=0.0094 arms={'warm': 67, 'seeds': 23, 'de_block': 12}
+     shoulder/summer_cool/two-zone/no-dhw/valve-storage/6h gap=0.0819 rel=0.0094 step0=False arm=seeds
+     shoulder/summer_cool/two-zone/dhw/valve-storage/6h gap=0.0819 rel=0.0094 step0=False arm=seeds
+     shoulder/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/6h gap=0.1217 rel=0.0091 step0=False arm=warm
+     shoulder/summer_cool/two-zone/no-dhw/wood/24h gap=0.1160 rel=0.0083 step0=False arm=de_block
+     shoulder/summer_cool/two-zone/dhw/wood/24h gap=0.1160 rel=0.0066 step0=False arm=de_block
+  flat: n=305 gap>0.0001=112 rel>1%=11 step0_differs=32 mean_rel=0.00101 drop_max_mean_rel=0.00087 max_rel=0.0455 arms={'warm': 58, 'seeds': 35, 'de_block': 19}
+     flat/summer_cool/single-zone/no-dhw/wood/6h gap=0.9679 rel=0.0455 step0=False arm=de_block
+     flat/summer_cool/single-zone/no-dhw/valve-storage/6h gap=0.9679 rel=0.0455 step0=False arm=de_block
+     flat/summer_cool/single-zone/no-dhw/flow-setpoint-behind-valve/6h gap=0.9679 rel=0.0453 step0=False arm=de_block
+     flat/summer_cool/two-zone/no-dhw/wood/24h gap=0.8066 rel=0.0398 step0=False arm=de_block
+     flat/shoulder/single-zone/no-dhw/valve-storage/6h gap=0.7398 rel=0.0255 step0=True arm=de_block
+  plant=flow-setpoint-behind-valve flat=False n=180 rel>0.1%=37 mean_rel=0.00088
+  plant=flow-setpoint-behind-valve flat=True n=60 rel>0.1%=15 mean_rel=0.00167
+  plant=manual-valve-buffer flat=False n=180 rel>0.1%=12 mean_rel=-0.00015
+  plant=manual-valve-buffer flat=True n=60 rel>0.1%=6 mean_rel=-0.00002
+  plant=plain flat=False n=180 rel>0.1%=11 mean_rel=0.00036
+  plant=plain flat=True n=60 rel>0.1%=5 mean_rel=0.00020
+  plant=valve-storage flat=False n=180 rel>0.1%=11 mean_rel=0.00047
+  plant=valve-storage flat=True n=60 rel>0.1%=6 mean_rel=0.00138
+  plant=wood flat=False n=180 rel>0.1%=14 mean_rel=0.00048
+  plant=wood flat=True n=60 rel>0.1%=7 mean_rel=0.00192
+DECOMP examined=1225 ok=1225 errors=0
+  M7a co_optimize_cells=624 decomp_positive=1 max=0.13834
+     shoulder/winter_cold/two-zone/dhw/wood/48h delta=0.1383 prod=138.711 extra=1
+  M7b plan_moved=913 tail_dump=831 tail_reversed=10 tail_breach_worse=0
+  M8 summer_typical: n=147 both_hold=126 prod_breach_on_plant=21 regret_mean=-0.245 drop_max=-0.282 max=4.329 share_mean=-0.1704 gap_K=0.985
+  M8 summer_negative: n=171 both_hold=144 prod_breach_on_plant=27 regret_mean=-0.062 drop_max=-0.091 max=4.019 share_mean=-0.0420 gap_K=0.745
+  M8 shoulder: n=147 both_hold=127 prod_breach_on_plant=20 regret_mean=-1.212 drop_max=-1.272 max=6.278 share_mean=-0.2189 gap_K=0.821
+  M8 flat: n=147 both_hold=112 prod_breach_on_plant=35 regret_mean=-1.825 drop_max=-1.907 max=7.263 share_mean=-0.4197 gap_K=0.712
+  M8 winter_typical: n=160 both_hold=123 prod_breach_on_plant=37 regret_mean=-0.974 drop_max=-1.016 max=4.229 share_mean=-0.2204 gap_K=0.974
+  M8 winter_extreme: n=153 both_hold=116 prod_breach_on_plant=37 regret_mean=-0.893 drop_max=-0.968 max=7.676 share_mean=-0.3047 gap_K=0.940
+  M8 winter_narrow: n=150 both_hold=111 prod_breach_on_plant=39 regret_mean=-2.367 drop_max=-2.480 max=9.997 share_mean=-0.4334 gap_K=0.855
+  M8 winter_moderate: n=150 both_hold=111 prod_breach_on_plant=39 regret_mean=-0.595 drop_max=-0.644 max=4.845 share_mean=-0.1824 gap_K=0.910
+LOOP cells.b1.jsonl n=24
+    {"cell": "summer_negative/summer_cool/two-zone/dhw/wood/24h", "every": 8, "days": 1, "cell_cpu": 338.298, "cell_thread_cpu": 338.293}
+    {"cell": "flat/summer_cool/two-zone/no-dhw/flow-setpoint-behind-valve/24h", "every": 8, "days": 1, "cell_cpu": 336.298, "cell_thread_cpu": 336.298}
+    {"cell": "flat/summer_cool/single-zone/dhw/wood/6h", "every": 8, "days": 1, "cell_cpu": 42.938, "cell_thread_cpu": 42.938}
+    {"cell": "flat/summer_cool/single-zone/dhw/flow-setpoint-behind-valve/6h", "every": 8, "days": 1, "cell_cpu": 45.533, "cell_thread_cpu": 45.533}
+    {"cell": "flat/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h", "every": 8, "days": 1, "cell_cpu": 48.452, "cell_thread_cpu": 48.452}
+    {"cell": "shoulder/summer_cool/two-zone/no-dhw/valve-storage/6h", "every": 8, "days": 1, "cell_cpu": 77.12, "cell_thread_cpu": 77.12}
+    {"cell": "shoulder/summer_cool/two-zone/dhw/valve-storage/6h", "every": 8, "days": 1, "cell_cpu": 90.527, "cell_thread_cpu": 90.527}
+    {"cell": "flat/shoulder/single-zone/no-dhw/valve-storage/6h", "every": 8, "days": 1, "cell_cpu": 47.705, "cell_thread_cpu": 47.705}
+    {"cell": "summer_negative/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/6h", "every": 8, "days": 1, "cell_cpu": 62.547, "cell_thread_cpu": 62.541}
+    {"cell": "summer_negative/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h", "every": 8, "days": 1, "cell_cpu": 348.221, "cell_thread_cpu": 348.221}
+    {"cell": "flat/winter_mild/single-zone/no-dhw/flow-setpoint-behind-valve/24h", "every": 8, "days": 1, "cell_cpu": 194.732, "cell_thread_cpu": 194.732}
+    {"cell": "flat/winter_cold/two-zone/no-dhw/wood/24h", "every": 8, "days": 1, "cell_cpu": 964.212, "cell_thread_cpu": 964.212}
+    {"cell": "flat/winter_cold/two-zone/no-dhw/valve-storage/24h", "every": 8, "days": 1, "cell_cpu": 572.823, "cell_thread_cpu": 572.823}
+    {"cell": "flat/shoulder/two-zone/no-dhw/wood/6h", "every": 8, "days": 1, "cell_cpu": 142.531, "cell_thread_cpu": 142.531}
+    {"cell": "shoulder/winter_cold/single-zone/no-dhw/plain/24h", "every": 8, "days": 1, "cell_cpu": 48.092, "cell_thread_cpu": 48.092}
+    {"cell": "flat/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h", "every": 8, "days": 1, "cell_cpu": 537.402, "cell_thread_cpu": 537.402}
+    {"cell": "flat/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h", "every": 8, "days": 1, "cell_cpu": 866.613, "cell_thread_cpu": 866.613}
+    {"cell": "flat/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/6h", "every": 8, "days": 1, "cell_cpu": 51.563, "cell_thread_cpu": 51.563}
+    {"cell": "shoulder/winter_cold/single-zone/no-dhw/wood/24h", "every": 8, "days": 1, "cell_cpu": 117.665, "cell_thread_cpu": 117.665}
+    {"cell": "flat/winter_mild/single-zone/dhw/valve-storage/24h", "every": 8, "days": 1, "cell_cpu": 165.206, "cell_thread_cpu": 165.206}
+    {"cell": "summer_typical/winter_cold/single-zone/no-dhw/manual-valve-buffer/24h", "every": 8, "days": 1, "cell_cpu": 233.878, "cell_thread_cpu": 233.878}
+    {"cell": "flat/winter_cold/two-zone/dhw/plain/24h", "every": 8, "days": 1, "cell_cpu": 248.417, "cell_thread_cpu": 248.417}
+    {"cell": "summer_typical/winter_cold/two-zone/no-dhw/wood/24h", "every": 8, "days": 1, "cell_cpu": 378.749, "cell_thread_cpu": 378.749}
+    {"cell": "shoulder/winter_cold/two-zone/dhw/plain/48h", "every": 8, "days": 1, "cell_cpu": 1083.372, "cell_thread_cpu": 1083.372}
+LOOP cells.perturb_noseeds.jsonl n=1
+    {"cell": "summer_negative/summer_cool/two-zone/dhw/wood/6h", "every": 8, "days": 1, "cell_cpu": 101.614, "cell_thread_cpu": 101.609}
+LOOP cells.test.jsonl n=1
+    {"cell": "summer_negative/summer_cool/two-zone/dhw/wood/6h", "every": 8, "days": 1, "cell_cpu": 105.201, "cell_thread_cpu": 105.194}
