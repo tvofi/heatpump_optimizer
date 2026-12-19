@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.18
+# claims-for: 10.4.19
 #
-# v10.4.18: climate entity back within minutes of a restart, holiday comfort pair and role slot pickers. The stamp empties the list; the
+# v10.4.19: AI setup assistant answers visibly. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 

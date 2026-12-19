@@ -1,3 +1,13 @@
+## v10.4.19
+
+**Patch stamp: 1 merge since v10.4.18: the AI setup assistant answers visibly again (`#4352`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4352 The card's AI setup assistant answers visibly: Ask shows a busy state while the call runs, then an outcome line (how many suggestions, how many were refused, or why there were none) above the suggestions, scrolled into view; on the options page a single AI Task entity is preselected and an empty submit is refused with a message (`R11-HOTFIX-AI-ASK-SILENT`).
+
 ## v10.4.18
 
 **Patch stamp: 3 merges since v10.4.17: the climate entity is available again within minutes of a restart (`#4350`), comfort options accept a holiday pair inside the new comfort band (`#4339`), and each role slot's options picker offers every domain the slot accepts (`#4347`).**
