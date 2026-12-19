@@ -1,0 +1,1 @@
+CELL level CONF_LOWER_FLOOR_TEMP_ENTITY=present	ok	plan
