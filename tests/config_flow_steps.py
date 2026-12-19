@@ -127,7 +127,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import config_flow, const, quick_setup, settings_index, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, room_source, settings_index, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -10933,6 +10933,23 @@ async def options_room_source_steps():
     res4 = await submit(flow4, "building", {**keep, const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 25.0, **SAVE_CLOSE})
     check("opt_building", "happy", "an unchanged room-source kind keeps the decay the user edited, not the preset",
           (res4.get("data") or {}).get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == 25.0, str(res4.get("data")))
+
+    # The kind's preset against a value typed in the same save, as
+    # docs/configuration.md's room-source paragraph states it: a first pick
+    # keeps the typed value, a change of an active slot's kind writes the new
+    # kind's preset over every preset number, the typed one included.
+    stove = room_source.preset_defaults("stove")
+    flow5, _e5, _ = fresh_options()
+    res5 = await submit(flow5, "building", {**keep, const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 25.0, **SAVE_CLOSE})
+    check("opt_building", "happy", "a first pick of a room-source kind keeps a decay typed in the same save",
+          (res5.get("data") or {}).get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == 25.0, str(res5.get("data")))
+    flow6, _e6, _ = fresh_options(pre_options=keep)
+    res6 = await submit(flow6, "building", {**keep, const.CONF_ROOM_SOURCE_A_KIND: "stove",
+                                            const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 25.0, **SAVE_CLOSE})
+    data6 = res6.get("data") or {}
+    check("opt_building", "happy", "changing an active room-source kind writes the new preset over a typed decay",
+          data6.get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == stove["decay_hours"] != 25.0
+          and data6.get(const.CONF_ROOM_SOURCE_A_FIRING_KWH) == stove["firing_kwh"], str(data6))
 
 
 sys.exit(asyncio.run(main()))
