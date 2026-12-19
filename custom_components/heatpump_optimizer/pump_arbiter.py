@@ -1216,11 +1216,29 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
         settle=_settle(state_for(coord) if _flow_unit(inp.config) else None, inp))
     if _flow_unit(inp.config) and not frost:
         space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord)))
-    if duty == "space" and mode != pump_mode.MODE_HEAT:
+    if (duty == "space" and mode != pump_mode.MODE_HEAT) or (duty == "idle" and _idle_charges(inp)):
         return PumpCommand(mode, _bounded(inp, "dhw_setpoint", _dhw_gate_c(inp), rounding="down"), space, silent)
     if duty == "dhw" and mode != pump_mode.MODE_DHW and not _flow_unit(inp.config):
         return PumpCommand(mode, dhw, None if space is None else _bounded(inp, "space_setpoint", 5.0, rounding="down"), silent)
     return PumpCommand(mode, dhw, space, silent)
+
+
+def _idle_charges(inp: ArbiterInputs) -> bool:
+    """An idle step's hot-water set-point would ask a charge the plan did not book.
+
+    A pass writes only while the power switch reads on (:func:`_pump_off`), so
+    on an idle step that is a run the switch-off has not ended: the minimum
+    run (``supply_hold.MIN_RUN``) holding it across a re-solve, a late write.
+    Idle writes no mode, so a select left on a mode serving hot water would
+    charge the tank to the configured set-point; the idle row gates it as a
+    space step with no Heating option does (D16-k2-11). A cycle step, a
+    disinfection hold and the pump's own charge keep the step's target; an
+    unrecognised mode and an install with no power switch are left as they were.
+    """
+    reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
+    cycle = (inp.action or {}).get("dhw_reason") == REASON_LEGIONELLA
+    return (supply_switch(inp) is not None and reading.known and reading.dhw and not cycle
+            and _disinfecting(inp, "space") == "space")
 
 
 def _boost_live(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
