@@ -110,7 +110,7 @@ SLOTS_OWNER_ENV = "HPO_HEAVY_SLOTS_OWNER"
 # instead of taking a second (prepr.sh's step 1b sets it; derive_closures.sh
 # and run.sh's lease arm read it).
 SLOT_LABEL_ENV = "HPO_SLOT_LABEL"
-# The recordings (tests/closures.json's `recorded.seconds`) at or above this are
+# The recorded seconds (tests/closures_recorded/) at or above this are
 # the multi-minute CPU side: they join the slots. Below it they are seconds and
 # run unleased. stress.py (760 s) and harness_headers.py (100 s) measure the
 # machine and take the exclusive lease whatever this says.
@@ -972,20 +972,28 @@ def run_group(argv: list[str], env: dict[str, str] | None = None, fd: int | None
                 continue
 
 
+def _recorded() -> dict | None:
+    """Every script's recording (`closure.recorded_table`, the one reader), or
+    None where the reader cannot be loaded at all -- a corrupted tree."""
+    here = Path(__file__).resolve().parent
+    if str(here) not in sys.path:
+        sys.path.insert(0, str(here))
+    try:
+        import closure  # noqa: PLC0415  (tests/closure.py owns the recordings)
+        return closure.recorded_table(here / "closures.json")
+    except (ImportError, SyntaxError, OSError):
+        return None
+
+
 def _recorded_seconds(script: str) -> float | None:
-    """``tests/closures.json``'s recorded runtime for ``script``, or None.
+    """The recorded runtime for ``script`` (tests/closures_recorded/), or None.
 
     The classifier below is derived from this, never carried: a script that
     gets heavier moves itself into the slots the next time the recordings are
-    re-taken. None means the table has no such script -- a script nothing has
+    re-taken. None means no recording of the script -- a script nothing has
     timed, which `needs_lease` sends to the slots rather than unleased.
     """
-    recorded = Path(__file__).resolve().parent / "closures.json"
-    try:
-        data = json.loads(recorded.read_text())
-        entry = data.get("recorded", {}).get(script)
-    except (OSError, ValueError, AttributeError):
-        return None
+    entry = (_recorded() or {}).get(script)
     return entry.get("seconds") if isinstance(entry, dict) else None
 
 
@@ -1004,7 +1012,7 @@ def needs_lease(scope_run: str) -> str:
     dispatches, gated behind `SLOW=1` so nothing ever timed it -- JOINS THE
     SLOTS: an untimed script's weight is unknown, and the conservative answer
     for an unknown is the pool, which bounds it, never `none`, which leaves it
-    unbounded beside three other scripts. Only a table that cannot be read at
+    unbounded beside three other scripts. Only a recordings reader that cannot load at
     all -- a corrupted tree, where no name at all can be classified -- takes
     the exclusive lease.
     """
@@ -1016,10 +1024,7 @@ def needs_lease(scope_run: str) -> str:
         return "lease"
     if any(name in MACHINE_MEASURING for name in names):
         return "lease"
-    table = Path(__file__).resolve().parent / "closures.json"
-    try:
-        json.loads(table.read_text()).get("recorded", {})
-    except (OSError, ValueError):
+    if _recorded() is None:
         return "lease"
     for name in names:
         seconds = _recorded_seconds(name)
