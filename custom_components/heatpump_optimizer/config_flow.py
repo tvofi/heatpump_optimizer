@@ -387,7 +387,7 @@ from .thermal_model import (
     two_zone_from_config,
 )
 from .currency import figure_currency, money_scale
-from .price_model import price_feed
+from .price_model import ENTITY_NO_SERIES, price_feed, prices_from_entity_state
 from .dhw_schedule import (
     ERROR_TOO_SHORT as DHW_ERROR_TOO_SHORT,
     MIN_WINDOW_MINUTES,
@@ -438,6 +438,20 @@ async def validate_tibber_token(hass: HomeAssistant, token: str) -> str:
             return "cannot_connect"
     except Exception:
         return "cannot_connect"
+
+
+def price_entity_error(hass: HomeAssistant, entity_id: str) -> str | None:
+    """The form error for a price entity setup cannot read, else ``None``.
+
+    Read with the reader setup itself uses, so a sensor that is absent,
+    unavailable or carries no price series is refused here rather than
+    created as an entry that raises ConfigEntryNotReady at every setup --
+    the entity counterpart of :func:`validate_tibber_token` (#4463).
+    """
+    parsed = prices_from_entity_state(hass.states.get(entity_id))
+    if not isinstance(parsed, str):
+        return None
+    return "price_entity_no_series" if parsed.kind == ENTITY_NO_SERIES else "price_entity_unavailable"
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -2730,8 +2744,10 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         if user_input is not None:
             source = user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE)
             if source == PRICE_SOURCE_ENTITY:
-                if not user_input.get(CONF_PRICE_ENTITY):
-                    errors[CONF_PRICE_ENTITY] = "price_entity_required"
+                entity_id = user_input.get(CONF_PRICE_ENTITY)
+                unreadable = price_entity_error(self.hass, entity_id) if entity_id else "price_entity_required"
+                if unreadable:
+                    errors[CONF_PRICE_ENTITY] = unreadable
                 else:
                     return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
             else:
@@ -3656,7 +3672,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async def _entities_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The price source must name its feed; a new Tibber token must work.
+        """The price source must name its feed; a new feed must work.
+
+        A new Tibber token is tested, and a newly chosen price entity read,
+        as the user step does; an unchanged one is not, so a feed down for
+        the moment does not block saving the rest of the page.
 
         The source and its entity are judged over what would be stored: a
         cleared price entity reaches here as ``None`` (``_clear_absent``), so
@@ -3667,8 +3687,14 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         view = {**current, **submit}
         source = view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE)
         if source == PRICE_SOURCE_ENTITY:
-            if not view.get(CONF_PRICE_ENTITY):
+            entity_id = view.get(CONF_PRICE_ENTITY)
+            if not entity_id:
                 errors[CONF_PRICE_ENTITY] = "price_entity_required"
+            elif (
+                entity_id != current.get(CONF_PRICE_ENTITY)
+                or current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRICE_SOURCE_ENTITY
+            ) and (unreadable := price_entity_error(self.hass, entity_id)):
+                errors[CONF_PRICE_ENTITY] = unreadable
             return errors
         if not (submit.get(CONF_TIBBER_TOKEN) or current.get(CONF_TIBBER_TOKEN)):
             errors[CONF_TIBBER_TOKEN] = "tibber_token_required"

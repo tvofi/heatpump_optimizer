@@ -877,7 +877,7 @@ async def user_error_branches():
         USER_FINISH,
     )
     entity_ok = await submit(
-        fresh_flow(),
+        fresh_flow(price_hass()),
         "user",
         {
             "name": "x",
@@ -1729,17 +1729,21 @@ def fresh_options(pre_options=None, entry_id="opts-1"):
     return flow, entry, hass
 
 
-def _price_series_hass():
-    """A hass holding one readable price entity and three unreadable ones."""
+def price_hass():
+    """A hass whose price entities the setup reader reads, plus three it cannot.
+
+    A chosen price entity is read before it is saved (#4463), so a flow
+    walked with an entity price source needs one that carries a series.
+    """
     from datetime import timedelta
 
     from homeassistant.util import dt as dt_util
 
     hass = FakeHass()
     start = dt_util.now().replace(minute=0, second=0, microsecond=0)
-    hass.states.set("sensor.prices_ok", FakeState("0.5", attributes={"raw_today": [
-        {"start": (start + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)
-    ]}))
+    rows = [{"start": (start + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]
+    for entity_id in ("sensor.prices_ok", "sensor.nordpool", "sensor.other"):
+        hass.states.set(entity_id, FakeState("0.5", attributes={"raw_today": rows}))
     hass.states.set("sensor.indoor_temp", FakeState("21.5", unit="°C"))
     hass.states.set("sensor.price_dead", FakeState("unavailable"))
     return hass
@@ -1764,14 +1768,15 @@ async def price_entity_is_read_before_it_is_saved():
     options entities page -- now read the entity with the setup's own reader.
     """
     R.section("config + options: an unreadable price entity is refused")
-    hass = _price_series_hass()
+    hass = price_hass()
     base = {
         "name": "x",
         const.CONF_WEATHER_ENTITY: "weather.home",
         const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
     }
     for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
-        result = await submit(fresh_flow(hass), "user", {**base, const.CONF_PRICE_ENTITY: entity_id})
+        flow = fresh_flow(hass)
+        result = await submit(flow, "user", {**base, const.CONF_PRICE_ENTITY: entity_id})
         check(
             "user",
             "error",
@@ -1780,6 +1785,7 @@ async def price_entity_is_read_before_it_is_saved():
             and result.get("errors", {}).get(const.CONF_PRICE_ENTITY) == key,
             f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
         )
+        await recover(flow, "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
     # Null control: the readable series moves on to the sensors page.
     result = await submit(fresh_flow(hass), "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"})
     check(
@@ -1808,6 +1814,11 @@ async def price_entity_is_read_before_it_is_saved():
             and entry.options == tibber,
             f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
         )
+        await recover(flow, "entities", {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: "sensor.prices_ok",
+            **SAVE_CLOSE,
+        })
     entry = FakeEntry(data={}, options=dict(tibber))
     flow = options_over(entry, hass)
     await flow.async_step_entities(None)
@@ -4556,7 +4567,7 @@ async def residual_statement_branches():
     use_good_token()
     await recover(tokenless, "entities", {const.CONF_TIBBER_TOKEN: "tok-new", const.CONF_WEATHER_ENTITY: "weather.home", **SAVE_CLOSE})
     entityless_entry = FakeEntry(data={})
-    entityless = options_over(entityless_entry, FakeHass())
+    entityless = options_over(entityless_entry, price_hass())
     await entityless.async_step_entities(None)
     result = await submit(
         entityless,
@@ -9540,7 +9551,7 @@ async def options_cleared_price_entity_is_refused():
     )
     # Null control: a replacement entity saves, with no error.
     entry = FakeEntry(data={}, options=dict(stored))
-    flow = options_over(entry, FakeHass())
+    flow = options_over(entry, price_hass())
     await flow.async_step_entities(None)
     result = await submit(
         flow,
