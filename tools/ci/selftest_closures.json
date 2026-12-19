@@ -6283,6 +6283,7 @@
     "dev/audit/rounds/round11/J/late-D3/top6/findings",
     "dev/audit/rounds/round11/REINTAKE",
     "dev/audit/rounds/round11/evaluation",
+    "dev/audit/rounds/round11/evidence",
     "dev/audit/rounds/round11/product-reads",
     "dev/audit/rounds/round11/sweep",
     "dev/audit/rounds/round11/sweep/N-solve-recompute",
@@ -10068,6 +10069,7 @@
     "dev/audit/rounds/round11/J/late-D3/top6/findings/.gitattributes",
     "dev/audit/rounds/round11/REINTAKE/.gitattributes",
     "dev/audit/rounds/round11/evaluation/.gitattributes",
+    "dev/audit/rounds/round11/evidence/.gitattributes",
     "dev/audit/rounds/round11/product-reads/.gitattributes",
     "dev/audit/rounds/round11/sweep/.gitattributes",
     "dev/audit/rounds/round11/sweep/N-solve-recompute/.gitattributes",
@@ -11476,6 +11478,7 @@
     "dev/audit/rounds/round11/J/late-D3/top6/findings",
     "dev/audit/rounds/round11/REINTAKE",
     "dev/audit/rounds/round11/evaluation",
+    "dev/audit/rounds/round11/evidence",
     "dev/audit/rounds/round11/product-reads",
     "dev/audit/rounds/round11/sweep",
     "dev/audit/rounds/round11/sweep/N-solve-recompute",
@@ -12387,7 +12390,9 @@
     "tools/audit/seat/gh_read_run.py",
     "tools/audit/seat/prune_refs.py",
     "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/toolchain.py",
+    "tools/audit/seat/topic_grammar.py",
     "tools/pr/prepr_receipt.py"
    ],
    "probes": [
