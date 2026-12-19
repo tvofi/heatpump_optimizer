@@ -1202,6 +1202,7 @@ pass() { # [--confirm] [--log FILE] [--loop [--interval N]]
 }
 
 self_test() {
+  gh() { return 1; }; export -f gh  # perturbation: shadow the PATH gh
   local t ok=0 bad=0 c=0 h n stub
   # BASH 3.2 SEMANTICS: macOS's /bin/bash 3.2 has no $BASHPID; unset, bash 5 drops it the same way, so every row runs as the host would
   unset BASHPID
