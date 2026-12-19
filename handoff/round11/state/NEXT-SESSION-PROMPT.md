@@ -21,7 +21,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OWNER-ROLE-SLOT-PICKERS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P6 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-ROUNDEND-PROPOSAL-TRIAGE (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-ROOM-SOURCE-ROLE-SLOTS (stage in-progress): no branch pushed yet, so nothing to fetch
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP, R11-OUTSIDE-HYBRID-SOURCE-P6, R11-OUTSIDE-WOOD-MASONRY-HEATER-P2, R11-OWNER-ROLE-SLOT-PICKERS, R11-OWNER-SETUP-PROCESS-VIEW, R11-OWNER-TWO-TANK-COUPLING-COP, R11-ROUNDEND-PROPOSAL-TRIAGE
 
