@@ -66873,8 +66873,9 @@ R.check(
 # inside ``_async_read_inputs``, before ``_apply_action``; the stale half of
 # ``off_restore.async_cycle`` must still run, or a plan that went stale under
 # the outage keeps its last writes until a cycle succeeds.
-async def _r11ar_failstale_scn(raiser, fresh=False):
+async def _r11ar_failstale_scn(raiser, fresh=False, released=False):
     hass, entry, c, _written = await _r11ar_plant()
+    c._entry_released = released
     before = _r11ar_read(hass, _R11AR_FOUR)
     now = _R11AR_T0 + timedelta(minutes=61)
     _r11ar_dt.freeze(now)
@@ -66921,6 +66922,14 @@ R.check(
     _r11ar_ok(_r11ar_fs_null, lambda r: r[1] is False and r[2] == "UpdateFailed" and r[4]["switch.hp"] == "off"
               and all(_r11ar_n(r[3], e) == 0 for e in _R11AR_FOUR)),
     f"{_r11ar_fs_null!r}",
+)
+_r11ar_fs_rel = _r11ar_try(_r11ar_aio.run, _r11ar_failstale_scn(RuntimeError("injected read failure"), released=True))
+R.check(
+    "#4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or unload "
+    "mid-cycle) writes nothing to the four entities: the instance that replaced it owns them",
+    _r11ar_ok(_r11ar_fs_rel, lambda r: r[1] is True and r[2] == "UpdateFailed" and r[4]["switch.hp"] == "off"
+              and all(_r11ar_n(r[3], e) == 0 for e in _R11AR_FOUR)),
+    f"{_r11ar_fs_rel!r}",
 )
 
 
