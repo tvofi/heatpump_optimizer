@@ -7506,7 +7506,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
             mode_off=self._mode == MODE_OFF, released=self._entry_released,
         ):
-            self._ecl110_last_payload = legacy_payload  # a payload the fault hold kept back stays owed
+            self._ecl110_last_payload = legacy_payload  # one held back or failed by an arm stays owed
 
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less

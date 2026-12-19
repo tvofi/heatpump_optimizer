@@ -99,6 +99,9 @@ class HeatCurveState:
     misses: int = 0
     #: Monotonic stamps of the writes in the last 24 h (W4).
     writes: deque[float] = field(default_factory=deque)
+    #: Whether the last service call of either kind's arm raised; :func:`publish`
+    #: clears it before the arm runs, so it reads this publish's send alone.
+    send_failed: bool = False
 
 
 _STATES: WeakKeyDictionary[Any, HeatCurveState] = WeakKeyDictionary()
@@ -227,7 +230,8 @@ def already_sent(last: Ecl110Payload, reported: float, displace_int: int, heat_p
     """Whether a step boundary's command is the one in force: the displace
     ``reported`` (the device's, or the last computed) and the ``last`` payload
     :func:`publish` sent both carry it, with the same supply. A displace the
-    fault hold kept back (:mod:`fault_hold`) was never sent, so it is owed.
+    fault hold kept back (:mod:`fault_hold`), or one an arm's send failed to
+    deliver, was never in force, so it is owed.
     """
     command = last.get("command", {})
     return float(displace_int) == reported == command.get("displace") and command.get("heat_pump_on") == bool(heat_pump_on)
@@ -305,13 +309,16 @@ async def publish(
     off restore before it writes. Nothing is sent while the pump's fault
     alarm holds (:mod:`fault_hold`): this is every displace's one sink, so the
     cycle, the step tick, the peak guard's engage and its release are all
-    suspended. False where the hold kept the displace back, so the caller
-    records no send.
+    suspended. False where the hold kept the displace back or a configured
+    arm's send raised, so the caller records no send and the next step
+    boundary owes it again (#4406). An entity arm that declines by its own
+    rule (it holds the target, the dwell, the day's guard) sent nothing that
+    failed: a re-send would decline alike.
     """
     if fault_hold.holding(entry, hass, config, off=mode_off, released=released):
         return False
     await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER)  # no topic: no restorer, a no-op
-    await publish_ecl110_topics(
+    sent = await publish_ecl110_topics(
         hass,
         config.ecl110_displace_set_topic,
         config.ecl110_command_topic,
@@ -322,8 +329,11 @@ async def publish(
     )
     if config.heat_curve_displace_entity and not mode_off:
         persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
+        held = state_for(entry)
+        held.send_failed = False
         await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int)
-    return True
+        sent = sent and not held.send_failed
+    return sent
 
 
 def range_excludes_zero(reading: NumberReading) -> bool:
@@ -423,11 +433,14 @@ async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) 
 
 async def _send(hass: Any, entry: Any, entity_id: str, target: float) -> bool:
     """The one service call of either kind's arm; a failure latched, never raised."""
+    held = state_for(entry)
     try:
         await write_setpoint(hass, entity_id, target)
     except Exception as err:  # noqa: BLE001 - the entity never breaks a cycle
+        held.send_failed = True
         log_held(entry, "heat_curve_write", True, "Heat-curve entity %s write failed: %s", entity_id, err)
         return False
+    held.send_failed = False
     log_held(entry, "heat_curve_write", False)
     return True
 
