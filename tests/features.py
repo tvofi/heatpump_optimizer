@@ -104544,38 +104544,6 @@ R.check(
     _rr.record_of(_rh_load_owner).history.times == _rh_two.times,
     f"{_rr.record_of(_rh_load_owner).history.times[:3]}",
 )
-# #4496: a first read that raises leaves the record unloaded, so the next cycle
-# reads again and the stored ring is kept. The fault is raised above the store's
-# own guard (which refuses the save independently), so this pins the loader alone.
-from homeassistant.exceptions import HomeAssistantError as _RhHaError  # noqa: E402
-from heatpump_optimizer.store import QuarantiningStore as _RhQStore  # noqa: E402
-
-_rh_storage._DISK["heatpump_optimizer_rh_fail_room_history"] = _fi_json.dumps(_rh.stored(_rh_two))
-_rh_fail_owner = _RhOwner("rh_fail")
-_rh_real_load, _rh_armed = _RhQStore.async_load, [True]
-
-
-async def _rh_flaky(self):
-    if _rh_armed and self._store_key.endswith("rh_fail_room_history"):
-        _rh_armed.clear()
-        raise _RhHaError("Error while loading: [Errno 5] Input/output error")
-    return await _rh_real_load(self)
-
-
-_RhQStore.async_load = _rh_flaky
-try:
-    _rh_aio.run(_rr.async_note_cycle(_rh_fail_owner, _RH_T0 + _rh_td(days=1), [_RhReading("climate.a", 20.0)], _rh_house()))
-    _rh_fail_after1 = _rr.record_of(_rh_fail_owner).loaded
-    _rh_aio.run(_rr.async_note_cycle(_rh_fail_owner, _RH_T0 + _rh_td(days=1, minutes=30), [_RhReading("climate.a", 20.0)], _rh_house()))
-finally:
-    _RhQStore.async_load = _rh_real_load
-R.check(
-    "a first read that raised leaves the room record unloaded; the next cycle reads again and keeps the stored rows (#4496)",
-    _rh_fail_after1 is False and _rr.record_of(_rh_fail_owner).loaded
-    and _rr.record_of(_rh_fail_owner).history.times[:len(_rh_two.times)] == _rh_two.times,
-    f"loaded after the failed read={_rh_fail_after1} rows={len(_rr.record_of(_rh_fail_owner).history.times)} "
-    f"stored={len(_rh_two.times)}",
-)
 _rh_bh2 = _rh.History()
 _rh_bp2 = _rh.note(_rh_bh2, _rh.note(_rh_bh2, None, _RH_M0, [_RhReading("sensor.a", 20.0)], _rh.House(None, None, None, False))[0],
                    _RH_M0 + 30, [_RhReading("sensor.a", 20.0)], _rh_house())

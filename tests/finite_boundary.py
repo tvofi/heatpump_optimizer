@@ -3123,11 +3123,11 @@ def _unread_arm(by_name) -> None:
     ``Store._async_load_data``); only corrupt JSON is moved aside and reads as
     none. Every loader then starts from its defaults in memory, and a save of
     those replaced the intact document. Each store is seeded with its healthy
-    payload, read once through its real loader with the base ``Store`` raising
-    that error, then saved by the instance that read it and by a fresh one of
-    the key (a writer may build its own: away's); the document must be the
-    seeded bytes after the load, after both saves, and a WARNING must name the
-    key. The control: a read that lands clears it, and the next save lands.
+    payload. Its real loader reads it once while the base ``Store`` raises that
+    error. The instance that read it saves, then a fresh one of the key (away's
+    writer builds its own). The document must be the seeded bytes after the
+    load and after both saves, and a WARNING must name the key. The control: a
+    read that lands clears the mark, and the next save lands.
     """
     from homeassistant.exceptions import HomeAssistantError
     from homeassistant.helpers.storage import Store as _BaseStore
