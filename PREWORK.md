@@ -68,7 +68,9 @@ read 0 at the head. Tables not written on that path are not driven, and nothing 
 - Re-run at `15fb9af` (PYTHONPATH=tests/hastub, HPO_TYPING_PYTHON=/opt/hpo/venv-ha/bin/python):
   - `features_actuation.py`: rc 0, 208 checks.
   - `structure.py`, `doc_claims.py`, `typing_ruler.py`: rc 0.
-  - `entities.py`: ENTITIES_PLACEHOLDER
+  - `entities.py`: `1 of 3238 ENTITY CHECKS FAILED`. The one red is
+    `every tracked file is either measured or deliberately classified [... PREWORK.md]`. The ledger
+    mark that was stale earlier is no longer reported.
 
   The other 27 scoped scripts were green in the first run, and the code delta since is one
   docstring plus the revert to base text.
