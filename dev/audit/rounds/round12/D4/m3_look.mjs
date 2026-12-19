@@ -21,11 +21,15 @@
 //                   lane whose .lane[data-channel] shares its y; dhw->dhw_slots,
 //                   space->space_slots). RESULT series_split = number of
 //                   (key, theme) with more than one colour.
-//   offscale_font   HTML text runs whose computed font-size is not
-//                   {12,13,14,15,18} px x the dialog's --hpo-type-scale.
+//   offscale_font   HTML text runs whose computed font-size is not one of
+//                   the card's CARD_SCALE_TOKENS --hpo-text-* steps x the
+//                   nearest ancestor --hpo-type-scale (+-0.26 px).
 //   offtoken_text   HTML text runs whose computed colour (alpha composited is
 //                   NOT applied) is none of the theme's --hpo-* literals nor HA
 //                   theme variables.
+//   lane_marks      a full-strength (fill-opacity >= 0.5) lane slot's fill
+//                   composited over --hpo-plot, against --hpo-plot; RESULT
+//                   counts (key, theme) groups whose minimum is under 3:1.
 //   chip_active     contrast of .savings-scenario-chip.active text on its fill.
 // Thread pin: single Chromium, no parallelism. Temp paths: $HPO_PLANDATA only.
 import fs from "node:fs";
@@ -50,6 +54,7 @@ const modPath = path.join(tmp, `m3_cb_${process.pid}.mjs`);
 fs.writeFileSync(modPath, head);
 const M = await import(pathToFileURL(modPath).href);
 fs.unlinkSync(modPath);
+const FROZEN = Date.parse(M.plan.dhw_plan.forecast[0].t) + 6 * M.HOUR;
 const states = M.gridStates(M.plan);
 // Three states the grid does not reach: the Savings page with scenario
 // savings (chip toggle drawn active by default), and its two banners.
@@ -65,11 +70,73 @@ const states = M.gridStates(M.plan);
   states.push(X("x_savings_scenario_banner", sav(months(false), { status: "currency_mismatch" })));
   states.push(X("x_savings_empty_banner", sav([], { status: "entity_unavailable" })));
 }
+// The card_drift.mjs states the grid does not name, ported to browser drives
+// (helpers sliced from tests/card_drift.mjs's source at run time). Those with a
+// grid equivalent are mapped in DRIFT_MAP and not re-driven.
+const DRIFT_MAP = { plan_inline: "live_default", expanded_plan: "live_default_expanded", draft_dirty_menu_open: "draft_menu_open",
+  draft_mid_drag: "draft_menu_open", picker_open_filtered: "picker_twins", layout_editing_dragged: "layout_editing",
+  layout_editing_tidy: "layout_editing", reduced_motion: "(every cell runs reducedMotion: reduce)", editor_schema: "(not rendered: needs HA ha-form)" };
+{
+  const rig = await import(pathToFileURL(path.join(repo, "tests/card_rig.mjs")).href);
+  const ds = fs.readFileSync(path.join(repo, "tests/card_drift.mjs"), "utf8");
+  const grab = (name) => { const i = ds.indexOf(`const ${name} = `); if (i < 0) throw new Error(`REFUSE: card_drift.mjs has no ${name}`);
+    const j = ds.indexOf("\n};\n", i); return ds.slice(i, j + 3); };
+  const helperSrc = ["woodFuelStates", "awayPlanStates", "scheduleStates", "sharedStepStates", "setupStates", "boostPlanStates"].map(grab).join("\n");
+  const H = new Function("planStates", "setupSensorStates", "DEFAULT_SPACE", "DEFAULT_DHW", "HOUR",
+    helperSrc + "\nreturn { woodFuelStates, awayPlanStates, scheduleStates, sharedStepStates, setupStates, boostPlanStates };")(
+    rig.planStates, rig.setupSensorStates, rig.DEFAULT_SPACE, rig.DEFAULT_DHW, rig.HOUR);
+  const P = M.plan, ps = () => rig.planStates(P), HOUR_ = rig.HOUR;
+  const D = (name, o) => ({ name, config: {}, steps: [], service: false, ws: false, my: [], lang: "en", ...o });
+  const open = [["cardClick"]];
+  const savingsDrift = () => { const st = ps(); st["sensor.heat_pump_optimizer_monthly_savings"] = { state: "100.00", attributes: { unit_of_measurement: "SEK",
+    savings_months: [{ month: "2026-01", baseline_sek: 800, actual_sek: 652, savings_sek: 148, savings_pct: 18.5, estimated: false },
+      { month: "2026-02", baseline_sek: 800, actual_sek: 700, savings_sek: 100, savings_pct: 12, estimated: true }],
+    receipts: [{ month: "2026-01", lines: { spot: { kwh: 1238, sek: 498 }, grid_fee: { kwh: 1238, sek: 74 }, capacity: { kwh: 0, sek: 40 }, space: { kwh: 900, sek: 360 }, savings_baseline: { kwh: 1300, sek: 646 } },
+      basis: ["spot", "grid_fee", "capacity"], total_sek: 612, capacity_peak_kw: 5.8, compressor_starts: 212,
+      reasons: { scheduled: { kwh: 200, sek: 96 }, cheap_price: { kwh: 900, sek: 312 } } }],
+    plan_replay: { day: "2026-02-14", start: "2026-02-14T00:05:00+01:00", step_minutes: 15,
+      room: Array.from({ length: 97 }, (_, i) => 21 - 0.01 * i), cost: Array.from({ length: 97 }, (_, i) => 0.5 * i),
+      measured: { t: [6, 12, 24], room: [20.7, 20.4, 20.0], cost: [13, 25, 50] } } } }; return st; };
+  const weekly = () => { const st = ps(); st[rig.DEFAULT_DHW].attributes.dhw_windows = "06:00-08:30";
+    st[rig.DEFAULT_DHW].attributes.dhw_windows_spec = "weekdays 06:00-08:30, weekend 08:00-09:30"; return st; };
+  const advEmpty = () => { const st = H.setupStates(P, rig.qaTopologies().base); st[rig.DEFAULT_SPACE].attributes.sensor_advisor = { basis: "history", candidates: [] }; return st; };
+  const hist = (o) => ({ entries: rig.realisticHistory(FROZEN, o) });
+  states.push(
+    D("x_plan_inline_sv", { states: ps(), lang: "sv-SE" }),
+    D("x_plan_short_window", { states: ps(), config: { hours: 6 } }),
+    D("x_custom_title_currency", { states: ps(), config: { title: "V\u00e4rme", currency: "EUR", hours: 48 } }),
+    D("x_what_if_off", { states: ps(), config: { what_if: false }, steps: open }),
+    D("x_expanded_zoomed", { states: ps(), steps: [["cardClick"], ["zoom", 0.25]] }),
+    D("x_whatif_edited", { states: H.scheduleStates(P), config: { what_if: true }, steps: open, my: [["slider", ".wi-dhw-min", "42"], ["click", ".wi-add"]] }),
+    D("x_whatif_weekly", { states: weekly(), config: { what_if: true }, steps: open }),
+    D("x_shared_steps", { states: H.sharedStepStates(P), steps: open }),
+    D("x_coarse_pointer", { states: ps(), steps: open, coarse: true }),
+    D("x_setup_single_buffer", { states: H.setupStates(P, rig.qaTopologies().base), steps: [["cardClick"], ["page", "setup"]] }),
+    D("x_setup_coil", { states: H.setupStates(P, rig.qaTopologies().coil), steps: [["cardClick"], ["page", "setup"]] }),
+    D("x_savings_page_receipt", { states: savingsDrift(), steps: [["cardClick"], ["page", "savings"]] }),
+    D("x_savings_empty", { states: ps(), steps: [["cardClick"], ["page", "savings"]] }),
+    D("x_health_page_base", { states: H.setupStates(P, rig.qaTopologies().base), steps: [["cardClick"], ["page", "health"]] }),
+    D("x_setup_not_published", { states: ps(), steps: [["cardClick"], ["page", "setup"]] }),
+    D("x_advisor_empty", { states: advEmpty(), steps: [["cardClick"], ["page", "advisor"]] }),
+    D("x_wood_whatif", { states: H.woodFuelStates(P, { cheaper: false, show_whatif: true, ready: true, slots: [] }), config: { what_if: true }, steps: open }),
+    D("x_wood_lane_expanded", { states: H.woodFuelStates(P, { cheaper: false, show_whatif: true, ready: true,
+      slots: [{ start: new Date(FROZEN + HOUR_).toISOString(), end: new Date(FROZEN + 3 * HOUR_).toISOString(), source: "detected" }] }), steps: open }),
+    D("x_away_toggle", { states: H.awayPlanStates(P), steps: open }),
+    D("x_boost_expiring", { states: H.boostPlanStates(P, FROZEN, { dhw: "ended", hours: 2 }) }),
+    D("x_boost_no_dhw", { states: H.boostPlanStates(P, FROZEN, { dhw: null }) }),
+    D("x_boost_running_sv", { states: H.boostPlanStates(P, FROZEN, { space: "on", dhw: "on" }), lang: "sv-SE" }),
+    D("x_history_panned", { states: rig.withActuals(ps()), steps: open, hist: hist(), my: [["pan", 10]] }),
+    D("x_history_deep_panned", { states: rig.withActuals(ps()), steps: open, hist: hist(), my: [["pan", 40]] }),
+    D("x_history_no_power", { states: rig.withActuals(ps()), steps: open, hist: hist({ power: false }), my: [["pan", 20]] }),
+    D("x_history_pending", { states: rig.withActuals(ps()), steps: open, hist: { pending: true }, my: [["pan", 10]] }),
+  );
+  globalThis.__histApiSrc = rig.historyApi.toString();
+}
 if (args.includes("--list")) { for (const s of states) console.log(s.name); process.exit(0); }
+if (args.includes("--drift-map")) { for (const [k, v] of Object.entries(DRIFT_MAP)) console.log(`${k}\t${v}`); process.exit(0); }
 const only = opt("--states", null);
 const runStates = only ? states.filter((s) => only.split(",").includes(s.name)) : states;
 const cardSrc = fs.readFileSync(opt("--card", M.CARD_SRC), "utf8");
-const FROZEN = Date.parse(M.plan.dhw_plan.forecast[0].t) + 6 * M.HOUR;
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><style id="theme"></style></head><body></body></html>`;
 const VPS = opt("--vps", null) ? opt("--vps").split(",").map((v) => v.split("x").map(Number)) : [[375, 812], [1280, 800]];
 const browser = await M.chromium.launch();
@@ -87,7 +154,8 @@ for (const theme of ["light", "dark"]) for (const vp of VPS) {
     errors.length = 0;
     try {
       await page.goto("http://hpo.test/");
-      await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+      await page.evaluate(([coarse]) => { localStorage.clear(); sessionStorage.clear();
+        if (coarse) { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q); } }, [!!st.coarse]);
       await page.addScriptTag({ content: cardSrc });
       await page.addScriptTag({ content: `(${M.instrument.toString()})();` });
       await page.evaluate(([themeCss, w, cfg, states2, svc, dark, ws]) => {
@@ -110,9 +178,20 @@ for (const theme of ["light", "dark"]) for (const vp of VPS) {
         c.hass = hass;
         document.body.appendChild(c);
       }, [M.THEMES[theme], vp[0] - 16, st.config, st.states, st.service, theme === "dark", st.ws]);
+      await page.evaluate(([lang, histSrc, hist]) => { const c = document.querySelector("heatpump-optimizer-card");
+        if (hist) { if (hist.pending) c.hass.callApi = () => new Promise(() => {}); else { const historyApi = (0, eval)("(" + histSrc + ")"); c.hass.callApi = historyApi(hist.entries).callApi; } }
+        if (lang !== "en") c.hass = { ...c.hass, language: lang }; }, [st.lang || "en", globalThis.__histApiSrc, st.hist || null]);
       await page.waitForTimeout(60);
       const { missed, hover } = await page.evaluate((s) => window.__p9.drive(s), st.steps);
       if (hover) { await page.mouse.move(hover.x, hover.y); await page.waitForTimeout(120); }
+      const myMissed = await page.evaluate(async (ops) => { const c = document.querySelector("heatpump-optimizer-card"), root = c.shadowRoot, miss = [];
+        for (const [op, a1, a2] of ops || []) {
+          if (op === "slider") { const el = root.querySelector(a1); if (!el) { miss.push(op); continue; } el.value = a2; el.dispatchEvent(new Event("input", { bubbles: true, composed: true })); }
+          else if (op === "click") { const el = root.querySelector(a1); if (!el) { miss.push(op + " " + a1); continue; } el.click(); }
+          else if (op === "pan") { c.view.panBy(-a1 * 3600000); }
+          await new Promise((r) => setTimeout(r, 150)); }
+        return miss; }, st.my || []);
+      missed.push(...myMissed);
       const m = await page.evaluate(() => {
         const card = document.querySelector("heatpump-optimizer-card");
         const root = card.shadowRoot;
@@ -131,7 +210,8 @@ for (const theme of ["light", "dark"]) for (const vp of VPS) {
         for (const el of scope.querySelectorAll("rect.slot, rect.slot-past")) if (vis(el)) {
           const lane = lanes.find((l) => l.y === el.getAttribute("y")); if (!lane) continue;
           const key = { dhw: "dhw_slots", space: "space_slots", wood: "wood" }[lane.ch] || lane.ch;
-          paints.push({ key, where: "lane", fill: getComputedStyle(el).fill, stroke: "none" }); }
+          paints.push({ key, where: "lane", fill: getComputedStyle(el).fill, stroke: "none", op: parseFloat(getComputedStyle(el).fillOpacity), cls: el.getAttribute("class") }); }
+        const plotBg = getComputedStyle(card).getPropertyValue("--hpo-plot").trim();
         const runs = [];
         const dialogScale = dlg ? getComputedStyle(dlg).getPropertyValue("--hpo-type-scale").trim() : "";
         for (const el of scope.querySelectorAll("*")) {
@@ -154,7 +234,7 @@ for (const theme of ["light", "dark"]) for (const vp of VPS) {
         const hostFF = getComputedStyle(card).fontFamily;
         const ffOff = [...scope.querySelectorAll("button, select, input, textarea, label, a, span, div, td, th, p, li, h1, h2, h3, h4, summary")].filter((el) => vis(el) && !(el.tagName === "INPUT" && /^(range|checkbox|radio|color)$/.test(el.type)) && !el.closest("code, pre, .asst-answer") && getComputedStyle(el).fontFamily !== hostFF && !/monospace/.test(getComputedStyle(el).fontFamily))
           .map((el) => ({ d: desc(el) + (el.type ? `[type=${el.type}]` : ""), ff: getComputedStyle(el).fontFamily + " " + getComputedStyle(el).fontSize }));
-        return { hostFF, ffOff, chips, paints, runs, dialogScale, tok, page: card.dialog && card.dialog.page, open: !!dlg };
+        return { plotBg, hostFF, ffOff, chips, paints, runs, dialogScale, tok, page: card.dialog && card.dialog.page, open: !!dlg };
       });
       dump.push({ tag, state: st.name, theme, vp: vp[0], missed, errors: [...errors], ...m });
     } catch (e) { threw++; dump.push({ tag, state: st.name, theme, vp: vp[0], threw: String(e.message || e).slice(0, 200) }); }
@@ -174,7 +254,11 @@ const split = Object.entries(series).filter(([, v]) => Object.keys(v).length > 1
 console.log(`cells=${dump.length} threw=${threw} states=${runStates.length}`);
 for (const [k, v] of split) console.log(`SPLIT ${k}: ` + Object.entries(v).map(([c, s]) => `${c} x${s.size} [${[...s].slice(0, 3).join(",")}]`).join(" | "));
 console.log(`RESULT series_split=${split.length}`);
-const SCALE = [12, 13, 14, 15, 18];
+// The scale steps are the card's own CARD_SCALE_TOKENS --hpo-text-* values.
+const scaleBlock = (cardSrc.match(/const CARD_SCALE_TOKENS = \{([\s\S]*?)\};/) || [])[1] || "";
+const SCALE = [...scaleBlock.matchAll(/"--hpo-text-[\w-]+": "([\d.]+)px"/g)].map((m) => +m[1]);
+if (!SCALE.length) { console.error("REFUSE: no --hpo-text-* steps in CARD_SCALE_TOKENS"); process.exit(2); }
+console.log(`scale steps ${SCALE.join(",")}`);
 const off = {};
 let runsN = 0;
 for (const d of dump) for (const r of d.runs || []) { runsN++;
@@ -199,6 +283,21 @@ console.log(`RESULT page_errors=${errs.length}`);
 const missedN = dump.filter((d) => d.missed && d.missed.length);
 for (const d of missedN.slice(0, 10)) console.log(`MISSED ${d.tag}: ${d.missed.join(";")}`);
 console.log(`RESULT missed_cells=${missedN.length}`);
+// lane_mark_contrast: a lane slot's fill composited at its fill-opacity over
+// the card's --hpo-plot surface, against that surface (WCAG 1.4.11, 3:1).
+const rgbArr = (c) => { const h = (c.match(/#([0-9a-f]{6})/i) || [])[1]; if (h) return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number); };
+const L_ = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const CR = (a, b) => { const x = L_(a), y = L_(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const laneC = {};
+for (const d of dump) for (const p of (d.paints || []).filter((p) => p.where === "lane" && /^slot( |$)/.test(p.cls || ""))) {
+  const bg = rgbArr(d.plotBg || "#ffffff"), fg = rgbArr(p.fill), a = isNaN(p.op) ? 1 : p.op;
+  const r = CR(fg.map((v, i) => v * a + bg[i] * (1 - a)), bg); const k = `${p.key}|${d.theme}|op${a}`;
+  if (!laneC[k] || r < laneC[k].r) laneC[k] = { r, at: d.tag, fill: p.fill, bg: d.plotBg }; }
+for (const [k, v] of Object.entries(laneC).sort()) console.log(`LANE ${k} min ${v.r.toFixed(2)} (${v.fill} on ${v.bg}) at ${v.at}`);
+// Counted: the full-strength slots (fill-opacity >= 0.5). The 0.35 locked/past
+// slots are a deliberate fade and are printed, not counted.
+const laneFull = Object.entries(laneC).filter(([k]) => parseFloat(k.split("|op")[1]) >= 0.5);
+console.log(`RESULT lane_marks_below_3=${laneFull.filter(([, v]) => v.r < 3).length} lane_groups=${laneFull.length}`);
 const ffOff = {};
 for (const d of dump) for (const f of d.ffOff || []) { const k = `${f.d} [${f.ff}] vs host [${d.hostFF}]`; (ffOff[k] = ffOff[k] || new Set()).add(d.state); }
 for (const [k, v] of Object.entries(ffOff).sort()) console.log(`FONTFAMILY ${k} in ${v.size}: ${[...v].slice(0, 4).join(",")}`);

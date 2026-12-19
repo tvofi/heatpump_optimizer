@@ -1,0 +1,9 @@
+plan_inline	live_default
+expanded_plan	live_default_expanded
+draft_dirty_menu_open	draft_menu_open
+draft_mid_drag	draft_menu_open
+picker_open_filtered	picker_twins
+layout_editing_dragged	layout_editing
+layout_editing_tidy	layout_editing
+reduced_motion	(every cell runs reducedMotion: reduce)
+editor_schema	(not rendered: needs HA ha-form)

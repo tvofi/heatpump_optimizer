@@ -1,5 +1,23 @@
 --- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 +++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -7882,7 +7882,7 @@
+   "--hpo-space-4": "16px", "--hpo-space-5": "24px",
+   "--hpo-radius-s": "6px", "--hpo-radius-m": "12px", "--hpo-radius-pill": "999px",
+   "--hpo-text-xs": "12px", "--hpo-text-sm": "13px", "--hpo-text-base": "14px",
+-  "--hpo-text-md": "15px", "--hpo-text-lg": "18px",
++  "--hpo-text-md": "15px", "--hpo-text-lg": "18px", "--hpo-text-xl": "28px",
+   "--hpo-type-scale": "1",
+ };
+ // The type and spacing steps the expanded dialog redefines on itself: each
+@@ -7892,7 +7892,7 @@
+ // the dialog's chrome grows with its chart as the em sizing it replaced did.
+ const DIALOG_SCALED_TOKENS = ["--hpo-space-1", "--hpo-space-2", "--hpo-space-3",
+   "--hpo-space-4", "--hpo-space-5", "--hpo-text-xs", "--hpo-text-sm",
+-  "--hpo-text-base", "--hpo-text-md", "--hpo-text-lg"];
++  "--hpo-text-base", "--hpo-text-md", "--hpo-text-lg", "--hpo-text-xl"];
+ 
+ /** The :host block declaring every token for one theme. */
+ function tokenDeclarations(darkMode) {
 @@ -8363,7 +8363,7 @@
        .chartwrap svg { touch-action: none; }
        .empty {
@@ -9,6 +27,15 @@
          /* D4-04 (#259): the diagnostic names entity ids, and a 45-character
             monospace id is wider than a phone tile. Without this it painted
             up to 47 px outside the card box and gave the document 40 px of
+@@ -14254,7 +14254,7 @@
+   gap: var(--hpo-space-3, 12px) var(--hpo-space-5, 24px); margin: 0.5em 0 1em;
+ }
+ .receipt-sub, .replay-sub { color: var(--hpo-text-2, #727272); font-size: var(--hpo-text-sm, 13px); }
+-.receipt-total { font-size: 2em; font-weight: 600; font-variant-numeric: tabular-nums; }
++.receipt-total { font-size: var(--hpo-text-xl, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
+ .receipt-h { margin: 0 0 6px; font-size: 1em; font-weight: 600; }
+ .receipt-bar {
+   display: grid; grid-template-columns: minmax(0, 1fr) 7em auto;
 @@ -14506,7 +14506,7 @@
  }
  .setup-assistant .asst-brief {

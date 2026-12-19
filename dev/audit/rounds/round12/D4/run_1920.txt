@@ -1,0 +1,39 @@
+cells=156 threw=0 states=78
+SPLIT dhw_slots|light: rgb(210,64,63) x86 [chart@status_idle,chart@status_stale,chart@live_default] | rgb(224,84,78) x32 [lane@live_default_expanded,lane@draft_menu_open,lane@menu_right_edge]
+SPLIT space_slots|light: rgb(42,120,214) x86 [chart@status_idle,chart@status_stale,chart@live_default] | rgb(74,144,226) x30 [lane@live_default_expanded,lane@draft_menu_open,lane@menu_right_edge]
+SPLIT dhw_slots|dark: rgb(230,103,103) x86 [chart@status_idle,chart@status_stale,chart@live_default] | rgb(224,84,78) x32 [lane@live_default_expanded,lane@draft_menu_open,lane@menu_right_edge]
+SPLIT space_slots|dark: rgb(57,135,229) x86 [chart@status_idle,chart@status_stale,chart@live_default] | rgb(74,144,226) x30 [lane@live_default_expanded,lane@draft_menu_open,lane@menu_right_edge]
+RESULT series_split=4
+scale steps 12,13,14,15,18
+OFFSCALE button.savings-scenario-chip.active 12px(scale 1.275) in 1 state(s): x_savings_scenario
+OFFSCALE div.empty 16px(scale 1) in 1 state(s): no_plan
+OFFSCALE div.receipt-total 35.7px(scale 1.275) in 1 state(s): x_savings_page_receipt
+OFFSCALE div.savings-scenario-banner 12px(scale 1.275) in 2 state(s): x_savings_scenario_banner,x_savings_empty_banner
+OFFSCALE div.savings-scenario-note 12px(scale 1.275) in 1 state(s): x_savings_scenario
+OFFSCALE pre.asst-brief 12px(scale 1.275) in 1 state(s): setup_assistant_brief
+RESULT offscale_font_selectors=6 text_runs=5650
+RESULT offtoken_text_selectors=0
+RESULT page_errors=0
+RESULT missed_cells=0
+LANE dhw_slots|dark|op0.35 min 1.59 (rgb(224, 84, 78) on #1c1c1c) at x_history_panned/dark/1920
+LANE dhw_slots|dark|op0.85 min 3.59 (rgb(224, 84, 78) on #1c1c1c) at live_default_expanded/dark/1920
+LANE dhw_slots|light|op0.35 min 1.56 (rgb(224, 84, 78) on #ffffff) at x_history_panned/light/1920
+LANE dhw_slots|light|op0.85 min 3.12 (rgb(224, 84, 78) on #ffffff) at live_default_expanded/light/1920
+LANE space_slots|dark|op0.35 min 1.72 (rgb(74, 144, 226) on #1c1c1c) at x_history_panned/dark/1920
+LANE space_slots|dark|op0.85 min 4.10 (rgb(74, 144, 226) on #1c1c1c) at live_default_expanded/dark/1920
+LANE space_slots|light|op0.35 min 1.46 (rgb(74, 144, 226) on #ffffff) at x_history_panned/light/1920
+LANE space_slots|light|op0.85 min 2.70 (rgb(74, 144, 226) on #ffffff) at live_default_expanded/light/1920
+LANE wood|dark|op0.85 min 1.91 (rgb(122, 69, 16) on #1c1c1c) at x_wood_lane_expanded/dark/1920
+LANE wood|light|op0.85 min 5.38 (rgb(122, 69, 16) on #ffffff) at x_wood_lane_expanded/light/1920
+RESULT lane_marks_below_3=2 lane_groups=6
+FONTFAMILY button.asst-btn.asst-apply[type=button] [Arial 16.575px] vs host ["Liberation Sans", Arial, sans-serif] in 8: setup_two_tank,layout_editing,setup_clear_armed,setup_unset_open
+FONTFAMILY button.asst-btn.asst-export[type=button] [Arial 16.575px] vs host ["Liberation Sans", Arial, sans-serif] in 8: setup_two_tank,layout_editing,setup_clear_armed,setup_unset_open
+FONTFAMILY button.asst-btn.asst-validate[type=button] [Arial 16.575px] vs host ["Liberation Sans", Arial, sans-serif] in 8: setup_two_tank,layout_editing,setup_clear_armed,setup_unset_open
+RESULT font_family_off_selectors=3
+CHIP x_savings_scenario/light/1920 button.savings-scenario-chip.active color rgb(255, 255, 255) on rgb(3, 169, 244) 12px ratio 2.63
+CHIP x_savings_scenario/dark/1920 button.savings-scenario-chip.active color rgb(255, 255, 255) on rgb(3, 169, 244) 12px ratio 2.63
+RESULT chip_active_cells=2 chip_active_below_4_5=2 chip_active_min_ratio=2.63
+BANNER x_savings_scenario_banner/light/1920 bg rgba(255, 152, 0, 0.12) color rgb(33, 33, 33) 12px
+BANNER x_savings_empty_banner/light/1920 bg rgba(255, 152, 0, 0.12) color rgb(33, 33, 33) 12px
+BANNER x_savings_scenario_banner/dark/1920 bg rgba(255, 152, 0, 0.12) color rgb(225, 225, 225) 12px
+BANNER x_savings_empty_banner/dark/1920 bg rgba(255, 152, 0, 0.12) color rgb(225, 225, 225) 12px

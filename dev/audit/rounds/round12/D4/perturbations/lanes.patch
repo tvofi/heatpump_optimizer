@@ -1,6 +1,23 @@
 --- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 +++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-@@ -15150,13 +15150,13 @@
+@@ -5616,7 +5616,7 @@
+ const LANE_H = 15;
+ const LANE_GAP = 3;
+ const LANE_BOTTOM_INSET = 3;
+-const WOOD_LANE_COLOR = "#7a4510";
++const WOOD_LANE_COLOR = "var(--hpo-wood, #7a4510)";
+ // R4-D4-01 (#935): the lane labels are authored at 0.8 em of the chart font
+ // -- secondary text beside the axis -- but a ratio of the axis font rides the
+ // axis floor down: wherever that floor bound, the labels rendered at 0.8 of
+@@ -7867,6 +7867,7 @@
+ // as the series colours drawn on it, and one token per series from
+ // SERIES_DEFS' light and dark colours.
+ CARD_TOKENS["--hpo-plot"] = { light: "#ffffff", dark: "#1c1c1c" };
++CARD_TOKENS["--hpo-wood"] = { light: "#7a4510", dark: "#c08a50" };
+ for (const d of SERIES_DEFS) {
+   CARD_TOKENS[`--hpo-series-${d.key}`] = { light: d.color, dark: d.colorDark || d.color };
+ }
+@@ -15150,13 +15151,13 @@
          channel: "dhw",
          label: L("slots.lane_dhw"),
          field: "dhw_power",
