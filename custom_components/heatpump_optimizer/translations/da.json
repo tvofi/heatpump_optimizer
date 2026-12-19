@@ -2094,7 +2094,7 @@
           "curve_learning_enabled": "Lær en korrektion af varmekurven"
         },
         "data_description": {
-          "assistant_answer": "Kopiér prompten ovenfor til din AI-assistent, indsæt dens hpo-suggest/1 JSON-svar her (højst 12 punkter), og indsend for at gennemgå foreslåede ændringer. Lad feltet stå tomt for at gå tilbage.",
+          "assistant_answer": "Kopiér prompten ovenfor til din AI-assistent, indsæt dens hpo-suggest/1 JSON-svar her (højst 12 punkter), og indsend for at gennemgå foreslåede ændringer.",
           "ai_task_entity": "Vælg en AI Task-entitet for at spørge direkte i stedet for at indsætte. Home Assistant sender teksten, der vises her, til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaring. Udfyld enten dette eller svarfeltet, ikke begge.",
           "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter.",
           "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
@@ -2213,12 +2213,13 @@
       "too_many_pv_forecast_entities": "Vælg højst 8 prognosesensorer for solproduktion.",
       "pv_forecast_unreadable": "Sensoren har ingen læsbar prognoseserie i sine attributter (forecast, detailedForecast, detailedHourly eller watts). En sensor med kun aktuel tilstand kan ikke give en horisont.",
       "pv_forecast_no_unit": "Prognoseserien mangler en genkendt effekt- eller energienhed (W, kW, MW, mW, Wh, kWh eller MWh). Angiv forecast_unit eller unit_of_measurement på sensoren.",
-      "assistant_bad_format": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage.",
+      "assistant_bad_format": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen.",
       "assistant_too_many": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen.",
       "assistant_brief_failed": "Kunne ikke opbygge konfigurationsgrundlaget for denne opsætning; kontrollér gemte værdier og prøv igen.",
       "assistant_one_source": "Udfyld enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
+      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter."
     },
     "abort": {
       "factory_reset_done": "Nulstillingen er udført. Integrationen er genindlæst og planlægger igen. For at fortryde nulstillingen skal du køre handlingen Gendan indlært snapshot.",

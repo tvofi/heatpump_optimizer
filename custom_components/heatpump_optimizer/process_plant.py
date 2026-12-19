@@ -18,7 +18,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from . import hybrid_source
+from . import hybrid_source, room_source
 from .const import (
     TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
@@ -206,8 +206,10 @@ def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> No
 
 def _add_hosted(b: _Builder, config: Mapping[str, Any], places: set[str]) -> None:
     """Parts drawn at a host, with no pipe of their own."""
-    if config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" not in places:
-        b.part("room_heat_source", "room_heat_source", (), host="upper_zone")
+    rooms = room_source.specs(config)
+    if rooms or (config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" not in places):
+        lower = bool(rooms) and "lower_zone" in places and all(spec.zone == "lower" for spec in rooms)
+        b.part("room_heat_source", "room_heat_source", (), host="lower_zone" if lower else "upper_zone")
     if config.get(CONF_PV_ENABLED):
         b.part("pv", "pv", (), host="heat_pump")
     if config.get(CONF_HEAT_PUMP_MODE_ENTITY) and not config.get(CONF_NO_COOLING_CIRCUIT):

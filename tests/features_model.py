@@ -350,6 +350,12 @@ R.check("under a map the batch twin prices the 35 degC reference for a plant tha
         and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)) == 2.0
         and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), True)[0]) == 1.5,
         f"{_cm_unthrottled._batch_cop(-7.0, None, np.array([55.0]), True)!r} {_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)!r}")
+# The scalar twin: unvalved, the single-zone step's own COP is the plain one, never the tank's outlet.
+_cm_us = _cm_model(_cm_low_text, cop_flow_carnot=True, charge_offset_space_k=5.0)
+_cm_ust = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0, buffer_tank_temperature=55.0)
+R.check("an unvalved single-zone step prices the plain COP, as handed it, not the tank's outlet",
+        _cm_us._simulate_step_single(_cm_ust, 2.0, -7.0)
+        == _cm_us._simulate_step_single(_cm_ust, 2.0, -7.0, _cop=_cm_us.compute_cop(-7.0)))
 
 
 class _CmHumidity:
@@ -4752,6 +4758,104 @@ R.check(
     repr(_p5_dhw_bad),
 )
 
+# R11-OUTSIDE-HYBRID-SOURCE-P6 (#4001, carry-4001.json carry 1): the wood advisor
+# prices pump heat at heat_price.space_heat_cops, the COP the chart and the hybrid
+# sensor read, not compute_cop(outdoor). Wood at 0.462/kWh (589.05 SEK/m3 mixed
+# packed at 75 %) sits between step 1's two prices behind the manual valve:
+# 1.20 over the tank-flow space_cop 2.566 is 0.468 (wood cheaper), over the
+# outdoor-only COP 2.625 it is 0.457 (pump cheaper). With no valve the two COPs
+# are one and wood is cheaper nowhere (null control).
+from types import SimpleNamespace as _NS_P6  # noqa: E402
+
+_P6_WOOD = {"wood_tank_top_entity": "sensor.wood_tank_top", "external_heat_detection_enabled": True,
+            "wood_type": "mixed", "wood_packing": "packed", "wood_price_sek_m3": 589.05,
+            "wood_furnace_efficiency": 75.0}
+
+
+def _p6_data(mode, derate, dhw, wood, dhw_cop=()):
+    cfg = {_hb_c.CONF_MIXING_VALVE_MODE: mode, _hb_c.CONF_BUFFER_TANK_VOLUME: 750.0,
+           _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: derate, **(_P6_WOOD if wood else {})}
+    c = _hy_coord_of(**cfg)
+    tp = _p3c_ctx(c)._thermal_params
+    c._optimization_result = replace(
+        _p3c_res, power_schedule=[4.0, 1.4, 0.0, 0.0], dhw_power_schedule=list(dhw), dhw_cop=list(dhw_cop),
+        space_cop=_hpr.space_cops(_p3c_tm.ThermalModel(tp), np.array(_p3c_res.outdoor_temps), [None] * 4,
+                                  np.array(_p3c_res.buffer_temp_trajectory)))
+    return c._build_data_dict()
+
+
+_p6_flip = [(_p6_data(m, 0.0, [0.0] * 4, True).get("wood_fuel") or {}).get("cheaper_hour_count")
+            for m in ("manual", "none")]
+R.check(
+    "the wood advisor prices pump heat at the chart's space COP: behind the manual valve wood at 0.462 "
+    "is cheaper on step 1 (0.468 at the tank-flow COP), with no valve on none (null control)",
+    _p6_flip == [1, 0],
+    repr(_p6_flip),
+)
+
+# Carry 2. The chart's hot-water heat price is dhw_cop derated at the hot-water
+# draw alone, as dhw_charges prices a level. The fixture: dhw_cop 2.0 and 3 kW
+# of hot water on steps 1 and 2. The factor at 1-5 kW and derate 0.2 is 0.9
+# there and 1 on the undrawn steps. Pinned by value: 1.20 / 1.8 = 0.667 and
+# 0.30 / 1.8 = 0.167. At derate 0 every step is the bare price (null control).
+# A plan with no hot-water COP publishes none.
+_p6_dhw = {
+    _der: [r.get("heat_price") for r in ((_p6_data("manual", _der, [0.0, 3.0, 3.0, 0.0], False, [2.0] * 4)
+                                          .get("dhw_plan") or {}).get("forecast") or [])]
+    for _der in (0.2, 0.0)
+}
+_p6_dhw_none = [r.get("heat_price") for r in ((_p6_data("manual", 0.2, [0.0] * 4, False).get("dhw_plan") or {})
+                                              .get("forecast") or [])]
+R.check(
+    "the chart's hot-water heat price is dhw_cop derated at the hot-water draw alone: derate 0.2 "
+    "reads [0.2, 0.667, 0.167, 0.8], derate 0 the bare [0.2, 0.6, 0.15, 0.8], no dhw_cop none",
+    _p6_dhw == {0.2: [0.2, 0.667, 0.167, 0.8], 0.0: [0.2, 0.6, 0.15, 0.8]} and _p6_dhw_none == [None] * 4,
+    repr((_p6_dhw, _p6_dhw_none)),
+)
+
+# D12 matrix for P6: valve mode x hot water (absent, 3 kW on steps 1-2) x wood
+# (absent, present) x derate (0, 0.2). With wood the advisor's cheaper count is
+# the count of running steps whose chart heat price is above the wood price;
+# without wood it is never ready and counts nothing. The hot-water price is
+# dhw_cop over the hot-water draw's factor, None without a hot-water COP.
+_p6_bad = {}
+for _mode in ("manual", "smart_read", "smart_write", "none"):
+    for _dhw in ((0.0,) * 4, (0.0, 3.0, 3.0, 0.0)):
+        for _wood in (False, True):
+            for _der in (0.0, 0.2):
+                _cop = [2.0] * 4 if any(_dhw) else []
+                _d = _p6_data(_mode, _der, _dhw, _wood, _cop)
+                _sp = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
+                _hw = [r.get("heat_price") for r in (_d.get("dhw_plan") or {}).get("forecast") or []]
+                _wf = _d.get("wood_fuel") or {}
+                _want_n = sum(1 for i in (0, 1) if _wood and _sp[i] is not None and _sp[i] > 0.462)
+                _f = [1.0 - _der * 0.5 if x else 1.0 for x in _dhw]
+                _want_hw = [round(p / (2.0 * f), 3) for p, f in zip(_p3c_res.prices, _f)] if _cop else [None] * 4
+                if (len(_sp) != 4 or _wf.get("ready") is not _wood or _wf.get("cheaper_hour_count") != _want_n
+                        or _hw != _want_hw):
+                    _p6_bad[(_mode, any(_dhw), _wood, _der)] = (_sp, _hw, _wf.get("ready"), _wf.get("cheaper_hour_count"))
+
+# The draw read's edges. A non-finite draw is 0 kW, which keeps factor 1 at a
+# 0.5-3 kW band (1 kW would read 0.96 at derate 0.1). A plan that published no
+# COP list (None) prices nothing, with or without a part-load law.
+_p6_tp = _p3c_tm.ThermalParameters(min_electrical_power=0.5, max_electrical_power=3.0, cop_partload_derate=0.1)
+_p6_nan = _NS_P6(space_cop=[3.0], power_schedule=[float("nan")], dhw_cop=None, dhw_power_schedule=None)
+_p6_edges = [_hpr.space_heat_cops(_p6_nan, _p6_tp, _p3c_tm.partload_factor),
+             _hpr.dhw_heat_cops(_p6_nan, _p6_tp, _p3c_tm.partload_factor), _hpr.dhw_heat_cops(_p6_nan, _p6_tp, None)]
+R.check(
+    "a non-finite draw prices at 0 kW (factor 1, the bare COP 3.0), and a plan with no COP list prices nothing "
+    "with or without the part-load law",
+    _p6_edges == [[3.0], [], []],
+    repr(_p6_edges),
+)
+R.check(
+    "D12 P6 matrix: valve mode (manual, smart_read, smart_write, none) x hot water x wood x derate: the wood "
+    "advisor counts the running steps the chart prices above wood, and the hot-water price is dhw_cop at "
+    "the hot-water draw's factor",
+    not _p6_bad,
+    repr(_p6_bad),
+)
+
 R.check(
     "a coordinator that cannot be weakly referenced reads the default flags and observation, never a TypeError",
     _hy.observed(object()) == _hy.Observed() and _hy.flags_of(object()) == _HY_F(),
@@ -5286,6 +5390,14 @@ R.check("r3-n3: approach samples under the tank and a cooling interval are dropp
         (_tt_ap.charge_dhw.samples, _tt_ap.charge_space.samples, _tt_ap.charge_dhw.offset_k(10.0))
         == ([1.0, 6.0, 10.0, 11.0, 12.0, 12.0], [], 10.5), f"{_tt_ap.charge_dhw.samples}")
 
+# The cycle's return reading reaches fold_charge's space sample: a supply not above it is no delivery.
+_tt_rt = _tt_fl.FlowCurveBias()
+for _tt_sup, _tt_ret in ((45.0, 46.0), (45.0, 45.0), (45.0, 40.0), (47.0, None)):
+    _tt_rt.observe_temps(_tt_sup, returned=_tt_ret)
+    _tt_rt.fold_charge(0.0, 0.25, 40.0, None, None)
+R.check("observe_temps' return bounds fold_charge's space sample; a cycle with no return reading still samples",
+        _tt_rt.charge_space.samples == [5.0, 7.0], f"{_tt_rt.charge_space.samples}")
+
 # Both scalar steps price the throttled tank at its outlet: a larger offset leaves the tank cooler.
 def _tt_step(two_zone, k):
     m = _tt_model(cop_flow_carnot=True, charge_offset_space_k=k, mixing_valve_mode="manual", two_zone_enabled=two_zone)
@@ -5486,6 +5598,18 @@ R.check("CouplingShare: None below 5 samples, the clipped median from 5, and it 
         and _cp_fb.charge_fields((5.0, 5.0))["coupling_phi"] == _cp_sh.phi()
         and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0}).coupling.phi() is None,
         f"{_cp_four} {_cp_sh.phi()} {_cp_hi.phi()}")
+_cp_aw = _tt_fl.CouplingShare()
+_cp_aw_first = _cp_aw.advance_wood(0.0, 60.0)
+_cp_aw_in = _cp_aw.advance_wood(1800.0, 61.0)
+_cp_aw_gap = _cp_aw.advance_wood(1800.0 + 3600.0 * _tt_fl.COUPLING_ANCHOR_MAX_H + 1.0, 62.0)
+_cp_aw_edge = _cp_aw.advance_wood(1800.0 + 3600.0 * (2.0 * _tt_fl.COUPLING_ANCHOR_MAX_H) + 1.0, 63.0)
+_cp_aw_none = _cp_aw.advance_wood(1800.0 + 3600.0 * (2.0 * _tt_fl.COUPLING_ANCHOR_MAX_H) + 60.0, None)
+R.check("CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, "
+        "or on a missing reading; the horizon itself is inside",
+        _cp_aw_first is None and _cp_aw_in == (0.5, 2.0) and _cp_aw_gap is None and _cp_aw.rate is None
+        and _cp_aw_edge is not None and abs(_cp_aw_edge[0] - _tt_fl.COUPLING_ANCHOR_MAX_H) < 1e-9
+        and _cp_aw_none is None and _cp_aw._anchor is None,
+        f"{_cp_aw_first} {_cp_aw_in} {_cp_aw_gap} {_cp_aw_edge} {_cp_aw_none}")
 
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)")
 
@@ -5573,6 +5697,34 @@ def _tc_fold(heating, share=0.0):
 R.check("fold_coupling samples a space interval with the detector idle, and nothing while it heats or past the share",
         len(_tc_fold(False)) == 1 and _tc_fold(True) == [] and _tc_fold(False, share=0.5) == [],
         f"{_tc_fold(False)}")
+
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price at the charging outlet")
+import numpy as _hpo_np  # noqa: E402
+from heatpump_optimizer import dhw_planner as _hpo_dp, heat_price as _hpo_hp  # noqa: E402
+from heatpump_optimizer import optimizer as _hpo_opt, thermal_model as _hpo_tm  # noqa: E402
+
+
+def _hpo_model(**over):
+    p = _hpo_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _hpo_tm.ThermalModel(p)
+
+
+# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
+_hpo_hpm = _hpo_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
+_hpo_hpt = _hpo_np.array([40.0, 45.0, 50.0, 55.0])
+_hpo_dpl = _hpo_dp.DhwPlanner(_hpo_hpm, _hpo_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15))
+_hpo_hpc = _hpo_hp.dhw_cops(_hpo_dpl, _hpo_np.full(4, -3.0), None, _hpo_hpt, None)
+R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
+        _hpo_hpc == [float(_hpo_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _hpo_hpt]
+        and _hpo_hpc[0] < float(_hpo_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_hpo_hpc}")
+_hpo_spm = _hpo_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
+_hpo_spc = _hpo_hp.space_cops(_hpo_spm, _hpo_np.full(3, -3.0), [None] * 3, _hpo_np.array([35.0, 40.0, 45.0]))
+R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
+        _hpo_spc == [_hpo_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
+        and _hpo_spc[1] < _hpo_spm.compute_cop(-3.0, flow_temp=40.0), f"{_hpo_spc}")
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

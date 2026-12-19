@@ -634,14 +634,14 @@ if _Env is not None:
         repr((_late_before, _late_after, _late_set)),
     )
 
-# The pump-heat price is derated at the plan's own draw (R10-PARTLOAD-RESIDUE,
-# #3182 carry 2's fourth seam). Driven through the coordinator's one entry,
-# ``wood_fuel_from_parts``, on production ``ThermalParameters``: band 1-3 kW,
-# derate 0.1, so a step drawing 3 kW delivers its heat at COP 3 * 0.9 = 2.7.
-# At 2.85 SEK/kWh the linear price is 0.95 (< wood's 1.0) and the derated one
-# 1.0556 (> 1.0): wood is cheaper there only once the draw is read. A step at
-# the 1 kW floor keeps factor 1, and derate 0 is the null. The space share
-# sits at the floor, so only the total (space plus hot water) is derated.
+# The pump-heat price is the chart's space COP, heat_price.space_heat_cops: the
+# solve's space_cop derated at the step's space draw alone (#4001 carry 1; it
+# was the total draw, R10-PARTLOAD-RESIDUE). Driven through the coordinator's
+# one entry, ``wood_fuel_from_parts``, on production ``ThermalParameters``:
+# band 1-3 kW, derate 0.1, so a step drawing 3 kW of space heat delivers it at
+# COP 3 * 0.9 = 2.7. At 2.85 SEK/kWh the linear price is 0.95 (< wood's 1.0)
+# and the derated one 1.0556 (> 1.0): wood is cheaper there only once the draw
+# is read. A step at the 1 kW floor keeps factor 1, and derate 0 is the null.
 from types import SimpleNamespace as _NS
 
 from heatpump_optimizer.thermal_model import ThermalParameters as _TP
@@ -656,73 +656,71 @@ def _parts_view(derate, space, dhw, tank=None, partload_at=_plf, n_out=None,
     n = len(_STAMPS)
     result = _NS(
         timestamps=_STAMPS, prices=[price] * n,
-        outdoor_temps=[0.0] * (n if n_out is None else n_out),
+        space_cop=[3.0] * (n if n_out is None else n_out),
         heat_pump_on_schedule=[True] * n,
         power_schedule=space, dhw_power_schedule=dhw,
     )
     return _from_parts(
         _WOOD_READY, external_heat=_NS(suppressing=False),
         opt_config=_NS(dt_hours=1.0, min_temp=20.0), thermal_params=tp,
-        thermal_model=_NS(compute_cop=lambda _t: 3.0),
         current_state=_NS(wood_tank_temperature=tank), result=result,
         local_tz=_tz.utc, partload_at=partload_at,
     )
 
 
-def _count(derate, draw, **kw):
+def _count(derate, space, dhw=0.0, **kw):
     n = len(_STAMPS)
-    return _parts_view(derate, [1.0] * n, [draw - 1.0] * n, **kw).get(
+    return _parts_view(derate, [space] * n, [dhw] * n, **kw).get(
         "cheaper_hour_count")
 
 
 _N = len(_STAMPS)
-_wood_counts = [_count(0.1, 3.0), _count(0.1, 1.0), _count(0.0, 3.0)]
+_wood_counts = [_count(0.1, 3.0), _count(0.1, 1.0, 2.0), _count(0.0, 3.0)]
 R.check(
-    "the wood advisor prices pump heat at the derated COP of the plan's own "
-    "draw (space plus hot water): every step at max power reads wood-cheaper, "
-    "none at the floor draw, none at derate 0",
+    "the wood advisor prices pump heat at the derated COP of the plan's space "
+    "draw: every step at 3 kW of space heat reads wood-cheaper, none at the "
+    "1 kW floor with 2 kW of hot water beside it, none at derate 0",
     _wood_counts == [_N, 0, 0],
     repr(_wood_counts),
 )
-# Edges of the draw read. 1.5 kW derates to 0.975 (0.95 / 0.975 < 1.0, not
-# cheaper) and 2.5 kW to 0.925 (1.027, cheaper), so each reading of a missing
-# draw is told apart from its alternative.
+# Edges of the draw read. 2.5 kW derates to 0.925 (1.027, cheaper), so each
+# reading of a missing draw is told apart from its alternative.
 _edges = [
     # no partload_at (the default): the view prices at the COP alone
     _count(0.1, 3.0, partload_at=None),
-    # a non-finite space draw is 0 kW, so the step draws its 1.5 kW hot water
-    _parts_view(0.1, [float("nan")] * _N, [1.5] * _N).get("cheaper_hour_count"),
-    # no hot-water schedule is 0 kW of hot water
-    _parts_view(0.1, [1.5] * _N, None).get("cheaper_hour_count"),
-    # a plan 6 steps shorter than the outdoor list: the tail keeps its COP
-    _parts_view(0.1, [1.0] * (_N - 6), [2.0] * (_N - 6), n_out=_N).get(
+    # a non-finite space draw is 0 kW, and the 2.5 kW of hot water is not read
+    _parts_view(0.1, [float("nan")] * _N, [2.5] * _N).get("cheaper_hour_count"),
+    # no hot-water schedule: the space draw alone, as with one
+    _parts_view(0.1, [2.5] * _N, None).get("cheaper_hour_count"),
+    # a plan 6 steps shorter than the COP list: the tail keeps its COP
+    _parts_view(0.1, [3.0] * (_N - 6), [0.0] * (_N - 6), n_out=_N).get(
         "cheaper_hour_count"),
 ]
 R.check(
     "the derate reads only what the plan publishes: no partload_at, a "
-    "non-finite space draw (0 kW), a missing hot-water schedule (0 kW) and "
-    "steps past the plan's schedules (no factor) price as stated",
-    _edges == [0, 0, 0, _N - 6],
+    "non-finite space draw (0 kW), a missing hot-water schedule and steps "
+    "past the plan's schedules (no factor) price as stated",
+    _edges == [0, 0, _N, _N - 6],
     repr(_edges),
 )
 # The night scan reads the same derated COP: a low tank (25 C over a 20 C
 # floor) is told to light only where the derated pump heat is dearer than wood.
-_night = [_parts_view(d, [1.0] * _N, [2.0] * _N, tank=25.0).get(
+_night = [_parts_view(d, [3.0] * _N, [0.0] * _N, tank=25.0).get(
     "night_advice", {}).get("action")
           for d in (0.1, 0.0)]
 R.check(
-    "the night advice prices pump heat at the derated COP of the plan's own "
+    "the night advice prices pump heat at the derated COP of the plan's space "
     "draw: light at derate 0.1, no advice at derate 0",
     _night == ["light", None],
     repr(_night),
 )
-# With no outdoor forecast the night scan keeps its flat COP 3 (no draw read):
-# at 3.3 SEK/kWh the pump heat is 1.1, dearer than wood's 1.0, so it lights;
-# at 2.7 it is 0.9 and it does not.
-_no_out = [_parts_view(0.1, [1.0] * _N, [2.0] * _N, tank=25.0, n_out=0, price=p).get(
+# With no space COP published the night scan keeps its flat COP 3 (no draw
+# read): at 3.3 SEK/kWh the pump heat is 1.1, dearer than wood's 1.0, so it
+# lights; at 2.7 it is 0.9 and it does not.
+_no_out = [_parts_view(0.1, [3.0] * _N, [0.0] * _N, tank=25.0, n_out=0, price=p).get(
     "night_advice", {}).get("action") for p in (3.3, 2.7)]
 R.check(
-    "with no outdoor forecast the night advice prices pump heat at a flat "
+    "with no space COP the night advice prices pump heat at a flat "
     "COP of 3: light at 3.3 SEK/kWh, no advice at 2.7",
     _no_out == ["light", None],
     repr(_no_out),
