@@ -1,0 +1,278 @@
+{
+ "_rule": "Round 11's objective record, decision 0018 section 6, in round 10's shape: per term of dev/audit/config/objective.json either a `value` with the `enumerator` that printed it, or `no_read` with `would_read` and `builder`. DRAFT of 2026-12-19: the round's last merges land later the same day, so every figure that depends on them, or on the window's close at the closeout stamp, carries `status: pending-remeasure` with its command and a `draft_read` printed by that command at origin/main 82fd691f54; a draft read is no value and is re-run, never carried, when the record is finalised.",
+ "round": 11,
+ "status": "draft",
+ "window": {
+  "from": "v10.0.0",
+  "from_sha": "13cbe48de4236b7979c754640cc5b1a099ef7475",
+  "from_time": "2026-11-15T05:22:47Z",
+  "until": "pending-remeasure: the round-11 closeout stamp",
+  "draft_until_sha": "82fd691f54742ebb498b9e79363e1ec14a6a2eda",
+  "draft_until_time": "2026-12-19T10:50:09Z",
+  "why": "0018 section 2: the window of round N runs from the previous closeout stamp to its own (decision 0016). Round 10 closed at v10.0.0. To the draft's sha: 619 first-parent merges of v10.0.0..82fd691f54 (715 first-parent commits), `git rev-list --first-parent [--merges] --count v10.0.0..82fd691f54`."
+ },
+ "roster": {
+  "ref": "3092803e04aded545420415bc8d6044f61090a5e:dev/programme/rosters/wave-r11-groups.json",
+  "groups": 360,
+  "why": "the tip of handoff/audit-r11-roster when read; pending-remeasure at the close"
+ },
+ "tree": "98071ef70cd3ae207c15786e5fdc8ce6ec6bd79d",
+ "tree_note": "the tree of origin/main 82fd691f54 at the draft; pending-remeasure",
+ "terms": {
+  "regret": {
+   "status": "pending-remeasure",
+   "why": "a product read: the open product merges move the loop the grid races, and the window's close moves the tree it reads",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it (custom_components/)"
+   ],
+   "enumerator": "python3 -I tools/audit/regret_oracle.py grid --repo . --jobs 4",
+   "draft_read": {
+    "value": 0.0385,
+    "printed": "MEAN regret=0.0385 2se=0.0432 floor=0.0000 2se=0.0000 gap=0.0000 2se=0.0000 over 40 cells, plant-error 1.0, 1 day(s); RESULT read=regret universe=40 examined=40 value=0.0385",
+    "unit": "currency per day, mean over the price-weather plane's 40 cells",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda"
+   },
+   "no_read_half": {
+    "no_read": "the realised-cost record per install-day: no bundle keeping the forecast as issued is tracked, so `regret_oracle.py installs --bundle` has nothing to read",
+    "would_read": "python3 -I tools/audit/regret_oracle.py installs --bundle LABEL=PATH (D15's step 9)",
+    "builder": "pending: a group of the newest roster or a card of the round-12 evaluation (0018 section 6); not chosen by this draft"
+   },
+   "beside": "each cell's band reads `undecided`: thresholds.band_model_gap is null"
+  },
+  "operation": {
+   "status": "pending-remeasure",
+   "why": "a product read over write and hold sites; the open product merges move the sites",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it (custom_components/)"
+   ],
+   "no_read": "the tracked seed ledger no longer reads: `product_reads.py operation` prints `REFUSE: dev/audit/rounds/round11/product-reads/operation.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed` (the site moved), and no round-11 D16 report carries a ledger in the read's `<cell>\\t<script>::<check>` format",
+   "would_read": "python3 -I tools/audit/product_reads.py operation --ledger <the D16 cell ledger re-cut to the universe at the close> --repo .",
+   "builder": "pending: a group of the newest roster or a card of the round-12 evaluation (0018 section 6); not chosen by this draft",
+   "beside": {
+    "universe": {
+     "sites": 47,
+     "cells": 658
+    },
+    "command": "python3 tools/audit/enumerate.py d16-writes | wc -l; python3 tools/audit/enumerate.py d16-writes --cells | wc -l",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda",
+    "at_round_start": "38 sites, 532 cells (the round-11 evaluation's D16.md row)"
+   }
+  },
+  "generality": {
+   "status": "pending-remeasure",
+   "why": "a product read; the open product merges can add population levels",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it (custom_components/)"
+   ],
+   "enumerator": "python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/product-reads/generality.tsv --repo . --jobs 2",
+   "draft_read": {
+    "value": 0.000108,
+    "printed": "RESULT read=generality universe=27719 examined=3 levels=3 pairs=0 reached-only=3",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda",
+    "note": "the tracked seed ledger is the only ledger in the read's format: D12's finder ledger dev/audit/rounds/round11/D12/s1/ledger.tsv is refused (`a row is the item, its source, and `<script>::<check>`, tab-separated`), so examined counts 3 seed rows, not the round's D12 work"
+   },
+   "beside": {
+    "denominator": {
+     "levels": 236,
+     "pairs": 27477,
+     "no_read_axes": 0
+    },
+    "command": "python3 tools/audit/check_scopes.py --repo . --ref 82fd691f54 --population",
+    "round_10": "195 levels, 18696 pairs, 2 NO-READ axes"
+   }
+  },
+  "unowned": {
+   "status": "pending-remeasure",
+   "why": "read off `escapes`, which is read by hand at the close",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "no_read": "0018 section 2 names no enumerator: read off `escapes` once it records its owner",
+   "would_read": "the `none` rows of a round-11 escapes ledger (dev/audit/rounds/round11/objective/escapes_hand.tsv, not yet written)",
+   "builder": "pending: a group of the newest roster or a card of the round-12 evaluation (0018 section 6); not chosen by this draft",
+   "by_hand": "not drafted: owed at the final record, after the round's last merges"
+  },
+  "escapes": {
+   "status": "pending-remeasure",
+   "why": "a by-hand read over the round's roster at its close",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "no_read": "0018 section 2 names no enumerator; round_metrics.py prints no escapes line",
+   "would_read": "a round-11 escapes ledger on round 10's rule (dev/audit/rounds/round10/objective/escapes_hand.tsv header) over the roster at the close, counted as round 10 counted it",
+   "builder": "pending: a group of the newest roster or a card of the round-12 evaluation (0018 section 6); not chosen by this draft",
+   "by_hand": "not drafted: owed at the final record",
+   "releases_in_window_draft": {
+    "value": 54,
+    "command": "git tag --contains v10.0.0 --merged origin/main -l 'v*' | grep -vx v10.0.0 | wc -l",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda"
+   }
+  },
+  "injected": {
+   "status": "pending-remeasure",
+   "why": "a by-hand read: causes named on fixing groups merged in the window",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "no_read": "0018 section 2 names no enumerator: no cause recorded per fixing group by the root-cause seat",
+   "would_read": "the cause named on each fixing group over production merges in this window and the previous",
+   "builder": "pending: a group of the newest roster or a card of the round-12 evaluation (0018 section 6); not chosen by this draft",
+   "by_hand": "not drafted: owed at the final record",
+   "denominator_draft": {
+    "production_merges_in_window": 180,
+    "command": "python3 tools/audit/machinery_ratchet.py --measure --repo . --head 82fd691f54 --window 619",
+    "window_command": "git rev-list --first-parent --merges --count v10.0.0..82fd691f54"
+   }
+  },
+  "product_green": {
+   "status": "pending-remeasure",
+   "why": "a window read: main's push runs until the closeout stamp",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
+   "draft_read": {
+    "value": 0.9412,
+    "printed": "product_green 32/34 = 94% (concluded main CI push runs; cancelled 79; gate checks 17 at the window's start, 17 at its end)",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda",
+    "input": "a copy of the beat's scorecard/ refreshed by `round_metrics.py produce`; produce stopped on HTTP 502 for run 50105858697's jobs and then an unauthenticated rate limit, so the 8 missing job listings of main's concluded push runs were fetched with the authenticated gh CLI into the same cache format (a local workaround, no tracked file changed)"
+   },
+   "beside": {
+    "threshold": "product_green_floor 0.9",
+    "restore": "median 1.2 h over 2 red spells closed (longest 3.2 h)"
+   }
+  },
+  "coverage": {
+   "no_read": "no tracked command prints a dimension's examined over universe per step; `check_scopes.py`'s `coverage` line is scope coverage of tracked files, not this term",
+   "would_read": "the per-step universe and examined count in each dimension's round-11 reports, each universe printed by a named command",
+   "builder": "pending: a group of the newest roster or a card of the round-12 evaluation (0018 section 6); not chosen by this draft"
+  },
+  "unexamined": {
+   "status": "pending-remeasure",
+   "why": "a window read; and its tracked enumerator does not read on macOS",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
+   "printed_tracked": "unexamined unread (no finder baseline recorded under dev/audit/rounds/round11/ on origin/main)",
+   "defect": "round_baselines passes Python's `\\s` to `git grep -E`; macOS's ERE has no `\\s`, so the grep finds none of the 1154 `baseline_sha` lines (`[[:space:]]` or `-P` finds all 1154, one sha 92d38ecb64). Run the final read on Linux or after the instrument is fixed",
+   "draft_read": {
+    "value": 0.9667,
+    "printed": "unexamined 174/180 = 97% (production merges in the window no finder baseline of round 11 contains; 1 baselines; by kind architecture 1, bug 1, defect 72, feature 47, fix 3, hotfix 1, no roster group 24, production 18, refactor 2, test 3, unkinded 2)",
+    "how": "a local overlay copy of round_metrics.py with the git grep pattern's `\\s` as `[[:space:]]`, never committed",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda"
+   }
+  },
+  "first_pass": {
+   "status": "pending-remeasure",
+   "why": "a window read over reviewed merges until the closeout stamp",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "enumerator": "python3 tools/audit/seat/flow_metrics.py --repo . --window 2026-11-15T05:22:47Z..<until_time> --roster 3092803e04aded545420415bc8d6044f61090a5e:dev/programme/rosters/wave-r11-groups.json --prefix R11-",
+   "second_enumerator": "python3 tools/audit/seat/review_strength.py --repo . --window r11=2026-11-15T05:22:47Z..<until_time> --roster 3092803e04aded545420415bc8d6044f61090a5e:dev/programme/rosters/wave-r11-groups.json",
+   "draft_read": {
+    "value": {
+     "flow_metrics": 0.5065,
+     "review_strength": 0.5353
+    },
+    "counts": {
+     "flow_metrics": "first-pass yield 78/154; merged with no bus verdict 417",
+     "review_strength": "first-pass 91/170; real-catch incidence 60/173"
+    },
+    "window": "2026-11-15T05:22:47Z..2026-12-19T10:50:09Z",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda"
+   },
+   "note": "as round 10: both scripts are named by 0018 and count different populations, so both are carried"
+  },
+  "lead_time": {
+   "status": "pending-remeasure",
+   "why": "a window read over production groups merged until the closeout stamp",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
+   "draft_read": {
+    "value": {
+     "p50_h": 71.4,
+     "p90_h": 199.9
+    },
+    "printed": "lead_time production p50 71.4 h p90 199.9 h (n=135 groups; 24 production merges name no roster group; 17 groups entered after their merge)",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda"
+   }
+  },
+  "closure_slip": {
+   "status": "pending-remeasure",
+   "why": "the forecast history ends at the close",
+   "depends_on": [
+    "#4333 and the two-tank/process-view stack behind it",
+    "#4355",
+    "#4336",
+    "#4327",
+    "#4332",
+    "#4337",
+    "#4344"
+   ],
+   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
+   "draft_read": {
+    "value": 1.21,
+    "printed": "closure_slip 1.21 days per day (36.69 days later over 30.22 days of plan history after the register, 32 daily samples of 1404 pages; net +25.46 days; 0 pages without a forecast; ceiling unset, undecided; round start to closure 36.4 days (forecast); 12 groups deferred out)",
+    "measured_at": "82fd691f54742ebb498b9e79363e1ec14a6a2eda"
+   },
+   "beside": {
+    "round_start_to_closure_days": "pending-remeasure: git log -1 --format=%ct v10.0.0; git log -1 --format=%ct <round-11 closeout stamp> (difference over 86400)"
+   }
+  },
+  "tokens_per_change": {
+   "no_read": "the cloud seat class has no ledger row: `round_metrics.py report --round 11` prints `tokens unread (seat classes with no ledger row: cloud; production merges 180)`, and one unledgered class makes the term NO-READ",
+   "would_read": "python3 -I tools/audit/seat/token_ledger.py collect ... --seat-class cloud into the beat's tokens.tsv, then the same report line",
+   "builder": "pending: a group of the newest roster or a card of the round-12 evaluation (0018 section 6); not chosen by this draft",
+   "beside": {
+    "command": "python3 -I tools/audit/seat/token_ledger.py summary --ledger <scorecard>/tokens.tsv --since 2026-11-15T05:22:47Z",
+    "classes_read": "local and orchestrator rows only"
+   }
+  }
+ }
+}
