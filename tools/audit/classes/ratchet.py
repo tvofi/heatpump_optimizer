@@ -13,11 +13,11 @@ and its two controls:
             checks its own plants, the literal `expect`.
 
 A class whose perturbation does not move its count by exactly one is void
-(judge.md step 2): `--self-test` fails for it, and the ratchet holds no count.
+(judge.md step 2): `--controls` fails for it, and the ratchet holds no count.
 
 Usage (from the repository root):
   python3 tools/audit/classes/ratchet.py [--class ID ...]      tree counts
-  python3 tools/audit/classes/ratchet.py --self-test [ID ...]  null + perturbation per class
+  python3 tools/audit/classes/ratchet.py --controls [ID ...]  null + perturbation per class
 `tests/class_ratchet.py` refuses a count above its recorded value.
 """
 from __future__ import annotations
@@ -101,7 +101,7 @@ def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> t
 def main(argv: list[str]) -> int:
     classes = load()
     ids = [a for a in argv if not a.startswith("--")] or sorted(classes)
-    if "--self-test" in argv:
+    if "--controls" in argv:
         bad = []
         for cid in ids:
             lines, fails = self_test(cid, classes[cid])
@@ -109,7 +109,7 @@ def main(argv: list[str]) -> int:
             bad += fails
         for b in bad:
             print("FAIL", b)
-        print(f"RESULT self_test_classes={len(ids)} failed={len(bad)}")
+        print(f"RESULT controls_classes={len(ids)} failed={len(bad)}")
         return 1 if bad else 0
     for cid in ids:
         n, seams, _ = count(classes[cid])

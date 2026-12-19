@@ -173,10 +173,10 @@ def local_readings():
 
 
 def main():
-    if "--self-test" in sys.argv:
+    if "--controls" in sys.argv:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import ratchet
-        sys.exit(ratchet.main(["--self-test", "N-swallowed-failure"]))
+        sys.exit(ratchet.main(["--controls", "N-swallowed-failure"]))
     trees, funcs = {}, {}
     seams = []
     global RANK, ROOT

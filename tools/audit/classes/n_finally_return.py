@@ -6,7 +6,7 @@ outside the finally) inside a `finally` body, over every .py file under the
 export root (tests/, tools/, custom_components/, dev/), each one a seam; key =
 the AST node, not the file name.
 
-Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --self-test]
+Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --controls]
 Expected:  RESULT seams_baseline=1 (exact: dev/archive/handoff/r9-f2-solver-4/mutation_proof.py:224); RESULT refind_prefix_957f4a1ed7=1 when a .git
            is present (else n/a); RESULT seams_reintroduced=1 (exact);
            RESULT runtime_swallowed=1 for the in-memory re-introduction, 0 at baseline.
@@ -85,10 +85,10 @@ def files():
 
 
 def main():
-    if "--self-test" in sys.argv:
+    if "--controls" in sys.argv:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import ratchet
-        sys.exit(ratchet.main(["--self-test", "N-finally-return"]))
+        sys.exit(ratchet.main(["--controls", "N-finally-return"]))
     if "--null" in sys.argv:
         print(f"RESULT seams={len(scan_source(CLEAN, '<clean>'))} seams")
         return

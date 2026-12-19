@@ -11,7 +11,7 @@ instant, unless the path re-derives the step (``_step_index(plan, now)``).
 Functions that also call ``_step_index`` are printed with step_keyed=1.
 
 Usage:  python3 n_stale_step_actuation.py [ROOT]   (default custom_components/heatpump_optimizer)
-        python3 n_stale_step_actuation.py --null | --perturb | --self-test
+        python3 n_stale_step_actuation.py --null | --perturb | --controls
 """
 import ast
 import pathlib
@@ -125,10 +125,10 @@ def fixture(perturb):
 
 
 if __name__ == "__main__":
-    if "--self-test" in sys.argv:
+    if "--controls" in sys.argv:
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
         import ratchet
-        sys.exit(ratchet.main(["--self-test", "N-stale-step-actuation"]))
+        sys.exit(ratchet.main(["--controls", "N-stale-step-actuation"]))
     if "--null" in sys.argv or "--perturb" in sys.argv:
         root = fixture("--perturb" in sys.argv)
     else:

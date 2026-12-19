@@ -17,7 +17,7 @@ seams. Static: it measures whether the guard exists, not the race.
   python3 n_dropped_refresh.py [PKG]   (default custom_components/heatpump_optimizer)
   --null      a fixture: an overriding coordinator with the latch, and one caller: 0 open
   --perturb   the same fixture with the override's latch line removed: 1 open
-  --self-test the class ratchet's null control and perturbation (ratchet.py)
+  --controls the class ratchet's null control and perturbation (ratchet.py)
 """
 from __future__ import annotations
 
@@ -95,10 +95,10 @@ def fixture(perturb: bool) -> Path:
 
 
 def main(argv: list[str]) -> int:
-    if "--self-test" in argv:
+    if "--controls" in argv:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import ratchet
-        return ratchet.main(["--self-test", "N-dropped-refresh"])
+        return ratchet.main(["--controls", "N-dropped-refresh"])
     if "--null" in argv or "--perturb" in argv:
         pkg = fixture("--perturb" in argv)
     else:

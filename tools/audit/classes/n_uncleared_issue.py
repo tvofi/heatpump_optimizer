@@ -9,7 +9,7 @@ sites. A seam is an issue id that is
   - raised with no clear site at all, or
   - cleared only behind an early return that tests module-level state
     (``restart_gated``: empty in a fresh process, as _clear_worker_fallback).
-Usage: n_uncleared_issue.py [PKG_DIR] [--json] | --null | --perturb | --self-test
+Usage: n_uncleared_issue.py [PKG_DIR] [--json] | --null | --perturb | --controls
 """
 from __future__ import annotations
 import ast, json, sys
@@ -201,10 +201,10 @@ def scratch_pkg(perturb):
 
 
 if __name__ == "__main__":
-    if "--self-test" in sys.argv:
+    if "--controls" in sys.argv:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import ratchet
-        sys.exit(ratchet.main(["--self-test", "N-uncleared-issue"]))
+        sys.exit(ratchet.main(["--controls", "N-uncleared-issue"]))
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     if "--null" in sys.argv or "--perturb" in sys.argv:
         pkg = scratch_pkg("--perturb" in sys.argv)

@@ -21,7 +21,7 @@ Command: PYTHONPATH=tests/hastub python3 <this> [--tree DIR] [--perturb|--pertur
                    the test gate has none of, so the class ratchet runs this form
   --perturb        one planted numeric set_value with no step-snapping call appended to coordinator.py
                    in memory: write seams +1
-  --self-test      the class ratchet's null control and perturbation (ratchet.py)
+  --controls      the class ratchet's null control and perturbation (ratchet.py)
   --perturb-write  inputs.write_setpoint's _on_step(...) replaced by float(value) in memory (one-line
                    re-introduction of the pre-#setpoint_step shape): write seams +1
   --perturb-freq   coordinator._command_frequency's round(target, 1) wrapped in _on_step (the D16-s1-01 fix):
@@ -264,8 +264,8 @@ def main():
 
 
 if __name__ == "__main__":
-    if "--self-test" in argv:  # the class's null control and perturbation (ratchet.py)
+    if "--controls" in argv:  # the class's null control and perturbation (ratchet.py)
         sys.path.insert(0, HERE)
         import ratchet
-        sys.exit(ratchet.main(["--self-test", "N-step-grid"]))
+        sys.exit(ratchet.main(["--controls", "N-step-grid"]))
     main()

@@ -151,8 +151,8 @@ def main():
 
 
 if __name__ == "__main__":
-    if "--self-test" in sys.argv:  # the class's null control and perturbation (ratchet.py)
+    if "--controls" in sys.argv:  # the class's null control and perturbation (ratchet.py)
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
         import ratchet
-        sys.exit(ratchet.main(["--self-test", "P11"]))
+        sys.exit(ratchet.main(["--controls", "P11"]))
     sys.exit(main())

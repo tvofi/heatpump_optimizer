@@ -16,7 +16,7 @@ instances.
   python3 n_mode_coupled_write.py [PKG]   (default custom_components/heatpump_optimizer)
   --null      a fixture: the tank gate taken from the reading (`_dhw_gate_c(inp)`): 0 instances
   --perturb   the same fixture with the gate re-set to `DHW_GATE_C`: 1 instance
-  --self-test the class ratchet's null control and perturbation (ratchet.py)
+  --controls the class ratchet's null control and perturbation (ratchet.py)
 """
 from __future__ import annotations
 
@@ -58,10 +58,10 @@ def scan(pkg: Path) -> list[tuple[str, int, str, str, bool]]:
 
 
 def main(argv: list[str]) -> int:
-    if "--self-test" in argv:
+    if "--controls" in argv:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import ratchet
-        return ratchet.main(["--self-test", "N-mode-coupled-write"])
+        return ratchet.main(["--controls", "N-mode-coupled-write"])
     if "--null" in argv or "--perturb" in argv:
         pkg = Path(tempfile.mkdtemp(prefix="mode-coupled-"))
         (pkg / "pump_arbiter.py").write_text(FIXTURE.replace(*PLANT) if "--perturb" in argv else FIXTURE)

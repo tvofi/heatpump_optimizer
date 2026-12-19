@@ -28,7 +28,7 @@ and tools/replay (the debug-bundle instruments D15 judged):
                              (`if not self._<x>_loaded: return`) is silently never run (D15-s2-03);
                              listed with every load-gated early return in the package.
 
-Run:  python3 n_silent_zero.py [--json]   (--self-test: the class ratchet's controls)
+Run:  python3 n_silent_zero.py [--json]   (--controls: the class ratchet's controls)
       --null    a clean fixture (distinct failure value, awaited+checked action, filtered
                 sentinel, derived denominator)                      -> seams=0
       --plant F the clean fixture plus ONE line of family F (A|B|C1|C2|D1|D2) -> that family = 1
@@ -244,8 +244,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    if "--self-test" in sys.argv:  # the class's null control and perturbation (ratchet.py)
+    if "--controls" in sys.argv:  # the class's null control and perturbation (ratchet.py)
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
         import ratchet
-        sys.exit(ratchet.main(["--self-test", "N-silent-zero"]))
+        sys.exit(ratchet.main(["--controls", "N-silent-zero"]))
     sys.exit(main())

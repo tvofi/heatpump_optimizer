@@ -15,7 +15,7 @@ indefinitely: a flag 'off' all day, 0 W idle).  QUIET is round 10's table
 keys the package has gained since; a key without a QUIET entry is flagged
 'unknown' so a new source cannot pass unread.
 
-Run:  PYTHONPATH=tests/hastub:custom_components python3 n_staleness.py [--null | --perturb | --self-test]
+Run:  PYTHONPATH=tests/hastub:custom_components python3 n_staleness.py [--null | --perturb | --controls]
 """
 import ast
 import math
@@ -99,10 +99,10 @@ CLEAN_NAMES = {"indoor": "CONF_INDOOR_TEMP_ENTITY", "outdoor": "CONF_OUTDOOR_TEM
 
 
 def main(argv):
-    if "--self-test" in argv:
+    if "--controls" in argv:
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
         import ratchet
-        return ratchet.main(["--self-test", "N-staleness"])
+        return ratchet.main(["--controls", "N-staleness"])
     if "--null" in argv or "--perturb" in argv:
         table = dict(CLEAN)
         if "--perturb" in argv:
