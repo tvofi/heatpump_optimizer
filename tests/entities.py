@@ -8524,6 +8524,76 @@ R.check(
     "a picker offering a domain the assign service refuses is two lists",
 )
 
+# R11-OWNER-ROLE-SLOT-PICKERS-P2 (carry c46a65ad): the scenario price input is
+# unpublished as a price input. Both flows offer it on the scenario-savings page
+# alone. Assigning it moves nothing the plant layout draws, in any setup.
+_flow_steps = json.loads((ROOT / "strings.json").read_text())
+
+
+def _steps_offering(key: str) -> set[str]:
+    return {
+        f"{flow}/{step}"
+        for flow in ("config", "options")
+        for step, body in _flow_steps[flow]["step"].items()
+        if key in body.get("data", {})
+    } | {
+        f"picker/{row.step}"
+        for row in config_flow._OPTION_FIELDS
+        if row.key == key
+    }
+
+
+R.check(
+    "the scenario price input is offered on the scenario-savings page only",
+    _steps_offering(const.CONF_SCENARIO_ENTITY)
+    == {"config/scenario_savings", "options/scenario_savings",
+        "picker/scenario_savings"},
+    f"{sorted(_steps_offering(const.CONF_SCENARIO_ENTITY))}",
+)
+R.check(
+    "and the page rule tells pages apart: the buffer probe is offered elsewhere",
+    "options/scenario_savings" not in _steps_offering(
+        const.CONF_BUFFER_TANK_TEMP_ENTITY
+    )
+    and _steps_offering(const.CONF_BUFFER_TANK_TEMP_ENTITY),
+    "the null control for the check above: a rule that returned the same "
+    "pages for every key would pass it for any placement",
+)
+_scen_bad: list[str] = []
+_scen_layouts: set[str] = set()
+_scen_cells = list(itertools.product(
+    (False, True),  # hybrid source
+    (False, True),  # wood heater, with its tank probe
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),  # two tanks need both
+    tuple(mixing_valve.SELECTABLE_MODES),  # mixing valve off and each mode on
+))
+for _hyb, _wood, _tz, _vm in _scen_cells:
+    _cfg = {
+        const.CONF_HYBRID_SOURCE_ENABLED: _hyb,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+    }
+    _cell = f"{_hyb}/{_wood}/{_tz}/{_vm}"
+    _bare = topology.describe_setup(_cfg)
+    _scen_layouts.add(_bare["layout"])
+    if topology.describe_setup({**_cfg, const.CONF_SCENARIO_ENTITY: "sensor.sc"}) != _bare:
+        _scen_bad.append(f"{_cell}: the scenario price input moved the layout")
+    if topology.describe_setup({**_cfg, const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.bt"}) == _bare:
+        _scen_bad.append(f"{_cell}: null control: a plant probe moved nothing")
+R.check(
+    "the scenario matrix reaches the no-valve, one-tank and two-tank layouts",
+    {const.TOPOLOGY_NO_VALVE, const.TOPOLOGY_SINGLE_TANK_VALVE,
+     const.TOPOLOGY_TWO_TANK_4WAY} <= _scen_layouts,
+    f"{sorted(_scen_layouts)}",
+)
+R.check(
+    f"the scenario price input draws nothing over all {len(_scen_cells)} setups",
+    not _scen_bad,
+    "; ".join(_scen_bad[:5]),
+)
+
 # The D12 matrix for the slots the owner order added (R11-OWNER-TOPOLOGY-ROLE-
 # SLOTS): over every layout cell describe_setup's place map reads -- zones,
 # hot water, every valve mode, wood furnace, buffer store or none, each
