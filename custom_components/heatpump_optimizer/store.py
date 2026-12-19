@@ -209,6 +209,9 @@ class Domain(NamedTuple):
     a multiset (a percentile, mean or ranking). A load that drops one bad
     element then keeps its neighbours, though they move. A list its loader
     pairs by index with a sibling list names it: zipped with `<sibling>`.
+    ``required``: the consumer that indexes the field, for one a record must
+    carry: ``admitted`` refuses a record lacking it, or stored as other than
+    the mapping that holds it (#4480).
     """
 
     kind: str
@@ -220,6 +223,7 @@ class Domain(NamedTuple):
     unread: str = ""
     ahead_h: float = 0.0
     order_free: str = ""
+    required: str = ""
 
 
 def _parses(value: Any, parse: Any, size: int) -> bool:
@@ -316,6 +320,8 @@ _COMPARISON = "the contract comparison is one computed result: one unreadable fi
 _BOOK_PAIR = "an unreadable half reads its accumulator pair as the absent-data zeros"
 _ADVICE = "the fuse advice is one computation, recomputed at its next run: one unreadable field drops it"
 _TILE_DAY = "a tile day's sum and count are one record: an unreadable cell drops the day"
+_TILE_READ = "price_tiles._within and published index every day row's day, sum and count"
+_LINE_READ = "ledger.billed_total indexes a receipt line's sek"
 _DRAW_KEY = "the configuration keys the record: unreadable, the samples and the latch are dropped with it"
 #: ``DrawRange.from_dict`` keeps a record and drops an unreadable row: one
 #: sample (drawn, asked) or one ceiling reading (drawn, when) is read whole,
@@ -554,6 +560,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"month_reports/*/{k}/~": _TEXT for k in ("lines", "reasons")},
         **{f"month_reports/*/{k}/*/{e}": _R._replace(whole=_RECEIPT)
            for k in ("lines", "reasons") for e in ("kwh", "sek")},
+        "month_reports/*/lines/*/sek": _R._replace(whole=_RECEIPT, required=_LINE_READ),
         "month_reports/*/total_kwh": _R._replace(whole=_RECEIPT),
         "month_reports/*/total_sek": Domain("real", unread=_RESTATED),
         "month_reports/*/compressor_starts": _COUNT,
@@ -591,9 +598,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "price_tiles/~": Domain("choice", choices=TILE_NAMES),
         "price_tiles/*/overrides/~": _TEXT, "price_tiles/*/overrides/*": _R,
         # A day row is one record; price_tiles.restore drops it alone.
-        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY),
-        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY),
-        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY),
+        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY, required=_TILE_READ),
+        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY, required=_TILE_READ),
+        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY, required=_TILE_READ),
         "price_tiles/*/min_room_temperature": _N, "price_tiles/*/computed_at": _AT,
     },
     "dhw_profile": {
@@ -889,14 +896,30 @@ def _declared(domain: Domain | None, value: Any, key: bool) -> bool:
     return domain is not None and in_domain(domain, value, key)
 
 
+def _incomplete(node: Mapping[str, Any], value: Any) -> bool:
+    """Whether ``value``, walked against trie ``node``, holds a record lacking
+    a field declared ``required``, or a non-mapping where such a record belongs."""
+    needed = {k for k, child in node.items() if isinstance(child, dict)
+              and isinstance(child.get(""), Domain) and child[""].required}
+    if needed and not (isinstance(value, dict) and needed <= value.keys()):
+        return True
+    if isinstance(value, dict):
+        return any(_incomplete(_child(node, k, "*"), v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_incomplete(_child(node, str(i), "#"), v) for i, v in enumerate(value))
+    return False
+
+
 def admitted(name: str, payload: Any) -> bool:
     """Whether every field of ``payload`` -- store ``name``'s payload, or a
-    fragment of it from its root -- is declared and inside its declaration.
+    fragment of it from its root -- is declared and inside its declaration,
+    and every record in it carries each field declared ``required``.
 
     For a loader whose stored record is opaque to it (a presentation dict
     it republishes whole) and that drops the record rather than repair it.
     """
-    return all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
+    return (all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
+            and not _incomplete(_tries().get(name, {}), payload))
 
 
 def off_domain(key: str, payload: Any) -> list[str]:
