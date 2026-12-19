@@ -1,0 +1,5 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT alwaystrue rc=1 3 FAIL lines
+  FAIL every D12 setup row reads the same plant in every language, with every slot label and summary heading translated  [full/de: English labels ['room_source_a_surface_entity', 'room_source_a_power_
+  FAIL room-source roles are setup slots exactly when the model reads them  [rows=18 two_tank=[False, True] bad=[('none', 'no source', ['room_source_a_flag_entity', 'room_source_a_power_entity', 'room
+  FAIL every published room-source slot label is translated on a Swedish install  [en={'room_source_a_surface_entity': 'Room heat source A surface temperature', 'room_source_a_power_entity': 'Room hea
