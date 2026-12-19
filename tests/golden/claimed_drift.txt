@@ -65,9 +65,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.19
+# claims-for: 10.4.20
 #
-# v10.4.19: AI setup assistant answers visibly. The stamp empties the list; the
+# v10.4.20: Pump and power guard follow a delivered setback. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
