@@ -3846,7 +3846,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # One reauth flow per auth outage (D10-08): re-armed on recovery.
         self._tibber_reauth_started: bool = False
         # Solar irradiance and the floor return temperature sensor.
-        self._solar_radiation: float = 0.0
+        self._solar_radiation: float | None = 0.0
         self._floor_return_temp: float | None = None
         self._solar_radiation_forecast: list[float] = []
         self._open_meteo: OpenMeteoSolar | None = None
@@ -6594,19 +6594,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # Solar radiation: a local pyranometer measures this house, so it
         # wins over any remote estimate; Open-Meteo fills in when no sensor
-        # is configured or the sensor is not reporting.
+        # is configured or the sensor is not reporting. A configured source
+        # yielding nothing clears the value rather than holding the last one
+        # (#4491): published None, and the state's 0.0 is the unknown
+        # irradiance ``is_sunlit_interval`` reads as no sun. An install with
+        # no source keeps the 0.0 default.
         solar = reader.read(CONF_SOLAR_RADIATION_ENTITY)
-        solar_from_sensor = False
-        if solar.ok and (solar_value := solar.value) is not None:
-            self._solar_radiation = solar_value
-            state.solar_radiation = solar_value
-            solar_from_sensor = True
-
-        if not solar_from_sensor and self._open_meteo is not None:
-            observed = self._open_meteo.current_irradiance(dt_util.utcnow())
-            if observed is not None:
-                self._solar_radiation = observed
-                state.solar_radiation = observed
+        if solar.problem != "not_configured" or self._open_meteo is not None:
+            irradiance = solar.ok_value
+            if irradiance is None and self._open_meteo is not None:
+                irradiance = self._open_meteo.current_irradiance(dt_util.utcnow())
+            self._solar_radiation = irradiance
+            state.solar_radiation = 0.0 if irradiance is None else irradiance
 
         # The tank levels (``tank_levels``): a never-advanced default (55 °C
         # DHW, 40 °C buffer) reached every solve otherwise (D12-s1-01).
@@ -7115,7 +7114,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 [getattr(self, "_ctx", self)._current_state.outdoor_temperature] * n_steps,
                 [0.0] * n_steps,
                 [0.0] * n_steps,
-                [self._solar_radiation] * n_steps,
+                [getattr(self, "_ctx", self)._current_state.solar_radiation] * n_steps,
                 [float("nan")] * n_steps,
             )
 
@@ -7701,9 +7700,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 for field, entity in READING_SOURCES.items()
             },
             "solar_radiation": self._solar_radiation,
-            "solar_heat_gain": self._thermal_model.compute_solar_gain(
-                self._solar_radiation
-            ),
+            "solar_heat_gain": None if self._solar_radiation is None
+            else self._thermal_model.compute_solar_gain(self._solar_radiation),
             "solar_source": self._solar_forecast_source(),
             "solar_forecast": self._solar_forecast_view(),
             "solar_diagnostics": (

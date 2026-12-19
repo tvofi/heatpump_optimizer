@@ -57247,6 +57247,59 @@ R.check(
     "solver reads the state while the published sensor reads the attribute",
 )
 
+
+from heatpump_optimizer.open_meteo import OpenMeteoSolar as _T5OpenMeteo  # noqa: E402
+
+
+class _T5Sky(_T5OpenMeteo):
+    """An empty Open-Meteo client whose ``current_irradiance`` is one value."""
+
+    def __init__(self, wm2):
+        super().__init__(FakeHass(), 59.3, 18.1)
+        self.wm2 = wm2
+
+    def current_irradiance(self, now):
+        return self.wm2
+
+
+def _t5_solar_lost(open_meteo=None):
+    """A pyranometer read at 650 W/m2, then unavailable, over ``open_meteo``."""
+    states = {"sensor.ghi": FakeState("650")}
+    c = _t5_coord(states, solar_radiation_entity="sensor.ghi")
+    c._open_meteo = open_meteo
+    _t5_drive(c, "_update_current_state")
+    c.hass.states.set("sensor.ghi", FakeState("unavailable"))
+    _t5_drive(c, "_update_current_state")
+    return c, c._build_data_dict()
+
+
+# #4491: a refused input reading clears the value derived from it. A lost
+# pyranometer with nothing to fall back on held its last 650 W/m2 as the
+# published measurement and as the learners' sunlit gauge through the night.
+_t5_lost, _t5_lost_data = _t5_solar_lost()
+_t5_lost_sky, _t5_lost_sky_data = _t5_solar_lost(_T5Sky(80.0))
+_t5_lost_dark, _t5_lost_dark_data = _t5_solar_lost(_T5Sky(None))
+R.check(
+    "a lost pyranometer with no fallback clears the irradiance, never holds it",
+    _t5_lost._t5_escaped is None
+    and _t5_lost_data["solar_radiation"] is None
+    and _t5_lost_data["solar_heat_gain"] is None
+    and _t5_lost._current_state.solar_radiation == 0.0
+    and _t5_lost_dark_data["solar_radiation"] is None
+    and _t5_lost_dark._current_state.solar_radiation == 0.0
+    and _t5_lost_sky_data["solar_radiation"] == 80.0
+    and _t5_lost_sky._current_state.solar_radiation == 80.0
+    and _t5_state()._build_data_dict()["solar_radiation"] == 0.0,
+    f"no fallback -> published {_t5_lost_data['solar_radiation']!r}, gain "
+    f"{_t5_lost_data['solar_heat_gain']!r}, state "
+    f"{_t5_lost._current_state.solar_radiation!r}; Open-Meteo silent -> "
+    f"{_t5_lost_dark_data['solar_radiation']!r}; Open-Meteo at 80 -> "
+    f"{_t5_lost_sky_data['solar_radiation']!r}; no source configured -> "
+    f"{_t5_state()._build_data_dict()['solar_radiation']!r} -- a held reading "
+    "is published as a measurement and keeps the learners' sunlit gauge on "
+    "after dark (is_sunlit_interval); no source at all keeps the 0.0 default",
+)
+
 # The two-tank model needs a throttling valve, two zones AND a wood probe;
 # anything less resolves to a single-tank layout, which is why the fixture
 # carries all three rather than the probe alone.
