@@ -717,8 +717,9 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
 
     A hot-water leg is kept while younger than ``rule.dhw_min``, and a heating
     leg entered from hot water while younger than ``rule.heat_min``. Nor is
-    the leg left for a duty the plan (``legs``, from the step starting at
-    ``start``) keeps for less than that duty's minimum. A minimum of 0 keeps
+    the leg left for a duty whose planned run (``legs``, from the step
+    starting at ``start``; :func:`_kept_minutes`) is shorter than that duty's
+    minimum, within ``duty_legs.LEG_TOLERANCE_MINUTES``. A minimum of 0 keeps
     nothing. Only a single duty is kept or entered: idle, both and the
     baseline pass through, and a leg whose age is unknowable (a stamp ahead
     of now) holds nothing. The leg is :func:`_current_leg`'s; one it takes
@@ -731,7 +732,7 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     age_min = utc_elapsed_seconds(now, since) / 60.0
     keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0
     need = rule.dhw_min if wanted == "dhw" else rule.heat_min
-    if 0.0 <= age_min < keep or _kept_minutes(legs, start, now, wanted) < need:
+    if 0.0 <= age_min < keep or duty_legs.under(_kept_minutes(legs, start, now, wanted), need):
         rec.observed_keep = (current, since, now) if seen else None
         return current
     return wanted
@@ -759,11 +760,22 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
 
 
 def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
-    """Minutes from ``now`` the plan keeps ``duty``, idle continuing it; unbounded past the plan's end."""
-    at = -utc_elapsed_seconds(now, start) / 60.0
+    """Minutes of the planned run of ``duty`` holding ``now``, idle continuing it; 0 where ``now`` is in another
+    duty's leg; unbounded past the plan's end.
+
+    The run is measured from its own start, or the step's (``start``, where
+    ``legs`` begin) if earlier, and never from ``now``: a pass lands seconds
+    into a leg, and a leg the plan sized to its minimum would read short by
+    those seconds and never be entered (#4401).
+    """
+    elapsed, at, begun = utc_elapsed_seconds(now, start) / 60.0, 0.0, None
     for leg, minutes in (leg for step in legs for leg in step):
-        if at + minutes > 0.0 and leg not in (duty, "idle"):
-            return max(at, 0.0)
+        if leg in (duty, "idle"):
+            begun = at if begun is None else begun
+        elif at + minutes > elapsed:
+            return at - begun if begun is not None and at > elapsed else 0.0
+        else:
+            begun = None
         at += minutes
     return math.inf
 
