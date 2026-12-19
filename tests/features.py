@@ -66868,11 +66868,10 @@ R.check(
 
 
 # ---- B5b (#4398: D16-k1-1, D16-k3-1): a cycle that fails in its reads still hands back ----
-# The update-failure hold (an unexpected raise, ``_fail_update_held``) and the
-# price latch (UpdateFailed once no published price covers now) both raise
-# inside ``_async_read_inputs``, before ``_apply_action``; the stale half of
-# ``off_restore.async_cycle`` must still run, or a plan that went stale under
-# the outage keeps its last writes until a cycle succeeds.
+# The update-failure hold (``_fail_update_held``) and the price latch both
+# raise inside ``_async_read_inputs``, before ``_apply_action``. The stale half
+# of ``off_restore.async_cycle`` must still run: otherwise a plan gone stale
+# under the outage keeps its last writes until a cycle succeeds.
 async def _r11ar_failstale_scn(raiser, fresh=False, released=False):
     hass, entry, c, _written = await _r11ar_plant()
     c._entry_released = released
