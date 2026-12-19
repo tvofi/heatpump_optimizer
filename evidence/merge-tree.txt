@@ -1,0 +1,20 @@
+head=9b06298b68023cab19a7c2b9d87eb4c949029a30
+origin/main=23590501c7492be2d58cd7df158d95ece591dbbd
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+20036d9bb5c9a47eade21bd7146b0004670994a3
+100644 2946c69bdbf455bf722d08d8d79f4b6eacd033b6 1	tests/features_surface.py
+100644 26484fb7fabc8a0f294d1095fe0a195a7c3a21c7 2	tests/features_surface.py
+100644 7e3610cfaaf1c07778c932c82b457ce3ee745060 3	tests/features_surface.py
+
+Auto-merging dev/audit/rounds/round4/D6/claims.json
+Auto-merging dev/audit/rounds/round4/D6/claims.md
+Auto-merging docs/configuration.md
+Auto-merging tests/entities.py
+Auto-merging tests/features_surface.py
+CONFLICT (content): Merge conflict in tests/features_surface.py
+rc=1
