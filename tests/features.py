@@ -89627,18 +89627,19 @@ R.check(
 )
 
 
-def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5):
+def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True):
     """Three one-hour spans of half-hour reads on a pump reading ``heat`` throughout,
     3 kW of space heat. Between reads 3 and 4 the counter steps ``gap_kwh`` plus
     ``charge_kwh``; with ``moved`` the mode's ``last_changed`` moves inside that gap,
-    an unseen excursion (#4587). Each span's close, as the coordinator reads it."""
+    an unseen excursion (#4587); ``live`` false reads read 4 not live, unobserved
+    with no excursion. Each span's close, as the coordinator reads it."""
     m, heat, elec, out = _he.HeatEnergyMeter(), 100.0, 50.0, []
     for i in range(7):
         at = NOW + timedelta(minutes=30 * i)
         heat += 0.0 if i == 0 else (gap_kwh + charge_kwh if i == 3 else 1.5)
         elec += 0.0 if i == 0 else (0.5 + charge_kwh / 3.0 if i == 3 else 0.5)
         changed = NOW - timedelta(hours=3) if not moved or i < 3 else NOW + timedelta(minutes=83)
-        m.observe_mode(at, pump_mode.MODE_HEAT, True, changed)
+        m.observe_mode(at, pump_mode.MODE_HEAT, live or i != 3, changed)
         m.observe_counters(at, heat, elec, configured=True, cadence_h=0.5, bounds_h=(0.5, 1.2), max_heat_kw=30.0)
         close = _he.close_span(m, {"house": True, "lower": True, "cop": True}, (3.0, 0.0), "s", at, 3.0,
                                "u", lambda *a: "iv", "b")
@@ -89646,18 +89647,21 @@ def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5):
     return [(c.space_kw, c.house, c.lower, c.cop, c.refusal) for c in out]
 
 
-_he_unseen = {k: _he_unseen_spans(*k) for k in ((True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0))}
+_he_unseen = {k: _he_unseen_spans(*k) for k in (
+    (True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0), (False, 0.0, 1.5, False))}
 R.check(
     "a span whose counter stepped inside an unseen excursion (the mode left 'heat' and came "
     "back between two reads, its last_changed moved) reads no space figure and refuses the "
     "COP fold as a duty mix, where the plan's whole-unit rule read a 4 kWh charge as 7 kW of "
     "space heat; the spans either side read their 3 kW (null controls: the same reads with "
-    "last_changed unmoved, the excursion with the counter flat through it, and no charge)",
+    "last_changed unmoved, the excursion with the counter flat through it, no charge, and a "
+    "read not live with no excursion, which keeps the plan's whole-unit rule)",
     _he_unseen[(True,)] == [(3.0, True, True, True, None), (None, False, False, True, "b"),
                             (3.0, True, True, True, None)]
     and _he_unseen[(False, 0.0)] == [(3.0, True, True, True, None)] * 3
     and _he_unseen[(True, 0.0, 0.0)][1] == (1.5, True, True, True, None)
-    and _he_unseen[(True, 0.0)][1][:2] == (None, False),
+    and _he_unseen[(True, 0.0)][1][:2] == (None, False)
+    and _he_unseen[(False, 0.0, 1.5, False)] == [(3.0, True, True, True, None)] * 3,
     f"{_he_unseen}",
 )
 
