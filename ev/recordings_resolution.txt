@@ -1,0 +1,6 @@
+ours==base (branch migration lossless): True
+PR driver rule (ledger_merge.merge3, per recording) vs head: differ ['tests/entities.py', 'tests/features_dhw.py', 'tests/features_plan.py', 'tests/golden.py']
+   tests/entities.py driver= {'rc': 1, 'seconds': 3936.8} head= {'rc': 0, 'seconds': 3936.8}
+   tests/features_dhw.py driver= {'rc': 0, 'seconds': 0.9} head= {'rc': 0, 'seconds': 3.3}
+   tests/features_plan.py driver= {'rc': 0, 'seconds': 769.7} head= {'rc': 0, 'seconds': 1625.4}
+   tests/golden.py driver= {'rc': 0, 'seconds': 0.7} head= {'rc': 0, 'seconds': 1.8}

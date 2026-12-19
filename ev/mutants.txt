@@ -1,0 +1,12 @@
+== unmutated rc=0
+  ok   lane-plan balances the recordings beside CLOSURES, and prints their seconds
+  ok   an empty table plans those four unbalanced (null control)
+  ok   autofix pushes a re-timing that changes only a recording
+  ok   and calls an identical one unchanged (null control)
+ALL 137 closure shrink pins PASSED
+== I rc=1
+  FAIL autofix pushes a re-timing that changes only a recording  [('skip-unchanged', {'tests/features.py': {'rc': 0, 'seconds': 500.0}})]
+1 of 137 closure shrink pins FAILED
+== J rc=1
+  FAIL lane-plan balances the recordings beside CLOSURES, and prints their seconds  [rc=0 [220.0] 'lane plan: 1 lane(s) for 4 script(s), bound 4, requested 2\n  lane 1 (0.0s recorded): tests/a.py, tests/b.py, tests/c.py, tests/d.py\n']
+1 of 137 closure shrink pins FAILED
