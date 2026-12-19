@@ -1,14 +1,16 @@
-// Render docs/img/setup/01-first-screen.png from the shipped English strings.
+// Render docs/img/setup/01-first-screen.png and 03-menu.png from the shipped
+// English strings.
 //
 // The setup captures are renders, not screenshots of a live Home Assistant:
-// this draws the config flow's first step (config.step.user) from
-// translations/en.json and the manifest name, so the picture carries the
-// step's own title, description, labels and help texts. Run it after a change
-// to any of them:
+// this draws the config flow's first step (config.step.user) and the
+// finish-setup menu (config.step.finish_setup, every entry offered, as on an
+// install with an AI Task entity) from translations/en.json and the manifest
+// name, so each picture carries the step's own title, description, labels and
+// help texts. Run it after a change to any of them:
 //
 //     node docs/img/setup/render_first_screen.mjs
 //
-// It needs Playwright with Chromium. It rewrites the PNG's height, so the
+// It needs Playwright with Chromium. It rewrites each PNG's height, so the
 // width/height of the <img> in docs/index.html must follow what it prints.
 import { readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -22,6 +24,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..");
 const COMPONENT = join(ROOT, "custom_components", "heatpump_optimizer");
 const OUT = join(HERE, "01-first-screen.png");
+const MENU_OUT = join(HERE, "03-menu.png");
+// The finish-setup menu in the order config_flow.async_step_finish_setup offers it.
+const MENU = ["quick_setup", "assistant_setup", "assistant_setup_ai_task", "temperature", "finish_now"];
 
 // The order and widget of each first-step field; the values shown are the
 // defaults a new entry starts from.
@@ -51,6 +56,10 @@ label { display: block; font-size: 14px; margin: 0 0 6px; }
 .chev { font-size: 12px; }
 .help { color: #727272; font-size: 12px; line-height: 17px; margin: 8px 0 22px; }
 .row { display: flex; justify-content: flex-end; }
+.opt { border: 1px solid #c4c4c4; border-radius: 22px; padding: 0 22px;
+  height: 44px; display: flex; align-items: center; font-size: 14px;
+  color: #3b82f6; margin: 0 0 10px; box-sizing: border-box; }
+.opt.first { border-color: #03a9f4; color: #03a9f4; }
 .submit { background: #03a9f4; color: #fff; border-radius: 20px;
   padding: 10px 28px; font-size: 14px; letter-spacing: .06em; }
 `;
@@ -80,12 +89,31 @@ function page() {
   return parts.join("");
 }
 
+function menuPage() {
+  const en = JSON.parse(readFileSync(join(COMPONENT, "translations", "en.json"), "utf8"));
+  const name = JSON.parse(readFileSync(join(COMPONENT, "manifest.json"), "utf8")).name;
+  const step = en.config.step.finish_setup;
+  const opts = MENU.map((key, i) =>
+    `<div class="opt${i === 0 ? " first" : ""}">${esc(step.menu_options[key])}</div>`);
+  return [
+    `<style>${CSS}</style><div class="card">`,
+    `<div class="brand"><span class="logo"></span>${esc(name)}</div>`,
+    `<h1>${esc(step.title)}</h1>`,
+    `<p class="desc">${esc(step.description)}</p>`,
+    ...opts,
+    "</div>",
+  ].join("");
+}
+
 const browser = await chromium.launch();
-const tab = await browser.newPage({ viewport: { width: 680, height: 400 }, deviceScaleFactor: 2 });
-await tab.setContent(page());
-const card = await tab.locator(".card").boundingBox();
-const height = Math.ceil(card.y + card.height + 40);
-await tab.setViewportSize({ width: 680, height });
-await tab.screenshot({ path: OUT });
+for (const [html, out] of [[page(), OUT], [menuPage(), MENU_OUT]]) {
+  const tab = await browser.newPage({ viewport: { width: 680, height: 400 }, deviceScaleFactor: 2 });
+  await tab.setContent(html);
+  const card = await tab.locator(".card").boundingBox();
+  const height = Math.ceil(card.y + card.height + 40);
+  await tab.setViewportSize({ width: 680, height });
+  await tab.screenshot({ path: out });
+  await tab.close();
+  console.log(`${relative(ROOT, out)}: 1360x${height * 2}`);
+}
 await browser.close();
-console.log(`${relative(ROOT, OUT)}: 1360x${height * 2}`);

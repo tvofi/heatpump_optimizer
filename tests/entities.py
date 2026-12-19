@@ -117,6 +117,7 @@ from heatpump_optimizer import (
     mixing_valve,
     sensor,
     settings_index,
+    setup_slots,
     topology,
 )
 from golden import (  # noqa: E402
@@ -8371,26 +8372,26 @@ for _key in _PUMP_PAGE_KEYS:
 for _key in _SIGNAL_KEYS + _PUMP_TEMP_KEYS:
     R.check(
         f"{_key} is a topology slot, so the card and the service agree",
-        _key in topology.ASSIGNABLE_KEYS,
+        _key in setup_slots.ASSIGNABLE_KEYS,
     )
     R.check(
         f"the picker for {_key} offers exactly its slot's domains",
         _pump_fields[_key] is not None
-        and _pump_domains(_key) == list(topology.ASSIGNABLE_KEYS[_key]),
+        and _pump_domains(_key) == list(setup_slots.ASSIGNABLE_KEYS[_key]),
         "one list, or the diagram offers what the service would refuse",
     )
-# The three flags have no slot to agree with; their pickers still come from
-# the one flag-domain tuple rather than a repeated literal.
+# The three flags are slots drawn only when assigned (R11-OWNER-ROLE-SLOT-
+# PICKERS-P3); their pickers read their row, which is the one flag-domain tuple.
 for _key in _PUMP_ONLY_KEYS:
     R.check(
-        f"{_key} is not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
-        "the unpublished register below names why",
+        f"{_key} is a card slot drawn only when assigned",
+        _key in setup_slots.ASSIGNABLE_KEYS and _key in setup_slots.ASSIGNED_ONLY,
+        "the D12 matrix of the P3 roles below pins where it is drawn",
     )
     R.check(
         f"the picker for {_key} offers the shared flag domains",
-        _pump_domains(_key) == list(topology.FLAG_DOMAINS),
-        f"{_pump_domains(_key)} against {list(topology.FLAG_DOMAINS)} -- one "
+        _pump_domains(_key) == list(setup_slots.FLAG_DOMAINS),
+        f"{_pump_domains(_key)} against {list(setup_slots.FLAG_DOMAINS)} -- one "
         "tuple, not a second spelling of it",
     )
 # The two water slots owe the same "not a card slot", plus the one thing a
@@ -8419,8 +8420,8 @@ R.check(
 )
 R.check(
     "and the flag-domain tuple really is the one the card slots use",
-    list(topology.ASSIGNABLE_KEYS[const.CONF_HEAT_PUMP_FAULT_ENTITY])
-    == list(topology.FLAG_DOMAINS),
+    list(setup_slots.ASSIGNABLE_KEYS[const.CONF_HEAT_PUMP_FAULT_ENTITY])
+    == list(setup_slots.FLAG_DOMAINS),
     "the null control for the check above: if FLAG_DOMAINS were a private "
     "copy, comparing against it would prove nothing",
 )
@@ -8435,12 +8436,6 @@ R.check(
 _TARIFF = "a price input, not a reading of the plant: no place on any layout"
 _LIST = "a list of entities; a slot holds exactly one"
 _HOUSEHOLD = "the household's plans, not a reading of the plant"
-_FANOUT = (
-    "a reading the owner order reaches and this group left unplaced: "
-    "topology.py would read more than the const fan-out cap "
-    "(structure.py const_modules_over_50); moving the slot table to a module "
-    "of its own is the payment that publishes it"
-)
 _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
@@ -8468,16 +8463,6 @@ _UNPUBLISHED_ROLES = {
     const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
     const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
-    const.CONF_BUFFER_ROOM_TEMP_ENTITY: _FANOUT,
-    const.CONF_COMPRESSOR_FREQ_SENSOR: _FANOUT,
-    const.CONF_COP_ENTITY: _FANOUT,
-    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY: _FANOUT,
-    const.CONF_DHW_INLET_ENTITY: _FANOUT,
-    const.CONF_HEAT_ENERGY_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
-    const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
 }
 _role_pickers = {
     row.key
@@ -8495,31 +8480,101 @@ R.check(
     "the role census sees both rules' members",
     const.CONF_COMPRESSOR_FREQ_SENSOR in _role_pickers
     and const.CONF_AWAY_RETURN_ENTITY in _role_consts
-    and len(_role_pickers) > len(topology.ASSIGNABLE_KEYS),
+    and len(_role_pickers) > len(setup_slots.ASSIGNABLE_KEYS),
     "the census's own precondition: a rule that returned nothing would make "
     "every check below vacuous",
 )
 R.check(
     "every optional entity role is a setup slot or deliberately unpublished",
-    _roles == set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
-    f"unplaced: {sorted(_roles - set(topology.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
-    f"stale: {sorted((set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
+    _roles == set(setup_slots.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
+    f"unplaced: {sorted(_roles - set(setup_slots.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
+    f"stale: {sorted((set(setup_slots.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
 )
 R.check(
     "no role is both a slot and listed as unpublished",
-    not (set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
-    f"{sorted(set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
+    not (set(setup_slots.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
+    f"{sorted(set(setup_slots.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
 )
 R.check(
     "every slot's options picker reads the slot's own domains or a narrower set",
     all(
         set(row.widget.config["filter"][0]["domain"])
-        <= set(topology.ASSIGNABLE_KEYS[row.key])
+        <= set(setup_slots.ASSIGNABLE_KEYS[row.key])
         for row in config_flow._OPTION_FIELDS
-        if row.key in topology.ASSIGNABLE_KEYS
+        if row.key in setup_slots.ASSIGNABLE_KEYS
         and isinstance(row.widget, config_flow.selector.EntitySelector)
     ),
     "a picker offering a domain the assign service refuses is two lists",
+)
+
+# R11-OWNER-ROLE-SLOT-PICKERS-P2 (carry c46a65ad): the scenario price input is
+# unpublished as a price input. Both flows offer it on the scenario-savings page
+# alone. Assigning it moves nothing the plant layout draws, in any setup.
+_flow_steps = json.loads((ROOT / "strings.json").read_text())
+
+
+def _steps_offering(key: str) -> set[str]:
+    return {
+        f"{flow}/{step}"
+        for flow in ("config", "options")
+        for step, body in _flow_steps[flow]["step"].items()
+        if key in body.get("data", {})
+    } | {
+        f"picker/{row.step}"
+        for row in config_flow._OPTION_FIELDS
+        if row.key == key
+    }
+
+
+R.check(
+    "the scenario price input is offered on the scenario-savings page only",
+    _steps_offering(const.CONF_SCENARIO_ENTITY)
+    == {"config/scenario_savings", "options/scenario_savings",
+        "picker/scenario_savings"},
+    f"{sorted(_steps_offering(const.CONF_SCENARIO_ENTITY))}",
+)
+R.check(
+    "and the page rule tells pages apart: the buffer probe is offered elsewhere",
+    "options/scenario_savings" not in _steps_offering(
+        const.CONF_BUFFER_TANK_TEMP_ENTITY
+    )
+    and _steps_offering(const.CONF_BUFFER_TANK_TEMP_ENTITY),
+    "the null control for the check above: a rule that returned the same "
+    "pages for every key would pass it for any placement",
+)
+_scen_bad: list[str] = []
+_scen_layouts: set[str] = set()
+_scen_cells = list(itertools.product(
+    (False, True),  # hybrid source
+    (False, True),  # wood heater, with its tank probe
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),  # two tanks need both
+    tuple(mixing_valve.SELECTABLE_MODES),  # mixing valve off and each mode on
+))
+for _hyb, _wood, _tz, _vm in _scen_cells:
+    _cfg = {
+        const.CONF_HYBRID_SOURCE_ENABLED: _hyb,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+    }
+    _cell = f"{_hyb}/{_wood}/{_tz}/{_vm}"
+    _bare = topology.describe_setup(_cfg)
+    _scen_layouts.add(_bare["layout"])
+    if topology.describe_setup({**_cfg, const.CONF_SCENARIO_ENTITY: "sensor.sc"}) != _bare:
+        _scen_bad.append(f"{_cell}: the scenario price input moved the layout")
+    if topology.describe_setup({**_cfg, const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.bt"}) == _bare:
+        _scen_bad.append(f"{_cell}: null control: a plant probe moved nothing")
+R.check(
+    "the scenario matrix reaches the no-valve, one-tank and two-tank layouts",
+    {const.TOPOLOGY_NO_VALVE, const.TOPOLOGY_SINGLE_TANK_VALVE,
+     const.TOPOLOGY_TWO_TANK_4WAY} <= _scen_layouts,
+    f"{sorted(_scen_layouts)}",
+)
+R.check(
+    f"the scenario price input draws nothing over all {len(_scen_cells)} setups",
+    not _scen_bad,
+    "; ".join(_scen_bad[:5]),
 )
 
 # The D12 matrix for the slots the owner order added (R11-OWNER-TOPOLOGY-ROLE-
@@ -8540,7 +8595,7 @@ _ADDED_SLOT_KEYS = (
 )
 R.check(
     "every added slot key is a slot",
-    set(_ADDED_SLOT_KEYS) <= set(topology.ASSIGNABLE_KEYS)
+    set(_ADDED_SLOT_KEYS) <= set(setup_slots.ASSIGNABLE_KEYS)
     and len(set(_ADDED_SLOT_KEYS)) == len(_ADDED_SLOT_KEYS),
 )
 _d12_cells = list(itertools.product(
@@ -8582,7 +8637,7 @@ for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
             _d12_bad.append(f"{_cell}: {_key} shown={bool(_got)} want={_want}")
         elif _got and (
             _got[0]["entity"] is not None
-            or _got[0]["domains"] != list(topology.ASSIGNABLE_KEYS[_key])
+            or _got[0]["domains"] != list(setup_slots.ASSIGNABLE_KEYS[_key])
             or _got[0]["place"] != _place
         ):
             _d12_bad.append(f"{_cell}: {_key} published {_got[0]}")
@@ -8665,11 +8720,100 @@ R.check(
     "tank, or never hid it, would pass its presence check vacuously",
 )
 
+# R11-OWNER-ROLE-SLOT-PICKERS-P3 (carries e8d8bad2, 93ed3cfb): the ten roles
+# published once the slot table left topology.py. Each is a slot drawn only
+# when assigned, at a literal place, device class and domain list read from no
+# production table, and labelled in every language the setup text ships. D12
+# matrix: each role assigned vs not, over single/hybrid source, one/two zones,
+# with/without wood heater and hot water on/off (three roles sit at the
+# hot-water tank). Null control: an install assigning none of them describes
+# with none of their keys, and assigning one moves nothing but its own slot.
+_P3_FLAG = ("binary_sensor", "switch", "input_boolean", "sensor")
+_P3_ROLE_WANT = {
+    const.CONF_COP_ENTITY: ("heat_pump", None, ("sensor",)),
+    const.CONF_HEAT_ENERGY_ENTITY: ("heat_pump", "energy", ("sensor",)),
+    const.CONF_COMPRESSOR_FREQ_SENSOR: ("heat_pump", "frequency", ("sensor",)),
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: ("heat_pump", None, _P3_FLAG),
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: ("heat_pump", None, _P3_FLAG),
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: ("dhw_tank", None, _P3_FLAG),
+    const.CONF_DHW_INLET_ENTITY: ("dhw_tank", "temperature", ("sensor",)),
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY:
+        ("dhw_tank", None, ("switch", "input_boolean")),
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: ("buffer_tank", "temperature", ("sensor",)),
+    const.CONF_INDOOR_HUMIDITY_ENTITY: ("upper_zone", "humidity", ("sensor",)),
+}
+_p3_cells = list(itertools.product(
+    (False, True),  # hybrid source
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),
+    (False, True),  # wood heater, with its tank probe
+    (False, True),  # hot water
+))
+_p3_bad: list[str] = []
+_p3_axes: set[tuple[str, object]] = set()
+for _hyb, _tz, _wood, _dhw in _p3_cells:
+    _cfg = {
+        const.CONF_HYBRID_SOURCE_ENABLED: _hyb,
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+        const.CONF_DHW_ENABLED: _dhw,
+    }
+    _cell = f"{_hyb}/{_tz}/{_wood}/{_dhw}"
+    _bare = topology.describe_setup(_cfg)
+    _p3_axes |= {("hybrid", "hybrid_source" in _bare), ("two_zone", _bare["two_zone"]),
+                 ("wood", _bare["wood"]["present"]), ("dhw", _bare["dhw"])}
+    if {sl["key"] for sl in _bare["slots"]} & set(_P3_ROLE_WANT):
+        _p3_bad.append(f"{_cell}: an unassigned role is drawn")
+    for _key, (_place, _class, _domains) in _P3_ROLE_WANT.items():
+        _ent = f"{_domains[0]}.p3_role"
+        for _empty in (None, ""):
+            if topology.describe_setup({**_cfg, _key: _empty}) != _bare:
+                _p3_bad.append(f"{_cell}: {_key}={_empty!r} moved the setup")
+        _full = topology.describe_setup({**_cfg, _key: _ent})
+        _got = [sl for sl in _full["slots"] if sl["key"] == _key]
+        _shown = _place != "dhw_tank" or _dhw
+        _want = [{"key": _key, "place": _place, "entity": _ent,
+                  "domains": list(_domains), "device_class": _class}]
+        if [{k: sl[k] for k in _want[0]} for sl in _got] != (_want if _shown else []):
+            _p3_bad.append(f"{_cell}: {_key} drew {_got} want shown={_shown}")
+        _rest = {**_full, "slots": [sl for sl in _full["slots"] if sl["key"] != _key]}
+        if _rest != _bare:
+            _p3_bad.append(f"{_cell}: assigning {_key} moved more than its slot")
+        if _shown and _ent not in topology.render_text_summary(_full):
+            _p3_bad.append(f"{_cell}: {_key} is missing from the text summary")
+R.check(
+    f"each of the {len(_P3_ROLE_WANT)} published roles is drawn exactly when "
+    f"assigned and its place is drawn, over all {len(_p3_cells)} D12 cells",
+    not _p3_bad,
+    "; ".join(_p3_bad[:5]),
+)
+R.check(
+    "the P3 matrix reaches both ends of every axis it names",
+    _p3_axes == {(a, v) for a in ("hybrid", "two_zone", "wood", "dhw") for v in (False, True)},
+    f"{sorted(_p3_axes, key=str)}",
+)
+_p3_all = {const.CONF_DHW_ENABLED: True,
+           **{k: f"{d[0]}.p3_{i}" for i, (k, (_p, _c, d)) in enumerate(_P3_ROLE_WANT.items())}}
+_p3_en = {sl["key"]: sl["label"]
+          for sl in topology.describe_setup(_p3_all)["slots"] if sl["key"] in _P3_ROLE_WANT}
+_p3_untr = [
+    f"{_lg}/{sl['key']}"
+    for _lg in topology._TRANSLATIONS
+    for sl in topology.describe_setup(_p3_all, _lg)["slots"]
+    if sl["key"] in _P3_ROLE_WANT and sl["label"] == _p3_en[sl["key"]]
+]
+R.check(
+    "every published role is labelled, in English and in every shipped language",
+    set(_p3_en) == set(_P3_ROLE_WANT) and all(_p3_en.values()) and not _p3_untr
+    and len(topology._TRANSLATIONS) >= 5,
+    f"labelled={sorted(_p3_en)} untranslated={_p3_untr}",
+)
+
 # #1067 W1067-G5: the pump's own disinfection switch and its observe/control
-# mode, on the hot_water_tank page. Neither is a card slot (the unpublished
-# register below names why for the switch); the picker offers the two
-# writable flag domains, not the read-only ones, because control mode turns
-# it on and off.
+# mode, on the hot_water_tank page. The switch is a slot drawn only when
+# assigned (R11-OWNER-ROLE-SLOT-PICKERS-P3); the mode is a setting, not a
+# role. The picker offers the two writable flag domains, not the read-only
+# ones, because control mode turns it on and off.
 _dis_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t"}))
 _dis_flow.hass = FakeHass()
 _dis_schema = asyncio.run(_dis_flow.async_step_hot_water_tank(None))["data_schema"]
@@ -8683,8 +8827,9 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
         "a required field here would break every existing install on save",
     )
     R.check(
-        f"{_key} is options-only, not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
+        f"{_key} is a card slot exactly when it is an entity role",
+        (_key in setup_slots.ASSIGNABLE_KEYS)
+        == (_key == const.CONF_DHW_DISINFECTION_SWITCH_ENTITY),
     )
 R.check(
     "the disinfection switch can be cleared again once set",
@@ -42984,8 +43129,9 @@ R.check(
 
 
 def _coverage_revalidation(
-    floor_fails: bool, late: bool = False, wait_s: int = 300
-) -> tuple[dict, dict, str, dict, list, str]:
+    floor_fails: bool, late: bool = False, wait_s: int = 300,
+    lanes: str = "1", walls: str = "",
+) -> tuple[dict, dict, str, dict, list, str, str, dict]:
     """coverage_tree.sh's reuse plan and floor re-validation under a stub
     interpreter: the first script is reused, the rest measured, and the stub
     grader reports a floor FAIL when asked to. Returns (non-reused metric
@@ -42993,7 +43139,12 @@ def _coverage_revalidation(
     ledger -- out/scripts.tsv and out/per/provenance.tsv -- the rows each
     script holds and how many of them say `reused`), then the scripts the
     stage recorded as `nodata` and the one script that, when ``late``, left a
-    descendant writing its coverage data two seconds after it returned."""
+    descendant writing its coverage data two seconds after it returned, and
+    the first unit the lanes' queue held (empty under one lane), and what the
+    stage left: its exit status, whether it wrote coverage.json, the
+    per/walls.tsv it wrote, the walls scripts.tsv measured, and the scripts
+    provenance.tsv calls `reused`. ``walls`` is the base's per/walls.tsv, the
+    queue's order."""
     with _tempfile.TemporaryDirectory() as td:
         d = Path(td)
         stub = d / "py"
@@ -43024,11 +43175,12 @@ def _coverage_revalidation(
             "esac\n")
         stub.chmod(0o755)
         (d / "reuse").mkdir()
+        (d / "reuse" / "walls.tsv").write_text(walls)
         (d / "work").mkdir()
         (d / "late").mkdir()
         env = {**_os.environ, "PYTHON": str(stub), "W5P_WORK": str(d / "work"),
                "W5P_SCOPE": str(d / "scope.json"), "W5P_REUSE": str(d / "reuse"),
-               "W5P_LANES": "1", "HPO_CI_METRICS": str(d / "m.tsv"),
+               "W5P_LANES": lanes, "HPO_CI_METRICS": str(d / "m.tsv"),
                "CTR_RAN": str(d / "ran"), "W5P_DESCENDANT_WAIT": str(wait_s),
                "CTR_LATE": str(d / "late") if late else "",
                "CTR_FLOOR_FAIL": "1" if floor_fails else ""}
@@ -43049,6 +43201,8 @@ def _coverage_revalidation(
         nodata = sorted(p.name for p in (d / "work/out/per").glob("*.nodata"))
         who = (Path((d / "late/who").read_text().strip()).stem
                if (d / "late/who").is_file() else "")
+        first = d / "work" / "queue.taken" / "000001"
+        first_unit = first.read_text() if first.is_file() else ""
         ledgers: dict = {}
         for rel in ("out/scripts.tsv", "out/per/provenance.tsv"):
             f = d / "work" / rel
@@ -43060,12 +43214,23 @@ def _coverage_revalidation(
                 per[r[0]] = per.get(r[0], 0) + 1
             ledgers[Path(rel).name] = {
                 "rows": per, "reused": sum(1 for r in rows if r[1:2] == ["reused"])}
+            if rel == "out/scripts.tsv":
+                measured_walls = {r[0]: r[2] for r in rows
+                                  if len(r) > 2 and r[1] != "reused"}
+            else:
+                reused = sorted(r[0] for r in rows if r[1:2] == ["reused"])
+        wf = d / "work" / "out" / "per" / "walls.tsv"
+        left = {"rc": res.returncode,
+                "coverage_json": (d / "work" / "out" / "coverage.json").is_file(),
+                "walls": dict(r.split("\t", 1) for r in (
+                    wf.read_text().splitlines() if wf.is_file() else []) if r),
+                "measured_walls": measured_walls, "reused": reused}
     return (runs, ran, res.stdout[-400:] + res.stderr[-400:], ledgers, nodata,
-            who)
+            who, first_unit, left)
 
 
-_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _ = _coverage_revalidation(floor_fails=True)
-_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _ = _coverage_revalidation(floor_fails=False)
+_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _, _, _ = _coverage_revalidation(floor_fails=True)
+_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _, _, _ = _coverage_revalidation(floor_fails=False)
 R.check(
     "the coverage floor re-validation re-measures only the scripts it reused",
     len(_CRV_RUNS) >= 2 and set(_CRV_RUNS.values()) == {1}
@@ -43098,6 +43263,50 @@ R.check(
     "reused, the null control)",
 )
 
+# The lanes' shared queue (R11): under four lanes every script of the plan runs
+# exactly once, the floor re-validation included. The unit the base's walls.tsv
+# times longest is queued first. plan_view.py and doc_claims.py are one unit, in
+# plan order, since the second reads the payload the first writes.
+# Null: with no walls.tsv the first unit is the plan's first line alone.
+_CRV_WALLS = "plan_view\t9000\nfeatures\t5\n"
+_CRV_Q = _coverage_revalidation(floor_fails=True, lanes="4", walls=_CRV_WALLS)
+_CRV_QO = _coverage_revalidation(floor_fails=False, lanes="4", walls=_CRV_WALLS)
+# The null run leaves W5P_LANES empty, the default: one lane per CPU, which
+# on a multi-CPU host is the queue (a count of one would leave it unused).
+_CRV_Q_NULL = _coverage_revalidation(floor_fails=False, lanes="")
+R.check(
+    "the coverage lanes' queue runs each script once, longest-timed unit first",
+    _CRV_Q[1] == _CRV_RAN and _CRV_Q[0] == _CRV_RUNS
+    and _CRV_QO[1] == _CRV_NULL_RAN == _CRV_Q_NULL[1]
+    and _CRV_QO[6].split() == ["measure", "doc_claims", "measure", "plan_view"]
+    and (len(_CRV_Q_NULL[6].split()) == 2 or (_os.cpu_count() or 1) < 2),
+    f"4 lanes, floor FAIL: executions {_CRV_Q[1]} (want {_CRV_RAN}); floor "
+    f"met: executions {_CRV_QO[1]} (want {_CRV_NULL_RAN}), first unit "
+    f"{_CRV_QO[6]!r} (want doc_claims then plan_view); no walls.tsv: first "
+    f"unit {_CRV_Q_NULL[6]!r} (want one plan line); output: {_CRV_Q[2]!r}",
+)
+
+# The per/walls.tsv the stage writes is the next run's queue order: each
+# measured script's wall from scripts.tsv, and each reused script's wall
+# carried from the base's walls.tsv. The reused script is given a base wall
+# (4321) no stub run measures, so a writer that drops the reused rows, or
+# writes no file, reads differently.
+_CRV_WR = _CRV_QO[7]["reused"]
+_CRV_WB = {**{r: "4321" for r in _CRV_WR}, "plan_view": "9000"}
+_CRV_W = _coverage_revalidation(
+    floor_fails=False, lanes="4",
+    walls="".join(f"{k}\t{v}\n" for k, v in _CRV_WB.items()))[7]
+R.check(
+    "the coverage stage's per/walls.tsv times every measured script and "
+    "carries each reused script's base wall",
+    bool(_CRV_WR) and _CRV_W["reused"] == _CRV_WR
+    and len(_CRV_W["measured_walls"]) >= 2
+    and _CRV_W["walls"] == {**_CRV_W["measured_walls"],
+                            **{r: _CRV_WB[r] for r in _CRV_WR}},
+    f"walls.tsv {_CRV_W['walls']} (want the measured {_CRV_W['measured_walls']} "
+    f"plus the reused {_CRV_WR} at the base's 4321)",
+)
+
 # A measured script whose descendant writes its coverage data after the script
 # returned (#2632: features.py left 740 live workers). The stage waits for the
 # descendant, so the script is recorded as measured, not `nodata`. Null: with
@@ -43106,14 +43315,35 @@ R.check(
 # record the missing data as `nodata` in silence.
 _CRV_LATE = _coverage_revalidation(floor_fails=False, late=True)
 _CRV_LATE_REFUSED = _coverage_revalidation(floor_fails=False, late=True, wait_s=0)
+# The same under four lanes, the default on a multi-CPU runner: a lane whose
+# script refused must fail the stage, which then writes no coverage.json for
+# CI's `|| true` caller to grade as a union missing that script. Null: the
+# waited-for late writer under four lanes exits 0 and writes it.
+_CRV_LATE4 = _coverage_revalidation(floor_fails=False, late=True, lanes="4")
+_CRV_LATE4_REFUSED = _coverage_revalidation(floor_fails=False, late=True,
+                                            wait_s=0, lanes="4")
 R.check(
     "a measured script's late-writing descendant is waited for, not recorded as nodata",
     bool(_CRV_LATE[5]) and f"{_CRV_LATE[5]}.nodata" not in _CRV_LATE[4]
     and "left descendants still running" not in _CRV_LATE[2]
     and "left descendants still running" in _CRV_LATE_REFUSED[2]
-    and f"{_CRV_LATE_REFUSED[5]}.nodata" not in _CRV_LATE_REFUSED[4],
+    and f"{_CRV_LATE_REFUSED[5]}.nodata" not in _CRV_LATE_REFUSED[4]
+    and _CRV_LATE_REFUSED[7]["rc"] != 0,
     f"waiting: late script {_CRV_LATE[5]!r}, nodata {_CRV_LATE[4]}; bound 0: "
-    f"{_CRV_LATE_REFUSED[2]!r}",
+    f"rc {_CRV_LATE_REFUSED[7]['rc']}, {_CRV_LATE_REFUSED[2]!r}",
+)
+R.check(
+    "under four lanes a lane's refused script fails the coverage stage before "
+    "it writes coverage.json",
+    _CRV_LATE4[7]["rc"] == 0 and _CRV_LATE4[7]["coverage_json"]
+    and "left descendants still running" not in _CRV_LATE4[2]
+    and "left descendants still running" in _CRV_LATE4_REFUSED[2]
+    and _CRV_LATE4_REFUSED[7]["rc"] != 0
+    and not _CRV_LATE4_REFUSED[7]["coverage_json"],
+    f"bound 0: rc {_CRV_LATE4_REFUSED[7]['rc']}, coverage.json "
+    f"{_CRV_LATE4_REFUSED[7]['coverage_json']} (want non-zero, none); waited: "
+    f"rc {_CRV_LATE4[7]['rc']}, coverage.json {_CRV_LATE4[7]['coverage_json']} "
+    f"(want 0, written, the null control); output: {_CRV_LATE4_REFUSED[2]!r}",
 )
 
 # The recorded budget is the every-script-measured-once count: the closures
