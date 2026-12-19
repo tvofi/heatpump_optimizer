@@ -1145,11 +1145,7 @@ def _silent_target(coord: Any, inp: ArbiterInputs, now: datetime) -> bool | None
 
 
 def _dhw_write(inp: ArbiterInputs) -> float | None:
-    """The hot-water set-point this step holds, °C on the entity's step.
-
-    The step's target (:func:`_dhw_target`); ``None`` with no entity state
-    to write it to.
-    """
+    """The hot-water set-point this step holds (:func:`_dhw_target`), °C on the entity's step; ``None`` with no entity state."""
     return None if _grid(inp, "dhw_setpoint") is None else _dhw_target(inp)
 
 
@@ -1224,19 +1220,8 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
 
 
 def _idle_charges(inp: ArbiterInputs) -> bool:
-    """An idle step's hot-water set-point would ask a charge the plan did not book.
-
-    A pass writes only while the power switch reads on (:func:`_pump_off`), so
-    on an idle step that is a run the switch-off has not ended: the minimum
-    run (``supply_hold.MIN_RUN``) holding it across a re-solve, a late write.
-    Idle writes no mode, so a select left on a mode serving hot water would
-    charge the tank to the configured set-point; the idle row gates it as a
-    space step with no Heating option does (D16-k2-11). A disinfection hold
-    and the pump's own charge keep the step's target (:func:`_disinfecting`);
-    the plan books its cycle only on a step carrying hot-water power
-    (``optimizer.classify_dhw_steps``), never an idle one. An unrecognised
-    mode and an install with no power switch are left as they were.
-    """
+    """An idle row on a running pump (a held minimum run: a pass writes only then, :func:`_pump_off`) on a select serving hot water
+    would charge the tank, so it is gated as a space step's (D16-k2-11); not over a disinfection hold, the pump's own charge, an unrecognised mode or no power switch."""
     reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
     return supply_switch(inp) is not None and reading.known and reading.dhw and _disinfecting(inp, "space") == "space"
 
@@ -1870,11 +1855,8 @@ def _dhw_gate_c(inp: ArbiterInputs) -> float:
 
 
 def _dhw_start_below_c(inp: ArbiterInputs) -> float | None:
-    """The tank temperature below which the pump starts this step's charge, °C.
-
-    The step's target (:func:`_dhw_target`) less the pump's hot-water start
-    hysteresis (``thermal_model.dhw_start_below_c``); ``None`` with none read.
-    """
+    """The tank temperature below which the pump starts this step's charge, °C: the step's target
+    (:func:`_dhw_target`) less the pump's hot-water start hysteresis (``thermal_model.dhw_start_below_c``); ``None`` with none read."""
     hysteresis = getattr(inp.state, "dhw_start_hysteresis_k", None)
     return None if hysteresis is None else dhw_start_below_c(_dhw_target(inp), hysteresis)
 
