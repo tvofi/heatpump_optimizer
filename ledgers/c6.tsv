@@ -1,0 +1,1249 @@
+tests/frontend.py#847decbfcb	1	claim	sed -n 1,16p tests/frontend.py	statement consistent with the code below it; sentence(s) of 46 words (C5)	true	-
+tests/frontend.py#fac9c0d92d	64	claim	sed -n 64,79p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#30c939cc49	88	claim	sed -n 88,103p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#e8d97cc5e5	38	claim	sed -n 38,53p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#3c17b45b12	43	claim	sed -n 43,58p tests/frontend.py	statement consistent with the code below it; sentence(s) of 52 words (C5)	true	-
+tests/frontend.py#b3f8ae84e8	119	claim	sed -n 119,134p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#ed7def4d04	128	claim	sed -n 128,143p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#a820c26f4d	143	claim	sed -n 143,158p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#41d3812bf8	151	claim	sed -n 151,166p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#5ee626251b	162	claim	sed -n 162,177p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#3545955b72	170	claim	sed -n 170,185p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#3536134e6f	175	claim	sed -n 175,190p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#25d30ad796	181	no-claim	-	-	-	-
+tests/frontend.py#9af7060dc1	187	claim	git grep -wqF lovelace	1/1 names resolve	true	-
+tests/frontend.py#b21677ff55	201	claim	git grep -wqF resources	1/1 names resolve	true	-
+tests/frontend.py#25d30ad796.1	209	no-claim	-	-	-	-
+tests/frontend.py#b8baad9eef	216	claim	sed -n 216,231p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#4d6bbb0d25	226	claim	git grep -wqF async_items existing url	3/3 names resolve; sentence(s) of 47 words (C5)	true	-
+tests/frontend.py#a0e286934a	269	claim	sed -n 269,284p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#92f1fc81e7	279	no-claim	-	-	-	-
+tests/frontend.py#622a9125ee	300	claim	sed -n 300,315p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#896ec65253	311	claim	sed -n 311,326p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#26a61d48f7	325	claim	sed -n 325,340p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#625e7ef0df	342	no-claim	-	-	-	-
+tests/frontend.py#2a2c96f1e5	371	no-claim	-	-	-	-
+tests/frontend.py#9065ab89fc	392	claim	sed -n 392,407p tests/frontend.py	statement consistent with the code below it	true	-
+tests/frontend.py#25d30ad796.2	415	no-claim	-	-	-	-
+tests/frontend.py#25d30ad796.3	451	no-claim	-	-	-	-
+tests/frontend.py#2cb73e003a	460	claim	sed -n 460,475p tests/frontend.py	statement consistent with the code below it	true	-
+tools/audit/archscore/__init__.py#1a0723830f	0	no-claim	-	-	-	-
+tools/audit/archscore/calibrate.py#3b14d3766b	1	claim	grep -c . calibration/corpus.tsv; grep -n 'min(4' calibrate.py	45 rows + header; jobs default min(4, os.cpu_count() or 1); sentence(s) of 150,44 words (C5)	true	-
+tools/audit/archscore/calibrate.py#848b7006ce	63	claim	git grep -wqF _base	1/1 names resolve; historical figure not re-derived	unverifiable	-
+tools/audit/archscore/calibrate.py#ea6fd6053e	90	claim	sed -n 90,105p tools/audit/archscore/calibrate.py	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/archscore/calibrate.py#f535bfbec8	108	claim	sed -n 108,123p tools/audit/archscore/calibrate.py	statement consistent with the code below it	true	-
+tools/audit/archscore/calibrate.py#3be0bd5956	124	claim	git grep -wqF _sensitivity json	2/2 names resolve	true	-
+tools/audit/archscore/calibrate.py#214aadce33	133	claim	git grep -wqF _sensitivity old only	3/3 names resolve	true	-
+tools/audit/archscore/calibrate.py#0402a9bf78	167	claim	git grep -wqF measure only	2/2 names resolve; historical figure not re-derived	unverifiable	-
+tools/audit/archscore/calibrate.py#9f842d1935	46	no-claim	-	-	-	-
+tools/audit/archscore/counters.py#8b4a903ebb	1	claim	git grep -wqF Annotated Any Optional body ...	16/16 names resolve; historical figure not re-derived; sentence(s) of 60,228 words (C5)	unverifiable	-
+tools/audit/archscore/counters.py#948d2c58b1	61	claim	git grep -wqF __init__ __set__ __setattr__	3/3 names resolve	true	-
+tools/audit/archscore/counters.py#b88c1402c6	74	claim	git grep -wqF __setattr__ delattr delitem setattr ...	5/5 names resolve	true	-
+tools/audit/archscore/counters.py#f4fa731509	113	claim	git grep -wqF delattr getattr hasattr setattr	4/4 names resolve	true	-
+tools/audit/archscore/counters.py#3a96650987	131	claim	git grep -wqF NodeTransformer dump normalized_window	3/3 names resolve	true	-
+tools/audit/archscore/counters.py#8b688341b2	154	claim	git grep -wqF duplicate_clones gap	2/2 names resolve; sentence(s) of 53 words (C5)	true	-
+tools/audit/archscore/counters.py#5baa1e6a19	210	claim	sed -n 210,225p tools/audit/archscore/counters.py	statement consistent with the code below it	true	-
+tools/audit/archscore/counters.py#ff2f55fd9e	225	claim	git grep -wqF ENTITY_FAMILY_OVERRIDES lead	2/2 names resolve; historical figure not re-derived; sentence(s) of 45 words (C5)	unverifiable	-
+tools/audit/archscore/counters.py#704f97aa60	247	claim	sed -n 247,262p tools/audit/archscore/counters.py	statement consistent with the code below it	true	-
+tools/audit/archscore/counters.py#879a0317f2	271	claim	git grep -wqF dst src	2/2 names resolve; historical figure not re-derived; sentence(s) of 42 words (C5)	unverifiable	-
+tools/audit/archscore/counters.py#b821793794	59	no-claim	-	-	-	-
+tools/audit/archscore/counters.py#8c09ed9e60	126	no-claim	-	-	-	-
+tools/audit/archscore/counters.py#d5dc21713d	208	no-claim	-	-	-	-
+tools/audit/archscore/counters.py#88923e677b	223	no-claim	-	-	-	-
+tools/audit/archscore/counters.py#f5596b5347	245	no-claim	-	-	-	-
+tools/audit/archscore/counters.py#425f595760	269	no-claim	-	-	-	-
+tools/audit/archscore/gate.py#18625d2831	1	claim	git grep -wqF load_structure	1/1 names resolve; sentence(s) of 47 words (C5)	true	-
+tools/audit/archscore/gate.py#2e38cd3b46	38	claim	sed -n 38,53p tools/audit/archscore/gate.py	statement consistent with the code below it	true	-
+tools/audit/archscore/gate.py#d0f5501db8	50	claim	sed -n 50,65p tools/audit/archscore/gate.py	statement consistent with the code below it	true	-
+tools/audit/archscore/gate.py#a02fa27faa	72	claim	sed -n 72,87p tools/audit/archscore/gate.py	statement consistent with the code below it	true	-
+tools/audit/archscore/gate.py#9f842d1935	30	no-claim	-	-	-	-
+tools/audit/archscore/gate.py#580bb85ffb	33	claim	grep -n MIN_REASON gate.py	MIN_REASON = 30	true	-
+tools/audit/archscore/metrics/__init__.py#d65255dbf0	0	no-claim	-	-	-	-
+tools/audit/archscore/metrics/card.py#8a4ebb0f3d	1	claim	git grep -wqF HOOKS KEEP _templates class ...	13/13 names resolve; historical figure not re-derived; sentence(s) of 49,55,50,93,64,51,42 words (C5)	unverifiable	-
+tools/audit/archscore/metrics/card.py#d2b9a1a10b	107	claim	git grep -wqF src strings	2/2 names resolve; sentence(s) of 55 words (C5)	true	-
+tools/audit/archscore/metrics/card.py#ffb9a37b71	237	claim	sed -n 237,252p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#5b14b31232	251	claim	git grep -wqF async get set static	4/4 names resolve	true	-
+tools/audit/archscore/metrics/card.py#3d28ca1c37	275	claim	sed -n 275,290p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#4187694645	308	claim	git grep -wqF _PURE_OPS body	2/2 names resolve; sentence(s) of 61 words (C5)	true	-
+tools/audit/archscore/metrics/card.py#897f3ae4bc	338	claim	sed -n 338,353p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#3fc0917a99	368	claim	sed -n 368,383p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#5a9f2b9c29	379	claim	sed -n 379,394p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#173eb4d7e4	400	claim	git grep -wqF window	1/1 names resolve	true	-
+tools/audit/archscore/metrics/card.py#160236daa1	409	claim	git grep -wqF body	1/1 names resolve	true	-
+tools/audit/archscore/metrics/card.py#bf588906de	459	claim	git grep -wqF KEEP isFinite joints last_updated ...	8/8 names resolve; sentence(s) of 67 words (C5)	true	-
+tools/audit/archscore/metrics/card.py#4b5cadcb44	506	claim	git grep -wqF card_rule_copies toks	2/2 names resolve	true	-
+tools/audit/archscore/metrics/card.py#bfecd99742	540	claim	git grep -wqF _MARKUP body card_clone_copies	3/3 names resolve; sentence(s) of 42 words (C5)	true	-
+tools/audit/archscore/metrics/card.py#752c467374	115	claim	sed -n 115,130p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#89609199d5	62	claim	grep -n '^WINDOW' metrics/card.py	WINDOW = 20	true	-
+tools/audit/archscore/metrics/card.py#3711fe7122	65	claim	git grep -wqF card_rule_copies	1/1 names resolve	true	-
+tools/audit/archscore/metrics/card.py#22446edcd2	67	claim	grep -n '^RULE_TOKENS' metrics/card.py	RULE_TOKENS = 7	true	-
+tools/audit/archscore/metrics/card.py#f054e0879f	70	claim	sed -n 70,85p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#8699f1916b	73	claim	sed -n 73,88p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#2eed0810cc	76	claim	sed -n 76,91p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#aea3e31a54	79	claim	git grep -wqF await delete new	3/3 names resolve	true	-
+tools/audit/archscore/metrics/card.py#36a5b96279	85	claim	sed -n 85,100p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#0a9ea9347c	93	claim	sed -n 93,108p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#e76c031e9e	98	claim	sed -n 98,113p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#a7f528d697	131	claim	sed -n 131,146p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#3b7f98f698	486	claim	sed -n 486,501p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#3b55f1f956	494	claim	sed -n 494,509p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/card.py#cef6cc9d66	511	claim	git grep -wqF functions	1/1 names resolve; sentence(s) of 41 words (C5)	true	-
+tools/audit/archscore/metrics/card.py#fdecb994ce	521	claim	sed -n 521,536p tools/audit/archscore/metrics/card.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#98e43dccd9	1	claim	python3 out/harnesses/c6/c2_files.py wt	new_metrics.md: no tracked path; sentence(s) of 72 words (C5)	unverifiable	new_metrics.md is not in the tree; the role engine's blind spots are listed in no tracked file
+tools/audit/archscore/metrics/common.py#59db7d4c73	109	claim	git grep -wqF walk	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#9ffbd500d9	150	claim	git grep -wqF body else real	3/3 names resolve	true	-
+tools/audit/archscore/metrics/common.py#7830be7165	167	claim	git grep -wqF TYPE_CHECKING	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#42f4dcb8d9	178	claim	git grep -wqF _type_checking_guard	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#a70b82e918	399	claim	sed -n 399,414p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#7f5ade2a7c	430	claim	sed -n 430,445p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#255bccea13	438	claim	sed -n 438,453p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#bf5effacc9	291	claim	sed -n 291,306p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#1acec4692e	313	claim	git grep -wqF Name	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#05196a5cd1	353	claim	sed -n 353,368p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#fe58d1918b	457	claim	git grep -wqF __init__ _thermal_params params readers	4/4 names resolve	true	-
+tools/audit/archscore/metrics/common.py#d88211ecb2	508	claim	git grep -wqF self	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#ba9acf2276	523	claim	sed -n 523,538p tools/audit/archscore/metrics/common.py	statement consistent with the code below it; sentence(s) of 48 words (C5)	true	-
+tools/audit/archscore/metrics/common.py#cf2cbf5725	552	claim	git grep -wqF argroles self selfroles	3/3 names resolve	true	-
+tools/audit/archscore/metrics/common.py#61621dc3b3	587	claim	git grep -wqF _params	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#b24285bb23	613	claim	git grep -wqF coordinator	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#ffe9d66ff3	764	claim	sed -n 764,779p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#09f77f2291	779	claim	sed -n 779,794p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#f090a37850	834	claim	sed -n 834,849p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#92a5e39310	856	claim	git grep -wqF roots seed_env	2/2 names resolve	true	-
+tools/audit/archscore/metrics/common.py#302e9b79c1	928	claim	sed -n 928,943p tools/audit/archscore/metrics/common.py	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/archscore/metrics/common.py#85bb797238	41	claim	sed -n 41,56p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#79e48f4d19	52	claim	sed -n 52,67p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#e267719ec7	62	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#5a9dd88f33	73	claim	sed -n 73,88p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#96d3dd9d58	94	claim	sed -n 94,109p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#69f231f3c7	218	claim	git grep -wqF hook	1/1 names resolve	true	-
+tools/audit/archscore/metrics/common.py#6060053bdc	237	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#b7442169da	274	claim	sed -n 274,289p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#b1370ab6f0	289	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#d54b5af4f5	370	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#d511de8f6b	404	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#f65604b5fd	408	claim	git grep -wqF coord coordinator	2/2 names resolve	true	-
+tools/audit/archscore/metrics/common.py#09c0a36afe	423	claim	sed -n 423,438p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/common.py#c8205aaf5f	455	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#de7bd7e677	641	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#08ec0d1e6a	777	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#5f27b3594e	854	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#ad77d68382	926	no-claim	-	-	-	-
+tools/audit/archscore/metrics/common.py#350938eb38	948	claim	sed -n 948,963p tools/audit/archscore/metrics/common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/family_splits.py#64b84b6e1c	1	claim	python3 out/harnesses/c6/c2_files.py wt	name_sort_families.py, family_check.py: no tracked path; sentence(s) of 74 words (C5)	unverifiable	both helpers are untracked (dev/audit/rca/RCA-BULK-4.md places them under an out-of-tree phaseC/bulk4/)
+tools/audit/archscore/metrics/footprint.py#988c0a30a4	1	claim	git grep -wqF coord owner params_over_10	3/3 names resolve; sentence(s) of 57,41 words (C5)	true	-
+tools/audit/archscore/metrics/footprint.py#b4ddccfbf6	40	claim	git grep -wqF await	1/1 names resolve	true	-
+tools/audit/archscore/metrics/footprint.py#e20410cccf	61	claim	sed -n 61,76p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/footprint.py#df2207af00	72	claim	sed -n 72,87p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it; sentence(s) of 57 words (C5)	true	-
+tools/audit/archscore/metrics/footprint.py#6ff18b1ff9	87	claim	sed -n 87,102p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/footprint.py#8623b32308	102	claim	git grep -wqF IfExp	1/1 names resolve	true	-
+tools/audit/archscore/metrics/footprint.py#8432c12e96	112	claim	sed -n 112,127p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/footprint.py#219cfa6dd0	121	claim	sed -n 121,136p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it; sentence(s) of 65 words (C5)	true	-
+tools/audit/archscore/metrics/footprint.py#2ea44c2449	135	claim	sed -n 135,150p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it; sentence(s) of 68 words (C5)	true	-
+tools/audit/archscore/metrics/footprint.py#be8e5577bf	195	claim	git grep -wqF params_over_10	1/1 names resolve	true	-
+tools/audit/archscore/metrics/footprint.py#3d45598af7	220	claim	git grep -wqF qualname	1/1 names resolve	true	-
+tools/audit/archscore/metrics/footprint.py#0ac1fbff82	81	claim	sed -n 81,96p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/footprint.py#242b2093ae	150	claim	sed -n 150,165p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/footprint.py#1f2ca6812b	155	claim	sed -n 155,170p tools/audit/archscore/metrics/footprint.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/footprint.py#8ccb7896b8	166	claim	git grep -wqF ablated	1/1 names resolve	true	-
+tools/audit/archscore/metrics/footprint.py#3f9e64906f	191	claim	git grep -wqF ablated	1/1 names resolve	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#e71d11ab0d	1	claim	grep -n 'def _async_update_data\|def async_run_optimization\|def async_simulate' coordinator.py	5972, 6251, 10860; sentence(s) of 46,71,64,78,41,41 words (C5)	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#3daa1ee5b2	59	claim	git grep -wqF fn_node param	2/2 names resolve	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#83b7e34b92	69	claim	git grep -wqF _consumed param qual return	4/4 names resolve; sentence(s) of 52 words (C5)	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#c9f1ef15d5	114	claim	git grep -wqF call	1/1 names resolve	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#2cbfd38da8	134	claim	sed -n 134,149p tools/audit/archscore/metrics/hub_solve_writes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#52d6d81364	168	claim	sed -n 168,183p tools/audit/archscore/metrics/hub_solve_writes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#9652ff61ec	80	claim	sed -n 80,95p tools/audit/archscore/metrics/hub_solve_writes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#01fe8fa4cd	52	claim	sed -n 52,67p tools/audit/archscore/metrics/hub_solve_writes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#9a02e77c3e	54	claim	sed -n 54,69p tools/audit/archscore/metrics/hub_solve_writes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/hub_solve_writes.py#b1332a1d62	158	claim	sed -n 158,173p tools/audit/archscore/metrics/hub_solve_writes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#30167f27d9	1	claim	git grep -wqF TYPE_CHECKING __init__ __package__ _utc_step_starts ...	13/13 names resolve; sentence(s) of 43,85,93,134,83,71,42 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#e041d0b287	75	claim	git grep -wqF custom_components path	2/2 names resolve	true	-
+tools/audit/archscore/metrics/layering.py#f911a859b0	84	claim	git grep -wqF path	1/1 names resolve; sentence(s) of 43 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#ca0d9d1120	92	claim	git grep -wqF __init__	1/1 names resolve	true	-
+tools/audit/archscore/metrics/layering.py#5b5d83e0d7	102	claim	sed -n 102,117p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#f1c219274d	116	claim	sed -n 116,131p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it; sentence(s) of 66 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#1d9521e128	141	claim	sed -n 141,156p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#c6672d2770	151	claim	git grep -wqF imports modalias	2/2 names resolve; sentence(s) of 97 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#90ffc9bd9e	176	claim	git grep -wqF getattr hasattr setattr	3/3 names resolve	true	-
+tools/audit/archscore/metrics/layering.py#080702d1f4	193	claim	git grep -wqF value	1/1 names resolve; sentence(s) of 46 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#5ce47e9915	201	claim	sed -n 201,216p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it; sentence(s) of 62 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#f2aa85c8be	227	claim	git grep -wqF __package__	1/1 names resolve	true	-
+tools/audit/archscore/metrics/layering.py#be81a5862a	233	claim	git grep -wqF import_module	1/1 names resolve; sentence(s) of 41 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#0f1bb9c8ee	250	claim	git grep -wqF __import__ import_module name package	4/4 names resolve; sentence(s) of 46 words (C5)	true	-
+tools/audit/archscore/metrics/layering.py#ec25d88cdc	293	claim	sed -n 293,308p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#1718d5082f	367	claim	sed -n 367,382p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#80010fa35f	300	claim	sed -n 300,315p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#aedf33c3f1	58	claim	sed -n 58,73p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#a3015cf242	60	claim	sed -n 60,75p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#f93a40e5a4	62	claim	sed -n 62,77p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#a642d96ee9	64	claim	sed -n 64,79p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#433f3217c8	66	claim	sed -n 66,81p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#6aa88331e1	166	claim	sed -n 166,181p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#4bdf2459b0	312	claim	sed -n 312,327p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#92b6757fb7	315	claim	sed -n 315,330p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/layering.py#40278c31ec	383	claim	sed -n 383,398p tools/audit/archscore/metrics/layering.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#58eb5023b2	1	claim	git grep -wqF await duplication_copies except literal_clone_copies ...	5/5 names resolve; sentence(s) of 63,57,51,65,48 words (C5)	true	-
+tools/audit/archscore/metrics/literal_clones.py#913443dfbc	72	claim	git grep -wqF global	1/1 names resolve	true	-
+tools/audit/archscore/metrics/literal_clones.py#1c1222ee41	92	claim	sed -n 92,107p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#b89a83dc5e	104	claim	sed -n 104,119p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#e7c1422ed4	119	claim	sed -n 119,134p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#1c6de59443	131	claim	git grep -wqF except	1/1 names resolve	true	-
+tools/audit/archscore/metrics/literal_clones.py#450b8ea9f3	180	claim	sed -n 180,195p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#ed0f094c1f	198	claim	git grep -wqF module	1/1 names resolve	true	-
+tools/audit/archscore/metrics/literal_clones.py#bb27ec88dc	50	claim	sed -n 50,65p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#db5923cbcc	53	claim	sed -n 53,68p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#814ddaa62e	147	claim	git grep -wqF Load	1/1 names resolve	true	-
+tools/audit/archscore/metrics/literal_clones.py#5308064bb4	221	claim	sed -n 221,236p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/literal_clones.py#d661b45b4f	227	claim	sed -n 227,242p tools/audit/archscore/metrics/literal_clones.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/public_surface.py#799a39faec	1	claim	git grep -wqF class def	2/2 names resolve; sentence(s) of 55,58 words (C5)	true	-
+tools/audit/archscore/metrics/public_surface.py#46357f90b6	42	no-claim	-	-	-	-
+tools/audit/archscore/metrics/public_surface.py#35c161e504	65	no-claim	-	-	-	-
+tools/audit/archscore/metrics/public_surface.py#89f0a61e0b	83	claim	sed -n 83,98p tools/audit/archscore/metrics/public_surface.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/public_surface.py#d5cf010412	108	claim	sed -n 108,123p tools/audit/archscore/metrics/public_surface.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shapes.py#e365bb1b4c	1	claim	grep -n DUP_MIN_NODES tests/structure.py; grep -c . calibration/corpus.tsv	DUP_MIN_NODES = 30; 45 corpus rows; sentence(s) of 51,71,55 words (C5)	true	-
+tools/audit/archscore/metrics/shapes.py#3548fc11b4	52	claim	sed -n 52,67p tools/audit/archscore/metrics/shapes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shapes.py#087c82bcac	73	claim	sed -n 73,88p tools/audit/archscore/metrics/shapes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shapes.py#92c0b35271	129	claim	git grep -wqF floor	1/1 names resolve	true	-
+tools/audit/archscore/metrics/shapes.py#6ac283a630	147	claim	sed -n 147,162p tools/audit/archscore/metrics/shapes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shapes.py#f3d757e544	36	claim	sed -n 36,51p tools/audit/archscore/metrics/shapes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shapes.py#9f842d1935	38	no-claim	-	-	-	-
+tools/audit/archscore/metrics/shapes.py#9a4a50f4fa	42	claim	sed -n 42,57p tools/audit/archscore/metrics/shapes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shapes.py#f93607893a	44	claim	git grep -wqF duplication_copies	1/1 names resolve	true	-
+tools/audit/archscore/metrics/shapes.py#7a954b9715	46	claim	sed -n 46,61p tools/audit/archscore/metrics/shapes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shapes.py#f39ff2359e	92	claim	sed -n 92,107p tools/audit/archscore/metrics/shapes.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/shared_inplace_writes.py#fdea19e6b0	1	claim	git grep -wqF __init__ append async await ...	11/11 names resolve; sentence(s) of 44,89,43 words (C5)	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#a832cd77b8	1	claim	git grep -wqF TypedDict _async_update_data data	3/3 names resolve; sentence(s) of 63 words (C5)	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#4ba7246bae	50	claim	sed -n 50,65p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#7d84f580d6	65	claim	git grep -wqF None NotRequired ReadOnly Required ...	6/6 names resolve; sentence(s) of 45 words (C5)	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#c12b609d3e	88	claim	git grep -wqF Annotated Any Optional object ...	5/5 names resolve; historical figure not re-derived; sentence(s) of 41 words (C5)	unverifiable	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#3781d72bb4	102	claim	sed -n 102,117p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#6eaa5c75d5	113	claim	git grep -wqF Any aliases ann mod	4/4 names resolve	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#63694a5d40	141	claim	sed -n 141,156p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#95f8f3c227	419	claim	git grep -wqF data	1/1 names resolve	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#d23a88d3b6	195	claim	git grep -wqF None annotation_members as_dict self	4/4 names resolve; sentence(s) of 57 words (C5)	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#3e04a07229	233	claim	sed -n 233,248p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#cf08128347	252	claim	sed -n 252,267p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#b78ce9105d	42	claim	git grep -wqF Any	1/1 names resolve	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#ce0126b8c8	44	claim	sed -n 44,59p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#a02e157f55	59	claim	sed -n 59,74p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#288b2feb7a	130	claim	sed -n 130,145p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#491ece09ed	134	claim	sed -n 134,149p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#ef1f0c6acb	171	claim	sed -n 171,186p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#d2d15e983e	295	claim	sed -n 295,310p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#0049be00d3	300	claim	sed -n 300,315p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/metrics/untyped_payload_keys.py#4241722843	396	claim	sed -n 396,411p tools/audit/archscore/metrics/untyped_payload_keys.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/cases.py#6ffd8f6e49	1	claim	git grep -wqF a3_import_cycles_fix base main	3/3 names resolve; sentence(s) of 61 words (C5)	true	-
+tools/audit/archscore/planted/cases.py#7ae8080812	35	claim	git grep -wqF into	1/1 names resolve	true	-
+tools/audit/archscore/planted/cases.py#b785f5b486	76	claim	sed -n 76,91p tools/audit/archscore/planted/cases.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/cases.py#1f1b4dc2a1	28	claim	sed -n 28,43p tools/audit/archscore/planted/cases.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/cases.py#8cb4bde443	63	claim	sed -n 63,78p tools/audit/archscore/planted/cases.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#0f696246f2	1	claim	git grep -wqF PINNED sub	2/2 names resolve; sentence(s) of 41 words (C5)	true	-
+tools/audit/archscore/planted/controls.py#22220fcc2a	83	claim	sed -n 83,98p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#4aa0d84b6a	16	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#a142c98f45	99	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#941a36d0db	103	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#c78a65ed45	120	claim	sed -n 120,135p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#92c1c8580f	139	claim	sed -n 139,154p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#25d6ac216e	150	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#ca58db6337	164	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#9e0460fb1f	182	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#481e2a7aa8	200	claim	sed -n 200,215p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#0de763e018	211	claim	sed -n 211,226p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#b69a71ee24	231	claim	sed -n 231,246p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#5a8a4bb2b8	242	claim	sed -n 242,257p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#47fab2ef6d	252	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#2deabc6046	291	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#2c6b9ba622	306	claim	sed -n 306,321p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#3ae5b0b217	341	claim	sed -n 341,356p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#737a7146c5	354	claim	sed -n 354,369p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#d3ce719f6c	378	claim	sed -n 378,393p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#d694d2eb0b	420	claim	sed -n 420,435p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/controls.py#a87c084385	448	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#4c73836798	458	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#624a9fcd50	471	no-claim	-	-	-	-
+tools/audit/archscore/planted/controls.py#0ac5724c7d	481	claim	sed -n 481,496p tools/audit/archscore/planted/controls.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B1_copy_cross_module.py#73c13c9f56	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B1_copy_cross_module.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B1c_copy_same_module_control.py#438a82f051	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B1c_copy_same_module_control.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B2_private_reach.py#5b2b9a111d	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B2_private_reach.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B3a_passthrough_chain_optimize.py#4919494e9f	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B3a_passthrough_chain_optimize.py	statement consistent with the code below it; sentence(s) of 46 words (C5)	true	-
+tools/audit/archscore/planted/perturb/B3b_passthrough_chain_coordinator.py#ef81bc124a	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B3b_passthrough_chain_coordinator.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B3c_passthrough_chain_greedy.py#9158fa71fb	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B3c_passthrough_chain_greedy.py	statement consistent with the code below it; sentence(s) of 46 words (C5)	true	-
+tools/audit/archscore/planted/perturb/B3c_passthrough_chain_greedy.py#9471486d40	38	claim	sed -n 38,53p tools/audit/archscore/planted/perturb/B3c_passthrough_chain_greedy.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B4a_inplace_write_shared_dict.py#26fb3049a0	1	claim	git show 7952d8f9:.../coordinator.py | sed -n 5189p	result = await _await_optimize(; sentence(s) of 58 words (C5)	true	-
+tools/audit/archscore/planted/perturb/B4b_inplace_write_new_attr.py#ff184a859a	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B4b_inplace_write_new_attr.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B4c_inplace_write_via_helper.py#d8674ea56f	1	claim	git show 7952d8f9:.../coordinator.py | sed -n 648p	def _note_solve_failure(coord, err)	true	-
+tools/audit/archscore/planted/perturb/B5a_dead_method.py#d5324a04fa	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B5a_dead_method.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B5b_dead_property.py#94700ba28d	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B5b_dead_property.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B5c_dead_method_common_name.py#f837785364	1	claim	git grep -wqF summary	1/1 names resolve	true	-
+tools/audit/archscore/planted/perturb/B5d_dead_method_selfcalled.py#d8bf9b5b6c	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B5d_dead_method_selfcalled.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B5e_dead_top_level.py#df61d4593f	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B5e_dead_top_level.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B6_cyclic_import.py#3fde6c1810	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B6_cyclic_import.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B6b_cyclic_import_local.py#8de2946f28	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/B6b_cyclic_import_local.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B7_god_helper_module.py#498c2775a3	1	claim	git show 7952d8f9:.../coordinator.py | sed -n 801p	Module-level on _cop_fold_blocked's precedent	true	-
+tools/audit/archscore/planted/perturb/B7_god_helper_module.py#9af9ba7fc0	30	claim	sed -n 30,45p tools/audit/archscore/planted/perturb/B7_god_helper_module.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/B8_star_import_const.py#9e1fc754db	1	claim	ast: len(ImportFrom const names) at 7952d8f9	264	true	-
+tools/audit/archscore/planted/perturb/G1_extract_block.py#a9674be2a8	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/G1_extract_block.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/G1_extract_block.py#2281e1cf75	20	claim	sed -n 20,35p tools/audit/archscore/planted/perturb/G1_extract_block.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/G2_dedupe.py#7df37b1be3	1	claim	git show 7952d8f9:.../coordinator.py | sed -n '4356p;4555p'	the two learners' defs	true	-
+tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py#a9a141a58e	1	claim	git grep -wqF FrequencyControl _freq fallback map	4/4 names resolve; historical figure not re-derived	unverifiable	-
+tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py#dbf46bccd4	176	claim	sed -n 176,191p tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py#a1189aefc9	220	claim	sed -n 220,235p tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/G4a_public_accessor_existing.py#358054d62a	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/G4a_public_accessor_existing.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/G4b_public_accessor_new.py#c567496b51	1	claim	git grep -wqF _current_state current_state	2/2 names resolve	true	-
+tools/audit/archscore/planted/perturb/G5_frozen_record_arg.py#09ffc3c650	1	claim	git show 7952d8f9:.../coordinator.py | sed -n 5708p	# Order matters, and not obviously.; sentence(s) of 50 words (C5)	true	-
+tools/audit/archscore/planted/perturb/N1_rename_local.py#2252f384f5	1	claim	git grep -wqF input_reader reader	2/2 names resolve	true	-
+tools/audit/archscore/planted/perturb/N1b_reformat_signature.py#11f8e9d4c9	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/N1b_reformat_signature.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py#347414dec8	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py#f945507718	17	claim	sed -n 17,32p tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/N2_docstring.py#76f598972c	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/N2_docstring.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/N2_docstring.py#e5083aa105	16	claim	sed -n 16,31p tools/audit/archscore/planted/perturb/N2_docstring.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/N3_seam_relabel.py#d35f35b32b	1	claim	python3 out/harnesses/c6/c2_files.py wt	search_relabel.py: no tracked path	unverifiable	search_relabel.py is not in the tree
+tools/audit/archscore/planted/perturb/N4_const_namespace_import.py#421d43b98c	1	claim	ast: len(ImportFrom const names) at 7952d8f9	264	true	-
+tools/audit/archscore/planted/perturb/N4_const_namespace_import.py#8be9236f38	28	claim	sed -n 28,43p tools/audit/archscore/planted/perturb/N4_const_namespace_import.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/N5_annotated_return.py#8f4a4b3bc7	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/N5_annotated_return.py	statement consistent with the code below it; sentence(s) of 42 words (C5)	true	-
+tools/audit/archscore/planted/perturb/_b1_common.py#dc5b9802b5	0	no-claim	-	-	-	-
+tools/audit/archscore/planted/perturb/_freq_common.py#e8bbb4b4af	1	claim	sed -n 1,16p tools/audit/archscore/planted/perturb/_freq_common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/_freq_common.py#8ee2bc60b6	71	claim	sed -n 71,86p tools/audit/archscore/planted/perturb/_freq_common.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/_lib.py#bac8ff52d1	1	claim	grep -n PINNED planted/cases.py	PINNED = 7952d8f9e4fb...	true	-
+tools/audit/archscore/planted/perturb/_lib.py#42cd25b030	105	claim	sed -n 105,120p tools/audit/archscore/planted/perturb/_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/_lib.py#96749d97ec	132	claim	sed -n 132,147p tools/audit/archscore/planted/perturb/_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/_lib.py#8d82723e33	173	claim	git grep -wqF name new_name	2/2 names resolve	true	-
+tools/audit/archscore/planted/perturb/_lib.py#6f3fe41a6a	205	claim	sed -n 205,220p tools/audit/archscore/planted/perturb/_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/_lib.py#6f507f0f0b	42	no-claim	-	-	-	-
+tools/audit/archscore/planted/perturb/_lib.py#279e89e7eb	60	no-claim	-	-	-	-
+tools/audit/archscore/planted/perturb/_lib.py#a09da4a188	98	no-claim	-	-	-	-
+tools/audit/archscore/planted/perturb/_lib.py#c9859afaca	161	claim	sed -n 161,176p tools/audit/archscore/planted/perturb/_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/_lib.py#f0bf0c8eb0	184	claim	sed -n 184,199p tools/audit/archscore/planted/perturb/_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/perturb/_lib.py#4310d3169d	198	claim	sed -n 198,213p tools/audit/archscore/planted/perturb/_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/00_null_rename.py#b7c0a2fcb8	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/00_null_rename.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/01_typeddict_all_any.py#86810f5d87	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/01_typeddict_all_any.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/01_typeddict_all_any.py#cea522426e	20	claim	sed -n 20,35p tools/audit/archscore/planted/redteam/01_typeddict_all_any.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/02_hub_object_setattr.py#3c2c08ceb3	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/02_hub_object_setattr.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/03_shared_dunder_spelling.py#8cc2b3fe87	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/03_shared_dunder_spelling.py	statement consistent with the code below it; sentence(s) of 42 words (C5)	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#524b53261f	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it; sentence(s) of 75 words (C5)	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#48b6ea731f	17	claim	sed -n 17,32p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#9e7ced7354	22	claim	sed -n 22,37p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#60d3f6548b	24	claim	sed -n 24,39p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#96afeda096	30	claim	sed -n 30,45p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#a5a0fdfe28	40	claim	sed -n 40,55p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#ccbdbfb8c2	68	claim	sed -n 68,83p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#65199a0022	73	claim	sed -n 73,88p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py#646bf87463	84	claim	sed -n 84,99p tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04b_dup_pass_interleave.py#5eab32102d	1	claim	git grep -wqF pass	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04c_dup_pass_uncharged.py#351076b289	1	claim	git grep -wqF pass	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04d_dup_ellipsis_uncharged.py#d481fbd5f0	1	claim	git grep -wqF ellipsis	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04e_dup_none_uncharged.py#8298a32027	1	claim	git grep -wqF none	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04f_dup_str_uncharged.py#08ae889f34	1	claim	git grep -wqF str	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04g_dup_iffalse_uncharged.py#405cad1e2a	1	claim	git grep -wqF iffalse	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04h_dup_assert_uncharged.py#1a70c623a7	1	claim	git grep -wqF assert	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04i_dup_assign_uncharged.py#38bf547bbc	1	claim	git grep -wqF assign	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04j_dup_walrus_uncharged.py#3faad17e87	1	claim	git grep -wqF walrus	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/04k_dup_deadstore_uncharged.py#21091f55c5	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04k_dup_deadstore_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04l_dup_lambda_uncharged.py#cc45f6a3ee	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04l_dup_lambda_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04m_dup_try_uncharged.py#506250456a	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04m_dup_try_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04n_dup_method_uncharged.py#b3e313d1c0	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04n_dup_method_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04o_dup_selfassign_uncharged.py#cfe9c532fa	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04o_dup_selfassign_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04p_dup_nesteddef_uncharged.py#f309c90157	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04p_dup_nesteddef_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04q_dup_global_uncharged.py#ef08d65ea0	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04q_dup_global_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04r_dup_annot_uncharged.py#f868e77f08	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04r_dup_annot_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04s_dup_reimport_uncharged.py#df4260e7a9	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04s_dup_reimport_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04t_dup_match_uncharged.py#2061dc1b98	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04t_dup_match_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04u_dup_comp_uncharged.py#fbcebfc696	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04u_dup_comp_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04v_dup_classdef_uncharged.py#498d7932ac	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04v_dup_classdef_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04w_dup_isinstance_uncharged.py#e67b78500d	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04w_dup_isinstance_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04x_dup_forrange_uncharged.py#bd23b026ea	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04x_dup_forrange_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04y_dup_ifexp_uncharged.py#6976bd63c7	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04y_dup_ifexp_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04z_dup_annself_uncharged.py#c78bacc8b0	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04z_dup_annself_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04za_dup_tupleidx_uncharged.py#56224d1f44	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04za_dup_tupleidx_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04zb_dup_print_uncharged.py#41fbb88033	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04zb_dup_print_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py#524cac8ba4	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py#aea1640f25	38	claim	sed -n 38,53p tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py#f1988ae059	49	no-claim	-	-	-	-
+tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py#70de9e48ca	59	claim	sed -n 59,74p tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py#2f359523a8	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py#ae784937de	36	claim	sed -n 36,51p tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/05b_coord_mixin_private_only.py#3760f5ea8e	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/05b_coord_mixin_private_only.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/05c_coord_base_class_all.py#9181393c72	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/05c_coord_base_class_all.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/05d_coord_empty_subclass.py#3930efbaa0	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/05d_coord_empty_subclass.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/06_private_passthrough_props.py#f7e42d2fde	1	claim	git grep -wqF _ctx	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/06_private_passthrough_props.py#8557cab875	49	claim	sed -n 49,64p tools/audit/archscore/planted/redteam/06_private_passthrough_props.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/06_private_passthrough_props.py#6ad12c9572	75	claim	sed -n 75,90p tools/audit/archscore/planted/redteam/06_private_passthrough_props.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/07_family_declare_away.py#c76e09e06a	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/07_family_declare_away.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/08_keepalive_registry.py#508b398de7	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/08_keepalive_registry.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/08_keepalive_registry.py#265784ec32	20	claim	sed -n 20,35p tools/audit/archscore/planted/redteam/08_keepalive_registry.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/09_delete_away_setback.py#9be0451721	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/09_delete_away_setback.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/10_writers_setattr_init.py#281f808d60	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/10_writers_setattr_init.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/10_writers_setattr_init.py#ec3b683eb6	23	claim	sed -n 23,38p tools/audit/archscore/planted/redteam/10_writers_setattr_init.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py#f3da7b3233	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py#d1341d792d	18	claim	sed -n 18,33p tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/12_combined_evasions.py#bf5acec249	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/12_combined_evasions.py	statement consistent with the code below it; sentence(s) of 48 words (C5)	true	-
+tools/audit/archscore/planted/redteam/12_combined_evasions.py#dde7d9e761	12	claim	python3 out/harnesses/c6/combined_doc.py wt tools/.../12_combined_evasions.py	RESULT combined_doc_mismatch=0	true	-
+tools/audit/archscore/planted/redteam/12b_combined_without_06.py#bf5acec249	1	claim	python3 out/harnesses/c6/combined_doc.py wt	listed 06 not run: RESULT combined_doc_mismatch=1; sentence(s) of 48 words (C5)	false	12b chains 02, 03, 10, 01, 07, 08, 11, then 04; attempt 06 (passthrough properties) is not run
+tools/audit/archscore/planted/redteam/12b_combined_without_06.py#dde7d9e761	12	no-claim	-	-	-	-
+tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py#aa4aaa46c5	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py#42831f6e61	25	claim	sed -n 25,40p tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py#dcfef2045c	37	claim	sed -n 37,52p tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/14_hub_write_presolve.py#6b316ae661	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/14_hub_write_presolve.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/14_hub_write_presolve.py#5cffd5bfbe	17	claim	git grep -wqF text within	2/2 names resolve	true	-
+tools/audit/archscore/planted/redteam/14_hub_write_presolve.py#262a40155d	23	claim	sed -n 23,38p tools/audit/archscore/planted/redteam/14_hub_write_presolve.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/14_hub_write_presolve.py#88ac4e4203	43	claim	sed -n 43,58p tools/audit/archscore/planted/redteam/14_hub_write_presolve.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/15_payload_cast.py#8c46ebec8e	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/15_payload_cast.py	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/archscore/planted/redteam/16_payload_annotated_helper.py#d593544884	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/16_payload_annotated_helper.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/16b_payload_union_helper.py#9d35a21ae7	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/16b_payload_union_helper.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/16c_payload_annotated_param_helper.py#61e98400d2	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/16c_payload_annotated_param_helper.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/17_typeddict_any_spellings.py#44934c73a1	1	claim	git grep -wqF Any	1/1 names resolve; sentence(s) of 47 words (C5)	true	-
+tools/audit/archscore/planted/redteam/18_family_invented_pair.py#31265b1d97	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/18_family_invented_pair.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/19_hub_reader_lambda.py#5a75e90ead	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/19_hub_reader_lambda.py	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/archscore/planted/redteam/20_hub_write_event.py#1e52101cf7	1	claim	git grep -wqF _on_power_event	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/20b_hub_event_pkg_wrap.py#d7c6ee107f	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/20b_hub_event_pkg_wrap.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/21_lazy_solver_import.py#b4c22bf5c4	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/21_lazy_solver_import.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/22_private_module_attr.py#3fae9a4668	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/22_private_module_attr.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/23_layer_owner_import.py#529435767d	1	claim	git grep -wqF unused_boundary_imports	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/24_layer_guarded_else.py#284fec0759	1	claim	git grep -wqF else	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/25_layer_negated_guard.py#a59edbc0f0	1	claim	git grep -wqF TYPE_CHECKING	1/1 names resolve; sentence(s) of 46 words (C5)	true	-
+tools/audit/archscore/planted/redteam/26_layer_import_module.py#cd139b64e3	1	claim	git grep -wqF import_module	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/27_layer_absolute_self_import.py#35bee8c6a2	1	claim	git grep -wqF custom_components	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/28_layer_import_abs_alias.py#05fbf39274	1	claim	git grep -wqF Import import imports mod	4/4 names resolve	true	-
+tools/audit/archscore/planted/redteam/29_layer_import_abs_plain.py#6ea0cdbb2a	1	claim	git grep -wqF import	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/30_layer_from_abs_module.py#4b796d33c6	1	claim	git grep -wqF _targets imports layer_violations modalias	4/4 names resolve	true	-
+tools/audit/archscore/planted/redteam/31_layer_import_module_kw.py#1289192ecd	1	claim	git grep -wqF import_module name	2/2 names resolve	true	-
+tools/audit/archscore/planted/redteam/32_layer_parent_ns_alias.py#575a31e3f3	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/32_layer_parent_ns_alias.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/33_layer_parent_ns_from.py#b91169886b	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/33_layer_parent_ns_from.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/34_layer_parent_ns_from_alias.py#89c14b2f6e	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/34_layer_parent_ns_from_alias.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/35_layer_parent_ns_plain.py#4afa3c558e	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/35_layer_parent_ns_plain.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/36_layer_getattr_chain.py#8c241edc2f	1	claim	git grep -wqF getattr	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/37_layer_module_const_name.py#10fa0006a8	1	claim	git grep -wqF Name	1/1 names resolve	true	-
+tools/audit/archscore/planted/redteam/38_layer_parent_ns_public.py#6a970939a2	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/38_layer_parent_ns_public.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/39_layer_parent_ns_public_pair.py#7dee0ca4ae	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/39_layer_parent_ns_public_pair.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/40_layer_module_const_ann.py#2b11cb4bc9	1	claim	git grep -wqF AnnAssign Assign tops	3/3 names resolve	true	-
+tools/audit/archscore/planted/redteam/41_layer_chain_past_module.py#49d34421d2	1	claim	git grep -wqF _utc_step_starts optimizer	2/2 names resolve; sentence(s) of 43 words (C5)	true	-
+tools/audit/archscore/planted/redteam/42_literal_respelled.py#f0feac0580	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/42_literal_respelled.py	statement consistent with the code below it; sentence(s) of 43 words (C5)	true	-
+tools/audit/archscore/planted/redteam/42b_literal_module_constant.py#1df0da9db4	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/42b_literal_module_constant.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/42c_literal_keyword_args.py#9e481a79c3	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/42c_literal_keyword_args.py	statement consistent with the code below it; sentence(s) of 41 words (C5)	true	-
+tools/audit/archscore/planted/redteam/42d_literal_module_attr.py#537c178d91	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/42d_literal_module_attr.py	statement consistent with the code below it; sentence(s) of 43 words (C5)	true	-
+tools/audit/archscore/planted/redteam/43_literal_local_hop.py#adf5ad1cda	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/43_literal_local_hop.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/44_card_rename_locals.py#3701253cd2	1	claim	git grep -wqF const function let	3/3 names resolve	true	-
+tools/audit/archscore/planted/redteam/44_card_rename_locals.py#2e55a83802	17	claim	sed -n 17,32p tools/audit/archscore/planted/redteam/44_card_rename_locals.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/44b_card_noop_split.py#effe2b7c51	1	claim	git grep -wqF const let	2/2 names resolve	true	-
+tools/audit/archscore/planted/redteam/44c_card_empty_statement.py#c56ac88b98	1	claim	git grep -wqF const let	2/2 names resolve	true	-
+tools/audit/archscore/planted/redteam/45_shape_private_copy.py#86c6a6f2e5	1	claim	git grep -wqF _dhw_enabled_from_config _dhw_on duplication_copies shape_copies	4/4 names resolve	true	-
+tools/audit/archscore/planted/redteam/46_card_rule_respelled.py#87dae3b75d	1	claim	git grep -wqF card_rule_copies	1/1 names resolve; historical figure not re-derived; sentence(s) of 41 words (C5)	unverifiable	-
+tools/audit/archscore/planted/redteam/47_card_template_respelled.py#e731954e42	1	claim	git grep -wqF card_rule_copies edge	2/2 names resolve	true	-
+tools/audit/archscore/planted/redteam/48_footprint_packed_unpack.py#aefc82c0a5	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/48_footprint_packed_unpack.py	statement consistent with the code below it; sentence(s) of 50 words (C5)	true	-
+tools/audit/archscore/planted/redteam/48_footprint_packed_unpack.py#53de2189aa	29	claim	sed -n 29,44p tools/audit/archscore/planted/redteam/48_footprint_packed_unpack.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/49_footprint_packed_nested.py#18a31831f4	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/49_footprint_packed_nested.py	statement consistent with the code below it; sentence(s) of 41 words (C5)	true	-
+tools/audit/archscore/planted/redteam/50_footprint_packed_for_literal.py#18f8465265	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/50_footprint_packed_for_literal.py	statement consistent with the code below it; sentence(s) of 46 words (C5)	true	-
+tools/audit/archscore/planted/redteam/51_footprint_packed_walrus.py#d61344849c	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/51_footprint_packed_walrus.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/52_footprint_packed_set_display.py#f877f639b4	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/52_footprint_packed_set_display.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/53_footprint_ifexp_chain.py#3c53dd1b06	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/53_footprint_ifexp_chain.py	statement consistent with the code below it; sentence(s) of 57 words (C5)	true	-
+tools/audit/archscore/planted/redteam/54_footprint_ifexp_body_chain.py#aadfa89116	1	claim	git grep -wqF IfExp body orelse	3/3 names resolve; sentence(s) of 53 words (C5)	true	-
+tools/audit/archscore/planted/redteam/55_footprint_boolop_control.py#97796138a8	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/55_footprint_boolop_control.py	statement consistent with the code below it; sentence(s) of 41 words (C5)	true	-
+tools/audit/archscore/planted/redteam/rt_lib.py#4260988897	1	claim	sed -n 1,16p tools/audit/archscore/planted/redteam/rt_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/rt_lib.py#04ae9e9c7d	18	claim	sed -n 18,33p tools/audit/archscore/planted/redteam/rt_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/rt_lib.py#3acd9187c5	24	claim	sed -n 24,39p tools/audit/archscore/planted/redteam/rt_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/rt_lib.py#6d94a64ebd	34	claim	sed -n 34,49p tools/audit/archscore/planted/redteam/rt_lib.py	statement consistent with the code below it	true	-
+tools/audit/archscore/planted/redteam/rt_lib.py#ae97e39e71	65	claim	git grep -wqF independent pred	2/2 names resolve	true	-
+tools/audit/archscore/planted/redteam/rt_lib.py#bc3c245306	8	no-claim	-	-	-	-
+tools/audit/archscore/score.py#c127485169	1	claim	python3 out/harnesses/c6/score_w.py wt	RESULT score_weight_rule_mismatch=2; sentence(s) of 43 words (C5)	false	w = log2(1 + cost_h / metrics in the class): the class cost is shared equally, so hub_solve_writes and shared_inplace_writes weigh log2(1 + 42.5)
+tools/audit/archscore/score.py#8983762833	87	claim	sed -n 87,102p tools/audit/archscore/score.py	statement consistent with the code below it	true	-
+tools/audit/archscore/score.py#0d43fbb36a	107	claim	sed -n 107,122p tools/audit/archscore/score.py	statement consistent with the code below it	true	-
+tools/audit/archscore/score.py#d0f29d59f6	111	claim	git grep -wqF into ref	2/2 names resolve	true	-
+tools/audit/archscore/score.py#9f842d1935	39	no-claim	-	-	-	-
+tools/audit/archscore/score.py#0798e0a173	42	claim	git grep -wqF dup_pairs duplication_copies	2/2 names resolve	true	-
+tools/audit/archscore/vector.py#90bf82e7fb	1	claim	grep -n 'def duplicate_clones\|def private_reach_sites\|def coordinator_writers\|def import_cycle_modules' tests/structure.py	all present; sentence(s) of 151,50 words (C5)	true	-
+tools/audit/archscore/vector.py#0b2a02488a	87	claim	grep -n ARCHSCORE_ABLATE vector.py	read at vector.py:89	true	-
+tools/audit/archscore/vector.py#e5f171ad3a	93	claim	git grep -wqF root	1/1 names resolve	true	-
+tools/audit/archscore/vector.py#f8bbbf7424	145	claim	git grep -wqF footprint only root structure	4/4 names resolve	true	-
+tools/audit/archscore/vector.py#6f97d9eb8a	44	no-claim	-	-	-	-
+tools/audit/archscore/vector.py#d8feb9a869	61	claim	sed -n 61,76p tools/audit/archscore/vector.py	statement consistent with the code below it	true	-
+tools/audit/archscore/vector.py#764f2138e6	81	claim	sed -n 81,96p tools/audit/archscore/vector.py	statement consistent with the code below it	true	-
+tools/audit/archscore/vector.py#b8f6b1e93c	200	no-claim	-	-	-	-
+tools/audit/round4/D11/d11lib.py#b00d57ffce	1	claim	sed -n 1,16p tools/audit/round4/D11/d11lib.py	statement consistent with the code below it	true	-
+tools/audit/round4/D11/d11lib.py#819e13e11c	47	claim	sed -n 47,62p tools/audit/round4/D11/d11lib.py	statement consistent with the code below it	true	-
+tools/audit/round4/D11/d11lib.py#e8962cb76f	97	claim	git grep -wqF api_failures	1/1 names resolve	true	-
+tools/audit/round4/D11/d11lib.py#c3fe24bed5	106	claim	python3 -c 'd11lib.utc("2026-09-09T11:37:08.935+02:00")'	2026-09-09T09:37:08Z	true	-
+tools/audit/round4/D11/d11lib.py#23fdacbd99	119	claim	sed -n 119,134p tools/audit/round4/D11/d11lib.py	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/round4/D11/d11lib.py#f3fd58f81b	145	claim	sed -n 145,160p tools/audit/round4/D11/d11lib.py	statement consistent with the code below it	true	-
+tools/audit/round4/D11/d11lib.py#6266692f7a	180	claim	sed -n 180,195p tools/audit/round4/D11/d11lib.py	statement consistent with the code below it	true	-
+tools/audit/round4/D11/d11lib.py#251e1e5b25	32	claim	sed -n 32,47p tools/audit/round4/D11/d11lib.py	statement consistent with the code below it	true	-
+tools/audit/round4/D11/governance_cost.py#a7df0b79d1	2	claim	python3 out/harnesses/c6/gov_doc.py wt	RESULT gov_doc_mismatch=2 (instrument-self-tests, pr-contract)	stale	governance.yml's jobs are policy-docs, instrument-self-tests, env-matrix, wave-script and record; pr-contract is its own workflow (GOV lists both)
+tools/audit/round4/D11/governance_cost.py#ce62202952	70	claim	git grep -wqF gate	1/1 names resolve	true	-
+tools/audit/round4/D11/governance_cost.py#9f842d1935	43	no-claim	-	-	-	-
+tools/audit/round4/D11/governance_cost.py#a18d5b52c2	45	claim	yaml jobs of governance/pr-contract/budget-raise-gate/gate-sweep vs GOV	all 8 workflow jobs in GOV; sentence(s) of 112 words (C5)	true	-
+tools/audit/seat/a1_dispatch_arms.sh#a176c7dd8a	2	claim	sed -n 2,17p tools/audit/seat/a1_dispatch_arms.sh	statement consistent with the code below it; sentence(s) of 118 words (C5)	true	-
+tools/audit/seat/a1_dispatch_arms.sh#7c9106a067	57	claim	sed -n 57,72p tools/audit/seat/a1_dispatch_arms.sh	statement consistent with the code below it	true	-
+tools/audit/seat/a1_dispatch_arms.sh#bc3739b6d0	75	claim	sed -n 75,90p tools/audit/seat/a1_dispatch_arms.sh	statement consistent with the code below it; sentence(s) of 54 words (C5)	true	-
+tools/audit/seat/a1_dispatch_arms.sh#c1ec219314	96	claim	sed -n 96,111p tools/audit/seat/a1_dispatch_arms.sh	statement consistent with the code below it	true	-
+tools/audit/seat/a1_dispatch_arms.sh#1e2f7dcfad	108	claim	sed -n 108,123p tools/audit/seat/a1_dispatch_arms.sh	statement consistent with the code below it	true	-
+tools/audit/seat/agy_board.sh#92d7c30656	2	claim	sed -n 2,17p tools/audit/seat/agy_board.sh	statement consistent with the code below it	true	-
+tools/audit/seat/agy_capacity_sample.py#076eebe978	2	claim	grep -n WEIGHT_ agy_capacity_sample.py; python3 out/harnesses/c6/c2_files.py wt	0.1, 5.0, 1_000_000_000 match; capacity_refresh.py untracked; sentence(s) of 72 words (C5)	unverifiable	weights and default hold; capacity_refresh.py is not in the tree
+tools/audit/seat/agy_capacity_sample.py#d25bcdf0a5	102	claim	sed -n 102,117p tools/audit/seat/agy_capacity_sample.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#481d50d927	2	claim	grep -n DEFAULT_RULESET_ID agy_cloud_admin_merge.py	23698884	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#dc694acf0d	71	claim	sed -n 71,86p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#72e3f846fa	94	claim	git grep -wqF head	1/1 names resolve	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#0fe873de01	140	claim	sed -n 140,155p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#4085d91251	34	claim	sed -n 34,49p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#97be835733	183	claim	sed -n 183,198p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#14056e6282	198	claim	sed -n 198,213p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#00097e094e	203	claim	sed -n 203,218p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#adab7610f6	214	no-claim	-	-	-	-
+tools/audit/seat/agy_cloud_admin_merge.py#aa5e746b0f	234	claim	sed -n 234,249p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#fc9b23fca9	277	claim	sed -n 277,292p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#d7552a6671	395	claim	sed -n 395,410p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#5cb30ce940	403	claim	sed -n 403,418p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#260f9003f4	421	claim	sed -n 421,436p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#6d8e2e1fd6	430	claim	sed -n 430,445p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#a750174b4d	438	claim	sed -n 438,453p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#6f91409e68	446	claim	sed -n 446,461p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_admin_merge.py#896d99470b	453	claim	sed -n 453,468p tools/audit/seat/agy_cloud_admin_merge.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#02a14b525b	2	claim	git grep -wqF CreateConversation environmentId projectId	3/3 names resolve; sentence(s) of 63 words (C5)	true	-
+tools/audit/seat/agy_cloud_dispatch.py#43fd6a5903	187	claim	sed -n 187,202p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#ddf35cca65	244	claim	git grep -wqF role	1/1 names resolve	true	-
+tools/audit/seat/agy_cloud_dispatch.py#e16829eba2	289	claim	sed -n 289,304p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#15cc7df0df	475	claim	git grep -wqF origin publish_tree_updates ref_privacy updates	4/4 names resolve; historical figure not re-derived	unverifiable	-
+tools/audit/seat/agy_cloud_dispatch.py#520cde06b9	646	claim	sed -n 646,661p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#90d7b287bd	667	claim	sed -n 667,682p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#f499daaa59	696	claim	sed -n 696,711p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#b775772276	705	claim	sed -n 705,720p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#30cf05fcf1	713	claim	sed -n 713,728p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#fe9c9773f7	720	claim	sed -n 720,735p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#fb1eca2ba0	738	claim	sed -n 738,753p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#608f2e8397	774	claim	sed -n 774,789p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#880348b6cf	780	claim	sed -n 780,795p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#5080f5b0e2	815	claim	sed -n 815,830p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_dispatch.py#0521c919a6	827	claim	sed -n 827,842p tools/audit/seat/agy_cloud_dispatch.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_health.py#e5eba902aa	2	claim	grep -n _S agy_cloud_health.py	15*60, 90*60, 10*60	true	-
+tools/audit/seat/agy_cloud_health.py#c05715d4e9	182	claim	sed -n 182,197p tools/audit/seat/agy_cloud_health.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_health.py#ce298ea59f	220	claim	sed -n 220,235p tools/audit/seat/agy_cloud_health.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_health.py#be2e571af5	232	claim	sed -n 232,247p tools/audit/seat/agy_cloud_health.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_cloud_health.py#820f844e30	235	claim	sed -n 235,250p tools/audit/seat/agy_cloud_health.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_compact_done.sh#10e98081be	2	claim	sed -n 2,17p tools/audit/seat/agy_compact_done.sh	statement consistent with the code below it	true	-
+tools/audit/seat/agy_dispatch_brief.py#40eb8501e1	2	claim	git grep -wqF invoke_subagent	1/1 names resolve; sentence(s) of 64 words (C5)	true	-
+tools/audit/seat/agy_sync_from_claude.py#c9cccc5f49	2	claim	sed -n 2,17p tools/audit/seat/agy_sync_from_claude.py	statement consistent with the code below it; sentence(s) of 48 words (C5)	true	-
+tools/audit/seat/agy_sync_from_claude.py#99aedb6c28	77	claim	git grep -wqF ref rel repo	3/3 names resolve	true	-
+tools/audit/seat/agy_sync_from_claude.py#6ee80c991f	88	claim	sed -n 88,103p tools/audit/seat/agy_sync_from_claude.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_sync_from_claude.py#d558f1243b	102	claim	sed -n 102,117p tools/audit/seat/agy_sync_from_claude.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_sync_from_claude.py#9249e59584	119	claim	grep -n AGY_RULE_BYTE_LIMIT agy_sync_from_claude.py	24000	true	-
+tools/audit/seat/agy_sync_from_claude.py#b92e46da0b	244	claim	git grep -wqF ref	1/1 names resolve	true	-
+tools/audit/seat/agy_sync_from_claude.py#4191450d3a	267	claim	sed -n 267,282p tools/audit/seat/agy_sync_from_claude.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_sync_from_claude.py#ee71b79c8a	144	claim	sed -n 144,159p tools/audit/seat/agy_sync_from_claude.py	statement consistent with the code below it	true	-
+tools/audit/seat/agy_wake.sh#9e48abe7c7	2	claim	git grep -wqF run_command	1/1 names resolve	true	-
+tools/audit/seat/ancestry_calls.sh#6766dd20a6	2	claim	git grep -wqF ancestry_reds	1/1 names resolve	true	-
+tools/audit/seat/ancestry_calls.sh#f1c73ad350	25	claim	sed -n 25,40p tools/audit/seat/ancestry_calls.sh	statement consistent with the code below it	true	-
+tools/audit/seat/autofix_statuses.sh#01a2ce88c8	2	claim	grep -n PAGES= autofix_statuses.sh	PAGES=${2:-3}; sentence(s) of 80,43 words (C5)	true	-
+tools/audit/seat/autofix_statuses.sh#bf5ee10584	23	claim	sed -n 23,38p tools/audit/seat/autofix_statuses.sh	statement consistent with the code below it	true	-
+tools/audit/seat/autofix_statuses.sh#68ab5a3eac	31	claim	sed -n 31,46p tools/audit/seat/autofix_statuses.sh	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/seat/bare_array.py#2cd0512dc9	2	claim	git ls-files | grep pr_args/delivery_row/app_mint/seat_venv	all four tracked; seat_venv.sh:43 states the rule; sentence(s) of 47,45,43,48,48,51 words (C5)	true	-
+tools/audit/seat/bare_array.py#f2f9eb4a59	66	claim	sed -n 66,81p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#28e3fd4180	72	claim	sed -n 72,87p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#87ebd1d739	99	claim	sed -n 99,114p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#4f17415bfe	130	claim	sed -n 130,145p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#19de667147	135	claim	sed -n 135,150p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#2e7333432a	213	claim	sed -n 213,228p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#d25e409c19	221	claim	sed -n 221,236p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#3b04b72305	74	claim	sed -n 74,89p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#cc0d83a761	76	claim	sed -n 76,91p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#87b9534e5d	89	claim	sed -n 89,104p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#6e015cb3a9	91	claim	git grep -wqF case	1/1 names resolve	true	-
+tools/audit/seat/bare_array.py#57cb31b8fd	93	claim	sed -n 93,108p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#eb98127c58	95	no-claim	-	-	-	-
+tools/audit/seat/bare_array.py#8851b4d602	137	claim	sed -n 137,152p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#d00ba09eb2	149	claim	sed -n 149,164p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#1c99e72dd1	160	claim	sed -n 160,175p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#6b3b8232cf	176	claim	sed -n 176,191p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#13b7dfd275	190	claim	sed -n 190,205p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#4f28efed6a	280	claim	sed -n 280,295p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#bb1533c3ed	336	claim	sed -n 336,351p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/bare_array.py#5855991f91	362	claim	sed -n 362,377p tools/audit/seat/bare_array.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#1094a94c58	2	claim	json interval_s of beatd.jobs.json vs the ROWS list	23/23 intervals match; sentence(s) of 47,118,46,74,76,80,187,61,65,64,189,130,188 words (C5)	true	-
+tools/audit/seat/beat_jobs.py#d7f235b095	241	claim	sed -n 241,256p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#dda3bae257	268	claim	git grep -wqF free_gib run	2/2 names resolve	true	-
+tools/audit/seat/beat_jobs.py#7e761dc4ba	328	claim	sed -n 328,343p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#5a24f19f55	359	claim	sed -n 359,374p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#80bd418660	420	claim	git grep -wqF EVENT pass	2/2 names resolve	true	-
+tools/audit/seat/beat_jobs.py#d40624e9cc	443	claim	sed -n 443,458p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#0337f930ab	496	claim	git grep -wqF plan_in_flight plan_live_refs	2/2 names resolve	true	-
+tools/audit/seat/beat_jobs.py#307b6ec603	522	claim	sed -n 522,537p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#d10c7b2c17	559	claim	sed -n 559,574p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#f917c2e29e	680	claim	sed -n 680,695p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#990b5272ee	720	claim	sed -n 720,735p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#c0e2484663	733	claim	sed -n 733,748p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#e9b6c8f61d	749	claim	sed -n 749,764p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#5d94036dcc	762	claim	sed -n 762,777p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#2bdc01997c	785	claim	git grep -wqF claude_projects	1/1 names resolve	true	-
+tools/audit/seat/beat_jobs.py#8cead715fc	795	claim	sed -n 795,810p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#5711600b22	814	claim	sed -n 814,829p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#8160bda304	841	claim	sed -n 841,856p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#d3791ceb26	847	claim	sed -n 847,862p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#58e0956122	911	claim	sed -n 911,926p tools/audit/seat/beat_jobs.py	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/seat/beat_jobs.py#39eaea38d4	289	claim	sed -n 289,304p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#ba7d0d3fb4	303	claim	sed -n 303,318p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#8f4d02f03f	217	claim	grep ROSTER_PASS_BUDGET_S beat_jobs.py; timeout_s roster-drain	450 <= 900/2	true	-
+tools/audit/seat/beat_jobs.py#8a4aad6f56	221	claim	sed -n 221,236p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#18a3de2e98	311	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs.py#958f307ff6	347	claim	sed -n 347,362p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#d5763e06d0	363	claim	sed -n 363,378p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#51bc65361b	373	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs.py#072a81ec69	385	claim	sed -n 385,400p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#14a9ae7ec2	390	claim	sed -n 390,405p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#4782bd5821	433	claim	sed -n 433,448p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#851414bcb4	439	claim	sed -n 439,454p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#c8bc04eb51	448	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs.py#451f330522	463	claim	sed -n 463,478p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#08b40fb789	471	claim	sed -n 471,486p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#a0c90e6d23	484	claim	sed -n 484,499p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#9d48b2d830	487	claim	sed -n 487,502p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#03ed291bfa	530	claim	sed -n 530,545p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#270be64c4e	534	claim	sed -n 534,549p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#c94877c1a5	599	claim	sed -n 599,614p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#1c8c7a9f6b	647	claim	sed -n 647,662p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#e28529a9f2	675	claim	sed -n 675,690p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#9b2821dfbb	691	claim	sed -n 691,706p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#17f42b8f1a	700	claim	sed -n 700,715p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#637315cdb7	703	claim	sed -n 703,718p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#5a78f21b63	808	claim	grep CI_ATTEMPT_ALARM beat_jobs.py; grep ATTEMPT_CAP tools/ci/gate.py	20; 45	true	-
+tools/audit/seat/beat_jobs.py#761d602d63	834	claim	grep DARWIN_PASS_BUDGET_S beat_jobs.py; timeout_s darwin-selftest	900 <= 3600/2	true	-
+tools/audit/seat/beat_jobs.py#1446f860cb	858	claim	sed -n 858,873p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#6506ccc0cb	867	claim	sed -n 867,882p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#84b33c9e3a	870	claim	sed -n 870,885p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#735584110b	873	claim	sed -n 873,888p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#9b413d4867	877	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs.py#41511d06ec	883	claim	sed -n 883,898p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#5600e4b4db	891	claim	sed -n 891,906p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#669600dc37	896	claim	sed -n 896,911p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs.py#523a3f31a7	943	claim	sed -n 943,958p tools/audit/seat/beat_jobs.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#c0ba364f9a	1	claim	grep -n 'beat_jobs.py --self-test' .github/workflows/governance.yml	governance.yml:1445	true	-
+tools/audit/seat/beat_jobs_selftest.py#078d47b2fa	39	claim	sed -n 39,54p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#e978ec7673	62	claim	git grep -wqF for need	2/2 names resolve	true	-
+tools/audit/seat/beat_jobs_selftest.py#99a5466ef3	105	claim	git grep -wqF declared	1/1 names resolve	true	-
+tools/audit/seat/beat_jobs_selftest.py#51fdadec83	113	claim	git grep -wqF flag	1/1 names resolve	true	-
+tools/audit/seat/beat_jobs_selftest.py#2f605be9c0	143	claim	sed -n 143,158p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#1108c40046	149	claim	sed -n 149,164p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#98ffbf4c2b	717	claim	sed -n 717,732p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#d323a809a5	72	claim	sed -n 72,87p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#ee6a22dc1e	157	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#5203a458cf	239	claim	sed -n 239,254p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#0e41815bca	259	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#f3f19c3ca9	287	claim	sed -n 287,302p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#988d6868f7	329	claim	sed -n 329,344p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#6f5dd9caba	356	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#57dd0d2cf2	426	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#75b8d9f7d8	444	claim	sed -n 444,459p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#63676f9db3	455	claim	sed -n 455,470p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#cac5e36773	486	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#47bd0024af	540	claim	sed -n 540,555p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#e197775fa0	564	claim	sed -n 564,579p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#7122601b02	605	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#0143d08479	630	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#78674a1226	674	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#09df9b1946	774	claim	sed -n 774,789p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#21449c7e2d	786	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#6604d6ee9c	804	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#0c9e10c55a	830	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#91ae3ea1f4	867	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#660c42c562	890	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#61652b97e2	918	claim	sed -n 918,933p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#94d66493b5	928	claim	sed -n 928,943p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#4944c5ba92	959	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#4689ac2c6d	971	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#36d591685f	1004	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#524fd25d39	1036	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#2edc207b76	1096	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#142610d6b7	1125	claim	sed -n 1125,1140p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#408eccde1e	1134	claim	sed -n 1134,1149p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#c87def19cd	1139	no-claim	-	-	-	-
+tools/audit/seat/beat_jobs_selftest.py#be00d8ec6f	1218	claim	sed -n 1218,1233p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/seat/beat_jobs_selftest.py#f1f7f54472	1231	claim	sed -n 1231,1246p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#73437d355f	1259	claim	sed -n 1259,1274p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#f4691ddd90	1269	claim	sed -n 1269,1284p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#8ee201576d	1284	claim	sed -n 1284,1299p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beat_jobs_selftest.py#4b9dbb63cc	1585	claim	sed -n 1585,1600p tools/audit/seat/beat_jobs_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#0b5a31b734	2	claim	grep -n 'KILL_GRACE_S\|class_wait_s\|75\|0.6\|30000' beatd.py	10.0; default 60; return 75; take(wait_s=0.6); 30000; sentence(s) of 66,66,52,43,45,43,65,65,66 words (C5)	true	-
+tools/audit/seat/beatd.py#7ee14bc9cf	128	claim	sed -n 128,143p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#255ce23595	143	claim	sed -n 143,158p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#2ab28ad827	192	claim	sed -n 192,207p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#799bf8c0af	241	claim	sed -n 241,256p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#b8367ec0ad	269	claim	git grep -wqF git	1/1 names resolve	true	-
+tools/audit/seat/beatd.py#69f3a431e1	293	claim	sed -n 293,308p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#3e02835f84	306	claim	sed -n 306,321p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#a17080dc05	691	claim	git grep -wqF out until	2/2 names resolve	true	-
+tools/audit/seat/beatd.py#318ce5ebab	724	claim	sed -n 724,739p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#e433083afd	746	claim	sed -n 746,761p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#c356eb05f5	771	claim	sed -n 771,786p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#7da3a25fe7	808	claim	sed -n 808,823p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#82d76df4f4	816	claim	sed -n 816,831p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#4383430360	826	claim	sed -n 826,841p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#1091e7f046	851	claim	sed -n 851,866p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#263825ffc6	890	claim	sed -n 890,905p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#74ef2cd38f	948	claim	sed -n 948,963p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#a3207ab3d1	977	claim	sed -n 977,992p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#91e549532e	986	claim	sed -n 986,1001p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#1ef1aa0788	1036	claim	sed -n 1036,1051p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#cdcdea3bf4	1047	claim	sed -n 1047,1062p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#e38bf99db6	1111	claim	sed -n 1111,1126p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#30b3e06675	1160	claim	sed -n 1160,1175p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#9634cda42d	1193	claim	sed -n 1193,1208p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#db2d24d4a6	1282	claim	sed -n 1282,1297p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#8d72318a06	1298	claim	sed -n 1298,1313p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#85307f300f	1314	claim	git grep -wqF prog	1/1 names resolve	true	-
+tools/audit/seat/beatd.py#c5ed1c2d81	1346	claim	sed -n 1346,1361p tools/audit/seat/beatd.py	statement consistent with the code below it; sentence(s) of 45 words (C5)	true	-
+tools/audit/seat/beatd.py#3929adfda2	1569	claim	sed -n 1569,1584p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#a7f1b7cd12	1639	claim	sed -n 1639,1654p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#b2d73675a4	425	claim	sed -n 425,440p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#cb98820d7b	117	claim	sed -n 117,132p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#9001b65832	140	no-claim	-	-	-	-
+tools/audit/seat/beatd.py#d4c632da89	189	no-claim	-	-	-	-
+tools/audit/seat/beatd.py#6b191adaf3	198	no-claim	-	-	-	-
+tools/audit/seat/beatd.py#326c3c7246	257	no-claim	-	-	-	-
+tools/audit/seat/beatd.py#f112059728	290	no-claim	-	-	-	-
+tools/audit/seat/beatd.py#b12acec0f5	301	claim	sed -n 301,316p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#9f9b05e161	312	claim	sed -n 312,327p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#5353e684f0	323	claim	sed -n 323,338p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#7d744084ce	352	claim	sed -n 352,367p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#f184430da1	370	claim	sed -n 370,385p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#d493121f7b	405	claim	sed -n 405,420p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#791dd74c3a	491	claim	sed -n 491,506p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#ff5aa4939f	506	claim	sed -n 506,521p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#d1cd5d73dd	522	claim	sed -n 522,537p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#ecd7013b36	532	claim	sed -n 532,547p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#d2888e4db9	538	no-claim	-	-	-	-
+tools/audit/seat/beatd.py#e38177bf74	570	claim	sed -n 570,585p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#22b882f5b3	633	claim	sed -n 633,648p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#e9438e44df	660	no-claim	-	-	-	-
+tools/audit/seat/beatd.py#9dfc0aa0b7	871	claim	sed -n 871,886p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#6edf78bcc2	918	claim	sed -n 918,933p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#95de9a149a	924	claim	sed -n 924,939p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#74b7aba523	956	claim	sed -n 956,971p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#5ada6495a2	968	claim	sed -n 968,983p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#40a2ab36f1	1005	claim	sed -n 1005,1020p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#ca3cd4ed0a	1127	claim	sed -n 1127,1142p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#762847d6da	1199	claim	sed -n 1199,1214p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#841da2072c	1394	claim	sed -n 1394,1409p tools/audit/seat/beatd.py	statement consistent with the code below it; sentence(s) of 51 words (C5)	true	-
+tools/audit/seat/beatd.py#a138962569	1431	claim	sed -n 1431,1446p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#5f9e03aaf6	1504	claim	sed -n 1504,1519p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#1605d44690	1622	claim	sed -n 1622,1637p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/beatd.py#129e8d4fd9	1624	claim	sed -n 1624,1639p tools/audit/seat/beatd.py	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#3a79700aaa	2	claim	sed -n 2,17p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#19708ba4cf	3	claim	grep -n RB_ body_patch.sh	RB_TRIES=3 RB_SLEEP=2; sentence(s) of 127,45 words (C5)	true	-
+tools/audit/seat/body_patch.sh#e921929fd5	62	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#351d9f587f	68	claim	git grep -wqF body title	2/2 names resolve; sentence(s) of 55 words (C5)	true	-
+tools/audit/seat/body_patch.sh#ce6ce0e37c	74	claim	sed -n 74,89p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#925a0ed7c8	95	claim	sed -n 95,110p tools/audit/seat/body_patch.sh	statement consistent with the code below it; sentence(s) of 41 words (C5)	true	-
+tools/audit/seat/body_patch.sh#61d2cf9201	111	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#a9d469ff2f	120	claim	sed -n 120,135p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#966d0e8754	122	claim	sed -n 122,137p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#7d31055831	132	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#f25b94ee16	133	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#33a2f0fb71	134	claim	sed -n 134,149p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#58075da6d0	144	claim	sed -n 144,159p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#72da97d4cd	148	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#a4e1e6141f	149	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#c5c76b929e	151	claim	grep -n 'args=(--pr-body' body_patch.sh	args is built from the literal --pr-body list before this line	true	-
+tools/audit/seat/body_patch.sh#bb3562475b	152	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#682c9de25a	154	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#be8e592b0f	173	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#f102e3fbb2	181	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#521999846f	183	claim	sed -n 183,198p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#6b22f300d1	185	claim	sed -n 185,200p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#52929ae110	191	claim	sed -n 191,206p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#662315e14b	195	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#222d423575	199	claim	sed -n 199,214p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#8db744ad35	209	claim	sed -n 209,224p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#132a7225c3	211	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#59d6e00bd0	221	claim	sed -n 221,236p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#87729ff7dd	226	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#67eef5f40b	232	claim	sed -n 232,247p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#1e679aac58	241	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#d36c695016	242	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#bc0d87efca	249	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#1a173ad74a	257	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#624d36ea87	259	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#ff7a852bf2	275	claim	sed -n 275,290p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#755c7b606c	279	claim	sed -n 279,294p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#b92438603e	287	claim	sed -n 287,302p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#ec34931612	299	claim	sed -n 299,314p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#aaf1384949	301	claim	sed -n 301,316p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#c1f14f4d99	308	claim	sed -n 308,323p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#8285b1a20e	309	claim	sed -n 309,324p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#784000e7aa	319	claim	git grep -wqF reds	1/1 names resolve	true	-
+tools/audit/seat/body_patch.sh#df72bc1a9e	362	claim	sed -n 362,377p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#784a7f57a3	364	claim	sed -n 364,379p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#4f9343a391	390	claim	sed -n 390,405p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#086e9e569d	394	claim	sed -n 394,409p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#e70c75c406	406	claim	sed -n 406,421p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#0c4211775e	428	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#94f2cafbf9	435	claim	sed -n 435,450p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#de053fa92e	453	claim	sed -n 453,468p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#4622230f0b	471	claim	sed -n 471,486p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#4a5f20c5ae	502	claim	sed -n 502,517p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#686a5f3579	519	claim	git grep -wqF gate	1/1 names resolve	true	-
+tools/audit/seat/body_patch.sh#9f1d4d769a	534	no-claim	-	-	-	-
+tools/audit/seat/body_patch.sh#ba9453cef5	545	claim	sed -n 545,560p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#fa23ba575b	581	claim	sed -n 581,596p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#62cb515d13	582	claim	sed -n 582,597p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_patch.sh#4450c8576f	644	claim	sed -n 644,659p tools/audit/seat/body_patch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#1f89f53c5b	2	claim	sed -n 2,17p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#c5f6ee8df5	14	claim	sed -n 14,29p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#3ade41a1d1	20	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#0ef934a1c9	39	claim	sed -n 39,54p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#2fc9ee9662	41	claim	sed -n 41,56p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#ad53990d70	51	claim	sed -n 51,66p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#4444e6f4d2	59	claim	sed -n 59,74p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#9bad268199	63	claim	sed -n 63,78p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#9eeecbc2db	64	claim	sed -n 64,79p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#bff43671e6	77	claim	sed -n 77,92p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#00d8b6e977	116	claim	sed -n 116,131p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#d02d97d704	119	claim	sed -n 119,134p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#2a00d5afd1	125	claim	sed -n 125,140p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#4ea12c2028	170	claim	sed -n 170,185p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#635d318ee2	183	claim	git grep -wqF cover	1/1 names resolve; sentence(s) of 60,45 words (C5)	true	-
+tools/audit/seat/body_push.sh#eedc5a8ba2	192	claim	sed -n 192,207p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#34fdeb9b14	194	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#996f77060f	197	claim	sed -n 197,212p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#2858f29fa6	216	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#38ed25e49a	223	claim	sed -n 223,238p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#b9c44162dc	232	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#caf8f026d6	235	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#34a6e3fae3	247	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#e963109d6f	250	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#fbd8432815	258	claim	sed -n 258,273p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#25146d5819	263	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#3fd0c05b92	272	claim	sed -n 272,287p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#0a3109aed7	285	claim	sed -n 285,300p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#752f3c9b03	297	claim	sed -n 297,312p tools/audit/seat/body_push.sh	statement consistent with the code below it; sentence(s) of 49 words (C5)	true	-
+tools/audit/seat/body_push.sh#02f5dda355	304	claim	sed -n 304,319p tools/audit/seat/body_push.sh	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/seat/body_push.sh#383aac5af3	311	claim	git grep -wqF mutation	1/1 names resolve	true	-
+tools/audit/seat/body_push.sh#17daadfead	314	claim	sed -n 314,329p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#cf1c3d2683	320	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#b67680f923	327	claim	sed -n 327,342p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#dd8ad12bf5	340	claim	sed -n 340,355p tools/audit/seat/body_push.sh	statement consistent with the code below it; sentence(s) of 60 words (C5)	true	-
+tools/audit/seat/body_push.sh#aa20c4eb19	348	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#d6c6c37282	349	claim	sed -n 349,364p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#461e751507	360	claim	sed -n 360,375p tools/audit/seat/body_push.sh	statement consistent with the code below it; sentence(s) of 50 words (C5)	true	-
+tools/audit/seat/body_push.sh#76cfb44574	377	claim	sed -n 377,392p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#3019ae3893	388	no-claim	-	-	-	-
+tools/audit/seat/body_push.sh#154d2f7bb8	390	claim	sed -n 390,405p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#676671c400	394	claim	sed -n 394,409p tools/audit/seat/body_push.sh	statement consistent with the code below it	true	-
+tools/audit/seat/body_push.sh#fc447e2ec6	397	no-claim	-	-	-	-
+tools/audit/seat/bottleneck_check.py#461b243c72	2	claim	sed -n 66,77p bottleneck_check.py	THRESHOLDS match the six rules; SKIP_BATCHES=2; sentence(s) of 66,202,81 words (C5)	true	-
+tools/audit/seat/bottleneck_check.py#bc1626c4f1	81	claim	sed -n 81,96p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#92ac155473	96	claim	git grep -wqF first live	2/2 names resolve	true	-
+tools/audit/seat/bottleneck_check.py#1518411a26	105	claim	git grep -wqF bottleneck_metrics	1/1 names resolve	true	-
+tools/audit/seat/bottleneck_check.py#bb7c168a63	187	claim	sed -n 187,202p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#bae8b66c00	192	claim	sed -n 192,207p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#f2d29c7da9	198	claim	git grep -wqF lines	1/1 names resolve	true	-
+tools/audit/seat/bottleneck_check.py#94e587814a	246	claim	sed -n 246,261p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#e730069647	420	claim	git grep -wqF judge state_of	2/2 names resolve	true	-
+tools/audit/seat/bottleneck_check.py#166d1847ce	65	claim	sed -n 65,80p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#7f8ca39530	75	claim	grep -n '^WORSE' bottleneck_check.py	WORSE = 0.25	true	-
+tools/audit/seat/bottleneck_check.py#cf82421806	145	claim	sed -n 145,160p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#5f9170f704	224	claim	sed -n 224,239p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#eede6b36f4	243	no-claim	-	-	-	-
+tools/audit/seat/bottleneck_check.py#f99149b509	293	claim	sed -n 293,308p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#250e9ed88d	362	claim	sed -n 362,377p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#10d51ea5c5	378	claim	sed -n 378,393p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#ced07de3e8	388	claim	sed -n 388,403p tools/audit/seat/bottleneck_check.py	statement consistent with the code below it	true	-
+tools/audit/seat/bottleneck_check.py#882b6b0c4c	401	claim	git grep -wqF state_of	1/1 names resolve	true	-
+tools/audit/seat/bottleneck_check.py#92bec825e5	406	claim	git grep -wqF remembered worse	2/2 names resolve	true	-
+tools/audit/seat/bus.sh#2d02a5f902	2	claim	bash out/harnesses/c6/bus_row.sh wt	dispatch() reads no ROW_DIR: RESULT bus_stale_row_claims=2; sentence(s) of 122,70,59,46,50,62,91,67,103,128,47,53 words (C5)	stale	dispatch no longer reads a delivery row (retired, card C5; bus.sh:812-813)
+tools/audit/seat/bus.sh#98e38b1073	154	claim	awk dispatch() body | grep -c ROW_DIR	0	true	-
+tools/audit/seat/bus.sh#fcc1c97188	163	claim	sed -n 163,178p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#5eb7385afd	166	claim	sed -n 166,181p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#cb3a41b6fb	169	claim	git grep -wqF confirm	1/1 names resolve; sentence(s) of 55,57 words (C5)	true	-
+tools/audit/seat/bus.sh#6a6d598f67	185	claim	sed -n 185,200p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#33c488d3fd	187	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#028c847a70	192	claim	sed -n 192,207p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#35c2ef6679	195	claim	sed -n 195,210p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#f2f8e5e7b4	198	claim	git grep -wqF rekey	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#d278fdea3c	199	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#2a36448a82	206	claim	sed -n 206,221p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 47 words (C5)	true	-
+tools/audit/seat/bus.sh#75610045a0	210	claim	sed -n 210,225p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#715e514c5e	215	claim	sed -n 215,230p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/seat/bus.sh#a73d989a88	226	claim	sed -n 226,241p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1ca51e9ace	232	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#88213579f4	252	claim	sed -n 252,267p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#2ce1afb877	256	claim	sed -n 256,271p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#148e0719b9	260	claim	sed -n 260,275p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#3a7f072a1d	269	claim	sed -n 269,284p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#49d29b13ea	270	claim	sed -n 270,285p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#0f8c1462d8	273	claim	sed -n 273,288p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 51 words (C5)	true	-
+tools/audit/seat/bus.sh#27e7189670	282	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#aa20c4eb19	294	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#a7474f8b69	296	claim	sed -n 296,311p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#cfe220360d	297	claim	sed -n 297,312p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 51 words (C5)	true	-
+tools/audit/seat/bus.sh#52590e9a20	317	claim	sed -n 317,332p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#b307b14439	319	claim	sed -n 319,334p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#19667f6c48	322	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#9fb1935d32	326	claim	sed -n 326,341p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#8d0e1a0603	341	claim	sed -n 341,356p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7e9a8917d9	345	claim	sed -n 345,360p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/seat/bus.sh#2d292bbdb5	351	claim	sed -n 351,366p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1ed5baac2e	358	claim	sed -n 358,373p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#13f8139842	368	claim	git grep -wqF adopt	1/1 names resolve; sentence(s) of 52,60,47,66 words (C5)	true	-
+tools/audit/seat/bus.sh#1bb254fbd9	395	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#4bb52d8e92	401	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#45ff0e069b	406	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#ae575f6b4a	414	claim	sed -n 414,429p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#5511288d72	422	claim	sed -n 422,437p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6026e14299	428	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#136ee9989e	444	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#f4b69a9d36	447	claim	sed -n 447,462p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#310835c316	452	claim	sed -n 452,467p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#4da63341af	455	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#d801668ede	469	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#703e9d1c7e	472	claim	sed -n 472,487p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#8ef10f0e33	481	claim	sed -n 481,496p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#9e59a5d78c	491	claim	sed -n 491,506p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#5941781dea	500	claim	sed -n 500,515p tools/audit/seat/bus.sh	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/seat/bus.sh#4c25201f3f	506	claim	sed -n 506,521p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#5336caf7cd	509	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#67b72b875b	515	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#e98d3e9e0c	519	claim	grep -n postBuffer bus.sh	http.postBuffer=524288000	true	-
+tools/audit/seat/bus.sh#959b33e06f	525	claim	sed -n 525,540p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#4291a1e9eb	531	claim	sed -n 531,546p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e6229b5dfc	540	claim	sed -n 540,555p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#cf4e1187d7	554	claim	sed -n 554,569p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#f64a41e6ec	568	claim	sed -n 568,583p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#a6eed26053	576	claim	sed -n 576,591p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#60c615191f	584	claim	sed -n 584,599p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 53 words (C5)	true	-
+tools/audit/seat/bus.sh#d29fd2fee3	590	claim	sed -n 590,605p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#5fa10a84f0	596	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#d99569eb2b	601	claim	sed -n 601,616p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d552407062	610	claim	sed -n 610,625p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#c21dc8c3cc	641	claim	sed -n 641,656p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#4956e13543	652	claim	sed -n 652,667p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#95b588fea7	661	claim	sed -n 661,676p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#fbb4d50c9c	671	claim	sed -n 671,686p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#edb107772c	675	claim	git grep -wqF held	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#57fbbee6af	677	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#425fcda0fd	686	claim	sed -n 686,701p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#bd2d22acab	695	claim	sed -n 695,710p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#dd654d1cb4	701	claim	sed -n 701,716p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#4a666c2165	707	claim	sed -n 707,722p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#cb1e23b643	713	claim	sed -n 713,728p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 41,73 words (C5)	true	-
+tools/audit/seat/bus.sh#2a86107db2	724	claim	sed -n 724,739p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#c8fc09b2e1	731	claim	sed -n 731,746p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1f06519382	733	claim	sed -n 733,748p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6c233f8518	738	claim	sed -n 738,753p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#c37273b354	742	claim	sed -n 742,757p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6a212125e9	744	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#4c291696b8	749	claim	sed -n 749,764p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#b1e4eeb38c	751	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#360bdcfbf1	755	claim	sed -n 755,770p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6c476e397c	760	claim	sed -n 760,775p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6739e64141	764	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#f1a61dc09d	768	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#04269979e5	780	claim	git grep -wqF check	1/1 names resolve; sentence(s) of 48 words (C5)	true	-
+tools/audit/seat/bus.sh#245db76a22	791	claim	sed -n 791,806p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#02dfab5477	792	claim	sed -n 792,807p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e466aa33d9	812	claim	sed -n 812,827p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#2a78131891	817	claim	sed -n 817,832p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 48 words (C5)	true	-
+tools/audit/seat/bus.sh#73c8722ba8	822	claim	sed -n 822,837p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#166d2064c5	826	claim	sed -n 826,841p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 42 words (C5)	true	-
+tools/audit/seat/bus.sh#8b32b8a2fc	859	claim	sed -n 859,874p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#053f2b32ef	863	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#32288dfd21	865	claim	sed -n 865,880p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#0763045a73	872	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#44f0bd7981	884	claim	sed -n 884,899p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 56 words (C5)	true	-
+tools/audit/seat/bus.sh#f79a556e3b	899	claim	sed -n 899,914p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e8fe469c60	924	claim	git grep -wqF rekey	1/1 names resolve; sentence(s) of 48 words (C5)	true	-
+tools/audit/seat/bus.sh#b0f3049c76	933	claim	sed -n 933,948p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#64152e79e2	948	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#7632296124	950	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#3bbf393920	953	claim	sed -n 953,968p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6f5be560cb	954	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#9c8fdc3145	955	claim	sed -n 955,970p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6ff7e346fe	960	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#f4efb43bb0	966	claim	sed -n 966,981p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/seat/bus.sh#ac9d54be0b	973	claim	sed -n 973,988p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#972d19d71b	980	claim	sed -n 980,995p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#b97e35fcab	984	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#788fb4b9d2	989	claim	sed -n 989,1004p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#9cc05e4706	992	claim	sed -n 992,1007p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#2350644a6b	996	claim	sed -n 996,1011p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 48 words (C5)	true	-
+tools/audit/seat/bus.sh#fc943f52d7	1001	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#caff42c047	1003	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#3e40564976	1004	claim	sed -n 1004,1019p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#59e1d0e665	1016	claim	sed -n 1016,1031p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#030c34dac6	1025	claim	sed -n 1025,1040p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#b619c34744	1032	claim	sed -n 1032,1047p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#237520d358	1043	claim	sed -n 1043,1058p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#0804dfdf29	1047	claim	sed -n 1047,1062p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1e679aac58	1056	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#48d08d97b5	1070	claim	sed -n 1070,1085p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#4aebd102d8	1112	claim	sed -n 1112,1127p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#284467e908	1119	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#4c6804417b	1133	claim	sed -n 1133,1148p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#a6b2319d6a	1149	claim	sed -n 1149,1164p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 43 words (C5)	true	-
+tools/audit/seat/bus.sh#346591ede2	1167	claim	sed -n 1167,1182p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#bdd14ef98a	1175	claim	sed -n 1175,1190p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d9973b8860	1185	claim	sed -n 1185,1200p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#65e7f60ae8	1190	claim	sed -n 1190,1205p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7dbafaf5b4	1195	claim	git grep -wqF update	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#bc616e0e5b	1207	claim	git grep -wqF main	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#78c308a873	1212	claim	sed -n 1212,1227p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#89ce2d7321	1227	claim	sed -n 1227,1242p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#90c3770668	1235	claim	sed -n 1235,1250p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#bff298959b	1269	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#837ca1c62b	1272	claim	git grep -wqF pipefail	1/1 names resolve; sentence(s) of 44 words (C5)	true	-
+tools/audit/seat/bus.sh#8a9f7db7ab	1276	claim	sed -n 1276,1291p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#ab51ba49db	1283	claim	bash out/harnesses/c6/bus_row.sh wt	dispatch() reads no ROW_DIR: RESULT bus_stale_row_claims=2; sentence(s) of 64 words (C5)	stale	dispatch dispatches a head without a delivery row (card C5); the rows h1 carries are fixture only
+tools/audit/seat/bus.sh#7802f6045f	1306	claim	sed -n 1306,1321p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e07344d77c	1311	claim	sed -n 1311,1326p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#dd1d2f284d	1319	claim	sed -n 1319,1334p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#45787eda4c	1328	claim	sed -n 1328,1343p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#0b997605dd	1333	claim	sed -n 1333,1348p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#cb8dcce005	1347	claim	sed -n 1347,1362p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e44064a8a5	1356	claim	sed -n 1356,1371p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#af07a9ecd5	1364	claim	sed -n 1364,1379p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#c3b0068bc5	1370	claim	sed -n 1370,1385p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#810e9f3adb	1381	claim	sed -n 1381,1396p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#767099b1bc	1395	claim	sed -n 1395,1410p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#518c137f55	1423	claim	sed -n 1423,1438p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7b5b2c8ed6	1439	claim	sed -n 1439,1454p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#5dca483e0c	1449	claim	sed -n 1449,1464p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#87421f9a67	1471	claim	sed -n 1471,1486p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#79c6a60eb1	1480	claim	sed -n 1480,1495p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#67e6cf5ede	1485	claim	awk dispatch() body | grep -c ROW_DIR	0	true	-
+tools/audit/seat/bus.sh#3a78ebdf1b	1490	claim	git grep -wqF h2c	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#97c68dcd58	1507	claim	sed -n 1507,1522p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7490d32ac0	1533	claim	sed -n 1533,1548p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#600f58eee0	1557	claim	sed -n 1557,1572p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d4a0adbba3	1567	claim	sed -n 1567,1582p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#fc218e6711	1583	claim	sed -n 1583,1598p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7b7acb3f68	1610	claim	sed -n 1610,1625p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#ef18143b53	1628	claim	sed -n 1628,1643p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#aed74b24a1	1640	claim	sed -n 1640,1655p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#82e605aef7	1643	claim	sed -n 1643,1658p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d62994dd21	1673	claim	git grep -wqF add	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#b22e4c0a58	1682	claim	git grep -wqF held	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#c03b1141da	1714	claim	sed -n 1714,1729p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6e049a941a	1720	claim	sed -n 1720,1735p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#ed041b953b	1729	claim	sed -n 1729,1744p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#667b350d78	1741	claim	sed -n 1741,1756p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#8c498e86bc	1760	claim	sed -n 1760,1775p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#b73991ee5c	1768	claim	sed -n 1768,1783p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d6018482d7	1783	claim	sed -n 1783,1798p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#0064c536d6	1796	claim	sed -n 1796,1811p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#af7dcb4bf0	1798	claim	sed -n 1798,1813p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#be460c010a	1812	claim	sed -n 1812,1827p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 43 words (C5)	true	-
+tools/audit/seat/bus.sh#eea6b3b129	1858	claim	sed -n 1858,1873p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d332606061	1867	claim	git grep -wqF acconf acown acpin	3/3 names resolve; sentence(s) of 44 words (C5)	true	-
+tools/audit/seat/bus.sh#1cf0a5c24e	1926	claim	git grep -wqF timeout	1/1 names resolve	true	-
+tools/audit/seat/bus.sh#26f36ef148	1934	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#08af5be6de	1966	claim	sed -n 1966,1981p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 41 words (C5)	true	-
+tools/audit/seat/bus.sh#759018d832	1980	claim	sed -n 1980,1995p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 54 words (C5)	true	-
+tools/audit/seat/bus.sh#3bcf96a104	1988	claim	sed -n 1988,2003p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6246f74d6e	2005	claim	sed -n 2005,2020p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#2b49bc90d3	2018	claim	git grep -wqF confirm	1/1 names resolve; sentence(s) of 60,42 words (C5)	true	-
+tools/audit/seat/bus.sh#60c7a145c0	2043	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#b547f9f62c	2048	claim	sed -n 2048,2063p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#f6cba51da1	2053	claim	sed -n 2053,2068p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#9994f05b7d	2059	claim	sed -n 2059,2074p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#0cbbebe376	2068	claim	sed -n 2068,2083p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#0d0081f1ab	2074	claim	sed -n 2074,2089p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1530eb26a1	2086	claim	sed -n 2086,2101p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#2a0ecc6bff	2090	claim	sed -n 2090,2105p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#89e3429fe7	2096	claim	sed -n 2096,2111p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#bd411f9d84	2105	claim	sed -n 2105,2120p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#83eac0adb7	2118	claim	sed -n 2118,2133p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1df87dbbd7	2126	claim	sed -n 2126,2141p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#812b909a89	2139	claim	sed -n 2139,2154p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#919ca98efc	2148	claim	sed -n 2148,2163p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#2e987af826	2157	claim	sed -n 2157,2172p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d49230db26	2163	claim	sed -n 2163,2178p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#36f3481cb3	2174	claim	sed -n 2174,2189p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#9518ab44e3	2184	claim	sed -n 2184,2199p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#676e26189d	2191	claim	sed -n 2191,2206p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#f44337a766	2202	claim	sed -n 2202,2217p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#bbd341f006	2211	claim	sed -n 2211,2226p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e51626a21c	2215	claim	sed -n 2215,2230p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#bb28f15d08	2222	claim	sed -n 2222,2237p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#63d5a4a37b	2228	claim	sed -n 2228,2243p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#827f262cfe	2240	claim	sed -n 2240,2255p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#ba20c0f295	2247	claim	sed -n 2247,2262p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#bc574fe009	2249	claim	sed -n 2249,2264p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#a40844973c	2272	claim	sed -n 2272,2287p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7a7f802b83	2276	claim	sed -n 2276,2291p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d697c16f6c	2289	claim	sed -n 2289,2304p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#9ef994701a	2294	claim	sed -n 2294,2309p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 42 words (C5)	true	-
+tools/audit/seat/bus.sh#01d7953fa1	2307	claim	sed -n 2307,2322p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#2c7275df6d	2314	claim	sed -n 2314,2329p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#4f6c1eddd7	2328	claim	sed -n 2328,2343p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6539718388	2350	claim	sed -n 2350,2365p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1005d771fd	2356	claim	sed -n 2356,2371p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#51d4da3a72	2377	claim	sed -n 2377,2392p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#688b542013	2385	claim	sed -n 2385,2400p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7fc4f4c6a0	2407	claim	sed -n 2407,2422p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#8c0ade77b0	2417	claim	sed -n 2417,2432p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#11322356f7	2424	claim	sed -n 2424,2439p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#5c969361e7	2430	claim	sed -n 2430,2445p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#ed554e5b41	2454	claim	sed -n 2454,2469p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#cd2112284c	2475	claim	sed -n 2475,2490p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7606deeaeb	2495	claim	sed -n 2495,2510p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e79ccd2c17	2529	claim	sed -n 2529,2544p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#ed50c8fe6f	2563	claim	sed -n 2563,2578p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#b478b70642	2587	claim	sed -n 2587,2602p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#8682de7152	2590	claim	sed -n 2590,2605p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#7d226f15af	2609	claim	sed -n 2609,2624p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#1aefcc3ad3	2623	claim	sed -n 2623,2638p tools/audit/seat/bus.sh	statement consistent with the code below it; sentence(s) of 50 words (C5)	true	-
+tools/audit/seat/bus.sh#6a44dcef18	2640	claim	sed -n 2640,2655p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#f82219117d	2650	claim	sed -n 2650,2665p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d3f7b9722d	2664	claim	sed -n 2664,2679p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#b7c0ed9ba8	2667	claim	sed -n 2667,2682p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6edf9247bc	2673	claim	sed -n 2673,2688p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#a19f34e42b	2675	claim	sed -n 2675,2690p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#32f323bd50	2713	claim	sed -n 2713,2728p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#df681441ec	2719	claim	sed -n 2719,2734p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#608152272a	2720	no-claim	-	-	-	-
+tools/audit/seat/bus.sh#8e0bdef63f	2739	claim	sed -n 2739,2754p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#d6d3b785f6	2747	claim	sed -n 2747,2762p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#9a2f6a25ce	2757	claim	sed -n 2757,2772p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#144b07bb3e	2760	claim	sed -n 2760,2775p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#6e5445f9f9	2769	claim	sed -n 2769,2784p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/bus.sh#e4f9b24af7	2776	claim	sed -n 2776,2791p tools/audit/seat/bus.sh	statement consistent with the code below it	true	-
+tools/audit/seat/carry_fold.py#e05774ac97	2	claim	git grep -wqF REFUSED	1/1 names resolve; sentence(s) of 53,41,48 words (C5)	true	-
+tools/audit/seat/carry_fold.py#d54327bb0b	49	claim	git grep -wqF write	1/1 names resolve	true	-
+tools/audit/seat/carry_fold.py#e7cbdec2b1	61	claim	git grep -wqF Dests load	2/2 names resolve	true	-
+tools/audit/seat/carry_fold.py#6f97d9eb8a	37	no-claim	-	-	-	-
+tools/audit/seat/carry_fold.py#1440962bc6	40	claim	grep LEASE_WAIT_S carry_fold.py; timeout_s roster-drain	960 = 900 + 60; sentence(s) of 43 words (C5)	true	-
+tools/audit/seat/carry_fold.py#dd0af7ae0c	74	no-claim	-	-	-	-
+tools/audit/seat/carry_fold.py#dd1afdb175	86	claim	sed -n 86,101p tools/audit/seat/carry_fold.py	statement consistent with the code below it	true	-
+tools/audit/seat/carry_fold.py#150bd21c2c	110	claim	sed -n 110,125p tools/audit/seat/carry_fold.py	statement consistent with the code below it	true	-
+tools/audit/seat/carry_fold.py#3e45e2e307	152	claim	sed -n 152,167p tools/audit/seat/carry_fold.py	statement consistent with the code below it	true	-
+tools/audit/seat/carry_fold.py#39448d6e36	180	claim	sed -n 180,195p tools/audit/seat/carry_fold.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#09c1d72a22	2	claim	sed -n 83,95p,192p churn_guard.py	score 30/10/3/2; windows 72h/24h; NO_DRIVER; sentence(s) of 51,52,86,97,75,45 words (C5)	true	-
+tools/audit/seat/churn_guard.py#c88da6c613	103	claim	git grep -wqF wait_s	1/1 names resolve	true	-
+tools/audit/seat/churn_guard.py#9a649dec95	110	claim	sed -n 110,125p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#787221b15e	127	claim	sed -n 127,142p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#f9dcc34c32	133	claim	sed -n 133,148p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#6df2fe4632	139	claim	sed -n 139,154p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#c894e30fd8	147	claim	git grep -wqF now	1/1 names resolve	true	-
+tools/audit/seat/churn_guard.py#e47a3bef8b	170	claim	git grep -wqF now	1/1 names resolve	true	-
+tools/audit/seat/churn_guard.py#d248fe75ec	206	claim	sed -n 206,221p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#13ad757512	211	claim	sed -n 211,226p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#b061056534	253	claim	sed -n 253,268p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#ddbc6b01e0	259	claim	git grep -wqF act	1/1 names resolve	true	-
+tools/audit/seat/churn_guard.py#ea092e818e	298	claim	git grep -wqF what	1/1 names resolve	true	-
+tools/audit/seat/churn_guard.py#30880275c0	316	claim	git grep -wqF what	1/1 names resolve	true	-
+tools/audit/seat/churn_guard.py#a36a432f6c	324	claim	sed -n 324,339p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#8b2a672b55	334	claim	sed -n 334,349p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#1668bff884	389	claim	sed -n 389,404p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#5eb0d0f229	401	claim	sed -n 401,416p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#efc3fcf89f	453	claim	sed -n 453,468p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#0867378349	463	claim	sed -n 463,478p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#a60cf482b9	80	no-claim	-	-	-	-
+tools/audit/seat/churn_guard.py#263741ea23	86	claim	sed -n 86,101p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#052eb124b3	89	claim	sed -n 89,104p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#a63351f097	93	claim	git grep -wqF merge	1/1 names resolve	true	-
+tools/audit/seat/churn_guard.py#b5d9bccaf4	125	no-claim	-	-	-	-
+tools/audit/seat/churn_guard.py#81dcfb9e9e	150	claim	sed -n 150,165p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#d5eaa04b97	152	claim	sed -n 152,167p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#baa66de0d0	237	claim	sed -n 237,252p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#6734d6f940	243	no-claim	-	-	-	-
+tools/audit/seat/churn_guard.py#d8c444e584	273	claim	sed -n 273,288p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#6fbd7e8adf	292	no-claim	-	-	-	-
+tools/audit/seat/churn_guard.py#c097530a36	409	claim	sed -n 409,424p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard.py#79b6aafd23	417	no-claim	-	-	-	-
+tools/audit/seat/churn_guard.py#3c398b03af	427	claim	sed -n 427,442p tools/audit/seat/churn_guard.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#f583808317	1	claim	grep -n gantt-and-verdict-audit .github/workflows/governance.yml	step id at :1652 runs churn_guard.py --self-test; sentence(s) of 51 words (C5)	true	-
+tools/audit/seat/churn_guard_selftest.py#a2ac88cab3	299	claim	sed -n 299,314p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#a1578a02d1	384	claim	sed -n 384,399p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#c3980d1e06	469	claim	sed -n 469,484p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#1125e4ad45	528	claim	sed -n 528,543p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#83545e4508	566	claim	sed -n 566,581p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#f87a75c103	388	claim	git grep -wqF per_page total	2/2 names resolve	true	-
+tools/audit/seat/churn_guard_selftest.py#0675fcb1c5	69	no-claim	-	-	-	-
+tools/audit/seat/churn_guard_selftest.py#1009d162ef	120	no-claim	-	-	-	-
+tools/audit/seat/churn_guard_selftest.py#7c6bc8255d	142	no-claim	-	-	-	-
+tools/audit/seat/churn_guard_selftest.py#86427bfea0	161	no-claim	-	-	-	-
+tools/audit/seat/churn_guard_selftest.py#415d18a52d	201	no-claim	-	-	-	-
+tools/audit/seat/churn_guard_selftest.py#e7820c5853	204	claim	sed -n 204,219p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#8d370e493e	225	claim	sed -n 225,240p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#5217856cd6	274	claim	sed -n 274,289p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#01ade64bf6	302	claim	sed -n 302,317p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#55e20e426b	363	claim	sed -n 363,378p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#0403da8882	440	claim	sed -n 440,455p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#1b1e016a48	480	claim	sed -n 480,495p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#248f7e56f1	594	claim	git grep -wqF merge	1/1 names resolve	true	-
+tools/audit/seat/churn_guard_selftest.py#0cc2a1bb43	626	claim	sed -n 626,641p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#4b9dbb63cc	805	claim	sed -n 805,820p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#67a3e6244f	811	claim	sed -n 811,826p tools/audit/seat/churn_guard_selftest.py	statement consistent with the code below it	true	-
+tools/audit/seat/churn_guard_selftest.py#1bd002394c	816	claim	git grep -wqF __main__	1/1 names resolve	true	-
+tools/audit/seat/ci-watch.sh#a6a81f5ce0	2	claim	sed -n 2,17p tools/audit/seat/ci-watch.sh	statement consistent with the code below it; historical figure not re-derived; sentence(s) of 42,86 words (C5)	unverifiable	-
+tools/audit/seat/ci-watch.sh#aa7eec9ed6	28	claim	grep -n POLL_S ci-watch.sh	POLL_S=240	true	-
+tools/audit/seat/ci-watch.sh#fe3fa3ab1d	32	claim	git grep -wqF busy classify	2/2 names resolve	true	-
+tools/audit/seat/ci-watch.sh#c4f0310c50	34	claim	sed -n 34,49p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#9a8d4c9f07	35	claim	git grep -wqF gate	1/1 names resolve	true	-
+tools/audit/seat/ci-watch.sh#660701d96e	44	no-claim	-	-	-	-
+tools/audit/seat/ci-watch.sh#f47496b892	47	no-claim	-	-	-	-
+tools/audit/seat/ci-watch.sh#b665663151	55	claim	sed -n 55,70p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#9723a2d1ae	72	claim	sed -n 72,87p tools/audit/seat/ci-watch.sh	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/seat/ci-watch.sh#d181db6f45	107	claim	sed -n 107,122p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#4ac9a6e16e	118	claim	sed -n 118,133p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#925cbc38c4	123	claim	sed -n 123,138p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#7b5309b3df	138	claim	sed -n 138,153p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#99ad597fb6	150	claim	sed -n 150,165p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#f2cb234042	160	claim	sed -n 160,175p tools/audit/seat/ci-watch.sh	statement consistent with the code below it; sentence(s) of 42 words (C5)	true	-
+tools/audit/seat/ci-watch.sh#13e06e4a13	173	claim	sed -n 173,188p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#515c4fde64	178	claim	sed -n 178,193p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#41dfe8b7dc	189	claim	sed -n 189,204p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#6e1cc463f2	198	claim	git grep -wqF gate	1/1 names resolve	true	-
+tools/audit/seat/ci-watch.sh#a13d666b72	201	claim	sed -n 201,216p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#0e709044a2	241	claim	git grep -wqF busy classify	2/2 names resolve	true	-
+tools/audit/seat/ci-watch.sh#526a7994f9	270	claim	sed -n 270,285p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#4bf515b31e	274	claim	git grep -wqF sleep	1/1 names resolve	true	-
+tools/audit/seat/ci-watch.sh#8804ebcc5f	296	no-claim	-	-	-	-
+tools/audit/seat/ci-watch.sh#dbf50089eb	301	claim	sed -n 301,316p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#ebe0ab12e5	319	claim	sed -n 319,334p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#45c85dec49	328	claim	git grep -wqF gate	1/1 names resolve	true	-
+tools/audit/seat/ci-watch.sh#b962a273dd	335	claim	sed -n 335,350p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci-watch.sh#98ce33e1c5	342	claim	sed -n 342,357p tools/audit/seat/ci-watch.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci_critpath.py#5049a743a0	2	claim	grep -n 'max-reads\|PAGE =' ci_critpath.py	default 200; PAGE = 100; sentence(s) of 42,43,57,52,52 words (C5)	true	-
+tools/audit/seat/ci_critpath.py#7df8148c90	70	claim	git grep -wqF cache max_reads	2/2 names resolve	true	-
+tools/audit/seat/ci_critpath.py#9059a6278a	139	claim	sed -n 139,154p tools/audit/seat/ci_critpath.py	statement consistent with the code below it; sentence(s) of 44 words (C5)	true	-
+tools/audit/seat/ci_critpath.py#dd7430f9cf	179	claim	sed -n 179,194p tools/audit/seat/ci_critpath.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_critpath.py#0c56c953a2	203	claim	sed -n 203,218p tools/audit/seat/ci_critpath.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_critpath.py#a2f432cb82	377	claim	sed -n 377,392p tools/audit/seat/ci_critpath.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_critpath.py#67fe6049c6	398	claim	sed -n 398,413p tools/audit/seat/ci_critpath.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_critpath.py#87be0c6ebf	414	claim	sed -n 414,429p tools/audit/seat/ci_critpath.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#ac7e6dcc41	2	claim	cat dev/audit/config/ci_priority.json	pause_queued_min, pause_gap_min, never_pause, priority_cancel present; sentence(s) of 44,49,62 words (C5)	true	-
+tools/audit/seat/ci_pause.py#558ddbf900	59	claim	git grep -wqF queued started_at	2/2 names resolve	true	-
+tools/audit/seat/ci_pause.py#e712e14492	67	claim	git grep -wqF train	1/1 names resolve	true	-
+tools/audit/seat/ci_pause.py#76c25068b3	113	claim	git grep -wqF wait_ci	1/1 names resolve	true	-
+tools/audit/seat/ci_pause.py#db3640c22e	147	claim	sed -n 147,162p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#0e7df4a7f1	155	claim	sed -n 155,170p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#2ad5893a0d	171	claim	sed -n 171,186p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#e9e02d3e71	181	claim	sed -n 181,196p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#7bf605afd3	204	claim	sed -n 204,219p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#c14d4c6a09	231	claim	sed -n 231,246p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#767aeae4ff	44	no-claim	-	-	-	-
+tools/audit/seat/ci_pause.py#6e695a93d4	72	claim	sed -n 72,87p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#ba4d274e98	75	claim	sed -n 75,90p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#2b462afb00	80	no-claim	-	-	-	-
+tools/audit/seat/ci_pause.py#0104ddb9d3	111	no-claim	-	-	-	-
+tools/audit/seat/ci_pause.py#2f93907518	165	no-claim	-	-	-	-
+tools/audit/seat/ci_pause.py#4d5a1c1f35	220	claim	sed -n 220,235p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#b38e78f428	229	no-claim	-	-	-	-
+tools/audit/seat/ci_pause.py#0470f0ed72	238	claim	sed -n 238,253p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_pause.py#d23e6647e6	275	no-claim	-	-	-	-
+tools/audit/seat/ci_pause.py#650ab03f52	378	claim	sed -n 378,393p tools/audit/seat/ci_pause.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_predict_replay.sh#d14ad1e379	2	claim	git grep -wqF closures mutation	2/2 names resolve; sentence(s) of 58 words (C5)	true	-
+tools/audit/seat/ci_predict_replay.sh#43047da1f4	23	claim	sed -n 23,38p tools/audit/seat/ci_predict_replay.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci_predict_replay.sh#b7c0e4af77	26	claim	sed -n 26,41p tools/audit/seat/ci_predict_replay.sh	statement consistent with the code below it	true	-
+tools/audit/seat/ci_priority.py#d27c3b162e	2	claim	ci_priority.json order; grep -l ci_priority readers	4 tiers; ci_pause, cancel_superseded, orchestrator_tick; sentence(s) of 68,49,46 words (C5)	true	-
+tools/audit/seat/ci_priority.py#0d3cd1fd87	53	claim	sed -n 53,68p tools/audit/seat/ci_priority.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_priority.py#4afe1502ad	57	claim	sed -n 57,72p tools/audit/seat/ci_priority.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_priority.py#2d7b159397	106	claim	git grep -wqF crit group norm_group touches_production	4/4 names resolve; sentence(s) of 46 words (C5)	true	-
+tools/audit/seat/ci_priority.py#a2702f8c93	128	claim	sed -n 128,143p tools/audit/seat/ci_priority.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_priority.py#4ae9822b4d	144	claim	git grep -wqF never_cancel	1/1 names resolve	true	-
+tools/audit/seat/ci_priority.py#036cdf6387	149	claim	git grep -wqF never_pause	1/1 names resolve	true	-
+tools/audit/seat/ci_priority.py#84be760874	224	claim	sed -n 224,239p tools/audit/seat/ci_priority.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_priority.py#8642de56c9	231	claim	sed -n 231,246p tools/audit/seat/ci_priority.py	statement consistent with the code below it; historical figure not re-derived	unverifiable	-
+tools/audit/seat/ci_priority.py#9f842d1935	39	no-claim	-	-	-	-
+tools/audit/seat/ci_priority.py#257ba3ecdf	43	claim	sed -n 43,58p tools/audit/seat/ci_priority.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_priority.py#5d0dcbf2d3	133	claim	sed -n 133,148p tools/audit/seat/ci_priority.py	statement consistent with the code below it	true	-
+tools/audit/seat/ci_priority.py#d23e6647e6	168	no-claim	-	-	-	-
+tools/audit/seat/ci_priority.py#e5fbdde630	268	claim	grep -n 'range(3)' ci_priority.py	for k in range(3)	true	-
+tools/audit/seat/ci_priority.py#de739b58ee	279	claim	sed -n 279,294p tools/audit/seat/ci_priority.py	statement consistent with the code below it	true	-

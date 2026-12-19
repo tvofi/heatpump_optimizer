@@ -1,0 +1,737 @@
+tests/card_browser.mjs#0d2936d0d5	1	comment	// The real-browser layout lane (issue #96). // // card.mjs proves the card builds the right DOM against a hand-written // stub whose getBoundingClientRect is a constant 900x400 -- so it cannot // see
+tests/card_browser.mjs#b091a8b609	44	comment	// createRequire, not a static import. The lane must resolve playwright // from wherever the CI job or developer put it (a bare `import` would // demand node_modules inside the repository, which this 
+tests/card_browser.mjs#0551ab571c	59	comment	// Same plan-payload resolution as tests/card.mjs: argv, HPO_PLANDATA, // then the per-checkout default plan_view.py writes.
+tests/card_browser.mjs#9f57191980	85	comment	// ---- P9 class barrier ------------------------------------------------------ // P9 class barrier (prototype): the rendered-property rules over a state grid. // // Every earlier P9 witness in tests/
+tests/card_browser.mjs#e6ea2e74db	121	comment	// Two sensors sharing a friendly name: the picker must tell them apart.
+tests/card_browser.mjs#ac1757f4d0	148	comment	// A graded heat pump carries `cop_shortfall` and no evidence (an ungraded // one carries evidence and no driver), so the pump's two renderings need // two states: this is the graded one, beside `stat
+tests/card_browser.mjs#e3ff491e32	158	comment	// The "typical" lines: a graded pump and a graded Driving row whose drivers // all round to nothing read `driver_typical_machine` / `_operation`, and // an ungraded pump with no band yet reads `evide
+tests/card_browser.mjs#25691fafea	192	comment	// The boost row (R11-OWNER-BOOST-DURATION): each switch "off" or "on" (an // hour into four), the hot-water block and the global boost mode optional.
+tests/card_browser.mjs#ba6f3a5a56	222	comment	// R9-UI-3's status pill: one cell per state the default cells do not // reach (the fixture's plan is heating, and override_active is the manual // pill), so every tone's colour rule is rendered and m
+tests/card_browser.mjs#37c83647ab	246	comment	// `ws: true` gives the cell Home Assistant's entity registry, answering this // card's plan sensor with a config entry; a cell without it has no registry, // so a boost tap reads as one the card cann
+tests/card_browser.mjs#716cc5374b	272	comment	// The chips render only in the expanded dialog (R10-CARD-COLLAPSE).
+tests/card_browser.mjs#5437564ff6	274	comment	// The headline's two folds OPEN, so the rules colouring their bodies are // measured (R10-CARD-COLLAPSE); folded, every other cell shows the headers.
+tests/card_browser.mjs#23c97e720a	283	comment	// R11-SEAM-card moved three status notes from inline style to rules, so // the colour reach measures them. They are the space-blocked banner, the // history line (a recorder that answers nothing for 
+tests/card_browser.mjs#72dc4ac955	291	comment	// The boost row: its pills with the block and boost-mode lines, a tapped // pill's busy fill, a tap the card cannot scope to its entry (refused on // the row), and two countdowns with their bars and 
+tests/card_browser.mjs#6ad90c1fd3	325	comment	// The folded block OPEN: the unset rows it stands for, drawn in the // muted voice the rule that sets their colour has to be measured on // (R10-UX-SETUP).
+tests/card_browser.mjs#fd2d14b4b3	334	comment	/** The structured items behind the fixture's five narrative lines (R9-UX-8), * as narrative.build orders them: by spend, then the idle hours. */
+tests/card_browser.mjs#229b8cc387	344	comment	/** The fixture behind the page screenshots: the plan, the headline and * indoor sensors, the setup topology, an advisor ranking and two months of * savings, so no page renders its empty state. */
+tests/card_browser.mjs#b9e503955d	355	comment	// The advisor inbox (R9-UX-2): the three default-on advisors, with the // money the page ranks by. The values are examples, as the page's own // copy says "≈".
+tests/card_browser.mjs#58f2490179	380	comment	// R9-UX-1: every line the headline shows. These are narrative.render's // English lines for plan_view.py's plan (narrative.build over the two // published forecasts, 15-minute steps, SEK), so the pag
+tests/card_browser.mjs#d7e5a54156	397	comment	/** The own-text contrast unit, run IN the page (serialized by * `contrastKitScript`): every element that owns a visible text node in * `scope`, its computed colour composited over and measured agains
+tests/card_browser.mjs#4a23c2df38	441	comment	/** R9-UI-3 review, widened by R10-HOTFIX-CARD-HEALTH-TEXT: the card's text in * all four theme/darkMode pairings. The two mismatched ones are what Home * Assistant produces but no P9 grid cell render
+tests/card_browser.mjs#2c4268c5e7	467	comment	// The Health page reads the fixture with a stale input and the model rows, // so its every row kind is drawn; every other page reads pageStates.
+tests/card_browser.mjs#9760b41229	480	comment	// Mount a fresh card on `view` ("tile", or a dialog page id) and measure // it. Returns the text sweep, the page ids the dialog's tabs offer, and // on the tile the chart's series against their panel
+tests/card_browser.mjs#e7934ba9c8	484	comment	// A standards-mode document, as Home Assistant's is: about:blank is in // quirks mode, where a table does not inherit `color`, so the Savings // table would read black on the dark arm for a reason no
+tests/card_browser.mjs#61f8f9adba	512	comment	// R9-UI-4: the chart's series and its in-panel text against the // panel they are drawn on, whose fill comes from the same darkMode // switch as their colours. Series as C4 reads them: the stroke whe
+tests/card_browser.mjs#be1156c6ff	547	comment	// The pages are the ones the dialog offers, read off its own tabs.
+tests/card_browser.mjs#dd9e0d08fc	553	comment	// The sweep's own controls: it reached every page with text on it, // and the rows of the 906fee95e defect are among what it measured. // A sweep that found the Health or Advisor rows absent would pa
+tests/card_browser.mjs#0ccbbc0bbd	569	comment	/** R10-CARD-COLLAPSE: the headline's two folds and the dialog-only legend, * in a real browser, light and dark. Collapsed by default with no body, no * chip and no dashed-line note on the card. Enter
+tests/card_browser.mjs#60c52296df	606	comment	// The first opaque background behind the header, crossing out of the // shadow root to its host: a transparent ha-card shows what is under it.
+tests/card_browser.mjs#40a359973f	671	comment	/** R10-HOTFIX-CARD-HEALTH-TEXT, carry 0: HA's default theme in auto mode, * switched live with the Health dialog open, in both directions. The page * models HA's themes mixin in its order. On the OS 
+tests/card_browser.mjs#bf5b28dc19	758	comment	/** R10-HOTFIX-CARD-HEALTH-TEXT: a content blocker's generic element-hiding * rules, applied inside the card's shadow root, must leave every label a * layout box. The owner's v7.1.11 Health page drew 
+tests/card_browser.mjs#28c9aa5d84	771	comment	// R11-OWNER-CARD-STARTUP-LOADING (N4): the card re-renders when only // hass.config.state changes. Home Assistant's own event is not simulated.
+tests/card_browser.mjs#9d32421a6b	859	comment	/** R9-UX-8: the narrative panel at a phone width and a desktop width. * * The defect was a free-flowing italic sentence whose money tail wrapped * ("SEK)" alone on a line). Measured here as the prope
+tests/card_browser.mjs#cf2958ab4f	899	comment	// The list is a fold, collapsed by default (R10-CARD-COLLAPSE): open // it through its own header, as a user would.
+tests/card_browser.mjs#b21577bb8a	938	comment	/** The Health page's fixture (R9-UX-3): one stale input, a plan solved 12 * minutes ago, the savings and COP sensors still waiting, and no power meter. */
+tests/card_browser.mjs#5429eeaefd	957	comment	// R9-UX-7: "What the model has learned" -- heat loss learned, solar // still learning, a tank, a healthy COP watch and a gains profile.
+tests/card_browser.mjs#6251aa1504	971	comment	/** R10-UX-HEALTH items 2 and 3, measured at a phone's width and a desktop's, * in both themes. The input rows span the page in a grid, and the Health * page's first row is not drawn under the dialog'
+tests/card_browser.mjs#fc6d9250bf	1019	comment	// Press the Plan tab, scroll its body, and press Health again: the // route a user takes, through the tabs' own handler.
+tests/card_browser.mjs#ce66dd2fcb	1053	comment	// "plan-why" is the Plan page with the pointer on the dearest idle // space-heating step, so the "likely because" hover (R9-UX-1) is // documented from the code rather than from a hand capture.
+tests/card_browser.mjs#dacf4dd18d	1057	comment	// The dialog is sized to the viewport and scrolls inside; at 860 px the // Health page clipped its first-plan checklist after one item // (R10-USER-DOCS-VERIFY), so that page is taken tall enough to 
+tests/card_browser.mjs#a33a8f10fc	1079	comment	// Opening a page focuses its tab; a picture of the page should not // show a focus ring on a tab the reader did not press.
+tests/card_browser.mjs#41afb3326e	1096	comment	// R9-UX-1: the idle explanation is there, and the box stays inside // the chart it describes, measured on real layout.
+tests/card_browser.mjs#5a0dfaa311	1135	comment	// P40: the committed pictures are of the card this tree ships. Each one's // size and the shape of the page it shows are recorded beside it; the // pixels are not compared, because Chromium's raster 
+tests/card_browser.mjs#2ddcf66622	1155	comment	/** The visible element tree of the page a figure shows, as a digest: tag and * sorted classes in document order, not descending into an svg, whose path * count follows the plan rather than the page's
+tests/card_browser.mjs#afd7c62c60	1176	comment	/** Stale or missing figures: `taken` (this run) against `recorded` (the * committed manifest), both name -> {width, height, structure}. */
+tests/card_browser.mjs#56add97f2e	1193	comment	// ---- the in-page instrument (serialised into the page) ---------------------
+tests/card_browser.mjs#70a30068da	1259	comment	// Ink a clipping box hides and cannot scroll to: the run's own element // first, since a run clipped by its own box is clipped all the same.
+tests/card_browser.mjs#0c3b2986fd	1281	comment	/* fall through */
+tests/card_browser.mjs#8142d51017	1341	comment	// Candidate collisions: two text runs whose boxes intersect. Boxes are // line boxes; whether the GLYPHS touch is decided on pixels by the host.
+tests/card_browser.mjs#1d33e92adc	1360	comment	// WCAG 2.5.8's spacing exception: a 24 px circle on the centre clears every other target.
+tests/card_browser.mjs#969ca36a20	1364	comment	// A slot the card could not grow because its neighbours abut it on both // sides is the lane's accepted "boxed in" case (card_browser.mjs), not a defect.
+tests/card_browser.mjs#ff49e75ccb	1370	comment	// Every pop-up sits inside the viewport and inside the chart it belongs to.
+tests/card_browser.mjs#8e381a89ef	1374	comment	// R9-UX-1: a tooltip also stays within its chart's height, which the // idle explanation's extra lines made reachable.
+tests/card_browser.mjs#e0de0a19d5	1381	comment	// A listbox option shows only the prefix that fits; two options whose shown text is equal are one option to a reader.
+tests/card_browser.mjs#aa336dccb2	1402	comment	// REACH: every card rule that sets a colour, with its selector reduced to // what querySelectorAll can test, and whether a visible element matches it now.
+tests/card_browser.mjs#49bed07a5f	1428	comment	// ROWS (D4-s3-02): the headline numbers of one visual row of `.tiles` or // `.hl-stats` end their first line on one y however their labels wrap. // `uneven` counts the rows whose labels take differen
+tests/card_browser.mjs#b20537c6f7	1471	comment	// Pixel ink of one text run: everything else hidden, the run forced black on white. // A run's own ink only. An SVG text's glyphs can sit in its tspans, which // the hide-everything rule matches too,
+tests/card_browser.mjs#8fb0b8aaab	1484	comment	// A screenshot clips only what the viewport shows, so a pair below the // fold or past a sideways scroller's edge (the setup map and the savings // replay at phone width) is scrolled to before it is 
+tests/card_browser.mjs#7361c52b86	1513	comment	// ---- drivers -----------------------------------------------------------
+tests/card_browser.mjs#2573642d9e	1521	comment	// Returns the steps whose target was not found: a driver that silently // missed would measure a state the grid claims and never reached.
+tests/card_browser.mjs#13e5cb8074	1541	comment	// A recorder with nothing for the window: the pan into the past asks // it, and the empty answer draws the history status line.
+tests/card_browser.mjs#ee34160878	1601	comment	// The slot has no reading, so its row is inside its box's folded // block (R10-UX-SETUP): the block's own line opens it first, exactly // as a reader reaches it.
+tests/card_browser.mjs#ec60aa1389	1625	comment	// ---- the grid's scope ---------------------------------------------------------- // The grid costs about as long as the rest of this lane together. What it // renders is the card source and this la
+tests/card_browser.mjs#02acafd1db	1641	comment	//,
+tests/card_browser.mjs#738082e0fb	1666	comment	/** D4-s3-02: the numbers of one row of tiles or stats share a line however * their labels wrap. The P9 grid's cells (en and sv-SE) wrap no label * unevenly, so they cannot tell a subgrid row from a b
+tests/card_browser.mjs#80a21004fb	1737	comment	// ---- the host side -----------------------------------------------------------
+tests/card_browser.mjs#7d368e8392	1741	comment	// Contrast varies with theme, geometry with width and language: 7 cells per // state cover both axes (375 px light/dark in English; 3 widths x 2 // languages in light), where the full product is 12.
+tests/card_browser.mjs#86d9fc7d79	1747	comment	// The card picks its status colours from hass.themes.darkMode, a profile // setting the user flips independently of the OS scheme (D4-s1-01, carry // 1652). So each cell sets it in lockstep with its 
+tests/card_browser.mjs#ffec562823	1759	comment	// The clip walk's own witness (carry 7c609975): a run clipped by its own // box is clipped all the same, so the walk starts at the run's element. A // walk started at its parent reads the first run a
+tests/card_browser.mjs#4e216004ef	1781	comment	// Reduced motion: the card drops its transitions, so every cell measures // an end state -- a fade caught half-way would be a flake, not a finding.
+tests/card_browser.mjs#b4a0decdfe	1791	comment	// Each state starts from empty storage: one context serves the whole // cell, so a choice an earlier state persists (hidden_series's chips) // would otherwise hold for every later one (#2841).
+tests/card_browser.mjs#0db13a631d	1863	comment	// P9_DEBUG prints every failure with its cell, where the checks above // print the first few, de-duplicated across cells.
+tests/card_browser.mjs#612c030d79	1874	comment	// The setup page's diagram payload: what `describe_setup` publishes for a // two-zone, two-tank house with a throttling valve and a wood furnace -- // the same shape tests/card.mjs builds, so the edi
+tests/card_browser.mjs#2ae67ed235	1938	comment	// The card, on a dashboard-sized tile: the host gets the panel width // Home Assistant would give it and a sane font, so every measurement // below is of the card as a user sees it, not of a collapse
+tests/card_browser.mjs#2e39ebdcf6	1956	comment	// --- 1. The card really rendered, with real geometry -------------------- // The largest svg in the shadow root, not the first: the card also // draws small inline icons as svg, and an 18x18 icon wo
+tests/card_browser.mjs#d22ec0bd83	1976	comment	// --- 2. Legend chips: distinct, not stacked into one -------------------- // The shipped defect: three chips 0.33px apart on a 65k axis read as // one chip and hid three traces at once. Chips must b
+tests/card_browser.mjs#0806298fe9	2011	comment	// --- 3. The tooltip: contained on BOTH edges, text inside its box ------ // Hover across the whole chart width -- including the far left and far // right, where the two shipped causes lived: a clamp
+tests/card_browser.mjs#e926f8bda6	2055	comment	// --- #936 (D4-03): the zoom pair clears SC 2.5.8 under a fine pointer ---- // The shipped defect, measured by the audit in this same Chromium. The // HTML target floor lived only inside @media (poin
+tests/card_browser.mjs#dd8dd48bf8	2099	comment	// Leave the card as the later sections found it.
+tests/card_browser.mjs#63eb11fd0f	2102	comment	// --- 4. The setup editor: hit targets a pointer can actually hit ------- // The zoom-limited editing trap (v4.0.5): at real rendered sizes the // draggable hit rects must be big enough to click, and
+tests/card_browser.mjs#d75b29322f	2108	comment	// Open the dialog first, exactly as card.mjs does: the setup page // renders inside it, and setting _dialogPage alone leaves the dialog // closed and the svg absent.
+tests/card_browser.mjs#77d7329626	2139	comment	// --- D4-01: the compact chart's text at phone width ---------------------- // The shipped defect, measured by the audit on a 287 px tile: axis text // at 3.19 px glyph height -- outlines gone. The c
+tests/card_browser.mjs#72187e17f8	2190	comment	// --- D4-01 / D4-02 / D4-04 (#256, #257, #259) --------------------------- // The audit's finding was not that the floor was wrong but that it never // applied: the card rendered at 3.70 px on a 359 
+tests/card_browser.mjs#3279cc17f3	2204	comment	// <ha-card> is a Home Assistant element the card renders INSIDE its own // shadow root, where a page-level rule cannot reach it. Undefined, it is an // inline unknown element and its padding never sh
+tests/card_browser.mjs#0a301e3f4e	2235	comment	// What hui-card does: the element is configured and given its data // BEFORE it is placed, so its first paint has no width at all.
+tests/card_browser.mjs#dd6de2b134	2252	comment	// The on-screen size of the axis text: the font-size attribute is in // viewBox units, so only the svg's own rect turns it into pixels.
+tests/card_browser.mjs#bddbcaa334	2263	comment	// The axis and its annotations -- and, since #935 (R4-D4-01), the // lane strip's own labels. They used to be filtered out here because // they were drawn at 0.8x with no floor of their own, which pu
+tests/card_browser.mjs#1b230f3d25	2289	comment	// The ResizeObserver has to RE-RENDER, not just refresh a cached rect: // nothing else corrects the font, and the plan sensor that would is on a // 30-minute schedule by default.
+tests/card_browser.mjs#a4e21bd609	2315	comment	// The expanded dialog is not a wide chart just because it is a dialog: on // a phone it is 360 px across, and it had no floor at all.
+tests/card_browser.mjs#bbb8b7db99	2331	comment	// The editable slots are the ones still in the future, and the payload's // day is fixed while the wall clock is not. Against the real clock every // slot is already locked, no `.slot-hit` is drawn a
+tests/card_browser.mjs#2108ab403b	2352	comment	// D4-02: what a pointer or a Tab can land on, and how big it is. The // compact tile is a preview -- tapping it opens the dialog -- so it must // offer no lane or slot targets at all; the dialog's mu
+tests/card_browser.mjs#fe145feb14	2385	comment	// D4-02 (#262): HTML controls under a coarse pointer must also clear 24 px. // Isolated page so coarse media does not leak into later ink checks.
+tests/card_browser.mjs#93fd91c68f	2390	comment	// Headless Chromium is pointer:fine, and nothing here makes it coarse for // CSS. Playwright 1.49's emulateMedia has no `pointer`, and CDP // Emulation.setEmulatedMedia leaves BOTH matchMedia("(point
+tests/card_browser.mjs#b8f3ca9aff	2458	comment	// R5-D4-03 (#1320): the 44 px touch floor is owed to the HTML surface too, // not only to the SVG-drawn lane/slot rects _targetMinPx() sizes. Under a // coarse pointer the card's HTML target floor is
+tests/card_browser.mjs#0d38194f99	2473	comment	// --- R7 D4-01 / D4-02 (#1454, #1455) ------------------------------------ // The dialog painted content whose intrinsic width exceeded its own box and // then hid the overflow, so the ink could not 
+tests/card_browser.mjs#adef7dd96e	2495	comment	// The savings page only draws a table when the savings sensor publishes // months, and this lane's fixture has none: without these the savings arms // measure an empty page and pass for the wrong rea
+tests/card_browser.mjs#b035baa305	2523	comment	// The same font stack the other measurements here use: a table's // min-content width is font-dependent.
+tests/card_browser.mjs#aac6dff994	2538	comment	// The dialog is the surface under test: the compact card behind it is // not what a phone user is reading here.
+tests/card_browser.mjs#95903db8e4	2542	comment	// The reachable extra of a clipping ancestor: `hidden`/`clip` reaches // none of its overflow, `auto`/`scroll` reaches all of it -- which is // what the fix buys.
+tests/card_browser.mjs#ee117d8acf	2610	comment	// The control on the metric itself: a walk that found no text run would // report no unreachable text for the wrong reason, and the savings arms // only measure the defect if the table actually rende
+tests/card_browser.mjs#520b482819	2619	comment	// R10-HOTFIX-SAV-ESTIMATE: an old-basis month draws its two columns, a dash // for the saving and the percent, and the note; a house with wood configured // carries the disclaimer, painted, and a hou
+tests/card_browser.mjs#1707a9e1f0	2682	comment	// #258: axis unit labels must not ink-collide with their top tick once the // D4-01 font floor engages. Rasterize each text alone and pair units with // the top tick on the same axis (same x band); p
+tests/card_browser.mjs#051fba12d4	2806	comment	// A target that falls short of the floor has to be BOXED IN, not merely // clipped on one side. The first review of this fix found every residual // target sitting next to 84-258 px of empty lane. Th
+tests/card_browser.mjs#61964a1318	2826	comment	// A target's own runs (R11-REINTAKE-card-slot-floor: a boxed-in slot // shares one): `data-members`, else `data-index`, each run's ink found by // its start handle, which sits on the ink's left edge.
+tests/card_browser.mjs#f23a433919	2847	comment	// The invariant: a target may never cover another slot's ink.
+tests/card_browser.mjs#8dc2631796	2854	comment	// Room the target could occupy without covering anything, in px.
+tests/card_browser.mjs#392af8efcb	2874	comment	// D4-04: the empty state, which is what the dashboard card picker previews // before anything is configured. Its entity ids used to paint up to 47 px // outside the card and give the document 40 px o
+tests/card_browser.mjs#7625124a05	2900	comment	// What paints is the box clipped by every ancestor that clips its // overflow: the phone legend is one scrolling row, so a chip scrolled // past the edge is inside its scroller, not outside the card.
+tests/card_browser.mjs#20bea71e1a	2928	comment	// D4-05 / D4-06: text contrast in real Chromium against HA's default light // theme and again with every HA token stripped (card fallbacks only). // // ---- Carried forward from #558 C1, for whoever 
+tests/card_browser.mjs#20b4969331	2980	comment	// Same tokens tests/card.mjs C1 uses. A dark lane cannot be a second // constant: 4.5:1 on #ffffff and on #1c1c1c have no overlapping luminance.
+tests/card_browser.mjs#c2712835ea	3058	comment	// R10-UX-SETUP: the muted setup text is the folded block's own line // and the Configure chip's label, and both are painted on a CARD, // not on the dialog -- the card's own fill is what they have to
+tests/card_browser.mjs#3915e11f22	3108	comment	// C4: Chromium composites of the C1 hooks, light and dark. Gridlines are // perceptible only (1.3:1), never 3:1 — that would drown the series.
+tests/card_browser.mjs#d2eeda765c	3123	comment	// Home Assistant reports darkMode true with its dark theme, and the card // picks its series colours and panel surface from that flag (R9-UI-4); the // mismatched pairings are themeMismatch's.
+tests/card_browser.mjs#c0ab3da7ad	3171	comment	// What an in-chart object is drawn on: its panel's own fill (R9-UI-4), // where the chart has panels; else the card.
+tests/card_browser.mjs#aada22da70	3222	comment	// --- R8 D4-01 (#1522): keyboard reading order --------------------------- // The rules above each read a selector list, and a control no list names is // a control no rule measures. Tab reaches ever
+tests/card_browser.mjs#34eda2221b	3260	comment	// A time input takes one Tab per field: one control, one stop.
+tests/card_browser.mjs#668a8c71fc	3299	comment	// The positive control: a hand-built row whose DOM order runs against its // painted order, and its null twin -- the rule must fire on the first and // only the first, or it is measuring something ot
+tests/card_browser.mjs#43fca7e802	3317	comment	// Every view the card draws: the tile (and its score breakdown), and each // dialog page. The plan page is drawn twice, the second with every optional // control the what-if panel and the zoom row ca
+tests/card_browser.mjs#b3e054aae3	3336	comment	// The headline stats, whose score pill is a control and opens a // breakdown panel.
+tests/card_browser.mjs#484ae9351f	3345	comment	// Every optional what-if control drawn at once: DHW windows (a // select, two times and a remove each) and the override's // back-to-automatic button.
+tests/card_browser.mjs#007ea81b6c	3376	comment	// The setup picker, opened from the keyboard as a user would: focus // a diagram row, press Enter. It overlays the diagram.
+tests/card_browser.mjs#f8ffa6b7fb	3385	comment	// Zoomed in, the view's reset button is enabled and joins the walk.
+tests/card_browser.mjs#eeb46facf5	3407	comment	// The walk's own control: a view that yielded a handful of stops would pass // the rule above for having nothing to order.
+tests/card_browser.mjs#40beb89570	3414	comment	// P9: the rendered-property rules over the state grid (see p9Grid above), // under the scope gridScope prints.
+tests/card_browser.mjs#04f775124c	3423	comment	// B12: the README hero is a screenshot of this lane, not the card_rig // SVG B4 committed as an interim. Frozen at the payload's first sample // so the plot is the full horizon (same instant make_car
+tests/card_browser.mjs#2c247e8b81	3459	comment	// the page fixture, so every tile and the headline lines are populated
+tests/card_browser.mjs#b9619ddedd	3490	comment	// U5 (R9-UI-3): the card's pages for docs/dashboard-card.md, in light and // dark -- the dashboard tile, then each dialog page -- from one fixture // that gives every page something to draw. Frozen s
+tests/card_browser.mjs#480758e1db	3499	comment	// R9-UI-3 review (theme-contrast): Home Assistant reports // hass.themes.darkMode false for any theme without a dark mode, so a // community dark theme paints the card with dark variables and the lig
+tests/card_browser.mjs#6453f89374	3506	comment	// Carry 0: the default theme switched live, both directions, dialog open.
+tests/card_browser.mjs#53e14869f7	3511	comment	// R9-UX-8: the narrative rows lay out on a phone and on a desktop.
+tests/card_drift.mjs#9b02313dea	1	comment	// The dashboard card's markup gate. // // node tests/card_drift.mjs [ref] # default: $GOLDEN_REF, else origin/main // node tests/card_drift.mjs --list # the states it renders // // tests/card.mjs ass
+tests/card_drift.mjs#d5251165c1	66	comment	// --- the states ------------------------------------------------------------ // Each drives one card into one situation and returns the rendered tree. The // names are what tests/golden/card_claimed
+tests/card_drift.mjs#2d24f214ec	76	comment	// The diagram's viewBox is 720 units and the stub measures every element // 900 px wide, so a viewBox unit is 1.25 px.
+tests/card_drift.mjs#10fea5935a	137	comment	// The two sides of a comparison need not speak the same dialect: the // baseline is the comparison ref's card, which may predate the decomposition // (#136), and the tree's card has no `_` seams once
+tests/card_drift.mjs#06b81890fe	157	comment	// The layout editor has had three homes: `_onLayout*` before the // decomposition, `layout` after it, and `layoutEditor` since v5.4.20 -- // `layout` had to go because Lovelace assigns `card.layout` 
+tests/card_drift.mjs#61dd4cb10e	188	comment	// A big install: 400 sensors whose names give nothing away, plus two probes // with identical friendly names, so the picker's cap and filter both show.
+tests/card_drift.mjs#b7d2a8926d	208	comment	// The boost row (R11-OWNER-BOOST-DURATION): the two boost switches and the // optimizer switch on the plan sensors' device, at the twin ids. `space` and // `dhw` are "off", "on" (running, started an 
+tests/card_drift.mjs#533d9d7163	245	comment	// The chips render only in the expanded dialog since R10-CARD-COLLAPSE, // so the toggle is pressed there and the dialog closed again: the state // stays the folded card with price hidden, on either 
+tests/card_drift.mjs#1aa6536567	297	comment	// A drag in flight: the lanes redrawn in place, before the pointer is // released and a full render draws everything afresh. The one moment the // inline copy's lanes are not drawn by the chart itsel
+tests/card_drift.mjs#7f184a4416	324	comment	// The slider armed a simulate; nothing here should reach a service.
+tests/card_drift.mjs#da16bdfd54	352	comment	// The shared-step band and its tooltip sentence need both circuits planned // in the same quarter hour, which the recorded plan may not contain: force // hot water onto the heating steps so the <patt
+tests/card_drift.mjs#3e43c114fa	400	comment	// #1269: the sensor advisor page, driven by the attribute the plan // sensors publish. The payload mirrors what topology.rank_sensor_advisor // emits for a two-zone install with the indoor probe conf
+tests/card_drift.mjs#e247dea55f	427	comment	// R10-CARD-VOICE (the harmony study, probe/card-harmony-design): five // views no state pinned -- the Savings page with and without settled // months, the Health page, the setup page before a topolog
+tests/card_drift.mjs#6e925e1b5e	607	comment	// The history pan (owner request, part of #201). A hass whose callApi // serves the recorder stub from the rig, the card panned back through the // recorded past: the measured traces left of the now 
+tests/card_drift.mjs#afa2b1bec7	641	comment	// An install with no power attribute at all: the actioned slots draw // from heat_pump_action's STATE history alone (the mode band), which is // the owner's correction -- power is an overlay, never a
+tests/card_drift.mjs#d4203d034a	654	comment	// The recorder's answer for the whole window was empty, so the card says // so over the live view and snaps back to now rather than showing a past // it has no evidence for.
+tests/card_drift.mjs#b95a368f50	667	comment	// A fetch that has not answered yet: the loading notice, and nothing else // moves -- the plan is still drawn, no error state.
+tests/card_drift.mjs#364510a802	686	comment	// --- serialisation --------------------------------------------------------- // The stub's innerHTML getter returns the string that was set and never // re-serialises, so a `setAttribute`, `textCont
+tests/card_drift.mjs#dfa91c7278	703	comment	// `class` above is the parsed attribute; the live classList can differ // from it once the card toggles classes, so both are recorded.
+tests/card_drift.mjs#6b9864fcd7	721	comment	// --- the two sides ---------------------------------------------------------
+tests/card_drift.mjs#8ca80199c4	732	comment	// `null` when the ref has no such file (a baseline older than the claim // file, say); git's own complaint about that is expected and stays quiet.
+tests/card_drift.mjs#0269f2f7ef	760	comment	// A ref that resolves to HEAD is env_drift.py's self-comparison trap: in CI // it means a misresolved baseline, and a tree compared against itself is // byte-identical by construction. It is also eve
+tests/card_drift.mjs#86c46b9a03	783	comment	// The fork point, not the ref: on a pull request the ref is main's tip, and // a claim file the branch never wrote is main's own there (env_drift.py's // `fork_point`).
+tests/card_drift.mjs#cdd6b3bba0	793	comment	// WHOSE CLAIM IS IT? tests/env_drift.py's `stale_claims_judged`, ported in // card_rig.mjs -- and asked PER FILE KIND, never per branch (#747): the // card claim file is this branch's to rewrite only
+tests/card_drift.mjs#6d954b3c33	814	comment	// A claim list that is exactly the baseline's -- same names, same reason // LISTS, line count included -- was written for the baseline's diff, not // this one (env_drift.py's inherited-claims rule, m
+tests/card_drift.mjs#7306683173	851	comment	// The shared-step pattern ids count up per render, process-wide.
+tests/card_drift.mjs#5fd68df34a	855	comment	// The history states await their fetch/render chain before the tree is // read, so the loop awaits every drive: a synchronous return (every state // that does not fetch) passes straight through `awai
+tests/card_drift.mjs#db7bc25745	876	comment	// --- compare -------------------------------------------------------------
+tests/card_drift.mjs#08082a12cf	891	comment	// No diff(1): the first differing line, with a little context.
+tests/card_drift.mjs#6c15624713	914	comment	// One reason per line the state has (#1266); joined so a single claim // prints exactly the reason, as it always did.
+tests/card_drift.mjs#feff40cc39	932	comment	// Reported above either way; judged only against a branch that could have // caused it. env_drift.py prints the same distinction beside its own stale // list, for the same reason and in the same word
+tests/card_rig.mjs#8a5b780e09	1	comment	// The shared rig for the Node card harnesses: tests/card.mjs, // tests/setup_qa_render.mjs and tests/card_drift.mjs. // // Issue #101 taught the lesson once: the renderer carried a verbatim copy of /
+tests/card_rig.mjs#fb6f96bae2	24	comment	// The plan sensors use has_entity_name, so a default install prefixes the // device name. These are the ids a real Home Assistant actually creates.
+tests/card_rig.mjs#a630a6a7ab	30	comment	/** The vm context the card runs in, plus the handles a harness drives it by. * * `innerHTML` is parsed rather than merely stored (see dom_stub.mjs). The * card queries its own output for the controls
+tests/card_rig.mjs#4eeac36a90	63	comment	// The stub's focus/blur track the active element on THIS document; the // ref was empty while the document was being built (its head and body // are stub Nodes, so the classes had to exist first).
+tests/card_rig.mjs#8692cf3335	101	comment	// The editor dispatches config-changed as a CustomEvent; the stub only // needs the shape the listeners read.
+tests/card_rig.mjs#2c4f95e42f	121	comment	/** Run the card's source in a context and return the registered element. */
+tests/card_rig.mjs#0f01328c25	129	comment	/** Every innerHTML the tree was given, top down. A node assigned innerHTML * keeps the string; its parsed children are what the card then queries. An * in-place refresh (the lanes during a drag, the 
+tests/card_rig.mjs#e29a28ed07	140	comment	/** A Date whose clock stands still at `at`, for a context whose card must * see one fixed "now". Installed as `ctx.Date`; the card resolves `Date` from * its global at call time, so a replacement aft
+tests/card_rig.mjs#15ede988db	150	comment	/** The irradiance sensor publishes its own {t, ghi} horizon. Its timestamps * are already interval starts, so the card must plot them as-is. */
+tests/card_rig.mjs#9c61658946	159	comment	/** The three sensors a stock install publishes, from plan_view.py's payload. * `marker` adds the `plan_kind` attribute the card discovers entities by. */
+tests/card_rig.mjs#7e07533fc3	182	comment	// --- The history API stub --------------------------------------------------- // The plan-history pan (the owner's pan-back request) reads Home Assistant's // recorder through `hass.callApi("GET", "
+tests/card_rig.mjs#514352c67e	248	comment	// A fixture row that repeats its predecessor's state is an // attribute-only update when it CARRIES attributes; a bare // repeat (the grid fixture's own sample) is served as written, // since the rec
+tests/card_rig.mjs#1e828ef4e0	258	comment	// Row keys as a real v6.6.12 install answered (tvofi's capture, // 2026-09-25). A lean list's first row carries entity_id, empty // attributes and both stamps, every later lean row only state and // 
+tests/card_rig.mjs#6772ccbcde	264	comment	// A bare repeat (a fixture sample the recorder would not have // written) keeps its own time; only an attribute update holds.
+tests/card_rig.mjs#1a5ce025d6	284	comment	/** A HA-shaped last_updated: microseconds, and the local UTC offset the * instance actually writes (`+01:00` before a spring-forward transition, * `+02:00` after it). Round-trips through Date.parse t
+tests/card_rig.mjs#8608076607	302	comment	// The optimizer's own actual-carrying sensors, at the ids a default install // (device prefix `heat_pump_optimizer`) really creates. The card must derive // these from the resolved plan sensor, the w
+tests/card_rig.mjs#8480376886	311	comment	// The two optional probes (#1335: enabled only once configured): the // tank thermometer and the lower floor's. Recorded like the indoor one.
+tests/card_rig.mjs#dd5459204b	317	comment	/** Deterministic recorded actuals for the 48 h ending at `endMs`. * * The integration's default optimization interval is 30 minutes * (const.py DEFAULT_OPTIMIZATION_INTERVAL), so that is the cadence 
+tests/card_rig.mjs#c68fd8b9eb	352	comment	// One unavailable stretch, not a zero reading: the trace must break.
+tests/card_rig.mjs#b15724f19a	358	comment	/** Let the card's fetch/render microtask chain run to rest. */
+tests/card_rig.mjs#df59b2602a	363	comment	/** Recorder-realistic history: what /api/history/period actually returns. * * The synthetic `historyFixture` above writes a row on a fixed grid for * every entity, and that regularity is exactly what
+tests/card_rig.mjs#0016add697	399	comment	// spring-forward mid-window
+tests/card_rig.mjs#f1db4eb476	404	comment	// A stable house stops writing: the temperatures record only during // the first hour of every six, and hold silent for the five after. // A 5-hour gap beside 4-minute ones is the spacing that made t
+tests/card_rig.mjs#bf9e679ed8	428	comment	// The optimizer's own ladder (optimizer.py's mode ladder), hot_water // among it: a step heating only the tank.
+tests/card_rig.mjs#4b2489a130	433	comment	// Attribute-only updates: state unchanged, power_kw republished -- // and MOVING, as the commanded draw does from one solve to the next.
+tests/card_rig.mjs#9f81238bda	440	comment	// No power attribute on this install: rows exist only where the // MODE changed, which is all the state-first series may depend on.
+tests/card_rig.mjs#d5115149db	451	comment	/** The optimizer's own actual-carrying sensors as hass.states knows them. * * A real install has them beside the plan sensors -- they are this * integration's entities, enabled by default -- and the 
+tests/card_rig.mjs#0207c21058	463	comment	// The optional tank and lower-floor probes, off unless asked for: most // installs configure neither, and then neither sensor is in hass.states.
+tests/card_rig.mjs#7b32ee61d3	469	comment	// The attributes below are the ones a real install publishes // (sensor.py's device_class/state_class/options declarations) and the // ones the card's suffix-scan fallback validates against: a foreig
+tests/card_rig.mjs#195ae06644	492	comment	/** The live readings the setup page draws into its boxes. */
+tests/card_rig.mjs#8276700853	501	comment	/** A card the way Lovelace builds one: config, then hass, then connected, * then hass again (the frontend sets hass on every state change). */
+tests/card_rig.mjs#e3709e9222	515	comment	/** The setup page's diagram payload for the three houses designers review: * a two-zone, two-tank house with a throttling valve and a wood furnace, as * `describe_setup` publishes it. It has a single
+tests/card_rig.mjs#3d07a5352b	573	comment	/** A topology WITH the layout catalog the coordinator publishes, so the * layout editor can be driven. It is a two-zone house with a throttling valve and * no wood tank, where `valve_upper_direct_sla
+tests/card_rig.mjs#587a786d6d	639	comment	// --- The markup gate's claim file ------------------------------------------ // tests/golden/card_claimed_drift.txt follows tests/golden/claimed_drift.txt // to the letter, and tests/env_drift.py's 
+tests/card_rig.mjs#c8f5c5b161	679	comment	/** Whether two parsed claim maps are the same names AND the same reason * LISTS, line count included. It is env_drift.py's dict equality over * `parse_claim_map` output (#1255), ported to the card la
+tests/card_rig.mjs#f26207139c	699	comment	/** The claims this branch wrote: each state whose reason LIST is not the * fork point's -- env_drift.py's `authored_claims`. */
+tests/card_rig.mjs#bcc04c1b4d	712	comment	/** The card claim file's verdict for one tree: what it reports, how many * of those fail, and the claims that may excuse a moved state -- the drift * loop and the staleness rule judge exactly that ma
+tests/card_rig.mjs#a722f44e83	754	comment	/** Why the claim file is not stamped for this tree -- null when it is. The * wording is env_drift.py's `claim_version_error`, so a developer meets one * message for both gates. */
+tests/card_rig.mjs#8a88d64afb	776	comment	// --- Whose claim is it? ------------------------------------------------------ // A port of tests/env_drift.py's judgement, and deliberately the SAME answer // on the same tree rather than a card-sh
+tests/card_rig.mjs#ef7175c99f	802	comment	/** tests/env_drift.py's CAPTURE_SOURCES: test files whose contents decide * what a capture PRODUCES. */
+tests/card_rig.mjs#d62044bff0	810	comment	/** Whether `p` can move a solver golden the solver claim file excuses. */
+tests/card_rig.mjs#54d46daee6	818	comment	/** Whether `p` can move a card state the card claim file excuses. */
+tests/card_rig.mjs#66831a88e5	823	comment	/** Could this three-dot have moved anything a claim excuses? */
+tests/card_rig.mjs#7eb240cfd5	828	comment	/** Paths in `ref...HEAD` plus uncommitted work -- env_drift.py's * `three_dot_files`, same three commands in the same order. * * `runGit(...args)` returns stdout and THROWS when git exits non-zero; t
+tests/card_rig.mjs#44024ee173	850	comment	/** May THIS branch be failed for a claim it may not have written? * * env_drift.py's `stale_claims_judged`, including its fail-closed tail: an * unanswerable three-dot judges, because a gate that can
+tests/card_rig.mjs#98ca8d0304	873	comment	// R10-HOTFIX-CARD-HEALTH-TEXT: the class and id names a card source puts in // front of a content blocker, one reader for tests/card.mjs's ad-list-prone // name check and dev/audit/harnesses/r10_card
+tests/card_rig.mjs#d1c3972818	897	comment	// The card's editable-slot target is the rect classed `slot-hit` (the drawn // `.slot` is ink). One reader for both suites: card.mjs tests lane markup for // it, card_browser.mjs a measured element's
+tests/case_select.py#b290effb02	2	docstring	Case-level test units inside the long flat scripts (R11-CI-CASE-SELECT, part P1). python3 tests/case_select.py split <script> print the spans, one line each python3 tests/case_select.py run <script> [
+tests/case_select.py#2b2bd08a1f	95	docstring	One case: a top-level `R.section(<literal>)` statement up to the next one.
+tests/case_select.py#9b202024fd	104	docstring	The literal title when `node` is a top-level `R.section("...")` statement.
+tests/case_select.py#93f685c7e3	116	docstring	The script's closing `sys.exit(R.close(...))`.
+tests/case_select.py#d38850f104	124	docstring	(header statements, header hash, spans, tail statements) of a flat script. A `section` call inside a function, loop or branch is no boundary. A repeated title gets `#2`, `#3` and so on, in order. The 
+tests/case_select.py#1b46d2a401	171	docstring	Every name an import anywhere in the script binds, to the module path it names.
+tests/case_select.py#fed17cff2e	193	docstring	(families read, families set) by one expression or statement tree.
+tests/case_select.py#5d1d949798	225	docstring	Nodes evaluated at module scope: not inside def/class/lambda bodies or comprehensions.
+tests/case_select.py#4898dfb8fb	243	docstring	(module-level names it mutates, names it reads, names it calls) for one def body.
+tests/case_select.py#793920f70f	284	docstring	(names bound definitely, names bound in place or conditionally, names read) by one span. `funcs` maps each module-level function name defined so far to its (mutates, reads, calls) and is updated with 
+tests/case_select.py#04381a121c	342	docstring	Each span's earlier spans by the static rule: the binders of the names it reads. A definite top-level rebinding resets a name's binders; an in-place or conditional binding adds to them. The header bin
+tests/case_select.py#df9225028e	379	docstring	Run `script` span by span in one namespace, as `python3 <script>` would. The header runs, then each span in order (all of them without a plan, only those named in `plan` with one), then the closing st
+tests/case_select.py#42b1474859	438	docstring	A cheap fingerprint: identity, plus length and member identities for a container.
+tests/case_select.py#550cd2208f	465	docstring	Fingerprints of the shared process state the families name.
+tests/case_select.py#5adbc09f89	490	docstring	Per-span read sets and dynamic moves, for one run of one script.
+tests/case_select.py#36dce70146	654	docstring	Each span's earlier spans by the recorded moves. A span needs every earlier span that moved a module-level name it reads, or a repository module in its `files`. A span that moved the RNG needs the las
+tests/case_select.py#bec169cd45	700	docstring	The table, or None when it is missing, unparseable or at another version.
+tests/case_select.py#ae3b869551	709	docstring	One script's entry with indices resolved to paths.
+tests/case_select.py#768ab0b192	722	docstring	Each script whose `header` or span `files` index falls outside `files`: `entry` raises on one.
+tests/case_select.py#e46728f563	738	docstring	The table text: each path stored once, spans holding indices, one span per line. `order` is the previous table's path list. Its paths keep their indices and new paths are appended, so a re-recording m
+tests/case_select.py#5a45481881	782	docstring	Three-way merge of two table texts (the `ledgermerge` arm for this file). Per span: one side's entry when only that side changed it, and both sides' `files` and `needs` united when their text hashes a
+tests/case_select.py#db8ca554d4	835	docstring	Print one script's selectivity figures from the table (the enumerator P2 plans from).
+tests/case_select.py#a1889415c7	858	docstring	Run `script` under the recorder and replace its whole entry in the table. One recording of one text, stamped `at` HEAD: never a union with the old entry, whose spans saw another text (the ec124bc293 c
+tests/case_select.py#19aee5726c	898	docstring	Why the entry describes no text an ancestor of `head` held, or None when it does. The entry's `at` must be an ancestor of `head` (or `head` itself) and its blob of the script must be the entry's `blob
+tests/case_select.py#b8c82edf96	924	docstring	One `CASES: STALE|FRESH` line per case script: does the table at `ref` describe `ref`'s text? An entry is fresh only when its blob is the script's at `ref` and its `at` passes `ancestry_problem` there
+tests/case_select.py#5a6eef5b7e	967	docstring	`CASE UNDER-SCOPED` per unit or need a re-recording adds to a span whose text did not move. Such a span ran on the old table without that edge: a plan could have skipped it when the unit changed. Exit
+tests/case_select.py#e29b925ca3	1006	docstring	The ids a seed picks: sha256(seed NUL id) below the fraction's share of 2**64. Keyed on the id, never the ordinal, so an inserted span moves no other draw.
+tests/case_select.py#1db9a5f8fc	1028	docstring	Which spans of `script` a pull request runs, each with the rule that chose it. `{"mode": "full", "reason": ...}` when any fail-safe holds. Otherwise `{"mode": "scoped", "rules": {id: rule}, ...}` wher
+tests/case_select.py#819f4da957	1118	docstring	The plan as the job log and its artifact carry it: the key line, then one line per span run.
+tests/case_select.py#2f999b6539	1136	docstring	Plan `script` against the diff from `base` and run it: the pull request's entry point. `fraction`, `table`, `scope` and `closures` pass through to `plan`; the self-test sets them to drive this functio
+tests/case_select.py#b266a5e4de	1228	docstring	The plan over the fixture, against a synthetic table: each rule, each fail-safe, the draw.
+tests/case_select.py#ffbc6b2bff	1351	docstring	Commit `paths` in a git repository at `tmp` (made on first call): (HEAD sha, blob of the first).
+tests/case_select.py#ae072dffc5	1365	docstring	`tests/derive_closures.sh --cases`, driven with $PYTHON a logging shim and `uname` stubbed: on Linux `--single S` replaces (`record S`, no `--union`), and off Linux every arm refuses.
+tests/case_select.py#fa6978311c	1401	docstring	P3 (design 708c6fc7): the `at` fail-safe on real git, `stale`'s arms, `underscoped`, the merged `at`.
+tests/case_select.py#c0f210bd74	1504	docstring	Write the fixture module and drop its cached bytecode. A child that imported the old text left a .pyc keyed on the source's mtime and size. A same-size rewrite within one mtime second validates that .
+tests/case_select.py#ea3631c0cc	1515	docstring	`sampled`, the pull request's entry point, driven end to end in a child over the fixture: the spans it runs are the plan's, counted in the CASES: line and the headings printed.
+tests/case_select.py#c41303e157	1557	docstring	`run <script> --sample`, the command run.sh issues, through `_main` with the seed in HPO_CASE_SEED. `plan` is wrapped in the child to read the fixture's table, scope and closures; the seed and the rou
+tests/case_select.py#7da0a08afc	531	docstring	A repository file's module-level import bindings: bound name -> file unit.
+tests/case_select.py#edcef6676c	71	comment	# a sys.monitoring tool slot no debugger, profiler or coverage tool claims
+tests/case_select.py#d5e75ba974	73	comment	# In-place methods that change their receiver (design 25fa1f76, section 3).
+tests/case_select.py#381c03e1b3	80	comment	# The shared process state a span can move without binding a name.
+tests/case_select.py#dfb9528aa6	92	comment	# ---------------------------------------------------------------- the splitter
+tests/case_select.py#251efa358d	99	comment	# 1-based source lines, inclusive
+tests/case_select.py#ce24c6a546	152	comment	# ------------------------------------------------------------- static needs
+tests/case_select.py#bdf515f1ed	202	comment	# a draw moves the generator as a seed does (carry rng-consume)
+tests/case_select.py#f4bd432b6a	317	comment	# Every name loaded anywhere in the span, def bodies included: a function # the span defines and calls later reads these too.
+tests/case_select.py#e3679fa24a	362	comment	# --------------------------------------------------------------- the runner
+tests/case_select.py#83fe52a46e	422	comment	# noqa: BLE001 - a raising script exits 1, as under python3
+tests/case_select.py#9e61a58169	435	comment	# ------------------------------------------------------------- the recorder
+tests/case_select.py#6263bcdefd	447	comment	# noqa: BLE001 - a dict mutated under us still has an identity
+tests/case_select.py#59ff8698af	453	comment	# the recorder's one path rule, shared with the script level
+tests/case_select.py#25d30ad796	475	comment	# noqa: BLE001
+tests/case_select.py#25d30ad796.1	484	comment	# noqa: BLE001
+tests/case_select.py#61166094cd	509	comment	# noqa: ANN001 - audit hook signature
+tests/case_select.py#25d30ad796.2	519	comment	# noqa: BLE001
+tests/case_select.py#f6240171e2	522	comment	# noqa: ANN001 - monitoring callback signature
+tests/case_select.py#4f752dbda7	568	comment	# The span's own names: a module, or an object defined in one.
+tests/case_select.py#b9d1878ace	588	comment	# Started code: each name it references that its module binds by import.
+tests/case_select.py#eda9200ecd	598	comment	# One more hop: the module-level imports of every module reached.
+tests/case_select.py#25d30ad796.3	610	comment	# noqa: BLE001
+tests/case_select.py#bc021fd60f	687	comment	# --------------------------------------------------------------- the table
+tests/case_select.py#d23e6647e6	793	comment	# noqa: E731
+tests/case_select.py#a9e949b40c	808	comment	# A merged entry is two recordings, so it describes no one text: `at` is # cleared and `plan` runs the script whole until the nightly re-records it.
+tests/case_select.py#695ab277b1	991	comment	# ------------------------------------------------- the plan (#3885 item 2)
+tests/case_select.py#8ef57effbf	993	comment	#: The share of the spans the diff cannot reach that a pull request runs.
+tests/case_select.py#d5c501edff	995	comment	#: `<PR number>-<head sha>`, which tests.yml exports on a pull request only.
+tests/case_select.py#1f003db08a	998	comment	#: What every span runs through: a change here can move any span's outcome.
+tests/case_select.py#82a5b895c5	1000	comment	#: The table is no gate file (it is INERT: a table-only diff selects no script), #: but a plan over a diff that moves it reads the moved text, so it runs whole.
+tests/case_select.py#b72016adf6	1043	comment	# noqa: PLC0415 - a sibling module, imported where the plan needs it
+tests/case_select.py#d23e6647e6.1	1046	comment	# noqa: E731
+tests/case_select.py#b7f2a6d7e4	1074	comment	# the script's own text is the span hashes' arm
+tests/case_select.py#b72016adf6.1	1140	comment	# noqa: PLC0415 - a sibling module, imported where the plan needs it
+tests/case_select.py#b633d956e0	1155	comment	# -------------------------------------------------------------- self-test
+tests/case_select.py#d23e6647e6.2	1260	comment	# noqa: E731
+tests/case_select.py#d23e6647e6.3	1288	comment	# noqa: E731
+tests/case_select.py#02c8da2c7b	1352	comment	# noqa: PLC0415 - a sibling module
+tests/case_select.py#d23e6647e6.4	1356	comment	# noqa: E731
+tests/case_select.py#631efe7ceb	1358	comment	# Absolute: a relative argv path is what a closure recording reads as this repository's file.
+tests/case_select.py#d9d3003d9f	1379	comment	# owner-only: the shims run as this user, nobody else reads them
+tests/case_select.py#70aeb29a51	1470	comment	# noqa: E731 # noqa: E731
+tests/case_select.py#ba2355daf6	1543	comment	# The beta span, in every plan as the diff's span, fails once cs_mod's LIMIT moves.
+tests/case_select.py#d23e6647e6.5	1643	comment	# noqa: E731
+tests/case_select.py#3388593314	1656	comment	# The recorder, in a child so its audit hook and monitoring slot die with it.
+tests/case_select.py#70aeb29a51.1	1714	comment	# noqa: E731 # noqa: E731
+tests/case_select.py#d23e6647e6.6	1779	comment	# noqa: E731
+tests/case_select.py#b72016adf6.2	1785	comment	# noqa: PLC0415 - a sibling module, imported where the plan needs it
+tests/ci_ratchet.py#6c579365eb	2	docstring	The CI ratchet (round-9, tvofi's request): CI cost and code health may only improve. One-way budgets, in the shape tests/structure.py established: every metric is DERIVED from a measurement made by th
+tests/ci_ratchet.py#5379a6f2c2	156	docstring	The module's refusal shape: one named line, never a traceback the reader has to reverse-engineer.
+tests/ci_ratchet.py#2ec77a56f2	162	docstring	The artifact's run association: .workflow_run.id with a .run_id fallback. The list API stopped returning .run_id (null for every artifact, 2026-10-12), which once left the old filter selecting on null
+tests/ci_ratchet.py#36618d1751	174	docstring	An int run id, else None: a non-numeric field stays in the window rather than being silently matched to the current run.
+tests/ci_ratchet.py#fd436af606	183	docstring	One artifacts-list response's artifacts, or a refusal naming the fetch. An empty or truncated body is a FAILED FETCH, never an empty window: the API call can return rc 1 or a partial body on a shared 
+tests/ci_ratchet.py#432ca940c5	207	docstring	One lane's name-filtered listing, refused if it carries another name: the server ignoring `name=` would hand back the newest artifacts of every name, a short window that would grade as if whole.
+tests/ci_ratchet.py#5a03961ae9	223	docstring	The recent ci-metrics window from one artifacts-list response, or from several (one per lane); any one that is not a whole listing refuses. `per_name` keeps each artifact name's newest that many runs,
+tests/ci_ratchet.py#dbb1230366	276	docstring	The recent window, retried, or a refusal that names the fetch. A retry with a bounded backoff turns a transient refusal into a green run and a sustained one into a red JOB whose log says why. When the
+tests/ci_ratchet.py#0cf7f0a2d6	323	docstring	Write each window artifact's .tsv files into out_dir, returning the artifacts skipped as expired. An artifact that expired between the listing and the download (HTTP 404/410) is skipped and said so: t
+tests/ci_ratchet.py#a156bf0584	356	docstring	The ci-ratchet job's gather step: this run's lane artifacts are already in metrics_dir; add the recent window's and return the counts printed, so a caller (and --self-test) can assert them.
+tests/ci_ratchet.py#8cf258b15c	381	docstring	Refuse a table this ratchet cannot honestly grade.
+tests/ci_ratchet.py#ac9f020f5e	412	docstring	The score vector as ratchet keys; ``only`` is vector.measure's job filter (the census arm of tools/policy/field_coverage.mjs runs the card job alone).
+tests/ci_ratchet.py#78080da3ad	420	docstring	The lane an artifact file is named for: each job writes its own ci-metrics-<lane>.tsv, and the window keeps that basename behind a w<artifact id>- prefix. A file naming no lane is refused, not guessed
+tests/ci_ratchet.py#d9295cee7a	432	docstring	Every emitter line, grouped into runs by the (event, run id) every line carries: one run's three lane artifacts land as three files, and the per-run counts must not read them as three runs. A row coun
+tests/ci_ratchet.py#7d6d834671	464	docstring	Instrumented script EXECUTIONS in one run. A `reused` coverage row is a copy of the base's per-script data, not an execution -- it runs nothing -- so it is no script run (R10-CI-LAYOUT PR 0). Counting
+tests/ci_ratchet.py#e90823c96c	501	docstring	'CI' for an umbrella run, 'Tests' for a pre-umbrella one, else None: read from the run's workflow file (`.path`, which a ref suffix may follow), the one field `run-name:` does not rewrite.
+tests/ci_ratchet.py#786266770b	512	docstring	One completed push run's tests WORK in minutes: its critical path with every runner wait removed. None for a run that is neither the umbrella's nor a pre-umbrella Tests run, not completed, with a coun
+tests/ci_ratchet.py#5ce313be5c	538	docstring	A CI run cancelled at its prelude: the prelude concluded cancelled and every tests job -- the `tests` caller and any `tests / *` -- concluded skipped, so its tests did no work and the run is out of th
+tests/ci_ratchet.py#4a262859cf	550	docstring	run_minutes' walk, kept per job: each ran job's name, work seconds, zero-queue end, whether it is counted, and the index of the job that supplied its base (its need that ended last; None at a root). N
+tests/ci_ratchet.py#17666d4ad9	634	docstring	The job's work in reference-host seconds, read off its own probe step: work * PROBE_REFERENCE_S[python] / the probe's seconds. None when the job ran no successful probe step, its step names no known i
+tests/ci_ratchet.py#e248dcf593	653	docstring	The run's critical chain, root first: from the counted job that ended last, back through each job's base (run_minutes' walk-back rule). Every link is a need that ended last, so the chain is a real dep
+tests/ci_ratchet.py#c6e35a227a	670	docstring	The jobs of every page `gh api --paginate` printed back to back, each page a whole `{"jobs": [...]}` document. Read the pages, never `--jq '.jobs[]'`: that printed nothing for a run with no jobs (a st
+tests/ci_ratchet.py#65b58b0be9	689	docstring	The ci-ratchet job's runs.json: the newest `window` (PUSH_WINDOW when grading) push runs of ci.yml and the pre-umbrella tests.yml together, each with its jobs. Any failed read refuses by name: a short
+tests/ci_ratchet.py#181e0677f1	737	docstring	The window's tests WORK, read off host speed: every job priced over the window by job_price -- a probed job at the median of its work in reference-host seconds, an unprobed one at its fastest `success
+tests/ci_ratchet.py#2567b93178	798	docstring	One job's price over the window. Probed (R10-HOTFIX-CI-CRITPATH-4): the MEDIAN of its reference-host work, every host's speed already taken out by its own probe, so neither a slow fleet nor a lost fas
+tests/ci_ratchet.py#18e577c8dd	812	docstring	window_work_minutes over runs.json's push runs, newest first. Graded over the newest PUSH_WINDOW; recorded (`stat="record"`, over a wider `--gather-runs --window N`) at the largest value any PUSH_WIND
+tests/ci_ratchet.py#42823dd912	840	docstring	<window> less each run _walk refuses, its unread line appended to <unread>; the refusal itself, escalated, at its third consecutive grade.
+tests/ci_ratchet.py#27266ac0ee	889	docstring	The table `--record` writes: every derived metric, stamped.
+tests/ci_ratchet.py#44aca60d11	920	docstring	One artifact as the list API shapes it; `fallback_only` leaves .workflow_run null so only the .run_id fallback can attribute it.
+tests/ci_ratchet.py#0bcd52c86c	937	docstring	Drive every refusal and the selection offline: no network, no sleep.
+tests/ci_ratchet.py#2df1059104	953	docstring	(value, "") or (None, refusal). Every arm goes through this, so a mutant that crashes REDDENS its own named check instead of aborting the self-test -- a crash reads like a proof and is not one.
+tests/ci_ratchet.py#192426c342	1007	docstring	What the server answers a name-filtered list call from `body`: only the artifacts carrying the URL's name.
+tests/ci_ratchet.py#b290d1d7e6	115	comment	# Rows printed against their recorded reference and never graded (R10-CI-SLIM # card C2): a growth here is reported, never a failure. Every other row stays # graded at zero tolerance.
+tests/ci_ratchet.py#f011e48d2d	122	comment	# --- the recent-window fetch (the ci-ratchet job's gather step) -------------- # # This lane's input is two API calls: the artifacts list -- the heaviest read # the workflow makes -- and up to 45 art
+tests/ci_ratchet.py#66d915f972	144	comment	# the list the step has always downloaded from
+tests/ci_ratchet.py#10ef6b02f7	146	comment	# runs kept per lane # The listing page per lane: twice the runs kept, so this run's own copy and a # re-run's second copy of one (run, lane) never shorten the window.
+tests/ci_ratchet.py#667862aab1	150	comment	# the list call's attempts, in total # seconds before the second attempt; doubles
+tests/ci_ratchet.py#501baa8ae7	245	comment	# Newest first, then one artifact per (run, name): the newest, which is # the copy the step always downloaded. An artifact with no created_at # sorts LAST, as jq's `sort_by(.at) | reverse` put it (nul
+tests/ci_ratchet.py#187c664daf	258	comment	# `unique` is newest first here, so each name keeps its newest runs.
+tests/ci_ratchet.py#f683d01381	266	comment	# jq's unique_by sorts by its key before keeping the first of each group, # so the list the step received was ordered by (run, name) ascending; the # --limit cut below is taken in that order.
+tests/ci_ratchet.py#9f842d1935	415	comment	# noqa: E402
+tests/ci_ratchet.py#5f18c232ae	471	comment	# --- the push runs' window (R10-CI-LAYOUT P2b) ------------------------------- # # After P2b a push to main runs ci.yml (`CI`), whose tests.yml jobs are named # `tests / <job>` beside the other units
+tests/ci_ratchet.py#c5f6ecc9b6	492	comment	# ci.yml's job calling tests.yml; its jobs read `tests / *` # ci.yml's root: every unit needs it
+tests/ci_ratchet.py#fdfcd28688	508	comment	# seconds: the API's 1 s timestamps round a ready edge
+tests/ci_ratchet.py#5c34a219d5	562	comment	# the workflow never started: no job ran, no tests work
+tests/ci_ratchet.py#c3d3729646	602	comment	# --- the host-speed probe (R10-HOTFIX-CI-CRITPATH-4) -------------------------- # # A job's wall on a hosted runner is its work times the host's slowness, and # the fleet's mix is not stationary: `te
+tests/ci_ratchet.py#0ae44299d6	621	comment	# The probe's seconds on the reference host, per interpreter (the same work # runs at different speeds under 3.13 and 3.14). The reference host is the # fleet's fast class (UNIT, the median factor of 
+tests/ci_ratchet.py#0ce4b55cbd	677	comment	# i: the next page's first byte
+tests/ci_ratchet.py#95eee93c70	696	comment	# noqa: E402 -- the one read rule
+tests/ci_ratchet.py#aa299e4002	724	comment	# A job's work on one host is up to ~2.4x its work on another (R10-HOTFIX- # CI-CRITPATH-3: a CPU-bound reference solve read 45.0 ms against 18.8 ms on # the same code; per-script ratios 1.6-2.9 over 
+tests/ci_ratchet.py#f99d320426	786	comment	# A need observed in one run and its inverse in another is no # dependency (two jobs that merely ended in turn): the edge that # would close the loop is dropped, never followed.
+tests/ci_ratchet.py#9f842d1935.1	843	comment	# noqa: E402
+tests/ci_ratchet.py#0bbe7b2336	870	comment	# A push event is one run; a window that ever carries more is graded on # its most expensive one -- the waste direction is the max.
+tests/ci_ratchet.py#7d4e280e66	873	comment	# The full-case PR arm: the most expensive pull-request run in the # window whose own fast lane reported MODE: FULL. What a full-case PR # costs may only shrink -- that is scoping's ratchet.
+tests/ci_ratchet.py#f28baf73b2	961	comment	# The failing-test-first arm: an empty body must redden naming the fetch # AND the run whose fetch it was. The run is what the explicit 0-byte # guard adds over the JSON catch -- the two causes (nothi
+tests/ci_ratchet.py#e24b66a24d	977	comment	# --- the selection, and its null control: a good body still selects ----
+tests/ci_ratchet.py#db3837fc58	1005	comment	# --- the retry ----------------------------------------------------------
+tests/ci_ratchet.py#fca2a5bf29	1046	comment	# --- the window is read per lane, never from the repo-wide listing ------ # The unfiltered listing timed out server-side into a 0-byte body on 4 of # 4 attempts per push from d5dc3e26 (CI job 1207636
+tests/ci_ratchet.py#73e5e57297	1075	comment	# A server that ignores `name=` hands every lane the same mixed listing: # read as three windows that would triple-count, and as a short one. The # stub above (`stub`, filtering by name) is this arm's
+tests/ci_ratchet.py#dea28b473c	1093	comment	# The cut keeps each lane's NEWEST runs. Every lane lists one more run # than it keeps and this run's copy is absent (an upload not yet listed): # the union cut in (run, name) order alone would keep r
+tests/ci_ratchet.py#e1d33c2c3e	1114	comment	# --- the expired-artifact download --------------------------------------
+tests/ci_ratchet.py#a008447578	1146	comment	# --- the push runs' window across the umbrella cut-over (P2b) -----------
+tests/ci_ratchet.py#53d5cd6730	1148	comment	# Every job ready and started at the run's creation (no queue), so its # work is its span: the wall these fixtures were written against.
+tests/ci_ratchet.py#f6d85e0599	1155	comment	# `.name` as the API returns it under ci.yml's run-name, not "CI".
+tests/ci_ratchet.py#3aebf96cf3	1182	comment	# a crash reddens this check by name, never the whole self-test
+tests/ci_ratchet.py#53f0f3d2e5	1186	comment	# Run 43602217369 (merge 97a3a921e0) as its job listing recorded it, cut to # the fields read: the prelude cancelled, so the `tests` caller and every # other unit were skipped and no `tests / *` job w
+tests/ci_ratchet.py#3aebf96cf3.1	1222	comment	# a crash reddens this check by name, never the whole self-test
+tests/ci_ratchet.py#d26eb98a88	1233	comment	# The red this pins (CI job 120791448344): a window of umbrella runs # alone, each titled by run-name, is measured -- not "no runs".
+tests/ci_ratchet.py#7d6505f9ec	1241	comment	# L3 (R11-CARRY-MACHINERY-CHECK): a run in the push window whose jobs # cannot be read is UNREAD on the grade, never red, until the third # consecutive grade that reads it; the newer completed runs ar
+tests/ci_ratchet.py#5e14abdfd5	1306	comment	# R10-GH-READ-RESIDUE: one 502 on the jobs listing of one run (main red 2026-11-10, -11) is ridden out.
+tests/ci_ratchet.py#f29693adc4	1329	comment	# Main red at 924ae2c5 and 2d1d24a48c (jobs 147614999783, 147714004842): run # 47899994413 concluded startup_failure, its jobs read answered this page, # and `--jq '.jobs[]'` turned it into no output,
+tests/ci_ratchet.py#63bb301446	1338	comment	# gh's own `.jobs[]`: one line per job, none for none
+tests/ci_ratchet.py#2567775889	1370	comment	# --- runner queue is not work (main red, CI job 121295715608) ---------- # Run 40225415246, its timeline as the jobs API gave it (minutes from the # run's creation): every heavy lane was created at +
+tests/ci_ratchet.py#4275f081f2	1393	comment	# The null control: the same jobs and work, replayed with no runner wait # (each ready at its last need's end and started at once), whose wall IS # its work -- the old wall measure and this one must a
+tests/ci_ratchet.py#5c57eec9ac	1418	comment	# a crash reddens this check by name
+tests/ci_ratchet.py#3519dabdc6	1424	comment	# R10-HOTFIX-CI-CRITPATH-3: the same arch-instrument work on a host # twice as slow (63.6 minutes, not 31.8) reads 63.9 per run, so a # window of fifteen slow draws and one fast one has median 63.9 --
+tests/ci_ratchet.py#fd82b27634	1452	comment	# Review of #3180 at 563c8e6db: one hung run of a lane, past three # times its fastest, lifted a maximum-keyed floor over every fast run # and priced the lane on it (+6.95 on real runs). Keyed on the 
+tests/ci_ratchet.py#28daca6184	1462	comment	# A failed job stopped short: its work is not the job's, however far # above the other-work floor (15.0 against 31.8).
+tests/ci_ratchet.py#4b2f897e94	1469	comment	# A cancelled job outside `tests / *` leaves its run measurable, so its # truncated work would price the job (prelude 0.15, not 0.3).
+tests/ci_ratchet.py#bcbd35e7ff	1476	comment	# OTHER_WORK_FRACTION's level, pinned from both sides (review of #3180 # at 3f7777a59: the 1/3 -> 1/2 mutant passed every check above). A job # at 30.0 in fourteen runs, 12.0 in one (between a half an
+tests/ci_ratchet.py#89cfe80100	1490	comment	# Twenty runs, the one fast draw newest: the newest sixteen grade 32.1; # a record over all twenty reads every sixteen-run window and keeps the # largest, 63.9 -- the statistic's own window-to-window 
+tests/ci_ratchet.py#aa7d49fbbc	1516	comment	# --- the host-speed probe (R10-HOTFIX-CI-CRITPATH-4) -------------------- # main red at 8e90d8144: `tests / fast (3.14)`'s one fast draw in the # window aged out and the fastest-draw price moved 1223
+tests/ci_ratchet.py#c07709c45f	1523	comment	# the probe step's seconds on the fixtures' usual host (1 s timestamps)
+tests/ci_ratchet.py#d52b7c5a62	1543	comment	# The level: 1911 s of wall on a host whose probe took P seconds reads # 1911 * ref / P reference-host seconds; the grade adds prelude's 18.
+tests/ci_ratchet.py#a219634f44	1551	comment	# The window this red read: fifteen slow draws (factor 1.0) and one fast # one (0.6) of the same work. Its fast draw ageing out moved the # fastest-draw price 40 %; the probed price moves nothing.
+tests/ci_ratchet.py#833f566d6b	1569	comment	# The planted slow fleet: every run's host 1.9x slower, wall and probe.
+tests/ci_ratchet.py#745c0e23ff	1575	comment	# The planted growth (the null control of the two above): 300 more # seconds of work on the same hosts, in the newest 9 of 16 runs -- the # median's lag -- reads all of it: 300 * ref / P / 60.
+tests/ci_ratchet.py#83a4c518f3	1585	comment	# One hung run, its wall 3.2x and its probe unremarkable, moves nothing.
+tests/ci_ratchet.py#35ea67fb27	1591	comment	# The fall-backs, each priced on the wall as before the probe: no probe # step, a failed one, an interpreter with no reference, a 0 s step.
+tests/ci_ratchet.py#2caaba7f71	1608	comment	# Which job ends last is itself a draw: a lane that queued behind a # sibling's slow host ends last and hides the longer one. The window is # priced over every need it observed, so a path counts wheth
+tests/ci_ratchet.py#e1e79c142d	1629	comment	# Report-only (R10-CI-SLIM card C2): critical_path_minutes is printed # against its reference and never graded; every other row stays graded at # zero tolerance, which a planted counter and a planted 
+tests/closure.py#f8c278ce66	2	docstring	Derive and apply the scoped gate's dependency closures. The gate is the throughput bottleneck: a full run is about forty minutes, and most changes cannot reach most of it. This module lets ``tests/run
+tests/closure.py#181f743103	493	docstring	The closure entry a path is recorded and selected as.
+tests/closure.py#81db88c1c6	576	docstring	A path whose first segment under a handover directory starts with `handover`. Deliberately wider than the one filename: it also catches a dated sibling and a `handovers/` directory someone reaches for
+tests/closure.py#81df412799	1182	docstring	The live-header harness corpus tests/harness_headers.py DISCOVERY opens. ``_discover()`` globs ``dev/audit/rounds/round*/D*/*.py`` and reads the head of every match looking for the ``live-header`` mar
+tests/closure.py#780e8c6082	1215	docstring	The architecture score's own files, all but its prose (R9-EG-A1). ``tests/arch_score.py`` imports the code, measures through ``tests/structure.py``, reads the stored corpus vectors and the pinned verd
+tests/closure.py#380f449dea	1273	docstring	Tracked files that are in no closure and on no list. Each one forces the FULL suite when touched, because `select` refuses to skip a script on the strength of a file it has never measured. That refusa
+tests/closure.py#b708682bc6	1314	docstring	Files declared INERT ("nothing in the gate reads this") that also appear inside a recorded closure ("a test does read this"). The two declarations contradict, and the recorded trace is the one taken f
+tests/closure.py#0f48f6f968	1328	docstring	Every runnable test script, as repo-relative paths.
+tests/closure.py#fe94de06fb	1346	docstring	The suite's order for ``names``, with the PRODUCERS edge honoured. ``test_scripts`` returns ``sorted()``, which is run.sh's order for almost every script -- but not for the card pair. ``sorted()`` put
+tests/closure.py#9e24780070	1381	docstring	The .py a ``__pycache__`` bytecode cache was compiled from, or None. PEP 3147 layout only: ``<dir>/__pycache__/<stem>.<tag>.pyc`` stands for ``<dir>/<stem>.py``. Anything else found under ``__pycache_
+tests/closure.py#a400504f3c	1397	docstring	Repo-relative path, or None when the path is outside the repo. A bytecode-cache .pyc maps to the source it was compiled from (#1309), so a warm-__pycache__ load attributes the same file a cold one doe
+tests/closure.py#261dd7842a	1461	docstring	Run `script` in this process under an audit hook and dump its record.
+tests/closure.py#c904435722	1547	docstring	Record a node script's repo file reads. Linux CI uses strace (openat). Darwin has no strace; SIP blocks dtruss. The portable path is ``node --import tests/node_fs_trace.mjs``: wrap ``fs`` and the ESM 
+tests/closure.py#f7de490581	1616	docstring	Refresh git's stat cache, so a record is the script's and not the runner's. A closure is supposed to be a property of the script and the tree. It was also, silently, a property of the checkout's git i
+tests/closure.py#644f6273c5	1721	docstring	The repo files Python processes in a `strace -f -y` log opened. With `inert=True` it returns the opposite set: the INERT files those same processes opened, which `_union_strace` files under `inert_rea
+tests/closure.py#11602a409f	1780	docstring	Fold a traced run's repo reads into the audit-hook record at `out`.
+tests/closure.py#49c37483fd	1800	docstring	Keep files that exist. A trace also catches directory opens (`tests`, `golden`) and paths a run probed and did not find; neither is something a change can be made to, and a directory in a closure woul
+tests/closure.py#3262dba615	1886	docstring	Apply, in place, the rules a trace cannot know. Shared by the full fold and by the partial (``--single``) overlay, so that re-recording one script keeps its rule-widened closure current instead of rep
+tests/closure.py#8bf3c0f21b	1949	docstring	Records -> closures, applying the rules a trace cannot know. Filtering happens here rather than in the tracer so that it applies identically to every record, including ones taken before the filter exi
+tests/closure.py#a22a0276cc	1967	docstring	Never shrink a committed closure -- except past a file that is gone. Under-approximation is the direction that makes the gate skip a script. A shrinking sibling used to abort the whole merge, so one u
+tests/closure.py#54db40fdde	2001	docstring	Drop committed closure entries whose path is not an existing file. `merge` drops phantoms as it writes (#1310), but a table that predates the guard -- or one edited by hand -- carries them until a ful
+tests/closure.py#e203a68f68	2053	docstring	`measured`, unless it lies inside SECONDS_BAND of `committed`.
+tests/closure.py#c7db71a848	2063	docstring	write_closures' serialisation of `payload`: the one text the layout allows.
+tests/closure.py#633ed1636b	2073	docstring	Where `payload` departs from the layout two branches can text-merge. Every table's keys and every string list in sorted order, each list free of duplicates: an entry's line is then fixed by its value,
+tests/closure.py#82d5f204e9	2097	docstring	Write the table in the layout `layout_errors` checks -- the only writer.
+tests/closure.py#23ca7f6efa	2102	docstring	Rewrite the committed table in the layout, changing no entry.
+tests/closure.py#e54039ea8c	2109	docstring	File each recording's INERT reads under its script, in place (R9-F10.9d). INERT files stay out of every closure -- that classification is the owner's -- but a `run_always` script runs whatever the pla
+tests/closure.py#c54db6f046	2138	docstring	A recording, re-read under THIS tree's INERT list. A Python child's reads reach the record only through `strace_files`, which splits them by the `is_inert` of the tree that RECORDED them: an INERT one
+tests/closure.py#42bec0bf4b	2326	docstring	Every top-level name a production module defines, name -> module. The ``_``-private majority is deliberately included: a test file defining its own ``_apply_house_heat_loss_scale`` is exactly as bad a
+tests/closure.py#ee2fb2912a	2354	docstring	Fail when a test file defines a symbol production also defines. The rule this enforces is written in tests/README.md and was violated twice in one session (issue #91): a test re-implements a productio
+tests/closure.py#0c05f9e2d5	2434	docstring	Fail if the committed closures MISS anything a fresh run touched. Under-approximation is the dangerous direction: it is what makes the gate skip a script it should have run. Over-approximation only co
+tests/closure.py#64f6b63498	2625	docstring	True only for a failed same-repo PR job that is not our own push.
+tests/closure.py#c0ca0a488e	2635	docstring	A GITHUB_TOKEN push's pull_request runs wait for approval; dispatch.
+tests/closure.py#a3ece18172	2729	docstring	True when an applied measurement left a site alive (the job goes red).
+tests/closure.py#5a73cd9a8c	2734	docstring	True when `job`'s status means a repair is owed and no commit is coming. Fails closed. A status this table does not carry -- one invented later, or the empty string a crashed merge step leaves in the 
+tests/closure.py#d6b285bc8f	2745	docstring	The job's verdict on its own status: exit code, and what to say.
+tests/closure.py#db9ff05b31	2784	docstring	The scripts `check` named as under-approximated: each UNDER-SCOPED line's, and each entry under the INERT READS heading.
+tests/closure.py#5ec3007652	2799	docstring	Merge recordings into CLOSURES only when check printed UNDER-SCOPED or INERT READS UNDER-APPROXIMATED -- the two failures a merge of the Linux recordings repairs (#1886 for the second; R9-CI-1 made it
+tests/closure.py#408726a900	2978	docstring	Every *.json in the dir, loadable and shaped like a recording, or None.
+tests/closure.py#0fbb442153	2992	docstring	C2: refuse anything but this run's own tree's recordings. The batch proof (a workflow_dispatch of the Tests workflow on a batch branch) re-records every closure on tree P_n and uploads the recordings 
+tests/closure.py#87e05d2136	3056	docstring	The files `<base><dots><head>` changed, both sides of every rename. `-z`: git C-quotes a non-ASCII or special path in a plain listing, and a quoted name matches no prefix and no closure entry (rev-388
+tests/closure.py#2c0577b306	3110	docstring	(first line number, line) with a shell backslash continuation joined to the lines it continues, so a diff whose name-only flag sits on the next line is one line to the census.
+tests/closure.py#d465bf446d	3129	docstring	(refusals, stale allow entries): every rename-detecting `--name-only` diff under RENAME_SITES, by the same exact-and-per-file allow shape as tests/throwaway_git.py.
+tests/closure.py#92a554d777	3151	docstring	(changed_between, porcelain) over a throwaway repository whose one commit renames `custom_components/heatpump_optimizer/__init__.py` to `dest`.
+tests/closure.py#0272736466	3231	docstring	The closures the merge base with ``diff_ref`` committed, or None.
+tests/closure.py#d9d1d5a6c7	3245	docstring	Decide what to run. Returns a plan; every decision carries its reason. ``base`` is the merge base's closures, which a change to tests/closures.json itself is measured against: without it that change r
+tests/closure.py#16b5420de1	3336	docstring	The plan, written so a human scanning the log cannot misread it.
+tests/closure.py#4480a5f60d	3368	docstring	Emit the plan as three files run.sh can read without parsing JSON.
+tests/closure.py#ba7a34c16e	3387	docstring	(measure, reuse): which coverage-stage scripts a pull request re-runs. The coverage job's scoping (R9-F10.9b, #1812). ``stage`` is tools/audit/w5-partition/coverage_tree.sh's script list, as ``tests/<
+tests/closure.py#6a65bfb49d	3411	docstring	Read coverage_tree.sh's script names on stdin; print ``measure`` or ``reuse`` before each. A script's base data is ``.coverage.<name>``, or ``<name>.nodata`` for one that executed no package line.
+tests/closure.py#f36016eff1	3430	docstring	Whether a restored per-script coverage entry is the push to main's. The push to main at commit C writes ``.measured-by`` = ``push refs/heads/main C`` beside its per/ directory (tests.yml). A restored 
+tests/closure.py#d9a8bb5f5a	3449	docstring	tests.yml's marker check, as a command. Exit 0 trusts the restored entry; exit 1 discards it, and the caller measures every script.
+tests/closure.py#ccd811ac2a	3464	docstring	The coverage job's summary line, in the job's own words. ``scripts_tsv`` is coverage_tree.sh's (script, exit-or-``reused``, wall) table. The line states the reuse count and -- because the honest state
+tests/closure.py#1b170c8656	3486	docstring	What a scoped gate really left out: (did-not-run rows, ran anyway). ``scope.skip`` is the plan, and run.sh runs a run_always script whatever the plan says, so the plan alone named harness_headers.py a
+tests/closure.py#db3990b6dd	3586	docstring	Every proper ancestor directory of a repo-relative path. The root is deliberately absent: a root-level `inert_reads` entry (LICENSE) must not make every other root-level file that entry's script's bus
+tests/closure.py#851af76b16	3599	docstring	Which scripts' recorded ``inert_reads`` reach ``files``, and how. ``inert_reads`` is a recorded READ: the Linux strace union of a real run of the script opened that file and filed it under the script 
+tests/closure.py#9ce0a2a017	3675	docstring	Decide whether the closures check must run, and on what. Returns a plan.
+tests/closure.py#850104a7b2	3768	docstring	The decision, written so a human scanning the log cannot misread it.
+tests/closure.py#ff74738086	3796	docstring	Emit the decision as files a workflow can read without parsing JSON.
+tests/closure.py#dcfa9d7435	3826	docstring	The lane's ``COST_FILES``, read as a literal from its source.
+tests/closure.py#0a6f5cfdae	3837	docstring	The changed paths that reach the timed replay lane, in input order.
+tests/closure.py#6acc4c39f1	3844	docstring	Run the lane or not, and why; an unreadable lane source runs it.
+tests/closure.py#258267d100	3878	docstring	Pairs that must share a lane, first before second. Every ``PRODUCERS`` edge and every ``DRIVEN_BY_OTHERS`` pair with both ends present. plan_view.py writes the payload the card scripts read, so the co
+tests/closure.py#931cab30bd	3900	docstring	``members`` in input order, except where an edge demands otherwise. A stable topological sort: the serial loop's relative order, with the producer/driver moved ahead of its consumer/child even if the 
+tests/closure.py#f866404f0a	3921	docstring	Shard ``scripts`` (affected.scripts order) across ``lanes`` lanes. Greedy longest-processing-time over the ``recorded`` seconds table -- each constraint group of `lane_edges` moves as one unit so its 
+tests/closure.py#dc07a78580	3970	docstring	The lane count a derivation may use, under the owner's standing bound. ``requested`` (the ``--lanes`` flag) beats ``$DERIVE_LANES``, which beats ``min(cap, cpu_count)``; nothing exceeds the cap. On a 
+tests/closure.py#f0d8b89032	3987	docstring	Write one ``lane.<n>`` file per lane -- and ``scripts.txt``, the input roster -- and print the plan. ``tests/derive_closures.sh`` runs the planner, then one background shell per lane file, and holds t
+tests/closure.py#aca6c21a48	4049	docstring	The V1 lever's acceptance bar (the BUILD-with-conditions design verdict), as tests: a push diff no closure mentions reuses nothing, end to end; reuse never engages from a non-push run; and the coverag
+tests/closure.py#6554a19a61	4165	docstring	Drive merge() and check() against the #527 trap. No suite recording.
+tests/closure.py#68a45e4498	4765	docstring	The planner's invariants, on synthetic tables, plus the bash runner. The pure-function pins fix the policy (coverage, constraints, balance, the owner's lane bound); the subprocess pins drive the real 
+tests/closure.py#b1f568a4ad	5041	docstring	GitHub merges tests/closures.json with no driver, so the writer's layout is what decides whether two branches conflict (R9-CI-2b). Drives the real merge(), check() and a real `git merge-file` over the
+tests/closure.py#14c0b970d0	5164	docstring	merge()'s broken-recording refusal, captured (#1071). A bare "re-run with --allow-failures" sends a seat to `derive_closures.sh --single X --allow-failures`, which answers `unknown argument` -- the re
+tests/closure.py#1746cbedbd	5205	docstring	The #1886 replay in miniature: merge, then check (#1886). A Darwin `--single` records the audithook's view only -- no inert reads for a script whose Linux recording carries them -- and merging that us
+tests/closure.py#7a32525b78	5245	docstring	A recording's INERT split is re-read under this tree's list (`_load_recording`). The recording is the shape probe B2 merged: a child's read of a file INERT_EXCEPT has since moved out, filed under `ine
+tests/closure.py#9fbbfd117a	5287	docstring	Drive check() against a committed table `closures`, captured (#1310). check() reads the module-level CLOSURES, so the table under test is swapped in for the call and restored after -- the `_selftest_s
+tests/closure.py#bd72c1e555	5311	docstring	`apply_under_scoped_recordings` surfaces a refused merge's reason (#1139). Returns (status, log) for a drive whose merge must REFUSE, then (status, log) for the same drive one file over, where the mer
+tests/closure.py#05129fe286	4137	docstring	The sole hit's identifier between head and tail, or "" unless exactly one hit carries exactly that shape.
+tests/closure.py#be68f82078	85	comment	# #934 (D3-INST): this file is the only per-script timing table in the tree, # and the two differential guards are recorded with deliberately cheap # arguments (derive_closures.sh: golden.py --only __
+tests/closure.py#1df43a8fef	107	comment	# Scripts that are shared plumbing or are driven by another script, and so are # never selected on their own. Mirrors the exclusions in tests/run.sh. # setup_qa_render.mjs is WIRED into the card lane 
+tests/closure.py#e23544a494	124	comment	# features.py's worker-deadline checks (#3232), a module it imports and # runs, kept out of features.py so CodeQL's extraction of that module # fits its job limit. Measured through features.py's closu
+tests/closure.py#025cd92c78	128	comment	# The shared fixture plants (R11-ARBITER-PLANT): the fixtures tests/features.py # and the seam scripts both read, imported and never run. Measured through # the closure of each script importing it.
+tests/closure.py#bf891437bd	132	comment	# The case runner and recorder (R11-CI-CASE-SELECT): a gate file below, # never a test of its own; tests/entities.py runs its self-test.
+tests/closure.py#cb4e5b8736	135	comment	# The comment ratchet (R11-SEAM-comments-tests): an arm of doc_claims.py, # which imports and runs it. Measured through doc_claims.py's closure.
+tests/closure.py#2e938c0e6c	138	comment	# The lane-skip decision instrument (R9-CI-SKIP): it reads this table to # decide whether `fast`/`coverage`/`browser` may report `skipped`, so it # is driven by the workflow's decision steps, never by
+tests/closure.py#a729337f98	146	comment	# The replay lane (round 8, move 2): recorded days through the real # coordinator, a step of the nightly `slow` job, and on a pull request # only when `replay_reach` below finds its diff reaching what
+tests/closure.py#6a7921aee0	153	comment	# The nightly's reporter (#533): its own `nightly-status` job runs it on # every pull request, and it needs the GitHub Actions API, which this suite # has neither the network nor the token for. Like `
+tests/closure.py#4ee5c75e24	159	comment	# The delivery ledger, which replaced `record_status.py` and its # `record-status` job: that check reported main's `record` CONCLUSION, which # was `failure` on 28 of main's last 40 commits because it
+tests/closure.py#958b6777b3	170	comment	# The two instruments beside the gate rather than in it (#195). Each has # its own CI job, which is never scoped and runs on every pull request # regardless of what this gate selects -- the `card_brow
+tests/closure.py#f061e08bd2	181	comment	# The CI ratchet (round-9, tvofi's request): one-way budgets over CI cost # and code health, graded in its own push-to-main job from the metrics # the gate and its instruments emit -- this suite has n
+tests/closure.py#80b3139d50	189	comment	# The runner's speed probe (R10-HOTFIX-CI-CRITPATH-4): a step of each # heavy CI job, timed by the Actions API, never a test of this suite. # NOT_A_TEST and NOT inert: `tests/entities.py` imports it t
+tests/closure.py#cfe118077a	194	comment	# The #996 instance counter: the record seat runs it by hand against # the issue thread via `gh`, which this suite has neither the network # nor the token for, and its verdict is about the record rath
+tests/closure.py#fc071db143	201	comment	# The P11 floor arm's library and its record/verify tool (R9-RCA-1869): # recording needs `gh` and the network, verifying needs the floor's own # Home Assistant, which the nightly-ha job runs it in. N
+tests/closure.py#c3ef4b7ae1	207	comment	# The shared DOM stub (#101) and the rig around it, imported by the three # Node harnesses (card.mjs, setup_qa_render.mjs, card_drift.mjs): libraries, # never run. dom_stub.mjs was missing from this s
+tests/closure.py#5ecc8a4546	213	comment	# Preload for `_record_node` when strace is missing. Not a test.
+tests/closure.py#45f4d0076a	215	comment	# The shared throwaway-repository helper (R9-RCA-stamp-race): a library # the scripts that build a scratch git repository import. Its own # `--check` and `--self-test` run in governance's instrument-s
+tests/closure.py#7b609f0b42	222	comment	# dst_checks.py is a test, but features.py runs it in a subprocess; it is # recorded so its closure can be folded into features.py's, never selected.
+tests/closure.py#a7cbd60039	226	comment	# Scripts that run only under SLOW=1, and so never run in the `fast` job that # scoping applies to; the one path that runs them, the nightly's `slow` lane, # runs them directly and unscoped, so their 
+tests/closure.py#f900ada276	245	comment	# A dependency of a different kind: not "what can change this script's # answer" but "what has to run first for this script to run at all". # plan_view.py WRITES the plan payload card.mjs reads, so a 
+tests/closure.py#82a027e247	253	comment	# The markup gate renders both sides against the same payload.
+tests/closure.py#294e65be51	255	comment	# The setup render reads the same payload (run.sh, lane_e2e). Not selectable # (NOT_A_TEST), so only lane_edges reads this entry: a fast shard keeps it # with its writer (tools/ci/shards.py).
+tests/closure.py#67f88daf4f	261	comment	# --------------------------------------------------------------------------- # Paths that no test can read, so a change to them cannot break one. This is # the only claim in this file that a person m
+tests/closure.py#b12e3586ba	281	comment	# The per-span table (R11-CI-CASE-SELECT-P3, design 708c6fc7 section 3). # Only `case_select.plan` reads it, and only on a pull request under # GATE_SCOPE=auto; every other run runs every span whateve
+tests/closure.py#9f54d6b3cf	291	comment	# The nightly survivor record (`mutation_table.SURVIVORS`): only # `drain_pool`, in the nightly `mutation-ledger` lane, reads it, and # `mutation-ledger-push` rewrites it on main. No gate script reads
+tests/closure.py#7fb0e4694d	298	comment	# The private-advisory pointer (#801). GitHub renders it; no gate script # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root # file forced the FULL suite and failed the orphan chec
+tests/closure.py#8effccff3a	302	comment	# The community-standards files GitHub renders (owner's item, round 11): # the code of conduct and the issue forms. No gate script reads them.
+tests/closure.py#39f102ee86	307	comment	# docs/ except the handover (HANDOVER_DIR below) and the pages a gate # script pins (INERT_EXCEPT below, #937 and #939) -- the same split # README.md, RELEASE_NOTES.md and tests/README.md needed befor
+tests/closure.py#6c6347f731	311	comment	# R9-RO-5: the governance corpus and the programme record moved out of # docs/, .claude/rules/ and tools/audit/briefs/. They are prose. The # living handover is the hole is_handover cuts, under dev/pr
+tests/closure.py#15300fbdb6	319	comment	# tests/README.md was here until #938: entities.py now reads the # manual's per-script size annotations and pins them against the # code's own counts, and a file a gate script reads is a dependency, #
+tests/closure.py#6161a3feec	327	comment	# Write-once audit EVIDENCE: reports people run by hand, outside the # gate. Nothing under tests/ imports or opens the prose, the .out runs, # the .json tables or the .sh/.mjs harnesses nobody wired i
+tests/closure.py#78c59ba4bf	341	comment	# Seat hand-off notes (`handoff/<round>/...`), tracked on a fix branch # and read by no gate script -- prose for seats, the docs/ class. They # are not on main, so this prefix covers nothing until a b
+tests/closure.py#8908949338	348	comment	# Everything below is here for one reason: a file that is neither in a # closure nor on this list forces the WHOLE suite, because an unmeasured # file is not a safe skip. That rule is right, and it wa
+tests/closure.py#4aa5dd65da	367	comment	# R9-RO-6: policy, PR, coverage and device instruments left the # INERT prefixes they were under. The directory stays unread except # the files INERT_EXCEPT names, which tests/entities.py opens.
+tests/closure.py#8dc6c2dfde	374	comment	# The plan model (`tools/plan/replan.py` and the measured durations it # reads) is run by hand at a wave edge and read by the page renderer # `tools/audit/seat/plan_page.py`; no gate script opens it. 
+tests/closure.py#f11212240c	381	comment	# Cursor project rules (`.cursor/rules/*.mdc`). Agents load them; nothing # under tests/ reads them. Same reason `.claude/` is here -- save the # policy files `_is_citation_source` below reads back ou
+tests/closure.py#a0ad82860b	385	comment	# Antigravity workspace skills and hooks (.agents/), generated by # rules_sync.mjs; nothing under tests/ opens them.
+tests/closure.py#025021f8f6	388	comment	# Orientation for a session that starts cold. Claude Code loads a root # CLAUDE.md automatically, which is the whole reason it cannot live under # docs/ with the rest of the prose. Nothing under tests
+tests/closure.py#302cf94c25	395	comment	# The harness-neutral twin of the entry above: ZCode and Codex auto-load a # root AGENTS.md instead of CLAUDE.md. It defers to CLAUDE.md and states no # policy of its own, and no check reads it either
+tests/closure.py#3b49300179	403	comment	# The long-term direction page (#3616): prose linked from README.md, read by no gate script.
+tests/closure.py#52e87c06bd	405	comment	# The quality-scale register (#229) sat here from #229 to #951: no gate # script read it, so the INERT listing was honest. #951 ended that -- # tests/entities.py now reads the register to pin its cove
+tests/closure.py#822c403441	424	comment	# GitHub reads it -- for review requests always, for the code-owner check # once decision 0008's rule is live; nothing in this gate opens it.
+tests/closure.py#821c1c9168	427	comment	# Home Assistant blueprint YAMLs, linked from README.md and # docs/automations.md and imported by users through HA's blueprint # importer -- shipped, read by users, read by no gate script.
+tests/closure.py#ca6c340ef6	431	comment	# tests/card_browser.mjs, tests/setup_qa_render.mjs and tests/throwaway_git.sh # left this list (R11-SEAM-comments-tests): doc_claims.py's comment ratchet # reads the comments of every tests/ script, 
+tests/closure.py#93a68b1e82	438	comment	# The workflows that are not the gate were listed here, individually # rather than as a `.github/workflows/` prefix, because that prefix would # also swallow `tests.yml` and silently undo the forced-f
+tests/closure.py#a495d78f84	478	comment	# Directories whose files are ONE dependency (design/ledger-layout). A ledger # kept one file per row exists so that two branches recording different rows # touch different paths; listing each row in 
+tests/closure.py#5dcdb123ff	500	comment	# Changing the gate itself, or how the closures are derived, invalidates every # closure at once: run everything.
+tests/closure.py#d2bed8fd58	507	comment	# The hashed constraints every CI `pip install` builds an sdist under # (#1548). PyYAML, which every gate script's environment carries, is one # such sdist, so a change here changes how the gate's own
+tests/closure.py#ac2b6ebfed	512	comment	# `tests.yml` ALONE, not the whole directory. This file defines the job # matrix, the interpreter versions, the installed dependencies and the # GATE_SCOPE the gate runs under, so a change to it can a
+tests/closure.py#656e922b41	526	comment	# The CI umbrella (R10-CI-LAYOUT). PR 0 lands it as an inert # `workflow_dispatch` stub; the umbrella that replaces it calls the Tests # lanes and defines the gate's verdict, which is what a gate file
+tests/closure.py#6086181e22	531	comment	# Its sweep re-runs `gate` jobs, so it decides which verdict stands at a # head as ci.yml does (U0c).
+tests/closure.py#d3656c1919	534	comment	# The umbrella's programs (R10-CI-LAYOUT P2a): the prelude decides the # GATE_SCOPE every lane runs under and gate.py is the one required check, # so a change here changes the gate's verdict as ci.yml
+tests/closure.py#421fde5967	538	comment	# The nightly lanes' workflow and nightly-ha's composite action # (R10-CI-LAYOUT PR 1, DESIGN-P1 2(a)): both run gate scripts -- # tests/rolling.py under SLOW, mutation_table.py, tests/nightly_ha.py -
+tests/closure.py#6eb94ad1f0	544	comment	# How the closures are DERIVED is as load-bearing as the closures: change # a lane here and every recording that follows is taken differently.
+tests/closure.py#75277b7e1a	548	comment	# The skip decision for the heavy Tests lanes: a change here changes # which runs those lanes believe they may skip, exactly as a change to # run.sh changes what they run. It cannot be a measured clos
+tests/closure.py#84b73f4a16	553	comment	# R11-CI-CASE-SELECT (design 25fa1f76): the case splitter, runner and # recorder. How a long script's cases are cut, run and recorded is as # load-bearing as how its closure is derived, so a change ru
+tests/closure.py#4c1babd9db	561	comment	# The one hole in `docs/` (#518). Exactly one handover may exist, and # `tests/entities.py` reads it to say so -- which makes it a dependency, and a # file cannot be both read by a test and declared u
+tests/closure.py#07f1ad2ad5	593	comment	# tools/audit/ is INERT because it holds write-once evidence nothing in the gate # reads. preflight.sh is the exception: tests/entities.py executes it, so a # change to it must select that script. Lef
+tests/closure.py#8c3081880c	614	comment	# .gitignore left INERT while a gate script reads it is the same contradiction. # #743 gave tests/card_drift.mjs a `git` call -- claimsAreThisBranchs, the guard # that stopped it failing branches for 
+tests/closure.py#ecff906411	624	comment	# R11-SEAM-comments-tests: tests/doc_claims.py's comment ratchet imports the # D5 unit enumerator. Same route as orchestrator_tick.py: tools/audit/ stays # INERT, this file joins the recorded closure.
+tests/closure.py#ab8332c267	628	comment	# R11-DOCS-SUPPORTED-INSTALLS: tests/doc_claims.py imports the supported-installs # generator and reads its registry (check_supported_installs). CI's closures job # said INERT READS UNDER-APPROXIMATED
+tests/closure.py#06789a351b	634	comment	# R10-FLY-REPLAN-DEFECTS: tests/entities.py runs the orchestrator tick's # self-test, whose closure holds roster_lib.py (a roster_lib edit must run it). # CI's closures-autofix refused: INERT and read
+tests/closure.py#2750c103c5	639	comment	# R10-CI-PRIORITY-PAUSE: that self-test reads the tier setting (owed-line ranks); # dev/audit/ is INERT by prefix, so the file moves to the recorded closure.
+tests/closure.py#2837e7c325	642	comment	# R11-PRE-SECURITY-PRIVACY: tests/entities.py runs check-wave-script.mjs, # which reads each dimension's owner_only flag here; CI's closures job said # INERT READS UNDER-APPROXIMATED, and inert_reads 
+tests/closure.py#7f8c250372	647	comment	# R11-OWNER-CARD-STARTUP-LOADING: tests/card.mjs runs `enumerate.py d12-cells`, # whose population_axes reads this file. dev/audit/ is INERT by prefix, so the # file moves to the recorded closure (an 
+tests/closure.py#ab9fb6ab27	651	comment	# ... and that file's own readers: tests/entities.py loads the two new # R10-CI-PRIORITY-PAUSE modules (ci_priority.py, ci_pause.py) and runs # their self-tests, so the tools/audit/seat/ INERT prefix 
+tests/closure.py#40567b3ed0	656	comment	# R11-CLOSEOUT-POLICY-FRICTION: ci_pause.py imports ci_rerun.py for its inherited-red # read, so tests/entities.py's run of that self-test opens it. Same route as ci_priority.py.
+tests/closure.py#971ba2317e	659	comment	# R11-PRE-STANDING-SCRIPTS: the tick loads the owed watch (its fired-ledger, # seat-on and FIRE-OWED reads moved there), so that self-test reads it. Same # route as ci_priority.py: the prefix stays IN
+tests/closure.py#482381e220	663	comment	# R11-PRE-ACK-COMPLETION part 2: the tick's self-test feeds the lines it emits through # owed_unactioned's reader (the cap line, the design-review line), so that self-test reads it; # ci_predict's sel
+tests/closure.py#a18aee7226	667	comment	# R11-HOTFIX-CLOSURES-VERIFY-EIGHT: tests/entities.py parses verify_eight.py's `worker` # to pin that it mutates early_cutoff.py only through source_swapped (0cd09e404c), so # every run reads it. iner
+tests/closure.py#a2f43cb58a	672	comment	# R11-INSTR-head-readiness part E: the tick imports open_driver.py at load (`odrv`), so that # self-test reads it; ci_predict's self-test-reads arm names it UNDER-SCOPED, at the merge base # too. Same
+tests/closure.py#bf91bd5f5d	676	comment	# ... and that self-test reads these three (pr_cap.py, budget_raise_gate.py, # app_approve.sh), which ci_predict's self-test-reads arm names UNDER-SCOPED.
+tests/closure.py#9518c35384	681	comment	# R10-SEAT-IDENTITY-P5: tests/entities.py reads the seat generator and its # self-test (both added by this group). Same route as orchestrator_tick.py: # tools/audit/seat/ stays INERT, these two join t
+tests/closure.py#e5e96d651c	686	comment	# #2216: tests/entities.py reads the coverage stage, one of the three # HPO_CI_METRICS emitters, to pin that it keeps the metrics file from the # scripts it runs; left inside the tools/coverage/ prefi
+tests/closure.py#f53e6aaa95	691	comment	# R9-RO-4: tests/entities.py reads tools/pr/README.md. tools/pr/ is INERT # (R9-RO-6). Left inside the prefix the note is declared unread while # being read, and check refuses the committed table befo
+tests/closure.py#6feb136254	696	comment	# R10-CI-CONCURRENCY: tests/entities.py opens the cancel-superseded job's # program (CI's recording at 72a3f1bbd, which closures-autofix could not # merge: skip-merge-failed on this pair). Same route 
+tests/closure.py#0bd71ff2ca	701	comment	# R10-BODY-CONTRACT-P3: the figure-block renderer and its registry; same route # as cancel_superseded.py above (prefix INERT, file moves to the recorded closure).
+tests/closure.py#4d7cd8b9fe	705	comment	# R10-CI-LAYOUT P2b: tests/entities.py imports U5's harness modules (`_u5_load`: # run_part.py, unitcheck.py) and opens codeql.yml's program tools/pr/codeql_scope.py # (U3's pins). CI's recording on p
+tests/closure.py#a56b55b5ae	713	comment	# R10-ORCH-PLANPAGE: state_docs.py's self-test (which tests/entities.py runs) # builds the plan page from the real roster, so it imports the plan model and # opens its measured durations. CI predict (
+tests/closure.py#56693a5400	720	comment	# Also read by that self-test (the page renderer replan feeds): tools/audit/seat/ # stays INERT, this file joins the recorded closure.
+tests/closure.py#974a5dba7b	723	comment	# R11-PRE-PLAN-RENDER: plan_page.py imports the round's phases section, so # the same self-test opens it; it joins the recorded closure beside it.
+tests/closure.py#24da949ddd	726	comment	# R11-PLAN-CAPACITY-PAUSES: replan.py (a recorded read above) imports gh_calls' # ISO-instant grammar, so tests/entities.py's load of it opens this file. CI's # closures job 146495441906 on #4172 was 
+tests/closure.py#51aefdbf31	732	comment	# R11-D12-CAUSE-LANGUAGE-POLICY (#4222): tests/entities.py's bytecode-swap # census parses verify_eight.py's `worker` from source (0cd09e404c), so the # run opens this file. CI's closures job 14934739
+tests/closure.py#895ff33733	738	comment	# R10-TICK-LEVELS P2: roster_sync.py (already a recorded read above) imports # the topic grammar's one owner in-process, so tests/entities.py's load of it # opens this file. CI's closures job 12882544
+tests/closure.py#48c132587c	745	comment	# R11-INSTR-HEAD-READINESS: tests/entities.py reads head_ready.py (merge_train.py # imports it). Same route as topic_grammar.py: the tools/audit/seat/ prefix stays INERT, # this file joins the recorde
+tests/closure.py#ff955049a5	749	comment	# R11-RECARRY-HEAD-RULE: tests/entities.py's `_recarry_head_fixture` runs # review_carry.py beside policy_lint.mjs's `carriedHead`. CI's closures job # on #3954 was UNDER-SCOPED on it and closures-aut
+tests/closure.py#8bab0aab9d	756	comment	# R11-TRAIN-THROUGHPUT-P2 (#4261): tests/entities.py opens churn_guard.py and # its self-test, measured beside the blast rank that reads `parse_verdict` and # `standing` (CI's closures job 15092430675
+tests/closure.py#c7903d18fe	763	comment	# R9-RO-6: the device-fixture scripts moved under tools/devices/, which is # INERT. tests/entities.py and tests/features.py import them, so an edit # selects those scripts. Left inside the prefix they
+tests/closure.py#8498eab853	769	comment	# The round-harness exceptions that used to sit here -- #817's three # round-3 files and #951's qs_rules.py -- moved to `_is_header_corpus` # below when #995's dynamic discovery made the read set the 
+tests/closure.py#b48496a026	782	comment	# #939: same route for architecture.md -- tests/entities.py pins its own # numbers (module counts, the module map, the HA boundary) against the # tree, so the document a contributor reads before chang
+tests/closure.py#3ea7b67cc3	787	comment	# #941: tests/entities.py drives the real Power Headroom sensor over # the fuse x tariff grid and reads the automation examples to pin that # they name every state the sensor publishes. Same move as t
+tests/closure.py#3396cb3fce	793	comment	# #1413: tests/doc_claims.py reads the remaining reader docs, the shipped # blueprints and the generated model figures to derive the claim set from # the documents and the fact set from code, failing 
+tests/closure.py#70f7b23e57	806	comment	# R10-OUTSIDE-CONTRIBUTOR-CYCLE: the contributor guide is a reader doc # like the four above, and CI's closures job recorded tests/doc_claims.py # and tests/harness_headers.py opening it. Same route: 
+tests/closure.py#50fedfbdbc	815	comment	# R9-WEB-1: tests/doc_claims.py opens the product page to pin every claim # on it to the reader documents, so the page is a gate script's read, not # inert prose: an edit to it selects doc_claims.py. 
+tests/closure.py#5409f17c42	822	comment	# #2298: the image-size arm of tests/doc_claims.py OPENS each PNG a sized # <img> on a published page names, to read its IHDR, so those files are # its reads, not stat()s: a re-exported screenshot of 
+tests/closure.py#f2db74d3da	837	comment	# R9-WEB-3: the same arm opens the stylesheet the built pages link, to refuse # a third-party @import or url() in it; the route docs/index.html took.
+tests/closure.py#5f9b2c9161	840	comment	# R10-ARCH-DOCS-FIRST: the coffee-button arm opens the README button's SVG # to compare its light and dark colours with docs.css's tokens, and the # doc-wiring arm opens the round-10 roster to resolve
+tests/closure.py#b83b6f5ff0	847	comment	# R10-README-GRAPHICS: the Marketplace arm of tests/doc_claims.py opens the manifest and hashes each mermaid # figure it names, light and dark, to refuse a block or a PNG that moved without the other.
+tests/closure.py#a82001aba3	857	comment	# R10-ARCH-DOCS-WIRING: the card-figure arm opens the page-figure record and # every page PNG it lists, to read the IHDR against it (the two light PNGs # the image-size arm already opens are above), a
+tests/closure.py#6a51e534b8	879	comment	# R10-ARCH-DOCS (#2395): tests/doc_claims.py's machinery_edge_findings opens each file dev/README.md's # machinery table cites, for the quoted text that performs the edge.
+tests/closure.py#8a08a285f5	900	comment	# #995, the .gitignore story one lane later: the live-header harness check # executes dev/audit/rounds/round4/D6/claims.py, whose re-run rewrites these two # caches beside it (set-iteration order chur
+tests/closure.py#1f896a37df	918	comment	# R10-CI-LAYOUT: tests/entities.py opens these three. Left on the # tools/audit/ prefix they are declared unread while being read: the # recording files them under inert_reads and also in the closure,
+tests/closure.py#5968402f32	926	comment	# R10-FLY-BUS-BASH32: tests/entities.py loads it for the bare-array rule.
+tests/closure.py#01429df93c	928	comment	# R10-FLOW-AUTOTRAIN: merge_train.py imports these two when tests/entities.py # loads it (proof_watch for the verdict grammar, ledger for the sweep's # train-stop hold). CI's recording at f3bd78c35 (c
+tests/closure.py#da55356571	940	comment	# r10-codeql-dependabot: policy_lint.mjs imports it and tests/entities.py # imports it directly (the dependabot.yml agreement check).
+tests/closure.py#0d441d8f9e	943	comment	# tests/entities.py opens these. Left on the tools/policy/ prefix they # are declared unread while being read: the recording files them under # inert_reads and also in the closure, and merge refuses t
+tests/closure.py#e5a8e642c8	957	comment	# r10-hotfix-nonrequired-reds: tests/entities.py's _pcr_unrestored rule # reads the source of every python3 program policy_lint.mjs spawns, and # policy_lint.mjs spawns this one. An edit selects entit
+tests/closure.py#80dd107e7b	961	comment	# #1240 (D13-03): tests/entities.py reads the wave script itself to # re-derive VERDICT_CLASSES and pin that the stats histogram's block-class # set is the one the wave teaches -- the stale-copy class
+tests/closure.py#bae7c4e798	968	comment	# r10-codeql-dependabot: tests/entities.py runs `node --check` over every # file codeql.yml's paths-ignore matches (the Claude Code workflow scripts) # to pin that only unparseable files are ignored -
+tests/closure.py#6b601bf4f6	973	comment	# R10-FLOW-AUDIT-PLAN: the P3 workflow is a new member of the same glob, so # the same `node --check` sweep opens it. CI's closures job named the pair # at 2f15a24cd -- "INERT READS UNDER-APPROXIMATED
+tests/closure.py#5f751eeb35	984	comment	# Round 9's batch re-runner for the judge (PLAN R3): tests/entities.py # imports it and runs fixture harnesses through it, so a change to it # selects that script -- the web-fix-wave.js route, one lin
+tests/closure.py#d6265c572d	988	comment	# #1514: tests/entities.py maps each context in the recorded required set # to the job that produces it, and refuses one a body edit can re-report as # skipped. The fixture is the list the ruleset rea
+tests/closure.py#0730598203	993	comment	# #1303 (D13-01): tests/entities.py reads the by-design-red exclusion list # and the D13 harness that consumes it, to pin that the harness reads the # REGISTERED artifact rather than a copy beside its
+tests/closure.py#b8bc3088d7	1006	comment	# The 9 fixtures that harness READS, on the same #1303 route. The check # drives `dora_cfr.main()` with `git` patched to raise at its first call, # and `main()` reads `window_merges.json` and one `che
+tests/closure.py#64df315347	1027	comment	# #2227: tests/entities.py's cited-program arm loads every program live # policy or a carry's `remeasure` tells a seat to run under a historical # prefix, and reads its source for the paths it opens -
+tests/closure.py#31dd83e08e	1033	comment	# R9-FR-10: tests/entities.py loads record_row.py and roster_lib.py by # importlib (the record-autofix generator and the branch-to-group lookup) # and drives figure_lint.mjs through node, so each is a
+tests/closure.py#2602e45bab	1045	comment	# R10-FLY-GH-READ-RETRY: record_row.py imports gh_read.py, the read rule # its `_api` reads under, and runs its self_test(), so entities.py's load # of the generator reads it the same way -- the ref_p
+tests/closure.py#129600383c	1049	comment	# R11-GH-READ-PRCONTRACT-WIRE: entities.py's pinned-grader census resolves # pr-contract's read runner (#2731), which CI's recording measures as a # read, so closures-autofix refused it INERT and read
+tests/closure.py#a0bcb7699d	1053	comment	# R9-RO-14: tests/entities.py loads state_docs.py by importlib and runs # its self-test, and that self-test SPAWNS the state-doc generators on # subprocess command lines -- a repo path on a command li
+tests/closure.py#3d525464b9	1067	comment	# #2883: `merge_throughput.py flow` is the FLOW-BOARD.md generator, the # fourth state doc's, and it lives beside the seat directory rather than # in it. Same route as the four above: state_docs spawn
+tests/closure.py#1e929b5741	1076	comment	# R10-MACHINERY-RATCHETS: tests/entities.py loads machinery_ratchet.py # and reads the budgets file it grades through the program's own reader, # so both are reads entities.py performs. Same route as 
+tests/closure.py#3a1d0d9fbc	1083	comment	# #2883 round 3: `roster_lib.blob_at` lists a path's tree entry with # `git ls-tree ... -- <path>`, and its self-test, which tests/entities.py # runs, passes these two roster paths on that command lin
+tests/closure.py#3b744f2a2c	1094	comment	# #2310: state_docs.py imports ref_privacy.py, the push guard its push # path calls, so entities.py's load of the beat reads it the same way.
+tests/closure.py#16cb9a5087	1097	comment	# #2554: state_docs.py imports roster_sync.py, the roster-sync step # `beat --apply` runs, and roster_sync imports roster_edit.py and # carry_audit.py, so entities.py's load of the beat reads all thre
+tests/closure.py#948efb6c74	1104	comment	# R9-RO-2b: tests/entities.py opens codeowners_gap.py — the pathspec the # governance restore lists, passed to git on the arm's planted diff. # Six path parts, so `_is_header_corpus` does not reach it
+tests/closure.py#ab20785e58	1113	comment	# R9-RO-7: tests/harness_headers.py imports repo_root.py. Three path # parts, so `_is_header_corpus` (five) does not reach it and the # tools/audit/ prefix would keep it INERT while this gate script r
+tests/closure.py#1569c9a838	1120	comment	# R9-RO-7: tests/entities.py opens these eight tools/policy scripts. # The tools/policy/ prefix kept them INERT. Filing them under # inert_reads left them out of the closure, and merge refuses the pai
+tests/closure.py#b0ca48475d	1134	comment	# R10-TRAIN-HOLD (issue #2302): tests/entities.py reads this file's # HOLD_REF constant, so the record beat's ref name and the train's cannot # drift apart (the TRAIN-HOLD block's cross-half pin). The
+tests/closure.py#78fadba220	1142	comment	# R10-RECORD-API-O1: tests/entities.py runs the burst replay to pin that # it counts demand as record + enumerate + rest. The dev/audit/harnesses/ # prefix kept it INERT while entities.py opens it, an
+tests/closure.py#9e20d2dbad	1149	comment	# R10-WHY-NOW-WIDGET: tests/features.py imports this harness and drives # its `comfort_schedule`, so a caller left on the old # `_build_comfort_bounds` shape fails a named check. The # dev/audit/harne
+tests/closure.py#197e4bd16f	1158	comment	# R10-DEPENDABOT-3414-COMPAT: tests/entities.py imports this harness and # runs its `--tree` reader over every hash lock, so an edit selects it.
+tests/closure.py#096301175a	1161	comment	# R11-OWNER-FEATURES-SPLIT: tests/entities.py imports the freeze harness # and runs its `tree_refusals` over tests/features.py, so an edit to the # seam rule or the refusals selects it.
+tests/closure.py#4bdb0ce9c9	1165	comment	# R11-OUTSIDE-DHW-APPROACH-LEARNER: tests/features_plan.py drives the learner # through Bankaifan's series (#3529), so an edit to the fixture selects it.
+tests/closure.py#62e1b744e9	1168	comment	# R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py now reads the committed # survivor register and, through the routing grade, these two tools/audit/ # scripts. Closures job 145952155874 was INERT REA
+tests/closure.py#c0d7a2195f	1203	comment	# R9-RO-8: the corpus moved under dev/audit/rounds/, one segment deeper # (tvofi D3). A five-part tools/audit/round*/D*/*.py path is no longer the # read, so it stays inside the tools/audit/ prefix.
+tests/closure.py#5104428c0d	1228	comment	# The text tests/entities.py's N-move-stale-path arm reads for a citation of a # program a seat is told to run: a CARRY's JSON (a `remeasure` command), and live # POLICY text -- the corpus policy_lint
+tests/closure.py#5cb1034787	1368	comment	# A cycle among producers would spin forever. PRODUCERS is a plain # "runs first" map with none today; emit the remainder in suite # order so a caller still gets a list rather than hanging the gate.
+tests/closure.py#20aa1ce377	1376	comment	# --------------------------------------------------------------------------- # recording
+tests/closure.py#72a6b9f93e	1416	comment	# A .pyc open is a source read in disguise (#1309). On a warm cache # the import machinery opens only the bytecode, never the .py -- and # a module loaded the way tests/entities.py loads # dev/audit/r
+tests/closure.py#0ad36c694e	1435	comment	# The instrument is not a dependency of what it measures. Its table is: # a change to tests/closures.json no longer runs every script (`select` # runs the scripts whose entry changed), so a script who
+tests/closure.py#eac5f6c18c	1442	comment	# A DIRECTORY is not a dependency. The audit hook sees `open` on directories # too -- os.scandir, os.listdir and anything that enumerates the tree -- and # a directory carries no content a closure can
+tests/closure.py#61166094cd	1465	comment	# noqa: ANN001 - audit hook signature
+tests/closure.py#039fd1c434	1494	comment	# noqa: BLE001 - a failing test still has a closure
+tests/closure.py#9b66fce2b1	1508	comment	# Any repo path that showed up on a subprocess command line is a real # dependency too -- that is how features.py reaches tests/dst_checks.py.
+tests/closure.py#1fdbc81649	1660	comment	# --refresh exits 1 for an entry that genuinely needs updating, which is # the normal case here (a script that rewrites a tracked file, the # register caches of #995). Only .git/index.lock is worth a 
+tests/closure.py#0aae0efcbd	1678	comment	# Tells the script it is being recorded, not graded: stress.py then prints # a CPU or wall-clock miss instead of failing on it, because beside two # other recording lanes and this hook the ratio measu
+tests/closure.py#4eafaf659f	1691	comment	# The audit hook sees this process only. A child the script spawns -- a # `python -P` driver, plan_view.py under doc_claims.py -- reads files the # hook never sees, and its argv was all that reached t
+tests/closure.py#418a600b22	1706	comment	# `openat(..., "path", ...) = 3</resolved/path>`: with -y strace prints the # path the returned descriptor names, absolute whatever the child's cwd.
+tests/closure.py#e6fee74d06	1712	comment	# An execve or a fork can be split by another process's line into # `<unfinished ...>` and `<... NAME resumed>`; the path is on the first half.
+tests/closure.py#89de6f8682	1743	comment	# a child's exec can print before its fork returns
+tests/closure.py#76a48d51c6	1795	comment	# --------------------------------------------------------------------------- # merging and rules
+tests/closure.py#8d7f831249	1809	comment	# The one part of the integration a behaviour capture cannot reach. # # `_widen` gives env_drift the WHOLE integration because no tracer can see # which files a capture in another worktree depended on
+tests/closure.py#aaa1e27dce	1845	comment	# A second file the whole-integration rule cannot see, for a different # reason (#357). quality_scale.yaml was simultaneously declared INERT and # recorded inside env_drift.py's and golden.py's closur
+tests/closure.py#6ab548484c	1892	comment	# A script another script drives contributes its whole closure to its # driver, and is not selectable on its own.
+tests/closure.py#659391074f	1900	comment	# PRODUCERS is "must run first" for selection, and the same edge is a # closure rule: plan_view.py writes the payload card.mjs and # card_drift.mjs read, so anything that can change the payload can # 
+tests/closure.py#09213fee78	1912	comment	# RULE: env_drift compares BEHAVIOUR between two checkouts, in a # subprocess, in a worktree outside this repo. No tracer in this process # can see which integration files that behaviour depends on, s
+tests/closure.py#4b176b1c55	1926	comment	# The stub Home Assistant the capture runs against, for the same # reason. env_drift.py's own header names it: a baseline commit's # tracked content "fixes every byte of tests/golden.py, # tests/profi
+tests/closure.py#1419bd4945	1940	comment	# golden.py stands in for env_drift in strict mode and captures the same # scenarios, so it carries the same closure.
+tests/closure.py#fcbf1601f6	1958	comment	# The script's own file is a dependency of itself, even if the tracer # somehow missed the read.
+tests/closure.py#12a248abde	2030	comment	# `_fold_inert_reads`: a script that read none has no key
+tests/closure.py#a7a671c5c7	2037	comment	#: A re-recorded timing inside this factor of the committed one keeps the #: committed value (R9-CI-2b, tvofi 2026-10-08). Recordings of one script vary #: 0.3x-3.4x run to run, and every rewrite insi
+tests/closure.py#d1e8b7836c	2048	comment	#: The tables whose keys and string lists the layout sorts.
+tests/closure.py#202b3897a1	2088	comment	# Order alone is not the layout: a {seconds, rc} entry, unsorted top-level # keys or another indent pass it and are rewritten by the next canonical # write, which is the churn the layout exists to sto
+tests/closure.py#0f8b3a7250	2168	comment	# DRIVEN_BY_OTHERS scripts ARE recorded (their closure folds into their # driver's), so they stay in the expectation; SLOW_GATED ones are not # recorded at all, so demanding them here would fail every
+tests/closure.py#9c240c277a	2179	comment	# A recording that ended early records only what the run reached before it # stopped, which is an UNDER-approximation -- exactly the direction that # makes the gate skip a script it should have run. R
+tests/closure.py#464a83bc9b	2190	comment	# The flag belongs to THIS command, not to derive_closures.sh, which # rejects it as an unknown argument (#1071). A script whose own checks # pin the classification being re-recorded can only be recor
+tests/closure.py#c96087b957	2204	comment	# Overlay just what was recorded onto the committed file: the # `--single` path (#90). Every other script's closure stays exactly # as committed -- untouched is more trustworthy than stale, and the # 
+tests/closure.py#c26f58bc2b	2213	comment	# Refresh the disclosure even though everything else in the payload # is preserved: a partial merge is the sanctioned way this file is # rewritten (#90's --single), so a stale pre-#934 comment would #
+tests/closure.py#a52aea02d1	2220	comment	# Overlay the fresh records on the committed closures and apply the # same rules the full fold applies. Without this a single re-record # wrote the raw trace, and a rule-widened closure (env_drift.py,
+tests/closure.py#be5795eaf2	2228	comment	# node-fs-trace sees Node opens, not strace -f children. Union # so Darwin --single can grow a node closure without dropping # files only Linux strace recorded.
+tests/closure.py#f49d37467b	2256	comment	# The #357 refusal the full fold applies, scoped to the entries this # overlay writes. Without it `--single` -- the sanctioned Darwin # re-derivation path -- wrote an INERT-and-recorded pair the full 
+tests/closure.py#7f0aae5320	2289	comment	# Seed the inert table with the committed entries (#1886), so the # grow-only fold keeps them: a full merge's records are Linux strace # unions, but the table must not depend on this run having re-see
+tests/closure.py#10ccf564ef	2375	comment	# ``DOMAIN`` and friends are generic enough that a test-local use of # the WORD is not a copy claim; anything the tests import is usage, # not a definition. Only definitions collide.
+tests/closure.py#e807884140	2388	comment	# What this file legitimately brings in from production: direct # from-imports and attributes of imported production modules.
+tests/closure.py#524e47ecc8	2430	comment	# check()'s last line on rc 0; closures-autofix reads it back from check.txt.
+tests/closure.py#52cd4b3450	2452	comment	# Same contradiction `merge` refuses, checked here too (#357): the # closures CI job runs `derive_closures.sh --record-only`, which never # calls `merge`, so a file that is both INERT and inside a rec
+tests/closure.py#4544f21758	2468	comment	# The same existence rule the recorder applies to a fresh trace (#1310), # applied to the table `select` actually trusts. The check below reads the # fresh recordings, so a phantom the never-shrink gu
+tests/closure.py#b9d2d787cc	2505	comment	# A recorded entry must be a regular FILE. The scoped and full re-derives # silently assume they produce the same closure for the same script, and # that assumption is what `--single` rests on; direct
+tests/closure.py#aa94bf36b6	2524	comment	# The INERT reads the merge fast path trusts (R9-F10.9d) are an # under-approximation the same way a closure is: a read the table misses # lets a change to that file merge without the run that would g
+tests/closure.py#ffcb807e17	2541	comment	# LOUD, before anything else: a selectable script with no recording at # all is the silent-degradation case (issue #90). The full arm's lanes # record a roster derived from the tree since round-9 C1; 
+tests/closure.py#dc83f09b84	2565	comment	# Fold only when the recordings cover everything a re-derivation produces # -- a partial run cannot fold, because a driver may be missing the very # recording that would be folded into it. SLOW_GATED 
+tests/closure.py#faf868d342	2577	comment	# A driven child has no committed entry of its own: its reads must be # in its driver's, which is what the full fold checks (R9-F10.9).
+tests/closure.py#f8db6ac904	2611	comment	# GitHub merges this file with no driver; a table out of the layout # conflicts with every branch that re-records it (R9-CI-2b).
+tests/closure.py#02b7859a8c	2639	comment	# Every autofix job pushes only on `changed`, and every other status used to fall # through to job success -- so a job that repaired nothing looked exactly like # one that did, and `.cursor/rules/ci-a
+tests/closure.py#ffd461fb8b	2655	comment	# `skip-moves-nothing-claimable` is a REFUSAL rather than a missed repair: # the branch's three-dot cannot have moved a fixture, so its claim file is # not the bot's to rewrite, and there is nothing f
+tests/closure.py#3af283239f	2664	comment	# `skip-not-unpinned` is every `mutation` failure that was not a ratchet # refusal, `skip-nothing-killed` a measurement whose own summary pinned # nothing (every site survived), and `skip-head-moved` 
+tests/closure.py#c847f6f2ab	2675	comment	# Keyed by status where the job-wide remedy would misdirect. A failed # recording is not repaired by re-deriving: the script stopped early, so its # recorded closure is truncated, and re-deriving it h
+tests/closure.py#2eee362481	2719	comment	# The statuses of a measurement the job APPLIED, which can still have left a # site alive: the pins that were killed are pushed (`changed`) or none was # (`skip-nothing-killed`), and a survivor is the
+tests/closure.py#4b2aa041ee	2765	comment	# The sites a measurement left alive arrive as `AUTOFIX_SURVIVORS`, `;` # separated, from the job's apply step: an environment variable, not a # flag, because the job runs the BASE's copy of this prog
+tests/closure.py#95b6f478eb	2774	comment	# The point of the finding: legible without opening the log.
+tests/closure.py#45a02f6516	2809	comment	# before `in_dir` may move to `kept`
+tests/closure.py#a532b87ae3	2823	comment	# The recordings were made on the pull request's MERGE tree; this job # checks out the branch HEAD. A path main added and the branch has not # merged is absent here, and `check` answered it NOT A FILE
+tests/closure.py#8a57afc266	2854	comment	# This job runs the BASE's closure.py (D11-s1-03); the closures job # ran the PR's and tee'd it to check.txt. Quiet is true only where # that check PASSED (its success line). UNDER-SCOPED there is #18
+tests/closure.py#b7f54e1976	2866	comment	# Only now, because `closures-autofix` runs on ANY `closures` failure and # a failed recording is common to several of them. Reddening it before the # test above would fire on every no-copies, NOT-A-F
+tests/closure.py#ddb295b60f	2909	comment	# `merge` printed its reason -- a refused INERT pair, a recording it # will not fold without --allow-failures, a shrink it kept -- to the # streams captured above. They used to be throwaway buffers, s
+tests/closure.py#186266d36c	2950	comment	# --------------------------------------------------------------------------- # The batch proof's recordings (C2), from the round-9 heavy-script # consolidation pre-study # (dev/audit/rounds/round9/pr
+tests/closure.py#29fd89f1be	3024	comment	# THE ROSTER: consuming means the full arm below is SKIPPED, so what is # consumed must satisfy the full check's own "a selectable script with # no recording at all" rule by itself. A proof set missin
+tests/closure.py#f9cb2d9f35	3075	comment	# Uncommitted work counts too, so a local `run.sh` scopes to what is # actually on disk.
+tests/closure.py#89d651ea12	3084	comment	#: Where a changed-file list is built: the census `_selftest_renames` runs.
+tests/closure.py#5fd5c5426f	3093	comment	#: A `--name-only` diff that cannot meet a rename, or is one on purpose.
+tests/closure.py#d64667d841	3096	comment	#: (file, text the line must contain, reason). Exact and per file.
+tests/closure.py#c3f1b740d9	3098	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.1	3100	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.2	3103	comment	# rename-null-control
+tests/closure.py#d23e6647e6	3159	comment	# noqa: E731
+tests/closure.py#c3f1b740d9.3	3169	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.4	3192	comment	# rename-null-control
+tests/closure.py#e6356c260f	3197	comment	# rename-null-control # rename-null-control
+tests/closure.py#c3f1b740d9.5	3201	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.6	3204	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.7	3212	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.8	3215	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.9	3218	comment	# rename-null-control
+tests/closure.py#c3f1b740d9.10	3221	comment	# rename-null-control
+tests/closure.py#9dca20901e	3273	comment	# tests/closures.json is a gate file for everything but this: a script # whose entry is unchanged keeps the skip claim it had at the merge base, # so only the scripts whose entry moved -- grown, shrun
+tests/closure.py#eadac3919d	3298	comment	# The belt to the closure's braces: any integration change gets a # behavioural diff whether or not the closure saw the file. The bundled # card is excluded for the same measured reason `_widen` exclu
+tests/closure.py#846620b933	3321	comment	# Pull in whatever the selected scripts need to have run before them.
+tests/closure.py#a9fb2806c1	3328	comment	# suite order, PRODUCERS edge honoured (#1146)
+tests/closure.py#a6291fb1bc	3372	comment	# empty == no scoping
+tests/closure.py#dffe88dc69	3525	comment	# --------------------------------------------------------------------------- # the closures check's own scope # # `select` above decides which TESTS a change needs. This decides whether the # `closur
+tests/closure.py#b5a34ce048	3643	comment	# root-level, or named by INERT # the entry's own directory
+tests/closure.py#997fd47f64	3646	comment	# and that directory's parent
+tests/closure.py#ec61f813ef	3682	comment	# The same preconditions `select` applies, for the same reason: a table # that does not describe this tree cannot scope anything, in either # direction. They also underwrite `check --partial` -- the s
+tests/closure.py#bb422a5e72	3720	comment	# A recorded inert read is a recorded read (#2109's class, above): the # script opened the file, or opens its directory, and a diff that touches # it must re-derive that script or the only detector le
+tests/closure.py#58854e2501	3728	comment	# A recording is a real run: card.mjs reads the payload plan_view.py # writes, so re-deriving the consumer without its producer records a run # that found no payload -- and a failed run records only w
+tests/closure.py#009350a180	3736	comment	# A script another script drives in a SUBPROCESS reaches the table only # through its driver's fold, so re-deriving the driver re-derives the # child too, in its own lane (`--single` sets HASTUB_TZ fo
+tests/closure.py#5ce7dfe8cf	3747	comment	# Suite order, so the recordings run in the order run.sh would -- which # includes the PRODUCERS edge: the plan payload's producer ahead of the # card scripts that read it, or a `--single` re-record o
+tests/closure.py#5e714b3cf3	3754	comment	# Everything that changed is absent from every closure, no recorded # inert read reaches it, and `unmapped` above already proved each # such file is INERT. Nothing a recording could touch has moved.
+tests/closure.py#154a67b270	3809	comment	# --------------------------------------------------------------------------- # The timed replay lane on a pull request (R10-REPLAY-SCOPED; tvofi, # 2026-10-15: "Hard no, only when relevant"). replay.
+tests/closure.py#7c1680cb8b	3855	comment	# --------------------------------------------------------------------------- # The scoped re-derive's lane plan (round-9 merge-path pre-study, R1) # # The scoped arm used to loop `--single` over affe
+tests/closure.py#14c189609e	3870	comment	# The owner's standing bound on concurrent heavy scripts: at most three # recordings at once on a CI runner, four on a seat box (the gate lease's # four heavy slots on the 8-core box, 2026-10-10).
+tests/closure.py#5dab1562ba	3914	comment	# a cycle among the constraints: keep the input order
+tests/closure.py#283a480925	3935	comment	# Union-find over the constraint pairs: a pair shares a lane.
+tests/closure.py#2163210753	3962	comment	# The whole lane is re-ordered edge-stably at the end, so appending a # group mid-lane cannot leave a consumer ahead of its producer.
+tests/closure.py#3b5641d334	4028	comment	# --------------------------------------------------------------------------- # #527: a full merge used to replace tests/card_drift.mjs's committed 66 with # the raw 6-file trace, and the refusal that
+tests/closure.py#5499251909	4041	comment	# `inert_reads` is what a Linux strace union adds (#1886's # dimension): absent is exactly a Darwin audithook record.
+tests/closure.py#9d23ead6ae	4054	comment	# Condition 1, at both ends of the chain the push arm runs: select() # over a diff whose files no closure mentions answers FULL ...
+tests/closure.py#905d4a5796	4060	comment	# ... and coverage_split under a FULL plan reuses nothing, even from a # fully populated base: zero reuse is the plan mode's decision, not the # skip list's -- a FULL plan that also names a skip measu
+tests/closure.py#8dd560fd7d	4073	comment	# Condition 2: the marker discipline. A non-push run's entry, an entry # measured at another commit, and a missing marker are all discards.
+tests/closure.py#a9926bfeec	4091	comment	# The rc pair and the captured output are deliberately NOT echoed # in a detail: CodeQL's clear-text-logging query models the CLI's # return (it reads the .measured-by marker, a file-derived value) # 
+tests/closure.py#937e3e8a9d	4103	comment	# Condition 3: the summary line, computed from the instrument's own # table and stated where the reader is.
+tests/closure.py#2e8d07f992	4121	comment	# The wiring, pinned where it runs: the push arm restores the parent # push's entry through the same key formula, trusts it only through # closure.py's marker check, and writes the summary into the jo
+tests/closure.py#225f07070f	4169	comment	# #934 (D3-INST): `recorded[*].seconds` for the two differential guards # time the cheap stub invocation derive_closures.sh records them with # (golden.py --only __no_such_scenario__, env_drift.py --c
+tests/closure.py#d13d63a2b2	4363	comment	# #1309 (D3-01): the recorder must attribute a warm-__pycache__ load of a # file path. The audit hook fires `open` on the .pyc when the cache is # warm and never on the .py, and a module loaded the wa
+tests/closure.py#9452c2ea7d	4415	comment	# #1310 (D3-02): a committed closure entry whose path is not an existing # file is a PHANTOM. `_keep_committed_files` never shrank a committed # closure (#527), which is right for a file that still ex
+tests/closure.py#4e1b5a7587	4438	comment	# Every other script records just itself, so the full fold's roster # check passes; the caller's fresh trace is only the caller.
+tests/closure.py#551873b3ec	4469	comment	# Null control: the same table, phantom removed, is clean.
+tests/closure.py#21981a040b	4478	comment	# R9-RO-10: the same refusal over inert_reads, which a move leaves # dead with no other warning; null control is the table above.
+tests/closure.py#c17d2bdb8b	4533	comment	# #1886 (R9-FR-4): `inert_reads` is grow-only against the committed # table. The audithook sees only its own process, so a Darwin `--single` # of a script whose Linux recording carries inert_reads (LI
+tests/closure.py#b2c6199be5	4556	comment	# Audithook shape: same files, no inert reads the hook can see.
+tests/closure.py#ddcc5a7096	4583	comment	# The full merge writes a fresh payload, so keeping the committed # entries there is a deliberate seed, not a side effect: without it # every full re-derivation drops every committed inert read.
+tests/closure.py#f34af9be9f	4599	comment	# The #1886 sequence end to end: a Darwin-shaped --single merge, then # check() against a Linux-shaped recording of the same script -- the # order CI reddened in. Its own helper for the CLOSURES swap 
+tests/closure.py#73261e6735	4615	comment	# The mode decides, not the skip list: a plan that is not SCOPED reuses # nothing even when it names a skip (a design choice, pinned here).
+tests/closure.py#15716e752d	4705	comment	# None means the whole selectable roster; an int means a partial set # (which the roster refusal below must catch).
+tests/closure.py#a0ee159e20	4798	comment	# The two documented ordering constraints, with the input list putting # the consumer FIRST -- the sharder, not the caller, must move the # producer/driver ahead of it (the #1146 shape).
+tests/closure.py#ca4830db39	4843	comment	# The planner over the tree's own table and names, through the CLI the # runner calls: the card pair must land together with plan_view first.
+tests/closure.py#5447cf2e35	4869	comment	# The bash runner, under the stub described above: four one-second # recordings across two lanes must overlap in time and produce exactly # the input's recording set.
+tests/closure.py#a529346f73	4920	comment	# A script the runner cannot record at all -- the stub refuses one # by name -- must take the derive with it: a lane that silently # drops a script would leave the scoped check comparing nothing.
+tests/closure.py#a57abd562f	4945	comment	# The FULL arm (round-9 C1): the same planner over the derived recording # set, the same runner. The pure pins hold the derived plan's invariants # against the live tree and table -- coverage, constra
+tests/closure.py#9bcc5a9ad8	4972	comment	# The balance claim that the hard-coded layout fails: its lane 3 was # 2,706 s of a ~4,014 s table -- 2 * 2,706 > total, no second lane even # overlaps it. A planned max lane under half the table mean
+tests/closure.py#2c44012650	5074	comment	# Two branches re-record the same script, both inside the band.
+tests/closure.py#92fe1d393a	5083	comment	# The live #2010/#2053/#2054 shape: both sides re-time the script and # one also grows its closure. With the band, only the growth is a change.
+tests/closure.py#fe2a9cb8ff	5098	comment	# A committed table in the pre-R9-CI-2b order: an INERT list appended # at its tail, keys out of order. Any write puts it in the layout.
+tests/closure.py#0df7b6e68c	5132	comment	# The layout is write_closures' serialisation, byte for byte, not only # the order of keys and lists: three texts a pre-R9-CI-2b writer or a # hand edit produces passed an order-only check (#2057 roun
+tests/closure.py#ccb6e02aec	5295	comment	# Through the writer, so the table is in its layout and check() reaches # the phantom test rather than refusing the order (R9-CI-2b).
+tests/closure.py#82f50597a0	5340	comment	# `LICENSE` is INERT and a regular file, so merge() refuses the pair and # prints the refusal; `tests/harness.py` is ordinary, so the same overlay # merges cleanly.
+tests/closure.py#f6f1e5c602	5352	comment	# REMAINDER, not "*": the arguments being forwarded start with dashes # (--only, --cache-key), and argparse reads those as options of its own. # That silently recorded nothing for golden.py and env_dr
+tests/closure.py#e4da0b50ae	5368	comment	# Not required: a merge step that crashed leaves the output empty, and # that has to reach the table as a status rather than as a usage error.
+tests/closure.py#321d62fe85	5380	comment	# A git-produced list, read from a file rather than the command line: a # workflow passing `--files $(cat ...)` splits paths on whitespace and # loses a long diff to ARG_MAX.
+tests/closure.py#f1e2c84c86	5386	comment	# THE changed-file list every lane reads
+tests/closure.py#7a2798ad18	5389	comment	# `replay=true|false`, for $GITHUB_OUTPUT
+tests/closure.py#7a6116e364	5392	comment	# Exactly one of the two inputs: the scoped arm's selected list from a # file, or the full arm's derived recording set (round-9 C1).
+tests/closure.py#61a1e2b36e	5446	comment	# The full arm's recording set, derived rather than hard-coded # (round-9 C1): `merge`'s own expectation set -- every runnable # test script but the SLOW_GATED ones. Selectable scripts plus # the driv
+tests/closure.py#67b8b301f4	5488	comment	# "nothing affected" is an answer, not an error: the workflow reads the # decision, and a non-zero exit here would read as a broken check.

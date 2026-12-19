@@ -1,0 +1,1239 @@
+tests/comment_ratchet.py#aef5273cea	2	claim	grep comment_ratchet tests/doc_claims.py; ls tests/ci_budgets.json	doc_claims.py:5723 calls comment_ratchet.gate; file present	true	-
+tests/comment_ratchet.py#676bad07dc	66	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/comment_ratchet.py#f8e7cc7896	71	no-claim	-	-	-	-
+tests/comment_ratchet.py#23cdc8c938	78	no-claim	-	-	-	-
+tests/comment_ratchet.py#356fd34629	87	no-claim	-	-	-	-
+tests/comment_ratchet.py#a241540c23	121	no-claim	-	-	-	-
+tests/comment_ratchet.py#c14b824728	141	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/comment_ratchet.py#2939aecc27	162	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/comment_ratchet.py#68c22c7adb	192	no-claim	-	-	-	-
+tests/comment_ratchet.py#b979d8d26f	208	no-claim	-	-	-	-
+tests/comment_ratchet.py#8f2a4aaeb7	218	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/comment_ratchet.py#c2ad6be179	245	no-claim	-	-	-	-
+tests/comment_ratchet.py#23fc31633d	262	no-claim	-	-	-	-
+tests/comment_ratchet.py#90235f7545	388	no-claim	-	-	-	-
+tests/comment_ratchet.py#9f842d1935	37	no-claim	-	-	-	-
+tests/comment_ratchet.py#e00a1ee220	91	no-claim	-	-	-	-
+tests/comment_ratchet.py#39ae481ec3	375	claim	grep GOLDEN_REF tests/mutation_table.py	mutation_table.py:486 reads GOLDEN_REF	true	-
+tests/config_flow_steps.py#6d29215b10	1	claim	harnesses/c4/cfs_c1_stale.sh R1; run of config_flow_steps.py	options_steps has 25 entries; RESULT options_steps_covered=25/25 C5:sentence>40w	stale	the options flow has 25 steps (options_steps), not fifteen; the docstring list names 15 of them
+tests/config_flow_steps.py#87e65cdca7	400	no-claim	-	-	-	-
+tests/config_flow_steps.py#e6f729c36b	426	no-claim	-	-	-	-
+tests/config_flow_steps.py#ab7eb25199	433	no-claim	-	-	-	-
+tests/config_flow_steps.py#9dfab94a49	442	claim	harnesses/c4/unresolved_refs.sh	tools/audit/round2/D10/B/harness.py absent; 757e164 not an object	stale	tests/entities.py does the same (the round-2 path is gone)
+tests/config_flow_steps.py#90b6153a6a	455	no-claim	-	-	-	-
+tests/config_flow_steps.py#f5a976f75e	463	no-claim	-	-	-	-
+tests/config_flow_steps.py#d99bf6b757	476	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#b5ffd19d39	488	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#5854772053	508	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#cb4ca4c4d2	671	no-claim	-	-	-	-
+tests/config_flow_steps.py#1f5b4ef143	677	no-claim	-	-	-	-
+tests/config_flow_steps.py#3ea3a2338f	687	no-claim	-	-	-	-
+tests/config_flow_steps.py#026cc0c297	695	no-claim	-	-	-	-
+tests/config_flow_steps.py#f536bd97d2	700	no-claim	-	-	-	-
+tests/config_flow_steps.py#9f60b1507b	709	no-claim	-	-	-	-
+tests/config_flow_steps.py#8929ed09db	1343	no-claim	-	-	-	-
+tests/config_flow_steps.py#b903ac79fd	1525	claim	grep DEFAULT_* const.py	TARGET 21.0, MIN 19.0, MAX 23.0, DAY 21.0, NIGHT 19.5, hours 7-22; COMFORT_TEMP_NIGHT_SELECTOR_MAX=24	true	-
+tests/config_flow_steps.py#500c8667e8	1688	no-claim	-	-	-	-
+tests/config_flow_steps.py#566a3683a0	1695	no-claim	-	-	-	-
+tests/config_flow_steps.py#ea36369b62	1718	no-claim	-	-	-	-
+tests/config_flow_steps.py#d63e69df35	1733	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#e7982279dc	1808	no-claim	-	-	-	-
+tests/config_flow_steps.py#37a0da5fe1	1852	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#693ce7cb94	1947	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#306d9e3699	2077	no-claim	-	-	-	-
+tests/config_flow_steps.py#ac38082a02	2316	no-claim	-	-	-	-
+tests/config_flow_steps.py#b839b0993a	3419	claim	harnesses/c4/c2_all.sh + number scan	9 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/config_flow_steps.py#451e6a53a1	3448	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#161f6a1b72	3495	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#913711d7c9	3504	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#b489fedab3	3516	claim	-	upstream data_entry_flow.py; not in tree	unverifiable	-
+tests/config_flow_steps.py#10fb520ed6	3678	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1; 3 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#3dbff968d8	3826	no-claim	-	-	-	-
+tests/config_flow_steps.py#ea4ecaac95	3931	no-claim	-	-	-	-
+tests/config_flow_steps.py#f17885ba97	4172	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#cfa196fd56	4186	no-claim	-	-	-	-
+tests/config_flow_steps.py#197f634fc4	4193	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#494802028e	4214	no-claim	-	-	-	-
+tests/config_flow_steps.py#d094818b0e	4225	no-claim	-	-	-	-
+tests/config_flow_steps.py#514c47a2b7	5130	claim	harnesses/c4/c2_all.sh + number scan	7 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/config_flow_steps.py#28d23a54fc	5155	no-claim	-	-	-	-
+tests/config_flow_steps.py#203a18ed23	5234	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#f3f22be903	5361	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#0ab8f8832a	5377	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#60d19c05ab	5390	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#6a636d398e	5397	no-claim	-	-	-	-
+tests/config_flow_steps.py#84803f7d71	5406	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/config_flow_steps.py#7c62fea8de	5615	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#43c82c5bdd	5724	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/config_flow_steps.py#4c5d3cc10b	6088	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#18bafe5cf8	6108	no-claim	-	-	-	-
+tests/config_flow_steps.py#1bdf6b26a2	6118	no-claim	-	-	-	-
+tests/config_flow_steps.py#0792234ede	6595	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#03a865b0e7	6612	claim	harnesses/c4/c2_all.sh + number scan	7 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#ef6049a31a	6625	no-claim	-	-	-	-
+tests/config_flow_steps.py#5be888632b	6667	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/config_flow_steps.py#6adb95ef5e	6812	no-claim	-	-	-	-
+tests/config_flow_steps.py#da54e2f612	6872	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#bfc4d583d5	6896	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#31710a7c7f	6928	no-claim	-	-	-	-
+tests/config_flow_steps.py#755e3ca99f	6939	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#97b11b5835	6948	claim	harnesses/c4/c2_all.sh + number scan	8 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#f51cc7f715	7061	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#c967dfd7e9	7160	no-claim	-	-	-	-
+tests/config_flow_steps.py#af00050688	7179	no-claim	-	-	-	-
+tests/config_flow_steps.py#7b968222cf	7314	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#6f93d544fe	7329	claim	harnesses/c4/c2_all.sh + number scan	4 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#be736e99cb	7361	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#75505c9e4b	7390	claim	harnesses/c4/c2_all.sh + number scan	8 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 6/6	true	-
+tests/config_flow_steps.py#48c0e10761	7481	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#d88278b9ae	7540	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#a6ebdd51a4	7826	no-claim	-	-	-	-
+tests/config_flow_steps.py#528f31a465	8061	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#4a5d5028ae	8082	no-claim	-	-	-	-
+tests/config_flow_steps.py#530ad1b4ce	8209	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1 C5:sentence>40w	true	-
+tests/config_flow_steps.py#2a07cba5b7	8715	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/config_flow_steps.py#e486a71166	8841	no-claim	-	-	-	-
+tests/config_flow_steps.py#2f08782abf	8854	no-claim	-	-	-	-
+tests/config_flow_steps.py#84b832170b	8865	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/5; 4 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#c9cce6c653	9135	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#be5db1c190	9145	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#ceef03b6da	9252	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#070d7b5660	9265	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#c27e5fba16	9285	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#9c7b18db09	9404	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#fa6c0c7559	9508	no-claim	-	-	-	-
+tests/config_flow_steps.py#61a31fd888	9655	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#d695319dbe	9827	no-claim	-	-	-	-
+tests/config_flow_steps.py#61ec5afb1b	9840	no-claim	-	-	-	-
+tests/config_flow_steps.py#8ed455e570	9965	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#30f7844867	9983	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#480cb64895	9992	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#dcc824b382	10008	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#4df11cae75	10014	claim	harnesses/c4/c2_all.sh + number scan	1 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#611dc272f3	10033	no-claim	-	-	-	-
+tests/config_flow_steps.py#66270f16a8	10099	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#387b10e8ba	10252	no-claim	-	-	-	-
+tests/config_flow_steps.py#2fd0e431ae	10339	no-claim	-	-	-	-
+tests/config_flow_steps.py#05844c4cac	10362	no-claim	-	-	-	-
+tests/config_flow_steps.py#6e4cb8fd27	10415	no-claim	-	-	-	-
+tests/config_flow_steps.py#34642940a9	10447	no-claim	-	-	-	-
+tests/config_flow_steps.py#d91b7d69ca	10686	no-claim	-	-	-	-
+tests/config_flow_steps.py#86378221d4	10696	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#22913bffb7	10857	no-claim	-	-	-	-
+tests/config_flow_steps.py#0880dc5587	524	no-claim	-	-	-	-
+tests/config_flow_steps.py#29b7566785	573	no-claim	-	-	-	-
+tests/config_flow_steps.py#2c24089f62	3726	no-claim	-	-	-	-
+tests/config_flow_steps.py#de0e42259b	5630	no-claim	-	-	-	-
+tests/config_flow_steps.py#6d144deb63	85	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#e647124a7c	97	no-claim	-	-	-	-
+tests/config_flow_steps.py#9f842d1935	116	no-claim	-	-	-	-
+tests/config_flow_steps.py#9f842d1935.1	118	no-claim	-	-	-	-
+tests/config_flow_steps.py#c9e92fa9bf	120	claim	harnesses/c4/c2_all.sh + number scan	1 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#767aeae4ff	130	no-claim	-	-	-	-
+tests/config_flow_steps.py#9f842d1935.2	136	no-claim	-	-	-	-
+tests/config_flow_steps.py#6f97d9eb8a	143	no-claim	-	-	-	-
+tests/config_flow_steps.py#9f842d1935.3	146	no-claim	-	-	-	-
+tests/config_flow_steps.py#5c7e1767a8	150	no-claim	-	-	-	-
+tests/config_flow_steps.py#5c2acbfd28	163	no-claim	-	-	-	-
+tests/config_flow_steps.py#6f6b2f1e52	205	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2 C5:sentence>40w	true	-
+tests/config_flow_steps.py#0674087d99	252	claim	harnesses/c4/cfs_c1_stale.sh R1	options_steps has 25 entries	stale	answers for the options pages (25 steps in options_steps)
+tests/config_flow_steps.py#0c230faaac	273	claim	harnesses/c4/cfs_c1_stale.sh R2,R3; grep is_valid_spec config_flow.py	is_valid_spec called at config_flow.py:3849 (2658 is _setup_overview_form); no grid_fee import in config_flow.py	stale	the options page checks it with is_valid_spec (config_flow.py:3849); config_flow.py no longer imports grid_fee
+tests/config_flow_steps.py#4b46862b3d	378	claim	harnesses/c4/unresolved_refs.sh	tools/audit/round2/D10/B/harness.py absent; 757e164 not an object	stale	name a tracked harness, or drop the reference
+tests/config_flow_steps.py#f706af6ba3	480	no-claim	-	-	-	-
+tests/config_flow_steps.py#b5c5db062b	514	no-claim	-	-	-	-
+tests/config_flow_steps.py#cabf589b1d	617	claim	harnesses/c4/cfs_c1_stale.sh R1	the tuple below the comment has 25 entries	stale	the twenty-five options-flow steps
+tests/config_flow_steps.py#e0d1dc2de5	713	no-claim	-	-	-	-
+tests/config_flow_steps.py#0714dcc5d2	720	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#26158c1354	746	no-claim	-	-	-	-
+tests/config_flow_steps.py#f601ed7762	766	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/3; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#4be43dd435	793	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#b7b2660027	811	no-claim	-	-	-	-
+tests/config_flow_steps.py#f70dbab821	901	no-claim	-	-	-	-
+tests/config_flow_steps.py#d7bd5005c7	926	no-claim	-	-	-	-
+tests/config_flow_steps.py#aa02b03057	941	no-claim	-	-	-	-
+tests/config_flow_steps.py#1801f4b29f	958	claim	-	CI run id; no gh	unverifiable	-
+tests/config_flow_steps.py#12826be327	1022	no-claim	-	-	-	-
+tests/config_flow_steps.py#817d5fb769	1118	no-claim	-	-	-	-
+tests/config_flow_steps.py#aa5b2e3322	1165	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#5dfae24bfc	1252	no-claim	-	-	-	-
+tests/config_flow_steps.py#0f5a5eec57	1347	no-claim	-	-	-	-
+tests/config_flow_steps.py#d23e6647e6	1354	no-claim	-	-	-	-
+tests/config_flow_steps.py#84cd295449	1358	no-claim	-	-	-	-
+tests/config_flow_steps.py#7410b691b4	1462	no-claim	-	-	-	-
+tests/config_flow_steps.py#781bbc3d45	1467	no-claim	-	-	-	-
+tests/config_flow_steps.py#921ae88faa	1583	no-claim	-	-	-	-
+tests/config_flow_steps.py#ad21b80733	1599	no-claim	-	-	-	-
+tests/config_flow_steps.py#92ef984e4a	1658	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#228529222e	1676	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#8652009126	1790	no-claim	-	-	-	-
+tests/config_flow_steps.py#bc842b2456	1925	no-claim	-	-	-	-
+tests/config_flow_steps.py#99b44cb012	1973	no-claim	-	-	-	-
+tests/config_flow_steps.py#c8ac919560	2013	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#7922de47d8	2051	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#0227f3006f	2081	no-claim	-	-	-	-
+tests/config_flow_steps.py#e5e280e7dd	2113	no-claim	-	-	-	-
+tests/config_flow_steps.py#1300753543	2128	no-claim	-	-	-	-
+tests/config_flow_steps.py#af96a8a00b	2152	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#71c252246b	2211	no-claim	-	-	-	-
+tests/config_flow_steps.py#3074cf3bf6	2223	no-claim	-	-	-	-
+tests/config_flow_steps.py#5382e4ae3f	2233	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#e264e30ab2	2243	no-claim	-	-	-	-
+tests/config_flow_steps.py#ba7b4d4997	2267	no-claim	-	-	-	-
+tests/config_flow_steps.py#c2f1bf2271	2287	no-claim	-	-	-	-
+tests/config_flow_steps.py#85097035e4	2319	no-claim	-	-	-	-
+tests/config_flow_steps.py#fa26d6c8f6	2321	no-claim	-	-	-	-
+tests/config_flow_steps.py#18d7e3be16	2364	no-claim	-	-	-	-
+tests/config_flow_steps.py#e5298e4a14	2396	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#863ea30816	2451	no-claim	-	-	-	-
+tests/config_flow_steps.py#9160f2822f	2499	no-claim	-	-	-	-
+tests/config_flow_steps.py#32bffeacb9	2521	no-claim	-	-	-	-
+tests/config_flow_steps.py#ff8ec75131	2542	no-claim	-	-	-	-
+tests/config_flow_steps.py#d2b6747f64	2553	no-claim	-	-	-	-
+tests/config_flow_steps.py#cbbaf65deb	2581	no-claim	-	-	-	-
+tests/config_flow_steps.py#642a42ee21	2606	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/config_flow_steps.py#7fbac06abd	2643	no-claim	-	-	-	-
+tests/config_flow_steps.py#03d55a923f	2670	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#59bb350e69	2695	no-claim	-	-	-	-
+tests/config_flow_steps.py#90f02b8be7	2715	no-claim	-	-	-	-
+tests/config_flow_steps.py#cbb23d891f	2740	no-claim	-	-	-	-
+tests/config_flow_steps.py#8f06314d05	2760	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#f5b96662a5	2788	no-claim	-	-	-	-
+tests/config_flow_steps.py#4f0f785ef1	2804	no-claim	-	-	-	-
+tests/config_flow_steps.py#deeb337715	2897	no-claim	-	-	-	-
+tests/config_flow_steps.py#4fdf660134	2931	no-claim	-	-	-	-
+tests/config_flow_steps.py#cb249a0365	3046	no-claim	-	-	-	-
+tests/config_flow_steps.py#b7335aed1a	3082	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#0a4f9ae1fe	3112	no-claim	-	-	-	-
+tests/config_flow_steps.py#30a504f096	3143	no-claim	-	-	-	-
+tests/config_flow_steps.py#796c433a74	3185	no-claim	-	-	-	-
+tests/config_flow_steps.py#45e87fe18f	3221	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#f5dc3f8c3d	3228	no-claim	-	-	-	-
+tests/config_flow_steps.py#124dad48ed	3253	no-claim	-	-	-	-
+tests/config_flow_steps.py#08528b7fb6	3296	no-claim	-	-	-	-
+tests/config_flow_steps.py#567eb8f1df	3307	no-claim	-	-	-	-
+tests/config_flow_steps.py#4a797bb0f6	3399	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#a8f8398e77	3403	claim	-	history measured at 137b6d5 C5:sentence>40w	unverifiable	-
+tests/config_flow_steps.py#7f3a7e9ba2	3560	no-claim	-	-	-	-
+tests/config_flow_steps.py#80112e444e	3563	no-claim	-	-	-	-
+tests/config_flow_steps.py#12b9a82b32	3566	no-claim	-	-	-	-
+tests/config_flow_steps.py#3ca0b649b7	3588	no-claim	-	-	-	-
+tests/config_flow_steps.py#d3d3b7803e	3593	no-claim	-	-	-	-
+tests/config_flow_steps.py#744859d02b	3605	no-claim	-	-	-	-
+tests/config_flow_steps.py#c4181c82be	3637	no-claim	-	-	-	-
+tests/config_flow_steps.py#1d0b8a58a1	3653	no-claim	-	-	-	-
+tests/config_flow_steps.py#b606b20456	3700	claim	harnesses/c4/cfs_c1_stale.sh R4; hacs.json	hacs.json homeassistant 2025.6.0	stale	the declared floor is 2025.6.0 (hacs.json)
+tests/config_flow_steps.py#69721e2b2c	3720	no-claim	-	-	-	-
+tests/config_flow_steps.py#890aed06e6	3756	no-claim	-	-	-	-
+tests/config_flow_steps.py#f20ec6565a	3794	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#abfb8b56fb	3807	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#42bc8b93c8	3836	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#55ee5b1a47	3848	no-claim	-	-	-	-
+tests/config_flow_steps.py#489cae7cbb	3860	no-claim	-	-	-	-
+tests/config_flow_steps.py#9f92f17aa5	3875	no-claim	-	-	-	-
+tests/config_flow_steps.py#f03235fe0a	3889	no-claim	-	-	-	-
+tests/config_flow_steps.py#f6d6f56534	3918	no-claim	-	-	-	-
+tests/config_flow_steps.py#26e7387c47	3934	no-claim	-	-	-	-
+tests/config_flow_steps.py#2418dda1c8	3963	no-claim	-	-	-	-
+tests/config_flow_steps.py#c2f69c663a	3994	no-claim	-	-	-	-
+tests/config_flow_steps.py#485b0e3b0e	4023	no-claim	-	-	-	-
+tests/config_flow_steps.py#cc39222e26	4077	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#7982970e4f	4116	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#df124d1df2	4127	no-claim	-	-	-	-
+tests/config_flow_steps.py#be572d342e	4141	no-claim	-	-	-	-
+tests/config_flow_steps.py#7491066064	4160	claim	harnesses/c4/c2_all.sh + number scan	1 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/config_flow_steps.py#354ee1e1b5	4228	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#d42006d219	4257	no-claim	-	-	-	-
+tests/config_flow_steps.py#a149c84cea	4297	no-claim	-	-	-	-
+tests/config_flow_steps.py#894a50dddc	4336	no-claim	-	-	-	-
+tests/config_flow_steps.py#33b5875796	4373	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#bec05ad225	4428	no-claim	-	-	-	-
+tests/config_flow_steps.py#405ea70873	4489	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#f00842ac98	4513	no-claim	-	-	-	-
+tests/config_flow_steps.py#d3cb4d6902	4554	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#c27fee34b2	4589	no-claim	-	-	-	-
+tests/config_flow_steps.py#e7d4f79851	4648	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#70a4ff4804	4661	no-claim	-	-	-	-
+tests/config_flow_steps.py#e3210b10cb	4683	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#2d43b9c3cf	4738	claim	arithmetic	0.6x3.5=2.1, 0.9x3.5=3.15	true	-
+tests/config_flow_steps.py#7c6874bca0	4768	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#99f8b34c35	4789	no-claim	-	-	-	-
+tests/config_flow_steps.py#3741d489b0	4799	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#0907c18205	4815	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#5740567d29	4829	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#4a79b77acd	4885	no-claim	-	-	-	-
+tests/config_flow_steps.py#97d7967940	4923	no-claim	-	-	-	-
+tests/config_flow_steps.py#81bd38185d	4952	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#9d64d636dc	4977	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#94ea6737bb	5001	no-claim	-	-	-	-
+tests/config_flow_steps.py#8b2e5906f4	5059	no-claim	-	-	-	-
+tests/config_flow_steps.py#83240a5d33	5084	claim	harnesses/c4/unresolved_refs.sh _entity; grep def _entity config_flow.py	no _entity helper in config_flow.py; stored values are offered via _field_marker as suggested_value	stale	each page builds its entity fields through _field_marker, which offers a stored value as suggested_value
+tests/config_flow_steps.py#6bd9c3b886	5099	claim	grep latitude tests/harness.py	FakeConfig latitude 59.33 longitude 18.07	true	-
+tests/config_flow_steps.py#c6050bc4a2	5103	claim	harnesses/c4/unresolved_refs.sh _entity	no _entity helper in config_flow.py	stale	reached through the page's _field_marker
+tests/config_flow_steps.py#546345d7b3	5167	no-claim	-	-	-	-
+tests/config_flow_steps.py#c23919ac7d	5188	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#04341fdc4f	5217	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#22b01921fd	5279	no-claim	-	-	-	-
+tests/config_flow_steps.py#221078289c	5285	no-claim	-	-	-	-
+tests/config_flow_steps.py#e5bf4655ab	5312	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 2 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#2dea6ea66e	5328	no-claim	-	-	-	-
+tests/config_flow_steps.py#d43a3bcb2f	5341	no-claim	-	-	-	-
+tests/config_flow_steps.py#02c7b0a1fe	5343	no-claim	-	-	-	-
+tests/config_flow_steps.py#c90bbe51b7	5347	no-claim	-	-	-	-
+tests/config_flow_steps.py#25bc1c1bae	5418	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#44375e9161	5437	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#6d96466f9b	5447	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#444f9a097a	5454	no-claim	-	-	-	-
+tests/config_flow_steps.py#53942d1ae9	5458	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#9ae8108692	5463	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#ba1af3f05d	5509	no-claim	-	-	-	-
+tests/config_flow_steps.py#130bc9680c	5528	no-claim	-	-	-	-
+tests/config_flow_steps.py#0d7df6a8d5	5555	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#b7e08fb0f2	5584	no-claim	-	-	-	-
+tests/config_flow_steps.py#80e74e9ede	5642	no-claim	-	-	-	-
+tests/config_flow_steps.py#091d763cd4	5649	no-claim	-	-	-	-
+tests/config_flow_steps.py#7b73a0cfa6	5651	no-claim	-	-	-	-
+tests/config_flow_steps.py#236cefb3ae	5657	no-claim	-	-	-	-
+tests/config_flow_steps.py#93991a2b2f	5659	no-claim	-	-	-	-
+tests/config_flow_steps.py#43689959fc	5662	no-claim	-	-	-	-
+tests/config_flow_steps.py#a9de236e18	5676	no-claim	-	-	-	-
+tests/config_flow_steps.py#5b7e50cc82	5691	claim	-	historical count (411 markers) C5:sentence>40w	unverifiable	-
+tests/config_flow_steps.py#3bb49a74dd	5768	no-claim	-	-	-	-
+tests/config_flow_steps.py#282fa754d4	5793	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#872ffa4155	5818	no-claim	-	-	-	-
+tests/config_flow_steps.py#ac0e6d6da4	5843	claim	-	upstream helpers/selector.py; not in tree	unverifiable	-
+tests/config_flow_steps.py#6777a5ca51	5870	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#d0e76f5104	5885	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4	true	-
+tests/config_flow_steps.py#269d5f0c36	5911	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#ee7bac5d1b	5929	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#0ddd685903	5956	no-claim	-	-	-	-
+tests/config_flow_steps.py#799369007c	5979	no-claim	-	-	-	-
+tests/config_flow_steps.py#3388290a93	6021	no-claim	-	-	-	-
+tests/config_flow_steps.py#e828e74d30	6036	no-claim	-	-	-	-
+tests/config_flow_steps.py#79b775f467	6059	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#e03cc4085b	6072	no-claim	-	-	-	-
+tests/config_flow_steps.py#2f37fd405b	6134	no-claim	-	-	-	-
+tests/config_flow_steps.py#face917d00	6153	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#6669468bb6	6186	no-claim	-	-	-	-
+tests/config_flow_steps.py#86131840d9	6210	no-claim	-	-	-	-
+tests/config_flow_steps.py#91fc57ea50	6229	no-claim	-	-	-	-
+tests/config_flow_steps.py#c1f9a47e67	6243	no-claim	-	-	-	-
+tests/config_flow_steps.py#1a60f03f70	6262	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#459d5d62e9	6269	no-claim	-	-	-	-
+tests/config_flow_steps.py#80d02e5b05	6276	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#60ec34d846	6303	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#6c0c4814ab	6337	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#3045d7c0e6	6361	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#0416276854	6385	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#bf89243b46	6421	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#d6036e7002	6465	claim	harnesses/c4/c2_all.sh + number scan	1 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#6acaf0aff2	6721	claim	-	historical count (19 of 20 pages) C5:sentence>40w	unverifiable	-
+tests/config_flow_steps.py#56ffcd3045	6742	no-claim	-	-	-	-
+tests/config_flow_steps.py#7fd2f04fce	6751	no-claim	-	-	-	-
+tests/config_flow_steps.py#eaf142d088	6756	no-claim	-	-	-	-
+tests/config_flow_steps.py#771eab11f1	6787	no-claim	-	-	-	-
+tests/config_flow_steps.py#021ccaa775	6912	no-claim	-	-	-	-
+tests/config_flow_steps.py#ad4333b694	6918	no-claim	-	-	-	-
+tests/config_flow_steps.py#1adcb9c5c3	7012	no-claim	-	-	-	-
+tests/config_flow_steps.py#9cbc968b85	7112	no-claim	-	-	-	-
+tests/config_flow_steps.py#e6ffcb706c	7131	no-claim	-	-	-	-
+tests/config_flow_steps.py#0c22c683ef	7192	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 2 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#acf72b1255	7221	no-claim	-	-	-	-
+tests/config_flow_steps.py#0b7c27e25b	7226	no-claim	-	-	-	-
+tests/config_flow_steps.py#9db959d4e9	7235	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#3414404442	7245	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#46c730310b	7274	no-claim	-	-	-	-
+tests/config_flow_steps.py#4edb04663a	7349	no-claim	-	-	-	-
+tests/config_flow_steps.py#0096cfdd01	7427	no-claim	-	-	-	-
+tests/config_flow_steps.py#379385984a	7436	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/config_flow_steps.py#8c555d6d19	7464	no-claim	-	-	-	-
+tests/config_flow_steps.py#26a3c91528	7510	no-claim	-	-	-	-
+tests/config_flow_steps.py#6f1331cde7	7526	claim	-	path in another repository (tvofi/tuya_heat_pump)	unverifiable	-
+tests/config_flow_steps.py#2643064b3c	7580	no-claim	-	-	-	-
+tests/config_flow_steps.py#3d923dfb71	7602	no-claim	-	-	-	-
+tests/config_flow_steps.py#83c8cdc35a	7624	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#cfafc934de	7663	no-claim	-	-	-	-
+tests/config_flow_steps.py#e2eda6f4e7	7677	claim	read _g7_states(r406="600") call	600 raw = 60.0 scaled	true	-
+tests/config_flow_steps.py#f0e1bf5d4f	7688	no-claim	-	-	-	-
+tests/config_flow_steps.py#9cf5fc9626	7729	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3 C5:sentence>40w	true	-
+tests/config_flow_steps.py#7534f55359	7780	no-claim	-	-	-	-
+tests/config_flow_steps.py#5d12393e2b	7802	claim	harnesses/c4/c2_all.sh + number scan	0 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#9f842d1935.4	7811	no-claim	-	-	-	-
+tests/config_flow_steps.py#00407d8dd3	7866	no-claim	-	-	-	-
+tests/config_flow_steps.py#6fe11d786e	7886	no-claim	-	-	-	-
+tests/config_flow_steps.py#67bb9ef2ad	7920	no-claim	-	-	-	-
+tests/config_flow_steps.py#0758f33c7f	7927	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 2 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/config_flow_steps.py#8df5ab28c1	7966	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/config_flow_steps.py#a8c965b632	7988	no-claim	-	-	-	-
+tests/config_flow_steps.py#14ed9015a3	8004	no-claim	-	-	-	-
+tests/config_flow_steps.py#ddf1e7fb52	8024	no-claim	-	-	-	-
+tests/config_flow_steps.py#8f9e717c90	8027	no-claim	-	-	-	-
+tests/config_flow_steps.py#215b50799a	8048	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#a85eea5c52	8160	no-claim	-	-	-	-
+tests/config_flow_steps.py#c3d260ec4f	8190	no-claim	-	-	-	-
+tests/config_flow_steps.py#fb71f4157e	8229	no-claim	-	-	-	-
+tests/config_flow_steps.py#e59b6df88e	8249	no-claim	-	-	-	-
+tests/config_flow_steps.py#35a8c1e549	8266	no-claim	-	-	-	-
+tests/config_flow_steps.py#52a8709d2e	8280	no-claim	-	-	-	-
+tests/config_flow_steps.py#ce7a468d9a	8311	no-claim	-	-	-	-
+tests/config_flow_steps.py#066752dd6e	8321	no-claim	-	-	-	-
+tests/config_flow_steps.py#8f036d094b	8343	no-claim	-	-	-	-
+tests/config_flow_steps.py#56fc890a32	8357	no-claim	-	-	-	-
+tests/config_flow_steps.py#18a5f667fc	8377	no-claim	-	-	-	-
+tests/config_flow_steps.py#4c2042a010	8391	no-claim	-	-	-	-
+tests/config_flow_steps.py#bea3bc6644	8416	no-claim	-	-	-	-
+tests/config_flow_steps.py#9b871afd76	8436	no-claim	-	-	-	-
+tests/config_flow_steps.py#0bff2f401e	8457	no-claim	-	-	-	-
+tests/config_flow_steps.py#9b96c6948c	8473	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#7ce96a1ce1	8487	no-claim	-	-	-	-
+tests/config_flow_steps.py#f1c81859b0	8498	no-claim	-	-	-	-
+tests/config_flow_steps.py#b33a571942	8508	no-claim	-	-	-	-
+tests/config_flow_steps.py#7493348db0	8522	no-claim	-	-	-	-
+tests/config_flow_steps.py#01183abee0	8533	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#3e54a26132	8552	no-claim	-	-	-	-
+tests/config_flow_steps.py#407e734d5a	8561	claim	harnesses/c4/unresolved_refs.sh (git cat-file -e bb5336e8)	not a valid object	stale	drop the unresolvable commit id
+tests/config_flow_steps.py#5ea741637b	8578	no-claim	-	-	-	-
+tests/config_flow_steps.py#63e3058d6c	8593	no-claim	-	-	-	-
+tests/config_flow_steps.py#5ce88e6bc4	8607	no-claim	-	-	-	-
+tests/config_flow_steps.py#51265b8690	8622	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/config_flow_steps.py#2371b0f816	8644	no-claim	-	-	-	-
+tests/config_flow_steps.py#dcb2f966f1	8661	no-claim	-	-	-	-
+tests/config_flow_steps.py#3676d721d5	8675	no-claim	-	-	-	-
+tests/config_flow_steps.py#e1e8ddfff2	8734	no-claim	-	-	-	-
+tests/config_flow_steps.py#a28c246d3b	8754	no-claim	-	-	-	-
+tests/config_flow_steps.py#a13246c7da	8767	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#e572ac3c0a	8802	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/config_flow_steps.py#d02f0a1a30	8815	no-claim	-	-	-	-
+tests/config_flow_steps.py#bc842b2456.1	8878	no-claim	-	-	-	-
+tests/config_flow_steps.py#bb6c2a7f61	8888	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#2bde138474	8922	no-claim	-	-	-	-
+tests/config_flow_steps.py#0d02103b24	8938	no-claim	-	-	-	-
+tests/config_flow_steps.py#2fee07c3dc	8959	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#4013a81431	9003	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#6136c0e2b7	9021	no-claim	-	-	-	-
+tests/config_flow_steps.py#6a3323efff	9035	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#1413a1f348	9074	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#bc842b2456.2	9078	no-claim	-	-	-	-
+tests/config_flow_steps.py#a8a6cef71d	9122	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#061f3f87dc	9158	no-claim	-	-	-	-
+tests/config_flow_steps.py#70070da2e2	9184	no-claim	-	-	-	-
+tests/config_flow_steps.py#690681f149	9209	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#a3c1e537f4	9237	no-claim	-	-	-	-
+tests/config_flow_steps.py#47e4ed36fa	9276	no-claim	-	-	-	-
+tests/config_flow_steps.py#2a585d4103	9303	no-claim	-	-	-	-
+tests/config_flow_steps.py#a6f7d391ff	9318	no-claim	-	-	-	-
+tests/config_flow_steps.py#bed0f40edb	9328	no-claim	-	-	-	-
+tests/config_flow_steps.py#6348d49051	9330	no-claim	-	-	-	-
+tests/config_flow_steps.py#af85d097c9	9354	no-claim	-	-	-	-
+tests/config_flow_steps.py#ff8e8c43e5	9378	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#cc819a67b6	9432	no-claim	-	-	-	-
+tests/config_flow_steps.py#b2775dd403	9454	no-claim	-	-	-	-
+tests/config_flow_steps.py#01991f9879	9491	no-claim	-	-	-	-
+tests/config_flow_steps.py#bc842b2456.3	9510	no-claim	-	-	-	-
+tests/config_flow_steps.py#626ed0fd80	9512	no-claim	-	-	-	-
+tests/config_flow_steps.py#4df5e21a2f	9524	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#6ccac4608d	9556	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#453b7dcb10	9567	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#a86df28d73	9582	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/config_flow_steps.py#8d5af7818a	9605	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#8b7928f1b4	9617	no-claim	-	-	-	-
+tests/config_flow_steps.py#c277996806	9681	no-claim	-	-	-	-
+tests/config_flow_steps.py#7b01f1614c	9696	no-claim	-	-	-	-
+tests/config_flow_steps.py#52fedd5723	9702	no-claim	-	-	-	-
+tests/config_flow_steps.py#546efb7455	9709	no-claim	-	-	-	-
+tests/config_flow_steps.py#2280f83d27	9722	no-claim	-	-	-	-
+tests/config_flow_steps.py#bdebdb649c	9738	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/config_flow_steps.py#2c2207e8dc	9756	no-claim	-	-	-	-
+tests/config_flow_steps.py#bc816281d6	9767	no-claim	-	-	-	-
+tests/config_flow_steps.py#7b2f487c8c	9776	no-claim	-	-	-	-
+tests/config_flow_steps.py#0d9274a7c2	9784	no-claim	-	-	-	-
+tests/config_flow_steps.py#0f358c69b0	9789	no-claim	-	-	-	-
+tests/config_flow_steps.py#209fd2a514	9796	no-claim	-	-	-	-
+tests/config_flow_steps.py#245e624133	9803	no-claim	-	-	-	-
+tests/config_flow_steps.py#4188079beb	9814	no-claim	-	-	-	-
+tests/config_flow_steps.py#a5069b6946	9848	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/3	true	-
+tests/config_flow_steps.py#066cf5f355	9858	no-claim	-	-	-	-
+tests/config_flow_steps.py#33b63f145b	9868	no-claim	-	-	-	-
+tests/config_flow_steps.py#a8d97c2bdd	9878	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#7ba06e245e	9887	no-claim	-	-	-	-
+tests/config_flow_steps.py#9f85688c78	9893	no-claim	-	-	-	-
+tests/config_flow_steps.py#6f322104b5	9901	no-claim	-	-	-	-
+tests/config_flow_steps.py#1271b23b68	9908	no-claim	-	-	-	-
+tests/config_flow_steps.py#152fd9f90c	9915	no-claim	-	-	-	-
+tests/config_flow_steps.py#a85ca29bef	9928	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/config_flow_steps.py#b5636df5b7	9934	no-claim	-	-	-	-
+tests/config_flow_steps.py#f51ea62ebb	9948	no-claim	-	-	-	-
+tests/config_flow_steps.py#a70ee92327	9959	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/config_flow_steps.py#4b91e261ca	10061	no-claim	-	-	-	-
+tests/config_flow_steps.py#05ea4e8d29	10072	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#17cb4b4dd5	10142	no-claim	-	-	-	-
+tests/config_flow_steps.py#06fd47a3a0	10174	no-claim	-	-	-	-
+tests/config_flow_steps.py#49aa2039e4	10199	no-claim	-	-	-	-
+tests/config_flow_steps.py#34694d1c79	10209	no-claim	-	-	-	-
+tests/config_flow_steps.py#a96455c6d9	10277	no-claim	-	-	-	-
+tests/config_flow_steps.py#1c3280e9e3	10282	no-claim	-	-	-	-
+tests/config_flow_steps.py#ca4f484f64	10285	no-claim	-	-	-	-
+tests/config_flow_steps.py#7b4a75d892	10291	no-claim	-	-	-	-
+tests/config_flow_steps.py#f017e008ee	10313	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#4f2d104558	10453	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#b662d9f954	10469	no-claim	-	-	-	-
+tests/config_flow_steps.py#655061e1de	10480	no-claim	-	-	-	-
+tests/config_flow_steps.py#6a9b346f01	10492	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#c985ab3930	10520	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#1be5a01ba8	10534	no-claim	-	-	-	-
+tests/config_flow_steps.py#20009e79f0	10544	no-claim	-	-	-	-
+tests/config_flow_steps.py#8fa3ee2ba8	10554	no-claim	-	-	-	-
+tests/config_flow_steps.py#302783cc95	10568	no-claim	-	-	-	-
+tests/config_flow_steps.py#ea545ef68e	10583	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/config_flow_steps.py#70d8ad0b6c	10598	no-claim	-	-	-	-
+tests/config_flow_steps.py#55a80b0d98	10616	no-claim	-	-	-	-
+tests/config_flow_steps.py#a268a6cc5c	10634	no-claim	-	-	-	-
+tests/config_flow_steps.py#5f14f75dcd	10646	no-claim	-	-	-	-
+tests/config_flow_steps.py#76ca456f11	10667	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/config_flow_steps.py#e8825e8ac6	10676	no-claim	-	-	-	-
+tests/config_flow_steps.py#4b91e261ca.1	10709	no-claim	-	-	-	-
+tests/config_flow_steps.py#24a8f33c3a	10736	no-claim	-	-	-	-
+tests/config_flow_steps.py#3d2a6985a8	10748	no-claim	-	-	-	-
+tests/config_flow_steps.py#045a9b83c2	10772	no-claim	-	-	-	-
+tests/config_flow_steps.py#a30f2cfb8c	10859	no-claim	-	-	-	-
+tests/config_flow_steps.py#1c3833aebf	10879	no-claim	-	-	-	-
+tests/config_flow_steps.py#3f8c6441ad	10909	no-claim	-	-	-	-
+tests/config_flow_steps.py#835cd38e5e	10930	no-claim	-	-	-	-
+tests/coverage_ratchet.py#a5cf2b6b46	2	claim	harnesses/c4/coverage_ratchet_c1.sh	coverage_budgets.json holds 5 numeric rows C5:sentence>40w	false	five numbers, all recorded in tests/coverage_budgets.json
+tests/coverage_ratchet.py#ce6f6d8fda	109	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/coverage_ratchet.py#a044b27a5f	119	no-claim	-	-	-	-
+tests/coverage_ratchet.py#bdc797366a	145	no-claim	-	-	-	-
+tests/coverage_ratchet.py#4698816376	161	no-claim	-	-	-	-
+tests/coverage_ratchet.py#7fdbf830ca	178	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/coverage_ratchet.py#d4ea86c072	193	claim	harnesses/c4/c2_all.sh + number scan	14 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/coverage_ratchet.py#000ee8b2db	247	claim	read coverage_budgets.json	5 numeric rows	true	-
+tests/coverage_ratchet.py#f0dc26d162	81	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/coverage_ratchet.py#c159176192	87	claim	-	historical measurement (95.0016 %) with no tree artifact C5:sentence>40w	unverifiable	-
+tests/coverage_ratchet.py#c0c0c227a8	132	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/coverage_ratchet.py#5518d5f5c0	136	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/coverage_ratchet.py#ce5bed5d0a	184	claim	grep cap_problem tests/entities.py	entities.py:39931 compares the copies C5:sentence>40w	true	-
+tests/coverage_ratchet.py#a70a64d7c2	221	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/coverage_ratchet.py#2a81ba4c91	314	claim	-	historical (94.8 floor vs raw 94.7551)	unverifiable	-
+tests/coverage_ratchet.py#ec77140a84	336	no-claim	-	-	-	-
+tests/coverage_ratchet.py#f5ea089aee	363	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/coverage_ratchet.py#fe5aced5fb	396	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/coverage_ratchet.py#99032cb3c6	414	no-claim	-	-	-	-
+tests/coverage_ratchet.py#c10fbb4c01	431	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/cycle_lane.py#a2ac97d2ee	2	claim	grep LABELS/WARMUP/ARMS cycle_lane.py	5 LABELS, WARMUP=1 MEASURED=4, ARMS clean/solves2x/payload2x/retain/noyield	true	-
+tests/cycle_lane.py#070d0a06fe	95	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/cycle_lane.py#0cdc442c64	111	no-claim	-	-	-	-
+tests/cycle_lane.py#4346d3f92e	174	no-claim	-	-	-	-
+tests/cycle_lane.py#14fa0279f4	237	no-claim	-	-	-	-
+tests/cycle_lane.py#cd6e9ce3e3	249	no-claim	-	-	-	-
+tests/cycle_lane.py#3752584455	42	no-claim	-	-	-	-
+tests/cycle_lane.py#3ba76e4c46	58	no-claim	-	-	-	-
+tests/cycle_lane.py#4e15b3072e	74	claim	-	historical M1 readings	unverifiable	-
+tests/cycle_lane.py#d1821db954	82	claim	harnesses/c4/cycle_lane_c1.sh	RETAIN_FLOOR_B=16384 = 1.949 x 8406	false	the floor is 16384 B, about 1.95x the larger of those
+tests/debug_collect.py#3952501091	2	claim	harnesses/c4/c2_all.sh + number scan	0 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/debug_collect.py#0063c0cc34	39	no-claim	-	-	-	-
+tests/debug_collect.py#27a2e8e8ff	764	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/debug_collect.py#ce72969b91	774	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#4aa4e618f9	779	no-claim	-	-	-	-
+tests/debug_collect.py#1cdc0d6c08	784	no-claim	-	-	-	-
+tests/debug_collect.py#8f076d9dfd	892	no-claim	-	-	-	-
+tests/debug_collect.py#0394022800	936	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#cf3df58739	954	claim	harnesses/c4/c2_all.sh + number scan	2 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#f254fc390e	973	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#fc83cb7e14	1036	claim	harnesses/c4/c2_all.sh + number scan	2 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#4194dd286c	1226	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#f4b56c363b	1280	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#e5cf4bac44	1654	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#23cdd5799c	1736	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#91c393e969	1749	no-claim	-	-	-	-
+tests/debug_collect.py#f655609ae3	1792	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#c029f144df	1809	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#0e18f19baa	1898	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/debug_collect.py#c7be2edf4c	1979	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#c13ae0dbfa	2062	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#027005d3ad	2370	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#5bc16865c5	2519	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#3dc15e921e	2628	no-claim	-	-	-	-
+tests/debug_collect.py#eb223f6b69	572	no-claim	-	-	-	-
+tests/debug_collect.py#d82670a14b	70	no-claim	-	-	-	-
+tests/debug_collect.py#ed1662b0c0	145	no-claim	-	-	-	-
+tests/debug_collect.py#9e40cac249	163	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#895a311045	288	no-claim	-	-	-	-
+tests/debug_collect.py#ae5d8d49d5	357	no-claim	-	-	-	-
+tests/debug_collect.py#272cef8a24	373	no-claim	-	-	-	-
+tests/debug_collect.py#9f83c444b9	390	no-claim	-	-	-	-
+tests/debug_collect.py#05b00229e5	411	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/debug_collect.py#8fb6e21ad1	417	no-claim	-	-	-	-
+tests/debug_collect.py#bef6fcf538	485	no-claim	-	-	-	-
+tests/debug_collect.py#32b841309b	541	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#4378518669	725	no-claim	-	-	-	-
+tests/debug_collect.py#f674f9d2f7	863	no-claim	-	-	-	-
+tests/debug_collect.py#bb56c17e6c	869	no-claim	-	-	-	-
+tests/debug_collect.py#3480cdf7a7	906	no-claim	-	-	-	-
+tests/debug_collect.py#b1192af2d6	911	no-claim	-	-	-	-
+tests/debug_collect.py#9f842d1935	1016	no-claim	-	-	-	-
+tests/debug_collect.py#9f842d1935.1	1045	no-claim	-	-	-	-
+tests/debug_collect.py#8f73d28cef	1081	no-claim	-	-	-	-
+tests/debug_collect.py#ed2a43d6b2	1098	no-claim	-	-	-	-
+tests/debug_collect.py#3291d863f1	1126	no-claim	-	-	-	-
+tests/debug_collect.py#120c110812	1215	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#6889a8c2aa	1270	claim	harnesses/c4/c2_all.sh + number scan	1 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/debug_collect.py#3ee5661357	1296	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/debug_collect.py#3a51814e0b	1309	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/debug_collect.py#839b3a7418	1344	no-claim	-	-	-	-
+tests/debug_collect.py#ef70a3f483	1492	no-claim	-	-	-	-
+tests/debug_collect.py#5fe7a04d72	1495	claim	grep LEAK_MIN_CHARS	replay_doc.LEAK_MIN_CHARS=6	true	-
+tests/debug_collect.py#9f842d1935.2	1515	no-claim	-	-	-	-
+tests/debug_collect.py#33256ef164	1575	no-claim	-	-	-	-
+tests/debug_collect.py#a85a2d4d41	1610	claim	-	CI run id; upstream writer signatures	unverifiable	-
+tests/debug_collect.py#1c08000885	1669	no-claim	-	-	-	-
+tests/debug_collect.py#73691827cb	1718	claim	grep TO_REDACT diagnostics.py	TO_REDACT={token,name,*LOCATION_KEYS,*AWAY_ENTITY_KEYS} C5:sentence>40w	true	-
+tests/debug_collect.py#a2ed059bac	1726	no-claim	-	-	-	-
+tests/debug_collect.py#c6a69b1348	1759	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/debug_collect.py#78f4931708	1769	no-claim	-	-	-	-
+tests/debug_collect.py#9b9b909755	1816	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/debug_collect.py#aa6177d7b9	1876	no-claim	-	-	-	-
+tests/debug_collect.py#7efedc5adb	1887	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/debug_collect.py#da2e36ba33	1973	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/debug_collect.py#9f842d1935.3	1995	no-claim	-	-	-	-
+tests/debug_collect.py#518655cf09	2006	claim	grep PLAN_STALE coordinator.py	PLAN_STALE_INTERVALS=3, FLOOR=90.0; max(3*interval,90)	true	-
+tests/debug_collect.py#e8d33cbd91	2032	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3; 1 issue refs not checked (no gh)	true	-
+tests/debug_collect.py#5d0c43ce1a	2090	no-claim	-	-	-	-
+tests/debug_collect.py#4bb7e3a30e	2133	no-claim	-	-	-	-
+tests/debug_collect.py#9b8b8148bd	2151	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#d26728cdc3	2171	no-claim	-	-	-	-
+tests/debug_collect.py#9f842d1935.4	2212	no-claim	-	-	-	-
+tests/debug_collect.py#738c0a4f0a	2221	no-claim	-	-	-	-
+tests/debug_collect.py#94ad28a387	2225	claim	grep PLAN_STALE coordinator.py	3*30=90=floor	true	-
+tests/debug_collect.py#b39ea55876	2242	no-claim	-	-	-	-
+tests/debug_collect.py#86a8e4d820	2264	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/debug_collect.py#2939043df3	2322	no-claim	-	-	-	-
+tests/debug_collect.py#6dd632e370	2330	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#d037c99ff6	2346	no-claim	-	-	-	-
+tests/debug_collect.py#855e0d60d3	2350	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#8e5fb7195b	2357	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#4f10a7c1cd	2439	claim	-	historical bundle reading (662 vs 652)	unverifiable	-
+tests/debug_collect.py#d5bb3222c0	2451	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/debug_collect.py#6f97d9eb8a	2453	no-claim	-	-	-	-
+tests/debug_collect.py#9f842d1935.5	2456	no-claim	-	-	-	-
+tests/debug_collect.py#1d0197a7dc	2551	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/debug_collect.py#5d808e0cb0	2583	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/debug_collect.py#29ab4d85b0	2649	no-claim	-	-	-	-
+tests/debug_collect.py#343b2f342b	2745	no-claim	-	-	-	-
+tests/debug_collect.py#0d16589a8a	2789	no-claim	-	-	-	-
+tests/debug_collect.py#d23e6647e6	2819	no-claim	-	-	-	-
+tests/debug_collect.py#f74738e776	2870	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/debug_collect.py#19a20e152e	2980	no-claim	-	-	-	-
+tests/debug_collect.py#261dd97fb1	3012	no-claim	-	-	-	-
+tests/delivery_status.py#ff1aff77a9	2	claim	harnesses/c4/unresolved_refs.sh; git log -- tests/record_status.py	tests/record_status.py deleted by 5ae09e5110 (#896); STALE_AFTER_COMMITS=12 true; #201 not checkable (no gh) C5:sentence>40w	stale	record_status.py no longer exists; the history of what it reported belongs in the record
+tests/delivery_status.py#52a358b534	175	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 2 issue refs not checked (no gh)	true	-
+tests/delivery_status.py#d6e47eacb5	188	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/delivery_status.py#6ce61bf4e1	213	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/delivery_status.py#a2bf12bdac	233	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#c950a79a71	259	claim	harnesses/c4/c2_all.sh + number scan	2 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#e69b318ea0	269	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#3623cf5c7b	274	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#6ee2cca4ab	290	claim	harnesses/c4/c2_all.sh + number scan	11 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/delivery_status.py#013be6e288	340	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/delivery_status.py#4dd0efa4dd	366	claim	harnesses/c4/c2_all.sh + number scan	9 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#90282d74be	414	no-claim	-	-	-	-
+tests/delivery_status.py#214157ef38	481	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#458c156560	518	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#2097657689	537	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/delivery_status.py#27fde94caf	574	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#f671323506	598	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#d7c8f09b2f	621	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/delivery_status.py#3246c04caf	103	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#a9b9a7105d	106	claim	grep STALE_AFTER_COMMITS	12	true	-
+tests/delivery_status.py#42c9264d2d	113	no-claim	-	-	-	-
+tests/delivery_status.py#89b3bc899f	120	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#8b6193b6a0	130	no-claim	-	-	-	-
+tests/delivery_status.py#d0c809ef87	136	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#9f3a71c8f9	145	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2 C5:sentence>40w	true	-
+tests/delivery_status.py#e0c9eba668	163	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 2 issue refs not checked (no gh)	true	-
+tests/delivery_status.py#723767e977	170	claim	harnesses/c4/c2_all.sh + number scan	2 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#acda6f62bb	246	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/delivery_status.py#87041941ac	325	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#f07d483636	382	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#38737b9ade	388	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/delivery_status.py#29f9ba3220	489	no-claim	-	-	-	-
+tests/delivery_status.py#ebc4bc83d4	496	claim	grep "Choose the window" governance.yml	governance.yml:2218 C5:sentence>40w	true	-
+tests/delivery_status.py#04ac634bd7	510	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#175533a86e	586	no-claim	-	-	-	-
+tests/delivery_status.py#7254312c23	590	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#3937512712	610	claim	harnesses/c4/c2_all.sh + number scan	6 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/delivery_status.py#4f2be63aed	649	no-claim	-	-	-	-
+tests/delivery_status.py#5e853989e0	678	no-claim	-	-	-	-
+tests/delivery_status.py#f70a29e668	729	claim	harnesses/c4/c2_all.sh + number scan	11 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/deployment_shape.py#8162a5dd76	1	claim	python: closures.json full-package closures	exactly arch_score_head, deployment_shape, entities reach every package file C5:sentence>40w	true	-
+tests/deployment_shape.py#fe7d22b9d3	125	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/deployment_shape.py#5420790e0c	143	no-claim	-	-	-	-
+tests/deployment_shape.py#57bd537539	180	claim	grep process_worker coordinator.py	_ensure_worker launches process_worker.py by path	true	-
+tests/deployment_shape.py#4c82efa874	281	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/deployment_shape.py#843d596d08	76	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/deployment_shape.py#4947448e7f	85	claim	grep def _await_process/_await_off_loop/_run_in_process	(hass, fn, *args) x2; (fn, args, cancelled)	true	-
+tests/deployment_shape.py#72a2de6184	92	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 2 issue refs not checked (no gh)	true	-
+tests/deployment_shape.py#743854da30	114	no-claim	-	-	-	-
+tests/deployment_shape.py#22d853e4af	203	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/deployment_shape.py#efa933a936	221	no-claim	-	-	-	-
+tests/deployment_shape.py#c36f7186ae	227	no-claim	-	-	-	-
+tests/deployment_shape.py#8ba6b901c8	243	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/deployment_shape.py#c36f7186ae.1	256	no-claim	-	-	-	-
+tests/deployment_shape.py#a0a73d3514	268	no-claim	-	-	-	-
+tests/deployment_shape.py#4d5e5b36d8	297	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/deployment_shape.py#75ff049186	321	no-claim	-	-	-	-
+tests/deployment_shape.py#1b8cfc52c0	353	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/deployment_shape.py#9d13d77b5a	391	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/deployment_shape.py#ca99d31d91	441	no-claim	-	-	-	-
+tests/derive_closures.sh#2a042cbefa	2	claim	grep rec lines derive_closures.sh	golden.py --only __no_such_scenario__; env_drift.py --cache-key $GOLDEN_REF --all C5:sentence>40w	true	-
+tests/derive_closures.sh#6c10497926	63	claim	-	CI run id; no gh	unverifiable	-
+tests/derive_closures.sh#fef3cbd0e2	79	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/derive_closures.sh#b9a33e6d5a	86	claim	harnesses/c4/c2_all.sh + number scan	1 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/derive_closures.sh#6087bfb961	100	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/derive_closures.sh#cd2b98ca85	111	no-claim	-	-	-	-
+tests/derive_closures.sh#12aa3447a7	133	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/derive_closures.sh#2d2b70d99d	162	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/derive_closures.sh#cb1bd3781e	168	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/derive_closures.sh#8501817a00	181	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/derive_closures.sh#ea475ea131	189	no-claim	-	-	-	-
+tests/derive_closures.sh#71ddab9160	192	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/derive_closures.sh#d74a86239a	216	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/derive_closures.sh#d9cd4bdc26	231	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/derive_closures.sh#eb7a530d1e	275	no-claim	-	-	-	-
+tests/derive_closures.sh#74dfb823d2	288	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#51a4e44449	2	claim	harnesses/c4/doc_claims_c1.sh R1; unresolved_refs.sh	docstring lists 9 shapes; CONDENSED.md is no file in the tree or its history C5:sentence>40w	false	derives both sides for nine claim shapes (the list below); CONDENSED.md does not resolve
+tests/doc_claims.py#05f70c6ec5	104	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#6694026adc	121	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/2	true	-
+tests/doc_claims.py#80ddfd8112	135	claim	harnesses/c4/c2_all.sh + number scan	6 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#7fb3f2ce2f	159	claim	harnesses/c4/c2_all.sh + number scan	8 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#e856c777c4	372	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/doc_claims.py#3a1181f7ba	636	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#815bc55e55	842	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#703548df02	848	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#1ba2e8da17	860	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#961a76194e	869	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#eb6db3d808	885	no-claim	-	-	-	-
+tests/doc_claims.py#f00c657e56	933	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#a9107cf2d9	938	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/doc_claims.py#16539ae498	986	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#2347a84678	1303	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#852529daca	1312	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/doc_claims.py#0f22237409	1339	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#4c699fa021	1378	claim	harnesses/c4/c2_all.sh + number scan	5 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#4e66d75f1c	1422	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#70b44d7724	1559	no-claim	-	-	-	-
+tests/doc_claims.py#514cfbe98e	1565	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#b4f97c80d5	1585	no-claim	-	-	-	-
+tests/doc_claims.py#73f6e40cd5	1602	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#e30ae97f97	1641	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/1	true	-
+tests/doc_claims.py#0969d95937	1670	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#98551efd35	1711	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#fe23cd7bbc	1724	no-claim	-	-	-	-
+tests/doc_claims.py#5e6a6be835	1830	no-claim	-	-	-	-
+tests/doc_claims.py#0f8b9b485b	1923	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#d5d6e32a9d	1953	no-claim	-	-	-	-
+tests/doc_claims.py#e56bf2a199	2007	claim	grep def rewrite_card_version stamp.py	stamp.py:611	true	-
+tests/doc_claims.py#01d58bd629	2073	claim	grep FLOW_BIAS_ALPHA	flow_lift.py:47 = 0.1	true	-
+tests/doc_claims.py#848a8a0d16	2133	no-claim	-	-	-	-
+tests/doc_claims.py#114fecae74	2190	no-claim	-	-	-	-
+tests/doc_claims.py#733a66582e	2205	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#028a64cc16	2217	no-claim	-	-	-	-
+tests/doc_claims.py#62dde04ee6	2269	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#41419e8018	2365	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#eee02910e6	2472	no-claim	-	-	-	-
+tests/doc_claims.py#1672054df6	2495	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#01787831c6	2549	no-claim	-	-	-	-
+tests/doc_claims.py#b3f5d34cf8	2555	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#c46efbed64	2627	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#158dc8cbfe	2696	no-claim	-	-	-	-
+tests/doc_claims.py#320fad2a79	2701	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2 C5:sentence>40w	true	-
+tests/doc_claims.py#4ec444037a	2722	no-claim	-	-	-	-
+tests/doc_claims.py#a83317abb9	2730	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#588554329c	2751	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#1d847fd0ff	2893	no-claim	-	-	-	-
+tests/doc_claims.py#436ba1afd1	2899	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#701a5e9ca6	2963	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#47aae1737b	3004	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#1baf2dbeff	3054	no-claim	-	-	-	-
+tests/doc_claims.py#d8218ba4ba	3118	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#713b7986ba	3129	no-claim	-	-	-	-
+tests/doc_claims.py#3f7d4c338f	3142	no-claim	-	-	-	-
+tests/doc_claims.py#349f74375b	3219	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#983ab38dd4	3269	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#92b7c69ee2	3300	no-claim	-	-	-	-
+tests/doc_claims.py#cc35411931	3346	no-claim	-	-	-	-
+tests/doc_claims.py#2da500e026	3359	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#d085f370ef	3390	no-claim	-	-	-	-
+tests/doc_claims.py#d6cbdda80f	3454	no-claim	-	-	-	-
+tests/doc_claims.py#ed57fa5b09	3461	claim	git log --all -- **/R10-USER-DOCS-FINAL*	no such file in any commit	unverifiable	-
+tests/doc_claims.py#6bf4009cb1	3468	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#e2316ec986	3473	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#5ff497265f	3478	no-claim	-	-	-	-
+tests/doc_claims.py#8888ac7ea8	3507	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#5316aaa8d8	3551	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#ee45c1b09a	3565	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#5d585bae7f	3627	claim	harnesses/c4/c2_all.sh + number scan	6 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#9035e4976e	3643	no-claim	-	-	-	-
+tests/doc_claims.py#884bd0319f	3649	no-claim	-	-	-	-
+tests/doc_claims.py#6353e81aeb	3661	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#9ae4018557	3681	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#c4a7b4c0e6	3760	no-claim	-	-	-	-
+tests/doc_claims.py#309ec38834	3775	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#8d7f33f665	3788	no-claim	-	-	-	-
+tests/doc_claims.py#3eee99adb5	3797	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#8e808e6b2e	3940	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#eb05452059	3962	claim	harnesses/c4/c2_all.sh + number scan	2 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/doc_claims.py#25a95d091b	4253	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#b09441df07	4291	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#dff8b78cf2	4378	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#3088c24f69	4383	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#a6b084d4fd	4532	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#83e9d922b2	4551	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#76574730c4	4570	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#419869f864	4580	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#9bc819a407	4664	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#59c3fab58f	4690	no-claim	-	-	-	-
+tests/doc_claims.py#17c6b2f75d	4759	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#bb8fdc51c0	4772	no-claim	-	-	-	-
+tests/doc_claims.py#5e347224e6	4801	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#b6f82c3d59	4817	claim	harnesses/c4/c2_all.sh + number scan	4 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#fe19048e7c	4947	no-claim	-	-	-	-
+tests/doc_claims.py#511531dfa9	4957	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#d007fb8285	4981	no-claim	-	-	-	-
+tests/doc_claims.py#5bea23cd60	5066	no-claim	-	-	-	-
+tests/doc_claims.py#fe9603fa97	5074	no-claim	-	-	-	-
+tests/doc_claims.py#1238547d27	5113	no-claim	-	-	-	-
+tests/doc_claims.py#fe2334ed73	5130	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#73fb5aa95c	5348	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#096172b5d2	5391	no-claim	-	-	-	-
+tests/doc_claims.py#72d912e8e4	5414	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#c0e07bc87c	5442	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#2dae790a02	5541	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#627b97575d	5560	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#25125d31ce	5584	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4	true	-
+tests/doc_claims.py#e0c1619ade	5650	no-claim	-	-	-	-
+tests/doc_claims.py#1b4ca7cee0	5673	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#7a83506c30	5720	claim	harnesses/c4/doc_claims_c1.sh R2	comment_ratchet.in_scope(pump_mode.py)=True	false	no tests/ or production comment gains a sentence over 40 words
+tests/doc_claims.py#283698b742	5803	no-claim	-	-	-	-
+tests/doc_claims.py#e67cfe9b1f	5822	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#a3c130e471	5863	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#75ad17f34f	5945	no-claim	-	-	-	-
+tests/doc_claims.py#cc7086ff65	5951	no-claim	-	-	-	-
+tests/doc_claims.py#614eaf4fb4	5959	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#853b7b203f	5988	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#9156745ae9	5996	no-claim	-	-	-	-
+tests/doc_claims.py#7e58a6aa4b	3835	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#6f97d9eb8a	68	no-claim	-	-	-	-
+tests/doc_claims.py#f52bde33e9	77	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#5e645bbb66	93	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#f29b864286	99	no-claim	-	-	-	-
+tests/doc_claims.py#dfce28c05f	194	no-claim	-	-	-	-
+tests/doc_claims.py#1da788296b	214	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#5b7942976e	222	no-claim	-	-	-	-
+tests/doc_claims.py#3c20507af2	236	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#9646e8ac39	240	no-claim	-	-	-	-
+tests/doc_claims.py#f1bcc8a2e6	250	no-claim	-	-	-	-
+tests/doc_claims.py#1e5d255dbe	256	no-claim	-	-	-	-
+tests/doc_claims.py#6e9e0cae86	272	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#a88688cf54	276	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/doc_claims.py#de101d3739	292	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#85e8021475	299	no-claim	-	-	-	-
+tests/doc_claims.py#83fdfe6f8a	325	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#8e98996f66	332	no-claim	-	-	-	-
+tests/doc_claims.py#e15d66300a	346	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#d73c3bf876	351	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/doc_claims.py#1d1ee53c32	407	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/doc_claims.py#674cefa908	436	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#152ca7adf0	457	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3 C5:sentence>40w	true	-
+tests/doc_claims.py#207299aa0c	470	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/4; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#8ea328d101	545	no-claim	-	-	-	-
+tests/doc_claims.py#0ff9e9c076	609	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/doc_claims.py#512753579b	646	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 5/5; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#d248b20492	680	no-claim	-	-	-	-
+tests/doc_claims.py#da6ed56e60	718	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/doc_claims.py#90d4b5e591	756	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#13410dc8be	799	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#2d9b335e43	817	no-claim	-	-	-	-
+tests/doc_claims.py#39d96a8335	819	no-claim	-	-	-	-
+tests/doc_claims.py#5ec9516e46	967	no-claim	-	-	-	-
+tests/doc_claims.py#b9342cac4e	1075	no-claim	-	-	-	-
+tests/doc_claims.py#8c27a0c219	1097	no-claim	-	-	-	-
+tests/doc_claims.py#c09399f400	1117	no-claim	-	-	-	-
+tests/doc_claims.py#8d53f7aae9	1179	no-claim	-	-	-	-
+tests/doc_claims.py#2c3d459d5b	1193	no-claim	-	-	-	-
+tests/doc_claims.py#d631df42b6	1206	claim	-	historical plant counts (74/75/76, 160 checks) C5:sentence>40w	unverifiable	-
+tests/doc_claims.py#137f31657d	1241	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3 C5:sentence>40w	true	-
+tests/doc_claims.py#f3ed8e2695	1284	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#699e157d5a	1369	no-claim	-	-	-	-
+tests/doc_claims.py#fe1e5d5c2a	1472	no-claim	-	-	-	-
+tests/doc_claims.py#99d9d6af7a	1496	no-claim	-	-	-	-
+tests/doc_claims.py#f12059b987	1506	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/doc_claims.py#6fcaae9592	1525	no-claim	-	-	-	-
+tests/doc_claims.py#da5ea0eac4	1537	no-claim	-	-	-	-
+tests/doc_claims.py#fb1e8a4a5e	1550	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 2 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#26d894d064	1728	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/doc_claims.py#c751e79393	1874	no-claim	-	-	-	-
+tests/doc_claims.py#fdfed65f5d	1889	no-claim	-	-	-	-
+tests/doc_claims.py#b2b4e03069	1910	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/4 C5:sentence>40w	true	-
+tests/doc_claims.py#8e7c51f9d9	1987	no-claim	-	-	-	-
+tests/doc_claims.py#dfc9d5777e	2056	no-claim	-	-	-	-
+tests/doc_claims.py#b238cf2fef	2121	no-claim	-	-	-	-
+tests/doc_claims.py#af5604e8d8	2151	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#6c414bd07e	2156	no-claim	-	-	-	-
+tests/doc_claims.py#de16ddfab8	2175	claim	harnesses/c4/c5_long.sh	no name/path/number to resolve; read against code C5:sentence>40w	true	-
+tests/doc_claims.py#4aae6095a8	2248	no-claim	-	-	-	-
+tests/doc_claims.py#5a997f4053	2260	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#b4df91a273	2292	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#3b8196a776	2360	no-claim	-	-	-	-
+tests/doc_claims.py#7b595087e3	2533	no-claim	-	-	-	-
+tests/doc_claims.py#c444c1e2ff	2579	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/doc_claims.py#6f97d9eb8a.1	2598	no-claim	-	-	-	-
+tests/doc_claims.py#b57cd07926	2603	claim	harnesses/c4/c2_all.sh + number scan	1 names, 4 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#392c5dd576	2826	no-claim	-	-	-	-
+tests/doc_claims.py#7922637a28	2926	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#02d566be3b	2935	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#ab48d91fb5	2944	claim	harnesses/c4/c2_all.sh + number scan	1 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#c799e38d60	2956	no-claim	-	-	-	-
+tests/doc_claims.py#49ab17244b	3025	no-claim	-	-	-	-
+tests/doc_claims.py#e78c57c190	3029	no-claim	-	-	-	-
+tests/doc_claims.py#47525c2b9a	3034	no-claim	-	-	-	-
+tests/doc_claims.py#7baff69225	3079	no-claim	-	-	-	-
+tests/doc_claims.py#d3e292df1c	3196	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh)	true	-
+tests/doc_claims.py#759ec4d842	3260	no-claim	-	-	-	-
+tests/doc_claims.py#34068053f7	3422	claim	harnesses/c4/unresolved_refs.sh	dev/programme/designs/R10-ARCH-DOCS-FIRST.md absent (and in no commit)	stale	cite a design note that is tracked
+tests/doc_claims.py#cfa1dca0a8	3437	no-claim	-	-	-	-
+tests/doc_claims.py#4577eab49c	3441	no-claim	-	-	-	-
+tests/doc_claims.py#cb0211f847	3574	no-claim	-	-	-	-
+tests/doc_claims.py#86edfa5bae	3583	no-claim	-	-	-	-
+tests/doc_claims.py#1bdfa7d09c	3593	no-claim	-	-	-	-
+tests/doc_claims.py#c9c56b802a	3605	no-claim	-	-	-	-
+tests/doc_claims.py#d89fa1b23b	3612	no-claim	-	-	-	-
+tests/doc_claims.py#c3e15bb2b4	3615	no-claim	-	-	-	-
+tests/doc_claims.py#632e24b0b0	3667	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/doc_claims.py#db4379d96e	3707	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#c2c6bf46b4	3740	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/doc_claims.py#e4494d8362	3748	no-claim	-	-	-	-
+tests/doc_claims.py#1dc7e0c257	3826	no-claim	-	-	-	-
+tests/doc_claims.py#9e0816865c	3868	no-claim	-	-	-	-
+tests/doc_claims.py#3d6d802ac0	3881	no-claim	-	-	-	-
+tests/doc_claims.py#dab9fd28f1	3903	no-claim	-	-	-	-
+tests/doc_claims.py#f4891b7f7c	3950	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#57da1106dd	3990	no-claim	-	-	-	-
+tests/doc_claims.py#124bc9e8b1	4064	no-claim	-	-	-	-
+tests/doc_claims.py#75671d0513	4138	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#dd06c8defc	4200	no-claim	-	-	-	-
+tests/doc_claims.py#5273765ceb	4242	no-claim	-	-	-	-
+tests/doc_claims.py#7a36ec3a4b	4284	claim	harnesses/c4/c2_all.sh + number scan	0 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#6d3f02c949	4351	claim	harnesses/c4/c2_all.sh + number scan	5 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#808d1c8aae	4367	claim	-	upstream js-xss lines	unverifiable	-
+tests/doc_claims.py#dbae237143	4372	no-claim	-	-	-	-
+tests/doc_claims.py#300d322c61	4395	no-claim	-	-	-	-
+tests/doc_claims.py#33a4e231af	4493	no-claim	-	-	-	-
+tests/doc_claims.py#b32560c883	4501	claim	harnesses/c4/unresolved_refs.sh	dev/programme/designs/R10-USER-DOCS-FINAL.md absent (and in no commit)	stale	cite a design note that is tracked
+tests/doc_claims.py#61036b2bcd	4508	no-claim	-	-	-	-
+tests/doc_claims.py#45f4e7c4a6	4522	no-claim	-	-	-	-
+tests/doc_claims.py#81a4505c58	4635	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#e98fcf7629	4701	no-claim	-	-	-	-
+tests/doc_claims.py#6501d7babe	4846	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#7246698ae3	4900	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4; 2 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/doc_claims.py#f8ad1c5d45	4930	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#64f06254b6	4932	no-claim	-	-	-	-
+tests/doc_claims.py#eb90896602	4993	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#1dd87b251d	5033	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#5d67e16ff4	5045	no-claim	-	-	-	-
+tests/doc_claims.py#1c2f752fda	5087	no-claim	-	-	-	-
+tests/doc_claims.py#9c32c95056	5098	no-claim	-	-	-	-
+tests/doc_claims.py#64a7bb8c0b	5156	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#109f669cf2	5171	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#f5310297f2	5185	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/doc_claims.py#38cb80fb60	5195	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#12022b1b50	5204	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#02ff783762	5211	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#222ea72a22	5219	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#bb633740ac	5223	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#c71ec878ba	5229	no-claim	-	-	-	-
+tests/doc_claims.py#a7478a9d41	5266	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#585c75aec7	5293	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1 C5:sentence>40w	true	-
+tests/doc_claims.py#ecf7adc36a	5337	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/doc_claims.py#62ce501e34	5365	claim	grep curve_learning.py	DAYS_PER_STEP=3 -> days 0,3,6 in one week	true	-
+tests/doc_claims.py#f4f5b9e3b7	5408	no-claim	-	-	-	-
+tests/doc_claims.py#e7c7a1433f	5429	no-claim	-	-	-	-
+tests/doc_claims.py#9492b123ce	5485	no-claim	-	-	-	-
+tests/doc_claims.py#9db06aa161	5497	no-claim	-	-	-	-
+tests/doc_claims.py#786ec62d88	5503	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#055a4f0a29	5506	claim	grep ci_budgets.json; _HA_REACHED_THROUGH_GLUE	layer_violations 2; {setpoint_check, snapshots}	true	-
+tests/doc_claims.py#1e4c469818	5515	no-claim	-	-	-	-
+tests/doc_claims.py#ebca397679	5545	no-claim	-	-	-	-
+tests/doc_claims.py#384019f519	5639	no-claim	-	-	-	-
+tests/doc_claims.py#7bb68f4b96	5645	no-claim	-	-	-	-
+tests/doc_claims.py#5737ce2401	5727	claim	harnesses/c4/c2_all.sh + number scan	4 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/doc_claims.py#cb4b2380d4	5852	claim	read one-home code	>=12 words, >=5 fence lines, >=0.6 overlap	true	-
+tests/doc_claims.py#de34f71821	5918	claim	harnesses/c4/c2_all.sh + number scan	4 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/doc_claims.py#2939043df3	5930	no-claim	-	-	-	-
+tests/doc_claims.py#9a273e13b8	5935	no-claim	-	-	-	-
+tests/doc_claims.py#8f5e10541c	5939	no-claim	-	-	-	-
+tests/dom_stub.mjs#432566bd43	1	claim	grep getBoundingClientRect dom_stub.mjs	{width:900,height:400}	true	-
+tests/dom_stub.mjs#5310862c6a	41	no-claim	-	-	-	-
+tests/dom_stub.mjs#571b234162	54	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dom_stub.mjs#734e0c9b05	81	no-claim	-	-	-	-
+tests/dom_stub.mjs#5dd7caf90f	101	no-claim	-	-	-	-
+tests/dom_stub.mjs#c2cf6364fb	111	no-claim	-	-	-	-
+tests/dom_stub.mjs#162e90b7c3	119	no-claim	-	-	-	-
+tests/dom_stub.mjs#2d3e1ea635	137	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dom_stub.mjs#8e3d8ba880	152	no-claim	-	-	-	-
+tests/dom_stub.mjs#4c99dac5c0	169	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#ee13cfc644	1	claim	grep dst_checks tests/features.py	features.py:29616 runs it in a subprocess	true	-
+tests/dst_checks.py#67b7550017	584	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#ba3d5ee1a4	713	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#2bba1f5094	904	no-claim	-	-	-	-
+tests/dst_checks.py#87574f1f9c	1230	no-claim	-	-	-	-
+tests/dst_checks.py#450d775f2a	1282	no-claim	-	-	-	-
+tests/dst_checks.py#5679b39d2b	1344	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0 C5:sentence>40w	true	-
+tests/dst_checks.py#3bb17e27b0	1465	no-claim	-	-	-	-
+tests/dst_checks.py#ffa788038a	1625	no-claim	-	-	-	-
+tests/dst_checks.py#06202d331b	2278	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4	true	-
+tests/dst_checks.py#dc6b741739	2405	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#a3a7ec4bbd	2425	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#b3ac3a96dc	2480	no-claim	-	-	-	-
+tests/dst_checks.py#e510f0f2f6	2555	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#9f842d1935	19	no-claim	-	-	-	-
+tests/dst_checks.py#7111f710db	73	no-claim	-	-	-	-
+tests/dst_checks.py#aa81024047	97	no-claim	-	-	-	-
+tests/dst_checks.py#2f02d39587	111	no-claim	-	-	-	-
+tests/dst_checks.py#2d0fcab3e1	156	no-claim	-	-	-	-
+tests/dst_checks.py#c346198af1	185	no-claim	-	-	-	-
+tests/dst_checks.py#9eceb34845	190	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#f6566e6e25	199	no-claim	-	-	-	-
+tests/dst_checks.py#6a3ba0eeb9	206	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2 C5:sentence>40w	true	-
+tests/dst_checks.py#421bba33a4	223	no-claim	-	-	-	-
+tests/dst_checks.py#1d397d633f	232	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/dst_checks.py#416c0628b6	269	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#bce05572a1	276	no-claim	-	-	-	-
+tests/dst_checks.py#7ebe97ddab	290	no-claim	-	-	-	-
+tests/dst_checks.py#def725a84f	297	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 6/6	true	-
+tests/dst_checks.py#e54e26338d	303	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/dst_checks.py#f72db89019	316	no-claim	-	-	-	-
+tests/dst_checks.py#b58523c12f	428	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/2; 1 issue refs not checked (no gh)	true	-
+tests/dst_checks.py#4ebd8507a7	560	no-claim	-	-	-	-
+tests/dst_checks.py#3cc0c50d03	565	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 6/6; 1 issue refs not checked (no gh)	true	-
+tests/dst_checks.py#05c5067be6	618	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#075e6876a2	634	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/dst_checks.py#45b00924e8	671	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh)	true	-
+tests/dst_checks.py#7c259e012c	676	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4 C5:sentence>40w	true	-
+tests/dst_checks.py#875e1f4024	686	no-claim	-	-	-	-
+tests/dst_checks.py#13436a7cfe	690	no-claim	-	-	-	-
+tests/dst_checks.py#1b861d85ea	766	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#49689d6aa3	792	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/dst_checks.py#195f4caa66	819	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#1316c7c68f	844	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 5/5 C5:sentence>40w	true	-
+tests/dst_checks.py#5222774457	853	no-claim	-	-	-	-
+tests/dst_checks.py#fb7c47d909	885	claim	grep MODE_LAST_GOOD_MAX_AGE_MINUTES const.py	180.0; 200-60=140	true	-
+tests/dst_checks.py#875e1f4024.1	894	no-claim	-	-	-	-
+tests/dst_checks.py#9c5a2fb625	899	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#e87725d51d	909	no-claim	-	-	-	-
+tests/dst_checks.py#96704ddaca	924	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#2691337fc2	953	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#2af6623aba	985	no-claim	-	-	-	-
+tests/dst_checks.py#49c0c72297	992	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#2e173a3f62	998	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 5/5; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/dst_checks.py#19834607a1	1030	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#75d91ae842	1051	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/dst_checks.py#6516224065	1083	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#9f842d1935.1	1089	no-claim	-	-	-	-
+tests/dst_checks.py#b1d58fd52f	1095	no-claim	-	-	-	-
+tests/dst_checks.py#6fc6d3636a	1113	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/dst_checks.py#6bffa270d5	1121	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4	true	-
+tests/dst_checks.py#27199a431a	1154	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 6/6	true	-
+tests/dst_checks.py#699177bce6	1184	claim	harnesses/c4/c2_all.sh + number scan	6 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/dst_checks.py#6f97d9eb8a	1204	no-claim	-	-	-	-
+tests/dst_checks.py#4fe0394f83	1260	no-claim	-	-	-	-
+tests/dst_checks.py#8035af3753	1296	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/2	true	-
+tests/dst_checks.py#fc5e39b409	1307	no-claim	-	-	-	-
+tests/dst_checks.py#1f4e47c105	1381	no-claim	-	-	-	-
+tests/dst_checks.py#9ab28a3871	1427	no-claim	-	-	-	-
+tests/dst_checks.py#45edaa7119	1514	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh) C5:sentence>40w	true	-
+tests/dst_checks.py#56e5a140b6	1523	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/dst_checks.py#d389ec0cd5	1584	claim	tz arithmetic	02:45 CEST=00:45Z; +15 min=01:00Z=02:00 CET C5:sentence>40w	true	-
+tests/dst_checks.py#25054d6763	1621	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/dst_checks.py#0a8b00e4e1	1683	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4	true	-
+tests/dst_checks.py#3ba76e4c46	1704	no-claim	-	-	-	-
+tests/dst_checks.py#5fa4daf6ad	1735	claim	grep ECHO_GRACE_S pump_arbiter.py; tz arithmetic	20.0 s; 00:59Z->01:00Z = 60 s, wall -3540 s C5:sentence>40w	true	-
+tests/dst_checks.py#0ce26849e0	1744	no-claim	-	-	-	-
+tests/dst_checks.py#99591594b4	1790	no-claim	-	-	-	-
+tests/dst_checks.py#14b40b6d2f	1807	claim	grep SNOW_ROOF_DAYS const.py	2.0	true	-
+tests/dst_checks.py#5d7654e5c5	1876	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#ac470a313b	1899	no-claim	-	-	-	-
+tests/dst_checks.py#5dac840ef5	1918	no-claim	-	-	-	-
+tests/dst_checks.py#9f842d1935.2	1925	no-claim	-	-	-	-
+tests/dst_checks.py#efd2cf2069	1927	no-claim	-	-	-	-
+tests/dst_checks.py#599b1d5453	1936	claim	tz arithmetic (zoneinfo Europe/Stockholm)	true 60 s, wall -3540 s	true	-
+tests/dst_checks.py#eb8e585045	1938	claim	tz arithmetic	true 2 min, wall 62 min	true	-
+tests/dst_checks.py#921f41c5eb	1961	claim	tz arithmetic	60 s true, -59 min wall	true	-
+tests/dst_checks.py#7a3c5463c2	1971	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#fcb8551378	1991	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/dst_checks.py#618c87a708	2002	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#b0e91174e7	2017	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#a5565e4cfb	2030	no-claim	-	-	-	-
+tests/dst_checks.py#0c5c0bcedd	2048	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/dst_checks.py#c0a48af9f4	2052	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/dst_checks.py#8e6da9c5a3	2088	no-claim	-	-	-	-
+tests/dst_checks.py#89470f9135	2176	no-claim	-	-	-	-
+tests/dst_checks.py#878b0ff8d5	2212	no-claim	-	-	-	-
+tests/dst_checks.py#f480bd4ac2	2247	claim	tz arithmetic	22:45Z to 02:45Z = 4 h	true	-
+tests/dst_checks.py#6a6402ffdb	2271	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4 C5:sentence>40w	true	-
+tests/dst_checks.py#2340103232	2332	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/dst_checks.py#9755ccad2b	2355	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/dst_checks.py#767aeae4ff	2396	no-claim	-	-	-	-
+tests/dst_checks.py#c19679b2ba	2414	no-claim	-	-	-	-
+tests/dst_checks.py#7ec1973d43	2439	claim	tz arithmetic	2026-03-29 01:00Z switch; 00:55Z->01:02Z 7 min true, 67 wall	true	-
+tests/dst_checks.py#44d94849b4	2450	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 8/8	true	-
+tests/dst_checks.py#e9f01a976d	2460	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/dst_checks.py#f993060bb9	2471	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/dst_checks.py#6cd1826de7	2483	no-claim	-	-	-	-
+tests/dst_checks.py#a83c779178	2503	no-claim	-	-	-	-
+tests/dst_checks.py#7542e76861	2517	no-claim	-	-	-	-
+tests/dst_checks.py#3825711f5c	2540	no-claim	-	-	-	-
+tests/dst_checks.py#e0c8570777	2587	no-claim	-	-	-	-
+tests/dst_checks.py#1b43d1480b	2604	no-claim	-	-	-	-
+tests/dst_checks.py#1837aa02fc	2629	claim	arithmetic	12:00->13:30 1.5 h; ->13:40 1.67 h	true	-
+tests/dst_checks.py#f1f6631bd6	2642	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 5/5	true	-
+tests/features_actuation.py#acb243067a	1	claim	harnesses/c4/c2_all.sh + number scan	4 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#bc08041ebf	77	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/features_actuation.py#21316a5505	86	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#1d41389414	111	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#8a1b9b051e	419	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/features_actuation.py#5ce5e6c5bd	458	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#93fe41393b	470	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#fe2a33761f	900	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#7e9876b733	941	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1; 1 issue refs not checked (no gh)	true	-
+tests/features_actuation.py#022ff3d0ef	1184	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/features_actuation.py#42f5c29757	1225	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4	true	-
+tests/features_actuation.py#cb37a175b3	1260	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#ce0cdcf475	1377	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/features_actuation.py#d96234e5d5	1403	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#421fbfb4d4	1495	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/features_actuation.py#16da6a4d7f	1549	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#5b8a36bf5f	1634	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#76b3a3c2a9	1685	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#41a9a112a6	1736	claim	harnesses/c4/c2_all.sh + number scan	4 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#169caf5368	1776	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/features_actuation.py#bdb25d7812	1802	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#4177c17f54	2047	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/features_actuation.py#6c00af6346	2133	no-claim	-	-	-	-
+tests/features_actuation.py#401a9e36b1	2149	no-claim	-	-	-	-
+tests/features_actuation.py#317d8c7bd0	2550	no-claim	-	-	-	-
+tests/features_actuation.py#92161b2883	2863	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#5608304824	2870	no-claim	-	-	-	-
+tests/features_actuation.py#e47d0ef84e	2895	no-claim	-	-	-	-
+tests/features_actuation.py#6a31a70fa5	2910	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#607a26eee5	2922	claim	harnesses/c4/c2_all.sh + number scan	14 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#92c9ad73ca	3048	claim	harnesses/c4/c2_all.sh + number scan	3 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#74ce391c2a	3091	no-claim	-	-	-	-
+tests/features_actuation.py#8f277d6ca1	3240	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#248c6de310	3246	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#bb4aef151e	3253	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#a6885351e3	3267	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#a4e3243432	3276	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#de41b97740	3281	no-claim	-	-	-	-
+tests/features_actuation.py#34875b617e	29	no-claim	-	-	-	-
+tests/features_actuation.py#7e47b8efd4	67	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#4dee1b1193	150	no-claim	-	-	-	-
+tests/features_actuation.py#e5ccad3105	158	no-claim	-	-	-	-
+tests/features_actuation.py#baa6910fc0	180	no-claim	-	-	-	-
+tests/features_actuation.py#1aba07ba16	196	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#70a0bd1396	205	no-claim	-	-	-	-
+tests/features_actuation.py#9d0970bd9c	233	no-claim	-	-	-	-
+tests/features_actuation.py#93e165aef2	240	no-claim	-	-	-	-
+tests/features_actuation.py#7eebf797d0	258	no-claim	-	-	-	-
+tests/features_actuation.py#9a02afafd2	283	no-claim	-	-	-	-
+tests/features_actuation.py#25e33402fa	292	no-claim	-	-	-	-
+tests/features_actuation.py#90c30a9145	316	claim	grep FAULT_HOLD_AFTER fault_hold.py	timedelta(minutes=10) < 11	true	-
+tests/features_actuation.py#d7fce1900f	352	no-claim	-	-	-	-
+tests/features_actuation.py#0284196ffb	358	no-claim	-	-	-	-
+tests/features_actuation.py#25fbac5453	381	no-claim	-	-	-	-
+tests/features_actuation.py#522a733a43	399	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#84fc8f6a30	446	no-claim	-	-	-	-
+tests/features_actuation.py#e55109e2b8	453	no-claim	-	-	-	-
+tests/features_actuation.py#33f1d7a41f	478	no-claim	-	-	-	-
+tests/features_actuation.py#44db7099e9	511	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/features_actuation.py#6bc7a3dcf3	549	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#c1b7ac0639	577	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#229f4fae63	595	claim	harnesses/c4/unresolved_refs.sh	9aa450f5 and f10dd418 are not objects in the repository	stale	cite resolvable ids (no such design commit)
+tests/features_actuation.py#80fb3d09ef	603	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#9f842d1935	606	no-claim	-	-	-	-
+tests/features_actuation.py#17600e0663	619	no-claim	-	-	-	-
+tests/features_actuation.py#4c71cec4ad	661	no-claim	-	-	-	-
+tests/features_actuation.py#06b8f76d37	701	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#79434f96b4	727	no-claim	-	-	-	-
+tests/features_actuation.py#3b987cc30f	803	no-claim	-	-	-	-
+tests/features_actuation.py#d23e6647e6	806	no-claim	-	-	-	-
+tests/features_actuation.py#daa2a1ba4e	831	no-claim	-	-	-	-
+tests/features_actuation.py#d23e6647e6.1	850	no-claim	-	-	-	-
+tests/features_actuation.py#d23e6647e6.2	904	no-claim	-	-	-	-
+tests/features_actuation.py#26dd5fecb0	907	no-claim	-	-	-	-
+tests/features_actuation.py#3fe31f71f5	1167	no-claim	-	-	-	-
+tests/features_actuation.py#d23e6647e6.3	1169	no-claim	-	-	-	-
+tests/features_actuation.py#b37750e43a	1352	no-claim	-	-	-	-
+tests/features_actuation.py#8d7f249d65	1466	no-claim	-	-	-	-
+tests/features_actuation.py#42b65a0571	1561	no-claim	-	-	-	-
+tests/features_actuation.py#9f842d1935.1	1585	no-claim	-	-	-	-
+tests/features_actuation.py#108d3d8114	1587	no-claim	-	-	-	-
+tests/features_actuation.py#4bcce1c1a4	1626	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#bc09acdfc3	1645	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 4/4	true	-
+tests/features_actuation.py#7e8f9a08ad	1697	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 5/5	true	-
+tests/features_actuation.py#a668ef801e	1725	claim	-	verdict/4226 (9dfb3559 resolves); no gh	unverifiable	-
+tests/features_actuation.py#215f0823b6	1851	no-claim	-	-	-	-
+tests/features_actuation.py#3b9cc787ea	1853	no-claim	-	-	-	-
+tests/features_actuation.py#2cdb149152	1922	no-claim	-	-	-	-
+tests/features_actuation.py#d23e6647e6.4	2011	no-claim	-	-	-	-
+tests/features_actuation.py#84f994770d	2039	no-claim	-	-	-	-
+tests/features_actuation.py#9e5974c326	2079	no-claim	-	-	-	-
+tests/features_actuation.py#8e0d10d3d3	2108	no-claim	-	-	-	-
+tests/features_actuation.py#60374370d0	2174	no-claim	-	-	-	-
+tests/features_actuation.py#d23e6647e6.5	2187	no-claim	-	-	-	-
+tests/features_actuation.py#d23e6647e6.6	2196	no-claim	-	-	-	-
+tests/features_actuation.py#aa6bdd934d	2308	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#bba5d5413a	2358	no-claim	-	-	-	-
+tests/features_actuation.py#9f842d1935.2	2360	no-claim	-	-	-	-
+tests/features_actuation.py#8d6d1dc15d	2362	claim	grep COLD_RAIL_C pump_arbiter.py	-10.0	true	-
+tests/features_actuation.py#edf874cd79	2415	claim	harnesses/c4/c2_all.sh + number scan	1 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 2/2	true	-
+tests/features_actuation.py#d802426f62	2453	no-claim	-	-	-	-
+tests/features_actuation.py#4bc737a4ef	2466	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/features_actuation.py#5e36e809c3	2480	claim	grep RESUME_OUTDOOR_K boost.py	1.0; -9.5 within -10..-9	true	-
+tests/features_actuation.py#ecc90b827d	2498	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 7/7	true	-
+tests/features_actuation.py#ae49665ba3	2536	claim	harnesses/c4/c2_all.sh + number scan	5 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#da75f910c2	2556	no-claim	-	-	-	-
+tests/features_actuation.py#9770c9bd54	2595	claim	arithmetic	16 A x 230 V = 3.68 kW	true	-
+tests/features_actuation.py#8dd7c248e7	2605	no-claim	-	-	-	-
+tests/features_actuation.py#255f50f990	2626	claim	arithmetic	2^4 = 16 rows	true	-
+tests/features_actuation.py#8dd7c248e7.1	2650	no-claim	-	-	-	-
+tests/features_actuation.py#7e19d9bafe	2688	no-claim	-	-	-	-
+tests/features_actuation.py#97e8fff1f5	2705	no-claim	-	-	-	-
+tests/features_actuation.py#8e6eeb59fd	2729	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#767aeae4ff	2736	no-claim	-	-	-	-
+tests/features_actuation.py#8358023ffe	2758	no-claim	-	-	-	-
+tests/features_actuation.py#8959f5b43b	2777	no-claim	-	-	-	-
+tests/features_actuation.py#6bc99b4fcd	2799	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3	true	-
+tests/features_actuation.py#67c5a3f361	2812	no-claim	-	-	-	-
+tests/features_actuation.py#7cb25ff69f	2836	claim	harnesses/c4/c2_all.sh + number scan	2 names, 2 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 3/3; 1 issue refs not checked (no gh)	true	-
+tests/features_actuation.py#6f97d9eb8a	2852	no-claim	-	-	-	-
+tests/features_actuation.py#9492477356	2856	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#f34d9a06d4	2879	no-claim	-	-	-	-
+tests/features_actuation.py#73fcd41027	2942	no-claim	-	-	-	-
+tests/features_actuation.py#472ed3b273	2949	no-claim	-	-	-	-
+tests/features_actuation.py#dddf379bb1	2955	no-claim	-	-	-	-
+tests/features_actuation.py#de419c58df	2969	no-claim	-	-	-	-
+tests/features_actuation.py#0e936e0771	2987	no-claim	-	-	-	-
+tests/features_actuation.py#892a95a885	3005	no-claim	-	-	-	-
+tests/features_actuation.py#f55e9843c5	3036	no-claim	-	-	-	-
+tests/features_actuation.py#e07c9592e5	3067	no-claim	-	-	-	-
+tests/features_actuation.py#acebd47301	3076	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#1553f92988	3087	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0	true	-
+tests/features_actuation.py#2684a22afb	3108	no-claim	-	-	-	-
+tests/features_actuation.py#cd1169b2ae	3120	claim	harnesses/c4/c2_all.sh + number scan	0 names, 1 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/features_actuation.py#63e0256cf1	3145	claim	harnesses/c4/c2_all.sh + number scan	0 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 1/1	true	-
+tests/features_actuation.py#c1be520103	3157	no-claim	-	-	-	-
+tests/features_actuation.py#49c501cffe	3172	no-claim	-	-	-	-
+tests/features_actuation.py#55787a74b0	3206	no-claim	-	-	-	-
+tests/features_actuation.py#e4f1f50357	3217	claim	harnesses/c4/c2_all.sh + number scan	2 names, 0 paths resolve (c2_all.sh, identifier scan); numbers in adjacent code 0/0; 1 issue refs not checked (no gh)	true	-
+tests/features_actuation.py#9f842d1935.3	3230	no-claim	-	-	-	-
+tests/features_actuation.py#9b3159f5d7	3236	no-claim	-	-	-	-
+tests/features_actuation.py#2da2bd7878	3324	no-claim	-	-	-	-

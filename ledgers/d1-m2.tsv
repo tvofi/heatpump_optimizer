@@ -1,0 +1,466 @@
+document	README.md	0	README.md	linked from README.md or another doc	ok
+link	README.md	1	./docs/img/readme/banner.png	resolves (file exist)	ok
+heading	README.md	3	h1 Heat Pump Cost Optimizer for Home Assistant	depth/order ok, unique in doc	ok
+link	README.md	11	https://img.shields.io/badge/HACS-custom-026aa8.svg	HTTP 200	ok
+link	README.md	11	https://hacs.xyz	HTTP 200	ok
+link	README.md	12	https://img.shields.io/badge/Home%20Assistant-2025.6.0%2B-026aa8.svg	HTTP 200	ok
+link	README.md	12	https://www.home-assistant.io	HTTP 200	ok
+link	README.md	13	https://img.shields.io/badge/Python-3.13%2B-026aa8.svg	HTTP 200	ok
+link	README.md	13	https://www.python.org	HTTP 200	ok
+link	README.md	14	https://img.shields.io/badge/License-MIT-d2601f.svg	HTTP 200	ok
+link	README.md	14	https://github.com/tvofi/heatpump_optimizer/blob/main/LICENSE	HTTP 200	ok
+link	README.md	16	./docs/img/brand/coffee.svg	resolves (file exist)	ok
+link	README.md	18	https://buymeacoffee.com/rpgshcwb2tp	HTTP 200	ok
+link	README.md	26	./DISCLAIMER.md	resolves (file exist)	ok
+link	README.md	28	https://tvofi.github.io/heatpump_optimizer/	HTTP 200	ok
+link	README.md	30	./docs/img/card/card-plan-chart.png	resolves (file exist)	ok
+link	README.md	34	./docs/dashboard-card.md	resolves (file exist)	ok
+heading	README.md	37	h2 Acknowledgement	depth/order ok, unique in doc	ok
+link	README.md	40	https://github.com/strutsfarm/heatpump_optimizer	GAP: proxy refused (repo not enabled for session), HTTP 403/GET:403 from proxy; unverified	ok
+link	README.md	44	https://github.com/strutsfarm/ecl110	GAP: proxy refused (repo not enabled for session), HTTP 403/GET:403 from proxy; unverified	ok
+link	README.md	47	./NOTICE	resolves (file exist)	ok
+link	README.md	47	./LICENSE	resolves (file exist)	ok
+heading	README.md	49	h2 At a glance	depth/order ok, unique in doc	ok
+heading	README.md	57	h2 What it does	depth/order ok, unique in doc	ok
+heading	README.md	184	h2 Requirements	depth/order ok, unique in doc	ok
+link	README.md	190	https://developer.tibber.com	GAP: HTTP 403 from origin WAF (awselb) for HEAD and GET incl. browser UA; unverifiable from this host	ok
+heading	README.md	201	h2 Minimal working setup	depth/order ok, unique in doc	ok
+link	README.md	205	#quick-start--the-first-30-minutes	resolves (file and anchor exist)	ok
+link	README.md	229	#supported-heat-pumps-and-controls	resolves (file and anchor exist)	ok
+heading	README.md	241	h2 Supported heat pumps and controls	depth/order ok, unique in doc	ok
+link	README.md	266	./docs/setup.md#before-you-start-what-works-on-your-install	resolves (file and anchor exist)	ok
+link	README.md	269	#known-limitations	resolves (file and anchor exist)	ok
+link	README.md	272	#switches-climate-and-datetime-entities	resolves (file and anchor exist)	ok
+link	README.md	274	#inverter-frequency-observe-first-control-if-you-say-so	resolves (file and anchor exist)	ok
+link	README.md	275	#heat-curve-control	resolves (file and anchor exist)	ok
+link	README.md	277	./docs/configuration.md	resolves (file exist)	ok
+heading	README.md	279	h2 Known limitations	depth/order ok, unique in doc	ok
+link	README.md	284	./docs/setup.md#before-you-start-what-works-on-your-install	resolves (file and anchor exist)	ok
+link	README.md	308	#heat-curve-control	resolves (file and anchor exist)	ok
+link	README.md	309	./docs/heat-curve.md	resolves (file exist)	ok
+link	README.md	348	./ROADMAP.md	resolves (file exist)	ok
+heading	README.md	350	h2 Installation	depth/order ok, unique in doc	ok
+link	README.md	356	./docs/architecture.md	resolves (file exist)	ok
+link	README.md	358	https://my.home-assistant.io/badges/hacs_repository.svg	HTTP 200	ok
+link	README.md	358	https://my.home-assistant.io/redirect/hacs_repository/?owner=tvofi&repository=heatpump_optimizer&category=integration	HTTP 200	ok
+heading	README.md	360	h3 Home Assistant Marketplace (2026.11 and later)	depth/order ok, unique in doc	ok
+heading	README.md	374	h3 HACS (before 2026.11)	depth/order ok, unique in doc	ok
+heading	README.md	384	h3 Manual	depth/order ok, unique in doc	ok
+heading	README.md	391	h3 Removal	depth/order ok, unique in doc	ok
+link	README.md	457	https://developer.tibber.com	GAP: HTTP 403 from origin WAF (awselb) for HEAD and GET incl. browser UA; unverifiable from this host	ok
+heading	README.md	461	h2 Quick start — the first 30 minutes	depth/order ok, unique in doc	ok
+link	README.md	580	./docs/configuration.md	resolves (file exist)	ok
+heading	README.md	582	h3 Your first week	depth/order ok, unique in doc	ok
+heading	README.md	600	h2 Entities	depth/order ok, unique in doc	ok
+heading	README.md	621	h3 Sensors (62 total)	depth/order ok, unique in doc	ok
+heading	README.md	631	h4 What the plan is doing right now	depth/order ok, unique in doc	ok
+heading	README.md	645	h4 The whole plan, and when it was made	depth/order ok, unique in doc	ok
+heading	README.md	657	h4 What it costs, and what it saves	depth/order ok, unique in doc	ok
+heading	README.md	672	h4 The temperatures the optimizer works in	depth/order ok, unique in doc	ok
+heading	README.md	686	h4 Energy, power and efficiency	depth/order ok, unique in doc	ok
+heading	README.md	702	h4 The sun, and what the house is storing	depth/order ok, unique in doc	ok
+heading	README.md	712	h4 Hot water, beyond the tank temperature	depth/order ok, unique in doc	ok
+heading	README.md	720	h4 How well it is doing, and what it has learned	depth/order ok, unique in doc	ok
+heading	README.md	754	h3 Binary Sensors (6 total)	depth/order ok, unique in doc	ok
+heading	README.md	765	h3 Buttons (7 total)	depth/order ok, unique in doc	ok
+heading	README.md	777	h3 Switches, climate and datetime entities	depth/order ok, unique in doc	ok
+link	README.md	832	./docs/how-it-works.md#wood-furnaces-and-other-external-heat	resolves (file and anchor exist)	ok
+heading	README.md	840	h3 Inverter frequency: observe first, control if you say so	depth/order ok, unique in doc	ok
+link	README.md	849	https://github.com/tvofi/esphome-heating-monitor	GAP: proxy refused (repo not enabled for session), HTTP 403/GET:403 from proxy; unverified	ok
+heading	README.md	878	h2 Services	depth/order ok, unique in doc	ok
+link	README.md	882	./docs/configuration.md	resolves (file exist)	ok
+link	README.md	884	./docs/automations.md	resolves (file exist)	ok
+heading	README.md	930	h3 Blueprints	depth/order ok, unique in doc	ok
+link	README.md	932	./docs/automations.md	resolves (file exist)	ok
+link	README.md	936	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml	HTTP 200	ok
+link	README.md	937	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml	HTTP 200	ok
+link	README.md	938	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml	HTTP 200	ok
+link	README.md	939	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml	HTTP 200	ok
+link	README.md	940	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml	HTTP 200	ok
+heading	README.md	945	h2 How it works	depth/order ok, unique in doc	ok
+link	README.md	953	./docs/how-it-works.md#the-planning-cycle	resolves (file and anchor exist)	ok
+link	README.md	999	./docs/how-it-works.md	resolves (file exist)	ok
+heading	README.md	1001	h2 Changing settings after setup	depth/order ok, unique in doc	ok
+link	README.md	1014	./docs/configuration.md#changing-settings-later	resolves (file and anchor exist)	ok
+link	README.md	1029	./docs/configuration.md	resolves (file exist)	ok
+heading	README.md	1031	h2 Dashboard card	depth/order ok, unique in doc	ok
+link	README.md	1063	./docs/dashboard-card.md	resolves (file exist)	ok
+heading	README.md	1065	h2 Troubleshooting	depth/order ok, unique in doc	ok
+heading	README.md	1106	h3 Repair notices	depth/order ok, unique in doc	ok
+heading	README.md	1148	h2 Heat-curve control	depth/order ok, unique in doc	ok
+link	README.md	1171	./docs/heat-curve.md	resolves (file exist)	ok
+heading	README.md	1173	h2 Data and privacy	depth/order ok, unique in doc	ok
+link	README.md	1204	#removal	resolves (file and anchor exist)	ok
+heading	README.md	1214	h2 Project status	depth/order ok, unique in doc	ok
+link	README.md	1217	./dev/archive/README.md	resolves (file exist)	ok
+heading	README.md	1219	h2 Written with AI, and what that costs	depth/order ok, unique in doc	ok
+link	README.md	1239	./tests/README.md	resolves (file exist)	ok
+link	README.md	1255	./dev/README.md	resolves (file exist)	ok
+link	README.md	1262	#disclaimer	resolves (file and anchor exist)	ok
+heading	README.md	1265	h2 Documentation	depth/order ok, unique in doc	ok
+link	README.md	1269	https://tvofi.github.io/heatpump_optimizer/	HTTP 200	ok
+link	README.md	1270	./docs/how-it-works.md	resolves (file exist)	ok
+link	README.md	1271	./docs/configuration.md	resolves (file exist)	ok
+link	README.md	1272	./docs/setup.md	resolves (file exist)	ok
+link	README.md	1273	./docs/dashboard-card.md	resolves (file exist)	ok
+link	README.md	1274	./docs/automations.md	resolves (file exist)	ok
+link	README.md	1275	./docs/architecture.md	resolves (file exist)	ok
+link	README.md	1276	./docs/heat-curve.md	resolves (file exist)	ok
+link	README.md	1277	./DISCLAIMER.md	resolves (file exist)	ok
+heading	README.md	1279	h2 Disclaimer	depth/order ok, unique in doc	ok
+link	README.md	1303	./DISCLAIMER.md	resolves (file exist)	ok
+heading	README.md	1305	h2 License	depth/order ok, unique in doc	ok
+link	README.md	1307	./LICENSE	resolves (file exist)	ok
+link	README.md	1310	https://github.com/strutsfarm/heatpump_optimizer	GAP: proxy refused (repo not enabled for session), HTTP 403/GET:403 from proxy; unverified	ok
+link	README.md	1312	#acknowledgement	resolves (file and anchor exist)	ok
+link	README.md	1313	./NOTICE	resolves (file exist)	ok
+document	docs/CONTRIBUTING.md	0	docs/CONTRIBUTING.md	linked from README.md or another doc	ok
+heading	docs/CONTRIBUTING.md	1	h1 Contributing from a fork	depth/order ok, unique in doc	ok
+heading	docs/CONTRIBUTING.md	12	h2 Before you open it	depth/order ok, unique in doc	ok
+heading	docs/CONTRIBUTING.md	27	h2 The licence of what you contribute	depth/order ok, unique in doc	ok
+link	docs/CONTRIBUTING.md	33	../LICENSE	resolves (file exist)	ok
+heading	docs/CONTRIBUTING.md	44	h2 What you may change	depth/order ok, unique in doc	ok
+heading	docs/CONTRIBUTING.md	64	h2 The review	depth/order ok, unique in doc	ok
+heading	docs/CONTRIBUTING.md	88	h2 For the owner: approving the owner-read paths yourself	depth/order ok, unique in doc	ok
+document	docs/architecture.md	0	docs/architecture.md	linked from README.md or another doc	ok
+heading	docs/architecture.md	1	h1 Architecture	depth/order ok, unique in doc	ok
+link	docs/architecture.md	5	how-it-works.md	resolves (file exist)	ok
+link	docs/architecture.md	6	CONTRIBUTING.md	resolves (file exist)	ok
+heading	docs/architecture.md	17	h2 How the pieces fit	depth/order ok, unique in doc	ok
+heading	docs/architecture.md	113	h2 The module map	depth/order ok, unique in doc	ok
+heading	docs/architecture.md	343	h2 The Home Assistant boundary	depth/order ok, unique in doc	ok
+heading	docs/architecture.md	359	h2 The three big ones	depth/order ok, unique in doc	ok
+heading	docs/architecture.md	385	h2 How a plan is made	depth/order ok, unique in doc	ok
+heading	docs/architecture.md	410	h2 Why the version floor is where it is	depth/order ok, unique in doc	ok
+heading	docs/architecture.md	442	h2 Where the architecture is measured	depth/order ok, unique in doc	ok
+link	docs/architecture.md	456	../tools/audit/archscore/ABOUT.md	resolves (file exist)	ok
+heading	docs/architecture.md	462	h2 One owner per concern	depth/order ok, unique in doc	ok
+heading	docs/architecture.md	476	h2 Where to start reading	depth/order ok, unique in doc	ok
+link	docs/architecture.md	487	../tests/README.md	resolves (file exist)	ok
+document	docs/automations.md	0	docs/automations.md	linked from README.md or another doc	ok
+heading	docs/automations.md	1	h1 Automations	depth/order ok, unique in doc	ok
+link	docs/automations.md	5	configuration.md	resolves (file exist)	ok
+heading	docs/automations.md	12	h2 Automation example: charge an EV from the Cost Power Headroom sensor	depth/order ok, unique in doc	ok
+heading	docs/automations.md	60	h2 Automation example: economy mode when electricity is expensive	depth/order ok, unique in doc	ok
+link	docs/automations.md	103	configuration.md	resolves (file exist)	ok
+heading	docs/automations.md	105	h2 Automation example: know when a manual plan is pinned	depth/order ok, unique in doc	ok
+heading	docs/automations.md	134	h2 Events: what the optimizer tells you	depth/order ok, unique in doc	ok
+heading	docs/automations.md	172	h2 Blueprints	depth/order ok, unique in doc	ok
+link	docs/automations.md	179	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml	HTTP 200	ok
+link	docs/automations.md	180	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml	HTTP 200	ok
+link	docs/automations.md	181	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml	HTTP 200	ok
+link	docs/automations.md	182	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml	HTTP 200	ok
+link	docs/automations.md	183	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml	HTTP 200	ok
+document	docs/configuration.md	0	docs/configuration.md	linked from README.md or another doc	ok
+heading	docs/configuration.md	1	h1 Configuration reference	depth/order ok, unique in doc	ok
+link	docs/configuration.md	8	#initial-setup	resolves (file and anchor exist)	ok
+link	docs/configuration.md	9	#changing-settings-later	resolves (file and anchor exist)	ok
+link	docs/configuration.md	10	#the-hydronic-layout-catalog	resolves (file and anchor exist)	ok
+link	docs/configuration.md	11	#services	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	21	h2 Initial setup	depth/order ok, unique in doc	ok
+link	docs/configuration.md	28	../README.md#quick-start--the-first-30-minutes	resolves (file and anchor exist)	ok
+link	docs/configuration.md	32	setup.md	resolves (file exist)	ok
+link	docs/configuration.md	39	#pre-fill-from-a-heat-pump-device	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	44	h3 1 · Basics — Heat Pump Optimizer setup	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	59	h3 Scenario savings	depth/order ok, unique in doc	ok
+link	docs/configuration.md	64	#scenario-savings-1	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	78	h3 2 · Optional sensors	depth/order ok, unique in doc	ok
+link	docs/configuration.md	86	automations.md	resolves (file exist)	ok
+link	docs/configuration.md	94	#a-mode-select-you-built-yourself	resolves (file and anchor exist)	ok
+link	docs/configuration.md	97	#a-pump-that-reports-a-fault	resolves (file and anchor exist)	ok
+link	docs/configuration.md	100	heat-curve.md	resolves (file exist)	ok
+heading	docs/configuration.md	106	h3 3 · The finish menu — Finish setup now?	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	110	h3 The Quick setup screen	depth/order ok, unique in doc	ok
+link	docs/configuration.md	114	#describe-your-building	resolves (file and anchor exist)	ok
+link	docs/configuration.md	115	setup.md#quick-setup-recommended	resolves (file and anchor exist)	ok
+link	docs/configuration.md	126	#describe-your-building	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	133	h3 The Pre-fill from a heat pump device screen	depth/order ok, unique in doc	ok
+link	docs/configuration.md	140	#pre-fill-from-a-heat-pump-device	resolves (file and anchor exist)	ok
+link	docs/configuration.md	161	#a-pump-that-reports-a-fault	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	164	h3 The AI setup assistant screen	depth/order ok, unique in doc	ok
+link	docs/configuration.md	166	#ai-setup-assistant	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	172	h3 AI setup assistant via an entity	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	181	h3 4 · Temperature settings	depth/order ok, unique in doc	ok
+link	docs/configuration.md	188	#comfort-and-temperatures	resolves (file and anchor exist)	ok
+link	docs/configuration.md	189	how-it-works.md#the-objective-term-by-term	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	203	h3 5 · Your building — two ways to answer	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	205	h4 Describe your building	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	221	h4 Your heat pump	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	242	h4 Thermal model & optimization	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	261	h4 Two-zone & solar configuration	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	284	h3 6 · Hot water — Domestic hot water (DHW) configuration	depth/order ok, unique in doc	ok
+link	docs/configuration.md	294	#hot-water-tank-and-inlet	resolves (file and anchor exist)	ok
+link	docs/configuration.md	295	#hot-water	resolves (file and anchor exist)	ok
+link	docs/configuration.md	297	#hot-water-tank-and-inlet	resolves (file and anchor exist)	ok
+link	docs/configuration.md	298	#hot-water-tank-and-inlet	resolves (file and anchor exist)	ok
+link	docs/configuration.md	299	#hot-water	resolves (file and anchor exist)	ok
+link	docs/configuration.md	300	#hot-water	resolves (file and anchor exist)	ok
+link	docs/configuration.md	301	#hot-water	resolves (file and anchor exist)	ok
+link	docs/configuration.md	302	#hot-water	resolves (file and anchor exist)	ok
+link	docs/configuration.md	304	#hot-water	resolves (file and anchor exist)	ok
+link	docs/configuration.md	307	#hot-water	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	311	h3 7 · Weather sensitivity parameters	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	320	h3 The review screen — Your system, as configured	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	327	h3 Reauthenticate Tibber	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	339	h2 Changing settings later	depth/order ok, unique in doc	ok
+link	docs/configuration.md	363	#initial-setup	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	410	h3 Your system, as configured	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	416	h3 Find a setting	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	429	h3 All settings as text	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	443	h3 Comfort and temperatures	depth/order ok, unique in doc	ok
+link	docs/configuration.md	446	#4--temperature-settings	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	479	h3 Hot water	depth/order ok, unique in doc	ok
+link	docs/configuration.md	508	img/card/options-hot-water-by-day.png	resolves (file exist)	ok
+link	docs/configuration.md	512	setup.md	resolves (file exist)	ok
+link	docs/configuration.md	520	#away-and-holiday-mode	resolves (file and anchor exist)	ok
+link	docs/configuration.md	545	#a-mode-select-you-built-yourself	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	550	h3 Savings vs comfort	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	570	h3 Grid peak tariff	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	589	h3 Away and holiday mode	depth/order ok, unique in doc	ok
+link	docs/configuration.md	599	how-it-works.md#away-and-holiday-mode	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	602	h3 Quick setup	depth/order ok, unique in doc	ok
+link	docs/configuration.md	604	#the-quick-setup-screen	resolves (file and anchor exist)	ok
+link	docs/configuration.md	609	#pre-fill-from-a-heat-pump-device	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	611	h3 Pre-fill from a heat pump device	depth/order ok, unique in doc	ok
+link	docs/configuration.md	616	https://github.com/tvofi/tuya_heat_pump	GAP: proxy refused (repo not enabled for session), HTTP 403/GET:403 from proxy; unverified	ok
+link	docs/configuration.md	622	https://github.com/tvofi/esphome-heating-monitor	GAP: proxy refused (repo not enabled for session), HTTP 403/GET:403 from proxy; unverified	ok
+heading	docs/configuration.md	676	h3 Sensors and entities	depth/order ok, unique in doc	ok
+link	docs/configuration.md	691	#2--optional-sensors	resolves (file and anchor exist)	ok
+link	docs/configuration.md	699	#pump-duty-control	resolves (file and anchor exist)	ok
+link	docs/configuration.md	700	#pump-duty-control	resolves (file and anchor exist)	ok
+link	docs/configuration.md	702	how-it-works.md#frost-hold	resolves (file and anchor exist)	ok
+link	docs/configuration.md	704	#pump-duty-control	resolves (file and anchor exist)	ok
+link	docs/configuration.md	705	#pump-duty-control	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	709	h3 Power and solar sensors	depth/order ok, unique in doc	ok
+link	docs/configuration.md	713	#2--optional-sensors	resolves (file and anchor exist)	ok
+link	docs/configuration.md	716	how-it-works.md#the-house-heat-loss-coefficient	resolves (file and anchor exist)	ok
+link	docs/configuration.md	723	#cop-sensor	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	737	h3 Heat pump telemetry	depth/order ok, unique in doc	ok
+link	docs/configuration.md	741	#a-mode-select-you-built-yourself	resolves (file and anchor exist)	ok
+link	docs/configuration.md	742	#a-pump-that-reports-a-fault	resolves (file and anchor exist)	ok
+link	docs/configuration.md	742	#pump-duty-control	resolves (file and anchor exist)	ok
+link	docs/configuration.md	743	#pump-duty-control	resolves (file and anchor exist)	ok
+link	docs/configuration.md	744	#pump-duty-control	resolves (file and anchor exist)	ok
+link	docs/configuration.md	750	#a-pump-that-reports-a-fault	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	771	h4 Pump duty control	depth/order ok, unique in doc	ok
+link	docs/configuration.md	856	https://github.com/tvofi/heatpump_optimizer/pull/3372#issuecomment-6756915104	HTTP 200	ok
+link	docs/configuration.md	869	https://github.com/tvofi/heatpump_optimizer/pull/3372#issuecomment-6756915104	HTTP 200	ok
+link	docs/configuration.md	902	https://github.com/tvofi/heatpump_optimizer/pull/3372#issuecomment-6756915104	HTTP 200	ok
+link	docs/configuration.md	1069	#a-pump-that-reports-a-fault	resolves (file and anchor exist)	ok
+link	docs/configuration.md	1080	how-it-works.md#frost-hold	resolves (file and anchor exist)	ok
+link	docs/configuration.md	1122	#a-mode-select-you-built-yourself	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	1136	h4 A mode select you built yourself	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1197	h4 A pump that reports a fault	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1220	h3 Room thermometers	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1227	h3 Heating system and heat storage	depth/order ok, unique in doc	ok
+link	docs/configuration.md	1281	automations.md#blueprints	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	1336	h3 Building type and emitters	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1351	h3 Thermal model (expert)	depth/order ok, unique in doc	ok
+link	docs/configuration.md	1369	#thermal-model--optimization	resolves (file and anchor exist)	ok
+link	docs/configuration.md	1370	#performance-map	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	1388	h4 Performance map	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1443	h4 COP sensor	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1469	h3 Two-zone model	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1483	h3 Hot water tank and inlet	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1505	h3 Hot water circulation	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1515	h3 Solar panels	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1551	h3 Self-learning and diagnostics	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1568	h3 Advanced learning features	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1582	h3 Fuse and peak guards	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1594	h3 Transfer fees and contract	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1608	h3 Scenario savings	duplicate heading text in doc (duplicate-of-line-59); anchor disambiguated as #scenario-savings-1, which docs/configuration.md:64 uses and resolves	ok
+heading	docs/configuration.md	1626	h3 Heat curve control	depth/order ok, unique in doc	ok
+link	docs/configuration.md	1635	heat-curve.md	resolves (file exist)	ok
+link	docs/configuration.md	1648	heat-curve.md#kind-persistent-a-stored-curve-parameter	resolves (file and anchor exist)	ok
+link	docs/configuration.md	1649	heat-curve.md#without-mqtt-a-number-entity	resolves (file and anchor exist)	ok
+link	docs/configuration.md	1651	heat-curve.md#kind-persistent-a-stored-curve-parameter	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	1654	h3 AI setup assistant	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1671	h3 Reset to factory defaults	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1705	h2 The hydronic layout catalog	depth/order ok, unique in doc	ok
+heading	docs/configuration.md	1765	h2 Services	depth/order ok, unique in doc	ok
+link	docs/configuration.md	1968	#reset-to-factory-defaults	resolves (file and anchor exist)	ok
+heading	docs/configuration.md	2010	h2 Where else to look	depth/order ok, unique in doc	ok
+link	docs/configuration.md	2012	../README.md	resolves (file exist)	ok
+link	docs/configuration.md	2013	../README.md#removal	resolves (file and anchor exist)	ok
+link	docs/configuration.md	2014	how-it-works.md	resolves (file exist)	ok
+link	docs/configuration.md	2015	dashboard-card.md	resolves (file exist)	ok
+link	docs/configuration.md	2016	heat-curve.md	resolves (file exist)	ok
+document	docs/dashboard-card.md	0	docs/dashboard-card.md	linked from README.md or another doc	ok
+heading	docs/dashboard-card.md	1	h1 Heat Pump Optimizer dashboard card	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	51	h2 The card at a glance	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	63	h3 The header and its status pill	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	91	h3 The stat tiles	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	102	h3 The boost row	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	132	h3 The legend	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	143	h3 Heat price	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	164	h2 Reading the chart	depth/order ok, unique in doc	ok
+link	docs/dashboard-card.md	166	img/card/chart-anatomy.svg	resolves (file exist)	ok
+heading	docs/dashboard-card.md	176	h3 The two kinds of dashed line	depth/order ok, unique in doc	ok
+link	docs/dashboard-card.md	181	img/card/chart-dashed-lines.svg	resolves (file exist)	ok
+link	docs/dashboard-card.md	212	img/model/card-dhw-band-weekly.png	resolves (file exist)	ok
+link	docs/dashboard-card.md	220	#schedule-editor-and-what-if-simulator	resolves (file and anchor exist)	ok
+heading	docs/dashboard-card.md	232	h3 The headline row	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	296	h3 The solar irradiance curve	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	303	h3 Reason codes and estimated prices	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	311	h3 Why a step is idle	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	354	h3 Language and currency	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	388	h2 Enlarging the chart	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	427	h3 Panning and zooming the plan window	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	484	h3 Rearranging today's slots	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	533	h3 Editing without a pointer	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	556	h3 Schedule editor and what-if simulator	depth/order ok, unique in doc	ok
+link	docs/dashboard-card.md	638	#the-two-kinds-of-dashed-line	resolves (file and anchor exist)	ok
+heading	docs/dashboard-card.md	689	h2 The savings page	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	764	h2 The advisor page	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	860	h2 The health page	depth/order ok, unique in doc	ok
+link	docs/dashboard-card.md	915	how-it-works.md#cop-and-the-tracking-error-gate	resolves (file and anchor exist)	ok
+heading	docs/dashboard-card.md	951	h2 The setup page	depth/order ok, unique in doc	ok
+link	docs/dashboard-card.md	986	img/model/hydronic-single-buffer.svg	resolves (file exist)	ok
+link	docs/dashboard-card.md	992	img/model/hydronic-two-tank.svg	resolves (file exist)	ok
+link	docs/dashboard-card.md	998	img/model/hydronic-coil.svg	resolves (file exist)	ok
+heading	docs/dashboard-card.md	1025	h2 Keyboard and screen readers	depth/order ok, unique in doc	ok
+link	docs/dashboard-card.md	1043	#editing-without-a-pointer	resolves (file and anchor exist)	ok
+link	docs/dashboard-card.md	1044	#the-setup-page	resolves (file and anchor exist)	ok
+heading	docs/dashboard-card.md	1049	h2 Installation	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1051	h3 Automatic (recommended)	depth/order ok, unique in doc	ok
+link	docs/dashboard-card.md	1063	#configuring-the-card-in-the-ui	resolves (file and anchor exist)	ok
+heading	docs/dashboard-card.md	1070	h3 Manual resource registration (fallback)	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1092	h3 If an upgrade seems to change nothing	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1119	h2 Configuring the card in the UI	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1152	h2 Configuration options	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1199	h3 Entity discovery	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1240	h2 Example configs	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1242	h3 Minimal	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1248	h3 Custom entities and a shorter horizon	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1258	h3 Price and power focus (temperatures hidden by default)	depth/order ok, unique in doc	ok
+heading	docs/dashboard-card.md	1273	h2 Behaviour when data is missing	depth/order ok, unique in doc	ok
+document	docs/ecl110.md	0	docs/ecl110.md	orphan: no inbound link from README.md or docs/*.md (moved-stub)	fail
+heading	docs/ecl110.md	1	h1 Moved: heat-curve control	depth/order ok, unique in doc	ok
+link	docs/ecl110.md	3	heat-curve.md	resolves (file exist)	ok
+link	docs/ecl110.md	5	heat-curve.md#over-mqtt-topics-and-payloads	resolves (file and anchor exist)	ok
+link	docs/ecl110.md	6	heat-curve.md#without-mqtt-a-number-entity	resolves (file and anchor exist)	ok
+link	docs/ecl110.md	7	heat-curve.md#kind-persistent-a-stored-curve-parameter	resolves (file and anchor exist)	ok
+document	docs/heat-curve.md	0	docs/heat-curve.md	linked from README.md or another doc	ok
+heading	docs/heat-curve.md	1	h1 Heat-curve control	depth/order ok, unique in doc	ok
+link	docs/heat-curve.md	14	https://github.com/strutsfarm/ecl110	GAP: proxy refused (repo not enabled for session), HTTP 403/GET:403 from proxy; unverified	ok
+link	docs/heat-curve.md	14	#over-mqtt-topics-and-payloads	resolves (file and anchor exist)	ok
+link	docs/heat-curve.md	15	#without-mqtt-a-number-entity	resolves (file and anchor exist)	ok
+link	docs/heat-curve.md	16	#kind-persistent-a-stored-curve-parameter	resolves (file and anchor exist)	ok
+heading	docs/heat-curve.md	21	h2 What the integration sends	depth/order ok, unique in doc	ok
+heading	docs/heat-curve.md	57	h2 Over MQTT: topics and payloads	depth/order ok, unique in doc	ok
+heading	docs/heat-curve.md	105	h2 Options	depth/order ok, unique in doc	ok
+link	docs/heat-curve.md	109	#without-mqtt-a-number-entity	resolves (file and anchor exist)	ok
+heading	docs/heat-curve.md	132	h2 Sensors	depth/order ok, unique in doc	ok
+heading	docs/heat-curve.md	146	h2 PI/PID dynamics	depth/order ok, unique in doc	ok
+heading	docs/heat-curve.md	166	h2 Without MQTT: a number entity	depth/order ok, unique in doc	ok
+link	docs/heat-curve.md	180	#kind-persistent-a-stored-curve-parameter	resolves (file and anchor exist)	ok
+heading	docs/heat-curve.md	246	h2 Kind persistent: a stored curve parameter	depth/order ok, unique in doc	ok
+document	docs/how-it-works.md	0	docs/how-it-works.md	linked from README.md or another doc	ok
+heading	docs/how-it-works.md	1	h1 How it works	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	4	../README.md	resolves (file exist)	ok
+heading	docs/how-it-works.md	15	h2 What the optimizer is actually solving	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	45	h2 The planning cycle	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	136	h2 The objective, term by term	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	191	h3 Weather anticipation is emergent, not a bonus	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	207	h3 The terminal cost, and why it needs caps	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	234	img/model/marginal-cop.svg	resolves (file exist)	ok
+heading	docs/how-it-works.md	290	h2 The thermal model	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	292	h3 One zone or two	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	328	h3 Heat loss, wind and rain	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	344	configuration.md	resolves (file exist)	ok
+heading	docs/how-it-works.md	351	h3 Solar gain	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	365	h3 Slab temperature from the floor return	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	378	h3 Knowing the lower floor rather than guessing it	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	398	h3 Learning how the loss splits between the floors	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	417	h3 The buffer tank as a store (mixing valve required)	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	466	h2 Hot water	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	471	h3 Demand time frames	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	486	img/model/dhw-demand-windows.svg	resolves (file exist)	ok
+link	docs/how-it-works.md	498	configuration.md	resolves (file exist)	ok
+heading	docs/how-it-works.md	503	h3 Silent windows	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	516	h3 Frost hold	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	539	h3 How the schedule is produced	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	541	img/model/dhw-store-decay.svg	resolves (file exist)	ok
+heading	docs/how-it-works.md	598	h3 What a draw actually costs the tank	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	630	h3 Self-learning tank cooling	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	665	h3 Anti-legionella	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	685	h3 Hot water that fits your household	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	712	h3 Sharing the compressor	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	725	h2 Weather	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	763	h2 Prices, grid costs and tariffs	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	765	h3 Past the published horizon	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	791	h3 The DSO transfer fee	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	812	h3 Capacity (effekt) tariffs	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	848	h3 Living inside the peak	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	875	h3 Compressor starts	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	880	#the-objective-term-by-term	resolves (file and anchor exist)	ok
+link	docs/how-it-works.md	898	configuration.md#pump-duty-control	resolves (file and anchor exist)	ok
+heading	docs/how-it-works.md	906	h2 Wood furnaces and other external heat	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	1001	dashboard-card.md	resolves (file exist)	ok
+heading	docs/how-it-works.md	1012	h2 Away and holiday mode	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1056	h2 The learning loops	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1058	h3 What freezes them	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1110	h3 Measuring rather than assuming	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1127	h3 The house heat loss coefficient	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1173	h3 COP, and the tracking-error gate	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1268	h3 Active system identification	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1395	h3 The rest of the learners	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1438	h3 Insurance: snapshots and the drift watchdog	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1473	h2 Seeing the plan's reasoning	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1509	h2 What the tests actually prove	depth/order ok, unique in doc	ok
+heading	docs/how-it-works.md	1573	h2 Where to go next	depth/order ok, unique in doc	ok
+link	docs/how-it-works.md	1575	../README.md	resolves (file exist)	ok
+link	docs/how-it-works.md	1576	configuration.md	resolves (file exist)	ok
+link	docs/how-it-works.md	1578	architecture.md	resolves (file exist)	ok
+link	docs/how-it-works.md	1579	dashboard-card.md	resolves (file exist)	ok
+link	docs/how-it-works.md	1581	heat-curve.md	resolves (file exist)	ok
+link	docs/how-it-works.md	1582	../dev/archive/backlog.md	resolves (file exist)	ok
+document	docs/setup.md	0	docs/setup.md	linked from README.md or another doc	ok
+heading	docs/setup.md	1	h1 Setting up the integration	depth/order ok, unique in doc	ok
+link	docs/setup.md	11	configuration.md	resolves (file exist)	ok
+link	docs/setup.md	18	#before-you-start	resolves (file and anchor exist)	ok
+link	docs/setup.md	19	#before-you-start-what-works-on-your-install	resolves (file and anchor exist)	ok
+link	docs/setup.md	20	#adding-the-integration	resolves (file and anchor exist)	ok
+link	docs/setup.md	21	#screen-1--price-source-and-weather	resolves (file and anchor exist)	ok
+link	docs/setup.md	22	#screen-2--optional-sensors	resolves (file and anchor exist)	ok
+link	docs/setup.md	23	#the-choice-three-ways-to-finish	resolves (file and anchor exist)	ok
+link	docs/setup.md	24	#quick-setup-recommended	resolves (file and anchor exist)	ok
+link	docs/setup.md	25	#continue-setup--the-full-wizard	resolves (file and anchor exist)	ok
+link	docs/setup.md	26	#finish-setup-now	resolves (file and anchor exist)	ok
+link	docs/setup.md	27	#already-have-an-entry	resolves (file and anchor exist)	ok
+heading	docs/setup.md	31	h2 Before you start	depth/order ok, unique in doc	ok
+link	docs/setup.md	36	https://developer.tibber.com	GAP: HTTP 403 from origin WAF (awselb) for HEAD and GET incl. browser UA; unverifiable from this host	ok
+link	docs/setup.md	47	#screen-2--optional-sensors	resolves (file and anchor exist)	ok
+link	docs/setup.md	52	heat-curve.md	resolves (file exist)	ok
+heading	docs/setup.md	55	h2 Before you start: what works on your install	depth/order ok, unique in doc	ok
+link	docs/setup.md	99	heat-curve.md	resolves (file exist)	ok
+link	docs/setup.md	101	heat-curve.md	resolves (file exist)	ok
+heading	docs/setup.md	118	h2 Adding the integration	depth/order ok, unique in doc	ok
+link	docs/setup.md	123	../README.md#installation	resolves (file and anchor exist)	ok
+link	docs/setup.md	128	../README.md#quick-start--the-first-30-minutes	resolves (file and anchor exist)	ok
+heading	docs/setup.md	133	h2 Screen 1 · Price source and weather	depth/order ok, unique in doc	ok
+link	docs/setup.md	135	img/setup/01-first-screen.png	resolves (file exist)	ok
+heading	docs/setup.md	149	h2 Screen 2 · Optional sensors	depth/order ok, unique in doc	ok
+link	docs/setup.md	151	img/setup/02-optional-sensors.png	resolves (file exist)	ok
+heading	docs/setup.md	163	h2 The choice: three ways to finish	depth/order ok, unique in doc	ok
+link	docs/setup.md	170	img/setup/03-menu.png	resolves (file exist)	ok
+link	docs/setup.md	176	#quick-setup-recommended	resolves (file and anchor exist)	ok
+link	docs/setup.md	179	#continue-setup--the-full-wizard	resolves (file and anchor exist)	ok
+heading	docs/setup.md	184	h3 AI setup assistant via an entity	depth/order ok, unique in doc	ok
+link	docs/setup.md	186	configuration.md#ai-setup-assistant-via-an-entity	resolves (file and anchor exist)	ok
+heading	docs/setup.md	202	h2 Quick setup (recommended)	depth/order ok, unique in doc	ok
+link	docs/setup.md	204	img/setup/04-quick-setup.png	resolves (file exist)	ok
+heading	docs/setup.md	214	h3 The five house questions	depth/order ok, unique in doc	ok
+heading	docs/setup.md	234	h3 The building questionnaire	depth/order ok, unique in doc	ok
+link	docs/setup.md	243	configuration.md#initial-setup	resolves (file and anchor exist)	ok
+heading	docs/setup.md	245	h3 The device pre-fill	depth/order ok, unique in doc	ok
+link	docs/setup.md	250	img/setup/05-prefill-offer.png	resolves (file exist)	ok
+link	docs/setup.md	260	img/setup/06-prefill-result.png	resolves (file exist)	ok
+heading	docs/setup.md	294	h2 Continue setup — the full wizard	depth/order ok, unique in doc	ok
+link	docs/setup.md	299	img/setup/07-wizard-temperatures.png	resolves (file exist)	ok
+link	docs/setup.md	308	configuration.md#initial-setup	resolves (file and anchor exist)	ok
+heading	docs/setup.md	312	h2 Finish setup now	depth/order ok, unique in doc	ok
+link	docs/setup.md	317	img/setup/08-setup-overview.png	resolves (file exist)	ok
+link	docs/setup.md	324	configuration.md#changing-settings-later	resolves (file and anchor exist)	ok
+link	docs/setup.md	327	../README.md#changing-settings-after-setup	resolves (file and anchor exist)	ok
+heading	docs/setup.md	329	h2 Already have an entry?	depth/order ok, unique in doc	ok

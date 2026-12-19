@@ -1,0 +1,737 @@
+tests/card_browser.mjs#0d2936d0d5	1	claim	grep -n card_browser tests/closure.py; jq .figures docs/img/card/pages.json	NOT_A_TEST holds card_browser.mjs (145); pages written: tile, plan, plan-why, setup, savings, advisor, health	false	the page mode renders the tile and each dialog page (Plan, Setup, Savings, Advisor, Health) plus the plan-why hover
+tests/card_browser.mjs#b091a8b609	44	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#0551ab571c	59	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_browser.mjs#9f57191980	85	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/card_browser.mjs#e6ea2e74db	121	no-claim	-	-	-	-
+tests/card_browser.mjs#ac1757f4d0	148	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_browser.mjs#e3ff491e32	158	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/card_browser.mjs#25691fafea	192	no-claim	-	-	-	-
+tests/card_browser.mjs#ba6f3a5a56	222	no-claim	-	-	-	-
+tests/card_browser.mjs#37c83647ab	246	no-claim	-	-	-	-
+tests/card_browser.mjs#716cc5374b	272	no-claim	-	-	-	-
+tests/card_browser.mjs#5437564ff6	274	no-claim	-	-	-	-
+tests/card_browser.mjs#23c97e720a	283	no-claim	-	-	-	-
+tests/card_browser.mjs#72dc4ac955	291	no-claim	-	-	-	-
+tests/card_browser.mjs#6ad90c1fd3	325	no-claim	-	-	-	-
+tests/card_browser.mjs#fd2d14b4b3	334	no-claim	-	-	-	-
+tests/card_browser.mjs#229b8cc387	344	no-claim	-	-	-	-
+tests/card_browser.mjs#b9e503955d	355	claim	sed -n 356,371p tests/card_browser.mjs	3 advisor sensors in the fixture	true	-
+tests/card_browser.mjs#58f2490179	380	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#d7e5a54156	397	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/card_browser.mjs#4a23c2df38	441	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_browser.mjs#2c4268c5e7	467	no-claim	-	-	-	-
+tests/card_browser.mjs#9760b41229	480	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#e7934ba9c8	484	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#61f8f9adba	512	no-claim	-	-	-	-
+tests/card_browser.mjs#be1156c6ff	547	no-claim	-	-	-	-
+tests/card_browser.mjs#dd9e0d08fc	553	no-claim	-	-	-	-
+tests/card_browser.mjs#0ccbbc0bbd	569	no-claim	-	-	-	-
+tests/card_browser.mjs#60c52296df	606	no-claim	-	-	-	-
+tests/card_browser.mjs#40a359973f	671	no-claim	-	-	-	-
+tests/card_browser.mjs#bf5b28dc19	758	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/card_browser.mjs#28c9aa5d84	771	no-claim	-	-	-	-
+tests/card_browser.mjs#9d32421a6b	859	no-claim	-	-	-	-
+tests/card_browser.mjs#cf2958ab4f	899	no-claim	-	-	-	-
+tests/card_browser.mjs#b21577bb8a	938	no-claim	-	-	-	-
+tests/card_browser.mjs#5429eeaefd	957	no-claim	-	-	-	-
+tests/card_browser.mjs#6251aa1504	971	no-claim	-	-	-	-
+tests/card_browser.mjs#fc6d9250bf	1019	no-claim	-	-	-	-
+tests/card_browser.mjs#ce66dd2fcb	1053	no-claim	-	-	-	-
+tests/card_browser.mjs#dacf4dd18d	1057	claim	grep -n 860 tests/card_browser.mjs	viewport height 860 unless health	true	-
+tests/card_browser.mjs#a33a8f10fc	1079	no-claim	-	-	-	-
+tests/card_browser.mjs#41afb3326e	1096	no-claim	-	-	-	-
+tests/card_browser.mjs#5a0dfaa311	1135	no-claim	-	-	-	-
+tests/card_browser.mjs#2ddcf66622	1155	no-claim	-	-	-	-
+tests/card_browser.mjs#afd7c62c60	1176	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_browser.mjs#56add97f2e	1193	no-claim	-	-	-	-
+tests/card_browser.mjs#70a30068da	1259	no-claim	-	-	-	-
+tests/card_browser.mjs#0c3b2986fd	1281	no-claim	-	-	-	-
+tests/card_browser.mjs#8142d51017	1341	no-claim	-	-	-	-
+tests/card_browser.mjs#1d33e92adc	1360	no-claim	-	-	-	-
+tests/card_browser.mjs#969ca36a20	1364	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#ff49e75ccb	1370	no-claim	-	-	-	-
+tests/card_browser.mjs#8e381a89ef	1374	no-claim	-	-	-	-
+tests/card_browser.mjs#e0de0a19d5	1381	no-claim	-	-	-	-
+tests/card_browser.mjs#aa336dccb2	1402	no-claim	-	-	-	-
+tests/card_browser.mjs#49bed07a5f	1428	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_browser.mjs#b20537c6f7	1471	no-claim	-	-	-	-
+tests/card_browser.mjs#8fb0b8aaab	1484	no-claim	-	-	-	-
+tests/card_browser.mjs#7361c52b86	1513	no-claim	-	-	-	-
+tests/card_browser.mjs#2573642d9e	1521	no-claim	-	-	-	-
+tests/card_browser.mjs#13e5cb8074	1541	no-claim	-	-	-	-
+tests/card_browser.mjs#ee34160878	1601	no-claim	-	-	-	-
+tests/card_browser.mjs#ec60aa1389	1625	claim	sed -n 1645,1660p tests/card_browser.mjs	HPO_BROWSER_SCOPE default full; auto; GITHUB_EVENT_NAME push FULL; base default origin/main	true	-
+tests/card_browser.mjs#02acafd1db	1641	no-claim	-	-	-	-
+tests/card_browser.mjs#738082e0fb	1666	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#80a21004fb	1737	no-claim	-	-	-	-
+tests/card_browser.mjs#7d368e8392	1741	claim	sed -n 1738,1754p tests/card_browser.mjs	3 viewports x 2 languages light + 3 more cells.push = 9 cells	false	9 cells per state: 375 px light/dark in English, 3 widths x 2 languages in light, and two theme-vs-OS mismatch cells
+tests/card_browser.mjs#86d9fc7d79	1747	no-claim	-	-	-	-
+tests/card_browser.mjs#ffec562823	1759	no-claim	-	-	-	-
+tests/card_browser.mjs#4e216004ef	1781	no-claim	-	-	-	-
+tests/card_browser.mjs#b4a0decdfe	1791	claim	sed -n 1791,1795p tests/card_browser.mjs	localStorage.clear(); sessionStorage.clear() per state	true	-
+tests/card_browser.mjs#0db13a631d	1863	no-claim	-	-	-	-
+tests/card_browser.mjs#612c030d79	1874	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_browser.mjs#2ae67ed235	1938	no-claim	-	-	-	-
+tests/card_browser.mjs#2e39ebdcf6	1956	no-claim	-	-	-	-
+tests/card_browser.mjs#d22ec0bd83	1976	no-claim	-	-	-	-
+tests/card_browser.mjs#0806298fe9	2011	no-claim	-	-	-	-
+tests/card_browser.mjs#e926f8bda6	2055	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#dd8dd48bf8	2099	no-claim	-	-	-	-
+tests/card_browser.mjs#63eb11fd0f	2102	no-claim	-	-	-	-
+tests/card_browser.mjs#d75b29322f	2108	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_browser.mjs#77d7329626	2139	claim	grep -n 287px tests/card_browser.mjs	card.style.width = "287px"	true	-
+tests/card_browser.mjs#72187e17f8	2190	claim	grep -n PHONE_TILE tests/card_browser.mjs	PHONE_TILE = 359	true	-
+tests/card_browser.mjs#3279cc17f3	2204	no-claim	-	-	-	-
+tests/card_browser.mjs#0a301e3f4e	2235	no-claim	-	-	-	-
+tests/card_browser.mjs#dd6de2b134	2252	no-claim	-	-	-	-
+tests/card_browser.mjs#bddbcaa334	2263	no-claim	-	-	-	-
+tests/card_browser.mjs#1b230f3d25	2289	claim	grep DEFAULT_OPTIMIZATION_INTERVAL const.py	30 minutes	true	-
+tests/card_browser.mjs#a4e21bd609	2315	claim	grep -n "\[360, 1\]" tests/card_browser.mjs	360 px phone width in the grid	true	-
+tests/card_browser.mjs#bbb8b7db99	2331	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_browser.mjs#2108ab403b	2352	no-claim	-	-	-	-
+tests/card_browser.mjs#fe145feb14	2385	no-claim	-	-	-	-
+tests/card_browser.mjs#93fd91c68f	2390	claim	cat tests/pwlane/package.json	playwright pinned 1.65.2, not 1.49	unverifiable	-
+tests/card_browser.mjs#b8f3ca9aff	2458	claim	grep -n TARGET_MIN_PX_COARSE card.js	= 44	true	-
+tests/card_browser.mjs#0d38194f99	2473	claim	sed -n 2595,2600p tests/card_browser.mjs	for w of [375,360,320,1280] x [en,sv-SE] x [savings,plan]	true	-
+tests/card_browser.mjs#adef7dd96e	2495	no-claim	-	-	-	-
+tests/card_browser.mjs#b035baa305	2523	no-claim	-	-	-	-
+tests/card_browser.mjs#aac6dff994	2538	no-claim	-	-	-	-
+tests/card_browser.mjs#95903db8e4	2542	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/card_browser.mjs#ee117d8acf	2610	no-claim	-	-	-	-
+tests/card_browser.mjs#520b482819	2619	no-claim	-	-	-	-
+tests/card_browser.mjs#1707a9e1f0	2682	claim	sed -n 2685,2690p tests/card_browser.mjs	deviceScaleFactor: 4	true	-
+tests/card_browser.mjs#051fba12d4	2806	no-claim	-	-	-	-
+tests/card_browser.mjs#61964a1318	2826	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_browser.mjs#f23a433919	2847	no-claim	-	-	-	-
+tests/card_browser.mjs#8dc2631796	2854	no-claim	-	-	-	-
+tests/card_browser.mjs#392af8efcb	2874	no-claim	-	-	-	-
+tests/card_browser.mjs#7625124a05	2900	no-claim	-	-	-	-
+tests/card_browser.mjs#20bea71e1a	2928	claim	python3 sRGB luminance arithmetic; grep -c ACCENT_READABLE/MUTED_READABLE card.js	4.5:1 bounds 0.1833/0.2272, 3:1 overlap 0.1348..0.300, #888 on white 3.545; ACCENT_READABLE only .wi-save, MUTED_READABLE 0	true	-
+tests/card_browser.mjs#20b4969331	2980	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_browser.mjs#c2712835ea	3058	no-claim	-	-	-	-
+tests/card_browser.mjs#3915e11f22	3108	claim	grep -n "1.3)" tests/card_browser.mjs	grid checks against 1.3 (3195-3196)	true	-
+tests/card_browser.mjs#d2eeda765c	3123	no-claim	-	-	-	-
+tests/card_browser.mjs#c0ab3da7ad	3171	no-claim	-	-	-	-
+tests/card_browser.mjs#aada22da70	3222	no-claim	-	-	-	-
+tests/card_browser.mjs#34eda2221b	3260	no-claim	-	-	-	-
+tests/card_browser.mjs#668a8c71fc	3299	no-claim	-	-	-	-
+tests/card_browser.mjs#43fca7e802	3317	no-claim	-	-	-	-
+tests/card_browser.mjs#b3e054aae3	3336	no-claim	-	-	-	-
+tests/card_browser.mjs#484ae9351f	3345	no-claim	-	-	-	-
+tests/card_browser.mjs#007ea81b6c	3376	no-claim	-	-	-	-
+tests/card_browser.mjs#f8ffa6b7fb	3385	no-claim	-	-	-	-
+tests/card_browser.mjs#eeb46facf5	3407	no-claim	-	-	-	-
+tests/card_browser.mjs#40beb89570	3414	no-claim	-	-	-	-
+tests/card_browser.mjs#04f775124c	3423	claim	grep -c HPO_HERO_OUT tests/card_browser.mjs	3 hits	true	-
+tests/card_browser.mjs#2c247e8b81	3459	no-claim	-	-	-	-
+tests/card_browser.mjs#b9619ddedd	3490	claim	git ls-files docs/dashboard-card.md; grep -c HPO_PAGES_OUT tests/card_browser.mjs	tracked; 6 hits	true	-
+tests/card_browser.mjs#480758e1db	3499	no-claim	-	-	-	-
+tests/card_browser.mjs#6453f89374	3506	no-claim	-	-	-	-
+tests/card_browser.mjs#53e14869f7	3511	no-claim	-	-	-	-
+tests/card_drift.mjs#9b02313dea	1	claim	grep -n '"--list"\|GOLDEN_REF' tests/card_drift.mjs; grep -n '"docs/"' tests/closure.py; git ls-files docs/img/card	--list L681; default GOLDEN_REF||origin/main L753; docs/ in INERT L310; make_card_figures.mjs, chart-anatomy.svg tracked	true	-
+tests/card_drift.mjs#d5251165c1	66	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_drift.mjs#2d24f214ec	76	claim	grep getBoundingClientRect tests/dom_stub.mjs; grep SETUP_W card.js	stub width 900 (dom_stub.mjs:137); SETUP_W = 720	true	-
+tests/card_drift.mjs#10fea5935a	137	claim	grep -c _openExpanded/_draftRuns/_zoomView/_onLayoutDown card.js	0 each: tree card has none of the _ seams	true	-
+tests/card_drift.mjs#06b81890fe	157	claim	git log --reverse -S this.layoutEditor -- card.js; git show f606df12f4~1:VERSION	introduced by f606df12f4 (#220), parent VERSION 6.3.3	false	layoutEditor since v6.3.4 (f606df12f4, #220; the card itself says the defect ran v6.2.13 to v6.3.3), not v5.4.20
+tests/card_drift.mjs#61dd4cb10e	188	claim	sed -n 188,200p tests/card_drift.mjs	for (i=0;i<400;i++) plus two same-name probes	true	-
+tests/card_drift.mjs#b7d2a8926d	208	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_drift.mjs#533d9d7163	245	no-claim	-	-	-	-
+tests/card_drift.mjs#1aa6536567	297	no-claim	-	-	-	-
+tests/card_drift.mjs#7f184a4416	324	no-claim	-	-	-	-
+tests/card_drift.mjs#da16bdfd54	352	no-claim	-	-	-	-
+tests/card_drift.mjs#3e43c114fa	400	claim	grep -n "def rank_sensor_advisor" custom_components/heatpump_optimizer/topology.py	topology.py:1748	true	-
+tests/card_drift.mjs#e247dea55f	427	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_drift.mjs#6e925e1b5e	607	no-claim	-	-	-	-
+tests/card_drift.mjs#afa2b1bec7	641	no-claim	-	-	-	-
+tests/card_drift.mjs#d4203d034a	654	no-claim	-	-	-	-
+tests/card_drift.mjs#b95a368f50	667	no-claim	-	-	-	-
+tests/card_drift.mjs#364510a802	686	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/card_drift.mjs#dfa91c7278	703	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_drift.mjs#6b9864fcd7	721	no-claim	-	-	-	-
+tests/card_drift.mjs#8ca80199c4	732	claim	sed -n 732,742p tests/card_drift.mjs	showAt: stdio ignore for stderr, catch returns null	true	-
+tests/card_drift.mjs#0269f2f7ef	760	claim	sed -n 766,775p tests/card_drift.mjs	if (sha === head && baseSrc === treeSrc) refuses; sha===head alone only logs	true	-
+tests/card_drift.mjs#86c46b9a03	783	claim	grep -n merge-base tests/card_drift.mjs	forkSha = git merge-base sha HEAD	true	-
+tests/card_drift.mjs#cdd6b3bba0	793	claim	grep -n "def stale_claims_judged\|def claim_kinds" tests/env_drift.py	both defined (2580, 2415)	true	-
+tests/card_drift.mjs#6d954b3c33	814	claim	grep -n claims-only tests/run.sh; grep judgeCardClaims tests/card_rig.mjs	run.sh:595 run_always env_drift.py --claims-only; card_rig.mjs:723 exports judgeCardClaims	true	-
+tests/card_drift.mjs#7306683173	851	claim	grep -n _sharedPatternSeq card.js tests/card.mjs; grep -n _patternSeq card.js	card: 0 hits, this._patternSeq = 0 per instance per render (19067, 19400); card.mjs:10611 asserts the page-global counter is gone	false	Pattern ids are per card and restart every render (this._patternSeq); the reset only matters for an older comparison ref whose card kept a process-wide Card._sharedPatternSeq
+tests/card_drift.mjs#5fd68df34a	855	claim	grep -n "await st.drive" tests/card_drift.mjs	text = dumpOf(await st.drive(side))	true	-
+tests/card_drift.mjs#db7bc25745	876	no-claim	-	-	-	-
+tests/card_drift.mjs#08082a12cf	891	claim	sed -n 891,898p tests/card_drift.mjs	fallback after diff -u fails with no stdout: first differing line +-3	true	-
+tests/card_drift.mjs#6c15624713	914	claim	grep -n reason.join tests/card_drift.mjs	reason.join("; ")	true	-
+tests/card_drift.mjs#feff40cc39	932	claim	grep -n "if (claimsAreOurs) fails" tests/card_drift.mjs	stale claim fails only when claimsAreOurs	true	-
+tests/card_rig.mjs#8a5b780e09	1	claim	grep -l 'from "./card_rig.mjs"' tests/*.mjs; grep -n card_rig tests/run.sh tests/closure.py	4 importers: card.mjs, card_browser.mjs, card_drift.mjs, setup_qa_render.mjs; run.sh:517 and closure.py:212 exclusions hold	false	four importers in tests/: tests/card.mjs, tests/card_browser.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs
+tests/card_rig.mjs#fb6f96bae2	24	claim	grep -n _attr_has_entity_name custom_components/heatpump_optimizer/entity.py	entity.py:262 _attr_has_entity_name = True	true	-
+tests/card_rig.mjs#a630a6a7ab	30	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	9 named, all resolve	true	-
+tests/card_rig.mjs#4eeac36a90	63	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_rig.mjs#8692cf3335	101	no-claim	-	-	-	-
+tests/card_rig.mjs#2c4f95e42f	121	no-claim	-	-	-	-
+tests/card_rig.mjs#0f01328c25	129	no-claim	-	-	-	-
+tests/card_rig.mjs#e29a28ed07	140	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_rig.mjs#15ede988db	150	no-claim	-	-	-	-
+tests/card_rig.mjs#9c61658946	159	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/card_rig.mjs#7e07533fc3	182	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	14 named, all resolve	true	-
+tests/card_rig.mjs#514352c67e	248	no-claim	-	-	-	-
+tests/card_rig.mjs#1e828ef4e0	258	no-claim	-	-	-	-
+tests/card_rig.mjs#6772ccbcde	264	no-claim	-	-	-	-
+tests/card_rig.mjs#1a5ce025d6	284	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_rig.mjs#8608076607	302	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_rig.mjs#8480376886	311	no-claim	-	-	-	-
+tests/card_rig.mjs#dd5459204b	317	claim	grep -n DEFAULT_OPTIMIZATION_INTERVAL custom_components/heatpump_optimizer/const.py	const.py:1774 = 30  # minutes	true	-
+tests/card_rig.mjs#c68fd8b9eb	352	no-claim	-	-	-	-
+tests/card_rig.mjs#b15724f19a	358	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_rig.mjs#df59b2602a	363	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_rig.mjs#0016add697	399	no-claim	-	-	-	-
+tests/card_rig.mjs#f1db4eb476	404	no-claim	-	-	-	-
+tests/card_rig.mjs#bf9e679ed8	428	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_rig.mjs#4b2489a130	433	no-claim	-	-	-	-
+tests/card_rig.mjs#9f81238bda	440	no-claim	-	-	-	-
+tests/card_rig.mjs#d5115149db	451	no-claim	-	-	-	-
+tests/card_rig.mjs#0207c21058	463	no-claim	-	-	-	-
+tests/card_rig.mjs#7b32ee61d3	469	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/card_rig.mjs#195ae06644	492	no-claim	-	-	-	-
+tests/card_rig.mjs#8276700853	501	no-claim	-	-	-	-
+tests/card_rig.mjs#e3709e9222	515	claim	sed -n 519,575p tests/card_rig.mjs	qaTopologies returns {base, twoTank, coil}: single buffer, 4-way two-tank, wood coil	true	-
+tests/card_rig.mjs#3d07a5352b	573	claim	sed -n 590,615p tests/card_rig.mjs	single_tank_valve and valve_upper_direct_slab both valid:true; no wood tank	true	-
+tests/card_rig.mjs#587a786d6d	639	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#c8f5c5b161	679	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#f26207139c	699	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#bcc04c1b4d	712	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#a722f44e83	754	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#8a88d64afb	776	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#ef7175c99f	802	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#d62044bff0	810	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_rig.mjs#54d46daee6	818	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/card_rig.mjs#66831a88e5	823	no-claim	-	-	-	-
+tests/card_rig.mjs#7eb240cfd5	828	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#44024ee173	850	claim	grep -c "def _claimed|parse_claim_map|authored_claims|claims_hygiene_verdict|judge_drift|claim_version_error|stale_is_ours|moves_claimable|inherited_claims_error|justifies_*_claim|CAPTURE_SOURCES|three_dot_files" tests/env_drift.py	every named env_drift.py symbol defined (1 hit each, stale_is_ours 4)	true	-
+tests/card_rig.mjs#98ca8d0304	873	claim	git ls-files dev/audit/harnesses/r10_card_blocker_names.py	tracked	true	-
+tests/card_rig.mjs#d1c3972818	897	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/case_select.py#b290effb02	2	claim	grep -n "case_select" tests/run.sh; grep HPO_CASE_SEED .github/workflows/tests.yml; git ls-files tests/case_closures.json; grep argv[0] dispatch	run.sh:372 run --sample; tests.yml:469 PR only; tracked; split/run/plan/record/stale/underscoped/stats/scripts dispatched	true	-
+tests/case_select.py#2b2bd08a1f	95	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/case_select.py#9b202024fd	104	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/case_select.py#93f685c7e3	116	no-claim	-	-	-	-
+tests/case_select.py#d38850f104	124	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/case_select.py#1b46d2a401	171	no-claim	-	-	-	-
+tests/case_select.py#fed17cff2e	193	no-claim	-	-	-	-
+tests/case_select.py#5d1d949798	225	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/case_select.py#4898dfb8fb	243	no-claim	-	-	-	-
+tests/case_select.py#793920f70f	284	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/case_select.py#04381a121c	342	no-claim	-	-	-	-
+tests/case_select.py#df9225028e	379	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/case_select.py#42b1474859	438	no-claim	-	-	-	-
+tests/case_select.py#550cd2208f	465	no-claim	-	-	-	-
+tests/case_select.py#5adbc09f89	490	no-claim	-	-	-	-
+tests/case_select.py#36dce70146	654	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/case_select.py#bec169cd45	700	no-claim	-	-	-	-
+tests/case_select.py#ae3b869551	709	no-claim	-	-	-	-
+tests/case_select.py#768ab0b192	722	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/case_select.py#e46728f563	738	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/case_select.py#5a45481881	782	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	7 named, all resolve	true	-
+tests/case_select.py#db8ca554d4	835	no-claim	-	-	-	-
+tests/case_select.py#a1889415c7	858	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/case_select.py#19aee5726c	898	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/case_select.py#b8c82edf96	924	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/case_select.py#5a6eef5b7e	967	no-claim	-	-	-	-
+tests/case_select.py#e29b925ca3	1006	claim	sed -n 1005,1015p tests/case_select.py	int(sha256(seed\0id)[:16],16) < fraction*2**64	true	-
+tests/case_select.py#1db9a5f8fc	1028	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	15 named, all resolve	true	-
+tests/case_select.py#819f4da957	1118	no-claim	-	-	-	-
+tests/case_select.py#2f999b6539	1136	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	7 named, all resolve	true	-
+tests/case_select.py#b266a5e4de	1228	no-claim	-	-	-	-
+tests/case_select.py#ffbc6b2bff	1351	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/case_select.py#ae072dffc5	1365	claim	grep -n -- --cases tests/derive_closures.sh	handled	true	-
+tests/case_select.py#fa6978311c	1401	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/case_select.py#c0f210bd74	1504	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/case_select.py#ea3631c0cc	1515	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/case_select.py#c41303e157	1557	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/case_select.py#7da0a08afc	531	no-claim	-	-	-	-
+tests/case_select.py#edcef6676c	71	no-claim	-	-	-	-
+tests/case_select.py#d5e75ba974	73	no-claim	-	-	-	-
+tests/case_select.py#381c03e1b3	80	no-claim	-	-	-	-
+tests/case_select.py#dfb9528aa6	92	no-claim	-	-	-	-
+tests/case_select.py#251efa358d	99	no-claim	-	-	-	-
+tests/case_select.py#ce24c6a546	152	no-claim	-	-	-	-
+tests/case_select.py#bdf515f1ed	202	no-claim	-	-	-	-
+tests/case_select.py#f4bd432b6a	317	no-claim	-	-	-	-
+tests/case_select.py#e3679fa24a	362	no-claim	-	-	-	-
+tests/case_select.py#83fe52a46e	422	no-claim	-	-	-	-
+tests/case_select.py#9e61a58169	435	no-claim	-	-	-	-
+tests/case_select.py#6263bcdefd	447	no-claim	-	-	-	-
+tests/case_select.py#59ff8698af	453	no-claim	-	-	-	-
+tests/case_select.py#25d30ad796	475	no-claim	-	-	-	-
+tests/case_select.py#25d30ad796.1	484	no-claim	-	-	-	-
+tests/case_select.py#61166094cd	509	no-claim	-	-	-	-
+tests/case_select.py#25d30ad796.2	519	no-claim	-	-	-	-
+tests/case_select.py#f6240171e2	522	no-claim	-	-	-	-
+tests/case_select.py#4f752dbda7	568	no-claim	-	-	-	-
+tests/case_select.py#b9d1878ace	588	no-claim	-	-	-	-
+tests/case_select.py#eda9200ecd	598	no-claim	-	-	-	-
+tests/case_select.py#25d30ad796.3	610	no-claim	-	-	-	-
+tests/case_select.py#bc021fd60f	687	no-claim	-	-	-	-
+tests/case_select.py#d23e6647e6	793	no-claim	-	-	-	-
+tests/case_select.py#a9e949b40c	808	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/case_select.py#695ab277b1	991	no-claim	-	-	-	-
+tests/case_select.py#8ef57effbf	993	claim	grep -n "^FRACTION" tests/case_select.py	FRACTION = 0.3	true	-
+tests/case_select.py#d5c501edff	995	claim	grep -n HPO_CASE_SEED .github/workflows/tests.yml	tests.yml:469 set only when event_name == pull_request	true	-
+tests/case_select.py#1f003db08a	998	claim	grep -n RUNNER_FILES tests/case_select.py	("tests/harness.py", "tests/hastub/")	true	-
+tests/case_select.py#82a5b895c5	1000	claim	python3 -c "closure.INERT"	tests/case_closures.json in INERT (closure.py:290)	true	-
+tests/case_select.py#b72016adf6	1043	no-claim	-	-	-	-
+tests/case_select.py#d23e6647e6.1	1046	no-claim	-	-	-	-
+tests/case_select.py#b7f2a6d7e4	1074	no-claim	-	-	-	-
+tests/case_select.py#b72016adf6.1	1140	no-claim	-	-	-	-
+tests/case_select.py#b633d956e0	1155	no-claim	-	-	-	-
+tests/case_select.py#d23e6647e6.2	1260	no-claim	-	-	-	-
+tests/case_select.py#d23e6647e6.3	1288	no-claim	-	-	-	-
+tests/case_select.py#02c8da2c7b	1352	no-claim	-	-	-	-
+tests/case_select.py#d23e6647e6.4	1356	no-claim	-	-	-	-
+tests/case_select.py#631efe7ceb	1358	no-claim	-	-	-	-
+tests/case_select.py#d9d3003d9f	1379	no-claim	-	-	-	-
+tests/case_select.py#70aeb29a51	1470	no-claim	-	-	-	-
+tests/case_select.py#ba2355daf6	1543	no-claim	-	-	-	-
+tests/case_select.py#d23e6647e6.5	1643	no-claim	-	-	-	-
+tests/case_select.py#3388593314	1656	no-claim	-	-	-	-
+tests/case_select.py#70aeb29a51.1	1714	no-claim	-	-	-	-
+tests/case_select.py#d23e6647e6.6	1779	no-claim	-	-	-	-
+tests/case_select.py#b72016adf6.2	1785	no-claim	-	-	-	-
+tests/ci_ratchet.py#6c579365eb	2	claim	grep -n "^PUSH_WINDOW\|^REPORT_ONLY" tests/ci_ratchet.py; grep max_cc tests/structure_budgets.json; grep argv flags	PUSH_WINDOW = 16; REPORT_ONLY {critical_path_minutes}; max_cc, functions_cc_over_15/25 budgeted; --gather/--gather-runs/--record/--self-test handled	true	-
+tests/ci_ratchet.py#5379a6f2c2	156	no-claim	-	-	-	-
+tests/ci_ratchet.py#2ec77a56f2	162	no-claim	-	-	-	-
+tests/ci_ratchet.py#36618d1751	174	no-claim	-	-	-	-
+tests/ci_ratchet.py#fd436af606	183	no-claim	-	-	-	-
+tests/ci_ratchet.py#432ca940c5	207	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#5a03961ae9	223	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#dbb1230366	276	no-claim	-	-	-	-
+tests/ci_ratchet.py#0cf7f0a2d6	323	claim	grep -n WINDOW_LIMIT tests/ci_ratchet.py	WINDOW_LIMIT = 45; EXPIRED_HTTP = (404, 410)	true	-
+tests/ci_ratchet.py#a156bf0584	356	no-claim	-	-	-	-
+tests/ci_ratchet.py#8cf258b15c	381	no-claim	-	-	-	-
+tests/ci_ratchet.py#ac9f020f5e	412	claim	grep -n ci_ratchet tools/policy/field_coverage.mjs	field_coverage.mjs:448 restricts the vector to one vector.measure job	true	-
+tests/ci_ratchet.py#78080da3ad	420	no-claim	-	-	-	-
+tests/ci_ratchet.py#d9295cee7a	432	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/ci_ratchet.py#7d6d834671	464	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#e90823c96c	501	claim	grep -n PUSH_RUN_KIND tests/ci_ratchet.py	{ci.yml: CI, tests.yml: Tests}	true	-
+tests/ci_ratchet.py#786266770b	512	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/ci_ratchet.py#5ce313be5c	538	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/ci_ratchet.py#4a262859cf	550	no-claim	-	-	-	-
+tests/ci_ratchet.py#17666d4ad9	634	no-claim	-	-	-	-
+tests/ci_ratchet.py#e248dcf593	653	no-claim	-	-	-	-
+tests/ci_ratchet.py#c6e35a227a	670	no-claim	-	-	-	-
+tests/ci_ratchet.py#65b58b0be9	689	claim	grep -n "after 4 attempts" tools/audit/seat/gh_read.py	gh_read self-test pins 4 attempts	true	-
+tests/ci_ratchet.py#181e0677f1	737	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/ci_ratchet.py#2567b93178	798	claim	grep -n OTHER_WORK_FRACTION tests/ci_ratchet.py	= 1 / 3	true	-
+tests/ci_ratchet.py#18e577c8dd	812	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/ci_ratchet.py#42823dd912	840	no-claim	-	-	-	-
+tests/ci_ratchet.py#27266ac0ee	889	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#44aca60d11	920	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#0bcd52c86c	937	no-claim	-	-	-	-
+tests/ci_ratchet.py#2df1059104	953	no-claim	-	-	-	-
+tests/ci_ratchet.py#192426c342	1007	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#b290d1d7e6	115	claim	grep -n REPORT_ONLY tests/ci_ratchet.py	frozenset({critical_path_minutes})	true	-
+tests/ci_ratchet.py#f011e48d2d	122	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/ci_ratchet.py#66d915f972	144	claim	grep -n WINDOW_LIMIT tests/ci_ratchet.py	45	true	-
+tests/ci_ratchet.py#10ef6b02f7	146	claim	grep -n WINDOW_FETCH_PER_LANE tests/ci_ratchet.py	= 2 * WINDOW_PER_LANE	true	-
+tests/ci_ratchet.py#667862aab1	150	claim	grep -n "FETCH_ATTEMPTS\|FETCH_DELAY" tests/ci_ratchet.py	4 attempts; 2.0 s, doubling	true	-
+tests/ci_ratchet.py#501baa8ae7	245	no-claim	-	-	-	-
+tests/ci_ratchet.py#187c664daf	258	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#f683d01381	266	no-claim	-	-	-	-
+tests/ci_ratchet.py#9f842d1935	415	no-claim	-	-	-	-
+tests/ci_ratchet.py#5f18c232ae	471	claim	grep -n PUSH_RUN_KIND tests/ci_ratchet.py	{ci.yml: CI, tests.yml: Tests}, keyed on .path	true	-
+tests/ci_ratchet.py#c5f6ecc9b6	492	claim	grep -n "TESTS_CALLER\|PRELUDE_JOB" tests/ci_ratchet.py	"tests", "prelude"	true	-
+tests/ci_ratchet.py#fdfcd28688	508	claim	grep -n QUEUE_EPS tests/ci_ratchet.py	QUEUE_EPS = 2.0	true	-
+tests/ci_ratchet.py#5c34a219d5	562	no-claim	-	-	-	-
+tests/ci_ratchet.py#c3d3729646	602	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/ci_ratchet.py#0ae44299d6	621	claim	git ls-files tools/audit/seat/probe_bridge.py dev/audit/harnesses/r10_hotfix_ci_critpath_4/fleet.json; grep PROBE_REFERENCE_S	both tracked; {3.13: 22.12, 3.14: 22.40}	true	-
+tests/ci_ratchet.py#0ce4b55cbd	677	no-claim	-	-	-	-
+tests/ci_ratchet.py#95eee93c70	696	no-claim	-	-	-	-
+tests/ci_ratchet.py#aa299e4002	724	claim	grep -n OTHER_WORK_FRACTION tests/ci_ratchet.py	= 1 / 3	true	-
+tests/ci_ratchet.py#f99d320426	786	no-claim	-	-	-	-
+tests/ci_ratchet.py#9f842d1935.1	843	no-claim	-	-	-	-
+tests/ci_ratchet.py#0bbe7b2336	870	no-claim	-	-	-	-
+tests/ci_ratchet.py#7d4e280e66	873	no-claim	-	-	-	-
+tests/ci_ratchet.py#f28baf73b2	961	no-claim	-	-	-	-
+tests/ci_ratchet.py#e24b66a24d	977	no-claim	-	-	-	-
+tests/ci_ratchet.py#db3837fc58	1005	no-claim	-	-	-	-
+tests/ci_ratchet.py#fca2a5bf29	1046	claim	grep -n FETCH_ATTEMPTS tests/ci_ratchet.py	FETCH_ATTEMPTS = 4	true	-
+tests/ci_ratchet.py#73e5e57297	1075	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/ci_ratchet.py#dea28b473c	1093	no-claim	-	-	-	-
+tests/ci_ratchet.py#e1d33c2c3e	1114	no-claim	-	-	-	-
+tests/ci_ratchet.py#a008447578	1146	no-claim	-	-	-	-
+tests/ci_ratchet.py#53d5cd6730	1148	no-claim	-	-	-	-
+tests/ci_ratchet.py#f6d85e0599	1155	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/ci_ratchet.py#3aebf96cf3	1182	no-claim	-	-	-	-
+tests/ci_ratchet.py#53f0f3d2e5	1186	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/ci_ratchet.py#3aebf96cf3.1	1222	no-claim	-	-	-	-
+tests/ci_ratchet.py#d26eb98a88	1233	no-claim	-	-	-	-
+tests/ci_ratchet.py#7d6505f9ec	1241	no-claim	-	-	-	-
+tests/ci_ratchet.py#5e14abdfd5	1306	no-claim	-	-	-	-
+tests/ci_ratchet.py#f29693adc4	1329	no-claim	-	-	-	-
+tests/ci_ratchet.py#63bb301446	1338	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#2567775889	1370	no-claim	-	-	-	-
+tests/ci_ratchet.py#4275f081f2	1393	no-claim	-	-	-	-
+tests/ci_ratchet.py#5c57eec9ac	1418	no-claim	-	-	-	-
+tests/ci_ratchet.py#3519dabdc6	1424	no-claim	-	-	-	-
+tests/ci_ratchet.py#fd82b27634	1452	no-claim	-	-	-	-
+tests/ci_ratchet.py#28daca6184	1462	no-claim	-	-	-	-
+tests/ci_ratchet.py#4b2f897e94	1469	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/ci_ratchet.py#bcbd35e7ff	1476	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/ci_ratchet.py#89cfe80100	1490	no-claim	-	-	-	-
+tests/ci_ratchet.py#aa7d49fbbc	1516	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/ci_ratchet.py#c07709c45f	1523	no-claim	-	-	-	-
+tests/ci_ratchet.py#d52b7c5a62	1543	no-claim	-	-	-	-
+tests/ci_ratchet.py#a219634f44	1551	no-claim	-	-	-	-
+tests/ci_ratchet.py#833f566d6b	1569	no-claim	-	-	-	-
+tests/ci_ratchet.py#745c0e23ff	1575	no-claim	-	-	-	-
+tests/ci_ratchet.py#83a4c518f3	1585	no-claim	-	-	-	-
+tests/ci_ratchet.py#35ea67fb27	1591	no-claim	-	-	-	-
+tests/ci_ratchet.py#2caaba7f71	1608	no-claim	-	-	-	-
+tests/ci_ratchet.py#e1e79c142d	1629	no-claim	-	-	-	-
+tests/closure.py#f8c278ce66	2	claim	python3 count closures.json entries listing card.js / optimizer.py	card.js in 8 closures; optimizer.py in 37 of 43; LANE_CAP_CI 3 / LOCAL 4	false	a change to the card JavaScript reaches eight scripts, a change to the optimizer thirty-seven of forty-three (tests/closures.json at the baseline)
+tests/closure.py#181f743103	493	no-claim	-	-	-	-
+tests/closure.py#81db88c1c6	576	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#81df412799	1182	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/closure.py#780e8c6082	1215	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	8 named, all resolve	true	-
+tests/closure.py#380f449dea	1273	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#b708682bc6	1314	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#0f48f6f968	1328	no-claim	-	-	-	-
+tests/closure.py#fe94de06fb	1346	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	10 named, all resolve	true	-
+tests/closure.py#9e24780070	1381	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#a400504f3c	1397	no-claim	-	-	-	-
+tests/closure.py#261dd7842a	1461	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#c904435722	1547	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#f7de490581	1616	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	14 named, all resolve	true	-
+tests/closure.py#644f6273c5	1721	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	9 named, all resolve	true	-
+tests/closure.py#11602a409f	1780	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#49c37483fd	1800	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#3262dba615	1886	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#8bf3c0f21b	1949	no-claim	-	-	-	-
+tests/closure.py#a22a0276cc	1967	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#54db40fdde	2001	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#e203a68f68	2053	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#c7db71a848	2063	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#633ed1636b	2073	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#82d5f204e9	2097	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#23ca7f6efa	2102	no-claim	-	-	-	-
+tests/closure.py#e54039ea8c	2109	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	7 named, all resolve	true	-
+tests/closure.py#c54db6f046	2138	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	12 named, all resolve	true	-
+tests/closure.py#42bec0bf4b	2326	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#ee2fb2912a	2354	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#0c05f9e2d5	2434	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#64f6b63498	2625	no-claim	-	-	-	-
+tests/closure.py#c0ca0a488e	2635	no-claim	-	-	-	-
+tests/closure.py#a3ece18172	2729	no-claim	-	-	-	-
+tests/closure.py#5a73cd9a8c	2734	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#d6b285bc8f	2745	no-claim	-	-	-	-
+tests/closure.py#db9ff05b31	2784	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#5ec3007652	2799	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#408726a900	2978	no-claim	-	-	-	-
+tests/closure.py#0fbb442153	2992	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#87e05d2136	3056	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#2c0577b306	3110	no-claim	-	-	-	-
+tests/closure.py#d465bf446d	3129	claim	grep -n RENAME_SITES tests/closure.py	defined	true	-
+tests/closure.py#92a554d777	3151	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#0272736466	3231	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#d9d1d5a6c7	3245	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#16b5420de1	3336	no-claim	-	-	-	-
+tests/closure.py#4480a5f60d	3368	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#ba7a34c16e	3387	claim	git ls-files | grep coverage_tree.sh	only tools/coverage/coverage_tree.sh exists	false	tools/coverage/coverage_tree.sh's script list
+tests/closure.py#6a65bfb49d	3411	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#f36016eff1	3430	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/closure.py#d9a8bb5f5a	3449	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#ccd811ac2a	3464	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#1b170c8656	3486	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#db3990b6dd	3586	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#851af76b16	3599	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	21 named, all resolve	true	-
+tests/closure.py#9ce0a2a017	3675	no-claim	-	-	-	-
+tests/closure.py#850104a7b2	3768	no-claim	-	-	-	-
+tests/closure.py#ff74738086	3796	no-claim	-	-	-	-
+tests/closure.py#dcfa9d7435	3826	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#0a6f5cfdae	3837	no-claim	-	-	-	-
+tests/closure.py#6acc4c39f1	3844	no-claim	-	-	-	-
+tests/closure.py#258267d100	3878	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#931cab30bd	3900	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#f866404f0a	3921	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#dc07a78580	3970	claim	sed -n 3976,3983p tests/closure.py	requested > DERIVE_LANES > min(cap, cpu_count); capped	true	-
+tests/closure.py#f0d8b89032	3987	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#aca6c21a48	4049	no-claim	-	-	-	-
+tests/closure.py#6554a19a61	4165	no-claim	-	-	-	-
+tests/closure.py#68a45e4498	4765	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#b1f568a4ad	5041	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#14c0b970d0	5164	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#1746cbedbd	5205	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#7a32525b78	5245	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#9fbbfd117a	5287	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#bd72c1e555	5311	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#05129fe286	4137	no-claim	-	-	-	-
+tests/closure.py#be68f82078	85	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#1df43a8fef	107	claim	python3 -c "closure.NOT_A_TEST"	setup_qa_render.mjs, card_browser.mjs, nightly_ha.py all in NOT_A_TEST	true	-
+tests/closure.py#e23544a494	124	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#025cd92c78	128	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#bf891437bd	132	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#cb4e5b8736	135	claim	grep -l comment_ratchet tests/*.py	doc_claims.py imports it	true	-
+tests/closure.py#2e938c0e6c	138	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#a729337f98	146	claim	python3 NOT_A_TEST	replay.py listed	true	-
+tests/closure.py#6a7921aee0	153	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#4ee5c75e24	159	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	9 named, all resolve	true	-
+tests/closure.py#958b6777b3	170	claim	git ls-files | grep coverage_tree.sh	only tools/coverage/coverage_tree.sh exists	false	tools/coverage/coverage_tree.sh
+tests/closure.py#f061e08bd2	181	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#80b3139d50	189	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#cfe118077a	194	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#fc071db143	201	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#c3ef4b7ae1	207	claim	grep -l 'from "./card_rig.mjs"' tests/*.mjs	4 importers incl. card_browser.mjs	false	imported by the four Node harnesses (card.mjs, card_browser.mjs, setup_qa_render.mjs, card_drift.mjs)
+tests/closure.py#5ecc8a4546	213	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#45f4d0076a	215	claim	python3: closures listing tests/throwaway_git.py	arch_score.py, doc_claims.py, entities.py, layout.py	false	arch_score.py, entities.py, layout.py and doc_claims.py import it, so an edit selects them
+tests/closure.py#7b609f0b42	222	claim	grep -n dst_checks tests/features.py	features.py:29616 subprocess [sys.executable, tests/dst_checks.py]	true	-
+tests/closure.py#a7cbd60039	226	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#f900ada276	245	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#82a027e247	253	no-claim	-	-	-	-
+tests/closure.py#294e65be51	255	claim	git ls-files tools/ci/shards.py	tracked	true	-
+tests/closure.py#67f88daf4f	261	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#b12e3586ba	281	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	7 named, all resolve	true	-
+tests/closure.py#9f54d6b3cf	291	claim	grep -n "SURVIVORS\|def drain_pool" tests/mutation_table.py	SURVIVORS = ROOT / tests/mutation_survivors.json; drain_pool at 1829	true	-
+tests/closure.py#7fb0e4694d	298	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#8effccff3a	302	no-claim	-	-	-	-
+tests/closure.py#39f102ee86	307	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#6c6347f731	311	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#15300fbdb6	319	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#6161a3feec	327	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	9 named, all resolve	true	-
+tests/closure.py#78c59ba4bf	341	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#8908949338	348	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	9 named, all resolve	true	-
+tests/closure.py#4aa5dd65da	367	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#8dc6c2dfde	374	claim	git ls-files tools/plan/replan.py tools/audit/seat/plan_page.py	both tracked	true	-
+tests/closure.py#f11212240c	381	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#a0ad82860b	385	claim	grep -n .agents tools/policy/rules_sync.mjs	writes .agents/skills/*/SKILL.md + .agents/hooks.json	true	-
+tests/closure.py#025021f8f6	388	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#302cf94c25	395	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#3b49300179	403	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#52e87c06bd	405	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	10 named, all resolve	true	-
+tests/closure.py#822c403441	424	no-claim	-	-	-	-
+tests/closure.py#821c1c9168	427	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#ca6c340ef6	431	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	11 named, all resolve	true	-
+tests/closure.py#93a68b1e82	438	claim	sed -n 436,476p tests/closure.py (non-comment lines)	no workflow entry follows; tuple closes	true	-
+tests/closure.py#a495d78f84	478	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#5dcdb123ff	500	no-claim	-	-	-	-
+tests/closure.py#d2bed8fd58	507	no-claim	-	-	-	-
+tests/closure.py#ac2b6ebfed	512	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#656e922b41	526	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#6086181e22	531	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#d3656c1919	534	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#421fde5967	538	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#6eb94ad1f0	544	no-claim	-	-	-	-
+tests/closure.py#75277b7e1a	548	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#84b73f4a16	553	no-claim	-	-	-	-
+tests/closure.py#4c1babd9db	561	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/closure.py#07f1ad2ad5	593	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#8c3081880c	614	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#ecff906411	624	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#ab8332c267	628	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#06789a351b	634	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#2750c103c5	639	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#2837e7c325	642	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#7f8c250372	647	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#ab9fb6ab27	651	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#40567b3ed0	656	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#971ba2317e	659	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#482381e220	663	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#a18aee7226	667	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#a2f43cb58a	672	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#bf91bd5f5d	676	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#9518c35384	681	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#e5e96d651c	686	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#f53e6aaa95	691	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#6feb136254	696	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#0bd71ff2ca	701	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#4d7cd8b9fe	705	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#a56b55b5ae	713	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#56693a5400	720	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#974a5dba7b	723	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#24da949ddd	726	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#51aefdbf31	732	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#895ff33733	738	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#48c132587c	745	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#ff955049a5	749	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#8bab0aab9d	756	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#c7903d18fe	763	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#8498eab853	769	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#b48496a026	782	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#3ea7b67cc3	787	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#3396cb3fce	793	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#70f7b23e57	806	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#50fedfbdbc	815	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#5409f17c42	822	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#f2db74d3da	837	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#5f9b2c9161	840	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#b83b6f5ff0	847	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#a82001aba3	857	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#6a51e534b8	879	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#8a08a285f5	900	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	12 named, all resolve	true	-
+tests/closure.py#1f896a37df	918	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#5968402f32	926	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#01429df93c	928	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#da55356571	940	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#0d441d8f9e	943	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#e5a8e642c8	957	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#80dd107e7b	961	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#bae7c4e798	968	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#6b601bf4f6	973	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#5f751eeb35	984	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#d6265c572d	988	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#0730598203	993	claim	grep dora_cfr/cfr_exclusions INERT_EXCEPT; _is_header_corpus len(parts)	entries are dev/audit/rounds/round5/D13/seat-a/dora_cfr.py (7 parts) and dev/governance/config/cfr_exclusions.json; corpus rule len(parts) == 6	false	the harness is seven parts under the dev/audit/ prefix, the corpus rule six; the .json is under dev/governance/config/, not .claude/
+tests/closure.py#b8bc3088d7	1006	claim	grep checkruns INERT_EXCEPT; _is_header_corpus len(parts)	9 fixture entries (true); paths under dev/audit/, corpus rule len(parts) == 6	false	they leave the dev/audit/ prefix; seven parts, so _is_header_corpus (six) does not reach them
+tests/closure.py#64df315347	1027	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#31dd83e08e	1033	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#2602e45bab	1045	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#129600383c	1049	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#a0bcb7699d	1053	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#3d525464b9	1067	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#1e929b5741	1076	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#3a1d0d9fbc	1083	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#3b744f2a2c	1094	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#16cb9a5087	1097	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#948efb6c74	1104	claim	grep codeowners_gap INERT_EXCEPT	dev/audit/rounds/round6/D11/fix/codeowners_gap.py (7 parts, dev/audit/ prefix)	false	Seven path parts under the dev/audit/ prefix, which kept it INERT
+tests/closure.py#ab20785e58	1113	claim	grep repo_root INERT_EXCEPT; _is_header_corpus len(parts)	tools/audit/repo_root.py (3 parts, true); corpus rule len(parts) == 6	false	_is_header_corpus (six parts) does not reach it
+tests/closure.py#1569c9a838	1120	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#b0ca48475d	1134	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#78fadba220	1142	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#9e20d2dbad	1149	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#197e4bd16f	1158	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#096301175a	1161	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#4bdb0ce9c9	1165	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#62e1b744e9	1168	claim	python3: every closure.INERT_EXCEPT entry in a tests/closures.json closure	195/195 present	true	-
+tests/closure.py#c0d7a2195f	1203	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#5104428c0d	1228	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	10 named, all resolve	true	-
+tests/closure.py#5cb1034787	1368	no-claim	-	-	-	-
+tests/closure.py#20aa1ce377	1376	no-claim	-	-	-	-
+tests/closure.py#72a6b9f93e	1416	claim	git ls-files | grep governance_cost; grep governance_cost tests/entities.py	tools/audit/round4/D11/governance_cost.py (entities.py:35576)	false	tests/entities.py loads tools/audit/round4/D11/governance_cost.py
+tests/closure.py#0ad36c694e	1435	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#eac5f6c18c	1442	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	8 named, all resolve	true	-
+tests/closure.py#61166094cd	1465	no-claim	-	-	-	-
+tests/closure.py#039fd1c434	1494	no-claim	-	-	-	-
+tests/closure.py#9b66fce2b1	1508	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#1fdbc81649	1660	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#0aae0efcbd	1678	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#4eafaf659f	1691	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#418a600b22	1706	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#e6fee74d06	1712	no-claim	-	-	-	-
+tests/closure.py#89de6f8682	1743	no-claim	-	-	-	-
+tests/closure.py#76a48d51c6	1795	no-claim	-	-	-	-
+tests/closure.py#8d7f831249	1809	claim	sed -n 2683p thermal_model.py; sed -n 14p card.js	line 2683 no longer holds T_room * dt; CARD_VERSION 10.4.22; comment pins the probe to 48f4263	unverifiable	-
+tests/closure.py#aaa1e27dce	1845	claim	(measurement pinned to tree 48f4263)	not re-run	unverifiable	-
+tests/closure.py#6ab548484c	1892	no-claim	-	-	-	-
+tests/closure.py#659391074f	1900	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#09213fee78	1912	no-claim	-	-	-	-
+tests/closure.py#4b176b1c55	1926	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#1419bd4945	1940	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#fcbf1601f6	1958	no-claim	-	-	-	-
+tests/closure.py#12a248abde	2030	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#a7a671c5c7	2037	claim	grep TIMEOUT_SCALE tests/mutation_table.py; grep SECONDS_BAND tools/merge/ledger_merge.py tests/closure.py	TIMEOUT_SCALE = 3; SECONDS_BAND = 2.0 in both	true	-
+tests/closure.py#d1e8b7836c	2048	no-claim	-	-	-	-
+tests/closure.py#202b3897a1	2088	no-claim	-	-	-	-
+tests/closure.py#0f8b3a7250	2168	no-claim	-	-	-	-
+tests/closure.py#9c240c277a	2179	no-claim	-	-	-	-
+tests/closure.py#464a83bc9b	2190	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#c96087b957	2204	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#c26f58bc2b	2213	no-claim	-	-	-	-
+tests/closure.py#a52aea02d1	2220	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#be5795eaf2	2228	no-claim	-	-	-	-
+tests/closure.py#f49d37467b	2256	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#7f0aae5320	2289	no-claim	-	-	-	-
+tests/closure.py#10ccf564ef	2375	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#e807884140	2388	no-claim	-	-	-	-
+tests/closure.py#524e47ecc8	2430	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#52cd4b3450	2452	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#4544f21758	2468	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#b9d2d787cc	2505	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#aa94bf36b6	2524	no-claim	-	-	-	-
+tests/closure.py#ffcb807e17	2541	no-claim	-	-	-	-
+tests/closure.py#dc83f09b84	2565	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#faf868d342	2577	no-claim	-	-	-	-
+tests/closure.py#f8db6ac904	2611	no-claim	-	-	-	-
+tests/closure.py#02b7859a8c	2639	claim	git ls-files .cursor/rules/ci-autofix.mdc; AUTOFIX_QUIET	tracked; claims-autofix quiet set holds skip-not-inherited	true	-
+tests/closure.py#ffd461fb8b	2655	claim	grep -n "def check_claims_hygiene" tests/env_drift.py	defined	true	-
+tests/closure.py#3af283239f	2664	claim	AUTOFIX_QUIET["mutation-autofix"]	changed, skip-not-allowed, skip-not-unpinned, skip-nothing-killed, skip-head-moved; others redden	true	-
+tests/closure.py#c847f6f2ab	2675	no-claim	-	-	-	-
+tests/closure.py#2eee362481	2719	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	4 named, all resolve	true	-
+tests/closure.py#4b2aa041ee	2765	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#95b6f478eb	2774	no-claim	-	-	-	-
+tests/closure.py#45a02f6516	2809	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#a532b87ae3	2823	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#8a57afc266	2854	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#b7f54e1976	2866	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#ddb295b60f	2909	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	5 named, all resolve	true	-
+tests/closure.py#186266d36c	2950	claim	git ls-files dev/audit/rounds/round9/prestudy/heavy-script-consolidation-prestudy.md	tracked	true	-
+tests/closure.py#29fd89f1be	3024	no-claim	-	-	-	-
+tests/closure.py#f9cb2d9f35	3075	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#89d651ea12	3084	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#5fd5c5426f	3093	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#d64667d841	3096	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9	3098	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.1	3100	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.2	3103	no-claim	-	-	-	-
+tests/closure.py#d23e6647e6	3159	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.3	3169	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.4	3192	no-claim	-	-	-	-
+tests/closure.py#e6356c260f	3197	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.5	3201	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.6	3204	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.7	3212	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.8	3215	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.9	3218	no-claim	-	-	-	-
+tests/closure.py#c3f1b740d9.10	3221	no-claim	-	-	-	-
+tests/closure.py#9dca20901e	3273	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#eadac3919d	3298	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#846620b933	3321	no-claim	-	-	-	-
+tests/closure.py#a9fb2806c1	3328	no-claim	-	-	-	-
+tests/closure.py#a6291fb1bc	3372	no-claim	-	-	-	-
+tests/closure.py#dffe88dc69	3525	claim	python3 -c "closure.orphan_files()"	0 orphans	true	-
+tests/closure.py#b5a34ce048	3643	no-claim	-	-	-	-
+tests/closure.py#997fd47f64	3646	no-claim	-	-	-	-
+tests/closure.py#ec61f813ef	3682	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#bb422a5e72	3720	no-claim	-	-	-	-
+tests/closure.py#58854e2501	3728	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#009350a180	3736	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#5ce7dfe8cf	3747	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#5e714b3cf3	3754	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#154a67b270	3809	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#7c1680cb8b	3855	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#14c189609e	3870	claim	grep -n ^LANE_CAP tests/closure.py	LANE_CAP_CI = 3, LANE_CAP_LOCAL = 4	true	-
+tests/closure.py#5dab1562ba	3914	no-claim	-	-	-	-
+tests/closure.py#283a480925	3935	no-claim	-	-	-	-
+tests/closure.py#2163210753	3962	no-claim	-	-	-	-
+tests/closure.py#3b5641d334	4028	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#5499251909	4041	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#9d23ead6ae	4054	no-claim	-	-	-	-
+tests/closure.py#905d4a5796	4060	no-claim	-	-	-	-
+tests/closure.py#8dd560fd7d	4073	no-claim	-	-	-	-
+tests/closure.py#a9926bfeec	4091	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/closure.py#937e3e8a9d	4103	no-claim	-	-	-	-
+tests/closure.py#2e8d07f992	4121	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#225f07070f	4169	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	resolve (prose glob only)	true	-
+tests/closure.py#d13d63a2b2	4363	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#9452c2ea7d	4415	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	6 named, all resolve	true	-
+tests/closure.py#4e1b5a7587	4438	no-claim	-	-	-	-
+tests/closure.py#551873b3ec	4469	no-claim	-	-	-	-
+tests/closure.py#21981a040b	4478	no-claim	-	-	-	-
+tests/closure.py#c17d2bdb8b	4533	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#b2c6199be5	4556	no-claim	-	-	-	-
+tests/closure.py#ddcc5a7096	4583	no-claim	-	-	-	-
+tests/closure.py#f34af9be9f	4599	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#73261e6735	4615	no-claim	-	-	-	-
+tests/closure.py#15716e752d	4705	no-claim	-	-	-	-
+tests/closure.py#a0ee159e20	4798	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	1 named, all resolve	true	-
+tests/closure.py#ca4830db39	4843	no-claim	-	-	-	-
+tests/closure.py#5447cf2e35	4869	no-claim	-	-	-	-
+tests/closure.py#a529346f73	4920	no-claim	-	-	-	-
+tests/closure.py#a57abd562f	4945	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#9bcc5a9ad8	4972	no-claim	-	-	-	-
+tests/closure.py#2c44012650	5074	no-claim	-	-	-	-
+tests/closure.py#92fe1d393a	5083	no-claim	-	-	-	-
+tests/closure.py#fe2a9cb8ff	5098	no-claim	-	-	-	-
+tests/closure.py#0df7b6e68c	5132	no-claim	-	-	-	-
+tests/closure.py#ccb6e02aec	5295	no-claim	-	-	-	-
+tests/closure.py#82f50597a0	5340	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#f6f1e5c602	5352	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	2 named, all resolve	true	-
+tests/closure.py#e4da0b50ae	5368	no-claim	-	-	-	-
+tests/closure.py#321d62fe85	5380	no-claim	-	-	-	-
+tests/closure.py#f1e2c84c86	5386	no-claim	-	-	-	-
+tests/closure.py#7a2798ad18	5389	no-claim	-	-	-	-
+tests/closure.py#7a6116e364	5392	no-claim	-	-	-	-
+tests/closure.py#61a1e2b36e	5446	claim	git grep -F / git ls-files on named identifiers (c3/c2.py)	3 named, all resolve	true	-
+tests/closure.py#67b8b301f4	5488	no-claim	-	-	-	-

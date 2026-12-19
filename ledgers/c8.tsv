@@ -1,0 +1,649 @@
+tools/audit/seat/moved_paths.py#d3725f51f2	2	claim	python3 tools/audit/seat/moved_paths.py --self-test; sed -n 136,146p	12 checks counted in _self_test; main returns 0 always	true	-
+tools/audit/seat/moved_paths.py#1447f9ba68	47	claim	grep -n 'def landed' tests/layout.py	tests/layout.py:327	true	-
+tools/audit/seat/moved_paths.py#7e01c615dd	59	claim	sed -n '59,99p' tools/audit/seat/moved_paths.py	docstring read against its body: holds	true	-
+tools/audit/seat/moved_paths.py#945d2480b5	50	claim	grep -n 'def landed' tests/layout.py	import resolves	true	-
+tools/audit/seat/moved_paths.py#ca4063951a	78	claim	sed -n '78,81p' tools/audit/seat/moved_paths.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#1c19cc9856	2	claim	sed -n 140,165p mutant_run.py; grep TIMEOUT_SCALE tests/mutation_table.py	FORKCAP 256, poll 0.5, 3x/60s/600s bounds, PR_SET 36/37 match; mutation_table TIMEOUT_SCALE=3	true	-
+tools/audit/seat/mutant_run.py#eb45ced8f7	177	claim	sed -n '177,217p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#9ba5423b2d	190	claim	sed -n '190,230p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#6167ae8c3b	224	claim	sed -n '224,264p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#ce3f598732	234	claim	sed -n '234,274p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#bfc263d5f5	256	claim	sed -n '256,296p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#ca079a4376	268	claim	sed -n '268,308p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#80b35338f2	284	claim	sed -n '284,324p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#d961e12b43	324	claim	sed -n '324,364p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#09fd800d0c	341	claim	sed -n 340,362p mutant_run.py	max(TIMEOUT_FLOOR_S, TIMEOUT_SCALE*max(rec,host_s))	true	-
+tools/audit/seat/mutant_run.py#32ef36f348	365	claim	sed -n '365,405p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#a9600e9863	377	claim	sed -n '377,417p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#f0401e8a1d	439	claim	sed -n '439,479p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#1f790d184c	492	claim	sed -n '492,532p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#b5a819b761	524	claim	sed -n '524,564p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#4e80a7be1b	534	claim	sed -n '534,574p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#f51784d7fd	552	claim	sed -n '552,592p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#8a46cac3cd	585	claim	sed -n '585,625p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#0004c85fb1	602	claim	sed -n '602,642p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#dd6465af5d	630	claim	sed -n '630,670p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#cd43903501	652	claim	sed -n '652,692p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#ebf1f337e4	682	claim	sed -n '682,722p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#a6b7a3fa04	784	claim	sed -n '784,824p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#9a7fc6f480	795	claim	sed -n '795,835p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#ce9066cd7a	815	claim	sed -n '815,855p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#11e7a823a1	862	claim	sed -n '862,902p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#fe86f6ad19	998	claim	sed -n '998,1038p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#153ad35001	1004	claim	sed -n 1002,1008p mutant_run.py	range(50) x sleep 0.1 = 5 s	true	-
+tools/audit/seat/mutant_run.py#b5e646b529	1013	claim	sed -n 1011,1017p mutant_run.py	range(50) x 0.1 s	true	-
+tools/audit/seat/mutant_run.py#431300eabb	1022	claim	sed -n 1020,1028p mutant_run.py	range(50) x 0.1 s	true	-
+tools/audit/seat/mutant_run.py#17fd00bdd3	1033	claim	sed -n '1033,1073p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#e0837b1405	1046	claim	sed -n '1046,1086p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#d95d6036fb	1057	claim	sed -n '1057,1097p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#4c348636ad	1137	claim	sed -n '1137,1177p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#b4f32b4fd0	426	claim	sed -n '426,466p' tools/audit/seat/mutant_run.py	docstring read against its body: holds	true	-
+tools/audit/seat/mutant_run.py#4fadd216c8	144	claim	sed -n '144,148p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#0d76d9e521	147	claim	sed -n '147,150p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#62099e99c8	157	claim	sed -n 157,159p mutant_run.py; grep -n TIMEOUT_SCALE tests/mutation_table.py	3, 60.0, 600.0; mutation_table.py:144 TIMEOUT_SCALE = 3	true	-
+tools/audit/seat/mutant_run.py#f5e75b5a79	161	claim	sed -n '161,164p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#95ce0ee59b	172	claim	sed -n 173p mutant_run.py	PR_SET_CHILD_SUBREAPER, PR_GET = 36, 37 (linux/prctl.h values)	true	-
+tools/audit/seat/mutant_run.py#4e9282ef5e	204	claim	sed -n '204,207p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#e2301504ac	208	claim	sed -n '208,211p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#8e8aa9a7b2	219	claim	sed -n '219,222p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#17bc354e0b	291	claim	sed -n '291,294p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#d23e6647e6	295	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#f00024359e	317	claim	sed -n '317,320p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#211702f083	384	claim	sed -n '384,387p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#f06d65b444	386	claim	sed -n '386,389p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#f36eb564fc	406	claim	sed -n '406,409p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#af7eee69f3	411	claim	sed -n 411p mutant_run.py	os._exit(128 + signum)	true	-
+tools/audit/seat/mutant_run.py#199b1abeb3	443	claim	sed -n '443,446p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#60a43f4759	446	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#44adff4fc9	490	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#ddb370d86e	677	claim	sed -n '677,681p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#643acad826	754	claim	sed -n '754,757p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#6f8af6a10c	759	claim	sed -n '759,762p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#fad29e6ff3	770	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#b4a4cb10fa	772	claim	grep -n 'ci: pin killed mutants' .github/workflows/tests.yml	tests.yml:3219 commit -m 'ci: pin killed mutants'	true	-
+tools/audit/seat/mutant_run.py#532f08db54	878	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#35ae7947a8	934	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#f52bf9ec07	1071	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#61430e9bc9	1076	claim	sed -n '1076,1079p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#7e9ba13c61	1091	claim	sed -n '1091,1094p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#cce612b926	1093	claim	sed -n '1093,1096p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#bc379bb202	1109	claim	sed -n '1109,1112p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#70aeb29a51	1138	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#d23e6647e6.1	1161	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#d23e6647e6.2	1317	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#a12e92f99c	1374	claim	sed -n '1374,1377p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#b2c6f31894	1380	claim	sed -n '1380,1384p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#33fcd8607b	1390	claim	sed -n '1390,1393p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#d23e6647e6.3	1394	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#22f836807a	1397	claim	sed -n '1397,1400p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#f408bb20ba	1410	claim	sed -n '1410,1413p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#c2da5d9c73	1420	claim	sed -n '1420,1423p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#f53266d6af	1425	claim	sed -n '1425,1428p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#73b2b7a3c6	1452	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#4bd5e4be5e	1489	claim	sed -n '1489,1492p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#cdc03218f7	1514	claim	sed -n '1514,1517p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#6abd33f4e2	1533	claim	sed -n '1533,1536p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#4f72fa1fff	1545	claim	sed -n '1545,1549p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/mutant_run.py#e3a7818c76	1576	no-claim	-	-	-	-
+tools/audit/seat/mutant_run.py#de177428c5	1596	claim	sed -n '1596,1599p' tools/audit/seat/mutant_run.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/offline_spy.py#e151ba5561	2	claim	sed -n '2,42p' tools/audit/seat/offline_spy.py	docstring read against its body: holds	true	-
+tools/audit/seat/offline_spy.py#572816e0a1	94	claim	sed -n '94,134p' tools/audit/seat/offline_spy.py	docstring read against its body: holds	true	-
+tools/audit/seat/offline_spy.py#125b272b98	156	claim	sed -n '156,196p' tools/audit/seat/offline_spy.py	docstring read against its body: holds	true	-
+tools/audit/seat/offline_spy.py#754e20e997	45	claim	sed -n 45p offline_spy.py	TIMEOUT_S = 600; the measurement it cites is not in the tree	unverifiable	-
+tools/audit/seat/offline_spy.py#8ea5813f0f	61	claim	sed -n '61,69p' tools/audit/seat/offline_spy.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/offline_spy.py#6865d2c372	138	claim	sed -n '138,142p' tools/audit/seat/offline_spy.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/offline_spy.py#21fee253cd	150	claim	sed -n '150,153p' tools/audit/seat/offline_spy.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/offline_spy.py#5241a6d948	157	claim	sed -n '157,161p' tools/audit/seat/offline_spy.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/offline_spy.py#534f6f4feb	233	claim	sed -n '233,237p' tools/audit/seat/offline_spy.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#60398835ea	2	claim	python3 -I c1_open_driver_skips.py <root>	run_pass logs SKIP ... batched; docstring SKIPPED list lacks it (undocumented_skip_reasons=1)	false	SKIPPED also includes `batched` (a triage-/roster- topic, held for the stamp sweep)
+tools/audit/seat/open_driver.py#69d1cea28b	110	claim	sed -n '110,150p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#31420bc331	129	claim	sed -n 124,139p open_driver.py	0 hotfix,1 outside|critical,2 triage-/roster-,3 rest	true	-
+tools/audit/seat/open_driver.py#4ce7755885	149	claim	sed -n '149,189p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#9f65f12d1c	165	claim	sed -n '165,205p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#5e1efb30f8	174	claim	sed -n '174,214p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#c843913a82	183	claim	sed -n '183,223p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#dd44543c27	193	claim	sed -n '193,233p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#6d51b08f50	269	claim	sed -n '269,309p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#bc10c28337	382	claim	sed -n 381,397p open_driver.py	return 1 on no entry / bad read-back, 0 otherwise	true	-
+tools/audit/seat/open_driver.py#05c81cb159	233	claim	sed -n '233,273p' tools/audit/seat/open_driver.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver.py#6f97d9eb8a	91	no-claim	-	-	-	-
+tools/audit/seat/open_driver.py#2a6ece91e4	95	claim	grep -n BOARD_RE open_driver.py	regex admits optional '-> OWED: ' prefix	true	-
+tools/audit/seat/open_driver.py#506cbcfef4	100	claim	sed -n '100,104p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#3217e62e0f	121	claim	sed -n '121,124p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#ad33d1a2fe	143	claim	sed -n '143,147p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#543ef66bf6	224	claim	sed -n '224,229p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#8ebff868d9	282	claim	sed -n '282,285p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#40c15307a8	297	claim	sed -n '297,300p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#64a02eb198	330	claim	sed -n '330,333p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver.py#d0046b239b	333	claim	sed -n 333,334p open_driver.py	SKIP_TOPIC_PREFIXES -> skip('batched')	true	-
+tools/audit/seat/open_driver.py#817bf4ac62	352	claim	sed -n '352,355p' tools/audit/seat/open_driver.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#edcf02ff00	1	claim	sed -n '1,41p' tools/audit/seat/open_driver_selftest.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver_selftest.py#85de3cf6ec	31	claim	sed -n '31,71p' tools/audit/seat/open_driver_selftest.py	docstring read against its body: holds	true	-
+tools/audit/seat/open_driver_selftest.py#9f842d1935	15	no-claim	-	-	-	-
+tools/audit/seat/open_driver_selftest.py#869b6397a5	42	claim	sed -n '42,45p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#f2b4c1767d	111	claim	sed -n '111,116p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#46452b7e00	119	claim	sed -n '119,124p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#e30fe04728	171	claim	sed -n '171,178p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#e43a3a2eed	184	claim	sed -n '184,189p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#6bf934b8f1	220	claim	sed -n '220,225p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#f7b572732c	254	claim	sed -n '254,258p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#37c995573c	269	claim	sed -n '269,272p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#a93d437301	301	claim	sed -n '301,304p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#a0bf85d2a1	323	claim	sed -n '323,327p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#3cda2a5c75	351	claim	sed -n '351,354p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#f844fca1e0	365	claim	sed -n '365,368p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#34d5424546	375	claim	sed -n '375,378p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#b5d980c187	381	claim	sed -n '381,386p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#74a33746c1	399	claim	sed -n '399,402p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#e1ec6805b0	411	claim	sed -n '411,414p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#9dd936aa38	446	claim	sed -n '446,449p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#f3baa590d6	465	claim	sed -n '465,468p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#1b0e7d6048	484	claim	sed -n '484,487p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#50939188bb	491	no-claim	-	-	-	-
+tools/audit/seat/open_driver_selftest.py#040f28a59e	498	claim	sed -n '498,501p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#a1239d78ea	522	claim	sed -n '522,525p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#ee6516215b	547	claim	sed -n '547,550p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#cb7d5fdcf7	558	claim	sed -n '558,561p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_driver_selftest.py#ab2833615f	589	claim	sed -n '589,592p' tools/audit/seat/open_driver_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#65d3dc658b	2	claim	grep -c openpr.sh; git ls-files '*openpr.sh'; sed -n 38p open_pr.sh	no file openpr.sh; usage at :38 is open_pr.sh	false	the script is open_pr.sh (usage line 38); rest of the header holds
+tools/audit/seat/open_pr.sh#8e03a5dc82	30	claim	sed -n '30,33p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#15d14847db	31	claim	sed -n '31,34p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#3cf242c0d9	32	claim	sed -n 36,37p open_pr.sh	--over-cap parsed, printed advisory, otherwise unused	true	-
+tools/audit/seat/open_pr.sh#e6a6229f95	37	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#8a31a7e292	44	claim	sed -n '44,50p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#6bb2867c82	48	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#f56e4927d1	50	claim	sed -n '50,53p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#ccf36a0d0b	52	claim	sed -n '52,56p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#cfab4b5be6	54	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#e9b14a5cff	55	claim	sed -n '55,58p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#6cf2980d06	56	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#c9dd1b2a7a	58	claim	sed -n '58,63p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#275add828a	63	claim	sed -n '63,72p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#96133644b7	74	claim	sed -n '74,77p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#c01305ceaa	77	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#cfa402a178	79	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#00bd79cf59	86	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#3a3cb282ae	87	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#9fdbba9e30	99	claim	sed -n '99,104p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#ce0e7383b6	103	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#e5a8286faf	106	claim	sed -n '106,109p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#a8ea5a208b	117	claim	sed -n '117,120p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#ca056a43a0	123	claim	sed -n '123,126p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#0a5e9ae8e5	126	claim	sed -n '126,129p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#7c881c5b64	127	claim	sed -n '127,130p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#8c50963d4c	143	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#6bc20a80dd	144	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#dce90e2e58	148	claim	sed -n '148,152p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#4e98896ad5	151	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#f72acf227a	153	claim	sed -n '153,156p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#a6ee6fcfea	157	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#47bea9b84f	160	claim	sed -n '160,164p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#3d673b86ae	164	claim	sed -n '164,168p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#e38ffe6e26	166	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#bdb9b2d703	167	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#1034a0a6a1	173	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#4deb5c7ae1	183	no-claim	-	-	-	-
+tools/audit/seat/open_pr.sh#a83f22cc85	187	claim	sed -n '187,190p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#8029f6049b	195	claim	sed -n '195,200p' tools/audit/seat/open_pr.sh	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/open_pr.sh#2ffc08a285	198	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#727b6ef885	2	claim	python3 -I c1_orchestrator_tick.py <root> (checks a, d)	usage --only lists TRAIN,PRS,WORKERS,PLAN,MAIN but run() also takes ETA,STATE,REPLAN,CARRY; WORKERS cites a --grace-hours window but main() never passes --grace-hours to Tick (stays 0.5)	false	usage: --only TRAIN,PRS,ETA,WORKERS,PLAN,MAIN,STATE,REPLAN[,CARRY]; the STALLED? grace is Tick's fixed 0.5 h: --grace-hours is parsed and ignored
+tools/audit/seat/orchestrator_tick.py#d4d25859d2	236	claim	sed -n '236,276p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#024a266cba	249	claim	sed -n '249,289p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#34f5627307	275	claim	sed -n '275,315p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c6d49318fe	281	claim	sed -n '281,321p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#138051109d	2883	claim	sed -n '2883,2923p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6a29453947	2903	claim	sed -n '2903,2943p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#44adee6e96	331	claim	sed -n '331,371p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#3a4637914d	356	claim	sed -n '356,396p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#348162edc5	369	claim	sed -n '369,409p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5d9e4c295d	381	claim	sed -n '381,421p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1301f0fc11	401	claim	sed -n '401,441p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e1506519c7	424	claim	sed -n '424,464p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a020d21896	434	claim	sed -n '434,474p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4749eb2899	443	claim	sed -n '443,483p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#24ae476fe9	460	claim	sed -n '460,500p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#3d1552d9b5	471	claim	sed -n '471,511p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9e715fd275	497	claim	sed -n '497,537p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#3d687126e8	521	claim	sed -n '521,561p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#86263e63d5	641	claim	sed -n 652,676p orchestrator_tick.py; grep -n COORDINATOR_CAP tools/audit/seat/pr_cap.py	WIP n/cap, HPO_WIP_CAP default 6, COORDINATOR_CAP = 2	true	-
+tools/audit/seat/orchestrator_tick.py#1ab1a381f0	680	claim	sed -n '680,720p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b0223c1620	691	claim	sed -n '691,731p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5b40def536	713	claim	sed -n '713,753p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ffb63ef424	782	claim	sed -n '782,822p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2429bc9aed	798	claim	sed -n '798,838p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#92ad101253	815	claim	sed -n '815,855p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#778d1fb6d8	825	claim	sed -n '825,865p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4d9f9ad4c2	829	claim	sed -n '829,869p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9c793e67af	840	claim	sed -n '840,880p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e2d549659b	845	claim	sed -n '845,885p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#45e2dfb3bf	854	claim	sed -n '854,894p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#42a8b97d20	913	claim	sed -n '913,953p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9797310857	929	claim	sed -n '929,969p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#54c473cd7b	956	claim	sed -n '956,996p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d5190f8b13	976	claim	sed -n '976,1016p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6969fb82ac	996	claim	sed -n '996,1036p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8705fb2437	1059	claim	sed -n '1059,1099p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2ee5e692a4	1066	claim	sed -n '1066,1106p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#162ec8c5a5	1087	claim	sed -n '1087,1127p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#cb43947c5c	1098	claim	sed -n '1098,1138p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#cd14189b01	1104	claim	sed -n '1104,1144p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9cfb44cc0c	1117	claim	sed -n '1117,1157p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9c018eb1a7	1130	claim	sed -n '1130,1170p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f0cd31b8dd	1145	claim	sed -n '1145,1185p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#525bdb2384	1222	claim	sed -n '1222,1262p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#50d5984cf8	1234	claim	sed -n '1234,1274p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#34c6bd726e	1241	claim	sed -n '1241,1281p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#140e29c0bf	1258	claim	sed -n '1258,1298p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#dd411a6814	1379	claim	grep -n BODY_GRACE orchestrator_tick.py	timedelta(hours=1)	true	-
+tools/audit/seat/orchestrator_tick.py#6800aec88c	1429	claim	sed -n '1429,1469p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f1a532d36a	1495	claim	sed -n 1494,1506p orchestrator_tick.py	last match wins; '/'-ending prefix else fnmatch	true	-
+tools/audit/seat/orchestrator_tick.py#07b8673cbc	1509	claim	sed -n '1509,1549p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f8c6cb65a0	1593	claim	sed -n '1593,1633p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9d634c83e7	1676	claim	sed -n '1676,1716p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#719e59b972	1691	claim	sed -n '1691,1731p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#cedfecb37e	1709	claim	sed -n '1709,1749p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#52700eaac1	1719	claim	sed -n '1719,1759p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f5660c7c15	1756	claim	sed -n '1756,1796p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ee09989243	1771	claim	sed -n '1771,1811p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ed0300baa2	1801	claim	sed -n '1801,1841p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#eb052721cb	1823	claim	sed -n '1823,1863p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#db4bfb0c24	1867	claim	sed -n '1867,1907p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f74cd9cf75	1974	claim	sed -n '1974,2014p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#bbd5a9f8f9	1995	claim	sed -n '1995,2035p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#98e3b8119e	2031	claim	sed -n '2031,2071p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5be7780877	2052	claim	sed -n '2052,2092p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f20a136721	2067	claim	sed -n '2067,2107p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6606302ea4	2120	claim	sed -n '2120,2160p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#7d9c6a2014	2143	claim	sed -n '2143,2183p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#411064a264	2204	claim	sed -n '2204,2244p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#000907d034	2225	claim	sed -n '2225,2265p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ab18c59c05	2253	claim	sed -n '2253,2293p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2b6cce2219	2300	claim	sed -n '2300,2340p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#61b4dbd2a5	2305	claim	sed -n '2305,2345p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f3c17cb263	2326	claim	grep -n 'CAP_MERGES =' orchestrator_tick.py	CAP_MERGES = 10	true	-
+tools/audit/seat/orchestrator_tick.py#756e3dfee0	2360	claim	sed -n 2360,2372p orchestrator_tick.py	merged[-CAP_CLOSES:], CAP_CLOSES = 10, --since=24 hours ago	true	-
+tools/audit/seat/orchestrator_tick.py#c1e4cfa2b0	2420	claim	sed -n '2420,2460p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ff71ead272	2565	claim	grep -n 'CAP_ISSUES =' orchestrator_tick.py	CAP_ISSUES = 15	true	-
+tools/audit/seat/orchestrator_tick.py#1d97026087	2606	claim	sed -n '2606,2646p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8af172c641	2659	claim	sed -n '2659,2699p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d327e77054	2671	claim	sed -n '2671,2711p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#fb5b093468	2714	claim	sed -n '2714,2754p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#053e349969	2762	claim	sed -n '2762,2802p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4a7b14ea0f	2916	claim	sed -n '2916,2956p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#49095b814c	2933	claim	sed -n '2933,2973p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f9512caf29	3012	claim	sed -n '3012,3052p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c54ce93cf8	3038	claim	sed -n '3038,3078p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c8ddf4bfea	4545	claim	sed -n '4545,4585p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#94d876d671	6045	claim	sed -n '6045,6085p' tools/audit/seat/orchestrator_tick.py	docstring read against its body: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e2edd18561	127	claim	sed -n '127,130p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a6a58d6ded	130	claim	sed -n '130,137p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#68f284872c	139	claim	sed -n '139,143p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9ea296307b	146	claim	sed -n '146,152p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ffb498308d	154	claim	sed -n '154,158p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1a376787c2	157	claim	sed -n 159p orchestrator_tick.py	UNRECORDED_SCAN = 4 * CAP_MERGES	true	-
+tools/audit/seat/orchestrator_tick.py#9770e982fc	162	claim	sed -n '162,165p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d4be1e4b86	164	claim	sed -n '164,167p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c01881e596	166	claim	sed -n '166,170p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ee553a1d31	169	claim	sed -n '169,172p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#fd91ec9c86	171	claim	sed -n '171,174p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6fafa5d68f	173	claim	sed -n '173,176p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2b43f617bc	176	claim	sed -n '176,179p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c9a35f0aef	179	claim	sed -n '179,182p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c935c87f1f	181	claim	sed -n '181,185p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#84dd34581c	184	claim	sed -n '184,190p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#adf62dc30e	189	claim	sed -n '189,192p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6033fee551	192	claim	sed -n '192,195p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f9f2b89667	194	claim	sed -n '194,198p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#cda8ad0fa1	202	claim	sed -n '202,209p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5cad1511ed	208	claim	grep -c 'Refuse a self-test read set the committed table misses' .github/workflows/governance.yml	1; instrument-self-tests job at :281	true	-
+tools/audit/seat/orchestrator_tick.py#aabc0286ef	218	claim	sed -n 221p orchestrator_tick.py	HEARTBEAT_SECONDS = 480; 2x = 960 s = minute 16	true	-
+tools/audit/seat/orchestrator_tick.py#6127aa5fc5	228	claim	sed -n '228,232p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b7b22ea053	260	claim	sed -n '260,264p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#180dfaf534	263	claim	sed -n '263,266p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#990922f771	265	claim	sed -n '265,269p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9459b9dc83	268	claim	sed -n '268,271p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1491575473	270	claim	sed -n '270,273p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4e911d3077	276	claim	sed -n '276,279p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#74d707be7c	310	claim	sed -n '310,313p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d2fbfa0b84	313	claim	sed -n '313,316p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1a701b5824	322	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#470f4fd84f	390	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#6cdc72412e	399	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#a08f63a35c	405	claim	sed -n '405,408p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#65764f909e	518	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#b69722cc05	559	claim	sed -n '559,563p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8acae1b32a	601	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#c393833d88	723	claim	sed -n '723,726p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2d4c0ebe62	729	claim	sed -n '729,733p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#07c9d829ff	735	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#4cf3195556	739	claim	sed -n '739,742p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#21667b29ed	780	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#6451e9fcad	899	claim	sed -n '899,903p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f3bb8d3167	983	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#089f523ed0	989	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#45e2791b30	1003	claim	sed -n '1003,1007p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b1965342ae	1018	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#c7ea0a1083	1091	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#ccb8da4d00	1178	claim	sed -n '1178,1181p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6b4ff03b8f	1185	claim	sed -n '1185,1188p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c8a92f1883	1229	claim	sed -n '1229,1232p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#02924c4713	1271	claim	sed -n '1271,1274p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#095ba162a2	1280	claim	sed -n '1280,1283p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b3a93a2e87	1306	claim	sed -n '1306,1309p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a0367d3385	1313	claim	sed -n '1313,1317p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ce6c086ce3	1317	claim	sed -n '1317,1321p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a11f2d90ec	1325	claim	sed -n '1325,1329p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d954fe8ed3	1345	claim	sed -n '1345,1348p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f20555fbad	1530	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#051191e06d	1610	claim	sed -n '1610,1619p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e0e15b26cb	1641	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#54763ccb5a	1655	claim	sed -n '1655,1659p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#865b3d9b9e	1667	claim	sed -n '1667,1670p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#71741b05b4	1711	claim	sed -n '1711,1714p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1bb4932c65	1735	claim	sed -n '1735,1738p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ceacf3e713	1791	claim	sed -n '1791,1794p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c6432bc6f8	1794	claim	sed -n '1794,1797p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#779b9fc658	1895	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#1a98a5a37d	1897	claim	sed -n '1897,1900p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a1fc8b4d56	1910	claim	sed -n '1910,1914p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a3a39f10ed	2043	claim	sed -n '2043,2046p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#66bdf6aafb	2091	claim	sed -n '2091,2095p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4c5329df4a	2251	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#1947be91a9	2341	claim	sed -n '2341,2345p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4d940849f9	2367	claim	sed -n '2367,2370p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2ff2d0f848	2375	claim	sed -n '2375,2378p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#79c614496f	2379	claim	sed -n '2379,2383p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#bcea89c68b	2384	claim	sed -n '2384,2387p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#637e703e08	2408	claim	python3 -I c1_orchestrator_tick.py <root> (check b)	BRIEF_PATH matches 'tests/foo' (no extension, no trailing slash)	false	a token is a known top level, a slash and path characters; no extension or trailing slash is required
+tools/audit/seat/orchestrator_tick.py#20a4584d08	2413	claim	python3 -I c1_orchestrator_tick.py <root> (check c); grep -n STOP_LINE	no docstring reuses BRIEF_PATH/STOP_LINE; the #: line documents STOP_LINE, a TRAIN STOPPED regex	false	STOP_LINE: a train log's `TRAIN STOPPED <step>: #<pr>` line (replan's repeated-stop trigger)
+tools/audit/seat/orchestrator_tick.py#9aad547279	2415	claim	grep -n STALL_AFTER orchestrator_tick.py	timedelta(minutes=20)	true	-
+tools/audit/seat/orchestrator_tick.py#076706dc72	2453	claim	sed -n '2453,2456p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#63b8f3604e	2475	claim	sed -n '2475,2478p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#81d159bbcf	2482	claim	sed -n '2482,2485p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4f56b1db20	2495	claim	sed -n '2495,2498p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b447342ff7	2508	claim	sed -n '2508,2513p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#50aefe9866	2536	claim	sed -n '2536,2539p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d7f73daed1	2560	claim	sed -n '2560,2563p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6c638c13ba	2632	claim	sed -n '2632,2636p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4467c16401	2647	claim	sed -n '2647,2651p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#662dcae06a	2669	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#281eed3795	2760	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#868dac4269	2831	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#67d1e72f23	2833	claim	sed -n '2833,2836p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#79ef8711a6	2841	claim	sed -n '2841,2844p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#537fe927aa	2843	claim	sed -n '2843,2846p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#48bfe619a5	2851	claim	sed -n '2851,2855p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5baf5879d5	2901	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#1cd23de7a9	2946	claim	sed -n '2946,2949p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#507cfe002e	3018	claim	sed -n '3018,3021p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#bfec659312	3024	claim	sed -n '3024,3027p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#0e090de205	3068	claim	sed -n '3068,3072p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8634d4483b	3072	claim	sed -n '3072,3075p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#180364def2	3090	claim	sed -n '3090,3093p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ffae43b04c	3094	claim	sed -n '3094,3097p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c4e61d83b4	3111	claim	sed -n '3111,3115p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#429a5a6039	3119	claim	sed -n '3119,3124p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d3dd506fa3	3124	claim	sed -n '3124,3128p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f3279a5154	3145	claim	sed -n '3145,3148p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5e303f2d67	3159	claim	sed -n '3159,3162p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e19403844f	3176	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#1373df00d4	3192	claim	sed -n '3192,3197p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c468fc35dd	3274	claim	sed -n '3274,3277p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#df321068b9	3310	claim	sed -n '3310,3313p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b6091723fe	3325	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#0a0cec6458	3366	claim	sed -n '3366,3372p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#84daaddf4e	3439	claim	sed -n '3439,3442p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#fa5b5c69d9	3451	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#2397ca584d	3474	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#66be93ebea	3492	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#83220df026	3533	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#0385c3383e	3557	claim	sed -n '3557,3563p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2d9ff643e2	3596	claim	sed -n '3596,3601p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#364ead4801	3625	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#5d65ee92c2	3647	claim	sed -n '3647,3656p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9b9ebed1ec	3684	claim	sed -n '3684,3690p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e210c3aff4	3714	claim	sed -n '3714,3722p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d48f7f02df	3753	claim	sed -n '3753,3757p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e0b95ccb35	3773	claim	sed -n '3773,3777p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#dc80709b03	3784	claim	sed -n '3784,3788p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#3f47dc1356	3792	claim	sed -n '3792,3795p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2cb8cba597	3798	claim	sed -n '3798,3801p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#35cd9e37ce	3820	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#e978a17b2e	3839	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#12fbb2ded4	3849	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#8003323fe7	3877	claim	sed -n '3877,3883p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#72f478b0f6	3909	claim	sed -n '3909,3912p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#22d8656a2a	3927	claim	sed -n '3927,3930p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2f6ed258ba	3949	claim	sed -n '3949,3952p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#cdf2903461	3974	claim	sed -n '3974,3977p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6d32da0500	3987	claim	sed -n '3987,3990p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e1cb999552	4011	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#55e615243f	4028	claim	sed -n '4028,4031p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8259461b22	4057	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#3557f4dd4d	4067	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#da4f1dd819	4087	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#c2184dcdc0	4103	claim	sed -n '4103,4109p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#cd204015f3	4134	claim	sed -n '4134,4137p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#bfb8899986	4163	claim	sed -n '4163,4166p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b66f557a5b	4187	claim	sed -n '4187,4190p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#537f55a431	4248	claim	sed -n '4248,4251p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e64cae5e55	4254	claim	sed -n '4254,4257p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#87f065a938	4298	claim	sed -n '4298,4304p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#62ae5d7e3b	4311	claim	sed -n '4311,4314p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f3721763c6	4328	claim	sed -n '4328,4333p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1a13e56496	4345	claim	sed -n '4345,4349p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#326e3e8e49	4357	claim	sed -n '4357,4364p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6ada9dbf53	4376	claim	sed -n '4376,4382p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4147347134	4393	claim	sed -n '4393,4397p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d409fb2790	4417	claim	sed -n '4417,4426p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6cdfd5bca0	4456	claim	sed -n '4456,4460p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#3d8ebccb46	4473	claim	sed -n '4473,4478p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8dd3ee7371	4485	claim	sed -n '4485,4489p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8cfe9a6461	4490	claim	sed -n '4490,4493p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#7b5e8c155e	4500	claim	sed -n '4500,4505p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#0867ef9eee	4508	claim	sed -n '4508,4511p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9e65c53daf	4528	claim	sed -n '4528,4532p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#49b77e0b0e	4539	claim	sed -n '4539,4542p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#159fac6223	4583	claim	sed -n '4583,4586p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#39597f0b27	4593	claim	sed -n '4593,4596p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e5232eb48e	4600	claim	sed -n '4600,4603p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8311d606dc	4607	claim	sed -n '4607,4610p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2df532cc77	4617	claim	sed -n '4617,4620p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a4a79e398c	4626	claim	sed -n '4626,4629p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#2500b749a8	4631	claim	sed -n '4631,4634p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c113c12b00	4634	claim	sed -n '4634,4637p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c8ee504470	4643	claim	sed -n '4643,4646p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1d7569dbff	4646	claim	sed -n '4646,4649p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#7d094aebea	4653	claim	sed -n '4653,4656p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a445be717d	4677	claim	sed -n '4677,4680p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6354235344	4687	claim	sed -n '4687,4690p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#908bf024c7	4697	claim	sed -n '4697,4700p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#92c9859dd0	4797	claim	sed -n '4797,4800p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#dd3ae3d596	4818	claim	sed -n '4818,4822p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#146c2ed806	4836	claim	sed -n '4836,4842p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#43472ef16e	4870	claim	sed -n '4870,4873p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#142d95ba12	4878	claim	sed -n '4878,4881p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#bf915e1f31	4892	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#1766a25a77	4917	claim	sed -n '4917,4920p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1c48f13cb6	4927	claim	sed -n '4927,4931p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#451386c1d3	4936	claim	sed -n '4936,4939p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#de68f5ce33	4969	claim	sed -n '4969,4972p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4e4029d800	4982	claim	sed -n '4982,4986p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#d899c51b5b	5022	claim	sed -n '5022,5025p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#6faf07641e	5095	no-claim	-	-	-	-
+tools/audit/seat/orchestrator_tick.py#41e907eca2	5115	claim	sed -n '5115,5120p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5a4abceedf	5137	claim	sed -n '5137,5141p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#12438dd282	5151	claim	sed -n '5151,5154p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#3dcf4c60ca	5164	claim	sed -n '5164,5167p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#235210d869	5188	claim	sed -n '5188,5191p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a4b6407b57	5193	claim	sed -n '5193,5196p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#49a0c73c5b	5199	claim	sed -n '5199,5202p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#733c19f217	5225	claim	sed -n '5225,5228p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a12a367dd8	5268	claim	sed -n '5268,5271p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8217d3e2cc	5275	claim	sed -n '5275,5278p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#49415af5c5	5316	claim	sed -n '5316,5320p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a5b7b7cab5	5324	claim	sed -n '5324,5327p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#f4845ed18b	5329	claim	sed -n '5329,5332p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#5dd4698dfc	5339	claim	sed -n '5339,5342p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9754e65565	5404	claim	sed -n '5404,5408p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ec1c8ead95	5427	claim	sed -n '5427,5430p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#b417b581a1	5459	claim	sed -n '5459,5462p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#97e482efdc	5508	claim	sed -n '5508,5511p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#4d1a55f519	5573	claim	sed -n '5573,5576p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#381a5a2c48	5583	claim	sed -n '5583,5587p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#7c275439a6	5594	claim	sed -n '5594,5597p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9d9f827243	5602	claim	sed -n '5602,5605p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#92925e9c4c	5632	claim	sed -n '5632,5637p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ef2289e3a2	5665	claim	sed -n '5665,5668p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#88813b9cd1	5682	claim	sed -n '5682,5685p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#1a4276e074	5717	claim	sed -n '5717,5720p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#80725abb42	5743	claim	sed -n '5743,5746p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#c346d9be50	5752	claim	sed -n '5752,5755p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#ac659f791f	5775	claim	sed -n '5775,5778p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#a6d7ab98f6	5825	claim	sed -n '5825,5829p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#e2f91c0322	5838	claim	sed -n '5838,5841p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#56a1dc3b0b	5869	claim	sed -n '5869,5872p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#19e5131035	5900	claim	sed -n '5900,5907p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#900a4de249	5930	claim	sed -n '5930,5933p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#205bc4f9d4	5960	claim	sed -n '5960,5963p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#9beb9c8e64	5987	claim	sed -n '5987,5991p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/orchestrator_tick.py#8c11fac1d0	6108	claim	sed -n '6108,6111p' tools/audit/seat/orchestrator_tick.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake.py#45aed9a297	2	claim	sed -n '2,42p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#6f008f7083	147	claim	sed -n '147,187p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#75e2ff55c0	175	claim	sed -n '175,215p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#77af92a071	208	claim	sed -n '208,248p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#2ee762a971	237	claim	sed -n '237,277p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#afb9749acc	246	claim	sed -n '246,286p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#36018133a5	264	claim	sed -n '264,304p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#252910171a	299	claim	sed -n '299,339p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#ce10d57b3c	132	claim	sed -n '132,172p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#91ac50588b	158	claim	sed -n '158,198p' tools/audit/seat/outside_intake.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake.py#6f97d9eb8a	69	no-claim	-	-	-	-
+tools/audit/seat/outside_intake.py#9c815275be	72	claim	sed -n '72,76p' tools/audit/seat/outside_intake.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake.py#4627e434e3	106	claim	sed -n '106,109p' tools/audit/seat/outside_intake.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake.py#27486deaad	327	claim	sed -n '327,330p' tools/audit/seat/outside_intake.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#a2d0ab4832	1	claim	grep -n outside_intake .github/workflows/governance.yml	governance.yml:521 runs --self-test	true	-
+tools/audit/seat/outside_intake_selftest.py#5557fa6ca9	57	claim	sed -n '57,97p' tools/audit/seat/outside_intake_selftest.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#72065d29d8	99	claim	sed -n '99,139p' tools/audit/seat/outside_intake_selftest.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#3bec3036de	151	claim	sed -n '151,191p' tools/audit/seat/outside_intake_selftest.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#48d272019d	163	claim	sed -n '163,203p' tools/audit/seat/outside_intake_selftest.py	docstring read against its body: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#4ead442dd7	89	claim	sed -n '89,92p' tools/audit/seat/outside_intake_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#2f313c71c0	203	claim	sed -n '203,206p' tools/audit/seat/outside_intake_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#bf1f45998f	288	claim	sed -n '288,292p' tools/audit/seat/outside_intake_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#5bfe8a5bd4	304	claim	sed -n '304,307p' tools/audit/seat/outside_intake_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#4db59c35b5	375	claim	sed -n '375,378p' tools/audit/seat/outside_intake_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/outside_intake_selftest.py#2cc7ac28d8	380	claim	sed -n '380,383p' tools/audit/seat/outside_intake_selftest.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#f8b26aa89b	2	claim	grep -n STALL_MINUTES tools/audit/seat/ledger.py; sed -n 71,72p owed_unactioned.py	STALL_MINUTES = 90; ID_FLOOR 7; TTL 1.0/12.0	true	-
+tools/audit/seat/owed_unactioned.py#63e5deedee	93	claim	sed -n '93,133p' tools/audit/seat/owed_unactioned.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_unactioned.py#404144b74d	144	claim	sed -n '144,184p' tools/audit/seat/owed_unactioned.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_unactioned.py#71fe6729c0	178	claim	sed -n '178,218p' tools/audit/seat/owed_unactioned.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_unactioned.py#e8e4f59a49	215	claim	sed -n '215,255p' tools/audit/seat/owed_unactioned.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_unactioned.py#0742de0bc7	71	claim	sed -n '71,75p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#f02e1483b1	77	claim	sed -n '77,80p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#91f9dcfc58	99	claim	sed -n '99,102p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#2bde4d26df	103	claim	sed -n '103,106p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#922b5baff3	106	claim	sed -n '106,109p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#7689ecdd2f	115	claim	sed -n '115,118p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#ea426fdbfb	118	claim	sed -n '118,121p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#6eeb7656da	121	claim	sed -n '121,124p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#26367995fe	127	claim	sed -n '127,130p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#21d5d52b06	131	claim	sed -n '131,134p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#fb5624e9cc	134	claim	sed -n '134,137p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#eede6b36f4	307	no-claim	-	-	-	-
+tools/audit/seat/owed_unactioned.py#0e401712d0	341	claim	sed -n '341,344p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#ee11888c7f	350	claim	sed -n '350,353p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#fdef81d68e	363	claim	sed -n '363,366p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#ac02e12fd5	387	claim	sed -n '387,390p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#a24ec5067f	395	claim	sed -n '395,398p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#cddcfafbb2	407	claim	sed -n '407,410p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#433e8f815e	439	claim	sed -n '439,442p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#2b4b88ea99	469	claim	sed -n '469,472p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#e71582c6fe	476	claim	sed -n '476,479p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#11e38a5441	510	claim	sed -n '510,513p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_unactioned.py#83178abd03	573	claim	sed -n '573,576p' tools/audit/seat/owed_unactioned.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#445db43828	2	claim	sed -n 58,70p,386-395p owed_watch.py	GRACE_MIN values; return 2 on Unreadable, 0 otherwise	true	-
+tools/audit/seat/owed_watch.py#b2eaa33353	85	claim	sed -n '85,125p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#d40165e775	95	claim	sed -n '95,135p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#f0bbff7e5b	104	claim	sed -n '104,144p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#266a37a452	112	claim	sed -n '112,152p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#6360f5719c	136	claim	sed -n '136,176p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#c105f2bc4b	149	claim	sed -n '149,189p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#a897d0b052	183	claim	sed -n '183,223p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#50d6b48f49	196	claim	sed -n '196,236p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#317d208324	205	claim	sed -n '205,245p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#8967811e97	237	claim	sed -n '237,277p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#954795b517	309	claim	sed -n '309,349p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#87135fe74e	403	claim	sed -n '403,443p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#90aa2602a3	454	claim	sed -n '454,494p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#d7d89aeedc	592	claim	sed -n '592,632p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#f5ce46af2c	512	claim	sed -n '512,552p' tools/audit/seat/owed_watch.py	docstring read against its body: holds	true	-
+tools/audit/seat/owed_watch.py#6f97d9eb8a	53	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#70f73dc38b	56	claim	sed -n '56,60p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#a383b87d23	59	claim	sed -n '59,64p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#7a8a89507c	63	claim	sed -n '63,68p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#95873c49ae	69	claim	sed -n '69,72p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#6b25f65380	72	claim	sed -n '72,75p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#7219fafa0c	82	claim	sed -n '82,85p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#8976f7cb8c	122	claim	sed -n '122,125p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#c75d01f567	124	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#8d2559711e	127	claim	sed -n '127,131p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#16a4e2241e	169	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#9461aff45b	176	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#57fd348592	193	claim	sed -n '193,196p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#0794316640	245	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#e6c19b7b9b	261	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#f9e8ef87d7	266	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#abb5d9bcd6	272	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#1477ce9e29	275	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#67814d7783	278	claim	sed -n '278,282p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#eb42410081	285	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#daa70e23fe	288	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#efc202326e	293	claim	sed -n '293,296p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#3ce643c2f0	398	no-claim	-	-	-	-
+tools/audit/seat/owed_watch.py#611a170933	416	claim	sed -n '416,419p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#47cbbff0a9	461	claim	sed -n '461,464p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#afac5991c5	480	claim	sed -n '480,483p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#6d3c6f7512	488	claim	sed -n '488,491p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#e4ea421cfc	553	claim	sed -n '553,556p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#def3a4109b	709	claim	sed -n '709,712p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#6ae797bf67	774	claim	sed -n '774,777p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owed_watch.py#4b9dbb63cc	790	claim	sed -n '790,793p' tools/audit/seat/owed_watch.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#e5ab27aeeb	2	claim	git grep -n 'owner_only.py probe' .claude/workflows	audit-find.js:251/261, audit-verify.js:118/125 run probe and throw unless 0	true	-
+tools/audit/seat/owner_only.py#01033aae69	116	claim	sed -n '116,156p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#3ae17bda9e	174	claim	sed -n '174,214p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#6ad56c8f7c	188	claim	sed -n '188,228p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#2e521119a7	198	claim	sed -n '198,238p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#c3f7a601af	263	claim	sed -n '263,303p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#83a99e44ad	285	claim	sed -n '285,325p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#afb783545f	304	claim	sed -n '304,344p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#3de9792c50	362	claim	sed -n '362,402p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#4f06c90d3d	408	claim	sed -n '408,448p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#dcabaa5a29	462	claim	sed -n '462,502p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#92c779e2da	479	claim	sed -n '479,519p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#5211487d73	131	claim	sed -n '131,171p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#f4b78cc24b	138	claim	sed -n '138,178p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#4c9719f58a	150	claim	sed -n '150,190p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#78b6a6d117	159	claim	sed -n '159,199p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#5d8fc4f394	669	claim	sed -n '669,709p' tools/audit/seat/owner_only.py	docstring read against its body: holds	true	-
+tools/audit/seat/owner_only.py#168e45ca24	87	claim	sed -n '87,90p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#6993b45fd8	91	claim	python3 -c 're.fullmatch(CREDENTIAL_WORD, MONKEY|COMPASS|BYPASS)'	all three end with KEY/PASS and match	true	-
+tools/audit/seat/owner_only.py#0db18acbf6	96	claim	sed -n '96,100p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#28e7599cb3	101	claim	sed -n '101,104p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#54f7c4a6bd	104	claim	sed -n '104,107p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#9a6e0e806e	106	claim	sed -n '106,109p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#c96e88315e	109	claim	sed -n '109,113p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#7baceb4228	404	claim	sed -n '404,407p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#691c1e8513	416	claim	sed -n '416,419p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#1bfbe3e43f	420	claim	sed -n '420,426p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#9b1f3dbd18	454	claim	sed -n '454,457p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#d13b256b60	456	claim	sed -n '456,459p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#56d81d1b77	463	claim	sed -n '463,466p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#d3d4c4d4a2	466	claim	git ls-files | grep repro_probe	0 files: ev/repro_probe_r2.txt is not in the tree	unverifiable	-
+tools/audit/seat/owner_only.py#d9d7ec47d7	473	claim	sed -n '473,477p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#d23e6647e6	535	no-claim	-	-	-	-
+tools/audit/seat/owner_only.py#d23e6647e6.1	618	no-claim	-	-	-	-
+tools/audit/seat/owner_only.py#7f87b6e1ee	651	claim	sed -n '651,654p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#d23e6647e6.2	684	no-claim	-	-	-	-
+tools/audit/seat/owner_only.py#ad19aeb479	705	claim	sed -n '705,708p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#a6d77ae9a0	747	claim	sed -n '747,750p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-
+tools/audit/seat/owner_only.py#cf7bd60043	804	claim	sed -n '804,807p' tools/audit/seat/owner_only.py	comment read against the statements it sits on: holds	true	-

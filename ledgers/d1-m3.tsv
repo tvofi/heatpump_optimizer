@@ -1,0 +1,1506 @@
+README.md#7ea40b9b14	1	no-claim	-	-	-	-
+README.md#2c53ce197d	3	no-claim	-	-	-	-
+README.md#c42039f416	5	no-claim	-	-	-	-
+README.md#3f41f8a045	5	no-claim	-	-	-	-
+README.md#cde1242fd3	11	no-claim	-	-	-	-
+README.md#22a170f848	16	no-claim	-	-	-	-
+README.md#ed32bdee48	18	no-claim	-	-	-	-
+README.md#086eb77fbb	20	no-claim	-	-	-	-
+README.md#3ed6564838	21	no-claim	-	-	-	-
+README.md#f61e04999d	22	no-claim	-	-	-	-
+README.md#6fd4607bad	22	no-claim	-	-	-	-
+README.md#37c736e984	23	no-claim	-	-	-	-
+README.md#08b2614ead	23	no-claim	-	-	-	-
+README.md#8b6c50d1bb	24	no-claim	-	-	-	-
+README.md#296748334c	25	no-claim	-	-	-	-
+README.md#6da6ecf1c9	25	no-claim	-	-	-	-
+README.md#aecb968ca3	26	no-claim	-	-	-	-
+README.md#95f95104d4	28	no-claim	-	-	-	-
+README.md#2b10cdba56	30	no-claim	-	-	-	-
+README.md#59cec14a2f	32	no-claim	-	-	-	-
+README.md#63ca8c3596	32	no-claim	-	-	-	-
+README.md#19491e9652	37	no-claim	-	-	-	-
+README.md#a9d833f09e	39	no-claim	-	-	-	-
+README.md#5a18623c44	39	no-claim	-	-	-	-
+README.md#bf7266bcab	39	no-claim	-	-	-	-
+README.md#507cba039e	39	no-claim	-	-	-	-
+README.md#5b124540c0	39	no-claim	-	-	-	-
+README.md#354ff98fd6	49	no-claim	-	-	-	-
+README.md#4265102f31	51	no-claim	-	-	-	-
+README.md#aa56c74cf4	53	no-claim	-	-	-	-
+README.md#dafe1d502f	54	no-claim	-	-	-	-
+README.md#42ab93e10c	55	no-claim	-	-	-	-
+README.md#a7a1f629cb	57	no-claim	-	-	-	-
+README.md#f23427ddae	59	no-claim	-	-	-	-
+README.md#010b433e2a	59	no-claim	-	-	-	-
+README.md#7521a51962	65	no-claim	-	-	-	-
+README.md#2a8ec833a4	65	claim	grep RING_SIZE snapshots.py	SNAPSHOT_INTERVAL_DAYS=7.0, RING_SIZE=8	true	-
+README.md#1b31fb8820	72	no-claim	-	-	-	-
+README.md#b58f9e4d44	72	no-claim	-	-	-	-
+README.md#e5549f408c	81	no-claim	-	-	-	-
+README.md#02b93b8ab3	81	no-claim	-	-	-	-
+README.md#a042c3ccc2	81	no-claim	-	-	-	-
+README.md#498b6aedda	88	no-claim	-	-	-	-
+README.md#6813bb1696	88	no-claim	-	-	-	-
+README.md#7b34f8171a	88	no-claim	-	-	-	-
+README.md#410afdf6b2	88	no-claim	-	-	-	-
+README.md#a031076dfa	101	no-claim	-	-	-	-
+README.md#5d0a2e6396	101	no-claim	-	-	-	-
+README.md#e571e28320	101	no-claim	-	-	-	-
+README.md#a4e2c10c84	101	no-claim	-	-	-	-
+README.md#72310e1c40	101	no-claim	-	-	-	-
+README.md#58cb597c29	111	no-claim	-	-	-	-
+README.md#1c8fc3e2f7	111	no-claim	-	-	-	-
+README.md#b5e7aeacbd	117	no-claim	-	-	-	-
+README.md#158d1e937f	117	no-claim	-	-	-	-
+README.md#e380ee7bb1	117	no-claim	-	-	-	-
+README.md#918cf6ff36	117	no-claim	-	-	-	-
+README.md#f4cd9ceac5	117	no-claim	-	-	-	-
+README.md#caa301c242	125	claim	ls translations	da de en fi nb sv = 6	true	-
+README.md#f238fdc2d0	125	no-claim	-	-	-	-
+README.md#a62529a1a2	128	no-claim	-	-	-	-
+README.md#e954a0decc	133	no-claim	-	-	-	-
+README.md#09821fe034	136	no-claim	-	-	-	-
+README.md#ce8d4ca199	182	no-claim	-	-	-	-
+README.md#b0073134fd	184	no-claim	-	-	-	-
+README.md#9436dafa7c	186	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#07dd328d0b	188	no-claim	-	-	-	-
+README.md#37239fbf62	188	no-claim	-	-	-	-
+README.md#73548b5df5	189	no-claim	-	-	-	-
+README.md#1929b1a5b4	193	no-claim	-	-	-	-
+README.md#d1c101bc1f	194	no-claim	-	-	-	-
+README.md#e50dcc918c	197	no-claim	-	-	-	-
+README.md#d6772756be	197	no-claim	-	-	-	-
+README.md#6cf50ac27b	201	no-claim	-	-	-	-
+README.md#53a1aa7a56	203	no-claim	-	-	-	-
+README.md#eb04290923	203	no-claim	-	-	-	-
+README.md#6831076f49	207	no-claim	-	-	-	-
+README.md#b1aea0121a	210	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#3782690bf0	210	no-claim	-	-	-	-
+README.md#ec04a1dcf7	210	no-claim	-	-	-	-
+README.md#2dc219b3c3	210	no-claim	-	-	-	-
+README.md#b5abd61be8	216	no-claim	-	-	-	-
+README.md#d12bfd2f28	216	no-claim	-	-	-	-
+README.md#8c917092c1	221	no-claim	-	-	-	-
+README.md#b7fc8262b1	224	no-claim	-	-	-	-
+README.md#1351049bac	224	no-claim	-	-	-	-
+README.md#1703839d6e	224	no-claim	-	-	-	-
+README.md#68920c2c50	224	no-claim	-	-	-	-
+README.md#a2ef755df4	231	no-claim	-	-	-	-
+README.md#7bb4489a8a	231	no-claim	-	-	-	-
+README.md#2f9b4a89b2	231	no-claim	-	-	-	-
+README.md#eb7fa873c3	241	no-claim	-	-	-	-
+README.md#bb3a7e5569	243	no-claim	-	-	-	-
+README.md#9f95da508e	243	no-claim	-	-	-	-
+README.md#77bec9e332	250	no-claim	-	-	-	-
+README.md#393919daa5	252	no-claim	-	-	-	-
+README.md#c3ff070a0c	253	no-claim	-	-	-	-
+README.md#88b469d2f5	254	no-claim	-	-	-	-
+README.md#2842b4cb01	255	no-claim	-	-	-	-
+README.md#aa4b875767	256	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#be8ad9d55b	258	no-claim	-	-	-	-
+README.md#8ba9cfd02e	262	no-claim	-	-	-	-
+README.md#9ccf30fa0d	268	no-claim	-	-	-	-
+README.md#ce0228e608	272	no-claim	-	-	-	-
+README.md#757835f50d	279	no-claim	-	-	-	-
+README.md#cbde1adde0	281	no-claim	-	-	-	-
+README.md#7cd82b65bd	281	no-claim	-	-	-	-
+README.md#9a076bad15	287	no-claim	-	-	-	-
+README.md#f3afdf57f4	287	no-claim	-	-	-	-
+README.md#46ba3e8f2b	290	no-claim	-	-	-	-
+README.md#f2299b28db	290	no-claim	-	-	-	-
+README.md#14cb1f2d33	294	no-claim	-	-	-	-
+README.md#60b33b55fe	294	no-claim	-	-	-	-
+README.md#53d2aa7730	299	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#0398e91cf3	299	no-claim	-	-	-	-
+README.md#f9b2b40919	299	no-claim	-	-	-	-
+README.md#d7214392b5	299	no-claim	-	-	-	-
+README.md#a0551e50b0	310	no-claim	-	-	-	-
+README.md#fdca1bdbec	310	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#00a7f945c1	316	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#a0c893b75d	316	no-claim	-	-	-	-
+README.md#4de5939c2d	320	no-claim	-	-	-	-
+README.md#c1080efef0	320	no-claim	-	-	-	-
+README.md#67e134bfdc	324	no-claim	-	-	-	-
+README.md#af49187a3d	324	no-claim	-	-	-	-
+README.md#86b5aea1d9	327	no-claim	-	-	-	-
+README.md#8e6d58db4c	327	no-claim	-	-	-	-
+README.md#cf78a2ae36	332	no-claim	-	-	-	-
+README.md#477b1d681d	332	no-claim	-	-	-	-
+README.md#97fbb5ecd7	332	no-claim	-	-	-	-
+README.md#1769040b00	332	no-claim	-	-	-	-
+README.md#63b3646b03	347	no-claim	-	-	-	-
+README.md#8443b75994	350	no-claim	-	-	-	-
+README.md#53744915f4	352	no-claim	-	-	-	-
+README.md#76ff59b1c7	353	no-claim	-	-	-	-
+README.md#149b3eef4f	354	no-claim	-	-	-	-
+README.md#21f755e8cb	355	no-claim	-	-	-	-
+README.md#ea8b394a8c	355	no-claim	-	-	-	-
+README.md#e5e542fbee	356	no-claim	-	-	-	-
+README.md#060a1a7044	358	no-claim	-	-	-	-
+README.md#695e4a6093	360	no-claim	-	-	-	-
+README.md#29778f8d86	362	no-claim	-	-	-	-
+README.md#d272614b7c	362	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#44ce882061	362	no-claim	-	-	-	-
+README.md#5875a2ce88	368	no-claim	-	-	-	-
+README.md#ef9b958b97	369	no-claim	-	-	-	-
+README.md#87c3cf8f2e	370	no-claim	-	-	-	-
+README.md#01db68a416	371	no-claim	-	-	-	-
+README.md#9c6fc01020	374	no-claim	-	-	-	-
+README.md#787024594e	376	no-claim	-	-	-	-
+README.md#237de821cb	378	no-claim	-	-	-	-
+README.md#ef9b958b97.1	379	no-claim	-	-	-	-
+README.md#87c3cf8f2e.1	380	no-claim	-	-	-	-
+README.md#01db68a416.1	381	no-claim	-	-	-	-
+README.md#dee659e3e5	384	no-claim	-	-	-	-
+README.md#fa3b6a2dce	386	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#87c3cf8f2e.2	388	no-claim	-	-	-	-
+README.md#3987e8e9db	389	no-claim	-	-	-	-
+README.md#1b7ab26bcf	391	no-claim	-	-	-	-
+README.md#0330e3a2c3	393	no-claim	-	-	-	-
+README.md#8d11b8d390	393	no-claim	-	-	-	-
+README.md#eb2950e675	393	no-claim	-	-	-	-
+README.md#6d6f5eac3e	399	no-claim	-	-	-	-
+README.md#624df36e59	399	no-claim	-	-	-	-
+README.md#5ec71ddb4e	405	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#da51cf8c3d	405	no-claim	-	-	-	-
+README.md#725244edf9	446	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#c3d2d61a91	446	no-claim	-	-	-	-
+README.md#46b4a55a25	452	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#48dfd056d9	452	no-claim	-	-	-	-
+README.md#ca72c01fc0	452	no-claim	-	-	-	-
+README.md#70b65acdf3	461	no-claim	-	-	-	-
+README.md#aba53d58c1	463	no-claim	-	-	-	-
+README.md#73137dd282	463	no-claim	-	-	-	-
+README.md#297bbcdbcd	467	no-claim	-	-	-	-
+README.md#4f07c57cbc	472	no-claim	-	-	-	-
+README.md#81184b8af4	475	no-claim	-	-	-	-
+README.md#ce8d4ca199.1	502	no-claim	-	-	-	-
+README.md#b0b3af7642	504	no-claim	-	-	-	-
+README.md#a4fe09e511	504	no-claim	-	-	-	-
+README.md#1b0c4dee98	509	no-claim	-	-	-	-
+README.md#2ae45adb90	509	no-claim	-	-	-	-
+README.md#ffa419f552	509	no-claim	-	-	-	-
+README.md#d7a4ef19d9	518	claim	sed -n 2960,2963p config_flow.py	4 keys without AI Task entity, 5 with	true	-
+README.md#83dfe0199a	518	no-claim	-	-	-	-
+README.md#41ed13a511	532	no-claim	-	-	-	-
+README.md#2286d92968	532	no-claim	-	-	-	-
+README.md#5a406ff77a	538	no-claim	-	-	-	-
+README.md#3d9162a4b8	540	no-claim	-	-	-	-
+README.md#9e07f36f44	540	no-claim	-	-	-	-
+README.md#d0af7bc767	540	no-claim	-	-	-	-
+README.md#0a6c7ba864	545	no-claim	-	-	-	-
+README.md#832ee9b010	545	no-claim	-	-	-	-
+README.md#2a0f2ea722	551	no-claim	-	-	-	-
+README.md#d4e8a80111	551	no-claim	-	-	-	-
+README.md#e30eb1f6ca	559	no-claim	-	-	-	-
+README.md#848d3e9665	559	no-claim	-	-	-	-
+README.md#754661260b	559	no-claim	-	-	-	-
+README.md#0fffb9a3f9	559	no-claim	-	-	-	-
+README.md#59aa511897	559	no-claim	-	-	-	-
+README.md#3df9800b56	559	no-claim	-	-	-	-
+README.md#b1deb6e7de	572	no-claim	-	-	-	-
+README.md#da536bb93d	572	no-claim	-	-	-	-
+README.md#6364b416ae	576	no-claim	-	-	-	-
+README.md#72c41924f6	579	no-claim	-	-	-	-
+README.md#479926a2d1	582	no-claim	-	-	-	-
+README.md#32e2240c0f	584	no-claim	-	-	-	-
+README.md#e3cdb3c281	584	no-claim	-	-	-	-
+README.md#8d3ff9dfac	587	no-claim	-	-	-	-
+README.md#1798a087c2	587	no-claim	-	-	-	-
+README.md#eb64a6f06c	593	no-claim	-	-	-	-
+README.md#5803519b25	593	no-claim	-	-	-	-
+README.md#89563bcd80	596	no-claim	-	-	-	-
+README.md#897401f1d5	600	no-claim	-	-	-	-
+README.md#ea2d9c601d	602	no-claim	-	-	-	-
+README.md#37dfa257b5	602	no-claim	-	-	-	-
+README.md#13a5d97f14	602	no-claim	-	-	-	-
+README.md#a274eed8c5	602	no-claim	-	-	-	-
+README.md#acde41b1a7	602	no-claim	-	-	-	-
+README.md#6b26097020	617	no-claim	-	-	-	-
+README.md#3472d2a3ae	617	no-claim	-	-	-	-
+README.md#e44ceeaec0	621	no-claim	-	-	-	-
+README.md#09f83e7379	623	no-claim	-	-	-	-
+README.md#3d32d8e07e	623	no-claim	-	-	-	-
+README.md#a70facc9ed	627	no-claim	-	-	-	-
+README.md#dfc6cf1480	627	no-claim	-	-	-	-
+README.md#df666d8460	631	no-claim	-	-	-	-
+README.md#111cd3731c	633	no-claim	-	-	-	-
+README.md#96bc4658e8	635	no-claim	-	-	-	-
+README.md#a61af98ac2	636	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#4cedd52466	637	no-claim	-	-	-	-
+README.md#1d134ff17e	637	no-claim	-	-	-	-
+README.md#0e98376060	638	no-claim	-	-	-	-
+README.md#a351dbc214	639	no-claim	-	-	-	-
+README.md#dba6868731	640	no-claim	-	-	-	-
+README.md#2f44f376e9	641	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#c9bd6791de	642	no-claim	-	-	-	-
+README.md#2e0169ce64	643	no-claim	-	-	-	-
+README.md#40382cd81d	645	no-claim	-	-	-	-
+README.md#111cd3731c.1	647	no-claim	-	-	-	-
+README.md#c53353d6f8	649	no-claim	-	-	-	-
+README.md#b3a29a02a3	650	no-claim	-	-	-	-
+README.md#9e431ef286	651	no-claim	-	-	-	-
+README.md#c32e3f9f4a	652	no-claim	-	-	-	-
+README.md#90b75a286f	653	no-claim	-	-	-	-
+README.md#de360ea2d5	654	no-claim	-	-	-	-
+README.md#1a59511f37	655	no-claim	-	-	-	-
+README.md#841a6cc311	657	no-claim	-	-	-	-
+README.md#111cd3731c.2	659	no-claim	-	-	-	-
+README.md#226c260394	661	claim	wood_cost.sh (optimizer.py:5873 savings = baseline - predicted - deferred - sum(fuel_cost))	planned fuel cost subtracted; wood priced at wood_fuel_sek_per_kwh (coordinator.py:6232)	false	heat from wood counts in the saving and its estimated firewood cost is subtracted when the firewood price is known
+README.md#79481878fe	662	no-claim	-	-	-	-
+README.md#57c2843a1f	663	no-claim	-	-	-	-
+README.md#8285439fae	664	no-claim	-	-	-	-
+README.md#0a75c11ae7	665	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#e727288a9a	666	claim	wood_cost.sh (ledger.py:689, wood_fuel.py:115)	monthly row subtracts fuel_sek; saving_wood_cost attr says estimated/not_counted	false	saving_includes_wood is true where wood is configured; the saving then includes wood's heat and subtracts its estimated firewood cost (saving_wood_cost: estimated), or does not count it when unpriced (not_counted)
+README.md#44a295369b	667	no-claim	-	-	-	-
+README.md#da45f90c4f	668	no-claim	-	-	-	-
+README.md#399bb058ea	669	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#8314dc247a	670	no-claim	-	-	-	-
+README.md#e52b8e34c4	672	no-claim	-	-	-	-
+README.md#111cd3731c.3	674	no-claim	-	-	-	-
+README.md#ac0076ddb7	676	no-claim	-	-	-	-
+README.md#c5f1ffac61	677	no-claim	-	-	-	-
+README.md#758720cf3f	678	no-claim	-	-	-	-
+README.md#5e7329b324	679	no-claim	-	-	-	-
+README.md#106b80308c	680	no-claim	-	-	-	-
+README.md#b44d29d23b	681	no-claim	-	-	-	-
+README.md#b82656e4fb	682	no-claim	-	-	-	-
+README.md#8f4a2f7a11	683	no-claim	-	-	-	-
+README.md#c20be76ae9	684	no-claim	-	-	-	-
+README.md#c1d36b059c	686	no-claim	-	-	-	-
+README.md#111cd3731c.4	688	no-claim	-	-	-	-
+README.md#695fd5db38	690	no-claim	-	-	-	-
+README.md#82933a1486	691	no-claim	-	-	-	-
+README.md#e8ec18e53d	692	no-claim	-	-	-	-
+README.md#986c934ed3	693	no-claim	-	-	-	-
+README.md#04c6d68976	694	no-claim	-	-	-	-
+README.md#1d39c1b453	695	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#5b6586dfe9	696	no-claim	-	-	-	-
+README.md#8d1093ddbc	697	no-claim	-	-	-	-
+README.md#607eaa5385	698	no-claim	-	-	-	-
+README.md#4f0b7ccf4f	699	no-claim	-	-	-	-
+README.md#6cef6fc02f	700	no-claim	-	-	-	-
+README.md#a929fee5c1	702	no-claim	-	-	-	-
+README.md#111cd3731c.5	704	no-claim	-	-	-	-
+README.md#ad23184307	706	no-claim	-	-	-	-
+README.md#4de482224a	707	no-claim	-	-	-	-
+README.md#e5ed309eec	708	no-claim	-	-	-	-
+README.md#0f7ac66236	709	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#af3d8aacd2	710	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#32ad18bdd0	712	no-claim	-	-	-	-
+README.md#111cd3731c.6	714	no-claim	-	-	-	-
+README.md#e06de30f2a	716	no-claim	-	-	-	-
+README.md#427eece9b8	717	no-claim	-	-	-	-
+README.md#4273475598	718	no-claim	-	-	-	-
+README.md#73938d7483	720	no-claim	-	-	-	-
+README.md#111cd3731c.7	722	no-claim	-	-	-	-
+README.md#d56aa5353c	724	no-claim	-	-	-	-
+README.md#56593e723e	725	no-claim	-	-	-	-
+README.md#29bb183069	726	no-claim	-	-	-	-
+README.md#b23b754dc6	727	no-claim	-	-	-	-
+README.md#a41789e25c	728	no-claim	-	-	-	-
+README.md#8052fe1d8d	729	no-claim	-	-	-	-
+README.md#06c12d2152	730	no-claim	-	-	-	-
+README.md#7078c971d9	731	no-claim	-	-	-	-
+README.md#9517b048b9	733	no-claim	-	-	-	-
+README.md#cfd47b77ab	742	no-claim	-	-	-	-
+README.md#af899f6215	742	no-claim	-	-	-	-
+README.md#3e2851d7fb	742	no-claim	-	-	-	-
+README.md#a8a84dafa7	742	no-claim	-	-	-	-
+README.md#1f71cf25ec	754	no-claim	-	-	-	-
+README.md#d7c572cce1	756	no-claim	-	-	-	-
+README.md#8b5ea5cefe	758	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#61be665c1b	758	no-claim	-	-	-	-
+README.md#c2bce301af	759	no-claim	-	-	-	-
+README.md#8800f0dc74	760	no-claim	-	-	-	-
+README.md#0f1e47e5c7	761	no-claim	-	-	-	-
+README.md#8db83b0520	762	no-claim	-	-	-	-
+README.md#0573cdcd6c	762	claim	git grep -F <each named symbol> outside docs	3/3 named symbols found	true	-
+README.md#63436803b5	763	no-claim	-	-	-	-
+README.md#05a5c8d7cf	763	no-claim	-	-	-	-
+README.md#c5ce1f01ef	763	no-claim	-	-	-	-
+README.md#71d53ee706	763	claim	git grep -F <each named symbol> outside docs	3/3 named symbols found	true	-
+README.md#087390e11d	763	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#fe02b2684b	765	no-claim	-	-	-	-
+README.md#7f94f1b685	767	no-claim	-	-	-	-
+README.md#80dbd77362	769	no-claim	-	-	-	-
+README.md#4e36290e2e	769	no-claim	-	-	-	-
+README.md#cff69f2157	770	no-claim	-	-	-	-
+README.md#621e74be58	770	no-claim	-	-	-	-
+README.md#061198ad02	771	no-claim	-	-	-	-
+README.md#c98c6635bf	771	no-claim	-	-	-	-
+README.md#16ef0ca10b	771	no-claim	-	-	-	-
+README.md#98153a7b19	771	no-claim	-	-	-	-
+README.md#fead107d5b	772	no-claim	-	-	-	-
+README.md#3329a3cd8c	773	no-claim	-	-	-	-
+README.md#e46854a388	773	no-claim	-	-	-	-
+README.md#e1058323f1	774	no-claim	-	-	-	-
+README.md#8fb7d75ea2	774	no-claim	-	-	-	-
+README.md#496c80b9f9	775	no-claim	-	-	-	-
+README.md#572993b62d	777	no-claim	-	-	-	-
+README.md#82c4e97bd1	779	no-claim	-	-	-	-
+README.md#45039c221b	781	no-claim	-	-	-	-
+README.md#8ddf9e2bcc	782	no-claim	-	-	-	-
+README.md#d07a3488f8	783	no-claim	-	-	-	-
+README.md#e8ed323df7	784	no-claim	-	-	-	-
+README.md#a36451bea0	785	no-claim	-	-	-	-
+README.md#9618fbf2b0	786	no-claim	-	-	-	-
+README.md#f6cdbd58b3	787	no-claim	-	-	-	-
+README.md#d85eb3644c	788	no-claim	-	-	-	-
+README.md#4daee57cee	789	no-claim	-	-	-	-
+README.md#79f76dae39	791	no-claim	-	-	-	-
+README.md#ba140e05be	791	no-claim	-	-	-	-
+README.md#487950ead6	794	no-claim	-	-	-	-
+README.md#14f9f377be	794	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#10f26f04cf	799	no-claim	-	-	-	-
+README.md#c1059e4165	799	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#92613db38e	799	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#25cc9d6c49	799	no-claim	-	-	-	-
+README.md#86356fbbbc	799	no-claim	-	-	-	-
+README.md#130905309c	799	no-claim	-	-	-	-
+README.md#7bdeb8d4eb	813	no-claim	-	-	-	-
+README.md#bcb0bf4512	813	no-claim	-	-	-	-
+README.md#999c40936e	813	no-claim	-	-	-	-
+README.md#ba207296ed	813	no-claim	-	-	-	-
+README.md#214e788d73	813	no-claim	-	-	-	-
+README.md#6373f369ef	813	no-claim	-	-	-	-
+README.md#ae5e78e782	813	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#43a0d3ab59	828	no-claim	-	-	-	-
+README.md#f23f3b6a72	828	no-claim	-	-	-	-
+README.md#7849d5d4df	828	no-claim	-	-	-	-
+README.md#859d1b1eb6	834	no-claim	-	-	-	-
+README.md#8d70825592	834	no-claim	-	-	-	-
+README.md#402332ac5c	834	no-claim	-	-	-	-
+README.md#e271c2b6e8	840	no-claim	-	-	-	-
+README.md#896c5ef74e	842	no-claim	-	-	-	-
+README.md#47aa00d46b	842	no-claim	-	-	-	-
+README.md#6c3b678042	842	no-claim	-	-	-	-
+README.md#1b9a991a78	848	no-claim	-	-	-	-
+README.md#502896cc40	852	no-claim	-	-	-	-
+README.md#2893ffd10f	852	claim	grep FREQ_WRITE_MIN_INTERVAL_S freq_control.py	300.0 s	true	-
+README.md#aa00f61bea	852	no-claim	-	-	-	-
+README.md#b43d74082d	852	no-claim	-	-	-	-
+README.md#f1ce284b14	852	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#06b4f79332	862	no-claim	-	-	-	-
+README.md#bd7476b2f6	862	no-claim	-	-	-	-
+README.md#129248be4d	862	no-claim	-	-	-	-
+README.md#3dcb599c76	869	no-claim	-	-	-	-
+README.md#0203c20c5d	869	no-claim	-	-	-	-
+README.md#c0f10657cf	874	no-claim	-	-	-	-
+README.md#f35e56ae3d	874	no-claim	-	-	-	-
+README.md#865076d92a	878	no-claim	-	-	-	-
+README.md#cb37c0ac57	880	claim	grep -c top-level keys services.yaml	18	true	-
+README.md#63a0ebb057	880	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#7290e8b65d	880	no-claim	-	-	-	-
+README.md#e72961d4c6	886	no-claim	-	-	-	-
+README.md#3dd3b8844e	888	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#36b2d3ae1f	889	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#1aa2cc816f	890	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#50f318c4c4	891	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#a693eb52bc	892	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#cb5c6a98f0	893	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#b8b0821fce	893	no-claim	-	-	-	-
+README.md#764e66a010	894	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#d7098ba357	895	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#f63a30225b	896	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#64d7d6867a	897	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#70aa3f7669	898	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#991f825dac	899	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#a97e1d222c	900	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#cb6588710f	901	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#ef649aa15c	902	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#fc92bc9a24	903	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#e4f11dcd26	904	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#da6568b8bf	905	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#af29f085bb	907	claim	grep -c async_register_admin_service services.py	10 registrations	true	-
+README.md#36a0841d5f	907	no-claim	-	-	-	-
+README.md#67ea74c2f2	907	no-claim	-	-	-	-
+README.md#bc120290f4	919	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#4eb57f7110	919	no-claim	-	-	-	-
+README.md#3dcf645fdd	923	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#db76f96200	923	no-claim	-	-	-	-
+README.md#b3fed737cb	923	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#f3a9590698	930	no-claim	-	-	-	-
+README.md#9c23572887	932	no-claim	-	-	-	-
+README.md#d72cbd4010	932	no-claim	-	-	-	-
+README.md#4a274b5bd6	936	no-claim	-	-	-	-
+README.md#44bc214a42	937	no-claim	-	-	-	-
+README.md#d416ce6034	938	no-claim	-	-	-	-
+README.md#9b4a32d36d	939	no-claim	-	-	-	-
+README.md#1633ac5278	940	no-claim	-	-	-	-
+README.md#179c329f20	942	no-claim	-	-	-	-
+README.md#71c93e569c	945	no-claim	-	-	-	-
+README.md#b993e1d927	947	no-claim	-	-	-	-
+README.md#e0d70e8b50	952	no-claim	-	-	-	-
+README.md#acb6422b44	955	no-claim	-	-	-	-
+README.md#b9a332e83d	955	no-claim	-	-	-	-
+README.md#5f882f810e	961	no-claim	-	-	-	-
+README.md#858d27764d	961	no-claim	-	-	-	-
+README.md#109af425de	961	no-claim	-	-	-	-
+README.md#1ab541d565	961	no-claim	-	-	-	-
+README.md#941f02da72	971	no-claim	-	-	-	-
+README.md#a1b92fb71b	971	no-claim	-	-	-	-
+README.md#51396240aa	976	no-claim	-	-	-	-
+README.md#8b462bcc79	976	no-claim	-	-	-	-
+README.md#88daf56e20	976	no-claim	-	-	-	-
+README.md#7c405d5de0	984	no-claim	-	-	-	-
+README.md#c204219d7d	984	no-claim	-	-	-	-
+README.md#ebf4c0fc49	984	no-claim	-	-	-	-
+README.md#eacaad41d7	984	no-claim	-	-	-	-
+README.md#b18353e50a	990	no-claim	-	-	-	-
+README.md#6436d982f4	990	no-claim	-	-	-	-
+README.md#5cadc2d084	990	no-claim	-	-	-	-
+README.md#b79ded6f27	998	no-claim	-	-	-	-
+README.md#ea96f69294	1001	no-claim	-	-	-	-
+README.md#389c1edab8	1003	no-claim	-	-	-	-
+README.md#40d857ce65	1003	no-claim	-	-	-	-
+README.md#94e8143070	1003	no-claim	-	-	-	-
+README.md#fa181072bf	1003	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#09f75902e2	1013	no-claim	-	-	-	-
+README.md#f61553aed9	1016	no-claim	-	-	-	-
+README.md#2c0ba3a3c7	1016	no-claim	-	-	-	-
+README.md#eb154a060b	1022	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#9e5b701217	1022	no-claim	-	-	-	-
+README.md#96a7851e98	1022	no-claim	-	-	-	-
+README.md#883c328aef	1028	no-claim	-	-	-	-
+README.md#f9272c5fec	1031	no-claim	-	-	-	-
+README.md#30c697860d	1033	no-claim	-	-	-	-
+README.md#b6e14b1dd1	1033	no-claim	-	-	-	-
+README.md#62f2029e7a	1033	no-claim	-	-	-	-
+README.md#311093881f	1033	no-claim	-	-	-	-
+README.md#704a04f6c0	1033	no-claim	-	-	-	-
+README.md#5a16739142	1033	no-claim	-	-	-	-
+README.md#9cb723560c	1050	no-claim	-	-	-	-
+README.md#5356a57d78	1050	no-claim	-	-	-	-
+README.md#a6531d1ef5	1055	no-claim	-	-	-	-
+README.md#efaa415061	1062	no-claim	-	-	-	-
+README.md#8f2d9d234a	1065	no-claim	-	-	-	-
+README.md#e4a4213db8	1067	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#671ea65692	1070	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#761170a083	1073	no-claim	-	-	-	-
+README.md#a2b244e5d6	1073	no-claim	-	-	-	-
+README.md#2f47f41f56	1076	no-claim	-	-	-	-
+README.md#12a210cb81	1080	no-claim	-	-	-	-
+README.md#2055cb7288	1080	no-claim	-	-	-	-
+README.md#ea847b0af8	1081	no-claim	-	-	-	-
+README.md#510469d0bb	1081	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#8c9efb278b	1082	no-claim	-	-	-	-
+README.md#3c43d423a8	1082	no-claim	-	-	-	-
+README.md#1e19b7f0e4	1082	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#ea5ac9d812	1085	no-claim	-	-	-	-
+README.md#2502bf09c4	1085	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#e3f6ed8d56	1087	claim	git grep -F <each named symbol> outside docs	3/3 named symbols found	true	-
+README.md#1cfc3c14d5	1087	claim	git grep -F <each named symbol> outside docs	4/4 named symbols found	true	-
+README.md#ccfc6cb789	1087	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#4b974ebe39	1095	no-claim	-	-	-	-
+README.md#e72ee0f983	1095	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#6bcfd8285c	1100	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#ef5a553fcb	1100	no-claim	-	-	-	-
+README.md#dba2a54183	1100	no-claim	-	-	-	-
+README.md#de32deda79	1106	no-claim	-	-	-	-
+README.md#7ff786709d	1108	no-claim	-	-	-	-
+README.md#61abeba599	1108	no-claim	-	-	-	-
+README.md#98a62bc372	1111	no-claim	-	-	-	-
+README.md#e78c22b03b	1111	no-claim	-	-	-	-
+README.md#451ae0cfeb	1112	no-claim	-	-	-	-
+README.md#24e972bd98	1112	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#0044783167	1113	no-claim	-	-	-	-
+README.md#474e83baf0	1113	no-claim	-	-	-	-
+README.md#318c6b1f91	1114	no-claim	-	-	-	-
+README.md#0b535937e7	1114	no-claim	-	-	-	-
+README.md#add21b4273	1115	no-claim	-	-	-	-
+README.md#b0936d096f	1115	no-claim	-	-	-	-
+README.md#1dad9688ea	1115	no-claim	-	-	-	-
+README.md#144157ce4d	1116	no-claim	-	-	-	-
+README.md#c20240bb72	1116	no-claim	-	-	-	-
+README.md#612aa101d4	1116	no-claim	-	-	-	-
+README.md#3ce765579e	1117	no-claim	-	-	-	-
+README.md#fc1ffe1a64	1117	no-claim	-	-	-	-
+README.md#cde477059c	1118	no-claim	-	-	-	-
+README.md#71dffa4417	1118	no-claim	-	-	-	-
+README.md#2c497a60f8	1119	no-claim	-	-	-	-
+README.md#71dffa4417.1	1119	no-claim	-	-	-	-
+README.md#dfda8c6629	1120	no-claim	-	-	-	-
+README.md#da9df100b7	1120	no-claim	-	-	-	-
+README.md#7aeea446b0	1121	no-claim	-	-	-	-
+README.md#be83f3f2ab	1121	no-claim	-	-	-	-
+README.md#1972be30ad	1122	no-claim	-	-	-	-
+README.md#e6eb69dcc5	1122	no-claim	-	-	-	-
+README.md#5d6989c500	1122	no-claim	-	-	-	-
+README.md#6bada5d302	1123	no-claim	-	-	-	-
+README.md#0a6fd5bc4c	1123	no-claim	-	-	-	-
+README.md#8c320c3c76	1124	no-claim	-	-	-	-
+README.md#78ff8f271e	1124	no-claim	-	-	-	-
+README.md#ea10526935	1125	no-claim	-	-	-	-
+README.md#a28bc6e68e	1125	no-claim	-	-	-	-
+README.md#b393b17f08	1126	no-claim	-	-	-	-
+README.md#753ec3cc38	1126	no-claim	-	-	-	-
+README.md#0d377dfd3e	1126	no-claim	-	-	-	-
+README.md#d648309b7a	1127	no-claim	-	-	-	-
+README.md#6aa5d87aab	1127	no-claim	-	-	-	-
+README.md#41b95ffa49	1128	no-claim	-	-	-	-
+README.md#5a0beaf049	1128	no-claim	-	-	-	-
+README.md#4a8e450928	1129	no-claim	-	-	-	-
+README.md#214aebb11a	1129	no-claim	-	-	-	-
+README.md#862edbefe8	1130	no-claim	-	-	-	-
+README.md#9c36561386	1130	no-claim	-	-	-	-
+README.md#27c0fd125e	1131	no-claim	-	-	-	-
+README.md#20c53cccf4	1131	no-claim	-	-	-	-
+README.md#7fd9c007a1	1132	no-claim	-	-	-	-
+README.md#20c53cccf4.1	1132	no-claim	-	-	-	-
+README.md#8e7086b535	1133	no-claim	-	-	-	-
+README.md#9b6f5bd915	1133	no-claim	-	-	-	-
+README.md#6125571398	1134	no-claim	-	-	-	-
+README.md#63b29852b9	1134	no-claim	-	-	-	-
+README.md#9e067a3341	1135	no-claim	-	-	-	-
+README.md#76b06caafe	1135	no-claim	-	-	-	-
+README.md#446a989264	1136	no-claim	-	-	-	-
+README.md#17862f23e7	1136	no-claim	-	-	-	-
+README.md#441077ad4b	1137	no-claim	-	-	-	-
+README.md#2640142827	1137	no-claim	-	-	-	-
+README.md#885eb88f9f	1138	no-claim	-	-	-	-
+README.md#3758dabb4f	1138	no-claim	-	-	-	-
+README.md#682ae9cfef	1139	no-claim	-	-	-	-
+README.md#31ac32d006	1139	no-claim	-	-	-	-
+README.md#866c13d5f9	1140	no-claim	-	-	-	-
+README.md#f541bd7136	1140	no-claim	-	-	-	-
+README.md#c626d3f56f	1140	no-claim	-	-	-	-
+README.md#209d272e4e	1140	no-claim	-	-	-	-
+README.md#9d4d3682dc	1141	no-claim	-	-	-	-
+README.md#bed1f55c3e	1141	no-claim	-	-	-	-
+README.md#c934f74736	1141	no-claim	-	-	-	-
+README.md#370e75927e	1142	no-claim	-	-	-	-
+README.md#e64eaa70b9	1142	no-claim	-	-	-	-
+README.md#e3f46ff9a8	1143	no-claim	-	-	-	-
+README.md#c8a75c19d8	1143	no-claim	-	-	-	-
+README.md#a05683e88d	1144	no-claim	-	-	-	-
+README.md#61115b51f3	1144	no-claim	-	-	-	-
+README.md#602b093c1d	1145	no-claim	-	-	-	-
+README.md#341217f300	1145	no-claim	-	-	-	-
+README.md#54859fc786	1145	no-claim	-	-	-	-
+README.md#56e8c2a603	1146	no-claim	-	-	-	-
+README.md#91e9ba44e8	1146	no-claim	-	-	-	-
+README.md#5ded48d7b8	1148	no-claim	-	-	-	-
+README.md#e1490d8f53	1150	no-claim	-	-	-	-
+README.md#4889032970	1152	no-claim	-	-	-	-
+README.md#0818846e61	1152	no-claim	-	-	-	-
+README.md#c0525f256f	1156	no-claim	-	-	-	-
+README.md#1f249b8bda	1159	no-claim	-	-	-	-
+README.md#c3a3978a5c	1162	no-claim	-	-	-	-
+README.md#71a7852b46	1166	no-claim	-	-	-	-
+README.md#82097d1d01	1166	no-claim	-	-	-	-
+README.md#b9baa749df	1166	no-claim	-	-	-	-
+README.md#99ce0ba8ef	1173	no-claim	-	-	-	-
+README.md#22cd7ced6c	1175	no-claim	-	-	-	-
+README.md#778b30cb6a	1177	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#e3c5fe2b99	1177	no-claim	-	-	-	-
+README.md#32af65e987	1181	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#e0ac035f6e	1181	no-claim	-	-	-	-
+README.md#292a54e2ce	1185	no-claim	-	-	-	-
+README.md#dc8398c92c	1185	no-claim	-	-	-	-
+README.md#a6dff56aa2	1189	no-claim	-	-	-	-
+README.md#a6232330f6	1189	no-claim	-	-	-	-
+README.md#e2aa9eddc0	1189	no-claim	-	-	-	-
+README.md#906c48726e	1189	no-claim	-	-	-	-
+README.md#9b18a701f6	1196	no-claim	-	-	-	-
+README.md#15e99f1166	1196	no-claim	-	-	-	-
+README.md#65fb230ec7	1196	no-claim	-	-	-	-
+README.md#1635ad2e14	1196	no-claim	-	-	-	-
+README.md#146184e4ff	1202	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+README.md#0ecc158973	1205	no-claim	-	-	-	-
+README.md#8219368ce5	1205	claim	git grep -F <each named symbol> outside docs	3/3 named symbols found	true	-
+README.md#b3b0d1f0ed	1205	no-claim	-	-	-	-
+README.md#8917e97496	1211	no-claim	-	-	-	-
+README.md#01ef8cf6c3	1214	no-claim	-	-	-	-
+README.md#5a63e20825	1216	no-claim	-	-	-	-
+README.md#b33ab0cf41	1219	no-claim	-	-	-	-
+README.md#b9d50f281d	1221	no-claim	-	-	-	-
+README.md#96b14075f3	1221	no-claim	-	-	-	-
+README.md#4cc708ce64	1225	no-claim	-	-	-	-
+README.md#7276fef9e2	1225	no-claim	-	-	-	-
+README.md#9622174302	1225	no-claim	-	-	-	-
+README.md#f3dfdcf7e6	1231	no-claim	-	-	-	-
+README.md#c64270b3d5	1231	no-claim	-	-	-	-
+README.md#97bbd66fca	1231	no-claim	-	-	-	-
+README.md#cef497e77d	1231	no-claim	-	-	-	-
+README.md#e9854e4575	1231	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#d1952f1ed9	1242	no-claim	-	-	-	-
+README.md#fe09377757	1242	no-claim	-	-	-	-
+README.md#ab7f7d9738	1248	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+README.md#1dd50eb2d6	1248	no-claim	-	-	-	-
+README.md#f9b9be2e37	1255	no-claim	-	-	-	-
+README.md#49cb61cb0d	1259	no-claim	-	-	-	-
+README.md#88da1e66fc	1259	no-claim	-	-	-	-
+README.md#bf62129760	1265	no-claim	-	-	-	-
+README.md#05649edf5b	1267	no-claim	-	-	-	-
+README.md#699fc6a24f	1269	no-claim	-	-	-	-
+README.md#82464bca9d	1270	no-claim	-	-	-	-
+README.md#045449ec3f	1271	no-claim	-	-	-	-
+README.md#2b6dcc5251	1272	no-claim	-	-	-	-
+README.md#5b8e709e60	1273	no-claim	-	-	-	-
+README.md#9380996cbb	1274	no-claim	-	-	-	-
+README.md#e01c32d09e	1275	no-claim	-	-	-	-
+README.md#06d4b15666	1276	no-claim	-	-	-	-
+README.md#5a1e9f33a6	1277	no-claim	-	-	-	-
+README.md#9162264d07	1279	no-claim	-	-	-	-
+README.md#21a9245aa4	1281	no-claim	-	-	-	-
+README.md#852a1dd5a9	1281	no-claim	-	-	-	-
+README.md#587cc67056	1281	no-claim	-	-	-	-
+README.md#49b99a0c12	1281	no-claim	-	-	-	-
+README.md#8c44b38f4c	1281	no-claim	-	-	-	-
+README.md#5899ee7c28	1281	no-claim	-	-	-	-
+README.md#6a04547cb2	1281	no-claim	-	-	-	-
+README.md#a77633864e	1281	no-claim	-	-	-	-
+README.md#79006f4427	1281	no-claim	-	-	-	-
+README.md#01a7e7f483	1297	no-claim	-	-	-	-
+README.md#5fe9228c82	1297	no-claim	-	-	-	-
+README.md#3a780af2bb	1303	no-claim	-	-	-	-
+README.md#cebb97c7e4	1305	no-claim	-	-	-	-
+README.md#9082316b2a	1307	no-claim	-	-	-	-
+README.md#c671bd5c2c	1307	no-claim	-	-	-	-
+README.md#fd83e4ab8e	1309	no-claim	-	-	-	-
+README.md#72a46c614c	1309	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#41e81beb93	1	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#c34315780e	3	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#3dfe18ee54	3	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#0832010ebe	3	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#79e8f750c5	3	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/CONTRIBUTING.md#b69925e785	9	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#dd3e7c13dd	12	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#6a50b0b548	14	claim	grep HEAD_REF tools/pr/outside.py	[A-Za-z0-9][A-Za-z0-9._/-]{0,99}, main refused (outside.py:80,344)	true	-
+docs/CONTRIBUTING.md#3cd947c1ed	14	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#6011328e21	17	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#f423048b38	18	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#a80b006db9	20	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/CONTRIBUTING.md#4b38142304	20	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#2379c0c7f8	23	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/CONTRIBUTING.md#fe3f041d2b	23	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#02136d681a	27	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#aac8880744	29	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#69888a44ea	29	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#488935991a	32	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#2e76ef3a8d	34	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#2781afe9ab	36	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#cd00a9271f	40	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#1352b87eef	40	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#67f8f561a6	44	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#4b4d2a931a	46	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#3c040c3b03	48	claim	git grep -F <each named symbol> outside docs	8/8 named symbols found	true	-
+docs/CONTRIBUTING.md#f9c8a09068	49	claim	git grep -F <each named symbol> outside docs	6/6 named symbols found	true	-
+docs/CONTRIBUTING.md#ab534a70c5	50	claim	git grep -F <each named symbol> outside docs	8/8 named symbols found	true	-
+docs/CONTRIBUTING.md#1a87df45d6	50	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#6c51756d8a	52	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#449bddf757	52	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/CONTRIBUTING.md#8a81008e50	56	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/CONTRIBUTING.md#234bf9b081	56	claim	grep PRODUCTION_ tools/ci/prelude.py	PRODUCTION_PREFIXES=(custom_components/,), FILES={hacs.json, README.md, LICENSE}	true	-
+docs/CONTRIBUTING.md#82719a3847	64	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#e0208e0241	66	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#9d7358c7b6	66	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/CONTRIBUTING.md#0d41899ffd	69	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/CONTRIBUTING.md#49d1217605	72	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#83666ee36d	74	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#125db03a2b	79	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/CONTRIBUTING.md#5bc7b9706b	81	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#dd70810e14	81	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#23fbe627aa	81	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#48c58bfcc1	81	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#51d48d1f8f	88	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#ea3a802bb1	90	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#1955f7faa1	93	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#caf0a5018e	97	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#489588f4aa	97	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#9be1c6c86c	97	no-claim	-	-	-	-
+docs/automations.md#c0a430f8f8	1	no-claim	-	-	-	-
+docs/automations.md#fd5cb04922	3	no-claim	-	-	-	-
+docs/automations.md#ea43b747cb	3	no-claim	-	-	-	-
+docs/automations.md#3ae8db9c9e	3	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/automations.md#67f079a87c	12	no-claim	-	-	-	-
+docs/automations.md#9cabb68623	14	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/automations.md#bb03d9bdbc	14	no-claim	-	-	-	-
+docs/automations.md#fd7ba7a960	14	no-claim	-	-	-	-
+docs/automations.md#c69a4691b7	14	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/automations.md#aed80d6aef	14	no-claim	-	-	-	-
+docs/automations.md#00c1283c64	28	no-claim	-	-	-	-
+docs/automations.md#e5c310a853	31	no-claim	-	-	-	-
+docs/automations.md#6272681fe7	57	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/automations.md#5d4d845b27	60	no-claim	-	-	-	-
+docs/automations.md#04f6e2be6b	62	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/automations.md#ec515398b1	62	claim	grep ECONOMY_ const.py	ECONOMY_MIN_TEMP_WIDENING=1.5 K; ECONOMY_ABSOLUTE_FLOOR=15.0	true	-
+docs/automations.md#69045ca02a	62	no-claim	-	-	-	-
+docs/automations.md#e22dab8790	69	no-claim	-	-	-	-
+docs/automations.md#2454b8a96a	99	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/automations.md#522c811b90	99	no-claim	-	-	-	-
+docs/automations.md#f4bf4eb67f	105	no-claim	-	-	-	-
+docs/automations.md#f02afb556a	107	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/automations.md#03111d58b9	107	no-claim	-	-	-	-
+docs/automations.md#8ee9c3364b	111	no-claim	-	-	-	-
+docs/automations.md#454b306985	130	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/automations.md#8d6653c380	134	no-claim	-	-	-	-
+docs/automations.md#dd811623f6	136	no-claim	-	-	-	-
+docs/automations.md#81985bccea	136	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/automations.md#69e845d6d4	136	no-claim	-	-	-	-
+docs/automations.md#34b6c8bda8	136	no-claim	-	-	-	-
+docs/automations.md#e38a547e01	136	no-claim	-	-	-	-
+docs/automations.md#0f23c92aaa	145	no-claim	-	-	-	-
+docs/automations.md#67076e9896	147	claim	sed -n 608,622p ledger.py	saving_wood_cost = not_counted if unpriced else estimated	true	-
+docs/automations.md#08f1afc7ab	148	claim	git grep -F <each named symbol> outside docs	5/5 named symbols found	true	-
+docs/automations.md#90ce4a6a21	149	claim	git grep -F <each named symbol> outside docs	4/4 named symbols found	true	-
+docs/automations.md#4f00a58d19	150	claim	grep PLAN_STALE coordinator.py	PLAN_STALE_INTERVALS=3, PLAN_STALE_FLOOR_MINUTES=90.0, max(3*interval,90)	true	-
+docs/automations.md#6283eef291	151	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/automations.md#74c07261cc	153	no-claim	-	-	-	-
+docs/automations.md#636ab53a05	156	no-claim	-	-	-	-
+docs/automations.md#3ddc74928a	170	no-claim	-	-	-	-
+docs/automations.md#09ae01419a	172	no-claim	-	-	-	-
+docs/automations.md#b13d7b73e7	174	no-claim	-	-	-	-
+docs/automations.md#d72cbd4010	174	no-claim	-	-	-	-
+docs/automations.md#4e5c90e8bc	179	no-claim	-	-	-	-
+docs/automations.md#d7682f7183	180	no-claim	-	-	-	-
+docs/automations.md#a8e3c36588	181	no-claim	-	-	-	-
+docs/automations.md#206c001a09	182	no-claim	-	-	-	-
+docs/automations.md#63c139303f	182	claim	grep saving_wood_cost wood_fuel.py notifier.py	estimated/not_counted keys exist; subtraction in ledger.py:689	true	-
+docs/automations.md#708bd0b010	183	no-claim	-	-	-	-
+docs/automations.md#4b031f0c26	183	no-claim	-	-	-	-
+docs/dashboard-card.md#caf5bfb198	1	no-claim	-	-	-	-
+docs/dashboard-card.md#ce07de08e4	3	no-claim	-	-	-	-
+docs/dashboard-card.md#148abee4f2	7	no-claim	-	-	-	-
+docs/dashboard-card.md#2e6737507c	8	no-claim	-	-	-	-
+docs/dashboard-card.md#7d55073dd7	9	no-claim	-	-	-	-
+docs/dashboard-card.md#74ac1184d9	11	no-claim	-	-	-	-
+docs/dashboard-card.md#575ccd60d3	12	no-claim	-	-	-	-
+docs/dashboard-card.md#22650f6bb1	13	no-claim	-	-	-	-
+docs/dashboard-card.md#25ce512d54	14	no-claim	-	-	-	-
+docs/dashboard-card.md#510936825b	20	no-claim	-	-	-	-
+docs/dashboard-card.md#fc506edffc	20	no-claim	-	-	-	-
+docs/dashboard-card.md#4517366d4f	23	no-claim	-	-	-	-
+docs/dashboard-card.md#908aa11848	24	no-claim	-	-	-	-
+docs/dashboard-card.md#1528954c29	25	no-claim	-	-	-	-
+docs/dashboard-card.md#62a6f6436f	27	no-claim	-	-	-	-
+docs/dashboard-card.md#47972cd1c0	30	no-claim	-	-	-	-
+docs/dashboard-card.md#72965f4947	30	no-claim	-	-	-	-
+docs/dashboard-card.md#8e4ece72cf	30	no-claim	-	-	-	-
+docs/dashboard-card.md#72e9f6eece	38	no-claim	-	-	-	-
+docs/dashboard-card.md#8791c55614	41	no-claim	-	-	-	-
+docs/dashboard-card.md#9647f54c9b	47	no-claim	-	-	-	-
+docs/dashboard-card.md#ab0a655156	51	no-claim	-	-	-	-
+docs/dashboard-card.md#d6dd961e04	53	no-claim	-	-	-	-
+docs/dashboard-card.md#2159381261	58	no-claim	-	-	-	-
+docs/dashboard-card.md#cf0573d63d	58	no-claim	-	-	-	-
+docs/dashboard-card.md#3ade3b3c30	63	no-claim	-	-	-	-
+docs/dashboard-card.md#9fe607c94b	65	no-claim	-	-	-	-
+docs/dashboard-card.md#a44c253dc1	65	no-claim	-	-	-	-
+docs/dashboard-card.md#773355daea	70	no-claim	-	-	-	-
+docs/dashboard-card.md#61c5aec620	72	no-claim	-	-	-	-
+docs/dashboard-card.md#fe13d54d92	73	no-claim	-	-	-	-
+docs/dashboard-card.md#2e38c75868	74	no-claim	-	-	-	-
+docs/dashboard-card.md#5ae2994951	74	no-claim	-	-	-	-
+docs/dashboard-card.md#53378c53b9	75	no-claim	-	-	-	-
+docs/dashboard-card.md#40575fc1d8	76	no-claim	-	-	-	-
+docs/dashboard-card.md#882890facf	77	no-claim	-	-	-	-
+docs/dashboard-card.md#9ccbb899be	78	no-claim	-	-	-	-
+docs/dashboard-card.md#3c4ee4cb2e	80	no-claim	-	-	-	-
+docs/dashboard-card.md#29c2ac4335	80	no-claim	-	-	-	-
+docs/dashboard-card.md#d2f981c3d2	84	no-claim	-	-	-	-
+docs/dashboard-card.md#c79211eae7	84	no-claim	-	-	-	-
+docs/dashboard-card.md#0a44645949	84	no-claim	-	-	-	-
+docs/dashboard-card.md#a5cf1a1bdb	91	no-claim	-	-	-	-
+docs/dashboard-card.md#6a8970098f	93	no-claim	-	-	-	-
+docs/dashboard-card.md#e3aaaadb28	93	no-claim	-	-	-	-
+docs/dashboard-card.md#db9e02485d	93	no-claim	-	-	-	-
+docs/dashboard-card.md#77dcdfa082	102	no-claim	-	-	-	-
+docs/dashboard-card.md#2bdfa2458e	104	no-claim	-	-	-	-
+docs/dashboard-card.md#1a59aec501	104	no-claim	-	-	-	-
+docs/dashboard-card.md#639614c83b	104	no-claim	-	-	-	-
+docs/dashboard-card.md#122cea2f6f	104	no-claim	-	-	-	-
+docs/dashboard-card.md#79bcde5ccd	104	no-claim	-	-	-	-
+docs/dashboard-card.md#0e232612ca	104	no-claim	-	-	-	-
+docs/dashboard-card.md#0adfa01e6c	104	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#3b1c0b30b9	104	no-claim	-	-	-	-
+docs/dashboard-card.md#d0abdb8c15	120	no-claim	-	-	-	-
+docs/dashboard-card.md#040eecf76f	120	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#8ef57fce55	120	no-claim	-	-	-	-
+docs/dashboard-card.md#b3dbcf9213	120	no-claim	-	-	-	-
+docs/dashboard-card.md#69e05b18fc	120	no-claim	-	-	-	-
+docs/dashboard-card.md#3df189871c	132	no-claim	-	-	-	-
+docs/dashboard-card.md#bb6c591290	134	no-claim	-	-	-	-
+docs/dashboard-card.md#14d1cd5f50	134	no-claim	-	-	-	-
+docs/dashboard-card.md#430dce8525	138	no-claim	-	-	-	-
+docs/dashboard-card.md#31622b8d20	138	no-claim	-	-	-	-
+docs/dashboard-card.md#9036a9ae18	143	no-claim	-	-	-	-
+docs/dashboard-card.md#cc77273b33	145	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#105dfb5e0a	145	no-claim	-	-	-	-
+docs/dashboard-card.md#c509d89ea2	145	no-claim	-	-	-	-
+docs/dashboard-card.md#bca965ac24	145	no-claim	-	-	-	-
+docs/dashboard-card.md#f5cb07177c	145	no-claim	-	-	-	-
+docs/dashboard-card.md#28899e9266	145	no-claim	-	-	-	-
+docs/dashboard-card.md#44d3d1b085	158	no-claim	-	-	-	-
+docs/dashboard-card.md#b60e541b2b	158	no-claim	-	-	-	-
+docs/dashboard-card.md#65ae2f0099	158	no-claim	-	-	-	-
+docs/dashboard-card.md#dce91403ed	164	no-claim	-	-	-	-
+docs/dashboard-card.md#98216d8c4a	166	no-claim	-	-	-	-
+docs/dashboard-card.md#8a1398756b	168	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#1557938637	168	no-claim	-	-	-	-
+docs/dashboard-card.md#f550565144	168	no-claim	-	-	-	-
+docs/dashboard-card.md#4b959e4195	176	no-claim	-	-	-	-
+docs/dashboard-card.md#c5854571bb	178	no-claim	-	-	-	-
+docs/dashboard-card.md#b3d7095f57	181	no-claim	-	-	-	-
+docs/dashboard-card.md#80fb18a764	183	no-claim	-	-	-	-
+docs/dashboard-card.md#119bb96848	183	no-claim	-	-	-	-
+docs/dashboard-card.md#9c73ea5708	183	no-claim	-	-	-	-
+docs/dashboard-card.md#bb9cd2d3a5	183	no-claim	-	-	-	-
+docs/dashboard-card.md#38e95830ac	190	no-claim	-	-	-	-
+docs/dashboard-card.md#d94ab2ffc7	190	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#0005e39c6d	190	no-claim	-	-	-	-
+docs/dashboard-card.md#11876bc108	198	no-claim	-	-	-	-
+docs/dashboard-card.md#8281e6e543	198	no-claim	-	-	-	-
+docs/dashboard-card.md#a74d69ea69	198	no-claim	-	-	-	-
+docs/dashboard-card.md#e038b725dd	206	no-claim	-	-	-	-
+docs/dashboard-card.md#4922b037f2	206	no-claim	-	-	-	-
+docs/dashboard-card.md#62a66e4110	212	no-claim	-	-	-	-
+docs/dashboard-card.md#9c2ff0a40b	214	no-claim	-	-	-	-
+docs/dashboard-card.md#b68c653785	214	no-claim	-	-	-	-
+docs/dashboard-card.md#3b7b7f6db1	214	no-claim	-	-	-	-
+docs/dashboard-card.md#85d60edf73	214	no-claim	-	-	-	-
+docs/dashboard-card.md#3e2413536c	223	no-claim	-	-	-	-
+docs/dashboard-card.md#5e1673056a	223	no-claim	-	-	-	-
+docs/dashboard-card.md#2ccfd73fcb	223	no-claim	-	-	-	-
+docs/dashboard-card.md#6b65234f3b	223	no-claim	-	-	-	-
+docs/dashboard-card.md#f296b6b8d9	232	no-claim	-	-	-	-
+docs/dashboard-card.md#17d03f254c	234	no-claim	-	-	-	-
+docs/dashboard-card.md#82e4e1ef43	239	no-claim	-	-	-	-
+docs/dashboard-card.md#d7eedd5ac6	239	no-claim	-	-	-	-
+docs/dashboard-card.md#873b60dc22	239	no-claim	-	-	-	-
+docs/dashboard-card.md#74a1dc686e	244	no-claim	-	-	-	-
+docs/dashboard-card.md#f4c884f8d9	244	no-claim	-	-	-	-
+docs/dashboard-card.md#cf6a2ad487	249	no-claim	-	-	-	-
+docs/dashboard-card.md#ffa92679f9	249	no-claim	-	-	-	-
+docs/dashboard-card.md#2a087ccc63	249	no-claim	-	-	-	-
+docs/dashboard-card.md#8c2f281827	254	no-claim	-	-	-	-
+docs/dashboard-card.md#495929280b	254	no-claim	-	-	-	-
+docs/dashboard-card.md#ab2092066f	254	no-claim	-	-	-	-
+docs/dashboard-card.md#ccb9b2f9ca	254	no-claim	-	-	-	-
+docs/dashboard-card.md#d4dc86ea84	254	claim	git grep -F <each named symbol> outside docs	4/4 named symbols found	true	-
+docs/dashboard-card.md#a31bc5028a	268	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#e1069de523	268	no-claim	-	-	-	-
+docs/dashboard-card.md#464207b285	268	no-claim	-	-	-	-
+docs/dashboard-card.md#f8fb2d62c2	268	no-claim	-	-	-	-
+docs/dashboard-card.md#a0559e5c87	280	no-claim	-	-	-	-
+docs/dashboard-card.md#95be861122	280	no-claim	-	-	-	-
+docs/dashboard-card.md#5ee3d5c12c	280	no-claim	-	-	-	-
+docs/dashboard-card.md#761b2e8645	285	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#0b8b4d4ece	285	no-claim	-	-	-	-
+docs/dashboard-card.md#6d4335ee83	285	claim	git grep -F <each named symbol> outside docs	4/4 named symbols found	true	-
+docs/dashboard-card.md#e69936b6cf	285	no-claim	-	-	-	-
+docs/dashboard-card.md#1911490443	296	no-claim	-	-	-	-
+docs/dashboard-card.md#cd361c6858	298	no-claim	-	-	-	-
+docs/dashboard-card.md#9aa243dedf	298	no-claim	-	-	-	-
+docs/dashboard-card.md#6521ebc6be	298	no-claim	-	-	-	-
+docs/dashboard-card.md#5d0ae58ae7	303	no-claim	-	-	-	-
+docs/dashboard-card.md#e120e4671b	305	no-claim	-	-	-	-
+docs/dashboard-card.md#934fe35d93	305	no-claim	-	-	-	-
+docs/dashboard-card.md#f28f4b3970	311	no-claim	-	-	-	-
+docs/dashboard-card.md#3afac2d5e3	313	no-claim	-	-	-	-
+docs/dashboard-card.md#4219a7560c	318	no-claim	-	-	-	-
+docs/dashboard-card.md#a2b724e498	318	no-claim	-	-	-	-
+docs/dashboard-card.md#6ca6cd88be	318	no-claim	-	-	-	-
+docs/dashboard-card.md#c690cc6417	318	no-claim	-	-	-	-
+docs/dashboard-card.md#b4442ebeea	328	no-claim	-	-	-	-
+docs/dashboard-card.md#367c11f71e	331	no-claim	-	-	-	-
+docs/dashboard-card.md#5e9202f87d	333	no-claim	-	-	-	-
+docs/dashboard-card.md#9d48de348b	334	no-claim	-	-	-	-
+docs/dashboard-card.md#7fffa9145d	336	no-claim	-	-	-	-
+docs/dashboard-card.md#8e23b8d008	338	no-claim	-	-	-	-
+docs/dashboard-card.md#d323341a28	338	no-claim	-	-	-	-
+docs/dashboard-card.md#508ec4f80a	338	no-claim	-	-	-	-
+docs/dashboard-card.md#f32a5639ab	338	no-claim	-	-	-	-
+docs/dashboard-card.md#6536092cbb	343	no-claim	-	-	-	-
+docs/dashboard-card.md#a3aeb2f35e	343	no-claim	-	-	-	-
+docs/dashboard-card.md#51ece791fd	348	no-claim	-	-	-	-
+docs/dashboard-card.md#0efb8b46fd	348	no-claim	-	-	-	-
+docs/dashboard-card.md#6145b6e161	354	no-claim	-	-	-	-
+docs/dashboard-card.md#eeefd6a2b8	356	no-claim	-	-	-	-
+docs/dashboard-card.md#f04a342b09	356	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#9a151cabb9	356	no-claim	-	-	-	-
+docs/dashboard-card.md#d9a6747d9a	356	no-claim	-	-	-	-
+docs/dashboard-card.md#25f4ff1b16	368	no-claim	-	-	-	-
+docs/dashboard-card.md#5eff0b1eed	368	no-claim	-	-	-	-
+docs/dashboard-card.md#52ec5b6342	372	no-claim	-	-	-	-
+docs/dashboard-card.md#8e15bf33aa	372	no-claim	-	-	-	-
+docs/dashboard-card.md#4d18a01997	377	no-claim	-	-	-	-
+docs/dashboard-card.md#83864240ec	379	no-claim	-	-	-	-
+docs/dashboard-card.md#07f3f36d88	380	no-claim	-	-	-	-
+docs/dashboard-card.md#997f438003	381	no-claim	-	-	-	-
+docs/dashboard-card.md#27709cc57e	382	no-claim	-	-	-	-
+docs/dashboard-card.md#472fad84a6	383	no-claim	-	-	-	-
+docs/dashboard-card.md#510a4c048b	385	no-claim	-	-	-	-
+docs/dashboard-card.md#75cca07864	385	no-claim	-	-	-	-
+docs/dashboard-card.md#8eae180c7f	388	no-claim	-	-	-	-
+docs/dashboard-card.md#e34f090bbf	390	no-claim	-	-	-	-
+docs/dashboard-card.md#a17885cf75	390	no-claim	-	-	-	-
+docs/dashboard-card.md#63dbe87005	394	no-claim	-	-	-	-
+docs/dashboard-card.md#62666bcf0b	399	no-claim	-	-	-	-
+docs/dashboard-card.md#f7059143d2	399	no-claim	-	-	-	-
+docs/dashboard-card.md#a2530738d1	399	no-claim	-	-	-	-
+docs/dashboard-card.md#386a0c310f	399	no-claim	-	-	-	-
+docs/dashboard-card.md#8fce505f57	407	no-claim	-	-	-	-
+docs/dashboard-card.md#de3d3cd089	407	no-claim	-	-	-	-
+docs/dashboard-card.md#1bdf0b5098	407	no-claim	-	-	-	-
+docs/dashboard-card.md#e36d03fc1d	410	no-claim	-	-	-	-
+docs/dashboard-card.md#87ad360e75	413	no-claim	-	-	-	-
+docs/dashboard-card.md#845fa131b9	413	no-claim	-	-	-	-
+docs/dashboard-card.md#88da0dce7e	420	no-claim	-	-	-	-
+docs/dashboard-card.md#f4a9d054c1	420	no-claim	-	-	-	-
+docs/dashboard-card.md#54eb9ecbab	420	no-claim	-	-	-	-
+docs/dashboard-card.md#1b201fb0aa	427	no-claim	-	-	-	-
+docs/dashboard-card.md#ec2df2b8f2	429	no-claim	-	-	-	-
+docs/dashboard-card.md#d9bcbc32e7	429	no-claim	-	-	-	-
+docs/dashboard-card.md#1e6aee8329	432	no-claim	-	-	-	-
+docs/dashboard-card.md#9839fc2c69	432	no-claim	-	-	-	-
+docs/dashboard-card.md#3741646cb5	432	no-claim	-	-	-	-
+docs/dashboard-card.md#5a9b078e7e	432	no-claim	-	-	-	-
+docs/dashboard-card.md#97329f8039	440	no-claim	-	-	-	-
+docs/dashboard-card.md#6255f0343d	440	no-claim	-	-	-	-
+docs/dashboard-card.md#dd7cf7c980	444	no-claim	-	-	-	-
+docs/dashboard-card.md#86c45ddec4	444	no-claim	-	-	-	-
+docs/dashboard-card.md#cf358599ba	444	no-claim	-	-	-	-
+docs/dashboard-card.md#a36f4b555e	444	no-claim	-	-	-	-
+docs/dashboard-card.md#aeb1ee7357	452	no-claim	-	-	-	-
+docs/dashboard-card.md#ec77b5438d	452	no-claim	-	-	-	-
+docs/dashboard-card.md#a7811519c1	452	no-claim	-	-	-	-
+docs/dashboard-card.md#eac11f93a5	452	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#27618be59b	452	no-claim	-	-	-	-
+docs/dashboard-card.md#746c1ea5f6	452	no-claim	-	-	-	-
+docs/dashboard-card.md#f77c78d49b	452	no-claim	-	-	-	-
+docs/dashboard-card.md#5f07301204	452	no-claim	-	-	-	-
+docs/dashboard-card.md#86022ab350	452	no-claim	-	-	-	-
+docs/dashboard-card.md#b4cff7fb13	452	no-claim	-	-	-	-
+docs/dashboard-card.md#f512d57806	479	no-claim	-	-	-	-
+docs/dashboard-card.md#0e5dba9589	479	no-claim	-	-	-	-
+docs/dashboard-card.md#f4a5a161d7	484	no-claim	-	-	-	-
+docs/dashboard-card.md#7f7b939a3b	486	no-claim	-	-	-	-
+docs/dashboard-card.md#207e43121f	486	no-claim	-	-	-	-
+docs/dashboard-card.md#7353bd37a1	486	no-claim	-	-	-	-
+docs/dashboard-card.md#2ac117be6b	486	no-claim	-	-	-	-
+docs/dashboard-card.md#eaa3158e1a	493	no-claim	-	-	-	-
+docs/dashboard-card.md#205be71cb7	493	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#e6e3416341	493	no-claim	-	-	-	-
+docs/dashboard-card.md#56af1a8a7f	493	no-claim	-	-	-	-
+docs/dashboard-card.md#28a806fec6	504	no-claim	-	-	-	-
+docs/dashboard-card.md#e9d3ab6b4f	504	no-claim	-	-	-	-
+docs/dashboard-card.md#5c15d19cfb	509	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#dd2e4b19d6	509	no-claim	-	-	-	-
+docs/dashboard-card.md#b0cce8e851	509	no-claim	-	-	-	-
+docs/dashboard-card.md#fa26b52424	515	no-claim	-	-	-	-
+docs/dashboard-card.md#9b00e2eeb0	515	no-claim	-	-	-	-
+docs/dashboard-card.md#d65267716e	521	no-claim	-	-	-	-
+docs/dashboard-card.md#e8b3a84e37	521	no-claim	-	-	-	-
+docs/dashboard-card.md#8abb1dbc12	521	no-claim	-	-	-	-
+docs/dashboard-card.md#5a03ea27df	526	no-claim	-	-	-	-
+docs/dashboard-card.md#f97701924c	526	no-claim	-	-	-	-
+docs/dashboard-card.md#544c66cd46	526	no-claim	-	-	-	-
+docs/dashboard-card.md#5e314dbef8	526	no-claim	-	-	-	-
+docs/dashboard-card.md#0c1726e85d	533	no-claim	-	-	-	-
+docs/dashboard-card.md#2c1f9c744c	535	no-claim	-	-	-	-
+docs/dashboard-card.md#af69e86acd	535	no-claim	-	-	-	-
+docs/dashboard-card.md#093cd29b55	535	no-claim	-	-	-	-
+docs/dashboard-card.md#d54c9c2fee	539	no-claim	-	-	-	-
+docs/dashboard-card.md#9fd6b287b0	540	no-claim	-	-	-	-
+docs/dashboard-card.md#bf989bd30f	541	no-claim	-	-	-	-
+docs/dashboard-card.md#2c4238d582	544	no-claim	-	-	-	-
+docs/dashboard-card.md#f7efd36435	544	no-claim	-	-	-	-
+docs/dashboard-card.md#0b8fa26ca3	544	no-claim	-	-	-	-
+docs/dashboard-card.md#24b7870bb7	551	no-claim	-	-	-	-
+docs/dashboard-card.md#d232980f82	551	no-claim	-	-	-	-
+docs/dashboard-card.md#74eb35467a	556	no-claim	-	-	-	-
+docs/dashboard-card.md#d56806c8f5	558	no-claim	-	-	-	-
+docs/dashboard-card.md#3c7f3ab2f7	558	no-claim	-	-	-	-
+docs/dashboard-card.md#759b91e54d	562	no-claim	-	-	-	-
+docs/dashboard-card.md#bf9799fa1d	565	no-claim	-	-	-	-
+docs/dashboard-card.md#e3caca82e0	565	no-claim	-	-	-	-
+docs/dashboard-card.md#7b61b3b320	565	no-claim	-	-	-	-
+docs/dashboard-card.md#8b52b84e38	565	no-claim	-	-	-	-
+docs/dashboard-card.md#c9df17f0e1	565	no-claim	-	-	-	-
+docs/dashboard-card.md#a495e52afc	565	no-claim	-	-	-	-
+docs/dashboard-card.md#969f5a5166	565	no-claim	-	-	-	-
+docs/dashboard-card.md#19c96e92b8	585	no-claim	-	-	-	-
+docs/dashboard-card.md#ff92c7f092	592	no-claim	-	-	-	-
+docs/dashboard-card.md#70c9d1861f	592	no-claim	-	-	-	-
+docs/dashboard-card.md#c548cafc02	592	no-claim	-	-	-	-
+docs/dashboard-card.md#7fca2d3344	592	no-claim	-	-	-	-
+docs/dashboard-card.md#d57fed9cf6	592	no-claim	-	-	-	-
+docs/dashboard-card.md#9e59ead442	592	no-claim	-	-	-	-
+docs/dashboard-card.md#95fa3074fb	592	no-claim	-	-	-	-
+docs/dashboard-card.md#8e41dc3998	592	no-claim	-	-	-	-
+docs/dashboard-card.md#d773ba5831	592	no-claim	-	-	-	-
+docs/dashboard-card.md#316b6fb969	592	no-claim	-	-	-	-
+docs/dashboard-card.md#f03f982003	617	no-claim	-	-	-	-
+docs/dashboard-card.md#0a5c2bd2ac	617	no-claim	-	-	-	-
+docs/dashboard-card.md#d5bd0f778c	617	no-claim	-	-	-	-
+docs/dashboard-card.md#ba61d7384e	626	no-claim	-	-	-	-
+docs/dashboard-card.md#23b7ec6be8	626	no-claim	-	-	-	-
+docs/dashboard-card.md#c405301eab	626	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#3ec4fb7231	626	no-claim	-	-	-	-
+docs/dashboard-card.md#173a35890d	626	no-claim	-	-	-	-
+docs/dashboard-card.md#d73f1d8590	641	no-claim	-	-	-	-
+docs/dashboard-card.md#ad4acde5b5	641	no-claim	-	-	-	-
+docs/dashboard-card.md#65181c6ae0	641	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#29072aa2a4	641	no-claim	-	-	-	-
+docs/dashboard-card.md#60c3e2cba2	641	no-claim	-	-	-	-
+docs/dashboard-card.md#3e37e03b60	641	no-claim	-	-	-	-
+docs/dashboard-card.md#c6f0c416ec	641	no-claim	-	-	-	-
+docs/dashboard-card.md#5b317a17c7	641	no-claim	-	-	-	-
+docs/dashboard-card.md#5eb89fed17	641	no-claim	-	-	-	-
+docs/dashboard-card.md#26ccf706d7	654	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#4a5bfc2be9	657	no-claim	-	-	-	-
+docs/dashboard-card.md#c0e65e909a	657	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#1e6c86a8cf	657	no-claim	-	-	-	-
+docs/dashboard-card.md#a2b4b0e2b4	664	no-claim	-	-	-	-
+docs/dashboard-card.md#d35d11c3bc	664	no-claim	-	-	-	-
+docs/dashboard-card.md#0d64cf86ba	668	no-claim	-	-	-	-
+docs/dashboard-card.md#ee85763bfd	668	no-claim	-	-	-	-
+docs/dashboard-card.md#4a965cba87	668	no-claim	-	-	-	-
+docs/dashboard-card.md#b73a508933	675	no-claim	-	-	-	-
+docs/dashboard-card.md#e4074d9db4	679	no-claim	-	-	-	-
+docs/dashboard-card.md#0462b779af	679	no-claim	-	-	-	-
+docs/dashboard-card.md#a06b80449b	685	no-claim	-	-	-	-
+docs/dashboard-card.md#327ba03353	689	no-claim	-	-	-	-
+docs/dashboard-card.md#4a3ea9103b	691	no-claim	-	-	-	-
+docs/dashboard-card.md#ce767de1c0	691	no-claim	-	-	-	-
+docs/dashboard-card.md#207ca0fa6d	691	no-claim	-	-	-	-
+docs/dashboard-card.md#64d4f75594	691	no-claim	-	-	-	-
+docs/dashboard-card.md#95f3b87567	691	no-claim	-	-	-	-
+docs/dashboard-card.md#99d93debae	706	no-claim	-	-	-	-
+docs/dashboard-card.md#017a5c1cd7	706	no-claim	-	-	-	-
+docs/dashboard-card.md#e9a5023f7e	706	no-claim	-	-	-	-
+docs/dashboard-card.md#40bdeaf1c4	706	no-claim	-	-	-	-
+docs/dashboard-card.md#833775ec51	706	no-claim	-	-	-	-
+docs/dashboard-card.md#13718bcec3	706	no-claim	-	-	-	-
+docs/dashboard-card.md#9eb4ba1b0f	706	no-claim	-	-	-	-
+docs/dashboard-card.md#ea9f758adc	716	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#9757d1a879	716	no-claim	-	-	-	-
+docs/dashboard-card.md#28b0944f5c	716	no-claim	-	-	-	-
+docs/dashboard-card.md#786587385d	716	no-claim	-	-	-	-
+docs/dashboard-card.md#e48ddb0d4f	716	no-claim	-	-	-	-
+docs/dashboard-card.md#8fbeef2632	716	no-claim	-	-	-	-
+docs/dashboard-card.md#71ce925d42	716	no-claim	-	-	-	-
+docs/dashboard-card.md#c0ccb5d13d	716	no-claim	-	-	-	-
+docs/dashboard-card.md#a79b219d90	716	no-claim	-	-	-	-
+docs/dashboard-card.md#70e7a1f005	716	no-claim	-	-	-	-
+docs/dashboard-card.md#e366579cad	716	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#87f4806c60	716	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#f2f3f22c69	716	no-claim	-	-	-	-
+docs/dashboard-card.md#edd6366de7	749	no-claim	-	-	-	-
+docs/dashboard-card.md#9fc1146e93	749	no-claim	-	-	-	-
+docs/dashboard-card.md#8468d9788f	749	no-claim	-	-	-	-
+docs/dashboard-card.md#bef81a2bea	759	no-claim	-	-	-	-
+docs/dashboard-card.md#82b10cfb14	764	no-claim	-	-	-	-
+docs/dashboard-card.md#4819b88816	766	no-claim	-	-	-	-
+docs/dashboard-card.md#5ad3fde559	769	no-claim	-	-	-	-
+docs/dashboard-card.md#2d1e8468a2	774	no-claim	-	-	-	-
+docs/dashboard-card.md#20f6fd91ab	777	no-claim	-	-	-	-
+docs/dashboard-card.md#f37d7442b7	779	no-claim	-	-	-	-
+docs/dashboard-card.md#0382ed269d	779	no-claim	-	-	-	-
+docs/dashboard-card.md#ad9e0f2c08	784	no-claim	-	-	-	-
+docs/dashboard-card.md#b119385d9b	784	no-claim	-	-	-	-
+docs/dashboard-card.md#aabd3e65a6	784	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#3c3865654f	792	no-claim	-	-	-	-
+docs/dashboard-card.md#4e3bc67a80	792	no-claim	-	-	-	-
+docs/dashboard-card.md#3c953e1ebc	792	no-claim	-	-	-	-
+docs/dashboard-card.md#49ceea3cb0	792	no-claim	-	-	-	-
+docs/dashboard-card.md#30857d32d0	792	no-claim	-	-	-	-
+docs/dashboard-card.md#e63f0ffee3	792	no-claim	-	-	-	-
+docs/dashboard-card.md#e261e9a06b	809	no-claim	-	-	-	-
+docs/dashboard-card.md#470117cf7c	809	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#22062adf73	812	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#3a1f3d8606	812	no-claim	-	-	-	-
+docs/dashboard-card.md#16b35a996d	812	no-claim	-	-	-	-
+docs/dashboard-card.md#02faeee48a	823	no-claim	-	-	-	-
+docs/dashboard-card.md#b69326d3cd	823	no-claim	-	-	-	-
+docs/dashboard-card.md#393f00bcc1	823	no-claim	-	-	-	-
+docs/dashboard-card.md#95becb79a7	823	no-claim	-	-	-	-
+docs/dashboard-card.md#0ad03aac59	831	no-claim	-	-	-	-
+docs/dashboard-card.md#d1256db58c	831	no-claim	-	-	-	-
+docs/dashboard-card.md#c936dba53f	831	no-claim	-	-	-	-
+docs/dashboard-card.md#5c6d812be3	838	no-claim	-	-	-	-
+docs/dashboard-card.md#8b60e19385	841	no-claim	-	-	-	-
+docs/dashboard-card.md#ea63229ce3	841	no-claim	-	-	-	-
+docs/dashboard-card.md#f9cf431726	846	no-claim	-	-	-	-
+docs/dashboard-card.md#4683454883	846	no-claim	-	-	-	-
+docs/dashboard-card.md#0a5f0ca539	852	no-claim	-	-	-	-
+docs/dashboard-card.md#083b921c60	852	no-claim	-	-	-	-
+docs/dashboard-card.md#15fc0e8ad5	856	no-claim	-	-	-	-
+docs/dashboard-card.md#fcb86cf188	860	no-claim	-	-	-	-
+docs/dashboard-card.md#d552aa8969	862	no-claim	-	-	-	-
+docs/dashboard-card.md#fd5334a9bb	862	no-claim	-	-	-	-
+docs/dashboard-card.md#7dac457b95	862	no-claim	-	-	-	-
+docs/dashboard-card.md#a0fdad5ef1	869	no-claim	-	-	-	-
+docs/dashboard-card.md#ff29ff1a06	874	no-claim	-	-	-	-
+docs/dashboard-card.md#0ef5aae05a	877	no-claim	-	-	-	-
+docs/dashboard-card.md#9b85aed608	877	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#f56bcdc9af	877	no-claim	-	-	-	-
+docs/dashboard-card.md#54cc5d1345	877	no-claim	-	-	-	-
+docs/dashboard-card.md#ebfdb322df	877	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#1eb66e64c2	877	no-claim	-	-	-	-
+docs/dashboard-card.md#d0e79b47c9	889	no-claim	-	-	-	-
+docs/dashboard-card.md#a017231cff	889	no-claim	-	-	-	-
+docs/dashboard-card.md#9c572eaa5c	889	no-claim	-	-	-	-
+docs/dashboard-card.md#7e55495782	889	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#473931f40a	889	no-claim	-	-	-	-
+docs/dashboard-card.md#70649018e1	897	no-claim	-	-	-	-
+docs/dashboard-card.md#e82751aa8b	900	no-claim	-	-	-	-
+docs/dashboard-card.md#215ca47676	900	no-claim	-	-	-	-
+docs/dashboard-card.md#21607a0daa	904	no-claim	-	-	-	-
+docs/dashboard-card.md#8af3f6d0fb	906	no-claim	-	-	-	-
+docs/dashboard-card.md#80c29863cb	907	no-claim	-	-	-	-
+docs/dashboard-card.md#865ce6703f	908	no-claim	-	-	-	-
+docs/dashboard-card.md#dcc53296db	908	no-claim	-	-	-	-
+docs/dashboard-card.md#b206cfa098	916	no-claim	-	-	-	-
+docs/dashboard-card.md#bd75f3130b	919	no-claim	-	-	-	-
+docs/dashboard-card.md#d992f3004a	919	no-claim	-	-	-	-
+docs/dashboard-card.md#de9d1bdd63	919	no-claim	-	-	-	-
+docs/dashboard-card.md#026a75286e	919	no-claim	-	-	-	-
+docs/dashboard-card.md#c478358bd3	930	no-claim	-	-	-	-
+docs/dashboard-card.md#589607b02e	930	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#dfdf049a00	937	no-claim	-	-	-	-
+docs/dashboard-card.md#a0a20af86f	937	no-claim	-	-	-	-
+docs/dashboard-card.md#d962e17270	942	no-claim	-	-	-	-
+docs/dashboard-card.md#9514d4e6d9	942	no-claim	-	-	-	-
+docs/dashboard-card.md#fbac80901a	951	no-claim	-	-	-	-
+docs/dashboard-card.md#67049645fb	953	no-claim	-	-	-	-
+docs/dashboard-card.md#213d61ee43	953	no-claim	-	-	-	-
+docs/dashboard-card.md#5bcdb95385	953	no-claim	-	-	-	-
+docs/dashboard-card.md#025ac9a218	963	no-claim	-	-	-	-
+docs/dashboard-card.md#8593f3bc84	963	no-claim	-	-	-	-
+docs/dashboard-card.md#cea2c161b5	972	no-claim	-	-	-	-
+docs/dashboard-card.md#69534ce654	972	no-claim	-	-	-	-
+docs/dashboard-card.md#738a91de10	979	no-claim	-	-	-	-
+docs/dashboard-card.md#5421fd45cc	983	no-claim	-	-	-	-
+docs/dashboard-card.md#e56a76e75a	986	no-claim	-	-	-	-
+docs/dashboard-card.md#e491c9b325	988	no-claim	-	-	-	-
+docs/dashboard-card.md#8c075a184d	992	no-claim	-	-	-	-
+docs/dashboard-card.md#29a7646bba	994	no-claim	-	-	-	-
+docs/dashboard-card.md#4470db8b22	998	no-claim	-	-	-	-
+docs/dashboard-card.md#b7f6ae7148	1000	no-claim	-	-	-	-
+docs/dashboard-card.md#7cb9254c25	1000	no-claim	-	-	-	-
+docs/dashboard-card.md#21e998fbdc	1000	no-claim	-	-	-	-
+docs/dashboard-card.md#838444c3a7	1008	no-claim	-	-	-	-
+docs/dashboard-card.md#745b315585	1008	no-claim	-	-	-	-
+docs/dashboard-card.md#ab7d2c1701	1008	no-claim	-	-	-	-
+docs/dashboard-card.md#7da6b7f535	1016	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#6d5659dd16	1016	no-claim	-	-	-	-
+docs/dashboard-card.md#a3e40958dd	1025	no-claim	-	-	-	-
+docs/dashboard-card.md#4d8128b91d	1027	no-claim	-	-	-	-
+docs/dashboard-card.md#c5f030c28a	1027	no-claim	-	-	-	-
+docs/dashboard-card.md#edfb0f3883	1027	no-claim	-	-	-	-
+docs/dashboard-card.md#7ad4ca6fb1	1037	no-claim	-	-	-	-
+docs/dashboard-card.md#45131c2a66	1042	no-claim	-	-	-	-
+docs/dashboard-card.md#645ac77557	1046	no-claim	-	-	-	-
+docs/dashboard-card.md#8443b75994	1049	no-claim	-	-	-	-
+docs/dashboard-card.md#399bd0e8b3	1051	no-claim	-	-	-	-
+docs/dashboard-card.md#132036e091	1053	no-claim	-	-	-	-
+docs/dashboard-card.md#f13b89e649	1057	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#83a7a7527a	1058	no-claim	-	-	-	-
+docs/dashboard-card.md#81bf3338b4	1060	no-claim	-	-	-	-
+docs/dashboard-card.md#fd51e8dcf9	1060	no-claim	-	-	-	-
+docs/dashboard-card.md#16c73e56df	1060	no-claim	-	-	-	-
+docs/dashboard-card.md#1eb8985576	1066	no-claim	-	-	-	-
+docs/dashboard-card.md#557de55b70	1070	no-claim	-	-	-	-
+docs/dashboard-card.md#e136114f1d	1072	no-claim	-	-	-	-
+docs/dashboard-card.md#72612fada8	1075	no-claim	-	-	-	-
+docs/dashboard-card.md#7dceb57629	1077	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#dd03d8edea	1078	no-claim	-	-	-	-
+docs/dashboard-card.md#f7f17a8668	1080	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#a03da2c4a7	1082	no-claim	-	-	-	-
+docs/dashboard-card.md#da0e866a51	1090	no-claim	-	-	-	-
+docs/dashboard-card.md#ec78f2063f	1092	no-claim	-	-	-	-
+docs/dashboard-card.md#3edf78e5c7	1094	no-claim	-	-	-	-
+docs/dashboard-card.md#aa318c23f3	1094	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#542f3c3b5d	1094	no-claim	-	-	-	-
+docs/dashboard-card.md#8ad851bac8	1100	no-claim	-	-	-	-
+docs/dashboard-card.md#360c474428	1100	no-claim	-	-	-	-
+docs/dashboard-card.md#a89334c690	1103	no-claim	-	-	-	-
+docs/dashboard-card.md#0a686ead59	1107	no-claim	-	-	-	-
+docs/dashboard-card.md#bbc3963fab	1107	no-claim	-	-	-	-
+docs/dashboard-card.md#545c546b2a	1107	no-claim	-	-	-	-
+docs/dashboard-card.md#7d369db0bc	1112	no-claim	-	-	-	-
+docs/dashboard-card.md#97ca6086ec	1112	no-claim	-	-	-	-
+docs/dashboard-card.md#18d7d674db	1119	no-claim	-	-	-	-
+docs/dashboard-card.md#805f2e98a3	1121	no-claim	-	-	-	-
+docs/dashboard-card.md#c355d74fe5	1121	no-claim	-	-	-	-
+docs/dashboard-card.md#877a5f954d	1127	no-claim	-	-	-	-
+docs/dashboard-card.md#e66f347d47	1129	no-claim	-	-	-	-
+docs/dashboard-card.md#80fdd5b0b1	1130	no-claim	-	-	-	-
+docs/dashboard-card.md#95570aa9f9	1132	no-claim	-	-	-	-
+docs/dashboard-card.md#f463854d9e	1133	no-claim	-	-	-	-
+docs/dashboard-card.md#07fedafd08	1135	no-claim	-	-	-	-
+docs/dashboard-card.md#093d677483	1137	no-claim	-	-	-	-
+docs/dashboard-card.md#be3e15e45d	1140	no-claim	-	-	-	-
+docs/dashboard-card.md#5703aeb51a	1142	no-claim	-	-	-	-
+docs/dashboard-card.md#d5a46bc155	1142	no-claim	-	-	-	-
+docs/dashboard-card.md#e9b1f08d0b	1142	no-claim	-	-	-	-
+docs/dashboard-card.md#314f7bd203	1142	no-claim	-	-	-	-
+docs/dashboard-card.md#000aaea6ef	1152	no-claim	-	-	-	-
+docs/dashboard-card.md#7ec1e725cd	1154	no-claim	-	-	-	-
+docs/dashboard-card.md#9adb5227d6	1156	no-claim	-	-	-	-
+docs/dashboard-card.md#db0ab9fdb2	1184	no-claim	-	-	-	-
+docs/dashboard-card.md#ee87f59eea	1186	no-claim	-	-	-	-
+docs/dashboard-card.md#6387884ec0	1187	no-claim	-	-	-	-
+docs/dashboard-card.md#8e102cdd54	1187	no-claim	-	-	-	-
+docs/dashboard-card.md#0716965eb2	1187	no-claim	-	-	-	-
+docs/dashboard-card.md#b8957949ae	1188	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#6b7277856a	1189	claim	git grep -F <each named symbol> outside docs	4/4 named symbols found	true	-
+docs/dashboard-card.md#7440f7d1df	1190	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#7b346e8e62	1191	no-claim	-	-	-	-
+docs/dashboard-card.md#ffd298daa2	1191	no-claim	-	-	-	-
+docs/dashboard-card.md#da820c6f52	1192	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#80e903bf42	1192	no-claim	-	-	-	-
+docs/dashboard-card.md#acc23b27f4	1193	no-claim	-	-	-	-
+docs/dashboard-card.md#9c8f41e46a	1193	no-claim	-	-	-	-
+docs/dashboard-card.md#13d48e3b89	1193	no-claim	-	-	-	-
+docs/dashboard-card.md#ca6a14f361	1193	no-claim	-	-	-	-
+docs/dashboard-card.md#f2a3ce4d3f	1194	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#4938f73f1f	1194	no-claim	-	-	-	-
+docs/dashboard-card.md#1514498eaa	1195	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#12a5f8819e	1195	no-claim	-	-	-	-
+docs/dashboard-card.md#f82f3cab4d	1196	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#d165952d85	1197	claim	git grep -F <each named symbol> outside docs	3/3 named symbols found	true	-
+docs/dashboard-card.md#95232c7cfa	1197	claim	git grep -F <each named symbol> outside docs	9/9 named symbols found	true	-
+docs/dashboard-card.md#a8f55ead3d	1197	no-claim	-	-	-	-
+docs/dashboard-card.md#08d4c9f772	1199	no-claim	-	-	-	-
+docs/dashboard-card.md#736943c55a	1201	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#01fd641f3b	1201	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#7d3f1fde59	1201	claim	git grep -F <each named symbol> outside docs	2/2 named symbols found	true	-
+docs/dashboard-card.md#896d3f57b1	1209	no-claim	-	-	-	-
+docs/dashboard-card.md#19ad51e961	1209	no-claim	-	-	-	-
+docs/dashboard-card.md#b808c2b470	1212	no-claim	-	-	-	-
+docs/dashboard-card.md#0e7ecaa3c8	1213	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/dashboard-card.md#1ccfddaf6f	1213	no-claim	-	-	-	-
+docs/dashboard-card.md#7e58bafc8d	1216	claim	git grep -F <each named symbol> outside docs	5/5 named symbols found	true	-
+docs/dashboard-card.md#889b6dad9f	1220	no-claim	-	-	-	-
+docs/dashboard-card.md#8b59bbd15b	1223	no-claim	-	-	-	-
+docs/dashboard-card.md#963fbfb32c	1223	no-claim	-	-	-	-
+docs/dashboard-card.md#14c2dc94c7	1223	no-claim	-	-	-	-
+docs/dashboard-card.md#15dfa91b46	1223	no-claim	-	-	-	-
+docs/dashboard-card.md#096a71b2fc	1232	no-claim	-	-	-	-
+docs/dashboard-card.md#84776fc5c5	1235	claim	grep errors.cfg_show_ heatpump-optimizer-card.js	show_boost and show_scenario_savings are validated too (errors.cfg_show_boost, cfg_show_scenario_savings)	true	- (list incomplete; for D6)
+docs/dashboard-card.md#32a0980a72	1235	no-claim	-	-	-	-
+docs/dashboard-card.md#44eb43af16	1240	no-claim	-	-	-	-
+docs/dashboard-card.md#6a1b29ce5f	1242	no-claim	-	-	-	-
+docs/dashboard-card.md#3c90d317f9	1244	no-claim	-	-	-	-
+docs/dashboard-card.md#aa3dd32b0a	1248	no-claim	-	-	-	-
+docs/dashboard-card.md#e498f6a779	1250	no-claim	-	-	-	-
+docs/dashboard-card.md#4cfe736631	1258	no-claim	-	-	-	-
+docs/dashboard-card.md#be1bde62cd	1260	no-claim	-	-	-	-
+docs/dashboard-card.md#3a1982a7dd	1273	no-claim	-	-	-	-
+docs/dashboard-card.md#7d671b6db7	1275	no-claim	-	-	-	-
+docs/dashboard-card.md#bd8d931fbd	1275	no-claim	-	-	-	-
+docs/ecl110.md#cc175a79da	1	no-claim	-	-	-	-
+docs/ecl110.md#62713821df	3	no-claim	-	-	-	-
+docs/ecl110.md#4b295d8dba	3	no-claim	-	-	-	-
+docs/ecl110.md#b0b8be6816	3	no-claim	-	-	-	-
+docs/setup.md#34e7ba0df0	1	no-claim	-	-	-	-
+docs/setup.md#be1fc284e9	3	no-claim	-	-	-	-
+docs/setup.md#d3a81fa855	3	no-claim	-	-	-	-
+docs/setup.md#0d1281c65b	9	no-claim	-	-	-	-
+docs/setup.md#997363620a	9	no-claim	-	-	-	-
+docs/setup.md#df4d38c7a1	13	no-claim	-	-	-	-
+docs/setup.md#33d0a6ed10	14	claim	Read docs/img/setup/03-menu.png vs config_flow.py:2960	03-menu.png shows 3 of the 4 entries a no-AI-Task install sees	false	the menu picture is not exactly as the flow asks it (missing AI setup assistant)
+docs/setup.md#57737901c0	15	no-claim	-	-	-	-
+docs/setup.md#6edcc2baba	15	no-claim	-	-	-	-
+docs/setup.md#f27efb6b4a	16	no-claim	-	-	-	-
+docs/setup.md#b82085b556	18	no-claim	-	-	-	-
+docs/setup.md#262491d4e4	19	no-claim	-	-	-	-
+docs/setup.md#01ea188b27	20	no-claim	-	-	-	-
+docs/setup.md#4b98a0c861	21	no-claim	-	-	-	-
+docs/setup.md#e9f05b27ff	22	no-claim	-	-	-	-
+docs/setup.md#bde18f3c5b	23	claim	finish_menu.sh	5 menu keys in code; TOC names three	false	The choice: up to five ways to finish
+docs/setup.md#a28ab96771	24	no-claim	-	-	-	-
+docs/setup.md#a07db50973	25	no-claim	-	-	-	-
+docs/setup.md#4a1fe8afcc	26	no-claim	-	-	-	-
+docs/setup.md#28ec7935ea	27	no-claim	-	-	-	-
+docs/setup.md#388677a30b	31	no-claim	-	-	-	-
+docs/setup.md#8db75811e8	33	no-claim	-	-	-	-
+docs/setup.md#17b31a2674	35	no-claim	-	-	-	-
+docs/setup.md#b493ee1ef5	39	no-claim	-	-	-	-
+docs/setup.md#f1da00c8e8	39	no-claim	-	-	-	-
+docs/setup.md#e773b7289c	43	no-claim	-	-	-	-
+docs/setup.md#05cdebd4bd	46	no-claim	-	-	-	-
+docs/setup.md#aa661161e2	46	no-claim	-	-	-	-
+docs/setup.md#78706fcd85	46	no-claim	-	-	-	-
+docs/setup.md#7308b1e843	46	no-claim	-	-	-	-
+docs/setup.md#9d40d330b3	55	no-claim	-	-	-	-
+docs/setup.md#4453862eaf	57	no-claim	-	-	-	-
+docs/setup.md#464e2c7e67	57	no-claim	-	-	-	-
+docs/setup.md#dae36ff28b	57	no-claim	-	-	-	-
+docs/setup.md#1141bbe156	62	no-claim	-	-	-	-
+docs/setup.md#dd6f09e980	63	no-claim	-	-	-	-
+docs/setup.md#f5d07f70b7	65	no-claim	-	-	-	-
+docs/setup.md#c678ae7f27	66	no-claim	-	-	-	-
+docs/setup.md#1a971daaee	70	no-claim	-	-	-	-
+docs/setup.md#2fe64d9627	73	no-claim	-	-	-	-
+docs/setup.md#6bb07332b3	74	no-claim	-	-	-	-
+docs/setup.md#6c3b13dc86	76	no-claim	-	-	-	-
+docs/setup.md#7cdf55e246	77	no-claim	-	-	-	-
+docs/setup.md#589d057d57	78	no-claim	-	-	-	-
+docs/setup.md#5568e640ce	79	no-claim	-	-	-	-
+docs/setup.md#ac3dbca034	80	no-claim	-	-	-	-
+docs/setup.md#146ed09386	81	no-claim	-	-	-	-
+docs/setup.md#84195109a7	82	no-claim	-	-	-	-
+docs/setup.md#40035f7215	83	no-claim	-	-	-	-
+docs/setup.md#400a126420	84	no-claim	-	-	-	-
+docs/setup.md#55ccebf10a	85	no-claim	-	-	-	-
+docs/setup.md#85042a643b	86	no-claim	-	-	-	-
+docs/setup.md#e7a0125d74	87	no-claim	-	-	-	-
+docs/setup.md#e23221d338	88	no-claim	-	-	-	-
+docs/setup.md#eb26f53531	89	no-claim	-	-	-	-
+docs/setup.md#389b6a310f	90	no-claim	-	-	-	-
+docs/setup.md#3f26ab0f6b	91	no-claim	-	-	-	-
+docs/setup.md#5d5e559c13	92	no-claim	-	-	-	-
+docs/setup.md#4d60b330a4	93	no-claim	-	-	-	-
+docs/setup.md#b388aca6d9	94	no-claim	-	-	-	-
+docs/setup.md#f64da10cd8	95	no-claim	-	-	-	-
+docs/setup.md#b694e45bea	97	no-claim	-	-	-	-
+docs/setup.md#4746f1e3b1	99	no-claim	-	-	-	-
+docs/setup.md#bcdb0ab849	101	no-claim	-	-	-	-
+docs/setup.md#c86704f2ec	101	no-claim	-	-	-	-
+docs/setup.md#58df70497a	103	no-claim	-	-	-	-
+docs/setup.md#21327cf314	105	no-claim	-	-	-	-
+docs/setup.md#72f97839a0	107	no-claim	-	-	-	-
+docs/setup.md#8d6b914781	109	no-claim	-	-	-	-
+docs/setup.md#3da6d0d37d	111	claim	sed -n 680,690p ledger.py; sed -n 1860,1875p optimizer.py (wood_cost.sh)	saved = baseline_sek - actual_sek - fuel_sek; wood_fuel.saving_wood_cost -> "estimated" when priced	false	Where wood is configured, the saving counts wood's heat and subtracts an estimated firewood cost where the firewood price and its sensors are set; otherwise firewood is not counted (source note: dev/audit/config/supported_installs.json:86)
+docs/setup.md#02e5376b7b	113	no-claim	-	-	-	-
+docs/setup.md#9c7b8c3fd5	115	no-claim	-	-	-	-
+docs/setup.md#c03f0c09de	115	no-claim	-	-	-	-
+docs/setup.md#9999e48334	118	no-claim	-	-	-	-
+docs/setup.md#376845ef7f	120	no-claim	-	-	-	-
+docs/setup.md#d64ec9fcc9	125	no-claim	-	-	-	-
+docs/setup.md#af7b1e8e86	125	claim	finish_menu.sh (config_flow.py:2960-2962)	menu offers up to 5 keys: quick_setup, assistant_setup, assistant_setup_ai_task, temperature, finish_now	false	each of its four or five answers still ends with a working entry
+docs/setup.md#d62a73cf35	125	no-claim	-	-	-	-
+docs/setup.md#f279bdc5ae	130	no-claim	-	-	-	-
+docs/setup.md#e4903d98a5	133	no-claim	-	-	-	-
+docs/setup.md#00c6589ee6	135	no-claim	-	-	-	-
+docs/setup.md#8cdf772741	137	no-claim	-	-	-	-
+docs/setup.md#50138b5145	140	no-claim	-	-	-	-
+docs/setup.md#6d6f12879d	142	no-claim	-	-	-	-
+docs/setup.md#7917712f5b	142	no-claim	-	-	-	-
+docs/setup.md#29f8a45da2	143	no-claim	-	-	-	-
+docs/setup.md#6f877b8f91	144	no-claim	-	-	-	-
+docs/setup.md#d2135377c2	144	no-claim	-	-	-	-
+docs/setup.md#0865e2693d	145	no-claim	-	-	-	-
+docs/setup.md#b99602c04d	146	no-claim	-	-	-	-
+docs/setup.md#45d65f2e7a	146	no-claim	-	-	-	-
+docs/setup.md#d458f26dd4	147	no-claim	-	-	-	-
+docs/setup.md#c7eec8feca	147	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#5e622b9ced	149	no-claim	-	-	-	-
+docs/setup.md#ca06ba292a	151	no-claim	-	-	-	-
+docs/setup.md#979644cf1e	153	no-claim	-	-	-	-
+docs/setup.md#7796dd0c34	153	no-claim	-	-	-	-
+docs/setup.md#cced72f31f	156	no-claim	-	-	-	-
+docs/setup.md#c42721bb62	156	no-claim	-	-	-	-
+docs/setup.md#18e74168b5	156	no-claim	-	-	-	-
+docs/setup.md#992faf0f89	163	claim	finish_menu.sh	5 menu keys in code; heading says three; body at :165 says up to five	false	## The finish menu (heading should not count three)
+docs/setup.md#2379c31d4d	165	claim	sed -n 2960,2963p config_flow.py	qs has quick_setup, assistant_setup, optional assistant_setup_ai_task; plus temperature, finish_now	true	-
+docs/setup.md#9929fead51	170	claim	Read docs/img/setup/03-menu.png	render shows 3 buttons: Quick setup, Continue setup, Finish setup now; no AI setup assistant entry	stale	the menu render omits AI setup assistant entries the flow offers (config_flow.py:2960)
+docs/setup.md#9f5f33eced	172	no-claim	-	-	-	-
+docs/setup.md#c4997e57bf	174	no-claim	-	-	-	-
+docs/setup.md#ea9965ea0a	176	no-claim	-	-	-	-
+docs/setup.md#0f604e411b	176	no-claim	-	-	-	-
+docs/setup.md#a28d83f70d	177	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#20b5c204f1	177	no-claim	-	-	-	-
+docs/setup.md#7319a5f4d1	178	no-claim	-	-	-	-
+docs/setup.md#fe8704d5b7	178	no-claim	-	-	-	-
+docs/setup.md#a7bd4ff209	178	no-claim	-	-	-	-
+docs/setup.md#26bb1b598f	178	no-claim	-	-	-	-
+docs/setup.md#d3591ab45d	178	no-claim	-	-	-	-
+docs/setup.md#19e589c359	179	no-claim	-	-	-	-
+docs/setup.md#065126c3f3	179	no-claim	-	-	-	-
+docs/setup.md#2e87f4bda0	180	no-claim	-	-	-	-
+docs/setup.md#cb8cc0fc11	182	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#1a3fa5cb9e	184	no-claim	-	-	-	-
+docs/setup.md#c38d4acdcf	186	no-claim	-	-	-	-
+docs/setup.md#992a97c68a	188	no-claim	-	-	-	-
+docs/setup.md#54032e9671	190	no-claim	-	-	-	-
+docs/setup.md#1b38e08834	190	no-claim	-	-	-	-
+docs/setup.md#f191cb341e	190	no-claim	-	-	-	-
+docs/setup.md#36735caa12	190	no-claim	-	-	-	-
+docs/setup.md#8d2fd9bcc7	202	no-claim	-	-	-	-
+docs/setup.md#ad2bd45d25	204	no-claim	-	-	-	-
+docs/setup.md#400e6b2393	206	no-claim	-	-	-	-
+docs/setup.md#6823c037cb	210	no-claim	-	-	-	-
+docs/setup.md#9e1198d255	210	no-claim	-	-	-	-
+docs/setup.md#3d3807eabd	214	no-claim	-	-	-	-
+docs/setup.md#2d65ccd0c0	216	no-claim	-	-	-	-
+docs/setup.md#0576f93175	218	no-claim	-	-	-	-
+docs/setup.md#e8fbaaa36a	218	no-claim	-	-	-	-
+docs/setup.md#ad98c11380	219	no-claim	-	-	-	-
+docs/setup.md#6b692b5af4	219	no-claim	-	-	-	-
+docs/setup.md#f5240bdb48	219	no-claim	-	-	-	-
+docs/setup.md#8df792d3aa	220	no-claim	-	-	-	-
+docs/setup.md#4cc28570e5	220	no-claim	-	-	-	-
+docs/setup.md#954cd14da8	221	no-claim	-	-	-	-
+docs/setup.md#3754637715	221	no-claim	-	-	-	-
+docs/setup.md#170ae1089f	222	no-claim	-	-	-	-
+docs/setup.md#cca59bcf45	222	no-claim	-	-	-	-
+docs/setup.md#83623e66f2	224	no-claim	-	-	-	-
+docs/setup.md#c98c12fe67	227	no-claim	-	-	-	-
+docs/setup.md#db3b2e5e25	227	no-claim	-	-	-	-
+docs/setup.md#f82f311a40	230	no-claim	-	-	-	-
+docs/setup.md#ef620ae881	230	no-claim	-	-	-	-
+docs/setup.md#f17cfe86c1	234	no-claim	-	-	-	-
+docs/setup.md#09a7052b9c	236	no-claim	-	-	-	-
+docs/setup.md#b29ec306b1	236	no-claim	-	-	-	-
+docs/setup.md#0350569529	236	no-claim	-	-	-	-
+docs/setup.md#c582b3d857	245	no-claim	-	-	-	-
+docs/setup.md#1a75b8a2f8	247	no-claim	-	-	-	-
+docs/setup.md#0216f17390	250	no-claim	-	-	-	-
+docs/setup.md#c0dd7c0178	252	no-claim	-	-	-	-
+docs/setup.md#b7a45cd3e0	255	no-claim	-	-	-	-
+docs/setup.md#ae48f1b647	255	no-claim	-	-	-	-
+docs/setup.md#98672106fe	260	no-claim	-	-	-	-
+docs/setup.md#03b536f8d4	262	no-claim	-	-	-	-
+docs/setup.md#619dc2fe51	262	no-claim	-	-	-	-
+docs/setup.md#a8869ed615	266	no-claim	-	-	-	-
+docs/setup.md#7c800ac934	266	no-claim	-	-	-	-
+docs/setup.md#9a2469f401	266	no-claim	-	-	-	-
+docs/setup.md#0d9b04f860	273	no-claim	-	-	-	-
+docs/setup.md#acbf52c598	275	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#9fce541efd	276	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#86b96845a2	277	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#8f3b6a4241	278	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#ed7a8d7b72	279	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#746473754f	280	claim	git grep -F <each named symbol> outside docs	1/1 named symbols found	true	-
+docs/setup.md#eed1a4ae19	282	no-claim	-	-	-	-
+docs/setup.md#ff07c95774	284	no-claim	-	-	-	-
+docs/setup.md#78601b7024	284	no-claim	-	-	-	-
+docs/setup.md#836bfb72bf	290	no-claim	-	-	-	-
+docs/setup.md#2f7cd3fcc6	290	no-claim	-	-	-	-
+docs/setup.md#8c35bc50b5	294	no-claim	-	-	-	-
+docs/setup.md#0265d1fbfa	296	no-claim	-	-	-	-
+docs/setup.md#7246c7893f	296	no-claim	-	-	-	-
+docs/setup.md#0a95e4f4f2	299	no-claim	-	-	-	-
+docs/setup.md#138e94c071	301	no-claim	-	-	-	-
+docs/setup.md#de53c49c9f	304	no-claim	-	-	-	-
+docs/setup.md#455313345a	304	no-claim	-	-	-	-
+docs/setup.md#e4b174a1c0	312	no-claim	-	-	-	-
+docs/setup.md#f0a46a6114	314	no-claim	-	-	-	-
+docs/setup.md#04fe60bb71	317	no-claim	-	-	-	-
+docs/setup.md#e5e1759c27	319	no-claim	-	-	-	-
+docs/setup.md#3e35a09065	319	no-claim	-	-	-	-
+docs/setup.md#ba4de6af2e	322	no-claim	-	-	-	-
+docs/setup.md#273da412ab	329	no-claim	-	-	-	-
+docs/setup.md#ecedc7991f	331	no-claim	-	-	-	-
+docs/setup.md#13a21ea828	331	no-claim	-	-	-	-
+docs/setup.md#b79095d9c9	334	no-claim	-	-	-	-
+docs/setup.md#54dc0059e0	334	no-claim	-	-	-	-
+docs/setup.md#44c2400015	339	no-claim	-	-	-	-
+docs/setup.md#04e9a97782	343	no-claim	-	-	-	-
+README.md#8ec9a00bfd	0	no-claim	-	-	-	-
+docs/CONTRIBUTING.md#ed96d3a2ff	0	no-claim	-	-	-	-
+docs/architecture.md#f48b101bb9	0	no-claim	-	-	-	-
+docs/automations.md#0e0d3f0b38	0	no-claim	-	-	-	-
+docs/configuration.md#d6dd35ea7c	0	no-claim	-	-	-	-
+docs/dashboard-card.md#f112dfdb12	0	no-claim	-	-	-	-
+docs/ecl110.md#3e23a3286a	0	no-claim	-	-	-	-
+docs/heat-curve.md#c55290fc31	0	no-claim	-	-	-	-
+docs/how-it-works.md#fd8ccb6b7f	0	no-claim	-	-	-	-
+docs/setup.md#25cf989882	0	no-claim	-	-	-	-

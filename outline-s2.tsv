@@ -1,0 +1,466 @@
+README.md	0	document	README.md
+README.md	1	link	./docs/img/readme/banner.png
+README.md	3	heading	h1 Heat Pump Cost Optimizer for Home Assistant
+README.md	11	link	https://img.shields.io/badge/HACS-custom-026aa8.svg
+README.md	11	link	https://hacs.xyz
+README.md	12	link	https://img.shields.io/badge/Home%20Assistant-2025.6.0%2B-026aa8.svg
+README.md	12	link	https://www.home-assistant.io
+README.md	13	link	https://img.shields.io/badge/Python-3.13%2B-026aa8.svg
+README.md	13	link	https://www.python.org
+README.md	14	link	https://img.shields.io/badge/License-MIT-d2601f.svg
+README.md	14	link	https://github.com/tvofi/heatpump_optimizer/blob/main/LICENSE
+README.md	16	link	./docs/img/brand/coffee.svg
+README.md	18	link	https://buymeacoffee.com/rpgshcwb2tp
+README.md	26	link	./DISCLAIMER.md
+README.md	28	link	https://tvofi.github.io/heatpump_optimizer/
+README.md	30	link	./docs/img/card/card-plan-chart.png
+README.md	34	link	./docs/dashboard-card.md
+README.md	37	heading	h2 Acknowledgement
+README.md	40	link	https://github.com/strutsfarm/heatpump_optimizer
+README.md	44	link	https://github.com/strutsfarm/ecl110
+README.md	47	link	./NOTICE
+README.md	47	link	./LICENSE
+README.md	49	heading	h2 At a glance
+README.md	57	heading	h2 What it does
+README.md	184	heading	h2 Requirements
+README.md	190	link	https://developer.tibber.com
+README.md	201	heading	h2 Minimal working setup
+README.md	205	link	#quick-start--the-first-30-minutes
+README.md	229	link	#supported-heat-pumps-and-controls
+README.md	241	heading	h2 Supported heat pumps and controls
+README.md	266	link	./docs/setup.md#before-you-start-what-works-on-your-install
+README.md	269	link	#known-limitations
+README.md	272	link	#switches-climate-and-datetime-entities
+README.md	274	link	#inverter-frequency-observe-first-control-if-you-say-so
+README.md	275	link	#heat-curve-control
+README.md	277	link	./docs/configuration.md
+README.md	279	heading	h2 Known limitations
+README.md	284	link	./docs/setup.md#before-you-start-what-works-on-your-install
+README.md	308	link	#heat-curve-control
+README.md	309	link	./docs/heat-curve.md
+README.md	348	link	./ROADMAP.md
+README.md	350	heading	h2 Installation
+README.md	356	link	./docs/architecture.md
+README.md	358	link	https://my.home-assistant.io/badges/hacs_repository.svg
+README.md	358	link	https://my.home-assistant.io/redirect/hacs_repository/?owner=tvofi&repository=heatpump_optimizer&category=integration
+README.md	360	heading	h3 Home Assistant Marketplace (2026.11 and later)
+README.md	374	heading	h3 HACS (before 2026.11)
+README.md	384	heading	h3 Manual
+README.md	391	heading	h3 Removal
+README.md	457	link	https://developer.tibber.com
+README.md	461	heading	h2 Quick start — the first 30 minutes
+README.md	580	link	./docs/configuration.md
+README.md	582	heading	h3 Your first week
+README.md	600	heading	h2 Entities
+README.md	621	heading	h3 Sensors (62 total)
+README.md	631	heading	h4 What the plan is doing right now
+README.md	645	heading	h4 The whole plan, and when it was made
+README.md	657	heading	h4 What it costs, and what it saves
+README.md	672	heading	h4 The temperatures the optimizer works in
+README.md	686	heading	h4 Energy, power and efficiency
+README.md	702	heading	h4 The sun, and what the house is storing
+README.md	712	heading	h4 Hot water, beyond the tank temperature
+README.md	720	heading	h4 How well it is doing, and what it has learned
+README.md	754	heading	h3 Binary Sensors (6 total)
+README.md	765	heading	h3 Buttons (7 total)
+README.md	777	heading	h3 Switches, climate and datetime entities
+README.md	832	link	./docs/how-it-works.md#wood-furnaces-and-other-external-heat
+README.md	840	heading	h3 Inverter frequency: observe first, control if you say so
+README.md	849	link	https://github.com/tvofi/esphome-heating-monitor
+README.md	878	heading	h2 Services
+README.md	882	link	./docs/configuration.md
+README.md	884	link	./docs/automations.md
+README.md	930	heading	h3 Blueprints
+README.md	932	link	./docs/automations.md
+README.md	936	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml
+README.md	937	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml
+README.md	938	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml
+README.md	939	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml
+README.md	940	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml
+README.md	945	heading	h2 How it works
+README.md	953	link	./docs/how-it-works.md#the-planning-cycle
+README.md	999	link	./docs/how-it-works.md
+README.md	1001	heading	h2 Changing settings after setup
+README.md	1014	link	./docs/configuration.md#changing-settings-later
+README.md	1029	link	./docs/configuration.md
+README.md	1031	heading	h2 Dashboard card
+README.md	1063	link	./docs/dashboard-card.md
+README.md	1065	heading	h2 Troubleshooting
+README.md	1106	heading	h3 Repair notices
+README.md	1148	heading	h2 Heat-curve control
+README.md	1171	link	./docs/heat-curve.md
+README.md	1173	heading	h2 Data and privacy
+README.md	1204	link	#removal
+README.md	1214	heading	h2 Project status
+README.md	1217	link	./dev/archive/README.md
+README.md	1219	heading	h2 Written with AI, and what that costs
+README.md	1239	link	./tests/README.md
+README.md	1255	link	./dev/README.md
+README.md	1262	link	#disclaimer
+README.md	1265	heading	h2 Documentation
+README.md	1269	link	https://tvofi.github.io/heatpump_optimizer/
+README.md	1270	link	./docs/how-it-works.md
+README.md	1271	link	./docs/configuration.md
+README.md	1272	link	./docs/setup.md
+README.md	1273	link	./docs/dashboard-card.md
+README.md	1274	link	./docs/automations.md
+README.md	1275	link	./docs/architecture.md
+README.md	1276	link	./docs/heat-curve.md
+README.md	1277	link	./DISCLAIMER.md
+README.md	1279	heading	h2 Disclaimer
+README.md	1303	link	./DISCLAIMER.md
+README.md	1305	heading	h2 License
+README.md	1307	link	./LICENSE
+README.md	1310	link	https://github.com/strutsfarm/heatpump_optimizer
+README.md	1312	link	#acknowledgement
+README.md	1313	link	./NOTICE
+docs/CONTRIBUTING.md	0	document	docs/CONTRIBUTING.md
+docs/CONTRIBUTING.md	1	heading	h1 Contributing from a fork
+docs/CONTRIBUTING.md	12	heading	h2 Before you open it
+docs/CONTRIBUTING.md	27	heading	h2 The licence of what you contribute
+docs/CONTRIBUTING.md	33	link	../LICENSE
+docs/CONTRIBUTING.md	44	heading	h2 What you may change
+docs/CONTRIBUTING.md	64	heading	h2 The review
+docs/CONTRIBUTING.md	88	heading	h2 For the owner: approving the owner-read paths yourself
+docs/architecture.md	0	document	docs/architecture.md
+docs/architecture.md	1	heading	h1 Architecture
+docs/architecture.md	5	link	how-it-works.md
+docs/architecture.md	6	link	CONTRIBUTING.md
+docs/architecture.md	17	heading	h2 How the pieces fit
+docs/architecture.md	113	heading	h2 The module map
+docs/architecture.md	343	heading	h2 The Home Assistant boundary
+docs/architecture.md	359	heading	h2 The three big ones
+docs/architecture.md	385	heading	h2 How a plan is made
+docs/architecture.md	410	heading	h2 Why the version floor is where it is
+docs/architecture.md	442	heading	h2 Where the architecture is measured
+docs/architecture.md	456	link	../tools/audit/archscore/ABOUT.md
+docs/architecture.md	462	heading	h2 One owner per concern
+docs/architecture.md	476	heading	h2 Where to start reading
+docs/architecture.md	487	link	../tests/README.md
+docs/automations.md	0	document	docs/automations.md
+docs/automations.md	1	heading	h1 Automations
+docs/automations.md	5	link	configuration.md
+docs/automations.md	12	heading	h2 Automation example: charge an EV from the Cost Power Headroom sensor
+docs/automations.md	60	heading	h2 Automation example: economy mode when electricity is expensive
+docs/automations.md	103	link	configuration.md
+docs/automations.md	105	heading	h2 Automation example: know when a manual plan is pinned
+docs/automations.md	134	heading	h2 Events: what the optimizer tells you
+docs/automations.md	172	heading	h2 Blueprints
+docs/automations.md	179	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml
+docs/automations.md	180	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml
+docs/automations.md	181	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml
+docs/automations.md	182	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml
+docs/automations.md	183	link	https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml
+docs/configuration.md	0	document	docs/configuration.md
+docs/configuration.md	1	heading	h1 Configuration reference
+docs/configuration.md	8	link	#initial-setup
+docs/configuration.md	9	link	#changing-settings-later
+docs/configuration.md	10	link	#the-hydronic-layout-catalog
+docs/configuration.md	11	link	#services
+docs/configuration.md	21	heading	h2 Initial setup
+docs/configuration.md	28	link	../README.md#quick-start--the-first-30-minutes
+docs/configuration.md	32	link	setup.md
+docs/configuration.md	39	link	#pre-fill-from-a-heat-pump-device
+docs/configuration.md	44	heading	h3 1 · Basics — Heat Pump Optimizer setup
+docs/configuration.md	59	heading	h3 Scenario savings
+docs/configuration.md	64	link	#scenario-savings-1
+docs/configuration.md	78	heading	h3 2 · Optional sensors
+docs/configuration.md	86	link	automations.md
+docs/configuration.md	94	link	#a-mode-select-you-built-yourself
+docs/configuration.md	97	link	#a-pump-that-reports-a-fault
+docs/configuration.md	100	link	heat-curve.md
+docs/configuration.md	106	heading	h3 3 · The finish menu — Finish setup now?
+docs/configuration.md	110	heading	h3 The Quick setup screen
+docs/configuration.md	114	link	#describe-your-building
+docs/configuration.md	115	link	setup.md#quick-setup-recommended
+docs/configuration.md	126	link	#describe-your-building
+docs/configuration.md	133	heading	h3 The Pre-fill from a heat pump device screen
+docs/configuration.md	140	link	#pre-fill-from-a-heat-pump-device
+docs/configuration.md	161	link	#a-pump-that-reports-a-fault
+docs/configuration.md	164	heading	h3 The AI setup assistant screen
+docs/configuration.md	166	link	#ai-setup-assistant
+docs/configuration.md	172	heading	h3 AI setup assistant via an entity
+docs/configuration.md	181	heading	h3 4 · Temperature settings
+docs/configuration.md	188	link	#comfort-and-temperatures
+docs/configuration.md	189	link	how-it-works.md#the-objective-term-by-term
+docs/configuration.md	203	heading	h3 5 · Your building — two ways to answer
+docs/configuration.md	205	heading	h4 Describe your building
+docs/configuration.md	221	heading	h4 Your heat pump
+docs/configuration.md	242	heading	h4 Thermal model & optimization
+docs/configuration.md	261	heading	h4 Two-zone & solar configuration
+docs/configuration.md	284	heading	h3 6 · Hot water — Domestic hot water (DHW) configuration
+docs/configuration.md	294	link	#hot-water-tank-and-inlet
+docs/configuration.md	295	link	#hot-water
+docs/configuration.md	297	link	#hot-water-tank-and-inlet
+docs/configuration.md	298	link	#hot-water-tank-and-inlet
+docs/configuration.md	299	link	#hot-water
+docs/configuration.md	300	link	#hot-water
+docs/configuration.md	301	link	#hot-water
+docs/configuration.md	302	link	#hot-water
+docs/configuration.md	304	link	#hot-water
+docs/configuration.md	307	link	#hot-water
+docs/configuration.md	311	heading	h3 7 · Weather sensitivity parameters
+docs/configuration.md	320	heading	h3 The review screen — Your system, as configured
+docs/configuration.md	327	heading	h3 Reauthenticate Tibber
+docs/configuration.md	339	heading	h2 Changing settings later
+docs/configuration.md	363	link	#initial-setup
+docs/configuration.md	410	heading	h3 Your system, as configured
+docs/configuration.md	416	heading	h3 Find a setting
+docs/configuration.md	429	heading	h3 All settings as text
+docs/configuration.md	443	heading	h3 Comfort and temperatures
+docs/configuration.md	446	link	#4--temperature-settings
+docs/configuration.md	479	heading	h3 Hot water
+docs/configuration.md	508	link	img/card/options-hot-water-by-day.png
+docs/configuration.md	512	link	setup.md
+docs/configuration.md	520	link	#away-and-holiday-mode
+docs/configuration.md	545	link	#a-mode-select-you-built-yourself
+docs/configuration.md	550	heading	h3 Savings vs comfort
+docs/configuration.md	570	heading	h3 Grid peak tariff
+docs/configuration.md	589	heading	h3 Away and holiday mode
+docs/configuration.md	599	link	how-it-works.md#away-and-holiday-mode
+docs/configuration.md	602	heading	h3 Quick setup
+docs/configuration.md	604	link	#the-quick-setup-screen
+docs/configuration.md	609	link	#pre-fill-from-a-heat-pump-device
+docs/configuration.md	611	heading	h3 Pre-fill from a heat pump device
+docs/configuration.md	616	link	https://github.com/tvofi/tuya_heat_pump
+docs/configuration.md	622	link	https://github.com/tvofi/esphome-heating-monitor
+docs/configuration.md	676	heading	h3 Sensors and entities
+docs/configuration.md	691	link	#2--optional-sensors
+docs/configuration.md	699	link	#pump-duty-control
+docs/configuration.md	700	link	#pump-duty-control
+docs/configuration.md	702	link	how-it-works.md#frost-hold
+docs/configuration.md	704	link	#pump-duty-control
+docs/configuration.md	705	link	#pump-duty-control
+docs/configuration.md	709	heading	h3 Power and solar sensors
+docs/configuration.md	713	link	#2--optional-sensors
+docs/configuration.md	716	link	how-it-works.md#the-house-heat-loss-coefficient
+docs/configuration.md	723	link	#cop-sensor
+docs/configuration.md	737	heading	h3 Heat pump telemetry
+docs/configuration.md	741	link	#a-mode-select-you-built-yourself
+docs/configuration.md	742	link	#a-pump-that-reports-a-fault
+docs/configuration.md	742	link	#pump-duty-control
+docs/configuration.md	743	link	#pump-duty-control
+docs/configuration.md	744	link	#pump-duty-control
+docs/configuration.md	750	link	#a-pump-that-reports-a-fault
+docs/configuration.md	771	heading	h4 Pump duty control
+docs/configuration.md	856	link	https://github.com/tvofi/heatpump_optimizer/pull/3372#issuecomment-6756915104
+docs/configuration.md	869	link	https://github.com/tvofi/heatpump_optimizer/pull/3372#issuecomment-6756915104
+docs/configuration.md	902	link	https://github.com/tvofi/heatpump_optimizer/pull/3372#issuecomment-6756915104
+docs/configuration.md	1069	link	#a-pump-that-reports-a-fault
+docs/configuration.md	1080	link	how-it-works.md#frost-hold
+docs/configuration.md	1122	link	#a-mode-select-you-built-yourself
+docs/configuration.md	1136	heading	h4 A mode select you built yourself
+docs/configuration.md	1197	heading	h4 A pump that reports a fault
+docs/configuration.md	1220	heading	h3 Room thermometers
+docs/configuration.md	1227	heading	h3 Heating system and heat storage
+docs/configuration.md	1281	link	automations.md#blueprints
+docs/configuration.md	1336	heading	h3 Building type and emitters
+docs/configuration.md	1351	heading	h3 Thermal model (expert)
+docs/configuration.md	1369	link	#thermal-model--optimization
+docs/configuration.md	1370	link	#performance-map
+docs/configuration.md	1388	heading	h4 Performance map
+docs/configuration.md	1443	heading	h4 COP sensor
+docs/configuration.md	1469	heading	h3 Two-zone model
+docs/configuration.md	1483	heading	h3 Hot water tank and inlet
+docs/configuration.md	1505	heading	h3 Hot water circulation
+docs/configuration.md	1515	heading	h3 Solar panels
+docs/configuration.md	1551	heading	h3 Self-learning and diagnostics
+docs/configuration.md	1568	heading	h3 Advanced learning features
+docs/configuration.md	1582	heading	h3 Fuse and peak guards
+docs/configuration.md	1594	heading	h3 Transfer fees and contract
+docs/configuration.md	1608	heading	h3 Scenario savings
+docs/configuration.md	1626	heading	h3 Heat curve control
+docs/configuration.md	1635	link	heat-curve.md
+docs/configuration.md	1648	link	heat-curve.md#kind-persistent-a-stored-curve-parameter
+docs/configuration.md	1649	link	heat-curve.md#without-mqtt-a-number-entity
+docs/configuration.md	1651	link	heat-curve.md#kind-persistent-a-stored-curve-parameter
+docs/configuration.md	1654	heading	h3 AI setup assistant
+docs/configuration.md	1671	heading	h3 Reset to factory defaults
+docs/configuration.md	1705	heading	h2 The hydronic layout catalog
+docs/configuration.md	1765	heading	h2 Services
+docs/configuration.md	1968	link	#reset-to-factory-defaults
+docs/configuration.md	2010	heading	h2 Where else to look
+docs/configuration.md	2012	link	../README.md
+docs/configuration.md	2013	link	../README.md#removal
+docs/configuration.md	2014	link	how-it-works.md
+docs/configuration.md	2015	link	dashboard-card.md
+docs/configuration.md	2016	link	heat-curve.md
+docs/dashboard-card.md	0	document	docs/dashboard-card.md
+docs/dashboard-card.md	1	heading	h1 Heat Pump Optimizer dashboard card
+docs/dashboard-card.md	51	heading	h2 The card at a glance
+docs/dashboard-card.md	63	heading	h3 The header and its status pill
+docs/dashboard-card.md	91	heading	h3 The stat tiles
+docs/dashboard-card.md	102	heading	h3 The boost row
+docs/dashboard-card.md	132	heading	h3 The legend
+docs/dashboard-card.md	143	heading	h3 Heat price
+docs/dashboard-card.md	164	heading	h2 Reading the chart
+docs/dashboard-card.md	166	link	img/card/chart-anatomy.svg
+docs/dashboard-card.md	176	heading	h3 The two kinds of dashed line
+docs/dashboard-card.md	181	link	img/card/chart-dashed-lines.svg
+docs/dashboard-card.md	212	link	img/model/card-dhw-band-weekly.png
+docs/dashboard-card.md	220	link	#schedule-editor-and-what-if-simulator
+docs/dashboard-card.md	232	heading	h3 The headline row
+docs/dashboard-card.md	296	heading	h3 The solar irradiance curve
+docs/dashboard-card.md	303	heading	h3 Reason codes and estimated prices
+docs/dashboard-card.md	311	heading	h3 Why a step is idle
+docs/dashboard-card.md	354	heading	h3 Language and currency
+docs/dashboard-card.md	388	heading	h2 Enlarging the chart
+docs/dashboard-card.md	427	heading	h3 Panning and zooming the plan window
+docs/dashboard-card.md	484	heading	h3 Rearranging today's slots
+docs/dashboard-card.md	533	heading	h3 Editing without a pointer
+docs/dashboard-card.md	556	heading	h3 Schedule editor and what-if simulator
+docs/dashboard-card.md	638	link	#the-two-kinds-of-dashed-line
+docs/dashboard-card.md	689	heading	h2 The savings page
+docs/dashboard-card.md	764	heading	h2 The advisor page
+docs/dashboard-card.md	860	heading	h2 The health page
+docs/dashboard-card.md	915	link	how-it-works.md#cop-and-the-tracking-error-gate
+docs/dashboard-card.md	951	heading	h2 The setup page
+docs/dashboard-card.md	986	link	img/model/hydronic-single-buffer.svg
+docs/dashboard-card.md	992	link	img/model/hydronic-two-tank.svg
+docs/dashboard-card.md	998	link	img/model/hydronic-coil.svg
+docs/dashboard-card.md	1025	heading	h2 Keyboard and screen readers
+docs/dashboard-card.md	1043	link	#editing-without-a-pointer
+docs/dashboard-card.md	1044	link	#the-setup-page
+docs/dashboard-card.md	1049	heading	h2 Installation
+docs/dashboard-card.md	1051	heading	h3 Automatic (recommended)
+docs/dashboard-card.md	1063	link	#configuring-the-card-in-the-ui
+docs/dashboard-card.md	1070	heading	h3 Manual resource registration (fallback)
+docs/dashboard-card.md	1092	heading	h3 If an upgrade seems to change nothing
+docs/dashboard-card.md	1119	heading	h2 Configuring the card in the UI
+docs/dashboard-card.md	1152	heading	h2 Configuration options
+docs/dashboard-card.md	1199	heading	h3 Entity discovery
+docs/dashboard-card.md	1240	heading	h2 Example configs
+docs/dashboard-card.md	1242	heading	h3 Minimal
+docs/dashboard-card.md	1248	heading	h3 Custom entities and a shorter horizon
+docs/dashboard-card.md	1258	heading	h3 Price and power focus (temperatures hidden by default)
+docs/dashboard-card.md	1273	heading	h2 Behaviour when data is missing
+docs/ecl110.md	0	document	docs/ecl110.md
+docs/ecl110.md	1	heading	h1 Moved: heat-curve control
+docs/ecl110.md	3	link	heat-curve.md
+docs/ecl110.md	5	link	heat-curve.md#over-mqtt-topics-and-payloads
+docs/ecl110.md	6	link	heat-curve.md#without-mqtt-a-number-entity
+docs/ecl110.md	7	link	heat-curve.md#kind-persistent-a-stored-curve-parameter
+docs/heat-curve.md	0	document	docs/heat-curve.md
+docs/heat-curve.md	1	heading	h1 Heat-curve control
+docs/heat-curve.md	14	link	https://github.com/strutsfarm/ecl110
+docs/heat-curve.md	14	link	#over-mqtt-topics-and-payloads
+docs/heat-curve.md	15	link	#without-mqtt-a-number-entity
+docs/heat-curve.md	16	link	#kind-persistent-a-stored-curve-parameter
+docs/heat-curve.md	21	heading	h2 What the integration sends
+docs/heat-curve.md	57	heading	h2 Over MQTT: topics and payloads
+docs/heat-curve.md	105	heading	h2 Options
+docs/heat-curve.md	109	link	#without-mqtt-a-number-entity
+docs/heat-curve.md	132	heading	h2 Sensors
+docs/heat-curve.md	146	heading	h2 PI/PID dynamics
+docs/heat-curve.md	166	heading	h2 Without MQTT: a number entity
+docs/heat-curve.md	180	link	#kind-persistent-a-stored-curve-parameter
+docs/heat-curve.md	246	heading	h2 Kind persistent: a stored curve parameter
+docs/how-it-works.md	0	document	docs/how-it-works.md
+docs/how-it-works.md	1	heading	h1 How it works
+docs/how-it-works.md	4	link	../README.md
+docs/how-it-works.md	15	heading	h2 What the optimizer is actually solving
+docs/how-it-works.md	45	heading	h2 The planning cycle
+docs/how-it-works.md	136	heading	h2 The objective, term by term
+docs/how-it-works.md	191	heading	h3 Weather anticipation is emergent, not a bonus
+docs/how-it-works.md	207	heading	h3 The terminal cost, and why it needs caps
+docs/how-it-works.md	234	link	img/model/marginal-cop.svg
+docs/how-it-works.md	290	heading	h2 The thermal model
+docs/how-it-works.md	292	heading	h3 One zone or two
+docs/how-it-works.md	328	heading	h3 Heat loss, wind and rain
+docs/how-it-works.md	344	link	configuration.md
+docs/how-it-works.md	351	heading	h3 Solar gain
+docs/how-it-works.md	365	heading	h3 Slab temperature from the floor return
+docs/how-it-works.md	378	heading	h3 Knowing the lower floor rather than guessing it
+docs/how-it-works.md	398	heading	h3 Learning how the loss splits between the floors
+docs/how-it-works.md	417	heading	h3 The buffer tank as a store (mixing valve required)
+docs/how-it-works.md	466	heading	h2 Hot water
+docs/how-it-works.md	471	heading	h3 Demand time frames
+docs/how-it-works.md	486	link	img/model/dhw-demand-windows.svg
+docs/how-it-works.md	498	link	configuration.md
+docs/how-it-works.md	503	heading	h3 Silent windows
+docs/how-it-works.md	516	heading	h3 Frost hold
+docs/how-it-works.md	539	heading	h3 How the schedule is produced
+docs/how-it-works.md	541	link	img/model/dhw-store-decay.svg
+docs/how-it-works.md	598	heading	h3 What a draw actually costs the tank
+docs/how-it-works.md	630	heading	h3 Self-learning tank cooling
+docs/how-it-works.md	665	heading	h3 Anti-legionella
+docs/how-it-works.md	685	heading	h3 Hot water that fits your household
+docs/how-it-works.md	712	heading	h3 Sharing the compressor
+docs/how-it-works.md	725	heading	h2 Weather
+docs/how-it-works.md	763	heading	h2 Prices, grid costs and tariffs
+docs/how-it-works.md	765	heading	h3 Past the published horizon
+docs/how-it-works.md	791	heading	h3 The DSO transfer fee
+docs/how-it-works.md	812	heading	h3 Capacity (effekt) tariffs
+docs/how-it-works.md	848	heading	h3 Living inside the peak
+docs/how-it-works.md	875	heading	h3 Compressor starts
+docs/how-it-works.md	880	link	#the-objective-term-by-term
+docs/how-it-works.md	898	link	configuration.md#pump-duty-control
+docs/how-it-works.md	906	heading	h2 Wood furnaces and other external heat
+docs/how-it-works.md	1001	link	dashboard-card.md
+docs/how-it-works.md	1012	heading	h2 Away and holiday mode
+docs/how-it-works.md	1056	heading	h2 The learning loops
+docs/how-it-works.md	1058	heading	h3 What freezes them
+docs/how-it-works.md	1110	heading	h3 Measuring rather than assuming
+docs/how-it-works.md	1127	heading	h3 The house heat loss coefficient
+docs/how-it-works.md	1173	heading	h3 COP, and the tracking-error gate
+docs/how-it-works.md	1268	heading	h3 Active system identification
+docs/how-it-works.md	1395	heading	h3 The rest of the learners
+docs/how-it-works.md	1438	heading	h3 Insurance: snapshots and the drift watchdog
+docs/how-it-works.md	1473	heading	h2 Seeing the plan's reasoning
+docs/how-it-works.md	1509	heading	h2 What the tests actually prove
+docs/how-it-works.md	1573	heading	h2 Where to go next
+docs/how-it-works.md	1575	link	../README.md
+docs/how-it-works.md	1576	link	configuration.md
+docs/how-it-works.md	1578	link	architecture.md
+docs/how-it-works.md	1579	link	dashboard-card.md
+docs/how-it-works.md	1581	link	heat-curve.md
+docs/how-it-works.md	1582	link	../dev/archive/backlog.md
+docs/setup.md	0	document	docs/setup.md
+docs/setup.md	1	heading	h1 Setting up the integration
+docs/setup.md	11	link	configuration.md
+docs/setup.md	18	link	#before-you-start
+docs/setup.md	19	link	#before-you-start-what-works-on-your-install
+docs/setup.md	20	link	#adding-the-integration
+docs/setup.md	21	link	#screen-1--price-source-and-weather
+docs/setup.md	22	link	#screen-2--optional-sensors
+docs/setup.md	23	link	#the-choice-three-ways-to-finish
+docs/setup.md	24	link	#quick-setup-recommended
+docs/setup.md	25	link	#continue-setup--the-full-wizard
+docs/setup.md	26	link	#finish-setup-now
+docs/setup.md	27	link	#already-have-an-entry
+docs/setup.md	31	heading	h2 Before you start
+docs/setup.md	36	link	https://developer.tibber.com
+docs/setup.md	47	link	#screen-2--optional-sensors
+docs/setup.md	52	link	heat-curve.md
+docs/setup.md	55	heading	h2 Before you start: what works on your install
+docs/setup.md	99	link	heat-curve.md
+docs/setup.md	101	link	heat-curve.md
+docs/setup.md	118	heading	h2 Adding the integration
+docs/setup.md	123	link	../README.md#installation
+docs/setup.md	128	link	../README.md#quick-start--the-first-30-minutes
+docs/setup.md	133	heading	h2 Screen 1 · Price source and weather
+docs/setup.md	135	link	img/setup/01-first-screen.png
+docs/setup.md	149	heading	h2 Screen 2 · Optional sensors
+docs/setup.md	151	link	img/setup/02-optional-sensors.png
+docs/setup.md	163	heading	h2 The choice: three ways to finish
+docs/setup.md	170	link	img/setup/03-menu.png
+docs/setup.md	176	link	#quick-setup-recommended
+docs/setup.md	179	link	#continue-setup--the-full-wizard
+docs/setup.md	184	heading	h3 AI setup assistant via an entity
+docs/setup.md	186	link	configuration.md#ai-setup-assistant-via-an-entity
+docs/setup.md	202	heading	h2 Quick setup (recommended)
+docs/setup.md	204	link	img/setup/04-quick-setup.png
+docs/setup.md	214	heading	h3 The five house questions
+docs/setup.md	234	heading	h3 The building questionnaire
+docs/setup.md	243	link	configuration.md#initial-setup
+docs/setup.md	245	heading	h3 The device pre-fill
+docs/setup.md	250	link	img/setup/05-prefill-offer.png
+docs/setup.md	260	link	img/setup/06-prefill-result.png
+docs/setup.md	294	heading	h2 Continue setup — the full wizard
+docs/setup.md	299	link	img/setup/07-wizard-temperatures.png
+docs/setup.md	308	link	configuration.md#initial-setup
+docs/setup.md	312	heading	h2 Finish setup now
+docs/setup.md	317	link	img/setup/08-setup-overview.png
+docs/setup.md	324	link	configuration.md#changing-settings-later
+docs/setup.md	327	link	../README.md#changing-settings-after-setup
+docs/setup.md	329	heading	h2 Already have an entry?
