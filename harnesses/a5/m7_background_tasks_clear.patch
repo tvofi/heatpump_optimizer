@@ -1,0 +1,14 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index bf5c82deb3..3189b807e2 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -6520,7 +6520,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                     "shutdown; they run on regardless",
+                     len(still_pending),
+                 )
+-        self._background_tasks.clear()
++        # No clear: each task leaves the set by its own done callback (``_spawn``),
++        # so what is left here is still running and stays tracked until it lands.
+ 
+     async def _update_current_state(self) -> None:
+         """Update current thermal state from HA entities.

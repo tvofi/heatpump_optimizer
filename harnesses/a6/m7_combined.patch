@@ -1,0 +1,730 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index bf5c82deb3..ad4384ca8a 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -2797,6 +2797,12 @@ def _ctx_of(coord: Any) -> CoordinatorContext:
+     return ctx
+ 
+ 
++def _live_reader(coord: Any) -> InputReader:
++    """``coord``'s one entity reader: its entry's staleness options on Home Assistant's UTC clock."""
++    ctx = _ctx_of(coord)
++    return entry_reader(coord.hass, ctx._config, now=dt_util.utcnow)
++
++
+ #: Service parameter name -> thermal parameter attribute: a plain assignment
+ #: in the call's one snapshot. A consequence beyond it is the call's own.
+ _THERMAL_PARAM_FIELDS = {
+@@ -5238,7 +5244,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # The wood-furnace sensors go through the stale-aware reader: a
+         # stalled hot probe would look like an indefinite free fire, which is
+         # the expensive failure direction, so staleness maps to absence.
+-        reader = entry_reader(self.hass, ctx._config, now=dt_util.utcnow)
++        reader = _live_reader(self)
+         # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
+         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
+         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
+@@ -6219,9 +6225,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         )
+         if env_caps is not None:
+             caps = env_caps if caps is None else np.minimum(caps, env_caps)
+-        source, reading = hybrid_source.forecast(
+-            ctx._config, hybrid_source.flags_of(self), entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
+-            n, cooling=bool(self._pump_signals.mode.cooling))
++        source, reading = hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), _live_reader(self), n, cooling=bool(self._pump_signals.mode.cooling))
+         hybrid_source.observe(self, reading=reading)
+         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
+         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
+@@ -6532,7 +6536,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         that are then persisted.
+         """
+         ctx = getattr(self, "_ctx", self)
+-        reader = entry_reader(self.hass, ctx._config, now=dt_util.utcnow)
++        reader = _live_reader(self)
+         self.currency = figure_currency(self.hass, price_feed(ctx._config), self.currency)
+         # Read onto a copy, published whole before the first reader below;
+         # ``prior`` is the state the interval started from (the slab seed).
+@@ -8037,7 +8041,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, data),
+             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
+             **hybrid_source.coordinator_payload(
+-                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
++                ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
+                 thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
+         }
+         # The date the lifetime accumulators started: a number that answers
+@@ -8914,9 +8918,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # A frozen sensor holds a raised mold floor forever; with no live
+         # reading the floor vanishes instead — the fail-safe direction the
+         # inputs module prescribes for every optional sensor.
+-        reading = entry_reader(
+-            self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow
+-        ).read(CONF_INDOOR_HUMIDITY_ENTITY, entity_id=entity_id)
++        reading = _live_reader(self).read(CONF_INDOOR_HUMIDITY_ENTITY, entity_id=entity_id)
+         value = reading.value if reading.ok else None
+         return value if value is not None and 0.0 < value <= 100.0 else None
+ 
+@@ -9539,8 +9541,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             return None
+         # Under the age gate (D1-s2-02): a silent or future-stamped meter is
+         # no measurement of step 0, whatever value it last held.
+-        return entry_reader(self.hass, getattr(self, "_ctx", self)._config, now=dt_util.utcnow).read_state_power_kw(
+-            CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
++        return _live_reader(self).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign="clamp")
+ 
+     def _pv_forecast(self, solar_rad: np.ndarray, n_steps: int, *,
+                      midnight: datetime | None = None, step_offset: int = 0) -> tuple[np.ndarray, Pv]:
+@@ -9553,7 +9554,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         if config.forecast_entities:
+             from . import pv_forecast
+             user_kw, covered, reason = pv_forecast.read_forecast(
+-                getattr(self, "entry", None), lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
++                getattr(self, "entry", None), lambda: _live_reader(self),
+                 config.forecast_entities, midnight, n_steps, step_offset)
+         else:
+             user_kw, covered, reason = None, None, None
+@@ -9867,8 +9868,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # On a wood house, whether wood heats it and, where it does, its fuel.
+             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
+             **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now),
+-            **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self),
+-                entry_reader(self.hass, ctx._config, now=dt_util.utcnow), cooling=bool(self._pump_signals.mode.cooling)),
++            **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self), _live_reader(self), cooling=bool(self._pump_signals.mode.cooling)),
+         }
+     def _dhw_probe_temperature(self) -> float | None:
+         """The tank's MEASURED temperature, or ``None`` when there is none.
+@@ -11007,7 +11007,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         )
+         if wood_err:
+             raise whatif.Refused(wood_err)
+-        (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), entry_reader(ctx.hass, ctx._config, now=dt_util.utcnow), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
++        (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), _live_reader(self), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
+         return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
+             **duty_switch.solved_fields(duty_switch.record_for(self), state),
+             start_time=solve_at,
+diff --git a/custom_components/heatpump_optimizer/inputs.py b/custom_components/heatpump_optimizer/inputs.py
+index 85bc66bb04..8a3d540882 100644
+--- a/custom_components/heatpump_optimizer/inputs.py
++++ b/custom_components/heatpump_optimizer/inputs.py
+@@ -1245,9 +1245,9 @@ class InputReader:
+         ``key`` is the configuration key, which also selects the age limit.
+         Temperature and energy values are converted to the model's units (#961).
+         """
+-        reading, state = self._begin(key, max_age_minutes, entity_id)
++        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
+         if state is None:
+-            return self.health.record(reading)
++            return reading
+ 
+         try:
+             raw_state: Any = getattr(state, "state", None)
+@@ -1299,9 +1299,9 @@ class InputReader:
+         cannot mistake an unrecognised word for a meaningful one. Staleness
+         outranks it: an old unrecognised value is stale first.
+         """
+-        reading, state = self._begin(key, max_age_minutes, entity_id)
++        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
+         if state is None:
+-            return self.health.record(reading)
++            return reading
+ 
+         reading.text = str(getattr(state, "state", "")).strip()
+         self._age_gate(reading, state)
+@@ -1403,6 +1403,22 @@ class InputReader:
+ ROOM_READING_KEY = "room_temperature"
+ 
+ 
++def _begin_recorded(
++    reader: InputReader, key: str, max_age_minutes: float | _Unbounded | None, entity_id: str | None,
++) -> tuple[InputReading, Any]:
++    """``reader._begin`` for a read that lands in ``InputHealth``.
++
++    A read refused before its content is looked at is recorded here, so
++    ``state is None`` means the caller returns ``reading`` as it stands; the
++    readers that never record (:func:`read_room`, :func:`read_entity_state`)
++    take ``_begin`` itself.
++    """
++    reading, state = reader._begin(key, max_age_minutes, entity_id)
++    if state is None:
++        reader.health.record(reading)
++    return reading, state
++
++
+ def read_room(reader: InputReader, entity_id: str) -> RoomReading:
+     """One room thermometer (#3616), through ``reader``'s entity and age stages.
+ 
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index fac59cd394..a3c6ec368f 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -342,8 +342,8 @@ def _shipped_and_received(
+     dhw: np.ndarray | None,
+     avail: np.ndarray | None,
+     descent: str | None = None,
+-) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
+-    """The level each circuit ships at, and the space draw the house receives.
++) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, np.ndarray, np.ndarray]:
++    """The level each circuit ships at, the space draw the house receives, and the grid's draw.
+ 
+     The two differ where a run's first steps or a pause's draw the learned
+     approach (``runs.received``, true objective only). They differ too where a
+@@ -353,14 +353,22 @@ def _shipped_and_received(
+     scored as it stands, and what stands is a committed plan
+     (:func:`_commit_runs`); hot water is its planner's, so a clamped install's
+     ships as its projection, which a descent leaves out.
++
++    The last two are what the grid sees, both circuits on one compressor: the
++    combined shipped draw (starts, capacity and switches are priced on it) and
++    the combined received draw (energy is priced on it, the shipped one itself
++    where the house receives what ships). The scalar objective and its batch
++    twin read both here, so the row-for-row identity they assert has one rule.
+     """
+     if dhw is not None and opt.config.clamp_planned_levels and not descent:
+         dhw = project_planned_levels(
+             dhw, opt.model.params.min_electrical_power, opt.model.params.max_electrical_power)
+     received = space if descent else runs.received(space, 0.0 if dhw is None else dhw, opt._approach, dt=opt.config.dt_hours, p_max=opt.model.params.max_electrical_power)
+-    if avail is None or dhw is None:
+-        return space, dhw, received
+-    return space, dhw, duty_legs.delivered_space(received, dhw, avail, _duty_floor(opt))
++    if avail is not None and dhw is not None:
++        received = duty_legs.delivered_space(received, dhw, avail, _duty_floor(opt))
++    combined = space if dhw is None else space + dhw
++    drawn = combined if received is space else received + (0.0 if dhw is None else dhw)
++    return space, dhw, received, combined, drawn
+ 
+ 
+ 
+@@ -5636,24 +5644,18 @@ class HeatPumpOptimizer:
+             descent: str | None = None,
+         ) -> float:
+             """Compute the total cost with predictive weather anticipation."""
+-            space_power, dhw_plan_power, heat_power = _shipped_and_received(
++            space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
+                 self, space_power, dhw_plan_power, avail, descent)
+             room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
+                 _space_traj(heat_power, buffer_exo_kw)
+             )
+ 
+             # The compressor is one machine: the grid sees the *combined*
+-            # draw, so the energy cost, the PV surplus it may consume, the
+-            # cycling term and the house peak are all properties of the sum,
+-            # not of space heating alone.
+-            combined = (
+-                space_power if dhw_plan_power is None
+-                else space_power + dhw_plan_power
+-            )
+-
++            # draw (``_shipped_and_received``), so the energy cost, the PV
++            # surplus it may consume, the cycling term and the house peak are
++            # all properties of the sum, not of space heating alone.
+             # Electricity cost, piecewise in PV surplus. ``float()`` is
+             # identity on the 1-D branch's return and states it.
+-            drawn = combined if heat_power is space_power else heat_power + (0.0 if dhw_plan_power is None else dhw_plan_power)
+             energy_cost = float(energy_cost_of(drawn)) * self.config.price_weight
+             if fuel_cost_of is not None:  # inside the objective both arms score (#4001)
+                 energy_cost = energy_cost + fuel_cost_of(source_kw) * self.config.price_weight
+@@ -5702,7 +5704,7 @@ class HeatPumpOptimizer:
+             asserted by test, because a divergence here would move plans
+             silently.
+             """
+-            space_matrix, dhw_plan_power, heat_matrix = _shipped_and_received(
++            space_matrix, dhw_plan_power, heat_matrix, grid_power, drawn = _shipped_and_received(
+                 self, space_matrix, dhw_plan_power, avail, descent)
+             traj = self.model.simulate_trajectory_batch(
+                 initial_state=initial_state,
+@@ -5713,13 +5715,9 @@ class HeatPumpOptimizer:
+                 step_hours=h.step_hours,
+             )
+             # The grid sees the combined draw: space plus the fixed DHW plan.
+-            grid_power = (
+-                space_matrix if dhw_plan_power is None
+-                else space_matrix + dhw_plan_power
+-            )
+             return self._cost_terms_batch(
+                 traj,
+-                grid_power if heat_matrix is space_matrix else heat_matrix + (0.0 if dhw_plan_power is None else dhw_plan_power),
++                drawn,
+                 level_cost=_with_switch_cost(
+                     _with_switch_cost(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
+                     switch_cost(space_matrix, dhw_plan_power, descent)),
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index 26606c9c79..dc89388d24 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -138,6 +138,8 @@ _DHW_SETPOINT_C = _float_range(30, 75)
+ # The coarse range matches the options flow; apply_schedule checks the real
+ # ceiling, which depends on the entry's own ``dhw_setpoint``, per entry.
+ _DHW_MIN_TEMP_C = _float_range(35, 55)
++_DAY_START_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=23))
++_DAY_END_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=24))
+ 
+ # What-if simulator (item 21). Every field is optional: the card sends only the
+ # one the user is dragging, and anything absent keeps its configured value.
+@@ -152,12 +154,8 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
+         ),
+         vol.Optional("comfort_weight"): _float_range(*option_range(CONF_COMFORT_WEIGHT)),
+         # The heating schedule: which hours get the day comfort temperature.
+-        vol.Optional("day_start_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=23)
+-        ),
+-        vol.Optional("day_end_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=24)
+-        ),
++        vol.Optional("day_start_hour"): _DAY_START_HOUR,
++        vol.Optional("day_end_hour"): _DAY_END_HOUR,
+         vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
+         vol.Optional("dhw_min_temperature"): _DHW_MIN_TEMP_C,
+         # An empty string is meaningful here: it simulates having no demand
+@@ -169,9 +167,7 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
+         # rows), and the fraction a silent row keeps.
+         vol.Optional("quiet_silent_windows"): cv.string,
+         vol.Optional("quiet_off_windows"): cv.string,
+-        vol.Optional("silent_mode_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("silent_mode_power_fraction"): _float_range(0.0, 1.0),
+         vol.Optional("wood_slots"): [dict],
+         vol.Optional("wood_type"): vol.In(WOOD_TYPES),
+         vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),
+@@ -236,9 +232,7 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
+         vol.Optional("entry_id"): cv.string,
+         # Indoor °C the valve holds when no target entity is assigned.
+         # Same range as the config-flow field. Ignored on any other slot.
+-        vol.Optional("manual_setpoint"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0, max=30)
+-        ),
++        vol.Optional("manual_setpoint"): _float_range(0, 30),
+     }
+ )
+ 
+@@ -275,12 +269,8 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
+ # rejected before it can touch stored configuration.
+ SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
+     {
+-        vol.Optional("day_start_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=23)
+-        ),
+-        vol.Optional("day_end_hour"): vol.All(
+-            vol.Coerce(int), vol.Range(min=0, max=24)
+-        ),
++        vol.Optional("day_start_hour"): _DAY_START_HOUR,
++        vol.Optional("day_end_hour"): _DAY_END_HOUR,
+         # An empty string is meaningful: it means "no guaranteed hot water
+         # windows at all", so it must not be filtered out as a blank.
+         vol.Optional("dhw_windows"): cv.string,
+@@ -289,9 +279,7 @@ SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
+         # removes the rows.
+         vol.Optional("quiet_silent_windows"): cv.string,
+         vol.Optional("quiet_off_windows"): cv.string,
+-        vol.Optional("silent_mode_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("silent_mode_power_fraction"): _float_range(0.0, 1.0),
+         vol.Optional("comfort_temp_day"): _COMFORT_TEMP_C,
+         # The inbox Apply and the what-if save. Both are options keys, so a
+         # reload keeps them; set_thermal_parameters writes the same keys but
+@@ -581,25 +569,17 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
+         vol.Optional("house_heat_loss_coefficient"): _positive(10),
+         vol.Optional("slab_thermal_mass"): _positive(200),
+         vol.Optional("slab_heat_transfer"): _positive(50),
+-        vol.Optional("heat_pump_cop_nominal"): vol.All(
+-            vol.Coerce(float), vol.Range(min=1.0, max=8.0)
+-        ),
++        vol.Optional("heat_pump_cop_nominal"): _float_range(1.0, 8.0),
+         vol.Optional("upper_floor_thermal_mass"): _positive(200),
+         vol.Optional("lower_floor_thermal_mass"): _positive(200),
+         vol.Optional("inter_zone_heat_transfer"): _positive(50),
+-        vol.Optional("radiator_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("radiator_power_fraction"): _float_range(0.0, 1.0),
+         vol.Optional("window_area"): _positive(500),
+-        vol.Optional("solar_heat_gain_coefficient"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
++        vol.Optional("solar_heat_gain_coefficient"): _float_range(0.0, 1.0),
+         # DHW parameters
+         vol.Optional("dhw_tank_volume"): _positive(2000),
+         vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
+-        vol.Optional("dhw_min_temperature"): vol.All(
+-            vol.Coerce(float), vol.Range(min=10, max=70)
+-        ),
++        vol.Optional("dhw_min_temperature"): _float_range(10, 70),
+         vol.Optional("dhw_daily_consumption"): _positive(2000),
+         vol.Optional("dhw_cooling_rate"): _positive(5),
+         vol.Optional("buffer_cooling_rate"): _positive(50),
+@@ -609,36 +589,22 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
+         # here so an automation can schedule them without the card.
+         vol.Optional("quiet_silent_windows"): cv.string,
+         vol.Optional("quiet_off_windows"): cv.string,
+-        vol.Optional("silent_mode_power_fraction"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
+-        vol.Optional("dhw_idle_min_temperature"): vol.All(
+-            vol.Coerce(float), vol.Range(min=5, max=60)
+-        ),
++        vol.Optional("silent_mode_power_fraction"): _float_range(0.0, 1.0),
++        vol.Optional("dhw_idle_min_temperature"): _float_range(5, 60),
+         vol.Optional("dhw_legionella_enabled"): cv.boolean,
+         # Tops out at the 70 °C hard maximum every cycle is capped to
+         # (`ThermalParameters.dhw_hard_max_temp`), as the config flow does.
+-        vol.Optional("dhw_legionella_temperature"): vol.All(
+-            vol.Coerce(float), vol.Range(min=55, max=70)
+-        ),
++        vol.Optional("dhw_legionella_temperature"): _float_range(55, 70),
+         vol.Optional("dhw_legionella_interval_days"): _positive(60),
+         # Weather sensitivity parameters
+-        vol.Optional("wind_sensitivity_factor"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+-        ),
+-        vol.Optional("rain_heat_loss_multiplier"): vol.All(
+-            vol.Coerce(float), vol.Range(min=1.0, max=2.0)
+-        ),
++        vol.Optional("wind_sensitivity_factor"): _float_range(0.0, 1.0),
++        vol.Optional("rain_heat_loss_multiplier"): _float_range(1.0, 2.0),
+         # ECL110 dynamics and displace limits. The coordinator has handled the
+         # two limit keys since the mirrors were added, but the schema never
+         # admitted them, so the handling was unreachable from the service.
+         vol.Optional("ecl110_pid_time_constant_hours"): _positive(24),
+-        vol.Optional("ecl110_displace_min"): vol.All(
+-            vol.Coerce(float), vol.Range(min=-30, max=0)
+-        ),
+-        vol.Optional("ecl110_displace_max"): vol.All(
+-            vol.Coerce(float), vol.Range(min=0, max=30)
+-        ),
++        vol.Optional("ecl110_displace_min"): _float_range(-30, 0),
++        vol.Optional("ecl110_displace_max"): _float_range(0, 30),
+         vol.Optional("entry_id"): cv.string,
+     }
+ )
+diff --git a/custom_components/heatpump_optimizer/tariff.py b/custom_components/heatpump_optimizer/tariff.py
+index ef20cdb9e9..6c521c89ed 100644
+--- a/custom_components/heatpump_optimizer/tariff.py
++++ b/custom_components/heatpump_optimizer/tariff.py
+@@ -770,6 +770,24 @@ _PEAK_TIE_BAND = 1e-3
+ DESCENT_HINGE_KW = 0.002
+ 
+ 
++def _logistic_weights(x: np.ndarray, mid: Any, scale: Any) -> np.ndarray:
++    """The soft top-k weight of each value at threshold ``mid``: a logistic in
++    ``(x - mid) / scale``, clipped where ``exp`` would overflow.
++
++    The one law of the scalar bisection and its batch twin: the scalar passes
++    ``mid`` and ``scale`` as floats, the twin as per-row columns, and the
++    elementwise operations are the same, so a row is the scalar to the bit.
++    """
++    z = np.clip((x - mid) / scale, -60.0, 60.0)
++    return 1.0 / (1.0 + np.exp(-z))
++
++
++def _rows_with_positive(matrix: np.ndarray) -> np.ndarray:
++    """Indices of the rows of a [B, m] matrix holding anything above zero: the
++    rows a batched charge is computed for, every other row charging 0.0."""
++    return np.flatnonzero(np.any(matrix > 0, axis=1))
++
++
+ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
+     """Differentiable approximation to ``sum(sort(values)[-k:])``.
+ 
+@@ -799,8 +817,7 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
+     lo, hi = float(np.min(x)) - 1.0 - pad, peak + 1.0 + pad
+     mid = 0.5 * (lo + hi)
+     for _ in range(64):
+-        z = np.clip((x - mid) / scale, -60.0, 60.0)
+-        w = 1.0 / (1.0 + np.exp(-z))
++        w = _logistic_weights(x, mid, scale)
+         count = float(np.sum(w))
+         if abs(count - k) < 1e-6:
+             break
+@@ -809,8 +826,7 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
+         else:
+             hi = mid
+         mid = 0.5 * (lo + hi)
+-    z = np.clip((x - mid) / scale, -60.0, 60.0)
+-    w = 1.0 / (1.0 + np.exp(-z))
++    w = _logistic_weights(x, mid, scale)
+     return float(np.sum(w * x))
+ 
+ 
+@@ -837,7 +853,7 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
+     if m == 0 or k <= 0:
+         return out
+     k = max(1, min(int(k), m))
+-    positive = np.flatnonzero(np.any(values > 0, axis=1))
++    positive = _rows_with_positive(values)
+     if positive.size == 0:
+         return out
+     x = values[positive]
+@@ -857,8 +873,7 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
+     mid = 0.5 * (lo + hi)
+     done = np.zeros(positive.size, dtype=bool)
+     for _ in range(64):
+-        z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)
+-        w = 1.0 / (1.0 + np.exp(-z))
++        w = _logistic_weights(x, mid[:, None], scale[:, None])
+         count = row_sums(w)
+         close = np.abs(count - k) < 1e-6
+         done = done | close
+@@ -868,8 +883,7 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
+         lo = np.where(done | ~over, lo, mid)
+         hi = np.where(done | over, hi, mid)
+         mid = np.where(done, mid, 0.5 * (lo + hi))
+-    z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)
+-    w = 1.0 / (1.0 + np.exp(-z))
++    w = _logistic_weights(x, mid[:, None], scale[:, None])
+     out[positive] = row_sums(w * x)
+     return out
+ 
+@@ -1259,7 +1273,7 @@ def peak_cost_batch(
+     windows = billed_windows(windows, bill.window_factors)  # #13; see ``peak_cost``
+     excess = threshold_excess(windows, bill.threshold_kw, hinge_kw)
+     out = np.zeros(n_rows)
+-    above = np.flatnonzero(np.any(excess > 0, axis=1))
++    above = _rows_with_positive(excess)
+     if above.size == 0:
+         return out
+     chargeable = excess[above]
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index 15089beb9e..dd9fe0893e 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -45,7 +45,7 @@ from . import const
+ from . import cop_law
+ from . import mixing_valve
+ from .valve_store import (
+-    MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
++    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw, lift_delivery, metered_step, single_valve_rates,
+     source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
+     two_zone_uas, valve_flow_set,
+     valve_ua,
+@@ -2656,6 +2656,11 @@ def delivered_heat_kw(params: ThermalParameters, cop: Any, electrical_power: Any
+     return cop * heat_per_cop_kw(params, electrical_power)
+ 
+ 
++def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
++    """The two-zone room temperature: the floors weighted by area, for the step and its batch twin."""
++    return upper * area_ratio + lower * (1.0 - area_ratio)
++
++
+ def _copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
+     """Shallow-copy ``state`` with ``changes`` applied, field-for-field the
+     same result as ``dataclasses.replace(state, **changes)``.
+@@ -3706,10 +3711,6 @@ class ThermalModel:
+         u_eff = self.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind_speed, precipitation) if _u_eff is None else _u_eff
+         q_slab_to_room = p.slab_heat_transfer * (state.slab_temperature - state.room_temperature)
+         q_loss = u_eff * (state.room_temperature - outdoor_temp)
+-        # Attribute read on the default path: this runs thousands of times
+-        # per solve, and the trajectory loops only pass an hour when a
+-        # learned profile exists.
+-        q_internal = self.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
+         q_solar = self.compute_solar_gain(solar_radiation) if _q_solar is None else _q_solar
+ 
+         new_buf = state.buffer_tank_temperature
+@@ -3724,7 +3725,7 @@ class ThermalModel:
+             self._step_buffer_refused = float(refused)
+             self._step_source_kw = float(source_kw)
+ 
+-        dT_room, dT_slab = self._single_zone_rates(q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_heat_kw)
++        dT_room, dT_slab = self._single_zone_rates(q_slab_to_room, q_loss, hour_of_day, q_solar, thermal_power, room_heat_kw)
+ 
+         new_room = state.room_temperature + dT_room * dt_hours
+         new_slab = state.slab_temperature + dT_slab * dt_hours
+@@ -3820,7 +3821,7 @@ class ThermalModel:
+         rad_fraction = p.radiator_power_fraction
+ 
+         # Buffer tank loss to the room it stands in
+-        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.buffer_room_temp)
++        q_buf_loss = buffer_loss_kw(p, T_buf)
+ 
+         # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
+         src_rad = src_floor = 0.0
+@@ -3907,7 +3908,7 @@ class ThermalModel:
+         new_buf = T_buf + dT_buf * dt_hours
+ 
+         # Weighted average for legacy room_temperature field
+-        avg_room = new_upper * area_ratio + new_lower * (1.0 - area_ratio)
++        avg_room = floor_weighted_room(new_upper, new_lower, area_ratio)
+ 
+         # Same ``replace`` discipline as the single-zone step: fields not
+         # overridden are carried, not reset.
+@@ -4050,12 +4051,14 @@ class ThermalModel:
+         return state
+ 
+     def _single_zone_rates(
+-        self, q_slab_to_room: Any, q_loss: Any, q_internal: Any, q_solar: Any,
++        self, q_slab_to_room: Any, q_loss: Any, hour_of_day: float | None, q_solar: Any,
+         thermal_power: Any, room_kw: tuple[float, float] | None = None,
+     ) -> tuple[Any, Any]:
+         """dT/dt of the room and the slab in the single-zone model, K/h; one
+-        expression for the scalar step and its batch twin."""
++        expression for the scalar step and its batch twin, internal gains read
++        from the hour here as in :meth:`_two_zone_rates`, by attribute on the hot default path."""
+         p = self.params
++        q_internal = self.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
+         q_room = q_slab_to_room - q_loss + q_internal + q_solar
+         if room_kw is not None:
+             q_room = q_room + (room_kw[0] + room_kw[1])
+@@ -4467,9 +4470,7 @@ class ThermalModel:
+                 dt = dt_hours / n_sub
+                 if p.two_zone_enabled:
+                     u_upper, u_lower = u_first, u_second
+-                    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
+-                        T_buf - p.buffer_room_temp
+-                    )
++                    q_buf_loss = buffer_loss_kw(p, T_buf)
+                     # COP: only the flow-temp correction varies per element
+                     # (the scalar law is _batch_cop's); the draws' heat per
+                     # unit COP was taken once for the whole batch above.
+@@ -4521,7 +4522,7 @@ class ThermalModel:
+                     T_lower = T_lower + dT_lower * dt
+                     T_slab = T_slab + dT_slab * dt
+                     T_buf = T_buf + dT_buf * dt
+-                    avg_room = T_upper * area_ratio + T_lower * (1.0 - area_ratio)
++                    avg_room = floor_weighted_room(T_upper, T_lower, area_ratio)
+                     room[:, i + 1] = avg_room
+                     slab[:, i + 1] = T_slab
+                     upper[:, i + 1] = T_upper
+@@ -4555,10 +4556,9 @@ class ThermalModel:
+                         T_buf = T_buf + dT_sub * dt
+                     q_slab_to_room = p.slab_heat_transfer * (T_slab - T_room)
+                     q_loss = u_first * (T_room - out_i)
+-                    q_internal = self.internal_gains_at(hour_i) if hour_i is not None else p.internal_gains
+                     q_solar = self.compute_solar_gain(sol_i)
+                     dT_room, dT_slab = self._single_zone_rates(
+-                        q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_i,
++                        q_slab_to_room, q_loss, hour_i, q_solar, thermal_power, room_i,
+                     )
+                     # dt, not dt_hours: this is one sub-step of the
+                     # stability subdivision, exactly as _simulate_step_single
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+index 38c9a74a55..1834f54d36 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -27,6 +27,13 @@ def buffer_capacity(p: ThermalParameters) -> float:
+     return 0.04 if c_buf < 1e-6 else c_buf
+ 
+ 
++def buffer_loss_kw(p: ThermalParameters, tank_temp: Any) -> Any:
++    """The buffer tank's standing loss, kW, to the room it stands in, at
++    ``tank_temp`` (a float for a step, an array for a batch): the one law
++    every step, its batch twin and the valve's hold draw integrate."""
++    return p.buffer_tank_heat_loss_coefficient * (tank_temp - p.buffer_room_temp)
++
++
+ 
+ def valve_ua(p: ThermalParameters) -> float:
+     """Every emitter's conductance behind a valve, kW/K, backed out of the
+@@ -125,9 +132,7 @@ def single_valve_rates(
+     ua = valve_ua(p)
+     c_buf = buffer_capacity(p)
+     flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua, room_heat_kw=room_heat_kw)
+-    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
+-        T_buf - p.buffer_room_temp
+-    )
++    q_buf_loss = buffer_loss_kw(p, T_buf)
+     source_kw: Any = 0.0
+     lifted = source_active(source)
+     if lifted:
+@@ -287,7 +292,7 @@ def valve_charge_demand(
+     tank = state.buffer_tank_temperature
+     goal = valve_hold_temperature(
+         model, state, need_kw, outdoor_temp, wind_speed, precipitation)
+-    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.buffer_room_temp)
++    loss = buffer_loss_kw(p, tank)
+     return (
+         _circuit_draw(circuits, tank) + loss
+         + buffer_capacity(p) * (goal - tank) / dt_hours
+diff --git a/custom_components/heatpump_optimizer/wood_fuel.py b/custom_components/heatpump_optimizer/wood_fuel.py
+index 00c8ee9e0c..ccdd4dbf3a 100644
+--- a/custom_components/heatpump_optimizer/wood_fuel.py
++++ b/custom_components/heatpump_optimizer/wood_fuel.py
+@@ -299,6 +299,11 @@ def _scan_wood_night(
+     return best_i, expensive_next
+ 
+ 
++def _no_advice() -> NightAdvice:
++    """The advice record when there is nothing to light or skip: a fresh dict per call."""
++    return {"action": "none", "text": "", "when": None, "reason": ""}
++
++
+ def night_advice(
+     *,
+     now: datetime,
+@@ -310,11 +315,11 @@ def night_advice(
+ ) -> NightAdvice:
+     """48 h light/skip advice. Advisory only — never lights the stove."""
+     if wood_sek <= 0.0 or not prices or not timestamps:
+-        return {"action": "none", "text": "", "when": None, "reason": ""}
++        return _no_advice()
+     cop_n = len(cops) if cops else len(prices)
+     n = min(len(prices), len(timestamps), cop_n)
+     if n <= 0:
+-        return {"action": "none", "text": "", "when": None, "reason": ""}
++        return _no_advice()
+     best_i, expensive_next = _scan_wood_night(
+         now, prices, timestamps, cops, wood_sek, n
+     )
+@@ -334,7 +339,7 @@ def night_advice(
+             "when": nxt.date().isoformat(),
+             "reason": "expensive next day and a full tank",
+         }
+-    return {"action": "none", "text": "", "when": None, "reason": ""}
++    return _no_advice()
+ 
+ 
+ def _iso(ts: object) -> str:
+diff --git a/tests/features_model.py b/tests/features_model.py
+index 391c32e309..04c822b624 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -1355,12 +1355,20 @@ def _tr_readers():
+                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                     walk(child, scope + (child.name,))
+                     continue
+-                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp") \
+-                        and isinstance(child.ctx, ast.Load):
++                if (isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp")
++                        and isinstance(child.ctx, ast.Load)) or _tr_loss_call(child):
+                     found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
+                 walk(child, scope)
+         walk(tree, ())
+-    return found
++    return found - {_TR_LOSS_LAW}
++
++
++# The buffer's standing-loss law reads the room for its callers: a call of it is a read.
++_TR_LOSS_LAW = ("valve_store", "buffer_loss_kw")
++
++
++def _tr_loss_call(node):
++    return isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == _TR_LOSS_LAW[1]
+ 
+ 
+ def _tr_fixed_ambients():
+@@ -1886,11 +1894,12 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
+             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                 _tr_bwalk(child, scope + (child.name,))
+                 continue
+-            if isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current"):
++            if (isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current")) \
++                    or _tr_loss_call(child):
+                 _tr_buf_readers.add((_stem, ".".join(scope)))
+             _tr_bwalk(child, scope)
+     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
+-_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields")}
++_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
+ R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
+         _tr_buf_readers | {("thermal_model", "combi_space_net_kw")} == _TR_FOLLOWS,
+         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
+diff --git a/tests/seam_map.json b/tests/seam_map.json
+index 39de8bf2af..646a39799e 100644
+--- a/tests/seam_map.json
++++ b/tests/seam_map.json
+@@ -237,6 +237,7 @@
+   "coordinator._async_undo_factory_reset": "learning",
+   "coordinator._cop_fold_blocked": "learning",
+   "coordinator._ctx_of": "core",
++  "coordinator._live_reader": "core",
+   "coordinator._publish_params": "core",
+   "coordinator._diagnose_payload": "core",
+   "coordinator._fold_flow_lift": "core",

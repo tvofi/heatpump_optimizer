@@ -1,0 +1,31 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index bf5c82deb3..faa4877713 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -299,7 +299,6 @@ from .manual_plan import (
+ from .price_model import (
+     PriceShapeLearner,
+     PriceShapeModel,
+-    _raw_value,
+     entity_priced,
+     extend_price_series,
+     price_feed,
+@@ -7075,14 +7074,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """Published prices covering a leading run of the step grid.
+ 
+         Only rows with a timestamp and a finite price count: ingress drops
+-        any other (#2236), so no positional placement is left to guess.
++        any other (#2236), so no positional placement is left to guess. A row
++        is ingress's own record, its price under ``total`` as every other
++        reader of the list takes it; the source spellings are ingress's.
+         """
+         entries = sorted((
+             (ts, value)
+             for entry in self._prices
+             if step_starts
+             and (ts := _comparable_ts(entry.get("starts_at"), step_starts[0])) is not None
+-            and (value := _raw_value(entry)) is not None
++            and (value := finite_float(entry.get("total"))) is not None
+         ), key=lambda item: item[0])
+         starts = [ts for ts, _ in entries]
+         known: list[float] = []
