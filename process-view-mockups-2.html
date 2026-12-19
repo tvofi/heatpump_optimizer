@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>process view: five mockups (D-H)</title>
+<style>
+/* Card tokens, literal per theme, exactly as CARD_TOKENS / CARD_SCALE_TOKENS declare them. */
+body.light{
+  --hpo-primary:#03a9f4;--hpo-on-primary:#ffffff;--hpo-text:#212121;--hpo-text-2:#727272;--hpo-surface:#ffffff;--hpo-divider:#e0e0e0;
+  --hpo-surface-2:#f7f9fb;--hpo-ink:#212121;--hpo-ink-2:#727272;--hpo-accent:#026aa8;--hpo-heat:#d2601f;
+  --hpo-ok:#1c7350;--hpo-ok-bg:#e8f1ed;--hpo-warn:#8a5a00;--hpo-warn-bg:#fbf1de;--hpo-crit:#b3261e;--hpo-crit-bg:#fbe9e7;
+  --hpo-plot:#ffffff;--hpo-series-outdoor:#3b7dd8;
+  --page:#eef1f4;
+}
+body.dark{
+  --hpo-primary:#03a9f4;--hpo-on-primary:#ffffff;--hpo-text:#e1e1e1;--hpo-text-2:#9b9b9b;--hpo-surface:#1c1c1c;--hpo-divider:#3a3a3a;
+  --hpo-surface-2:#242a30;--hpo-ink:#e1e1e1;--hpo-ink-2:#9b9b9b;--hpo-accent:#4fb3f0;--hpo-heat:#d2601f;
+  --hpo-ok:#1fad6b;--hpo-ok-bg:#1c3027;--hpo-warn:#e3b25a;--hpo-warn-bg:#352c1a;--hpo-crit:#f28b82;--hpo-crit-bg:#3b2322;
+  --hpo-plot:#1c1c1c;--hpo-series-outdoor:#4b95e8;
+  --page:#111111;
+}
+:root{--hpo-space-1:4px;--hpo-space-2:8px;--hpo-space-3:12px;--hpo-space-4:16px;--hpo-space-5:24px;
+  --hpo-radius-s:6px;--hpo-radius-m:12px;--hpo-radius-pill:999px;--hpo-text-xs:12px;--hpo-text-sm:13px;--hpo-text-base:14px;--hpo-text-md:15px;--hpo-text-lg:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--hpo-text);font-family:Roboto,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 24px 8px}
+.top h1{font-size:18px;font-weight:600;margin:0}
+.top .sub{font-size:12px;color:var(--hpo-text-2)}
+.dlg-tabs{display:flex;gap:4px}
+.dlg-tab{border:1px solid var(--hpo-divider);background:transparent;color:var(--hpo-text-2);border-radius:1em;padding:4px 12px;cursor:pointer;font:inherit;font-size:15px}
+.dlg-tab.active{color:var(--hpo-text);border-color:var(--hpo-primary)}
+.mock{margin:12px 24px 28px;max-width:1320px}
+.mock>.cap{display:flex;gap:10px;align-items:baseline;margin:0 4px 8px}
+.mock>.cap b{font-size:15px;font-weight:600}
+.mock>.cap span{font-size:13px;color:var(--hpo-text-2)}
+/* ha-card */
+.card{background:var(--hpo-surface);border:1px solid var(--hpo-divider);border-radius:12px;padding:12px 14px 14px;overflow:hidden}
+.chd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px}
+.chd .t{font-size:15px;font-weight:600}
+.chd .s{font-size:12px;color:var(--hpo-text-2)}
+.chd .r{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--hpo-text-2)}
+.ramp{display:inline-block;width:110px;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--hpo-series-outdoor),color-mix(in oklch,var(--hpo-heat) 50%,var(--hpo-series-outdoor)),var(--hpo-heat))}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg svg{width:30px;height:8px;display:inline-block}
+.status-pill{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:12px;font-weight:500;line-height:1.4;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.status-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.tone-ok{color:var(--hpo-ok);background:var(--hpo-ok-bg)}
+.tone-idle{color:var(--hpo-ink-2);background:var(--hpo-surface-2)}
+.tone-warn{color:var(--hpo-warn);background:var(--hpo-warn-bg)}
+.tone-crit{color:var(--hpo-crit);background:var(--hpo-crit-bg)}
+.tone-accent{color:var(--hpo-accent);background:var(--hpo-surface-2)}
+.mimic>svg,.split>svg{width:100%;height:auto;display:block}
+svg text{font-variant-numeric:tabular-nums}
+.ann{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+/* flows readout */
+.flows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--hpo-surface-2);color:var(--hpo-ink)}
+.flows .fr{display:flex;align-items:baseline;gap:8px;font-size:12px}
+.flows .fr .k{color:var(--hpo-ink-2);flex:1 1 auto}
+.flows .fr .v{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.flows .fr .src{font-size:11px;color:var(--hpo-ink-2);width:68px;text-align:right;flex:0 0 auto}
+.flows .fr .src.est{font-style:normal}
+/* KPI tiles */
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tile{--hpo-text:var(--hpo-ink);--hpo-text-2:var(--hpo-ink-2);background:var(--hpo-surface-2);border-radius:12px;padding:8px 12px;color:var(--hpo-ink)}
+.tile-k{display:block;font-size:12px;color:var(--hpo-ink-2)}
+.tile-v{display:block;margin-top:4px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile-u{margin-left:4px;font-size:12px;font-weight:500;color:var(--hpo-ink-2)}
+.tile.accent .tile-n{color:var(--hpo-accent)}
+.tile .tile-c{display:block;font-size:11px;color:var(--hpo-ink-2);margin-top:2px}
+/* side rail */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start}
+.rail{display:flex;flex-direction:column;gap:10px}
+.rail .blk{background:var(--hpo-surface-2);color:var(--hpo-ink);border-radius:12px;padding:8px 10px}
+.rail h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--hpo-ink-2)}
+.rail .row{display:flex;align-items:center;gap:8px;font-size:12px;min-height:26px}
+.rail .row .n{flex:1 1 auto}
+.rail .row .v{font-weight:600;font-variant-numeric:tabular-nums}
+.rail .row .m{font-size:11px;color:var(--hpo-ink-2)}
+.rail .row .status-pill{padding:2px 8px}
+.rail .ev{font-size:12px;display:flex;gap:8px;padding:3px 0}
+.rail .ev .tm{color:var(--hpo-ink-2);font-variant-numeric:tabular-nums;width:38px;flex:0 0 auto}
+/* svg classes */
+.ink{fill:var(--hpo-ink)}.ink2{fill:var(--hpo-ink-2)}
+.ttl{font-size:13px;font-weight:600;fill:var(--hpo-ink)}
+.cap11{font-size:11px;fill:var(--hpo-ink-2)}
+.val{font-size:12px;font-weight:600;fill:var(--hpo-ink)}
+.lbl{font-size:12px;fill:var(--hpo-ink-2)}
+.hero{font-size:18px;font-weight:600;fill:var(--hpo-ink)}
+.flow{fill:none;stroke-linecap:round;animation:flow linear infinite}
+@keyframes flow{to{stroke-dashoffset:-160}}
+.fan{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scaleY(1)}50%{transform:scaleY(.9) skewX(2deg)}100%{transform:scaleY(1.04) skewX(-2deg)}}
+@media (prefers-reduced-motion: reduce){.flow,.fan,.flick{animation:none}}
+body.nomotion .flow,body.nomotion .fan,body.nomotion .flick{animation:none}
+.foot{padding:0 28px 28px;font-size:12px;color:var(--hpo-text-2);max-width:1100px;line-height:1.5}
+#diag{white-space:pre-wrap;font-size:11px;margin:0 24px 24px;color:var(--hpo-crit)}
+</style></head>
+<body class="light">
+<div class="top">
+  <h1>process view</h1>
+  <div class="dlg-tabs" role="tablist" aria-label="theme">
+    <button class="dlg-tab active" data-theme="light">light</button>
+    <button class="dlg-tab" data-theme="dark">dark</button>
+  </div>
+  <div class="dlg-tabs" aria-label="motion">
+    <button class="dlg-tab active" id="mot">flow motion on</button>
+  </div>
+  <span class="sub">five takes on prototype × control-room mimic × card voice. same sample plant: air-to-water heat pump and wood boiler, diverter to a hot-water tank with coil or a 500 l buffer, mixing valve and pump to radiators and underfloor.</span>
+</div>
+<div id="root"></div>
+<pre id="diag"></pre>
+<div class="foot">colour is temperature on one ramp between two card tokens, the outdoor series blue (cold, 10 °C) and --hpo-heat (hot, 85 °C), interpolated in oklch. a pipe drawn dashed carries an estimated flow (assumed or calculated); a solid pipe is measured. moving dashes run only where water moves, at a speed set by the mass flow, and stop under prefers-reduced-motion. state is a status-pill word plus its tone, never a lamp alone. sample values only.</div>
+<script>
+"use strict";
+// ---------------------------------------------------------------- plant state (sample)
+const S = {
+  outdoor: -3.2,
+  hp: { on: true, sup: 41.8, ret: 35.6, el: 1.84, heat: 6.3, cop: 3.4, flow: 0.24, hz: 58 },
+  boiler: { burning: true, water: 78.4, flue: 162, flow: 0.21 },
+  buf: { top: 71.2, mid: 54.6, bot: 36.1, kwh: 14.8, vol: 500 },
+  dhw: { t: 51.8, set: 50, vol: 200, charging: false },
+  valve: { pos: 62, sup: 38.4, ret: 31.2 },
+  house: { flow: 0.42 },
+  up: { indoor: 21.4, share: 60, ret: 32.0 },
+  gf: { indoor: 21.9, slab: 24.8, ret: 30.1 },
+  cold: 8,
+};
+const fmt = (v, d = 1) => v.toFixed(d).replace("-", "−");
+const deg = (v, d = 1) => `${fmt(v, d)}°`;
+
+// ---------------------------------------------------------------- temperature ramp
+const T_LO = 10, T_HI = 85;
+function tc(t) {
+  if (t == null) return "var(--hpo-ink-2)";
+  const p = Math.max(0, Math.min(1, (t - T_LO) / (T_HI - T_LO)));
+  return `color-mix(in oklch, var(--hpo-heat) ${(p * 100).toFixed(1)}%, var(--hpo-series-outdoor))`;
+}
+
+// ---------------------------------------------------------------- geometry (shared plant)
+// pipes: points in flow direction, temperature, mass flow (kg/s, 0 = still), estimated
+const PIPES = {
+  bSup:   { p: [[210,140],[440,140]], t: S.boiler.water, m: S.boiler.flow, est: true, name: "boiler loop" },
+  bRet:   { p: [[440,360],[270,360],[270,290],[210,290]], t: 38.5, m: S.boiler.flow, est: true },
+  hpSup:  { p: [[250,500],[308,500]], t: S.hp.sup, m: S.hp.flow },
+  aLeg:   { p: [[320,488],[320,250],[440,250]], t: S.hp.sup, m: S.hp.flow },
+  bLeg:   { p: [[332,500],[640,500]], t: 46, m: 0 },
+  hpRet:  { p: [[440,410],[380,410],[380,570],[250,570]], t: S.hp.ret, m: S.hp.flow },
+  coilRet:{ p: [[640,592],[380,592],[380,570]], t: 46, m: 0 },
+  hot:    { p: [[580,140],[688,140]], t: S.buf.top, m: 0.08 },
+  mixOut: { p: [[712,140],[870,140]], t: S.valve.sup, m: S.house.flow },
+  radSup: { p: [[870,140],[870,100],[930,100]], t: S.valve.sup, m: 0.25 },
+  flrSup: { p: [[870,140],[870,280],[930,280]], t: S.valve.sup, m: 0.17 },
+  radRet: { p: [[1110,140],[1160,140],[1160,380]], t: S.up.ret, m: 0.25 },
+  flrRet: { p: [[1110,312],[1160,312]], t: S.gf.ret, m: 0.17 },
+  retHdr: { p: [[1160,380],[700,380]], t: S.valve.ret, m: S.house.flow },
+  bypass: { p: [[700,380],[700,152]], t: S.valve.ret, m: 0.34 },
+  toBuf:  { p: [[700,380],[580,380]], t: S.valve.ret, m: 0.08 },
+  dhwHot: { p: [[760,470],[856,470]], t: S.dhw.t, m: 0 },
+  cold:   { p: [[880,652],[700,652],[700,620]], t: S.cold, m: 0 },
+};
+const ORDER = ["cold","dhwHot","bLeg","coilRet","hpRet","hpSup","aLeg","bRet","bSup","hot","toBuf","bypass","retHdr","mixOut","radSup","flrSup","radRet","flrRet"];
+const TEES = [[870,140,"mixOut"],[1160,312,"flrRet"],[700,380,"retHdr"],[380,570,"hpRet"]];
+// crossing: over pipe drawn above with a gap in the under pipe
+const BRIDGES = [{ over: "bLeg", at: [380,500], dir: "h" }, { over: "bRet", at: [320,360], dir: "h" }];
+const EQ = {
+  boiler: { x: 70, y: 100, w: 140, h: 230 },
+  hp: { x: 60, y: 450, w: 190, h: 150 },
+  buf: { x: 440, y: 90, w: 140, h: 340 },
+  dhw: { x: 640, y: 450, w: 120, h: 170 },
+  div: [320, 500], mix: [700, 140], cpump: [330, 140], hpump: [790, 140],
+  rad: { x: 930, y: 70, w: 180, h: 80 },
+  flr: { x: 930, y: 250, w: 180, h: 72 },
+};
+const d = (pts) => "M" + pts.map((q) => q.join(",")).join(" L");
+
+// ---------------------------------------------------------------- primitives
+let UID = 0;
+function pipes(st) {
+  // st: { w, casing, casingW, halo, flowDash, flowStroke, idleOpacity }
+  let under = "", core = "", flow = "", over = "";
+  for (const k of ORDER) {
+    const P = PIPES[k], path = d(P.p);
+    const col = tc(P.t);
+    if (st.halo) under += `<path d="${path}" style="fill:none;stroke:var(--bg);stroke-width:${st.w + st.halo * 2};stroke-linejoin:round"/>`;
+    if (st.casing) under += `<path d="${path}" style="fill:none;stroke:${st.casing};stroke-width:${st.w + st.casingW};stroke-linejoin:round;stroke-linecap:round"/>`;
+    const dash = P.est ? `stroke-dasharray:${st.estDash || "4 3"};` : "";
+    const op = P.m > 0 ? 1 : (st.idleOpacity ?? 0.55);
+    core += `<path data-pipe="${k}" d="${path}" style="fill:none;stroke:${col};stroke-width:${st.w};stroke-linejoin:round;stroke-linecap:${P.est ? "butt" : "round"};opacity:${op};${dash}"><title>${k}</title></path>`;
+    if (P.m > 0.01) {
+      const v = Math.max(7, Math.min(150, 160 * P.m));
+      flow += `<path class="flow" d="${path}" style="stroke:${st.flowStroke};stroke-width:${st.flowW};stroke-dasharray:${st.flowDash};animation-duration:${(160 / v).toFixed(2)}s"/>`;
+    }
+  }
+  for (const b of BRIDGES) {
+    const P = PIPES[b.over], [x, y] = b.at, L = st.w + 10;
+    const seg = b.dir === "h" ? `M${x - L},${y} L${x + L},${y}` : `M${x},${y - L} L${x},${y + L}`;
+    over += `<path d="${seg}" style="fill:none;stroke:var(--bg);stroke-width:${st.w + (st.casingW || 0) + 8}"/>`;
+    if (st.casing) over += `<path d="${seg}" style="fill:none;stroke:${st.casing};stroke-width:${st.w + st.casingW}"/>`;
+    over += `<path d="${seg}" style="fill:none;stroke:${tc(P.t)};stroke-width:${st.w};opacity:${P.m > 0 ? 1 : (st.idleOpacity ?? 0.55)};${P.est ? `stroke-dasharray:${st.estDash || "4 3"};` : ""}"/>`;
+    if (P.m > 0.01) {
+      const v = Math.max(7, Math.min(150, 160 * P.m));
+      over += `<path class="flow" d="${seg}" style="stroke:${st.flowStroke};stroke-width:${st.flowW};stroke-dasharray:${st.flowDash};animation-duration:${(160 / v).toFixed(2)}s"/>`;
+    }
+  }
+  let tees = "";
+  for (const [x, y, k] of TEES) tees += `<circle cx="${x}" cy="${y}" r="${st.w / 2 + 2.5}" style="fill:${tc(PIPES[k].t)};stroke:${st.teeStroke || "var(--bg)"};stroke-width:1.5"/>`;
+  return { under, core, flow, over, tees };
+}
+const domed = (x, y, w, h, r) =>
+  `M${x},${y + r} Q${x},${y} ${x + w / 2},${y} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w / 2},${y + h} Q${x},${y + h} ${x},${y + h - r} Z`;
+function stratGrad(id, stops) {
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, t]) => `<stop offset="${o}" style="stop-color:${tc(t)}"/>`).join("")}</linearGradient>`;
+}
+// tank: v = { solid: fill with gradient | line: outline + inner strip }
+function tank(b, temps, o = {}) {
+  const id = `g${++UID}`, r = o.r ?? 26;
+  const g = stratGrad(id, temps);
+  let s = `<defs>${g}</defs>`;
+  if (o.mode === "line") {
+    // outline vessel, stratification as an inner column
+    s += `<path d="${domed(b.x, b.y, b.w, b.h, r)}" style="fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+    const sw = o.strip ?? 16;
+    s += `<rect x="${b.x + 10}" y="${b.y + r * 0.6}" width="${sw}" height="${b.h - r * 1.2}" rx="${sw / 2}" style="fill:url(#${id})"/>`;
+  } else if (o.mode === "jacket") {
+    // insulated shell with an inner stratified vessel
+    s += `<path d="${domed(b.x, b.y, b.w, b.h, r)}" style="fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+    const g2 = 7;
+    s += `<path d="${domed(b.x + g2, b.y + g2, b.w - 2 * g2, b.h - 2 * g2, r - 4)}" style="fill:url(#${id});opacity:${o.op ?? 0.9}"/>`;
+  } else {
+    s += `<path d="${domed(b.x, b.y, b.w, b.h, r)}" style="fill:url(#${id});stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+    // soft cylinder shading in surface tone
+    s += `<path d="${domed(b.x, b.y, b.w, b.h, r)}" style="fill:url(#sh${id});"/><defs><linearGradient id="sh${id}" x1="0" x2="1"><stop offset="0" style="stop-color:var(--hpo-surface);stop-opacity:.0"/><stop offset=".22" style="stop-color:var(--hpo-surface);stop-opacity:.22"/><stop offset=".5" style="stop-color:var(--hpo-surface);stop-opacity:0"/><stop offset="1" style="stop-color:#000;stop-opacity:.12"/></linearGradient></defs>`;
+  }
+  // feet
+  if (o.feet !== false) s += `<path d="M${b.x + b.w * 0.25},${b.y + b.h - 4} v10 M${b.x + b.w * 0.75},${b.y + b.h - 4} v10" style="stroke:var(--hpo-ink-2);stroke-width:3;stroke-linecap:round"/>`;
+  // probes
+  for (const py of o.probes || []) s += `<circle cx="${b.x + 4}" cy="${py}" r="3" style="fill:var(--hpo-surface);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  return s;
+}
+function coil(b, col, o = {}) {
+  const x0 = b.x + 22, x1 = b.x + b.w - 22, y0 = b.y + 56, n = 5, step = 18;
+  let p = `M${b.x},${y0 - 6} H${x0}`;
+  for (let i = 0; i < n; i++) {
+    const y = y0 + i * step;
+    p += ` Q${x1 + 8},${y + step / 4} ${x1},${y + step / 2} H${x0}`;
+    if (i < n - 1) p += ` Q${x0 - 8},${y + step * 0.75} ${x0},${y + step}`;
+  }
+  p += ` V${b.y + 142} H${b.x}`;
+  return `<path d="${p}" style="fill:none;stroke:${col};stroke-width:${o.w ?? 2.4};stroke-linejoin:round;stroke-linecap:round;opacity:${o.op ?? 1}"/>`;
+}
+// three-way valve, P&ID: three triangles meeting at the body centre. ports: l, u, r, d
+function valve3(x, y, ports, o = {}) {
+  const s = o.s ?? 11, tri = {
+    l: `M${x - s * 1.6},${y - s} L${x},${y} L${x - s * 1.6},${y + s} Z`,
+    r: `M${x + s * 1.6},${y - s} L${x},${y} L${x + s * 1.6},${y + s} Z`,
+    u: `M${x - s},${y - s * 1.6} L${x},${y} L${x + s},${y - s * 1.6} Z`,
+    d: `M${x - s},${y + s * 1.6} L${x},${y} L${x + s},${y + s * 1.6} Z`,
+  };
+  let g = "";
+  for (const [k, st] of Object.entries(ports)) {
+    const fill = st === "open" ? (o.openFill || "var(--hpo-accent)") : st === "closed" ? "var(--hpo-surface)" : (o.bodyFill || "var(--hpo-surface-2)");
+    g += `<path d="${tri[k]}" style="fill:${fill};stroke:${o.stroke || "var(--hpo-ink-2)"};stroke-width:1.5;stroke-linejoin:round"/>`;
+  }
+  g += `<circle cx="${x}" cy="${y}" r="2.5" style="fill:${o.stroke || "var(--hpo-ink-2)"}"/>`;
+  if (o.act) {
+    const [ax, ay] = o.act; // actuator box centre
+    g += `<path d="M${x},${y} L${ax},${ay}" style="stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+    g += `<rect x="${ax - 12}" y="${ay - 9}" width="24" height="18" rx="4" style="fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+    g += `<text x="${ax}" y="${ay + 4}" text-anchor="middle" style="font-size:11px;font-weight:600;fill:var(--hpo-ink-2)">M</text>`;
+  }
+  return g;
+}
+// centrifugal pump: circle, discharge tangent, triangle pointing with the flow
+function pump(x, y, on, o = {}) {
+  const r = o.r ?? 13, c = on ? "var(--hpo-ok)" : "var(--hpo-ink-2)";
+  return `<g><circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--hpo-surface);stroke:${o.line ? c : "var(--hpo-ink-2)"};stroke-width:1.5"/>
+    <path d="M${x - r * 0.45},${y - r * 0.62} L${x + r * 0.72},${y} L${x - r * 0.45},${y + r * 0.62} Z" style="fill:${on ? c : "none"};stroke:${c};stroke-width:1.5;stroke-linejoin:round"/>
+    ${o.ring && on ? `<circle cx="${x}" cy="${y}" r="${r + 4}" style="fill:none;stroke:var(--hpo-ok);stroke-width:1.5;opacity:.5"/>` : ""}</g>`;
+}
+function boiler(b, burning, o = {}) {
+  const { x, y, w, h } = b, line = o.mode === "line";
+  const body = line ? "var(--hpo-surface)" : "var(--hpo-surface-2)";
+  let s = "";
+  // flue
+  s += `<rect x="${x + w - 44}" y="${y - 42}" width="20" height="46" rx="3" style="fill:${body};stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  s += `<rect x="${x + w - 48}" y="${y - 46}" width="28" height="7" rx="2" style="fill:${body};stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  // cabinet
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" style="fill:${body};stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  s += `<path d="M${x},${y + 26} H${x + w}" style="stroke:var(--hpo-divider);stroke-width:1.5"/>`;
+  // upper (loading) door
+  s += `<rect x="${x + 18}" y="${y + 40}" width="${w - 36}" height="62" rx="6" style="fill:none;stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  s += `<path d="M${x + w - 30},${y + 64} v14" style="stroke:var(--hpo-ink-2);stroke-width:3;stroke-linecap:round"/>`;
+  // firebox door with window
+  const fx = x + 18, fy = y + 116, fw = w - 36, fh = 84;
+  s += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="6" style="fill:none;stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  s += `<rect x="${fx + 12}" y="${fy + 12}" width="${fw - 24}" height="${fh - 24}" rx="4" style="fill:${burning ? "color-mix(in oklch, var(--hpo-heat) 18%, var(--hpo-surface))" : "var(--hpo-surface)"};stroke:var(--hpo-ink-2);stroke-width:1"/>`;
+  if (burning) {
+    const cx = fx + fw / 2, by = fy + fh - 14;
+    s += `<g class="flick"><path d="M${cx - 16},${by} C${cx - 22},${by - 16} ${cx - 10},${by - 22} ${cx - 10},${by - 34} C${cx - 2},${by - 24} ${cx + 2},${by - 18} ${cx},${by - 10} C${cx + 6},${by - 18} ${cx + 8},${by - 28} ${cx + 8},${by - 36} C${cx + 20},${by - 22} ${cx + 22},${by - 10} ${cx + 16},${by} Z" style="fill:var(--hpo-heat);opacity:.9"/>
+      <path d="M${cx - 6},${by} C${cx - 9},${by - 8} ${cx - 2},${by - 12} ${cx},${by - 20} C${cx + 6},${by - 12} ${cx + 9},${by - 6} ${cx + 6},${by} Z" style="fill:var(--hpo-warn);opacity:.95"/></g>`;
+  }
+  // feet
+  s += `<path d="M${x + 14},${y + h} v6 M${x + w - 14},${y + h} v6" style="stroke:var(--hpo-ink-2);stroke-width:3;stroke-linecap:round"/>`;
+  return s;
+}
+function heatpump(b, on, o = {}) {
+  const { x, y, w, h } = b, line = o.mode === "line";
+  const body = line ? "var(--hpo-surface)" : "var(--hpo-surface-2)";
+  const cx = x + 72, cy = y + h / 2, R = 52;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" style="fill:${body};stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  // grille
+  s += `<circle cx="${cx}" cy="${cy}" r="${R}" style="fill:var(--hpo-surface);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R - 9}" style="fill:none;stroke:var(--hpo-divider);stroke-width:1"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R - 20}" style="fill:none;stroke:var(--hpo-divider);stroke-width:1"/>`;
+  const blade = `M${cx},${cy} C${cx - 8},${cy - 26} ${cx + 10},${cy - 42} ${cx + 22},${cy - 34} C${cx + 30},${cy - 24} ${cx + 12},${cy - 10} ${cx},${cy} Z`;
+  const bc = on ? "var(--hpo-accent)" : "var(--hpo-ink-2)";
+  s += `<g class="${on ? "fan" : ""}">${[0, 120, 240].map((a) => `<path d="${blade}" transform="rotate(${a} ${cx} ${cy})" style="fill:${bc};opacity:${line ? 0.25 : 0.55};stroke:${bc};stroke-width:1.2"/>`).join("")}</g>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="6" style="fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  // louvres
+  for (let i = 0; i < 7; i++) s += `<path d="M${x + 140},${y + 18 + i * 9} H${x + w - 14}" style="stroke:var(--hpo-ink-2);stroke-width:1.5;opacity:.6;stroke-linecap:round"/>`;
+  // panel window
+  s += `<rect x="${x + 140}" y="${y + 92}" width="${w - 154}" height="22" rx="4" style="fill:var(--hpo-surface);stroke:var(--hpo-ink-2);stroke-width:1"/>`;
+  s += `<text x="${x + 140 + (w - 154) / 2}" y="${y + 107}" text-anchor="middle" style="font-size:11px;font-weight:600;fill:${on ? "var(--hpo-accent)" : "var(--hpo-ink-2)"}">${o.lcd ?? `${Math.round(S.hp.sup)}°`}</text>`;
+  // feet
+  s += `<path d="M${x + 16},${y + h} v8 M${x + w - 16},${y + h} v8" style="stroke:var(--hpo-ink-2);stroke-width:3;stroke-linecap:round"/>`;
+  return s;
+}
+function radiator(b, t, o = {}) {
+  const { x, y, w, h } = b, n = 11, pitch = (w - 12) / n;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  for (let i = 0; i < n; i++) s += `<rect x="${x + 8 + i * pitch}" y="${y + 7}" width="${pitch - 5}" height="${h - 14}" rx="${(pitch - 5) / 2}" style="fill:${tc(t)};opacity:${o.op ?? 0.85}"/>`;
+  return s;
+}
+function underfloor(b, t, o = {}) {
+  const { x, y, w, h } = b;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" style="fill:var(--hpo-surface-2);stroke:var(--hpo-ink-2);stroke-width:1.5"/>`;
+  // screed hatch band at the bottom
+  s += `<path d="M${x},${y + h - 12} H${x + w}" style="stroke:var(--hpo-divider);stroke-width:1"/>`;
+  for (let i = 0; i < 18; i++) s += `<path d="M${x + 6 + i * 10},${y + h - 2} l8,-8" style="stroke:var(--hpo-divider);stroke-width:1"/>`;
+  // serpentine from supply (left, y=280 → y+30) to return (right, y+62)
+  const yy = [y + 14, y + 26, y + 38, y + 50];
+  const p = `M${x},${y + 30} H${x + 12} V${yy[0]} H${x + w - 14} a6,6 0 0 1 0,12 H${x + 20} a6,6 0 0 0 0,12 H${x + w - 14} a6,6 0 0 1 0,12 H${x + 20} V${y + 62} H${x + w}`;
+  s += `<path d="${p}" style="fill:none;stroke:${tc(t)};stroke-width:${o.w ?? 3};stroke-linejoin:round;stroke-linecap:round"/>`;
+  return s;
+}
+// tag plate (prototype's tag in card voice): label 11 muted over value 12/600
+function plate(x, y, label, value, o = {}) {
+  return `<g data-fit="plate" data-x="${x}"><rect x="${x}" y="${y}" width="10" height="${label ? 34 : 22}" rx="6" style="fill:${o.fill || "var(--hpo-surface)"};stroke:${o.stroke || "var(--hpo-divider)"};stroke-width:1"/>
+    ${label ? `<text x="${x + 8}" y="${y + 14}" class="cap11">${label}</text>` : ""}
+    <text x="${x + 8}" y="${y + (label ? 28 : 15)}" class="val" ${o.col ? `style="fill:${o.col}"` : ""}>${value}</text></g>`;
+}
+// svg status pill (same pair as .status-pill)
+function spill(x, y, text, tone, o = {}) {
+  const c = { ok: ["--hpo-ok-bg", "--hpo-ok"], idle: ["--hpo-surface-2", "--hpo-ink-2"], warn: ["--hpo-warn-bg", "--hpo-warn"], crit: ["--hpo-crit-bg", "--hpo-crit"], accent: ["--hpo-surface-2", "--hpo-accent"] }[tone];
+  const anchor = o.anchor || "start";
+  return `<g data-fit="pill" data-anchor="${anchor}" data-x="${x}"><rect x="${x}" y="${y}" width="10" height="20" rx="10" style="fill:var(${o.bg || c[0]});${o.rim ? `stroke:var(${c[1]});stroke-opacity:.35;stroke-width:1;` : ""}"/>
+    <circle cx="${x + 11}" cy="${y + 10}" r="3.5" style="fill:var(${c[1]})"/>
+    <text x="${x + 19}" y="${y + 14}" style="font-size:12px;font-weight:500;fill:var(${c[1]})">${text}</text></g>`;
+}
+function badge(x, y, glyph) {
+  const G = {
+    heat_source: `<rect x="-4" y="-4" width="8" height="8" rx="1.6" /><circle cx="0" cy="0" r="2.2" /><path d="M0-2.2 V0 M1.9 1.1 L0 0 M-1.9 1.1 L0 0" />`,
+    store: `<path d="M-4-3 v4.6 a4 2.4 0 0 0 8 0 V-3" /><ellipse cx="0" cy="-3" rx="4" ry="1.5" />`,
+    hot_water: `<path d="M-4-3 v4.6 a4 2.4 0 0 0 8 0 V-3" /><ellipse cx="0" cy="-3" rx="4" ry="1.5" /><path d="M0-0.6 c1.3 1.7 2.1 2.6 2.1 3.5 a2.1 2.1 0 0 1-4.2 0 C-2.1 2 -1.3 1.1 0-0.6 z" />`,
+    valve: `<path d="M-4-3 L4 3 L4-3 L-4 3 Z" />`,
+    radiator: `<rect x="-4.5" y="-3" width="9" height="5" rx="1" /><path d="M-3-3 v5 M-1-3 v5 M1-3 v5 M3-3 v5" />`,
+    slab: `<path d="M-5 0 h10 v2.2 h-10 z" /><path d="M-5 4.4 l1.2-1.2 M-3.2 4.4 l1.2-1.2 M-1.4 4.4 l1.2-1.2 M0.4 4.4 l1.2-1.2 M2.2 4.4 l1.2-1.2" />`,
+    wood: `<path d="M-4 3 h8 M-3 1 l6-4 M3 1 l-6-4" /><path d="M0-1 c1.6-1.4 1.2-3 0-4.4 c-1.2 1.4-1.6 3 0 4.4z"/>`,
+    pump: `<circle cx="0" cy="0" r="4"/><path d="M-1.6-2.2 L2.4 0 L-1.6 2.2 Z"/>`,
+  }[glyph];
+  return `<g transform="translate(${x} ${y})"><circle r="9" style="fill:var(--hpo-surface);stroke:var(--hpo-divider);stroke-width:1"/><g style="fill:none;stroke:var(--hpo-accent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round">${G}</g></g>`;
+}
+function txt(x, y, s, cls, o = {}) {
+  return `<text x="${x}" y="${y}" class="${cls}" ${o.a ? `text-anchor="${o.a}"` : ""} ${o.st ? `style="${o.st}"` : ""}>${s}</text>`;
+}
+
+// ---------------------------------------------------------------- shared equipment layer
+function equipment(o) {
+  const B = EQ;
+  let s = "";
+  s += boiler(B.boiler, S.boiler.burning, { mode: o.eq });
+  s += heatpump(B.hp, S.hp.on, { mode: o.eq });
+  const tankMode = o.tank || (o.eq === "line" ? "line" : "solid");
+  s += tank(B.buf, [[0, S.buf.top + 2], [0.12, S.buf.top], [0.45, S.buf.mid], [0.86, S.buf.bot], [1, S.buf.bot - 1]], { mode: tankMode, r: 30, probes: o.probes === false ? [] : [130, 260, 395], strip: 18 });
+  s += tank(B.dhw, [[0, S.dhw.t + 1], [0.5, S.dhw.t - 1], [1, 34]], { mode: tankMode === "solid" ? "jacket" : tankMode, r: 24, probes: o.probes === false ? [] : [476], op: 0.85, strip: 14 });
+  s += coil(B.dhw, tc(PIPES.bLeg.t), { op: S.dhw.charging ? 1 : 0.75, w: o.eq === "line" ? 1.8 : 2.4 });
+  s += radiator(B.rad, S.valve.sup);
+  s += underfloor(B.flr, S.valve.sup, { w: o.eq === "line" ? 2 : 3 });
+  // valves and pumps go above pipes; returned separately
+  let v = "";
+  v += valve3(B.div[0], B.div[1], { l: "body", u: "open", r: "closed" }, { act: [B.div[0], B.div[1] + 34], openFill: o.openFill, s: o.vs ?? 10 });
+  v += valve3(B.mix[0], B.mix[1], { l: "open", d: "open", r: "body" }, { act: [B.mix[0], B.mix[1] - 36], openFill: o.mixFill || "color-mix(in oklch, var(--hpo-accent) 55%, var(--hpo-surface))", s: o.vs ?? 10 });
+  v += pump(B.cpump[0], B.cpump[1], S.boiler.burning, { ring: o.ring, line: o.eq === "line" });
+  v += pump(B.hpump[0], B.hpump[1], true, { ring: o.ring, line: o.eq === "line" });
+  return { s, v };
+}
+// tap / cold-in end caps
+function ends() {
+  return `<path d="M856,462 v16 M856,470 h8 v10" style="fill:none;stroke:var(--hpo-ink-2);stroke-width:2;stroke-linecap:round"/>`;
+}
+
+// ---------------------------------------------------------------- frame
+function svgWrap(vb, inner, bgVar) {
+  return `<svg viewBox="${vb}" role="img" style="--bg:${bgVar}" aria-label="process view mockup">${inner}</svg>`;
+}
+const pillHtml = (t, tone) => `<span class="status-pill tone-${tone}">${t}</span>`;
+const legendHtml = () => `<span class="lg"><span>10°</span><span class="ramp"></span><span>85°</span></span>
+  <span class="lg"><svg viewBox="0 0 30 8"><path d="M1 4H29" style="stroke:var(--hpo-ink-2);stroke-width:3"/></svg>measured</span>
+  <span class="lg"><svg viewBox="0 0 30 8"><path d="M1 4H29" style="stroke:var(--hpo-ink-2);stroke-width:3;stroke-dasharray:4 3"/></svg>estimated</span>`;
+
+// ================================================================= D: plant sheet
+function mockD() {
+  const st = { w: 7, casing: "color-mix(in oklch, var(--hpo-ink-2) 45%, var(--hpo-surface))", casingW: 3, flowStroke: "var(--hpo-surface)", flowW: 2.2, flowDash: "3 13", estDash: "8 5", teeStroke: "var(--hpo-ink-2)" };
+  const P = pipes(st), E = equipment({ eq: "solid", ring: true });
+  let t = "";
+  // titles
+  t += txt(70, 46, "wood boiler", "ttl") + txt(70, 62, "log gasifier", "cap11");
+  t += txt(60, 438, "heat pump", "ttl") + txt(132, 438, "outdoor unit", "cap11");
+  t += txt(510, 64, "buffer · 500 l", "ttl", { a: "middle" });
+  t += txt(700, 438, "hot water · 200 l", "ttl", { a: "middle" });
+  t += txt(930, 58, "upstairs · radiators", "ttl");
+  t += txt(930, 238, "ground floor · underfloor", "ttl");
+  // equipment pills
+  t += spill(70, 72, "burning", "ok", { rim: 1 }) ;
+  // plates
+  t += plate(66, 346, "boiler", deg(S.boiler.water)) + plate(132, 346, "flue", `${S.boiler.flue}°`);
+  t += plate(60, 614, "outdoor", deg(S.outdoor)) + plate(130, 614, "supply / return", `${deg(S.hp.sup)} / ${deg(S.hp.ret)}`) + plate(256, 614, "electric", `${fmt(S.hp.el, 2)} kW`) + plate(336, 614, "cop", fmt(S.hp.cop));
+  t += plate(332, 270, "hp flow", `${fmt(S.hp.flow, 2)} kg/s`);
+  t += txt(330, 118, "charging pump", "cap11", { a: "middle" }) + txt(390, 162, "0.21 kg/s assumed", "cap11", { a: "middle" });
+  t += txt(306, 529, "diverter", "cap11", { a: "end" }) + txt(328, 478, "a", "cap11") + txt(344, 492, "b", "cap11");
+  // buffer probes as inline plates
+  t += plate(484, 117, "", deg(S.buf.top), {}) + plate(484, 247, "", deg(S.buf.mid)) + plate(484, 382, "", deg(S.buf.bot));
+  t += txt(510, 456, `${fmt(S.buf.kwh)} kWh stored`, "cap11", { a: "middle" });
+  // mixing loop
+  t += plate(610, 40, "mixing valve", `${S.valve.pos} % set`) + plate(752, 40, "circulation pump", `on · ${fmt(S.house.flow, 2)} kg/s`);
+  t += plate(808, 154, "supply", deg(S.valve.sup)) + plate(1000, 392, "return", deg(S.valve.ret));
+  t += plate(930, 160, "indoor", deg(S.up.indoor)) + plate(1000, 160, "share", `${S.up.share} %`);
+  t += plate(930, 330, "slab", deg(S.gf.slab)) + plate(994, 330, "indoor", deg(S.gf.indoor));
+  // dhw
+  t += plate(674, 520, "", deg(S.dhw.t));
+  t += txt(870, 474, "to taps", "cap11") + txt(886, 656, `cold in ${S.cold}°`, "cap11");
+  t += txt(486, 490, "b · no flow", "cap11");
+  const inner = `${P.under}${P.core}${P.flow}${P.over}${E.s}${P.tees}${E.v}${ends()}${t}`;
+  const flows = [["heat pump loop", "0.24", "measured"], ["boiler loop", "0.21", "assumed"], ["house loop", "0.42", "measured"], ["upstairs / ground floor", "0.25 / 0.17", "measured"], ["hot-water coil", "0", "set"], ["valve share from buffer", "18 %", "calculated"]];
+  return `<div class="card mimic">
+    <div class="chd"><span class="t">process</span><span class="s">colour is temperature · moving dashes are flow</span><span class="r">${legendHtml()}</span></div>
+    ${svgWrap("30 20 1160 650", inner, "var(--hpo-surface)")}
+    <div class="ann">${pillHtml("heat pump running", "ok")}${pillHtml("charging buffer", "accent")}${pillHtml("wood boiler burning", "ok")}${pillHtml("hot water idle", "idle")}${pillHtml("valve actuator manual", "warn")}${pillHtml("no faults", "ok")}</div>
+    <div class="flows">${flows.map(([k, v, s]) => `<div class="fr"><span class="k">${k}</span><span class="v">${v}${v.includes("%") ? "" : " kg/s"}</span><span class="src">${s}</span></div>`).join("")}</div>
+  </div>`;
+}
+
+// ================================================================= E: kpi header + zone bays
+function mockE() {
+  const st = { w: 4.5, casing: null, casingW: 0, flowStroke: "var(--hpo-surface)", flowW: 1.6, flowDash: "2 10", estDash: "6 4", teeStroke: "var(--hpo-surface-2)" };
+  const P = pipes(st), E = equipment({ eq: "solid" });
+  const bay = (x, y, w, h, title, pills) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" style="fill:var(--hpo-surface-2)"/>
+    ${txt(x + 14, y + 22, title, "ttl")}${pills || ""}`;
+  let bays = "";
+  bays += bay(36, 6, 300, 668, "heat sources");
+  bays += bay(348, 6, 270, 668, "storage");
+  bays += bay(630, 6, 560, 404, "heating");
+  bays += bay(630, 422, 560, 252, "hot water · 200 l");
+  // callouts: a dot on the sensor, a short leader, then value and caption on one line
+  const co = (px, py, lx, ly, v, c, a = "start") => {
+    const pos = { upend: [lx + 30, ly - 5, "end"], start: [lx + 4, ly + 4, "start"], end: [lx - 4, ly + 4, "end"], up: [lx, ly - 5, "middle"], down: [lx, ly + 14, "middle"], downend: [lx + 6, ly + 14, "end"] }[a];
+    return `<path d="M${px},${py} L${lx},${ly}" style="stroke:var(--hpo-ink-2);stroke-width:1"/>
+    <circle cx="${px}" cy="${py}" r="3" style="fill:var(--hpo-surface);stroke:var(--hpo-ink);stroke-width:1.5"/>
+    <text x="${pos[0]}" y="${pos[1]}" text-anchor="${pos[2]}"><tspan class="val">${v}</tspan><tspan class="cap11" dx="4">${c}</tspan></text>`;
+  };
+  let t = "";
+  // equipment state under each machine name
+  t += txt(70, 70, "wood boiler", "ttl") + spill(70, 78, "burning", "ok");
+  t += txt(60, 412, "heat pump", "ttl") + spill(60, 420, "running", "ok") + spill(142, 420, "to buffer", "accent", { bg: "--hpo-surface" });
+  t += txt(510, 58, "buffer · 500 l", "ttl", { a: "middle" });
+  t += spill(786, 430, "idle", "idle", { bg: "--hpo-surface" });
+  t += txt(930, 52, "upstairs · radiators", "lbl");
+  t += txt(930, 236, "ground floor · underfloor", "lbl");
+  t += co(188, 56, 228, 56, `${S.boiler.flue}\u00b0`, "flue");
+  t += co(210, 200, 232, 200, deg(S.boiler.water), "boiler");
+  t += co(380, 140, 380, 118, "0.21 kg/s", "assumed", "up");
+  t += co(380, 250, 380, 228, `${fmt(S.hp.flow, 2)} kg/s`, "", "up");
+  t += co(282, 500, 282, 446, deg(S.hp.sup), "supply", "upend");
+  t += co(300, 570, 300, 602, deg(S.hp.ret), "return", "down");
+  t += txt(60, 640, `outdoor ${deg(S.outdoor)}`, "cap11");
+  const inT = (y, v, c) => `<text x="510" y="${y}" text-anchor="middle"><tspan class="val" style="fill:var(--hpo-on-primary)">${v}</tspan><tspan class="cap11" dx="4" style="fill:var(--hpo-on-primary)">${c}</tspan></text>`;
+  t += inT(134, deg(S.buf.top), "top") + inT(264, deg(S.buf.mid), "mid") + inT(399, deg(S.buf.bot), "bottom");
+  t += txt(510, 456, `${fmt(S.buf.kwh)} kWh`, "val", { a: "middle" }) + txt(510, 470, "stored", "cap11", { a: "middle" });
+  t += co(700, 92, 700, 74, `${S.valve.pos} %`, "valve set", "up");
+  t += co(790, 127, 790, 112, "on", `${fmt(S.house.flow, 2)} kg/s`, "up");
+  t += co(836, 140, 836, 166, deg(S.valve.sup), "supply", "downend");
+  t += co(780, 380, 780, 356, deg(S.valve.ret), "return", "up");
+  t += co(1020, 150, 1020, 168, deg(S.up.indoor), "indoor", "down");
+  t += co(976, 322, 976, 338, deg(S.gf.slab), "slab", "down");
+  t += co(1066, 322, 1066, 338, deg(S.gf.indoor), "indoor", "down");
+  t += co(760, 520, 786, 520, deg(S.dhw.t), `set ${S.dhw.set}\u00b0`);
+  t += txt(870, 474, "to taps", "cap11") + txt(886, 656, `cold in ${S.cold}\u00b0`, "cap11");
+  // titles in bays already; equipment
+  const inner = `${bays}${P.core}${P.flow}${P.over}${E.s}${P.tees}${E.v}${ends()}${t}`;
+  const tile = (k, n, u, c, acc) => `<div class="tile${acc ? " accent" : ""}"><span class="tile-k">${k}</span><span class="tile-v"><span class="tile-n">${n}</span><span class="tile-u">${u}</span></span>${c ? `<span class="tile-c">${c}</span>` : ""}</div>`;
+  return `<div class="card mimic">
+    <div class="chd"><span class="t">process</span>${pillHtml("running", "ok")}<span class="r">${legendHtml()}</span></div>
+    <div class="tiles">${tile("outdoor", fmt(S.outdoor), "°C")}${tile("heat output", fmt(S.hp.heat), "kW", "heat pump")}${tile("cop now", fmt(S.hp.cop), "", "", true)}${tile("buffer stored", fmt(S.buf.kwh), "kWh", "of 500 l")}${tile("hot water", fmt(S.dhw.t), "°C", `set ${S.dhw.set}`)}${tile("indoor", fmt(S.up.indoor), "°C", "upstairs")}</div>
+    ${svgWrap("30 0 1166 680", inner, "var(--hpo-surface-2)")}
+  </div>`;
+}
+
+// ================================================================= F: equipment with docked readout cards
+function mockF() {
+  const st = { w: 5, casing: null, casingW: 0, halo: 2.5, flowStroke: "var(--hpo-surface)", flowW: 1.8, flowDash: "2 11", estDash: "6 4", teeStroke: "var(--hpo-surface)" };
+  const P = pipes(st), E = equipment({ eq: "solid", tank: "jacket" });
+  // readout card: setup-box with title, type badge, pill, rows
+  const card = (x, y, w, title, glyph, pill, rows) => {
+    if (typeof rows === "string") {
+      return `<rect x="${x}" y="${y}" width="${w}" height="30" rx="12" style="fill:var(--hpo-surface-2);stroke:var(--hpo-divider);stroke-width:1"/>` +
+        badge(x + 16, y + 15, glyph) + txt(x + 30, y + 20, title, "ttl") + `<text x="${x + w - 12}" y="${y + 20}" text-anchor="end" style="font-size:12px">${rows}</text>`;
+    }
+    const h = 32 + rows.length * 18 + 6;
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" style="fill:var(--hpo-surface-2);stroke:var(--hpo-divider);stroke-width:1"/>`;
+    s += badge(x + 16, y + 15, glyph);
+    s += txt(x + 30, y + 20, title, "ttl");
+    if (pill) s += spill(x + w - 8, y + 5, pill[0], pill[1], { anchor: "end" });
+    s += `<path d="M${x + 1},${y + 30} H${x + w - 1}" style="stroke:var(--hpo-divider);stroke-width:1"/>`;
+    rows.forEach(([k, v, m], i) => {
+      const yy = y + 46 + i * 18;
+      s += txt(x + 12, yy, k, "lbl") + txt(x + w - 12, yy, v, "val", { a: "end", st: m === "est" ? "fill:var(--hpo-ink-2)" : "" });
+    });
+    return s;
+  };
+  let t = "";
+  t += card(36, 344, 210, "wood boiler", "wood", ["burning", "ok"], [["water", deg(S.boiler.water)], ["flue", `${S.boiler.flue}°`], ["loop, assumed", "0.21 kg/s", "est"]]);
+  t += card(36, 614, 330, "heat pump", "heat_source", ["running", "ok"], [["supply / return", `${deg(S.hp.sup)} / ${deg(S.hp.ret)}`], ["electric · heat", `${fmt(S.hp.el, 2)} · ${fmt(S.hp.heat)} kW`], ["outdoor · cop", `${deg(S.outdoor)} · ${fmt(S.hp.cop)}`]]);
+  t += card(400, 2, 220, "buffer · 500 l", "store", null, [["stored", `${fmt(S.buf.kwh)} kWh`]]);
+  t += card(780, 486, 220, "hot water · 200 l", "hot_water", ["idle", "idle"], [["tank", deg(S.dhw.t)], ["set", deg(S.dhw.set, 0)], ["coil", "no flow"]]);
+  t += card(630, 2, 258, "mixing circuit", "valve", ["on", "ok"], [["valve · pump", `${S.valve.pos} % set · ${fmt(S.house.flow, 2)} kg/s`]]);
+  t += card(930, 160, 180, "upstairs", "radiator", null, `<tspan class="cap11">indoor</tspan><tspan class="val" dx="6">${deg(S.up.indoor)}</tspan>`);
+  t += card(930, 336, 214, "ground floor", "slab", null, `<tspan class="cap11">indoor</tspan><tspan class="val" dx="6">${deg(S.gf.indoor)}</tspan>`);
+  // buffer probes: small value flags on the right side of the shell
+  const flag = (y, v) => `<path d="M580,${y} h10" style="stroke:var(--hpo-ink-2);stroke-width:1"/>` + plate(590, y - 11, "", v);
+  t += flag(200, deg(S.buf.top)) + flag(262, deg(S.buf.mid)) + flag(330, deg(S.buf.bot));
+  // pipe value flags
+  t += plate(332, 300, "", `${fmt(S.hp.flow, 2)} kg/s`);
+  t += plate(808, 158, "", deg(S.valve.sup)) + plate(1000, 392, "", deg(S.valve.ret));
+  t += txt(870, 474, "to taps", "cap11") + txt(886, 656, `cold in ${S.cold}°`, "cap11");
+  t += txt(306, 529, "diverter", "cap11", { a: "end" }) + txt(328, 478, "a", "cap11") + txt(344, 492, "b", "cap11");
+  const inner = `${P.under}${P.core}${P.flow}${P.over}${E.s}${P.tees}${E.v}${ends()}${t}`;
+  return `<div class="card mimic">
+    <div class="chd"><span class="t">process</span><span class="s">tap a card for its sensors</span><span class="r">${legendHtml()}</span></div>
+    ${svgWrap("30 -4 1160 712", inner, "var(--hpo-surface)")}
+  </div>`;
+}
+
+// ================================================================= G: dense operator mimic + side rail
+function mockG() {
+  const st = { w: 3, casing: null, casingW: 0, flowStroke: "var(--hpo-surface)", flowW: 1.4, flowDash: "1.5 7.5", estDash: "4 3", teeStroke: "var(--hpo-surface)", idleOpacity: 0.45 };
+  const P = pipes(st), E = equipment({ eq: "line", vs: 9, openFill: "var(--hpo-accent)" });
+  // values riding on pipes: compact pill with a temperature-coloured rim
+  const rid = (x, y, v, t, o = {}) => `<g data-fit="rider" data-anchor="middle" data-x="${x}"><rect x="${x}" y="${y - 9}" width="10" height="18" rx="9" style="fill:var(--hpo-surface);stroke:${t == null ? "var(--hpo-divider)" : tc(t)};stroke-width:1.5"/>
+    <text x="${x}" y="${y + 4}" text-anchor="middle" class="val" style="${o.muted ? "fill:var(--hpo-ink-2);font-weight:500" : ""}">${v}</text></g>`;
+  const chev = (x, y, a) => `<path d="M-4,-4 L1,0 L-4,4" transform="translate(${x} ${y}) rotate(${a})" style="fill:none;stroke:var(--hpo-ink-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"/>`;
+  let t = "";
+  t += txt(70, 66, "wood boiler", "ttl") + txt(60, 440, "heat pump", "ttl");
+  t += txt(510, 66, "buffer 500 l", "ttl", { a: "middle" }) + txt(700, 440, "hot water 200 l", "ttl", { a: "middle" });
+  t += txt(930, 60, "upstairs · radiators", "ttl") + txt(930, 240, "ground floor · underfloor", "ttl");
+  // riders on pipes
+  t += rid(250, 140, deg(S.boiler.water), S.boiler.water) + rid(400, 140, "0.21", null, { muted: 1 });
+  t += rid(270, 330, "38.5°", 38.5);
+  t += rid(320, 320, "0.24", null) + rid(320, 420, deg(S.hp.sup), S.hp.sup);
+  t += rid(300, 570, deg(S.hp.ret), S.hp.ret) + rid(510, 500, "0", null, { muted: 1 });
+  t += rid(640, 140, deg(S.buf.top), S.buf.top);
+  t += rid(838, 140, deg(S.valve.sup), S.valve.sup) + rid(870, 210, "0.42", null);
+  t += rid(1160, 250, deg(S.up.ret), S.up.ret) + rid(1000, 380, deg(S.valve.ret), S.valve.ret) + rid(700, 270, "0.34", null);
+  t += rid(800, 470, deg(S.dhw.t), S.dhw.t) + rid(800, 652, `${S.cold}°`, S.cold);
+  // chevrons on the riders' pipes
+  t += chev(350, 140, 0) + chev(320, 380, -90) + chev(360, 250, 0) + chev(1160, 330, 90) + chev(940, 380, 180) + chev(700, 320, -90) + chev(620, 380, 180);
+  // tank probe ticks with values (inside)
+  t += txt(476, 134, deg(S.buf.top), "val") + txt(476, 264, deg(S.buf.mid), "val") + txt(476, 399, deg(S.buf.bot), "val");
+  t += txt(476, 150, "t1", "cap11") + txt(476, 280, "t2", "cap11") + txt(476, 415, "t3", "cap11");
+  t += txt(668, 480, deg(S.dhw.t), "val") + txt(668, 496, "t4", "cap11");
+  // equipment micro-readouts
+  t += txt(96, 360, `water ${deg(S.boiler.water)}`, "lbl") + txt(96, 376, `flue ${S.boiler.flue}°`, "lbl");
+  t += txt(60, 622, `${fmt(S.hp.el, 2)} kW el · ${fmt(S.hp.heat)} kW heat · cop ${fmt(S.hp.cop)} · ${S.hp.hz} hz`, "lbl");
+  t += txt(60, 640, `outdoor ${deg(S.outdoor)}`, "lbl");
+  t += txt(722, 98, `${S.valve.pos} %`, "val") + txt(722, 112, "set", "cap11");
+  t += txt(790, 120, "p2", "cap11", { a: "middle" }) + txt(330, 120, "p1", "cap11", { a: "middle" });
+  t += txt(334, 534, "v1", "cap11") + txt(716, 156, "v2", "cap11");
+  t += txt(1118, 92, deg(S.up.indoor), "val") + txt(1118, 106, "room", "cap11");
+  t += txt(1118, 272, deg(S.gf.indoor), "val") + txt(1118, 286, "room", "cap11");
+  t += txt(940, 344, `slab ${deg(S.gf.slab)}`, "lbl");
+  t += txt(870, 474, "to taps", "cap11") + txt(886, 656, "cold in", "cap11");
+  const inner = `${P.core}${P.flow}${P.over}${E.s}${P.tees}${E.v}${ends()}${t}`;
+  const row = (n, v, pill, m) => `<div class="row"><span class="n">${n}${m ? ` <span class="m">· ${m}</span>` : ""}</span>${v ? `<span class="v">${v}</span>` : ""}${pill || ""}</div>`;
+  return `<div class="card mimic">
+    <div class="chd"><span class="t">process</span><span class="s">live · 12:41</span><span class="r">${legendHtml()}</span></div>
+    <div class="split">
+      ${svgWrap("40 30 1150 630", inner, "var(--hpo-surface)")}
+      <div class="rail">
+        <div class="blk"><h4>equipment</h4>
+          ${row("heat pump", "", pillHtml("running", "ok"))}
+          ${row("v1 diverter", "", pillHtml("buffer", "accent"))}
+          ${row("wood boiler", "", pillHtml("burning", "ok"))}
+          ${row("p1 charging", "", pillHtml("on", "ok"))}
+          ${row("v2 mixing", "", pillHtml("manual", "warn"))}
+          ${row("p2 circulation", "", pillHtml("on", "ok"))}
+          ${row("hot water", "", pillHtml("idle", "idle"))}
+        </div>
+        <div class="blk"><h4>flows, kg/s</h4>
+          ${row("heat pump", "0.24", "", "measured")}
+          ${row("boiler", "0.21", "", "assumed")}
+          ${row("house", "0.42", "", "measured")}
+          ${row("bypass", "0.34", "", "calculated")}
+        </div>
+        <div class="blk"><h4>events</h4>
+          <div class="ev"><span class="tm">12:20</span><span>boiler fire started</span></div>
+          <div class="ev"><span class="tm">11:05</span><span>hot water reached 51.8°</span></div>
+          <div class="ev"><span class="tm">10:40</span><span>diverter to buffer</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ================================================================= H: calm overview, house section
+function mockH() {
+  const st = { w: 10, casing: null, casingW: 0, halo: 3, flowStroke: "var(--hpo-surface)", flowW: 3.2, flowDash: "0.1 16", estDash: "14 6", teeStroke: "var(--hpo-surface-2)", idleOpacity: 0.35 };
+  const P = pipes(st), E = equipment({ eq: "solid", probes: false, vs: 12 });
+  // round dots for flow
+  const flowDots = P.flow.replace(/stroke-dasharray/g, "stroke-linecap:round;stroke-dasharray");
+  let bg = "";
+  // house cross-section around the emitters
+  bg += `<path d="M900,58 L1045,6 L1190,58 V404 H900 Z" style="fill:var(--hpo-surface-2);stroke:var(--hpo-divider);stroke-width:1.5;stroke-linejoin:round"/>`;
+  bg += `<path d="M900,212 H1190" style="stroke:var(--hpo-divider);stroke-width:6"/>`;
+  // ground line
+  let t = "";
+  const hero = (x, y, v, cap, a = "middle") => txt(x, y, v, "hero", { a }) + txt(x, y + 16, cap, "cap11", { a });
+  // halos for running equipment
+  const halo = (x, y, w, h, r) => `<rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="${r}" style="fill:none;stroke:var(--hpo-ok);stroke-width:2;opacity:.45"/>`;
+  t += halo(EQ.boiler.x, EQ.boiler.y, EQ.boiler.w, EQ.boiler.h, 14) + halo(EQ.hp.x, EQ.hp.y, EQ.hp.w, EQ.hp.h, 14);
+  t += txt(70, 74, "wood boiler", "ttl") + txt(70, 90, "burning", "cap11", { st: "fill:var(--hpo-ok)" });
+  t += txt(60, 426, "heat pump", "ttl") + txt(130, 426, "running", "cap11", { st: "fill:var(--hpo-ok)" });
+  t += hero(140, 360, deg(S.boiler.water, 0), "boiler");
+  t += hero(155, 638, `${fmt(S.hp.heat)} kW`, `cop ${fmt(S.hp.cop)} · outdoor ${deg(S.outdoor)}`);
+  t += txt(510, 64, "buffer", "ttl", { a: "middle" });
+  t += txt(510, 182, deg(S.buf.top, 0), "hero", { a: "middle", st: "fill:var(--hpo-on-primary)" }) + txt(510, 380, deg(S.buf.bot, 0), "hero", { a: "middle", st: "fill:var(--hpo-on-primary)" });
+  t += txt(510, 280, `${fmt(S.buf.kwh)}`, "hero", { a: "middle", st: "fill:var(--hpo-on-primary)" }) + txt(510, 296, "kWh", "cap11", { a: "middle", st: "fill:var(--hpo-on-primary)" });
+  t += txt(700, 438, "hot water", "ttl", { a: "middle" }) + txt(700, 452 - 30, "", "cap11");
+  t += hero(800, 540, deg(S.dhw.t, 0), `idle · set ${S.dhw.set}°`, "start");
+  t += txt(930, 64, "upstairs", "ttl") + txt(1144, 190, deg(S.up.indoor), "hero", { a: "end" });
+  t += txt(930, 240, "ground floor", "ttl") + txt(1144, 358, deg(S.gf.indoor), "hero", { a: "end" });
+  t += txt(930, 190, "radiators · indoor", "cap11") + txt(930, 358, "underfloor · indoor", "cap11");
+  t += txt(718, 108, `${S.valve.pos} %`, "cap11");
+  t += txt(870, 474, "to taps", "cap11") + txt(886, 656, "cold in", "cap11");
+  const inner = `${bg}${P.under}${P.core}${flowDots}${P.over}${E.s}${P.tees}${E.v}${ends()}${t}`;
+  return `<div class="card mimic">
+    <div class="chd"><span class="t">process</span>${pillHtml("heating the house", "ok")}${pillHtml("boiler charging buffer", "accent")}<span class="r">${legendHtml()}</span></div>
+    ${svgWrap("30 0 1166 680", inner, "var(--hpo-surface)")}
+  </div>`;
+}
+
+// ---------------------------------------------------------------- page
+const MOCKS = [
+  ["D", "plant sheet", "the prototype's layout and density, re-skinned: heavy cased pipes with bridges, tag plates beside each sensor, an annunciator row of status pills and a flows readout.", mockD],
+  ["E", "plant bays with a kpi strip", "the card's figure tiles across the top, the plant split into four lower-case bays on surface-2, readings on leader callouts and a status pill under each machine.", mockE],
+  ["F", "equipment with docked readout cards", "each machine keeps its real symbol and carries a setup-page card (type badge, pill, rows); pipes are haloed and the mimic itself holds almost no loose text.", mockF],
+  ["G", "dense operator mimic with a side rail", "thin pipes and line-art equipment with tag numbers, values riding on the pipes with flow chevrons, and a rail of run states, flow sources and recent events.", mockG],
+  ["H", "calm overview in a house section", "fat pipes with moving dots, few large figures, running machines ringed in the ok tone, and the zones drawn as floors of a house cross-section.", mockH],
+];
+function render() {
+  UID = 0;
+  const only = (location.hash.match(/#([D-H])/) || [])[1];
+  document.getElementById("root").innerHTML = MOCKS.filter((m) => !only || m[0] === only).map(([id, name, cap, f]) =>
+    `<section class="mock" id="m${id}"><div class="cap"><b>${id} · ${name}</b><span>${cap}</span></div>${f()}</section>`).join("");
+  fit();
+  if (/diag/.test(location.hash)) diag();
+}
+// size plates/pills to their text
+function fit() {
+  for (const g of document.querySelectorAll("g[data-fit]")) {
+    const rect = g.querySelector("rect"), texts = [...g.querySelectorAll("text")];
+    const kind = g.dataset.fit;
+    let w = 0;
+    for (const t of texts) w = Math.max(w, t.getComputedTextLength() + (kind === "pill" ? 19 + 9 : kind === "rider" ? 14 : 16));
+    if (kind === "plate") w = Math.max(w, 0);
+    rect.setAttribute("width", w.toFixed(1));
+    const x0 = +g.dataset.x;
+    if (g.dataset.anchor === "end") g.setAttribute("transform", `translate(${-w} 0)`);
+    if (g.dataset.anchor === "middle") rect.setAttribute("x", (x0 - w / 2).toFixed(1));
+  }
+}
+// overlap check: text boxes vs text boxes, in each svg
+function diag() {
+  const out = [];
+  for (const svg of document.querySelectorAll(".mimic svg")) {
+    const id = svg.closest("section").id;
+    const items = [...svg.querySelectorAll("text")].filter((t) => t.textContent.trim()).map((t) => {
+      const r = t.getBoundingClientRect(); return { t: t.textContent, r };
+    });
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i].r, b = items[j].r;
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push(`${id}: "${items[i].t}" x "${items[j].t}"`);
+    }
+  }
+  document.getElementById("diag").textContent = out.length ? out.join("\n") : "no text overlaps";
+}
+function setTheme(th) {
+  document.body.className = th + (document.body.classList.contains("nomotion") ? " nomotion" : "");
+  for (const b of document.querySelectorAll("[data-theme]")) b.classList.toggle("active", b.dataset.theme === th);
+}
+for (const b of document.querySelectorAll("[data-theme]")) b.addEventListener("click", () => setTheme(b.dataset.theme));
+document.getElementById("mot").addEventListener("click", (e) => {
+  const off = document.body.classList.toggle("nomotion");
+  e.currentTarget.textContent = off ? "flow motion off" : "flow motion on";
+  e.currentTarget.classList.toggle("active", !off);
+});
+setTheme(/dark/.test(location.hash) ? "dark" : "light");
+render();
+</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Process view: three mockups</title>
+<style>
+:root{--font:-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;font-family:var(--font);background:#eef1f4;color:#212121}
+body.dark{background:#111;color:#e1e1e1}
+header{padding:16px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:600}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:16px;border:1px solid #9b9b9b;background:transparent;color:inherit;cursor:pointer}
+.grid{display:grid;gap:20px;padding:0 24px 24px;grid-template-columns:repeat(auto-fit,minmax(560px,1fr))}
+.card{border-radius:12px;padding:12px 14px 14px;background:var(--s);border:1px solid var(--div)}
+.card h2{font-size:14px;margin:0 0 2px;font-weight:600}
+.card p{font-size:12px;margin:0 0 8px;color:var(--t2)}
+svg{width:100%;height:auto;display:block}
+.note{padding:0 24px 24px;font-size:12px;opacity:.75;max-width:900px}
+</style></head><body>
+<header><h1>Process view: three directions, same sample plant</h1>
+<button id="t">Toggle dark</button>
+<span style="font-size:12px;opacity:.7">Heat pump + wood boiler, DHW tank, buffer, mixing loop to radiators and floor. Card colour tokens only.</span></header>
+<div class="grid" id="g"></div>
+<div class="note">Colours are the card's tokens (surface, surface-2, divider, ink, accent, heat, ok, warn, crit). Pipe colour is the token ramp from accent (cold) to heat (hot) by measured temperature; dashed pipes are estimated flow. These are non-binding inspiration for the designer.</div>
+<script>
+const TOK={light:{s:"#ffffff",s2:"#f7f9fb",div:"#e0e0e0",ink:"#212121",ink2:"#727272",acc:"#026aa8",heat:"#d2601f",ok:"#1c7350",okbg:"#e8f1ed",warn:"#8a5a00",warnbg:"#fbf1de"},
+ dark:{s:"#1c1c1c",s2:"#242a30",div:"#3a3a3a",ink:"#e1e1e1",ink2:"#9b9b9b",acc:"#4fb3f0",heat:"#d2601f",ok:"#1fad6b",okbg:"#1c3027",warn:"#e3b25a",warnbg:"#352c1a"}};
+let mode="light";
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function ramp(T,t){const lo=10,hi=70,f=Math.max(0,Math.min(1,(t-lo)/(hi-lo)));const a=hex(T.acc),b=hex(T.heat);return"rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(",")+")"}
+// ---------- shared symbols ----------
+const S={
+ valve2:(x,y,T,c)=>`<g transform="translate(${x} ${y})"><path d="M-9-6L9 6V-6L-9 6Z" fill="${T.s}" stroke="${c}" stroke-width="1.5"/></g>`,
+ valve3:(x,y,T,c,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-10-6L0 0-10 6ZM10-6L0 0 10 6ZM-6 10L0 0 6 10Z" fill="${T.s}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/><circle r="2" fill="${c}"/></g>`,
+ pump:(x,y,T,c,on)=>`<g transform="translate(${x} ${y})"><circle r="9" fill="${T.s}" stroke="${c}" stroke-width="1.5"/><path d="M-5-6L7 0-5 6Z" fill="${on?c:"none"}" stroke="${c}" stroke-width="1.2"/></g>`,
+ tank:(x,y,w,h,T,tTop,tBot,label,read,coil)=>{const id="g"+Math.random().toString(36).slice(2,7);const r=w/2;
+  return`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ramp(T,tTop)}" stop-opacity=".55"/><stop offset="1" stop-color="${ramp(T,tBot)}" stop-opacity=".55"/></linearGradient></defs>
+  <g transform="translate(${x} ${y})"><path d="M0 ${r*0.45} Q0 0 ${r} 0 Q${w} 0 ${w} ${r*0.45} V${h-r*0.45} Q${w} ${h} ${r} ${h} Q0 ${h} 0 ${h-r*0.45}Z" fill="url(#${id})" stroke="${T.ink2}" stroke-width="1.5"/>
+  ${coil?`<path d="M${w*0.25} ${h*0.55} q${w*0.5} 6 0 12 q${w*0.5} 6 0 12 q${w*0.5} 6 0 12" fill="none" stroke="${T.ink2}" stroke-width="1.8"/>`:""}
+  <text x="${r}" y="-8" text-anchor="middle" font-size="13" font-weight="600" fill="${T.ink}">${label}</text>
+  <text x="${w+6}" y="14" font-size="12" fill="${T.ink}" font-weight="600">${tTop}°</text><text x="${w+6}" y="${h-4}" font-size="12" fill="${T.ink2}">${tBot}°</text>
+  ${read?`<text x="${r}" y="${h+16}" text-anchor="middle" font-size="11" fill="${T.ink2}">${read}</text>`:""}</g>`},
+ hp:(x,y,T,on)=>`<g transform="translate(${x} ${y})"><rect width="74" height="62" rx="6" fill="${T.s2}" stroke="${T.ink2}" stroke-width="1.5"/>
+  <circle cx="26" cy="31" r="17" fill="none" stroke="${T.ink2}" stroke-width="1.5"/><path d="M26 16v30M11 31h30M15 20l22 22M37 20L15 42" stroke="${T.ink2}" stroke-width="1"/><circle cx="26" cy="31" r="4" fill="${T.ink2}"/>
+  <path d="M52 14v34M58 14v34M64 14v34" stroke="${T.ink2}" stroke-width="1.5"/>
+  <text x="37" y="-8" text-anchor="middle" font-size="13" font-weight="600" fill="${T.ink}">heat pump</text></g>`,
+ boiler:(x,y,T,on)=>`<g transform="translate(${x} ${y})"><rect width="58" height="72" rx="6" fill="${T.s2}" stroke="${T.ink2}" stroke-width="1.5"/>
+  <rect x="12" y="40" width="34" height="20" rx="3" fill="none" stroke="${T.ink2}" stroke-width="1.5"/><path d="M29 56c-7-4-5-9 0-14c1 4 6 5 4 10" fill="${on?T.heat:"none"}" stroke="${T.heat}" stroke-width="1.5"/>
+  <path d="M22 0v-10M36 0v-10" stroke="${T.ink2}" stroke-width="1.5"/>
+  <text x="29" y="-16" text-anchor="middle" font-size="13" font-weight="600" fill="${T.ink}">wood boiler</text></g>`,
+ rad:(x,y,T,label)=>`<g transform="translate(${x} ${y})"><rect width="52" height="34" rx="3" fill="${T.s2}" stroke="${T.ink2}" stroke-width="1.5"/>${[10,20,30,40].map(i=>`<path d="M${i} 5v24" stroke="${T.ink2}" stroke-width="1.5"/>`).join("")}<text x="26" y="50" text-anchor="middle" font-size="11" fill="${T.ink2}">${label}</text></g>`,
+ floor:(x,y,T,label)=>`<g transform="translate(${x} ${y})"><rect width="60" height="34" rx="3" fill="${T.s2}" stroke="${T.ink2}" stroke-width="1.5"/><path d="M8 10h44a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8h44" fill="none" stroke="${T.ink2}" stroke-width="1.8"/><text x="30" y="50" text-anchor="middle" font-size="11" fill="${T.ink2}">${label}</text></g>`,
+ pill:(x,y,T,txt,tone)=>{const c={ok:[T.okbg,T.ok],warn:[T.warnbg,T.warn],idle:[T.s2,T.ink2]}[tone];const w=txt.length*6.2+16;return`<g transform="translate(${x} ${y})"><rect width="${w}" height="18" rx="9" fill="${c[0]}" stroke="${c[1]}" stroke-width="1" stroke-opacity=".5"/><text x="${w/2}" y="13" text-anchor="middle" font-size="11" font-weight="600" fill="${c[1]}">${txt}</text></g>`},
+ pipe:(d,T,t,w=3.5,dash)=>`<path d="${d}" fill="none" stroke="${t==null?T.ink2:ramp(T,t)}" stroke-opacity="${t==null?.55:1}" stroke-width="${t==null?1.5:w}" stroke-linecap="round" stroke-linejoin="round" ${dash?'stroke-dasharray="4 3" class="flow"':''}/>`,
+ tag:(x,y,T,txt)=>`<g transform="translate(${x} ${y})"><rect x="-2" y="-11" width="${txt.length*6.6+6}" height="15" rx="3" fill="${T.s}" stroke="${T.div}"/><text x="1" y="0" font-size="11" font-weight="600" fill="${T.ink}" font-variant-numeric="tabular-nums">${txt}</text></g>`
+};
+// ---------- A: classic P&ID ----------
+function A(T){const P=S.pipe;return`<svg viewBox="0 0 640 330" role="img"><rect width="640" height="330" fill="${T.s}"/>
+${P("M96 90H150V70H190",T,48)}${P("M96 110H150V250H300",T,31,3.5,true)}
+${P("M200 70H260V60H300",T,48)}${P("M190 70V180",T,48)}${P("M190 180H300",T,48)}
+${P("M352 70H420",T,52)}${P("M352 200H460",T,46)}${P("M460 200V150H500",T,38)}${P("M520 150H560",T,38,3.5,true)}${P("M560 150V230",T,36)}${P("M560 230V260",T,30)}${P("M352 260H470V220",T,30)}
+${P("M110 270V250",T,null)}${P("M110 210V190H200V200",T,62)}
+${S.hp(22,70,T,1)}${S.valve3(190,70,T,T.ink2,90)}${S.tank(300,40,52,90,T,52,40,"hot water","200 l",1)}
+${S.tank(300,170,52,110,T,48,31,"buffer","500 l")}${S.boiler(80,215,T,1)}${S.valve3(460,200,T,T.ink2,-90)}${S.pump(510,150,T,T.ok,1)}
+${S.rad(560,110,T,"radiators")}${S.floor(560,240,T,"floor")}${S.valve2(140,200,T,T.ink2)}
+${S.tag(118,56,T,"48.2°")}${S.tag(200,296,T,"0.31 kg/s")}${S.tag(470,135,T,"38.0°")}
+${S.pill(22,150,T,"running","ok")}${S.pill(80,302,T,"idle","idle")}${S.pill(492,175,T,"on","ok")}
+</svg>`}
+// ---------- B: control-room mimic ----------
+function B(T){const P=(d,t,da)=>S.pipe(d,T,t,5,da);return`<svg viewBox="0 0 640 330" role="img"><rect width="640" height="330" rx="10" fill="${T.s2}"/>
+<g stroke="${T.div}" stroke-width="1" opacity=".6">${Array.from({length:15},(_,i)=>`<path d="M${i*44+10} 0V330"/>`).join("")}${Array.from({length:8},(_,i)=>`<path d="M0 ${i*44+10}H640"/>`).join("")}</g>
+<text x="18" y="24" font-size="11" font-weight="600" fill="${T.ink2}" letter-spacing="1">HEAT SOURCES</text><text x="290" y="24" font-size="11" font-weight="600" fill="${T.ink2}" letter-spacing="1">STORAGE</text><text x="470" y="24" font-size="11" font-weight="600" fill="${T.ink2}" letter-spacing="1">DISTRIBUTION</text>
+${P("M96 95H190",48)}${P("M190 95V75H300",48)}${P("M190 95V190H300",48)}${P("M96 115H160V270H300",31,1)}
+${P("M352 75H440",52)}${P("M352 205H460",46)}${P("M460 205V160H500",38)}${P("M520 160H560",38,1)}${P("M352 270H470V215",30)}
+${P("M118 230V200H190V190",62)}
+${S.hp(22,75,T,1)}${S.valve3(190,95,T,T.acc,90)}${S.tank(300,45,52,90,T,52,40,"hot water","",1)}${S.tank(300,175,52,110,T,48,31,"buffer","")}
+${S.boiler(90,230,T,1)}${S.valve3(460,205,T,T.acc,-90)}${S.pump(510,160,T,T.ok,1)}${S.rad(560,120,T,"radiators")}${S.floor(560,250,T,"floor")}
+<g font-size="12" fill="${T.ink}" font-weight="600" font-variant-numeric="tabular-nums">
+<rect x="402" y="40" width="96" height="44" rx="6" fill="${T.s}" stroke="${T.div}"/><text x="410" y="57">COP 3.4</text><text x="410" y="75" font-weight="400" fill="${T.ink2}">4.2 kW heat</text>
+<rect x="400" y="236" width="68" height="40" rx="6" fill="${T.s}" stroke="${T.div}"/><text x="408" y="252">set 38°</text><text x="408" y="268" font-weight="400" fill="${T.ink2}">valve 62%</text></g>
+${S.pill(22,150,T,"running","ok")}${S.pill(90,312,T,"idle","idle")}${S.pill(540,190,T,"defrost soon","warn")}
+</svg>`}
+// ---------- C: card-native tiles ----------
+function C(T){const tile=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${T.s2}" stroke="${T.div}"/>`;const P=(d,t,da)=>S.pipe(d,T,t,3.5,da);
+const row=(x,y,k,v)=>`<text x="${x}" y="${y}" font-size="11" fill="${T.ink2}">${k}</text><text x="${x+96}" y="${y}" font-size="12" font-weight="600" text-anchor="end" fill="${T.ink}" font-variant-numeric="tabular-nums">${v}</text>`;
+return`<svg viewBox="0 0 640 330" role="img"><rect width="640" height="330" fill="${T.s}"/>
+${P("M130 80H250",48)}${P("M130 230H250",62)}${P("M370 80H400V150H430",52)}${P("M370 230H400V170H430",46,1)}${P("M550 160H580V100",38)}${P("M580 160V230",36)}
+${tile(10,20,120,130)}${S.hp(33,55,T,1)}${row(22,140,"out","48.2°")}
+${tile(10,170,120,150)}${S.boiler(41,210,T,1)}${row(22,306,"flue","off")}
+${tile(250,20,120,130)}${S.tank(275,48,40,70,T,52,40,"hot water","",1)}
+${tile(250,170,120,150)}${S.tank(275,198,40,90,T,48,31,"buffer","")}
+${tile(430,110,120,100)}${S.valve3(460,160,T,T.acc,-90)}${S.pump(505,160,T,T.ok,1)}<text x="490" y="132" text-anchor="middle" font-size="13" font-weight="600" fill="${T.ink}">mixing loop</text>${row(442,198,"supply","38.0°")}
+${S.rad(560,46,T,"radiators")}${S.floor(560,236,T,"floor")}
+${S.pill(16,28,T,"running","ok")}${S.pill(16,178,T,"idle","idle")}
+</svg>`}
+const D=[["A. Classic P&ID","White sheet, ISA valve bow-ties, pump circles, thin token pipes, floating value tags.",A],
+["B. Control-room mimic","Surface-2 panel with faint grid, zone headings, heavier pipes, readout boxes beside equipment.",B],
+["C. Card-native tiles","Each unit in a card tile with its readings below; pipes run between tiles; most like the existing card.",C]];
+function render(){const T=TOK[mode];document.body.className=mode;document.body.style.setProperty("--s",T.s);document.body.style.setProperty("--div",T.div);document.body.style.setProperty("--t2",T.ink2);
+document.getElementById("g").innerHTML=D.map(([h,p,f])=>`<div class="card"><h2>${h}</h2><p>${p}</p>${f(T)}</div>`).join("")}
+document.getElementById("t").onclick=()=>{mode=mode==="light"?"dark":"light";render()};
+const st=document.createElement("style");st.textContent="@keyframes fl{to{stroke-dashoffset:-14}}.flow{animation:fl .8s linear infinite}@media (prefers-reduced-motion:reduce){.flow{animation:none}}";document.head.appendChild(st);
+render();
+</script></body></html>
