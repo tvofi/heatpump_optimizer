@@ -209,9 +209,11 @@ class FrequencyMap:
         candidates = self._evidenced(hz_min, hz_max)
         if not candidates:
             return None
-        below: tuple[float, float] | None = None  # the last evidenced (mid, kW) short of the target
+        # The last evidenced (mid, kW) short of the target: below[1] < target_kw <= predicted
+        # where it is read, so the crossing divides by a positive kW step.
+        below: tuple[float, float] | None = None
         for mid, predicted in candidates:
-            if predicted >= target_kw:  # below[1] < target_kw <= predicted: the division is by a positive
+            if predicted >= target_kw:
                 return round(mid if below is None else below[0] + (target_kw - below[1]) * (mid - below[0]) / (predicted - below[1]), 1)
             below = (mid, predicted)
         # Above every evidenced bucket's reach: TRUE flat out — the
