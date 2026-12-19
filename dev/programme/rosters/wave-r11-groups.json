@@ -20265,14 +20265,14 @@
    "reviewerModel": "opus",
    "brief": "Owner ruling 2026-12-18: the round-11 round-end proposal triage gets its own group. A proposal-triage seat (dev/governance/roles/proposal-triage.md) rules every round-11 proposal once on cost/benefit: the orchestrator's proposal files and round-end list (handed over in the dispatch, out of tree), every round-11 Friction and Forward-carry line marked for round-end triage, and the instrument carries routed to the round-end triage. Duplicates merged, uses and cost summed; ACCEPT is built at round 12's start, others refused with numbers. First pass now; a final delta pass at round end rules only proposals added since. The ruling lands under dev/programme/triage/. Must finish before R11-CLOSEOUT-BRANCH-CLEANUP.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "pr": 4344,
     "commit": "3e96b7a4eda8fa873331278d31f7e8d19b89706c"
    },
    "carry": [
-    "From r11-friction-rca-1219, body item 01f9fbfa: P-R11-FRICTION-REVIEW-EARLY-RED, P-R11-DISPATCH-UNIT-REDS, P-R11-FRICTION-MUTATION-RULE-C, P-R11-FRICTION-CARRY-SHADOW and P-R11-FRICTION-VERDICT-VOCAB, each in section 6 of its `dev/audit/rca/R11-FRICTION-*.md` record. Carry: R11-ROUNDEND-PROPOSAL-TRIAGE (items 01f9fbfa)",
-    "From r11-friction-rca-1219, body item 5647209b: P-R11-FRICTION-PIN-KILLED-CLAUSE (policy, `dev/governance/rules/ci-autofix.md` line 79), with the out-of-tree brief-template identity line, in `dev/audit/rca/R11-FRICTION-FIXER-MD.md` section 6. Carry: R11-ROUNDEND-PROPOSAL-TRIAGE (items 5647209b)"
+    "From r11-friction-rca-1219, body item 01f9fbfa: P-R11-FRICTION-REVIEW-EARLY-RED, P-R11-DISPATCH-UNIT-REDS, P-R11-FRICTION-MUTATION-RULE-C, P-R11-FRICTION-CARRY-SHADOW and P-R11-FRICTION-VERDICT-VOCAB, each in section 6 of its `dev/audit/rca/R11-FRICTION-*.md` record. Carry: R11-ROUNDEND-PROPOSAL-TRIAGE (items 01f9fbfa) [implemented: 3e96b7a4eda8fa873331278d31f7e8d19b89706c]",
+    "From r11-friction-rca-1219, body item 5647209b: P-R11-FRICTION-PIN-KILLED-CLAUSE (policy, `dev/governance/rules/ci-autofix.md` line 79), with the out-of-tree brief-template identity line, in `dev/audit/rca/R11-FRICTION-FIXER-MD.md` section 6. Carry: R11-ROUNDEND-PROPOSAL-TRIAGE (items 5647209b) [implemented: 3e96b7a4eda8fa873331278d31f7e8d19b89706c]"
    ]
   },
   {
@@ -20301,7 +20301,7 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": null,
     "pr": 4355
    },
