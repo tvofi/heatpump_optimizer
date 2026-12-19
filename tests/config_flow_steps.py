@@ -10673,6 +10673,12 @@ _SLOT_PICKER_SETUPS = {
     "two tanks (buffer and hot water)": {const.CONF_DHW_ENABLED: True,
                                          const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer"},
     "mixing valve on": {const.CONF_MIXING_VALVE_WRITE_ENTITY: "number.valve"},
+    # The room-source roles render only for the kind that reads them
+    # (R11-ROOM-SOURCE-ROLE-SLOTS): each slot once stored, once instant.
+    "room sources, A stored and B instant": {const.CONF_ROOM_SOURCE_A_KIND: "masonry",
+                                             const.CONF_ROOM_SOURCE_B_KIND: "air-to-air"},
+    "room sources, A instant and B stored": {const.CONF_ROOM_SOURCE_A_KIND: "electric-panel",
+                                             const.CONF_ROOM_SOURCE_B_KIND: "stove"},
 }
 
 

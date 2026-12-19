@@ -4403,6 +4403,13 @@ _d12_rows = {
                                             "lower_floor_thermal_mass")},
                             "lower_floor_emitter": "radiators"},
     "DHW coil in wood tank": {**_d12_full, "dhw_wood_coil_enabled": True},
+    # R11-ROOM-SOURCE-ROLE-SLOTS: a room source adds the slots its kind reads
+    # (stored: surface and flag; instant: power and flag); the two rows swap the
+    # kinds between A and B, so all six role labels reach every language.
+    "room sources A stored, B instant": {**_d12_full, "room_source_a_kind": "masonry",
+                                         "room_source_b_kind": "air-to-air"},
+    "room sources A instant, B stored": {**_d12_full, "room_source_a_kind": "electric-panel",
+                                         "room_source_b_kind": "stove"},
 }
 # The emitter rows that must relabel nothing, each against the row whose
 # English text it must equal (null control).
@@ -6821,6 +6828,84 @@ R.check(
         "water_kg_per_l": _pv_c.WATER_KG_PER_L,
     },
     str(_pv_topo.describe_setup({})["plant"]["estimate"]),
+)
+
+
+R.section("R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots")
+from heatpump_optimizer import topology as _rss_topo  # noqa: E402
+
+_rss_full = {
+    "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+    "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 4.5,
+    "dhw_tank_volume": 200.0, "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0,
+}
+# R11-ROOM-SOURCE-ROLE-SLOTS: each room-source entity role is a setup slot
+# exactly when the model reads it -- its slot configured, and the probe its
+# kind runs on (surface for a stored kind, power for an instant one, the flag
+# for both). D12 matrix: no source, A only, A and B, stored and instant kinds,
+# with and without a wood tank, single- and two-tank layouts.
+from heatpump_optimizer import room_source as _rs_mod  # noqa: E402
+
+_rss_roles = {key: (s, role) for key, s, role in _rs_mod.ENTITY_ROLES}
+_rss_wood = {
+    "none": {},
+    "wood, one tank": {"wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
+    "wood, two tanks": {
+        "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt",
+        "mixing_valve_mode": "manual", "topology_layout": "two_tank_4way",
+    },
+}
+_rss_sources = {
+    "no source": {},
+    "kind none, probes stored": {
+        "room_source_a_kind": "none", "room_source_a_surface_entity": "sensor.s",
+        "room_source_a_flag_entity": "binary_sensor.f",
+    },
+    "A stored": {"room_source_a_kind": "masonry"},
+    "A instant": {"room_source_a_kind": "air-to-air"},
+    "A stored, B instant": {"room_source_a_kind": "stove", "room_source_b_kind": "electric-panel"},
+    "B stored alone": {"room_source_b_kind": "fireplace"},
+}
+_rss_bad, _rss_n, _rss_two_tank = [], 0, set()
+for _rss_wl, _rss_wc in _rss_wood.items():
+    for _rss_sl, _rss_sc in _rss_sources.items():
+        _rss_cfg = {**_rss_full, "wood_furnace_enabled": False, **_rss_wc, **_rss_sc}
+        _rss_setup = _rss_topo.describe_setup(_rss_cfg)
+        _rss_two_tank.add(_rss_setup["two_tank_modelled"])
+        _rss_got = {s["key"] for s in _rss_setup["slots"] if s["key"] in _rss_roles}
+        _rss_want = {
+            key for key, (s, role) in _rss_roles.items()
+            if _rs_mod.slot_active(_rss_cfg, s)
+            and role in ("flag", "surface" if _rs_mod.kind_is_stored(_rss_cfg.get(f"room_source_{s}_kind")) else "power")
+        }
+        _rss_n += 1
+        if _rss_got != _rss_want:
+            _rss_bad.append((_rss_wl, _rss_sl, sorted(_rss_got), sorted(_rss_want)))
+R.check(
+    "room-source roles are setup slots exactly when the model reads them",
+    _rss_n == 18 and not _rss_bad and _rss_two_tank == {False, True}
+    and len(_rss_roles) == 6,
+    f"rows={_rss_n} two_tank={sorted(_rss_two_tank)} bad={_rss_bad[:3]}",
+)
+_rss_a = _rss_topo.describe_setup({**_rss_full, "room_source_a_kind": "masonry",
+                               "room_source_a_surface_entity": "sensor.surface"})
+_rss_slot = {s["key"]: s for s in _rss_a["slots"]}.get("room_source_a_surface_entity") or {}
+R.check(
+    "a published room-source slot carries its entity, place, domains and class",
+    _rss_slot.get("entity") == "sensor.surface"
+    and _rss_slot.get("place") == "upper_zone"
+    and _rss_slot.get("domains") == ["sensor"]
+    and _rss_slot.get("device_class") == "temperature",
+    f"{_rss_slot}",
+)
+_rss_both = {**_rss_full, "room_source_a_kind": "masonry", "room_source_b_kind": "air-to-air"}
+_rss_en = {s["key"]: s["label"] for s in _rss_topo.describe_setup(_rss_both)["slots"] if s["key"] in _rss_roles}
+_rss_sv = {s["key"]: s["label"] for s in _rss_topo.describe_setup(_rss_both, "sv")["slots"] if s["key"] in _rss_roles}
+R.check(
+    "every published room-source slot label is translated on a Swedish install",
+    len(_rss_en) == 4 and _rss_sv.keys() == _rss_en.keys()
+    and all(_rss_sv[k] != _rss_en[k] for k in _rss_en),
+    f"en={_rss_en} sv={_rss_sv}",
 )
 
 
