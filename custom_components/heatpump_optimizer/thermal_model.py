@@ -48,7 +48,7 @@ from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
     two_zone_uas, valve_flow_set,
-    valve_ua, charging_outlet_c, dhw_heat_cap_kw, two_tank_coupling_kw, PLUMBING_ANSWERS,
+    valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -3683,8 +3683,7 @@ class ThermalModel:
         ``exo_kw`` the combi store's space-side flux, per step (``simulate_dhw_step``).
         """
         schedule = np.asarray(dhw_power_schedule, dtype=float)
-        n_steps = schedule.size
-        temps = np.empty(n_steps + 1)
+        temps = np.empty(schedule.size + 1)
         temps[0] = initial_temp
         return self.extend_dhw_temps(
             temps,
@@ -3712,14 +3711,15 @@ class ThermalModel:
         heat_per_cop = heat_per_cop_kw(self.params, np.asarray(dhw_power_schedule, dtype=float))
         outdoor = np.asarray(outdoor_temps, dtype=float)
         draws = np.asarray(draw_rates, dtype=float)
-        temp = float(temps[from_step])
-        simulate_step = self.simulate_dhw_step
-        store = self.params.dhw_store
+        temp, p = float(temps[from_step]), self.params  # tank_law: no ceiling or offset, the law's float 2 calls cheaper
+        store = p.dhw_store
+        tank_law = p.pump_max_outlet_c is None and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0
         for i in range(from_step, heat_per_cop.size):
-            cop = self.marginal_cop(outdoor[i], "dhw", temp, None if humidity is None else humidity[i])
-            temp = simulate_step(
+            h = None if humidity is None else humidity[i]
+            temp = self.simulate_dhw_step(
                 dhw_temp=temp,
-                dhw_power_thermal=dhw_heat_kw(self.params, cop, temp, heat_per_cop[i]),
+                dhw_power_thermal=(self.compute_cop_dhw(outdoor[i], temp, humidity=h) * heat_per_cop[i] if tank_law
+                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, heat_per_cop[i])),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
@@ -3771,8 +3771,8 @@ class ThermalModel:
         # precomputed COP cannot stand in; unvalved it is the caller's.
         cop = _cop
         if throttled or cop is None:
-            cop = self.marginal_cop(
-                outdoor_temp, "buffer", state.buffer_tank_temperature if throttled else None, humidity)
+            cop = (self.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature, humidity)
+                   if throttled else self.compute_cop(outdoor_temp, humidity=humidity))
         # Free thermal input (a wood furnace, item 28) joins the pump's output
         # at the hydronic mix. It is heat, not electricity, so it never touches
         # the COP and costs the plan nothing. The pump's own term is measured
@@ -4481,7 +4481,7 @@ class ThermalModel:
         throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
         # Uniform across the batch by construction: every row shares the
         # initial state, so the wood probe's presence cannot vary per row.
-        two_tank = throttled and two_tank_active(p, initial_state)
+        two_tank, coupled = throttled and two_tank_active(p, initial_state), tanks_coupled(p)  # coupled: asked once per batch
         gains_clock = step_hours if p.internal_gains_profile is not None else None
         lifts = lift is not None and source_lifts(p, throttled, two_tank)
         # Configuration constants hoisted out of the step (uniform per batch).
@@ -4575,7 +4575,7 @@ class ThermalModel:
 
                     if two_tank and T_wood is not None:
                         # The scalar step's own expression (_two_tank_rates).
-                        q_x = two_tank_coupling_kw(p, cop * heat_per_cop_i, T_buf, T_wood, (C_buf, C_w), dt)
+                        q_x = two_tank_coupling_kw(p, cop * heat_per_cop_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
                         dT_buf, dT_wood = _two_tank_rates(
                             thermal_power, q_rad, q_floor, q_buf_loss,
                             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
