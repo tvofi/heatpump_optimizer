@@ -1,0 +1,11 @@
+progress 5400/5400
+RESULT universe_cells=5400 examined=5400 drive_errors=0 harness_errors=0
+RESULT p1=8688 cells_with_p1=1500
+RESULT p1o=0 cells_with_p1o=0
+RESULT p2=5 cells_with_p2=5
+RESULT f1=344 cells_with_f1=200
+RESULT unreached=0 cells_with_unreached=0
+RESULT noRing=0 cells_with_noRing=0
+RESULT outOfOrder=324 cells_with_outOfOrder=216
+RESULT p4=0 cells_with_p4=0
+RESULT hs=2850 cells_with_hs=108

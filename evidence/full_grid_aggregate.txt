@@ -1,0 +1,42 @@
+cells 5400 driveErr 0 harnessErr 0
+== p1: 1500 (key,cell) pairs
+   1284 text | text    states=['away_return', 'away_status', 'away_toggle', 'boost_expiring', 'boost_no_dhw', 'boost_off']..(34) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '375x812', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+    216 text.setup-chip-label | tspan    states=['layout_editing_dragged', 'layout_editing_tidy', 'picker_open_filtered', 'setup_coil', 'setup_single_buffer', 'setup_two_tank'](6) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['375x812'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+== p1o: 0 (key,cell) pairs
+== p2: 5 (key,cell) pairs
+      5 text.now-label need 4.5  worst 1.06  states=['whatif_edited'](1) langs=['da', 'de', 'en', 'fi', 'sv'] views=['375x812'] themes=['dark'] modes=['coarse']
+== f1: 200 (key,cell) pairs
+    200 path.setup-pipe.layout-match    states=['layout_editing_dragged', 'layout_editing_tidy'](2) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '375x812', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+== unreached: 0 (key,cell) pairs
+== noRing: 0 (key,cell) pairs
+== outOfOrder: 252 (key,cell) pairs
+    180 path.setup-pipe.layout-match -> rect.setup-box    states=['layout_editing_dragged', 'layout_editing_tidy'](2) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '375x812', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 path.setup-pipe.layout-match -> path.setup-pipe.layout-match    states=['layout_editing_tidy'](1) langs=['de', 'fi'] views=['1280x800', '375x812', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 rect.setup-chip-hit -> rect.setup-box    states=['layout_editing_tidy'](1) langs=['de', 'fi'] views=['1280x800', '375x812', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+== p4: 0 (key,cell) pairs
+== hs: 2108 (key,cell) pairs
+     72 button.dlg-tab moves span.delta.cheaper,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 button.close moves span.delta.cheaper,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 button.chip moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 button.chip moves span.delta.cheaper,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 button.chip.off moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 button.vc-in moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 button.wi-pin moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 input.wi-day-start moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 input.wi-day-end moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 button.wi-apply moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     72 input.wi-temp moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     66 button.wi-revert moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     66 input.wi-dhw-min moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     66 button.wi-save moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     60 button.chip.nodata moves span.delta.cheaper,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     60 button.vc-out moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     48 button.dlg-tab.active moves span.delta.cheaper,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     42 button.wi-add moves span.delta.cheaper,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     42 button.wi-reset moves span.delta.dearer,span.wi-hint    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['1280x800', '768x1024'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 button.dlg-tab.active moves span.delta    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['375x812'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 button.dlg-tab moves span.delta.dearer    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['375x812'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 button.chip moves span.delta.dearer    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['375x812'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 button.chip.off moves span.delta.dearer    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['375x812'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 button.vc-out moves span.delta.dearer    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['375x812'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
+     36 button.vc-in moves span.delta.dearer    states=['draft_mid_drag'](1) langs=['da', 'de', 'en', 'fi', 'nb', 'sv'] views=['375x812'] themes=['dark', 'light'] modes=['coarse', 'default', 'reduced']
