@@ -52736,57 +52736,6 @@ R.check(
     f"overrides={_t1_ov_tiny._comfort_learner.overrides!r}",
 )
 
-# #4457 (D17-k3-7): the thermostat's target write updates the entry options,
-# and Home Assistant's update listener answers that with a reload that tears
-# this coordinator down without saving its learners. An override recorded
-# after the write, or recorded but left in memory, is gone with it, so the
-# opt-in learner never counted one. The property: by the time the options
-# write fires, the override is on disk. The store below snapshots what was
-# saved; the entry write reads the snapshot at the moment it happens. Null
-# control: comfort learning off saves no override at that moment.
-from heatpump_optimizer import climate as _t1_ov_climate  # noqa: E402
-
-
-class _T1SavingStore:
-    def __init__(self):
-        self.saved = None
-
-    async def async_wait_for_read(self):
-        return None
-
-    async def async_save_if_changed(self, payload):
-        self.saved = payload
-
-
-def _t1_ov_saved_at_write(learning, temperature=23.0):
-    c = _t1_coord(comfort_learning_enabled=learning)
-    c._current_action = {"setpoint": 21.0}
-    c._prices = [{"total": 0.0}, {"total": 0.0}]
-    c._accuracy_store = _T1SavingStore()
-    at_write = []
-    _orig_update = c.hass.config_entries.async_update_entry
-
-    def _update(entry, options=None, **kwargs):
-        saved = c._accuracy_store.saved
-        at_write.append(None if saved is None else saved["comfort"]["overrides"])
-        return _orig_update(entry, options=options, **kwargs)
-
-    c.hass.config_entries.async_update_entry = _update
-    ent = _t1_ov_climate.HeatPumpOptimizerClimate(c, c.entry)
-    _asyncio.run(ent.async_set_temperature(temperature=temperature))
-    return at_write, c._comfort_learner.overrides
-
-
-_t1_ov_w_on = _t1_ov_saved_at_write(True)
-_t1_ov_w_off = _t1_ov_saved_at_write(False)
-R.check(
-    "a thermostat override is on disk before the options write that reloads the entry (#4457)",
-    _t1_ov_w_on == ([1], 1) and _t1_ov_w_off[0] in ([None], [0]) and _t1_ov_w_off[1] == 0,
-    f"learning on: saved overrides at the write / live = {_t1_ov_w_on!r}; "
-    f"learning off (null): {_t1_ov_w_off!r} -- the reload the write fires "
-    "discards an override that only reached memory",
-)
-
 
 
 # ---------------------------------------------------------------------------

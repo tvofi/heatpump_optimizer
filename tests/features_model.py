@@ -5289,4 +5289,28 @@ _rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
 _rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
 R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
+
+R.section("#4457: an override's relative price, built by OverrideEvent.from_setpoint")
+
+# The override event moved from the coordinator into the comfort-learning
+# module (#4457), which makes its price guard drivable without a coordinator.
+# A mean of exactly 1e-6 is the guard's boundary: the event is recorded
+# neutral there, never at spot / 1e-6, a million times the spot, which would
+# let one override swamp the learner. Null control: a mean just above the
+# boundary does take the ratio, so the check reads the bound, not a constant.
+from heatpump_optimizer.comfort_learning import OverrideEvent as _ov_Event  # noqa: E402
+
+_ov_when = datetime(2026, 1, 15, 10, 30, tzinfo=UTC)
+
+
+def _ov_relative(mean, spot=1.0):
+    return _ov_Event.from_setpoint(23.0, planned_setpoint=21.0, prices=[{"total": mean}], spot=spot,
+                                   indoor_temp=20.5, when=_ov_when).relative_price
+
+
+_ov_at, _ov_above, _ov_nospot = _ov_relative(1e-6), _ov_relative(2e-6), _ov_relative(1.0, spot=None)
+R.check("an override over a mean price of exactly 1e-6 is recorded neutral, not at spot / 1e-6",
+        _ov_at == 1.0 and _ov_above == 0.5e6 and _ov_nospot == 1.0,
+        f"at the bound {_ov_at!r}; just above (null) {_ov_above!r}; no spot {_ov_nospot!r}")
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

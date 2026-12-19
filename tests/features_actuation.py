@@ -3380,4 +3380,59 @@ R.check(
     str(_rsp_got),
 )
 
+
+R.section("#4457: a thermostat override reaches the comfort learner's store before the reload")
+
+# D17-k3-7: the thermostat's target write updates the entry options, and Home
+# Assistant's update listener answers that with a reload that tears this
+# coordinator down without saving its learners. An override recorded after
+# the write, or recorded but left in memory, is gone with it, so the opt-in
+# learner never counted one. The property: by the time the options write
+# fires, the override is on disk. The store below keeps what was saved; the
+# entry write reads it at the moment it happens. Null control: with comfort
+# learning off no override is saved at that moment.
+from heatpump_optimizer import climate as _ov_climate  # noqa: E402
+from plants import _t2_coord as _ov_coord  # noqa: E402
+
+
+class _OvSavingStore:
+    def __init__(self):
+        self.saved = None
+
+    async def async_wait_for_read(self):
+        return None
+
+    async def async_save_if_changed(self, payload):
+        self.saved = payload
+
+
+def _ov_saved_at_write(learning, temperature=23.0):
+    c = _ov_coord(comfort_learning_enabled=learning)
+    c._current_action = {"setpoint": 21.0}
+    c._prices = [{"total": 0.0}, {"total": 0.0}]
+    c._accuracy_store = _OvSavingStore()
+    at_write = []
+    _orig_update = c.hass.config_entries.async_update_entry
+
+    def _update(entry, options=None, **kwargs):
+        saved = c._accuracy_store.saved
+        at_write.append(None if saved is None else saved["comfort"]["overrides"])
+        return _orig_update(entry, options=options, **kwargs)
+
+    c.hass.config_entries.async_update_entry = _update
+    ent = _ov_climate.HeatPumpOptimizerClimate(c, c.entry)
+    _asyncio.run(ent.async_set_temperature(temperature=temperature))
+    return at_write, c._comfort_learner.overrides
+
+
+_ov_on = _ov_saved_at_write(True)
+_ov_off = _ov_saved_at_write(False)
+R.check(
+    "a thermostat override is on disk before the options write that reloads the entry (#4457)",
+    _ov_on == ([1], 1) and _ov_off[0] in ([None], [0]) and _ov_off[1] == 0,
+    f"learning on: saved overrides at the write / live = {_ov_on!r}; "
+    f"learning off (null): {_ov_off!r} -- the reload the write fires "
+    "discards an override that only reached memory",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
