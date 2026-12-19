@@ -87565,11 +87565,16 @@ def _tp_env(power, heat_kw, seed=None):
     return c._capacity_envelope.get(_tp_bucket)
 
 
+# #4653: the bucket holds heat at its floor temperature, -12 C here, so -10 C heat is scaled
+# by the plan's COP there over the COP at -10 C (direct plant: no tank flow priced).
+_tp_model = _t2_coord(capacity_curve_enabled=True)._thermal_model
+_tp_held = 6.5 * (_tp_model.compute_cop(_tp_bucket * 3.0) / _tp_model.compute_cop(-10.0))
+_tp_raised, _tp_seeded = _tp_env(2.0, 6.5), _tp_env(2.0, 6.5, seed=[5.0, 7])
 R.check(
     "a measured partial-load heat seeds or raises its bucket, never counts and "
     "never lowers it (null control: the same interval unmetered is censored)",
-    _tp_env(2.0, 6.5) == [6.5, 0]
-    and _tp_env(2.0, 6.5, seed=[5.0, 7]) == [6.5, 7]
+    abs(_tp_raised[0] - _tp_held) < 1e-9 and _tp_raised[1] == 0 and 5.0 < _tp_held < 6.5
+    and abs(_tp_seeded[0] - _tp_held) < 1e-9 and _tp_seeded[1] == 7
     and _tp_env(2.0, 3.0, seed=[5.0, 7]) == [5.0, 7]
     and _tp_env(2.0, None) is None,
     f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} "
