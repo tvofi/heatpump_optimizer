@@ -1,0 +1,26 @@
+RESULT k0.scheduled_solve_total_s=4.04039 s
+RESULT k1.worker_jobs_started=4 count
+RESULT k1.worker_jobs_per_whatif=4 count
+RESULT k1.scheduled_solve_latency_over_solo=3.16444 ratio
+RESULT k1.answers_rate_limited=0 count
+RESULT k1.burst_wall_s=12.8366 s
+RESULT k1.scheduled_solve_total_s=12.7856 sRRESULT k4.worker_jobs_started=7 count
+RESULT k4.worker_jobs_per_whatif=1.75 count
+RESULT k4.scheduled_solve_latency_over_solo=4.80902 ratio
+RESULT k4.answers_rate_limited=2 count
+RESULT k4.burst_wall_s=19.632 s
+RESULT k4.scheduled_solve_total_s=19.4303 s
+RESULT k4.inflight_guard.worker_jobs_started=4 count
+RESULT k4.inflight_guard.worker_jobs_per_whatif=1 count
+RESULT k4.inflight_guard.scheduled_solve_latency_over_solo=3.54489 ratio
+RESULT k4.inflight_guard.answers_rate_limited=3 count
+RESULT k4.inflight_guard.burst_wall_s=14.5244 s
+RESULT k4.inflight_guard.scheduled_solve_total_s=14.3227 s
+
+=== Stress and economics ===
+RESULT reference_solve_cpu_ms=47.2229 ms
+RESULT thread_factor=1 1
+RESULT load1=1.69336 1
+RESULT swapins=0 count
+RESULT ru_maxrss_self_mb=108.57 MB
+12 MB

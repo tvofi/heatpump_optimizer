@@ -1,0 +1,8 @@
+h_sse_per_gradient rc=0
+h_solves_per_cycle rc=0
+h_gil_hold rc=0
+h_loop_thread_work rc=0
+h_cell_census rc=0
+h_diagnose_refresh rc=0
+h_whatif_backlog rc=1
+h_whatif_loop_block rc=0

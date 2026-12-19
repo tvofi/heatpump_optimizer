@@ -1,0 +1,140 @@
+RESULT idle_loop_ms=1.19821 ms
+RESULT default.loop_ms_median=12.1916 ms
+RESULT default.loop_ms_max=14.6494 ms
+RESULT default.state_write_ms_median=3.43026 ms
+RESULT default.json_ms_median=4.41072 ms
+RESULT default.total_ms_median=20.6143 ms
+RESULT default.total_ms_max=23.1607 ms
+RESULT default.total_pi_s_max=0.115804 s
+RESULT default.attr_json_bytes=117924 bytes
+heatpump_optimizer_ltw_slab_state: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_energy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+RESULT tiles_fuse.loop_ms_median=14.8333 ms
+RESULT tiles_fuse.loop_ms_max=21.2568 ms
+RESULT tiles_fuse.state_write_ms_median=3.35893 ms
+RESULT tiles_fuse.json_ms_median=4.3898 ms
+RESULT tiles_fuse.total_ms_median=22.3674 ms
+RESULT tiles_fuse.total_ms_max=36.0033 ms
+RESULT tiles_fuse.total_pi_s_max=0.180016 s
+RESULT tiles_fuse.attr_json_bytes=119054 bytes
+heatpump_optimizer_ltw_slab_state: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_energy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_ledger: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_ledger: stored instant 2026-01-15T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_ledger: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_ledger: stored instant 2026-01-15T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+RESULT all_features.loop_ms_median=16.0739 ms
+RESULT all_features.loop_ms_max=19.9272 ms
+RESULT all_features.state_write_ms_median=4.76498 ms
+RESULT all_features.json_ms_median=6.56269 ms
+RESULT all_features.total_ms_median=27.4211 ms
+RESULT all_features.total_ms_max=32.5296 ms
+RESULT all_features.total_pi_s_max=0.162648 s
+RESULT all_features.attr_json_bytes=120071 bytes
+heatpump_optimizer_ltw_slab_state: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_energy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_ledger: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_ledger: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+RESULT perturb_build_data_dict_x2.loop_ms_median=19.6916 ms
+RESULT perturb_build_data_dict_x2.loop_ms_max=25.4805 ms
+RESULT perturb_build_data_dict_x2.state_write_ms_median=4.23887 ms
+RESULT perturb_build_data_dict_x2.json_ms_median=5.41969 ms
+RESULT perturb_build_data_dict_x2.total_ms_median=28.9944 ms
+RESULT perturb_build_data_dict_x2.total_ms_max=40.4068 ms
+RESULT perturb_build_data_dict_x2.total_pi_s_max=0.202034 s
+RESULT perturb_build_data_dict_x2.attr_json_bytes=117934 bytes
+RESULT entities=84 count
+heatpump_optimizer_ltw_slab_state: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_accuracy: stored instant 2026-01-16T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_ltw_energy: stored instant 2026-01-15T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+RESULT census.loop.files_touched=90 count
+RESULT census.loop.self_share.entity.py=0.312762 1
+RESULT census.loop.self_share.(other)=0.204636 1
+RESULT census.loop.self_share.coordinator.py=0.144529 1
+RESULT census.loop.self_share.thermal_model.py=0.0419106 1
+RESULT census.loop.self_share.topology.py=0.0320133 1
+RESULT census.loop.self_share.const.py=0.0304411 1
+RESULT census.loop.self_share.sensor.py=0.0290043 1
+RESULT census.loop.self_share.drift.py=0.0272092 1
+RESULT census.loop.self_share.entry_config.py=0.0245782 1
+RESULT census.loop.self_share.pump_arbiter.py=0.0129906 1
+RESULT census.loop.self_share.inputs.py=0.0125325 1
+RESULT census.loop.self_share.price_model.py=0.0122487 1
+CENSUS loop accuracy.py approach.py arbiter_record.py away.py battery.py binary_sensor.py boost.py button.py climate.py comfort_band.py comfort_learning.py const.py coordinator.py cop_law.py currency.py curve_learning.py datetime.py debugger.py defrost.py dhw_approach.py dhw_draws.py dhw_learning.py dhw_schedule.py disinfection.py draw_range.py drift.py driving_grade.py duty_legs.py duty_switch.py early_cutoff.py entity.py entry_config.py external_heat.py fabric_learning.py fault_hold.py flow_lift.py flow_meter.py freq_control.py frost_hold.py grid_fee.py heat_curve.py heat_energy.py heat_price.py hybrid_source.py inputs.py issues.py learner_progress.py learning_freeze.py ledger.py legionella.py log_latch.py mixing_valve.py narrative.py off_restore.py optimizer.py plan_slots.py plan_step.py price_model.py price_tiles.py process_plant.py pump_arbiter.py pump_mode.py pump_signals.py pv.py quiet_windows.py room_record.py room_source.py rooms.py running_signal.py runs.py scenario_offer.py scenario_savings.py sensor.py setpoint_check.py silent_mode.py slab_keep.py slab_seed.py slot_drivers.py snapshots.py solve_gate.py store.py supply_hold.py switch.py sysid.py tariff.py thermal_model.py topology.py wear.py whatif.py wood_fuel.py
+RESULT census.executor.files_touched=24 count
+RESULT census.executor.self_share.thermal_model.py=0.496142 1
+RESULT census.executor.self_share.(other)=0.194814 1
+RESULT census.executor.self_share.tariff.py=0.137776 1
+RESULT census.executor.self_share.batchmath.py=0.0614053 1
+RESULT census.executor.self_share.optimizer.py=0.0561888 1
+RESULT census.executor.self_share.defrost.py=0.0161526 1
+RESULT census.executor.self_share.runs.py=0.0116699 1
+RESULT census.executor.self_share.mixing_valve.py=0.0093258 1
+RESULT census.executor.self_share.dhw_planner.py=0.00802197 1
+RESULT census.executor.self_share.dhw_charges.py=0.00505768 1
+RESULT census.executor.self_share.cop_law.py=0.00180037 1
+RESULT census.executor.self_share.valve_store.py=0.00102462 1
+CENSUS executor batchmath.py comfort_floor.py const.py coordinator.py cop_law.py defrost.py dhw_charges.py dhw_planner.py dhw_schedule.py dhw_start.py drift.py duty_legs.py heat_price.py manual_plan.py mixing_valve.py optimizer.py runs.py slot_drivers.py tariff.py thermal_model.py topology.py valve_store.py whatif.py wood_fuel.py
+
+=== Stress and economics ===
+RESULT reference_solve_cpu_ms=45.7831 ms
+RESULT F_assumed=5 1
+RESULT thread_factor=0.999998 1
+RESULT load1=1 1
+RESULT swapins=0 count
+RESULT ru_maxrss_self_mb=126.137 MB

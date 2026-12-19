@@ -1,0 +1,135 @@
+RESULT default.cycles=12 count
+RESULT default.msm_per_cycle_max=2 count
+RESULT default.msm_per_cycle_mean=1.75 count
+RESULT default.msm_per_cycle_series=2,2,2,2,2,2,2,2,2,1,1,1 list
+RESULT default.msm_by_path.main=21 count
+RESULT default.jobs_by_path._async_update_data=34 count
+RESULT default.cpu_by_path._async_update_data=0.0309429 s
+RESULT default.jobs_by_path.main=12 count
+RESULT default.cpu_by_path.main=42.4946 s
+RESULT default.solver_cpu_per_cycle_max_s=5.80868 s
+RESULT default.solver_cpu_per_cycle_mean_s=3.5438 s
+RESULT default.solver_cpu_per_cycle_max_pi_s=29.0434 s
+RESULT default.b1_cycles_over_60_pi_s=0 count
+RESULT default.cpu_series_s=1.91,2.79,2.09,2.15,2.80,3.60,5.81,4.91,5.26,3.84,3.64,3.73 list
+RESULT default.main_cpu_series_s=1.90,2.79,2.09,2.15,2.79,3.59,5.81,4.91,5.26,3.84,3.64,3.73 list
+RESULT default.solver_cpu_per_cycle_max_drop1_s=5.26057 s
+RESULT default.solver_cpu_per_cycle_min_s=1.90793 s
+RESULT tiles_fuse.trigger.card_whatif.msm_entries=5 count
+RESULT tiles_fuse.trigger.card_whatif.worker_jobs=4 count
+RESULT tiles_fuse.trigger.card_whatif.solver_cpu_s=11.2307 s
+RESULT tiles_fuse.trigger.debugger_smoke.msm_entries=1 count
+RESULT tiles_fuse.trigger.debugger_smoke.worker_jobs=1 count
+RESULT tiles_fuse.trigger.debugger_smoke.solver_cpu_s=2.69134 s
+RESULT tiles_fuse.trigger.diagnose.msm_entries=0 count
+RESULT tiles_fuse.trigger.diagnose.worker_jobs=1 count
+RESULT tiles_fuse.trigger.diagnose.solver_cpu_s=0.000201797 s
+RESULT tiles_fuse.cycles=12 count
+RESULT tiles_fuse.msm_per_cycle_max=8 count
+RESULT tiles_fuse.msm_per_cycle_mean=3.41667 count
+RESULT tiles_fuse.msm_per_cycle_series=8,3,4,2,4,4,2,4,4,1,2,3 list
+RESULT tiles_fuse.msm_by_path.card_whatif=1 count
+RESULT tiles_fuse.msm_by_path.card_whatif.steady=4 count
+RESULT tiles_fuse.msm_by_path.debugger_smoke=1 count
+RESULT tiles_fuse.msm_by_path.fuse_advisor=2 count
+RESULT tiles_fuse.msm_by_path.fuse_advisor.steady=4 count
+RESULT tiles_fuse.msm_by_path.main=21 count
+RESULT tiles_fuse.msm_by_path.price_tile=14 count
+RESULT tiles_fuse.jobs_by_path._async_update_data=34 count
+RESULT tiles_fuse.cpu_by_path._async_update_data=0.027749 s
+RESULT tiles_fuse.jobs_by_path.card_whatif=2 count
+RESULT tiles_fuse.cpu_by_path.card_whatif=3.33441 s
+RESULT tiles_fuse.jobs_by_path.card_whatif.steady=2 count
+RESULT tiles_fuse.cpu_by_path.card_whatif.steady=7.8963 s
+RESULT tiles_fuse.jobs_by_path.debugger_smoke=1 count
+RESULT tiles_fuse.cpu_by_path.debugger_smoke=2.69134 s
+RESULT tiles_fuse.jobs_by_path.diagnose=1 count
+RESULT tiles_fuse.cpu_by_path.diagnose=0.000201797 s
+RESULT tiles_fuse.jobs_by_path.fuse_advisor=2 count
+RESULT tiles_fuse.cpu_by_path.fuse_advisor=1.56676 s
+RESULT tiles_fuse.jobs_by_path.fuse_advisor.steady=2 count
+RESULT tiles_fuse.cpu_by_path.fuse_advisor.steady=2.49683 s
+RESULT tiles_fuse.jobs_by_path.main=12 count
+RESULT tiles_fuse.cpu_by_path.main=37.4408 s
+RESULT tiles_fuse.jobs_by_path.price_tile=8 count
+RESULT tiles_fuse.cpu_by_path.price_tile=23.3271 s
+RESULT tiles_fuse.solver_cpu_per_cycle_max_s=8.54303 s
+RESULT tiles_fuse.solver_cpu_per_cycle_mean_s=5.40494 s
+RESULT tiles_fuse.solver_cpu_per_cycle_max_pi_s=42.7152 s
+RESULT tiles_fuse.b1_cycles_over_60_pi_s=0 count
+RESULT tiles_fuse.cpu_series_s=5.70,5.26,3.25,2.31,5.91,3.86,5.16,7.82,8.54,3.66,6.45,6.93 list
+RESULT tiles_fuse.main_cpu_series_s=1.64,2.24,1.87,2.30,2.20,2.81,5.16,4.32,4.66,3.65,3.52,3.07 list
+RESULT tiles_fuse.solver_cpu_per_cycle_max_drop1_s=7.82499 s
+RESULT tiles_fuse.solver_cpu_per_cycle_min_s=2.30643 s
+Optimization failed: run_arm.<locals>.<lambda>() takes 1 positional argument but 2 were given
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 6311, in async_run_optimization
+    record = self._solve_record(solve_now, horizon)
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 6204, in _solve_record
+    config, params, state = self._solve_hubs(n, banded=True, band=band)
+                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 6156, in _solve_hubs
+    **duty_switch.planner_fields(self, ctx._config),
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+TypeError: run_arm.<locals>.<lambda>() takes 1 positional argument but 2 were given
+RESULT duty.cycles=12 count
+RESULT duty.msm_per_cycle_max=0 count
+RESULT duty.msm_per_cycle_mean=0 count
+RESULT duty.msm_per_cycle_series=0,0,0,0,0,0,0,0,0,0,0,0 list
+RESULT duty.jobs_by_path._async_update_data=34 count
+RESULT duty.cpu_by_path._async_update_data=0.0267105 s
+RESULT duty.solver_cpu_per_cycle_max_s=0.00288688 s
+RESULT duty.solver_cpu_per_cycle_mean_s=0.00222588 s
+RESULT duty.solver_cpu_per_cycle_max_pi_s=0.0144344 s
+RESULT duty.b1_cycles_over_60_pi_s=0 count
+RESULT duty.cpu_series_s=0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00 list
+RESULT duty.main_cpu_series_s=0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00 list
+RESULT duty.solver_cpu_per_cycle_max_drop1_s=0.00264316 s
+RESULT duty.solver_cpu_per_cycle_min_s=0.00176332 s
+Optimization failed: run_arm.<locals>.<lambda>() takes 1 positional argument but 2 were given
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 6311, in async_run_optimization
+    record = self._solve_record(solve_now, horizon)
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 6204, in _solve_record
+    config, params, state = self._solve_hubs(n, banded=True, band=band)
+                            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 6156, in _solve_hubs
+    **duty_switch.planner_fields(self, ctx._config),
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+TypeError: run_arm.<locals>.<lambda>() takes 1 positional argument but 2 were given
+RESULT tiles_fuse_duty.cycles=12 count
+RESULT tiles_fuse_duty.msm_per_cycle_max=0 count
+RESULT tiles_fuse_duty.msm_per_cycle_mean=0 count
+RESULT tiles_fuse_duty.msm_per_cycle_series=0,0,0,0,0,0,0,0,0,0,0,0 list
+RESULT tiles_fuse_duty.jobs_by_path._async_update_data=34 count
+RESULT tiles_fuse_duty.cpu_by_path._async_update_data=0.027959 s
+RESULT tiles_fuse_duty.solver_cpu_per_cycle_max_s=0.00292737 s
+RESULT tiles_fuse_duty.solver_cpu_per_cycle_mean_s=0.00232992 s
+RESULT tiles_fuse_duty.solver_cpu_per_cycle_max_pi_s=0.0146368 s
+RESULT tiles_fuse_duty.b1_cycles_over_60_pi_s=0 count
+RESULT tiles_fuse_duty.cpu_series_s=0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00 list
+RESULT tiles_fuse_duty.main_cpu_series_s=0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00 list
+RESULT tiles_fuse_duty.solver_cpu_per_cycle_max_drop1_s=0.00276833 s
+RESULT tiles_fuse_duty.solver_cpu_per_cycle_min_s=0.00197667 s
+
+=== Stress and economics ===
+RESULT reference_solve_cpu_ms=36.2561 ms
+RESULT F_assumed=5 1
+RESULT b1_budget_ref_solves=330.979 ref_solves
+RESULT default.cycle_max_ref_solves=160.213 ref_solves
+RESULT default.cycle_max_drop1_ref_solves=145.095 ref_solves
+RESULT default.cycles_over_b1_by_ref=0 count
+RESULT tiles_fuse.cycle_max_ref_solves=235.631 ref_solves
+RESULT tiles_fuse.cycle_max_drop1_ref_solves=215.826 ref_solves
+RESULT tiles_fuse.cycles_over_b1_by_ref=0 count
+RESULT duty.cycle_max_ref_solves=0.0796249 ref_solves
+RESULT duty.cycle_max_drop1_ref_solves=0.0729025 ref_solves
+RESULT duty.cycles_over_b1_by_ref=0 count
+RESULT tiles_fuse_duty.cycle_max_ref_solves=0.0807415 ref_solves
+RESULT tiles_fuse_duty.cycle_max_drop1_ref_solves=0.0763551 ref_solves
+RESULT tiles_fuse_duty.cycles_over_b1_by_ref=0 count
+RESULT whole_run_process_over_main_thread=69.9116 1
+RESULT thread_factor=1 1
+RESULT load1=0.958496 1
+RESULT swapins=0 count
+RESULT ru_maxrss_self_mb=129.141 MB

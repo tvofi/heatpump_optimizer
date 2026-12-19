@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/dev/audit/rounds/round12/D9/s1/h_whatif_backlog.py", line 147, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/dev/audit/rounds/round12/D9/s1/h_whatif_backlog.py", line 130, in main
+    solo = asyncio.run(burst(0, False))
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/dev/audit/rounds/round12/D9/s1/h_whatif_backlog.py", line 112, in burst
+    await sched
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 2385, in _await_optimize
+    result = await _await_process(hass, optimize_in_process, optimizer, inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 2194, in _await_process
+    return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/72a48f30-108c-521c-b665-fcbcd79544da/scratchpad/wt/dev/audit/rounds/round12/D9/s1/d9s1lib.py", line 258, in async_add_executor_job
+    return await loop.run_in_executor(pool, func, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+TypeError: burst.<locals>.counting_run() takes 2 positional arguments but 3 were given
