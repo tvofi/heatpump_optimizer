@@ -1,0 +1,1 @@
+python3 -c 'import sys,re,subprocess;t=open(sys.argv[1]).read();d=subprocess.run(["git","grep","-hoE","^#+ *ADR-[0-9]{3}","--","*.md"],capture_output=True,text=True).stdout;print(sum(1 for a in re.findall(r"ADR-[0-9]{3}",t) if a not in d))' custom_components/heatpump_optimizer/away.py

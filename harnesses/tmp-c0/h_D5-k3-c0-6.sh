@@ -1,0 +1,1 @@
+python3 -c 'import sys,subprocess;t=open(sys.argv[1]).read();print(0 if subprocess.run(["git","ls-files","*BLOCKED.md"],capture_output=True,text=True).stdout.strip() else t.count("BLOCKED.md"))' custom_components/heatpump_optimizer/accuracy.py
