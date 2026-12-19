@@ -847,8 +847,8 @@ _REPLY_FRAME_MAX_BYTES = 256 * 1024 * 1024
 
 
 async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
-    """Publish ``data``, else the cycle's payload, outside a cycle: ``async_set_updated_data`` re-arms the interval."""
-    coord.data = data if data is not None else await _with_sensor_advisor(coord, coord._build_data_dict())
+    """Publish ``data``, else the cycle's payload and the published first-solve marker (no plan lands here), outside a cycle: ``async_set_updated_data`` re-arms the interval."""
+    coord.data = data if data is not None else solve_gate.keep_first_solve_marker(coord.data or {}, await _with_sensor_advisor(coord, coord._build_data_dict()))
     coord.async_update_listeners()
 
 
@@ -5989,6 +5989,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_read_inputs()
 
             if self._mode in (MODE_AUTO, MODE_ECONOMY):
+                if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
+                    await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
             elif self._mode in (MODE_COMFORT, MODE_BOOST, MODE_OFF):
                 boost.adopt_plan(self, self._fixed_mode_action())
@@ -6114,11 +6116,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             log_held(self.entry, _UPDATE_FAILED, False)
             return solve_gate.mark_first_solve_pending(payload, self.update_interval)
         except (UpdateFailed, ConfigEntryAuthFailed):
-            # #216, same as _async_update_data's wrapper: this path also
-            # runs _fetch_tibber_prices, whose latch has already logged the
-            # failure once. An install whose first poll fails logs exactly
-            # one ERROR, not two.
-            raise
+            raise  # #216, as in _async_update_data: the price latch logged it once
         except Exception as err:
             _fail_update_held(self, err)
 
