@@ -1,0 +1,3 @@
+winter_typical/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h
+winter_typical/winter_cold/two-zone/no-dhw/wood/24h
+winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h

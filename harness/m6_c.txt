@@ -1,0 +1,2 @@
+winter_extreme/winter_cold/two-zone/dhw/valve-storage/48h
+winter_narrow/winter_cold/two-zone/no-dhw/plain/48h

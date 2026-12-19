@@ -1,0 +1,3 @@
+winter_narrow/winter_cold/two-zone/dhw/plain/24h
+winter_moderate/winter_mild/two-zone/no-dhw/manual-valve-buffer/48h
+winter_moderate/winter_cold/two-zone/no-dhw/wood/48h

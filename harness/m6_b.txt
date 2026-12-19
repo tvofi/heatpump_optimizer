@@ -1,0 +1,2 @@
+winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h
+winter_extreme/winter_cold/two-zone/dhw/wood/48h
