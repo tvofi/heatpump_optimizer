@@ -1,3 +1,82 @@
+## v10.4.22
+
+**Patch stamp: 1 merge since v10.4.21: a masonry heater, stove or fireplace learns its own surface coefficient and decay time (`#4349`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4349 A stored room heat source (masonry heater, stove, fireplace or other) learns its surface-to-room heat coefficient and its cooling decay time from its own surface readings, each clamped to a physical range, instead of keeping the preset values; a room-source slot pair across two zones hosts the source at the upper zone. Thanks to the outside contributor for this work (`R11-OUTSIDE-WOOD-MASONRY-HEATER-P2`).
+
+## v10.4.21
+
+**Patch stamp: 1 merge since v10.4.20: the six room-source entity roles appear as setup role slots (`#4353`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4353 The room heat source A and B surface temperature, power and firing or on/off entities appear as role slots on the setup topology page, with labels in every translated language, so a room-source setup is assigned like the other roles (`R11-ROOM-SOURCE-ROLE-SLOTS`).
+
+## v10.4.20
+
+**Patch stamp: 1 merge since v10.4.19: the space circulation pump and the power guard follow a delivered holiday or away setback (`#4354`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4354 While a holiday or away setback is delivered, the space circulation pump rule and the power-guard floor hold compare the house against the setback floor instead of the configured minimum, so a night planned down to the setback no longer keeps the pump on or releases the power guard; with no setback in force both behave as before, and the frost rail still turns the pump on at freezing outdoor temperatures (`R11-SETBACK-RUNTIME-RAILS`).
+
+## v10.4.19
+
+**Patch stamp: 1 merge since v10.4.18: the AI setup assistant answers visibly again (`#4352`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4352 The card's AI setup assistant answers visibly: Ask shows a busy state while the call runs, then an outcome line (how many suggestions, how many were refused, or why there were none) above the suggestions, scrolled into view; on the options page a single AI Task entity is preselected and an empty submit is refused with a message (`R11-HOTFIX-AI-ASK-SILENT`).
+
+## v10.4.18
+
+**Patch stamp: 3 merges since v10.4.17: the climate entity is available again within minutes of a restart (`#4350`), comfort options accept a holiday pair inside the new comfort band (`#4339`), and each role slot's options picker offers every domain the slot accepts (`#4347`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4350 After a restart, a cycle publishes returned sensor readings before its solve, so the climate entity is available again within minutes instead of waiting for the first plan.
+- #4339 The comfort options accept a holiday temperature pair that lies within the new comfort band, instead of refusing it against the old band (`R11-OWNER-COMFORT-HOLIDAY-BAND`).
+- #4347 Each role slot's picker in the options flow offers every domain that slot accepts, and the room thermometer picker uses the same filter (`R11-OWNER-ROLE-SLOT-PICKERS`).
+
+## v10.4.17
+
+**Patch stamp: 15 merges since v10.4.16: room-side masonry and stove heat sources (`#4301`), one consolidated settings menu (`#4324`), a card loading state while the integration starts (`#4341`), the legionella cycle completing and being recorded (`#4343`), the monthly savings sensor no longer reporting unavailable (`#4340`), integration unload no longer failing after a setup that did not finish (`#4338`), and one COP pricing pump heat in the hybrid source, wood advisor and plan chart (`#4330`, `#4348`).**
+
+No action is needed to update. Option keys and leaf setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4301 Room-side heat sources, part 1: two independent masonry or stove heat source slots outside the hydronic loop, with their own options (`R11-OUTSIDE-WOOD-MASONRY-HEATER`, #4244).
+- #4324 Options flow: the two settings menus become one navigable index of submenus and pages, with Back on every submenu (`R11-OPTIONS-FLOW-CONSOLIDATION`).
+- #4331 Setup description: gains a plant model of parts, ports and pipes, as an additive `plant` key (`R11-OWNER-SETUP-PROCESS-VIEW`, part 1).
+- #4341 The card shows "Home Assistant is starting..." and "Calculating the first plan..." instead of error text while the integration starts (`R11-OWNER-CARD-STARTUP-LOADING`).
+- #4343 The legionella cycle completes and is recorded on a pump that honours its disinfection switch only in a hot-water mode (`R11-OWNER-LEGIONELLA-NEVER-COMPLETES`).
+- #4340 The monthly savings sensor keeps its attributes and closed-month rows instead of reporting unavailable while the open month states no saving (`R11-OWNER-MONTHLY-SAVINGS-UNAVAILABLE`).
+- #4338 Unloading the integration no longer leaves the config entry in a failed-unload state when scenario savings is enabled (`R11-HOTFIX-10416-FAILED-UNLOAD`).
+- #4330 The hybrid source sensor and the plan chart price pump heat at one COP, so both name the same cheaper source on a step (`R11-OUTSIDE-HYBRID-SOURCE-P5`).
+- #4348 The wood fuel advisor and the chart's hot-water heat price use the solve's derated COP (`R11-OUTSIDE-HYBRID-SOURCE-P6`, #4001).
+
+### Evidence, tests and tooling
+
+- #4328 User docs, blueprints and README re-verified against the code, with false or stale claims corrected (`R11-DOCS-TRUTH-AUDIT`).
+- #4335 The five open code-scanning alerts fixed at their root in test and instrument code (`R11-HOTFIX-CODESCAN-1217`).
+- #4345 `checkPrBody` refuses a Friction id that resolves to no policy file, and one Friction vocabulary is read by both checks (`R11-FRICTION-VOCABULARY`).
+- #4326 The closeout instrument's dry plan reads pull requests and issues over REST, so it runs in a cloud seat (`R11-CLOSEOUT-CLEANUP`).
+- #4334 The real-Home-Assistant nightly lane's A9 check waits for background tasks before sampling (`R11-CLOSEOUT-CLEANUP`, part 2).
+- #4342 Delivery rows for #4324, #4326, #4328, #4330, #4331, #4334, #4335, #4338, #4340, #4341 and #4343.
+
 ## v10.4.16
 
 **Patch stamp: 3 merges since v10.4.15: scenario savings, which tracks what an alternative tariff would have cost, with a backfill and an offer flow (`#4298`), setup topology role slots decoupled from controller roles (`#4321`), and a faster Home Assistant start-up that no longer waits on the first refresh (`#4329`).**

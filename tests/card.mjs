@@ -16195,6 +16195,100 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     ap2.length === 2 && ap2[1][2].answer === c._asstAnswer && !("ai_task_entity" in ap2[1][2]));
 }
 
+// R11-HOTFIX-AI-ASK-SILENT: Ask returned in seconds with a result the owner
+// never saw -- nothing changed while it ran, and the result rendered below the
+// brief with an empty status. Every call now shows a busy state, and every
+// terminal outcome writes a status line the card scrolls into view.
+{
+  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  st[DEFAULT_SPACE].attributes.setup_topology = {
+    layout: "single_buffer",
+    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
+  };
+  const stub = { stopPropagation() {}, preventDefault() {} };
+  const fire = (el) => Promise.all((el._listeners.click || []).map((f) => f(stub)));
+  const svc = { ai_task: { generate_data: {} } };
+  const states = { ...st, "ai_task.a": { state: "unknown", attributes: { supported_features: 1 } } };
+  const mk = (reply) => {
+    const calls = [];
+    const c = new Card();
+    c.setConfig({ type: "custom:heatpump-optimizer-card" });
+    c.hass = {
+      states, services: svc, user: { is_admin: true },
+      callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
+      callService: (domain, s, data) => { calls.push([domain, s, data]); return reply(s, data); },
+    };
+    c._onCardClick({});
+    c.dialog.page = "setup";
+    c._render();
+    return { c, calls };
+  };
+  const q = (c, sel) => c.shadowRoot.querySelector(sel);
+  const status = (c) => (q(c, ".asst-status") || {}).textContent || "";
+  const btns = (c) => [...c.shadowRoot.querySelectorAll(".asst-btn"), q(c, ".asst-ai-entity")];
+  const NP = Object.getPrototypeOf(q(mk(async () => ({})).c, ".asst-status"));
+  const scrolls = [];
+  NP.scrollIntoView = function (o) { scrolls.push([this.className, o && o.block]); };
+  const res = (accepted, refused, unchanged) => ({ response: { accepted, refused, unchanged, staged: false } });
+  const ITEM = { key: "price_weight", current: 1.0, value: 1.5, reason: "ok" };
+
+  // In progress: the call is held open while the card is read.
+  let release;
+  const held = mk(() => new Promise((r) => { release = () => r(res([ITEM], [], [])); }));
+  const askEl = q(held.c, ".asst-ask");
+  const pending = fire(askEl);
+  check("Ask in progress: every assistant button and the picker are disabled",
+    btns(held.c).every((el) => el && el.disabled != null && el.disabled !== false),
+    btns(held.c).map((el) => el && el.className + "=" + el.disabled).join(","));
+  check("Ask in progress: the Ask button says it is working and the status names the entity",
+    q(held.c, ".asst-ask").textContent === "Working…" && q(held.c, ".asst-ask").getAttribute("aria-busy") === "true"
+    && status(held.c) === "Asking ai_task.a — this can take up to a minute…", status(held.c));
+  await fire(askEl);
+  check("Ask in progress: a second press makes no second call",
+    held.calls.filter(([, s]) => s === "suggest_settings").length === 1);
+  scrolls.length = 0;
+  release();
+  await pending;
+  const kids = [...q(held.c, ".setup-assistant").children].map((el) => el.className);
+  check("Ask result: the status names the count and the buttons are live again",
+    status(held.c) === "Suggestions: 1 — review them below, then press Apply."
+    && q(held.c, ".asst-ask").disabled == null && q(held.c, ".asst-ask").textContent === "Ask"
+    && q(held.c, ".asst-apply").disabled == null && !q(held.c, ".asst-ai-entity").disabled, status(held.c));
+  check("Ask result: the status sits above the table and is scrolled into view",
+    kids.indexOf("asst-status") !== -1 && kids.indexOf("asst-status") < kids.indexOf("asst-table")
+    && JSON.stringify(scrolls) === '[["asst-status","start"]]', `${kids} ${JSON.stringify(scrolls)}`);
+
+  // Each outcome a reply can carry says which one it is.
+  const outcomes = [
+    ["accepted and refused", res([ITEM], [{ key: "target_temp", reason_class: "x" }], []),
+      "Suggestions: 1, refused: 1 — review them below, then press Apply."],
+    ["no usable item", res([], [{ key: "a", reason_class: "x" }, { key: "b", reason_class: "y" }], []),
+      "No usable suggestion: all 2 were refused (listed below)."],
+    ["nothing to change", res([], [], ["price_weight"]), "No changes to apply."],
+    ["no item at all", res([], [], []), "The answer proposed no settings."],
+  ];
+  for (const [label, reply, want] of outcomes) {
+    const o = mk(async () => reply);
+    scrolls.length = 0;
+    await fire(q(o.c, ".asst-ask"));
+    check(`Ask outcome visible: ${label}`, status(o.c) === want && scrolls.length === 1, status(o.c));
+  }
+  // Every failure the action raises -- transport, timeout, unavailable entity,
+  // unreadable answer -- reaches the status line, and the controls come back.
+  for (const [label, msg] of [["timeout", "did not return a usable answer within 60 seconds"],
+    ["unavailable", "No AI Task entity that can generate data is available"],
+    ["unreadable", "could not be read as an hpo-suggest/1 JSON object"]]) {
+    const o = mk(async () => { throw new Error(msg); });
+    scrolls.length = 0;
+    await fire(q(o.c, ".asst-ask"));
+    check(`Ask failure visible: ${label}`,
+      status(o.c).startsWith("Could not run assistant action:") && status(o.c).includes(msg)
+      && scrolls.length === 1 && btns(o.c).filter((el) => el.className !== "asst-btn asst-apply").every((el) => !el.disabled)
+      && !o.c._asstBusy, status(o.c));
+  }
+  delete NP.scrollIntoView;
+}
+
 // R11-OWNER-CARD-STARTUP-LOADING: the card says "loading" instead of an error
 // while Home Assistant starts (phase 1) and while the first plan is solved
 // (phase 3). Every doubt renders today's text byte for byte; the null

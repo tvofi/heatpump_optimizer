@@ -3822,6 +3822,111 @@ async def section_nesting_is_captured():
     )
 
 
+async def options_comfort_holiday_setback():
+    """R11-OWNER-COMFORT-HOLIDAY-BAND: a holiday is a setback, and a section's refusal is visible."""
+    R.section("options: the holiday pair is no floor on the everyday minimum")
+    holiday = {
+        const.CONF_HOLIDAY_COMFORT_DAY: 19.5,
+        const.CONF_HOLIDAY_COMFORT_NIGHT: 18.0,
+        const.CONF_HOLIDAY_DAY_START_HOUR: 7,
+        const.CONF_HOLIDAY_DAY_END_HOUR: 22,
+    }
+    raised = {**COMFORT_PAGE_ANSWERS, const.CONF_MIN_TEMP: 19.5, **SAVE_CLOSE}
+
+    # The owner's repro: minimum 18 -> 19.5 over a stored 18 / 19.5 holiday pair.
+    flow, entry, _ = fresh_options({**holiday, const.CONF_MIN_TEMP: 18.0})
+    result = await submit(flow, "comfort", {**raised, **holiday})
+    check(
+        "opt_comfort",
+        "happy",
+        "raising the minimum above the holiday night temperature saves (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+        result.get("type") == "create_entry" and result["data"].get(const.CONF_MIN_TEMP) == 19.5
+        and result["data"].get(const.CONF_HOLIDAY_COMFORT_NIGHT) == 18.0,
+        f"{result.get('type')} {result.get('errors')}",
+    )
+
+    # Null control: no holiday configured saves the same submit, as before.
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", raised)
+    check(
+        "opt_comfort",
+        "happy",
+        "null control: with no holiday configured the same raise saves and stores no holiday key",
+        result.get("type") == "create_entry" and result["data"].get(const.CONF_MIN_TEMP) == 19.5
+        and not any(k.startswith("holiday_comfort") for k in result["data"]),
+        f"{result.get('type')} {sorted(result.get('data') or {})}",
+    )
+
+    # The weekend pair is everyday comfort and keeps the floor.
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", {
+        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.0,
+        const.CONF_DAY_START_HOUR_WEEKEND: 8, const.CONF_DAY_END_HOUR_WEEKEND: 23,
+    })
+    check(
+        "opt_comfort",
+        "error",
+        "a weekend night below the everyday minimum is still refused, on the weekend night",
+        shows(result, "comfort")
+        and (result.get("errors") or {}).get(const.CONF_COMFORT_TEMP_NIGHT_WEEKEND) == "comfort_outside_band",
+        str(result.get("errors")),
+    )
+
+    # On the floor itself the weekend pair saves (the edge is inclusive).
+    flow, entry, _ = fresh_options()
+    result = await submit(flow, "comfort", {
+        **raised, const.CONF_COMFORT_TEMP_DAY_WEEKEND: 19.5, const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.5,
+        const.CONF_DAY_START_HOUR_WEEKEND: 8, const.CONF_DAY_END_HOUR_WEEKEND: 23,
+    })
+    check(
+        "opt_comfort",
+        "happy",
+        "a weekend day and night exactly on the everyday minimum save",
+        result.get("type") == "create_entry",
+        f"{result.get('type')} {result.get('errors')}",
+    )
+
+    # The holiday pair keeps its top edge and night <= day; the refusal is
+    # visible: its section opens and carries the code under its own name.
+    for label, pair, field, code in (
+        ("above the ceiling", {const.CONF_HOLIDAY_COMFORT_DAY: 23.5}, const.CONF_HOLIDAY_COMFORT_DAY,
+         "comfort_outside_band"),
+        ("night above day", {const.CONF_HOLIDAY_COMFORT_NIGHT: 20.0}, const.CONF_HOLIDAY_COMFORT_NIGHT,
+         "night_above_day"),
+    ):
+        flow, entry, _ = fresh_options()
+        result = await submit(flow, "comfort", {**raised, **holiday, **pair})
+        errors = result.get("errors") or {}
+        sections = {
+            str(k): v.options.get("collapsed")
+            for k, v in (result.get("data_schema").schema.items() if result.get("data_schema") else ())
+            if config_flow._section_inner(v) is not None
+        }
+        check(
+            "opt_comfort",
+            "error",
+            f"a holiday {label} is refused, and its section renders expanded with the code on it",
+            shows(result, "comfort") and errors.get(field) == code and errors.get("holiday") == code
+            and sections.get("holiday") is False
+            and all(collapsed is True for name, collapsed in sections.items() if name not in {"holiday", "band"}),
+            f"{errors} {sections}",
+        )
+        check("opt_comfort", "error", f"and the holiday {label} stores nothing", not entry.options,
+              str(sorted(entry.options)))
+        await recover(flow, "comfort", {**raised, **holiday})
+
+    # The away setback was never a band input: below the minimum it saves.
+    flow, entry, _ = fresh_options({const.CONF_MIN_TEMP: 19.5})
+    result = await submit(flow, "away", {const.CONF_AWAY_TEMPERATURE: 12.0, **SAVE_CLOSE})
+    check(
+        "opt_away",
+        "happy",
+        "an away temperature below the everyday minimum saves",
+        result.get("type") == "create_entry" and result["data"].get(const.CONF_AWAY_TEMPERATURE) == 12.0,
+        f"{result.get('type')} {result.get('errors')}",
+    )
+
+
 async def options_error_branches():
     """Every per-page validation error, each on a fresh flow that must not save."""
     R.section("options: every page's validation errors")
@@ -3843,7 +3948,7 @@ async def options_error_branches():
         "error",
         "an inverted comfort band re-shows the page with min_above_target",
         shows(result, "comfort")
-        and result.get("errors") == {const.CONF_MIN_TEMP: "min_above_target"},
+        and result.get("errors") == {const.CONF_MIN_TEMP: "min_above_target", "band": "min_above_target"},
         str(result.get("errors")),
     )
     await recover(flow, "comfort", {**COMFORT_PAGE_ANSWERS, **SAVE_CLOSE})
@@ -5175,6 +5280,17 @@ async def options_cross_page_save_scope():
             # pre-fill) saves on the preview's submit: press Save there too,
             # still editing nothing.
             result = await submit(flow, page, {})
+        recovered = False
+        if _nightly.empty_submit_refused(page, result):
+            # R11-HOTFIX-AI-ASK-SILENT: the assistant page offers no setting and
+            # refuses an empty submit on the page; the user pastes a reply and
+            # saves its review, on the same flow.
+            from heatpump_optimizer import assistant as _assistant_mod
+            reply = json.dumps({"format": "hpo-suggest/1", "items": [
+                {"key": const.CONF_PRICE_WEIGHT, "value": 2.5, "reason": "r"}]})
+            result = await recover(flow, page, {_assistant_mod.ANSWER_FIELD: reply}, rest=(
+                (page, {const.CONF_PRICE_WEIGHT: 2.5, const.CONF_AFTER_SAVE: config_flow.AFTER_SAVE_CLOSE}),))
+            recovered = result.get("type") == "create_entry"
         clobbered = {
             key: entry.options.get(key)
             for key, value in CROSS_PAGE_SEED.items()
@@ -5184,7 +5300,7 @@ async def options_cross_page_save_scope():
             f"opt_{page}",
             "happy",
             f"a no-op save on the {page} page leaves keys it never offered alone",
-            result.get("type") == "menu" and not unseeded and not clobbered,
+            (result.get("type") == "menu" or recovered) and not unseeded and not clobbered,
             f"saved={result.get('type')}/{result.get('step_id')} "
             f"offered={len(offered)} unseeded_before={unseeded} "
             f"clobbered={clobbered}",
@@ -9308,7 +9424,7 @@ async def options_cleared_price_entity_is_refused():
         "error",
         "clearing the stored price entity under an entity source is price_entity_required",
         shows(result, "entities")
-        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required"}
+        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required", "credentials": "price_entity_required"}
         and entry.options == stored,
         f"type={result.get('type')} errors={result.get('errors')} "
         f"stored={entry.options.get(const.CONF_PRICE_ENTITY)!r}",
@@ -10548,6 +10664,107 @@ async def scenario_savings_flow_checks():
     )
 
 
+#: The setups the topology describes (R11-OWNER-ROLE-SLOT-PICKERS D12 rows),
+#: driven beside every install of ``d12_installs``.
+_SLOT_PICKER_SETUPS = {
+    "single source, no tanks, valve off": {},
+    "hybrid source": {const.CONF_HYBRID_SOURCE_ENABLED: True},
+    "wood heater": {const.CONF_WOOD_FURNACE_ENABLED: True},
+    "two tanks (buffer and hot water)": {const.CONF_DHW_ENABLED: True,
+                                         const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer"},
+    "mixing valve on": {const.CONF_MIXING_VALVE_WRITE_ENTITY: "number.valve"},
+    # The room-source roles render only for the kind that reads them
+    # (R11-ROOM-SOURCE-ROLE-SLOTS): each slot once stored, once instant.
+    "room sources, A stored and B instant": {const.CONF_ROOM_SOURCE_A_KIND: "masonry",
+                                             const.CONF_ROOM_SOURCE_B_KIND: "air-to-air"},
+    "room sources, A instant and B stored": {const.CONF_ROOM_SOURCE_A_KIND: "electric-panel",
+                                             const.CONF_ROOM_SOURCE_B_KIND: "stove"},
+}
+
+
+def _picker_domains(widget):
+    """(every domain the picker offers, the domains a device-class filter
+    narrows, the filters that offer nothing or narrow to no device class)."""
+    filters = (getattr(widget, "config", None) or {}).get("filter") or []
+    offered = {d for f in filters for d in f.get("domain", [])}
+    narrowed = {d for f in filters if f.get("device_class") for d in f.get("domain", [])}
+    malformed = [f for f in filters if not f.get("domain") or None in (f.get("device_class") or [])]
+    return offered, narrowed, malformed
+
+
+async def options_slot_pickers_offer_slot_domains():
+    """A role slot's options picker offers exactly the domains the diagram may
+    assign it (``topology.ASSIGNABLE_KEYS``), on every page of every install,
+    and a device class never hides a domain that cannot carry one. The census
+    asserts its precondition: every slot was rendered somewhere."""
+    R.section("options: each role slot's picker offers the slot's domains (R11-OWNER-ROLE-SLOT-PICKERS, D12)")
+    installs = {**d12_installs(), **{f"setup {k}": v for k, v in _SLOT_PICKER_SETUPS.items()}}
+    pages = sorted({r.step for r in config_flow._OPTION_FIELDS if r.key in topology.ASSIGNABLE_KEYS})
+    seen, wrong, hidden, broken, raised = set(), {}, {}, {}, []
+    for name, cfg in [*installs.items(), ("bare_options", None)]:
+        flow = bare_options() if cfg is None else fresh_options(pre_options=cfg)[0]
+        for page in pages:
+            try:
+                result = await getattr(flow, f"async_step_{page}")(None)
+            except Exception as err:  # noqa: BLE001 - the row under test is "no install raises"
+                raised.append(f"{name}/{page}: {err!r}")
+                continue
+            for marker, widget in _presented_fields(result.get("data_schema")):
+                key = str(getattr(marker, "schema", marker))
+                if key not in topology.ASSIGNABLE_KEYS:
+                    continue
+                seen.add(key)
+                offered, narrowed, malformed = _picker_domains(widget)
+                if malformed:
+                    broken[key] = malformed
+                if offered != set(topology.ASSIGNABLE_KEYS[key]):
+                    wrong[key] = (sorted(offered), sorted(topology.ASSIGNABLE_KEYS[key]))
+                if narrowed - config_flow._DEVICE_CLASS_DOMAINS:
+                    hidden[key] = sorted(narrowed - config_flow._DEVICE_CLASS_DOMAINS)
+    check("opt_slot_pickers", "happy", "every role slot is rendered on some options page of some install",
+          seen == set(topology.ASSIGNABLE_KEYS) and not raised,
+          f"unrendered={sorted(set(topology.ASSIGNABLE_KEYS) - seen)} {raised}")
+    check("opt_slot_pickers", "happy",
+          f"over {len(installs) + 1} installs, every slot picker offers exactly the slot's domains",
+          not wrong and bool(seen), str(wrong))
+    check("opt_slot_pickers", "happy", "no device-class filter covers a domain that cannot carry a device class",
+          not hidden and bool(seen), str(hidden))
+
+    check("opt_slot_pickers", "happy", "no slot picker filter is empty or narrows to a missing device class",
+          not broken and bool(seen), str(broken))
+
+    # The split itself, by literal: the class stays on the domains that can
+    # carry one, and a domain list with none of them is offered unnarrowed.
+    split = {
+        ("sensor", "number", "input_number"): [{"domain": ["sensor", "number"], "device_class": ["temperature"]},
+                                               {"domain": ["input_number"]}],
+        ("sensor",): [{"domain": ["sensor"], "device_class": ["temperature"]}],
+        ("input_number",): [{"domain": ["input_number"]}],
+    }
+    off = {d: config_flow._entity_of(list(d), "temperature").config["filter"] for d in split}
+    check("opt_slot_pickers", "happy", "a device class narrows exactly the domains that can carry one",
+          all(off[d] == split[d] for d in split), str(off))
+
+    # Null control: an entry holding every slot, each in its slot's last
+    # domain, reads back unchanged after each page is saved untouched.
+    stored = {key: f"{domains[-1]}.slot_{i}" for i, (key, domains) in enumerate(sorted(topology.ASSIGNABLE_KEYS.items()))}
+    base = {const.CONF_WOOD_FURNACE_ENABLED: True, **stored}
+    moved = {}
+    for page in pages:
+        flow, entry, _hass = fresh_options(pre_options=base)
+        form = await getattr(flow, f"async_step_{page}")(None)
+        answers = {str(getattr(m, "schema", m)): (getattr(m, "description", None) or {}).get("suggested_value")
+                   for m, _w in _presented_fields(form.get("data_schema"))}
+        answers = {k: v for k, v in answers.items() if v is not None}
+        result = await submit(flow, page, {**answers, **SAVE_CLOSE})
+        after = {**base, **entry.options}
+        moved.update({f"{page}/{k}": after.get(k) for k in stored if after.get(k) != stored[k]})
+        if result.get("errors"):
+            moved[f"{page}/errors"] = result.get("errors")
+    check("opt_slot_pickers", "happy", "every stored slot reads back unchanged after each slot page saves untouched",
+          not moved, str(moved))
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -10578,6 +10795,7 @@ async def main() -> int:
     await options_stored_entity_arm()
     await entity_clear_survives_the_flow_manager()
     await section_nesting_is_captured()
+    await options_comfort_holiday_setback()
     await options_error_branches()
     await residual_statement_branches()
     await options_seeded_prefill()
@@ -10615,6 +10833,7 @@ async def main() -> int:
     await options_settings_index_perturbed()
     await options_settings_text_layout()
     await options_settings_index_optional_slots()
+    await options_slot_pickers_offer_slot_domains()
     await scenario_savings_flow_checks()
     stored_options_of_the_wrong_type()
     await helper_boundaries()
@@ -10641,7 +10860,10 @@ async def options_room_source_steps():
     flow, entry, _ = fresh_options()
     res = await submit(flow, "building", {const.CONF_ROOM_SOURCE_A_KIND: "masonry"})
     check("opt_building", "error", "active room source with neither probe nor flag returns room_source_needs_input",
-          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input"},
+          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input",
+                                                           "room_source": "room_source_needs_input"}
+          and res["data_schema"].schema[next(k for k in res["data_schema"].schema if str(k) == "room_source")]
+          .options.get("collapsed") is False,
           str(res.get("errors")))
     res_rec = await recover(flow, "building", {
         const.CONF_ROOM_SOURCE_A_KIND: "masonry",
