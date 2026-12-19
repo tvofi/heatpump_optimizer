@@ -145,7 +145,7 @@ _ff_live, _ff_live_series = _ff_first_fetch(
 R.check(
     "null control: an entity with a temperature still fabricates its constant "
     "trajectory under the same refusal, stale from birth (#4492)",
-    len(_ff_live._weather_forecast) == len(_ff_live._solar_radiation_forecast) == 48
+    len(_ff_live._weather_forecast) == 48 and _ff_live._solar_radiation_forecast == [0.0] * 48
     and _ff_live._weather_stale_since is not None and set(_ff_live_series) == {-8.0},
     f"entries {len(_ff_live._weather_forecast)}, series {_ff_live_series}",
 )
