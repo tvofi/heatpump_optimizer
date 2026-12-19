@@ -3435,8 +3435,8 @@ R.check("controls: a save that suspends on nothing, and no cut, both leave the s
 
 
 # The class, not the instance: every ``off_restore.async_arm`` call in the integration
-# (the rule: an AST walk of every module) runs inside an ``off_restore.writing`` block
-# naming its key -- lexically, or through every same-module caller of the function holding it.
+# (the rule: an AST walk of every module) runs inside an ``off_restore.writing`` block or
+# ``off_restore.in_flight`` call naming its key -- lexically, or through every same-module caller of the function holding it.
 import ast as _ik_ast  # noqa: E402
 from pathlib import Path as _IkPath  # noqa: E402
 
@@ -3459,6 +3459,8 @@ def _ik_census():
         def held(node, key, depth=0):
             while node in parent:
                 node = parent[node]
+                if _ik_is(node, "in_flight") and key in _ik_ast.unparse(node.args[2]):
+                    return True
                 if isinstance(node, _ik_ast.AsyncWith) and any(
                         _ik_is(i.context_expr, "writing") and key in _ik_ast.unparse(i.context_expr.args[2])
                         for i in node.items):

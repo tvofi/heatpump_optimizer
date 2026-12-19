@@ -1636,8 +1636,7 @@ async def _write(
         recorded and not _differs(slot, recorded[0], value)
     ):
         return True
-    # Armed and sent before any restore of the slot's key (off_restore.writing).
-    async with off_restore.writing(inp.hass, coord.entry, CONSUMER if slot == "space_setpoint" else ROW):
+    async with off_restore.writing(inp.hass, coord.entry, CONSUMER if slot == "space_setpoint" else ROW):  # one unit
         if await _held_back(inp, coord.entry, held, slot, entity, now, release):
             return slot not in held.retry
         service = _service(slot, state, value)
@@ -2012,12 +2011,10 @@ async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: 
     """
     try:
         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
-            if not (on or await off_restore.async_arm(hass, entry, config, SUPPLY)):
-                return
-            await _send_supply(hass, entity_id, on)
-        coord = getattr(entry, "runtime_data", None)
-        if coord is not None:
-            duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
+            if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
+                await _send_supply(hass, entity_id, on)
+                if (coord := getattr(entry, "runtime_data", None)) is not None:
+                    duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
         _LOGGER.error("Error toggling heat pump switch %s: %s", entity_id, err)
 

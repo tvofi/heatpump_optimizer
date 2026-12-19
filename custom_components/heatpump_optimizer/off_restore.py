@@ -74,7 +74,7 @@ import logging
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HomeAssistant
@@ -88,6 +88,7 @@ if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+_T = TypeVar("_T")
 
 OFF_RESTORE_STORE_VERSION = 1
 
@@ -277,6 +278,12 @@ async def writing(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key:
         if not marks and held.writing.get(key) is marks:
             held.writing.pop(key)
         done.set()
+
+
+async def in_flight(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, write: Awaitable[_T]) -> _T:
+    """Await ``write`` -- a coroutine holding ``key``'s arm and its send, not yet started -- inside :func:`writing`."""
+    async with writing(hass, entry, key):
+        return await write
 
 
 async def _landed(held: _Held, key: str) -> None:
