@@ -10935,9 +10935,9 @@ async def options_room_source_steps():
           (res4.get("data") or {}).get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == 25.0, str(res4.get("data")))
 
     # The kind's preset against a value typed in the same save, as
-    # docs/configuration.md's room-source paragraph states it: a first pick
-    # keeps the typed value, a change of an active slot's kind writes the new
-    # kind's preset over every preset number, the typed one included.
+    # docs/configuration.md's room-source paragraph states it. A first pick
+    # keeps the typed value. A change of an active slot's kind writes the new
+    # preset over every preset number, the typed one included.
     stove = room_source.preset_defaults("stove")
     flow5, _e5, _ = fresh_options()
     res5 = await submit(flow5, "building", {**keep, const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 25.0, **SAVE_CLOSE})
