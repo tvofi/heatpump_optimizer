@@ -1,0 +1,44 @@
+# perturb=none space_hyst=3.0 dhw_hyst=5.0 tank=45.0 ki=0.08 stop_margin=2.0 min_off=3.0 cv=supply entity_step=0.5 unit=flow tmp=/tmp/d16m4_5uvtop4x
+# grid cv=return ki=0.04 sm=0.5 step=0.1: mean_kw_steps_3_9=3.704 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.04 sm=0.5 step=0.5: mean_kw_steps_3_9=3.911 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.04 sm=2.0 step=0.1: mean_kw_steps_3_9=3.704 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.04 sm=2.0 step=0.5: mean_kw_steps_3_9=3.911 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.08 sm=0.5 step=0.1: mean_kw_steps_3_9=3.438 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.08 sm=0.5 step=0.5: mean_kw_steps_3_9=3.810 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.08 sm=2.0 step=0.1: mean_kw_steps_3_9=3.438 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.08 sm=2.0 step=0.5: mean_kw_steps_3_9=3.810 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.2 sm=0.5 step=0.1: mean_kw_steps_3_9=3.648 starts=2 plan_runs=1 booked=2.5
+# grid cv=return ki=0.2 sm=0.5 step=0.5: mean_kw_steps_3_9=3.816 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.2 sm=2.0 step=0.1: mean_kw_steps_3_9=3.431 starts=1 plan_runs=1 booked=2.5
+# grid cv=return ki=0.2 sm=2.0 step=0.5: mean_kw_steps_3_9=3.816 starts=1 plan_runs=1 booked=2.5
+RESULT grid_return_mean_kw_min=3.431 kW
+RESULT grid_return_mean_kw_max=3.911 kW
+RESULT grid_return_cells_outside_0.25kW=12 cells_of_12
+RESULT grid_return_cells_outside_0.25kW_loo=11 cells_of_11
+RESULT grid_return_starts_min=1 runs
+RESULT grid_return_starts_max=2 runs
+RESULT grid_return_cells_starts_gt_1=1 cells_of_12
+RESULT grid_return_cells_starts_gt_1_loo=0 cells_of_11
+# grid cv=supply ki=0.04 sm=0.5 step=0.1: mean_kw_steps_3_9=2.332 starts=6 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.04 sm=0.5 step=0.5: mean_kw_steps_3_9=2.339 starts=6 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.04 sm=2.0 step=0.1: mean_kw_steps_3_9=2.342 starts=5 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.04 sm=2.0 step=0.5: mean_kw_steps_3_9=2.317 starts=5 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.08 sm=0.5 step=0.1: mean_kw_steps_3_9=2.385 starts=8 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.08 sm=0.5 step=0.5: mean_kw_steps_3_9=2.362 starts=8 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.08 sm=2.0 step=0.1: mean_kw_steps_3_9=2.423 starts=2 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.08 sm=2.0 step=0.5: mean_kw_steps_3_9=2.423 starts=2 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.2 sm=0.5 step=0.1: mean_kw_steps_3_9=2.417 starts=11 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.2 sm=0.5 step=0.5: mean_kw_steps_3_9=2.422 starts=11 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.2 sm=2.0 step=0.1: mean_kw_steps_3_9=2.406 starts=1 plan_runs=1 booked=2.5
+# grid cv=supply ki=0.2 sm=2.0 step=0.5: mean_kw_steps_3_9=2.419 starts=1 plan_runs=1 booked=2.5
+RESULT grid_supply_mean_kw_min=2.317 kW
+RESULT grid_supply_mean_kw_max=2.423 kW
+RESULT grid_supply_cells_outside_0.25kW=0 cells_of_12
+RESULT grid_supply_cells_outside_0.25kW_loo=0 cells_of_11
+RESULT grid_supply_starts_min=1 runs
+RESULT grid_supply_starts_max=11 runs
+RESULT grid_supply_cells_starts_gt_1=10 cells_of_12
+RESULT grid_supply_cells_starts_gt_1_loo=9 cells_of_11
+RESULT thread_factor=1.0 
+RESULT load1=0.79443359375 
+RESULT swapins=0 

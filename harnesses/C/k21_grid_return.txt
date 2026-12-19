@@ -1,0 +1,22 @@
+# cv=return kp=0.2 ti=5.0 h_stop=0.5: mean=4.134 mae=1.284 starts=1
+# cv=return kp=0.2 ti=5.0 h_stop=1.0: mean=4.134 mae=1.284 starts=1
+# cv=return kp=0.2 ti=5.0 h_stop=2.0: mean=4.134 mae=1.284 starts=1
+# cv=return kp=0.2 ti=15.0 h_stop=0.5: mean=3.745 mae=0.895 starts=1
+# cv=return kp=0.2 ti=15.0 h_stop=1.0: mean=3.745 mae=0.895 starts=1
+# cv=return kp=0.2 ti=15.0 h_stop=2.0: mean=3.745 mae=0.895 starts=1
+# cv=return kp=0.5 ti=5.0 h_stop=0.5: mean=3.845 mae=1.163 starts=3
+# cv=return kp=0.5 ti=5.0 h_stop=1.0: mean=3.926 mae=1.247 starts=2
+# cv=return kp=0.5 ti=5.0 h_stop=2.0: mean=3.870 mae=1.020 starts=1
+# cv=return kp=0.5 ti=15.0 h_stop=0.5: mean=3.536 mae=1.011 starts=3
+# cv=return kp=0.5 ti=15.0 h_stop=1.0: mean=2.958 mae=0.234 starts=1
+# cv=return kp=0.5 ti=15.0 h_stop=2.0: mean=2.958 mae=0.234 starts=1
+# cv=return kp=1.0 ti=5.0 h_stop=0.5: mean=3.744 mae=0.906 starts=4
+# cv=return kp=1.0 ti=5.0 h_stop=1.0: mean=3.746 mae=0.908 starts=4
+# cv=return kp=1.0 ti=5.0 h_stop=2.0: mean=3.695 mae=1.020 starts=3
+# cv=return kp=1.0 ti=15.0 h_stop=0.5: mean=3.733 mae=0.983 starts=4
+# cv=return kp=1.0 ti=15.0 h_stop=1.0: mean=3.733 mae=0.983 starts=4
+# cv=return kp=1.0 ti=15.0 h_stop=2.0: mean=3.639 mae=0.886 starts=3
+RESULT k21_grid_cells_mae_gt_0.25=16 of 18
+RESULT k21_grid_mean_kw_range=2.958..4.134
+RESULT k21_grid_over_booked=16 of 18
+RESULT k21_grid_starts_gt1=9 of 18
