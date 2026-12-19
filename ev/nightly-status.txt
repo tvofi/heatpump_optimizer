@@ -1,0 +1,13 @@
+:18:10.9517581Z   (run 50470003755 is still in flight; this verdict is the last CONCLUDED one, which is what 'the last nightly' means here)
+:18:10.9518311Z   failing jobs:
+:18:10.9518952Z     mutation-ledger-push  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50458946796/job/155754090022
+:18:10.9519822Z     nightly-ha (floor)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50458946796/job/155694208846
+:18:10.9520650Z     nightly-ha (stable)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50458946796/job/155694208874
+:18:10.9521108Z 
+:18:10.9522013Z This check is NOT one of the required contexts on `main-protect`; a red here does not block a merge. The nightly lanes can fail for reasons outside this repository (a registry outage, a Home Assistant release), which is why they are unrequired and why this must sta
+:18:10.9523042Z 
+:18:10.9523383Z A red here is owed a fix and a PROOF, not an explanation. Fix the lane, then verify it on the default branch:
+:18:10.9523994Z     gh workflow run nightly.yml --ref main
+:18:10.9524855Z and name that run id under `## Red checks` in your pull-request body. A concluded dispatch on the default branch is read as the nightly here, so the check goes green on the fix rather than on the next cron.
+:18:10.9526170Z If the cause is outside this repository, that is a legitimate answer and it is recorded the same way: name the cause and who owns it, in the body. What is refused is a red nobody answered.
+:18:10.9616627Z ##[error]Process completed with exit code 1.

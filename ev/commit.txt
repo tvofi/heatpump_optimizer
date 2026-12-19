@@ -1,0 +1,7 @@
+9cd6be16867c65d8d1b11044d71e19a4a124ce5d
+82fd691f54742ebb498b9e79363e1ec14a6a2eda
+selftest-absorb: main's measured self-test reads at 82fd691f5474
+
+32 read(s) added to 7 step(s), absorbed from run(s) 50478297662,50469974156,50448077768,50425905926,50365562235,50304370343,50249311097,50232466610 by the tip's own selftest_scope.py.
+Regenerate (fix-review.md, the standing absorb pull request): python3 -I tools/audit/seat/selftest_absorb.py beat --repo-dir . --at 82fd691f54742ebb498b9e79363e1ec14a6a2eda --run 50478297662 --run 50469974156 --run 50448077768 --run 50425905926 --run 50365562235 --run 50304370343 --run 50249311097 --run 50232466610
+
