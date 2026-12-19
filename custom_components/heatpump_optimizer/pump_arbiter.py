@@ -1636,21 +1636,22 @@ async def _write(
         recorded and not _differs(slot, recorded[0], value)
     ):
         return True
-    if await _held_back(inp, coord.entry, held, slot, entity, now, release):
-        return slot not in held.retry
-    domain = entity.split(".", 1)[0]
-    service = _service(slot, state, value)
-    try:
-        if service is None:
-            await write_setpoint_c(coord.hass, entity, value)
-        else:
-            await inp.hass.services.async_call(
-                domain, service[0], {"entity_id": entity, **service[1]}, blocking=True,
-            )
-    except Exception as err:  # noqa: BLE001 - retried on the next tick
-        _LOGGER.warning("Pump duty: writing %s to %s failed: %s", value, entity, err)
-        return False
-    held.written[slot] = (int(value) if slot in _NIGHT_KEYS else value, now)
+    # Armed and sent before any restore of the slot's key (off_restore.writing).
+    async with off_restore.writing(inp.hass, coord.entry, CONSUMER if slot == "space_setpoint" else ROW):
+        if await _held_back(inp, coord.entry, held, slot, entity, now, release):
+            return slot not in held.retry
+        service = _service(slot, state, value)
+        try:
+            if service is None:
+                await write_setpoint_c(coord.hass, entity, value)
+            else:
+                await inp.hass.services.async_call(
+                    entity.split(".", 1)[0], service[0], {"entity_id": entity, **service[1]}, blocking=True,
+                )
+        except Exception as err:  # noqa: BLE001 - retried on the next tick
+            _LOGGER.warning("Pump duty: writing %s to %s failed: %s", value, entity, err)
+            return False
+        held.written[slot] = (int(value) if slot in _NIGHT_KEYS else value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)
     await _persist(coord)
@@ -2010,11 +2011,13 @@ async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: 
     ``reason`` on the entry's arbiter record (:func:`duty_ledger.note_write`).
     """
     try:
-        if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
+        async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
+            if not (on or await off_restore.async_arm(hass, entry, config, SUPPLY)):
+                return
             await _send_supply(hass, entity_id, on)
-            coord = getattr(entry, "runtime_data", None)
-            if coord is not None:
-                duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
+        coord = getattr(entry, "runtime_data", None)
+        if coord is not None:
+            duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
         _LOGGER.error("Error toggling heat pump switch %s: %s", entity_id, err)
 

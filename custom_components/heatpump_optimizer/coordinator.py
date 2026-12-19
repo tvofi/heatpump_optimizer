@@ -7580,11 +7580,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             outdoor = ctx._current_state.outdoor_temperature
             target = self._thermal_model.flow_target_for_indoor(target, outdoor)
         valve = self._valve_target
-        if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
-            target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
-            lambda target_c: _valve_write_problem(self.hass, entity_id, target_c),
-        ):
+        if not delivers_to(self.hass.states.get(entity_id)):
             return
+        async with off_restore.writing(self.hass, self.entry, number_restore.VALVE_RESTORE):  # armed and sent as one
+            if not await valve.command(
+                target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
+                lambda target_c: _valve_write_problem(self.hass, entity_id, target_c),
+            ):
+                return
         # One latch for both failures: its text says which, and the next
         # successful write clears it, so a valve that fails again warns again.
         if log_held(self, "valve_write", valve.problem is not None, "Valve write entity %s %s", entity_id, valve.problem):
@@ -10583,12 +10586,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ):
             return target != self._freq_watchdog.commanded  # True: refused and unheld, the step tick retries it
         try:
-            if not await self._freq_watchdog.command(
-                target, lambda: off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE),
-                lambda hz: self.hass.services.async_call(
-                    "number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),
-            ):
-                return False
+            async with off_restore.writing(self.hass, self.entry, number_restore.FREQUENCY_RESTORE):  # armed and sent as one
+                if not await self._freq_watchdog.command(
+                    target, lambda: off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE),
+                    lambda hz: self.hass.services.async_call(
+                        "number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),
+                ):
+                    return False
         except Exception as err:  # noqa: BLE001 - never break the cycle
             _LOGGER.error("Error commanding compressor frequency: %s", err)
             return False
