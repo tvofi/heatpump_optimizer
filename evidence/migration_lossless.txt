@@ -1,3 +1,11 @@
-82fd691f 44 44 differ: []
-origin/main 44 44 differ: []
-null control differ: ['tests/stress.py']
+346ae68de9e2cdf7ddaffe199717bb5b7afb1b34 44 44 differ: ['tests/entities.py', 'tests/features_dhw.py', 'tests/features_plan.py', 'tests/golden.py']
+   tests/entities.py main= {'rc': 1, 'seconds': 3936.8} head= {'rc': 0, 'seconds': 3936.8}
+   tests/features_dhw.py main= {'rc': 0, 'seconds': 0.9} head= {'rc': 0, 'seconds': 3.3}
+   tests/features_plan.py main= {'rc': 0, 'seconds': 769.7} head= {'rc': 0, 'seconds': 1625.4}
+   tests/golden.py main= {'rc': 0, 'seconds': 0.7} head= {'rc': 0, 'seconds': 1.8}
+origin/main 44 44 differ: ['tests/entities.py', 'tests/features_dhw.py', 'tests/features_plan.py', 'tests/golden.py']
+   tests/entities.py main= {'rc': 1, 'seconds': 3936.8} head= {'rc': 0, 'seconds': 3936.8}
+   tests/features_dhw.py main= {'rc': 0, 'seconds': 0.9} head= {'rc': 0, 'seconds': 3.3}
+   tests/features_plan.py main= {'rc': 0, 'seconds': 769.7} head= {'rc': 0, 'seconds': 1625.4}
+   tests/golden.py main= {'rc': 0, 'seconds': 0.7} head= {'rc': 0, 'seconds': 1.8}
+f2e38b24cf141c936895f2255447563d045a6866^2 no recorded key
