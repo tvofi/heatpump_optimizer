@@ -4,3 +4,4 @@
 1797685069 INBOX acked through 1
 1797685321 HB alive
 1797685926 HB alive
+1797686572 DONE verdict pushed: blocked b6ef3c1a coverage-ratchet (flow_lift.py 94.21% < 95.0)
