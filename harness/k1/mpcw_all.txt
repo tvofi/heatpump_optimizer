@@ -1,0 +1,8 @@
+RESULT coord:flat level=0.75+warm J0=76.6196 sek=77.0412 dhw_dh=0.0000 roommin=17.0000 end_room=21.1344 end_slab=25.7326 end_tank=55.0000 sumJ=1009.8389 Jcell=76.363639 load1=4.17
+RESULT coord:flat level=base+warm J0=76.6196 sek=77.9550 dhw_dh=0.0000 roommin=17.0000 end_room=21.2223 end_slab=25.8522 end_tank=55.0000 sumJ=1007.7701 Jcell=76.363639 load1=4.68
+RESULT coord:winter_moderate level=0.75+warm J0=71.7120 sek=60.6649 dhw_dh=0.0000 roommin=17.0000 end_room=19.8048 end_slab=24.0965 end_tank=55.0000 sumJ=896.1188 Jcell=71.610675 load1=4.65
+RESULT coord:winter_moderate level=base+warm J0=71.7120 sek=59.7394 dhw_dh=0.0000 roommin=17.0120 end_room=19.6931 end_slab=23.9249 end_tank=55.0000 sumJ=896.6391 Jcell=71.945885 load1=4.16
+RESULT plan:flat:winter_cold level=0.75+warm J0=108.4591 sek=106.9240 dhw_dh=0.0000 roommin=17.0021 end_room=20.4793 end_slab=25.4457 end_tank=55.0000 sumJ=1330.3028 load1=4.36
+RESULT plan:flat:winter_cold level=base+warm J0=108.4591 sek=109.0564 dhw_dh=0.0000 roommin=16.9947 end_room=20.7533 end_slab=25.8246 end_tank=55.0000 sumJ=1329.8457 load1=4.09
+RESULT plan:winter_moderate:winter_cold level=0.75+warm J0=106.0213 sek=97.8838 dhw_dh=0.0000 roommin=17.0163 end_room=19.6995 end_slab=24.7521 end_tank=49.1770 sumJ=1284.3051 load1=4.65
+RESULT plan:winter_moderate:winter_cold level=base+warm J0=106.8563 sek=98.2143 dhw_dh=0.0000 roommin=17.0225 end_room=19.6990 end_slab=24.7465 end_tank=49.1770 sumJ=1289.2035 load1=4.16

@@ -1,0 +1,7 @@
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike7.4_3;w=1
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike7.4_3
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike30_3
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike2.85_3;w=1
+winter_typical/winter_cold/single-zone/no-dhw/plain/6h;tailspike7.4_3;w=1
+winter_typical/winter_cold/two-zone/no-dhw/plain/24h;tailspike7.4_3;w=1
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;w=1

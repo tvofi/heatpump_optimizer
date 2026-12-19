@@ -1,0 +1,1 @@
+RESULT coord:winter_moderate level=base+warm J0=71.7120 sek=59.7394 floor_dh=0.0000 dhw_dh=0.0000 roommin=17.0120 end_room=19.6931 end_upper=19.8880 end_lower=19.4981 end_slab=23.9249 end_tank=55.0000 sumJ=896.6391 Jcell=71.945885 load1=4.16

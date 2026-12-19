@@ -1,0 +1,17 @@
+flat/winter_cold/single-zone/no-dhw/valve-storage/24h;w=1
+winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h;w=1
+flat/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h;w=1
+winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h;w=1
+flat/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h;w=1
+summer_negative/winter_cold/single-zone/dhw/manual-valve-buffer/24h;w=1
+winter_typical/winter_cold/single-zone/dhw/manual-valve-buffer/24h;w=1
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike7.4_3;w=1
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike7.4_3
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike2.85_3;w=1
+winter_typical/winter_cold/single-zone/no-dhw/plain/6h;tailspike7.4_3;w=1
+winter_typical/winter_cold/two-zone/no-dhw/plain/24h;tailspike7.4_3;w=1
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h
+summer_negative/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h;w=1
+shoulder/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/6h;w=1
+summer_typical/winter_cold/single-zone/no-dhw/plain/48h;w=1
+winter_moderate/winter_cold/two-zone/dhw/manual-valve-buffer/24h;w=1

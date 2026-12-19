@@ -1,0 +1,5 @@
+RESULT optimizer.py/winter_moderate/twozone-dhw-24h J=106.021341 bill=92.4041 room_min=17.000 dhw_breach=1202.4809 ncand=8 step0=1.5237
+RESULT optimizer.py/winter_extreme/twozone-dhw-24h J=130.876645 bill=114.6104 room_min=17.000 dhw_breach=3544.1542 ncand=8 step0=1.5237
+RESULT coordinator.py/winter_moderate/coord_two_zone J=71.610675 bill=54.4555 room_min=17.000 dhw_breach=0.0000 ncand=7 step0=5.0000
+RESULT optimizer.py/flat/twozone-dhw-24h J=108.459112 bill=98.9236 room_min=17.000 dhw_breach=507.3877 ncand=8 step0=0.7678
+RESULT coordinator.py/flat/coord_two_zone J=76.363639 bill=64.5571 room_min=17.000 dhw_breach=0.0000 ncand=7 step0=2.8251

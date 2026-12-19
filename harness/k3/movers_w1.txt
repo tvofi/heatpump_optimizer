@@ -1,0 +1,7 @@
+flat/winter_cold/single-zone/no-dhw/valve-storage/24h
+winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h
+flat/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h
+winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h
+flat/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h
+summer_negative/winter_cold/single-zone/dhw/manual-valve-buffer/24h
+winter_typical/winter_cold/single-zone/dhw/manual-valve-buffer/24h

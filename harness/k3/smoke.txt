@@ -1,0 +1,2 @@
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h
+winter_typical/winter_cold/single-zone/no-dhw/plain/24h;tailspike30_3;w=1

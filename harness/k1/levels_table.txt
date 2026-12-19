@@ -1,0 +1,33 @@
+cell                                                   base     l40     l60     l75     l90    l100      r1      r2      r3
+optimizer.py/winter_typical/twozone-dhw-24h         87.7764   0.000   0.000   0.000   0.000   0.066   0.000   0.000   0.000
+coordinator.py/winter_typical/coord_two_zone        57.8157   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+thermal_model.py/winter_typical/twozone-24h         78.0963   0.000   0.000   0.000   0.268   0.000   0.000   0.000   0.056
+optimizer.py/winter_extreme/twozone-dhw-24h        131.3594   0.000   0.054   0.368   0.000   0.000   0.000   0.419   0.679
+coordinator.py/winter_extreme/coord_two_zone        80.0108   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+thermal_model.py/winter_extreme/twozone-24h        111.6405   0.000   0.041   0.000   0.000   0.000   0.000   0.000   0.000
+optimizer.py/winter_narrow/twozone-dhw-24h         136.5799   0.009   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+coordinator.py/winter_narrow/coord_two_zone         94.3820   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+thermal_model.py/winter_narrow/twozone-24h         124.6669   0.000   0.029   0.130   0.000   0.000   0.000   0.000   0.000
+optimizer.py/winter_moderate/twozone-dhw-24h       106.8563   0.000   0.000   0.781   0.000   0.000   0.000   0.000   0.000
+coordinator.py/winter_moderate/coord_two_zone       71.9459   0.000   0.000   0.466   0.113   0.000   0.000   0.000   0.000
+thermal_model.py/winter_moderate/twozone-24h        95.5793   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+optimizer.py/summer_typical/twozone-dhw-24h          3.4757   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.001
+coordinator.py/summer_typical/coord_two_zone         1.6984   0.000   0.031   0.000   0.044   0.028   0.046   0.009   0.030
+thermal_model.py/summer_typical/twozone-24h          1.7227   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+optimizer.py/summer_negative/twozone-dhw-24h         1.3853   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+coordinator.py/summer_negative/coord_two_zone        0.4601   0.000   0.000   0.000   0.085   0.105   0.000   0.057   0.000
+thermal_model.py/summer_negative/twozone-24h         0.4645   0.001   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+optimizer.py/shoulder/twozone-dhw-24h               10.6898   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+coordinator.py/shoulder/coord_two_zone               6.4768   0.000   0.000   0.000   0.109   0.000   0.000   0.000   0.174
+thermal_model.py/shoulder/twozone-24h                6.8797   0.000   0.000   0.000   0.000   0.000   0.000   0.010   0.000
+optimizer.py/flat/twozone-dhw-24h                  108.4591   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+coordinator.py/flat/coord_two_zone                  76.3636   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+thermal_model.py/flat/twozone-24h                  100.1016   0.000   0.000   0.000   0.000   0.000   0.000   0.000   0.000
+l40 nonflat mean 0.000 better 2 worse 0 | flat mean 0.0000 | J+breach worse 0
+l60 nonflat mean 0.007 better 4 worse 0 | flat mean 0.0000 | J+breach worse 0
+l75 nonflat mean 0.083 better 4 worse 0 | flat mean 0.0000 | J+breach worse 0
+l90 nonflat mean 0.030 better 7 worse 0 | flat mean 0.0000 | J+breach worse 0
+l100 nonflat mean 0.009 better 3 worse 0 | flat mean 0.0000 | J+breach worse 0
+r1 nonflat mean 0.002 better 1 worse 0 | flat mean 0.0000 | J+breach worse 0
+r2 nonflat mean 0.024 better 4 worse 0 | flat mean 0.0000 | J+breach worse 0
+r3 nonflat mean 0.045 better 5 worse 0 | flat mean 0.0000 | J+breach worse 0

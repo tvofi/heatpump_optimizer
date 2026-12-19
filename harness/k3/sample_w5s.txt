@@ -1,0 +1,12 @@
+winter_extreme/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h
+flat/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+winter_moderate/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/48h
+shoulder/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h
+winter_extreme/winter_cold/single-zone/dhw/wood/6h
+winter_moderate/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h
+winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/6h
+summer_typical/winter_cold/two-zone/dhw/plain/6h
+winter_narrow/winter_cold/two-zone/dhw/plain/48h
+summer_negative/winter_cold/two-zone/dhw/valve-storage/48h
+summer_typical/winter_cold/two-zone/no-dhw/wood/48h
+winter_extreme/winter_cold/two-zone/no-dhw/wood/6h

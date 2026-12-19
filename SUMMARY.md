@@ -1,0 +1,18 @@
+STATUS: FINAL
+# R12 pre-intake — D0 verifier, lens 2 of 3 (V2 independent: verifier.md steps 2 and 4)
+
+Baseline `20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674`, one detached worktree per finding, 1 BLAS thread per process (thread_factor 1.000), 4 vCPU shared box.
+Input: `r12pre/find/D0-k1`, `-k2`, `-k3` `findings.jsonl`. There are 3 findings in total and 3 were ruled. DX0 (security/privacy) dropped: 0.
+Every solver reading is deterministic, and every finder harness re-run matched the finder's printed digits. load1 ranged 0.3–7 and is recorded per run in `verdicts.jsonl`; no wall-clock number is used as evidence.
+`verdicts.jsonl` holds one object per finding: id, verdict, re-run readings, own metric and readings, null control, attacks and reason. `harness/k1|k2|k3/` holds this lens's own harnesses and raw outputs.
+
+| finding | verdict | verifier.md vote | finder re-run (base -> perturbed) | own metric, one line | decisive own reading |
+|---|---|---|---|---|---|
+| D0-k1-1 | refute | weaken, low | top cell J 106.856303 -> 106.021341; flat 108.459112 -> 108.459112 (bit-identical) | 24 h closed loop (re-plan every 2 h, plant = ThermalModel, production warm start), executed-schedule SEK plus comfort and DHW deficits and end state | level 0.75 is not special: on the top cell 0.60/0.70/0.80/0.90/1.00 move J by 0 and 0.65/0.72/0.78/0.85 by 0.22–0.44 %; on winter_extreme a random start beats 0.75. Closed loop: -0.33 SEK and +0.93 SEK (worse) on the two cells, against flat twins at -2.13 and -0.91 SEK |
+| D0-k2-1 | refute | refute | realised 1.2529 %, flat 0.3563 %, RACE_SEEDS_OFF 0.0, HPO_LADDER_ADD=0.8 closed loop 0.6656 % (exact) | executed SEK over the arm's 24 h plus a common 24 h production-driven continuation from each arm's end state | at R8, 5.50 of the 5.92 SEK day-1 saving is repaid on day 2 (net 0.43 SEK over 48 h, rooms 0.8 K colder). The gain flips sign at R4 (-0.106 %), R16 (-0.359 %; -3.43 SEK) and a noon start (-6.42 SEK over 48 h). The 0.8x fix saves 0.16 SEK over 48 h at the cell price and 0.79 SEK at flat. The one-shot gap closing (0.7250 -> 0.0002 %) comes from the challenger getting worse (83.446 -> 83.993); production gains 0.074 % |
+| D0-k3-1 | refute | refute | 0/40; weak_floor 1/40 (0.0659); learned_min 0/40 (exact) | K-steps below the objective's own floor over the whole trajectory, credit arm vs zero-credit arm, plus a 4 h continuation past the horizon | the finder's 40 cells include 1 winter_cold cell. At COMFORT_WEIGHT_MIN=1.0 on winter_cold d0-grid cells the finder's own harness reads 1/1 and 2/4 worse, and the whole-trajectory metric reads 10/31 worse and 0 better, all in the last 4 h, with the credit arm at 0. At the default weight, 4 h past the horizon the breach is 0 -> 6.99 K-steps. The docstring holds within the shipped weight range, so the proposed docstring fix would be false |
+
+## Constraints for the judge
+- None of the three is void: each finder harness moves under its own perturbation, and every re-run reproduced exactly.
+- D0-k1-1 and D0-k2-1 share one residue: one-shot multi-start leaves a 0.4–0.8 % objective gap on two-zone winter cells, which an arbitrary extra start sometimes closes. That reading is lens 2's, and it rests on non-monotone level and random-start responses in `harness/k1/levels_table.txt` and `harness/k2/oneshot.jsonl`. No start shape is identified, and no realised money that beats the flat-price null is shown under either finder's or this lens's closed loop.
+- D0-k1-1's `startset.patch` does not `git apply`: its hunk headers carry no line numbers. It was applied as an env-gated edit (`harness/k1/hook.md.txt`), which gives identical readings.

@@ -1,0 +1,1 @@
+RESULT plan:winter_moderate:winter_cold level=0.85 J0=106.3829 sek=98.5141 floor_dh=0.0000 dhw_dh=0.0000 roommin=17.0076 end_room=19.7662 end_upper=19.8987 end_lower=19.6336 end_slab=24.8160 end_tank=49.1770 sumJ=1275.8325 load1=5.92

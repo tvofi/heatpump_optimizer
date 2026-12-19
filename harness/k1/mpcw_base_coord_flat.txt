@@ -1,0 +1,1 @@
+RESULT coord:flat level=base+warm J0=76.6196 sek=77.9550 floor_dh=0.0000 dhw_dh=0.0000 roommin=17.0000 end_room=21.2223 end_upper=21.7498 end_lower=20.6948 end_slab=25.8522 end_tank=55.0000 sumJ=1007.7701 Jcell=76.363639 load1=4.68

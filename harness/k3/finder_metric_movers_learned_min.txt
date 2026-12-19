@@ -1,0 +1,4 @@
+flat/winter_cold/single-zone/no-dhw/valve-storage/24h breach 0.0000->0.0538 tail_kwh 12.000->0.000
+winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h breach 0.0000->0.0000 tail_kwh 6.000->0.000
+flat/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h breach 0.0000->0.0000 tail_kwh 10.463->1.248
+winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h breach 0.0000->0.0508 tail_kwh 12.000->0.000
