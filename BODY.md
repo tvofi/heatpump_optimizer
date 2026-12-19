@@ -29,7 +29,16 @@ Merges, read in each merged artifact (merge only, no re-cut; orchestrator.md sec
 
 ## Head
 
-af0444be086ec32b511f7206e2ccda397fc9193c, measured at origin/main 82fd691f54742ebb498b9e79363e1ec14a6a2eda and #4333's head b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668, stamped 2026-12-19T15:21Z. Every figure below is at this head.
+27cefbc4b5ad4229f9c31a52795b1690e753f9dc, measured at origin/main 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34, stamped 2026-12-19T20:02Z. The two commits since 37cb3cce316379dcf9ad06a43545fd2c86bdbae5 are the repair below; every other figure in this body was taken at af0444be086ec32b511f7206e2ccda397fc9193c, whose code this head carries unchanged outside the repair.
+
+`fda138fb5181030556130b88e1d25335a9a98a94` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4359.md`. The authored code head is `af0444be086ec32b511f7206e2ccda397fc9193c`.
+
+`b0f70b601eb0c677ab50f9c396c8db66cd74641a` merges origin/main `20d2f3a9e5` into the authored code head `af0444be086ec32b511f7206e2ccda397fc9193c` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
+
+Repair of 37cb3cce316379dcf9ad06a43545fd2c86bdbae5:
+- 1d6bd6688b renames `tests/config_flow_steps.py`'s dhw form-answer table `DHW_ANSWERS` to `DHW_FORM_ANSWERS` (11 references, `grep -c DHW_FORM_ANSWERS tests/config_flow_steps.py`). It is the config-flow step's form answers (tank volume, setpoint, windows, legionella), not a copy of production's `process_plant.DHW_ANSWERS` (the exchanger-answer enum this stack adds), so the test keeps its own table under a name production does not define; no allow-list entry. `python3 tests/closure.py no-copies`: rc 1 with the old file restored (null control), rc 0 at this head (`closure: no test file defines a symbol production also defines`). `PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`: `ALL 1039 checks PASSED`.
+- 27cefbc4b5 merges origin/main 346ae68de9 (merge drivers installed: `python3 tests/env_drift.py --install-merge-driver` printed `MERGE-CLAIM: already-installed`). One textual conflict, the import block of `custom_components/heatpump_optimizer/services.py`: this stack's `from . import topology, valve_store` against main's `from . import setup_slots` / `from . import topology`. Resolved as the union, `from . import setup_slots` and `from . import topology, valve_store`: main's `setup_slots.ASSIGNABLE_KEYS` reads and this stack's `valve_store.PLUMBING_ANSWERS` / `process_plant.DHW_ANSWERS` reads both resolve (`import custom_components.heatpump_optimizer.services` under `tests/hastub`, `_PLUMBING_ANSWERS` has 3 keys). Semantic check of main's move of slot tables out of `topology.py`: each name main deleted from `topology.py` (16, from `git diff 37cb3cce...origin/main -- custom_components/heatpump_optimizer/topology.py`) grepped as `topology.<name>` across `custom_components tests tools dev/audit/harnesses` at the merge: only comments match, no code reference. Ledger files (`tests/closures.json`, `tests/structure_budgets.json`, round-4 D6 register) merged by their drivers.
+- Gate at the merge: the scope is `MODE: FULL` (this stack changes `tests/closure.py`), so `GATE_SCOPE=full bash tests/run.sh` ran. Every script passed except `tests/golden.py` under `GOLDEN_MODE=strict` (56 of 57 scenarios changed against the recorded fixtures); the drift check that replaces it, `python3 tests/env_drift.py origin/main`, passed, as did `env_drift.py --claims-only origin/main` and `node tests/card_drift.mjs origin/main`. See `## Friction` for the strict-golden control.
 
 ## Mutation proof
 
@@ -292,13 +301,14 @@ R11-OWNER-TWO-TANK-COUPLING-COP (P3's carries, by 0-based index, `dev/programme/
 
 ## Red checks
 
-Owed set: `python3 tools/audit/seat/merge_train.py owed-reds` at this head. No pull request exists yet, so these are predicted, not read from CI.
-- **Stacked predecessor: #4333.** This PR merges only after #4333 merges, and every red below that reads #4333's lines (`budget-raise-gate`, `arch-score / arch-score`, `tests / mutation` on #4333's sites, `tests / coverage-ratchet`) is that PR's own red until then.
-- `budget-raise-gate / budget-raise-gate`: red until the owner approves at the head, for #4333's raise of `tests/structure_budgets.json` (three-dot against origin/main); this stack moves no row. No cheaper detector: `tests/structure.py` measures it before the push and the gate is the approval itself.
-- `arch-score / arch-score`: predicted red three-dot, `coord_footprint 2518->2521`, #4333's (`## Figures`). No cheaper detector: the gate's own instrument ran locally before the push.
-- `tests / mutation`: predicted red on #4333's unpinned sites until `mutation-autofix` pins them (ci-autofix.md); this stack's 20 drawn mutants each print `PROOF`. No cheaper detector: prepr's step 6d predicts it locally.
-- `tests / coverage-ratchet`: red at #4333's head (`FAIL every module >= 95.0 %  (1 below)`, as P3's seat read it); not re-measured locally (the coverage lane runs in CI only). This stack's new Python functions (`process_plant.dhw_answers_refused`, `services._refuse_plumbing`) are driven by every arm of the `(g)` exchanger checks. No cheaper detector: the coverage lane is the gate that measures it.
-- `tests / closures`: the arm BLOCKED.md named (`UNDER-SCOPED tests/plant_cells.py … (tests/entities.py)`) is repaired in this diff by `derive_closures.sh --single tests/entities.py` (c36cee9c3d). The cheaper detector is prepr's CI predict, which named it before any push; no further one is owed.
+Owed set: `python3 tools/audit/seat/merge_train.py owed-reds` at this head. Reds read from CI at the previous head 37cb3cce316379dcf9ad06a43545fd2c86bdbae5 (check-runs API), answered for this head:
+- **Stacked predecessor: #4333** (open, unmerged). Every red below that reads #4333's lines is that PR's own red until it merges.
+- `tests / closures`: red at 37cb3cce on `closure.py no-copies` (`COPY-CLAIMED tests/config_flow_steps.py defines 'DHW_ANSWERS'`), repaired in 1d6bd6688b (`## Head`). Cheaper detector: `python3 tests/closure.py no-copies` runs in under a second and prepr.sh runs it; it was not run at the merge that introduced the production name. Already built (defect-root-cause.md's own example); no further one owed.
+- `tests / mutation`: red at 37cb3cce on #4333's unpinned sites until `mutation-autofix` pins them (ci-autofix.md); this stack's 20 drawn mutants each print `PROOF`. No cheaper detector: prepr's step 6d predicts it locally.
+- `tests / coverage-ratchet`: red at 37cb3cce, as at #4333's head (`FAIL every module >= 95.0 %  (1 below)`); not re-measured locally (CI-only lane). No cheaper detector: the coverage lane is the gate that measures it.
+- `arch-score / arch-score`: predicted red three-dot, `coord_footprint 2518->2521`, #4333's (`## Figures`); this repair adds no production line beyond the import union. No cheaper detector: the gate's own instrument ran locally before the push.
+- `budget-raise-gate / budget-raise-gate`: red until the owner approves at the head, for #4333's raise of `tests/structure_budgets.json` (three-dot against origin/main); this repair moves no row (`STRUCTURE RATCHET PASSED` at 27cefbc4b5 merged with origin/main). No cheaper detector: the gate is the approval itself.
+- Not owed (outside the set): `tests / replay`, `tests / nightly-ha (stable)`, `tests / nightly-ha (floor)`, `tests / nightly-status`.
 
 ## Forward-carry
 
@@ -306,9 +316,12 @@ none
 
 ## Friction
 
+- dev/governance/rules/gate-scoping.md: cost: prepr.sh ran with `PREPR_SKIP_CLOSURES=1` (the brief's ruling, triage s6-batch194 P616), so no `derive_closures.sh --single` re-derivation ran at the merge; `tests/closures.json` holds both parents' closures merged as sets by the ledger driver, and closures-autofix covers the pull request. Carry: dismissed: the ruling names closures-autofix as the repair path.
+- CLAUDE.md: cost: under `GATE_SCOPE=full` in this container `tests/golden.py` runs `GOLDEN_MODE=strict` and prints `56 of 57 GOLDEN SCENARIOS CHANGED` against the recorded fixtures; the same command at bare origin/main 346ae68de9 prints the same `56 of 57 GOLDEN SCENARIOS CHANGED` (rc 1), so it is this environment against the recorded fixtures, not this diff (CLAUDE.md rule 3: drift mode, which passed, is the check). Carry: dismissed: environment-recorded fixtures are only reproducible on the canonical environment; no seat action.
 - dev/governance/rules/gate-scoping.md: cost: `derive_closures.sh --single` deletes the recorded script's output on a failed run and prints only `exit 1`, so a refusal costs one ~45-minute re-run with `--record-only --out-dir` just to read which checks failed. Here the cause was the features.py freeze, which `features_freeze.tree_refusals` reports in under a second. Carry: dismissed: one instance this round; the freeze check is already in entities.py, and a pre-derive run of `features_freeze.py` is the seat's own step.
 
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`.
+
