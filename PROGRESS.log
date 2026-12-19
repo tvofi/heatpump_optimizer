@@ -6,3 +6,4 @@
 1797643365 HB alive
 1797643793 CKPT code pushed to handoff/r11-room-source-role-slots-f1; golden drift running snapshot 3b0aa1dc319d
 1797643969 HB alive
+1797644433 DONE handoff c890799f90: de/fi/nb/da room-source labels + D12 rows; card_drift 6 inherited, identical at 6c3f
