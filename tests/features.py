@@ -23809,8 +23809,8 @@ def _rt4653_heat_at_cap(coord, outdoor_c, tank_c):
     return cop * _rt4653_hpc(params, cap), cop * _rt4653_hpc(params, params.max_electrical_power)
 
 
-def _rt4653_fold(coord, outdoor_c, tank_c):
-    """One nameplate interval at ``outdoor_c``, tank ``tank_c``: the heat the plan's law says it delivered."""
+def _rt4653_fold(coord, outdoor_c, tank_c, scale=1.0):
+    """One nameplate interval at ``outdoor_c``, tank ``tank_c``, delivering ``scale`` of the heat the plan's law prices."""
     params = coord._thermal_params
     p_max = params.max_electrical_power
     coord._current_state.outdoor_temperature = outdoor_c
@@ -23818,7 +23818,7 @@ def _rt4653_fold(coord, outdoor_c, tank_c):
     coord._current_action = {"power": p_max}
     coord._measured_power = p_max
     heat = coord._thermal_model.compute_cop(outdoor_c, flow_temp=tank_c if params.cop_flow_carnot else None) \
-        * _rt4653_hpc(params, p_max)
+        * _rt4653_hpc(params, p_max) * scale
     coord._fold_capacity_envelope(heat / p_max, heat)
     return heat
 
@@ -23846,16 +23846,17 @@ R.check(
     f"plan heat at cap {_rt4653_plan_w:.3f} kW vs demonstrated {_rt4653_warm:.3f} kW (#4653 seam b); "
     f"the colder step's {_rt4653_plan_c:.3f} kW must stay below it: the cap is not lifted to nameplate",
 )
-# Null control: weak evidence still caps, so the checks above read a binding cap.
+# Weak evidence binds, and round-trips exactly: a unit delivering 0.8 of the priced heat behind a
+# 55 C tank is capped to that heat, no more (a fold pricing no tank lift would cap looser) and
+# no less (the null control for the checks above: they read a cap that can bind).
 _rt4653_weak = _t2_coord(capacity_curve_enabled=True, mixing_valve_mode="manual")
 for _ in range(CAPACITY_MIN_SAMPLES + 2):
-    _rt4653_fold(_rt4653_weak, -8.0, 35.0)
-_rt4653_weak._capacity_envelope[int(np.floor(-8.0 / 3.0))][0] *= 0.8
-_rt4653_wplan, _rt4653_wname = _rt4653_heat_at_cap(_rt4653_weak, -8.0, 35.0)
+    _rt4653_wh = _rt4653_fold(_rt4653_weak, -8.0, 55.0, scale=0.8)
+_rt4653_wplan, _rt4653_wname = _rt4653_heat_at_cap(_rt4653_weak, -8.0, 55.0)
 R.check(
-    "evidence a fifth under nameplate still caps the plan under nameplate heat",
-    _rt4653_wplan < _rt4653_wname - 1e-3,
-    f"plan heat at cap {_rt4653_wplan:.3f} kW vs nameplate {_rt4653_wname:.3f} kW",
+    "evidence a fifth under nameplate caps the plan to exactly the heat it delivered",
+    abs(_rt4653_wplan - _rt4653_wh) < 1e-6 and _rt4653_wplan < _rt4653_wname - 1e-3,
+    f"plan heat at cap {_rt4653_wplan:.4f} kW vs demonstrated {_rt4653_wh:.4f} kW, nameplate {_rt4653_wname:.3f} kW",
 )
 # --- round-5 D3-06 (#1314): the envelope's finite/positive admission --------
 # The mutant that turned the guard into ``if False and (...)`` survived this
