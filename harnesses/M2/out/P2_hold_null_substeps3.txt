@@ -1,0 +1,23 @@
+
+=== Stress and economics ===
+# cell cpu 0.1 s
+# light_new_cs1_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-20 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.2 s
+# heavy_old_cs1_ks1: phase=done prod[ok|adopted] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1_ks1_prod_bias=0.00 pct admit=1 hw=4.4 pct weight=0.546
+RESULT heavy_old_cs1_ks1_prod_predicted_hw=5.3 pct gate_terms(profile,prior,told,noise)=0.00,3.52,2.63,0.00 pct
+RESULT heavy_old_cs1_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1_ks1_twoexp_bias=0.00 pct cs_fit/true=1.00 ks_fit/true=1.00
+# cell cpu 0.1 s
+# typical_slab_cs1_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-14 %, wider than the +-10 % adoption bar
+RESULT typical_slab_cs1_ks1_prod_refused_prefit=1 admit=0
+RESULT armed_then_refused=0 cells ()
+RESULT prod_admitted_over_10pct=0 cells
+RESULT prod_worst_admitted_abs_bias=0.00 pct
+RESULT prod_admitted_bias_outside_own_interval=0 cells (|bias| > the gate's own half-width)
+RESULT prod_admitted_cells=1 range_abs_bias=0.00..0.00 pct
+RESULT loo_drop_worst_over_10pct=0 cells worst_after_drop=0.00 pct
+RESULT thread_factor=1.000
+RESULT load1=0.83
+RESULT swapins=0

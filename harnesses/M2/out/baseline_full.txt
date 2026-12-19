@@ -1,0 +1,138 @@
+
+=== Stress and economics ===
+RESULT light_new_predictor_hold_kw=0.000 kW steady_state_hold=0.888 kW r1_minus_r0=0.000e+00 C
+# cell cpu 0.1 s
+# light_new_cs1_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs0.5_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs0.5_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs2_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs2_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs1_ks0.5: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1_ks0.5_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs1_ks2: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1_ks2_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs0.5_ks0.5: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs0.5_ks0.5_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs2_ks2: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs2_ks2_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs0.5_ks2: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs0.5_ks2_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs2_ks0.5: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs2_ks0.5_prod_refused_prefit=1 admit=0
+RESULT heavy_old_predictor_hold_kw=0.000 kW steady_state_hold=5.280 kW r1_minus_r0=0.000e+00 C
+# cell cpu 0.3 s
+# heavy_old_cs1_ks1: phase=done prod[ok|adopted] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1_ks1_prod_bias=1.23 pct admit=1 hw=9.6 pct weight=0.038
+RESULT heavy_old_cs1_ks1_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=7.56,3.43,4.26,0.12 pct
+RESULT heavy_old_cs1_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1_ks1_twoexp_bias=7.72 pct cs_fit/true=0.47 ks_fit/true=0.56
+# cell cpu 0.3 s
+# heavy_old_cs0.5_ks1: phase=done prod[ok|heat-loss interval (unbounded) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs0.5_ks1_prod_bias=-21.09 pct admit=0 hw=inf pct weight=0.000
+RESULT heavy_old_cs0.5_ks1_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=inf,4.07,19.45,0.48 pct
+RESULT heavy_old_cs0.5_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs0.5_ks1_twoexp_bias=7.77 pct cs_fit/true=0.64 ks_fit/true=0.52
+# cell cpu 0.2 s
+# heavy_old_cs2_ks1: phase=done prod[ok|adopted] first[fitted gains outside plausible bounds|fitted gains outside plausible bounds]
+RESULT heavy_old_cs2_ks1_prod_bias=7.31 pct admit=1 hw=4.0 pct weight=0.587
+RESULT heavy_old_cs2_ks1_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=2.11,3.34,0.44,0.02 pct
+RESULT heavy_old_cs2_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs2_ks1_twoexp_bias=7.70 pct cs_fit/true=0.38 ks_fit/true=0.80
+# cell cpu 0.3 s
+# heavy_old_cs1_ks0.5: phase=done prod[ok|heat-loss interval (unbounded) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1_ks0.5_prod_bias=4.68 pct admit=0 hw=inf pct weight=0.000
+RESULT heavy_old_cs1_ks0.5_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=inf,3.39,1.49,0.19 pct
+RESULT heavy_old_cs1_ks0.5_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1_ks0.5_twoexp_bias=7.63 pct cs_fit/true=0.18 ks_fit/true=0.17
+# cell cpu 0.2 s
+# heavy_old_cs1_ks2: phase=done prod[ok|adopted] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1_ks2_prod_bias=3.21 pct admit=1 hw=9.6 pct weight=0.042
+RESULT heavy_old_cs1_ks2_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=2.49,3.24,8.50,0.03 pct
+RESULT heavy_old_cs1_ks2_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1_ks2_twoexp_bias=7.83 pct cs_fit/true=0.80 ks_fit/true=0.63
+# cell cpu 0.3 s
+# heavy_old_cs0.5_ks0.5: phase=done prod[ok|heat-loss interval (unbounded) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs0.5_ks0.5_prod_bias=-7.75 pct admit=0 hw=inf pct weight=0.000
+RESULT heavy_old_cs0.5_ks0.5_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=inf,3.69,7.78,0.44 pct
+RESULT heavy_old_cs0.5_ks0.5_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs0.5_ks0.5_twoexp_bias=7.67 pct cs_fit/true=0.29 ks_fit/true=0.20
+# cell cpu 0.3 s
+# heavy_old_cs2_ks2: phase=done prod[ok|adopted] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs2_ks2_prod_bias=12.67 pct admit=1 hw=6.5 pct weight=0.340
+RESULT heavy_old_cs2_ks2_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=5.40,3.17,0.85,0.12 pct
+RESULT heavy_old_cs2_ks2_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs2_ks2_twoexp_bias=7.80 pct cs_fit/true=0.75 ks_fit/true=0.70
+# cell cpu 0.1 s
+# heavy_old_cs0.5_ks2: phase=aborted refused before the fit: room temperature drifted beyond the allowed excursion
+RESULT heavy_old_cs0.5_ks2_prod_refused_prefit=1 admit=0
+# cell cpu 0.3 s
+# heavy_old_cs2_ks0.5: phase=done prod[ok|adopted] first[fitted gains outside plausible bounds|fitted gains outside plausible bounds]
+RESULT heavy_old_cs2_ks0.5_prod_bias=7.91 pct admit=1 hw=6.9 pct weight=0.300
+RESULT heavy_old_cs2_ks0.5_prod_predicted_hw=3.6 pct gate_terms(profile,prior,told,noise)=5.87,3.33,0.31,0.09 pct
+RESULT heavy_old_cs2_ks0.5_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs2_ks0.5_twoexp_bias=7.62 pct cs_fit/true=0.19 ks_fit/true=0.28
+RESULT typical_slab_predictor_hold_kw=0.000 kW steady_state_hold=2.805 kW r1_minus_r0=0.000e+00 C
+# cell cpu 0.2 s
+# typical_slab_cs1_ks1: phase=done prod[ok|heat-loss interval (unbounded) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT typical_slab_cs1_ks1_prod_bias=-0.31 pct admit=0 hw=inf pct weight=0.000
+RESULT typical_slab_cs1_ks1_prod_predicted_hw=7.9 pct gate_terms(profile,prior,told,noise)=inf,6.12,13.13,0.10 pct
+RESULT typical_slab_cs1_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT typical_slab_cs1_ks1_twoexp_bias=12.83 pct cs_fit/true=0.74 ks_fit/true=0.51
+# cell cpu 0.1 s
+# typical_slab_cs0.5_ks1: phase=aborted refused before the fit: room temperature drifted beyond the allowed excursion
+RESULT typical_slab_cs0.5_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.2 s
+# typical_slab_cs2_ks1: phase=done prod[ok|adopted] first[fit gave implausible signs|fit gave implausible signs]
+RESULT typical_slab_cs2_ks1_prod_bias=13.62 pct admit=1 hw=7.6 pct weight=0.227
+RESULT typical_slab_cs2_ks1_prod_predicted_hw=7.9 pct gate_terms(profile,prior,told,noise)=4.76,5.80,0.73,0.02 pct
+RESULT typical_slab_cs2_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT typical_slab_cs2_ks1_twoexp_bias=12.79 pct cs_fit/true=0.71 ks_fit/true=0.51
+# cell cpu 0.3 s
+# typical_slab_cs1_ks0.5: phase=done prod[ok|heat-loss interval (unbounded) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT typical_slab_cs1_ks0.5_prod_bias=7.60 pct admit=0 hw=inf pct weight=0.000
+RESULT typical_slab_cs1_ks0.5_prod_predicted_hw=7.9 pct gate_terms(profile,prior,told,noise)=inf,5.96,4.32,0.17 pct
+RESULT typical_slab_cs1_ks0.5_first_bias=nan pct admit=0 hw=nan pct
+RESULT typical_slab_cs1_ks0.5_twoexp_bias=12.65 pct cs_fit/true=0.42 ks_fit/true=0.59
+# cell cpu 0.1 s
+# typical_slab_cs1_ks2: phase=aborted refused before the fit: room temperature drifted beyond the allowed excursion
+RESULT typical_slab_cs1_ks2_prod_refused_prefit=1 admit=0
+# cell cpu 0.3 s
+# typical_slab_cs0.5_ks0.5: phase=done prod[ok|heat-loss interval (unbounded) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT typical_slab_cs0.5_ks0.5_prod_bias=-30.17 pct admit=0 hw=inf pct weight=0.000
+RESULT typical_slab_cs0.5_ks0.5_prod_predicted_hw=7.9 pct gate_terms(profile,prior,told,noise)=inf,8.35,39.22,0.60 pct
+RESULT typical_slab_cs0.5_ks0.5_first_bias=nan pct admit=0 hw=nan pct
+RESULT typical_slab_cs0.5_ks0.5_twoexp_bias=12.69 pct cs_fit/true=0.49 ks_fit/true=0.44
+# cell cpu 0.3 s
+# typical_slab_cs2_ks2: phase=done prod[ok|heat-loss interval (unbounded) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT typical_slab_cs2_ks2_prod_bias=30.73 pct admit=0 hw=inf pct weight=0.000
+RESULT typical_slab_cs2_ks2_prod_predicted_hw=7.9 pct gate_terms(profile,prior,told,noise)=inf,5.00,3.01,0.44 pct
+RESULT typical_slab_cs2_ks2_first_bias=nan pct admit=0 hw=nan pct
+RESULT typical_slab_cs2_ks2_twoexp_bias=12.95 pct cs_fit/true=0.83 ks_fit/true=0.37
+# cell cpu 0.1 s
+# typical_slab_cs0.5_ks2: phase=aborted refused before the fit: room temperature drifted beyond the allowed excursion
+RESULT typical_slab_cs0.5_ks2_prod_refused_prefit=1 admit=0
+# cell cpu 0.3 s
+# typical_slab_cs2_ks0.5: phase=done prod[ok|adopted] first[fit gave implausible signs|fit gave implausible signs]
+RESULT typical_slab_cs2_ks0.5_prod_bias=13.93 pct admit=1 hw=8.2 pct weight=0.169
+RESULT typical_slab_cs2_ks0.5_prod_predicted_hw=7.9 pct gate_terms(profile,prior,told,noise)=5.65,5.78,0.63,0.03 pct
+RESULT typical_slab_cs2_ks0.5_first_bias=nan pct admit=0 hw=nan pct
+RESULT typical_slab_cs2_ks0.5_twoexp_bias=12.62 pct cs_fit/true=0.39 ks_fit/true=1.03
+RESULT presets_with_zero_predictor_hold=3 of 3
+RESULT armed_then_refused=7 cells (heavy_old_cs0.5_ks1 heavy_old_cs1_ks0.5 heavy_old_cs0.5_ks0.5 typical_slab_cs1_ks1 typical_slab_cs1_ks0.5 typical_slab_cs0.5_ks0.5 typical_slab_cs2_ks2)
+RESULT prod_admitted_over_10pct=3 cells
+RESULT prod_worst_admitted_abs_bias=13.93 pct
+RESULT prod_admitted_bias_outside_own_interval=5 cells (|bias| > the gate's own half-width)
+RESULT prod_admitted_cells=7 range_abs_bias=1.23..13.93 pct
+RESULT loo_drop_worst_over_10pct=2 cells worst_after_drop=13.62 pct
+RESULT thread_factor=1.000
+RESULT load1=0.48
+RESULT swapins=0

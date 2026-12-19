@@ -1,0 +1,54 @@
+
+=== Stress and economics ===
+# cell cpu 0.1 s
+# light_new_cs1.25_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1.25_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs1.5_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1.5_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs1.25_ks1.25: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1.25_ks1.25_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# light_new_cs1.5_ks1.5: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-19 %, wider than the +-10 % adoption bar
+RESULT light_new_cs1.5_ks1.5_prod_refused_prefit=1 admit=0
+# cell cpu 0.3 s
+# heavy_old_cs1.25_ks1: phase=done prod[ok|heat-loss interval (+-12 %) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1.25_ks1_prod_bias=4.45 pct admit=0 hw=12.1 pct weight=0.000
+RESULT heavy_old_cs1.25_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1.25_ks1_twoexp_bias=7.71 pct cs_fit/true=0.44 ks_fit/true=0.61
+# cell cpu 0.3 s
+# heavy_old_cs1.5_ks1: phase=done prod[ok|adopted] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1.5_ks1_prod_bias=6.05 pct admit=1 hw=7.8 pct weight=0.212
+RESULT heavy_old_cs1.5_ks1_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1.5_ks1_twoexp_bias=7.71 pct cs_fit/true=0.57 ks_fit/true=0.46
+# cell cpu 0.3 s
+# heavy_old_cs1.25_ks1.25: phase=done prod[ok|heat-loss interval (+-15 %) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1.25_ks1.25_prod_bias=4.80 pct admit=0 hw=14.7 pct weight=0.000
+RESULT heavy_old_cs1.25_ks1.25_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1.25_ks1.25_twoexp_bias=7.75 pct cs_fit/true=0.62 ks_fit/true=0.62
+# cell cpu 0.3 s
+# heavy_old_cs1.5_ks1.5: phase=done prod[ok|heat-loss interval (+-11 %) is wider than the +-10 % adoption bar] first[fit gave implausible signs|fit gave implausible signs]
+RESULT heavy_old_cs1.5_ks1.5_prod_bias=7.86 pct admit=0 hw=10.6 pct weight=0.000
+RESULT heavy_old_cs1.5_ks1.5_first_bias=nan pct admit=0 hw=nan pct
+RESULT heavy_old_cs1.5_ks1.5_twoexp_bias=7.77 pct cs_fit/true=0.44 ks_fit/true=0.83
+# cell cpu 0.1 s
+# typical_slab_cs1.25_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-25 %, wider than the +-10 % adoption bar
+RESULT typical_slab_cs1.25_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# typical_slab_cs1.5_ks1: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-25 %, wider than the +-10 % adoption bar
+RESULT typical_slab_cs1.5_ks1_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# typical_slab_cs1.25_ks1.25: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-25 %, wider than the +-10 % adoption bar
+RESULT typical_slab_cs1.25_ks1.25_prod_refused_prefit=1 admit=0
+# cell cpu 0.1 s
+# typical_slab_cs1.5_ks1.5: phase=aborted refused before the fit: even a noise-free night on the declared plant places the heat-loss interval at +-25 %, wider than the +-10 % adoption bar
+RESULT typical_slab_cs1.5_ks1.5_prod_refused_prefit=1 admit=0
+RESULT prod_admitted_over_10pct=0 cells
+RESULT prod_worst_admitted_abs_bias=6.05 pct
+RESULT prod_admitted_bias_outside_own_interval=0 cells (|bias| > the gate's own half-width)
+RESULT prod_admitted_cells=1 range_abs_bias=6.05..6.05 pct
+RESULT loo_drop_worst_over_10pct=0 cells worst_after_drop=0.00 pct
+RESULT thread_factor=1.000
+RESULT load1=1.03
+RESULT swapins=0
