@@ -57289,15 +57289,18 @@ R.check(
     and _t5_lost_dark._current_state.solar_radiation == 0.0
     and _t5_lost_sky_data["solar_radiation"] == 80.0
     and _t5_lost_sky._current_state.solar_radiation == 80.0
-    and _t5_state()._build_data_dict()["solar_radiation"] == 0.0,
+    and _t5_state()._build_data_dict()["solar_radiation"] == 0.0
+    and _t5_lost._weather_series(2, _T5_NOW, 0)[3] == [0.0, 0.0],
     f"no fallback -> published {_t5_lost_data['solar_radiation']!r}, gain "
     f"{_t5_lost_data['solar_heat_gain']!r}, state "
     f"{_t5_lost._current_state.solar_radiation!r}; Open-Meteo silent -> "
     f"{_t5_lost_dark_data['solar_radiation']!r}; Open-Meteo at 80 -> "
     f"{_t5_lost_sky_data['solar_radiation']!r}; no source configured -> "
-    f"{_t5_state()._build_data_dict()['solar_radiation']!r} -- a held reading "
+    f"{_t5_state()._build_data_dict()['solar_radiation']!r}; forecastless "
+    f"solve row {_t5_lost._weather_series(2, _T5_NOW, 0)[3]!r} -- a held reading "
     "is published as a measurement and keeps the learners' sunlit gauge on "
-    "after dark (is_sunlit_interval); no source at all keeps the 0.0 default",
+    "after dark (is_sunlit_interval); no source at all keeps the 0.0 default, "
+    "and a solve with no forecast reads the state's float, never None",
 )
 
 # The two-tank model needs a throttling valve, two zones AND a wood probe;
