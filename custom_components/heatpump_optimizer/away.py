@@ -419,13 +419,12 @@ def solve_bands(
 ) -> tuple[dict[str, float], dict[str, float]]:
     """The comfort fields one solve plans with, as values (#1736).
 
-    The configured ones, set back while away (never during recovery), then
-    the floor widened by each of ``widen_by`` in turn -- economy, an open
-    window -- never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raised: a
-    floor the setback already put under it stays (#4430). A widened solve
-    carries the floor before the widening as ``unwidened_min_temp``, which
-    ``OptimizationConfig.get_temp_bounds`` reads so the night offset never
-    takes a widened floor under the absolute one. Returned as the
+    The configured ones, set back while away (never during recovery). Each
+    of ``widen_by`` -- economy, an open window -- then lowers the floor,
+    never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one already
+    under it (#4430). The floor before the widening rides along as
+    ``unwidened_min_temp``, so ``OptimizationConfig.get_temp_bounds`` holds
+    a widened night floor at the absolute one. Returned as the
     configuration's fields and the thermal parameters'; nothing is written
     into the objects they were read from, so nothing is unwound after the
     solve and a write landing while it runs survives (#1517).
