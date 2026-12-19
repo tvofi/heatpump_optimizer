@@ -45616,6 +45616,122 @@ R.check(
     repr(_ghc_writes(_gmr)),
 )
 
+# W3's release (#4407): a latched target is sent again once NOT_HELD_RETRY_S has passed since its
+# last send, so a controller that accepts writes again is written with no person acting; the
+# latch's one warning is not repeated by the retry, and a reading that holds clears it.
+def _ghc_w3_latched():
+    coord = _ghc_coord()
+    _ghc_pub(coord, 2.0)
+    for _ in range(2):
+        _ghc.state_for(coord.entry).written_at -= _ghc.HELD_GRACE_S + 1
+        _ghc_pub(coord, 2.0)
+    return coord
+
+
+_gw3 = _ghc_w3_latched()
+_gw3_held = _ghc.state_for(_gw3.entry)
+_gw3_held.written_at = _time.monotonic() - (_ghc.NOT_HELD_RETRY_S - 1)
+_ghc_pub(_gw3, 2.0)
+_gw3_early = list(_ghc_writes(_gw3))
+_gw3_held.written_at = _time.monotonic() - _ghc.NOT_HELD_RETRY_S
+_gw3_warn = _ghc_logged(lambda: _ghc_pub(_gw3, 2.0))
+_gw3_due = list(_ghc_writes(_gw3))
+_gw3_held.written_at -= _ghc.HELD_GRACE_S + 1
+_gw3_warn += _ghc_logged(lambda: _ghc_pub(_gw3, 2.0))
+_gw3_missed = (list(_ghc_writes(_gw3)), _gw3_held.misses)
+_ghc_reads(_gw3, "2")
+_ghc_pub(_gw3, 2.0)
+R.check(
+    "a latched offset target is not resent a second before NOT_HELD_RETRY_S (W3)",
+    _gw3_early == [2, 2],
+    repr(_gw3_early),
+)
+R.check(
+    "and is resent once it is due, unchanged target, no person acting, the warning not repeated (W3)",
+    _gw3_due == [2, 2, 2] and not any("does not hold" in m for m in _gw3_warn),
+    "writes=%r warn=%r" % (_gw3_due, _gw3_warn),
+)
+R.check(
+    "a retry that still misses is latched again at once, for the next NOT_HELD_RETRY_S (W3)",
+    _gw3_missed == ([2, 2, 2], 2),
+    repr(_gw3_missed),
+)
+R.check(
+    "and a reading that holds clears the latch (W1)",
+    _ghc_writes(_gw3) == [2, 2, 2] and _gw3_held.misses == 0,
+    "writes=%r misses=%r" % (_ghc_writes(_gw3), _gw3_held.misses),
+)
+# The finder's property over one day: 48 half-hourly publishes of the same target after the latch,
+# the entity accepting writes again, reach the entity and end at the target.
+_gwd = _ghc_w3_latched()
+_gwd_held = _ghc.state_for(_gwd.entry)
+for _ in range(48):
+    _gwd_held.written_at -= 1800.0
+    _ghc_pub(_gwd, 2.0)
+    if len(_ghc_writes(_gwd)) > 2:
+        _ghc_reads(_gwd, str(_ghc_writes(_gwd)[-1]))
+R.check(
+    "a day of publishes of the latched target writes it again and the entity ends at it (W3, #4407)",
+    _ghc_writes(_gwd)[2:] == [2] and _gwd_held.misses == 0,
+    "writes=%r misses=%r" % (_ghc_writes(_gwd), _gwd_held.misses),
+)
+
+
+def _ghcp_aged_to(coord, seconds):
+    """Put the record's last write exactly ``seconds`` before now."""
+    _ghcp_state(coord)["written_at"] = (_ghc_dt.utcnow() - _ghcp_td(seconds=seconds)).isoformat()
+
+
+# Kind persistent: the same release on the record's wall-clock stamp, so it survives a restart.
+_gpr = _ghcp_coord(entry_id="ghcp_w3_release")
+_gpr_real = _gpr.hass.services
+_gpr.hass.services = _GhcRaising()
+_ghc_pub(_gpr, 2.0)
+_gpr.hass.services = _gpr_real
+_ghcp_age(_gpr, _GHCP_DWELL_S)
+_ghc_pub(_gpr, 2.0)  # the miss, rewritten once: misses 1, saved
+_ghcp_age(_gpr, _GHCP_DWELL_S)
+_ghc_pub(_gpr, 2.0)  # the second miss: latched
+_gpr_latched = list(_ghc_writes(_gpr))
+_gpr2 = _ghcp_coord(hass=_gpr.hass, entry_id="ghcp_w3_release", value=None)
+_ghcp_aged_to(_gpr2, _ghc.NOT_HELD_RETRY_S - 1)
+_ghc_pub(_gpr2, 2.0)
+_gpr_early = (list(_ghc_writes(_gpr2)), _ghcp_state(_gpr2).get("misses"))
+_ghcp_aged_to(_gpr2, _ghc.NOT_HELD_RETRY_S)
+_gpr_warn = _ghc_logged(lambda: _ghc_pub(_gpr2, 2.0))
+_ghcp_reads(_gpr2, "24")
+_ghc_pub(_gpr2, 2.0)
+R.check(
+    "kind persistent: the latch and its stamp survive a restart, nothing resent before "
+    "NOT_HELD_RETRY_S (W3)",
+    _gpr_latched == [24] and _gpr_early == ([24], 1),
+    "latched=%r early=%r" % (_gpr_latched, _gpr_early),
+)
+R.check(
+    "and once due the latched 24 is resent with no person acting; a reading that holds clears it (W3)",
+    _ghc_writes(_gpr2) == [24, 24] and _ghcp_state(_gpr2).get("misses") == 0
+    and not any("does not hold" in m for m in _gpr_warn),
+    "writes=%r misses=%r warn=%r" % (_ghc_writes(_gpr2), _ghcp_state(_gpr2).get("misses"), _gpr_warn),
+)
+# A service call that raised never reached the entity: it is no miss, so two raised calls do not
+# latch W3, and the next call that reaches the entity is sent.
+_gpx = _ghcp_coord(entry_id="ghcp_w3_raised")
+_gpx_real = _gpx.hass.services
+_gpx.hass.services = _GhcRaising()
+_ghc_pub(_gpx, 2.0)
+_ghcp_age(_gpx, _GHCP_DWELL_S)
+_ghc_pub(_gpx, 2.0)
+_gpx_misses = _ghcp_state(_gpx).get("misses")
+_gpx_raised = sum(1 for _, s, _d in _gpx.hass.services.calls if s == "set_value")
+_gpx.hass.services = _gpx_real
+_ghcp_age(_gpx, _GHCP_DWELL_S)
+_ghc_pub(_gpx, 2.0)
+R.check(
+    "two raised service calls count no miss, and the next publish that reaches the entity sends 24 (W3)",
+    _gpx_raised == 2 and _gpx_misses == 0 and _ghc_writes(_gpx) == [24],
+    "raised=%r misses=%r writes=%r" % (_gpx_raised, _gpx_misses, _ghc_writes(_gpx)),
+)
+
 # P6: the user's edit moves the baseline.
 _gpe = _ghcp_coord(entry_id="ghcp_edit")
 _ghc_pub(_gpe, 2.0)
