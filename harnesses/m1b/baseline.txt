@@ -1,0 +1,123 @@
+RESULT coord_alive_inst1=1
+RESULT first_cycle_ok_inst1=1
+  chain inst1: bound HeatPumpOptimizerCoordinator.arbiter_inputs <- SupplyWiring <- dict(keys=['written', 'dropped', 'misses', 'retry', 'step', 'log']) <- ArbiterState <- dict(keys=[<weakref at 0x7f3ecb5868e0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8980>, <weakref at 0x7f3ecac730b0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3e00>, <weakref at 0x7f3ecac72e30; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3cb0>, <weakref at 0x7f3eca39cd60; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcd70>, <weakref at 0x7f3eca3d2e80; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8440>, <weakref at 0x7f3eca275580; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcec0>]) <- WeakKeyDictionary <- dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__', '__file__'])
+RESULT coord_alive_inst2=1
+RESULT first_cycle_ok_inst2=1
+  chain inst2: bound HeatPumpOptimizerCoordinator.arbiter_inputs <- SupplyWiring <- dict(keys=['written', 'dropped', 'misses', 'retry', 'step', 'log']) <- ArbiterState <- dict(keys=[<weakref at 0x7f3ecb5868e0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8980>, <weakref at 0x7f3ecac730b0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3e00>, <weakref at 0x7f3ecac72e30; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3cb0>, <weakref at 0x7f3eca39cd60; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcd70>, <weakref at 0x7f3eca3d2e80; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8440>, <weakref at 0x7f3eca275580; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcec0>]) <- WeakKeyDictionary <- dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__', '__file__'])
+RESULT coord_alive_inst3=1
+RESULT first_cycle_ok_inst3=1
+  chain inst3: bound HeatPumpOptimizerCoordinator.arbiter_inputs <- SupplyWiring <- dict(keys=['written', 'dropped', 'misses', 'retry', 'step', 'log']) <- ArbiterState <- dict(keys=[<weakref at 0x7f3ecb5868e0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8980>, <weakref at 0x7f3ecac730b0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3e00>, <weakref at 0x7f3ecac72e30; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3cb0>, <weakref at 0x7f3eca39cd60; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcd70>, <weakref at 0x7f3eca3d2e80; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8440>, <weakref at 0x7f3eca275580; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcec0>]) <- WeakKeyDictionary <- dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__', '__file__'])
+RESULT coord_alive_inst4=0
+RESULT first_cycle_ok_inst4=0
+RESULT coord_alive_inst5=1
+RESULT first_cycle_ok_inst5=1
+  chain inst5: bound HeatPumpOptimizerCoordinator.arbiter_inputs <- SupplyWiring <- dict(keys=['written', 'dropped', 'misses', 'retry', 'step', 'log']) <- ArbiterState <- dict(keys=[<weakref at 0x7f3ecb5868e0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8980>, <weakref at 0x7f3ecac730b0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3e00>, <weakref at 0x7f3ecac72e30; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3cb0>, <weakref at 0x7f3eca39cd60; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcd70>, <weakref at 0x7f3eca3d2e80; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8440>, <weakref at 0x7f3eca275580; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcec0>]) <- WeakKeyDictionary <- dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__', '__file__'])
+RESULT coord_alive_inst6=1
+RESULT first_cycle_ok_inst6=1
+  chain inst6: bound HeatPumpOptimizerCoordinator.arbiter_inputs <- SupplyWiring <- dict(keys=['written', 'dropped', 'misses', 'retry', 'step', 'log']) <- ArbiterState <- dict(keys=[<weakref at 0x7f3ecb5868e0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8980>, <weakref at 0x7f3ecac730b0; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3e00>, <weakref at 0x7f3ecac72e30; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5d3cb0>, <weakref at 0x7f3eca39cd60; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcd70>, <weakref at 0x7f3eca3d2e80; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecbfc8440>, <weakref at 0x7f3eca275580; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f3ecb5fcec0>]) <- WeakKeyDictionary <- dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__', '__file__'])
+RESULT first_cycle_ok_inst7=1
+RESULT fault_timer_fired=1
+RESULT override_restored_boost=1
+RESULT override_restored_away=1
+RESULT override_after_setup3_away=1
+RESULT override_after_setup3_boost=1
+RESULT started_after_unload_offer_tasks=0
+RESULT override_after_failed_setup_away=1
+RESULT override_resolved_away=1
+RESULT override_resolved_boost=1
+RESULT race_supply_armed_before=0
+RESULT race_switch_calls=2
+RESULT race_switch_left_off=1
+RESULT race_supply_armed_after=0
+RESULT race_cut_issued=1
+RESULT race_handback_undone_entities=1
+RESULT stop_fault_record_closed=1
+RESULT stop_listeners_live=0
+RESULT store_writes_total=99
+RESULT store_writes_after_own_unload=0
+RESULT store_writes_unattributed=4
+RESULT spawns_total=113
+RESULT spawns_after_release=0
+RESULT escaped=0
+RESULT error_logs=0
+RESULT warning_logs=22
+  warning: 1 heatpump_optimizer.coordinator No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  warning: 1 heatpump_optimizer.log_latch No weather forecast available — using current conditions. Predictive optimization will be limited.
+  warning: 2 heatpump_optimizer.coordinator No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  warning: 2 heatpump_optimizer.log_latch No weather forecast available — using current conditions. Predictive optimization will be limited.
+  warning: 2 heatpump_optimizer.log_latch Pump duty: number.space_sp is declared an indoor set-point but its minimum is 20.0 degC; set its unit to Flow temperature. Not writing it.
+  warning: 3 heatpump_optimizer.coordinator No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  warning: 3 heatpump_optimizer.log_latch No weather forecast available — using current conditions. Predictive optimization will be limited.
+  warning: 3 heatpump_optimizer.log_latch Pump duty: number.space_sp is declared an indoor set-point but its minimum is 20.0 degC; set its unit to Flow temperature. Not writing it.
+  warning: 4 heatpump_optimizer.coordinator No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  warning: 4 heatpump_optimizer.log_latch No weather forecast available — using current conditions. Predictive optimization will be limited.
+  warning: 5 heatpump_optimizer.coordinator No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  warning: 5 heatpump_optimizer.log_latch No weather forecast available — using current conditions. Predictive optimization will be limited.
+  warning: 5 heatpump_optimizer.log_latch Pump duty: number.space_sp is declared an indoor set-point but its minimum is 20.0 degC; set its unit to Flow temperature. Not writing it.
+  warning: 5 heatpump_optimizer.log_latch Input heat_pump_fault_entity (binary_sensor.hp_fault) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+  warning: 6 heatpump_optimizer.store heatpump_optimizer_test_entry_accuracy: stored instant 2026-12-20T22:15:00+00:00 is ahead of the clock; bounded to 2026-12-20 15:28:08.685723+00:00
+  warning: 6 heatpump_optimizer.store heatpump_optimizer_test_entry_energy: stored instant 2026-12-19T22:28:06.051687+00:00 is ahead of the clock; bounded to 2026-12-19 15:28:08.687305+00:00
+  warning: 6 heatpump_optimizer.store heatpump_optimizer_test_entry_slab_state: stored instant 2026-12-19T22:28:06.051687+00:00 is ahead of the clock; bounded to 2026-12-19 15:28:08.692462+00:00
+  warning: 6 heatpump_optimizer.coordinator No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  warning: 6 heatpump_optimizer.log_latch No weather forecast available — using current conditions. Predictive optimization will be limited.
+  warning: 6 heatpump_optimizer.store heatpump_optimizer_test_entry_pump_duty: stored instant 2026-12-19T22:28:06.051687+00:00 is ahead of the clock; bounded to 2026-12-19 15:28:11.225938+00:00
+  warning: 7 heatpump_optimizer.coordinator No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  warning: 7 heatpump_optimizer.log_latch No weather forecast available — using current conditions. Predictive optimization will be limited.
+SITE ? registered=2 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/__init__.py:103 registered=72 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/__init__.py:376 registered=10 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/__init__.py:384 registered=10 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/boost.py:1049 registered=1 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/coordinator.py:2003 registered=6 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/coordinator.py:2004 registered=6 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/coordinator.py:2194 registered=27 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/coordinator.py:3639 registered=6 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/coordinator.py:3668 registered=6 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/coordinator.py:3731 registered=97 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/debugger.py:1017 registered=10 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/debugger.py:1024 registered=5 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/debugger.py:1032 registered=10 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/early_cutoff.py:174 registered=5 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/early_cutoff.py:192 registered=5 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/early_cutoff.py:345 registered=2 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/fault_log.py:273 registered=1 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/fault_log.py:279 registered=1 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/fault_log.py:281 registered=2 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/fault_log.py:312 registered=6 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/fault_log.py:317 registered=12 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/fault_log.py:323 registered=1 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/fault_log.py:325 registered=6 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/frontend.py:193 registered=1 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/notifier.py:340 registered=8 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/notifier.py:352 registered=6 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/off_restore.py:433 registered=4 live_after_unload=1 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/pump_arbiter.py:2133 registered=5 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/pump_arbiter.py:2323 registered=1 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/pump_arbiter.py:2325 registered=5 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/pump_arbiter.py:2331 registered=5 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/scenario_offer.py:318 registered=3 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/scenario_offer.py:329 registered=1 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/scenario_offer.py:341 registered=2 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/scenario_offer.py:342 registered=2 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/scenario_offer.py:676 registered=12 live_after_unload=0 refs_torn_coordinator=0
+SITE custom_components/heatpump_optimizer/scenario_offer.py:716 registered=6 live_after_unload=0 refs_torn_coordinator=0
+RESULT item[custom_components/heatpump_optimizer/scenario_offer.py:676]registered=12 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/boost.py:1049]registered=1 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/coordinator.py:3731]registered=97 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/early_cutoff.py:345]registered=2 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/fault_log.py:273]registered=1 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/fault_log.py:279]registered=1 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/fault_log.py:323]registered=1 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/pump_arbiter.py:2323]registered=1 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/scenario_offer.py:318]registered=3 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/scenario_offer.py:329]registered=1 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/coordinator.py:2004]registered=6 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/fault_log.py:317]registered=12 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/scenario_offer.py:341]registered=2 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/__init__.py:376]registered=10 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/coordinator.py:2003]registered=6 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/debugger.py:1024]registered=5 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/debugger.py:1032]registered=10 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/fault_log.py:317]registered=12 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/fault_log.py:325]registered=6 live=0 refs=0
+RESULT item[custom_components/heatpump_optimizer/notifier.py:352]registered=6 live=0 refs=0

@@ -1,0 +1,70 @@
+RESULT migrate_ok=1
+RESULT setup1_ok=1
+RESULT first_cycle_gen1=1
+RESULT started_listeners_gen1=1
+RESULT gen1_solve_held=1
+RESULT reloaded=1
+RESULT new_instance_gen2=1
+RESULT started_listeners_after_reload=1
+RESULT first_cycle_gen2=1
+RESULT override_carried=1
+RESULT leaked_regs_gen1=0
+RESULT on_unload_left_gen1=0
+RESULT bus_listeners_ref_gen1=0
+RESULT tasks_ref_gen1=0
+RESULT timers_ref_gen1=0
+RESULT alive_gen1=1
+RESULT gen2_solve_held=1
+RESULT unload2_ok=1
+RESULT started_listeners_after_unload2=0
+RESULT stop_listeners_after_unload2=0
+RESULT on_unload_len_after_unload2=0
+RESULT service_calls_after_unload2=0
+RESULT refresh2_outcome=done
+RESULT leaked_regs_gen2=0
+RESULT on_unload_left_gen2=0
+RESULT bus_listeners_ref_gen2=0
+RESULT tasks_ref_gen2=0
+RESULT timers_ref_gen2=0
+RESULT alive_gen2=1
+RESULT setup3_ok=1
+RESULT first_cycle_gen3=1
+RESULT override_after_unload_setup=1
+RESULT leaked_regs_gen3=0
+RESULT on_unload_left_gen3=0
+RESULT bus_listeners_ref_gen3=0
+RESULT tasks_ref_gen3=0
+RESULT timers_ref_gen3=0
+RESULT alive_gen3=1
+RESULT alive_at_end_gen1=1
+RESULT alive_at_end_gen2=1
+RESULT alive_at_end_gen3=1
+RESULT handover_left=0
+RESULT legionella_track_cycle_calls=4
+RESULT legionella_track_cycle_after_release=0
+RESULT futures_pending=0
+RESULT escaped=0
+RESULT site_regs[away.py:263]=6
+RESULT site_regs[coordinator.py:631]=3
+RESULT site_regs[coordinator.py:8479]=3
+RESULT site_regs[coordinator.py:8516]=3
+RESULT site_regs[early_cutoff.py:192]=3
+RESULT site_regs[fault_log.py:312]=3
+RESULT site_regs[pump_arbiter.py:2331]=3
+RESULT site_regs[running_signal.py:111]=3
+RESULT site_regs[debugger.py:1032]=3
+RESULT site_regs[pump_arbiter.py:2133]=3
+RESULT site_regs[pump_arbiter.py:2325]=3
+  gen1 ALIVE via heatpump_optimizer.arbiter_record.['STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f7485fef0b0; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  gen1 ALIVE via heatpump_optimizer.pump_arbiter.['_STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f7485fef0b0; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  gen2 ALIVE via heatpump_optimizer.off_restore.['_RECORDS'] -> WeakKeyDictionary -> dict[<weakref at 0x7f748601a200; to 'harness.FakeEntry' at 0x7f74] -> _Held -> tuple
+  gen2 ALIVE via heatpump_optimizer.arbiter_record.['STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f7485efb560; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  gen2 ALIVE via heatpump_optimizer.pump_arbiter.['_STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f7485efb560; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  gen3 ALIVE via heatpump_optimizer.arbiter_record.['STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f74845c40e0; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  gen3 ALIVE via heatpump_optimizer.pump_arbiter.['_STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f74845c40e0; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  WARNLOG x3 WARNING heatpump_optimizer.coordinator: %s. Plans continue on the last forecast, marked stale.
+  WARNLOG x3 WARNING heatpump_optimizer.log_latch: %s
+RESULT solves_started=5 solves_finished=5
+RESULT thread_factor=1.00 (structural: deliberate executor threads; counts only)
+RESULT load1=1.79
+RESULT swapins=0

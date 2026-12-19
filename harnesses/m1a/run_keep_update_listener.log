@@ -1,0 +1,91 @@
+=== phase checks ===
+[P1] setup_ok: True
+[P1] first_cycle_completed: True
+[P1] trailing_request_landed: True
+[P2] solve_in_flight_at_reload: 1
+[P2] reloaded: True
+[P2] live_refs_to_old_coordinator: []
+[P2] new_first_cycle_completed: True
+[P3] solve_in_flight_at_unload: 1
+[P3] unload_ok: True
+[P3] refs_in_grace: []
+[P3] live_refs_to_old_coordinator: []
+[P4] setup_ok: True
+[P4] first_cycle_completed: True
+[P4] coordinator_P1_collected: False
+[P4] coordinator_P1_referrers: ["module heatpump_optimizer.arbiter_record: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator", "module heatpump_optimizer.pump_arbiter: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator"]
+[P4] coordinator_P2_collected: False
+[P4] coordinator_P2_referrers: ["module heatpump_optimizer.arbiter_record: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator", "module heatpump_optimizer.pump_arbiter: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator"]
+[P5] fallback_solve_in_flight_at_unload: 1
+[P5] unload_ok: True
+[P5] refs_while_fallback_thread_runs: []
+[P5] live_refs_to_old_coordinator: []
+[P6] setup_ok: True
+[P6] first_cycle_completed: True
+[P6] override_set: True
+[P6] worker_stop_executor_ran: True
+[P6] live_at_stop: []
+[P7] setup_ok: True
+[P7] first_cycle_completed: True
+[P7] override_restored: True
+[P7] override_resolved: True
+[P7] override_store_after_resolve: {'active': False, 'return_time': None, 'migrated_helpers': True}
+[P7] unload_ok: True
+[P7] live_refs_to_old_coordinator: []
+[P7] coordinator_P7_in_grace_collected: False
+[P7] coordinator_P7_referrers: ["module heatpump_optimizer.arbiter_record: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator", "module heatpump_optimizer.off_restore: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8f9850; to 'realloop.build_classes.<locals>.RealEntry' at 0x7f965e62f0e0>, <weakref at 0x7f965c5e7ce0; to 'realloop.build_classes -> heatpump_optimizer.off_restore._Held -> tuple(len=3) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator", "module heatpump_optimizer.pump_arbiter: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator"]
+[P7] coordinator_P4_collected: False
+[P7] coordinator_P4_referrers: ["module heatpump_optimizer.arbiter_record: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator", "module heatpump_optimizer.pump_arbiter: dict(keys=['__name__', '__doc__', '__package__', '__loader__', '__spec__']) -> weakref.WeakKeyDictionary -> dict(keys=[<weakref at 0x7f965d8d5800; to 'heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator' at 0x7f965e62f380>, <weakref at 0x7f965c711cb0; to 'heat -> heatpump_optimizer.arbiter_record.ArbiterState -> dict(keys=['written', 'dropped', 'misses', 'retry', 'step']) -> heatpump_optimizer.pump_arbiter.SupplyWiring -> method(HeatPumpOptimizerCoordinator.arbiter_inputs) -> heatpump_optimizer.coordinator.HeatPumpOptimizerCoordinator"]
+=== ERROR logs ===
+=== WARNING logs (distinct) ===
+heatpump_optimizer.coordinator: No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+heatpump_optimizer.coordinator: Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot start: m1a: no worker); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511
+heatpump_optimizer.log_latch: No weather forecast available — using current conditions. Predictive optimization will be limited.
+=== records carrying a traceback, any level (distinct) ===
+DEBUG heatpump_optimizer: Could not resolve integration version | AttributeError: 'NoneType' object has no attribute 'version'
+=== loop exception handler ===
+=== task exceptions ===
+=== per item ===
+ITEM	add_update_listener custom_components/heatpump_optimizer/__init__.py:376 async_setup_entry	reached=5	live_refs_after_teardown=0	live_after_unload=4	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:2001 async_register_worker_shutdown._stop	reached=1	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:2194 _await_process	reached=40	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:2223 _await_off_loop	reached=1	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:2405 _await_optimize	reached=1	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/debugger.py:906 DebugCollector._read	reached=3	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/debugger.py:969 DebugCollector.async_bundle	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/debugger.py:993 DebugCollector._async_history	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/frontend.py:193 async_register_frontend	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_add_executor_job custom_components/heatpump_optimizer/scenario_offer.py:645 async_backfill_entry	reached=1	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_call_later custom_components/heatpump_optimizer/fault_log.py:281 _request_save	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_call_later custom_components/heatpump_optimizer/off_restore.py:433 async_unload	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_call_later custom_components/heatpump_optimizer/running_signal.py:193 _arm_timer	reached=6	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_create_background_task custom_components/heatpump_optimizer/__init__.py:384 async_setup_entry	reached=5	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_create_background_task custom_components/heatpump_optimizer/away.py:261 _watch._changed	reached=1	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_create_background_task custom_components/heatpump_optimizer/coordinator.py:3700 HeatPumpOptimizerCoordinator.__init__	reached=1	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_create_background_task custom_components/heatpump_optimizer/coordinator.py:6044 HeatPumpOptimizerCoordinator._async_update_data	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_create_background_task custom_components/heatpump_optimizer/debugger.py:1017 async_setup_debugger	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_create_background_task custom_components/heatpump_optimizer/entity.py:419 off_the_action	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+ITEM	async_create_background_task custom_components/heatpump_optimizer/notifier.py:340 async_setup_notifier	reached=2	live_refs_after_teardown=0	live_after_unload=0	registered_after_unload=0
+=== live refs at sites outside the item list ===
+=== generation leftovers outside the item list ===
+RESULT gens_unloaded=4
+RESULT item_live_after_unload=4
+RESULT item_registered_after_unload=0
+RESULT other_live_after_unload=0
+RESULT other_registered_after_unload=0
+RESULT by_contract_live_after_unload=1
+RESULT items_reached=20 of 20
+RESULT item_live_refs_after_teardown=0
+RESULT other_live_refs_after_teardown=0
+RESULT coordinators_not_collected=3 of 3
+RESULT first_cycles_completed=5 of 5
+RESULT error_logs=0
+RESULT loop_exceptions=0
+RESULT traceback_logs_any_level=5
+RESULT task_exceptions=0
+RESULT crashed=0
+RESULT perturbation=keep_update_listener
+RESULT load1=1.34
+RESULT wall_s=18.4 (provisional)
+RESULT thread_factor=n/a (no timing RESULT is a finding metric)
+RESULT swapins=n/a

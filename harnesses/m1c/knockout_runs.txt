@@ -1,0 +1,15 @@
+away.py:263 RESULT leaked_regs_gen1=2 RESULT leaked_regs_gen2=2 RESULT leaked_regs_gen3=2 
+coordinator.py:631 RESULT leaked_regs_gen1=1 RESULT leaked_regs_gen2=1 RESULT leaked_regs_gen3=1 
+coordinator.py:8479 RESULT leaked_regs_gen1=1 RESULT leaked_regs_gen2=1 RESULT leaked_regs_gen3=1 
+coordinator.py:8516 RESULT leaked_regs_gen1=1 RESULT leaked_regs_gen2=1 RESULT leaked_regs_gen3=1 
+early_cutoff.py:192 RESULT leaked_regs_gen1=0 RESULT leaked_regs_gen2=0 RESULT leaked_regs_gen3=0 
+fault_log.py:312 RESULT leaked_regs_gen1=0 RESULT leaked_regs_gen2=0 RESULT leaked_regs_gen3=0 
+pump_arbiter.py:2331 RESULT leaked_regs_gen1=1 RESULT leaked_regs_gen2=1 RESULT leaked_regs_gen3=1 
+running_signal.py:111 RESULT leaked_regs_gen1=0 RESULT leaked_regs_gen2=0 RESULT leaked_regs_gen3=0 
+debugger.py:1032 RESULT leaked_regs_gen1=1 RESULT leaked_regs_gen2=1 RESULT leaked_regs_gen3=1 
+pump_arbiter.py:2133 RESULT leaked_regs_gen1=1 RESULT leaked_regs_gen2=1 RESULT leaked_regs_gen3=1 
+pump_arbiter.py:2325 RESULT leaked_regs_gen1=1 RESULT leaked_regs_gen2=1 RESULT leaked_regs_gen3=1 
+[] RESULT live_regs_unloaded_gen2=1 RESULT live_regs_unloaded_gen3=0 
+[early_cutoff.py:192] RESULT live_regs_unloaded_gen2=3 RESULT live_regs_unloaded_gen3=3 
+[fault_log.py:312] RESULT live_regs_unloaded_gen2=3 RESULT live_regs_unloaded_gen3=3 
+[running_signal.py:111] RESULT live_regs_unloaded_gen2=3 RESULT live_regs_unloaded_gen3=3 

@@ -1,0 +1,49 @@
+== --config full
+RESULT config=full perturb=None
+RESULT reloads=5
+RESULT cycles_completed=6
+RESULT note_supply_calls=6
+RESULT alive_after_reloads=5
+RESULT retained_kib_reload1_to_N=2013 (provisional, tracemalloc)
+  retention: heatpump_optimizer.pump_arbiter.['_STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f5820ab1e40; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  retention: heatpump_optimizer.arbiter_record.['STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f5820ab1e40; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+RESULT pump_arbiter_states_for_dead_coordinators=5
+RESULT load1=1.34
+== --config full --perturb clear_wiring
+RESULT config=full perturb=clear_wiring
+RESULT reloads=5
+RESULT cycles_completed=6
+RESULT note_supply_calls=6
+RESULT alive_after_reloads=0
+RESULT retained_kib_reload1_to_N=42 (provisional, tracemalloc)
+RESULT pump_arbiter_states_for_dead_coordinators=0
+RESULT load1=1.59
+== --config minimal
+RESULT config=minimal perturb=None
+RESULT reloads=5
+RESULT cycles_completed=6
+RESULT note_supply_calls=6
+RESULT alive_after_reloads=5
+RESULT retained_kib_reload1_to_N=1769 (provisional, tracemalloc)
+  retention: heatpump_optimizer.pump_arbiter.['_STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f05b59f3a10; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+  retention: heatpump_optimizer.arbiter_record.['STATES'] -> WeakKeyDictionary -> dict[<weakref at 0x7f05b59f3a10; to 'heatpump_optimizer.coordinat] -> ArbiterState -> dict['wiring'] -> SupplyWiring -> method HeatPumpOptimizerCoordinator.arbiter_inputs
+RESULT pump_arbiter_states_for_dead_coordinators=5
+RESULT load1=1.74
+== --config minimal --perturb clear_wiring
+RESULT config=minimal perturb=clear_wiring
+RESULT reloads=5
+RESULT cycles_completed=6
+RESULT note_supply_calls=6
+RESULT alive_after_reloads=0
+RESULT retained_kib_reload1_to_N=32 (provisional, tracemalloc)
+RESULT pump_arbiter_states_for_dead_coordinators=0
+RESULT load1=1.70
+== --config minimal_off
+RESULT config=minimal_off perturb=None
+RESULT reloads=5
+RESULT cycles_completed=6
+RESULT note_supply_calls=0
+RESULT alive_after_reloads=0
+RESULT retained_kib_reload1_to_N=30 (provisional, tracemalloc)
+RESULT pump_arbiter_states_for_dead_coordinators=0
+RESULT load1=1.44
