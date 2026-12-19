@@ -65882,6 +65882,52 @@ R.check(
     len(_pa_cold_edge.writes()) == 3,
     f"{_pa_cold_edge.writes()}",
 )
+
+# The lease counts the duty a pass serves (#4436): a both step whose hot-water
+# share takes the whole step (a heating remainder under 5 minutes goes to hot
+# water) is served as hot water only, so it runs on the same lease as a "d"
+# step: Heating + DHW at minute 91 (31 below the cold rail) with the room under
+# the plan, nothing with it at the plan.
+def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5):
+    coord = _PaCoord(_PA_TUYA, duties="b" * 16)
+    coord._optimization_result.power_schedule = [space_kw] * 16  # 3.0 / 3.5 of 15 min: 2.1 min of heating
+    coord._optimization_result.dhw_power_schedule = [3.0] * 16
+    coord._current_state.room_temperature = room
+    coord._current_state.outdoor_temperature = outdoor
+    if off:
+        coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
+    modes = []
+    for m in range(until + 1):
+        coord.hass.states.set("switch.hp", FakeState("off" if m in off else "on"))
+        _pa_run(coord, m)
+        for _d, _sv, data in coord.hass.services.calls:
+            coord.device(data["entity_id"], str(data.get("option", data.get("value"))))
+            if "option" in data:
+                modes.append((m, data["option"]))
+        coord.hass.services.calls.clear()
+    return modes
+
+
+_pa_both_mild, _pa_both_cold = _pa_both_dhw(20.0), _pa_both_dhw(20.0, outdoor=-15.0, until=31)
+_pa_both_warm = _pa_both_dhw(21.0)
+R.check(
+    "a both step served as hot water only runs on the hot-water lease: Heating + DHW past 90 minutes, "
+    "past 30 below the cold rail, none with the room at the plan",
+    _pa_both_mild == [(0, "DHW (Hot Water)"), (91, "Heating + DHW")]
+    and _pa_both_cold == [(0, "DHW (Hot Water)"), (31, "Heating + DHW")]
+    and _pa_both_warm == [(0, "DHW (Hot Water)")],
+    f"{_pa_both_mild} / {_pa_both_cold} / {_pa_both_warm}",
+)
+# A pump switched off serves no hot water, so the stretch after it gets its own
+# lease: hot-water-only steps, off from minute 30 to 99 (the select still
+# reading hot water), the lease ends at 191, not at the first pass on.
+_pa_both_off = _pa_both_dhw(20.0, until=191, off=range(30, 100), space_kw=0.0)
+R.check(
+    "a switched-off pump ends the hot-water-only stretch: the next one gets its own 90 minutes",
+    _pa_both_off == [(0, "DHW (Hot Water)"), (191, "Heating + DHW")],
+    f"{_pa_both_off}",
+)
+
 _pa_stale = _PaCoord(_PA_TUYA)
 _pa_stale.stale = True
 _pa_run(_pa_stale, 1)
