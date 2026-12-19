@@ -65888,7 +65888,7 @@ R.check(
 # water) is served as hot water only, so it runs on the same lease as a "d"
 # step: Heating + DHW at minute 91 (31 below the cold rail) with the room under
 # the plan, nothing with it at the plan.
-def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5):
+def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5, optimizer_off=(), ledger=None):
     coord = _PaCoord(_PA_TUYA, duties="b" * 16)
     coord._optimization_result.power_schedule = [space_kw] * 16  # 3.0 / 3.5 of 15 min: 2.1 min of heating
     coord._optimization_result.dhw_power_schedule = [3.0] * 16
@@ -65899,7 +65899,10 @@ def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5):
     modes = []
     for m in range(until + 1):
         coord.hass.states.set("switch.hp", FakeState("off" if m in off else "on"))
+        coord._mode = _PA_OFF if m in optimizer_off else _PA_AUTO
         _pa_run(coord, m)
+        if ledger is not None:
+            ledger.append(_pa.state_for(coord).last_duty)
         for _d, _sv, data in coord.hass.services.calls:
             coord.device(data["entity_id"], str(data.get("option", data.get("value"))))
             if "option" in data:
@@ -65926,6 +65929,20 @@ R.check(
     "a switched-off pump ends the hot-water-only stretch: the next one gets its own 90 minutes",
     _pa_both_off == [(0, "DHW (Hot Water)"), (191, "Heating + DHW")],
     f"{_pa_both_off}",
+)
+# So does a pass that does not hold the pump (the optimizer off at minute 30;
+# minute 31 writes hot water again and its lease ends at 122, not at 91),
+# and the ledger plans a hot-water-only step past its lease as the baseline
+# (None) the pass writes, hot water before it.
+_pa_both_ledger = []
+_pa_both_idle = _pa_both_dhw(20.0, until=122, optimizer_off=(30,), space_kw=0.0)
+_pa_dhw_mild = _pa_both_dhw(20.0, space_kw=0.0, ledger=_pa_both_ledger)
+R.check(
+    "the optimizer off ends the hot-water-only stretch; the ledger plans a lapsed hot-water step as the baseline",
+    _pa_both_idle == [(0, "DHW (Hot Water)"), (31, "DHW (Hot Water)"), (122, "Heating + DHW")]
+    and _pa_dhw_mild == [(0, "DHW (Hot Water)"), (91, "Heating + DHW")]
+    and _pa_both_ledger[89] == "dhw" and _pa_both_ledger[91] is None,
+    f"{_pa_both_idle} / {_pa_dhw_mild} / {_pa_both_ledger[89:]}",
 )
 
 _pa_stale = _PaCoord(_PA_TUYA)
