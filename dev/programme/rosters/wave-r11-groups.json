@@ -20452,9 +20452,10 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "pr": 4356
+    "pr": 4356,
+    "commit": "c0f00174236a3c20e1a4624044e77d583a64cb22"
    }
   },
   {
