@@ -8523,9 +8523,8 @@ R.check(
 )
 
 # R11-OWNER-ROLE-SLOT-PICKERS-P2 (carry c46a65ad): the scenario price input is
-# unpublished as a price input, so it is offered on the scenario-savings page of
-# both flows and on no other page, and assigning it moves nothing the plant
-# layout draws, over every setup the topology describes.
+# unpublished as a price input. Both flows offer it on the scenario-savings page
+# alone. Assigning it moves nothing the plant layout draws, in any setup.
 _flow_steps = json.loads((ROOT / "strings.json").read_text())
 
 
