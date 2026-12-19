@@ -1,0 +1,4 @@
+2026-12-19T10:50:40.3184519Z ##[group]Run echo "coverage-ratchet stand-down: $STAND_DOWN (prelude: '')"
+2026-12-19T10:50:40.3186673Z [36;1mecho "coverage-ratchet stand-down: $STAND_DOWN (prelude: '')"[0m
+2026-12-19T10:50:40.3354619Z coverage-ratchet stand-down: false (prelude: '')
+2026-12-19T10:50:48.9846352Z ##[error]Unable to download artifact(s): Artifact not found for name: coverage-json
