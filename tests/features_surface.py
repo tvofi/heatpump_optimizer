@@ -4403,6 +4403,13 @@ _d12_rows = {
                                             "lower_floor_thermal_mass")},
                             "lower_floor_emitter": "radiators"},
     "DHW coil in wood tank": {**_d12_full, "dhw_wood_coil_enabled": True},
+    # R11-ROOM-SOURCE-ROLE-SLOTS: a room source adds the slots its kind reads
+    # (stored: surface and flag; instant: power and flag); the two rows swap the
+    # kinds between A and B, so all six role labels reach every language.
+    "room sources A stored, B instant": {**_d12_full, "room_source_a_kind": "masonry",
+                                         "room_source_b_kind": "air-to-air"},
+    "room sources A instant, B stored": {**_d12_full, "room_source_a_kind": "electric-panel",
+                                         "room_source_b_kind": "stove"},
 }
 # The emitter rows that must relabel nothing, each against the row whose
 # English text it must equal (null control).

@@ -409,6 +409,18 @@ _DE: dict[str, str] = {
         "Ventil-Sollwert",
     "Hot water temperature":
         "Warmwassertemperatur",
+    "Room heat source A surface temperature":
+        "Raumheizquelle A Oberflächentemperatur",
+    "Room heat source A power":
+        "Raumheizquelle A Leistung",
+    "Room heat source A firing or on/off":
+        "Raumheizquelle A Befeuerung oder Ein/Aus",
+    "Room heat source B surface temperature":
+        "Raumheizquelle B Oberflächentemperatur",
+    "Room heat source B power":
+        "Raumheizquelle B Leistung",
+    "Room heat source B firing or on/off":
+        "Raumheizquelle B Befeuerung oder Ein/Aus",
     "Stove or flue sensor":
         "Kaminofen- oder Abgassensor",
     "Wood tank top":
@@ -528,6 +540,12 @@ _FI: dict[str, str] = {
     "Buffer tank temperature": "Puskurivaraajan lämpötila",
     "Valve target": "Venttiilin asetusarvo",
     "Hot water temperature": "Käyttöveden lämpötila",
+    "Room heat source A surface temperature": "Huonelämmönlähde A pintalämpötila",
+    "Room heat source A power": "Huonelämmönlähde A teho",
+    "Room heat source A firing or on/off": "Huonelämmönlähde A poltto tai päällä/pois",
+    "Room heat source B surface temperature": "Huonelämmönlähde B pintalämpötila",
+    "Room heat source B power": "Huonelämmönlähde B teho",
+    "Room heat source B firing or on/off": "Huonelämmönlähde B poltto tai päällä/pois",
     "Stove or flue sensor": "Takan tai savukaasun anturi",
     "Wood tank top": "Puukattilan varaajan yläosa",
     "Wood tank bottom": "Puukattilan varaajan alaosa",
@@ -616,6 +634,12 @@ _NB: dict[str, str] = {
     "Buffer tank temperature": "Temperatur buffertank",
     "Valve target": "Ventilens settpunkt",
     "Hot water temperature": "Varmtvannstemperatur",
+    "Room heat source A surface temperature": "Romvarmekilde A overflatetemperatur",
+    "Room heat source A power": "Romvarmekilde A effekt",
+    "Room heat source A firing or on/off": "Romvarmekilde A fyring eller på/av",
+    "Room heat source B surface temperature": "Romvarmekilde B overflatetemperatur",
+    "Room heat source B power": "Romvarmekilde B effekt",
+    "Room heat source B firing or on/off": "Romvarmekilde B fyring eller på/av",
     "Stove or flue sensor": "Ovns- eller røykgassføler",
     "Wood tank top": "Toppen av vedkjeltanken",
     "Wood tank bottom": "Bunnen av vedkjeltanken",
@@ -705,6 +729,12 @@ _DA: dict[str, str] = {
     "Buffer tank temperature": "Buffertankens temperatur",
     "Valve target": "Ventilens setpunkt",
     "Hot water temperature": "Varmtvandstemperatur",
+    "Room heat source A surface temperature": "Rumvarmekilde A overfladetemperatur",
+    "Room heat source A power": "Rumvarmekilde A effekt",
+    "Room heat source A firing or on/off": "Rumvarmekilde A fyring eller tænd/sluk",
+    "Room heat source B surface temperature": "Rumvarmekilde B overfladetemperatur",
+    "Room heat source B power": "Rumvarmekilde B effekt",
+    "Room heat source B firing or on/off": "Rumvarmekilde B fyring eller tænd/sluk",
     "Stove or flue sensor": "Ovn- eller røggasføler",
     "Wood tank top": "Brændekedeltankens top",
     "Wood tank bottom": "Brændekedeltankens bund",
