@@ -1,0 +1,67 @@
+universe=1110 examined=714 not_reached=396 {'attribute state not published': 114, 'outside seat files (datetime.py)': 6, 'state value not published in any cell/cycle': 276}
+climate.heat_pump_optimizer attr=preset_mode:state=economy	attribute state not published
+datetime.away_return name	outside seat files (datetime.py)
+sensor.duty_step state=baseline	state value not published in any cell/cycle
+sensor.duty_step state=delivered	state value not published in any cell/cycle
+sensor.duty_step state=device-fault	state value not published in any cell/cycle
+sensor.duty_step state=dhw-instead	state value not published in any cell/cycle
+sensor.duty_step state=frost-hold	state value not published in any cell/cycle
+sensor.duty_step state=idle-instead	state value not published in any cell/cycle
+sensor.duty_step state=incomplete	state value not published in any cell/cycle
+sensor.duty_step state=no-rise	state value not published in any cell/cycle
+sensor.duty_step state=not-startable	state value not published in any cell/cycle
+sensor.duty_step state=space-instead	state value not published in any cell/cycle
+sensor.duty_step state=unknown	state value not published in any cell/cycle
+sensor.heat_pump_action state=comfort	state value not published in any cell/cycle
+sensor.heat_pump_action state=idle	state value not published in any cell/cycle
+sensor.heat_pump_action state=pre_heat	state value not published in any cell/cycle
+sensor.heat_pump_action state=system_identification	state value not published in any cell/cycle
+sensor.hybrid_source attr=freeze_reason:state=delivering	attribute state not published
+sensor.hybrid_source attr=freeze_reason:state=manual	attribute state not published
+sensor.hybrid_source attr=freeze_reason:state=stale	attribute state not published
+sensor.hybrid_source attr=freeze_reason:state=unknown	attribute state not published
+sensor.hybrid_source attr=refusal:state=hybrid_direct_slab	attribute state not published
+sensor.hybrid_source attr=refusal:state=hybrid_slab_shunt	attribute state not published
+sensor.hybrid_source attr=refusal:state=hybrid_two_tank	attribute state not published
+sensor.hybrid_source attr=refusal:state=hybrid_with_wood	attribute state not published
+sensor.hybrid_source state=active	state value not published in any cell/cycle
+sensor.hybrid_source state=cooling	state value not published in any cell/cycle
+sensor.hybrid_source state=disabled	state value not published in any cell/cycle
+sensor.hybrid_source state=manual	state value not published in any cell/cycle
+sensor.hybrid_source state=no_cost	state value not published in any cell/cycle
+sensor.hybrid_source state=off	state value not published in any cell/cycle
+sensor.hybrid_source state=stale	state value not published in any cell/cycle
+sensor.hybrid_source state=unknown	state value not published in any cell/cycle
+sensor.learning_model_status attr=pump_max_power_reason:state=lapsed	attribute state not published
+sensor.learning_model_status attr=pump_max_power_reason:state=measured_below_configured	attribute state not published
+sensor.learning_model_status attr=pump_max_power_reason:state=not_below_configured	attribute state not published
+sensor.learning_model_status attr=pump_max_power_reason:state=plan_writes_power	attribute state not published
+sensor.learning_model_status attr=pump_max_power_source:state=ceiling_probe	attribute state not published
+sensor.learning_model_status attr=pump_min_power_reason:state=cycled	attribute state not published
+sensor.learning_model_status attr=pump_min_power_reason:state=measured	attribute state not published
+sensor.learning_model_status attr=pump_min_power_reason:state=plan_writes_power	attribute state not published
+sensor.learning_model_status attr=pump_min_power_reason:state=unexceeded	attribute state not published
+sensor.learning_model_status attr=pump_min_power_source:state=metered	attribute state not published
+sensor.learning_model_status state=attention	state value not published in any cell/cycle
+sensor.learning_model_status state=learned	state value not published in any cell/cycle
+sensor.optimization_mode state=boost	state value not published in any cell/cycle
+sensor.optimization_mode state=comfort	state value not published in any cell/cycle
+sensor.optimization_mode state=economy	state value not published in any cell/cycle
+sensor.optimization_mode state=off	state value not published in any cell/cycle
+sensor.optimization_mode state=unknown	state value not published in any cell/cycle
+sensor.plan_narrative state=comfort_floor	state value not published in any cell/cycle
+sensor.plan_narrative state=dhw_preheat	state value not published in any cell/cycle
+sensor.plan_narrative state=dhw_ready	state value not published in any cell/cycle
+sensor.plan_narrative state=idle	state value not published in any cell/cycle
+sensor.plan_narrative state=idle_coasting	state value not published in any cell/cycle
+sensor.plan_narrative state=idle_dearer	state value not published in any cell/cycle
+sensor.plan_narrative state=idle_fuse	state value not published in any cell/cycle
+sensor.plan_narrative state=idle_other_channel	state value not published in any cell/cycle
+sensor.plan_narrative state=idle_solar	state value not published in any cell/cycle
+sensor.plan_narrative state=legionella	state value not published in any cell/cycle
+sensor.plan_narrative state=manual_plan	state value not published in any cell/cycle
+sensor.plan_narrative state=preheat_weather	state value not published in any cell/cycle
+sensor.plan_narrative state=pump_mode	state value not published in any cell/cycle
+sensor.plan_narrative state=room_floor	state value not published in any cell/cycle
+sensor.plan_narrative state=solar_surplus	state value not published in any cell/cycle
+sensor.plan_narrative state=untagged	state value not published in any cell/cycle
