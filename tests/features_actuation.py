@@ -3380,4 +3380,57 @@ R.check(
     str(_rsp_got),
 )
 
+
+R.section("D1-k1-1: an off write armed before an unload lands before that key's restore")
+# The early cut-off's switch-off (``early_cutoff`` spawns ``pump_arbiter.switch_supply``)
+# arms the supply restore and suspends in that arm's store save, as a real Store save
+# awaits its write; the unload's restore runs inside that window. The switch is
+# read where the service handlers leave it: on, the restore's write the last to land.
+from heatpump_optimizer import off_restore as _ik_or  # noqa: E402
+
+
+async def _ik_race(save_s, null=False):
+    """Switch state and SUPPLY armed after an off write raced a final unload's restore."""
+    hass = FakeHass({"switch.hp": FakeState("on")})
+    entry = FakeEntry(data={"heat_pump_switch_entity": "switch.hp"}, entry_id=f"ik_{save_s}_{null}")
+    cfg = entry.data
+
+    def _svc(state):
+        async def _h(call):
+            await _asyncio.sleep(0.005)  # a switch answers after its own latency
+            hass.states.set(call.data["entity_id"], FakeState(state))
+        return _h
+    hass.services.async_register("switch", "turn_on", _svc("on"))
+    hass.services.async_register("switch", "turn_off", _svc("off"))
+    await _ik_or.async_armed_entry(hass, entry, _ca_pa.SUPPLY)  # the record loaded, nothing armed
+    store = _ik_or._RECORDS[entry].store
+    saved = store.async_save
+
+    async def _slow_save(data):
+        await _asyncio.sleep(save_s)
+        return await saved(data)
+    if save_s is not None:  # None: the stub's save, which suspends on nothing
+        store.async_save = _slow_save
+    cut = None
+    if not null:
+        cut = _asyncio.ensure_future(_ca_pa.switch_supply(hass, entry, cfg, "switch.hp", False, "early_cutoff"))
+        for _ in range(50):  # until the cut's arm is armed and suspended in its save
+            if _ca_pa.SUPPLY in _ik_or.diagnostics(entry)["armed"]:
+                break
+            await _asyncio.sleep(0)
+    await _ik_or.async_unload(hass, entry, cfg, final=True)
+    if cut is not None:
+        await cut
+    return hass.states.get("switch.hp").state, _ca_pa.SUPPLY in _ik_or.diagnostics(entry)["armed"], \
+        [s for d, s, _ in hass.services.calls if d == "switch"]
+
+
+_ik_got = {k: _asyncio.run(_ik_race(*k)) for k in ((0.01, False), (None, False), (0.01, True))}
+R.check("an off write raced by the unload's restore: the switch is handed back on, nothing left armed",
+        _ik_got[(0.01, False)][:2] == ("on", False) and _ik_got[(0.01, False)][2] == ["turn_off", "turn_on"],
+        str(_ik_got[(0.01, False)]))
+R.check("controls: a save that suspends on nothing, and no cut, both leave the switch on and nothing armed",
+        _ik_got[(None, False)][:2] == ("on", False) and _ik_got[(0.01, True)] == ("on", False, []),
+        str(_ik_got))
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
