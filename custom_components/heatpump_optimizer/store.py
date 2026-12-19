@@ -85,6 +85,13 @@ else:
 #: no store of the key may save over it (#1869).
 _NEWER_ON_DISK: set[str] = set()
 
+#: Store keys whose last load raised: an unreadable file, which Home Assistant
+#: re-raises as ``HomeAssistantError`` (only corrupt JSON is moved aside and
+#: reads as none). The loader starts from its defaults in memory, and a save of
+#: those would replace the intact document, so none lands until a read does
+#: (#4496). Keyed, as ``_NEWER_ON_DISK`` is.
+_UNREAD: set[str] = set()
+
 
 #: No writer stores a number this large (an epoch in ms is 1.8e12), so one that
 #: is -- ``2**64``, ``1e300``, a key of that size -- is a corrupt leaf, and is
@@ -1021,6 +1028,7 @@ class QuarantiningStore(Store[_StorePayload]):
         task = asyncio.current_task()
         self._readers = self._readers | {task}
         _NEWER_ON_DISK.discard(self._store_key)
+        _UNREAD.discard(self._store_key)
         try:
             try:
                 data = _sanitize(await super().async_load())
@@ -1028,6 +1036,15 @@ class QuarantiningStore(Store[_StorePayload]):
                 _NEWER_ON_DISK.add(self._store_key)
                 self._surface_version(
                     "store_version_newer", "it was saved by a newer release than this one"
+                )
+                raise
+            except NotImplementedError:  # read, at a version no migration reads: a reset, saved
+                raise
+            except Exception as err:
+                _UNREAD.add(self._store_key)
+                _LOGGER.warning(
+                    "%s: could not be read (%s); its loader starts afresh and the stored "
+                    "document is not saved over until a read lands", self._store_key, err,
                 )
                 raise
             where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
@@ -1093,13 +1110,17 @@ class QuarantiningStore(Store[_StorePayload]):
         (#1869). A reading task does not wait: Home Assistant saves a
         migration's result from inside the load, and waiting there would wait
         on itself (#1740) -- or on a second load, which Home Assistant parks
-        on the first (#1869).
+        on the first (#1869). Nor a document the last load could not read at
+        all: the loader's defaults are not the state on disk (#4496).
         """
         self._digest = None
         if asyncio.current_task() not in self._readers:
             await self.async_wait_for_read()
         if self._store_key in _NEWER_ON_DISK:  # kept for the release that wrote it
             _LOGGER.debug("%s: a newer release's document is kept; not saved", self._store_key)
+            return
+        if self._store_key in _UNREAD:  # kept until a read lands
+            _LOGGER.debug("%s: the last read failed; the stored document is kept", self._store_key)
             return
         await super().async_save(data)
 

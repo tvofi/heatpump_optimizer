@@ -3115,6 +3115,120 @@ def _version_names() -> list[tuple[str, str | None]]:
     return out
 
 
+def _unread_arm(by_name) -> None:
+    """A store whose read raised is not saved over in that process (#4496).
+
+    Home Assistant re-raises an unreadable file's ``OSError`` as
+    ``HomeAssistantError`` (``util/json.load_json``, re-raised by
+    ``Store._async_load_data``); only corrupt JSON is moved aside and reads as
+    none. Every loader then starts from its defaults in memory, and a save of
+    those replaced the intact document. Each store is seeded with its healthy
+    payload, read once through its real loader with the base ``Store`` raising
+    that error, then saved by the instance that read it and by a fresh one of
+    the key (a writer may build its own: away's); the document must be the
+    seeded bytes after the load, after both saves, and a WARNING must name the
+    key. The control: a read that lands clears it, and the next save lands.
+    """
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    seen: list[tuple[int, str]] = []
+
+    class _Tap(logging.Handler):
+        def emit(self, record):
+            seen.append((record.levelno, record.getMessage()))
+
+    reads: list = []
+    real_base_load = _BaseStore.async_load
+    real_load = QuarantiningStore.async_load
+    failing: set[str] = set()
+
+    async def _faulty(self):
+        if self._key in failing:
+            failing.discard(self._key)
+            raise HomeAssistantError(f"Error reading {self._key}: [Errno 5] Input/output error")
+        return await real_base_load(self)
+
+    async def _recording(self):
+        reads.append(self)
+        return await real_load(self)
+
+    tap, log = _Tap(), _store._LOGGER
+    old, floor = log.level, logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    log.addHandler(tap)
+    log.setLevel(logging.DEBUG)
+    _BaseStore.async_load = _faulty
+    QuarantiningStore.async_load = _recording
+    overwritten: list[str] = []
+    unwarned: list[str] = []
+    unsaved: list[str] = []
+    try:
+        for name, loader in LOADERS.items():
+            key, healthy = by_name[name]
+            _storage._DISK.clear()
+            _storage._VERSIONS.clear()
+            reads.clear()
+            seen.clear()
+            failing.clear()
+            failing.add(key)
+            _storage._DISK[key] = json.dumps(healthy)
+            coord = _build_coord()
+            coord.entry.runtime_data = coord
+            try:
+                asyncio.run(loader(coord))
+            except Exception:  # noqa: BLE001 -- a loader may let the read error escape
+                pass
+            mine = [s for s in reads if s._key == key]
+            if failing or not mine:
+                overwritten.append(f"{name}:unread-not-injected")
+                continue
+            st = mine[0]
+            after_load = _storage._DISK.get(key)
+            asyncio.run(st.async_save({"overwritten": True}))
+            after_own = _storage._DISK.get(key)
+            fresh = QuarantiningStore(coord.hass, st._version, key)
+            asyncio.run(fresh.async_save({"overwritten": "fresh"}))
+            after_fresh = _storage._DISK.get(key)
+            for when, got in (("load", after_load), ("save", after_own), ("fresh-save", after_fresh)):
+                if got != json.dumps(healthy):
+                    overwritten.append(f"{name}@{when}")
+            if not any(lvl >= logging.WARNING and key in msg for lvl, msg in seen):
+                unwarned.append(name)
+            # The control: the next read lands, so the store saves again.
+            asyncio.run(st.async_load())
+            asyncio.run(st.async_save({"after": "reread"}))
+            if _storage._DISK.get(key) != json.dumps({"after": "reread"}):
+                unsaved.append(name)
+    finally:
+        _BaseStore.async_load = real_base_load
+        QuarantiningStore.async_load = real_load
+        log.removeHandler(tap)
+        log.setLevel(old)
+        logging.disable(floor)
+        _storage._DISK.clear()
+        _storage._VERSIONS.clear()
+        _store._NEWER_ON_DISK.clear()
+        getattr(_store, "_UNREAD", set()).clear()
+    R.check(
+        "a store whose read raised (HomeAssistantError over an OSError) keeps the "
+        "document on disk through its loader and the next save, by its own "
+        "instance or a fresh one of the key (#4496)",
+        not overwritten,
+        f"overwritten={overwritten} stores={len(LOADERS)}",
+    )
+    R.check(
+        "a store whose read raised logs a WARNING naming its key (#4496)",
+        not unwarned,
+        f"unwarned={unwarned}",
+    )
+    R.check(
+        "a store re-read once the fault clears saves again (the control, #4496)",
+        not unsaved,
+        f"unsaved={unsaved}",
+    )
+
+
 def _version_arm(by_name) -> None:
     """Every store's version mismatch is surfaced, and a bump carries a migration.
 
@@ -3757,6 +3871,7 @@ def _main() -> int:
     _number_state_arm()
     _i1_pins_arm()
     _version_arm(by_name)
+    _unread_arm(by_name)
     return R.close("FINITE BOUNDARY CHECKS")
 
 
