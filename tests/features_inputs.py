@@ -3527,8 +3527,8 @@ def _lc_clamp_fold(slope):
 _lc_clamped = {slope: _lc_clamp_fold(slope) for slope in (-2.0, 60.0)}
 R.check("a negative-slope window folds the coefficient to 0.005 kW/K, a steep one to 2.0, never past either bound",
         _lc_clamped == {-2.0: ("a", 0.005), 60.0: ("a", 2.0)}, f"{_lc_clamped}")
-# The decay-time target is clamped to TAU_RANGE_H before the step: a surface cooling 0.25 % in 15 min
-# (target ~100 h) steps from 10 h toward 48 h (11.9) and holds 48 h; one cooling 20 K -> 5 K
+# The decay-time target is clamped to TAU_RANGE_H before the step. A surface cooling 0.25 % in 15 min
+# (target ~100 h) steps from 10 h toward 48 h (11.9) and holds 48 h. One cooling 20 K -> 5 K
 # (target 0.18 h) steps from 10 h toward 0.25 h (9.5125) and holds 0.25 h.
 _lc_tau_spec = _lc_rs.specs({**_LC_BASE, **_LC_FLAG})[0]
 
