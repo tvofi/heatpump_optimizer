@@ -9054,6 +9054,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         (#1955 fold e) is sampled at every load all the same, as a floor:
         delivered heat is a lower bound on capacity, so it may raise a
         bucket, and never decays or counts towards capping one.
+
+        A sample is stored as the heat it implies at the bucket's floor
+        temperature (#4653): the delivered heat times the plan's COP there over
+        the plan's COP at the interval's own outdoor, humidity and flow (the
+        buffer tank, behind a throttling valve). Samples from one bucket then
+        compare like for like, and ``_capacity_caps`` round-trips to them.
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.capacity_curve_enabled:
@@ -9067,9 +9073,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         thermal_kw = float(observed_cop) * float(self._measured_power) if heat_kw is None else heat_kw
         if not np.isfinite(thermal_kw) or thermal_kw <= 0.0:
             return
-        bucket = int(
-            np.floor(float(ctx._current_state.outdoor_temperature) / 3.0)
-        )
+        state, model = ctx._current_state, self._thermal_model
+        outdoor, hum = float(state.outdoor_temperature), model.params.ambient_humidity
+        bucket = int(np.floor(outdoor / 3.0))
+        thermal_kw *= model.compute_cop(bucket * 3.0, humidity=hum) / max(
+            model.compute_cop(outdoor, humidity=hum, flow_temp=state.buffer_tank_temperature), 1e-6)
         entry = self._capacity_envelope.setdefault(bucket, [thermal_kw, 0])
         entry[0] = max(thermal_kw, float(entry[0]) * (CAPACITY_FORGET if nameplate else 1.0))
         entry[1] = int(entry[1]) + int(nameplate)
@@ -9078,7 +9086,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> np.ndarray | None:
         """#17's per-step electrical ceiling from the learned envelope.
 
-        Each step's COP is priced at its forecast ``humidity`` (R8-P3).
+        The bucket's heat is held at its floor temperature
+        (``_fold_capacity_envelope``), so it is divided by the plan's COP
+        there, at the step's forecast ``humidity`` (R8-P3): the plan's own
+        step law then delivers, in the evidence's conditions -- outdoor,
+        humidity and flow -- the heat the evidence did (#4653).
         Composes through T2's ``power_caps_extra`` channel — never a new
         one. Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped
         pump's ``run_floor_kw``, since a cap under it is off. A starved house at −15 °C
@@ -9096,11 +9108,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         caps = np.full(len(outdoor_temps), p_max, dtype=float)
         model = model or self._thermal_model
         for i, outdoor in enumerate(outdoor_temps):
-            entry = self._capacity_envelope.get(int(np.floor(outdoor / 3.0)))
+            bucket = int(np.floor(outdoor / 3.0))
+            entry = self._capacity_envelope.get(bucket)
             if entry is None or int(entry[1]) < CAPACITY_MIN_SAMPLES:
                 continue
             hum = float(humidity[i]) if humidity is not None and i < len(humidity) else None
-            cop_i = max(model.compute_cop(float(outdoor), humidity=hum), 1e-6)
+            cop_i = max(model.compute_cop(bucket * 3.0, humidity=hum), 1e-6)
             cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_i), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i

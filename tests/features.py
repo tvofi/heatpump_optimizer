@@ -23742,9 +23742,10 @@ _c17._measured_power = 4.0
 for _ in range(CAPACITY_MIN_SAMPLES + 2):
     _c17._fold_capacity_envelope(2.0)  # 8 kW thermal delivered
 _bucket = int(np.floor(-10.0 / 3.0))
+_at_floor17 = 8.0 * _c17._thermal_model.compute_cop(_bucket * 3.0) / _c17._thermal_model.compute_cop(-10.0)
 R.check(
-    "the envelope remembers the most heat the bucket has delivered",
-    abs(_c17._capacity_envelope[_bucket][0] - 8.0) < 1e-6
+    "the envelope remembers the most heat the bucket has delivered, held at its floor temperature",
+    abs(_c17._capacity_envelope[_bucket][0] - _at_floor17) < 1e-6 and _at_floor17 < 8.0
     and _c17._capacity_envelope[_bucket][1] == CAPACITY_MIN_SAMPLES + 2,
 )
 _caps17 = _c17._capacity_caps(np.array([-10.0, -10.0, 15.0]))
@@ -71508,7 +71509,8 @@ R.check(
 )
 
 # The coordinator's capacity envelope (#17) turns each FORECAST step's learned
-# thermal ceiling into an electrical cap at that step's COP, so it is a planning
+# thermal ceiling into an electrical cap at its bucket's COP at that step's
+# humidity (#4653: the heat is held at the bucket's floor), so it is a planning
 # seam like the optimizer's: it must price the step's forecast humidity, not the
 # current one (R8-P3 round 2, from the fix review). Null arm: the step priced at
 # the ambient humidity would cap differently, so the derate is live here.
@@ -71527,7 +71529,8 @@ _p3_cc_caps = _p3_cc._capacity_caps(np.array([1.0, 1.0]), _p3_cc_hum)
 
 
 def _p3_cap_at(h):
-    cop = _p3_cc._thermal_model.compute_cop(1.0, humidity=h)
+    # the bucket's heat is held at its floor temperature, 0 C (#4653)
+    cop = _p3_cc._thermal_model.compute_cop(0.0, humidity=h)
     return float(np.clip(8.0 / cop, _P3_CAP_FLOOR * _p3_pmax, _p3_pmax))
 
 
