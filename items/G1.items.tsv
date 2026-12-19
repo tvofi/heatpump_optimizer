@@ -1,0 +1,135 @@
+.agents/hooks.json	data	generated Antigravity hook wiring (rules_sync.mjs); drift refused by `node tools/policy/rules_sync.mjs --check` in governance/policy-docs: PASS at baseline, perturbed command -> "1 file(s) out of date"; pre-edit.sh refuses hand edits
+.claude/hooks/always-fails.sh	control	deliberately unwired hook whose --self-test fails; drives policy_lint --hooks fixture self-test-fails.json (positive control of the --hooks class)
+.claude/hooks/pre-bash.sh	mechanism	refuses: pkill/killall/kill-via-pgrep commands; git writes into the orchestrator checkout (HPO_STATE_DIR marker) / where: local-only (Claude Code PreToolUse Bash; .agents bridge for Antigravity); checked in CI by governance/policy-docs `policy_lint.mjs --hooks` / control: bash .claude/hooks/pre-bash.sh --self-test (46 cases incl. 4 end-to-end) via node tools/policy/policy_lint.mjs --hooks / control-result: PASS (HOOKS ok 4/4); perturbed exit 2->0 on line 363: HOOKS REFUSED 1/4 / uncovered: fails open on unparseable payload; a seat whose harness does not load .claude/settings.json; a self-test replaced wholesale passes (P2 HOOKS ok) - ownership (/.claude/hooks/ @tvofi) is the only stop
+.claude/hooks/pre-edit.sh	mechanism	refuses: edits to generated files (.cursor/rules, .claude/rules, .agents/*), and other refused paths / where: local-only (PreToolUse Edit|Write|MultiEdit|NotebookEdit); CI checks wiring+self-test via --hooks / control: bash .claude/hooks/pre-edit.sh --self-test (28) via policy_lint.mjs --hooks / control-result: PASS / uncovered: local-only; harness without hooks; self-test is the hook file own (owner-review only stop)
+.claude/hooks/session-start.sh	mechanism	refuses: nothing blocking: SessionStart report; self-test checks role_pack and git-state report / where: local-only (SessionStart); CI via --hooks / control: bash .claude/hooks/session-start.sh --self-test (24) via --hooks / control-result: PASS / uncovered: informational, exit status does not block a session
+.claude/hooks/stop-selfcheck.sh	mechanism	refuses: ending a turn with unfinished obligations (Stop hook exit 2) / where: local-only (Stop); CI via --hooks; settings command falls back to exit 0 if the file is absent / control: bash .claude/hooks/stop-selfcheck.sh --self-test (29) via --hooks / control-result: PASS / uncovered: missing file exits 0 locally (--hooks refuses MISSING in CI)
+.gitattributes	data	merge=claimnotes/closures drivers; read by merge-main bot and env_drift --install-merge-driver; refuses nothing itself
+.github/CODEOWNERS	data	owner patterns; enforced by ruleset 23698884 require_code_owner_review=true (live read) and audited by codeowners_gap.py --check (governance/policy-docs, 263 surface files, 0 uncovered). Excludes suite scripts run via tests/run.sh by design (see finding G1-1)
+.github/ISSUE_TEMPLATE/1-bug_report.yml	prose	issue form; refuses nothing
+.github/ISSUE_TEMPLATE/2-feature_request.yml	prose	issue form; refuses nothing
+.github/ISSUE_TEMPLATE/3-feature_design.yml	prose	issue form; refuses nothing
+.github/ISSUE_TEMPLATE/4-hardware_support.yml	prose	issue form; refuses nothing
+.github/ISSUE_TEMPLATE/5-documentation.yml	prose	issue form; refuses nothing
+.github/ISSUE_TEMPLATE/config.yml	data	issue chooser config
+.github/PULL_REQUEST_TEMPLATE.md	data	headings checkPrBody requires (pr-contract); the mechanism is policy_lint --pr-body, not this file
+.github/actions/nightly-ha/action.yml	instrument	composite action running tests/nightly_ha.py; unrequired lane (HPO_JOB_GRADES: nothing on PR arm)
+.github/dependabot.yml	data	dependabot config (owned)
+.github/workflows/arch-score.yml	mechanism	refuses: architecture-score regression when diff reaches custom_components (base scorer + base structure.py) / where: branch (pr-cc class) / control: python3 -I $GATE --self-test inside the job / control-result: NONE run here (tools/audit/archscore is another group) / uncovered: runs only when diff reaches custom_components/
+.github/workflows/budget-raise-gate.yml	mechanism	refuses: a *_budgets.json raise without owner approval at head (budget_raise_gate.py restored from base) / where: branch / control: python3 -I tools/policy/budget_raise_gate.py (self-test in instrument-self-tests id budget-raise-gate); G1_1.sh control arm / control-result: PASS (cap raise refused offline: budget_file_raise_refused_by_brg=1) / uncovered: a grader edit that stops counting growth is not a budget edit (finding G1-1)
+.github/workflows/ci.yml	mechanism	refuses: merge without green `gate` (the one required context, integration 15368, ruleset 23698884); prelude derives workset; units callers / where: branch (pull_request, review, dispatch, merge_group) and main (push) / control: gate job -> python3 -I tools/ci/gate.py --self-test; harness G1_2.py (324 job x state cells) / control-result: PASS (180 checks; 0 of 324 red/skipped/cancelled/timed_out/pending/absent cells pass; null all-green passes 3/3) / uncovered: gate on pull_request restores tools/ci/*.py from base, but the workflow file itself is the PR copy (ownership of /.github/workflows/ is the stop); dispatch without base input runs head tools/ci programs (owned path)
+.github/workflows/codeql.yml	mechanism	refuses: CodeQL Analyze (actions, js-ts, python) red / where: both / control: gate.py REQUIRED / control-result: PASS via G1_2 / uncovered: legs may stand in (codeql_scope.py stand-in) when the diff does not reach a language
+.github/workflows/dependabot-automerge.yml	instrument	pull_request_target; checks out BASE, App-approves non-code-owned dependabot patch/minor and arms auto-merge; gate decides
+.github/workflows/dependency-graph.yml	instrument	submits pip-lock dependency snapshot on push/schedule
+.github/workflows/gate-sweep.yml	mechanism	refuses: re-runs red gates at a head once a deciding run completes (gate.py --sweep); keeps deferral from stranding / where: main copy via workflow_run / control: python3 -I tools/ci/sweep.py --self-test (sweep_selftest.py) / control-result: PASS (165 checks) / uncovered: skips push and merge_group runs; bot-actor runs use ci.yml sweep-self
+.github/workflows/governance.yml	mechanism	refuses: policy-docs (rules_sync --check, codeowners_gap --check, policy_lint, fragments_sync, machinery_ratchet, --hooks, field_coverage), wave-script, env-matrix (required); instrument-self-tests (134 ids, HPO_JOB_GRADES: nothing, not required); record (main only) / where: both / control: selftest_scope.py static (134 steps, 0 problems) + selftest_scope_mutants.sh; --hooks perturbations / control-result: PASS (static 134/0; mutants every mutant refused; --hooks P1/P3/P4 refused) / uncovered: instrument-self-tests red blocks no merge (by ruling); field_coverage skips when no input changed
+.github/workflows/hassfest.yml	mechanism	refuses: hassfest validation red / where: both / control: gate.py REQUIRED / control-result: PASS via G1_2 / uncovered: external image; stand_down on light diffs
+.github/workflows/kernel-points.yml	instrument	label/dispatch-only OpenBLAS kernel matrix; never required (documented)
+.github/workflows/main-cancel.yml	instrument	cancels superseded main push runs (cancel_superseded.py main); refuses nothing a seat meets
+.github/workflows/marketplace.yml	instrument	scheduled hassfest/validate on main; never a gate source
+.github/workflows/merge-main.yml	instrument	merge-main bot: merges main into DIRTY PRs whose conflicts drivers resolve; base code only
+.github/workflows/nightly.yml	instrument	nightly lanes (mutation, slow, nightly-ha, record-autofix); not required, cannot hold a merge
+.github/workflows/pages.yml	instrument	Pages deploy on v* tag; not required
+.github/workflows/pr-contract.yml	mechanism	refuses: PR body contract, red-list answer, author identity, carry/fold checks (restored from base) / where: branch / control: driven inside policy_lint mutants (other group); gate requires pr-contract / pr-contract on pr class / control-result: PASS (gate refuses its red: G1_2) / uncovered: fork PRs not gated here
+.github/workflows/release.yml	instrument	GitHub Release + attestation on v* tag; release-tags-protect ruleset 23937752 restricts tag creation
+.github/workflows/selftest-absorb.yml	instrument	opens and auto-merges App PRs that only change tools/ci/selftest_closures.json (its own guard automerge_refusals); not code-owned by ruling
+.github/workflows/tests.yml	mechanism	refuses: red test suite: fast, arch-instrument, browser, briefs, typing, mutation, closures, closure-scope (required); coverage + coverage-ratchet required on push only / where: both (PR: REQUIRED[pr]; main push: REQUIRED[push]) / control: gate.py REQUIRED + G1_2.py / control-result: PASS / uncovered: coverage-ratchet, mutation-pins, nightly-ha, replay, nightly-status, graders-head-copy, lane-proofs, ci-ratchet, autofix jobs are not required on PR (red reported, never gating); lane-skip proofs restored from cache let fast/coverage/browser stand down
+.github/workflows/validate.yml	mechanism	refuses: HACS validation red / where: both / control: gate.py REQUIRED / control-result: PASS via G1_2 / uncovered: stand_down on light diffs
+.gitignore	data	ignore list; refuses nothing
+RELEASE_NOTES.md	data	release notes; read by entities.py and stamp.py (omitted-PR refusal is stamp.py, not this file)
+SECURITY.md	prose	vulnerability reporting policy; no mechanism
+VERSION	data	version string assigned by tools/release/stamp.py; CLAUDE.md rule 4 (never touched in a branch) enforced by stamp/policy lint, not here
+tests/case_closures.json	data	read by gate scripts (closure.py/structure.py/layout.py/etc.)
+tests/ci_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/ci_ratchet.py	mechanism	refuses: growth of CI cost metrics (ci_budgets.json) / where: main push only, report-only (PUSH_REPORT_ONLY; never gates) / control: python3 tests/ci_ratchet.py --self-test / control-result: PASS 89/0 / uncovered: never gates by design; merge already happened
+tests/closure.py	mechanism	refuses: under-scoped closures (check), INERT path in a closure, unclassified files / where: both (closures job, closure-scope) / control: python3 tests/closure.py selftest / control-result: PASS (118 shrink pins) / uncovered: owned
+tests/closures.json	data	read by gate scripts (closure.py/structure.py/layout.py/etc.)
+tests/coverage_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/coverage_ratchet.py	mechanism	refuses: coverage floor drop, new pragma: no cover, module floor drop / where: PR job coverage-ratchet (not required on PR) and main push (required) / control: driven by tests/entities.py (_cov main() over a scratch table) / control-result: NONE run standalone (entities timed out); provisional / uncovered: a PR red here is reported, never gating; only main push grades it
+tests/cycle_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/delivery_status.py	mechanism	refuses: overdue delivery rows / where: PR (governance) - prints "NOT a required context and a red here blocks no merge" / control: driven by tests/entities.py / control-result: PASS run --check rc 0 / uncovered: not required by its own statement
+tests/derive_closures.sh	instrument	records closures (Linux); driven by closure.py selftest under a stub interpreter
+tests/entities.py	mechanism	refuses: tree/register invariants incl. ci.yml shape, unclassified tracked files, workflow wiring pins / where: both (fast, PR copy) / control: its own R.check null controls; drives coverage_ratchet/delivery_status/env_drift / control-result: TIMEOUT at 120 s (run not completed; provisional) / uncovered: unowned PR copy (same class as G1-1)
+tests/env_drift.py	mechanism	refuses: claim-file hygiene and golden drift not claimed (claims-for must equal VERSION; claimed AND may-drift) / where: both (fast) / control: driven by tests/entities.py (imports env_drift, killed() over it); run: --claims-only origin/main / control-result: PASS (claims hygiene ok, 1 s); entities control not completed in 120 s / uncovered: no --self-test of its own
+tests/features_frozen_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/gate_lock.py	mechanism	refuses: concurrent local gate runs (lease) / where: local-only (run.sh/prepr) / control: python3 tests/gate_lock.py --accept / control-result: PASS (46 acceptance checks, 19 s) / uncovered: local only
+tests/ha_floor_names.json	data	read by gate scripts (closure.py/structure.py/layout.py/etc.)
+tests/harness_headers.py	mechanism	refuses: harness headers missing EXPECTED RESULT/fields / where: both (fast, run_always) / control: built-in R.check null controls / control-result: TIMEOUT at 120 s (provisional) / uncovered: unowned PR copy
+tests/hastub/homeassistant/__init__.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/__init__.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/ai_task.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/binary_sensor.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/button.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/climate.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/datetime.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/diagnostics.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/mqtt.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/recorder/__init__.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/recorder/history.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/recorder/statistics.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/repairs.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/sensor.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/components/switch.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/config_entries.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/const.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/core.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/data_entry_flow.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/exceptions.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/__init__.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/aiohttp_client.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/config_validation.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/device_registry.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/dispatcher.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/entity.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/entity_platform.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/entity_registry.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/event.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/issue_registry.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/selector.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/service.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/storage.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/translation.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/helpers/update_coordinator.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/loader.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/util/__init__.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/hastub/homeassistant/util/dt.py	instrument	Home Assistant stub module for PYTHONPATH=tests/hastub; refuses nothing
+tests/layout.json	data	read by gate scripts (closure.py/structure.py/layout.py/etc.)
+tests/layout.py	mechanism	refuses: files outside tests/layout.json categories; moved-path lookups / where: both (restored from base in governance) / control: python3 tests/layout.py --self-test / control-result: PASS (layout self-test: ok) / uncovered: -
+tests/mutation_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/mutation_survivors.json	data	read by gate scripts (closure.py/structure.py/layout.py/etc.)
+tests/mutation_table.py	mechanism	refuses: unpinned killable mutants on the diff (tests / mutation) / where: both / control: built-in baseline + null control per driver / control-result: NONE run (heavy; time-boxed out) / uncovered: owned
+tests/requirements-build.txt	data	pip lock installed by CI jobs before graders
+tests/requirements-ci.txt	data	pip lock installed by CI jobs before graders
+tests/requirements-coverage.txt	data	pip lock installed by CI jobs before graders
+tests/requirements-nightly-ha.txt	data	pip lock installed by CI jobs before graders
+tests/requirements-typing.txt	data	pip lock installed by CI jobs before graders
+tests/run.sh	mechanism	refuses: the scoped/full suite runner; GATE_SCOPE modes / where: both (fast) / control: none of its own (no --self-test: the flag ran the suite); pinned by entities.py / control-result: NONE (ran suite, timed out 120 s) / uncovered: owned
+tests/seam_map.json	data	read by gate scripts (closure.py/structure.py/layout.py/etc.)
+tests/stress_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/structure.py	mechanism	refuses: growth (and unrecorded improvement) of any structure_budgets.json metric; malformed caps; self_check counting rules / where: both (tests / fast via run.sh, PR copy) / control: built-in self_check() on every run; null: baseline STRUCTURE RATCHET PASSED; G1_1 grow-only arm red / control-result: PASS (rc 0 baseline 32 s; grow +5 -> red) / uncovered: PR copy runs in fast and carries no code owner: a grader clamp passes with no owner review (finding G1-1)
+tests/structure_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/typing_budgets.json	data	ratchet caps; raises refused by budget-raise-gate (owner approval at head); grader edits not (G1-1)
+tests/typing_ruler.py	mechanism	refuses: typing census growth vs typing_budgets.json; toolchain pin drift / where: both (tests / typing) / control: built-in source checks with null controls / control-result: PASS (ALL 12 typing-ruler source checks PASSED, 75 s) / uncovered: owned
+tools/ci/alert_list.py	instrument	code-scanning alert lister (pr-contract reads); self-test PASS 25/0
+tools/ci/alert_list_mutants.sh	control	mutants of alert_list.py; "every mutant refused" rc=0
+tools/ci/codescan_wait.py	instrument	waits for code-scanning analyses; self-test PASS 28/0
+tools/ci/fixtures/gate_busy_defer_runs.json	data	gate/prelude self-test fixture
+tools/ci/fixtures/gate_requeued_needs_runs.json	data	gate/prelude self-test fixture
+tools/ci/fixtures/ruleset/green.json	data	ruleset_cutover self-test fixture
+tools/ci/fixtures/ruleset/ruleset_23698884.json	data	pre-cut-over (2026-10-19) ruleset GET with 17 contexts and bypass_actors [DeployKey always, Integration 5094721 always]; differs from live (live: one context `gate`); historical fixture, not compared to live by any G1 mechanism
+tools/ci/gate.py	mechanism	refuses: see ci.yml gate: any required job red/skipped/cancelled/pending/absent, prelude mismatch, attempt cap, dispatch at an open PR head without pr, fork head / where: both / control: python3 -I tools/ci/gate.py --self-test (instrument-self-tests id gate-predicate); G1_2.py / control-result: PASS 180/0; perturb `!= "success"` to accept skipped -> self-test 3 failed, G1_2 unrefused 54/324; accept cancelled -> self-test 1 failed / uncovered: its self-test runs only in the unrequired instrument-self-tests job; ownership (/tools/ci/) is the stop on an edit
+tools/ci/ghapi.py	instrument	GitHub REST client; rate limit fails closed (gate exit 3); self-test PASS 36/0
+tools/ci/nightly_gate.py	instrument	decides nightly lanes, fails open to running; harnesses dev/audit/harnesses/r11_nightly_gate_*.py
+tools/ci/nightly_lanes.json	data	nightly lane table for nightly_gate.py
+tools/ci/prelude.py	mechanism	refuses: derives kind/pr/base/workset; refuses malformed dispatch (verify_dispatch); defers busy runs / where: both / control: python3 -I tools/ci/prelude.py --self-test / control-result: PASS 168/0 / uncovered: workset decides which units run; gate cross-checks kind/pr
+tools/ci/ruleset_cutover.py	instrument	one-shot ruleset cut-over tool; self-test PASS 101/0 offline over tools/ci/fixtures/ruleset/
+tools/ci/selftest_closures.json	data	measured self-test scope table (un-owned by ruling); a mention is not wiring
+tools/ci/selftest_scope.py	mechanism	refuses: a selftest_closures.json table that misses a file a step read (drift/check); an unknown step id; a step not in the table / where: main push (record/drift) and branch (scope) / control: python3 -I tools/ci/selftest_scope.py --self-test; static; selftest_scope_mutants.sh / control-result: PASS 185/0; static 134/0; mutants every mutant refused / uncovered: only narrows an unrequired job; drift is caught on main push
+tools/ci/selftest_scope_mutants.sh	control	mutants of selftest_scope.py; every mutant refused (68 s)
+tools/ci/selftest_step.sh	instrument	shell for every instrument-self-tests step (tracer); no refusal
+tools/ci/shards.py	mechanism	refuses: fast-lane shard plan; gate.fast_names refuses a shard list not 1/N..N/N / where: both / control: python3 -I tools/ci/shards.py --self-test / control-result: PASS 28/0 / uncovered: -
+tools/ci/sweep.py	mechanism	refuses: the sweep decision (re-run/settle) / where: main copy (gate-sweep.yml) and sweep-self / control: python3 -I tools/ci/sweep.py --self-test / control-result: PASS 165/0 / uncovered: -
+tools/ci/sweep_selftest.py	control	sweep.py self-test world (fake GitHub); 165 checks PASS
+ruleset:22628467 main-protect	mechanism	refuses: deletion and non-fast-forward of the default branch / where: main (GitHub, enforcement active) / control: none (counts.mjs liveRequiredContexts reads only required_status_checks rulesets; harness G1_3.sh) / control-result: NONE (finding G1-2) / uncovered: bypass_actors not readable with this token (coverage gap); current_user_can_bypass=never for the reading token
+ruleset:23698884 main-protect-checks	mechanism	refuses: merge to main without 1 approving review + code-owner review (require_code_owner_review=true) and without green `gate` (integration 15368) / where: main / control: gate.py --self-test + G1_2.py for the check; policy_lint required-contexts (live read, other group) for the context name / control-result: PASS (gate 180/0; 0/324 + 0/51 cells unrefused) / uncovered: dismiss_stale_reviews_on_push=false and require_last_push_approval=false (an approval survives later pushes; owner kept, recorded as round 9 D11-s1-01 refused); strict_required_status_checks_policy=false (merge result untested before main push); bypass_actors unreadable (fixture of 2026-10-19 lists DeployKey always and Integration 5094721 always)
+ruleset:23937752 release-tags-protect	mechanism	refuses: creation/update/deletion/non-fast-forward of refs/tags/v* / where: tags / control: none (not on the branch view; G1_3.sh) / control-result: NONE (finding G1-2) / uncovered: bypass_actors unreadable (the stamp deploy key must bypass to tag)

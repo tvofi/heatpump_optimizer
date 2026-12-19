@@ -1,0 +1,5 @@
+# G4 gaps -- every item has a row in G4.items.tsv; what was not done to full depth, with reason
+not hand-perturbed (control run and green, no mutation driven): carry_audit.py, fold_ledger.py, machinery_ratchet.py, ledger_merge.py, app_approve.sh (2136 lines, 31 die sites, 116 s per self-test), ci_predict.py, figure_block.py (verify path read: cmd_verify is driven at figure_block.py:289), outside.py, prepr_receipt.py, push.sh, local_alerts.py, gh_comment.py -- time: one mutation sweep per tool costs sites x self-test wall time on a loaded box.
+not swept: worktree_gc.sh (181 s per self-test), app_push.sh beyond the three hand mutants (60 die sites x ~135 s).
+wall times all provisional (shared box, load1 4-30).
+gh_comment.py control: environment-sensitive (fails under a TMPDIR containing "-home-user-"); passes under a /tmp mktemp dir; CI TMPDIR not re-created here.

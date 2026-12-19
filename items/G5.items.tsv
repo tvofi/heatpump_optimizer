@@ -1,0 +1,820 @@
+dev/README.md	prose	development record; obligations checked for an enforcing mechanism
+dev/audit/README.md	prose	development record; obligations checked for an enforcing mechanism
+dev/audit/config/bugclasses.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/bundles.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/ci_priority.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/finding.schema.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/identities.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/objective.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/rotation.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/scopes.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/config/supported_installs.json	data	register/config read by audit instruments (check_scopes.py, enumerate.py, audit-find intake)
+dev/audit/harnesses/agreement_two_pr.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ancestry_tip_runs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/archscore_layering_seam_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/archscore_shape_family_coverage.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/boost_duration_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/boost_freeze_fold_walk.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/boost_press_tail_walk.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/boost_replay_fork_parity.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/boost_tail_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/budget_share.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/case_select_p3_gain.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/case_select_p3_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ceiling_probe.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci3885_drift_fork.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci3885_light.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci3885_queue.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci3885_sampling.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci_predict_import_roots.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ci_script_seconds.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/claim_merge_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/claim_merge_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/classify_busy_domain.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/climate_native_alias_realcore.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/closing_keyword_ownership.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/codescan_1217_regex.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/coil_wood_pairing.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/cop_dither_fabric.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/cop_duty_floor.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/cop_scale_probe_sweep.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/d15_bundle_reads.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/d15_restart_gaps.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/d15_trace_budget.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/d1_s3_02_queued_apply.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/d6_page_anchors.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/d907_kernel_band.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dependabot_stale_hash.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dhw_approach_learned.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dhw_duty_entity.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dhw_echoed_mode.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dhw_entry_from_stop.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dhw_short_charge.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dhw_short_charge/contrib-2026-12-05-to-07.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/drain_admission_probe.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/draw_map_linearity.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/draw_map_rows.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/draw_map_sweep.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/draw_range_evidence.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/dual_path.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/early_cutoff_closed_loop.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/eg_a4_wave_deltas.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/eg_b11_equiv_6840.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/eg_b7_seam_hubs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/enumerate_api_calls.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/features_freeze.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/follower_debounce.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ghcp_offset_record.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/git_auto_maintenance_race.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/h8_single_scenario.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/h9_basin_coverage.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/host_zone_features.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/hotfile_conflicts.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/hpo_ci_container_setup.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/j5_gil.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/k1725_blas_kernel_gap.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/lane_reads_delivery.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/lane_reads_delivery.recording.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/learner_freeze_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/learner_inputs_swap.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/livehead_cancels.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/merge_collision_names.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/merge_subject_guard_block.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/mode_legs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/mutant_guard.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/mutant_run_diff_shards.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/mutation_block_share.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/mutation_draw_cost.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/nightly_drain_breakdown.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/owner_only_channel.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/owner_only_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/pin_only_vs_carry.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/prepr_6d_arms.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/prepr_slot_nested.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/probe_verdict_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/pulse_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_2205_replay_cost_arms.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_advisor_degree.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_advisor_residue.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_advisor_steady_bracket.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_advisor_steady_bracket_day_SE4_2024-12-12.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_advisor_steady_carrier.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_advisor_steady_seams.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_anchor_vacuous.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_arbiter_off_restore_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_arch_docs_enumerate.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_arch_docs_evidence.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_arch_docs_first_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_arch_docs_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_archscore_any_spellings.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_away_presence_listener.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_band_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_briefs_fold_placement.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_buffer_store.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_card_blocker_names.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_card_evidence_kinds.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_card_harmony.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_card_user_text.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_card_voice_states.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_carry_field_figures.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_carry_field_verdicts.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_carry_parser_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_carry_sink_barrier.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_carry_sweep_rows.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_channel_line_reach.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_channel_running_rule.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_gate_core.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_gate_ready.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p0_fast_offsets.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p0_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p1/c1_consumers.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p1/critpath.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p1/critpath_fetch.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p1/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p1/unitcheck_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/arch_score_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/hassfest_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/validate_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u0c/ci_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u0c/mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u0c/sweep_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u0c/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u10/map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u10/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u11/map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u11/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u3/map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u3/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u4/map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u4/mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u5/run_part.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u5/script_runs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u5/tests_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u6/pc_map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u6/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u8/map.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_layout_u8/unitcheck.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_slim/c2_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_slim/c7_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_slim/edit_runs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_slim/gate_satisfiable.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ci_slim/sample.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cloud_setup_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cloud_setup_toolchain.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_codescan_wait_race.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_combi_tank.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_configflow_pages.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_conversions.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_gate.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_gate_band.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_gate_slab.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_gate_top.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_gate_vent.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_partload.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_cop_partload_equiv.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_critpath_archive_parity.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_dead_rate_limit.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_demand_overbook.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_dhw_charge_settle_p90.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_dhw_lift_law_grid.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_dhw_start_hysteresis.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_dhw_start_hysteresis_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_diag_ages_export.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_disinfection_setpoint.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_duty_switch_price_section.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_duty_switch_section.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_envmatrix_noremote.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_errexit_capture.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_fahrenheit_setpoints.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_family_replay.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_field_coverage_paths.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_finite_float_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_flow_autotrain_live.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_flow_autotrain_mutants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_flow_dispatch_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_fly_nightly_hb.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_fly_orphans_landed.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_fly_raise_reviewable.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_fly_raise_reviewable_carry.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_fly_raise_reviewable_overfire.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ftol_cell_search.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_busy_defer_3.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_defer_barrier.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_defer_barrier_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_defer_race.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_defer_read_final.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_defer_read_final.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_defer_read_final_mutants.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_priority_base.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_stale_jobs/harness.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_stale_jobs/probe.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_stale_jobs/reasons.jsonl	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_stale_jobs/recover.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_stale_jobs/scan.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gate_stale_jobs/tally.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_gh_read_retry_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_heat_meter.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_heat_meter_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_ci_critpath_3/replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_ci_critpath_3/runs.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/bridge.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/fast_scripts.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/fleet.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/runs.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_delta_review_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_openpr_host_refusal_mutants.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_house_grade.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_i1_action_guards.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_i1_solve_cpu_2x.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_i1_sweep_guards.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_leaf_solver_closure.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_learner_eta.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ledger_class_reach.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_legionella_completion.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_literal_respelled_replant.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_live_away_heating.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_livestate_event_hub_writes.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_livestate_held_ctx_reads.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_livestate_manual_plan_load.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_livestate_restore_race.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_machinery_ratchet_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_main_gate_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_mandate_guard_instances.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_merge_subject_argv_seam.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_merge_subject_census.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_merge_subject_differential.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_merge_subject_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_merge_subject_plants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_mermaid_gantt_title.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_mermaid_parse.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_min_power_floor.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_month_last_window_billed.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_mutant_coverage.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_mutant_skip/matrix.tsv	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_mutant_skip/null_drive.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_mutant_skip/replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_night_folds_alternatives.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_night_folds_learners.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_nightly_pyspy_retry.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_nightly_pyspy_retry_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_nightly_status_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_nonrequired_reds.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_open_driver_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_outside_intake_p2_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_partload_pricing.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_partload_residue.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_plan_durations_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_plan_issues_chart_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_plan_page_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_policy_lint_family_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_prepr_cap_lease_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_product_page.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_raise_paths.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_ratio_anchor.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_ci_critpath_3/ci_logs.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_ci_critpath_3/replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_ci_critpath_3/runs.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_ci_critpath_3/runs_red4.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_cop_unmeasured.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_flush_dispatch.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_gate_busy_defer_2.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_gate_busy_defer_2.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_gate_busy_defer_4.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_gate_busy_defer_4.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_name_kept_plant.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_roster_drain_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_sav_estimate.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_setpoint_latch.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_sweep_settle_loop.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_rca_sweep_settle_loop.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_readme_marketplace_pipeline.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_recarry_head.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_red_list_lag.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_registry_leak.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_relay_owed_class_reach.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_replay_loopnorm.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_replay_real_day_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_review_gather_share.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_review_strength_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_roster_push_race.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_roster_sync_base.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_row_head_carry.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_run_owner_probes.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_actuation_phase.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_baseline.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_baseline_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_held_capacity_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_held_install.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_null_settled.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_null_terms.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_receipt_render.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_residual_attribution.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_valuation_residue.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_volume.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sav_wood_reference.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_savings_upgrade_month.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_scores_envelope.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_seat_selftests_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_selftest_timeout.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_setpoint_boost.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_setpoint_power.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_shape_claim_controls.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_shape_grammar_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_slot_floor_twins.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_solver_seed_or_stop.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_solver_winner_polish.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_stats_window.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_store_load_leads.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_store_races_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_stress_intern_fill.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_structure_alias.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_structure_blind.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sweep_driver_arm.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_sweep_token_actor.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_thermal_power_option.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_tick_drivers.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_tick_owed_level.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_tick_selftest_checkout.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_tick_train_mutants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_tick_which_roster.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_title_seam.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_train_overlap_grade_p2_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_train_overlap_grade_p4_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_train_raise_hold_mutants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_train_raise_hold_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_train_rejoin_no_recarry_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_train_upgrade_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_triage_gate_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_triage_p391.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_triage_p393.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_trust_relative_bundle.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_two_zone_hhl_inert.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_u9a_ratchet_nulls.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_uutils_sleep.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_vent_bias_window.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_vent_probe_companion.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_vent_sun_transient.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_verdict_item_barrier.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_water_setpoint_feedback.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r10_weekday_range_twins.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_actuation_lost_writes.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_actuation_ported.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_advisor_measures.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_arbiter_plant_alias.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_card_pipe_hit.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_carry_d0_continuation_sweep.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_chmod_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_comments_production_reconcile.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_comments_ratchet_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_comments_ratchet_reconcile.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_cop_map.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_cop_source.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_cycle_p2_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_d0_solver_basins.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_d12_clamped_floor.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_d12_idle_floor.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_dead_state_mutants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_denominator_planted.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_dhw_seeds_sweep.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_dhw_start_drop_scan.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_fabric_alpha_tie.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_fast_shards_balance.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_fast_shards_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_fast_shards_random.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_fast_shards_readers.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_flow_meter_house_nsub.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_fold_refusal_domain.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_friction_items_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_full_draw_lift.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_head_only_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_honest_dhw_runs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_honest_starts_runs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_honest_starts_runs_mutants.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_hook_payload_pipe_race.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_inputs_freshness_current_weather.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_kernel_step_agree.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_main_cancel_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_money_currency_precedence.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_monthly_savings_sensor.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_nightly_cold_rank_p2.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_nightly_gate_block.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_nightly_gate_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_no_indoor_learners.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_outside_3849_unlatched_price.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_outside_hybrid_source.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_outside_runs_residue.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_cooling_autoreturn_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_criteria.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_fault_hold_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_fault_latch.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_fault_text.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_flow_meter_house.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_scenario_savings.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_step_kick.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_owner_wood_cost_saving.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_plan_page_inventory.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_prompt_cache_prefix.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_recut_dhw_step0_residual.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_relay_3358_skip.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_relay_update_conflict_mutants.json	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_replay_cost_class_rule.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_replay_loop_span.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_config_silent_prefill.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_docs/carry1_valve_target.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_docs/comment_texts.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_docs/contributing_table.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_docs/d5s1_texts.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_docs/mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_docs/png_content.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_seam_docs/ports.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_selftest_static_edge.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_selftest_timeout.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_shared_files_p2_mutants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_slot_floor_null.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_solve_cost_sweep.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_sysid_measured_heat.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_toolchain_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_two_descent_arm_scan.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_two_zone_slab.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_wallclock_dst.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r11_why_hover_fit.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r9_ci2b_closures_merge.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r9_dbg2_selftest_price.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r9_fr3_family_consumer.mjs	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/r9_ro12_batch_mutants.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/record_api_calls.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/record_batch_measure.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/record_burst_replay.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/refresh_covering_reruns.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/room_lift_solve.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/room_source_learned_coeff.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/roster_queue_stale_lint.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/sav_reasons_booking.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/scale_writer_seams.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/selftest_table_once.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/settings_index_name_corpus.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/silent_peer_waits.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/solve_inputs_parity.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/start_counter_edges.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/start_counter_edges_mutants.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/stored_option_coercions.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/superseded_runs.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/survivor_repeats.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/sysid_told_keep.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/thermal_parity.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/throwaway_git_sites.sh	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/tick_owed_p2_readers.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/twozone_lower_carry.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ux10_flow_into_model.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ux5_idle_codes.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ux5_idle_codes_sites.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/ux9_flow_unit_guard.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/vendor_text_census.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/wood_hp_tank_level.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/harnesses/wood_plant.py	instrument	measurement harness; header contract policed by tests/harness_headers.py (G1)
+dev/audit/rca/1985/entries.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/1985/seq.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/1985/stats_v6.7.16.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/1985/timeline_all.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/1985/verdicts_since_0916.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/2028/contract_runs.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/2028/next_verdict_own_commits.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/2028/timeline_minutes.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/2028/verdicts_review_refs.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/N-orphaned-handoff.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-FRICTION-GATE-SCOPING.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-N-confounded-learner.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-N-log-flood.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-N-move-stale-path.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-N-no-expiry.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-N-staleness.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-N-structure-blind.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-N-vocabulary-drift.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-2205.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-BODY-CHECK-PARITY.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-BODY-LINT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-BUFFER-STORE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-CI-RATCHET-RUN-NAME.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-CI-RED.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-CLASS-OPEN.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-CLOSURE-ARGV.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-CLOUD-ENTITIES-ENV.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-CODESCAN-WAIT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-COP-PARTLOAD.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-COP-UNMEASURED.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FAMILY-FIGURE-BLOCK-STALE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FAMILY-FLAKY-SELFTEST.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FAMILY-PIPEFAIL-SIGPIPE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FAMILY-POLICY-DOCS-TIMEOUT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FAMILY-RELAY-SERIAL-UPDATE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FAMILY-SCRATCH-INSTRUMENTS.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FAMILY-SELFTEST-SCOPE-DRIFT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FEATURES-WEEKEND-CLOCK.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FIXER-MD-KEY.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FIXER-NOBODY-STALL.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FRICTION-CLAIM-FALSE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FRICTION-OTHER-FAMILY-P2.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FRICTION-REGRESSION.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-FRICTION-SWEEP.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-GATE-LEASE-FLAKE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-HARNESS-FRICTION.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-HEADMOVED.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-HOTFIX-BATCH-ERREXIT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-INERT-CLOSURE-RECORDING.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-INERT-PREDICT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-JIDOKA-YIELD.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-MAIN-SELFTESTS-RED.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-MERGE-SUBJECT-CLASS-OPEN.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-MUTATION-SURVIVOR.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-MUTATION-VACUOUS.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-OPEN-PREPR-SLOW.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-ORCH-CONTINUITY.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-OTHER-UNTAUGHT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-OWED-UNACTIONED.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-PREPR-DARWIN-SELFTEST.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-PREPR-HEAD-GRADERS.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-PUSHER-CENSUS-ESCAPE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-RAISE-GATE-GRAMMAR.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-REPLAY-CLASS-RERECORD.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-ROOT-CAUSE-DETECTABLE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-ROSTER-SYNC-ORPHANS.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-SAV-ESTIMATE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-SELFTEST-SCOPE-DRIFT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-SETPOINT-LATCH-DEADLOCK.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-STAMP-CLAIM-CONFLICT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-SWEEP-SETTLE-LOOP.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-SWEEP-TOKEN-ACTOR.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-TICK-BLIND.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-TRAIN-RAISE-HOLD.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RCA-coverage-base-reuse.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R10-RELAY-REPLAY.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-CARRY-UNTAUGHT-KEYING.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-CIRED-INHERITED.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-comment-style.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-confounded-learner.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-copy-style.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-dead-input.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-dropped-refresh.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-duplicated-rule.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-entity-metadata.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-entry-data-placement.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-finally-return.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-instrument-locator.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-inverted-aggregate.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-leaf-imports-solver.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-missing-unit-scale.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-mode-coupled-write.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-objective-as-money.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-orphan-doc.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-partial-payload-parse.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-partial-window-extrapolation.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-stale-step-actuation.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-step-grid.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-swallowed-failure.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-table-value.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-unbounded-retention.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-uncleared-issue.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-unload-return.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-unordered-tiebreak.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-unreleased-hold.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-untranslated-splice.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-N-wrong-law.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-3729-OPEN-AXIS.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-BOTMERGE-ROW.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-CLASS-I1.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-CLASS-OPEN.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-CLOSURES-VERIFY-EIGHT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-ENOBUFS.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-MODEX.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-MUTATION-VACUOUS.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R11-RCA-SELFTEST-TABLE-DRIFT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-CI-2.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-CI-BUDGET-RERECORD.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-CODEQL-SARIF-FIRST.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-I1.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-I3.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-I4.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-I5.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-N-cpu-gate-blind.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-N-future-instant.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-N-solve-recompute.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-NIGHTLY-MUTATION-BOUND.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-ORPHAN-HANDOFF.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-P1.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-P11.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-P2.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-P3.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-P5.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-P6.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-P9.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RC-POSTREVIEW-MERGE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RC-PRCONTRACT.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RC2-bug5-reboot.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-1736.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-1747.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-1869.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-1985.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-1990.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-2004.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-2028.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-ROW-STALE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-TRAIN-SILENT-LAUNCH.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-TRAIN-WEDGE.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-bugclasses.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-prepr-tmp.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-stale-pins.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-stamp-race.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RCA-stress-recording.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/R9-RO-PC1.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/RCA-BULK-1.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/RCA-BULK-2.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/RCA-BULK-3.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/RCA-BULK-4.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/bugclasses/conflicts_since_0920.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/bugclasses/merges.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/bugclasses/replay.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/bugclasses/scan.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/bugclasses/with.log	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/bugclasses/without.log	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/ci-red/entries.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/ci-red/entries_v7.1.2.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/ci-red/stats_v7.1.2.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/claim-false/items.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/claim-false/stats_v7.0.5.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/gate-scoping/friction_lines.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/gate-scoping/friction_lines_88c6ad5.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/gate-scoping/stats_v7.0.4_88c6ad5.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/harness-friction/blocked_rounds.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/harness-friction/blocked_rounds_v7.0.4.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/harness-friction/rounds.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/harness-friction/stats_v7.0.0.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/harness-friction/stats_v7.0.4.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/harness-friction/verdict_first_lines.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/harness-friction/window_prs.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm2.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm2_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm3.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm3_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm4.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm4_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm5.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm5_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm6.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm6_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/headmoved/hm_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/inherited_red.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/install-ratelimit.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/instrument-selftest-main-red.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/instrument-selftest-main-red/d5units.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/instrument-selftest-main-red/race_demo.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/instrument-selftest-main-red/race_demo.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/merge-subject-class-open/differential.mjs	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/mutation-survivor/mutblocks.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/mutation-survivor/mutblocks.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/mutation-survivor/pin2817.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/mutation-survivor/pinsbefore.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/mutation-survivor/stats_v7.0.4.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/nightly-ha-pyspy-timeout.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/open_prepr_6d.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/open_prepr_receipts-opens.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/open_prepr_receipts-tips.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/open_prepr_receipts.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/boards/tick-1904.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/boards/tick-1912.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/live.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/live_out.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/mutants.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/mutants_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/replay.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/replay_acked_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/owed-unactioned/replay_out.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/prepr-head-graders/attribute.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/prepr-head-graders/demo.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/prepr-head-graders/jobtime.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/prepr-head-graders/keycount.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/prepr-head-graders/mutants.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/prepr-head-graders/plant.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/prepr-head-graders/plant_jobs.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-ci-critpath-3.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-gate-busy-defer-2.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-gate-busy-defer-4.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-gate-defer-read-final.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-gate-stale-jobs.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-livehead-cancel.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-min-power-floor-STOP.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-process-worker-hang.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-rca-dependabot-stale-hash.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-rca-flush-dispatch.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-rca-restore-base-skew.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-rca-roster-drain-replay.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r10-relay-handoff-starvation.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/build_cases.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/carry_forward_proto.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/cases_control.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/cases_defect.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/cases_null.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/census.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/census.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/disposed_census.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/dwell.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/dwell.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/make_overlay.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/overlay/postmerge.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/proto_tip.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/r12_life.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/replay_main_mod_control.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/replay_main_mod_defect.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/replay_main_mod_null.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/replay_overlay_control.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/replay_overlay_defect.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/replay_overlay_null.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/replay_postmerge.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/round_name_proto.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/round_name_proto.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/run_proto.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/timeline.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-carries-open/timeline.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-cired-inherited/blocked.in	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-cired-inherited/blocked.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-cired-inherited/inh_census.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-cired-inherited/inh_census.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-cired-inherited/null20.in	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-cired-inherited/null20.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-cired-inherited/replay.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-class-open-axis/blocks.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-class-open-axis/d12_reach.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-class-open-axis/hunks.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-class-open-axis/lang_subsets.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/census.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/census.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/extract_vs_lines.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/extract_vs_lines.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/fetch_jobs.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/jobs.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/p1_null20.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/p1_shadow.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/p1_shadow.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/phases.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-codeql-cap/phases.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-class-i1/drain_logs_index.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-class-i1/drain_replay.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-class-i1/drain_replay.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-class-i1/fetch_drain_logs.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-class-i1/fold_status.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-class-i1/fold_status_92d38ecb64.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-class-i1/fold_status_fa284cd457.out	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-rca-metric-gamed.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/r11-tests-red-at-review.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/ratelimit-recur.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/regression/items.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/regression/stats_v7.0.4.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/relay_handoff_lag.py	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/topic-family.md	evidence	RCA/wave record; refuses nothing
+dev/audit/rca/v6612-root-cause.md	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/RESULTS.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/coverage.json	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/coverage_report.txt	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/combine.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/config_flow_steps.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/deployment_shape.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/entities.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/features.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/frontend.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/golden.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/manual_plan.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/open_meteo.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/plan_view.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/solar_alignment.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/structure.log	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage/scripts.tsv	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/coverage_suite.sh	evidence	RCA/wave record; refuses nothing
+dev/audit/waves/w5-g5-195-coverage/mutation_probe.py	evidence	RCA/wave record; refuses nothing
+dev/programme/HANDOVER.md	prose	development record; obligations checked for an enforcing mechanism
+dev/programme/carries/carry-1645.json	data	programme record (carry/roster) read by seat tools
+dev/programme/carries/carry-3529.json	data	programme record (carry/roster) read by seat tools
+dev/programme/carries/carry-3885.json	data	programme record (carry/roster) read by seat tools
+dev/programme/carries/carry-4239.json	data	programme record (carry/roster) read by seat tools
+dev/programme/plan-2026-09-open-issues.md	prose	development record; obligations checked for an enforcing mechanism
+dev/programme/rosters/critical-path.json	data	programme record (carry/roster) read by seat tools
+dev/programme/rosters/wave-r10-groups.json	data	programme record (carry/roster) read by seat tools
+dev/programme/rosters/wave-r11-groups.json	data	programme record (carry/roster) read by seat tools
+dev/programme/rosters/wave-r9-groups.json	data	programme record (carry/roster) read by seat tools

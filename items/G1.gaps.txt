@@ -1,0 +1,8 @@
+tests/entities.py	control run TIMEOUT at 120 s (it drives coverage_ratchet, delivery_status, env_drift and structure.py mutants); verdict provisional
+tests/harness_headers.py	run TIMEOUT at 120 s; provisional
+tests/mutation_table.py	not run (heavy instrument; time-boxed out); its built-in baseline/null controls are unverified here
+tests/coverage_ratchet.py	no standalone control run; its control is inside entities.py (timed out)
+tests/run.sh	no --self-test (the flag ran the suite, timeout 120 s); pinned by entities.py
+.github/workflows/arch-score.yml	the in-job `$GATE --self-test` (tools/audit/archscore) belongs to another group; not run
+ruleset bypass_actors	not readable with this token (all three rulesets); a coverage gap. No live write probe, per the brief
+tests/hastub/**	classified mechanically as instrument (stub modules); not read line by line

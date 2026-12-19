@@ -1,0 +1,247 @@
+.agents/skills/policy-rules/SKILL.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.agents/skills/steward/SKILL.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/brief-citations.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/ci-autofix.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/claim-files.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/comment-readback.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/defect-root-cause.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/delivery-status-tracking.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/finding-propagation.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/gate-scoping.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/ratchet-budgets.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/rules/writing-for-agents.md	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.claude/settings.json	mechanism	refuses: wires 4 hooks: SessionStart session-start.sh, PreToolUse Edit|Write|MultiEdit|NotebookEdit pre-edit.sh, PreToolUse Bash pre-bash.sh, Stop stop-selfcheck.sh / where: local (Claude Code harness) / control: node tools/policy/policy_lint.mjs --hooks (governance/policy-docs) + each hook --self-test / PASS (HOOKS ok 4 wired; pre-bash 46/0, pre-edit 28/0, session-start 24/0, stop 29/0; --hooks rc=1 on missing hook, always-fails hook, broken JSON, absent file; pre-edit self-test rc=2 with its wrapper exit 2->0) / uncovered: Stop hook command exits 0 when its script is missing (fail-open, caught by --hooks only)
+.claude/skills/steward/SKILL.md	prose	policy prose (steward skill), canonical; code-owned; claims checked: none called mechanically enforced beyond policy_lint citations
+.claude/workflows/audit-find.js	instrument	Workflow script a seat runs; code-owned; web-fix-wave.js driven by check-wave-script.mjs (302/0); VERDICT_RE read by policy_lint via new Function; refuses nothing on path to merge itself
+.claude/workflows/audit-fix.js	instrument	RETIRED workflow script (skill listing says retired); no driver
+.claude/workflows/audit-plan.js	instrument	Workflow script a seat runs (skill-backed); no CI driver, no self-test; refuses nothing on path to merge
+.claude/workflows/audit-verify.js	instrument	Workflow script a seat runs; code-owned; web-fix-wave.js driven by check-wave-script.mjs (302/0); VERDICT_RE read by policy_lint via new Function; refuses nothing on path to merge itself
+.claude/workflows/audit-wave.js	instrument	RETIRED workflow script (skill listing says retired); no driver
+.claude/workflows/carry-1921.json	data	roster/carry data linted by brief_lint
+.claude/workflows/wave-3l-groups.json	data	roster/carry data linted by brief_lint
+.claude/workflows/web-decomp-stage.js	instrument	Workflow script a seat runs (skill-backed); no CI driver, no self-test; refuses nothing on path to merge
+.claude/workflows/web-fix-wave.js	instrument	Workflow script a seat runs; code-owned; web-fix-wave.js driven by check-wave-script.mjs (302/0); VERDICT_RE read by policy_lint via new Function; refuses nothing on path to merge itself
+.claude/workflows/web-fragments.md	prose	policy prose + canonical fragment source; fragments_sync PASS; no-gh allowlist; code-owned
+.claude/workflows/web-stamp.js	instrument	Workflow script a seat runs (skill-backed); no CI driver, no self-test; refuses nothing on path to merge
+.claude/workflows/web-triage.js	instrument	Workflow script a seat runs (skill-backed); no CI driver, no self-test; refuses nothing on path to merge
+.cursor/rules/brief-citations.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/ci-autofix.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/claim-files.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/comment-readback.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/defect-root-cause.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/delivery-status-tracking.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/finding-propagation.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/gate-scoping.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/ratchet-budgets.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+.cursor/rules/writing-for-agents.mdc	prose	generated copy of dev/governance/rules or .claude/skills; byte-held by rules_sync --check (PASS; drift/orphan perturbations rc=1); code-owned
+AGENTS.md	prose	binds ZCode/Codex to CLAUDE.md; claim "hand edit of any generated copy is drift --check refuses" holds (rules_sync perturbations rc=1)
+CLAUDE.md	prose	index/policy; code-owned; enforced claims checked: rules_sync drift/orphan (holds), pr-contract author (holds, empty login refused), budget-raise-gate at head + justification (holds), owner review via code-owner rule (fails for COMMON.md: G2-2), brief_lint metric/count (see BL); tests/-owned claims (closures, structure, env_drift, entities, stamp) not reached
+dev/governance/config/cfr_exclusions.json	data	D13 CFR exclusions, read by measurement tools
+dev/governance/config/corpus_excluded.json	data	named-docs exclusions read by policy_lint (fail-closed)
+dev/governance/config/machinery_budgets.json	data	caps graded by tools/audit/machinery_ratchet.py; raise gated by budget_raise_gate SCHEMA
+dev/governance/config/machinery_target_budgets.json	data	declining target; anchor FROZEN, every_merges MAX, step MIN in budget_raise_gate SCHEMA (self-test arms pass)
+dev/governance/config/outside_contributors.json	data	decision 0017 allowlist read by policy_lint/outside.py; code-owned
+dev/governance/config/policy_budgets.json	data	policy corpus caps (budgets class); raise gated by budget_raise_gate
+dev/governance/config/policy_known_bad.json	data	known-bad ledger; "may only shrink" -- see G2_8 result
+dev/governance/decisions/0001-session-policy-merge-grant.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0002-self-witnessed-proxy-assertion.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0003-enumerate-what-you-may-ignore.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0004-an-assertion-can-be-correct-and-never-run.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0005-no-codeowners-while-one-identity-authors-and-approves.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0009-agent-identities-for-author-and-approver.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0010-merge-commits-on-main.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0011-app-authored-identity.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0012-process-diet-and-round-cadence.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0014-design-seats-and-the-end-of-0012s-moratorium.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0016-a-major-version-is-a-closed-audit-round.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/decisions/0018-objective-function.md	prose	decision record; code-owned; not in policy_lint corpus (status lines not checked by any class)
+dev/governance/dimensions/D0.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D1.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D10.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D11.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D12.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D13.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D14.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D15.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D16.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D17.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D2.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D3.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D4.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D5.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D6.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D7.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D8.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/D9.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/DX0.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/criteria/D10-criteria.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/criteria/D4-criteria.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/criteria/D5-criteria.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/dimensions/criteria/D9-criteria.md	prose	dimension brief; code-owned; in policy corpus
+dev/governance/roles/COMMON.md	prose	finder contract; CLAUDE.md calls it policy needing owner review via code-owner rule, but .github/CODEOWNERS un-owns it (finding G2-2)
+dev/governance/roles/architect-planner.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/design-review.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/designer.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/evaluator.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/fix-review.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/fixer.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/judge.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/orchestrator.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/plan-review.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/proposal-triage.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/root-cause.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/standing-dispatch.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/standing-merge.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/standing-roster.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/standing-tick.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/standing.md	prose	role contract; code-owned; in policy corpus
+dev/governance/roles/verifier.md	prose	role contract; code-owned; in policy corpus
+dev/governance/rules/brief-citations.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/ci-autofix.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/claim-files.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/comment-readback.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/defect-root-cause.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/delivery-status-tracking.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/finding-propagation.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/gate-scoping.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/ratchet-budgets.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+dev/governance/rules/writing-for-agents.md	prose	canonical rule; enforcement claims sampled (brief_lint carry refusal exists; rules_sync drift/orphan refusals verified; carry_audit/gh_comment/claimnotes named mechanisms exist and are wired); code-owned
+tools/plan/durations.json	data	size model data read by replan.py/shards.py
+tools/plan/group_costs.py	instrument	token cost per roster group; self-test ok
+tools/plan/replan.py	instrument	round schedule model; --check of a plan file; self-test rc=0 (320 s at load ~23, mutation arms red as expected; first 120 s run timed out)
+tools/plan/size_durations.py	instrument	size model; self-test 0 failed
+tools/policy/agreement.mjs	mechanism	refuses: two readers of one governance concept giving different answers / where: branch (governance/wave-script agreement lane) + prepr.sh / control: node tools/policy/agreement.mjs --self-test / PASS (233 of 233 probes held) / uncovered: concepts not registered
+tools/policy/agreement_py.py	mechanism	refuses: (Python half of agreement.mjs) disagreement; refuses to answer while a restored reader is missing / where: branch (wave-script, instrument-self-tests) + prepr.sh / control: python3 -I tools/policy/agreement_py.py --self-test / PASS (7 checks, 0 failed) / uncovered: -
+tools/policy/agy_hook_bridge.py	mechanism	refuses: (bridge) forwards .claude/hooks refusals to Antigravity; fail-open by contract / where: local (Antigravity hooks) / control: python3 -I tools/policy/agy_hook_bridge.py --self-test / PASS (76 passed, 0 failed) / uncovered: fail-open by design
+tools/policy/brief_lint.mjs	mechanism	refuses: dead path/path:line/symbol citations, structure-metric literals, derived counts, roster/carry shape, carry at an issue a live group covers / where: branch (tests/briefs, required via gate REQUIRED[pr] tests unit) + prepr.sh / control: node tools/policy/brief_lint.mjs (in-run acceptance fixtures wave-1b-931dffe, shape-defects, carry-99000*, count-drift, playbook-*) / PASS (baseline rc=0 on rerun, 195 s; hand mutations: metric refusal skipped rc=1, derived-count refusal skipped rc=1, both naming the 931dffe/count-drift pins; one transient false red under load, see nonfindings) / uncovered: only rosters/carries/playbooks; not docs/plan, HANDOVER (stated in header)
+tools/policy/budget_raise_gate.py	mechanism	refuses: a raise in any *_budgets.json without the owner's decisive APPROVED review at head (or a mandated one with justification) / where: branch (budget-raise-gate required via gate REQUIRED[pr]; base-restored before run) + pr-contract --check-body + prepr.sh / control: python3 -I tools/policy/budget_raise_gate.py --self-test / PASS (305 checks/0 failed; hand mutations no_head_check/no_justify/no_state_check each rc=1) / uncovered: budget-like ledgers not named *_budgets.json (policy_known_bad.json, corpus_excluded.json, legacy_control_files.json) are outside its SUFFIX
+tools/policy/check-wave-script.mjs	mechanism	refuses: an edit to web-fix-wave.js that breaks its control flow/verdict grammar/stage resume / where: branch (governance/wave-script, required via gate) + prepr.sh / control: node tools/policy/check-wave-script.mjs (in-run null/negative controls) / PASS (302 passed, 0 failed) / uncovered: audit-find.js/audit-verify.js only partially (VERDICT_RE, fragments)
+tools/policy/counts.mjs	mechanism	refuses: a literal count in policy prose that differs from its derivation; caps rule (CAP_RES) / where: branch (imported by policy_lint, pr-contract) / control: policy_lint_mutants arms checkCounts, CAP_RES / PASS (both PIN) / uncovered: other exports (moves/locate/at) are helpers with no mutant
+tools/policy/dependabot_contract.mjs	mechanism	refuses: a dependabot bump touching unconfigured paths/manifests or carrying a human commit / where: branch (pr-contract via policy_lint --pr-body; dependabot-automerge.yml) / control: policy_lint acceptance dependabot arms (no own self-test, no mutant arm) / PASS (hand-emptied dependencyBumpProblems: acceptance rc=1 "the Dependabot contract's control(s) stayed silent") / uncovered: not in LOOP_CHECK_NAMES; pinned only by acceptance
+tools/policy/field_coverage.mjs	mechanism	refuses: a governance check input field neither read nor ignored-with-reason / where: branch (pr-contract, tests, governance) + prepr.sh / control: node tools/policy/field_coverage.mjs --self-test / PASS (FIELD COVERAGE SELF-TEST ok) / uncovered: -
+tools/policy/figure_census.mjs	instrument	measures the ## Figures corpus; self-test 13 passed 0 failed
+tools/policy/figure_lint.mjs	mechanism	refuses: ## Figures commands that cannot run / missing mandatory command / where: branch (pr-contract --pr-body) + prepr.sh / control: node tools/policy/figure_lint.mjs --self-test / PASS (22 passed, 0 failed) / uncovered: -
+tools/policy/fixtures/carry-990001.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/carry-990002.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/carry-990003.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/carry-990004.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/count-drift.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/figures/gh-arg.md	control	figure_lint/figure block fixture
+tools/policy/fixtures/figures/gh-subcommand.md	control	figure_lint/figure block fixture
+tools/policy/fixtures/figures/good.md	control	figure_lint/figure block fixture
+tools/policy/fixtures/figures/missing-script.md	control	figure_lint/figure block fixture
+tools/policy/fixtures/figures/prose-only.md	control	figure_lint/figure block fixture
+tools/policy/fixtures/figures/unverifiable.md	control	figure_lint/figure block fixture
+tools/policy/fixtures/not_a_document_dead.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/playbook-null.md	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/playbook-renamed.md	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/policy-loop/dispositions-healthy.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/dispositions-rotten.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/friction-families.json	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/friction-keys.json	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/merged-subjects.txt	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/pr-payloads.json	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-cells-healthy.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-cells-rotten.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-links-healthy.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-links-rotten.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-lists-healthy.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-lists-rotten.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-tables-healthy.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/render-tables-rotten.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/sunset-healthy.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-loop/sunset-rules.md	control	policy_lint loop-mode fixture (record/render/stats/sunset acceptance)
+tools/policy/fixtures/policy-rot/bound.donotdelete	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/budgets.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/citations.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/counts.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/dup-a.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/dup-b.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/hooks/bad-matcher.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/bad-type.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/bash-matcher.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/bash-under-edit-matcher.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/broken.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/empty-matcher.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/empty.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/missing.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/no-matcher.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/self-test-fails.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/star-matcher.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/hooks/unreadable.json	control	fixture for policy_lint --hooks acceptance / agy_hook_bridge self-test
+tools/policy/fixtures/policy-rot/index.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/no-gh.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/policy-rot/prepr/attribution.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/backtick-bad-event.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/bad-friction.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/bare-na.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/budget-answered.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/bullet-after-entry.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/dead-carry.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/dependabot-body.txt	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/empty-section.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/folded-entry.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/friction-no-file.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/good-claude-ai.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/good-none.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/good.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/licence-missing.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/licence-no-third-party.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/licence-unticked.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/missing-section.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/mutation-answered.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/needs-approval.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/no-figures.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/paths-empty.txt	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/paths-nonpolicy.txt	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/paths-real.txt	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/bare-payments.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/good.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/84e2aaf66.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/8f564875d.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/9b5742049.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/c6c8fee16.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/f2b98c1df.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/score-no-verdict.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/raise/verdict-outside.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/red-answered.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/unnamed-red.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/upstream/detached.case	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/upstream/diverged.case	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/upstream/main-tracking.case	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/upstream/no-upstream.case	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/upstream/remote-ahead.case	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/upstream/remote-at-head.case	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/upstream/unpushed-head.case	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/prepr/wrong-head.md	control	pr-body fixture for policy_lint --pr-body acceptance / figure_lint / envmatrix (dir-enumerated)
+tools/policy/fixtures/policy-rot/required-contexts.md	control	policy_lint corpus-class rot fixture (acceptance)
+tools/policy/fixtures/red-ancestry/bare/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	control	pr-body red-ancestry fixture (redsOverCommits)
+tools/policy/fixtures/red-ancestry/bare/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	control	pr-body red-ancestry fixture (redsOverCommits)
+tools/policy/fixtures/red-ancestry/green/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	control	pr-body red-ancestry fixture (redsOverCommits)
+tools/policy/fixtures/red-ancestry/green/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	control	pr-body red-ancestry fixture (redsOverCommits)
+tools/policy/fixtures/red-ancestry/red/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	control	pr-body red-ancestry fixture (redsOverCommits)
+tools/policy/fixtures/red-ancestry/red/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	control	pr-body red-ancestry fixture (redsOverCommits)
+tools/policy/fixtures/required-contexts.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/roster-probe/wave-probe-groups.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/shape-defects.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fixtures/wave-1b-931dffe.json	control	brief_lint acceptance fixture (or required-contexts/roster probe)
+tools/policy/fragments_sync.mjs	mechanism	refuses: drift of the 13 canonical web fragments from web-fragments.md / where: branch (governance/policy-docs) + prepr.sh / control: node tools/policy/fragments_sync.mjs --self-test / PASS (20/0; sync run FRAGMENTS ok) / uncovered: -
+tools/policy/friction_issues.mjs	instrument	files issues from --stats histogram (main scheduled); self-test 105 passed 0 failed; refuses nothing on path to merge
+tools/policy/inherited_reds.json	data	inherited red ledger read by tools/ci/shards.py
+tools/policy/legacy_control_files.json	data	closed shrink-only set read by brief_lint (LEGACY_CONTROL_CAP=14 pinned by assertLegacyControl)
+tools/policy/policy_lint.mjs	mechanism	refuses: 19 --list classes: corpus (citations, counts, no-gh, budgets, orphan-caps, index, duplicates, named-docs, citation-presence, coverage, provenance, required-contexts, row-freeze, rule-binding), pr-body (pr-contract), record/render (main record job), --hooks / where: branch+main (governance/policy-docs required via gate REQUIRED[pr]; pr-contract --pr-body; record job on main); local prepr.sh, stop hook / control: node tools/policy/policy_lint_mutants.mjs + in-run acceptance (no-arg) / PASS (26 PIN, 0 ACCEPTED; acceptance FIXTURE ok 97 errors/285 pins/12 classes; lint TOTAL 0 errors over 58 files; --self-test rc=0 under 500s cap) / uncovered: citations, no-gh, sunset have no mutant arm (finding G2-1; hand-emptied each: acceptance rc=1, so pinned only by the in-run fixture); stats/sunset/--report run under `|| true` (report-only); required-contexts skipped bypass_actors (token cannot see it)
+tools/policy/policy_lint_envmatrix.mjs	mechanism	refuses: a governance lane whose assertion is unreachable in a declared environment shape without disclosing it / where: branch (governance/env-matrix, required via gate) + prepr.sh / control: rows declare expected output (self-checking matrix); no --self-test / TIMEOUT (ran `node tools/policy/policy_lint_envmatrix.mjs $PWD <work> HEAD` at load 12-30: no output in 900 s; built shapes pr/ and push-main/ before the cap) / uncovered: no positive control outside its own rows
+tools/policy/policy_lint_mutants.mjs	control	control for policy_lint classes; runs in governance/instrument-self-tests (HPO_JOB_GRADES: nothing; not in gate REQUIRED) and prepr.sh; run at baseline: MUTANTS ok, 26 PIN, entry exit-status DRIVEN; enumerates CORPUS_CHECK_NAMES+LOOP_CHECK_NAMES only -> 3 of 19 classes unmutated (G2-1); its red never blocks a merge
+tools/policy/record-predicate/row_files_replay.py	instrument	replays Delivery-status row conflicts (read-only); self-test ok
+tools/policy/record-predicate/sweep.mjs	instrument	measures honest work a candidate record predicate would refuse; self-test 21 assertions 0 failures
+tools/policy/render_md.mjs	mechanism	refuses: disposition docs whose rendered structure differs from source (render class) / where: main record job via policy_lint / control: policy_lint_mutants arm checkRender / PASS (PIN) / uncovered: -
+tools/policy/role_pack.py	mechanism	refuses: a role pack that is not the verbatim contract+rules (check); session-start hook reports it / where: local (session-start hook) + governance instrument-self-tests / control: python3 -I tools/policy/role_pack.py --self-test / PASS (35 passed, 0 failed) / uncovered: report-only at session start
+tools/policy/rules_sync.mjs	mechanism	refuses: drift or orphan in .claude/rules, .cursor/rules, .agents/skills, .agents/rules, .agents/hooks.json vs dev/governance/rules + settings.json / where: branch (governance/policy-docs --check) + pre-edit hook + prepr.sh / control: node tools/policy/rules_sync.mjs --self-test; --check / PASS (self-test 17/0; --check rc=0; 7/7 hand perturbations rc=1; self-test rc=1 with drift counting removed) / uncovered: nothing found
+tools/policy/vendor/markdown-it.LICENSE	data	vendored licence
+tools/policy/vendor/markdown-it.min.js	data	vendored markdown parser used by render_md.mjs

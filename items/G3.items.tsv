@@ -1,0 +1,303 @@
+tools/audit/seat/INSTRUMENTS.md	prose	instruments guide index; 139 links all resolve
+tools/audit/seat/a1_dispatch_arms.sh	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/agy_board.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/agy_board.sh --self-test / PASS t=0s / -
+tools/audit/seat/agy_capacity_sample.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/agy_capacity_sample.py --self-test / PASS t=0s / -
+tools/audit/seat/agy_cloud_admin_merge.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/agy_cloud_admin_merge.py --self-test / PASS t=0s / -
+tools/audit/seat/agy_cloud_dispatch.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/agy_cloud_dispatch.py --self-test / PASS t=5s / -
+tools/audit/seat/agy_cloud_health.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/agy_cloud_health.py --self-test / PASS t=1s / -
+tools/audit/seat/agy_compact_done.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/agy_compact_done.sh --self-test / PASS t=1s / -
+tools/audit/seat/agy_dispatch_brief.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/agy_dispatch_brief.py --self-test / PASS t=1s / -
+tools/audit/seat/agy_sync_from_claude.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/agy_sync_from_claude.py --self-test / PASS t=1s / -
+tools/audit/seat/agy_wake.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/agy_wake.sh --self-test / PASS t=0s / -
+tools/audit/seat/ancestry_calls.sh	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/autofix_statuses.sh	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/bare_array.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [bare-array-expansion] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/bare_array.py --self-test / PASS t=0s / -
+tools/audit/seat/beat_jobs.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [beat-job-rows] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/beat_jobs.py --self-test / PASS t=182s / -
+tools/audit/seat/beat_jobs_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/beatd.jobs.json	data	fixture/data read by a self-test
+tools/audit/seat/beatd.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests launch step (read by its id step) / python3 -I tools/audit/seat/beatd.py --self-test / PASS t=461s / -
+tools/audit/seat/beatd_shims/git	instrument	refuses (non-zero exit on condition) / local-only / beatd.py --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/body_patch.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [body-patch] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / bash tools/audit/seat/body_patch.sh --self-test / PASS t=47s / -
+tools/audit/seat/body_push.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [body-patch] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / bash tools/audit/seat/body_push.sh --self-test / PASS t=40s / -
+tools/audit/seat/bottleneck_check.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [bottleneck-alert] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/bottleneck_check.py --self-test / PASS t=1s / -
+tools/audit/seat/bus.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [verdict-bus] (branch+main, report-only: not in gate REQUIRED); invoked by pr-contract.yml / bash tools/audit/seat/bus.sh --self-test / PASS t=321s / -
+tools/audit/seat/carry_fold.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [body-patch] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/carry_fold.py --self-test / PASS t=1s / -
+tools/audit/seat/churn_guard.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [gantt-and-verdict-audit] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/churn_guard.py --self-test / PASS t=62s / -
+tools/audit/seat/churn_guard_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/ci-watch.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [ci-watcher] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/ci-watch.sh --self-test / PASS t=5s / -
+tools/audit/seat/ci_critpath.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [critical-path-and-flow] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/ci_critpath.py --self-test / PASS t=0s / -
+tools/audit/seat/ci_pause.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [ci-priority] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/ci_pause.py --self-test / PASS t=0s / -
+tools/audit/seat/ci_predict_replay.sh	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/ci_priority.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [ci-priority] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/ci_priority.py --self-test / PASS t=0s / -
+tools/audit/seat/ci_probe.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [ci-probe-instrument] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/ci_probe.py --self-test / PASS t=5s / -
+tools/audit/seat/ci_rerun.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [superseded-run-canceller] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/ci_rerun.py --self-test / PASS t=0s / -
+tools/audit/seat/ci_supersede.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [superseded-run-canceller] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/ci_supersede.sh --self-test / PASS t=1s / -
+tools/audit/seat/closeout.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [round-closeout] (branch+main, report-only: not in gate REQUIRED); invoked by pages.yml / python3 -I tools/audit/seat/closeout.py --self-test / PASS t=3s / -
+tools/audit/seat/cloud-setup.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [cloud-setup-profile] (branch+main, report-only: not in gate REQUIRED); invoked by session-start.sh / bash tools/audit/seat/cloud-setup.sh --self-test / PASS t=1s / -
+tools/audit/seat/cloud_dispatch.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [cloud-dispatcher] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/cloud_dispatch.py --self-test / PASS t=32s / -
+tools/audit/seat/cloud_relay.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [cloud-relay] (branch+main, report-only: not in gate REQUIRED); invoked by pre-bash.sh / bash tools/audit/seat/cloud_relay.sh --self-test / PASS t=546s / -
+tools/audit/seat/codeql-triage-poll.sh	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/corpus_mirror.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [corpus-mirror] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/corpus_mirror.py --self-test / PASS t=860s / -
+tools/audit/seat/daemonize.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [detached-launcher] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/daemonize.py --self-test / PASS t=0s / -
+tools/audit/seat/delivery_row.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [delivery-row-writer] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/delivery_row.sh --self-test / PASS t=1s / -
+tools/audit/seat/failure_logs.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [failure-log-reader] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/failure_logs.sh --self-test / PASS t=1s / -
+tools/audit/seat/features_block.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [features-block] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/features_block.py --self-test / PASS t=0s / -
+tools/audit/seat/finder_overlap.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [finder-overlap] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/finder_overlap.py --self-test / PASS t=4s / -
+tools/audit/seat/fixtures/beat_jobs/board.txt	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/beat_jobs/digest.txt	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/churn_3907/world.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_critpath/jobs_39619839750.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_critpath/jobs_39625218966.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_critpath/needs_cb48de247b39b47ffe9e010689f8ff4f971b7e32_.github_workflows_tests.yml.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_critpath/needs_e7c664856776542bf60bd770c98aba1eaadb4041_.github_workflows_tests.yml.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_critpath/run_39619839750.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_critpath/run_39625218966.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944865613.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944865975.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944866503.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44945586204.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_rerun/pr3836/pr.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_rerun/pr3836/required.json	data	fixture/data read by a self-test
+tools/audit/seat/fixtures/ci_rerun/pr3836/runs.json	data	fixture/data read by a self-test
+tools/audit/seat/flow_metrics.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [critical-path-and-flow] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/flow_metrics.py --self-test / PASS t=2s / -
+tools/audit/seat/gantt_drift.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [gantt-drift] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/gantt_drift.py --self-test / PASS t=1s / -
+tools/audit/seat/gh_calls.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [gh-call-log-shim] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/gh_calls.py --self-test / PASS t=31s / -
+tools/audit/seat/gh_read.py	instrument	refuses (non-zero exit on condition) / invoked by pr-contract.yml / record_row.py / merge_train.py self-tests call gh_read.self_test() / PASS via owner (see owner row) / -
+tools/audit/seat/gh_read_run.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [gh-read-run] (branch+main, report-only: not in gate REQUIRED); invoked by pr-contract.yml / python3 -I tools/audit/seat/gh_read_run.py --self-test / PASS t=0s / -
+tools/audit/seat/handoff_push.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [handoff-push] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / bash tools/audit/seat/handoff_push.sh --self-test / PASS t=5s / -
+tools/audit/seat/handover_prompt.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [handover-prompt] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/handover_prompt.py --self-test / PASS t=0s / -
+tools/audit/seat/head_ready.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [head-readiness] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/head_ready.py --self-test / PASS t=0s / -
+tools/audit/seat/heartbeat.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [heartbeat-andon] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/heartbeat.sh --self-test / PASS (FAIL 1/8 under scratch TMPDIR only; 8/8 with TMPDIR=/tmp/x: env) t=3s / -
+tools/audit/seat/hooks/git_identity.py	mechanism	refuses (non-zero exit on condition) / local-only / hooks_setup.py --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/hooks/liveness.py	instrument	refuses (non-zero exit on condition) / local-only / hooks_setup.py --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/hooks/seat_interpreter.py	mechanism	refuses (non-zero exit on condition) / local-only / hooks_setup.py --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/hooks_setup.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [hooks-setup] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/hooks_setup.py --self-test / PASS t=746s / -
+tools/audit/seat/hpo_exec.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [agy-local-ports] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/hpo_exec.sh --self-test / PASS t=0s / -
+tools/audit/seat/instruments/agy_board.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_capacity_sample.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_cloud_admin_merge.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_cloud_dispatch.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_cloud_health.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_compact_done.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_dispatch_brief.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_sync_from_claude.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/agy_wake.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/app_approve.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/app_comment.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/app_push.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/approve_held_runs.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/autofix_statuses.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/bare_array.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/beat_jobs.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/beatd.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/beatd_shims_git.md	prose	instruments guide entry
+tools/audit/seat/instruments/body_patch.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/body_push.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/bottleneck_check.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/bus.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/cancel_superseded.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/carry_fold.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/check_scopes.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/churn_guard.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ci-watch.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/ci_critpath.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ci_pause.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ci_priority.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ci_probe.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ci_rerun.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ci_supersede.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/closeout.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/cloud-setup.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/cloud_dispatch.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/cloud_relay.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/codeql-triage-poll.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/corpus_mirror.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/daemonize.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/delivery_row.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/depgraph.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/enumerate.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/failure_logs.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/features_block.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/figure_block.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/finder_overlap.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/flow_metrics.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/fold_ledger.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/gantt_drift.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/gh_calls.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/gh_read.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/gh_read_run.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/handoff_push.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/handover_prompt.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/head_note.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/head_ready.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/heartbeat.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/hooks_setup.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/hpo_exec.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/judge_batch.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/leak_detectors.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ledger.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/loop_ledger.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/machinery_ratchet.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/merge_fastpath.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/merge_pr.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/merge_throughput.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/merge_train.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/moved_paths.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/mutant_run.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/offline_spy.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/open_driver.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/open_pr.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/orchestrator_tick.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/outside.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/outside_intake.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/owed_unactioned.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/owner_only.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/plan_audit.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/plan_page.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/plan_public.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/plan_table.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/plant_recall.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/policy_reread_check.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/postmerge.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/pr_args.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/pr_cap.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/preflight.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/prepare_baseline.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/prepr.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/probe_bridge.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/product_reads.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/proof_watch.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/prune_refs.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/pulse.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/push.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/queue_pre_flight.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/record_beat.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/record_row.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/ref_privacy.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/regret_oracle.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/remerge_main.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/resume_doc.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/review_carry.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/review_packet.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/review_strength.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/role_pack.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/roster_edit.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/roster_lib.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/roster_queue.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/roster_sync.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/round_metrics.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/run_twins.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/scorecard.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/seat_gen.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/seat_venv.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/selftest_absorb.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/selftest_wiring.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/session_yield.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/shell_hazard.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/shims_seat-gh.md	prose	instruments guide entry
+tools/audit/seat/instruments/shims_seat-python.md	prose	instruments guide entry
+tools/audit/seat/instruments/state_docs.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/survivor_list.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/sweep_driver.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/sweep_gantt.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/sweep_render.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/sweep_template.md.md	prose	instruments guide entry
+tools/audit/seat/instruments/text_ledger.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/tick_loop.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/tmp_paths.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/token_ledger.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/toolchain.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/train.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/update_pr.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/verdict_audit.py.md	prose	instruments guide entry
+tools/audit/seat/instruments/worktree_gc.sh.md	prose	instruments guide entry
+tools/audit/seat/instruments/wt_sync.sh.md	prose	instruments guide entry
+tools/audit/seat/ledger.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [obligations-ledger] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/ledger.py --self-test / PASS t=10s / -
+tools/audit/seat/loop_ledger.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [loop-ledger] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/loop_ledger.py --self-test / PASS t=44s / -
+tools/audit/seat/merge_pr.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [pr-merger] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/merge_pr.sh --self-test / PASS t=38s / HEAD MOVED pre-check (line 519) untested; GitHub --match-head-commit is the backstop (finding, low)
+tools/audit/seat/merge_train.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [merge-train] (branch+main, report-only: not in gate REQUIRED); invoked by pr-contract.yml,tests.yml,nightly.yml,prepr.sh / python3 -I tools/audit/seat/merge_train.py --self-test / PASS t=422s / -
+tools/audit/seat/moved_paths.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [moved-path-reader] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/moved_paths.py --self-test / PASS t=0s / -
+tools/audit/seat/mutant_run.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [mutant-driver] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/mutant_run.py --self-test / PASS t=88s / -
+tools/audit/seat/offline_spy.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [offline-spy] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/offline_spy.py --self-test / PASS t=3s / -
+tools/audit/seat/open_driver.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [open-driver] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/open_driver.py --self-test / PASS t=4s / -
+tools/audit/seat/open_driver_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/open_pr.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests launch step (read by its id step); invoked by prepr.sh / bash tools/audit/seat/open_pr.sh --self-test / PASS t=767s / -
+tools/audit/seat/orchestrator_tick.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [orchestrator-tick] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/orchestrator_tick.py --self-test / PASS t=11s / -
+tools/audit/seat/outside_intake.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [outside-intake] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/outside_intake.py --self-test / PASS t=45s / -
+tools/audit/seat/outside_intake_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/owed_unactioned.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [owed-line-reader] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/owed_unactioned.py --self-test / PASS t=0s / -
+tools/audit/seat/owed_watch.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [gantt-and-verdict-audit] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/owed_watch.py --self-test / PASS t=2s / -
+tools/audit/seat/owner_only.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [owner-only-launcher] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/owner_only.py --self-test / PASS t=181s / -
+tools/audit/seat/plan_audit.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [p3-move-ledger-and] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/plan_audit.py --self-test / PASS t=1s / -
+tools/audit/seat/plan_page.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [plan-page] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/plan_page.py --self-test / PASS t=3s / -
+tools/audit/seat/plan_phases.py	instrument	refuses (non-zero exit on condition) / local-only / plan_page.py --self-test calls plan_phases.fixture_checks (the --check CLI exit itself runs nowhere: local-only lint) / PASS via owner (see owner row) / -
+tools/audit/seat/plan_public.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [plan-public] (branch+main, report-only: not in gate REQUIRED); invoked by pages.yml / python3 -I tools/audit/seat/plan_public.py --self-test / PASS t=5s / -
+tools/audit/seat/plan_table.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [plan-table] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/plan_table.py --self-test / PASS t=0s / -
+tools/audit/seat/plant_recall.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [plant-recall] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/plant_recall.py --self-test / PASS t=17s / -
+tools/audit/seat/policy_reread_check.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [sweep-template] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/policy_reread_check.py --self-test / PASS t=2s / -
+tools/audit/seat/postmerge.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [post-merge-bookkeeping] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/postmerge.py --self-test / PASS t=14s / -
+tools/audit/seat/pr_args.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests launch step (read by its id step) / bash tools/audit/seat/pr_args.sh --self-test / PASS t=615s / -
+tools/audit/seat/pr_cap.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [dispatch-cap] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/pr_cap.py --self-test / PASS t=0s / -
+tools/audit/seat/probe_bridge.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [probe-bridge] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/probe_bridge.py --self-test / PASS t=0s / -
+tools/audit/seat/proof_watch.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [proof-watcher] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/proof_watch.py --self-test / PASS t=1s / -
+tools/audit/seat/prune_refs.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [ref-pruner] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/prune_refs.py --self-test / PASS t=5s / -
+tools/audit/seat/pulse.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [programme-pulse] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/pulse.py --self-test / PASS t=3s / -
+tools/audit/seat/queue_pre_flight.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [carry-check-and-the] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/queue_pre_flight.py --self-test / PASS t=0s / -
+tools/audit/seat/r10_bash_kill_hook_drive.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r10_deeplink_mutants.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r10_disinfection_setpoint_mutants.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r10_ledger_mutants.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r10_mandate_guard_mutants.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r10_roster_ops_mutants.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r10_roster_sync_mutants.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r10_stamp_round_mutants.py	control	companion control: mutant driver over a mechanism, run by hand
+tools/audit/seat/r9_rc_bus_fetchhead.sh	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/record_beat.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [post-merge-record-line] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/record_beat.py --self-test / PASS t=1s / -
+tools/audit/seat/record_row.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [record-row-generator] (branch+main, report-only: not in gate REQUIRED); invoked by nightly.yml / python3 -I tools/audit/seat/record_row.py --self-test / PASS t=1s / -
+tools/audit/seat/ref_privacy.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [push-names-the-host] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/ref_privacy.py --self-test / PASS t=9s / --check exit code: self-test stays green with check() returning 0 (finding)
+tools/audit/seat/remerge_main.sh	instrument	refuses (non-zero exit on condition) / local-only / remerge_main_selftest.py via pr_args.sh --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/remerge_main_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/replay_draws.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [replay_draws] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/replay_draws.py --self-test / PASS t=0s / -
+tools/audit/seat/resume_doc.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [resume-renderer] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/resume_doc.py --self-test / PASS t=0s / -
+tools/audit/seat/review_carry.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [review-carry] (branch+main, report-only: not in gate REQUIRED); invoked by pr-contract.yml / python3 -I tools/audit/seat/review_carry.py --self-test / PASS t=7s / -
+tools/audit/seat/review_packet.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [review-packet] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/review_packet.py --self-test / PASS t=7s / -
+tools/audit/seat/review_strength.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [review-strength-enumerator] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/review_strength.py --self-test / PASS t=18s / -
+tools/audit/seat/roster_edit.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [roster-editor] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/roster_edit.py --self-test / PASS t=63s / -
+tools/audit/seat/roster_lib.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [roster-library] (branch+main, report-only: not in gate REQUIRED); invoked by pr-contract.yml,prepr.sh / python3 -I tools/audit/seat/roster_lib.py --self-test / PASS t=6s / -
+tools/audit/seat/roster_queue.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [roster-queue-runner] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/roster_queue.py --self-test / PASS t=7s / -
+tools/audit/seat/roster_sync.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [roster-sync-reconciler] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/roster_sync.py --self-test / PASS t=5s / -
+tools/audit/seat/round_metrics.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [round-metrics] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/round_metrics.py --self-test / PASS t=73s / -
+tools/audit/seat/round_metrics_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/row_position.py	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/run_twins.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [twin-run-reader] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/run_twins.py --self-test / PASS t=0s / -
+tools/audit/seat/scorecard.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [scorecard] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/scorecard.py --self-test / PASS t=7s / -
+tools/audit/seat/scorecard_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/seat_gen.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [seat-gen] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/seat_gen.py --self-test / PASS t=13s / -
+tools/audit/seat/seat_gen_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/seat_venv.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [seat-venv-recipe] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / bash tools/audit/seat/seat_venv.sh --self-test / PASS t=1s / -
+tools/audit/seat/selftest_absorb.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [selftest-absorb] (branch+main, report-only: not in gate REQUIRED); invoked by selftest-absorb.yml / python3 -I tools/audit/seat/selftest_absorb.py --self-test / PASS t=11s / -
+tools/audit/seat/selftest_wiring.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [selftest-wiring] (branch+main, report-only: not in gate REQUIRED); invoked by tests.yml / python3 -I tools/audit/seat/selftest_wiring.py --self-test / PASS t=1s / -
+tools/audit/seat/session_yield.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [session-yield] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/session_yield.py --self-test / PASS t=5s / -
+tools/audit/seat/shell_hazard.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [bare-array-expansion] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/shell_hazard.py --self-test / PASS t=0s / -
+tools/audit/seat/shims/seat-gh	instrument	refuses (non-zero exit on condition) / local-only / gh_calls.py --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/shims/seat-python	instrument	refuses (non-zero exit on condition) / local-only / seat_venv.sh --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/shims/seat-python3	instrument	refuses (non-zero exit on condition) / local-only / seat_venv.sh --self-test / PASS via owner (see owner row) / -
+tools/audit/seat/state_docs.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [state-doc-writer] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/state_docs.py --self-test / PASS t=23s / -
+tools/audit/seat/survivor_list.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [survivor-list] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/survivor_list.py --self-test / PASS t=1s / -
+tools/audit/seat/sweep_driver.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [sweep-driver] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/sweep_driver.py --self-test / PASS t=0s / -
+tools/audit/seat/sweep_driver_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/sweep_gantt.py	instrument	no refusal exit / governance instrument-self-tests [gantt-and-verdict-audit] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/sweep_gantt.py --self-test / PASS t=0s / -
+tools/audit/seat/sweep_render.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [sweep-template] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/sweep_render.py --self-test / PASS t=0s / -
+tools/audit/seat/sweep_template.md	prose	instruments guide index; 139 links all resolve
+tools/audit/seat/tick_loop.sh	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [tick-loop] (branch+main, report-only: not in gate REQUIRED); invoked by pre-bash.sh / bash tools/audit/seat/tick_loop.sh --self-test / PASS t=163s / -
+tools/audit/seat/tmp_paths.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [temp-or-machine-path] (branch+main, report-only: not in gate REQUIRED); invoked by prepr.sh / python3 -I tools/audit/seat/tmp_paths.py --self-test / PASS t=0s / --check exit code: self-test stays green with main() returning 0 (finding)
+tools/audit/seat/token_ledger.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [token-ledger] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/token_ledger.py --self-test / PASS t=4s / -
+tools/audit/seat/toolchain.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [toolchain] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/toolchain.py --self-test / PASS t=2s / -
+tools/audit/seat/toolchain_selftest.py	control	companion control: driven by the owning script --self-test
+tools/audit/seat/topic_grammar.py	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [topic-grammar] (branch+main, report-only: not in gate REQUIRED); invoked by pr-contract.yml,prepr.sh / python3 -I tools/audit/seat/topic_grammar.py --self-test / PASS t=0s / -
+tools/audit/seat/train.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests [train-launcher] (branch+main, report-only: not in gate REQUIRED) / bash tools/audit/seat/train.sh --self-test / PASS t=10s / -
+tools/audit/seat/unread.py	instrument	no refusal exit / local-only / review_packet.py / tests/ci_ratchet.py self-tests / PASS via owner (see owner row) / -
+tools/audit/seat/update_pr.sh	mechanism	refuses (non-zero exit on condition) / governance instrument-self-tests launch step (read by its id step); invoked by prepr.sh / bash tools/audit/seat/update_pr.sh --self-test / PASS t=610s / -
+tools/audit/seat/verdict_audit.py	instrument	refuses (non-zero exit on condition) / governance instrument-self-tests [gantt-and-verdict-audit] (branch+main, report-only: not in gate REQUIRED) / python3 -I tools/audit/seat/verdict_audit.py --self-test / PASS t=0s / -
+tools/audit/seat/verify_eight.py	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
+tools/audit/seat/wt_sync.sh	evidence	one-shot measurement/harness, refuses nothing on the merge path; no self-test
