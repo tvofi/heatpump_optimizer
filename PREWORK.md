@@ -105,7 +105,7 @@ it was run from scratch here.
 - `closure.py select --diff $(git merge-base origin/main HEAD)`: MODE: SCOPED -- 2
   script(s) run (tests/entities.py, tests/harness_headers.py), 41 scoped out.
 - tests/entities.py: ALL 3238 ENTITY CHECKS PASSED (at b74917b827; re-run at fde864d786:
-  see ENT2 line below).
+  ENT2: ALL 3238 ENTITY CHECKS PASSED, exit 0).
 - tests/harness_headers.py: ALL 112 HARNESS HEADER CHECKS PASSED.
 - tests/structure.py: STRUCTURE RATCHET PASSED.
 - codeowners_gap.py --self-test: 59 probes, 20 nulls, 0 wrong (plus 8 new rows ok).
@@ -113,6 +113,9 @@ it was run from scratch here.
   drop; DEAD=1 before it.
 - node tools/policy/policy_lint.mjs: 0 errors across 58 policy files.
 - node tools/policy/rules_sync.mjs --check: ok.
+- python3 -I tests/layout.py --guard: 0 refusals at e1104aa9f1.
+- tools/pr/ci_predict.py --base origin/main at e1104aa9f1: no red predicted (first run at
+  fde864d786 predicted the LAYOUT red fixed in e1104aa9f1).
 
 ## What the round-12 fixer must still do to open the PR
 
@@ -124,7 +127,9 @@ it was run from scratch here.
    pinned field_coverage.mjs (which still declares `pinned tests/structure.py`) over
    the base's codeowners_gap, which, with this CODEOWNERS, tags structure.py COVERED,
    so the base copy reads DEAD. Run `tools/pr/ci_predict.py --base origin/main`
-   (result at this head: see CIP line below) and answer by fixer.md step 5
+   (CIP at e1104aa9f1: "no closures, fast, governance or instrument red
+   predicted against 346ae68de9e2 (a data-file read is not seen)", exit 0 — it did not
+   model this pinned-copy DEAD, so the risk stands until CI shows it) and answer by fixer.md step 5
    (split p1/p2 or register in unpinned data).
 4. Land the mutant driver as a harness, `ci_predict.py --apply-inert` it, run
    `prepr.sh` scoped, write the body (`Closes #4595`), push via `app_push.sh`.
