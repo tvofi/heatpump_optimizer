@@ -32,11 +32,11 @@ guard the rule saw.
   F18 waiting_key      `_waiting_for` keyed off a value native_value does not   D8-s1-03
                        read
 
-    python3 enumerate_p2.py [--root DIR]     # seams of the tree (default: this repo)
-    python3 enumerate_p2.py --control        # positive control: every judged site re-found
-    python3 enumerate_p2.py --fixture        # null control: a clean synthetic package -> 0
-    python3 enumerate_p2.py --perturb [--only F10_record_trust,...]   # one re-introduction per family, +1 each
-    python3 enumerate_p2.py --json           # seams as JSON
+    python3 p2_fact_twice.py [--root DIR]     # seams of the tree (default: this repo)
+    python3 p2_fact_twice.py --control        # positive control: every judged site re-found
+    python3 p2_fact_twice.py --fixture        # null control: a clean synthetic package -> 0
+    python3 p2_fact_twice.py --perturb [--only F10_record_trust,...]   # one re-introduction per family, +1 each
+    python3 p2_fact_twice.py --json           # seams as JSON
 """
 from __future__ import annotations
 

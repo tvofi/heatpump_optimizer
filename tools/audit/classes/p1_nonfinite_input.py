@@ -28,7 +28,7 @@ Families (seam rule -> flag rule):
   store-leaf     the store's leaf predicate _poisoned (D1-s2-01)
                  -> FLAG when its float branch never calls math.isfinite
 
-  python3 p1_seams.py [--root DIR] [--null] [--perturb FAMILY] [--flagged]
+  python3 p1_nonfinite_input.py [--root DIR] [--null] [--perturb FAMILY] [--flagged]
 --null runs on the clean fixture below (every family guarded): seams_flagged must be 0.
 --perturb FAMILY re-introduces that family's shape with one line in the fixture: 1.
 Prints `SEAM <family> <file>::<qualname> <FLAG|ok> <line>` then RESULT lines.

@@ -28,7 +28,7 @@ and tools/replay (the debug-bundle instruments D15 judged):
                              (`if not self._<x>_loaded: return`) is silently never run (D15-s2-03);
                              listed with every load-gated early return in the package.
 
-Run:  python3 silent_zero_seams.py [--json]
+Run:  python3 n_silent_zero.py [--json]   (--self-test: the class ratchet's controls)
       --null    a clean fixture (distinct failure value, awaited+checked action, filtered
                 sentinel, derived denominator)                      -> seams=0
       --plant F the clean fixture plus ONE line of family F (A|B|C1|C2|D1|D2) -> that family = 1

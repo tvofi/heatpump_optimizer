@@ -8,7 +8,7 @@ coordinator.py (HA platforms that type their coordinator) -- and (ii) whose
 import in a fresh interpreter puts heatpump_optimizer.optimizer or scipy in
 sys.modules. Key = sys.modules after the real import, never the import text.
 
-Command:   PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round11/D14/s1/leaf_imports.py [--tree DIR] [--null | --perturb | --self-test]
+Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py [--tree DIR] [--null | --perturb | --self-test]
 Expected:  at 92d38ecb RESULT leaf_seams=0 (exact) over 105 modules; at an export of
            234087a510^1 (pre-#2371) leaf_seams>=4 (store, silent_mode, quiet_windows, legionella).
 Baseline:  92d38ecb640bd462f2e19c0814d0f0b7df1ee692; machine: box B7 (x86_64, 4 vCPU).

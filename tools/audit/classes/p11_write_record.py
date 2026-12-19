@@ -21,7 +21,7 @@ availability: no "unavailable" / STATE_UNAVAILABLE / `.available`, and no
 `inputs.number_reading(...)` (None for a non-numeric state) with an `is None` test
 before the write.
 
-  python3 p11_write_records.py [--pkg DIR] [--null] [--perturb]
+  python3 p11_write_record.py [--pkg DIR] [--null] [--perturb]
 --null: a clean fixture (the recorder checks availability first) -> flagged 0.
 --perturb: the same fixture with the one availability line removed -> flagged 1.
 """
