@@ -1,0 +1,55 @@
+RESULT direct_ceiling[winter_single_dhw] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[winter_two_zone_dhw] valved=False ceiling=55.0C over_ceiling=0 max_zone=46.827C
+RESULT direct_ceiling[winter_single_no_dhw] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[winter_two_zone_no_dhw] valved=False ceiling=55.0C over_ceiling=0 max_zone=46.827C
+RESULT direct_ceiling[summer_dhw_only] valved=False ceiling=55.0C over_ceiling=0 max_zone=52.808C
+RESULT direct_ceiling[shoulder] valved=False ceiling=55.0C over_ceiling=0 max_zone=51.410C
+RESULT direct_ceiling[shoulder_two_zone] valved=False ceiling=55.0C over_ceiling=0 max_zone=52.174C
+RESULT direct_ceiling[extreme_prices] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[negative_prices] valved=False ceiling=55.0C over_ceiling=0 max_zone=52.808C
+RESULT direct_ceiling[flat_prices] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[mild_windy_rain] valved=False ceiling=55.0C over_ceiling=0 max_zone=49.971C
+RESULT direct_ceiling[cool_rainy_summer] valved=False ceiling=55.0C over_ceiling=0 max_zone=51.723C
+RESULT direct_ceiling[legionella_due] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[legionella_off] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[legionella_due_low_setpoint] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[dhw_schedule_off] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[dhw_learned_windows] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[dhw_cold_tank] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[dhw_large_tank] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[start_below_band] valved=False ceiling=55.0C over_ceiling=0 max_zone=46.268C
+RESULT direct_ceiling[start_above_band] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.934C
+RESULT direct_ceiling[narrow_band] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[wide_band] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[horizon_48h] valved=False ceiling=55.0C over_ceiling=0 max_zone=49.830C
+RESULT direct_ceiling[horizon_6h] valved=False ceiling=55.0C over_ceiling=0 max_zone=36.181C
+RESULT direct_ceiling[capacity_tariff] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[capacity_tariff_15min] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[cycling_cost] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[external_heat_active] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[cop_scale_learned] valved=False ceiling=55.0C over_ceiling=0 max_zone=49.356C
+RESULT direct_ceiling[away_setback] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[building_preset] valved=False ceiling=55.0C over_ceiling=0 max_zone=39.721C
+RESULT direct_ceiling[valve_storage] valved=True ceiling=55.0C over_ceiling=0 max_zone=26.167C
+RESULT direct_ceiling[valve_storage_low_target] valved=True ceiling=55.0C over_ceiling=0 max_zone=24.357C
+RESULT direct_ceiling[valve_storage_flat_prices] valved=True ceiling=55.0C over_ceiling=0 max_zone=26.167C
+RESULT direct_ceiling[valve_storage_small_tank] valved=True ceiling=55.0C over_ceiling=0 max_zone=26.158C
+RESULT direct_ceiling[valve_storage_smart_write] valved=True ceiling=55.0C over_ceiling=0 max_zone=24.921C
+RESULT direct_ceiling[wood_two_tank] valved=True ceiling=55.0C over_ceiling=0 max_zone=26.167C
+RESULT direct_ceiling[wood_two_tank_smart_write] valved=True ceiling=55.0C over_ceiling=0 max_zone=25.192C
+RESULT direct_ceiling[wood_coil] valved=True ceiling=55.0C over_ceiling=0 max_zone=26.167C
+RESULT direct_ceiling[valve_upper_direct_slab] valved=True ceiling=55.0C over_ceiling=0 max_zone=45.461C
+RESULT direct_ceiling[tariff_plus_two_zone] valved=False ceiling=55.0C over_ceiling=0 max_zone=46.827C
+RESULT direct_ceiling[everything_on] valved=False ceiling=55.0C over_ceiling=0 max_zone=48.334C
+RESULT direct_ceiling[peak_masked] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[price_risk] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[fuse_guard] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[capacity_curve] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[precip_snow] valved=False ceiling=55.0C over_ceiling=0 max_zone=49.990C
+RESULT direct_ceiling[confidence_margins] valved=False ceiling=55.0C over_ceiling=0 max_zone=47.476C
+RESULT direct_ceiling[direct_flow_carnot] valved=False ceiling=55.0C over_ceiling=0 max_zone=37.754C
+RESULT direct_over_ceiling_total=0
+RESULT valved_over_ceiling_total=0
+RESULT thread_factor=1.000
+RESULT load1=4.68
+RESULT swapins=0

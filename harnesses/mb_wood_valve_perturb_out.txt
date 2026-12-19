@@ -1,0 +1,9 @@
+RESULT wood_cases=1254
+RESULT wood_inverting_cases=31
+RESULT wood_inverting_by_region r1=0 r2=28 r3=3
+RESULT wood_min_diff=-2.2977 K
+RESULT stored_heat_min_diff=-4.121237e-01 kWh
+RESULT stored_heat_falls_cases=19
+RESULT thread_factor=1.000
+RESULT load1=4.29
+RESULT swapins=0
