@@ -201,11 +201,11 @@ def classify(lines: list[tuple[str, int, str]], allow=ALLOW) -> tuple[list[str],
     return bad, stale
 
 
-def grep(ref: str) -> list[tuple[str, int, str]]:
+def grep(ref: str, root: Path = ROOT) -> list[tuple[str, int, str]]:
     r = subprocess.run(
         ["git", "grep", "-n", "-I", "-E", r"/tmp|/Users/|/home/|~/|\$HOME/|\$\{HOME\}/|TMPDIR|gettempdir", ref, "--",
          ".github/workflows", "docs/decisions", "dev/governance/decisions", "tools", "tests", ".claude"],
-        cwd=ROOT, capture_output=True, text=True)
+        cwd=root, capture_output=True, text=True)
     if r.returncode not in (0, 1):
         raise SystemExit(f"tmp_paths: git grep failed: {r.stderr.strip()}")
     out = []
@@ -298,6 +298,28 @@ def self_test() -> int:
     check("a harness under dev/audit/harnesses is scanned and a wave record is not",
           one("dev/audit/harnesses/x.py", "/private/tmp/audit-7/x") != []
           and one("dev/audit/waves/w5/x.sh", "/private/tmp/audit-7/x") == [])
+    # #4598: the check above drives classify() alone, so it stayed green while
+    # grep()'s pathspec never read dev/audit/harnesses/. This arm drives grep()
+    # over a committed tree: one planted path per branch of scope(), each of
+    # which --check must read and refuse, and a wave record it must not.
+    import tempfile  # noqa: PLC0415 - the self-test's alone
+    sys.path.insert(0, str(ROOT / "tests"))
+    from throwaway_git import throwaway_git_init  # noqa: PLC0415 - tests/, on sys.path above
+    plant = 'S = "/private/tmp/audit-7/x"\nrun: bash ~/hpo-seats/bin/x.sh\n'  # the second line for a workflow (runner rule)
+    scanned = (".github/workflows/x.yml", "docs/decisions/0001-x.md", "dev/governance/decisions/0001-x.md",
+               "tools/x.py", "tests/x.sh", ".claude/x.mjs", "dev/audit/harnesses/x.py",
+               "tools/audit/seat/shims/x", ".claude/settings.json")
+    with tempfile.TemporaryDirectory() as repo:
+        env = throwaway_git_init(repo, "-q")
+        for f in (*scanned, "dev/audit/waves/w5/x.sh"):
+            (Path(repo) / f).parent.mkdir(parents=True, exist_ok=True)
+            (Path(repo) / f).write_text(plant)
+        subprocess.run(["git", "add", "-A"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "commit", "-qm", "plant"], cwd=repo, env=env, check=True)
+        read = {b.split(":", 1)[0] for b in classify(grep("HEAD", Path(repo)), ())[0]}
+    check("--check reads and refuses a plant under every root scope() admits",
+          not [f for f in scanned if f not in read])
+    check("--check does not refuse a wave record (null control)", "dev/audit/waves/w5/x.sh" not in read)
     allow = ((s, "/tmp/fixture", "why"),)
     check("an allow entry excuses only its own file", one(s, "/tmp/fixture", allow) == []
           and one("tools/audit/seat/y.sh", "/tmp/fixture", allow) != [])
