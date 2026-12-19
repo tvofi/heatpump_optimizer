@@ -1,0 +1,1748 @@
+[
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 8611,
+"old": "        return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))",
+"new": "        return any(t <= floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._guard_floor_hold CMP_BOUND f38e10a9",
+"state": "unrecorded"
+},
+{
+"kind": "RETURN_DEL",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 8611,
+"old": "        return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))",
+"new": "        pass",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._guard_floor_hold RETURN_DEL f38e10a9",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 204,
+"old": "    duty = min(max(float(duty), 0.0), DEFROST_DUTY_MAX)",
+"new": "    duty = (max(float(duty), 0.0))",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:derate_from_duty CLAMP_DROP f390db79",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 204,
+"old": "    duty = min(max(float(duty), 0.0), DEFROST_DUTY_MAX)",
+"new": "    duty = min((float(duty)), DEFROST_DUTY_MAX)",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:derate_from_duty CLAMP_DROP f390db79",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 795,
+"old": "        if self._opened is None:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostWindow.peek GUARD_OFF 2e316dc7",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 509,
+"old": "            if hour == prev + 1:",
+"new": "            if False:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._effective_dhw_windows GUARD_OFF d2584b72",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 611,
+"old": "                    first = min(max(reach_step, 0), n_steps - 1)",
+"new": "                    first = (max(reach_step, 0))",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP a586f6d3",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 611,
+"old": "                    first = min(max(reach_step, 0), n_steps - 1)",
+"new": "                    first = min((reach_step), n_steps - 1)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP a586f6d3",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 612,
+"old": "                    limit = max(first + 1, min(deadline_step + 1, n_steps))",
+"new": "                    limit = (first + 1)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP 29c2028d",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 612,
+"old": "                    limit = max(first + 1, min(deadline_step + 1, n_steps))",
+"new": "                    limit = max(first + 1, (deadline_step + 1))",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP 29c2028d",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 645,
+"old": "                known_mask[: min(reach_step, n_steps)] = False",
+"new": "                known_mask[: (reach_step)] = False",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP b0bbb6d9",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 743,
+"old": "                if need > everyday:",
+"new": "                if need >= everyday:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 73e5e910",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 760,
+"old": "                if temp <= everyday:",
+"new": "                if temp < everyday:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND b8ab8111",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 938,
+"old": "            window_hours = max((end_idx - start_idx) * dt, dt)",
+"new": "            window_hours = ((end_idx - start_idx) * dt)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CLAMP_DROP 152250ba",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1453,
+"old": "            if not np.any(premium > 1e-9):",
+"new": "            if False:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost GUARD_OFF 97b4d8d0",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1707,
+"old": "            usable = headroom > 1e-6",
+"new": "            usable = headroom >= 1e-6",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND ac2aab74",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1726,
+"old": "            if decay > 1e-6:",
+"new": "            if decay >= 1e-6:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND 1198d8b3",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1774,
+"old": "                if new_level < min_run_power - 1e-9:",
+"new": "                if new_level <= min_run_power - 1e-9:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND aacbbc1b",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1847,
+"old": "        if plan.size == 0:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._clamp_dhw_to_capacity GUARD_OFF 0fbced3d",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1979,
+"old": "        if bool(np.all(joint_temps <= joint_limit + 1e-9)):",
+"new": "        if bool(np.all(joint_temps < joint_limit + 1e-9)):",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 0d9190a8",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1979,
+"old": "        if bool(np.all(joint_temps <= joint_limit + 1e-9)):",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run GUARD_OFF 0d9190a8",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 2037,
+"old": "        while pos < size:",
+"new": "        while pos <= size:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_raise_fits CMP_BOUND 33694961",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 2207,
+"old": "            if added <= 1e-9:",
+"new": "            if added < 1e-9:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 1c5dbe8e",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/flow_lift.py",
+"line": 208,
+"old": "        if not np.isfinite(measured_supply) or not np.isfinite(curve_supply):",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe GUARD_OFF 336a6ca0",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/flow_lift.py",
+"line": 257,
+"old": "        if not np.isfinite(bias) or samples < 0:",
+"new": "        if not np.isfinite(bias) or samples <= 0:",
+"anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.from_dict CMP_BOUND c4ec1c50",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/grid_fee.py",
+"line": 223,
+"old": "        if not token:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/grid_fee.py:_parse_rule GUARD_OFF 38ab97ce",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/grid_fee.py",
+"line": 365,
+"old": "        if self.mode == MODE_NONE or n == 0:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule.fee_vector GUARD_OFF 0949ca40",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/grid_fee.py",
+"line": 419,
+"old": "            if rule.rate < lowest:",
+"new": "            if rule.rate <= lowest:",
+"anchor": "custom_components/heatpump_optimizer/grid_fee.py:min_component CMP_BOUND f5134440",
+"state": "unrecorded"
+},
+{
+"kind": "CONST",
+"file": "custom_components/heatpump_optimizer/grid_fee.py",
+"line": 481,
+"old": "CATALOG_VERSION = 1",
+"new": "CATALOG_VERSION = 2",
+"anchor": "custom_components/heatpump_optimizer/grid_fee.py:<module> CONST 731fc6ea",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 2553,
+"old": "    if step is None or not 0 <= step < len(powered) or not powered[step]:",
+"new": "    if step is None or not 0 < step < len(powered) or not powered[step]:",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_legionella_block CMP_BOUND 02e9b648",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 2553,
+"old": "    if step is None or not 0 <= step < len(powered) or not powered[step]:",
+"new": "    if step is None or not 0 <= step <= len(powered) or not powered[step]:",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_legionella_block CMP_BOUND 02e9b648",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 2576,
+"old": "    legionella_block = _legionella_block(power[:n_steps] > threshold, legionella_step)",
+"new": "    legionella_block = _legionella_block(power[:n_steps] >= threshold, legionella_step)",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:classify_dhw_steps CMP_BOUND 743cec75",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 3086,
+"old": "        floor = self.min_temp if start <= hour < end else self.min_temp - 0.5",
+"new": "        floor = self.min_temp if start < hour < end else self.min_temp - 0.5",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CMP_BOUND fdbd791c",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 3086,
+"old": "        floor = self.min_temp if start <= hour < end else self.min_temp - 0.5",
+"new": "        floor = self.min_temp if start <= hour <= end else self.min_temp - 0.5",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CMP_BOUND fdbd791c",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 3087,
+"old": "        return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)",
+"new": "        return (floor if (setback := self.holiday_setback(hour, when)) is None else (floor), self.max_temp)",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CLAMP_DROP 9b78797b",
+"state": "unrecorded"
+},
+{
+"kind": "RETURN_DEL",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 3087,
+"old": "        return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)",
+"new": "        pass",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds RETURN_DEL 9b78797b",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 3094,
+"old": "        return self.holiday_comfort_day if start <= hour < end else self.holiday_comfort_night",
+"new": "        return self.holiday_comfort_day if start < hour < end else self.holiday_comfort_night",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.holiday_setback CMP_BOUND 426ceec4",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 3094,
+"old": "        return self.holiday_comfort_day if start <= hour < end else self.holiday_comfort_night",
+"new": "        return self.holiday_comfort_day if start <= hour <= end else self.holiday_comfort_night",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.holiday_setback CMP_BOUND 426ceec4",
+"state": "unrecorded"
+},
+{
+"kind": "RETURN_DEL",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 3094,
+"old": "        return self.holiday_comfort_day if start <= hour < end else self.holiday_comfort_night",
+"new": "        pass",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.holiday_setback RETURN_DEL 426ceec4",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 244,
+"old": "        updated = updated / max(float(np.mean(updated)), 1e-6)",
+"new": "        updated = updated / (float(np.mean(updated)))",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day CLAMP_DROP 820482c7",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 311,
+"old": "        if trust <= 0.0:",
+"new": "        if trust < 0.0:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.quarter_factor CMP_BOUND 2c4b19d6",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 311,
+"old": "        if trust <= 0.0:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.quarter_factor GUARD_OFF 2c4b19d6",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 365,
+"old": "        if var <= 0.0:",
+"new": "        if var < 0.0:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.sigma CMP_BOUND 718a13c2",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 365,
+"old": "        if var <= 0.0:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.sigma GUARD_OFF 718a13c2",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 563,
+"old": "        if shape_mean > 1e-6:",
+"new": "        if shape_mean >= 1e-6:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND 4b53a999",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 569,
+"old": "            if i < len(step_start_times)",
+"new": "            if i <= len(step_start_times)",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND 4bf4af9b",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 614,
+"old": "        if not np.isfinite(value):",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:_entries_by_day GUARD_OFF 2967de67",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 889,
+"old": "    if state is None:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:prices_from_entity_state GUARD_OFF 4cd28db0",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 314,
+"old": "        if dt_hours is not None and np.isfinite(dt_hours) and dt_hours > 0:",
+"new": "        if dt_hours is not None and np.isfinite(dt_hours) and dt_hours >= 0:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:PeakTracker.observe CMP_BOUND 74e2bb7d",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 426,
+"old": "        if len(self.peaks) < n:",
+"new": "        if len(self.peaks) <= n:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:PeakTracker.threshold_kw CMP_BOUND ea09d31b",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 608,
+"old": "    if per_window <= 1:",
+"new": "    if per_window < 1:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:metering_windows CMP_BOUND c58ef9ab",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 623,
+"old": "    if not pieces:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF 7dc71536",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 708,
+"old": "    if start_time is None or n_windows <= 0 or not mask_active(tariff):",
+"new": "    if start_time is None or n_windows < 0 or not mask_active(tariff):",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:window_factors CMP_BOUND fcbb72fb",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 802,
+"old": "        z = np.clip((x - mid) / scale, -60.0, 60.0)",
+"new": "        z = ((x - mid) / scale)",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CLAMP_DROP cdbfe159",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 805,
+"old": "        if abs(count - k) < 1e-6:",
+"new": "        if abs(count - k) <= 1e-6:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 882f6ce6",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 807,
+"old": "        if count > k:",
+"new": "        if count >= k:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 061a975f",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 812,
+"old": "    z = np.clip((x - mid) / scale, -60.0, 60.0)",
+"new": "    z = ((x - mid) / scale)",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CLAMP_DROP 7a6e15a0",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 837,
+"old": "    if m == 0 or k <= 0:",
+"new": "    if m == 0 or k < 0:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 0dfd48b8",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 863,
+"old": "        close = np.abs(count - k) < 1e-6",
+"new": "        close = np.abs(count - k) <= 1e-6",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND b17b660c",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 867,
+"old": "        over = count > k",
+"new": "        over = count >= k",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 2a84495f",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 871,
+"old": "    z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)",
+"new": "    z = ((x - mid[:, None]) / scale[:, None])",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CLAMP_DROP c3f49ed0",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 964,
+"old": "    if house.size == 0:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_peak_excess GUARD_OFF eb0a46c5",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 1262,
+"old": "    above = np.flatnonzero(np.any(excess > 0, axis=1))",
+"new": "    above = np.flatnonzero(np.any(excess >= 0, axis=1))",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:peak_cost_batch CMP_BOUND ff7eb12b",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 168,
+"old": "    if not spec:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_holiday_dhw_windows GUARD_OFF 4893b0a8",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 286,
+"old": "            if not np.isfinite(value) or value < POSITIVE_PARAM_FLOOR:",
+"new": "            if not np.isfinite(value) or value <= POSITIVE_PARAM_FLOOR:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CMP_BOUND 04d3d99a",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2379,
+"old": "        if drawn > delivered > 0.0:",
+"new": "        if drawn >= delivered > 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 01f70545",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2379,
+"old": "        if drawn > delivered > 0.0:",
+"new": "        if drawn > delivered >= 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 01f70545",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2383,
+"old": "        elif delivered <= 0.0:",
+"new": "        elif False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery GUARD_OFF 4f3bbbac",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2394,
+"old": "        elif available <= 0.0:",
+"new": "        elif False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery GUARD_OFF 549bb130",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2703,
+"old": "    ln = math.log(max(vapor_pressure_hpa, 1e-9) / 6.112)",
+"new": "    ln = math.log((vapor_pressure_hpa) / 6.112)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:dew_point_for_pressure CLAMP_DROP 1aaf97b9",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2728,
+"old": "    rh = min(max(indoor_rh_percent, 0.0), 100.0) / 100.0",
+"new": "    rh = (max(indoor_rh_percent, 0.0)) / 100.0",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 0a63a064",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2728,
+"old": "    rh = min(max(indoor_rh_percent, 0.0), 100.0) / 100.0",
+"new": "    rh = min((indoor_rh_percent), 100.0) / 100.0",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 0a63a064",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2730,
+"old": "    if e <= 1e-9:",
+"new": "    if e < 1e-9:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CMP_BOUND e547f6b8",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2779,
+"old": "    if hp_temp > flow_set:",
+"new": "    if hp_temp >= flow_set:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:wood_share CMP_BOUND 5dfd3ad3",
+"state": "unrecorded"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2828,
+"old": "    m = max(margin, 1e-6)",
+"new": "    m = (margin)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP f37ca9ce",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2874,
+"old": "    if draw_kw <= 0.0:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction GUARD_OFF 356d41c6",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2949,
+"old": "    if base_u <= 1e-6 or capacity <= 1e-6:",
+"new": "    if base_u < 1e-6 or capacity <= 1e-6:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step CMP_BOUND e46c5e3e",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2949,
+"old": "    if base_u <= 1e-6 or capacity <= 1e-6:",
+"new": "    if base_u <= 1e-6 or capacity < 1e-6:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step CMP_BOUND e46c5e3e",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2956,
+"old": "    if not np.isfinite(target):",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step GUARD_OFF b2765a37",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 3284,
+"old": "        if not flow_temp > ref:",
+"new": "        if not flow_temp >= ref:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.flow_lift_factor CMP_BOUND efbff1f2",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 3535,
+"old": "        if to_temp >= from_temp:",
+"new": "        if to_temp > from_temp:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours CMP_BOUND fd0497c0",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 3535,
+"old": "        if to_temp >= from_temp:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours GUARD_OFF fd0497c0",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 3546,
+"old": "        if cold <= 0.0 or ua <= 0.0:",
+"new": "        if cold < 0.0 or ua <= 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours CMP_BOUND a01b8479",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 3546,
+"old": "        if cold <= 0.0 or ua <= 0.0:",
+"new": "        if cold <= 0.0 or ua < 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours CMP_BOUND a01b8479",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 3892,
+"old": "            if dT_buf > dT_cap:",
+"new": "            if dT_buf >= dT_cap:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_two_zone CMP_BOUND 30a9fd3e",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 4002,
+"old": "            if n_sub == 1:",
+"new": "            if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step GUARD_OFF b84c2568",
+"state": "unrecorded"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 4024,
+"old": "        if n_sub == 1:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step GUARD_OFF bf9c0638",
+"state": "unrecorded"
+},
+{
+"kind": "BOOLOP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 4410,
+"old": "        if p.two_zone_enabled and throttled:",
+"new": "        if p.two_zone_enabled or throttled:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch BOOLOP afe9dcd9",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 4506,
+"old": "                        over = dT_buf > dT_cap",
+"new": "                        over = dT_buf >= dT_cap",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch CMP_BOUND 81b4199d",
+"state": "unrecorded"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 582,
+"old": "    return value if value is None or lo <= value <= hi else None",
+"new": "    return value if value is None or lo < value <= hi else None",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:_within_window CMP_BOUND ec86de5c",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 582,
+"old": "    return value if value is None or lo <= value <= hi else None",
+"new": "    return value if value is None or lo <= value < hi else None",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:_within_window CMP_BOUND ec86de5c",
+"state": "debt:D3-s1"
+},
+{
+"kind": "BOOLOP",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 4420,
+"old": "                if count > 0 and p90 is not None:",
+"new": "                if count > 0 or p90 is not None:",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_plan_fields BOOLOP 9f6bb651",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 4420,
+"old": "                if count > 0 and p90 is not None:",
+"new": "                if count >= 0 and p90 is not None:",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_plan_fields CMP_BOUND 9f6bb651",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 4609,
+"old": "                abs(finite_float(action.get(\"displace_value\"), 0.0)) > 0.01",
+"new": "                abs(finite_float(action.get(\"displace_value\"), 0.0)) >= 0.01",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_drive_pumps CMP_BOUND 8c3893c0",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 5430,
+"old": "        if not np.isfinite(observed_cop) or observed_cop <= 0.1:",
+"new": "        if not np.isfinite(observed_cop) or observed_cop < 0.1:",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_cop_evidence CMP_BOUND a3cd4cc3",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 5430,
+"old": "        if not np.isfinite(observed_cop) or observed_cop <= 0.1:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_cop_evidence GUARD_OFF a3cd4cc3",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 7012,
+"old": "            if t < now or t > horizon:",
+"new": "            if t <= now or t > horizon:",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._solar_forecast_view CMP_BOUND 8c7cab88",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 7012,
+"old": "            if t < now or t > horizon:",
+"new": "            if t < now or t >= horizon:",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._solar_forecast_view CMP_BOUND 8c7cab88",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/coordinator.py",
+"line": 10679,
+"old": "        relative = spot / mean_price if spot is not None and mean_price > 1e-6 else 1.0",
+"new": "        relative = spot / mean_price if spot is not None and mean_price >= 1e-6 else 1.0",
+"anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.record_setpoint_override CMP_BOUND 1b2d9dbb",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CONST",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 142,
+"old": "DEFROST_DUTY_MAX = 0.30",
+"new": "DEFROST_DUTY_MAX = 0.6",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:<module> CONST 589096c2",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 181,
+"old": "    if value <= centers[0]:",
+"new": "    if value < centers[0]:",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:_interp_position CMP_BOUND 7b9d8278",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 184,
+"old": "        if value < centers[i + 1]:",
+"new": "        if value <= centers[i + 1]:",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:_interp_position CMP_BOUND 21c73b80",
+"state": "debt:D3-s1"
+},
+{
+"kind": "BOOLOP",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 739,
+"old": "        if isinstance(raw, (int, float)) and not isinstance(raw, bool):",
+"new": "        if isinstance(raw, (int, float)) or not isinstance(raw, bool):",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostWindow._elapsed BOOLOP ee9860cc",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/defrost.py",
+"line": 746,
+"old": "            if delta is not None and delta > 0:",
+"new": "            if delta is not None and delta >= 0:",
+"anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostWindow._accrue CMP_BOUND 81049507",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 549,
+"old": "            and interval_hours > 0",
+"new": "            and interval_hours >= 0",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CMP_BOUND e14c5dd0",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 551,
+"old": "            and n_steps > 0",
+"new": "            and n_steps >= 0",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CMP_BOUND dfc0f176",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 693,
+"old": "        runup_temps = np.zeros(max(n_steps, 0))",
+"new": "        runup_temps = np.zeros((n_steps))",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP 0a26182e",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 696,
+"old": "        if c_dhw > 0.0 and legionella_step is not None and n_steps > 0 and (",
+"new": "        if c_dhw >= 0.0 and legionella_step is not None and n_steps > 0 and (",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 8496f2c5",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 696,
+"old": "        if c_dhw > 0.0 and legionella_step is not None and n_steps > 0 and (",
+"new": "        if c_dhw > 0.0 and legionella_step is not None and n_steps >= 0 and (",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 8496f2c5",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 736,
+"old": "                need = (need + drawn - gain - rise) / max(decay, 1e-6)",
+"new": "                need = (need + drawn - gain - rise) / (decay)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP cb09571d",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 954,
+"old": "                    if p90 is not None and np.isfinite(p90) and count > 0:",
+"new": "                    if p90 is not None and np.isfinite(p90) and count >= 0:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CMP_BOUND fe4dab0c",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1256,
+"old": "            horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))",
+"new": "            horizon = (n_steps)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1256,
+"old": "            horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))",
+"new": "            horizon = min(n_steps, (1))",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1256,
+"old": "            horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))",
+"new": "            horizon = min(n_steps, max(1, int(round(2.0 / (dt)))))",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1259,
+"old": "            if legionella_step is not None:",
+"new": "            if False:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements GUARD_OFF 71cd0ad3",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1435,
+"old": "            headroom = np.clip(p_total_max - demand, 0.0, None)",
+"new": "            headroom = (p_total_max - demand)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP 16576d0c",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1453,
+"old": "            if not np.any(premium > 1e-9):",
+"new": "            if not np.any(premium >= 1e-9):",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CMP_BOUND 97b4d8d0",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1732,
+"old": "            usable &= room_c > 0.01",
+"new": "            usable &= room_c >= 0.01",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND 0de93a6e",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1775,
+"old": "                    runnable = min(min_run_power, p_dhw_max)",
+"new": "                    runnable = (min_run_power)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CLAMP_DROP 388b55d0",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1776,
+"old": "                    if runnable > plan[j] + room_kw + 1e-9:",
+"new": "                    if runnable >= plan[j] + room_kw + 1e-9:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND e477a434",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1959,
+"old": "        weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]",
+"new": "        weak = np.where((plan >= 1e-6) & (plan < min_run_power))[0]",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 219aebba",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1959,
+"old": "        weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]",
+"new": "        weak = np.where((plan > 1e-6) & (plan <= min_run_power))[0]",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 219aebba",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1961,
+"old": "            unchanged: np.ndarray = np.clip(plan, 0.0, p_dhw_max)",
+"new": "            unchanged: np.ndarray = (plan)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 540189d3",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 1969,
+"old": "        run_power = min(min_run_power, p_dhw_max)",
+"new": "        run_power = (min_run_power)",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 44e7fc37",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 2140,
+"old": "            if not candidates:",
+"new": "            if False:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first GUARD_OFF 4d962260#2",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 2189,
+"old": "                if 0.0 < plan[j] < min_run_power:",
+"new": "                if 0.0 <= plan[j] < min_run_power:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 2befee09",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/dhw_planner.py",
+"line": 2189,
+"old": "                if 0.0 < plan[j] < min_run_power:",
+"new": "                if 0.0 < plan[j] <= min_run_power:",
+"anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 2befee09",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/grid_fee.py",
+"line": 209,
+"old": "    if not sep:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/grid_fee.py:_parse_rule GUARD_OFF f8c4994a",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/grid_fee.py",
+"line": 391,
+"old": "            if abs(rule.rate) > worst:",
+"new": "            if abs(rule.rate) >= worst:",
+"anchor": "custom_components/heatpump_optimizer/grid_fee.py:max_abs_component CMP_BOUND 4a974762",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 269,
+"old": "            pair[0], [np.minimum(x, free_room) for x in starts], free[0], args=(dhw_plan,),",
+"new": "            pair[0], [(x) for x in starts], free[0], args=(dhw_plan,),",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans CLAMP_DROP b076955e",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CONST",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 521,
+"old": "_RESOLVED_CANDIDATES = 2",
+"new": "_RESOLVED_CANDIDATES = 4",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST a4245540",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 534,
+"old": "    if opt.config.clamp_planned_levels:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_projection GUARD_OFF ab0c3e65",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 555,
+"old": "    heats = (hi >= floor) & ((other <= 0.0) | (space >= floor / 2.0))",
+"new": "    heats = (hi > floor) & ((other <= 0.0) | (space >= floor / 2.0))",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_run_plans CMP_BOUND eaf0d1e3",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 555,
+"old": "    heats = (hi >= floor) & ((other <= 0.0) | (space >= floor / 2.0))",
+"new": "    heats = (hi >= floor) & ((other < 0.0) | (space >= floor / 2.0))",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_run_plans CMP_BOUND eaf0d1e3",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 555,
+"old": "    heats = (hi >= floor) & ((other <= 0.0) | (space >= floor / 2.0))",
+"new": "    heats = (hi >= floor) & ((other <= 0.0) | (space > floor / 2.0))",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_run_plans CMP_BOUND eaf0d1e3",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 579,
+"old": "    on, off = plan >= floor - 1e-9, plan <= 0.0",
+"new": "    on, off = plan > floor - 1e-9, plan <= 0.0",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_run_bounds CMP_BOUND ac17e14b",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 579,
+"old": "    on, off = plan >= floor - 1e-9, plan <= 0.0",
+"new": "    on, off = plan >= floor - 1e-9, plan < 0.0",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_run_bounds CMP_BOUND ac17e14b",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 632,
+"old": "        hi = np.minimum(hi, np.maximum(p_max - other, 0.0))",
+"new": "        hi = (hi)",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_stage_box CLAMP_DROP 60ed0d0d",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 632,
+"old": "        hi = np.minimum(hi, np.maximum(p_max - other, 0.0))",
+"new": "        hi = np.minimum(hi, (p_max - other))",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_stage_box CLAMP_DROP 60ed0d0d",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 633,
+"old": "        lo = np.minimum(lo, hi)",
+"new": "        lo = (lo)",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_stage_box CLAMP_DROP b07febdf",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 634,
+"old": "    cycled = (not opt.config.clamp_planned_levels) & (other <= 0.0) & (hi < runs.floor_kw(p_min))",
+"new": "    cycled = (not opt.config.clamp_planned_levels) & (other <= 0.0) & (hi <= runs.floor_kw(p_min))",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_stage_box CMP_BOUND ccc99b4a",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 634,
+"old": "    cycled = (not opt.config.clamp_planned_levels) & (other <= 0.0) & (hi < runs.floor_kw(p_min))",
+"new": "    cycled = (not opt.config.clamp_planned_levels) & (other < 0.0) & (hi < runs.floor_kw(p_min))",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_stage_box CMP_BOUND ccc99b4a",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/optimizer.py",
+"line": 1727,
+"old": "        if len(memo) > _EVAL_MEMO_MAX_ENTRIES:",
+"new": "        if len(memo) >= _EVAL_MEMO_MAX_ENTRIES:",
+"anchor": "custom_components/heatpump_optimizer/optimizer.py:_memoized_value_and_gradient.fun CMP_BOUND 41123ecb",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 283,
+"old": "        updated = updated / np.maximum(updated.mean(axis=1, keepdims=True), 1e-6)",
+"new": "        updated = updated / (updated.mean(axis=1, keepdims=True))",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day_quarters CLAMP_DROP 7fa4b874",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 538,
+"old": "    if known_count >= n_steps:",
+"new": "    if known_count > n_steps:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND b4032e2b",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 538,
+"old": "    if known_count >= n_steps:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:extend_price_series GUARD_OFF b4032e2b",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/price_model.py",
+"line": 560,
+"old": "            for i in range(min(known_count, len(step_start_times)))",
+"new": "            for i in range((known_count))",
+"anchor": "custom_components/heatpump_optimizer/price_model.py:extend_price_series CLAMP_DROP 2eb5c32b",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CONST",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 79,
+"old": "TWO_ZONE_SIZING_HEADROOM_C = 0.05",
+"new": "TWO_ZONE_SIZING_HEADROOM_C = 0.1",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:<module> CONST 4f28d695",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 348,
+"old": "            dt = min(dt_hours, remaining)",
+"new": "            dt = (dt_hours)",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion_plant CLAMP_DROP e8d1fe1f",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CONST",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 620,
+"old": "_PROFILE_CHI2_95 = 3.8414588",
+"new": "_PROFILE_CHI2_95 = 7.682918",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:<module> CONST 867ffbf6",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CONST",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 625,
+"old": "_Z_975 = 1.959963984540054",
+"new": "_Z_975 = 3.919928",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:<module> CONST 29f6dada",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 865,
+"old": "            if clip is not None:",
+"new": "            if False:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_lm_solve GUARD_OFF ad6ead99",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1026,
+"old": "        if not bool(np.all(np.isfinite(e))):",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_ridged.residual GUARD_OFF 3e1589bf",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1063,
+"old": "        if _profiled_cost(x_hat[0] + sign * UA_ADOPTION_HALFWIDTH_BAR) <= threshold:",
+"new": "        if _profiled_cost(x_hat[0] + sign * UA_ADOPTION_HALFWIDTH_BAR) < threshold:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_ua_profile_halfwidth CMP_BOUND 870ea3aa",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1063,
+"old": "        if _profiled_cost(x_hat[0] + sign * UA_ADOPTION_HALFWIDTH_BAR) <= threshold:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_ua_profile_halfwidth GUARD_OFF 870ea3aa",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1091,
+"old": "    if beta2 <= 1e-12:",
+"new": "    if beta2 < 1e-12:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_one_state_ua_halfwidth CMP_BOUND a19e1b35",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1091,
+"old": "    if beta2 <= 1e-12:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_one_state_ua_halfwidth GUARD_OFF a19e1b35",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1103,
+"old": "    if not np.isfinite(var_ua) or var_ua < 0.0:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_one_state_ua_halfwidth GUARD_OFF 7e1c5191",
+"state": "debt:D3-s1"
+},
+{
+"kind": "RETURN_DEL",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1105,
+"old": "    return _Z_975 * float(np.sqrt(var_ua) / abs(beta1 / beta2))",
+"new": "    pass",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_one_state_ua_halfwidth RETURN_DEL 15861625",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1256,
+"old": "    x0 = np.array([np.log(max(ua0, 1e-3)), np.log(max(cr0, 1e-2)), g])",
+"new": "    x0 = np.array([np.log((ua0)), np.log(max(cr0, 1e-2)), g])",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_declared_night_halfwidth CLAMP_DROP 142d6089",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1256,
+"old": "    x0 = np.array([np.log(max(ua0, 1e-3)), np.log(max(cr0, 1e-2)), g])",
+"new": "    x0 = np.array([np.log(max(ua0, 1e-3)), np.log((cr0)), g])",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:_declared_night_halfwidth CLAMP_DROP 142d6089",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 1996,
+"old": "                if best is not None:",
+"new": "                if False:",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power GUARD_OFF 2fd96899",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/sysid.py",
+"line": 2062,
+"old": "            unadoptable = self._unadoptable(sized * max(cop, 0.1), outdoor_temp)",
+"new": "            unadoptable = self._unadoptable(sized * (cop), outdoor_temp)",
+"anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._begin_step_phase CLAMP_DROP 911c13d0",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 526,
+"old": "        elif day not in best or kw > best[day][0]:",
+"new": "        elif day not in best or kw >= best[day][0]:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_one_per_day CMP_BOUND b77e0794",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 608,
+"old": "    if per_window <= 1:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF c58ef9ab",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 786,
+"old": "    if not np.any(x > 0):",
+"new": "    if not np.any(x >= 0):",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 6bee434a",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 840,
+"old": "    positive = np.flatnonzero(np.any(values > 0, axis=1))",
+"new": "    positive = np.flatnonzero(np.any(values >= 0, axis=1))",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND ba43bf7e",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 860,
+"old": "        z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)",
+"new": "        z = ((x - mid[:, None]) / scale[:, None])",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CLAMP_DROP 8322628c",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 994,
+"old": "    n_at_peak = np.sum(x >= peak[:, None] - _PEAK_TIE_BAND, axis=1)",
+"new": "    n_at_peak = np.sum(x > peak[:, None] - _PEAK_TIE_BAND, axis=1)",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_plateau_aware_topk_sum_batch CMP_BOUND c1441c77",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 1016,
+"old": "    if int(np.sum(excess >= peak - _PEAK_TIE_BAND)) > k:",
+"new": "    if int(np.sum(excess >= peak - _PEAK_TIE_BAND)) >= k:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_plateau_aware_topk_sum CMP_BOUND 518b9490",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 1016,
+"old": "    if int(np.sum(excess >= peak - _PEAK_TIE_BAND)) > k:",
+"new": "    if int(np.sum(excess > peak - _PEAK_TIE_BAND)) > k:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_plateau_aware_topk_sum CMP_BOUND 518b9490",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/tariff.py",
+"line": 1174,
+"old": "    if per_window <= 1:",
+"new": "    if per_window < 1:",
+"anchor": "custom_components/heatpump_optimizer/tariff.py:_window_means_batch CMP_BOUND c58ef9ab",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 269,
+"old": "            if not np.isfinite(value) or value < THERMAL_MASS_FLOOR:",
+"new": "            if not np.isfinite(value) or value <= THERMAL_MASS_FLOOR:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CMP_BOUND 55e7d0fb",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 403,
+"old": "        if cached is not None and cached[0] == key:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 0486e863",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 702,
+"old": "        if cached is not None and cached[0] == key:",
+"new": "        if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.wood_tank_heat_loss_coefficient GUARD_OFF 0486e863",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 844,
+"old": "        if swing <= 0.0:",
+"new": "        if swing < 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.seasonal_inlet_temp CMP_BOUND 855229b8",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 1820,
+"old": "    return (inlet if gate is None or inlet > gate else gate) + float(lift_k)",
+"new": "    return (inlet if gate is None or inlet >= gate else gate) + float(lift_k)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:modulation_floor_flow_c CMP_BOUND 50038e0d",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2390,
+"old": "        if drawn > available > 0.0:",
+"new": "        if drawn >= available > 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 63e4e0a8",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2390,
+"old": "        if drawn > available > 0.0:",
+"new": "        if drawn > available >= 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 63e4e0a8",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2394,
+"old": "        elif available <= 0.0:",
+"new": "        elif available < 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 549bb130",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2439,
+"old": "        ) / max(dt, 1e-6)",
+"new": "        ) / (dt)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_batch CLAMP_DROP 5bd5b2b0",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2445,
+"old": "            / max(dt, 1e-6)",
+"new": "            / (dt)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_batch CLAMP_DROP 673651e9",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2460,
+"old": "            / max(dt, 1e-6)",
+"new": "            / (dt)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_batch CLAMP_DROP 673651e9#2",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2727,
+"old": "    frsi = min(max(frsi, 0.3), 0.98)",
+"new": "    frsi = (max(frsi, 0.3))",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP b6999962",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2727,
+"old": "    frsi = min(max(frsi, 0.3), 0.98)",
+"new": "    frsi = min((frsi), 0.98)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP b6999962",
+"state": "debt:D3-s1"
+},
+{
+"kind": "GUARD_OFF",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2730,
+"old": "    if e <= 1e-9:",
+"new": "    if False:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor GUARD_OFF e547f6b8",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2732,
+"old": "    t_surface_min = dew_point_for_pressure(e / max(surface_rh_limit, 0.05))",
+"new": "    t_surface_min = dew_point_for_pressure(e / (surface_rh_limit))",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 89ce35db",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2782,
+"old": "        span = max(flow_set - floor_temp, 1e-6)",
+"new": "        span = (flow_set - floor_temp)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:wood_share CLAMP_DROP cbb7802c",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2815,
+"old": "    r2 = (~r1) & (hp_temp > flow_set)",
+"new": "    r2 = (~r1) & (hp_temp >= flow_set)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CMP_BOUND 5ab630c7",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2822,
+"old": "    span = np.maximum(flow_set - floor_temp, 1e-6)",
+"new": "    span = (flow_set - floor_temp)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP 351c0e21",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2874,
+"old": "    if draw_kw <= 0.0:",
+"new": "    if draw_kw < 0.0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CMP_BOUND 356d41c6",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2879,
+"old": "    t_in = min(t_in, dhw_setpoint)",
+"new": "    t_in = (t_in)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 774fbd01",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CLAMP_DROP",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 2880,
+"old": "    span = max(dhw_setpoint - inlet_temp, 1e-6)",
+"new": "    span = (dhw_setpoint - inlet_temp)",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 6cd2cb5a",
+"state": "debt:D3-s1"
+},
+{
+"kind": "CMP_BOUND",
+"file": "custom_components/heatpump_optimizer/thermal_model.py",
+"line": 3413,
+"old": "        if solar_radiation <= 0:",
+"new": "        if solar_radiation < 0:",
+"anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.compute_solar_gain CMP_BOUND eae534b7",
+"state": "debt:D3-s1"
+}
+]

@@ -1,0 +1,128 @@
+{
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 22.0,
+  "tail": "xited 0 or 1 (clean, or errors found)\n  ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/\n\n########## errors by module (reported, not ratcheted) ##########\n  ok   errors did not grow\n  ok   type_ignores did not grow\n\nALL 9 typing-ruler checks PASSED\n  ok   the pinned census passed under HPO_TYPING_PYTHON\n\nALL 12 typing-ruler source checks PASSED\n"
+ },
+ "tests/wood_advisor.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.6,
+  "tail": "inite space draw (0 kW), a missing hot-water schedule and steps past the plan's schedules (no factor) price as stated\n  ok   the night advice prices pump heat at the derated COP of the plan's space draw: light at derate 0.1, no advice at derate 0\n  ok   with no space COP the night advice prices pump heat at a flat COP of 3: light at 3.3 SEK/kWh, no advice at 2.7\n\nALL 28 wood-advisor checks PASSED\n"
+ },
+ "tests/features_cycle.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.6,
+  "tail": " a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)\n  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)\n\nALL 3 FEATURE CHECKS (CYCLE SEAM) PASSED\n"
+ },
+ "tests/plan_view.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.7,
+  "tail": "ted []\nstatus pill next_slot_start: {('opens', True): '2026-01-15T23:00:00', ('opens', False): '2026-01-15T23:00:00', ('late', True): '2026-01-15T23:00:00', ('late', False): '2026-01-15T23:00:00', ('opens alone', True): None, ('opens alone', False): None, ('no slot', True): None, ('no slot', False): None}\nwrote /tmp/plandata-7bbafcda6b6b.json\nplan reason codes, price provenance and slot energy OK\n"
+ },
+ "tests/debug_collect.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1.3,
+  "tail": " vacuous)\n  ok   planted in the trace's inputs, the entry's name, a full-precision coordinate, a person id and a token appear nowhere in the download's trace, no entity id is a trace key, the name's cell decodes as a flagged gap, and the decoded trace passes export.violations\n  ok   the manifest names each section's version, and the debug download is version 2\n\nALL 200 DEBUG COLLECT CHECKS PASSED\n"
+ },
+ "tests/solar_alignment.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.7,
+  "tail": "not zero the irradiance\n  ok   irradiance is never negative\n\n== current-state fallback (no pyranometer) ==\n  ok   Open-Meteo current irradiance reaches current_state when no pyranometer is configured\n  ok   that same irradiance is the optimizer's current-step solar\n\nALL SOLAR ALIGNMENT CHECKS PASSED\nNo weather forecast available \u2014 using current conditions. Predictive optimization will be limited.\n"
+ },
+ "tests/boost_duration.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.7,
+  "tail": "boost pressed during a block wins its channel (later press wins)\n  ok   null control: a two-hour block stores the bytes it stored before the panel\n  ok   a six-hour block stores its hours, and the cooling mark is stored\n  ok   restore keeps the six-hour block's length and the cooling mark\n  ok   a clock stepped back holds a six-hour block to six hours from now\n\nALL 72 BOOST DURATION CHECKS PASSED\n"
+ },
+ "tests/deployment_shape.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 2.8,
+  "tail": "e\n  ok   coordinator.py:10942 whatif.reference_days -> the child imports custom_components\n  ok   coordinator.py:10942 whatif.reference_days -> and resolved it from the deployment tree\n\n-- nothing runs only in a child interpreter unwatched\n  ok   the package names at least one script it runs by path\n  ok   every module the package runs by path is exercised here\n\nALL DEPLOYMENT SHAPE CHECKS PASSED\n"
+ },
+ "tests/features_dhw.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 0.7,
+  "tail": "lla boost has been commanded for 12 h without completing; recording what it achieved\nDHW anti-legionella cycle reached only 54.0 \u00b0C against a 60 \u00b0C target; the tank is not being disinfected\nDHW anti-legionella cycle reached only 47.0 \u00b0C with its disinfection switch not on; retried within a day\nDHW anti-legionella cycle reached only 47.0 \u00b0C against a 60 \u00b0C target; the tank is not being disinfected\n"
+ },
+ "tests/assistant.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 3.1,
+  "tail": "ponse raises assistant_ai_task_failed\n  ok   response guard: list response is failed\n  ok   response guard: action with list response raises assistant_ai_task_failed\n  ok   brief failure: entity path errors assistant_brief_failed, no call\n  ok   setup: transport error shows on the entity field\n  ok   setup: non-dict data stays on the step with assistant_bad_format\n\nALL 172 assistant checks PASSED\n"
+ },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 4.6,
+  "tail": "lan is back to assuming full capability\nThe heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (Unknown) has stopped acting and the plan is back to assuming full capability\nThe heat pump's operating mode entity has been unreadable for over 180 min; the mode it last reported (unknown) has stopped acting and the plan is back to assuming full capability\n"
+ },
+ "tests/manual_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 6.9,
+  "tail": "cast, marked stale.\nNo forecast data returned for weather.home. Plans continue on the last forecast, marked stale.\nNo forecast data returned for weather.home. Plans continue on the last forecast, marked stale.\nNo forecast data returned for weather.home. Plans continue on the last forecast, marked stale.\nNo forecast data returned for weather.home. Plans continue on the last forecast, marked stale.\n"
+ },
+ "tests/block_duty.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 12.1,
+  "tail": " is noted step and the off restore's release\n  ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal\n\nALL 282 BLOCK DUTY CHECKS PASSED\nheatpump_optimizer_dl_pump_duty: stored instant 2026-12-19T15:30:00+00:00 is ahead of the clock; bounded to 2026-12-19 15:15:00+00:00\n"
+ },
+ "tests/guard_pins.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 9.0,
+  "tail": " the tank is not being disinfected\nThe anti-legionella cycle has been due for 1 day(s) but the heat pump's mode makes no hot water, so it cannot be planned\nThe anti-legionella cycle has been due for 14 day(s) but the heat pump's mode makes no hot water, so it cannot be planned\nThe anti-legionella cycle has been due for 14 day(s) but the heat pump's mode makes no hot water, so it cannot be planned\n"
+ },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 22.5,
+  "tail": "ro step\n  ok   a direct-slab valve's flow set drops with the room heat: (1, 1) kW sits under none\n  ok   with room heat the scalar walk equals the batch walk, valved one and two zones, one sub-step and many\n  ok   a metered step still warms the zones with room heat\n  ok   the single-zone valve law draws less from the tank once room heat lowers its curve\n\nALL 256 FEATURE CHECKS (MODEL SEAM) PASSED\n"
+ },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 36.1,
+  "tail": "ule\nInvalid per-day DHW window 'x' for dhw_windows_fri (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule\nInvalid per-day DHW window 'x' for dhw_windows_sat (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule\nInvalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule\n"
+ },
+ "tests/validate.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 33.4,
+  "tail": ">=    - peak%=0.00 dhwpeak%=nan starts= 2 kW= 6.0    88ms\nsummer, no DHW                     optimal   0.00kWh base=   2.29 cost=   0.00 sav= 26.2% room 21.0-25.7 dhw>=    - peak%=nan dhwpeak%=nan starts= 0 kW= 0.0    82ms\n2zone winter, no DHW               optimal  68.14kWh base= 139.05 cost=  59.10 sav= 45.2% room 17.6-21.5 dhw>=    - peak%=0.00 dhwpeak%=nan starts= 4 kW= 6.0  2263ms\n\nNO ISSUES\n"
+ },
+ "tests/features_inputs.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 34.6,
+  "tail": " uncovered steps (unknown_unit)\nPV forecast sensor(s) sensor.lp fell back to modelled PV on uncovered steps (invalid_series)\nPV forecast sensor(s) sensor.p fell back to modelled PV on uncovered steps (past_only)\nPV forecast sensor(s) sensor.d fell back to modelled PV on uncovered steps (partial_coverage)\nPV forecast sensor(s) sensor.z fell back to modelled PV on uncovered steps (partial_coverage)\n"
+ },
+ "tests/features_surface.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 54.3,
+  "tail": "redictive optimization will be limited.\nNo weather entity configured. Plans continue on the last forecast, marked stale.\nNo weather forecast available \u2014 using current conditions. Predictive optimization will be limited.\nNo weather entity configured. Plans continue on the last forecast, marked stale.\nNo weather forecast available \u2014 using current conditions. Predictive optimization will be limited.\n"
+ },
+ "tests/structure.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 28.9,
+  "tail": "= 6\n  ok   import_cycle_modules 0 <= 0\n  ok   in_function_copies 10 <= 10\n  ok   max_cc 44 <= 44\n  ok   max_class_loc 7439 <= 7439\n  ok   max_method_loc 361 <= 361\n  ok   methods_over_150 13 <= 13\n  ok   methods_over_200 6 <= 6\n  ok   module_excess_loc 21494 <= 21494\n  ok   name_kept_members 37 <= 37\n  ok   seam_cut_total 416 <= 416\n  ok   unloaded_package_imports 0 <= 0\n\nSTRUCTURE RATCHET PASSED\n"
+ },
+ "tests/env_drift.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 301.4,
+  "tail": "-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)\n  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)\n\nNO UNCLAIMED DRIFT: 57 scenario(s) checked against 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674\nNO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes\n"
+ }
+}
