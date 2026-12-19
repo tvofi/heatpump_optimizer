@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/root/mut-guardoff/custom_components/heatpump_optimizer/store.py", line 962, in save_held
+  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 962, in save_held
     await save()
-  File "/root/mut-guardoff/tests/features_surface.py", line 498, in async_save
+  File "/root/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -1087,7 +1087,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
 -- Setup text in every language over the D12 setup rows (R11-OWNER-LANGUAGES)
-  FAIL every D12 setup row reads the same plant in every language, with every slot label and summary heading translated  [full/de: English labels ['room_source_a_surface_entity', 'room_source_a_power_entity', 'room_source_a_flag_entity', 'room_source_b_surface_entity', 'room_source_b_power_entity', 'room_source_b_flag_entity']; full/de: English phrases ['Room heat source A firing or on/off', 'Room heat source A power', 'Room heat source A surface temperature']; full/fi: English labels ['room_source_a_surface_entity', 'room_source_a_power_entity', 'room_source_a_flag_entity', 'room_source_b_surface_entity', 'room_source_b_power_entity', 'room_source_b_flag_entity']; full/fi: English phrases ['Room heat source A firing or on/off', 'Room heat source A power', 'Room heat source A surface temperature']; full/nb: English labels ['room_source_a_surface_entity', 'room_source_a_power_entity', 'room_source_a_flag_entity', 'room_source_b_surface_entity', 'room_source_b_power_entity', 'room_source_b_flag_entity']; full/nb: English phrases ['Room heat source A firing or on/off', 'Room heat source A power', 'Room heat source A surface temperature']; full/da: English labels ['room_source_a_surface_entity', 'room_source_a_power_entity', 'room_source_a_flag_entity', 'room_source_b_surface_entity', 'room_source_b_power_entity', 'room_source_b_flag_entity']; full/da: English phrases ['Room heat source A firing or on/off', 'Room heat source A power', 'Room heat source A surface temperature']]
+  ok   every D12 setup row reads the same plant in every language, with every slot label and summary heading translated
   ok   and each dropped or added axis moves the English text its row describes (perturbation)
   ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
 
@@ -1239,8 +1239,8 @@ No weather forecast available — using current conditions. Predictive optimizat
   ok   R11-OWNER-SETUP-PROCESS-VIEW P1: the plant's estimate inputs are the model's own floored parameters
 
 -- R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots
-  FAIL room-source roles are setup slots exactly when the model reads them  [rows=18 two_tank=[False, True] bad=[('none', 'no source', ['room_source_a_flag_entity', 'room_source_a_power_entity', 'room_source_a_surface_entity', 'room_source_b_flag_entity', 'room_source_b_power_entity', 'room_source_b_surface_entity'], []), ('none', 'kind none, probes stored', ['room_source_a_flag_entity', 'room_source_a_power_entity', 'room_source_a_surface_entity', 'room_source_b_flag_entity', 'room_source_b_power_entity', 'room_source_b_surface_entity'], []), ('none', 'A stored', ['room_source_a_flag_entity', 'room_source_a_power_entity', 'room_source_a_surface_entity', 'room_source_b_flag_entity', 'room_source_b_power_entity', 'room_source_b_surface_entity'], ['room_source_a_flag_entity', 'room_source_a_surface_entity'])]]
+  ok   room-source roles are setup slots exactly when the model reads them
   ok   a published room-source slot carries its entity, place, domains and class
-  FAIL every published room-source slot label is translated on a Swedish install  [en={'room_source_a_surface_entity': 'Room heat source A surface temperature', 'room_source_a_power_entity': 'Room heat source A power', 'room_source_a_flag_entity': 'Room heat source A firing or on/off', 'room_source_b_surface_entity': 'Room heat source B surface temperature', 'room_source_b_power_entity': 'Room heat source B power', 'room_source_b_flag_entity': 'Room heat source B firing or on/off'} sv={'room_source_a_surface_entity': 'Rumsvärmekälla A yttemperatur', 'room_source_a_power_entity': 'Rumsvärmekälla A effekt', 'room_source_a_flag_entity': 'Rumsvärmekälla A eldning eller på/av', 'room_source_b_surface_entity': 'Rumsvärmekälla B yttemperatur', 'room_source_b_power_entity': 'Rumsvärmekälla B effekt', 'room_source_b_flag_entity': 'Rumsvärmekälla B eldning eller på/av'}]
+  ok   every published room-source slot label is translated on a Swedish install
 
-3 of 826 FEATURE CHECKS (surface) FAILED
+ALL 826 FEATURE CHECKS (surface) PASSED

@@ -1,0 +1,14 @@
+head 86d835f9e962fd0744ae68e79615a72bddc40e78
+en.json leaves under room_source_[ab]_* keys: 44
+da.json missing 0 identical-to-en 0
+de.json missing 0 identical-to-en 0
+en.json missing 0 identical-to-en 0
+fi.json missing 0 identical-to-en 0
+nb.json missing 0 identical-to-en 0
+sv.json missing 0 identical-to-en 0
+topology labels ['Room heat source A firing or on/off', 'Room heat source A power', 'Room heat source A surface temperature', 'Room heat source B firing or on/off', 'Room heat source B power', 'Room heat source B surface temperature']
+_TRANSLATIONS da missing-or-english []
+_TRANSLATIONS de missing-or-english []
+_TRANSLATIONS fi missing-or-english []
+_TRANSLATIONS nb missing-or-english []
+_TRANSLATIONS sv missing-or-english []
