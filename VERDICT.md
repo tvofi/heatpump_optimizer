@@ -1,46 +1,37 @@
-Fix review: blocked f2e38b24cf141c936895f2255447563d045a6866 class-open: dev/audit/harnesses/r10_rca_ci_critpath_3/replay.py:165 reads the work tree's recorded table, is dispositioned as a ref read, and raises KeyError at the head
+Fix review: blocked c87b3f8bf5326dc2f5ecd090d7348ac0b26a0193 merge-lossy: the main merge 07742b6a reverts four of #4374's recordings in tests/closures_recorded/ that the PR's own ledger rule would take from main
 
-bus-nonce: 3990eceb293bf48f5517f8d4babef134
+bus-nonce: 1b6b917a4964edd52e44a60833263c77
 
-Round 1 (first review of this PR; review scope full).
+Round 2: a delta review over the reviewed head f2e38b24. The delta is b9a4714c, 616827c5 and the main merge 07742b6a with its resolution. No delta is under `custom_components/`, so the review does not widen.
 
 ## Block
 
-- The body's reader census (Figures, the `git grep` over `"recorded"|...`) puts `dev/audit/harnesses/r10_rca_ci_critpath_3/replay.py:165,268` under "historical records that read the table at refs before this change". Line 268 does read a ref (`git show`). Line 165 does not: `candidate()` runs `json.loads((ROOT / "tests/closures.json").read_text())["recorded"]` against the work tree. So it is a live reader of the table this diff empties. No stated residue category holds it, and the diff does not switch it.
-- Measured with `python3 -I dev/audit/harnesses/r10_rca_ci_critpath_3/replay.py`. At the merge base 82fd691f it runs all six steps and prints `RESULT: does NOT hold [True, True, False, True, True, True]` (ev/replay_base.txt). At the head it stops in step 3 with `KeyError: 'recorded'` and prints no RESULT (ev/replay_head.txt). The perturbation is this diff's removal of the key. Null control: the same command at the base completes.
-- Repair: switch `candidate()` to `closure.recorded_table()`, the one reader the body names. Then re-disposition the site in the census.
+- Merge 07742b6a resolved the `tests/closures.json` conflict against main 346ae68d. It wrote main's `recorded` changes into `tests/closures_recorded/` as "the larger of the two sides" (commit message and body `## Head`). For four scripts, only main changed the recording. On the branch side each value equals the merge base 82fd691f's table, because the branch's migration was lossless (`ours==base: True`). The resolution still kept the branch's value:
+  - `tests/entities.py`: main `{'rc': 1, 'seconds': 3936.8}`, head `{'rc': 0, ...}`.
+  - `tests/features_dhw.py`: main 0.9, head 3.3.
+  - `tests/features_plan.py`: main 769.7, head 1625.4, which is outside the 2x band.
+  - `tests/golden.py`: main 0.7, head 1.8.
+  All four come from main's commit 2903c90add (#4374), which recorded them with `derive_closures.sh`. ev/recordings_resolution.txt and ev/migration_lossless.txt hold the figures.
+- The PR's own driver for this file family is `tools/merge/ledger_merge.py` `merge3`. It returns `theirs` when `ours == base`, so a one-sided re-timing takes main's value. "Take the larger" applies only where both sides re-timed. I re-ran `merge3` per recording on base 82fd691f, ours 616827c5 (the per-file tables) and theirs 346ae68d. It differs from the head on exactly these four. The `closures` and `inert_reads` keys of the same resolution do match `merge3` (`equal to driver merge: True`). The PR's earlier resolutions (175085df, 23b32c54) checked `closure.recorded_table() == origin/main's recorded` (`True 44 44`). This one drops that check, and at the head it prints 4 differing scripts.
+- Effect: `git merge-tree --write-tree origin/main c87b3f8b` is clean, so merging this PR silently reverts #4374's measurements. That includes `entities.py`'s rc=1, main's record that its recording run exited 1, which the head rewrites to 0. The lane plan (`_lane_plan_cmd`, `gate_lock.py`, `ci_predict.py`) then balances on the stale seconds.
+- Repair: write main's four values into `tests/closures_recorded/tests/{entities,features_dhw,features_plan,golden}.py.json`. Then re-run the earlier rounds' check, `closure.recorded_table()` against `git show origin/main:tests/closures.json`'s `recorded` (expect `differ: []`). Correct the body's `## Head` resolution paragraph to match.
 
 ## Findings
 
-- Surviving mutant, `tests/closure.py` `apply_under_scoped_recordings`. Revert `if new == prev and recorded_table(CLOSURES) == prev_recorded:` to `if new == prev:`. A recordings-only re-timing then reports `unchanged`, so closures-autofix would not push it. It survives `tests/closure.py selftest` (`ALL 133`) and `tests/entities.py` (`ALL 3228 ENTITY CHECKS PASSED`, ev/entities_mutants_IJ_tail.txt). The body's M6 pins the restore, not this new change test. Carry: dismissed: owed by this PR's re-cut under the block above, which returns the branch to its fixer.
-- Surviving mutant, `tests/closure.py` `_lane_plan_cmd`. Replace `recorded = recorded_table()` with `recorded = {}`. Lane planning then balances on no seconds and nothing fails: both scripts above stay green under it (same run). It is a reader the body says it switched, and no check pins it. Carry: dismissed: owed by this PR's re-cut under the block above, which returns the branch to its fixer.
+- none
 
 ## Evidence
 
-- Head reviewed: f2e38b24cf141c936895f2255447563d045a6866 (ev/HEAD.txt). It equals the PR's live head (REST `pulls/4336`) and the body's `## Head`.
-- CI: `merge_train.py classify f2e38b24cf14... --pr 4336` printed `GREEN f2e38b24cf141c936895f2255447563d045a6866 pending: none red: none`, rc 0 (ev/classify.txt). `tests / nightly-status` is a failure in the packet digest. It is not in the set `merge_train.py owed-reds` prints, so it is owed no answer.
-- Merge: `git merge-tree --write-tree origin/main f2e38b24` exited 0 against main c0f00174 (ev/merge_tree.txt), so there is no conflict.
+- Head reviewed: c87b3f8bf5326dc2f5ecd090d7348ac0b26a0193 (ev/HEAD.txt). It equals REST `pulls/4336` `.head.sha`, and the body's `## Head` names it.
+- Previous verdict's block, resolved: `replay.py` `candidate()` now calls `closure.recorded_table()`. `python3 -I dev/audit/harnesses/r10_rca_ci_critpath_3/replay.py` at the head runs all six steps and ends `RESULT: does NOT hold [True, True, False, True, True, True]`. That is the same RESULT the previous verdict recorded at the base 82fd691f (ev/replay_head.txt). The census re-files the site as "closed in this diff".
+- Previous findings I and J, resolved. Both are killed by `_selftest_recorded_readers` (ev/mutants.txt, driver ev/mutants_driver.sh, each mutant restored afterwards):
+  - unmutated: `ALL 137 closure shrink pins PASSED`, with the four new pins `ok`;
+  - I (`if new == prev:`): `FAIL autofix pushes a re-timing that changes only a recording`, rc 1;
+  - J (`recorded = {}` in `_lane_plan_cmd`): `FAIL lane-plan balances the recordings beside CLOSURES`, rc 1.
+- Census re-derived with the body's rule: 31 files at b9a4714c, 34 at 82fd691f, 31 at the head (ev/census.txt). Not re-derived: the body's "byte-identical to the review's ev/replay_base.txt". That file is not in this clone, so only the RESULT line was compared.
+- 616827c5 adds `tests/closure.py` to the `mutant-driver` step's files in `tools/ci/selftest_closures.json`, an instrument table. `governance / instrument-self-tests` is a success at this head (packet digest).
+- Merge: `git merge-tree --write-tree origin/main c87b3f8b` exited 0 against main 346ae68d (ev/merge_tree.txt), so there is no conflict.
 - Role files: `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty.
-- No diff under `custom_components/` or `www/`, so `--kernels` and the D12 matrix do not apply. `VERSION`, `manifest.json` and `RELEASE_NOTES.md` are untouched (empty diff from 82fd691f).
-- Mutation proof, my hand mutants at the head, each restored afterwards (ev/mutants.txt, driver ev/mutants_driver.py):
-  - Killed: A (`write_recorded` retire loop dropped), B (`migrate_recorded` overwrites an existing file; the body's M3), C (`layout_errors` accepts a legacy key; M4), D (partial merge drops `write_recorded(out, rewritten)`), E (an unchanged file is rewritten), F (`numbers_rule` ignores `LEDGER_DIRS`), G (`gitattributes_error` ignores the directory) and H (`recorded_table_at` reads nothing).
-  - Survived: I and J (Findings), after `tests/entities.py` with both applied in a second worktree (ev/entities_mutants_IJ.diff).
-- Cheap checks at the head (ev/head_checks.txt), all rc 0:
-  - `closure.py selftest`: `ALL 133 closure shrink pins PASSED`.
-  - `ledger_merge.py --self-test`: `all passed`.
-  - `shards.py --self-test`: `28 checks, 0 failed`.
-  - `ci_predict.py --self-test`: `0 failed`.
-  - `mutant_run.py --self-test`: `127 checks, 0 failed`.
-  - `closure.py canonical`: `is in the layout`.
-  - `structure.py`: `STRUCTURE RATCHET PASSED`.
-- Migration is lossless. `closure.recorded_table()` at the head equals the `recorded` table of `tests/closures.json` at both 82fd691f and current origin/main: `44 44 differ: []`. Null control: perturbing `tests/stress.py` prints `differ: ['tests/stress.py']` (ev/migration_lossless.txt). This re-derives the body's `True 44 44`.
-- The merge driver, through a real `git merge` in a scratch repository with `ledgermerge` configured:
-  - modify/modify of one recording: `kept 450.0; a re-timing inside 2x of 200.0 is noise`, the max rule as stated.
-  - add/add of a new recording: `took the larger of 5.0 and 9.0`.
-  - modify/delete (a full fold retiring a recording that another branch re-timed): a plain git `CONFLICT (modify/delete)`, which no driver sees. This is the per-file layout's property, the same as `tests/mutation_ledger/`, and it is reached only when a script leaves the tree.
-- Figures re-derived:
-  - `63 files changed, 611 insertions(+), 294 deletions(-)` for both `origin/main...HEAD` and `82fd691f HEAD`.
-  - 44 recording files at the head.
-  - The census `git grep` re-run over the merged tree returns the sites the body lists. Only `replay.py:165` is misfiled (Block).
-- Not re-derived: the body's audit-hook count of `43` files opened per reader, at 6a6df7e0. I did not rebuild it. The 44th recording arrived in a later merge.
-- Finder's harness: the packet names none. This is a machinery part (K1), and no finder harness applies.
+- `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched. Nothing under `custom_components/` or `www/` changed, so `--kernels` and the D12 matrix do not apply.
+- CI: `merge_train.py classify c87b3f8b... --pr 4336` printed `WAIT c87b3f8bf5326dc2f5ecd090d7348ac0b26a0193 pending: gate red: none` (ev/classify1.txt, ev/classify2.txt). The packet's digest showed `gate` failure and `tests / nightly-status` failure. `nightly-status` is not in the set `merge_train.py owed-reds` prints (ev/owed_reds.txt), so it is owed no answer. I did not wait for `gate`, because the block above does not turn on CI.
+- Finder's harness: the packet names none. This is a machinery part, so no finder harness applies.
