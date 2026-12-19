@@ -1917,7 +1917,7 @@ On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
 `dhw_setpoint` are validated but not stored, so a schedule never switches hot
 water on; that is `apply_topology`'s `dhw` field.
 
-**`assign_entity`** assigns or clears one optional slot: `key` is one of the 32
+**`assign_entity`** assigns or clears one optional slot: `key` is one of the 38
 assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
 `pv_production_entity`, `indoor_temp_entity`, `lower_floor_temp_entity`,
 `floor_return_temp_entity`, `heat_pump_switch_entity`, `heat_pump_power_entity`,
@@ -1930,7 +1930,10 @@ assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
 `buffer_tank_temp_entity`, `mixing_valve_target_entity`,
 `mixing_valve_write_entity`, `dhw_temp_entity`, `vvc_pump_entity`,
 `external_heat_entity`, `wood_tank_top_entity`, `wood_tank_bottom_entity`,
-`valve_outlet_temp_entity`) and `entity_id` is the
+`valve_outlet_temp_entity`, and the room heat sources'
+`room_source_a_surface_entity`, `room_source_a_power_entity`,
+`room_source_a_flag_entity`, `room_source_b_surface_entity`,
+`room_source_b_power_entity`, `room_source_b_flag_entity`) and `entity_id` is the
 entity to put there — an empty string clears the slot. `manual_setpoint` is an
 optional number, 0–30, stored as the valve's indoor target when the slot is
 `mixing_valve_target_entity` and ignored on any other slot. The entity must

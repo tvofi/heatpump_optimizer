@@ -5390,6 +5390,14 @@ R.check("r3-n3: approach samples under the tank and a cooling interval are dropp
         (_tt_ap.charge_dhw.samples, _tt_ap.charge_space.samples, _tt_ap.charge_dhw.offset_k(10.0))
         == ([1.0, 6.0, 10.0, 11.0, 12.0, 12.0], [], 10.5), f"{_tt_ap.charge_dhw.samples}")
 
+# The cycle's return reading reaches fold_charge's space sample: a supply not above it is no delivery.
+_tt_rt = _tt_fl.FlowCurveBias()
+for _tt_sup, _tt_ret in ((45.0, 46.0), (45.0, 45.0), (45.0, 40.0), (47.0, None)):
+    _tt_rt.observe_temps(_tt_sup, returned=_tt_ret)
+    _tt_rt.fold_charge(0.0, 0.25, 40.0, None, None)
+R.check("observe_temps' return bounds fold_charge's space sample; a cycle with no return reading still samples",
+        _tt_rt.charge_space.samples == [5.0, 7.0], f"{_tt_rt.charge_space.samples}")
+
 # Both scalar steps price the throttled tank at its outlet: a larger offset leaves the tank cooler.
 def _tt_step(two_zone, k):
     m = _tt_model(cop_flow_carnot=True, charge_offset_space_k=k, mixing_valve_mode="manual", two_zone_enabled=two_zone)

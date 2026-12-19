@@ -1,3 +1,13 @@
+## v10.4.21
+
+**Patch stamp: 1 merge since v10.4.20: the six room-source entity roles appear as setup role slots (`#4353`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4353 The room heat source A and B surface temperature, power and firing or on/off entities appear as role slots on the setup topology page, with labels in every translated language, so a room-source setup is assigned like the other roles (`R11-ROOM-SOURCE-ROLE-SLOTS`).
+
 ## v10.4.20
 
 **Patch stamp: 1 merge since v10.4.19: the space circulation pump and the power guard follow a delivered holiday or away setback (`#4354`).**
