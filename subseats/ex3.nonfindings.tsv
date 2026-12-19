@@ -1,0 +1,46 @@
+custom_components/heatpump_optimizer/grid_fee.py:231 narrow _parse_rule	ok	DHWWindowError from parse_windows re-raised as GridFeeError; 200k-string seeded token fuzz of parse_rules (months/days/times/rates incl nan/inf/1e400/NUL/huge ints) raised nothing but GridFeeError (scratchpad fz_gf.py)
+custom_components/heatpump_optimizer/grid_fee.py:279 narrow spec_problem	ok	config-flow verdict; same fuzz plus wrong types (None, int, list, dict, bytes, nan) return an error key or None, no escape
+custom_components/heatpump_optimizer/grid_fee.py:317 narrow GridFeeSchedule.from_config	ok	fixed fee wrong-type/nan -> 0.0 (isfinite check follows); from_config is cached per config object at coordinator.py:7389 so no per-cycle repeat
+custom_components/heatpump_optimizer/grid_fee.py:324 narrow GridFeeSchedule.from_config	ok	broken rules degrade to no ToU fees with one WARNING per config (cached at coordinator.py:7389); fuzz showed no non-GridFeeError escape
+custom_components/heatpump_optimizer/grid_fee.py:528 narrow apply_catalog	ok	static catalog row parse; GridFeeError -> warning + None (config flow only, config_flow.py:2037); parse_rules raises only GridFeeError per fuzz
+custom_components/heatpump_optimizer/heat_curve.py:428 broad _send	ok	code reading: write failure latched via log_held (once), returns False so held.written is not recorded; off_restore arm before it stays armed for restore, which is its purpose
+custom_components/heatpump_optimizer/issues.py:68 broad clear_issue	ok	best-effort repair delete, DEBUG log, no state left set; code reading
+custom_components/heatpump_optimizer/ledger.py:329 narrow _amount	ok	_leaf rejects bool/non-finite; KeyError/TypeError/OverflowError -> None quarantines the line; code reading + covered by d1-stores fuzz scope
+custom_components/heatpump_optimizer/ledger.py:337 narrow _mean	ok	same as _amount; count<1 -> None; huge count int(1e300) is an int, no raise
+custom_components/heatpump_optimizer/ledger.py:914 broad roll_receipts	ok	deliberate defence (#D1-01): one WARNING with traceback, month marked closed with empty receipt so it is not retried; freeze is pure; code reading
+custom_components/heatpump_optimizer/manual_plan.py:108 narrow _parse_dt	ok	50k seeded fuzz of ManualOverride.from_dict (slot shapes, naive/aware/extreme stamps) found no escape from slot parsing; the one escape (expiry overflow) is reported in D1-k3-ex3-1
+custom_components/heatpump_optimizer/off_restore.py:348 broad _land	ok	code reading: a raising/False restore write is latched via log_held and the key stays armed for the next cycle; success disarms and logs INFO
+custom_components/heatpump_optimizer/off_restore.py:410 broad _restore_key	ok	release failure latched via log_held, key kept armed (retried next cycle); success clears the latch
+custom_components/heatpump_optimizer/off_restore.py:570 broad async_forget	ok	entry removal only; store remove failure logged at DEBUG, nothing left held (armed keys already named at WARNING above)
+custom_components/heatpump_optimizer/open_meteo.py:204 narrow _parse_block	ok	float() TypeError/ValueError/OverflowError dropped; non-finite and out-of-range dropped after; code reading + unit probes
+custom_components/heatpump_optimizer/open_meteo.py:214 narrow _parse_block	ok	fromisoformat ValueError dropped; an out-of-range aware stamp's OverflowError in utc_instant is caught by the _fenced wrapper (series dropped, outage counted, WARNING once)
+custom_components/heatpump_optimizer/open_meteo.py:395 broad OpenMeteoSolar._fenced	ok	fence by design: parse exceptions -> empty series, DEBUG; failure counter logs WARNING once per outage and INFO on recovery (open_meteo.py:357-380)
+custom_components/heatpump_optimizer/open_meteo.py:416 broad OpenMeteoSolar._get_json	ok	network/JSON failure -> None at DEBUG, counted by the refresh's once-per-outage WARNING; CancelledError is BaseException and not swallowed
+custom_components/heatpump_optimizer/optimizer.py:1436 narrow <module>	ok	import-time threadpoolctl absence -> None; no runtime state
+custom_components/heatpump_optimizer/optimizer.py:1827 broad _lbfgsb_restart	ok	polish failure keeps the start's own point; never fired: instrumented all 54 stress.sweep_combinations() build_case runs, 0 hits on every optimizer debug-skip message (scratchpad opt_count.py)
+custom_components/heatpump_optimizer/optimizer.py:1906 broad _multi_start_minimize	ok	a raising start is skipped; all-failed raises ValueError to the caller; 0 hits over the 54-combo sweep
+custom_components/heatpump_optimizer/optimizer.py:1933 broad _multi_start_minimize	ok	solver blow-up recorded as last_error and re-raised when no start succeeds; 0 hits over the 54-combo sweep
+custom_components/heatpump_optimizer/optimizer.py:3127 broad _solver_status	ok	status classification only, defaults to 'suboptimal (msg)'; 0 hits over the 54-combo sweep
+custom_components/heatpump_optimizer/optimizer.py:4375 broad HeatPumpOptimizer._co_optimize	ok	optional exchange pass: incumbent plan kept, _space_avail/_dhw_requirement restored only on the scored path; resets _combi_dhw_fraction; 0 hits over the 54-combo sweep
+custom_components/heatpump_optimizer/optimizer.py:511 broad _avoid_priced_switches	ok	optional candidate pass, incumbent stands and _space_avail restored after the except; 0 hits over the 54-combo sweep
+custom_components/heatpump_optimizer/optimizer.py:5279 broad HeatPumpOptimizer._solve_space	ok	solve failure returns 'failed (...)' status that the coordinator latches once (_note_solve_failure / log_held solve_failure at coordinator.py:671); _space_avail restored to scope[3]
+custom_components/heatpump_optimizer/optimizer.py:5836 broad HeatPumpOptimizer._optimize_space_only	ok	same: failed status latched by the coordinator, initial_power simulated, no fabricated optimal
+custom_components/heatpump_optimizer/optimizer.py:723 broad _commit_runs	ok	optional stage, the projection ships; 0 hits over the 54-combo sweep
+custom_components/heatpump_optimizer/price_model.py:117 narrow _stored_rows	ok	non-finite/unreadable bin -> one WARNING and profile restarted; misshapen -> None quietly; load-time only
+custom_components/heatpump_optimizer/price_model.py:131 narrow _stored_counts	ok	unreadable counts -> None; floored at 0; OverflowError caught
+custom_components/heatpump_optimizer/price_model.py:500 narrow is_iso_day	ok	isinstance(str) short-circuits before fromisoformat; ValueError -> False
+custom_components/heatpump_optimizer/price_model.py:512 narrow _noon	ok	day strings pass is_iso_day upstream; ValueError -> None
+custom_components/heatpump_optimizer/price_model.py:612 narrow _entries_by_day	ok	rows come from the integration's own parsed rows (dicts); bad stamp/total skipped, non-finite skipped, DST-mixed days dropped
+custom_components/heatpump_optimizer/price_model.py:818 narrow _raw_start	ok	end-to-end price-entity cycles with rows y1+14:00, y9999-10:00, naive, date-only, off-minute, duplicate, nan, -1e300: every cycle completed 'optimal' (scratchpad e2e_price.py); magnitude issue reported separately in D1-k3-ex3-6
+custom_components/heatpump_optimizer/price_model.py:941 narrow pull_prices	ok	VAT/surcharge unreadable -> 1.0/0.0; a NaN VAT is neutralised by apply_price_adjustments' isfinite check
+custom_components/heatpump_optimizer/price_tiles.py:307 narrow _aware	ok	fromisoformat TypeError/ValueError -> False; returns a bool only, no conversion that can overflow
+custom_components/heatpump_optimizer/process_worker.py:25 narrow _bootstrap	ok	unresolvable sys.path entry kept; child bootstrap only
+custom_components/heatpump_optimizer/process_worker.py:40 broad _describe	ok	guards a raising __str__ while reporting; returns the type name
+custom_components/heatpump_optimizer/process_worker.py:52 broad _dump	ok	unpicklable result degraded to ('err', RuntimeError) so the parent never publishes an error object as a plan (#524); serialised before writing, no partial frame
+custom_components/heatpump_optimizer/process_worker.py:74 narrow run_worker	ok	EOF on stdin is the parent's close: clean exit
+custom_components/heatpump_optimizer/process_worker.py:76 broad run_worker	ok	job unpickle failure reported as load-err and the worker stops; parent (coordinator.py:2171) drops the worker and falls back
+custom_components/heatpump_optimizer/process_worker.py:85 broad run_worker	ok	job exception shipped as ('err', exc) and re-raised in the parent (coordinator.py:2183); a reply that fails to unpickle lands in the parent's transport arm -> ProcessWorkerUnavailable -> fallback
+custom_components/heatpump_optimizer/quiet_windows.py:451 narrow silent_cap_kw	ok	unreadable fraction -> None (no cap); config-validated value; code reading
+custom_components/heatpump_optimizer/quiet_windows.py:623 narrow _parse_spec_pair	ok	unreadable stored spec caps nothing (returns None) as documented; options flow refuses such values
+custom_components/heatpump_optimizer/quiet_windows.py:676 narrow overlap_problem	ok	unreadable DHW spec treated as no windows for the save-time overlap check only
+custom_components/heatpump_optimizer/replay_doc.py:303 narrow numeric	ok	bool/non-numeric -> False, ValueError/OverflowError -> False; isfinite enforced
