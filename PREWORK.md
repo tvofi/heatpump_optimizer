@@ -2,16 +2,28 @@ STATUS: READY
 
 Issue: #4595 (D11-k1-3, D11-k3-1, D11-k1-1)
 Base SHA (origin/main at branch cut, unchanged at re-measure): 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34
-Head SHA (code, measured): 8f387a1a8a01e4792f63a4841ccf306081925aa3 — PREWORK.md is the only later commit
+Head SHA (code, measured): 8f387a1a8a01e4792f63a4841ccf306081925aa3. Every later
+commit (837352eaf5, d3f3967004, the merge, this rewrite) touches only PREWORK.md.
 Measured at: 2026-12-19, origin/main tip 346ae68de9
 
-## Ruling applied
+## Ruling applied, and where it comes from
 
 The previous PREWORK.md was BLOCKED on owner choice (a), (b) or (c) for
 `tests/entities.py` and `tests/features.py`, the two budget graders rule H derives
 and no CODEOWNERS line holds. Ruling (owner delegated decisions to the sweep's
 recommendation, 2026-12-19): (c), accept both as a stated residue of rule H, named
 with the reason in H's docstring; no CODEOWNERS line for them.
+
+Provenance. The ruling is quoted from the stored prompt of the owner's scheduled
+routine `r12prework-4595-r2` (trigger trig_01FjmrsJfUFZCMoQJTy7sQ1A, fired
+2026-12-19T21:04Z), which dispatched this resume seat. It is not yet in
+`dev/programme/RULINGS.md` or on issue #4595. The concurrent seat on this branch
+could not read it, so d3f3967004 recorded 8f387a1a8a as `pending owner
+confirmation`. That was correct from where that seat stood. This rewrite supersedes
+it by naming the source. The round-12 fixer should have the orchestrator record the
+ruling in RULINGS.md, verbatim and dated, or quote it in the PR body. The owner's
+approving review of the PR confirms it either way, because the CODEOWNERS change
+below already requires that review.
 
 Applied in 8f387a1a8a (`dev/audit/rounds/round6/D11/fix/codeowners_gap.py`):
 
@@ -125,12 +137,17 @@ real diff, unless a line says otherwise:
 - tools/pr/ci_predict.py --base origin/main: "no closures, fast, governance or
   instrument red predicted against 346ae68de9e2 (a data-file read is not seen)". The
   field-coverage BOOTSTRAP red that the earlier PREWORK.md expected is not predicted.
-  Watch for it anyway, because ci_predict does not see a data-file read.
+  ci_predict does not model the base's pinned field_coverage.mjs reading the
+  `pinned tests/structure.py` row as DEAD, so that risk stands until CI shows
+  otherwise. If it goes red, answer by fixer.md step 5: split into p1/p2, or register
+  the row in unpinned data.
 - Pre-existing, not introduced here: a SyntaxWarning for `"\;"` in the PROBES table
   (the `find -exec` row). It is present at base.
 
 ## What the round-12 fixer must still do to open the PR
 
+0. Get ruling (c) recorded (see Provenance above). If the owner rejects it, revert
+   8f387a1a8a, apply (a) or (b), and re-run the mutants, the harnesses and the gate.
 1. Delete PREWORK.md. It is an unclassified tracked file, and it forces FULL and
    trips the layout guard.
 2. Land the appendix driver as a harness under dev/audit/harnesses/ (fixer.md step 18),
