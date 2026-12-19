@@ -3380,4 +3380,87 @@ R.check(
     str(_rsp_got),
 )
 
+# D16-k3-2 (#4400): Home Assistant's entity services skip an unavailable entity
+# (``inputs.delivers_to``), so a restore or a release sent while its target reads
+# unavailable changes nothing. Neither may count as landed: the key stays armed,
+# latched, and the next cycle sends it. A target that is no entity (the ECL110
+# MQTT topic) has no state to read and lands on its own answer, as before.
+from heatpump_optimizer import heat_curve as _ud_hc  # noqa: E402
+from heatpump_optimizer import off_restore as _ud_or  # noqa: E402
+
+_UD_SENT: list = []
+
+
+async def _ud_send(_hass, entity_id, value):
+    _UD_SENT.append((entity_id, value))
+
+
+_ud_or.register_consumer("t4400_base", lambda _c: _ud_or.Restorer(
+    "number.ud_base", _ud_send, baseline_of=lambda h, e: float(h.states.get(e).state)), _ud_send)
+_ud_or.register_consumer("t4400_neutral", lambda _c: _ud_or.Restorer("switch.ud_neutral", _ud_send, neutral=1.0))
+
+
+async def _ud_restore(dropout: bool, keys=("t4400_base", "t4400_neutral")):
+    """Arm each key, the targets unavailable for one restore where ``dropout``, then back for a second."""
+    _UD_SENT.clear()
+    hass = FakeHass({"number.ud_base": FakeState("70"), "switch.ud_neutral": FakeState("on")})
+    entry = FakeEntry(entry_id=f"ud_{dropout}_{len(keys)}")
+    for key in keys:
+        await _ud_or.async_arm(hass, entry, {}, key)
+    hass.states.set("number.ud_base", FakeState("unavailable" if dropout else "45"))
+    hass.states.set("switch.ud_neutral", FakeState("unavailable" if dropout else "off"))
+    first = await _ud_or.async_restore(hass, entry, {}, "off")
+    armed_between, sent_between = _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
+    hass.states.set("number.ud_base", FakeState("45"))
+    hass.states.set("switch.ud_neutral", FakeState("off"))
+    second = await _ud_or.async_restore(hass, entry, {}, "off")
+    return first, armed_between, sent_between, second, _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
+
+
+_ud_drop = _asyncio.run(_ud_restore(True))
+_ud_null = _asyncio.run(_ud_restore(False))
+R.check(
+    "a restore to an unavailable entity is not landed: both keys stay armed and the next cycle sends "
+    "the baseline and the neutral (D16-k3-2); null: available, both land at once",
+    _ud_drop[0] == 0 and _ud_drop[1] == ["t4400_base", "t4400_neutral"] and _ud_drop[2] == []
+    and _ud_drop[3] == 2 and _ud_drop[4] == [] and sorted(_ud_drop[5]) == [("number.ud_base", 70.0),
+                                                                           ("switch.ud_neutral", 1.0)]
+    and _ud_null[0] == 2 and _ud_null[1] == [],
+    f"dropout={_ud_drop} null={_ud_null}",
+)
+
+
+async def _ud_topic():
+    """The ECL110 topic consumer, no entity behind its id: its neutral lands on the publish's answer."""
+    hass = FakeHass({})
+    entry = FakeEntry(entry_id="ud_topic")
+    cfg = SimpleNamespace(ecl110_displace_set_topic="ecl110/displace/set", ecl110_command_topic=None,
+                          ecl110_mqtt_qos=0, ecl110_mqtt_retain=False)
+    await _ud_or.async_arm(hass, entry, cfg, _ud_hc.MQTT_CONSUMER)
+    landed = await _ud_or.async_restore(hass, entry, cfg, "off")
+    return landed, _ud_or.diagnostics(entry)["armed"], [d.get("topic") for _dm, _s, d in hass.services.calls]
+
+
+_ud_t = _asyncio.run(_ud_topic())
+R.check("the ECL110 topic restore, no entity to read, lands on its publish as before",
+        _ud_t == (1, [], ["ecl110/displace/set"]), str(_ud_t))
+
+
+async def _ud_release(state: str):
+    """The arbiter's release write of the DHW set-point to a target reading ``state``; the step's write alike."""
+    coord = _PaCoord(_PA_TUYA)
+    coord.hass.states.set("number.dhw_set", FakeState(state, attributes={"min": 40, "max": 63}))
+    inp, now = coord.arbiter_inputs(), _PA_T0
+    released = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now, release=True)
+    stepped = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now)
+    return released, stepped
+
+
+_ud_rel = {s: _asyncio.run(_ud_release(s)) for s in ("unavailable", "53")}
+R.check(
+    "a release write to an unavailable entity stays owed (False); the step's own write to it is skipped as "
+    "before (True); null: available, the release lands",
+    _ud_rel["unavailable"] == (False, True) and _ud_rel["53"][0] is True, str(_ud_rel),
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
