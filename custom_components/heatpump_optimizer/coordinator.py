@@ -847,8 +847,8 @@ _REPLY_FRAME_MAX_BYTES = 256 * 1024 * 1024
 
 
 async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
-    """Publish ``data``, else the cycle's payload, outside a cycle: ``async_set_updated_data`` re-arms the interval."""
-    coord.data = data if data is not None else await _with_sensor_advisor(coord, coord._build_data_dict())
+    """Publish ``data``, else the cycle's payload and the published first-solve marker (no plan lands here), outside a cycle: ``async_set_updated_data`` re-arms the interval."""
+    coord.data = data if data is not None else solve_gate.keep_first_solve_marker(coord.data or {}, await _with_sensor_advisor(coord, coord._build_data_dict()))
     coord.async_update_listeners()
 
 
@@ -4609,18 +4609,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 abs(finite_float(action.get("displace_value"), 0.0)) > 0.01
             )
             state = _ctx_of(self)._current_state  # after the await above
-            zones = [state.room_temperature]
-            if params.two_zone_enabled:
-                zones += [
-                    state.upper_floor_temperature,
-                    state.lower_floor_temperature,
-                ]
             on, reason = pump_schedule.space_pump_should_run(
                 plan_heat_now=heat_now,
                 plan_heat_next=heat_next,
                 curve_driven=curve_driven,
-                zone_temps=[z for z in zones if z is not None],
-                floor_temp=float(ctx._opt_config.min_temp),
+                zone_temps=pump_schedule.zone_temps(state, params.two_zone_enabled),
+                floor_temp=self._delivered_floor(now),
                 outdoor_temp=state.outdoor_temperature,
             )
             await circulation.command(self.hass, self.entry, ctx._config, circulation.SPACE, on, reason)
@@ -4941,7 +4935,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return values[index] if values and index < len(values) else fill
 
         source_field = hybrid_source.step_price_field(getattr(_ctx_of(self), "_config", None), hybrid_source.flags_of(self), getattr(self, "hass", None), entry_reader, dt_util.utcnow, cooling=cooling)
-        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (heat_price.space_heat_cops(result, _ctx_of(self)._thermal_params, partload_factor), result.dhw_cop))
+        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (cops(result, _ctx_of(self)._thermal_params, partload_factor) for cops in (heat_price.space_heat_cops, heat_price.dhw_heat_cops)))
         space_forecast: list[SpaceForecastStep] = [
             {
                 "t": timestamps[i].isoformat(),
@@ -5789,6 +5783,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         target_scale, new_scale = step
         self._apply_house_heat_loss_scale(new_scale)
         self._house_heat_loss_samples += 1
+        room_source.fold_coefficient(room_source.states_for(self), ctx._config, params, residual, _zone_capacity(params), dt_h)
 
         _LOGGER.debug(
             "Learned house heat loss: residual %.3f°C over %.2fh at ΔT=%.1f°C "
@@ -5988,6 +5983,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_read_inputs()
 
             if self._mode in (MODE_AUTO, MODE_ECONOMY):
+                if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
+                    await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
             elif self._mode in (MODE_COMFORT, MODE_BOOST, MODE_OFF):
                 boost.adopt_plan(self, self._fixed_mode_action())
@@ -6113,11 +6110,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             log_held(self.entry, _UPDATE_FAILED, False)
             return solve_gate.mark_first_solve_pending(payload, self.update_interval)
         except (UpdateFailed, ConfigEntryAuthFailed):
-            # #216, same as _async_update_data's wrapper: this path also
-            # runs _fetch_tibber_prices, whose latch has already logged the
-            # failure once. An install whose first poll fails logs exactly
-            # one ERROR, not two.
-            raise
+            raise  # #216, as in _async_update_data: the price latch logged it once
         except Exception as err:
             _fail_update_held(self, err)
 
@@ -8063,7 +8056,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         data["insight"], data["freq_control"], data["currency"] = self._insight_view(), self._freq_view(), self.currency
         data["wood_fuel"] = wood_fuel_from_parts(
             ctx._config, external_heat=self._external_heat, opt_config=ctx._opt_config, thermal_params=ctx._thermal_params,
-            thermal_model=self._thermal_model, current_state=ctx._current_state, result=result,
+            current_state=ctx._current_state, result=result,
             local_tz=dt_util.DEFAULT_TIME_ZONE, partload_at=partload_factor,
         )
         if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
@@ -8614,14 +8607,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         state = ctx._current_state
         if params.dhw_enabled and state.dhw_temperature < params.dhw_min_temp:
             return True
-        floor = float(ctx._opt_config.min_temp)
-        temps = [state.room_temperature]
-        if params.two_zone_enabled:
-            temps += [
-                state.upper_floor_temperature,
-                state.lower_floor_temperature,
-            ]
-        return any(t is not None and float(t) < floor for t in temps)
+        floor = self._delivered_floor(dt_util.now())
+        return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))
+
+    def _delivered_floor(self, now: datetime) -> float:
+        """The floor the space-pump and power-guard rails hold now (``away.delivered_floor_c``)."""
+        ctx = getattr(self, "_ctx", self)
+        return away_mode.delivered_floor_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
+            self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
+            self._mold_floor_series)
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
@@ -8994,7 +8988,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # the floor inside the solve as a cushion against model error,
             # but eating into that cushion is not a comfort miss — only
             # dipping under the floor the user actually configured is.
-            floor_c = float(ctx._opt_config.get_temp_bounds(hour)[0])
+            floor_c = float(ctx._opt_config.get_temp_bounds(hour, when=now)[0])
         except Exception:  # noqa: BLE001 - evidence, never operations
             _LOGGER.debug("Curve comfort not tracked this cycle", exc_info=True)
             return

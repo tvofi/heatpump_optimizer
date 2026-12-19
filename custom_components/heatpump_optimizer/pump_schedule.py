@@ -78,6 +78,15 @@ def vvc_should_run(
     return False, "outside every demand window"
 
 
+def zone_temps(state: Any, two_zone: bool) -> list[float]:
+    """The zone readings the floor rails compare: the room, and both floors in a
+    two-zone house (``space_pump_should_run``, the power guard's floor hold); unread ones left out."""
+    zones = [state.room_temperature]
+    if two_zone:
+        zones += [state.upper_floor_temperature, state.lower_floor_temperature]
+    return [float(z) for z in zones if z is not None]
+
+
 def space_pump_should_run(
     *,
     plan_heat_now: bool,
