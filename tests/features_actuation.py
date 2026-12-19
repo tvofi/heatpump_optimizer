@@ -3433,4 +3433,53 @@ R.check("controls: a save that suspends on nothing, and no cut, both leave the s
         _ik_got[(None, False)][:2] == ("on", False) and _ik_got[(0.01, True)] == ("on", False, []),
         str(_ik_got))
 
+
+# The class, not the instance: every ``off_restore.async_arm`` call in the integration
+# (the rule: an AST walk of every module) runs inside an ``off_restore.writing`` block
+# naming its key -- lexically, or through every same-module caller of the function holding it.
+import ast as _ik_ast  # noqa: E402
+from pathlib import Path as _IkPath  # noqa: E402
+
+
+def _ik_is(node, name):
+    f = getattr(node, "func", None)
+    return isinstance(f, _ik_ast.Attribute) and f.attr == name and _ik_ast.unparse(f.value) == "off_restore"
+
+
+def _ik_census():
+    """(arm sites found, sites whose write is not held in flight for its key)."""
+    sites, open_ = [], []
+    for path in sorted(_IkPath(_ik_or.__file__).parent.glob("*.py")):
+        if path.name == "off_restore.py":
+            continue
+        tree = _ik_ast.parse(path.read_text())
+        parent = {c: n for n in _ik_ast.walk(tree) for c in _ik_ast.iter_child_nodes(n)}
+        funcs = {n.name: n for n in _ik_ast.walk(tree) if isinstance(n, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef))}
+
+        def held(node, key, depth=0):
+            while node in parent:
+                node = parent[node]
+                if isinstance(node, _ik_ast.AsyncWith) and any(
+                        _ik_is(i.context_expr, "writing") and key in _ik_ast.unparse(i.context_expr.args[2])
+                        for i in node.items):
+                    return True
+                if isinstance(node, (_ik_ast.FunctionDef, _ik_ast.AsyncFunctionDef)) and node.name in funcs:
+                    if depth > 3:
+                        return False
+                    callers = [c for c in _ik_ast.walk(tree) if isinstance(c, _ik_ast.Call)
+                               and _ik_ast.unparse(c.func).split(".")[-1] == node.name]
+                    return bool(callers) and all(held(c, key, depth + 1) for c in callers)
+            return False
+        for call in (n for n in _ik_ast.walk(tree) if isinstance(n, _ik_ast.Call) and _ik_is(n, "async_arm")):
+            key = _ik_ast.unparse(call.args[3])
+            sites.append(f"{path.name}:{call.lineno}")
+            if not held(call, key):
+                open_.append(f"{path.name}:{call.lineno} ({key})")
+    return sites, open_
+
+
+_ik_sites, _ik_open = _ik_census()
+R.check(f"every off-restore arm is sent inside its key's in-flight block ({len(_ik_sites)} arm sites)",
+        len(_ik_sites) >= 9 and _ik_open == [], f"sites={_ik_sites} open={_ik_open}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
