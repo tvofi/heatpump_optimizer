@@ -1,3 +1,4 @@
 1797674965 INIT r11-fixer-r11-docs-truth-delta
 1797674975 HB alive
 1797675028 CKPT merged main into handoff, restored non-docs to main snapshot c86c0e1125a6
+1797675106 CKPT deferred #4333 sentences; wip pushed snapshot f310db0d1713
