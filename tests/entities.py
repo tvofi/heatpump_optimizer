@@ -12844,7 +12844,7 @@ R.check(
 _reject = FakeCoordinator()
 
 
-async def _refuse(temp):
+async def _refuse(temp, override=False):
     raise ServiceValidationError("out of band")
 
 

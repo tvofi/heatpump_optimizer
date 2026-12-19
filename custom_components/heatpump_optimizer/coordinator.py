@@ -4315,8 +4315,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The user's configured target: never a solve's away setback (D1-s3-04)."""
         return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
 
-    async def async_set_target_temperature(self, temperature: float) -> None:
+    async def async_set_target_temperature(
+        self, temperature: float, *, override: bool = False
+    ) -> None:
         """Change the comfort target and persist it across restarts.
+
+        ``override``: the thermostat's user move, which is also the comfort
+        learner's evidence. It is recorded only once the band accepted the
+        target, and saved BEFORE the options write: that write fires the
+        update listener's reload, which tears this coordinator down without
+        saving its learners, so an override left in memory never reached the
+        successor (#4457).
 
         Writing it back to the entry options is what makes the change survive
         a reload; updating only the in-memory optimizer config meant the value
@@ -4340,6 +4349,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 translation_key=f"comfort_band_{found[0].variant}",
                 translation_placeholders=comfort_band.numbers(found))
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
+        if override and ctx._config.comfort_learning_enabled:
+            self.record_setpoint_override(float(temperature))
+            await self._async_save_accuracy()
         self.hass.config_entries.async_update_entry(
             self.entry,
             options={**self.entry.options, CONF_TARGET_TEMP: temperature},

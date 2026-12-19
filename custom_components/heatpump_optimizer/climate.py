@@ -320,17 +320,13 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             # Persisting the option reloads the entry, which re-optimizes and
             # re-applies the plan, so no manual refresh/publish is needed.
             # It can also refuse: the comfort band's rules run here (v5.1.7).
-            await self.coordinator.async_set_target_temperature(float(temp))
             # A manual override is the user telling us the plan went too far in
-            # one direction, which is the only evidence anyone ever produces
-            # about what ``comfort_weight`` should be. Recorded AFTER the write
-            # and only if it succeeded: a refused setpoint is not a preference
-            # the user got, so training the comfort learner on it would teach
-            # the weight from a temperature the house was never asked to hold.
-            # (The write updates the entry's options, which reloads the entry
-            # asynchronously; this coordinator object is still the live one
-            # here, so recording after it is safe.)
-            self.coordinator.record_setpoint_override(float(temp))
+            # one direction, the only evidence anyone ever produces about what
+            # ``comfort_weight`` should be. The coordinator records it only if
+            # the band accepted the target (a refused setpoint is not a
+            # preference the user got), and saves it before the options write
+            # whose reload would discard it (#4457).
+            await self.coordinator.async_set_target_temperature(float(temp), override=True)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         mode_map = {
