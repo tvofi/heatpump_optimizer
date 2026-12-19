@@ -2034,7 +2034,8 @@ from pathlib import Path as _OvPath  # noqa: E402
 
 _OV_NOW = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
 #: Every key ``coordinator.py`` reads ``ok_value`` from, by the read it takes:
-#: dhw and buffer through the ``dhw``/``buffer`` readings, the rest inline.
+#: dhw, buffer and solar through the ``dhw``/``buffer``/``solar`` readings,
+#: the rest inline.
 _OV_KEYS = {
     _in_const.CONF_DHW_TEMP_ENTITY: ("read", "45.0", "°C"),
     _in_const.CONF_BUFFER_TANK_TEMP_ENTITY: ("read", "40.0", "°C"),
@@ -2044,6 +2045,7 @@ _OV_KEYS = {
     _in_const.CONF_POWER_ENTITY: ("read_power_kw", "2.0", "kW"),
     _in_const.CONF_HOUSE_POWER_ENTITY: ("read_power_kw", "1.5", "kW"),
     _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
+    _in_const.CONF_SOLAR_RADIATION_ENTITY: ("read", "650.0", "W/m²"),
 }
 _OV_SRC = (_OvPath(__file__).resolve().parents[1]
            / "custom_components/heatpump_optimizer/coordinator.py").read_text()
@@ -2069,9 +2071,9 @@ _OV_FRESH = {k: _ov_read(k, 1.0) for k in _OV_KEYS}
 #: Aged an hour past the limit the read itself applies (``age_limit_for``).
 _OV_STALE = {k: _ov_read(k, (r.max_age_minutes or 0.0) + 60.0) for k, r in _OV_FRESH.items()}
 R.check(
-    "census precondition: every coordinator ok_value line is a dhw/buffer reading or an inline read of a "
+    "census precondition: every coordinator ok_value line is a dhw/buffer/solar reading or an inline read of a "
     "census key by the census's read, and every census key's read applies an age limit",
-    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer)\.ok_value", ln) for ln in _OV_LINES)
+    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer|solar)\.ok_value", ln) for ln in _OV_LINES)
     and all(k in _OV_KEYS and _OV_KEYS[k][0] == how for how, k in _OV_SITES)
     and all(isinstance(r.max_age_minutes, float) for r in _OV_FRESH.values()),
     f"lines {_OV_LINES} sites {_OV_SITES}",
