@@ -904,10 +904,12 @@ def _incomplete(node: Mapping[str, Any], value: Any) -> bool:
     if needed and not (isinstance(value, dict) and needed <= value.keys()):
         return True
     if isinstance(value, dict):
-        return any(_incomplete(_child(node, k, "*"), v) for k, v in value.items())
-    if isinstance(value, list):
-        return any(_incomplete(_child(node, str(i), "#"), v) for i, v in enumerate(value))
-    return False
+        nested = [(_child(node, k, "*"), v) for k, v in value.items()]
+    elif isinstance(value, list):
+        nested = [(_child(node, str(i), "#"), v) for i, v in enumerate(value)]
+    else:
+        nested = []
+    return any(_incomplete(child, v) for child, v in nested)
 
 
 def admitted(name: str, payload: Any) -> bool:
