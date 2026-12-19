@@ -60,6 +60,17 @@ THE SURFACE (derived, never carried -- the run prints each group's size):
      each, so no restore can pin one, and a grader that stops counting what its
      cap file caps loosens the cap with no edit `budget-raise-gate` reads. A
      name is not proof of a comparison, so H over-approximates, like F.
+     H's stated residue (#4595, owner ruling (c), 2026-12-19), `H_RESIDUE`
+     below: `tests/entities.py` and `tests/features.py`. Both quote cap files
+     (entities.py five, among them features_frozen_budgets.json; features.py
+     structure_budgets.json), and they are the suite's two largest scripts:
+     owning them would put nearly every pull request behind the owner's
+     review, which changes what a seat must do, and no syntactic shape narrows
+     H to exclude them. H does not demand an owner for either; any other group
+     a residue file is in still grades it (features.py is in B, and stays
+     covered only by a pin or an owner). The run tags each `RESIDUE` and counts
+     them; `--check` refuses an entry H no longer derives or an owner now
+     holds, so the residue cannot outlive its reason.
   G and H are never pinned: a file in either is covered only by an owner.
 
 THE METRIC. Count of surface files COVERED: matched by a CODEOWNERS pattern
@@ -240,6 +251,20 @@ def tracked() -> set[str]:
         ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.split()
     return set(out)
+
+
+# Group H's stated residue (#4595, owner ruling (c), 2026-12-19): graders H
+# derives and does not demand an owner for. The reason is in the module
+# docstring under H; `run()` refuses an entry that has gone stale.
+H_RESIDUE = ("tests/entities.py", "tests/features.py")
+
+
+def h_residue(graders: list[str], rules: list[tuple[str, list[str]]],
+              residue: tuple[str, ...] = H_RESIDUE) -> tuple[list[str], list[str]]:
+    """(applied, stale): the residue entries H derives and no owner holds, and
+    the rest -- an entry H no longer derives, or one an owner now covers."""
+    applied = [f for f in residue if f in graders and not covered([f], rules)]
+    return applied, [f for f in residue if f not in applied]
 
 
 def policy_corpus(have: set[str]) -> list[str]:
@@ -859,10 +884,12 @@ def covered(files: list[str], rules: list[tuple[str, list[str]]]) -> list[str]:
 
 def run(arm: str) -> int:
     s = surface()
-    files = sorted(set(s["workflows"] + s["execs"] + s["imports"] + s["evaluated"]
-                       + s["hooks"] + s["settings"] + s["policy"] + s["graders"]))
-    owner_only = set(s["policy"]) | set(s["graders"])
     rules = patterns()
+    residue, stale = h_residue(s["graders"], rules)
+    demanded = [g for g in s["graders"] if g not in residue]
+    files = sorted(set(s["workflows"] + s["execs"] + s["imports"] + s["evaluated"]
+                       + s["hooks"] + s["settings"] + s["policy"] + demanded))
+    owner_only = set(s["policy"]) | set(demanded)
     ex = executions(tracked())
 
     if arm in ("add-dir", "add-dir-unown"):
@@ -888,16 +915,23 @@ def run(arm: str) -> int:
         tag = ("COVERED" if path in owned else "NO-PR-JOB" if path in unrun
                else "PINNED" if path in pins else "UNCOVERED")
         print(f"#   {tag} {path}")
+    for path in residue:
+        print(f"#   RESIDUE {path} (budget grader H does not demand an owner for; "
+              f"{'still graded by its other group above' if path in files else 'in no other group'})")
+    for path in stale:
+        print(f"#   STALE-RESIDUE {path} (H_RESIDUE names it, but H no longer derives it or an owner holds it)")
     print(f"RESULT enforcement_surface_files={len(files)} count")
     print(f"RESULT covered_by_an_owner={len(owned)} count")
     print(f"RESULT pinned_by_base_restore={len(pins)} count")
     print(f"RESULT of_which_no_pr_job_runs={len(unrun)} count")
     print(f"RESULT uncovered_files={len(files) - len(cov)} count")
+    print(f"RESULT h_residue_files={len(residue)} count")
+    print(f"RESULT stale_residue_entries={len(stale)} count")
     if not s["policy"] or not s["graders"]:
         print("# a must-own group derived empty: " + ", ".join(
             g for g in ("policy", "graders") if not s[g]))
         return -1
-    return len(files) - len(cov) if files else -1
+    return len(files) - len(cov) + len(stale) if files else -1
 
 
 # THE ALLOWLIST'S MUTATION TABLE (#1589 review, round 3). Each PROBE is one
@@ -1170,6 +1204,19 @@ def self_test() -> int:
         ok = got == want
         bad += not ok
         print(f"  {'ok  ' if ok else 'FAIL'} GRADER {name}: {got}")
+    # H's stated residue: an entry H derives and no owner holds applies; one H
+    # no longer derives, or one an owner now holds, is stale (nulls: neither
+    # may stay silently exempt).
+    res = ("tests/x.py",)
+    for name, graders, rules, want in (
+            ("a derived, unowned residue entry applies", ["tests/x.py"], [], (["tests/x.py"], [])),
+            ("an entry H no longer derives is stale (null)", ["tests/y.py"], [], ([], ["tests/x.py"])),
+            ("an entry an owner now holds is stale (null)", ["tests/x.py"],
+             [("/tests/x.py", ["@tvofi"])], ([], ["tests/x.py"]))):
+        got = tuple(h_residue(graders, rules, res))
+        ok = got == want
+        bad += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'} RESIDUE {name}: {got}")
     # Last-match-wins un-owns a policy file the way #4595 found COMMON.md.
     pol = "dev/governance/roles/COMMON.md"
     for name, rules, want in (
@@ -1196,8 +1243,8 @@ def main() -> int:
             return 1
         if gap:
             print("REFUSED: " + ("the surface, the policy corpus or the grader set derived empty -- nothing to check" if gap < 0 else
-                  f"{gap} file(s) a workflow executes or loads, a policy file or a budget grader carry no CODEOWNERS owner; "
-                  "own each above, or (a workflow-run file only) restore it from the base before every PR-reachable job runs it, "
+                  f"{gap} file(s) a workflow executes or loads, a policy file or a budget grader carry no CODEOWNERS owner, "
+                  "or are a STALE-RESIDUE entry; drop a stale entry from H_RESIDUE; own each other file above, or (a workflow-run file only) restore it from the base before every PR-reachable job runs it, "
                   "or the pull request can change the check it is graded by (#1515)"))
             return 1
         return 0
