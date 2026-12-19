@@ -1212,8 +1212,7 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
 
 def _ceiling_frozen(coord: Any) -> bool:
     """A draw-range ceiling sample's ask (D2-s3-09): refused at the running floor in force."""
-    at_floor = draw_range.at_running_floor(coord._accuracy.draw, coord._measured_power,
-                                           _ctx_of(coord)._thermal_params.min_electrical_power)
+    at_floor = draw_range.at_running_floor(coord._accuracy.draw, coord._measured_power, _ctx_of(coord)._thermal_params.min_electrical_power)
     return coord._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.CEILING,
                                   evidence=learning_freeze.Evidence(at_running_floor=at_floor)) is not None
 

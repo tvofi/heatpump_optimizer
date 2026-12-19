@@ -517,20 +517,7 @@ class DrawRange:
             return None
         if not 0.0 <= now_s - newest <= CEILING_LAPSE_DAYS * 86400.0:
             return None  # lapsed, or stamped ahead of the clock: age unknowable
-        return None if self._ceiling_contradicted() else self._ceiling_median()
-
-    def _ceiling_contradicted(self) -> bool:
-        """Whether the store's own samples overdraw its median (D2-k3-14).
-
-        Load only ever bounds a ceiling-commanded draw below the top, so every
-        store sample is a lower bound on it: ``CEILING_OVERDRAWS`` samples
-        above the median by more than ``AGREE_TOLERANCE`` show the pump draws
-        more, as that many ordinary overdraws do (``_overdrawn``), and the
-        median is the house's load, not the top. Read on a store of at least
-        ``CEILING_MIN_SAMPLES`` samples, as both readers hold.
-        """
-        bound = (1.0 + AGREE_TOLERANCE) * self._ceiling_median()
-        return sum(1 for d, *_ in self.ceiling if d > bound) >= CEILING_OVERDRAWS
+        return None if ceiling_contradicted(self) else self._ceiling_median()
 
     def _ceiling_median(self) -> float:
         return float(np.median([d for d, *_ in self.ceiling]))
@@ -979,6 +966,21 @@ def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float)
     return drawn_kw is not None and floor > 0.0 and drawn_kw <= (1.0 + AGREE_TOLERANCE) * floor
 
 
+def ceiling_contradicted(draw: DrawRange) -> bool:
+    """Whether the ceiling store's own samples overdraw its median (D2-k3-14).
+
+    The store's sibling of :func:`at_running_floor`, for the censored draw no
+    floor tells: load only ever bounds a ceiling-commanded draw below the top,
+    so every store sample is a lower bound on it. ``CEILING_OVERDRAWS`` samples
+    above the median by more than ``AGREE_TOLERANCE`` show the pump draws more,
+    as that many ordinary overdraws do (``DrawRange._overdrawn``), and the
+    median is the house's load, not the top. Read on a store of at least
+    ``CEILING_MIN_SAMPLES`` samples, as both readers hold.
+    """
+    bound = (1.0 + AGREE_TOLERANCE) * draw._ceiling_median()
+    return sum(1 for d, *_ in draw.ceiling if d > bound) >= CEILING_OVERDRAWS
+
+
 def floor_evidence(draw: DrawRange) -> tuple[float | None, int]:
     """``(low end, pairs)`` of the runs asked at the floor in force since it
     last moved (``floor_since``): asks within ``AGREE_TOLERANCE`` of it.
@@ -1408,7 +1410,7 @@ def solve_band(
     if learned is None:
         if samples < CEILING_MIN_SAMPLES:
             return band(cfg_max, "configured", "awaiting_probe")
-        return band(cfg_max, "configured", "contradicted" if draw._ceiling_contradicted() else "lapsed")
+        return band(cfg_max, "configured", "contradicted" if ceiling_contradicted(draw) else "lapsed")
     if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:
         return band(cfg_max, "configured", "not_below_configured", learned)
     return band(learned, "ceiling_probe", "measured_below_configured", learned)
