@@ -81,8 +81,8 @@ Hovering the stale, fallback or external heat pill says what the pump does meanw
 plan sensor at all the pill is left out, because the card's diagnostics already
 say why.
 
-While Home Assistant is still starting, the card says "Home Assistant is
-starting…" in place of its no-plan message. Once setup has finished and the
+While Home Assistant is still starting and the plan sensor is missing or only
+restored, the card says "Home Assistant is starting…" in place of its no-plan message. Once setup has finished and the
 first plan is being calculated, it says "Calculating the first plan…" instead,
 for at most one optimization interval. If the plan has not landed by then, or
 Home Assistant is already running with the sensor missing or unavailable, the
@@ -151,7 +151,7 @@ price. Turn one on with its chip, or with `series` in the config. The COP is
 the one the plan itself prices with, whichever COP source you configured (the
 nameplate curve, a performance map, the learned scale), at the start of the
 step: behind a mixing valve it reads the planned tank temperature as the flow.
-It leaves out part-load losses. Space heating and hot water get a series each
+Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's own draw: the planned space-heating power for heating, the hot-water power for hot water. At 0 it is the bare COP. Space heating and hot water get a series each
 because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 
@@ -1047,13 +1047,14 @@ and links to the integration settings, where pressing **Configure** opens the
 review form (single-use; proposals not opened within five minutes or opened
 elsewhere must be applied again). Suggestions may be wrong, you review every
 value before saving, and comfort and hot-water temperatures are never proposed.
+**Ask**, shown when an AI Task entity can generate data, sends the brief to the entity picked beside it; while a call runs every button is disabled, and the status line then shows the number of suggestions or why none was usable.
 
 ## Keyboard and screen readers
 
 Everything the card lets you click is a real button: the legend chips, the
 Plan by reason and Why now headers (which announce whether they are expanded),
 the expand button in the header, the overlay's close button and its **Plan**,
-**Setup**, **Savings** and **Advisor** tabs, the zoom controls, and the
+**Setup**, **Savings**, **Advisor** and **Health** tabs, the zoom controls, and the
 buttons in the schedule editor. They
 take focus in reading order and carry spoken labels rather than relying on
 their glyphs — the zoom controls announce themselves as "Zoom out", "Zoom in"
@@ -1158,6 +1159,8 @@ The form offers every documented option:
 - **Hours to show**, as a number box stepping whole hours from 1 to 168.
 - **Show the schedule editor**, **Show the headline stats** and **Show the boost
   controls**, as toggles.
+- **Show scenario savings column**, as a toggle, offered only when scenario
+  savings is active or the key is already set in the card's config.
 - **Currency**, as a dropdown of the likely codes that still accepts any other
   ISO code typed in.
 - **Series shown by default**, as an expandable group of one toggle per

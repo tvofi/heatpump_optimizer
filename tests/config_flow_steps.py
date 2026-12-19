@@ -127,7 +127,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import config_flow, const, quick_setup, settings_index, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, settings_index, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -206,7 +206,7 @@ ZONES_ANSWERS = {
 # 52 °C charge limit is legitimate and must PROCEED, with the warning in
 # the log -- that is a real branch of the dhw handler, counted in the
 # ledger like the errors beside it.
-DHW_ANSWERS = {
+DHW_FORM_ANSWERS = {
     const.CONF_DHW_TANK_VOLUME: 200.0,
     const.CONF_DHW_SETPOINT: 52.0,
     const.CONF_DHW_MIN_TEMP: 42.0,
@@ -221,7 +221,7 @@ DHW_ANSWERS = {
 }
 HOT_WATER_PAGE_ANSWERS = {
     k: v
-    for k, v in DHW_ANSWERS.items()
+    for k, v in DHW_FORM_ANSWERS.items()
     if k
     in (
         const.CONF_DHW_SCHEDULE_ENABLED,
@@ -236,7 +236,7 @@ HOT_WATER_PAGE_ANSWERS = {
 }
 HOT_WATER_TANK_ANSWERS = {
     k: v
-    for k, v in DHW_ANSWERS.items()
+    for k, v in DHW_FORM_ANSWERS.items()
     if k
     in (
         const.CONF_DHW_TANK_VOLUME,
@@ -1120,7 +1120,7 @@ async def walk_questionnaire():
     seeded = lambda: fresh_flow(data={**FULL_FIRST_SCREEN, **TEMPERATURE_ANSWERS, **QUESTIONNAIRE_ANSWERS, **EXTRAS_ANSWERS, **derived_into(flow)})  # noqa: E731
 
     bad_spec_flow = seeded()
-    bad_spec = await submit(bad_spec_flow, "dhw", {**DHW_ANSWERS, const.CONF_DHW_WINDOWS: "garbage"})
+    bad_spec = await submit(bad_spec_flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_WINDOWS: "garbage"})
     check(
         "dhw",
         "error",
@@ -1130,10 +1130,10 @@ async def walk_questionnaire():
         == "invalid_dhw_windows",
         str(bad_spec.get("errors")),
     )
-    await recover(bad_spec_flow, "dhw", DHW_ANSWERS, DHW_FINISH)
+    await recover(bad_spec_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
     too_short_flow = seeded()
     too_short = await submit(
-        too_short_flow, "dhw", {**DHW_ANSWERS, const.CONF_DHW_WINDOWS: "06:05-06:10"}
+        too_short_flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_WINDOWS: "06:05-06:10"}
     )
     check(
         "dhw",
@@ -1144,7 +1144,7 @@ async def walk_questionnaire():
         == "dhw_window_too_short",
         str(too_short.get("errors")),
     )
-    await recover(too_short_flow, "dhw", DHW_ANSWERS, DHW_FINISH)
+    await recover(too_short_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
     too_close_flow = seeded()
     too_close = await submit(
         too_close_flow,
@@ -1160,7 +1160,7 @@ async def walk_questionnaire():
         == "dhw_min_too_close",
         str(too_close.get("errors")),
     )
-    await recover(too_close_flow, "dhw", DHW_ANSWERS, DHW_FINISH)
+    await recover(too_close_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
 
     # The legionella pair is a WARNING: 60 over 52 proceeds, and says so.
     warnings: list[str] = []
@@ -1172,7 +1172,7 @@ async def walk_questionnaire():
     logger = logging.getLogger("heatpump_optimizer.config_flow")
     logger.addHandler(Capture())
     try:
-        result = await submit(flow, "dhw", DHW_ANSWERS)
+        result = await submit(flow, "dhw", DHW_FORM_ANSWERS)
     finally:
         logger.removeHandler(Capture())
     check(
@@ -1418,7 +1418,7 @@ async def walk_expert():
         str(flow._data.get(const.CONF_UPPER_FLOOR_THERMAL_MASS)),
     )
 
-    result = await submit(flow, "dhw", {**DHW_ANSWERS, const.CONF_DHW_LEGIONELLA_ENABLED: False})
+    result = await submit(flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_LEGIONELLA_ENABLED: False})
     check(
         "dhw",
         "happy",
@@ -1704,7 +1704,7 @@ async def options_entry_data():
         await submit(flow, "temperature", TEMPERATURE_ANSWERS)
         await submit(flow, "building_describe", QUESTIONNAIRE_ANSWERS)
         await submit(flow, "building_extras", EXTRAS_ANSWERS)
-        await submit(flow, "dhw", DHW_ANSWERS)
+        await submit(flow, "dhw", DHW_FORM_ANSWERS)
         result = await submit(flow, "weather_sensitivity", WEATHER_ANSWERS)
         if result.get("type") != "create_entry":
             result = await submit(flow, "setup_overview", {})
@@ -10694,12 +10694,12 @@ def _picker_domains(widget):
 
 async def options_slot_pickers_offer_slot_domains():
     """A role slot's options picker offers exactly the domains the diagram may
-    assign it (``topology.ASSIGNABLE_KEYS``), on every page of every install,
+    assign it (``setup_slots.ASSIGNABLE_KEYS``), on every page of every install,
     and a device class never hides a domain that cannot carry one. The census
     asserts its precondition: every slot was rendered somewhere."""
     R.section("options: each role slot's picker offers the slot's domains (R11-OWNER-ROLE-SLOT-PICKERS, D12)")
     installs = {**d12_installs(), **{f"setup {k}": v for k, v in _SLOT_PICKER_SETUPS.items()}}
-    pages = sorted({r.step for r in config_flow._OPTION_FIELDS if r.key in topology.ASSIGNABLE_KEYS})
+    pages = sorted({r.step for r in config_flow._OPTION_FIELDS if r.key in setup_slots.ASSIGNABLE_KEYS})
     seen, wrong, hidden, broken, raised = set(), {}, {}, {}, []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
         flow = bare_options() if cfg is None else fresh_options(pre_options=cfg)[0]
@@ -10711,19 +10711,19 @@ async def options_slot_pickers_offer_slot_domains():
                 continue
             for marker, widget in _presented_fields(result.get("data_schema")):
                 key = str(getattr(marker, "schema", marker))
-                if key not in topology.ASSIGNABLE_KEYS:
+                if key not in setup_slots.ASSIGNABLE_KEYS:
                     continue
                 seen.add(key)
                 offered, narrowed, malformed = _picker_domains(widget)
                 if malformed:
                     broken[key] = malformed
-                if offered != set(topology.ASSIGNABLE_KEYS[key]):
-                    wrong[key] = (sorted(offered), sorted(topology.ASSIGNABLE_KEYS[key]))
+                if offered != set(setup_slots.ASSIGNABLE_KEYS[key]):
+                    wrong[key] = (sorted(offered), sorted(setup_slots.ASSIGNABLE_KEYS[key]))
                 if narrowed - config_flow._DEVICE_CLASS_DOMAINS:
                     hidden[key] = sorted(narrowed - config_flow._DEVICE_CLASS_DOMAINS)
     check("opt_slot_pickers", "happy", "every role slot is rendered on some options page of some install",
-          seen == set(topology.ASSIGNABLE_KEYS) and not raised,
-          f"unrendered={sorted(set(topology.ASSIGNABLE_KEYS) - seen)} {raised}")
+          seen == set(setup_slots.ASSIGNABLE_KEYS) and not raised,
+          f"unrendered={sorted(set(setup_slots.ASSIGNABLE_KEYS) - seen)} {raised}")
     check("opt_slot_pickers", "happy",
           f"over {len(installs) + 1} installs, every slot picker offers exactly the slot's domains",
           not wrong and bool(seen), str(wrong))
@@ -10747,7 +10747,7 @@ async def options_slot_pickers_offer_slot_domains():
 
     # Null control: an entry holding every slot, each in its slot's last
     # domain, reads back unchanged after each page is saved untouched.
-    stored = {key: f"{domains[-1]}.slot_{i}" for i, (key, domains) in enumerate(sorted(topology.ASSIGNABLE_KEYS.items()))}
+    stored = {key: f"{domains[-1]}.slot_{i}" for i, (key, domains) in enumerate(sorted(setup_slots.ASSIGNABLE_KEYS.items()))}
     base = {const.CONF_WOOD_FURNACE_ENABLED: True, **stored}
     moved = {}
     for page in pages:
