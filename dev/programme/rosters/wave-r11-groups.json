@@ -20301,9 +20301,10 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "pr": 4355
+    "pr": 4355,
+    "commit": "8eca9cb3fb21e16dff7024536ef2558ec614783b"
    },
    "carry": [
     "Moved from R11-OWNER-ROLE-SLOT-PICKERS carry 3 by the carry routing of 2026-12-19 (the source merged as #4347, 841de52392, and takes no carry). User-facing images only: the screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu or Advanced settings, which #4324's design section 7 left unrefreshed; refresh them once with the `03-menu.png` item of this brief. Re-measure at your merge base. Text verbatim: From #4324 (r11-options-flow-4324-mm4), body item fbc87816: Card and setup screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu or Advanced settings are not refreshed here (design section 7); R11-OWNER-ROLE-SLOT-PICKERS changes these same menus next and refreshes them once (after-edge on this group). Carry: R11-OWNER-ROLE-SLOT-PICKERS (items fbc87816)",
