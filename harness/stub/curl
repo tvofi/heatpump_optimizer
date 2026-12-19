@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Stub curl: serves GitHub API reads policy_lint.mjs makes from a window.json
+written by fetch_window.py (env D13_WINDOW). D13_FAIL_ONCE=<path substring>
+answers HTTP 504 to the first matching request only (state in D13_STATE dir).
+Every request is appended to $D13_STATE/ledger."""
+import json, os, re, sys
+url = sys.argv[-1]; sys.stdin.read()
+path = url.split('api.github.com', 1)[-1]
+st = os.environ['D13_STATE']; open(os.path.join(st, 'ledger'), 'a').write(path + '\n')
+fo = os.environ.get('D13_FAIL_ONCE')
+flag = os.path.join(st, 'failed')
+if fo and fo in path and not os.path.exists(flag):
+    open(flag, 'w').write(path); sys.stdout.write('{"message":"gateway"}\n504'); sys.exit(0)
+w = json.load(open(os.environ['D13_WINDOW']))
+by = {m['pr']: m for m in w['merges']}; bysha = {m['sha']: m for m in w['merges']}
+extra = {4291: '518e7d94ee78dc36bb6c9ffd598f2755d38f4cac'}
+p = path.split('?')[0]
+def out(d): sys.stdout.write(json.dumps(d) + '\n200'); sys.exit(0)
+m = re.match(r'^/repos/[^/]+/[^/]+/commits/([0-9a-f]{40})/pulls$', p)
+if m:
+    r = bysha.get(m.group(1)); out([{'number': r['pr'], 'merge_commit_sha': r['sha']}] if r else [])
+m = re.match(r'^/repos/[^/]+/[^/]+/pulls/(\d+)$', p)
+if m:
+    n = int(m.group(1)); r = by.get(n)
+    if r: out({'number': n, 'title': r['title'], 'body': r['body'], 'merge_commit_sha': r['sha'], 'user': {'login': r['author']}})
+    if n in extra: out({'number': n, 'title': '', 'body': '', 'merge_commit_sha': extra[n]})
+m = re.match(r'^/repos/[^/]+/[^/]+/issues/(\d+)/comments$', p)
+if m: out([{'body': c['body'], 'created_at': c['at'], 'user': {'login': c['user']}} for c in by[int(m.group(1))]['comments']])
+m = re.match(r'^/repos/[^/]+/[^/]+/pulls/(\d+)/reviews$', p)
+if m: out([{'body': c['body'], 'submitted_at': c['at'], 'state': c['state'], 'user': {'login': c['user']}} for c in by[int(m.group(1))]['reviews']])
+sys.stdout.write('{"message":"Not Found"}\n404')
