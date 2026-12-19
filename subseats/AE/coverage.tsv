@@ -1,0 +1,165 @@
+tests/structure.py	examined	structure ratchet: budget seam_cut_total 416->415 -> FAIL rc=1; planted dead top-level fn in optimizer.py -> FAIL dead_top_level_symbols 1>0 rc=1 (fires)
+tests/structure_budgets.json	examined	budget input to structure.py; one-digit lowering makes structure.py FAIL (fires)
+tests/layout.py	examined	layout gate; default run prints its own self-test 'layout self-test: ok' rc=0 (perturbation below)
+tests/typing_ruler.py	examined	typing ruler; baseline 'ALL 12 typing-ruler source checks PASSED' rc=0 (perturbation below)
+tests/coverage_ratchet.py	examined	coverage ratchet; baseline PASSED rc=0 (perturbation below)
+tests/env_drift.py	examined	claims hygiene: claims-for 10.4.22->10.4.23 -> refuses rc=1; flat_prices claimed+may-drift -> refuses rc=1 (fires)
+tests/gate_lock.py	examined	lease: second take --no-wait while A holds -> BlockingIOError rc=1 (fires); --accept 46/46 on tmpfs (2 flock checks FAILED once under scratchpad TMPDIR with box loaded; not wired to CI, entities.py drives it)
+tests/delivery_status.py	examined	OVERDUE detector: --since v10.4.17 --check rc=1 (4 overdue); deleting row 4339.md -> 5 overdue (fires); --from does not reclassify (reads stored verdict)
+tests/ci_ratchet.py	examined	--self-test: 89 checks, 0 failed (wired in governance)
+tests/hastub/homeassistant/__init__.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/__init__.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/ai_task.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/binary_sensor.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/button.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/climate.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/datetime.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/diagnostics.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/mqtt.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/recorder/__init__.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/recorder/history.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/recorder/statistics.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/repairs.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/sensor.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/components/switch.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/config_entries.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/const.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/core.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/data_entry_flow.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/exceptions.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/__init__.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/aiohttp_client.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/config_validation.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/device_registry.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/dispatcher.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/entity.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/entity_platform.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/entity_registry.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/event.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/issue_registry.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/selector.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/service.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/storage.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/translation.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/helpers/update_coordinator.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/loader.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/util/__init__.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+tests/hastub/homeassistant/util/dt.py	examined	no refusal (Home Assistant import stub the suite runs against; no mechanism)
+.github/CODEOWNERS	examined	code-owner rule surface; harness policy_owner_gap.py: 1 of 54 CLAUDE.md-named policy files unowned (dev/governance/roles/COMMON.md, un-owned at line 59) -> FINDING; codeowners_gap.py --self-test 59 probes 0 wrong, measurement uncovered_files=0 (fires on unpin arm: 21 UNCOVERED)
+.github/ISSUE_TEMPLATE/1-bug_report.yml	examined	no refusal (issue form; required: fields are GitHub UI validation only)
+.github/ISSUE_TEMPLATE/2-feature_request.yml	examined	no refusal (issue form)
+.github/ISSUE_TEMPLATE/3-feature_design.yml	examined	no refusal (issue form)
+.github/ISSUE_TEMPLATE/4-hardware_support.yml	examined	no refusal (issue form)
+.github/ISSUE_TEMPLATE/5-documentation.yml	examined	no refusal (issue form)
+.github/ISSUE_TEMPLATE/config.yml	examined	no refusal (issue chooser config)
+.github/PULL_REQUEST_TEMPLATE.md	examined	headings read by policy_lint.mjs:4435 (TEMPLATE) for checkPrBody; control belongs to policy_lint_mutants (tools/policy seat); code-owned
+.github/actions/nightly-ha/action.yml	examined	composite action of the nightly-ha lane; no refusal of its own (runs tests/nightly_ha.py whose verdict is the lane's)
+.github/dependabot.yml	examined	no refusal (update schedule config); code-owned
+.github/workflows/arch-score.yml	examined	arch-score job (PR-required on pr-cc class via gate.py REQUIRED); grader pinned from base; control = tools/audit/archscore self-test (not in my list)
+.github/workflows/budget-raise-gate.yml	examined	budget-raise-gate job: drove budget_raise_gate.py offline: null diff PASS rc=0; seam_cut_total 416->417 commit -> 'REFUSED: no decisive review by tvofi' rc=1 (fires); self-test 305 checks 0 failed
+.github/workflows/ci.yml	examined	umbrella: prelude + gate job; gate.py --self-test 180 checks 0 failed, prelude.py --self-test 168 checks 0 failed; untrusted-text: only env: indirection and computed inputs in run: (see DX0.md)
+.github/workflows/codeql.yml	examined	Analyze (actions/js-ts/python) PR-required; codescan_wait.py --self-test 28 checks 0 failed; CodeQL itself not runnable offline (provisional)
+.github/workflows/dependabot-automerge.yml	examined	pull_request_target arm: base checkout, dependabot_merge.py decide/owned; --self-test 0 failure(s); owner-only evaluation held locally
+.github/workflows/dependency-graph.yml	examined	dependency submission; no refusal (depgraph.py --self-test 24 checks 0 failed)
+.github/workflows/gate-sweep.yml	examined	workflow_run re-run of stale gates: sweep.py --self-test 165 checks 0 failed
+.github/workflows/governance.yml	examined	policy-docs/wave-script/env-matrix (PR-required) + instrument-self-tests (not required: gate.py MACHINERY_JOBS, reviewer-enforced per defect-root-cause.md:147) + record; selftest_scope.py --self-test rc=0
+.github/workflows/hassfest.yml	examined	hassfest job, PR-required; upstream action, not runnable offline (no local control)
+.github/workflows/kernel-points.yml	examined	kernel-points; non-required report lane; no refusal of its own reached offline
+.github/workflows/main-cancel.yml	examined	cancels superseded main runs; cancel_superseded.py --self-test 88 checks 0 failed
+.github/workflows/marketplace.yml	examined	no refusal (marketplace publish)
+.github/workflows/merge-main.yml	examined	merge-main bot: merge_main_bot.py --self-test 72 checks 0 failed
+.github/workflows/nightly.yml	examined	nightly lanes: nightly_gate.py (entities.py drives it, line 25833); continue-on-error steps are report lanes
+.github/workflows/pages.yml	examined	docs site build (build_docs.mjs, day_chart.mjs --self-test OK); no merge refusal
+.github/workflows/pr-contract.yml	examined	pr-contract PR-required: body read from API; version-edit step driven by hand (VERSION edit -> REFUSE rc=1, notes heading -> REFUSE rc=1, null rc=0); figure_block verify self-test 21 checks 0 failed; preflight.sh driven (unintended 'Fixes #12' -> REFUSE rc=1)
+.github/workflows/release.yml	examined	release on tag; stamp.py --self-test pass; rule-4 mutant (if missing and False) -> self-test FAIL rc=1 (fires)
+.github/workflows/selftest-absorb.yml	examined	absorb bot (workflow_run, main copy): selftest_scope.py absorb/grows; selftest_scope --self-test rc=0
+.github/workflows/tests.yml	examined	fast/browser/briefs/typing/mutation/closures/closure-scope (PR-required); coverage + coverage-ratchet required on push only (gate.py PUSH_ONLY); missing coverage artifact refused by explicit step (tests.yml:1186)
+.github/workflows/validate.yml	examined	validate-hacs PR-required; upstream action, not runnable offline
+tests/closure.py	examined	select: orphan path -> MODE: FULL; docs/README.md -> SCOPED 0; orphan_files(): planted custom_components/zz/probe.txt -> listed (fires); record+check --partial on layout.py -> 'committed closures cover every file' rc=0
+tests/closures.json	examined	measured closure table read by closure.py select (fires via select modes above)
+tests/case_closures.json	examined	per-span closure table read by case_select.py/closure.py; raise/edit classes under budget_raise_gate not applicable; no separate refusal driven
+tests/ci_budgets.json	examined	ci_ratchet.py budgets; ci_ratchet --self-test 89 checks 0 failed; raises refused by budget_raise_gate (driven on structure_budgets)
+tests/coverage_budgets.json	examined	coverage_ratchet budgets: pragmas 10; +1 pragma -> FAIL rc=1 (fires)
+tests/cycle_budgets.json	examined	cycle_lane.py caps; raise refused by budget_raise_gate (driven on a sibling budget file)
+tests/features_frozen_budgets.json	examined	entities.py/budget_raise_gate caps; raise class covered by budget_raise_gate
+tests/mutation_budgets.json	examined	mutation_table budgets; table refused 622>619 unpinned (fires)
+tests/mutation_survivors.json	examined	survivor ledger read by mutation_table; ADDED UNPINNED sites refused (fires)
+tests/stress_budgets.json	examined	stress.py budgets; stress not run (40+ min, box shared): not_reached for a live perturbation
+tests/seam_map.json	examined	read by structure.py seam_cut_total (budget perturbation fires)
+tests/ha_floor_names.json	examined	read by tests/ha_floor.py; data, no refusal of its own driven
+tests/layout.json	examined	layout target manifest; misplaced file -> GUARD 1 refusal rc=1
+tests/derive_closures.sh	examined	re-recorder; --cases refuses off Linux; full arm has no OS refusal (policy gate-scoping.md); downstream `closures` required check re-measures on Linux (not executable here; M5 non-finding)
+tests/entities.py	examined	50k-line suite; orphan census driven directly (fires); full run >900 s under shared load (timeout 124, provisional)
+tests/harness_headers.py	examined	baseline ALL 112 PASSED; prose EXPECTED line edit not compared (by design, only 'RESULT k=v' header lines are); RESULT-line perturbation see nonfindings
+tests/mutation_table.py	examined	planted untested fn in batchmath.py -> 'MUTATION TABLE REFUSED -- 622 unpinned against 619' rc=1; unchanged tree -> 'PASSED (empty scope)' rc=0 (fires)
+tests/requirements-build.txt	examined	no refusal (hash-pinned install constraints; pip --require-hashes refuses a mismatch, not driven)
+tests/requirements-ci.txt	examined	no refusal (hash-pinned requirements)
+tests/requirements-coverage.txt	examined	no refusal (hash-pinned requirements)
+tests/requirements-nightly-ha.txt	examined	no refusal (requirements)
+tests/requirements-typing.txt	examined	no refusal (hash-pinned requirements; typing ruler --print-requirements)
+tests/run.sh	examined	suite runner; GATE_SCOPE modes via closure.py select (MODE lines driven above); runs every gate script
+tests/typing_budgets.json	examined	typing_ruler budgets; +1 type: ignore -> 3 of 10 checks FAILED (fires)
+tools/ci/alert_list.py	examined	--self-test 25 checks 0 failed; alert_list_mutants.sh: every mutant refused (a mutant shows '25 checks, 1 failed')
+tools/ci/alert_list_mutants.sh	examined	mutation control of alert_list: 'ALERT-LIST MUTANTS: every mutant refused' rc=0
+tools/ci/codescan_wait.py	examined	--self-test 28 checks 0 failed
+tools/ci/fixtures/gate_busy_defer_runs.json	examined	fixture of gate.py self-test (gate self-test 180 checks 0 failed)
+tools/ci/fixtures/gate_requeued_needs_runs.json	examined	fixture of gate.py self-test
+tools/ci/fixtures/ruleset/green.json	examined	fixture of ruleset_cutover.py self-test (101 checks 0 failed)
+tools/ci/fixtures/ruleset/ruleset_23698884.json	examined	ruleset snapshot 2026-10-19; dismiss_stale_reviews_on_push false is owner-refused (tools/policy/fixtures/required-contexts.json _ruleset_objects, D11-s1-01) -> non-finding; fixture of ruleset_cutover self-test
+tools/ci/gate.py	examined	--self-test 180 checks 0 failed; REQUIRED['pr'] printed (18 names; coverage-ratchet push-only, instrument-self-tests machinery)
+tools/ci/ghapi.py	examined	--self-test 36 checks 0 failed
+tools/ci/nightly_gate.py	examined	no --self-test; driven by tests/entities.py:25833 (spec_from_file_location); nightly lane decide/record
+tools/ci/nightly_lanes.json	examined	data read by nightly_gate.py; no refusal of its own
+tools/ci/prelude.py	examined	--self-test 168 checks 0 failed
+tools/ci/ruleset_cutover.py	examined	--self-test 101 checks 0 failed
+tools/ci/selftest_closures.json	examined	measured table; selftest_scope select/check read it; --self-test rc=0
+tools/ci/selftest_scope.py	examined	--self-test rc=0
+tools/ci/selftest_scope_mutants.sh	examined	SELFTEST-SCOPE MUTANTS: every mutant refused rc=0
+tools/ci/selftest_step.sh	examined	step wrapper; UNTRACED list held equal to UNGATED by selftest_scope --self-test (rc=0); no refusal of its own
+tools/ci/shards.py	examined	--self-test 28 checks 0 failed
+tools/ci/sweep.py	examined	--self-test 165 checks 0 failed
+tools/ci/sweep_selftest.py	examined	sweep.py's self-test body (the 165 checks above); not a mechanism itself
+tools/coverage/coverage_tree.sh	examined	coverage lane script (tests.yml coverage job); entities.py pins it (9 refs); no refusal of its own
+tools/coverage/partition.py	examined	--self-test 'ok: partition.py self-test'
+tools/devices/gen_device_fixtures.py	examined	no refusal (fixture generator)
+tools/devices/measure_prefill_corpus.py	examined	no refusal (measurement script)
+tools/merge/d6_register.py	examined	merge driver helper; its self_test runs inside ledger_merge.py --self-test ('all passed')
+tools/merge/ledger_merge.py	examined	--self-test 'all passed'
+tools/plan/durations.json	examined	data read by shards.py/replan.py; no refusal
+tools/plan/group_costs.py	examined	--self-test ok (null control, zero-sample stability, spike isolation, ...)
+tools/plan/replan.py	examined	--self-test 'self-test: 0 failed' rc=0
+tools/plan/size_durations.py	examined	--self-test 0 failed
+tools/pr/README.md	examined	no refusal (3-line pointer)
+tools/pr/app_approve.sh	examined	--self-test 363 checks 0 failed
+tools/pr/app_comment.sh	examined	--self-test 70 checks 0 failed
+tools/pr/app_mint.sh	examined	token minting helper; fail-closed die on missing/garbled id/key; no --self-test, exercised through app_push/app_approve self-tests
+tools/pr/app_push.sh	examined	--self-test 220 checks 0 failed
+tools/pr/approve_held_runs.sh	examined	--self-test 42 checks 0 failed
+tools/pr/cancel_superseded.py	examined	--self-test 88 checks 0 failed
+tools/pr/ci_predict.py	examined	--self-test 'ci_predict self-test: 0 failed' rc=0
+tools/pr/codeql_scope.py	examined	--self-test 94 checks 0 failed
+tools/pr/dependabot_merge.py	examined	--self-test 0 failure(s)
+tools/pr/depgraph.py	examined	--self-test 24 checks 0 failed
+tools/pr/figure_block.py	examined	--self-test 21 checks 0 failed
+tools/pr/figure_registry.json	examined	registry read from BASE by figure_block.py; no refusal of its own
+tools/pr/gate_priority.py	examined	--self-test 22 checks 0 failed
+tools/pr/gh_comment.py	examined	self-test (subcommand) 'SELF-TEST PASSED', wired governance.yml:654
+tools/pr/head_note.py	examined	--self-test 6 checks 0 failed
+tools/pr/local_alerts.py	examined	--self-test 0 failed
+tools/pr/merge_main_bot.py	examined	--self-test 72 checks 0 failed
+tools/pr/outside.py	examined	--self-test 266 checks 0 failed
+tools/pr/preflight.sh	examined	driven: 'Fixes #12' with intended 99 -> REFUSE rc=1; 'Fixes #99' -> clean rc=0; keyword/number split across a newline passes rc=0 (documented limit in its header); entities.py drives it
+tools/pr/prepr.sh	examined	--version-edit driven (VERSION/notes heading refused rc=1, null rc=0); --self-test 85 ok 0 FAIL before a 1500 s timeout under load1 ~35 (provisional, incomplete)
+tools/pr/prepr_receipt.py	examined	--self-test 49 checks 0 failed
+tools/pr/push.sh	examined	--self-test 81 passed 0 failed
+tools/release/stamp.py	examined	--self-test pass; mutant (rule4 `if missing and False`) -> 'FAIL rule 4: notes omitting a merge are refused' rc=1 (fires)
+tools/replay/cut_day.py	examined	no refusal (replay tooling)
+tools/replay/dbg_bundle_gen.py	examined	no refusal (bundle generator; imported by entities.py)
+tools/replay/debug_ingest.py	examined	no refusal (diagnostics ingest; imported by entities.py)
+tools/replay/debug_replay.py	examined	no refusal (D15 replay instrument; imported by entities.py)
+tools/replay/export.py	examined	no refusal (nightly replay export)
+tools/replay/synthesize.py	examined	no refusal (synthetic day generator)
+tools/site/build_docs.mjs	examined	no refusal (pages build)
+tools/site/day_chart.mjs	examined	--self-test 'day_chart: self-test OK'
+tools/site/package-lock.json	examined	no refusal (lockfile)
+tools/site/package.json	examined	no refusal (manifest)

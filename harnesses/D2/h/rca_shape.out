@@ -1,0 +1,256 @@
+REC	dev/audit/rca/N-orphaned-handoff.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-FRICTION-GATE-SCOPING.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-N-confounded-learner.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-N-log-flood.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-N-move-stale-path.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-N-no-expiry.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-N-staleness.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-N-structure-blind.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-N-vocabulary-drift.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-2205.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-BODY-CHECK-PARITY.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-BODY-LINT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-BUFFER-STORE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-CI-RATCHET-RUN-NAME.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-CI-RED.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-CLASS-OPEN.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-CLOSURE-ARGV.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-CLOUD-ENTITIES-ENV.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-CODESCAN-WAIT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-COP-PARTLOAD.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-COP-UNMEASURED.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FAMILY-FIGURE-BLOCK-STALE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FAMILY-FLAKY-SELFTEST.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FAMILY-PIPEFAIL-SIGPIPE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FAMILY-POLICY-DOCS-TIMEOUT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FAMILY-RELAY-SERIAL-UPDATE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FAMILY-SCRATCH-INSTRUMENTS.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FAMILY-SELFTEST-SCOPE-DRIFT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FEATURES-WEEKEND-CLOCK.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FIXER-MD-KEY.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FIXER-NOBODY-STALL.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FRICTION-CLAIM-FALSE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FRICTION-OTHER-FAMILY-P2.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FRICTION-REGRESSION.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-FRICTION-SWEEP.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-GATE-LEASE-FLAKE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-HARNESS-FRICTION.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-HEADMOVED.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-HOTFIX-BATCH-ERREXIT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-INERT-CLOSURE-RECORDING.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-INERT-PREDICT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-JIDOKA-YIELD.md	cause=0	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-MAIN-SELFTESTS-RED.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-MERGE-SUBJECT-CLASS-OPEN.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-MUTATION-SURVIVOR.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-MUTATION-VACUOUS.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-OPEN-PREPR-SLOW.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-ORCH-CONTINUITY.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-OTHER-UNTAUGHT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-OWED-UNACTIONED.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-PREPR-DARWIN-SELFTEST.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-PREPR-HEAD-GRADERS.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-PUSHER-CENSUS-ESCAPE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-RAISE-GATE-GRAMMAR.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-REPLAY-CLASS-RERECORD.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-ROOT-CAUSE-DETECTABLE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-ROSTER-SYNC-ORPHANS.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-SAV-ESTIMATE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-SELFTEST-SCOPE-DRIFT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-SETPOINT-LATCH-DEADLOCK.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-STAMP-CLAIM-CONFLICT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-SWEEP-SETTLE-LOOP.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-SWEEP-TOKEN-ACTOR.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-TICK-BLIND.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-TRAIN-RAISE-HOLD.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RCA-coverage-base-reuse.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R10-RELAY-REPLAY.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-CARRY-UNTAUGHT-KEYING.md	cause=0	state=0	countermeasure=1
+REC	dev/audit/rca/R11-CIRED-INHERITED.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-comment-style.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-confounded-learner.md	cause=1	state=0	countermeasure=1
+REC	dev/audit/rca/R11-N-copy-style.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-dead-input.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-dropped-refresh.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-duplicated-rule.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-entity-metadata.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-entry-data-placement.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-finally-return.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-instrument-locator.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-inverted-aggregate.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-leaf-imports-solver.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-missing-unit-scale.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-mode-coupled-write.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-objective-as-money.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-orphan-doc.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-partial-payload-parse.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-partial-window-extrapolation.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-stale-step-actuation.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-step-grid.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-swallowed-failure.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-table-value.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-unbounded-retention.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-uncleared-issue.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-unload-return.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-unordered-tiebreak.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-unreleased-hold.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-untranslated-splice.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-N-wrong-law.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-3729-OPEN-AXIS.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-BOTMERGE-ROW.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-CLASS-I1.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-CLASS-OPEN.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-CLOSURES-VERIFY-EIGHT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-ENOBUFS.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-MODEX.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-MUTATION-VACUOUS.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R11-RCA-SELFTEST-TABLE-DRIFT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-CI-2.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-CI-BUDGET-RERECORD.md	cause=0	state=1	countermeasure=1
+REC	dev/audit/rca/R9-CODEQL-SARIF-FIRST.md	cause=0	state=1	countermeasure=1
+REC	dev/audit/rca/R9-I1.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-I3.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-I4.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-I5.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-N-cpu-gate-blind.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-N-future-instant.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-N-solve-recompute.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-NIGHTLY-MUTATION-BOUND.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-ORPHAN-HANDOFF.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-P1.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-P11.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-P2.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-P3.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-P5.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-P6.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-P9.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RC-POSTREVIEW-MERGE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RC-PRCONTRACT.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RC2-bug5-reboot.md	cause=1	state=0	countermeasure=1
+REC	dev/audit/rca/R9-RCA-1736.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-1747.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-1869.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-1985.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-1990.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-2004.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-2028.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-ROW-STALE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-TRAIN-SILENT-LAUNCH.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-TRAIN-WEDGE.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-bugclasses.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-prepr-tmp.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-stale-pins.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-stamp-race.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RCA-stress-recording.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/R9-RO-PC1.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/RCA-BULK-1.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/RCA-BULK-2.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/RCA-BULK-3.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/RCA-BULK-4.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/install-ratelimit.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/instrument-selftest-main-red.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/nightly-ha-pyspy-timeout.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-ci-critpath-3.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-gate-busy-defer-2.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-gate-busy-defer-4.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-gate-defer-read-final.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-gate-stale-jobs.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-livehead-cancel.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-min-power-floor-STOP.md	cause=0	state=1	countermeasure=0
+REC	dev/audit/rca/r10-process-worker-hang.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-rca-dependabot-stale-hash.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-rca-flush-dispatch.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-rca-restore-base-skew.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-rca-roster-drain-replay.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r10-relay-handoff-starvation.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r11-carries-open.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r11-codeql-cap.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r11-rca-metric-gamed.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/r11-tests-red-at-review.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/ratelimit-recur.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/topic-family.md	cause=1	state=1	countermeasure=1
+REC	dev/audit/rca/v6612-root-cause.md	cause=1	state=1	countermeasure=1
+MISSINGPATH	dev/audit/rca/N-orphaned-handoff.md	dev/audit/design/orch-machinery/DESIGN.md
+MISSINGPATH	dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md	dev/audit/harnesses/zz_rca_probe.py
+MISSINGPATH	dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md	dev/programme/carries/carry-1922.json
+MISSINGPATH	dev/audit/rca/R10-RCA-FAMILY-PIPEFAIL-SIGPIPE.md	tools/audit/seat/app_approve.sh
+MISSINGPATH	dev/audit/rca/R10-RCA-FIXER-MD-KEY.md	tools/audit/briefs/fixer.md
+MISSINGPATH	dev/audit/rca/R10-RCA-FRICTION-REGRESSION.md	tools/audit/briefs/fixer.md
+MISSINGPATH	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md	dev/audit/harnesses/x.py
+MISSINGPATH	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md	dev/programme/carries/carry-201.json
+MISSINGPATH	dev/audit/rca/R10-RCA-FRICTION-SWEEP.md	tools/audit/briefs/fixer.md
+MISSINGPATH	dev/audit/rca/R10-RCA-INERT-PREDICT.md	dev/audit/harnesses/rca_planted_probe.py
+MISSINGPATH	dev/audit/rca/R10-RCA-ORCH-CONTINUITY.md	dev/audit/design/orch-machinery/DESIGN.md
+MISSINGPATH	dev/audit/rca/R11-RCA-CLASS-I1.md	dev/audit/rounds/round11/PLAN/D3-FOLD.json
+MISSINGPATH	dev/audit/rca/R9-I1.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-I3.md	.claude/workflows/counts.mjs
+MISSINGPATH	dev/audit/rca/R9-I3.md	.claude/workflows/field_coverage.mjs
+MISSINGPATH	dev/audit/rca/R9-I3.md	.claude/workflows/fixtures/required-contexts.json
+MISSINGPATH	dev/audit/rca/R9-I3.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-I4.md	.claude/workflows/agreement.mjs
+MISSINGPATH	dev/audit/rca/R9-I5.md	.claude/workflows/fixtures/policy-rot/citations.md
+MISSINGPATH	dev/audit/rca/R9-I5.md	.claude/workflows/policy_lint.mjs
+MISSINGPATH	dev/audit/rca/R9-I5.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/R9-I5.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-N-cpu-gate-blind.md	docs/audit-2026-09.md
+MISSINGPATH	dev/audit/rca/R9-N-cpu-gate-blind.md	tools/audit/round8/D9/report-s2.json
+MISSINGPATH	dev/audit/rca/R9-N-future-instant.md	tools/audit/briefs/D1.md
+MISSINGPATH	dev/audit/rca/R9-N-future-instant.md	tools/audit/briefs/fixer.md
+MISSINGPATH	dev/audit/rca/R9-N-solve-recompute.md	docs/audit-2026-09.md
+MISSINGPATH	dev/audit/rca/R9-N-solve-recompute.md	docs/plan-2026-09-open-issues.md
+MISSINGPATH	dev/audit/rca/R9-N-solve-recompute.md	tools/audit/briefs/fixer.md
+MISSINGPATH	dev/audit/rca/R9-N-solve-recompute.md	tools/audit/round8/D9/report-s1.json
+MISSINGPATH	dev/audit/rca/R9-ORPHAN-HANDOFF.md	tools/audit/harnesses/eg_b7_seam_hubs.py
+MISSINGPATH	dev/audit/rca/R9-ORPHAN-HANDOFF.md	tools/audit/seat/undispatched.sh
+MISSINGPATH	dev/audit/rca/R9-P1.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/R9-P1.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-P1.md	tools/audit/round9/D14/s1/p1_store.py
+MISSINGPATH	dev/audit/rca/R9-P1.md	tools/audit/round9/D14/sweep/P1/probes.py
+MISSINGPATH	dev/audit/rca/R9-P11.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-P2.md	tools/audit/briefs/fixer.md
+MISSINGPATH	dev/audit/rca/R9-P2.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-P2.md	tools/audit/round9/rca/p2/owners_lint.py
+MISSINGPATH	dev/audit/rca/R9-P3.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-P6.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-P9.md	tools/audit/briefs/D4.md
+MISSINGPATH	dev/audit/rca/R9-P9.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-RC-POSTREVIEW-MERGE.md	.claude/workflows/wave-r9-groups.json
+MISSINGPATH	dev/audit/rca/R9-RC-PRCONTRACT.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/R9-RC-PRCONTRACT.md	tools/audit/push.sh
+MISSINGPATH	dev/audit/rca/R9-RCA-1736.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/R9-RCA-1736.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-RCA-1747.md	.claude/workflows/carry-1644.json
+MISSINGPATH	dev/audit/rca/R9-RCA-1747.md	.claude/workflows/carry-1743.json
+MISSINGPATH	dev/audit/rca/R9-RCA-1747.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/R9-RCA-1747.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-RCA-1747.md	tools/audit/rca/R9-P2.md
+MISSINGPATH	dev/audit/rca/R9-RCA-1869.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/R9-RCA-1990.md	dev/programme/carries/carry-1922.json
+MISSINGPATH	dev/audit/rca/R9-RCA-1990.md	tools/audit/app_approve.sh
+MISSINGPATH	dev/audit/rca/R9-RCA-1990.md	tools/audit/app_comment.sh
+MISSINGPATH	dev/audit/rca/R9-RCA-1990.md	tools/audit/briefs/fixer.md
+MISSINGPATH	dev/audit/rca/R9-RCA-1990.md	tools/audit/preflight.sh
+MISSINGPATH	dev/audit/rca/R9-RCA-1990.md	tools/audit/seat/app_push.sh
+MISSINGPATH	dev/audit/rca/R9-RCA-2004.md	.claude/workflows/friction_issues.mjs
+MISSINGPATH	dev/audit/rca/R9-RCA-2004.md	.claude/workflows/policy_lint.mjs
+MISSINGPATH	dev/audit/rca/R9-RCA-2004.md	tools/audit/harnesses/r9_fr3_family_consumer.mjs
+MISSINGPATH	dev/audit/rca/R9-RCA-2004.md	tools/measure_prefill_corpus.py
+MISSINGPATH	dev/audit/rca/R9-RCA-bugclasses.md	tools/audit/bugclasses.json
+MISSINGPATH	dev/audit/rca/R9-RCA-stale-pins.md	dev/programme/carries/carry-201.json
+MISSINGPATH	dev/audit/rca/RCA-BULK-1.md	docs/audit-2026-09.md
+MISSINGPATH	dev/audit/rca/RCA-BULK-1.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/RCA-BULK-2.md	docs/audit-2026-09.md
+MISSINGPATH	dev/audit/rca/RCA-BULK-3.md	tools/audit/briefs/root-cause.md
+MISSINGPATH	dev/audit/rca/r10-ci-critpath-3.md	dev/governance/roles/nudge.md
+MISSINGPATH	dev/audit/rca/r10-gate-defer-read-final.md	dev/governance/roles/nudge.md
+MISSINGPATH	dev/audit/rca/r10-rca-flush-dispatch.md	tools/audit/seat/dispatch_scope.py
+MISSINGPATH	dev/audit/rca/r10-rca-restore-base-skew.md	dev/audit/harnesses/r10_restore_base_skew.py
+MISSINGPATH	dev/audit/rca/r10-rca-restore-base-skew.md	tools/none.py
+MISSINGPATH	dev/audit/rca/v6612-root-cause.md	docs/plan-v4.0.0-program.md
+MISSINGPATH	dev/audit/rca/v6612-root-cause.md	tools/audit/briefs/D14.md
+MISSINGPATH	dev/audit/rca/v6612-root-cause.md	tools/audit/briefs/fix-review.md
+RESULT records=176 no_cause=5 no_state=3 no_countermeasure=1 all_three=169 records_citing_missing_path=41 missing_paths=79

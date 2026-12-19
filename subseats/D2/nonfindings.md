@@ -1,0 +1,25 @@
+# D11 s3 (M4+M5) non-findings -- file list D2 (dev/audit/README.md, dev/audit/config/**, dev/audit/rca/**, dev/audit/waves/**), baseline 20d2f3a9
+
+Controls that fired (command run in a private worktree at 20d2f3a9 under out/D2/tree{,2}; perturbation reverted after each):
+
+- README playbook arm: `node h/playbook.mjs` (brief_lint lintPlaybook on dev/audit/README.md): base `RESULT playbook_findings=0 errors=0`; `pr_cap.py`->`pr_capx.py` -> `error tools/audit/seat/pr_capx.py: not in the tree ...` `errors=1`.
+- bugclasses.json counts: `python3 -I tools/audit/fold_ledger.py check`: base `0 violation(s)`; N-postreview-merge-red.total+1 -> `DRIFT: N-postreview-merge-red.total is 1, the instances derive 0` `1 violation(s)`.
+- bugclasses.json _rca index: in_tree_home -> missing file -> `DANGLING: _rca[R10-N-log-flood].in_tree_home 'dev/audit/rca/NO-SUCH.md' ...` `1 violation(s)`.
+- finding.schema.json class enum: drop `N-unload-return` -> `node tools/policy/check-wave-script.mjs` `300 passed, 2 failed` (class_guess == bugclasses ids; return schema == file); `agreement.mjs` `RESULT divergent=2` `AGREEMENT REFUSED` (base `divergent=0 ... AGREEMENT ok`). Note: a first attempt keyed on properties.findings.items never applied (items is a $ref) and read green: trap confirmed, re-run on definitions.finding.
+- finding.schema.json required: drop `seam_rule` -> check-wave-script `301 passed, 1 failed`; agreement `AGREEMENT REFUSED`.
+- rotation.json: D11 steps minus M5 -> check-wave-script `300 passed, 2 failed` (`rotation.json D11 lacks D11.M5, which the brief numbers`).
+- scopes.json structure: D11 first seat emptied -> check-wave-script `212 passed, 8 failed` (`scopes.json D11.seats.s1 is not a seat`).
+- scopes.json self-test: `python3 -I tools/audit/check_scopes.py --self-test --repo .` -> `SELF-TEST passed (every perturbed scope refused)` (its own planted perturbations fire; caps hermetic -- see finding 3).
+- objective.json: `python3 -I tools/audit/check_scopes.py --repo . --population`: base rc=0 `NO-READ AXES: 0`; population[1].symbol -> NO_SUCH_SYMBOL -> rc=1 `UNREADABLE pump_duty_mode: symbol NO_SUCH_SYMBOL is not assigned ...`.
+- ci_priority.json: `python3 -I tools/audit/seat/ci_priority.py --self-test` (loads the live file): base `14 checks, 0 failed`; group key added -> `SettingError: R11-SOME-GROUP: not a knob` rc=1; order reshuffled -> `SettingError: order: main-push must lead`.
+- supported_installs.json: rows[0].label 24-hour->25-hour -> `python3 tests/doc_claims.py` `FAIL docs/setup.md's block is the generator's output, line by line [line 4: page '| Price-optimised 24-hour plan ...' code '| Price-optimised 25-hour plan ...']` (run stopped after the section printed).
+- bundles.json / identities.json: `python3 -I tools/audit/enumerate.py --self-test` -> `SELF-TEST passed (167 arms)` incl. `d15 a bundle whose evidence is not in the tree is refused`, `d2 a grid axis with no level is refused`; live reads `d2-identities` 30 lines, `d15-installs` 1 line, rc 0. Live files are read at round time only (no CI step), but each read refuses a malformed entry at use, so no robust merge-time arm buys more than the self-test: non-finding.
+- waves harnesses: tests/harness_headers.py depth_root_seams via `h/depthroot.py`: base `RESULT waves_depth_root_seams=0`; planted `parents[4]` root in mutation_probe.py -> `waves_depth_root_seams=1`.
+- inherited_red.py self-test (hand-driven): base `inherited_red self-test: OK`; reproduced() removed -> `2 FAILED` (control live; not wired, finding 2).
+- rca evidence scripts with a self-test: open_prepr_receipts.py `PASS self-test, 0 failed`; relay_handoff_lag.py `self-test ok`; r11-class-open-axis/d12_reach.py `d12_reach self-test: PASS` (measurement scripts, no refusal a seat meets).
+
+Mechanical sweeps (M5, examined, no finding):
+
+- Countermeasures claimed built: every `_rca` entry with status done/landed or countermeasure 'built:' (78) -- 45 distinct named instruments/paths; all exist at baseline after resolving moves (tools/audit/push.sh -> tools/pr/push.sh, .claude/workflows/gh_comment.py -> tools/pr/gh_comment.py, 'bugclasses.js'/'script.mjs' regex truncations; orch_sweep.sh is recorded by R10-RCA-OWED-UNACTIONED itself as out-of-tree). The core ones fire: fold_ledger, check-wave-script, agreement, policy_lint, ci_priority, selftest_wiring, beatd (166 checks).
+- Stale paths in rca records: h/rca_shape.py `records_citing_missing_path=41 missing_paths=79`, all historical citations of moved files (tools/audit/briefs/* -> dev/governance/roles/*, tools/audit/bugclasses.json -> dev/audit/config/). dev/audit/rca is outside the policy corpus by design (write-once evidence; tests/layout.py GUARD_EXEMPT, tmp_paths.py), and counts.mjs `locate` maps old spellings; not a finding.
+- Non-RCA documents in dev/audit/rca (R9-RC2-bug5-reboot.md is a seat brief, r10-min-power-floor-STOP.md a fixer stop note, R11-CARRY-UNTAUGHT-KEYING.md a carry refusal): with R11-N-confounded-learner they are the 4 documents a strict (a)-(d) grep finds stateless out of 176; recorded as context for finding 1, not separate findings.

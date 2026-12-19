@@ -1,0 +1,240 @@
+tools/audit/seat/gh_read_run.py	examined	self-test rc=0 gh_read_run self-test: 13 checks, 0 failed | auto-mutant 37 KILLED
+tools/audit/seat/handoff_push.sh	examined	self-test rc=0 handoff_push self-test: 9 checks, 0 failed | auto-mutant  NOSITE
+tools/audit/seat/handover_prompt.py	examined	self-test rc=0 handover_prompt self-test: 20 checks, 0 failed | auto-mutant  NOSITE
+tools/audit/seat/head_ready.py	examined	self-test rc=0 head_ready self-test: 13 checks, 0 failed | auto-mutant  NOSITE
+tools/audit/seat/heartbeat.sh	examined	self-test rc=0 heartbeat self-test: 8 checks, 0 failed | auto-mutant 47 KILLED
+tools/audit/seat/hooks/git_identity.py	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/hooks/liveness.py	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/hooks/seat_interpreter.py	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/hooks_setup.py	examined	self-test timed out at 300s under load (load1 ~30); not driven to completion
+tools/audit/seat/hpo_exec.sh	examined	self-test rc=0 hpo_exec self-test: 4 checks, 0 failed | auto-mutant 82 KILLED; 87 KILLED
+tools/audit/seat/instruments/agy_board.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_capacity_sample.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_cloud_admin_merge.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_cloud_dispatch.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_cloud_health.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_compact_done.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_dispatch_brief.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_sync_from_claude.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/agy_wake.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/app_approve.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/app_comment.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/app_push.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/approve_held_runs.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/autofix_statuses.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/bare_array.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/beat_jobs.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/beatd.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/beatd_shims_git.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/body_patch.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/body_push.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/bottleneck_check.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/bus.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/cancel_superseded.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/carry_fold.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/check_scopes.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/churn_guard.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ci-watch.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ci_critpath.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ci_pause.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ci_priority.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ci_probe.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ci_rerun.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ci_supersede.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/closeout.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/cloud-setup.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/cloud_dispatch.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/cloud_relay.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/codeql-triage-poll.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/corpus_mirror.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/daemonize.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/delivery_row.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/depgraph.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/enumerate.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/failure_logs.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/features_block.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/figure_block.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/finder_overlap.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/flow_metrics.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/fold_ledger.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/gantt_drift.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/gh_calls.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/gh_read.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/gh_read_run.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/handoff_push.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/handover_prompt.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/head_note.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/head_ready.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/heartbeat.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/hooks_setup.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/hpo_exec.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/judge_batch.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/leak_detectors.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ledger.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/loop_ledger.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/machinery_ratchet.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/merge_fastpath.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/merge_pr.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/merge_throughput.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/merge_train.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/moved_paths.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/mutant_run.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/offline_spy.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/open_driver.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/open_pr.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/orchestrator_tick.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/outside.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/outside_intake.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/owed_unactioned.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/owner_only.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/plan_audit.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/plan_page.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/plan_public.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/plan_table.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/plant_recall.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/policy_reread_check.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/postmerge.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/pr_args.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/pr_cap.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/preflight.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/prepare_baseline.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/prepr.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/probe_bridge.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/product_reads.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/proof_watch.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/prune_refs.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/pulse.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/push.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/queue_pre_flight.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/record_beat.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/record_row.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/ref_privacy.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/regret_oracle.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/remerge_main.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/resume_doc.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/review_carry.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/review_packet.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/review_strength.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/role_pack.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/roster_edit.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/roster_lib.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/roster_queue.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/roster_sync.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/round_metrics.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/run_twins.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/scorecard.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/seat_gen.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/seat_venv.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/selftest_absorb.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/selftest_wiring.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/session_yield.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/shell_hazard.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/shims_seat-gh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/shims_seat-python.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/state_docs.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/survivor_list.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/sweep_driver.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/sweep_gantt.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/sweep_render.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/sweep_template.md.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/text_ledger.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/tick_loop.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/tmp_paths.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/token_ledger.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/toolchain.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/train.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/update_pr.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/verdict_audit.py.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/worktree_gc.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/instruments/wt_sync.sh.md	examined	doc entry; named script exists; every --flag it names resolves to a real flag (docflags.txt); refusal claims driven where its script is in this list (see findings/nonfindings)
+tools/audit/seat/ledger.py	examined	self-test rc=0 ledger self-test: 133 checks, 0 failed | auto-mutant 987 SURVIVED; 1043 KILLED
+tools/audit/seat/loop_ledger.py	examined	self-test rc=0 loop_ledger self-test: 0 failed | auto-mutant  NOSITE
+tools/audit/seat/merge_pr.sh	examined	self-test rc=0 merge_pr self-test: 54 checks, 0 failed | auto-mutant 168 KILLED
+tools/audit/seat/merge_train.py	examined	self-test 952/0 (ok); no hand mutant driven (size), its own mutant arms in self-test
+tools/audit/seat/moved_paths.py	examined	self-test rc=0 moved_paths self-test: 12 checks, 0 failed | auto-mutant  NOSITE
+tools/audit/seat/mutant_run.py	examined	self-test rc=0 mutant_run self-test: 125 checks, 0 failed | auto-mutant  NOSITE
+tools/audit/seat/offline_spy.py	examined	self-test rc=0 offline_spy self-test: 10 checks, 0 failed | auto-mutant 288 SURVIVED
+tools/audit/seat/open_driver.py	examined	self-test rc=0 open_driver self-test: 116 checks, 0 failed | auto-mutant 139 KILLED; 395 KILLED
+tools/audit/seat/open_driver_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/open_pr.sh	examined	self-test timed out at 900s under load, arms printing ok until then
+tools/audit/seat/orchestrator_tick.py	examined	self-test rc=0 orchestrator_tick self-test: 424 checks, 0 failed | auto-mutant  NOSITE
+tools/audit/seat/outside_intake.py	examined	self-test rc=0 outside_intake self-test: all checks passed | auto-mutant 355 SURVIVED
+tools/audit/seat/outside_intake_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/owed_unactioned.py	examined	self-test rc=0 owed_unactioned self-test: 71 checks, 0 failed | auto-mutant 578 SURVIVED
+tools/audit/seat/owed_watch.py	examined	self-test rc=0 owed_watch self-test: 84 checks, 0 failed | auto-mutant 391 KILLED
+tools/audit/seat/owner_only.py	examined	self-test rc=0 owner_only self-test: ok (with mutants) | auto-mutant 323 KILLED; 344 KILLED
+tools/audit/seat/plan_audit.py	examined	self-test 112/0; 3 documented refusals (ARCHSCORE_ABLATE, stale fork, instrument mismatch) each deleted -> self-test still 0 failed -> FINDING
+tools/audit/seat/plan_page.py	examined	self-test rc=0 plan_page self-test: 165 checks, 0 failed | auto-mutant 1098 KILLED
+tools/audit/seat/plan_phases.py	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/plan_public.py	examined	self-test rc=0 plan_public self-test: all checks passed | auto-mutant  NOSITE
+tools/audit/seat/plan_table.py	examined	self-test rc=0 plan_table self-test: 28 checks, 0 failed | auto-mutant 327 SURVIVED
+tools/audit/seat/plant_recall.py	examined	self-test rc=0 plant_recall self-test: ok (with mutants) | auto-mutant 228 SURVIVED; 233 SURVIVED
+tools/audit/seat/policy_reread_check.py	examined	self-test rc=0 policy_reread_check self-test: 33 checks, 0 failed | auto-mutant  NOSITE
+tools/audit/seat/postmerge.py	examined	self-test rc=0 postmerge self-test: 70 checks, 0 failed | auto-mutant 204 SURVIVED
+tools/audit/seat/pr_args.sh	examined	self-test timed out at 900s under load, arms printing ok until then
+tools/audit/seat/pr_cap.py	examined	self-test rc=0 pr_cap self-test: 32 checks, 0 failed
+tools/audit/seat/probe_bridge.py	examined	self-test rc=0 probe_bridge self-test: 10 checks, 0 failed
+tools/audit/seat/proof_watch.py	examined	self-test rc=0 proof_watch self-test: 52 checks, 0 failed
+tools/audit/seat/prune_refs.py	examined	self-test rc=0 SELF-TEST PASS (137 checks)
+tools/audit/seat/pulse.py	examined	self-test rc=0 pulse self-test: 70 checks, 0 failed
+tools/audit/seat/queue_pre_flight.py	examined	self-test rc=0 queue_pre_flight self-test: 60 checks, 0 failed
+tools/audit/seat/r10_bash_kill_hook_drive.py	examined	driver: 3/3 plants killed, NULL cases ok; no CI reference (control live by hand only)
+tools/audit/seat/r10_deeplink_mutants.py	examined	driver: every plant rc=1 fails=0 (crash: plan payload missing), exit 0; no CI reference -> FINDING (stale drivers)
+tools/audit/seat/r10_disinfection_setpoint_mutants.py	examined	driver: AssertionError M1 anchor count 0, no plant runs; no CI reference -> FINDING (stale drivers)
+tools/audit/seat/r10_ledger_mutants.py	examined	--self-test 194/0; full drive timed out at 400s under load (provisional); wired
+tools/audit/seat/r10_mandate_guard_mutants.py	examined	driver: plants=8 killed=8; wired in governance.yml; --self-test 8/0
+tools/audit/seat/r10_roster_ops_mutants.py	examined	--self-test 346/0; wired
+tools/audit/seat/r10_roster_sync_mutants.py	examined	driver: 4/29 plants rc=ERR (anchor 0), exit 0 regardless; no CI reference -> FINDING (stale drivers)
+tools/audit/seat/r10_stamp_round_mutants.py	examined	driver: 6 plants, none without FAIL; wired; --self-test 8/0
+tools/audit/seat/r9_rc_bus_fetchhead.sh	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/record_beat.py	examined	self-test rc=0 record_beat self-test: 30 checks, 0 failed
+tools/audit/seat/record_row.py	examined	self-test rc=0 record_row self-test: all checks passed
+tools/audit/seat/ref_privacy.py	examined	self-test rc=0 ref_privacy self-test: 145 checks, 0 failed
+tools/audit/seat/remerge_main.sh	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/remerge_main_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/replay_draws.py	examined	self-test rc=0 replay_draws self-test: 0 failed
+tools/audit/seat/resume_doc.py	examined	self-test rc=0 resume_doc self-test: 15 checks, 0 failed
+tools/audit/seat/review_carry.py	examined	self-test rc=0 review_carry self-test: 35 checks, 0 failed
+tools/audit/seat/review_packet.py	examined	self-test rc=0 review_packet self-test: 147 checks, 0 failed
+tools/audit/seat/review_strength.py	examined	self-test rc=0 review_strength self-test: 146 checks, 0 failed
+tools/audit/seat/roster_edit.py	examined	self-test rc=0 roster_edit self-test: 327 checks, 0 failed
+tools/audit/seat/roster_lib.py	examined	self-test rc=0 roster_lib self-test: 135 checks, 0 failed
+tools/audit/seat/roster_queue.py	examined	self-test rc=0 roster_queue self-test: 114 checks, 0 failed
+tools/audit/seat/roster_sync.py	examined	self-test 98/0; carry-to-done refusal, exact-topic, first-only mutants all KILLED
+tools/audit/seat/round_metrics.py	examined	self-test rc=0 round_metrics self-test: ok (with mutants)
+tools/audit/seat/round_metrics_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/row_position.py	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/run_twins.py	examined	self-test rc=0 run_twins self-test: 4 checks, 0 failed
+tools/audit/seat/scorecard.py	examined	self-test ok with mutants; 19 hand mutants of line rules: 18 killed, WINDOW_CANCEL 50->49 survives -> low FINDING
+tools/audit/seat/scorecard_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/seat_gen.py	examined	self-test rc=0 seat_gen self-test: 63 checks, 0 failed
+tools/audit/seat/seat_gen_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/seat_venv.sh	examined	self-test rc=0 seat_venv self-test: 32 checks, 0 failed
+tools/audit/seat/selftest_absorb.py	examined	self-test rc=0 selftest_absorb self-test: 112 checks, 0 failed
+tools/audit/seat/selftest_wiring.py	examined	--check 174 self-testing 174 wired, 0 index gaps; self-test 26/0
+tools/audit/seat/session_yield.py	examined	self-test rc=0 session_yield self-test: 43 passed, 0 failed
+tools/audit/seat/shell_hazard.py	examined	self-test rc=0 shell_hazard self-test: ok
+tools/audit/seat/shims/seat-gh	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/shims/seat-python	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/shims/seat-python3	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/state_docs.py	examined	self-test FAILED once under load (race arm), passed on rerun: flaky, provisional, not a finding
+tools/audit/seat/survivor_list.py	examined	self-test rc=0 survivor_list self-test: 20 checks, 0 failed
+tools/audit/seat/sweep_driver.py	examined	self-test rc=0 sweep_driver self-test: 20 checks, 0 failed
+tools/audit/seat/sweep_driver_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/sweep_gantt.py	examined	self-test rc=0 sweep_gantt self-test: 25 checks, 0 failed
+tools/audit/seat/sweep_render.py	examined	self-test rc=0 sweep_render self-test: 39 checks, 0 failed
+tools/audit/seat/sweep_template.md	examined	template, no refusal
+tools/audit/seat/tick_loop.sh	examined	self-test rc=0 tick_loop self-test: 48 checks, 0 failed
+tools/audit/seat/tmp_paths.py	examined	self-test rc=0 tmp_paths self-test: 50 checks, 0 failed
+tools/audit/seat/token_ledger.py	examined	self-test rc=0 token_ledger self-test: 40 passed, 0 failed
+tools/audit/seat/toolchain.py	examined	self-test rc=0 toolchain self-test: 50 checks, 0 failed
+tools/audit/seat/toolchain_selftest.py	examined	self-test body of its sibling; driven via sibling --self-test
+tools/audit/seat/topic_grammar.py	examined	self-test ok; longest-topic arm deleted KILLED (own + roster_sync self-test)
+tools/audit/seat/train.sh	examined	self-test rc=0 train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch 
+tools/audit/seat/unread.py	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/update_pr.sh	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/verdict_audit.py	examined	self-test rc=0 verdict_audit self-test: 20 checks, 0 failed
+tools/audit/seat/verify_eight.py	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/seat/wt_sync.sh	examined	no --self-test entry; library/census/shim (no refusal of its own, or driven via caller)
+tools/audit/text_ledger.py	examined	self-test 19/0; 9 hand mutants: 4 survive incl. --plant refusal (rc|=0) -> FINDING
+tools/audit/worktree_gc.sh	examined	self-test 160/0; branch-wt unpushed guard KILLED (7 fail); class-C orphan-seat unpushed guard (l.1051) deleted SURVIVES -> FINDING

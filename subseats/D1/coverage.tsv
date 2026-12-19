@@ -1,0 +1,475 @@
+dev/audit/harnesses/agreement_two_pr.mjs	examined	mjs; header missing: expected,sha,machine; RESULT; reach=referenced-code(tools/policy/brief_lint.mjs)
+dev/audit/harnesses/ancestry_tip_runs.py	examined	py; header missing: command,machine; RESULT; reach=comment-only(tools/pr/prepr.sh)
+dev/audit/harnesses/archscore_layering_seam_census.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/archscore_shape_family_coverage.py	examined	py; header missing: expected; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/boost_duration_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); in-place mutation w/o mutant_guard (F5); bogus-selector rc=124
+dev/audit/harnesses/boost_freeze_fold_walk.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/boost_press_tail_walk.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/boost_drift_replay.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/boost_replay_fork_parity.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=referenced-code(tests/boost_drift_replay.py)
+dev/audit/harnesses/boost_tail_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/budget_share.py	examined	py; header missing: command,expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'self-test: ok over 5 planted rows'
+dev/audit/harnesses/case_select_p3_gain.py	examined	py; header missing: expected; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/case_select_p3_mutants.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); in-place mutation w/o mutant_guard (F5); self-test driven rc=124 'killed by the sweep (mutation run past its time budget; not a verdict)'
+dev/audit/harnesses/ceiling_probe.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/ci3885_drift_fork.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/ci3885_light.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); in-place mutation w/o mutant_guard (F5); self-test driven rc=2 'ci3885_light.py: error: the following arguments are required: cmd'
+dev/audit/harnesses/ci3885_queue.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); tmp_paths would refuse; unscanned (F1)
+dev/audit/harnesses/ci3885_sampling.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); in-place mutation w/o mutant_guard (F5); self-test driven rc=2 'ci3885_sampling.py: error: the following arguments are required: cmd'
+dev/audit/harnesses/ci_predict_import_roots.py	examined	py; header missing: command,expected,sha,machine; RESULT; reach=unreferenced
+dev/audit/harnesses/ci_script_seconds.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'SELFTEST is_fast got=[True, True, False, False] want=[True, True, Fals'
+dev/audit/harnesses/claim_merge_census.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/claim_merge_mutants.py	examined	py; header missing: expected,sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/classify_busy_domain.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/climate_native_alias_realcore.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/closing_keyword_ownership.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json,tools/pr/preflight.sh); tmp_paths would refuse; unscanned (F1)
+dev/audit/harnesses/codescan_1217_regex.py	examined	py; header missing: machine; RESULT; reach=unreferenced
+dev/audit/harnesses/coil_wood_pairing.py	examined	py; header missing: expected,sha; no RESULT; reach=unreferenced
+dev/audit/harnesses/cop_dither_fabric.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/cop_duty_floor.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/cop_scale_probe_sweep.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/d15_bundle_reads.py	examined	py; header missing: none; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json); F2 perturbed
+dev/audit/harnesses/d15_restart_gaps.py	examined	py; header missing: expected,sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/d15_trace_budget.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/d1_s3_02_queued_apply.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/d6_page_anchors.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/d907_kernel_band.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=referenced-code(tools/pr/prepr.sh)
+dev/audit/harnesses/dependabot_stale_hash.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=referenced-code(tests/entities.py,tests/harness_headers.py); self-test driven rc=0 'self-test OK'
+dev/audit/harnesses/dhw_approach_learned.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/dhw_duty_entity.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/dhw_echoed_mode.py	examined	py; header missing: metric,expected,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/dhw_entry_from_stop.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/dhw_short_charge.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/features_plan.py)
+dev/audit/harnesses/dhw_short_charge/contrib-2026-12-05-to-07.json	examined	data file, no refusal; reach=referenced-code(tests/features_plan.py,tests/closure.py)
+dev/audit/harnesses/drain_admission_probe.py	examined	py; header missing: command,expected; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/draw_map_linearity.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/draw_map_rows.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/draw_map_sweep.py	examined	py; header missing: expected,sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/draw_range_evidence.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/dual_path.py	examined	py; header missing: sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/early_cutoff_closed_loop.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/eg_a4_wave_deltas.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/eg_b11_equiv_6840.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/eg_b7_seam_hubs.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/enumerate_api_calls.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/features_freeze.py	examined	py; header missing: none; no RESULT; reach=referenced-code(tests/entities.py,tests/harness_headers.py)
+dev/audit/harnesses/follower_debounce.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/ghcp_offset_record.py	examined	py; header missing: metric,expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/git_auto_maintenance_race.sh	examined	sh; header missing: expected,sha; NO thread pin (F4); no RESULT; reach=referenced-code(tools/pr/prepr.sh)
+dev/audit/harnesses/h8_single_scenario.py	examined	py; header missing: none; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/h9_basin_coverage.py	examined	py; header missing: none; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/host_zone_features.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(.github/workflows/nightly.yml,tools/ci/selftest_closures.json)
+dev/audit/harnesses/hotfile_conflicts.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/hpo_ci_container_setup.sh	examined	sh; header missing: expected,sha; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/j5_gil.py	examined	py; header missing: expected,sha,machine; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/k1725_blas_kernel_gap.py	examined	py; header missing: sha; pin ok; RESULT; reach=comment-only(.github/workflows/kernel-points.yml,tests/README.md)
+dev/audit/harnesses/lane_reads_delivery.py	examined	py; header missing: sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/lane_reads_delivery.recording.json	examined	data file, no refusal; reach=comment-only(tools/ci/prelude.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/learner_freeze_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/learner_inputs_swap.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/harness_headers.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/livehead_cancels.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=bugclass-cited(bugclasses.json); self-test driven rc=0 'selftest: ok {'1/1': ('@owner', True), '2/1': ('@github-actions[bot]','
+dev/audit/harnesses/merge_collision_names.py	examined	py; header missing: expected,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/merge_subject_guard_block.mjs	examined	mjs; header missing: metric,command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/mode_legs.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/mutant_guard.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=referenced-code(tools/audit/seat/mutant_run.py,tools/pr/prepr.sh); self-test driven rc=0 'MUTANT GUARD SELF-TEST PASSED'
+dev/audit/harnesses/mutant_run_diff_shards.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/mutation_block_share.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/mutation_draw_cost.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/nightly_drain_breakdown.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(.github/workflows/nightly.yml,tools/ci/selftest_closures.json)
+dev/audit/harnesses/owner_only_channel.py	examined	py; header missing: expected,sha,machine; RESULT; reach=referenced-code(.github/workflows/governance.yml); self-test driven rc=124 'ok   P10: owner-only null: a D15 seat of the committed scopes is admit'
+dev/audit/harnesses/owner_only_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=124 'KILLED   ref_privacy: 'r")(?:-s[0-9]+)?-[0-9]{2}(?![0-9])"' -> FAIL ..'
+dev/audit/harnesses/pin_only_vs_carry.py	examined	py; header missing: sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/prepr_6d_arms.py	examined	py; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/prepr_slot_nested.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT verdict=ok'
+dev/audit/harnesses/probe_verdict_census.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/pulse_replay.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=bugclass-cited(bugclasses.json)
+dev/audit/harnesses/r10_2205_replay_cost_arms.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_advisor_degree.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_advisor_residue.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_advisor_steady_bracket.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_advisor_steady_bracket_day_SE4_2024-12-12.json	examined	data file, no refusal; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_advisor_steady_carrier.py	examined	py; header missing: expected,sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_advisor_steady_seams.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_anchor_vacuous.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_arbiter_off_restore_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=2
+dev/audit/harnesses/r10_arch_docs_enumerate.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_arch_docs_evidence.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_arch_docs_first_mutants.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=2
+dev/audit/harnesses/r10_arch_docs_mutants.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/r10_archscore_any_spellings.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_away_presence_listener.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_band_census.py	examined	py; header missing: expected,sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_briefs_fold_placement.mjs	examined	mjs; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_buffer_store.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_card_blocker_names.py	examined	py; header missing: metric,command,expected,sha,machine; no RESULT; reach=comment-only(tests/card_rig.mjs,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_card_evidence_kinds.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); tmp_paths would refuse; unscanned (F1)
+dev/audit/harnesses/r10_card_harmony.mjs	examined	mjs; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_card_user_text.mjs	examined	mjs; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_card_voice_states.mjs	examined	mjs; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_carry_field_figures.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_carry_field_verdicts.json	examined	data file, no refusal; reach=comment-only(tools/audit/carry_audit.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_carry_parser_mutants.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/audit/carry_audit.py,tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT sites=217 unmapped=0 mutants=292 survived=0'
+dev/audit/harnesses/r10_carry_sink_barrier.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_carry_sweep_rows.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_channel_line_reach.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_channel_running_rule.py	examined	py; header missing: expected,sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_ci_gate_core.py	examined	py; header missing: expected,sha,machine; RESULT; reach=referenced-code(tools/ci/gate.py); self-test driven rc=2 '['    python3 dev/audit/harnesses/r10_ci_gate_core.py replay [--model]'
+dev/audit/harnesses/r10_ci_gate_ready.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(.github/workflows/ci.yml,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_ci_layout_p0_fast_offsets.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_ci_layout_p0_mutants.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=2
+dev/audit/harnesses/r10_ci_layout_p1/c1_consumers.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_p1/critpath.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=unreferenced; self-test driven rc=0 'self-test: edge+tail gain 330 s (want 330) ok; null control 0 s (want '
+dev/audit/harnesses/r10_ci_layout_p1/critpath_fetch.sh	examined	sh; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_p1/unitcheck.sh	examined	sh; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_p1/unitcheck_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/arch_score_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/hassfest_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/unitcheck.sh	examined	sh; header missing: metric,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/validate_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u0c/ci_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u0c/mutants.py	examined	py; header missing: expected,sha; RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u0c/sweep_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u0c/unitcheck.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u10/map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u10/unitcheck.sh	examined	sh; header missing: metric,command,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u11/map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u11/unitcheck.sh	examined	sh; header missing: metric,command,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u3/map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u3/unitcheck.sh	examined	sh; header missing: metric,command,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u4/map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u4/mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u5/run_part.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=referenced-code(tests/entities.py,tests/harness_headers.py)
+dev/audit/harnesses/r10_ci_layout_u5/script_runs.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u5/tests_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py	examined	py; header missing: expected,sha,machine; RESULT; reach=referenced-code(tests/entities.py,tests/harness_headers.py)
+dev/audit/harnesses/r10_ci_layout_u6/pc_map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u6/unitcheck.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u8/map.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_ci_layout_u8/unitcheck.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_slim/c2_replay.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_slim/c7_replay.py	examined	py; header missing: expected,sha; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_slim/edit_runs.py	examined	py; header missing: sha,machine; no RESULT; reach=unreferenced; self-test driven rc=0 'edit_runs self-test: ok {'runs': 2, 'deferred': 1, 'before': 45.0, 'af'
+dev/audit/harnesses/r10_ci_slim/gate_satisfiable.py	examined	py; header missing: metric,sha; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_ci_slim/sample.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_cloud_setup_mutants.py	examined	py; header missing: command,expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=2 'r10_cloud_setup_mutants.py: error: unrecognized arguments: --self-test'
+dev/audit/harnesses/r10_cloud_setup_toolchain.py	examined	py; header missing: command,expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_codescan_wait_race.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'selftest: 17 checks, 0 failed'
+dev/audit/harnesses/r10_combi_tank.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_configflow_pages.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_cop_conversions.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_cop_gate.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_cop_gate_band.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'ok: synthetic-flat steps=4 distinct_c=1 fit=none'
+dev/audit/harnesses/r10_cop_gate_slab.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_cop_gate_top.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_cop_gate_vent.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_cop_partload.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_cop_partload_equiv.py	examined	py; header missing: command,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_critpath_archive_parity.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/audit/seat/instruments/ci_critpath.py.md,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_dead_rate_limit.py	examined	py; header missing: sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_demand_overbook.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=referenced-code(tests/features.py,tests/harness_headers.py)
+dev/audit/harnesses/r10_dhw_charge_settle_p90.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_dhw_lift_law_grid.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_dhw_start_hysteresis.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tests/block_duty.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_dhw_start_hysteresis_mutants.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=1
+dev/audit/harnesses/r10_diag_ages_export.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_disinfection_setpoint.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/guard_pins.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_duty_switch_price_section.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_duty_switch_section.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_envmatrix_noremote.sh	examined	sh; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_errexit_capture.py	examined	py; header missing: command; RESULT; reach=comment-only(tests/entities.py,tools/ci/selftest_closures.json); self-test driven rc=0 'selftest: 16 checks, 0 failed'
+dev/audit/harnesses/r10_fahrenheit_setpoints.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_family_replay.mjs	examined	mjs; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_field_coverage_paths.sh	examined	sh; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_finite_float_census.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_flow_autotrain_live.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_flow_autotrain_mutants.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_flow_dispatch_mutants.py	examined	py; header missing: sha; RESULT; reach=comment-only(tools/audit/seat/instruments/cloud_dispatch.py.md,tools/ci/selftest_closures.json); empty selector reads rc0 (F6); self-test driven rc=0 'RESULT mutants=0 survived=0'
+dev/audit/harnesses/r10_fly_nightly_hb.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); tmp_paths would refuse; unscanned (F1)
+dev/audit/harnesses/r10_fly_orphans_landed.sh	examined	sh; header missing: machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_fly_raise_reviewable.py	examined	py; header missing: metric,expected; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_fly_raise_reviewable_carry.sh	examined	sh; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_fly_raise_reviewable_overfire.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_ftol_cell_search.py	examined	py; header missing: expected,sha,machine; pin ok; RESULT; reach=comment-only(tests/optimality.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_busy_defer_3.py	examined	py; header missing: expected; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_defer_barrier.py	examined	py; header missing: command,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_defer_barrier_mutants.py	examined	py; header missing: command,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=2
+dev/audit/harnesses/r10_gate_defer_race.py	examined	py; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_defer_read_final.json	examined	data file, no refusal; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_defer_read_final.py	examined	py; header missing: command,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_defer_read_final_mutants.json	examined	data file, no refusal; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_priority_base.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_gate_stale_jobs/harness.py	examined	py; header missing: command,expected,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_gate_stale_jobs/probe.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_gate_stale_jobs/reasons.jsonl	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_gate_stale_jobs/recover.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_gate_stale_jobs/scan.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_gate_stale_jobs/tally.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_gh_read_retry_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=1 'EQUIVALENT entries no rule generates: [('    if ! gh_transient "$(cat '
+dev/audit/harnesses/r10_heat_meter.py	examined	py; header missing: sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_heat_meter_mutants.py	examined	py; header missing: sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/r10_hotfix_ci_critpath_3/replay.py	examined	py; header missing: metric,expected,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_hotfix_ci_critpath_3/runs.json	examined	data file, no refusal; reach=comment-only(tests/ci_budgets.json)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/bridge.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/fast_scripts.json	examined	data file, no refusal; reach=comment-only(tools/audit/seat/instruments/probe_bridge.py.md,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/fleet.json	examined	data file, no refusal; reach=referenced-code(.github/CODEOWNERS,tools/audit/seat/probe_bridge.py)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/replay.py	examined	py; header missing: metric; RESULT; reach=comment-only(tests/ci_ratchet.py)
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/runs.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_hotfix_delta_review_mutants.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); empty selector reads rc0 (F6); self-test driven rc=0 'MUTANTS: 0 run, 0 not as required'
+dev/audit/harnesses/r10_hotfix_openpr_host_refusal_mutants.json	examined	data file, no refusal; reach=comment-only(tools/audit/seat/instruments/open_pr.sh.md,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=comment-only(tools/audit/seat/instruments/merge_train.py.md,tools/ci/selftest_closures.json); empty selector reads rc0 (F6); self-test driven rc=0 '0 mutant(s), 0 not as required'
+dev/audit/harnesses/r10_house_grade.py	examined	py; header missing: none; pin ok; RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_i1_action_guards.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_i1_solve_cpu_2x.py	examined	py; header missing: expected,sha; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_i1_sweep_guards.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_leaf_solver_closure.py	examined	py; header missing: none; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_learner_eta.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_ledger_class_reach.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_legionella_completion.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_literal_respelled_replant.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_live_away_heating.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_livestate_event_hub_writes.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/audit/archscore/ABOUT.md,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_livestate_held_ctx_reads.py	examined	py; header missing: machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_livestate_manual_plan_load.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_livestate_restore_race.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_machinery_ratchet_mutants.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=124 'control  unmutated: rc=0'
+dev/audit/harnesses/r10_main_gate_replay.py	examined	py; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_mandate_guard_instances.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_merge_subject_argv_seam.mjs	examined	mjs; header missing: sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_merge_subject_census.mjs	examined	mjs; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_merge_subject_differential.mjs	examined	mjs; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_merge_subject_mutants.py	examined	py; header missing: sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=124 'mutant_guard: signal 15, restored tools/policy/agreement.mjs'
+dev/audit/harnesses/r10_merge_subject_plants.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_mermaid_gantt_title.mjs	examined	mjs; header missing: sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_mermaid_parse.mjs	examined	mjs; header missing: metric,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_min_power_floor.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_month_last_window_billed.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_mutant_coverage.sh	examined	sh; header missing: command,expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_mutant_skip/matrix.tsv	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_mutant_skip/null_drive.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_mutant_skip/replay.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tests/mutation_table.py)
+dev/audit/harnesses/r10_night_folds_alternatives.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_night_folds_learners.py	examined	py; header missing: sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_nightly_pyspy_retry.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); tmp_paths would refuse; unscanned (F1)
+dev/audit/harnesses/r10_nightly_pyspy_retry_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/r10_nightly_status_mutants.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=1
+dev/audit/harnesses/r10_nonrequired_reds.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_open_driver_mutants.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/audit/seat/instruments/open_driver.py.md,tools/ci/selftest_closures.json); self-test driven rc=2 'ABORT M-launch: pattern occurs 0 times'
+dev/audit/harnesses/r10_outside_intake_p2_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/audit/seat/instruments/bottleneck_check.py.md,tools/audit/seat/instruments/plan_page.py.md); self-test driven rc=0 'RESULT survived=0'
+dev/audit/harnesses/r10_partload_pricing.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_partload_residue.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_plan_durations_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT survived=0'
+dev/audit/harnesses/r10_plan_issues_chart_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT survived=0'
+dev/audit/harnesses/r10_plan_page_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/audit/seat/instruments/plan_page.py.md,tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT survived=0'
+dev/audit/harnesses/r10_policy_lint_family_mutants.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=124 'mutant_guard: signal 15, restored .github/workflows/pr-contract.yml, t'
+dev/audit/harnesses/r10_prepr_cap_lease_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/r10_product_page.mjs	examined	mjs; header missing: sha,machine; RESULT; reach=referenced-code(tools/pr/prepr.sh)
+dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh	examined	sh; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_raise_paths.sh	examined	sh; header missing: expected,sha; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json); tmp_paths would refuse; unscanned (F1)
+dev/audit/harnesses/r10_ratio_anchor.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_ci_critpath_3/ci_logs.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_rca_ci_critpath_3/replay.py	examined	py; header missing: command,expected; no RESULT; reach=unreferenced
+dev/audit/harnesses/r10_rca_ci_critpath_3/runs.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_rca_ci_critpath_3/runs_red4.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r10_rca_cop_unmeasured.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_flush_dispatch.py	examined	py; header missing: command,expected,sha; RESULT; reach=bugclass-cited(bugclasses.json); F3
+dev/audit/harnesses/r10_rca_gate_busy_defer_2.json	examined	data file, no refusal; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_gate_busy_defer_2.py	examined	py; header missing: command,expected; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_gate_busy_defer_4.json	examined	data file, no refusal; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_gate_busy_defer_4.py	examined	py; header missing: command,expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_name_kept_plant.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_roster_drain_replay.py	examined	py; header missing: command,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=1 'Read-only: it reads git objects and writes only under a temp directory'
+dev/audit/harnesses/r10_rca_sav_estimate.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=bugclass-cited(bugclasses.json); F3
+dev/audit/harnesses/r10_rca_setpoint_latch.py	examined	py; header missing: metric,command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_sweep_settle_loop.json	examined	data file, no refusal; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_rca_sweep_settle_loop.py	examined	py; header missing: command,expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_readme_marketplace_pipeline.mjs	examined	mjs; header missing: expected,machine; RESULT; reach=comment-only(tests/doc_claims.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_recarry_head.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_red_list_lag.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'selftest: 5 checks, 0 failed'
+dev/audit/harnesses/r10_registry_leak.py	examined	py; header missing: machine; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_relay_owed_class_reach.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_replay_loopnorm.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tests/replay.py,tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT self_test checks=7 failed=0'
+dev/audit/harnesses/r10_replay_real_day_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=1
+dev/audit/harnesses/r10_review_gather_share.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 '  ok   null control: a fixer's transcript is not a reviewer's'
+dev/audit/harnesses/r10_review_strength_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/audit/seat/review_strength.py,tools/ci/selftest_closures.json); self-test driven rc=2 'r10_review_strength_mutants.py: error: unrecognized arguments: --self-'
+dev/audit/harnesses/r10_roster_push_race.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_roster_sync_base.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_row_head_carry.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'r10_row_head_carry self-test: 8 checks, 0 failed'
+dev/audit/harnesses/r10_run_owner_probes.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_actuation_phase.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_baseline.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_baseline_mutants.py	examined	py; header missing: metric,expected,sha; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=2
+dev/audit/harnesses/r10_sav_held_capacity_census.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_held_install.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_null_settled.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_null_terms.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_receipt_render.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_residual_attribution.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_valuation_residue.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_volume.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sav_wood_reference.py	examined	py; header missing: sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_savings_upgrade_month.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_scores_envelope.py	examined	py; header missing: none; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_seat_selftests_mutants.py	examined	py; header missing: expected,sha; RESULT; reach=referenced-code(tools/audit/seat/review_packet.py); self-test driven rc=0 'RESULT survivors=0'
+dev/audit/harnesses/r10_selftest_timeout.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_setpoint_boost.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_setpoint_power.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_shape_claim_controls.sh	examined	sh; header missing: metric,expected; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_shape_grammar_mutants.py	examined	py; header missing: sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=1
+dev/audit/harnesses/r10_slot_floor_twins.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tests/entities.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_solver_seed_or_stop.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_solver_winner_polish.py	examined	py; header missing: expected,sha; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_stats_window.mjs	examined	mjs; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_store_load_leads.py	examined	py; header missing: none; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_store_races_census.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_stress_intern_fill.py	examined	py; header missing: none; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_structure_alias.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_structure_blind.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sweep_driver_arm.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_sweep_token_actor.py	examined	py; header missing: command,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT self-test checks=5 failed=0'
+dev/audit/harnesses/r10_thermal_power_option.py	examined	py; header missing: sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_tick_drivers.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_tick_owed_level.py	examined	py; header missing: expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_tick_selftest_checkout.sh	examined	sh; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=2 'no commit --self-test'
+dev/audit/harnesses/r10_tick_train_mutants.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_tick_which_roster.py	examined	py; header missing: metric,command,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_title_seam.sh	examined	sh; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_train_overlap_grade_p2_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/audit/seat/instruments/merge_train.py.md,tools/ci/selftest_closures.json); empty selector reads rc0 (F6); self-test driven rc=0 'MUTANTS: 0 run, 0 not as required'
+dev/audit/harnesses/r10_train_overlap_grade_p4_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/audit/seat/instruments/merge_train.py.md,tools/ci/selftest_closures.json); empty selector reads rc0 (F6); self-test driven rc=0 'MUTANTS: 0 run, 0 not as required'
+dev/audit/harnesses/r10_train_raise_hold_mutants.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_train_raise_hold_replay.py	examined	py; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'replay self-test: 0 failed'
+dev/audit/harnesses/r10_train_rejoin_no_recarry_mutants.py	examined	py; header missing: expected,sha; no RESULT; reach=comment-only(tools/audit/seat/instruments/merge_train.py.md,tools/ci/selftest_closures.json); empty selector reads rc0 (F6); self-test driven rc=0 'MUTANTS: 0 run, 0 not as required'
+dev/audit/harnesses/r10_train_upgrade_mutants.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/audit/seat/instruments/merge_train.py.md,tools/ci/selftest_closures.json); empty selector reads rc0 (F6); self-test driven rc=0 'MUTANTS: 0 run, 0 not as required'
+dev/audit/harnesses/r10_triage_gate_replay.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_triage_p391.py	examined	py; header missing: command,expected,sha; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_triage_p393.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_trust_relative_bundle.py	examined	py; header missing: sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_two_zone_hhl_inert.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_u9a_ratchet_nulls.py	examined	py; header missing: metric,command,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_uutils_sleep.sh	examined	sh; header missing: expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_vent_bias_window.py	examined	py; header missing: expected,sha,machine; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_vent_probe_companion.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_vent_sun_transient.py	examined	py; header missing: sha; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_verdict_item_barrier.py	examined	py; header missing: none; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_water_setpoint_feedback.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r10_weekday_range_twins.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_actuation_lost_writes.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_actuation_ported.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_advisor_measures.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_arbiter_plant_alias.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_card_pipe_hit.mjs	examined	mjs; header missing: machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_carry_d0_continuation_sweep.py	examined	py; header missing: metric,sha; NO thread pin (F4); RESULT; reach=comment-only(tests/optimality.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_chmod_census.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'CHMOD-CENSUS SELF-TEST: PASSED ['sink', 'owner_only', 'computed', 'pat'
+dev/audit/harnesses/r11_comments_production_reconcile.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_comments_ratchet_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); in-place mutation w/o mutant_guard (F5); self-test driven rc=124 'KILLED   new-file branch | a long unit moved to a new file is accepted'
+dev/audit/harnesses/r11_comments_ratchet_reconcile.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_cop_map.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_cop_source.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_cycle_p2_mutants.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_d0_solver_basins.py	examined	py; header missing: expected,sha; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_d12_clamped_floor.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_d12_idle_floor.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_dead_state_mutants.sh	examined	sh; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_denominator_planted.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_dhw_seeds_sweep.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_dhw_start_drop_scan.py	examined	py; header missing: expected,sha; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_fabric_alpha_tie.py	examined	py; header missing: sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_fast_shards_balance.py	examined	py; header missing: sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_fast_shards_mutants.py	examined	py; header missing: sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); in-place mutation w/o mutant_guard (F5); self-test driven rc=1 'FileNotFoundError: [Errno 2] No such file or directory: '--self-test/t'
+dev/audit/harnesses/r11_fast_shards_random.sh	examined	sh; header missing: metric,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_fast_shards_readers.py	examined	py; header missing: metric,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); in-place mutation w/o mutant_guard (F5); self-test driven rc=1 'FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/tm'
+dev/audit/harnesses/r11_flow_meter_house_nsub.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_fold_refusal_domain.sh	examined	sh; header missing: command,expected,sha; no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_friction_items_census.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_full_draw_lift.py	examined	py; header missing: metric,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_head_only_census.py	examined	py; header missing: command,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_honest_dhw_runs.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_honest_starts_runs.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/features.py,tests/features_plan.py)
+dev/audit/harnesses/r11_honest_starts_runs_mutants.json	examined	data file, no refusal; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_hook_payload_pipe_race.sh	examined	sh; header missing: expected; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_inputs_freshness_current_weather.py	examined	py; header missing: expected,machine; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_kernel_step_agree.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_main_cancel_mutants.py	examined	py; header missing: sha,machine; RESULT; reach=comment-only(tools/audit/seat/instruments/cancel_superseded.py.md,tools/ci/selftest_closures.json); self-test driven rc=0 'RESULT survived=0'
+dev/audit/harnesses/r11_money_currency_precedence.py	examined	py; header missing: none; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_monthly_savings_sensor.py	examined	py; header missing: sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tests/entities.py)
+dev/audit/harnesses/r11_nightly_cold_rank_p2.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_nightly_gate_block.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_nightly_gate_replay.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_no_indoor_learners.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_outside_3849_unlatched_price.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_outside_hybrid_source.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_outside_runs_residue.py	examined	py; header missing: metric,expected,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_owner_cooling_autoreturn_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=1
+dev/audit/harnesses/r11_owner_criteria.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_owner_fault_hold_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=1
+dev/audit/harnesses/r11_owner_fault_latch.py	examined	py; header missing: sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_owner_fault_text.py	examined	py; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_owner_flow_meter_house.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_owner_scenario_savings.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_owner_step_kick.py	examined	py; header missing: none; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_owner_wood_cost_saving.py	examined	py; header missing: expected; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_plan_page_inventory.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/audit/seat/instruments/plan_page.py.md,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_prompt_cache_prefix.py	examined	py; header missing: command,expected,sha; no RESULT; reach=comment-only(tools/audit/seat/instruments/cloud_dispatch.py.md)
+dev/audit/harnesses/r11_recut_dhw_step0_residual.py	examined	py; header missing: machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_relay_3358_skip.py	examined	py; header missing: expected; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_relay_update_conflict_mutants.json	examined	data file, no refusal; reach=unreferenced
+dev/audit/harnesses/r11_replay_cost_class_rule.py	examined	py; header missing: expected,sha; no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_replay_loop_span.py	examined	py; header missing: command,expected; NO thread pin (F4); no RESULT; reach=comment-only(tests/replay.py)
+dev/audit/harnesses/r11_seam_config_silent_prefill.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_seam_docs/carry1_valve_target.py	examined	py; header missing: metric,command,expected,sha,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_seam_docs/comment_texts.py	examined	py; header missing: metric,command,expected,sha,machine; RESULT; reach=unreferenced
+dev/audit/harnesses/r11_seam_docs/contributing_table.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_seam_docs/d5s1_texts.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_seam_docs/mutants.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=unreferenced; in-place mutation w/o mutant_guard (F5)
+dev/audit/harnesses/r11_seam_docs/png_content.py	examined	py; header missing: metric,command,expected,sha,machine; RESULT; reach=unreferenced
+dev/audit/harnesses/r11_seam_docs/ports.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_selftest_static_edge.py	examined	py; header missing: metric,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_selftest_timeout.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(.github/workflows/governance.yml)
+dev/audit/harnesses/r11_shared_files_p2_mutants.sh	examined	sh; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_slot_floor_null.mjs	examined	mjs; header missing: expected,machine; RESULT; reach=unreferenced
+dev/audit/harnesses/r11_solve_cost_sweep.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_sysid_measured_heat.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/r11_toolchain_mutants.py	examined	py; header missing: sha; RESULT; reach=referenced-code(tools/audit/seat/toolchain_selftest.py); self-test driven rc=124 'RESULT mutant=M0 file=tools/ci/gate.py failed=0 verdict=null-ok'
+dev/audit/harnesses/r11_two_descent_arm_scan.py	examined	py; header missing: expected,sha; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/r11_two_zone_slab.py	examined	py; header missing: metric,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_wallclock_dst.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r11_why_hover_fit.mjs	examined	mjs; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); tmp_paths would refuse; unscanned (F1)
+dev/audit/harnesses/r9_ci2b_closures_merge.py	examined	py; header missing: metric,expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r9_dbg2_selftest_price.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r9_fr3_family_consumer.mjs	examined	mjs; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py	examined	py; header missing: expected; NO thread pin (F4); RESULT; reach=comment-only(tests/features.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/r9_ro12_batch_mutants.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/record_api_calls.sh	examined	sh; header missing: expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/record_batch_measure.py	examined	py; header missing: expected,machine; no RESULT; reach=comment-only(tools/audit/seat/record_row.py,tools/ci/selftest_closures.json)
+dev/audit/harnesses/record_burst_replay.py	examined	py; header missing: expected; no RESULT; reach=referenced-code(tests/entities.py,tests/harness_headers.py)
+dev/audit/harnesses/refresh_covering_reruns.py	examined	py; header missing: command,expected,sha; no RESULT; reach=comment-only(tools/ci/selftest_closures.json); self-test driven rc=0 'self-test: ok'
+dev/audit/harnesses/room_lift_solve.py	examined	py; header missing: sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tests/edge.py,tests/features.py)
+dev/audit/harnesses/room_source_learned_coeff.py	examined	py; header missing: command,expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/roster_queue_stale_lint.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/sav_reasons_booking.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/scale_writer_seams.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/selftest_table_once.py	examined	py; header missing: expected,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/settings_index_name_corpus.py	examined	py; header missing: expected,sha,machine; RESULT; reach=unreferenced
+dev/audit/harnesses/silent_peer_waits.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/solve_inputs_parity.py	examined	py; header missing: expected; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/start_counter_edges.py	examined	py; header missing: sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/start_counter_edges_mutants.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json); bogus-selector rc=124
+dev/audit/harnesses/stored_option_coercions.py	examined	py; header missing: expected,sha,machine; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/superseded_runs.py	examined	py; header missing: expected,sha,machine; RESULT; reach=referenced-code(tools/pr/cancel_superseded.py); self-test driven rc=0 'SELFTEST new layout: newer-SHA run of the same kind supersedes got=1 w'
+dev/audit/harnesses/survivor_repeats.py	examined	py; header missing: command,expected,sha,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/sysid_told_keep.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/thermal_parity.py	examined	py; header missing: none; pin ok; RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/throwaway_git_sites.sh	examined	sh; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/tick_owed_p2_readers.py	examined	py; header missing: command,expected,sha; no RESULT; reach=unreferenced
+dev/audit/harnesses/twozone_lower_carry.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); no RESULT; reach=unreferenced
+dev/audit/harnesses/ux10_flow_into_model.py	examined	py; header missing: machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/ux5_idle_codes.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/ux5_idle_codes_sites.py	examined	py; header missing: expected,machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/ux9_flow_unit_guard.py	examined	py; header missing: machine; NO thread pin (F4); no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/vendor_text_census.py	examined	py; header missing: expected,machine; no RESULT; reach=comment-only(tools/ci/selftest_closures.json)
+dev/audit/harnesses/wood_hp_tank_level.py	examined	py; header missing: expected,sha,machine; NO thread pin (F4); RESULT; reach=unreferenced
+dev/audit/harnesses/wood_plant.py	examined	py; header missing: expected,machine; NO thread pin (F4); RESULT; reach=unreferenced

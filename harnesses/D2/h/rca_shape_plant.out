@@ -1,0 +1,10 @@
+--- BEFORE
+RESULT records=176 no_cause=5 no_state=3 no_countermeasure=1 all_three=169 records_citing_missing_path=41 missing_paths=79
+fold_ledger: 0 violation(s)
+--- AFTER
+REC	dev/audit/rca/R10-N-log-flood.md	cause=1	state=0	countermeasure=0
+REC	dev/audit/rca/R11-N-wrong-law.md	cause=0	state=0	countermeasure=0
+RESULT records=176 no_cause=6 no_state=5 no_countermeasure=3 all_three=167 records_citing_missing_path=41 missing_paths=79
+fold_ledger: 0 violation(s)
+ok   check: a rules entry that is no file at the root is MISSING-PATH
+  MODE: SCOPED -- 0 script(s) run, 43 scoped out.

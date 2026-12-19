@@ -1,0 +1,108 @@
+# C2 non-findings: controls that fired (run from a private copy of the baseline tree, PYTHONPATH=tests/hastub; load1 ~25-35, timings provisional)
+
+## --self-test runs (command: python3|bash <file> --self-test)
+- tools/audit/seat/gh_read_run.py rc=0 gh_read_run self-test: 13 checks, 0 failed
+- tools/audit/seat/handoff_push.sh rc=0 handoff_push self-test: 9 checks, 0 failed
+- tools/audit/seat/handover_prompt.py rc=0 handover_prompt self-test: 20 checks, 0 failed
+- tools/audit/seat/head_ready.py rc=0 head_ready self-test: 13 checks, 0 failed
+- tools/audit/seat/heartbeat.sh rc=0 heartbeat self-test: 8 checks, 0 failed
+- tools/audit/seat/hooks_setup.py rc=124 hooks_setup: nothing to change
+- tools/audit/seat/hpo_exec.sh rc=0 hpo_exec self-test: 4 checks, 0 failed
+- tools/audit/seat/ledger.py rc=0 ledger self-test: 133 checks, 0 failed
+- tools/audit/seat/loop_ledger.py rc=0 loop_ledger self-test: 0 failed
+- tools/audit/seat/merge_pr.sh rc=0 merge_pr self-test: 54 checks, 0 failed
+- tools/audit/seat/moved_paths.py rc=0 moved_paths self-test: 12 checks, 0 failed
+- tools/audit/seat/offline_spy.py rc=0 offline_spy self-test: 10 checks, 0 failed
+- tools/audit/seat/open_driver.py rc=0 open_driver self-test: 116 checks, 0 failed
+- tools/audit/seat/orchestrator_tick.py rc=0 orchestrator_tick self-test: 424 checks, 0 failed
+- tools/audit/seat/outside_intake.py rc=0 outside_intake self-test: all checks passed
+- tools/audit/seat/owed_unactioned.py rc=0 owed_unactioned self-test: 71 checks, 0 failed
+- tools/audit/seat/owed_watch.py rc=0 owed_watch self-test: 84 checks, 0 failed
+- tools/audit/seat/mutant_run.py rc=0 mutant_run self-test: 125 checks, 0 failed
+- tools/audit/seat/plan_audit.py rc=0 plan_audit self-test: 112 checks, 0 failed
+- tools/audit/seat/plan_page.py rc=0 plan_page self-test: 165 checks, 0 failed
+- tools/audit/seat/plan_public.py rc=0 plan_public self-test: all checks passed
+- tools/audit/seat/plan_table.py rc=0 plan_table self-test: 28 checks, 0 failed
+- tools/audit/seat/plant_recall.py rc=0 plant_recall self-test: ok (with mutants)
+- tools/audit/seat/policy_reread_check.py rc=0 policy_reread_check self-test: 33 checks, 0 failed
+- tools/audit/seat/postmerge.py rc=0 postmerge self-test: 70 checks, 0 failed
+- tools/audit/seat/owner_only.py rc=0 owner_only self-test: ok (with mutants)
+- tools/audit/seat/pr_cap.py rc=0 pr_cap self-test: 32 checks, 0 failed
+- tools/audit/seat/probe_bridge.py rc=0 probe_bridge self-test: 10 checks, 0 failed
+- tools/audit/seat/proof_watch.py rc=0 proof_watch self-test: 52 checks, 0 failed
+- tools/audit/seat/prune_refs.py rc=0 SELF-TEST PASS (137 checks)
+- tools/audit/seat/pulse.py rc=0 pulse self-test: 70 checks, 0 failed
+- tools/audit/seat/queue_pre_flight.py rc=0 queue_pre_flight self-test: 60 checks, 0 failed
+- tools/audit/seat/r10_ledger_mutants.py rc=0 r10_ledger_mutants self-test: 194 checks, 0 failed
+- tools/audit/seat/r10_mandate_guard_mutants.py rc=0 r10_mandate_guard_mutants self-test: 8 checks, 0 failed
+- tools/audit/seat/merge_train.py rc=0 merge_train self-test: 952 checks, 0 failed
+- tools/audit/seat/r10_stamp_round_mutants.py rc=0 r10_stamp_round_mutants self-test: 8 checks, 0 failed
+- tools/audit/seat/record_beat.py rc=0 record_beat self-test: 30 checks, 0 failed
+- tools/audit/seat/r10_roster_ops_mutants.py rc=0 r10_roster_ops_mutants self-test: 346 checks, 0 failed
+- tools/audit/seat/record_row.py rc=0 record_row self-test: all checks passed
+- tools/audit/seat/replay_draws.py rc=0 replay_draws self-test: 0 failed
+- tools/audit/seat/resume_doc.py rc=0 resume_doc self-test: 15 checks, 0 failed
+- tools/audit/seat/review_carry.py rc=0 review_carry self-test: 35 checks, 0 failed
+- tools/audit/seat/ref_privacy.py rc=0 ref_privacy self-test: 145 checks, 0 failed
+- tools/audit/seat/review_packet.py rc=0 review_packet self-test: 147 checks, 0 failed
+- tools/audit/seat/review_strength.py rc=0 review_strength self-test: 146 checks, 0 failed
+- tools/audit/seat/roster_lib.py rc=0 roster_lib self-test: 135 checks, 0 failed
+- tools/audit/seat/roster_queue.py rc=0 roster_queue self-test: 114 checks, 0 failed
+- tools/audit/seat/roster_sync.py rc=0 roster_sync self-test: 98 checks, 0 failed
+- tools/audit/seat/roster_edit.py rc=0 roster_edit self-test: 327 checks, 0 failed
+- tools/audit/seat/run_twins.py rc=0 run_twins self-test: 4 checks, 0 failed
+- tools/audit/seat/scorecard.py rc=0 scorecard self-test: ok (with mutants)
+- tools/audit/seat/open_pr.sh rc=124   ok   host_refusal: a main run whose tree was removed under it keeps no answer for main; mutant ret:sigwhole keeps the 
+- tools/audit/seat/seat_venv.sh rc=0 seat_venv self-test: 32 checks, 0 failed
+- tools/audit/seat/selftest_absorb.py rc=0 selftest_absorb self-test: 112 checks, 0 failed
+- tools/audit/seat/selftest_wiring.py rc=0 selftest_wiring self-test: 26 checks, 0 failed
+- tools/audit/seat/seat_gen.py rc=0 seat_gen self-test: 63 checks, 0 failed
+- tools/audit/seat/shell_hazard.py rc=0 shell_hazard self-test: ok
+- tools/audit/seat/session_yield.py rc=0 session_yield self-test: 43 passed, 0 failed
+- tools/audit/seat/survivor_list.py rc=0 survivor_list self-test: 20 checks, 0 failed
+- tools/audit/seat/sweep_driver.py rc=0 sweep_driver self-test: 20 checks, 0 failed
+- tools/audit/seat/sweep_gantt.py rc=0 sweep_gantt self-test: 25 checks, 0 failed
+- tools/audit/seat/sweep_render.py rc=0 sweep_render self-test: 39 checks, 0 failed
+- tools/audit/seat/state_docs.py rc=1 1 self-test check(s) failed: race: one rival inside generation -> rc 0 after regenerating (got: (2, 'round state: handof
+- tools/audit/seat/tmp_paths.py rc=0 tmp_paths self-test: 50 checks, 0 failed
+- tools/audit/seat/token_ledger.py rc=0 token_ledger self-test: 40 passed, 0 failed
+- tools/audit/seat/toolchain.py rc=0 toolchain self-test: 50 checks, 0 failed
+- tools/audit/seat/topic_grammar.py rc=0 topic_grammar self-test: ok
+- tools/audit/seat/round_metrics.py rc=0 round_metrics self-test: ok (with mutants)
+- tools/audit/seat/pr_args.sh rc=124   ok   host_refusal: a self-test failing the same way on the refused head and on a pristine origin/main tree is the host
+- tools/audit/seat/verdict_audit.py rc=0 verdict_audit self-test: 20 checks, 0 failed
+- tools/audit/text_ledger.py rc=0 text_ledger self-test: 19 checks, 0 failed
+- tools/audit/seat/train.sh rc=0 train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended 
+- tools/audit/seat/tick_loop.sh rc=0 tick_loop self-test: 48 checks, 0 failed
+- tools/audit/worktree_gc.sh rc=0 worktree_gc self-test: 160 checks, 0 failed
+
+## Refusal-deletion mutants that the self-test KILLED
+- auto: tools/audit/seat/gh_read_run.py:37 KILLED rc=1 fn=read [return 2] | gh_read_run self-test: 13 checks, 4 failed
+- auto: tools/audit/seat/heartbeat.sh:47 KILLED rc=1 fn=sh [return 1] | heartbeat self-test: 8 checks, 1 failed
+- auto: tools/audit/seat/hpo_exec.sh:82 KILLED rc=1 fn=sh [exit 2] | hpo_exec self-test: 4 checks, 1 failed
+- auto: tools/audit/seat/hpo_exec.sh:87 KILLED rc=1 fn=sh [exit 2] | hpo_exec self-test: 4 checks, 1 failed
+- auto: tools/audit/seat/ledger.py:1043 KILLED rc=1 fn=main [return 2] | ledger: import refused: 'OWED 2026-10-21T07:00:00Z 11 frobnicate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' is 
+- auto: tools/audit/seat/merge_pr.sh:168 KILLED rc=1 fn=sh [return 1] | merge_pr self-test: 54 checks, 1 failed
+- auto: tools/audit/seat/open_driver.py:139 KILLED rc=1 fn=default_class [return 1] | open_driver self-test: 116 checks, 6 failed
+- auto: tools/audit/seat/open_driver.py:395 KILLED rc=1 fn=retry [return 1] | open_driver self-test: 116 checks, 1 failed
+- auto: tools/audit/seat/owed_watch.py:391 KILLED rc=1 fn=main [return 2] | roster_lib: origin/handoff/audit-r11-roster is absent in this clone (fetch it); reading origin/main, which lag
+- auto: tools/audit/seat/owner_only.py:323 KILLED rc=1 fn=launch [return 2] | owner_only self-test: FAIL launch: both or neither of --token-fd and --skip-mirror, no session command, or a r
+- auto: tools/audit/seat/owner_only.py:344 KILLED rc=1 fn=launch [return 1] | owner_only self-test: FAIL launch: a red probe starts neither the mirror nor the session; mutant first probe
+- auto: tools/audit/seat/plan_audit.py:489 KILLED rc=1 fn=derived_rank [return 1] | plan_audit self-test: 112 checks, 13 failed
+- auto: tools/audit/seat/plan_page.py:1098 KILLED rc=1 fn=_refuse [return 1] | plan_page: phases /tmp/tmpjgbevcjp/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of r
+- auto: tools/audit/seat/proof_watch.py:443 KILLED rc=1 fn=main [return 2] | proof_watch: REFUSE: --mode owner needs --mandate <comment-id>
+- auto: tools/audit/seat/prune_refs.py:1764 KILLED rc=1 fn=main [return 2] | SELF-TEST FAIL (136 checks)
+- worktree_gc: rc=1 KILLED tools/audit/worktree_gc.sh :: '    if [ "$up" != 0 ]; then' -> '    if false; then' | worktree_gc self-test: 160 checks, 7 failed | ["FAIL a branch worktree with an unpushed commit is kept though its PR merge
+- worktree_gc: rc=1 KILLED tools/audit/worktree_gc.sh :: '    HELD_WAY=cwd-inside; return 1' -> '    HELD_WAY=cwd-inside; return 0' | worktree_gc self-test: 160 checks, 9 failed | ["FAIL a process cwd inside an on-remote worktree: kept
+- scorecard.py: 18/19 line-rule mutants killed (SKIP/PARK regex, cancel streak reset, recycle seat filter, verdict sort, M_first family, A_gate success shortcut, window slices, E product prefix, E open, H token, latest attempt, WINDOW_PRS/MERGES/RUNS, H production, Y_rev count, Y_train named filter)
+- roster_sync.py: carry_receivable refusal deleted -> KILLED (FAIL the dry run refuses the done destination); owner_topic exact-only -> 4 failed; owner_topic [:1] -> 1 failed
+- topic_grammar.py: longest-topic filter dropped -> topic_grammar FAILED, roster_sync 1 failed
+- text_ledger.py: claim-without-command, false-without-truth, orphan arms killed (19 checks, 1 failed each)
+- selftest_wiring.py --check: 174 self-testing, 174 wired, 0 unwired; 0 index gaps
+- r10_bash_kill_hook_drive.py: MUTANT M-pkill/M-killall/M-pgrepkill killed=yes; NULL cases ok
+- r10_mandate_guard_mutants.py: RESULT plants=8 killed=8
+- r10_stamp_round_mutants.py: plants: 6, without a FAIL line: none
+- doc cross-check: every --flag named in the 147 instruments/*.md entries exists in the script it names (12 apparent misses each resolve to another tool's flag, e.g. roster_queue.py --mark, mutant_run.py --in-place)
+
+## Survivors judged not findings (usage/argv or fail-closed plumbing, no documented refusal): ledger.py:987, offline_spy.py:288, owed_unactioned.py:578, plan_table.py:327, plant_recall.py:228/233, record_row.py:1992/2018 (token unset fail-closed, unpinned: lead), postmerge.py:204, outside_intake.py:355 (empty reason file REFUSED, unpinned: lead)
+## Not completed under load: hooks_setup.py (300s), open_pr.sh and pr_args.sh (900s, arms ok until cut), r10_ledger_mutants full drive (400s); state_docs.py self-test failed once (race arm) and passed on rerun: flaky, provisional

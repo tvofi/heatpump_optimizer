@@ -1,0 +1,129 @@
+tools/policy/agreement.mjs	examined	mechanism (I4 two-reader agreement, governance.yml:2105); control --self-test: SELF-TEST 233 of 233 probes held, rc=0
+tools/policy/agreement_py.py	examined	mechanism (Python readers for agreement.mjs, governance.yml:1019); --self-test: 7 checks, 0 failed, rc=0
+tools/policy/agy_hook_bridge.py	examined	mechanism (hook bridge, governance.yml:1012); --self-test: 76 passed, 0 failed
+tools/policy/brief_lint.mjs	examined	mechanism (tests.yml briefs job); no-arg acceptance rc=0 (FIXTURE/CARRY/CONTROL/LEGACY/PLAYBOOK/REPIN ok); hand perturbation: lintAfterEdges emptied -> FIXTURE VACUOUS [edge-probe] rc=1; checkShape emptied -> FIXTURE VACUOUS + ISSUELESS VACUOUS rc=1; lintPlaybook emptied -> crash rc=1
+tools/policy/budget_raise_gate.py	examined	mechanism (budget-raise-gate.yml, required); --self-test 305 checks 0 failed; scans only *_budgets.json (finding M5 known-bad ledger growth: PASS budget_raises=0)
+tools/policy/check-wave-script.mjs	examined	mechanism (governance.yml:2073 wave-script); no-arg 302 passed 0 failed incl. deliberate probe; hand perturbation audit-verify.js "Do not file issues"->"Do file issues": 301 passed 1 failed rc=1 (fired). (A first attempt on web-fix-wave.js matched 0 occurrences and did not apply.)
+tools/policy/counts.mjs	examined	library: checkCounts and CAP_RES are PIN in policy_lint_mutants (record lane); requiredContexts PIN; but its corpus reach goes through lintFile (finding 1)
+tools/policy/dependabot_contract.mjs	examined	library for pr-body Dependabot arm; hand: dependencyBumpProblems emptied -> FIXTURE VACUOUS (controls stayed silent) rc=1; dependabotManifests emptied -> FIXTURE VACUOUS rc=1
+tools/policy/field_coverage.mjs	examined	mechanism (governance.yml:266/634, tests.yml:1766); --self-test FIELD COVERAGE SELF-TEST ok
+tools/policy/figure_census.mjs	examined	mechanism (governance.yml:1574); --self-test 13 passed 0 failed
+tools/policy/figure_lint.mjs	examined	mechanism (pr-contract.yml:396, governance.yml:1569); --self-test 22 passed 0 failed
+tools/policy/fixtures/carry-990001.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/carry-990002.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/carry-990003.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/carry-990004.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/count-drift.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/figures/gh-arg.md	examined	figure_lint --self-test fixture (22 passed)
+tools/policy/fixtures/figures/gh-subcommand.md	examined	figure_lint --self-test fixture (22 passed)
+tools/policy/fixtures/figures/good.md	examined	figure_lint --self-test fixture (22 passed)
+tools/policy/fixtures/figures/missing-script.md	examined	figure_lint --self-test fixture (22 passed)
+tools/policy/fixtures/figures/prose-only.md	examined	figure_lint --self-test fixture (22 passed)
+tools/policy/fixtures/figures/unverifiable.md	examined	figure_lint --self-test fixture (22 passed)
+tools/policy/fixtures/not_a_document_dead.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/playbook-null.md	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/playbook-renamed.md	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/policy-loop/dispositions-healthy.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/dispositions-rotten.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/friction-families.json	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/friction-keys.json	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/merged-subjects.txt	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/pr-payloads.json	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-cells-healthy.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-cells-rotten.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-links-healthy.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-links-rotten.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-lists-healthy.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-lists-rotten.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-tables-healthy.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/render-tables-rotten.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/sunset-healthy.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-loop/sunset-rules.md	examined	loop fixture (record/render/stats/sunset acceptance); checkRecord/checkRender/frictionEntries/sunset pins fired when emptied
+tools/policy/fixtures/policy-rot/bound.donotdelete	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/policy-rot/budgets.md	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/policy-rot/citations.md	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/policy-rot/counts.md	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/policy-rot/dup-a.md	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/policy-rot/dup-b.md	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/policy-rot/hooks/bad-matcher.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/bad-type.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/bash-matcher.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/bash-under-edit-matcher.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/broken.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/empty-matcher.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/empty.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/missing.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/no-matcher.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/self-test-fails.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/star-matcher.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/hooks/unreadable.json	examined	fixture input to policy_lint --hooks, driven by prepr.sh --self-test loop; measured: refuse set rc=1, matcher null set rc=0
+tools/policy/fixtures/policy-rot/index.md	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/policy-rot/no-gh.md	examined	fixture for no-gh; deleting its line 3 -> FIXTURE VACUOUS no-gh 0 of 1 (fired); but single line trips both arms (finding 3)
+tools/policy/fixtures/policy-rot/prepr/attribution.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/backtick-bad-event.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/bad-friction.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/bare-na.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/budget-answered.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/bullet-after-entry.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/dead-carry.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/dependabot-body.txt	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/empty-section.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/folded-entry.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/friction-no-file.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/good-claude-ai.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/good-none.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/good.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/licence-missing.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/licence-no-third-party.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/licence-unticked.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/missing-section.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/mutation-answered.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/needs-approval.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/no-figures.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/paths-empty.txt	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/paths-nonpolicy.txt	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/paths-real.txt	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/bare-payments.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/good.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/84e2aaf66.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/8f564875d.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/9b5742049.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/c6c8fee16.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/f2b98c1df.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/score-no-verdict.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/raise/verdict-outside.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/red-answered.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/unnamed-red.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/upstream/detached.case	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/upstream/diverged.case	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/upstream/main-tracking.case	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/upstream/no-upstream.case	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/upstream/remote-ahead.case	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/upstream/remote-at-head.case	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/upstream/unpushed-head.case	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/prepr/wrong-head.md	examined	fixture input to checkPrBody acceptance (pr-body pin 9) / prepr.sh self-test; checkPrBody PIN in mutants
+tools/policy/fixtures/policy-rot/required-contexts.md	examined	rot fixture read by readdir in assertAcceptance; class pins held (FIXTURE ok 97/285); class functions emptied -> refused
+tools/policy/fixtures/red-ancestry/bare/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	examined	fixture for red-history derivation; redsOverCommits/failingCheckNames emptied -> FIXTURE VACUOUS
+tools/policy/fixtures/red-ancestry/bare/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	examined	fixture for red-history derivation; redsOverCommits/failingCheckNames emptied -> FIXTURE VACUOUS
+tools/policy/fixtures/red-ancestry/green/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	examined	fixture for red-history derivation; redsOverCommits/failingCheckNames emptied -> FIXTURE VACUOUS
+tools/policy/fixtures/red-ancestry/green/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	examined	fixture for red-history derivation; redsOverCommits/failingCheckNames emptied -> FIXTURE VACUOUS
+tools/policy/fixtures/red-ancestry/red/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	examined	fixture for red-history derivation; redsOverCommits/failingCheckNames emptied -> FIXTURE VACUOUS
+tools/policy/fixtures/red-ancestry/red/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	examined	fixture for red-history derivation; redsOverCommits/failingCheckNames emptied -> FIXTURE VACUOUS
+tools/policy/fixtures/required-contexts.json	examined	recorded ruleset shape for required-contexts; requiredContextsOverTree PIN
+tools/policy/fixtures/roster-probe/wave-probe-groups.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/shape-defects.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fixtures/wave-1b-931dffe.json	examined	brief_lint acceptance fixture; brief_lint no-arg FIXTURE/CARRY/PLAYBOOK ok; lintAfterEdges/checkShape emptied -> VACUOUS
+tools/policy/fragments_sync.mjs	examined	mechanism (governance.yml:208/487); --self-test 20 passed; no-arg FRAGMENTS ok 13 fragments across 4 scripts
+tools/policy/friction_issues.mjs	examined	mechanism (governance.yml:2309/2325, record job filer); --self-test 105 passed 0 failed
+tools/policy/inherited_reds.json	examined	data for inheritedReds; policy_lint acceptance asserts it reads >=1 entry (policy_lint.mjs:4668); inheritedReds emptied -> FIXTURE VACUOUS rc=1
+tools/policy/legacy_control_files.json	examined	data for brief_lint LEGACY_CONTROL; brief_lint LEGACY-CONTROL ok + LEGACY-LISTED-CLEAN ok pin cap and each member (brief_lint no-arg)
+tools/policy/policy_lint.mjs	examined	mechanism (policy-docs, pr-contract --pr-body, --hooks, record/stats/sunset). 20 --list classes + printed known-bad/table/(driver)/probe. default run TOTAL 0, FIXTURE ok 97/285 rc=0. FINDINGS 1-3 (lintFile, applyKnownBad, no-gh arms). Hand-emptied and fired: checkNoGh, checkCitations, checkSunset, checkNamedDocs, checkOrphanCaps, checkRowFreeze, checkCitationPresence, checkCoverage, checkRuleBinding, recordDiffParity, statsFamilies, failingCheckNames, redOwed, inheritedReds, redHistoryRecordLine, redsOverCommits, mergeRecordClass, frictionResolves, frictionIds; statsHistogram -> throw. Not caught in-acceptance: detectorFires, knownBad (fail-closed in default run), lintFile, applyKnownBad. --hooks controlled by prepr.sh --self-test fixture loop (8 refuse rc=1, 4 null rc=0, measured)
+tools/policy/policy_lint_envmatrix.mjs	not_reached	mechanism (governance.yml:1974); matrix run started in tree3, 3 shapes built (no-remote, pr, push-main) in ~10 min, stopped at the time limit before a verdict; control outcome unobserved
+tools/policy/policy_lint_mutants.mjs	examined	mechanism (governance.yml:482); run: 25 PIN + entry DRIVEN, MUTANTS ok rc=0 (7m23s). Gaps: does not enumerate lintFile, applyKnownBad, checkNoGh/checkCitations/checkSunset (the last three are hand-proven caught by fixture pins); passes with findings 1+2 applied
+tools/policy/record-predicate/row_files_replay.py	examined	mechanism-instrument (governance.yml:1013); --self-test ok lines, rc=0
+tools/policy/record-predicate/sweep.mjs	examined	instrument (governance.yml:675); --self-test 0 failure(s) over 21 assertion(s)
+tools/policy/render_md.mjs	examined	library for checkRender; hand: inspectRender emptied -> FIXTURE VACUOUS render 0 of 4 required, rc=1; checkRender PIN in mutants
+tools/policy/role_pack.py	examined	instrument (governance.yml:1020); --self-test 35 passed 0 failed
+tools/policy/rules_sync.mjs	examined	mechanism (governance.yml:178 --check, :1011 --self-test 17 passed). --check perturbations in private tree, each rc=1: edit .claude/rules copy (DRIFT), edit .cursor mdc (DRIFT), orphan .mdc (ORPHAN), orphan .claude/rules (ORPHAN), deleted copy (missing), edit .agents SKILL.md (DRIFT), reformat .agents/hooks.json (DRIFT), frontmatter-only paths edit (DRIFT); baseline RULES-SYNC ok rc=0
+tools/policy/vendor/markdown-it.LICENSE	examined	no refusal (licence text)
+tools/policy/vendor/markdown-it.min.js	examined	no refusal (vendored parser used by render_md; restored from base by policy-docs pin step)

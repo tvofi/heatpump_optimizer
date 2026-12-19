@@ -1,0 +1,2 @@
+    GH_LOSSY.lastIndex = 0
+    if (GH_LOSSY.test(line)) {

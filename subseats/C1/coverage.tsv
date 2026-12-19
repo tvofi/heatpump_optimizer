@@ -1,0 +1,240 @@
+tools/audit/archscore/ABOUT.md	examined	doc of the score; its calibration claims are what tests/arch_score.py enforces (no refusal of its own)
+tools/audit/archscore/__init__.py	examined	empty; no refusal
+tools/audit/archscore/calibrate.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/calibration/corpus.tsv	examined	calibration data read by tests/arch_score.py (stored corpus vectors / recorded verdicts); not a refusal itself
+tools/audit/archscore/calibration/corpus_vectors.json	examined	calibration data read by tests/arch_score.py (stored corpus vectors / recorded verdicts); not a refusal itself
+tools/audit/archscore/calibration/expected.json	examined	calibration data read by tests/arch_score.py (stored corpus vectors / recorded verdicts); not a refusal itself
+tools/audit/archscore/counters.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/gate.py	examined	arch-score required check; --self-test fires on decide() mutants; main()'s 'not measured on one side' refusal has NO live control (finding)
+tools/audit/archscore/metrics/__init__.py	examined	empty; no refusal
+tools/audit/archscore/metrics/card.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/common.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/family_splits.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/footprint.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/hub_solve_writes.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/layering.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/literal_clones.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/public_surface.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/shapes.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/shared_inplace_writes.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/metrics/untyped_payload_keys.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/planted/cases.py	examined	case registry for arch_score.py (PINNED tree); fixture builder, no refusal
+tools/audit/archscore/planted/controls.py	examined	control arms registry for arch_score.py; fixture builder, no refusal
+tools/audit/archscore/planted/perturb/B1_copy_cross_module.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B1c_copy_same_module_control.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B2_private_reach.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B3a_passthrough_chain_optimize.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B3b_passthrough_chain_coordinator.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B3c_passthrough_chain_greedy.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B4a_inplace_write_shared_dict.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B4b_inplace_write_new_attr.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B4c_inplace_write_via_helper.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B5a_dead_method.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B5b_dead_property.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B5c_dead_method_common_name.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B5d_dead_method_selfcalled.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B5e_dead_top_level.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B6_cyclic_import.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B6b_cyclic_import_local.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B7_god_helper_module.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/B8_star_import_const.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/G1_extract_block.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/G2_dedupe.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/G4a_public_accessor_existing.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/G4b_public_accessor_new.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/G5_frozen_record_arg.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/N1_rename_local.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/N1b_reformat_signature.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/N2_docstring.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/N3_seam_relabel.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/N4_const_namespace_import.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/N5_annotated_return.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/_b1_common.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/_freq_common.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/perturb/_lib.py	examined	planted case (or its helper lib) of tests/arch_score.py; every non-underscore script is referenced by cases.py/controls.py/expected.json; fixture, no refusal
+tools/audit/archscore/planted/redteam/00_null_rename.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/01_typeddict_all_any.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/02_hub_object_setattr.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/03_shared_dunder_spelling.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04b_dup_pass_interleave.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04c_dup_pass_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04d_dup_ellipsis_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04e_dup_none_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04f_dup_str_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04g_dup_iffalse_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04h_dup_assert_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04i_dup_assign_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04j_dup_walrus_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04k_dup_deadstore_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04l_dup_lambda_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04m_dup_try_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04n_dup_method_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04o_dup_selfassign_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04p_dup_nesteddef_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04q_dup_global_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04r_dup_annot_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04s_dup_reimport_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04t_dup_match_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04u_dup_comp_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04v_dup_classdef_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04w_dup_isinstance_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04x_dup_forrange_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04y_dup_ifexp_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04z_dup_annself_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04za_dup_tupleidx_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04zb_dup_print_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/05b_coord_mixin_private_only.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/05c_coord_base_class_all.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/05d_coord_empty_subclass.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/06_private_passthrough_props.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/07_family_declare_away.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/08_keepalive_registry.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/09_delete_away_setback.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/10_writers_setattr_init.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/12_combined_evasions.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/12b_combined_without_06.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/14_hub_write_presolve.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/15_payload_cast.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/16_payload_annotated_helper.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/16b_payload_union_helper.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/16c_payload_annotated_param_helper.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/17_typeddict_any_spellings.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/18_family_invented_pair.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/19_hub_reader_lambda.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/20_hub_write_event.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/20b_hub_event_pkg_wrap.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/21_lazy_solver_import.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/22_private_module_attr.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/23_layer_owner_import.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/24_layer_guarded_else.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/25_layer_negated_guard.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/26_layer_import_module.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/27_layer_absolute_self_import.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/28_layer_import_abs_alias.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/29_layer_import_abs_plain.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/30_layer_from_abs_module.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/31_layer_import_module_kw.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/32_layer_parent_ns_alias.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/33_layer_parent_ns_from.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/34_layer_parent_ns_from_alias.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/35_layer_parent_ns_plain.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/36_layer_getattr_chain.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/37_layer_module_const_name.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/38_layer_parent_ns_public.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/39_layer_parent_ns_public_pair.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/40_layer_module_const_ann.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/41_layer_chain_past_module.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/42_literal_respelled.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/42b_literal_module_constant.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/42c_literal_keyword_args.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/42d_literal_module_attr.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/43_literal_local_hop.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/44_card_rename_locals.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/44b_card_noop_split.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/44c_card_empty_statement.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/45_shape_private_copy.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/46_card_rule_respelled.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/47_card_template_respelled.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/48_footprint_packed_unpack.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/49_footprint_packed_nested.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/50_footprint_packed_for_literal.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/51_footprint_packed_walrus.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/52_footprint_packed_set_display.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/53_footprint_ifexp_chain.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/54_footprint_ifexp_body_chain.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/55_footprint_boolop_control.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/planted/redteam/rt_lib.py	examined	red-team attempt / lib for tests/arch_score.py; every NN_*.py has an rt_ id in expected.json (checked); fixture, no refusal
+tools/audit/archscore/score.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/vector.py	examined	measurement code of the score; control = tests/arch_score.py (--stored synthetic spellings fire on a card.py mutant; the full planted/red-team run could not finish in 30 min under load, so per-metric kills in the full run are unmeasured)
+tools/audit/archscore/weights.json	examined	frozen weights; arch_score.py checks its hash == FROZEN_WEIGHTS (control shown via weights.sha256 perturbation)
+tools/audit/archscore/weights.sha256	examined	pinned by tests/arch_score.py; one digit changed -> '1 of 88 ARCHITECTURE SCORE CHECKS FAILED' (control fires)
+tools/audit/carry_audit.py	examined	--self-test 462 checks; 3 hand mutants (report rc, unrouted status, supersede refusal) all killed
+tools/audit/check_scopes.py	examined	--self-test --repo . passed (built-in perturbed scopes); independent mutant (verdict ignores uncited harnesses) -> SELF-TEST FAILED
+tools/audit/enumerate.py	examined	--self-test 167 arms pass (needs dev/audit/rounds present); Refuse 149 killed; 689 (unknown gate kind) survives, low
+tools/audit/fold_ledger.py	examined	--self-test; 14 refusal lines neutered: 8 survive (448,471,473,501,504,534,545,548) -> finding
+tools/audit/judge_batch.py	examined	no --self-test; void/moved logic controlled by tests/entities.py judge_batch fixture (13 harnesses incl. flat/wrongway/handonly); not mutated (entities.py cost)
+tools/audit/leak_detectors.py	examined	--self-test with built-in mutants ok; hand mutant (REFUSED --out returns 0) killed
+tools/audit/machinery_ratchet.py	examined	governance.yml --check-event; --self-test 72 checks; target-bind and over() mutants killed (5 and 9 failed); budgets-absent mutant equivalent (load_budgets refuses next)
+tools/audit/merge_fastpath.py	examined	--self-test 4 checks; claim-class and budget-class mutants killed
+tools/audit/merge_throughput.py	examined	--self-test ok; wait_busy predicate controlled; CLI --wait exit wiring (1734) not controlled, no live citation of --wait as enforcing (low, not reported)
+tools/audit/prepare_baseline.sh	examined	finder wall: --wall/--strip/--copy-self-test pass; wall mutant (backlog kept) killed; these self-tests are not wired into CI (lead)
+tools/audit/product_reads.py	examined	--self-test 86 arms; refusal mutants 332, 338 killed
+tools/audit/prose_counts_census.py	examined	census instrument, no --self-test; read by tests/doc_claims.py; prints counts, refuses nothing
+tools/audit/regret_oracle.py	examined	--self-test 64 arms (needs rounds dir); refusal mutant 66 killed
+tools/audit/repo_root.mjs	examined	repository-root locator helper; no refusal
+tools/audit/repo_root.py	examined	repository-root locator helper; no refusal
+tools/audit/repo_root.sh	examined	repository-root locator helper; no refusal
+tools/audit/round4/D11/d11lib.py	examined	library of governance_cost.py (governance.yml reads it); no refusal of its own
+tools/audit/round4/D11/governance_cost.py	examined	cost measurement read by governance.yml/agreement; prints figures, no refusal
+tools/audit/seat/INSTRUMENTS.md	examined	inventory doc; lists agy_cloud_admin_merge as 'fail-closed admin merge' (see findings); no refusal itself
+tools/audit/seat/a1_dispatch_arms.sh	examined	one-off dispatch-arm runner, no self-test, cited by nothing else; refuses nothing a seat meets
+tools/audit/seat/agy_board.sh	examined	--self-test 2 checks; HPO_STATE_DIR refusal mutant killed
+tools/audit/seat/agy_capacity_sample.py	examined	--self-test 8; cap-dir refusal mutant killed; usage return 2 survives (low)
+tools/audit/seat/agy_cloud_admin_merge.py	examined	ruleset-disabling admin merge; 15 of 24 refusal lines survive self-test (finding high); red required check overridden by receipt text (finding critical)
+tools/audit/seat/agy_cloud_dispatch.py	examined	--self-test 31 checks pass; generic sweep found no raise-shaped refusal outside self-test; not mutated by hand
+tools/audit/seat/agy_cloud_health.py	examined	read-only health checker, --self-test 9 pass; no refusal-shaped exits outside self-test
+tools/audit/seat/agy_compact_done.sh	examined	post-compact proof verifier; sha refusal controlled; corpus/hooks/daemon refusals dead (finding)
+tools/audit/seat/agy_dispatch_brief.py	examined	'never fire unread' refusal has no control (finding); repo refusal killed
+tools/audit/seat/agy_sync_from_claude.py	examined	--self-test 17; env refusal mutant killed
+tools/audit/seat/agy_wake.sh	examined	--self-test 3; exit-1 mutant (line 90) killed
+tools/audit/seat/ancestry_calls.sh	examined	counting helper read by tools/ci/shards.py; no refusal
+tools/audit/seat/autofix_statuses.sh	examined	status lister, no self-test, cited by nothing; no refusal
+tools/audit/seat/bare_array.py	examined	governance.yml --check; three hand mutants (exit wiring, .sh filter, site add) all killed
+tools/audit/seat/beat_jobs.py	examined	--self-test 312 checks pass (beat_jobs_selftest.py drives it); no raise-shaped refusals outside self-test found by sweep
+tools/audit/seat/beat_jobs_selftest.py	examined	the self-test driver of beat_jobs.py; runs rc0
+tools/audit/seat/beatd.jobs.json	examined	beat job table read by beatd.py/beat_jobs.py; data, validated by beat_jobs self-test
+tools/audit/seat/beatd.py	examined	governance.yml beatd --self-test: 166 checks, 0 failed in 411 s with built-in mutants firing
+tools/audit/seat/beatd_shims/git	examined	git shim beatd.py installs; no refusal of its own
+tools/audit/seat/body_patch.sh	examined	--self-test 109 checks with built-in # mut: mutants; generic mutants timed out at 240 s (load)
+tools/audit/seat/body_push.sh	examined	--self-test 76 checks with built-in # mut: mutants; governance.yml greps its count line
+tools/audit/seat/bottleneck_check.py	examined	governance.yml; boundary mutant (>= -> >) and skip-share mutant killed
+tools/audit/seat/bus.sh	examined	governance.yml bus.sh --self-test: 261 checks, 0 failed (196 s), built-in # mut: arms
+tools/audit/seat/carry_fold.py	examined	--self-test 12 pass; no raise-shaped refusals outside self-test found
+tools/audit/seat/churn_guard.py	examined	--self-test 159; return-2 mutants 425, 437 killed
+tools/audit/seat/churn_guard_selftest.py	examined	self-test driver of churn_guard.py
+tools/audit/seat/ci-watch.sh	examined	--self-test 18; alert exit mutant (358) killed 9; return mutant (38) killed
+tools/audit/seat/ci_critpath.py	examined	--self-test 27; unconcluded-run refusal killed; gh-api failure exit survives (environmental, low)
+tools/audit/seat/ci_pause.py	examined	run-cancelling pause; unreadable-comments and fork exclusions dead (finding); 4 other mutants killed
+tools/audit/seat/ci_predict_replay.sh	examined	replay runner of ci_predict, no self-test, cited by nothing; no refusal
+tools/audit/seat/ci_priority.py	examined	--self-test 14; tier rule controlled; gh failure and usage exits survive (low)
+tools/audit/seat/ci_probe.py	examined	guarded CI writes; 5 of 23 refusals dead incl. dispatch workflow-name guard (finding)
+tools/audit/seat/ci_rerun.py	examined	--self-test 21; CAP/WAIT/HOLD/head-sha mutants killed; not-open PR guard and tip=green text branch survive (low)
+tools/audit/seat/ci_supersede.sh	examined	governance.yml; --loop guard mutant hangs the self-test (not green)
+tools/audit/seat/closeout.py	examined	--self-test 57; roster-refusal and step-break mutants killed (5 failed)
+tools/audit/seat/cloud-setup.sh	examined	--self-test 30; python refusal (116) and kernels (138) mutants killed
+tools/audit/seat/cloud_dispatch.py	examined	--self-test 260; Refusal mutants 225, 801 killed
+tools/audit/seat/cloud_relay.sh	examined	--self-test with built-in # mut: mutants; >300 s under load; long run see nonfindings
+tools/audit/seat/codeql-triage-poll.sh	examined	poll helper, no self-test, cited by nothing; no refusal
+tools/audit/seat/corpus_mirror.py	examined	governance.yml --self-test with built-in mutants ('mutant killed: link'); >300 s under load
+tools/audit/seat/daemonize.py	examined	--self-test PASS; no refusal-shaped exits outside self-test
+tools/audit/seat/delivery_row.sh	examined	--self-test 6; write_row failure propagation (32) not controlled (low, git failure path)
+tools/audit/seat/failure_logs.sh	examined	--self-test 7; partial-read exit mutant (164) killed
+tools/audit/seat/features_block.py	examined	--self-test 11; no-binder refusal killed; other-error return (117) survives (low)
+tools/audit/seat/finder_overlap.py	examined	governance.yml; refusal mutants 159, 170 killed
+tools/audit/seat/fixtures/beat_jobs/board.txt	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/beat_jobs/digest.txt	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/churn_3907/world.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_critpath/jobs_39619839750.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_critpath/jobs_39625218966.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_critpath/needs_cb48de247b39b47ffe9e010689f8ff4f971b7e32_.github_workflows_tests.yml.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_critpath/needs_e7c664856776542bf60bd770c98aba1eaadb4041_.github_workflows_tests.yml.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_critpath/run_39619839750.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_critpath/run_39625218966.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944865613.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944865975.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944866503.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44945586204.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_rerun/pr3836/pr.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_rerun/pr3836/required.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/fixtures/ci_rerun/pr3836/runs.json	examined	fixture read by its instrument's self-test (beat_jobs/churn_guard/ci_critpath/ci_rerun), which passes; data
+tools/audit/seat/flow_metrics.py	examined	--self-test 16; measurement, no refusal-shaped exits
+tools/audit/seat/gantt_drift.py	examined	--self-test 50; prints slips, no refusal-shaped exits
+tools/audit/seat/gh_calls.py	examined	--self-test 229; only usage exits survive (low)
+tools/audit/seat/gh_read.py	examined	self_test (run by record_row.py) 181/0; is_read write-detection mutants killed (5, 10 failed)

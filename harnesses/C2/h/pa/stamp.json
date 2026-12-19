@@ -1,0 +1,1 @@
+{"ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "instrument": "2222222222222222222222222222222222222222", "structure": {"m": 1}, "tripwires": {}, "behaviour": {}, "mutation": {"rate": 0.5}, "coupling": {"cochange_per_100": 1}}

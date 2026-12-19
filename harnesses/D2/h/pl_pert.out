@@ -1,0 +1,8 @@
+fatal: Not a valid object name audit-round2-evidence
+  skip     required-contexts     ruleset 23698884 field `bypass_actors` is absent from the live read (this token cannot see it); it is UNCHECKED this run, not confirmed
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 0 error(s) across 58 policy file(s)
+
+FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/

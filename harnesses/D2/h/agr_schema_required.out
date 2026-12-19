@@ -1,0 +1,20 @@
+  pair rule-frontmatter-paths: 2 readers, 17 items, 0 divergent
+  pair finding-class-id: 3 readers, 95 items, 0 divergent
+  pair finder-report-form: 2 readers, 282 items, 5 divergent
+  pair merge-subject-pr: 4 readers, 2520 items, 0 divergent
+  merge-subject guard: 1790 first-parent commit(s) past 07a09406a, 101 merge call(s) in 13 file(s)
+  pair dead-member-liveness: 2 readers, 208 items, 0 divergent
+  pair governance-workflow-jobs: 2 readers, 58 items, 0 divergent
+  pair budget-raise: 2 readers, 88 items, 0 divergent
+  pair entity-names: 2 readers, 184 items, 0 divergent
+  pair attribution: 2 readers, 379 items, 0 divergent
+  pair raise-justification: 2 readers, 54 items, 0 divergent
+  pair stored-figure-block: 2 readers, 43 items, 0 divergent
+  discovery: 874 governance code files, 3028 distinct grammars, 37 shared by two or more files
+  DIVERGENT     finder-report-form "/properties/findings/items/required/11": finding.schema.json, $refs inlined="stop_rule_class"  audit-find.js FINDING_REPORT="seam_rule"
+  DIVERGENT     finder-report-form "/properties/findings/items/required/12": finding.schema.json, $refs inlined="class_guess"  audit-find.js FINDING_REPORT="stop_rule_class"
+  DIVERGENT     finder-report-form "/properties/findings/items/required/13": finding.schema.json, $refs inlined="files"  audit-find.js FINDING_REPORT="class_guess"
+  DIVERGENT     finder-report-form "/properties/findings/items/required/14": finding.schema.json, $refs inlined="proposed_fix_scope"  audit-find.js FINDING_REPORT="files"
+  DIVERGENT     finder-report-form "/properties/findings/items/required/15": finding.schema.json, $refs inlined=null  audit-find.js FINDING_REPORT="proposed_fix_scope"
+RESULT divergent=5 unregistered=0 dead=0 refused=0 seconds=32.2
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered

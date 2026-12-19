@@ -1,0 +1,49 @@
+# Non-findings (controls that fired) -- C1, D11 M4/M5, baseline 20d2f3a9
+Mutations applied in a private copy (out/C1/tree) by out/C1/mut.py FILE OLD NEW -- CMD, reverted after each run.
+- tools/audit/archscore/gate.py: `--self-test` base "gate self-test: all cases pass" rc0; mutant reason-length check -> True: rc1 "FAIL a line naming the metric with no reason fails"; mutant `if missing:`->`if False:` rc1 (4 FAIL lines). UnsupportedEntry catch: covered by tests/arch_score.py plant 5 (stubbed raise, rc1 check).
+- tools/audit/carry_audit.py: `--self-test` base "462 checks, 0 failed"; report() `return 0`: "2 failed"; status never unrouted: "129 failed"; supersede-of-valid-destination refusal deleted: "1 failed".
+- tools/audit/archscore/weights.sha256: `tests/arch_score.py --stored` base 'ALL 88 ARCHITECTURE SCORE CHECKS PASSED'; one hex digit changed -> '1 of 88 ARCHITECTURE SCORE CHECKS FAILED' rc1.
+- tools/audit/archscore/planted/redteam/: every [0-9]*.py has an `rt_<stem>` key in calibration/expected.json (loop over the directory, 0 missing); perturb/: every non-underscore script is named in cases.py/controls.py/expected.json (3 unreferenced are _b1_common/_freq_common/_lib helpers).
+- tools/audit/fold_ledger.py: neutering refusals at 451, 457, 466, 468, 489, 564 turns `--self-test` red (rc1) -- live for those (the dead ones are a finding).
+- tools/audit/leak_detectors.py: `--self-test` 'ok (with mutants)'; hand mutant REFUSED-branch `return 2`->`return 0` -> 'FAIL cli scan: an --out outside the private root ... is refused' rc1.
+- tools/audit/machinery_ratchet.py: `--self-test` 72 checks; target-bind `if binds and past` -> False: '72 checks, 5 failed'; `bad = over(m, doc)` -> []: '9 failed'. Budgets-absent Refusal -> return "{}": 0 failed, but load_budgets("{}") then refuses on missing keys (equivalent mutant).
+- tools/audit/merge_fastpath.py: `--self-test` '4 checks, 0 failed'; budget-class (`not in measured`->True) and claim-class (`if False`) mutants each '4 checks, 1 failed'.
+- tools/audit/merge_throughput.py: `--self-test` ok; wait_busy cases (in_progress/queued/completed/cancelled/empty) control the predicate; CLI `--wait` exit at 1734 survives `return 0` (no current policy cites --wait as enforcing; not reported).
+- tools/audit/prepare_baseline.sh: --wall-self-test 'RESULT finder_wall=ok', --strip-self-test 'RESULT strip_earlier_rounds=ok', --copy-self-test 'RESULT copy_current=ok'; removing backlog.md from finder_wall -> 'FAIL wall kept the archived backlog' rc1. Lead: no workflow or test runs these three self-tests (grep of .github, tests/*.py, tools/ci empty).
+- tools/audit/product_reads.py: refusal mutants at 332 (malformed row) and 338 (empty ledger) each killed by `--self-test` ('a malformed row exits 2', 'an empty ledger exits 2').
+- tools/audit/regret_oracle.py: `--self-test` 'SELF-TEST passed (64 arms)'; Refuse at 66 neutered -> rc1.
+- tools/audit/enumerate.py: `--self-test` 'SELF-TEST passed (167 arms)' (fails with 'live d15-installs' when dev/audit/rounds is absent from the tree: it reads round10 evidence).
+- tools/audit/check_scopes.py: `--self-test --repo .` 'population arms: 28/28 held' 'SELF-TEST passed (every perturbed scope refused)' rc0 (built-in perturbation arms; ~10 min under load).
+- tools/audit/seat/agy_board.sh: HPO_STATE_DIR refusal (63 `exit 2`->`true`) -> '2 checks, 1 failed'.
+- tools/audit/seat/agy_wake.sh: line 90 `exit 1`->`exit 0` -> '3 checks, 1 failed'.
+- tools/audit/seat/agy_capacity_sample.py / agy_dispatch_brief.py / agy_sync_from_claude.py: env-var REFUSE lines (55 / 30 / 37) neutered -> self-test red.
+- tools/audit/seat/agy_cloud_admin_merge.py: lines 48, 82, 118, 156, 212, 275 neutered -> '16 checks, 1 failed' (rest is a finding).
+- tools/audit/seat/agy_cloud_dispatch.py: lines 139, 194, 206, 303, 486 neutered -> '31 checks, 1-5 failed'.
+- tools/audit/seat/agy_compact_done.sh: sha-mismatch `fail=1` (113) -> '3 checks, 2 failed'.
+- tools/audit/seat/bare_array.py: `sys.exit(1 if hits else 0)`->`sys.exit(0)`, `.sh` filter -> `.shx`, and dropping `out.add(n)` each -> 'bare_array self-test: FAILED' rc1.
+- tools/audit/seat/bottleneck_check.py: yield bound `>=`->`>` and skip-share `if False` each -> 'FAILED: bottleneck_check self-test' rc1.
+- tools/audit/seat/carry_audit (above); tools/audit/seat/churn_guard.py: return-2 refusals 425, 437 neutered -> '159 checks, 2/3 failed'.
+- tools/audit/seat/ci-watch.sh: alert `exit 1`->`exit 0` (358) -> '18 checks, 9 failed'; 38 `return 1`->0 -> '4 failed'.
+- tools/audit/seat/ci_critpath.py: unconcluded-run refusal (102) -> '27 checks, 1 failed'.
+- tools/audit/seat/ci_pause.py: may_pause->False '1 failed'; held without protected_prs '2 failed'; live!=head->False '1 failed'; fork-only exclusion '2 failed'.
+- tools/audit/seat/ci_probe.py: 16 of 23 Refuse lines neutered -> '55 checks, 1-7 failed' (99,134,136,151,161,185,196,203,249,264,266,277,280,287 ...).
+- tools/audit/seat/ci_rerun.py: CAP->False '1 failed'; WAIT->False '3 failed'; HOLD branch->False '4 failed'; HOLD UNREAD->None '2 failed'; head_sha filter->False '1 failed'. Survivors (low, not reported): closed-PR guard (state != open) and the tip=green HOLD text branch (falls through to another HOLD, no re-run either way).
+- tools/audit/seat/ci_supersede.sh: --loop guards neutered -> self-test hangs past 240-300 s (not green).
+- tools/audit/seat/closeout.py: roster refusal `if apply: return 2`->False and step `break`->False each -> '57 checks, 5 failed' (e.g. 'FAIL step 1 blocks on a failing brief_lint and nothing is written after it').
+- tools/audit/seat/cloud-setup.sh: 116 `return 1`->0 '30 checks, 5 failed'; 138 '1 failed'.
+- tools/audit/seat/cloud_dispatch.py: Refusal 225 and 801 neutered -> rc1.
+- tools/audit/seat/failure_logs.sh: partial-read `exit 1`->0 (164) -> 'passed=6 failed=1'.
+- tools/audit/seat/features_block.py: no-binder `return 1` (123) -> '11 checks, 1 failed'.
+- tools/audit/seat/finder_overlap.py: 159, 170 `return 2` neutered -> 'FAIL seat: no --round is refused', 'FAIL estimate: no --scopes is refused'.
+- Survivors judged low and not reported (usage/`gh api` failure exits, no policy citation): agy_capacity_sample.py:341, ci_critpath.py:81, ci_priority.py:273,304, ci_rerun.py:316, gh_calls.py:931,946, features_block.py:117, delivery_row.sh:32, agy_cloud_admin_merge.py:132 (fetch failure; folded into its finding's list only as context).
+- Baseline self-test readings (private copy, load1 18-28 on 4 cores): carry_audit 462/0, gate all pass, fold_ledger ok, leak ok, machinery 72/0, merge_fastpath 4/0, merge_throughput ok, product_reads 86 arms, regret 64 arms, enumerate 167 arms, agy_board 2/0, agy_capacity 8/0, agy_cloud_admin_merge 16/0, agy_cloud_dispatch 31/0, agy_cloud_health 9/0, agy_compact_done 3/0, agy_dispatch_brief 8/0, agy_sync 17/0, agy_wake 3/0, bare_array ok, beat_jobs 312/0, body_patch 109/0, body_push 76/0, bottleneck ok, carry_fold 12/0, churn_guard 159/0, ci-watch 18/0, ci_critpath 27/0, ci_pause 29/0, ci_priority 14/0, ci_probe 55/0, ci_rerun 21/0, ci_supersede 6/0, closeout 57/0, cloud-setup 30/0, cloud_dispatch 260/0, daemonize PASS, delivery_row 6/0, failure_logs 7/0, features_block 11/0, finder_overlap ok, flow_metrics 16/0, gantt_drift 50/0, gh_calls 229/0. Timed out at 300 s under load: beatd.py, bus.sh, cloud_relay.sh, corpus_mirror.py (re-run with 1200 s, below).
+- Method note: an imported module's mutation must not reuse a stale __pycache__ (two same-size mutants within one mtime second read the first mutant's bytecode); every mutant run here sets a fresh PYTHONPYCACHEPREFIX.
+- tools/audit/check_scopes.py: independent mutant verdict() `return ok and cov_ok and not bad` -> `return ok and cov_ok` (uncited harness no longer fails the run) -> 'SELF-TEST FAILED' rc1.
+- tools/audit/seat/gh_read.py (control: gh_read.self_test, run by record_row.py --self-test): base '181 checks, 0 failed'; is_read `return method.upper() == "GET"`->True '5 failed'; field-flag write detection ->False '10 failed'.
+- tools/audit/enumerate.py: Refuse at 149 neutered -> 'SELF-TEST FAILED'; Refuse at 689 (unknown gate kind in the installs config) survives (config validation, low, not reported).
+- tools/audit/archscore/metrics/card.py: `functions()` returning [] -> `tests/arch_score.py --stored` '3 of 88 ARCHITECTURE SCORE CHECKS FAILED' (card_rule/card_template synthetic spellings fire).
+- tools/audit/archscore (full calibration): `tests/arch_score.py` full run (planted + red-team measured live against the PINNED tree via git alternates) did not finish in 30 min at load1 16-28 and was stopped; a hub_solve_writes `_consumed -> False` mutant is NOT caught by `--stored` ('ALL 88 ... PASSED'), so whether the full run kills it is unmeasured here (not a finding; re-take in the quiet window).
+- tools/audit/seat/beatd.py: `--self-test` with 1200 s: 'beatd self-test: 166 checks, 0 failed' rc0 in 411 s, built-in mutants (e.g. 'mutant m8_held_always_free turns (8) red') fire.
+- tools/audit/seat/bus.sh: `--self-test` with 1200 s: 'bus self-test: 261 checks, 0 failed' rc0 in 196 s.
+- tools/audit/seat/body_push.sh: hand mutant on the unmarked handoff-head refusal (295 `exit 1`->`true`) leaves `--self-test` at '76 checks, 0 failed', but a fixture run from an unpushed checkout (scratchpad out/C1/h/body_stale.sh) still refuses: 'REFUSE head-stale: ## Head does not name the handoff's code sha' RESULT rc=1 body_ref=0 before and after -- the later head-stale refusal, which the self-test drives, covers it (defence in depth, not a finding).
+- tools/audit/seat/cloud_relay.sh: `--self-test` with 1200 s was still printing ok arms ('(d) a ci-predict refusal ... is rerun') at the time of writing; corpus_mirror.py and record_row.py long runs queued behind it (not read).

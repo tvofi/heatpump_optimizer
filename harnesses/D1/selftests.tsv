@@ -1,0 +1,53 @@
+dev/audit/harnesses/budget_share.py	--self-test	0	1s	self-test: ok over 5 planted rows
+dev/audit/harnesses/case_select_p3_mutants.py	--self-test	124	>180s	killed by the sweep (mutation run past its time budget; not a verdict)
+dev/audit/harnesses/ci3885_light.py	--self-test	2	1s	ci3885_light.py: error: the following arguments are required: cmd
+dev/audit/harnesses/ci3885_sampling.py	--self-test	2	0s	ci3885_sampling.py: error: the following arguments are required: cmd
+dev/audit/harnesses/ci_script_seconds.py	--selftest	0	0s	SELFTEST is_fast got=[True, True, False, False] want=[True, True, False, False] ok
+dev/audit/harnesses/dependabot_stale_hash.py	--self-test	0	0s	self-test OK
+dev/audit/harnesses/livehead_cancels.py	--selftest	0	1s	selftest: ok {'1/1': ('@owner', True), '2/1': ('@github-actions[bot]', False), '4/1': ('timeout', True)} slices=3
+dev/audit/harnesses/mutant_guard.py	--self-test	0	1s	MUTANT GUARD SELF-TEST PASSED
+dev/audit/harnesses/owner_only_channel.py	--self-test	124	90s	ok   P10: owner-only null: a D15 seat of the committed scopes is admitted beside an owner-only dimension
+dev/audit/harnesses/owner_only_mutants.py	--self-test	124	90s	KILLED   ref_privacy: 'r")(?:-s[0-9]+)?-[0-9]{2}(?![0-9])"' -> FAIL ...in any case, without a seat, and URL-encoded; and no refusal quotes the text it matched: [['owner-only
+dev/audit/harnesses/prepr_slot_nested.py	--self-test	0	14s	RESULT verdict=ok
+dev/audit/harnesses/r10_carry_parser_mutants.py	--self-test	0	4s	RESULT sites=217 unmapped=0 mutants=292 survived=0
+dev/audit/harnesses/r10_ci_gate_core.py	--self-test	2	0s	['    python3 dev/audit/harnesses/r10_ci_gate_core.py replay [--model] [--no-b3-fill]', '    python3 dev/audit/harnesses/r10_ci_gate_core.py sim [--model]       # about 8 min', '    python3 dev/audit/
+dev/audit/harnesses/r10_ci_layout_p1/critpath.py	--self-test	0	0s	self-test: edge+tail gain 330 s (want 330) ok; null control 0 s (want 0) ok
+dev/audit/harnesses/r10_ci_slim/edit_runs.py	--self-test	0	1s	edit_runs self-test: ok {'runs': 2, 'deferred': 1, 'before': 45.0, 'after': 7.0, 'prelude_before': 39.0, 'prelude_after': 2.0, 'pr_contract_before': 2.0, 'all_ci_minutes': 87.0, 'prelude_floor': 1.0} 
+dev/audit/harnesses/r10_cloud_setup_mutants.py	--self-test	2	0s	r10_cloud_setup_mutants.py: error: unrecognized arguments: --self-test
+dev/audit/harnesses/r10_codescan_wait_race.py	--selftest	0	1s	selftest: 17 checks, 0 failed
+dev/audit/harnesses/r10_cop_gate_band.py	--self-test	0	2s	ok: synthetic-flat steps=4 distinct_c=1 fit=none
+dev/audit/harnesses/r10_errexit_capture.py	--selftest	0	0s	selftest: 16 checks, 0 failed
+dev/audit/harnesses/r10_flow_dispatch_mutants.py	--self-test	0	0s	RESULT mutants=0 survived=0
+dev/audit/harnesses/r10_gh_read_retry_mutants.py	--self-test	1	2s	EQUIVALENT entries no rule generates: [('    if ! gh_transient "$(cat "$_ef")" || [ "$_try" -ge "$READ_TRIES" ]; then', '    if ! gh_transient "$(cat "$_ef")" || [ "$_try" -eq "$READ_TRIES" ]; then')]
+dev/audit/harnesses/r10_hotfix_delta_review_mutants.py	--self-test	0	0s	MUTANTS: 0 run, 0 not as required
+dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py	--self-test	0	0s	0 mutant(s), 0 not as required
+dev/audit/harnesses/r10_machinery_ratchet_mutants.py	--self-test	124	90s	control  unmutated: rc=0
+dev/audit/harnesses/r10_merge_subject_mutants.py	--self-test	124	90s	mutant_guard: signal 15, restored tools/policy/agreement.mjs
+dev/audit/harnesses/r10_open_driver_mutants.py	--self-test	2	77s	ABORT M-launch: pattern occurs 0 times
+dev/audit/harnesses/r10_outside_intake_p2_mutants.py	--self-test	0	0s	RESULT survived=0
+dev/audit/harnesses/r10_plan_durations_mutants.py	--self-test	0	1s	RESULT survived=0
+dev/audit/harnesses/r10_plan_issues_chart_mutants.py	--self-test	0	0s	RESULT survived=0
+dev/audit/harnesses/r10_plan_page_mutants.py	--self-test	0	0s	RESULT survived=0
+dev/audit/harnesses/r10_policy_lint_family_mutants.py	--self-test	124	90s	mutant_guard: signal 15, restored .github/workflows/pr-contract.yml, tools/audit/seat/body_patch.sh, tools/policy/budget_raise_gate.py, tools/policy/policy_lint.mjs, tools/pr/prepr.sh
+dev/audit/harnesses/r10_rca_roster_drain_replay.py	--self-test	1	0s	Read-only: it reads git objects and writes only under a temp directory.
+dev/audit/harnesses/r10_red_list_lag.py	--selftest	0	0s	selftest: 5 checks, 0 failed
+dev/audit/harnesses/r10_replay_loopnorm.py	--self-test	0	1s	RESULT self_test checks=7 failed=0
+dev/audit/harnesses/r10_review_gather_share.py	--self-test	0	0s	  ok   null control: a fixer's transcript is not a reviewer's
+dev/audit/harnesses/r10_review_strength_mutants.py	--self-test	2	0s	r10_review_strength_mutants.py: error: unrecognized arguments: --self-test
+dev/audit/harnesses/r10_row_head_carry.py	--self-test	0	0s	r10_row_head_carry self-test: 8 checks, 0 failed
+dev/audit/harnesses/r10_seat_selftests_mutants.py	--self-test	0	2s	RESULT survivors=0
+dev/audit/harnesses/r10_sweep_token_actor.py	--self-test	0	1s	RESULT self-test checks=5 failed=0
+dev/audit/harnesses/r10_tick_selftest_checkout.sh	--self-test	2	0s	no commit --self-test
+dev/audit/harnesses/r10_train_overlap_grade_p2_mutants.py	--self-test	0	0s	MUTANTS: 0 run, 0 not as required
+dev/audit/harnesses/r10_train_overlap_grade_p4_mutants.py	--self-test	0	1s	MUTANTS: 0 run, 0 not as required
+dev/audit/harnesses/r10_train_raise_hold_replay.py	--self-test	0	1s	replay self-test: 0 failed
+dev/audit/harnesses/r10_train_rejoin_no_recarry_mutants.py	--self-test	0	0s	MUTANTS: 0 run, 0 not as required
+dev/audit/harnesses/r10_train_upgrade_mutants.py	--self-test	0	1s	MUTANTS: 0 run, 0 not as required
+dev/audit/harnesses/r11_chmod_census.py	--self-test	0	0s	CHMOD-CENSUS SELF-TEST: PASSED ['sink', 'owner_only', 'computed', 'path', 'owner_only', 'unknown', 'sink']
+dev/audit/harnesses/r11_comments_ratchet_mutants.py	--self-test	124	90s	KILLED   new-file branch | a long unit moved to a new file is accepted
+dev/audit/harnesses/r11_fast_shards_mutants.py	--self-test	1	1s	FileNotFoundError: [Errno 2] No such file or directory: '--self-test/tools/ci/gate.py'
+dev/audit/harnesses/r11_fast_shards_readers.py	--self-test	1	0s	FileNotFoundError: [Errno 2] No such file or directory: PosixPath('/tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/D1/tree/--self-test')
+dev/audit/harnesses/r11_main_cancel_mutants.py	--self-test	0	7s	RESULT survived=0
+dev/audit/harnesses/r11_toolchain_mutants.py	--self-test	124	91s	RESULT mutant=M0 file=tools/ci/gate.py failed=0 verdict=null-ok
+dev/audit/harnesses/refresh_covering_reruns.py	--self-test	0	0s	self-test: ok
+dev/audit/harnesses/superseded_runs.py	--selftest	0	0s	SELFTEST new layout: newer-SHA run of the same kind supersedes got=1 want=1 ok
