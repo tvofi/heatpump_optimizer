@@ -105541,6 +105541,65 @@ R.check(
 )
 
 
+# D2-k3-14 (#4670): a floor-censored ceiling draw never becomes the learned top.
+# Seam (a): a store-only record (no window, so no ``config``) reads the live
+# configured minimum as its floor. Seams (b), (c): a draw the house's load
+# bounded below the top -- under an understated configured minimum, or
+# modulating just above the floor -- is told by the store itself: every store
+# sample is a lower bound on the top, so CEILING_OVERDRAWS samples above the
+# median by AGREE_TOLERANCE contradict it and no top is learned.
+def _k3_store(draws):
+    d = _cf_dr.DrawRange()
+    for i, kw in enumerate(draws):
+        d.observe_ceiling(kw, 1.7e9 + 900.0 * i)
+    return d
+
+
+_K3_NOW = 1.7e9 + 900.0 * 20
+_K3_P = dataclasses.replace(ThermalParameters(), min_electrical_power=1.5, max_electrical_power=6.0)
+_k3_reconf = _cf_dr.DrawRange()
+_cf_dr.fold(_k3_reconf, 3.0, (3.0, 0.0), _CF_P, frozen=False, distorted=False, defrost=False)  # keyed (1.0, 6.0)
+_k3_floor = {
+    "store_only": _cf_dr.at_running_floor(_cf_dr.DrawRange(), 1.5, 1.5),
+    "store_only_top": _cf_dr.at_running_floor(_cf_dr.DrawRange(), 5.0, 1.5),
+    "reconfigured": _cf_dr.at_running_floor(_k3_reconf, 1.5, 1.5),
+    "keyed": _cf_dr.at_running_floor(_k3_reconf, 1.5, 1.0),
+    "unset_min": _cf_dr.at_running_floor(_cf_dr.DrawRange(), 0.0, 0.0),
+}
+R.check(
+    "D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live "
+    "configured minimum as the running floor; a 5.0 kW draw, a draw above the keyed window's "
+    "floor and an unset minimum are not at it (null controls)",
+    _k3_floor == {"store_only": True, "store_only_top": False, "reconfigured": True,
+                  "keyed": False, "unset_min": False},
+    f"{_k3_floor}",
+)
+_k3_rows = {
+    name: (d.learned_max_kw(_K3_NOW), (b := _cf_dr.solve_band(d, _K3_P, probe_install({}), _K3_NOW)).max_kw, b.reason)
+    for name, d in {
+        "censored_floor": _k3_store([1.5] * 8 + [5.0] * 4),
+        "censored_partial": _k3_store([1.8] * 8 + [5.0] * 4),
+        "uncensored": _k3_store([5.0] * 12),
+        "one_spike": _k3_store([3.0] * 11 + [5.0]),
+        "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
+    }.items()
+}
+R.check(
+    "D2-k3-14 seams (b), (c): a store whose samples above its median contradict it (8 at the floor "
+    "or 1.2 x floor, 4 at the 5.0 kW top) learns no top and books the configured 6.0 kW, reason "
+    "contradicted; 12 at 5.0, one spike over eleven at 3.0, and a low minority keep the median "
+    "(null controls)",
+    _k3_rows == {
+        "censored_floor": (None, 6.0, "contradicted"),
+        "censored_partial": (None, 6.0, "contradicted"),
+        "uncensored": (5.0, 5.0, "measured_below_configured"),
+        "one_spike": (3.0, 3.0, "measured_below_configured"),
+        "minority_low": (5.0, 5.0, "measured_below_configured"),
+    },
+    f"{_k3_rows}",
+)
+
+
 # _interval_space_power on a commanded-only install: an unplanned charge leaves
 # the interval no space figure; no rise, or a planned hot-water share, leaves
 # the commanded space draw (the null controls).
