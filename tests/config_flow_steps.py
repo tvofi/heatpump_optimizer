@@ -9797,17 +9797,20 @@ def stored_options_of_the_wrong_type() -> None:
         R.check(f"R11-LATE-P1-OPTIONS: {label} reads a wrong-typed stored option as its default",
                 ok, "; ".join(got))
 
-    # The options flow's effective-value reader, through its two cross-field checks.
-    # Each pair is a check and a key it reads: _power_errors never reads the derate.
-    for check_fn, key in (
-        (config_flow._power_errors, const.CONF_HEAT_PUMP_MIN_POWER),
-        (config_flow._power_errors, const.CONF_HEAT_PUMP_MAX_POWER),
-        (config_flow._partload_errors, const.CONF_HEAT_PUMP_MIN_POWER),
-        (config_flow._partload_errors, const.CONF_HEAT_PUMP_MAX_POWER),
-        (config_flow._partload_errors, const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE),
+    # The options flow's effective-value reader, through its three cross-field checks.
+    # Each row is a check and a key it reads: _power_errors never reads the derate.
+    for name, key in (
+        ("_power_errors", const.CONF_HEAT_PUMP_MIN_POWER),
+        ("_power_errors", const.CONF_HEAT_PUMP_MAX_POWER),
+        ("_partload_errors", const.CONF_HEAT_PUMP_MIN_POWER),
+        ("_partload_errors", const.CONF_HEAT_PUMP_MAX_POWER),
+        ("_partload_errors", const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE),
+        ("_freq_range_errors", const.CONF_COMPRESSOR_FREQ_MIN_HZ),
+        ("_freq_range_errors", const.CONF_COMPRESSOR_FREQ_MAX_HZ),
     ):
+        check_fn = getattr(config_flow, name)
         same(lambda v: check_fn({}, {key: v}), check_fn({}, {}),
-             f"config_flow.{check_fn.__name__} on stored {key}")
+             f"config_flow.{name} on stored {key}")
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored floor above the ceiling is still refused",
             config_flow._power_errors({}, {const.CONF_HEAT_PUMP_MIN_POWER: 99.0,
                                            const.CONF_HEAT_PUMP_MAX_POWER: 1.0})

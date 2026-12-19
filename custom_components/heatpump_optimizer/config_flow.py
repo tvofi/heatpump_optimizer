@@ -880,17 +880,13 @@ class _StoredValuesAlwaysFit:
         return parent.async_show_form(**forwarded)
 
 
-def _power_errors(
-    candidate: dict[str, Any], current: dict[str, Any]
-) -> dict[str, str]:
-    """A modulation floor above the ceiling inverts the solver's power bounds."""
-    if comfort_band.effective(
-        candidate, current, CONF_HEAT_PUMP_MIN_POWER, DEFAULT_HEAT_PUMP_MIN_POWER
-    ) > comfort_band.effective(
-        candidate, current, CONF_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MAX_POWER
-    ):
-        return {CONF_HEAT_PUMP_MIN_POWER: "min_power_above_max"}
-    return {}
+# Ordered (key, default) ranges. An inverted power floor inverts the solver's
+# bounds (min == max: fixed speed); an empty Hz range leaves
+# ``FrequencyMap.observe`` nothing to learn (#4417).
+_POWER_RANGE = ((CONF_HEAT_PUMP_MIN_POWER, DEFAULT_HEAT_PUMP_MIN_POWER), (CONF_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MAX_POWER))
+_FREQ_RANGE = ((CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ), (CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ))
+_power_errors = partial(comfort_band.range_errors, fields=_POWER_RANGE, code="min_power_above_max")
+_freq_range_errors = partial(comfort_band.range_errors, fields=_FREQ_RANGE, code="freq_min_not_below_max", strict=True)
 
 
 def _partload_errors(
@@ -900,10 +896,7 @@ def _partload_errors(
     fall with power at the top of the band (``partload_derate_limit``), and
     the model would refuse it to 0 unseen; the form says so on the field."""
     derate = comfort_band.effective(candidate, current, CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.0)
-    limit = partload_derate_limit(
-        comfort_band.effective(candidate, current, CONF_HEAT_PUMP_MIN_POWER, DEFAULT_HEAT_PUMP_MIN_POWER),
-        comfort_band.effective(candidate, current, CONF_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MAX_POWER),
-    )
+    limit = partload_derate_limit(*(comfort_band.effective(candidate, current, *field) for field in _POWER_RANGE))
     if derate >= limit:  # the limit is positive, so 0 always passes
         return {CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: "partload_derate_above_limit"}
     return {}
@@ -3688,18 +3681,10 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async def _metering_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """Only a number entity can be written; a sensor alone observes. A Hz
-        range that would be stored empty or inverted leaves the frequency map
-        nothing to learn (``FrequencyMap.observe`` drops every reading)."""
-        errors: dict[str, str] = {}
+        """Only a number entity can be written, a sensor alone observes; the Hz range is ordered."""
+        errors = _freq_range_errors(submit, current)
         if submit.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL and not submit.get(CONF_COMPRESSOR_FREQ_ENTITY):
             errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
-        if comfort_band.effective(
-            submit, current, CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ
-        ) >= comfort_band.effective(
-            submit, current, CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ
-        ):
-            errors[CONF_COMPRESSOR_FREQ_MIN_HZ] = "freq_min_not_below_max"
         return errors
 
     async_step_entities_pump = _registry_step("entities_pump")
