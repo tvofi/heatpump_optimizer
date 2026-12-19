@@ -916,6 +916,14 @@ def main() -> int:
         and arb._served(dhw_blocked, tuya_snap, arb._without_block(dhw_blocked, "dhw", NOW), NOW) == "space"
         and arb._mode_for(tuya_snap, arb._served(dhw_blocked, tuya_snap, "idle", NOW)) == "heat",
     )
+    frost = _Coord(tuya_snap)
+    for channel in ("space", "dhw"):
+        boost_mod.held_for(frost).set(channel, True, NOW, block=True)
+    arb.state_for(frost).frost_holding = True
+    check(
+        "a frost hold serves space past a full block (it protects the unit)",
+        lambda: arb._served(frost, tuya_snap, "idle", NOW) == "space",
+    )
     check(
         "null control: no block and a full block both leave an idle pass idle",
         lambda: arb._served(_Coord(tuya_snap), tuya_snap, "idle", NOW) == "idle"
