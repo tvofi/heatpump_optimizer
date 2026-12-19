@@ -46,10 +46,8 @@ through its own row above; a share under ``duty_legs.SPLIT_MIN_MINUTES`` goes
 to the other duty (tvofi, 2026-09-27); a learned stop reorders or merges the
 legs by ``duty_legs.leg_rule``, the rule the planner prices, and so do the
 minimum mode legs, which ``duty_switch.served_leg`` also holds at execution.
-A block drops its duty out of :func:`_planned_duty` and again out of
-whatever :func:`_share` and the hot-water lease return, so a lease expiry
-cannot hand it back; a pass left with no duty under a one-duty block serves
-the other duty's row, whose gate holds the blocked one off (:func:`_gated`). The
+A block drops its duty out of :func:`_planned_duty`, :func:`_share` and the
+lease, so a lease expiry cannot hand it back, and :func:`_gated` serves the other duty's row. The
 arbitration never writes the power switch; :func:`switch_supply` below is
 that switch's one writer, shared by the cycle's plan write, the step tick
 (:func:`supply_tick`) and the early cut-off (``early_cutoff.py``), so the
@@ -1426,21 +1424,10 @@ def _without_block(coord: Any, duty: str | None, now: datetime) -> str | None:
     dhw_off = held.block_in_force(boost.CHANNEL_DHW, now)
     if not space_off and not dhw_off:
         return duty
-    if duty == "idle":
-        return "idle"
     # None is the baseline row: both duties. Idle is already neither.
-    if duty is None:
-        space, dhw = not space_off, not dhw_off
-    else:
-        space = duty in ("space", "both") and not space_off
-        dhw = duty in ("dhw", "both") and not dhw_off
-    if space and dhw:
-        return "both"
-    if space:
-        return "space"
-    if dhw:
-        return "dhw"
-    return "idle"
+    space = duty in (None, "space", "both") and not space_off
+    dhw = duty in (None, "dhw", "both") and not dhw_off
+    return "both" if space and dhw else "space" if space else "dhw" if dhw else "idle"
 
 
 def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, outdoor_k: float = 0.0) -> bool:
@@ -1934,19 +1921,13 @@ def _step_duty(coord: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
     """The duty this pass serves: a both step's share, its block dropped again; a frost
     hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
-    if state_for(coord).frost_holding:
-        return "space"
-    return _gated(coord, _without_block(coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now), now)
+    return "space" if state_for(coord).frost_holding else _gated(coord, _without_block(
+        coord, duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now), now), now)
 
 
 def _gated(coord: Any, served: str | None, now: datetime) -> str | None:
-    """An idle pass under a one-duty block serves the other duty's row (#4458).
-
-    The idle row writes no mode because the mode left served a duty the plan
-    has just satisfied. A block has satisfied nothing: the mode left may serve
-    the blocked duty with the supply still on (``boost._zero_blocked``), so the
-    pass serves the unblocked duty's row, whose mode or set-point gate holds
-    the blocked one off. The step's duty stays idle for the ledger and lease."""
+    """An idle pass under a one-duty block serves the other duty's gate row: a block satisfied nothing, so the
+    mode left may serve the blocked duty, supply on (#4458). The step's duty stays idle for ledger and lease."""
     held = boost.held_for(coord)
     space_off = held.block_in_force(boost.CHANNEL_SPACE, now)
     if served != "idle" or space_off == held.block_in_force(boost.CHANNEL_DHW, now):
