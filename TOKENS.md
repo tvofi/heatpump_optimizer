@@ -1,1 +1,1 @@
-TOKENS input_tokens=397 output_tokens=124820 cache_creation_input_tokens=425065 cache_read_input_tokens=23839420 turns=210
+TOKENS unavailable this seat has no tool that reads its own token usage totals
