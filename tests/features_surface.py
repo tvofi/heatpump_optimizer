@@ -6724,6 +6724,18 @@ R.check(
     },
     str(_pv_room_hosts),
 )
+# Two slots on the zones axis (D12): the source is hosted at the lower zone only when every slot
+# heats it; one upper slot beside a lower one puts it at the upper zone.
+_pv_slot_b = {_pv_c.CONF_ROOM_SOURCE_B_KIND: "stove", _pv_c.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "sensor.s"}
+_pv_two_slot_hosts = {
+    label: _pv_room_host({**_pv_two_tank, **_PV_TOGGLES["masonry heater, lower zone"], **_pv_slot_b, **b_zone})
+    for label, b_zone in (("b upper", {}), ("b lower", {_pv_c.CONF_ROOM_SOURCE_B_ZONE: "lower"}))
+}
+R.check(
+    "#4244 part 2: two room-source slots, one lower and one upper, host the room heat source at the upper zone; both lower, the lower",
+    _pv_two_slot_hosts == {"b upper": "upper_zone", "b lower": "lower_zone"},
+    str(_pv_two_slot_hosts),
+)
 _pv_templates = {
     layout: _pv_topo.describe_setup({**_pv_two_tank, _pv_c.CONF_TOPOLOGY_LAYOUT: layout})["plant"]["templates"]
     for layout in ("two_tank_4way", "single_tank_valve")

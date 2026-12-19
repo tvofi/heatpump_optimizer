@@ -3512,6 +3512,39 @@ R.check("coefficient folds only with one releasing slot whose zone the residual 
         and _lc_rs.fold_coefficient({"a": replace(_lc_rel, mean_excess_k=4.0)}, _LC_BASE, _lc_p1, 0.05, 6.0, 0.25)
         is None, f"{_lc_one}")
 
+# The folds' clamps (D3b): a regression slope outside COEFF_RANGE_KW_PER_K (a noisy residual can give a
+# negative one) moves the coefficient to the range's bound, never past it. Window: 100 samples, excess
+# mean 10 K, variance 25 K^2 (over the spread gate), slope -2 or +60 kW/K, start 0.08.
+def _lc_clamp_fold(slope):
+    st = _lc_rs.SlotState(release_kw=2.0, mean_kw=2.0, last_at=_LC_T0, excess_k=10.0, mean_excess_k=10.0,
+                          coeff_kw_per_k=0.08, coeff_samples=100,
+                          coeff_moments=(100.0, 10.0, 5.0, 125.0, 50.0 + slope * 25.0))
+    slots = {"a": st}
+    folded = _lc_rs.fold_coefficient(slots, _LC_BASE, _lc_p1, -0.2 if slope < 0 else 0.2, 3.0, 0.25)
+    return folded, slots["a"].coeff_kw_per_k
+
+
+_lc_clamped = {slope: _lc_clamp_fold(slope) for slope in (-2.0, 60.0)}
+R.check("a negative-slope window folds the coefficient to 0.005 kW/K, a steep one to 2.0, never past either bound",
+        _lc_clamped == {-2.0: ("a", 0.005), 60.0: ("a", 2.0)}, f"{_lc_clamped}")
+# The decay-time target is clamped to TAU_RANGE_H before the step: a surface cooling 0.25 % in 15 min
+# (target ~100 h) steps from 10 h toward 48 h (11.9) and holds 48 h; one cooling 20 K -> 5 K
+# (target 0.18 h) steps from 10 h toward 0.25 h (9.5125) and holds 0.25 h.
+_lc_tau_spec = _lc_rs.specs({**_LC_BASE, **_LC_FLAG})[0]
+
+
+def _lc_tau_step(tau0, x0, x1):
+    prev = _lc_rs.SlotState(last_at=_LC_T0, excess_k=x0, tau_h=tau0)
+    nxt = replace(prev, excess_k=x1, last_at=_LC_T0 + timedelta(minutes=15))
+    return round(_lc_rs._fold_tau(_lc_tau_spec, prev, nxt, 0.25).tau_h, 9)
+
+
+_lc_tau_clamped = {(t0, x1): _lc_tau_step(t0, 20.0, x1) for t0 in (10.0, 48.0, 0.25) for x1 in (19.95, 5.0)}
+R.check("decay-time target clamped to 48 h on slow cooling and to 0.25 h on fast cooling; tau never leaves the range",
+        _lc_tau_clamped == {(10.0, 19.95): 11.9, (10.0, 5.0): 9.5125, (48.0, 19.95): 48.0, (48.0, 5.0): 45.6125,
+                            (0.25, 19.95): 2.6375, (0.25, 5.0): 0.25},
+        f"{_lc_tau_clamped}")
+
 
 # D12 matrix (part 1's rows re-run with the learned coefficient on and off): kind x input x wood
 # furnace configured or absent x emitter. A cooling surface and a falling instant power drive 40
