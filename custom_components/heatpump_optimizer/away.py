@@ -421,7 +421,11 @@ def solve_bands(
 
     The configured ones, set back while away (never during recovery), then
     the floor widened by each of ``widen_by`` in turn -- economy, an open
-    window -- and never below ``ECONOMY_ABSOLUTE_FLOOR``. Returned as the
+    window -- never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raised: a
+    floor the setback already put under it stays (#4430). A widened solve
+    carries the floor before the widening as ``unwidened_min_temp``, which
+    ``OptimizationConfig.get_temp_bounds`` reads so the night offset never
+    takes a widened floor under the absolute one. Returned as the
     configuration's fields and the thermal parameters'; nothing is written
     into the objects they were read from, so nothing is unwound after the
     solve and a write landing while it runs survives (#1517).
@@ -431,8 +435,9 @@ def solve_bands(
     if _setback_target(state) is not None and state is not None:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {n: min(v, floor) for n, v in dhw.items()}
-    for by in widen_by:
-        config["min_temp"] = max(ECONOMY_ABSOLUTE_FLOOR, config["min_temp"] - by)
+    if widen_by:
+        floor = config["unwidened_min_temp"] = config["min_temp"]
+        config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
     return config, dhw
 
 

@@ -59,7 +59,7 @@ from . import heat_price, mixing_valve, pv, slot_drivers
 from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
-    DEFAULT_TANK_ROOM_TEMP, HYBRID_SOURCE,
+    DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
     WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
@@ -2922,6 +2922,10 @@ class OptimizationConfig:
     holiday_day_start_hour: int | None = None
     holiday_day_end_hour: int | None = None
     holiday_dates: frozenset[date] = field(default_factory=frozenset)
+    #: The floor before a widening (economy, an open window) lowered
+    #: ``min_temp``, °C; None when no widening is in force. Set only on a
+    #: solve's copy by ``away.solve_bands`` (#4430).
+    unwidened_min_temp: float | None = None
 
     # Optimization parameters
     horizon_hours: float = 24.0
@@ -3083,7 +3087,12 @@ class OptimizationConfig:
         """Get temperature bounds for a given hour; on a holiday date a saved holiday target below
         the floor is the floor, a setback delivered (R11-OWNER-COMFORT-HOLIDAY-BAND)."""
         _day, _night, start, end = self._comfort_pair(when)
-        floor = self.min_temp if start <= hour < end else self.min_temp - 0.5
+        day = start <= hour < end
+        floor = self.min_temp if day else self.min_temp - 0.5
+        if not day and self.unwidened_min_temp is not None:
+            # The night offset takes a widened floor no lower than the absolute
+            # floor, or the unwidened night floor where that sits lower (#4430).
+            floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - 0.5))
         return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
 
     def holiday_setback(self, hour: float, when: datetime | None) -> float | None:
