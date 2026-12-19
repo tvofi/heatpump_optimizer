@@ -2247,6 +2247,9 @@ async def release(coord: Any) -> None:
     release_listeners(coord)
     held = state_for(coord)
     release_supply(held)
+    # The wiring is the coordinator's bound methods, and ``STATES`` is weak-keyed
+    # by it: kept, the record pins its own key for good (#4462).
+    held.wiring = None
     fault_hold.release(coord.hass, coord.entry)
     if held.loaded:
         await _persist(coord)
