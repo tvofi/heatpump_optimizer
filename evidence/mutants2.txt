@@ -1,0 +1,12 @@
+== KEEP_GUARD_OFF
+== FAILING-FIRST: production at merge base, head test
+  FAIL the returned indoor reading is published before the solve runs  [at solve=[False] pushes=0]
+  FAIL every reading source (6) returning or dropping publishes ahead; unconfigured publishes nothing  [rows=[('buffer_tank_temp_entity', False, False, True), ('dhw_temp_entity', False, False, True), ('floor_return_temp_entity', False, False, True), ('indoor_temp_entity', False, False, True), ('lower_floor_temp_entity', False, False, True), ('outdoor_temp_entity', False, False, True)]]
+  FAIL a steady cycle's dropped input publishes ahead, with no marker to keep  [pushes=0 at solve=[(True, [])]]
+  FAIL economy publishes ahead; a fixed mode, which solves nothing, publishes once at its end  [economy pushes=0 comfort solves=0 pushes=0]
+4 of 159 manual plan checks FAILED
+restored:
+KEEP_GUARD_OFF rc=1
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: Error updating data; technical detail: 'first_solve_pending_since'

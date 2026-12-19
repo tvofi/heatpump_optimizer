@@ -1,0 +1,34 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== GUARD_OFF_5991
+  FAIL the returned indoor reading is published before the solve runs  [at solve=[False] pushes=0]
+  FAIL every reading source (6) returning or dropping publishes ahead; unconfigured publishes nothing  [rows=[('buffer_tank_temp_entity', False, False, True), ('dhw_temp_entity', False, False, True), ('floor_return_temp_entity', False, False, True), ('indoor_temp_entity', False, False, True), ('lower_floor_temp_entity', False, False, True), ('outdoor_temp_entity', False, False, True)]]
+  FAIL a steady cycle's dropped input publishes ahead, with no marker to keep  [pushes=0 at solve=[(True, [])]]
+  FAIL economy publishes ahead; a fixed mode, which solves nothing, publishes once at its end  [economy pushes=0 comfort solves=0 pushes=0]
+4 of 159 manual plan checks FAILED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== ALWAYS_PUBLISH
+  FAIL null control: reads that change nothing publish nothing before the solve  [pushes=1 same=False]
+  FAIL every reading source (6) returning or dropping publishes ahead; unconfigured publishes nothing  [rows=[('buffer_tank_temp_entity', True, True, False), ('dhw_temp_entity', True, True, False), ('floor_return_temp_entity', True, True, False), ('indoor_temp_entity', True, True, False), ('lower_floor_temp_entity', True, True, False), ('outdoor_temp_entity', True, True, False)]]
+2 of 159 manual plan checks FAILED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== EQ_INSTEAD
+  FAIL the returned indoor reading is published before the solve runs  [at solve=[False] pushes=0]
+  FAIL null control: reads that change nothing publish nothing before the solve  [pushes=1 same=False]
+  FAIL every reading source (6) returning or dropping publishes ahead; unconfigured publishes nothing  [rows=[('buffer_tank_temp_entity', False, False, False), ('dhw_temp_entity', False, False, False), ('floor_return_temp_entity', False, False, False), ('indoor_temp_entity', False, False, False), ('lower_floor_temp_entity', False, False, False), ('outdoor_temp_entity', False, False, False)]]
+  FAIL a steady cycle's dropped input publishes ahead, with no marker to keep  [pushes=0 at solve=[(True, [])]]
+  FAIL economy publishes ahead; a fixed mode, which solves nothing, publishes once at its end  [economy pushes=0 comfort solves=0 pushes=0]
+5 of 159 manual plan checks FAILED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== MARKER_REVERT_851
+  FAIL the early publish keeps the setup refresh's first-solve marker  [at solve=[{'first_solve_pending_since': None, 'first_solve_pending_bound_s': None}]]
+1 of 159 manual plan checks FAILED
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+== KEEP_ALWAYS_RETURN_PAYLOAD
+  FAIL the early publish keeps the setup refresh's first-solve marker  [at solve=[{'first_solve_pending_since': None, 'first_solve_pending_bound_s': None}]]
+1 of 159 manual plan checks FAILED
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+== EARLY_PUBLISH_AFTER_SOLVE
+  FAIL the returned indoor reading is published before the solve runs  [at solve=[False] pushes=1]
+  FAIL every reading source (6) returning or dropping publishes ahead; unconfigured publishes nothing  [rows=[('buffer_tank_temp_entity', False, False, True), ('dhw_temp_entity', False, False, True), ('floor_return_temp_entity', False, False, True), ('indoor_temp_entity', False, False, True), ('lower_floor_temp_entity', False, False, True), ('outdoor_temp_entity', False, False, True)]]
+  FAIL a steady cycle's dropped input publishes ahead, with no marker to keep  [pushes=1 at solve=[(True, [])]]
+3 of 159 manual plan checks FAILED
