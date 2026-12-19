@@ -1,0 +1,4 @@
+  PASS  receipts: an unreadable remote raises, not an empty listing
+SELF-TEST PASS (137 checks)
+  PASS  null: the same worktree at the HEAD read is removed
+closeout self-test: 57 checks, 0 failed

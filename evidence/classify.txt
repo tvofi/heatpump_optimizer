@@ -1,1 +1,14 @@
-RED e2a25025a041b3cf662b4db176c35ca76f48ab38 pending: none red: gate
+13:36:26 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:37:41 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:38:48 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:39:51 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:40:55 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:41:58 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:43:02 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:44:26 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:45:29 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:46:32 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:47:35 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:48:38 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:49:42 WAIT 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: gate red: none
+13:50:46 GREEN 1980f384d2774f21b81b87b938a87a6f9cc024c3 pending: none red: none
