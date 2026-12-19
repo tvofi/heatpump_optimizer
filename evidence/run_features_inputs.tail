@@ -1,0 +1,3 @@
+  ok   pv.merge_forecast clamping, coordinator fast path, and pv_forecast boundary cases kill boundary mutants
+
+ALL 149 FEATURE CHECKS (inputs) PASSED

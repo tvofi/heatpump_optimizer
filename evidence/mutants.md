@@ -1,0 +1,21 @@
+| id | features_model | features_inputs | verdict | first failing |
+|--|--|--|--|--|
+| M1 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL learner: the median of supply - tank, the ceiling band and a supply below its return  | clean=True
+| M2 | rc=0 ALL 297 FEATURE CHECKS (MODEL SEAM) PASSED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | SURVIVED |  | clean=True
+| M3 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL learner: the median of supply - tank, the ceiling band and a supply below its return  | clean=True
+| M4 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL r3-n3: approach samples under the tank and a cooling interval are dropped; the median | clean=True
+| M5 | rc=0 ALL 297 FEATURE CHECKS (MODEL SEAM) PASSED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | SURVIVED |  | clean=True
+| M6 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi stor | clean=True
+| M7 | rc=1 3 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL priors: no probe and no ceiling 0/0; a probe 5/10; a ceiling alone 0/10; a combi stor; FAIL HW-N1: no supply probe and no ceiling -- offsets 0, no taper, the trajectory bit for ; FAIL setpoint sweep: each setpoint's daily cost is priced at tank + the charging offset  [ | clean=True
+| M8 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL store: no charge keys until sampled; a window round-trips; an out-of-domain sample em | clean=True
+| M9 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL CouplingShare: None below 5 samples, the clipped median from 5, and it round-trips  [ | clean=True
+| M10 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first re | clean=True
+| M11 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL fold_coupling samples a space interval with the detector idle, and nothing while it h | clean=True
+| M12 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=1 1 of 149 FEATURE CHECKS (inputs) FAILED | KILLED | FAIL store: no charge keys until sampled; a window round-trips; an out-of-domain sample em; FAIL the span's sensor COP is the electric-weighted mean, read only at its turn; a reading | clean=True
+| M13 | rc=0 ALL 297 FEATURE CHECKS (MODEL SEAM) PASSED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | SURVIVED |  | clean=True
+| M14 | rc=0 ALL 297 FEATURE CHECKS (MODEL SEAM) PASSED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | SURVIVED |  | clean=True
+| M15 | rc=1 2 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL (b) the outlet: store plus offset, capped at the ceiling; under 0.5 K the store itsel; FAIL (f) unobserved, or no fresh supply: the hot-water reference is the outlet the plan pr | clean=True
+| M16 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL D12 two_tank_4way, separate tanks or the inlet at the buffer's bottom: bit for bit th | clean=True
+| M17 | rc=0 ALL 297 FEATURE CHECKS (MODEL SEAM) PASSED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | SURVIVED |  | clean=True
+| M18 | rc=1 1 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL (c) below the knee the capped tank rises as the uncapped one; above it the rise slows | clean=True
+| M19 | rc=1 7 of 297 FEATURE CHECKS (MODEL SEAM) FAILED | rc=0 ALL 149 FEATURE CHECKS (inputs) PASSED | KILLED | FAIL a flagged sample charges the throttled tank with its metered heat; an unflagged one k; FAIL the fit's throttled rollout charges a flagged sample's metered heat: its path differs; FAIL the wood advisor prices pump heat at the chart's space COP: behind the manual valve w | clean=True
