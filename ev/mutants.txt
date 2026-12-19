@@ -1,0 +1,9 @@
+R1-closeout-named KILLED rc=(0,1)   FAIL  step 2 keeps a ref an open PR's body cites, and its base (named keep);
+R2-closeout-lossless KILLED rc=(0,1)   FAIL  lossless: the orphan handoff-body ref (no PR, tip not in main) is kept;  FAIL  step 2 keeps a closed PR's ref whose content is not on main (lossless);
+R3-closeout-onmain KILLED rc=(0,1)   FAIL  step 2 keeps a closed PR's ref whose content is not on main (lossless);
+R4-topic-named-refusal KILLED rc=(1,0)   FAIL  cli: --topic refuses a topic whose ref an open PR's body cites;  FAIL  a topic with a ref an open PR or live group names is refused, nothing touched;
+R5-main-topic-named KILLED rc=(1,0)   FAIL  cli: --topic refuses a topic whose ref an open PR's body cites;SELF-TEST FAIL (136 checks);
+R6-main-named KILLED rc=(1,0)   FAIL  cli: a ref an open PR's body cites is kept by main()'s named keep;  FAIL  cli: one summary line per family, deletions counted;
+R7-named-base KILLED rc=(1,0)   FAIL  null: with --roster-file, --lossless runs and keeps the unproven ref;SELF-TEST FAIL (136 checks);
+M11 KILLED rc=(1,0)   FAIL  cli: --lossless without --roster-file refuses (rc 2);SELF-TEST FAIL (136 checks);
+M9 KILLED rc=(1,0)   FAIL  named_refs: a live group's composed branch and a ref its brief cites, apart;SELF-TEST FAIL (136 checks);
