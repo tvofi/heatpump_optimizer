@@ -1,11 +1,11 @@
 # Reviewer-built harness (not the finder's): execs tests/entities.py's coverage
-# re-validation block (def _coverage_revalidation .. the late-descendant comment)
+# re-validation block (def _coverage_revalidation .. the recorded-budget comment, so the walls.tsv and four-lane checks run)
 # against the tree in cwd, with a minimal R shim. Prints PASS/FAIL per check.
 import os as _os, subprocess as _subprocess, tempfile as _tempfile, sys
 from pathlib import Path
 src = Path("tests/entities.py").read_text()
 a = src.index("def _coverage_revalidation(")
-b = src.index("# A measured script whose descendant", a)
+b = src.index("# The recorded budget is the every-script", a)
 class _R:
     fails = 0
     def check(self, name, ok, detail=""):
