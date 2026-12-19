@@ -105590,6 +105590,7 @@ _k3_rows = {
         "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
         "tolerance_edge": _k3_store([2.0] * 10 + [(1.0 + _cf_dr.AGREE_TOLERANCE) * 2.0] * 2),
         "lapsed": _k3_store([5.0] * 12, 1.7e9 - (_cf_dr.CEILING_LAPSE_DAYS + 1.0) * 86400.0),
+        "awaiting": _k3_store([1.5] * 6 + [5.0] * 5),
     }.items()
 }
 R.check(
@@ -105598,7 +105599,7 @@ R.check(
     "the configured 6.0 kW, reason "
     "contradicted; 12 at 5.0, one spike over eleven at 3.0, a low minority, and two samples "
     "exactly AGREE_TOLERANCE above the median (the band is closed) keep the median, and a lapsed "
-    "store reads lapsed (null controls)",
+    "store reads lapsed, and an eleven-sample one, contradicted or not, awaiting_probe (null controls)",
     _k3_rows == {
         "censored_floor": (None, 6.0, "contradicted"),
         "censored_partial": (None, 6.0, "contradicted"),
@@ -105608,6 +105609,7 @@ R.check(
         "minority_low": (5.0, 5.0, "measured_below_configured"),
         "tolerance_edge": (2.0, 2.0, "measured_below_configured"),
         "lapsed": (None, 6.0, "lapsed"),
+        "awaiting": (None, 6.0, "awaiting_probe"),
     },
     f"{_k3_rows}",
 )
