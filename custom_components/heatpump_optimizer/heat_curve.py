@@ -18,8 +18,9 @@ refused at save and again here.
 **Write policy (W1-W6), for a volatile target:** no call while the reading is
 within half a step of the target (W1); every write is recorded and a reading
 inside :data:`HELD_GRACE_S` proves nothing, after it the first miss is written
-once more (W2); a second miss for the same target latches a warning and stops
-rewriting it until the target changes or the reading holds (W3); more than
+once more (W2); a second miss for the same target latches a warning and sends it again
+only every :data:`NOT_HELD_RETRY_S`, until the target changes or the reading
+holds (W3); more than
 ``2 x 1440 / optimization_interval`` writes in 24 h is a loop bug, refused and
 latched (W4); the MQTT arms' integer is sent (W5), saturated and latched once
 where the entity's range is narrower (W6).
@@ -85,6 +86,12 @@ _DELTA_PER_K = {
 #: grace only decides a publish that follows another within it (a mode change
 #: right after a cycle).
 HELD_GRACE_S = 90.0
+#: W3's release: a target the entity did not hold after a rewrite is sent again
+#: this long after the last send, so a controller that accepts writes again is
+#: written with no person acting. 6 h is at most 4 rewrites a day of a refused
+#: value: a third of kind persistent's default 12-write budget, with the
+#: dwell and the budget still applied, and far below W4's guard.
+NOT_HELD_RETRY_S = 6 * 3600.0
 _DAY_S = 86400.0
 
 
@@ -369,6 +376,8 @@ def _decide(held: HeatCurveState, target: float, reading: float | None, half_ste
         return None  # a new target
     if now - held.written_at < HELD_GRACE_S:
         return "in grace"  # W2: a differing reading proves nothing yet
+    if held.misses >= 2:  # W3 latched: sent again once the retry is due
+        return None if now - held.written_at >= NOT_HELD_RETRY_S else "gave up"
     held.misses += 1
     return "gave up" if held.misses >= 2 else None  # W3 on the second miss
 
@@ -403,9 +412,10 @@ async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) 
     now = time.monotonic()
     step = setpoint_step(hass, entity_id)
     decision = _decide(held, target, reading.value, step / 2.0, now)
-    if log_held(entry, "heat_curve_not_held", decision == "gave up",
-                "Heat-curve entity %s does not hold %s after a rewrite: not resent until the target changes",
-                entity_id, target) or decision is not None:
+    log_held(entry, "heat_curve_not_held", held.misses >= 2,
+             "Heat-curve entity %s does not hold %s after a rewrite: resent every %d h until it holds",
+             entity_id, target, NOT_HELD_RETRY_S // 3600)
+    if decision is not None:
         return False
     while held.writes and now - held.writes[0] > _DAY_S:
         held.writes.popleft()
@@ -573,15 +583,18 @@ async def _write_persistent_target(
     now = dt_util.utcnow()
     if abs(reading - target) <= half_step:
         state["misses"] = 0
+        log_held(entry, "heat_curve_not_held", False)
         return False  # W1
     if _age_s(state, now) < 60.0 * float(config.heat_curve_persistent_min_dwell_minutes):
         return False  # the dwell
     # The same baseline and displace give the same target, to the bit.
     retry = seen == "missed" and state["written"] == target
-    if log_held(entry, "heat_curve_not_held", retry and bool(state.get("misses")),
-                "Heat-curve entity %s does not hold %s after a rewrite: not resent until the target changes",
-                entity_id, target):
-        return False
+    latched = retry and bool(state.get("misses"))
+    log_held(entry, "heat_curve_not_held", latched,
+             "Heat-curve entity %s does not hold %s after a rewrite: resent every %d h until it holds",
+             entity_id, target, NOT_HELD_RETRY_S // 3600)
+    if latched and _age_s(state, now) < NOT_HELD_RETRY_S:
+        return False  # W3: the record's wall-clock stamp, so a restart does not reset the wait
     # One write is always kept back for the restore that takes it home (I2).
     budget = int(config.heat_curve_persistent_writes_per_day)
     if writes_today(state, now) + 2 > budget:
@@ -593,10 +606,17 @@ async def _write_persistent_target(
         return False
     if not await off_restore.async_arm(hass, entry, config, CONSUMER):
         return False
+    misses = int(state.get("misses") or 0)
     _record_write(state, target, now, reading)
     state["misses"] = int(retry)
     await off_restore.async_save_state(hass, entry)
-    return await _send(hass, entry, entity_id, target)
+    if await _send(hass, entry, entity_id, target):
+        return True
+    # The call raised, so the entity never saw it: no miss of the entity's.
+    # The rest of the write-ahead record stays, the dwell and the count with it.
+    state["misses"] = misses
+    await off_restore.async_save_state(hass, entry)
+    return False
 
 
 def diagnostics(entry: Any, config: Any) -> dict[str, Any]:
