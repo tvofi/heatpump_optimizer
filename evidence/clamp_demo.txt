@@ -1,0 +1,4 @@
+HEAD: folded a coeff_kw_per_k 0.005
+HEAD: learned surface_coeff 0.005
+MUTANT coeff-clamp-drop: folded a coeff_kw_per_k -0.024000000000000035
+MUTANT coeff-clamp-drop: learned surface_coeff -0.024000000000000035
