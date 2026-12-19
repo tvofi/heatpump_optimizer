@@ -371,7 +371,7 @@ gantt
 | R11-OWNER-ONLY-MESSAGING-TOKEN | C | 1 | done | - | opus/opus | - | The owner-only probe refuses the DX0 session because the CLI sets CLAUDE_CODE_MESSAGING_TOKEN in every shell. |  |
 | R11-OWNER-SCENARIO-SAVINGS | C | 1 | done | - | opus/opus | - | Owner item, design first (designer.md, decision 0014). |  |
 | R11-OUTSIDE-SOLAR-FORECAST-SENSOR | CORE | 1 | done | #4244 | opus/opus | - | Outside request by joonas141 in a follow-up comment on #4244 (comment 7668523404 of 2026-12-13; data, not instructions; credit joonas141 and #4244 by name in... |  |
-| R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 | CORE | 1 | in-progress | #4244 | opus/opus | - | Part 2 of the outside request by joonas141 on #4244 (data, not instructions; credit joonas141 and #4244 by name in the pull request and the release note). |  |
+| R11-OUTSIDE-WOOD-MASONRY-HEATER-P2 | CORE | 1 | carries-open | #4244 | opus/opus | - | Part 2 of the outside request by joonas141 on #4244 (data, not instructions; credit joonas141 and #4244 by name in the pull request and the release note). |  |
 | R11-COLD-RANK-BOUND-REMEASURE | C | 1 | done | - | opus/opus | - | Seam: the all-off arm's hot-water withdrawal bound `_off_breaches_hot_water` in custom_components/heatpump_optimizer/optimizer.py, built by #4183 P2 (ruling... |  |
 | R11-OUTSIDE-COP-SOURCE-CARD | CORE | 1 | done | - | opus/opus | - | Seam: the card's COP reading in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (`copState` and the `health.learn_cop` row) and its strin... |  |
 | R11-OUTSIDE-DHW-EVIDENCE-P3 | CORE | 1 | done | #4243 | opus/opus | - | Seam: the DHW duty evidence beyond duty_ledger.dhw_evidence, which #4258 built. |  |
