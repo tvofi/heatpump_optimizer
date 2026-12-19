@@ -1155,7 +1155,7 @@ def self_test() -> int:
     caps = {"structure_budgets.json"}
     for name, text, want in (
             ("a cap path in a code string is a read", 'B = ROOT / "tests/structure_budgets.json"\n', True),
-            ("a cap name in a comment is not (null)", '# reads structure_budgets.json\nx = 1\n', False),
+            ("a quoted cap name in a comment is not (null)", '# reads "tests/structure_budgets.json"\nx = 1\n', False),
             ("a cap name in a docstring is not (null)", '"""structure_budgets.json"""\nx = 1\n', False),
             ("another file's name is not (null)", 'B = "tests/closures.json"\n', False)):
         got = quotes_cap(text, caps)
