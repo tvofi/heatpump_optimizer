@@ -1,0 +1,1656 @@
+{
+ "dimension": "D5",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "inputs": {
+  "find/D5-k1": "e6a862256505b637b8837bab668dcb94fd8e901d",
+  "find/D5-k2": "2c695b3fa8179af3fab6a79a805b33d7aad1ee06",
+  "find/D5-k3": "3d4f11e213281cd5197e25fdfdc1546239d2ccc3",
+  "verify/D5-L1": "06dd1cb696b641d2a9b14d483de0b7e18a687e95",
+  "verify/D5-L2": "0df4af920906845d858b8a6730767b8f86b981b6",
+  "verify/D5-L3": "5dbbde0bbbb43cb38003981ff834c80aa1ddcca8"
+ },
+ "rulings": {
+  "D5-k1-1": {
+   "ruling": "real",
+   "reason": "Real; judge re-ran finish_menu.py at baseline (rendered_menu_entries=4, doc_count_contradictions=3) and under the stated setup.md:126 edit (2). setup.md:7 repeats the count and is not counted by the harness.",
+   "severity": "low",
+   "issue": "[D5] docs/setup.md counts the finish menu as three answers; the flow renders four"
+  },
+  "D5-k1-2": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/configuration.md puts fields on screens that lack them; repeats a table"
+  },
+  "D5-k1-3": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/heat-curve.md Options counts eleven settings, omits UI labels; page has 14"
+  },
+  "D5-k1-4": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/how-it-works.md capacity-tariff text names settings the UI lacks"
+  },
+  "D5-k1-5": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/CONTRIBUTING.md gives no test command and no link to test docs"
+  },
+  "D5-k1-6": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] README.md HACS step omits the repository URL and category the dialog asks for"
+  },
+  "D5-k1-7": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-8": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-9": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-10": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-11": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-12": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-13": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-14": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k1-15": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-16": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-17": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-18": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-19": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-20": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-21": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-22": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-23": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-24": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-25": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-26": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-27": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-28": {
+   "ruling": "real",
+   "reason": "Real; lens 2: the false identity occurs only for a floor <= 0.1 kW (strict '>').",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-29": {
+   "ruling": "real",
+   "reason": "Real, narrowed. Lens 3 refuted the sub-claim 'no file of that name exists': git ls-files at baseline lists dev/audit/rounds/round3/D2/window_size_sweep.py (judge re-ran ls-files: present). The C2 defect is a stale directory prefix (tools/audit/round3 -> dev/audit/rounds/round3). Fix target is that file, not dst_window_factors.py.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k1-30": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k1-31": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k1-32": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k1-33": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k1-34": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-35": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-36": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-37": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k1-38": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-39": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-40": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-41": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-42": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-43": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-44": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-45": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-46": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-47": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/policy and .claude hook comments contradict their code"
+  },
+  "D5-k1-48": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/plan, replay, devices, site, coverage comments contradict code"
+  },
+  "D5-k1-49": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/plan, replay, devices, site, coverage comments contradict code"
+  },
+  "D5-k1-50": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/plan, replay, devices, site, coverage comments contradict code"
+  },
+  "D5-k1-51": {
+   "ruling": "real",
+   "reason": "Real for 9 of 10 units; L222's first sentence is exactly 40 words.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k2-1": {
+   "ruling": "real",
+   "reason": "Real; lens 2 counts eight unresolved names over seven files.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k2-2": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k2-3": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-4": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-5": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-6": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-7": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-8": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-9": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-10": {
+   "ruling": "real",
+   "reason": "Real for 5 of 6 statements. Lens 1 refuted statement R3: config_flow.py:347-353 imports grid_fee inside a parenthesised 'from . import (...)' (judge read the lines: grid_fee at :353), the harness regex only sees one-line imports. 'fifteen' x3 (options_steps holds 25), config_flow.py:2658 (call now at :3849), and the 2025.2.0 floor (hacs.json 2025.6.0) stand.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-11": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-12": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-13": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-14": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-15": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-16": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-17": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-18": {
+   "ruling": "real",
+   "reason": "Real, low. Lens 2 refuted on the fixture reading (no room configured, so 20.0 °C). Judge read features_plan.py:4326-4329 and battery.py:335/364/383: the stores lose to store.ambient_c / buffer_room_temp / tank_room_temp, 20 °C is only the unset default, so 'fixed 20 °C' states a model property the code does not have; tests/features_model.py:1904 states the opposite. 2 of 3 lenses confirm.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-19": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-20": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (1/2)"
+  },
+  "D5-k2-21": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k2-22": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k2-23": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k2-24": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k2-25": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k2-26": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k2-27": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k2-28": {
+   "ruling": "real",
+   "reason": "Real; judge re-ran c1_orchestrator_tick.py at baseline: RESULT contradicted_comments=4, including '--grace-hours 5 reaches Tick.grace_hours=0.5: 1' (a behaviour defect, not only a comment).",
+   "severity": "low",
+   "issue": "[D5] orchestrator_tick.py parses --grace-hours, never passes it; stale comments"
+  },
+  "D5-k2-29": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k2-30": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k2-31": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/pr, tools/release, tools/merge comments contradict their code"
+  },
+  "D5-k2-32": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/pr, tools/release, tools/merge comments contradict their code"
+  },
+  "D5-k2-33": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/pr, tools/release, tools/merge comments contradict their code"
+  },
+  "D5-k2-34": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/pr, tools/release, tools/merge comments contradict their code"
+  },
+  "D5-k2-35": {
+   "ruling": "real",
+   "reason": "Real; judge re-ran wood_cost.sh at baseline: RESULT stale_no_deduction_sentences=3. Severity medium kept: a user-facing statement of what the published saving subtracts.",
+   "severity": "medium",
+   "issue": "[D5] Three doc sentences say the saving ignores firewood cost; code subtracts it"
+  },
+  "D5-k2-36": {
+   "ruling": "duplicate-of D5-k1-1",
+   "reason": "Same defect, same fix: docs/setup.md counts the finish menu as three while config_flow.py renders four. Survivor D5-k1-1 (dimension D5, issue '[D5] docs/setup.md counts the finish menu as three answers; the flow renders four'). k2-36's extra evidence (setup.md:7 repeat; docs/img/setup/03-menu.png shows three buttons) is folded into the survivor's issue."
+  },
+  "D5-k2-37": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/configuration.md puts fields on screens that lack them; repeats a table"
+  },
+  "D5-k2-38": {
+   "ruling": "real",
+   "reason": "Real, low. Lens 2/3: a deliberate 'Moved' stub (55b537cf5f) with no broken link; the defect is its listing as a document in the D5/D6 universes while no reader path reaches it.",
+   "severity": "low",
+   "issue": "[D5] docs/ecl110.md stub is unreachable yet counted as a document"
+  },
+  "D5-k2-39": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/how-it-works.md states one-zone mechanics where two-zone code differs"
+  },
+  "D5-k2-40": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/how-it-works.md states one-zone mechanics where two-zone code differs"
+  },
+  "D5-k2-41": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/heat-curve.md Options counts eleven settings, omits UI labels; page has 14"
+  },
+  "D5-k2-42": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] docs/architecture.md version-floor text counts eight actions; code has ten"
+  },
+  "D5-k2-43": {
+   "ruling": "real",
+   "reason": "Real, weakened. Lenses 2 and 3 refuted the strong reading (each figure says it was measured, which is what how-it-works.md:9-11 promises). D5.md step 3 asks which basis a published figure states; the harness counts figures that name no reproducible basis and moves under the stated edit (judge did not re-run; finder and three lenses agree on 5 -> 4). The comfort-weight table's Savings column (how-it-works.md:1560-1565) names no reference at all, which all three lenses accept.",
+   "severity": "low",
+   "issue": "[D5] docs/how-it-works.md figures name no basis; Savings column no reference"
+  },
+  "D5-k2-44": {
+   "ruling": "real",
+   "reason": "Real; lens 2: the harness counts 29 sentences inside table cells it says it excludes (200 vs 229; lens 2 splitter 197). The count is over 40 either way.",
+   "severity": "low",
+   "issue": "[D5] 200+ doc sentences over 40 words in four docs/ pages"
+  },
+  "D5-k2-45": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-1": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-2": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-3": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-4": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-5": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-6": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-7": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-8": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-9": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-10": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-11": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-12": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-13": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-14": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-15": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-16": {
+   "ruling": "real",
+   "reason": "Real; judge re-ran h_device_prefill.py at baseline: 2. Lens 2 adds that a two-integration device labels both roles with a platform whose own records resolve to {}: the disclaimer names the wrong source (behaviour, not only comment).",
+   "severity": "low",
+   "issue": "[D5] device_prefill._table_sources credits platforms that resolved nothing"
+  },
+  "D5-k3-17": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-18": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-19": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-20": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-21": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-22": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-23": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-24": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-25": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-26": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-27": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-28": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-29": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-30": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-31": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-32": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-33": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-34": {
+   "ruling": "void",
+   "reason": "Splitter artefact. The counted 45-word span at grid_fee.py:66 is two sentences ('...Tibber prices in.' about 32 words, then '25 in a whole-unit field is öre or cents...'); c5count.py does not split before a digit, text_ledger.SENT does. Judge reading of the text: 0 sentences over 40 words in the named unit, so the stated metric does not measure C5 here and the harness reading is void."
+  },
+  "D5-k3-35": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-36": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments carry sentences over 40 words"
+  },
+  "D5-k3-37": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-38": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-39": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-40": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-41": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-42": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-43": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-44": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-45": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k3-46": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-47": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-48": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k3-49": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-50": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-51": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-52": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-53": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-54": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-55": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-56": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-57": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-58": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-59": {
+   "ruling": "real",
+   "reason": "Real; lens 1/2: under a splitter that splits before a digit the longest is 35 words not 45 and fewer units fail (9 of 36 named); still above 40 in those units.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-60": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-61": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-62": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-63": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-64": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-65": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-66": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-67": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-68": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-69": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-70": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-71": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-72": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-73": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-74": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-75": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-76": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-77": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-78": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (1/2)"
+  },
+  "D5-k3-79": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-80": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-81": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-82": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-83": {
+   "ruling": "real",
+   "reason": "Real for the C1 headline; lens 2 refuted the C2 sub-claim (gen_table_rev3.py exists at origin tag archive/handoff/audit-r9-alt).",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-84": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-85": {
+   "ruling": "real",
+   "reason": "Real, narrowed to C5. The C2 half is refuted: origin carries refs/tags/archive/handoff/orch-machinery = 09174d94e24faa0a02cda531164ec55ac2c49577 (judge ran git ls-remote), so the cited commit resolves on origin; only the local clone lacks it. The C5 half (8 of 9 units over 40 words) stands.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-86": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-87": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-88": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-89": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-90": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-91": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-92": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-93": {
+   "ruling": "real",
+   "reason": "Real. Judge re-ran the header harness at baseline: 12 (pinned_graders returns 17 prefixes, the docstring at sweep.py:82-84 names 5). Lens 2 argued only REQUIRED['no-pr'] units matter to code_red; the sentence enumerates pinned graders after saying they are 'never listed here', so the partial list is the defect. DESIGN-P2.md (sweep.py:4) is not tracked at baseline.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-94": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-95": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-96": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments contradict code or name dead references"
+  },
+  "D5-k3-97": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit, dev/audit/harnesses comments contradict code or dead paths"
+  },
+  "D5-k3-98": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-99": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-100": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-101": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/ci comments contradict code or name dead references"
+  },
+  "D5-k3-102": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-103": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-104": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-105": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-106": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-107": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-108": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-109": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-110": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-111": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-112": {
+   "ruling": "void",
+   "reason": "Splitter artefact. The 66-word span at sweep_gantt.py:2 is a 38-word prose sentence ending in a colon, joined by the harness to the first row of an indented function list (live_handoffs ...). Judge count of the prose sentence: 38 words. No C5 defect in the named unit."
+  },
+  "D5-k3-113": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-114": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-115": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-116": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-117": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/audit/seat comments carry sentences over 40 words (2/2)"
+  },
+  "D5-k3-118": {
+   "ruling": "void",
+   "reason": "Splitter artefact. The 95-word span at verdict_audit.py:10-14 is an 11-word lead-in plus a four-row 'condition -> owed X' table without terminal punctuation. Judge reading: every prose sentence in the unit is under 40 words."
+  },
+  "D5-k3-119": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-120": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-121": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-122": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-123": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-124": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/plan, replay, devices, site, coverage comments contradict code"
+  },
+  "D5-k3-125": {
+   "ruling": "real",
+   "reason": "Real for the C1 half; lens 2 measured the C5 rider at 39 words (fails).",
+   "severity": "low",
+   "issue": "[D5] tools/plan, replay, devices, site, coverage comments contradict code"
+  },
+  "D5-k3-126": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/pr, tools/release, tools/merge comments contradict their code"
+  },
+  "D5-k3-127": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tools/plan, replay, devices, site, coverage comments contradict code"
+  },
+  "D5-k3-128": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-129": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-130": {
+   "ruling": "void",
+   "reason": "The only named sentence (measure_prefill_corpus.py:15, 'Precision is ``correct / suggested``...') is 42 whitespace tokens of which four are bare '/' and '+' operators: 38 words. The named unit does not fail C5. (Lens 2 notes a 51-word sentence in a different unit, chosen() at :208, which no finding names or harnesses; recorded here as a lead only.)"
+  },
+  "D5-k3-131": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-132": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-133": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-134": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-135": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-136": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Tooling comments outside seat/ carry sentences over 40 words"
+  },
+  "D5-k3-137": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-138": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-139": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-140": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-141": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-142": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-143": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-144": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-145": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-146": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] tests/hastub comments misstate the stub or the HA API"
+  },
+  "D5-k3-147": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-148": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-149": {
+   "ruling": "real",
+   "reason": "Real; judge re-ran the header harness at baseline: 36 round harnesses carry RESULT headers that _discover() does not execute. Severity lowered medium -> low (comment only, developer reach; lens 3 agrees).",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-150": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-151": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-152": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-153": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-154": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-155": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-156": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-157": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-158": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-159": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-160": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-161": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-162": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-163": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-164": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-165": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-166": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-167": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-168": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-169": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-170": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-171": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-172": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-173": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-174": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-175": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-176": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments carry sentences over 40 words"
+  },
+  "D5-k3-177": {
+   "ruling": "real",
+   "reason": "Real; judge re-ran tools harness: RESULT contradicted=14 (claim says 15; one listed unit, 4c222ced45, has no check). Severity lowered medium -> low: developer-read docstrings, no runtime reach (lens 3 agrees).",
+   "severity": "low",
+   "issue": "[D5] Production comments contradict code or name dead references (2/2)"
+  },
+  "D5-k3-178": {
+   "ruling": "real",
+   "reason": "Harness reproduced and moved under its perturbation in all three verifier lenses (votes confirm/confirm/confirm); not refuted; judge spot-check sample did not include it unless noted.",
+   "severity": "low",
+   "issue": "[D5] Test-suite comments contradict code or name dead references (2/2)"
+  }
+ },
+ "counts": {
+  "received": 274,
+  "real": 269,
+  "void": 4,
+  "duplicate": 1,
+  "security_privacy_dropped": 0,
+  "issues": 30
+ }
+}
