@@ -232,9 +232,9 @@ def _with_minimums(
         run, cut_run, left, right = _mode_runs(first, last, two, first_min, rule.before, rule.stopped, step_minutes)
         dhw_run, space_run = cut_run[..., d_slot], run[..., s_slot]
         dhw_leg = first_min if lead_dhw else step_minutes - first_min
-        short = two & under(dhw_run, dhw_min)
+        short = two & (dhw_run < dhw_min)
         longer = dhw_leg + (dhw_min - dhw_run)
-        sandwich = two & under(space_run, heat_min) & (left[..., s_slot] == DHW) & (right[..., s_slot] == DHW)
+        sandwich = two & (space_run < heat_min) & (left[..., s_slot] == DHW) & (right[..., s_slot] == DHW)
         whole = (short & under(step_minutes - longer, SPLIT_MIN_MINUTES)) | sandwich
         lengthen = short & ~whole
         if not (whole.any() or lengthen.any()):

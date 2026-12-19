@@ -749,6 +749,44 @@ R.check(
     _ml_iso == [{("dhw", "space")}, {("dhw",)}],
     str(_ml_iso),
 )
+# #4401: the other leg-minute comparisons against SPLIT_MIN_MINUTES read the same tolerance. A share that is
+# 5 min but computes 4.999999999999999 (space 1.6, hot water 0.8) or leaves heating 4.999999999999998 (space 0.35,
+# hot water 0.7) still splits, and a second share of 7.5 against SPLIT_MIN_MINUTES plus a 2.5-min off time
+# (space = hot water 0.7, the next step heating) is not merged. Null controls: a 4-min share goes to heating, a
+# 4-min heating remainder to hot water, and a 6-min second share is merged onto the first leg. ``under`` itself:
+# a shortfall of half the tolerance is none, of twice it is one, and exactly the tolerance is none.
+_ml_tie = (
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([1.6, 2.2], [0.8, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.35000000000000003, 2.2], [0.7000000000000001, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.7000000000000001, 1.0], [0.7000000000000001, 0.0],
+                                                    rule=_ds_legs.LegRule("dhw", 2.5))][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([1.1, 2.2], [0.4, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.4, 2.2], [1.1, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.6, 1.0], [0.9, 0.0], rule=_ds_legs.LegRule("dhw", 2.5))][0],
+    (bool(_ds_legs.under(5.0 - 5e-7, 5.0)), bool(_ds_legs.under(5.0 - 2e-6, 5.0)),
+     bool(_ds_legs.under(4.0 - _ds_legs.LEG_TOLERANCE_MINUTES, 4.0))),
+)
+R.check(
+    "#4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and "
+    "a 7.5-min second share computing 7.499999999999999 all split; null controls, a 4-min share, a 4-min "
+    "remainder and a 6-min second share collapse; under() reads half the tolerance as no shortfall, twice it as one",
+    _ml_tie == (["dhw", "space"], ["dhw", "space"], ["dhw", "space"], ["space"], ["dhw"], ["dhw"],
+                (False, True, False)),
+    str(_ml_tie),
+)
+# #4401: _kept_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot water, step 2
+# heating, step 3 hot water, step 4 heating. Exactly at minute 10 the heating leg has ended: the hot-water run from
+# there reads 20 min. Exactly at minute 30 (the hot-water run's end) hot water reads 0. At minute 46 the run held
+# is step 3's alone, 15 min, not one measured from the earlier hot-water run's start.
+_ml_kr_plan = _ds_legs.plan_legs([2.0, 0.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0, 0.0],
+                                 rule=_ds_legs.LegRule("space", None))
+_ml_kr = [_ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw") for m in (10, 30, 46)]
+R.check(
+    "#4401: the planned hot-water run is 20 min read exactly at its start (minute 10), 0 exactly at its end "
+    "(minute 30), and 15 min for a later run (minute 46), never measured from an earlier run's start",
+    _ml_kr == [20.0, 0.0, 15.0],
+    f"{_ml_kr} {_ml_kr_plan}",
+)
 # #4401 (D16-k2-9): a both step after a heating step, its hot-water leg stretched by R1 to the 10-min minimum, is
 # entered from the heating leg on a pass landing 5 s into the step, at every index 1..95 of a 96-step plan: the
 # planned hot-water run is judged from its own start (here the step's), not from the pass, which is always some
