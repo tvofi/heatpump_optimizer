@@ -1,0 +1,56 @@
+== M:custom_components/heatpump_optimizer/room_source.py
+  run ci-probe-instrument
+  run ci-predictor
+  run prepr
+  run beatd
+  run selftest-scope
+== base table M:custom_components/heatpump_optimizer/room_source.py
+steps containing in base: []
+== M:tests/hastub/homeassistant/helpers/selector.py
+  run ci-probe-instrument
+  run ci-predictor
+  run prepr
+  run beatd
+  run selftest-scope
+== base table M:tests/hastub/homeassistant/helpers/selector.py
+steps containing in base: []
+== M:tools/policy/fixtures/policy-rot/prepr/friction-no-file.md
+  run ci-probe-instrument
+  run ci-predictor
+  run prepr
+  run beatd
+  run selftest-scope
+== base table M:tools/policy/fixtures/policy-rot/prepr/friction-no-file.md
+steps containing in base: []
+== M:tests/mutation_ledger/killed_by/scenario_offer.py
+  run ci-probe-instrument
+  run ci-predictor
+  run prepr
+  run beatd
+  run selftest-scope
+== base table M:tests/mutation_ledger/killed_by/scenario_offer.py
+steps containing in base: []
+== M:tests/mutation_ledger/survivor_triage/scenario_savings.py
+  run ci-probe-instrument
+  run ci-predictor
+  run prepr
+  run beatd
+  run selftest-scope
+== base table M:tests/mutation_ledger/survivor_triage/scenario_savings.py
+steps containing in base: []
+== M:tests/mutation_ledger/killed_by/rooms.py
+  run ci-probe-instrument
+  run ci-predictor
+  run prepr
+  run beatd
+  run selftest-scope
+== base table M:tests/mutation_ledger/killed_by/rooms.py
+steps containing in base: ['dependency-graph-census', 'prepr', 'self-tests-outside-seat']
+== M:docs/zz-null-control-nonexistent.md
+  run ci-probe-instrument
+  run ci-predictor
+  run prepr
+  run beatd
+  run selftest-scope
+== base table M:docs/zz-null-control-nonexistent.md
+steps containing in base: []
