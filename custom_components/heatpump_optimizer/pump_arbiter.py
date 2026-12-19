@@ -1231,14 +1231,14 @@ def _idle_charges(inp: ArbiterInputs) -> bool:
     run (``supply_hold.MIN_RUN``) holding it across a re-solve, a late write.
     Idle writes no mode, so a select left on a mode serving hot water would
     charge the tank to the configured set-point; the idle row gates it as a
-    space step with no Heating option does (D16-k2-11). A cycle step, a
-    disinfection hold and the pump's own charge keep the step's target; an
-    unrecognised mode and an install with no power switch are left as they were.
+    space step with no Heating option does (D16-k2-11). A disinfection hold
+    and the pump's own charge keep the step's target (:func:`_disinfecting`);
+    the plan books its cycle only on a step carrying hot-water power
+    (``optimizer.classify_dhw_steps``), never an idle one. An unrecognised
+    mode and an install with no power switch are left as they were.
     """
     reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
-    cycle = (inp.action or {}).get("dhw_reason") == REASON_LEGIONELLA
-    return (supply_switch(inp) is not None and reading.known and reading.dhw and not cycle
-            and _disinfecting(inp, "space") == "space")
+    return supply_switch(inp) is not None and reading.known and reading.dhw and _disinfecting(inp, "space") == "space"
 
 
 def _boost_live(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
