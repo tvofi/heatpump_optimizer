@@ -186,7 +186,7 @@ def _mqtt_restorer(config: Any) -> off_restore.Restorer | None:
                                            config.ecl110_mqtt_retain, displace_int, payload):
             raise RuntimeError("an ECL110 topic refused the neutral displace")
 
-    return off_restore.Restorer(set_topic or command_topic, write_neutral, neutral=0.0)
+    return off_restore.Restorer(set_topic or command_topic, write_neutral, neutral=0.0, is_entity=False)
 
 
 off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer, cooling=True)
