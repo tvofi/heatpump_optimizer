@@ -23792,11 +23792,10 @@ R.check(
 )
 # --- #4653 (D2-k2-3): the cap round-trips to its evidence at the plan's own COP law ---
 # The plan's step law delivers compute_cop(out, hum, flow_temp=tank if throttled) times
-# heat_per_cop_kw(draw) (ThermalModel.simulate_step). A unit that demonstrably delivered
-# heat H at nameplate in some conditions must, under the learned cap, be allowed at least
-# H by that same law in those conditions: (a) behind a throttling valve, where the plan
-# charges the tank at the lifted COP, and (b) at a bucket's warm edge after colder samples
-# from the same 3 K bucket have come in since.
+# heat_per_cop_kw(draw) (ThermalModel.simulate_step). A unit that delivered heat H at
+# nameplate must be allowed at least H by that law under the learned cap, in the same
+# conditions. Two seams: (a) behind a throttling valve, where the plan charges the tank at
+# the lifted COP; (b) at a bucket's warm edge, after colder samples from that bucket.
 from heatpump_optimizer.thermal_model import heat_per_cop_kw as _rt4653_hpc  # noqa: E402
 
 
@@ -23846,9 +23845,9 @@ R.check(
     f"plan heat at cap {_rt4653_plan_w:.3f} kW vs demonstrated {_rt4653_warm:.3f} kW (#4653 seam b); "
     f"the colder step's {_rt4653_plan_c:.3f} kW must stay below it: the cap is not lifted to nameplate",
 )
-# Weak evidence binds, and round-trips exactly: a unit delivering 0.8 of the priced heat behind a
-# 55 C tank is capped to that heat, no more (a fold pricing no tank lift would cap looser) and
-# no less (the null control for the checks above: they read a cap that can bind).
+# Weak evidence binds and round-trips exactly. A unit delivering 0.8 of the priced heat behind a
+# 55 C tank is capped to that heat. No more: a fold pricing no tank lift would cap looser. No
+# less: the null control for the checks above, which read a cap that can bind.
 _rt4653_weak = _t2_coord(capacity_curve_enabled=True, mixing_valve_mode="manual")
 for _ in range(CAPACITY_MIN_SAMPLES + 2):
     _rt4653_wh = _rt4653_fold(_rt4653_weak, -8.0, 55.0, scale=0.8)
