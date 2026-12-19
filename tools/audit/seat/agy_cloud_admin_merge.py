@@ -635,6 +635,9 @@ def run_self_test() -> int:
         st_cmt = world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
                                 {"user": approver, "state": "COMMENTED", "commit_id": head}])
         chk("a later COMMENTED review leaves an approval standing", drive(st_cmt) is None and st_cmt["merges"] == 1)
+        st_ctx = world(rollup=[{"context": "ci/legacy-status", "state": "SUCCESS"},
+                               {"name": "tests / coverage", "status": "QUEUED", "conclusion": None}])
+        chk("a green status context (state SUCCESS, no status) needs no receipt", drive(st_ctx) is None and st_ctx["merges"] == 1)
         st_held = world(rollup=[{"name": "tests / coverage", "status": "COMPLETED", "conclusion": "ACTION_REQUIRED"},
                                 {"name": "gate", "status": "COMPLETED", "conclusion": "FAILURE"}])
         chk("a held (ACTION_REQUIRED) run the receipt covers merges", drive(st_held) is None and st_held["merges"] == 1)
