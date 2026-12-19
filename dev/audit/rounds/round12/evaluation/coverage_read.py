@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Per dimension, the least examined / universe over the steps its finder reports carry (a lead for 0018's `coverage`).
 
-Usage: python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref <graded sha> --round 11 [--briefs]
+Usage: python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref <graded sha> --round 11 [--steps]
 Reads every dev/audit/rounds/round<N>/reports-B*.json at --ref (git only). Each report's `coverage` rows carry `step`,
 `examined`, `universe`, `not_reached` and the `enumerator` that printed the universe (COMMON.md's denominator rule). A step's
 figure is the sum of examined over the sum of universe across the rows that report it. A step reported by two seats over
 one universe sums to no union, so the row count is printed beside any step reported more than once.
 One line per dimension: the least step figure, the step count, and each step below 1.
-With --briefs, each dimension's brief at --ref is read for the step ids it names (`D<k>.M<n>`); a step the brief names that
-no row reports is printed `(no row)` and counts 0, as 0018 section 2 counts a step reporting none; a brief naming no such
-id prints `steps unread` and its reported steps alone are counted.
+With --steps, every step dev/audit/config/rotation.json lists at --ref (the brief's numbered method steps, which
+tools/policy/check-wave-script.mjs holds equal to the briefs) is counted, and a step no row reports prints `(no row)` and
+counts 0, as 0018 section 2 counts a step reporting none and a dimension not run.
 A lead, never the term: no tracked enumerator of 0018 aggregates the rows, and the planted-defect control that the declared
 universe is the natural one is not read here.
 Null control: a report set whose every row has examined equal to universe prints least=1.000 for every dimension.
@@ -22,11 +22,6 @@ def git(repo, *a):
     return r.stdout if r.returncode == 0 else None
 
 
-def brief_steps(text, dim):
-    ids = sorted(set(re.findall(rf"\b{re.escape(dim)}\.M(\d+)\b", text)), key=int)
-    return [f"{dim}.M{i}" for i in ids] or None
-
-
 def step_key(st):
     m = re.search(r"\.M(\d+)$", st)
     return int(m.group(1)) if m else 0
@@ -37,7 +32,7 @@ def main():
     ap.add_argument("--repo", default=".")
     ap.add_argument("--ref", default="HEAD")
     ap.add_argument("--round", type=int, required=True)
-    ap.add_argument("--briefs", action="store_true")
+    ap.add_argument("--steps", action="store_true")
     a = ap.parse_args()
     base = f"dev/audit/rounds/round{a.round}/"
     files = [f for f in (git(a.repo, "ls-tree", "-r", "--name-only", a.ref, base) or "").split()
@@ -58,14 +53,18 @@ def main():
     by = collections.defaultdict(dict)
     for (d, st), v in agg.items():
         by[d][st] = v
-    if a.briefs:
-        for d in list(by):
-            steps = brief_steps(git(a.repo, "show", f"{a.ref}:dev/governance/dimensions/{d}.md") or "", d)
-            if steps is None:
+    if a.steps:
+        rot = json.loads(git(a.repo, "show", f"{a.ref}:dev/audit/config/rotation.json") or "{}")
+        for d, entry in rot.items():
+            if d.startswith("_") or not isinstance(entry, dict):
+                continue
+            steps = entry.get("steps") or []
+            if not steps:
                 print(f"{d}\tsteps unread")
                 continue
-            for st in steps:
-                by[d].setdefault(st, [0, 0, 0, 0])
+            by.setdefault(d, {})
+            for m in steps:
+                by[d].setdefault(f"{d}.{m}", [0, 0, 0, 0])
     ratio = lambda v: v[0] / v[1] if v[1] else 0.0
     order = sorted(by, key=lambda x: (len(x), x))
     for d in order:
