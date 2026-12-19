@@ -88406,7 +88406,6 @@ from heatpump_optimizer.accuracy import (  # noqa: E402
     COP_REFUSED_DUTY_FLOOR as _HE_FLOOR,
     COP_REFUSED_SPAN_OPEN as _HE_OPEN,
     COP_REFUSED_UNALIGNED as _HE_UNALIGNED,
-    COP_REFUSED_BLENDED as _HE_BLENDED,
 )
 
 _HE_KEY = _fb_const.CONF_HEAT_ENERGY_ENTITY
@@ -88739,8 +88738,7 @@ R.check(
 # known-COP plant exactly, and with heat equal to the model's COP times the
 # electricity (the null) the scale holds. ``power``: the install maps a power
 # entity, or only the two counters (#2854 round 4).
-def _he_cop_span(heat_per_elec, elec_kw=2.0, energy=True, cycles=3, power=True, draw=None, mode=None, **cfg):
-    """``mode``: the mode read's ``last_changed`` per read, as minutes past NOW, read live as heat."""
+def _he_cop_span(heat_per_elec, elec_kw=2.0, energy=True, cycles=3, power=True, draw=None, **cfg):
     c = _t2_coord(**({"heat_pump_power_entity": "sensor.hp_power"} if power else {}),
                   **({"heat_pump_energy_entity": "sensor.e"} if energy else {}), **{_HE_KEY: "sensor.he"}, **cfg)
     if draw is not None:
@@ -88754,8 +88752,6 @@ def _he_cop_span(heat_per_elec, elec_kw=2.0, energy=True, cycles=3, power=True, 
     refusals = []
     for i in range(cycles):
         at = NOW + timedelta(hours=0.5 * i)
-        if mode is not None:
-            m.observe_mode(at, pump_mode.MODE_HEAT, True, NOW + timedelta(minutes=mode[i]))
         m.observe_counters(at, 100.0 + ratio * elec_kw * 0.5 * i, 50.0 + elec_kw * 0.5 * i if energy else None,
                            configured=True, cadence_h=0.5, bounds_h=_HE_BOUNDS, max_heat_kw=30.0)
         # The learners' baseline, as ``_close_fabric_interval`` leaves it.
@@ -88791,16 +88787,6 @@ R.check(
     _he_noelec._cop_samples == 0 and _he_noelec_ref[-1] == _HE_UNALIGNED
     and _he_noelec._measured_cop.refusal == _HE_UNALIGNED,
     f"{_he_noelec_ref} {_he_noelec._measured_cop.refusal}",
-)
-_he_unseen_cop = {k: _he_cop_span(3.7, mode=k) for k in ((-180, 40, 40), (-180, -180, -180))}
-R.check(
-    "a counter span whose counter stepped inside an unseen mode excursion refuses its COP "
-    "as blended_duty and folds no sample (#4587; null control: the mode read unmoved folds one)",
-    _he_unseen_cop[(-180, 40, 40)][0]._cop_samples == 0
-    and _he_unseen_cop[(-180, 40, 40)][1][-1] == _HE_BLENDED
-    and _he_unseen_cop[(-180, -180, -180)][0]._cop_samples == 1
-    and _he_unseen_cop[(-180, -180, -180)][1][-1] is None,
-    f"{[(k, v[0]._cop_samples, v[1]) for k, v in _he_unseen_cop.items()]}",
 )
 # R10-COP-GATE part D carry 1: the published surfaces render that refusal and
 # never a COP gate pass over it (null: the known-COP span publishes its COP and
@@ -89624,61 +89610,6 @@ R.check(
     and abs(_he_unobs_first[((), True)].space_kw - 10.0 / _he_unobs[((), True)][0][0].energy.hours) < 1e-9
     and _he_unobs_first[((6,), False)].space_kw == _he_unobs_first[((6,), False)].heat_kw is not None,
     f"{[(k, [(sh, ev.energy) for ev, sh in v]) for k, v in _he_unobs.items()]}",
-)
-
-
-def _he_unseen_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True, served=False):
-    """Three one-hour spans of half-hour reads on a pump reading ``heat`` throughout,
-    3 kW of space heat. Between reads 3 and 4 the counter steps ``gap_kwh`` plus
-    ``charge_kwh``; with ``moved`` the mode's ``last_changed`` moves inside that gap,
-    an unseen excursion (#4587); ``moved="seen"`` reads hot water at read 4 (since
-    minute 68, back on heat at 95); ``live`` false reads read 4 not live, unobserved
-    with no excursion; ``served`` reads the actual-duty role's ``space`` since that
-    stamp in place of the mode. Each span's close, as the coordinator reads it."""
-    m, heat, elec, out = _he.HeatEnergyMeter(), 100.0, 50.0, []
-    for i in range(7):
-        at = NOW + timedelta(minutes=30 * i)
-        heat += 0.0 if i == 0 else (gap_kwh + charge_kwh if i == 3 else 1.5)
-        elec += 0.0 if i == 0 else (0.5 + charge_kwh / 3.0 if i == 3 else 0.5)
-        changed = NOW - timedelta(hours=3) if not moved or i < 3 else NOW + timedelta(minutes=83)
-        duty = pump_mode.MODE_HEAT
-        if moved == "seen" and i >= 3:
-            duty, changed = (pump_mode.MODE_DHW, 68) if i == 3 else (pump_mode.MODE_HEAT, 95)
-            changed = NOW + timedelta(minutes=changed)
-        if served:
-            m.observe_mode(at, None, False, None, "space", changed)
-        else:
-            m.observe_mode(at, duty, live or i != 3, changed)
-        m.observe_counters(at, heat, elec, configured=True, cadence_h=0.5, bounds_h=(0.5, 1.2), max_heat_kw=30.0)
-        close = _he.close_span(m, {"house": True, "lower": True, "cop": True}, (3.0, 0.0), "s", at, 3.0,
-                               "u", lambda *a: "iv", "b")
-        out += [close] if close is not _he.NO_SPAN else []
-    return [(c.space_kw, c.house, c.lower, c.cop, c.refusal) for c in out]
-
-
-_he_unseen = {k: _he_unseen_spans(*k) for k in (
-    (True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0), (False, 0.0, 1.5, False), ("seen",),
-    (True, 4.0, 1.5, True, True), (False, 4.0, 1.5, True, True))}
-R.check(
-    "a span whose counter stepped inside an unseen excursion (the mode left 'heat' and came "
-    "back between two reads, its last_changed moved) reads no space figure and refuses the "
-    "COP fold as a duty mix, where the plan's whole-unit rule read a 4 kWh charge as 7 kW of "
-    "space heat; the spans either side read their 3 kW (null controls: the same reads with "
-    "last_changed unmoved, the excursion with the counter flat through it, no charge, and a "
-    "read not live with no excursion, which keeps the plan's whole-unit rule; the charge the "
-    "mode read saw is subtracted by its own steps' dwell shares); the actual-duty role's "
-    "reading refuses alike, its stamp unmoved reading the span whole",
-    _he_unseen[(True,)] == [(3.0, True, True, True, None), (None, False, False, True, "b"),
-                            (3.0, True, True, True, None)]
-    and _he_unseen[(False, 0.0)] == [(3.0, True, True, True, None)] * 3
-    and _he_unseen[(True, 0.0, 0.0)][1] == (1.5, True, True, True, None)
-    and _he_unseen[(True, 0.0)][1][:2] == (None, False)
-    and _he_unseen[(False, 0.0, 1.5, False)] == [(3.0, True, True, True, None)] * 3
-    and abs(_he_unseen[("seen",)][1][0] - (7.0 - 5.5 * 22 / 30 - 1.5 * 5 / 30)) < 1e-9
-    and _he_unseen[("seen",)][1][1:] == (True, True, True, None)
-    and _he_unseen[(True, 4.0, 1.5, True, True)] == _he_unseen[(True,)]
-    and _he_unseen[(False, 4.0, 1.5, True, True)][1][4] is None,
-    f"{_he_unseen}",
 )
 
 

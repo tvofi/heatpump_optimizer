@@ -3610,4 +3610,97 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
+R.section("#4587: a counter span whose counter stepped inside an unseen mode excursion")
+from heatpump_optimizer import coordinator as _us_cm  # noqa: E402
+from heatpump_optimizer.accuracy import COP_REFUSED_BLENDED as _US_BLENDED, COP_REFUSED_SPAN_OPEN as _US_OPEN  # noqa: E402
+
+_US_T0 = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+_US_CLEAN = {"house": True, "lower": True, "cop": True}
+
+
+def _us_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True, served=False):
+    """Three one-hour spans of half-hour reads at 3 kW of space heat, the pump reading ``heat``.
+
+    The counter steps ``gap_kwh`` plus ``charge_kwh`` between reads 3 and 4.
+    ``moved``: the mode's ``last_changed`` moves inside that gap, an unseen
+    excursion; ``"seen"`` reads hot water at read 4 (since minute 68, back on
+    heat at 95). ``live`` false: read 4 is not live, unobserved with no
+    excursion. ``served``: the actual-duty role reads ``space`` since that stamp.
+    """
+    m, heat, elec, out = heat_energy.HeatEnergyMeter(), 100.0, 50.0, []
+    for i in range(7):
+        at = _US_T0 + timedelta(minutes=30 * i)
+        heat += 0.0 if i == 0 else (gap_kwh + charge_kwh if i == 3 else 1.5)
+        elec += 0.0 if i == 0 else (0.5 + charge_kwh / 3.0 if i == 3 else 0.5)
+        duty, minute = pump_mode.MODE_HEAT, -180 if not moved or i < 3 else 83
+        if moved == "seen" and i >= 3:
+            duty, minute = (pump_mode.MODE_DHW, 68) if i == 3 else (pump_mode.MODE_HEAT, 95)
+        changed = _US_T0 + timedelta(minutes=minute)
+        if served:
+            m.observe_mode(at, None, False, None, "space", changed)
+        else:
+            m.observe_mode(at, duty, live or i != 3, changed)
+        m.observe_counters(at, heat, elec, configured=True, cadence_h=0.5, bounds_h=(0.5, 1.2), max_heat_kw=30.0)
+        close = heat_energy.close_span(m, _US_CLEAN, (3.0, 0.0), "s", at, 3.0, "u", lambda *a: "iv", "b")
+        out += [close] if close is not heat_energy.NO_SPAN else []
+    return [(c.space_kw, c.house, c.lower, c.cop, c.refusal) for c in out]
+
+
+_US_WHOLE = (3.0, True, True, True, None)
+_us = {k: _us_spans(*k) for k in (
+    (True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0), (False, 0.0, 1.5, False), ("seen",),
+    (True, 4.0, 1.5, True, True), (False, 4.0, 1.5, True, True))}
+R.check(
+    "a span whose counter stepped inside an unseen excursion reads no space figure and refuses its COP "
+    "as a duty mix, where the whole-unit rule read a 4 kWh charge as 7 kW of space heat; the spans either "
+    "side read 3 kW, and the actual-duty role's reading refuses alike",
+    _us[(True,)] == [_US_WHOLE, (None, False, False, True, "b"), _US_WHOLE]
+    and _us[(True, 0.0)][1][:2] == (None, False)
+    and _us[(True, 4.0, 1.5, True, True)] == _us[(True,)],
+    f"{_us}",
+)
+R.check(
+    "null controls: last_changed unmoved, the counter flat through the excursion, and a read not live "
+    "with no excursion each keep the whole-unit rule; a charge the mode read saw is subtracted by the "
+    "dwell shares of its own steps",
+    _us[(False, 0.0)] == [_US_WHOLE] * 3
+    and _us[(True, 0.0, 0.0)][1] == (1.5, True, True, True, None)
+    and _us[(False, 0.0, 1.5, False)] == [_US_WHOLE] * 3
+    and abs(_us[("seen",)][1][0] - (7.0 - 5.5 * 22 / 30 - 1.5 * 5 / 30)) < 1e-9
+    and _us[("seen",)][1][1:] == (True, True, True, None)
+    and _us[(False, 4.0, 1.5, True, True)][1][4] is None,
+    f"{_us}",
+)
+
+
+def _us_cop(minutes):
+    """A counter install's COP over one span; ``minutes``: the mode read's ``last_changed`` per read, past T0."""
+    c = _t2_coord(heat_pump_power_entity="sensor.hp_power", heat_pump_energy_entity="sensor.e",
+                  heat_pump_heat_energy_entity="sensor.he")
+    c._current_state.outdoor_temperature = 8.0
+    c._current_action = {"power": 2.0}
+    c._measured_power = 2.0
+    m, out = heat_energy.meter_of(c), []
+    for i, minute in enumerate(minutes):
+        at = _US_T0 + timedelta(hours=0.5 * i)
+        m.observe_mode(at, pump_mode.MODE_HEAT, True, _US_T0 + timedelta(minutes=minute))
+        m.observe_counters(at, 100.0 + 3.7 * i, 50.0 + 1.0 * i, configured=True, cadence_h=0.5,
+                           bounds_h=(_us_cm.HOUSE_LOSS_MIN_SAMPLE_HOURS, _us_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS),
+                           max_heat_kw=30.0)
+        c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
+        c._learn_measured_cop()
+        asyncio.run(_us_cm._async_learn_heat_span(c, {"cop": c._measured_cop.refusal == _US_OPEN}))
+        out.append(c._measured_cop.refusal)
+    return c._cop_samples, out
+
+
+_us_cop_runs = {k: _us_cop(k) for k in ((-180, 40, 40), (-180, -180, -180))}
+R.check(
+    "the coordinator refuses that span's COP as blended_duty and folds no sample (null control: the mode "
+    "read unmoved folds one)",
+    _us_cop_runs[(-180, 40, 40)] == (0, [_US_OPEN, _US_OPEN, _US_BLENDED])
+    and _us_cop_runs[(-180, -180, -180)] == (1, [_US_OPEN, _US_OPEN, None]),
+    f"{_us_cop_runs}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
