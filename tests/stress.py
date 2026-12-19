@@ -2229,21 +2229,21 @@ INTERN_FILL_TOLERANCE_MIB = 0.5
 #: at most 10 MiB over the 52,560 cycles of a year at the shortest interval,
 #: in bytes per solve (one full solve per cycle, the floor of B1's count).
 #: Production runs every solve in ONE long-lived worker interpreter
-#: (coordinator ``_ensure_worker``), so bytes a solve retains accumulate
-#: until the worker restarts; a one-solve probe reads a peak and cannot see
+#: (coordinator ``_ensure_worker``). Bytes a solve retains there accumulate
+#: until the worker restarts. A one-solve probe reads a peak and cannot see
 #: them (#4594: a 2 KiB/solve leak left every probe verdict ``pass``).
 RETAIN_BUDGET_B_PER_SOLVE = 10 * 1024 * 1024 / 52560
 #: Untraced solves before the retention arm's trace starts: B4's 200
 #: warm-up cycles, filling the solve's own caches at untraced speed.
 RETAIN_WARMUP_SOLVES = 200
 #: Traced solves discarded before the measured window. Starting the trace
-#: reads as growth while bounded interpreter and library caches turn their
-#: untraced entries over for traced ones (scipy's constraint and
-#: line-search arrays, threadpoolctl symbol names, attribute-name strings
-#: in one snapshot diff), so the slope decays with TRACED solves, not with
-#: solves: after 400 untraced and 10 traced, the next 60 read 334-427
-#: B/solve on summer/1z/space, over B4; after 200 untraced and 120 traced,
-#: 89-131; after 180 traced, 42-79 (three draws each, #4594).
+#: reads as growth: bounded interpreter and library caches turn their
+#: untraced entries over for traced ones. One snapshot diff named scipy's
+#: constraint and line-search arrays, threadpoolctl symbol names and
+#: attribute-name strings. So the slope decays with TRACED solves, not with
+#: solves. On summer/1z/space, three draws each (#4594), the next 60 solves
+#: read 334-427 B/solve after 400 untraced and 10 traced, over B4. They read
+#: 89-131 after 200 untraced and 120 traced, and 42-79 after 180 traced.
 RETAIN_TRACED_WARMUP = 180
 #: The measured window B4 names: 60 solves.
 RETAIN_WINDOW = 60
@@ -2284,9 +2284,9 @@ def retention_readings(spec: dict, env: dict) -> dict:
 
     Launches ``--memory-retain``: RETAIN_WARMUP_SOLVES untraced and
     RETAIN_TRACED_WARMUP traced solves of ``spec`` in one interpreter, the
-    way the production worker accumulates them, then the traced window's
-    slope (``slope_b``) and the slope of a
-    further window with RETAIN_PERTURB_BYTES retained per optimize() call
+    way the production worker accumulates them. Returns the traced window's
+    slope (``slope_b``). Also returns the slope of a further window with
+    RETAIN_PERTURB_BYTES retained per optimize() call
     (``perturbed_slope_b``), which must read over B4 or the clean slope
     proves nothing.
     """
