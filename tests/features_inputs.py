@@ -3612,4 +3612,78 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
+R.section("#4491: a lost irradiance source clears the value derived from it, never holds it")
+# A refused input reading clears the value derived from it. A lost pyranometer
+# with nothing to fall back on held its last 650 W/m2 as the published
+# measurement (the Solar Irradiance sensor, MEASUREMENT) and as the learners'
+# sunlit gauge (is_sunlit_interval) through the night. Cleared, it publishes
+# None and leaves the state's 0.0, the unknown irradiance the tree reads as no
+# sun; an install with no source configured keeps the 0.0 default.
+import asyncio as _sl_asyncio  # noqa: E402
+
+from harness import FakeEntry as _SlEntry  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SlCoord  # noqa: E402
+from heatpump_optimizer.open_meteo import OpenMeteoSolar as _SlOpenMeteo  # noqa: E402
+
+_SL_NOW = datetime(2026, 2, 1, 12, 0, tzinfo=UTC)
+
+
+class _SlSky(_SlOpenMeteo):
+    """An empty Open-Meteo client whose ``current_irradiance`` is one value."""
+
+    def __init__(self, wm2):
+        super().__init__(FakeHass(), 59.3, 18.1)
+        self.wm2 = wm2
+
+    def current_irradiance(self, now):
+        return self.wm2
+
+
+def _sl_read(config, states, open_meteo=None, then=None):
+    """A coordinator read once over ``states``, then again after ``then`` replaces them."""
+    c = _SlCoord(FakeHass(states), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **config}))
+    c._open_meteo = open_meteo
+    _sl_asyncio.run(c._update_current_state())
+    for entity, state in (then or {}).items():
+        c.hass.states.set(entity, state)
+    _sl_asyncio.run(c._update_current_state())
+    return c, c._build_data_dict()
+
+
+def _sl_lost(open_meteo=None):
+    """A pyranometer read at 650 W/m2, then unavailable, over ``open_meteo``."""
+    return _sl_read({"solar_radiation_entity": "sensor.ghi"}, {"sensor.ghi": FakeState("650")},
+                    open_meteo, {"sensor.ghi": FakeState("unavailable")})
+
+
+_sl_bare, _sl_bare_data = _sl_lost()
+_sl_sky, _sl_sky_data = _sl_lost(_SlSky(80.0))
+_sl_dark, _sl_dark_data = _sl_lost(_SlSky(None))
+_sl_none, _sl_none_data = _sl_read({}, {})
+_sl_live, _sl_live_data = _sl_read({"solar_radiation_entity": "sensor.ghi"}, {"sensor.ghi": FakeState("650")})
+_sl_row = _sl_bare._weather_series(2, _SL_NOW, 0)[3]
+R.check(
+    "a lost pyranometer with no fallback clears the irradiance, never holds it",
+    _sl_bare_data["solar_radiation"] is None and _sl_bare_data["solar_heat_gain"] is None
+    and _sl_bare._current_state.solar_radiation == 0.0,
+    f"published {_sl_bare_data['solar_radiation']!r}, gain {_sl_bare_data['solar_heat_gain']!r}, "
+    f"state {_sl_bare._current_state.solar_radiation!r} -- a held reading is published as a "
+    "measurement and keeps the learners' sunlit gauge on after dark",
+)
+R.check(
+    "D12 rows: Open-Meteo answering fills the lost sensor, Open-Meteo silent clears it too, a live sensor "
+    "is read, and an install with no source keeps the 0.0 default",
+    _sl_sky_data["solar_radiation"] == 80.0 and _sl_sky._current_state.solar_radiation == 80.0
+    and _sl_dark_data["solar_radiation"] is None and _sl_dark._current_state.solar_radiation == 0.0
+    and _sl_live_data["solar_radiation"] == 650.0 and _sl_live._current_state.solar_radiation == 650.0
+    and _sl_none_data["solar_radiation"] == 0.0 and _sl_none_data["solar_heat_gain"] == 0.0,
+    f"sky 80 -> {_sl_sky_data['solar_radiation']!r}; sky silent -> {_sl_dark_data['solar_radiation']!r}; "
+    f"live -> {_sl_live_data['solar_radiation']!r}; no source -> {_sl_none_data['solar_radiation']!r}",
+)
+R.check(
+    "a forecastless solve on a lost pyranometer reads the state's float, never None",
+    _sl_row == [0.0, 0.0],
+    f"{_sl_row!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
