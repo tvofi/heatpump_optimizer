@@ -77,6 +77,12 @@
     "run": "49686986745",
     "since": "2026-12-16"
   },
+  "custom_components/heatpump_optimizer/away.py:<module> GUARD_OFF e1433e05": {
+    "head": "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae",
+    "old": "if TYPE_CHECKING:",
+    "run": "50458946796",
+    "since": "2026-12-19"
+  },
   "custom_components/heatpump_optimizer/away.py:_apply_return BOOLOP 11cbb614": {
     "head": "2d1d24a48c9c99978c9cfd8a8a82f57d9ad1fabe",
     "old": "    if return_time.tzinfo is None and now.tzinfo is not None:",
@@ -551,6 +557,12 @@
     "owner": "debt:D3-s1",
     "run": "47457229117"
   },
+  "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 73e5e910": {
+    "head": "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae",
+    "old": "                if need > everyday:",
+    "run": "50458946796",
+    "since": "2026-12-19"
+  },
   "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 8496f2c5": {
     "head": "bd8cfa6d12f76b68a77977f7e846d4b2bd8834d5",
     "old": "        if c_dhw > 0.0 and legionella_step is not None and n_steps > 0 and (",
@@ -1012,6 +1024,12 @@
     "old": "            if int(entry[1]) < FREQ_MIN_SAMPLES:",
     "owner": "debt:D3-s3",
     "run": "47590023953"
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.evidence_exhausted CMP_BOUND b3686b85": {
+    "head": "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae",
+    "old": "            predicted < target_kw for _, predicted in candidates",
+    "run": "50458946796",
+    "since": "2026-12-19"
   },
   "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.from_dict CMP_BOUND 06fe69d6": {
     "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
@@ -1589,6 +1607,12 @@
     "run": "50420452129",
     "since": "2026-12-19"
   },
+  "custom_components/heatpump_optimizer/scenario_offer.py:_is_excluded_er RETURN_DEL 23612123": {
+    "head": "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae",
+    "old": "    return attrs is not None and attrs.get(\"hypothetical\") is False",
+    "run": "50458946796",
+    "since": "2026-12-19"
+  },
   "custom_components/heatpump_optimizer/scenario_offer.py:_meta_unit BOOLOP fb07cc93": {
     "head": "c98544d0236123eb73d1920b19c518d5f5190dc8",
     "old": "    return pair[1].get(\"unit_of_measurement\") if pair and isinstance(pair[1], Mapping) else None",
@@ -1599,6 +1623,12 @@
     "head": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
     "old": "    return pair[1].get(\"unit_of_measurement\") if pair and isinstance(pair[1], Mapping) else None",
     "run": "50420452129",
+    "since": "2026-12-19"
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:_scale_stat_value GUARD_OFF c0c37659": {
+    "head": "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae",
+    "old": "        if src_unit == \"Wh\":",
+    "run": "50458946796",
     "since": "2026-12-19"
   },
   "custom_components/heatpump_optimizer/scenario_offer.py:after_user_step GUARD_OFF 27e7dd60": {
@@ -1743,6 +1773,12 @@
     "head": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
     "old": "    if not isinstance(attrs, dict) or not attrs:",
     "run": "50417214843",
+    "since": "2026-12-19"
+  },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_hourly_entity_status CMP_BOUND 61e1f1a2": {
+    "head": "160bfb8ce23adde1a0d0dfc4456c3d3eb7c952ae",
+    "old": "    if scen_cur is not None and scen_cur != feed_currency and abs(factor - 1.0) < 1e-12:",
+    "run": "50458946796",
     "since": "2026-12-19"
   },
   "custom_components/heatpump_optimizer/scenario_savings.py:_hourly_fee RETURN_DEL 7cc0be19": {

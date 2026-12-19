@@ -5611,6 +5611,61 @@ R.check("CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None o
         and _cp_aw_none is None and _cp_aw._anchor is None,
         f"{_cp_aw_first} {_cp_aw_in} {_cp_aw_gap} {_cp_aw_edge} {_cp_aw_none}")
 
+# Each learner's refusal branch, driven: a refused input leaves its holder as it was, never a raise or a guess.
+def _cv_try(fn):
+    """fn()'s value, or the name of the exception it raised (a refusal that raises fails as a value)."""
+    try:
+        return fn()
+    except Exception as err:  # noqa: BLE001 -- the check reports the raise rather than dying on it
+        return type(err).__name__
+
+
+_cv_lo = _tt_fl.ChargeOffset(max_k=25.0)
+for _cv_pair in ((float("nan"), 46.0), (55.0, float("inf")), (None, 46.0), (55.0, None)):
+    _cv_try(lambda pair=_cv_pair: _cv_lo.observe(*pair))
+R.check("ChargeOffset.observe: a missing or non-finite supply or store is no sample",
+        _cv_lo.samples == [], f"{_cv_lo.samples}")
+_cv_rs = {repr(bad): (_tt_fl.ChargeOffset(max_k=25.0), _tt_fl.CouplingShare()) for bad in (None, 3.0, ["x"], [0.2, "y"])}
+for _cv_bad, (_cv_co, _cv_cs) in zip((None, 3.0, ["x"], [0.2, "y"]), _cv_rs.values(), strict=True):
+    _cv_rs[repr(_cv_bad)] = (_cv_try(lambda co=_cv_co, b=_cv_bad: co.restore(b)), _cv_co.samples,
+                             _cv_try(lambda cs=_cv_cs, b=_cv_bad: cs.restore(b)), _cv_cs.samples)
+R.check("ChargeOffset.restore and CouplingShare.restore: a non-iterable or non-numeric stored window loads nothing, "
+        "and does not raise",
+        all(v == (None, [], None, []) for v in _cv_rs.values())
+        and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0, "charge_space": 7, "coupling": ["z"]})
+        .charge_fields((5.0, 10.0)) == {"charge_offset_space_k": 5.0, "charge_offset_dhw_k": 10.0, "coupling_phi": None},
+        f"{_cv_rs}")
+_cv_ok = (_cp_p.wood_tank_thermal_mass, 2.0, 0.1, 0.0, 6.0, 5.0, 50.0, 40.0)
+_cv_phi = {name: _cv_try(lambda a=args: _tt_fl.coupling_phi_sample(*a)) for name, args in (
+    ("ok", _cv_ok), ("nan rate", _cv_ok[:1] + (float("nan"),) + _cv_ok[2:]),
+    ("inf store", (float("inf"),) + _cv_ok[1:]), ("outlet under wood", _cv_ok[:6] + (38.0, 40.0)),
+    ("outlet at wood", _cv_ok[:6] + (40.0, 40.0)), ("no pump heat", _cv_ok[:4] + (0.0,) + _cv_ok[5:]))}
+R.check("coupling_phi_sample: a non-finite input, an outlet not above the wood tank and no pump heat give None; "
+        "a sound interval its share",
+        _cv_phi["ok"] == (_cp_p.wood_tank_thermal_mass * 2.0 + 0.1) / (6.0 / 5.0 * 10.0)
+        and all(_cv_phi[k] is None for k in ("nan rate", "inf store", "outlet under wood", "outlet at wood",
+                                             "no pump heat")), f"{_cv_phi}")
+_cv_rate = (0.05, (_cp_o.wood_tank_temperature - 60.0) / 0.05)
+_cv_cs = {name: _cv_try(lambda p=p, s=s: _tt_fl.coupling_sample(p, _hm_tm.ThermalModel(p), s, 2.0, 6.0, _cv_rate))
+          for name, p, s in (("joined", _cp_p, _cp_s), ("separate", replace(_cp_p, tank_coupling="separate"), _cp_s),
+                             ("no wood reading", _cp_p, replace(_cp_s, wood_tank_temperature=None)))}
+R.check("coupling_sample: separate tanks or no wood-tank reading give None; joined tanks with a reading sample",
+        isinstance(_cv_cs["joined"], float) and np.isfinite(_cv_cs["joined"])
+        and _cv_cs["separate"] is None and _cv_cs["no wood reading"] is None, f"{_cv_cs}")
+_cv_fb = _tt_fl.FlowCurveBias()
+_cv_fold = _cv_try(lambda: _cv_fb.fold_charge(0.0, 0.25, 40.0, None, None))
+_cv_fb.observe(float("nan"), 40.0)
+_cv_fb.observe(45.0, float("inf"))
+R.check("fold_charge with no supply reading this cycle, and a non-finite bias pair, fold nothing",
+        (_cv_fold, _cv_fb.charge_space.samples, _cv_fb.samples, _cv_fb.bias_k) == (None, [], 0, 0.0),
+        f"{_cv_fold} {_cv_fb.charge_space.samples} {_cv_fb.samples} {_cv_fb.bias_k}")
+_cv_st = _tt_fl.FlowCurveBias()
+_cv_st.charge_space.samples = [4.5, 5.25]
+R.check("store: a sampled space offset is written under charge_space and reads back",
+        _cv_st.as_dict() == {"bias_k": 0.0, "samples": 0, "charge_space": [4.5, 5.25]}
+        and _tt_fl.FlowCurveBias.from_dict(_cv_st.as_dict()).charge_space.samples == [4.5, 5.25],
+        f"{_cv_st.as_dict()}")
+
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)")
 
 

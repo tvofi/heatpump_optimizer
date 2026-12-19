@@ -1,3 +1,13 @@
+## v10.4.22
+
+**Patch stamp: 1 merge since v10.4.21: a masonry heater, stove or fireplace learns its own surface coefficient and decay time (`#4349`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4349 A stored room heat source (masonry heater, stove, fireplace or other) learns its surface-to-room heat coefficient and its cooling decay time from its own surface readings, each clamped to a physical range, instead of keeping the preset values; a room-source slot pair across two zones hosts the source at the upper zone. Thanks to the outside contributor for this work (`R11-OUTSIDE-WOOD-MASONRY-HEATER-P2`).
+
 ## v10.4.21
 
 **Patch stamp: 1 merge since v10.4.20: the six room-source entity roles appear as setup role slots (`#4353`).**
