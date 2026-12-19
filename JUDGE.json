@@ -1,0 +1,157 @@
+{
+ "dimension": "D16",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "judge_env": "load1 0.67, thread_factor 1.000",
+ "cross_dimension_duplicates": "none: judged D5, D8, D15 issues checked, no overlap",
+ "security_privacy_dropped": 0,
+ "findings": [
+  {
+   "id": "D16-k1-1",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers; re-run by the judge, reproduced and moved under its perturbation",
+   "issue": "[D16] A cycle that fails in its reads never hands back a stale plan's writes",
+   "severity": "high",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k1-2",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers; re-run by the judge, reproduced and moved under its perturbation",
+   "issue": "[D16] Both step's hot-water leg decided by float noise and a leg measured from now",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k1-3",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers; re-run by the judge, reproduced and moved under its perturbation",
+   "issue": "[D16] Heat-curve displace consumers are not handed back when the plan lets go",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-1",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] Flow set-point feedback loop delivers well above the booked space kW",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-2",
+   "ruling": "real",
+   "reason": "real, re-worded: L1 refuted the stated mechanism (stop memory inert); judge re-ran harness, perturbation and null (5/1/1 starts) and a _note_stop no-op (2 starts): the bound binds and adds restarts, phenomenon upheld",
+   "issue": "[D16] On supply control the feedback loop restarts the compressor inside one run",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-3",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] dhw-only step written to a tank above set-point less hysteresis starts no run",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-4",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] heat_curve.publish answers True on a failed send; the displace is not retried",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-5",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] A step-tail write not landed in its step is not retried until the next boundary",
+   "severity": "low",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-6",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers; grouped with D16-k2-5 (same seam, one fix)",
+   "issue": "[D16] A step-tail write not landed in its step is not retried until the next boundary",
+   "severity": "low",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-7",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] Late actuation after a step boundary re-publishes step k-1's displace",
+   "severity": "low",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-8",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] Frequency control picks the first decile reaching target, over-delivering kW",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-9",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers; re-run by the judge, reproduced and moved under its perturbation; grouped with D16-k1-2 (same seam, one fix)",
+   "issue": "[D16] Both step's hot-water leg decided by float noise and a leg measured from now",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-10",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] partial entered from idle lands its set-points one tick after switch-on",
+   "severity": "low",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k2-11",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers; re-run by the judge, reproduced and moved under its perturbation",
+   "issue": "[D16] Idle row during a held minimum run raises the tank set-point and asks a charge",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k3-1",
+   "ruling": "duplicate-of D16-k1-1",
+   "reason": "same defect, same perturbation moves both harnesses (D16 survivor: [D16] A cycle that fails in its reads never hands back a stale plan's writes); its evidence is carried in the survivor's issue",
+   "issue": "[D16] A cycle that fails in its reads never hands back a stale plan's writes"
+  },
+  {
+   "id": "D16-k3-2",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers; re-run by the judge, reproduced and moved under its perturbation",
+   "issue": "[D16] Restore and release count a call to an unavailable entity as landed",
+   "severity": "high",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k3-3",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] Heat-curve W3 latch never releases while the plan keeps the same displace",
+   "severity": "medium",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D16-k3-4",
+   "ruling": "duplicate-of D16-k1-3",
+   "reason": "same defect, same perturbation moves both harnesses (D16 survivor: [D16] Heat-curve displace consumers are not handed back when the plan lets go); its evidence is carried in the survivor's issue",
+   "issue": "[D16] Heat-curve displace consumers are not handed back when the plan lets go"
+  },
+  {
+   "id": "D16-k3-5",
+   "ruling": "real",
+   "reason": "real: reproduced by all three verifiers",
+   "issue": "[D16] Disinfection switch release sends turn_off again to a switch read back off",
+   "severity": "low",
+   "stop_rule_class": "bug"
+  }
+ ]
+}
