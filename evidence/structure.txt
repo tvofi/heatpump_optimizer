@@ -1,6 +1,0 @@
-RESULT class_excess_loc=16439 count
-RESULT max_class_loc=7442 count
-RESULT module_excess_loc=21588 count
-  ok   class_excess_loc 16439 <= 16439
-  ok   max_class_loc 7442 <= 7442
-  ok   module_excess_loc 21588 <= 21588
