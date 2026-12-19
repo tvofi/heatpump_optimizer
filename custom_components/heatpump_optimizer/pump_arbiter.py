@@ -1627,8 +1627,6 @@ async def _write(
 
     ``release`` is the off restore's own write (:func:`_release_row`): it arms nothing.
     A landed mode write is noted with ``reason`` (:func:`_report_write`).
-    An entity Home Assistant would not deliver to is not written: the step skips
-    it, a release still owes it (D16-k3-2).
     """
     held = state_for(coord)
     entity = _slot_entity(inp.config, slot)
@@ -1637,7 +1635,7 @@ async def _write(
     if value is None or entity is None or (recorded and not _differs(slot, recorded[0], value)):
         return True
     if not delivers_to(state):
-        return not release
+        return not release  # never sent (inputs.delivers_to): a step skips it, a release still owes it (D16-k3-2)
     if await _held_back(inp, coord.entry, held, slot, entity, now, release):
         return slot not in held.retry
     domain = entity.split(".", 1)[0]
