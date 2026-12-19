@@ -1,23 +1,23 @@
 # Flow board
 
-Window ends 2026-12-19T13:34:06+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-19T14:35:11+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
-| roster groups closed vs takt | 2 / 1.0 | 7 / 24.0 |
+| roster groups closed vs takt | 0 / 1.0 | 7 / 24.0 |
 | fly-ins closed | 0 | 5 |
-| main moves: group-carrying / record / roster-edit / fly-in | 0 / 0 / 0 / 0 | 4 / 0 / 0 / 5 |
+| main moves: group-carrying / record / roster-edit / fly-in | 0 / 0 / 0 / 0 | 3 / 0 / 0 / 5 |
 | first-pass fix-review yield | 0/0 (-) | 4/7 (0.57) |
 | blocked-class mix | none | class-open:1, merge-conflict:1, mutation-vacuous:1 |
-| lead time per size (h, n/p50/max) | none | L n=1 p50=93.70 max=93.70; S n=3 p50=9.94 max=12.86 |
+| lead time per size (h, n/p50/max) | none | S n=3 p50=9.94 max=12.86 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
 | A critical path | B product | C process | F fly-in |
 |---|---|---|---|
-| 0 | 6 | 1 | 0 |
+| 0 | 7 | 1 | 0 |
 
 ## Rules
 

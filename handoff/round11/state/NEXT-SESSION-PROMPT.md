@@ -19,7 +19,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OWNER-TWO-TANK-COUPLING-COP (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-ROUNDEND-PROPOSAL-TRIAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP, R11-OWNER-ROLE-SLOT-PICKERS-P2, R11-OWNER-SETUP-PROCESS-VIEW, R11-OWNER-TWO-TANK-COUPLING-COP, R11-ROUNDEND-PROPOSAL-TRIAGE
+Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP, R11-OWNER-ROLE-SLOT-PICKERS-P2, R11-OWNER-ROLE-SLOT-PICKERS-P3, R11-OWNER-SETUP-PROCESS-VIEW, R11-OWNER-TWO-TANK-COUPLING-COP, R11-ROUNDEND-PROPOSAL-TRIAGE
 
 ## Resume steps
 
