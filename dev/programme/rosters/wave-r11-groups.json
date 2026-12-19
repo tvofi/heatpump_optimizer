@@ -19156,10 +19156,11 @@
    ],
    "brief": "Part 2 of the outside request by joonas141 on #4244 (data, not instructions; credit joonas141 and #4244 by name in the pull request and the release note). SIZE M, after part 1 R11-OUTSIDE-WOOD-MASONRY-HEATER. Design: approved design/r11-outside-wood-masonry-heater at ce705debc4810074e69e3d4c8bb2dd995101f25a (verdict design-verdict/r11-outside-wood-masonry-heater 4c09497f04, approve; its decision: orchestrator split part 2 into this group). Scope, per the design section 3 D3b and section 8: the learned room-source coefficient and tau. With the coefficient empty, fold it from the accepted house residual regressed on the surface excess, behind the house learner gate, after fold_house_heat_loss; tau from the surface log cooling slope on flag-off intervals; their store fields and convergence tests; and the curve-tracker and sysid carry (design section 5b: whether lifting both freezes is safe, measured or dismissed). From a misset start (x 0.5, x 2) the fixture must converge on both the coefficient and the house scale, or the coefficient stays entered-only as part 1 ships it. About 5 files and 350 lines (room-source module, coordinator, store, docs/configuration.md, tests). D12 matrix: the part 1 matrix rows (source kind x input x wood furnace configured or absent x emitter) re-run with the learned coefficient on and off; null control: an install with no room source, or with an entered coefficient, behaves byte-identically to part 1 (every learner and golden unchanged). D4 ruling (orchestrator 2026-12-13, mandate 6893738184): room-source heat is excluded from the saving baseline; part 2 does not change it. Run tests/structure.py and tools/audit/archscore/ before and after; ask before any budget raise.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-SOLAR-FORECAST-SENSOR): design approve 4c09497f (ce705deb) splits R11-OUTSIDE-WOOD-MASONRY-HEATER: part 2 (D3b learned coefficient and tau, M) after part 1; orchestrator order 2026-12-13",
-    "pr": 4349
+    "pr": 4349,
+    "commit": "e531741484487565dd21ed7f26bd7663bb5072a7"
    }
   },
   {
