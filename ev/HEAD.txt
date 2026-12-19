@@ -1,0 +1,4 @@
+head: b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668
+merge-base: e531741484487565dd21ed7f26bd7663bb5072a7
+origin/main: 82fd691f54742ebb498b9e79363e1ec14a6a2eda
+merge-tree --write-tree origin/main b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668: rc 0, tree 743c544be0a699afb13a808897e3067b1b877508; MERGE-CLAIM: resolved tests/golden/claimed_drift.txt; LEDGER-MERGE resolved round4/D6/claims.{md,json}
