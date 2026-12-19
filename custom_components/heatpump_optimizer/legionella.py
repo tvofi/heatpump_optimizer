@@ -268,15 +268,9 @@ class LegionellaGuard:
         await self.async_save()
 
     def _load_switch_record(self, stored: dict[str, Any]) -> None:
-        """The switches a previous run turned on and never saw off, those it
-        dropped as lost with their repair standing, and whether the boost
-        bound's latch was holding them off."""
-        owned = stored.get("disinfection_owned")
-        if isinstance(owned, list):
-            self.disinfect.owned = [o for o in owned if isinstance(o, str) and o]
-        lost = stored.get("disinfection_lost")
-        if isinstance(lost, list):
-            self.disinfect.lost_standing = [o for o in lost if isinstance(o, str) and o]
+        """The switch's record a previous run saved, and whether the boost
+        bound's latch was holding its switches off."""
+        self.disinfect.load(stored)
         self.switch_latched = stored.get("disinfection_latched") is True
         self._switch_saved = (self.disinfect.record, self.switch_latched)
 
@@ -287,10 +281,7 @@ class LegionellaGuard:
         payload: dict[str, Any] = {
             "last_cycle": self.last_cycle.isoformat()
         }
-        if self.disinfect.owned:
-            payload["disinfection_owned"] = list(self.disinfect.owned)
-        if self.disinfect.lost_standing:
-            payload["disinfection_lost"] = list(self.disinfect.lost_standing)
+        payload.update(self.disinfect.dump())
         if self.switch_latched:
             payload["disinfection_latched"] = True
         self._switch_saved = (self.disinfect.record, self.switch_latched)
@@ -544,9 +535,8 @@ class LegionellaGuard:
                 DOMAIN,
                 f"dhw_disinfection_switch_lost_{entity_id}",
                 is_fixable=False,
-                # Persistent: the switch may still be on and nothing would
-                # raise it again after a restart; ``lost_standing`` keeps
-                # the id read until it reads a state and the repair goes.
+                # Persistent: the switch may still be on after a restart;
+                # ``recover`` takes it down once the switch reads a state.
                 is_persistent=True,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="dhw_disinfection_switch_lost",

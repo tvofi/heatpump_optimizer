@@ -85,6 +85,13 @@ WRITE_TIMEOUT_S: float = 10.0
 ON_ATTEMPTS_PER_BOOST: int = 2
 
 
+#: The persisted record: the owner's store key, and the attribute it holds.
+_RECORD_KEYS: tuple[tuple[str, str], ...] = (
+    ("disinfection_owned", "owned"),
+    ("disinfection_lost", "lost_standing"),
+)
+
+
 async def _no_persist() -> None:
     """The default persistence hook: nothing to save to."""
 
@@ -246,6 +253,17 @@ class DisinfectionSwitch:
             if self._readings[lost][0] and lost not in self.owned:
                 self.owned.append(lost)
         return back
+
+    def load(self, stored: Mapping[str, Any]) -> None:
+        """Restore the record ``dump`` saved; anything malformed is dropped."""
+        for key, attr in _RECORD_KEYS:
+            ids = stored.get(key)
+            if isinstance(ids, list):
+                setattr(self, attr, [o for o in ids if isinstance(o, str) and o])
+
+    def dump(self) -> dict[str, list[str]]:
+        """The record for the owner's store: each list that is not empty."""
+        return {key: list(getattr(self, attr)) for key, attr in _RECORD_KEYS if getattr(self, attr)}
 
     async def release_blind(self) -> None:
         """On unload: OFF to every owned switch unread; drop what landed."""
