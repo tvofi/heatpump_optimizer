@@ -1,0 +1,173 @@
+{
+  "dimension": "D10",
+  "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+  "rulings": [
+    {
+      "id": "D10-k1-1",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run log_and_raise=2; perturbation 2->1 confirmed by all three verifiers; votes 3 confirm."
+    },
+    {
+      "id": "D10-k1-2",
+      "ruling": "void",
+      "reason": "Refuted on the criterion, not on the harness: shape_violations 2->1 moves, but the action-setup page's requirement (register in async_setup, validate inside the action, raise ServiceValidationError) holds, as the finding itself states (18/18 handlers). The function name and @callback appear only in the page's example; no rule statement fails, so the done row is true (D10-criteria Q2). Votes 3 confirm (L2 proposed info)."
+    },
+    {
+      "id": "D10-k1-3",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run entry_keyed_hass_data_buckets=3, left_after_unload=0; the runtime-data page states 'must be stored in entry.runtime_data. Not in hass.data.'"
+    },
+    {
+      "id": "D10-k1-4",
+      "ruling": "real",
+      "severity": "medium",
+      "stop_rule_class": "bug",
+      "verdict": "verified",
+      "reason": "Judge re-ran baseline (alive=4, 129 KiB/reload) and the stated pump_arbiter.py:2215 edit (alive=0, 3 KiB); null 0. Votes 3 confirm."
+    },
+    {
+      "id": "D10-k1-5",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "bug",
+      "verdict": "verified",
+      "reason": "Judge re-run dup_saved=2, setup_dup_aborted=1; perturbation 2->0 per all verifiers."
+    },
+    {
+      "id": "D10-k1-6",
+      "ruling": "real",
+      "severity": "medium",
+      "stop_rule_class": "bug",
+      "verdict": "verified",
+      "reason": "Judge re-run untested_accepted=3, readable_accepted=1; the config-flow rule's 'validate the input where needed' and test-before-configure both reach it. Severity kept medium (a plain numeric sensor fails setup permanently); votes 3 confirm, L2 proposed low."
+    },
+    {
+      "id": "D10-k1-7",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run warn_logs_per_not_ready_retry=1.00, warn_logs_before_auth_failed=2, update-path loss lines 2 per failing path. Perturbation moves the price paths; the unexpected-exception path and doubled recovery are noted in the issue."
+    },
+    {
+      "id": "D10-k1-8",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run required_in_options=3, data_keys=1; the config-flow rule states the data/options placement."
+    },
+    {
+      "id": "D10-k1-9",
+      "ruling": "void",
+      "reason": "Refuted on the criterion: name_or_poll_fields moves (3->2), but neither config-flow nor appropriate-polling states a rule against a name field or a user-set interval. HA's own config-flow documentation example uses a Required CONF_NAME field; appropriate-polling asks only for an appropriate developer-set interval, and here the value is also the MPC re-plan cadence. The 'pylint check' cited is not a rule statement."
+    },
+    {
+      "id": "D10-k1-10",
+      "ruling": "void",
+      "reason": "Refuted on the criterion; the harness is not void. Judge re-ran baseline source_sites_unavailable_without_log=4, the stated InputReader.read log_held insertion -> 0, revert -> 4 (load1 0.6, thread_factor 1.000). But log-when-unavailable binds 'a device or service' the integration reaches ('If internet/device/service is unavailable'); these sites are hass.states reads of other integrations' entities, whose own integration logs their availability. Votes: L1 confirm (rule fit flagged open), L2 confirm, L3 refute on the same ground."
+    },
+    {
+      "id": "D10-k1-11",
+      "ruling": "void",
+      "reason": "Refuted on the criterion: the count moves (10->5), but the entity-unique-id page requires a unique id per entity, which holds; it states nothing against a platform word in the key. The cited 'always-on check' is not on the rule page. No rule statement fails."
+    },
+    {
+      "id": "D10-k2-1",
+      "ruling": "duplicate-of",
+      "survivor": {
+        "dimension": "D8",
+        "title": "[D8] A second config entry repeats the first entry's friendly names and entity_ids"
+      },
+      "reason": "Same seam (coordinator.py HeatPumpOptimizerCoordinator.device_info literal name) and same fix; D8's perturbation (name=self.entry.title) is exactly k2-1's perturbation, which moves k2-1's harness (judge re-run distinct_device_names 1->2, name_matches_title 0->168; null 84/84)."
+    },
+    {
+      "id": "D10-k2-2",
+      "ruling": "real",
+      "severity": "medium",
+      "stop_rule_class": "bug",
+      "verdict": "verified",
+      "reason": "Judge re-run switch_lost_standing=1 -> perturbed 0; write_failed null 0. Votes 3 confirm (L2 proposed low)."
+    },
+    {
+      "id": "D10-k2-3",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run no_action_keys_raised=1 -> perturbed 0."
+    },
+    {
+      "id": "D10-k2-4",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "bug",
+      "verdict": "verified",
+      "reason": "Judge re-run nonfinite_cells=6 -> snapshot-scrub arm 0; null cells 0."
+    },
+    {
+      "id": "D10-k2-5",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run perturbed temp_unit_without_temp_class=0 (baseline 1 per all verifiers)."
+    },
+    {
+      "id": "D10-k2-6",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run perturbed closed_set_undeclared_states=0 (baseline 5). Not a duplicate of D8 'ENUM sensors publish the reserved state unknown': a different sensor; D8's perturbation does not move this harness."
+    },
+    {
+      "id": "D10-k2-7",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run 3 -> perturbed 0. Not a duplicate of D8 'Finalize Debug Collection button is enabled by default': D8's perturbation (enabled_default False) leaves this count unmoved; the issue cross-references it."
+    },
+    {
+      "id": "D10-k2-8",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run stateful_dc_frozen=4 -> perturbed 0."
+    },
+    {
+      "id": "D10-k2-9",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run undocumented_entities=3 -> perturbed 2. Not a duplicate of D8 'Sensor and switch hybrid_source share the display name' (names vs docs; D8's rename does not add a docs entry)."
+    },
+    {
+      "id": "D10-k3-1",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run entry_any=16; perturbation 16->15 per all verifiers."
+    },
+    {
+      "id": "D10-k3-2",
+      "ruling": "real",
+      "severity": "low",
+      "stop_rule_class": "hygiene",
+      "verdict": "verified",
+      "reason": "Judge re-run untyped_requirements=2; perturbation 2->1 per all verifiers."
+    }
+  ],
+  "security_privacy_dropped": 0,
+  "issues": 17
+}
