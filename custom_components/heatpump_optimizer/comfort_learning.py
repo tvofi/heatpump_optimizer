@@ -82,10 +82,10 @@ class OverrideEvent:
         Spot on BOTH sides of the price ratio: the denominator is a mean over
         raw price entries, so a fee-inclusive numerator would inflate every
         override's weight by the fee regardless of hour. No spot (#2229), or a
-        near-zero or negative mean, has no relative price to learn from -- a
-        negative denominator flips the sign, filing an expensive-hour override
-        as a cheap-hour complaint, and a tiny one lets a single override swamp
-        the learner -- so the event is recorded neutral.
+        near-zero or negative mean, gives no relative price, so the event is
+        recorded neutral. A negative denominator would flip the sign, filing an
+        expensive-hour override as a cheap-hour complaint. A tiny one would let
+        a single override swamp the learner.
         """
         totals = [p.get("total", 0.0) for p in prices] or [1.0]
         mean_price = float(np.mean([finite_float(p, 0.0) for p in totals]))
