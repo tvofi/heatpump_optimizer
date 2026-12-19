@@ -346,9 +346,9 @@ async def _land(
     """Send one restore write and settle it: latched and still armed, or told and disarmed.
 
     A write that raises is a failure; so is one answering False where
-    ``refusable`` (a set-point write to a domain that takes none), and an
-    entity target Home Assistant would not deliver to, which is not sent
-    (a baseline entry's target is always an entity; D16-k3-2).
+    ``refusable`` (a set-point write to a domain that takes none). An entity
+    target Home Assistant would not deliver to is a failure too, never sent;
+    a baseline entry's target is always an entity (D16-k3-2).
     """
     try:
         if (restorer is None or restorer.is_entity) and not delivers_to(hass.states.get(entity_id)):
