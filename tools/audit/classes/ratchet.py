@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""The class ratchet's driver: runs each audit class's enumerator, and its controls.
+
+`dev/audit/config/class_ratchet.json` holds one entry per class (bugclasses.json id).
+Each entry names its enumerator (a module beside this one), the arguments of its
+tree run, the `key=N` it prints for the class's count, the regex of a seam line,
+and its two controls:
+
+  null      arguments under which the enumerator reads a known-clean input; the
+            entry's `key` (or the null's own `key`) must read 0.
+  perturb   arguments under which it plants one instance; the read must be the
+            count of `base` ("tree" or "null") plus one, or, where the enumerator
+            checks its own plants, the literal `expect`.
+
+A class whose perturbation does not move its count by exactly one is void
+(judge.md step 2): `--self-test` fails for it, and the ratchet holds no count.
+
+Usage (from the repository root):
+  python3 tools/audit/classes/ratchet.py [--class ID ...]      tree counts
+  python3 tools/audit/classes/ratchet.py --self-test [ID ...]  null + perturbation per class
+`tests/class_ratchet.py` refuses a count above its recorded value.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+CONFIG = ROOT / "dev" / "audit" / "config" / "class_ratchet.json"
+TIMEOUT_S = 900
+
+
+def load() -> dict:
+    """The ratcheted classes: id -> entry."""
+    return json.loads(CONFIG.read_text())["classes"]
+
+
+def void() -> dict:
+    """The void classes: id -> the measurement that voided each (no count is held)."""
+    return json.loads(CONFIG.read_text()).get("void", {})
+
+
+def run(entry: dict, args: list[str]) -> tuple[str, int]:
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(
+        [str(ROOT / "tests" / "hastub"), str(ROOT / "custom_components")])}
+    for pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        env.setdefault(pin, "1")
+    p = subprocess.run([sys.executable, str(ROOT / entry["enumerator"]), *args], cwd=ROOT, env=env,
+                       capture_output=True, text=True, timeout=TIMEOUT_S)
+    return p.stdout + p.stderr, p.returncode
+
+
+def read_key(text: str, key: str) -> int | None:
+    """The last `key=N` the enumerator printed; None when it printed none."""
+    hits = re.findall(r"(?:^|[\s(])" + re.escape(key) + r"=(\d+)\b", text, re.M)
+    return int(hits[-1]) if hits else None
+
+
+def count(entry: dict) -> tuple[int | None, list[str], str]:
+    out, _rc = run(entry, entry.get("args", []))
+    seams = [m.group(1).strip() for m in re.finditer(entry["seam"], out, re.M)]
+    return read_key(out, entry["key"]), seams, out
+
+
+def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> list[str]:
+    """The class's null control and perturbation; the failures, empty when both hold. `tree` is the
+    class's tree count when the caller has it (a perturbation based on the tree reads it plus one)."""
+    entry = entry or load()[cid]
+    bad = []
+    null = entry["null"]
+    out, _ = run(entry, null["args"])
+    got_null = read_key(out, null.get("key", entry["key"]))
+    print(f"  {cid} null      {' '.join(null['args'])}: {null.get('key', entry['key'])}={got_null} (want 0)")
+    if got_null != 0:
+        bad.append(f"{cid}: null control read {got_null}, not 0")
+    for pert in entry["perturb"] if isinstance(entry["perturb"], list) else [entry["perturb"]]:
+        out, _ = run(entry, pert["args"])
+        key = pert.get("key", entry["key"])
+        got = read_key(out, key)
+        if "expect" in pert:
+            want = pert["expect"]
+        else:
+            if pert.get("base", "tree") == "null":
+                base = got_null
+            else:
+                tree = count(entry)[0] if tree is None else tree
+                base = tree
+            want = None if base is None else base + 1
+        print(f"  {cid} perturb   {' '.join(pert['args'])}: {key}={got} (want {want})")
+        if got is None or got != want:
+            bad.append(f"{cid}: perturbation {' '.join(pert['args'])} read {got}, not {want} -- the harness "
+                       "does not move under its own perturbation (void, judge.md step 2)")
+    return bad
+
+
+def main(argv: list[str]) -> int:
+    classes = load()
+    ids = [a for a in argv if not a.startswith("--")] or sorted(classes)
+    if "--self-test" in argv:
+        bad = []
+        for cid in ids:
+            bad += self_test(cid, classes[cid])
+        for b in bad:
+            print("FAIL", b)
+        print(f"RESULT self_test_classes={len(ids)} failed={len(bad)}")
+        return 1 if bad else 0
+    for cid in ids:
+        n, seams, _ = count(classes[cid])
+        for s in seams:
+            print(f"SEAM {cid} {s}")
+        print(f"RESULT {cid} {classes[cid]['key']}={n} recorded={classes[cid]['count']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
