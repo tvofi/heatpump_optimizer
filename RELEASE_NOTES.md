@@ -1,3 +1,55 @@
+## v10.4.22
+
+**Patch stamp: 1 merge since v10.4.21: a masonry heater, stove or fireplace learns its own surface coefficient and decay time (`#4349`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4349 A stored room heat source (masonry heater, stove, fireplace or other) learns its surface-to-room heat coefficient and its cooling decay time from its own surface readings, each clamped to a physical range, instead of keeping the preset values; a room-source slot pair across two zones hosts the source at the upper zone. Thanks to the outside contributor for this work (`R11-OUTSIDE-WOOD-MASONRY-HEATER-P2`).
+
+## v10.4.21
+
+**Patch stamp: 1 merge since v10.4.20: the six room-source entity roles appear as setup role slots (`#4353`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4353 The room heat source A and B surface temperature, power and firing or on/off entities appear as role slots on the setup topology page, with labels in every translated language, so a room-source setup is assigned like the other roles (`R11-ROOM-SOURCE-ROLE-SLOTS`).
+
+## v10.4.20
+
+**Patch stamp: 1 merge since v10.4.19: the space circulation pump and the power guard follow a delivered holiday or away setback (`#4354`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4354 While a holiday or away setback is delivered, the space circulation pump rule and the power-guard floor hold compare the house against the setback floor instead of the configured minimum, so a night planned down to the setback no longer keeps the pump on or releases the power guard; with no setback in force both behave as before, and the frost rail still turns the pump on at freezing outdoor temperatures (`R11-SETBACK-RUNTIME-RAILS`).
+
+## v10.4.19
+
+**Patch stamp: 1 merge since v10.4.18: the AI setup assistant answers visibly again (`#4352`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4352 The card's AI setup assistant answers visibly: Ask shows a busy state while the call runs, then an outcome line (how many suggestions, how many were refused, or why there were none) above the suggestions, scrolled into view; on the options page a single AI Task entity is preselected and an empty submit is refused with a message (`R11-HOTFIX-AI-ASK-SILENT`).
+
+## v10.4.18
+
+**Patch stamp: 3 merges since v10.4.17: the climate entity is available again within minutes of a restart (`#4350`), comfort options accept a holiday pair inside the new comfort band (`#4339`), and each role slot's options picker offers every domain the slot accepts (`#4347`).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4350 After a restart, a cycle publishes returned sensor readings before its solve, so the climate entity is available again within minutes instead of waiting for the first plan.
+- #4339 The comfort options accept a holiday temperature pair that lies within the new comfort band, instead of refusing it against the old band (`R11-OWNER-COMFORT-HOLIDAY-BAND`).
+- #4347 Each role slot's picker in the options flow offers every domain that slot accepts, and the room thermometer picker uses the same filter (`R11-OWNER-ROLE-SLOT-PICKERS`).
+
 ## v10.4.17
 
 **Patch stamp: 15 merges since v10.4.16: room-side masonry and stove heat sources (`#4301`), one consolidated settings menu (`#4324`), a card loading state while the integration starts (`#4341`), the legionella cycle completing and being recorded (`#4343`), the monthly savings sensor no longer reporting unavailable (`#4340`), integration unload no longer failing after a setup that did not finish (`#4338`), and one COP pricing pump heat in the hybrid source, wood advisor and plan chart (`#4330`, `#4348`).**

@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.17
+# claims-for: 10.4.22
 #
-# v10.4.17: room-side heat sources, consolidated settings menu, card startup loading, legionella, monthly savings and unload fixes. The stamp empties the list; the
+# v10.4.22: masonry heater learns its surface coefficient and decay time. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
