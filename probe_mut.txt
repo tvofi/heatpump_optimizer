@@ -1,0 +1,11 @@
+RESULT dhw439 dhw_schedule.py:439 GUARD_OFF base=[(21.0, 22.0)] mutant=[(6.0, 7.0)] differs=1
+RESULT dhwl510 dhw_learning.py:510 GUARD_OFF base=[0.8913, 0.8913, 0.8913, 0.8913, 0.8913, 0.8913, 0.8913, 3.5, 0.8913] mutant=[0.2053, 0.2, 0.2, 0.2, 0.2053, 0.5132, 1.5395, 2.5658, 2.0526] differs=1
+RESULT away293 away.py:293 GUARD_OFF base=1.0 mutant=24.0 differs=1
+RESULT away550 away.py:550 GUARD_OFF base=2.0 mutant=4.0 differs=1
+RESULT freq165 freq_control.py:165 GUARD_OFF base=[0.05] mutant=[0.042] differs=1
+RESULT scen369 scenario_offer.py:369 GUARD_OFF base=12.345 mutant=12345.0 differs=1
+RESULT pv67 pv.py:67 GUARD_OFF base=[0.0, 0.0, 0.0] mutant=[0.0, 2.4, 4.8] differs=1
+RESULT presets264 presets.py:264 GUARD_OFF base={'upper_floor_thermal_mass': 4.55, 'lower_floor_thermal_mass': 1.4, 'upper_floor_heat_loss': 0.056, 'lower_floor_heat_loss': 0.056, 'upper_floor_area_ratio': 0.5} mutant={'upper_floor_thermal_mass': 1.4, 'lower_floor_thermal_mass': 1.4, 'upper_floor_heat_loss': 0.056, 'lower_floor_heat_loss': 0.056, 'upper_floor_area_ratio': 0.5} differs=1
+RESULT away217 away.py:217 GUARD_OFF base=False mutant=None differs=1
+RESULT away207 away.py:207 RETURN_DEL base=None mutant=False differs=1
+RESULT dhwl339 dhw_learning.py:339 GUARD_OFF base='0.3' mutant='nan' differs=1
