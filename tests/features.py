@@ -59183,6 +59183,9 @@ from heatpump_optimizer.const import (  # noqa: E402
     CONF_AWAY_RETURN_ENTITY as _G8_AWAY_RET,
     DEFAULT_AWAY_TEMPERATURE as _G8_AWAY_T,
     DEFAULT_AWAY_DHW_MIN_TEMP as _G8_AWAY_DHW,
+    ECONOMY_ABSOLUTE_FLOOR as _G8_ABS_FLOOR,
+    ECONOMY_MIN_TEMP_WIDENING as _G8_ECON_K,
+    OPEN_WINDOW_RELAX_C as _G8_RELAX_K,
 )
 
 _G8_NOW = datetime(2026, 7, 10, 9, 0, tzinfo=UTC)
@@ -59348,6 +59351,47 @@ R.check(
     "below the absolute floor",
     _g8_env == {"home": 17.5, "away": 15.0, "both": 16.5},
     f"widened floors {_g8_env}",
+)
+
+
+# #4430: a widening lowers the floor of every step it reaches, day and night,
+# never raising one already under the absolute floor and never letting the
+# night offset take a widened floor under it. Driven through solve_bands and
+# OptimizationConfig.get_temp_bounds, over every widening the coordinator
+# passes (_floor_widening: economy, the open-window relax, both), away on and
+# off, configured minimum on both sides of the absolute floor.
+def _g8_wide_bounds(min_temp, widen_by, **state_kw):
+    cfg = _MbCfg(horizon_hours=1, min_temp=min_temp)
+    bands, _ = _g8_away.solve_bands(cfg, _G8Therm(), _g8_away.AwayState(**state_kw), widen_by)
+    widened, plain = _dc_replace(cfg, **bands), _dc_replace(cfg, **_g8_away.solve_bands(
+        cfg, _G8Therm(), _g8_away.AwayState(**state_kw))[0])
+    return {h: (plain.get_temp_bounds(h)[0], widened.get_temp_bounds(h)[0]) for h in (12.0, 3.0)}
+
+
+_g8_wide_rows = {
+    (m, by, away): _g8_wide_bounds(m, by, **({"active": True, "target_temperature": away}
+                                            if away else {"active": False}))
+    for m in (14.0, 15.0, 15.5, 16.0, 16.5, 17.0, 19.0)
+    for by in ((_G8_ECON_K,), (_G8_RELAX_K,), (_G8_ECON_K, _G8_RELAX_K))
+    for away in (None, 10.0, 15.2, 18.0)
+}
+_g8_wide_bad = {
+    k: v for k, v in _g8_wide_rows.items()
+    if any(w > p or w < min(p, _G8_ABS_FLOOR) or w != min(p, max(_G8_ABS_FLOOR, p - sum(k[1])))
+           for p, w in v.values())
+}
+R.check(
+    "a floor widening never raises a step's floor and never takes it under the "
+    f"absolute floor after the night offset (#4430), over {len(_g8_wide_rows)} cases",
+    len(_g8_wide_rows) == 84 and not _g8_wide_bad,
+    f"{len(_g8_wide_bad)} wrong: {dict(list(_g8_wide_bad.items())[:4])!r}",
+)
+R.check(
+    "the named cases: economy while away at 10 C plans 10 C, not 15 C; a "
+    "configured 16 C under economy holds 15 C at night, not 14.5 C",
+    _g8_wide_rows[(19.0, (_G8_ECON_K,), 10.0)] == {12.0: (10.0, 10.0), 3.0: (9.5, 9.5)}
+    and _g8_wide_rows[(16.0, (_G8_ECON_K,), None)] == {12.0: (16.0, 15.0), 3.0: (15.5, 15.0)},
+    f"{_g8_wide_rows[(19.0, (_G8_ECON_K,), 10.0)]!r} {_g8_wide_rows[(16.0, (_G8_ECON_K,), None)]!r}",
 )
 
 # The weekend and holiday comfort pairs replace the day/night pair per step
