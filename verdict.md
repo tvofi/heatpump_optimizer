@@ -1,0 +1,27 @@
+Fix review: blocked 9b06298b68023cab19a7c2b9d87eb4c949029a30 merge-conflict: tests/features_surface.py conflicts with origin/main (both append a section at the file end)
+
+bus-nonce: 1cbfa70b9e9ed0ec60ecdbdb53edbd0b
+
+Round: first review of #4333.
+
+## Block
+
+- `git merge-tree --write-tree origin/main 9b06298b68023cab19a7c2b9d87eb4c949029a30` (origin/main 23590501c7) exits 1 with `CONFLICT (content): Merge conflict in tests/features_surface.py`. This is not a claim file: the head adds the R11-OWNER-TWO-TANK-COUPLING-COP P2 section at the file's end, and main's R11-ROOM-SOURCE-ROLE-SLOTS (c890799f90, d9c08b3f8f) adds its own section at the same place. The two claim/ledger files (round4 D6 claims.md/.json) resolve through the ledger driver (`LEDGER-MERGE: resolved`). The resolution looks mechanical (keep both sections). Re-merge main, re-run the surface seam script, then a delta review.
+
+## Findings
+
+- Mutant M14: `FlowCurveBias.observe_temps` with `last_return_c` forced to None (no return bound reaches `fold_charge`'s space sample) survives tests/features_model.py and tests/features_inputs.py, and the body's Unpinned sites do not list it. ChargeOffset.observe's return guard is pinned directly (M3 killed), but the wiring from observe_temps to fold_charge is not. After the re-merge, add a check through fold_charge, or list it with a triage. Carry: R11-OWNER-TWO-TANK-COUPLING-COP
+
+## Evidence
+
+- RESULT merge-tree: conflict in tests/features_surface.py only (non-claim); ev/merge-tree.txt.
+- RESULT CI: the cloud CI ref ciproxy/4333-9b06298b-r2 RESULT.md says `VERDICT: PASS` at exactly 9b06298b68023cab19a7c2b9d87eb4c949029a30 (main 3b50a93d, run.sh SCOPED 41 scripts, structure and lints rc 0). Per the owner's ruling of 2026-12-16 this stands in for the GitHub gate. `merge_train.py classify 9b06298b68023cab19a7c2b9d87eb4c949029a30 --pr 4333` printed `WAIT 9b06298b68023cab19a7c2b9d87eb4c949029a30 pending: gate red: none`. Owed reds: tests / mutation, tests / typing, validate / validate-hacs. None is red at this head.
+- RESULT tests at head (hastub): features_model ALL 297 PASSED, features_inputs ALL 149 PASSED, features_plan ALL 355 PASSED, features_surface ALL 828 PASSED. tests/features.py timed out (rc 124) under parallel load on this box: not judged here, and the cloud CI run covered it.
+- RESULT vacuous probe (round note): `VACUOUS-PROBE: PASS -- 17 changed production file(s); rule A 0, B 0, C 0 (26 line revert(s), 0 hand-owed)`; ev/vacuous-probe.txt.
+- RESULT reviewer's own mutants (19, ev/mutants.md; each run against features_model and features_inputs, restore checked clean): 14 killed. Killed: ChargeOffset ceiling band, return guard, priors (two), restore range; CouplingShare clip, horizon, detector gate; the store's no-key-until-sampled rule; charging_outlet_c's ceiling; tanks_coupled's inlet half; the tank_law fast-path predicate; marginal_cop's buffer arm. Survivors: M2 (offset_k clip) = flow_lift.py:185 CLAMP_DROP, M5 (DHW share gate) = flow_lift.py:430 CMP_BOUND, M13 (spread fallback) = flow_lift.py:233 CMP_BOUND, M17 (cap floor) = valve_store.py:138 CLAMP_DROP. Each is listed in the body's Unpinned sites as `pinned by mutation-autofix`, a kill CI's mutation lane recorded in another closure script; I did not re-run that lane (cite CI's heavy runs). M14 is under Findings.
+- RESULT fast-path skip (b7bb828169) changes no plan where the coupling or law is usable, shown by construction: tank_law holds only with no ceiling and an offset under CHARGE_OFFSET_MIN_K (0.5). There charging_outlet_c returns the tank temperature, so marginal_cop("dhw") = compute_cop_dhw(tank), and dhw_cap_per_cop_kw is None, so dhw_heat_kw = cop*heat_per_cop. Unthrottled marginal_cop("buffer", None) is compute_cop(outdoor, humidity) exactly. two_tank_coupling_kw returns None when not tanks_coupled, so `if coupled else None` is the same value. M18, which drops the offset half of tank_law, is killed by "(c) below the knee ...".
+- RESULT golden: the config_flow.json structural diff is add-only: ADD /thermal_model/heat_pump_max_outlet_temp (and its _seeded twin), plus the find_setting option list gaining that one entry; no value drift. The claimed_drift.txt line `config_flow ... (ADD-ONLY)` is honest.
+- RESULT structure at head (ev/structure.txt): class_excess_loc 16439, max_class_loc 7442, module_excess_loc 21588, each equal to the raised budget (merge base: 16408 / 7438 / 21493).
+- RESULT budget raise: judged justified under mandate 7761231887 (scope all). P2 lists six payments taken, each measured. The three coord_footprint payments the head declined are cosmetic or duplicating, and I found no untried move, delete, share or refactor that plainly pays the +95 module lines without a mechanical split. Note: figure: the body's remerge paragraph quotes 16446 / 7449 / 21603, which are not this head's figures (16439 / 7442 / 21588); restate them at the next head.
+- RESULT D12: the body's P1 and P2 matrices enumerate layout, coupling answers, inlet, buffer size, secondary heat, valve, supply, return and flow-meter presence, DHW kind, ceiling bands, cooling, zones and restart, each with a named check. Mutants M15, M16, M18 and M19 hit the ceiling, coupling, law and valve axes and were killed. The null control for separate or unanswered tanks is pinned bit for bit (M16 killed by "D12 two_tank_4way, separate tanks ...").
+- RESULT VERSION, manifest version and the RELEASE_NOTES heading are not in the diff (61 files, none of them).
