@@ -604,7 +604,8 @@ Six passes, each fixing something the previous one cannot see:
    books any genuinely refused heat, so a repaired plan cannot overshoot where
    it matters.
 
-The tank is never planned above `min(70 °C, max(setpoint, legionella temp))`.
+Outside a legionella cycle the tank is never planned above `min(70 °C, setpoint)`;
+a cycle step may go up to `min(70 °C, max(setpoint, legionella temp))`.
 
 ### What a draw actually costs the tank
 
@@ -718,7 +719,8 @@ Everything here is inert until configured or until evidence exists:
   with hot water off or no frames it is left on.
   The space circulation pump pauses only in provably idle, warm slots, and is
   forced on whenever heat is planned, the heat curve is being driven, any room
-  is near its comfort floor, or it is freezing outside.
+  is within 0.3 °C of the floor the plan currently holds (your minimum, or a
+  lower away or holiday setback while one applies), or it is freezing outside.
 
 ### Sharing the compressor
 
@@ -866,7 +868,8 @@ Four features act on power rather than energy, all inert until configured:
   the main fuse), the guard defers what can wait — electric hot water and a
   small heat-curve nudge — for the rest of the window, then releases. Two
   agreeing readings engage it and two clear ones release it, and a cold tank or
-  a breached comfort floor always outranks it.
+  a breached comfort floor (your minimum, or the away or holiday setback floor
+  in force) always outranks it.
 - **The main fuse** (amperes and phases) becomes a hard per-step ceiling on
   planned space heating *plus* hot water together.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
@@ -1058,6 +1061,12 @@ Recovery starts deliberately early: the ramp begins a full estimated recovery
 duration plus an hour's margin before the stated return, and the estimate is
 rounded up and capped at 24 hours. A wrong return time is a comfort failure you
 will notice; arriving to a house half a degree warm costs a little.
+
+On a day the holiday-profile calendar is on, the plan uses the holiday daytime
+and night comfort temperatures, the holiday day hours and the holiday hot-water
+windows in place of the everyday ones; a hot-water window set for that weekday
+still wins. A holiday temperature below your minimum lowers the planned floor to
+it that day, so it then acts as a setback; an active away setback still wins.
 
 A change of the away indicator, the away switch or the holiday calendar
 replans at once, not at the next optimization interval.

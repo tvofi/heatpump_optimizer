@@ -127,7 +127,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import config_flow, const, quick_setup, settings_index, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, settings_index, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -10694,12 +10694,12 @@ def _picker_domains(widget):
 
 async def options_slot_pickers_offer_slot_domains():
     """A role slot's options picker offers exactly the domains the diagram may
-    assign it (``topology.ASSIGNABLE_KEYS``), on every page of every install,
+    assign it (``setup_slots.ASSIGNABLE_KEYS``), on every page of every install,
     and a device class never hides a domain that cannot carry one. The census
     asserts its precondition: every slot was rendered somewhere."""
     R.section("options: each role slot's picker offers the slot's domains (R11-OWNER-ROLE-SLOT-PICKERS, D12)")
     installs = {**d12_installs(), **{f"setup {k}": v for k, v in _SLOT_PICKER_SETUPS.items()}}
-    pages = sorted({r.step for r in config_flow._OPTION_FIELDS if r.key in topology.ASSIGNABLE_KEYS})
+    pages = sorted({r.step for r in config_flow._OPTION_FIELDS if r.key in setup_slots.ASSIGNABLE_KEYS})
     seen, wrong, hidden, broken, raised = set(), {}, {}, {}, []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
         flow = bare_options() if cfg is None else fresh_options(pre_options=cfg)[0]
@@ -10711,19 +10711,19 @@ async def options_slot_pickers_offer_slot_domains():
                 continue
             for marker, widget in _presented_fields(result.get("data_schema")):
                 key = str(getattr(marker, "schema", marker))
-                if key not in topology.ASSIGNABLE_KEYS:
+                if key not in setup_slots.ASSIGNABLE_KEYS:
                     continue
                 seen.add(key)
                 offered, narrowed, malformed = _picker_domains(widget)
                 if malformed:
                     broken[key] = malformed
-                if offered != set(topology.ASSIGNABLE_KEYS[key]):
-                    wrong[key] = (sorted(offered), sorted(topology.ASSIGNABLE_KEYS[key]))
+                if offered != set(setup_slots.ASSIGNABLE_KEYS[key]):
+                    wrong[key] = (sorted(offered), sorted(setup_slots.ASSIGNABLE_KEYS[key]))
                 if narrowed - config_flow._DEVICE_CLASS_DOMAINS:
                     hidden[key] = sorted(narrowed - config_flow._DEVICE_CLASS_DOMAINS)
     check("opt_slot_pickers", "happy", "every role slot is rendered on some options page of some install",
-          seen == set(topology.ASSIGNABLE_KEYS) and not raised,
-          f"unrendered={sorted(set(topology.ASSIGNABLE_KEYS) - seen)} {raised}")
+          seen == set(setup_slots.ASSIGNABLE_KEYS) and not raised,
+          f"unrendered={sorted(set(setup_slots.ASSIGNABLE_KEYS) - seen)} {raised}")
     check("opt_slot_pickers", "happy",
           f"over {len(installs) + 1} installs, every slot picker offers exactly the slot's domains",
           not wrong and bool(seen), str(wrong))
@@ -10747,7 +10747,7 @@ async def options_slot_pickers_offer_slot_domains():
 
     # Null control: an entry holding every slot, each in its slot's last
     # domain, reads back unchanged after each page is saved untouched.
-    stored = {key: f"{domains[-1]}.slot_{i}" for i, (key, domains) in enumerate(sorted(topology.ASSIGNABLE_KEYS.items()))}
+    stored = {key: f"{domains[-1]}.slot_{i}" for i, (key, domains) in enumerate(sorted(setup_slots.ASSIGNABLE_KEYS.items()))}
     base = {const.CONF_WOOD_FURNACE_ENABLED: True, **stored}
     moved = {}
     for page in pages:
