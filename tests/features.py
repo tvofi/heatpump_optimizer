@@ -10338,7 +10338,7 @@ declared = {
 }
 # Fields that are deliberately not user-configurable.
 runtime_only = {
-    "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
+    "dhw_hourly_draw_pattern",  # learned from observed draws
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
@@ -10347,7 +10347,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k",  # learned by flow_lift
+    "flow_curve_bias",          # #1067 learned by flow_lift, set per solve
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10366,7 +10366,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet"}  # cop_map: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map"}  # cop_map: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -14795,11 +14795,11 @@ R.check(
 )
 
 # Physical bounds, like every other learner here.
-_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
+_tz_ratio_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
 R.check(
     "the split is clamped to a physical range",
-    _clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
-    f"got {_clamp._lower_floor_loss_ratio}",
+    _tz_ratio_clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
+    f"got {_tz_ratio_clamp._lower_floor_loss_ratio}",
 )
 
 # External heat means the house is being warmed by something the model cannot
@@ -42618,7 +42618,7 @@ _ET_KEYS = {
     "set_thermal_params_zone_field_one_zone": {"field"},
     "assign_entity_missing": {"entity_id"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
-    "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"},
+    "apply_topology_unsupported": {"layout", "requirement"},
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
     **{f"windows_{r}": {"token"} for r in ("invalid_time", "invalid_minute", "invalid_hour",
                                            "selector_without_range", "invalid_range", "empty_range")},
@@ -48816,9 +48816,9 @@ def _tz_unchanged():
     _tz_carnot.flow_curve_bias = 5.0
     _tz_cases = {
         "direct_flow_carnot": _tz_carnot,
-        "install direct slab": dataclasses.replace(_tz_install(  # supply probe: 5 K prior off, the store's bits
+        "install direct slab": _tz_install(
             topology_layout="valve_upper_direct_slab",
-            wood_tank_top_entity=None, wood_tank_bottom_entity=None), charge_offset_space_k=0.0),
+            wood_tank_top_entity=None, wood_tank_bottom_entity=None),
     }
     _tz_out = {}
     for _tz_name, _tz_q in _tz_cases.items():
@@ -50617,6 +50617,7 @@ _wf_result = _WfOR(
     outdoor_temps=[-5.0],
     dhw_power_schedule=[0.0],
     dhw_temp_trajectory=[50.0, 50.0],
+    space_cop=[3.0],  # the solve's, which the wood advisor prices (#4001)
 )
 _wf_ready_coord = HeatPumpOptimizerCoordinator(
     FakeHass(),
@@ -50663,7 +50664,7 @@ def _wf_windows_at(zone):
         optimal_setpoints=[21.0, 21.0],
         outdoor_temps=[-5.0, -5.0],
         dhw_power_schedule=[0.0, 0.0],
-        dhw_temp_trajectory=[50.0] * 3,
+        dhw_temp_trajectory=[50.0] * 3, space_cop=[3.0, 3.0],
     )
     _real_zone = _dt_wf.DEFAULT_TIME_ZONE
     try:
@@ -50711,7 +50712,7 @@ R.check(
 # same plan at derate 0 counts no cheaper step.
 _wf_tp = _wf_ready_coord._thermal_params
 _wf_sek = _wf_pub["wood_fuel"]["sek_per_kwh"]
-_wf_cop = float(_wf_ready_coord._thermal_model.compute_cop(-5.0))
+_wf_cop = _wf_result.space_cop[0]
 _wf_ready_coord._optimization_result = _wf_replace(
     _wf_result, prices=[0.98 * _wf_sek * _wf_cop],
     power_schedule=[_wf_tp.max_electrical_power])
@@ -50747,6 +50748,7 @@ _wf_idle = _WfOR(
     outdoor_temps=[-5.0],
     dhw_power_schedule=[0.0],
     dhw_temp_trajectory=[50.0, 50.0],
+    space_cop=[3.0],
 )
 _wf_ready_coord._optimization_result = _wf_idle
 try:
@@ -50839,13 +50841,12 @@ _wf_probe_coord = _WfNS(
     _external_heat=ExternalHeatDetector(),
     _opt_config=_WfNS(min_temp=19.0, dt_hours=1.0),
     _thermal_params=_WfNS(two_tank_modelled=False),
-    _thermal_model=_WfNS(compute_cop=lambda _t: 3.0),
     _current_state=_WfNS(wood_tank_temperature=34.2),
 )
 _wf_probe_result = _WfNS(
     timestamps=_wf_stamps,
     prices=_wf_cheap_night,
-    outdoor_temps=[0.0] * 48,
+    space_cop=[3.0] * 48,
     power_schedule=[0.0] * 48,
     dhw_power_schedule=[0.0] * 48,
     heat_pump_on_schedule=[False] * 48,
@@ -50855,7 +50856,6 @@ _wf_from_probes = _wf_from_coord(
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    thermal_model=_wf_probe_coord._thermal_model,
     current_state=_wf_probe_coord._current_state,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
@@ -50871,7 +50871,6 @@ _wf_from_empty = _wf_from_coord(
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    thermal_model=_wf_probe_coord._thermal_model,
     current_state=_wf_probe_coord._current_state,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
@@ -60011,22 +60010,7 @@ R.check(
 )
 
 
-# -- _cops and wood_sek_per_kwh --------------------------------------------
-def _g8_cop_at(temp):
-    if temp < -10.0:
-        raise ValueError("below the curve")
-    return 3.0 + temp / 10.0
-
-
-_g8_cops = _g8_wf._cops([0.0, 5.0, None, -20.0, "warm"], _g8_cop_at)
-R.check(
-    "a COP the curve cannot produce becomes zero, per step, not per plan",
-    _g8_cops == [3.0, 3.5, 0.0, 0.0, 3.0],
-    f"{_g8_cops!r} from [0, 5, None, -20, 'warm'] -- the None step and the "
-    "step the curve raises on both read 0.0, which prices the heat pump out "
-    "of that hour rather than out of the whole plan; 'warm' coerces to 0 °C "
-    "through `_force_float`, which is the same choice one level down",
-)
+# -- wood_sek_per_kwh --------------------------------------------------------
 _g8_wsek = _g8_wf.wood_sek_per_kwh(1200.0, "birch", "packed", 75.0)
 _g8_wsek_zero = _t6_call(_g8_wf.wood_sek_per_kwh, 1200.0, "birch", "packed", 0.0)
 R.check(
@@ -70791,7 +70775,7 @@ R.check(
 # DESIGN CHOICE, stated: the consult's presence is checked, not that it
 # dominates the write -- the per-learner behaviour checks own that.
 _P5_READS = {"as_dict", "summary", "recommend", "evidence_exhausted",
-             "get", "items", "values", "isoformat", "charge_fields"}
+             "get", "items", "values", "isoformat"}
 _P5_DISPOSED = {
     "_adopt_system_identification": "consumes the result of the experiment "
     "_run_system_identification gated; it records no evidence",
@@ -71816,7 +71800,7 @@ _P3_FILES = (
 )
 _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
-    ("coordinator.py", "_dhw_setpoint_sweep", "marginal_cop", "outdoor"):
+    ("coordinator.py", "_dhw_setpoint_sweep", "compute_cop_dhw", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
     ("coordinator.py", "_max_pump_rise", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the pump's rise right now",

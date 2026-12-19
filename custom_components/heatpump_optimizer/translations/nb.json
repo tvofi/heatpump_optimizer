@@ -492,9 +492,6 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} er en {domain}-entitet; {key} godtar {domains}"
     },
-    "apply_topology_plumbing_layout": {
-      "message": "Tankenes kobling gjelder bare for oppsettet {layout}"
-    },
     "apply_topology_unsupported": {
       "message": "Dette systemet kan ikke bruke oppsettet {layout}: det trenger {requirement}"
     },
@@ -1420,7 +1417,6 @@
           "heat_pump_cop_nominal": "Varmepumpens nominelle COP",
           "heat_pump_max_power": "Varmepumpens maks effekt (kW)",
           "heat_pump_min_power": "Varmepumpens min effekt (kW)",
-          "heat_pump_max_outlet_temp": "Varmepumpens maksimale turtemperatur (°C)",
           "compressor_modulation": "Kompressoren går under minste effekt",
           "heat_pump_cop_partload_derate": "Tap i varmepumpens COP ved maks effekt",
           "heat_pump_cop_map": "Ytelseskart for varmepumpen (COP)",
@@ -1436,7 +1432,6 @@
           "heat_pump_cop_nominal": "Enheter varme produsert per enhet strøm under normale forhold. Sjekk databladet; 3 til 4 er typisk for luft-til-vann, 4 til 5 for bergvarme.",
           "heat_pump_max_power": "Elektrisk tilførsel ved full ytelse. Begrenser hvor mye billig strøm som kan lagres per time.",
           "heat_pump_min_power": "Laveste elektriske tilførsel varmepumpen kan gå på uten å slå seg av og på hele tiden.",
-          "heat_pump_max_outlet_temp": "Det varmeste vannet pumpen leverer. En varmtvannslading går saktere når tanken nærmer seg den, og stopper der; la stå tomt hvis ukjent.",
           "compressor_modulation": "Om kompressoren kan gå under minste effekt ovenfor. På/av: hvert planlagte trinn er enten av eller mellom minste og største effekt, der varmtvann og romoppvarming deler den ene kompressoren. Modulerende: et nivå under minste effekt planlegges som et gjennomsnitt pumpen når ved å gå en del av trinnet. Automatisk avgjør ut fra de tilordnede entitetene: en strømbryter pluss et settpunkt og ingen frekvensentitet regnes som på/av, alt annet som modulerende.",
           "heat_pump_cop_partload_derate": "Andelen effektivitet som går tapt ved å kjøre på maks effekt i stedet for minste effekt, som en brøk (0,1 = 10 %). Større varmestrømmer krever større temperaturforskjeller over varmevekslerne. 0 holder effekt utenfor COP-en; typiske luft-til-vann-enheter taper 0,05 til 0,15. En varmemåler trengs ikke. Hold den under bånd / (bånd + maks effekt), der bånd er maks minus minste effekt, ellers ville varmen falle når effekten stiger.",
           "heat_pump_cop_map": "Valgfritt. Erstatter den nominelle COP-kurven med varmepumpens egne tall. Første linje: utetemperaturer i °C. Deretter én linje per turtemperatur: turtemperaturen i °C, så COP ved hver utetemperatur. Skill med mellomrom, tabulatorer eller semikolon. Tomt bruker nominell COP. Endring av kartet starter den lærte COP-korreksjonen på nytt.",
@@ -2091,7 +2086,7 @@
           "curve_learning_enabled": "Lær en korreksjon til varmekurven"
         },
         "data_description": {
-          "assistant_answer": "Kopier ledeteksten ovenfor inn i AI-assistenten, lim inn JSON-svaret i formatet hpo-suggest/1 her (høyst 12 punkter), og send inn for å gjennomgå foreslåtte endringer. La stå tomt for å gå tilbake.",
+          "assistant_answer": "Kopier ledeteksten ovenfor inn i AI-assistenten, lim inn JSON-svaret i formatet hpo-suggest/1 her (høyst 12 punkter), og send inn for å gjennomgå foreslåtte endringer.",
           "ai_task_entity": "Velg en AI Task-entitet for å spørre direkte i stedet for å lime inn. Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid. Fyll ut enten dette eller svarfeltet, ikke begge.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre.",
           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
@@ -2210,12 +2205,13 @@
       "too_many_pv_forecast_entities": "Velg høyst 8 prognosesensorer for solproduksjon.",
       "pv_forecast_unreadable": "Sensoren har ingen lesbar prognoseserie i attributtene sine (forecast, detailedForecast, detailedHourly eller watts). En sensor med bare nåverdi kan ikke gi en prognosehorisont.",
       "pv_forecast_no_unit": "Prognoseserien mangler en gjenkjent effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Sett forecast_unit eller unit_of_measurement på sensoren.",
-      "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake.",
+      "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt.",
       "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt.",
       "assistant_brief_failed": "Kunne ikke lage konfigurasjonssammendraget for gjeldende oppsett; kontroller lagrede verdier og prøv igjen.",
       "assistant_one_source": "Fyll ut enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten.",
+      "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter."
     },
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
@@ -3434,14 +3430,6 @@
         "wood": {
           "name": "Vedtank",
           "description": "Når den er satt, slå ved-/ekstern varme-tanken på eller av for dette systemet: vedråd og oppdagelse av ekstern varme kjører, og tanken tegnes i systembildet, bare mens det er på. Utelat for å la tanken stå som den er."
-        },
-        "tank_coupling": {
-          "name": "Tankforbindelse",
-          "description": "Hvordan de to tankene er koblet: separate, eller koblet med et topp- og et bunnrør."
-        },
-        "pump_inlet": {
-          "name": "Varmepumpens innløp",
-          "description": "Hvor varmepumpen henter returvannet sitt: bunnen av buffertanken eller det nederste forbindelsesrøret."
         }
       }
     },

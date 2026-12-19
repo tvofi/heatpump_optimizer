@@ -614,8 +614,8 @@ LOADERS = {
     "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
     "slab_state": _load_slab_state,
-    "scenario_offer": lambda c: __import__("heatpump_optimizer.scenario_offer", fromlist=["x"]).load_offer_state(c.hass),
     "room_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}),
+    "scenario_offer": lambda c: __import__("heatpump_optimizer.scenario_offer", fromlist=["x"]).load_offer_state(c.hass),
 }
 
 R.check(
@@ -1697,8 +1697,8 @@ LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
     "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
-    "scenario_offer": "three offer/decline booleans and no instant: nothing to bound",
     "room_source": "stored thermal-mass energy and burn clock from last firing; stale timestamps decay exponentially",
+    "scenario_offer": "three offer/decline booleans and no instant: nothing to bound",
 }
 
 
@@ -2112,10 +2112,10 @@ def _a6_savers():
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
         "slab_state": _save_slab_state,
+        "room_source": lambda c: mod("boost").persist_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}, throttle=False),
         "scenario_offer": lambda c: mod("scenario_offer").async_save_offer_state(
             c.hass, c.hass.data.get(mod("scenario_offer")._CACHE_KEY)
         ),
-        "room_source": lambda c: mod("boost").persist_room_source(c, {**c._config, **_ROOM_SOURCE_CFG}, throttle=False),
     }
 
 

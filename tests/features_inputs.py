@@ -624,59 +624,6 @@ R.check(
 )
 
 
-# Wood provenance: with the tanks joined the pump's flow charges the wood tank, so part of its energy is not the fire's.
-from heatpump_optimizer.thermal_model import ThermalParameters as _WpTP  # noqa: E402
-
-_WP_JOINED = _WpTP(mixing_valve_mode="manual", two_zone_enabled=True, wood_tank_configured=True,
-                   topology_layout_override="two_tank_4way", wood_tank_volume=1000.0,
-                   tank_coupling="joined", pump_inlet="joining_pipe")
-
-
-def _wp_prov(plant, heat=6.0):
-    """A fire that ends (entity) and fades while the wood tank cools 1 K per 6 min, the pump charging an
-    80 C buffer at ``heat`` kW: (active, displacement, booked kW, fire share, as_dict) per update."""
-    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0, decay_minutes=90.0))
-    out = []
-    for i in range(6):
-        top = 75.0 - i
-        out.append(det.update(ExternalHeatObservation(
-            now=_WP_T0 + timedelta(minutes=6 * i), override=(i == 0), outlet_temp=60.0, wood_top=top, wood_bottom=top,
-            hp_tank_temp=45.0, space_demand_kw=4.0, buffer_temp=80.0, plant=plant, pump_heat_kw=heat)))
-    return [(st.fading or st.active, st.displacement, st.free_heat_kw, st.fire_share, st.as_dict()) for st in out]
-
-
-_wp_p, _wp_p0 = _wp_prov(_WP_JOINED), _wp_prov(None)
-_wp_want = sum(d * 4.0 * f for _, d, _, f, _ in _wp_p)
-R.check(
-    "wood provenance (d): fading, joined, pump heat into the wood tank while it is debited: the booking is below the "
-    "f = 1 one and sums to the fire-origin share of the draws",
-    all(a for a, *_ in _wp_p) and all(p[2] <= q[2] + 1e-12 for p, q in zip(_wp_p, _wp_p0, strict=True))
-    and _wp_p[-1][3] < 1.0 and _wp_p[-1][2] < _wp_p0[-1][2]
-    and abs(sum(x[2] for x in _wp_p) - _wp_want) < 1e-6 and sum(x[2] for x in _wp_p) < sum(x[2] for x in _wp_p0),
-    repr([(x[2], x[3]) for x in _wp_p]),
-)
-R.check(
-    "wood provenance (d) perturbation: with no plant (separate tanks alike) the booking is today's f = 1, no provenance keys",
-    all(x[3] == 1.0 and x[2] == x[1] * 4.0 and "fire_share" not in x[4] and "pump_origin_kwh" not in x[4]
-        for x in _wp_p0) and "fire_share" in _wp_p[-1][4],
-    repr(_wp_p0[-1]),
-)
-_wp_sep = _wp_prov(_WpTP(mixing_valve_mode="manual", two_zone_enabled=True, wood_tank_configured=True,
-                          topology_layout_override="two_tank_4way", wood_tank_volume=1000.0,
-                          tank_coupling="separate", pump_inlet="joining_pipe"))
-R.check(
-    "wood provenance null control: separate tanks book exactly as with no plant (f = 1, identical dicts)",
-    [x[2:] for x in _wp_sep] == [x[2:] for x in _wp_p0], repr(_wp_sep[-1]),
-)
-_wp_fresh = ExternalHeatDetector(ExternalHeatConfig(enabled=True)).update(ExternalHeatObservation(
-    now=_WP_T0, override=True, outlet_temp=60.0, wood_top=75.0, hp_tank_temp=45.0, space_demand_kw=4.0))
-R.check(
-    "wood provenance (j): a freshly constructed detector (a restart) books at fire_share 1.0, no fire_share key",
-    _wp_fresh.fire_share == 1.0 and _wp_fresh.free_heat_kw == 2.0 and "fire_share" not in _wp_fresh.as_dict(),
-    repr(_wp_fresh.as_dict()),
-)
-
-
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
 
@@ -949,7 +896,7 @@ from heatpump_optimizer.thermal_model import InstallCapability as _InCap  # noqa
 
 
 class _InBias:
-    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None, returned=None):
+    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None):
         self.seen = (supply, heat_output_kw)
 
     def observe_cop(self, cop, elec_kwh, turned=False):
@@ -979,25 +926,6 @@ R.check(
     and _in_obs("0.0", True, _IN_HEAT, live=False) == ((45.0, 0.0), None)
     and _in_obs("0.3", None, _IN_HEAT) == ((45.0, _in_hi), None),
     f"{_in_obs('0.3', True, _IN_DHWM)}",
-)
-class _InRet(_InBias):
-    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None, returned=None):
-        self.seen = (supply, returned)
-
-
-def _in_ret(ret):
-    """The (supply, return) observe_water hands the flow-bias holder: the charging fold's return bound."""
-    r, cfg = _in_reader({}, "0.3", ret=ret)
-    bias = _InRet()
-    _in.observe_water(bias, r, cfg, True)
-    return bias.seen
-
-
-R.check(
-    "R11-OWNER-TWO-TANK-COUPLING-COP: observe_water hands the return probe to the flow-bias holder beside the "
-    "supply, the bound a space-charging sample is judged against; null: an unreadable return hands None",
-    _in_ret("46.0") == (45.0, 46.0) and _in_ret("unavailable") == (45.0, None),
-    f"{_in_ret('46.0')} {_in_ret('unavailable')}",
 )
 _in_role = {d: _in_obs("0.3", True, _IN_HEAT, duty=d) for d in ("dhw", "space", "idle", "defrost", None)}
 R.check(
@@ -3583,6 +3511,39 @@ R.check("coefficient folds only with one releasing slot whose zone the residual 
         is None
         and _lc_rs.fold_coefficient({"a": replace(_lc_rel, mean_excess_k=4.0)}, _LC_BASE, _lc_p1, 0.05, 6.0, 0.25)
         is None, f"{_lc_one}")
+
+# The folds' clamps (D3b): a regression slope outside COEFF_RANGE_KW_PER_K (a noisy residual can give a
+# negative one) moves the coefficient to the range's bound, never past it. Window: 100 samples, excess
+# mean 10 K, variance 25 K^2 (over the spread gate), slope -2 or +60 kW/K, start 0.08.
+def _lc_clamp_fold(slope):
+    st = _lc_rs.SlotState(release_kw=2.0, mean_kw=2.0, last_at=_LC_T0, excess_k=10.0, mean_excess_k=10.0,
+                          coeff_kw_per_k=0.08, coeff_samples=100,
+                          coeff_moments=(100.0, 10.0, 5.0, 125.0, 50.0 + slope * 25.0))
+    slots = {"a": st}
+    folded = _lc_rs.fold_coefficient(slots, _LC_BASE, _lc_p1, -0.2 if slope < 0 else 0.2, 3.0, 0.25)
+    return folded, slots["a"].coeff_kw_per_k
+
+
+_lc_clamped = {slope: _lc_clamp_fold(slope) for slope in (-2.0, 60.0)}
+R.check("a negative-slope window folds the coefficient to 0.005 kW/K, a steep one to 2.0, never past either bound",
+        _lc_clamped == {-2.0: ("a", 0.005), 60.0: ("a", 2.0)}, f"{_lc_clamped}")
+# The decay-time target is clamped to TAU_RANGE_H before the step. A surface cooling 0.25 % in 15 min
+# (target ~100 h) steps from 10 h toward 48 h (11.9) and holds 48 h. One cooling 20 K -> 5 K
+# (target 0.18 h) steps from 10 h toward 0.25 h (9.5125) and holds 0.25 h.
+_lc_tau_spec = _lc_rs.specs({**_LC_BASE, **_LC_FLAG})[0]
+
+
+def _lc_tau_step(tau0, x0, x1):
+    prev = _lc_rs.SlotState(last_at=_LC_T0, excess_k=x0, tau_h=tau0)
+    nxt = replace(prev, excess_k=x1, last_at=_LC_T0 + timedelta(minutes=15))
+    return round(_lc_rs._fold_tau(_lc_tau_spec, prev, nxt, 0.25).tau_h, 9)
+
+
+_lc_tau_clamped = {(t0, x1): _lc_tau_step(t0, 20.0, x1) for t0 in (10.0, 48.0, 0.25) for x1 in (19.95, 5.0)}
+R.check("decay-time target clamped to 48 h on slow cooling and to 0.25 h on fast cooling; tau never leaves the range",
+        _lc_tau_clamped == {(10.0, 19.95): 11.9, (10.0, 5.0): 9.5125, (48.0, 19.95): 48.0, (48.0, 5.0): 45.6125,
+                            (0.25, 19.95): 2.6375, (0.25, 5.0): 0.25},
+        f"{_lc_tau_clamped}")
 
 
 # D12 matrix (part 1's rows re-run with the learned coefficient on and off): kind x input x wood

@@ -4064,8 +4064,6 @@ def _p2_registry(sources):
                      "probe presence, not the hot-water fact",
                  "coordinator.py::HeatPumpOptimizerCoordinator._dhw_probe_temperature":
                      "probe presence",
-                 "coordinator.py::_fold_flow_lift":
-                     "probe presence, not the hot-water fact: the charging sample needs a tank reading",
                  "topology.py::rank_sensor_gaps": "probe presence",
                  "services.py::handle_set_thermal_params": "service data write",
                  "services.py::handle_apply_topology": "service data write",
@@ -8447,10 +8445,6 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
-_ROOM_SIDE = (
-    "a room-side heat source outside the hydronic loop: no drawn place on "
-    "any catalog layout; its card is part 2 of #4244"
-)
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
@@ -8484,12 +8478,6 @@ _UNPUBLISHED_ROLES = {
     const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
     const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
     const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
-    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: _ROOM_SIDE,
-    const.CONF_ROOM_SOURCE_A_POWER_ENTITY: _ROOM_SIDE,
-    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: _ROOM_SIDE,
-    const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: _ROOM_SIDE,
-    const.CONF_ROOM_SOURCE_B_POWER_ENTITY: _ROOM_SIDE,
-    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: _ROOM_SIDE,
 }
 _role_pickers = {
     row.key
@@ -10087,6 +10075,8 @@ _presence_quad = (
     const.CONF_INTER_ZONE_TRANSFER,
     const.CONF_RADIATOR_POWER_FRACTION,
 )
+from nightly_ha import empty_submit_refused as _empty_submit_refused  # noqa: E402
+
 _saved_pages: list[str] = []
 _menu_pages: list[str] = []
 _unwritten_menus: list[str] = []
@@ -10113,6 +10103,12 @@ for _step in options._MENU_LABELS:
             getattr(_sf, f"async_step_{_step}")(_sschema(empty_section_payload(_sschema)))
         )
     _kind = _sresult.get("type")
+    if _empty_submit_refused(_step, _sresult):
+        # R11-HOTFIX-AI-ASK-SILENT: refused on the page, nothing written.
+        _menu_pages.append(_step)
+        if _sf._entry.options or _sf.hass.config_entries.updated:
+            _unwritten_menus.append(_step)
+        continue
     if _kind == "create_entry":
         # The explicit close choice (#100). Untouched submissions default
         # to the menu, so an untouched run never lands here -- a page that
@@ -10685,7 +10681,9 @@ for _step in options._MENU_LABELS:
         _rt_result = asyncio.run(
             getattr(_rt_flow, f"async_step_{_step}")(_rt_schema(_submission(_rt_schema)))
         )
-    if _rt_result.get("type") not in ("create_entry", "menu"):
+    if _empty_submit_refused(_step, _rt_result):
+        pass  # The assistant page shows no setting to accept; its empty submit is refused on the page.
+    elif _rt_result.get("type") not in ("create_entry", "menu"):
         _rejected.append(f"{_step}: submit returned {_rt_result.get('type')}")
     elif _rt_result.get("type") == "menu" and not _rt_result.get("menu_options"):
         # A menu hand-back must actually be the menu; anything else is a
@@ -18723,6 +18721,101 @@ R.check(
     "; ".join(_hol_bad),
 )
 
+# The solve delivers that setback (repair (a)): the owner's numbers, minimum
+# 19.5 and a holiday pair of 19.5 day / 18 night, on a fast house that can
+# cool to it overnight. One row per D12 axis the floor reaches: one zone, two
+# zones (the coldest zone), a mold floor of 18.6 (held above the setback) and a
+# 0.5 K room lift (rides on it). The null control is the same horizon with no
+# holiday date, which keeps the everyday floor. Each is read over the second
+# holiday night, 02:00-06:00 on 26 December.
+import numpy as _hs_np
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, OptimizationConfig as _HsCfg
+from heatpump_optimizer.slot_drivers import away_floor_drops as _hs_drops
+from heatpump_optimizer.thermal_model import ThermalModel as _HsModel, ThermalParameters as _HsParams
+from profiles import solve_inputs as _hs_inputs
+from unittest import mock as _hs_mock
+
+_HS_START, _HS_N = datetime(2026, 12, 24, 12, 0), 192
+_HS_HOL = frozenset({datetime(2026, 12, 25).date(), datetime(2026, 12, 26).date()})
+
+
+def _hs_cfg(holiday=True):
+    return _HsCfg(
+        horizon_hours=48, time_step_minutes=15, target_temp=21.0, min_temp=19.5, max_temp=23.0,
+        comfort_temp_day=21.0, comfort_temp_night=19.5, holiday_comfort_day=19.5,
+        holiday_comfort_night=18.0, holiday_dates=_HS_HOL if holiday else frozenset())
+
+
+def _hs_night(two_zone=False, holiday=True, **limits):
+    params = _HsParams(
+        two_zone_enabled=two_zone, room_thermal_mass=2.0, slab_thermal_mass=1.0,
+        heat_loss_coefficient=0.3, upper_floor_thermal_mass=1.0, lower_floor_thermal_mass=2.0,
+        upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15)
+    plan = _HsOpt(_HsModel(params), _hs_cfg(holiday)).optimize(inputs=_hs_inputs(
+        initial_state=ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=-5.0),
+        prices=_hs_np.ones(_HS_N), outdoor_temps=_hs_np.full(_HS_N, -5.0), start_time=_HS_START, **limits))
+    zones = (plan.upper_temp_trajectory, plan.lower_temp_trajectory) if two_zone else (plan.room_temp_trajectory,)
+    return round(min(min(z[152:168]) for z in zones), 2)
+
+
+_hs_rows = {
+    "one zone": (_hs_night(), 18.0, 18.2),
+    "two zones": (_hs_night(two_zone=True), 18.0, 18.2),
+    "mold floor 18.6": (_hs_night(min_temp_floors=_hs_np.full(_HS_N, 18.6)), 18.55, 18.7),
+    "room lift 0.5": (_hs_night(min_temp_margins=_hs_np.full(_HS_N, 0.5)), 18.45, 18.7),
+    "no holiday (null control)": (_hs_night(holiday=False), 19.0, 19.5),
+}
+R.check(
+    "a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; "
+    "a mold floor above it holds, a room lift rides on it, and a working night keeps the everyday floor "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    all(lo <= got <= hi for got, lo, hi in _hs_rows.values()),
+    f"{ {k: v[0] for k, v in _hs_rows.items()} }",
+)
+# The why-now attribution names the floor the setback took off: 1.0 K at a
+# holiday 04:00 (19.0 everyday night floor less 18), 0 at a holiday noon
+# (19.5 both), none on a working day.
+_hs_drop = _hs_drops(
+    _hs_cfg(), _hs_np.array([4.0, 12.0]), [datetime(2026, 12, 25, 4, 0), datetime(2026, 12, 25, 12, 0)], None)
+R.check(
+    "away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None "
+    "with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_drop is not None and list(_hs_drop) == [1.0, 0.0]
+    and _hs_drops(_hs_cfg(False), _hs_np.array([4.0]), [datetime(2026, 12, 25, 4, 0)], None) is None,
+    f"{_hs_drop}",
+)
+# A holiday target above the floor leaves it: a 21 C holiday day at noon keeps
+# the 19.5 floor, never raises it to the target.
+_hs_warm = _HsCfg(min_temp=19.5, max_temp=23.0, holiday_comfort_day=21.0, holiday_dates=_HS_HOL)
+_hs_warm_b = _hs_warm.get_temp_bounds(12.0, when=datetime(2026, 12, 25, 12, 0))
+R.check(
+    "a holiday target above the floor leaves the floor: (19.5, 23.0) at a 21 C holiday noon "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_warm_b == (19.5, 23.0),
+    f"{_hs_warm_b}",
+)
+# The curve learner's comfort evidence reads the floor the solve held at that
+# instant: 18 at a holiday 04:00, so a delivered setback is no comfort miss;
+# 19.0 at 04:00 on a working day (null control).
+_hs_floors = []
+_hs_coord = HeatPumpOptimizerCoordinator(
+    FakeHass({"sensor.indoor": FakeState("18.0", unit="°C")}),
+    FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                    "indoor_temp_entity": "sensor.indoor", "curve_learning_enabled": True,
+                    "ecl110_displace_set_topic": "ecl/set"}))
+_hs_coord._opt_config = _hs_cfg()
+with _hs_mock.patch.object(coordinator_module, "worst_zone_margin_k", lambda temps, floor: _hs_floors.append(floor)), \
+     _hs_mock.patch.object(_hs_coord, "_learning_frozen", lambda *a, **k: None), \
+     _hs_mock.patch.object(coordinator_module, "learner_room_unread", lambda cfg, whole=None: None):
+    for _hs_at in (datetime(2026, 12, 25, 4, 0, tzinfo=UTC), datetime(2026, 12, 23, 4, 0, tzinfo=UTC)):
+        _hs_coord._track_curve_comfort(_hs_at)
+R.check(
+    "the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_floors == [18.0, 19.0],
+    f"{_hs_floors}",
+)
+
 _svc_call(
     const.SERVICE_APPLY_MANUAL_PLAN,
     {"space_slots": [{"start": "2026-02-01T10:00:00", "end": "2026-02-01T12:00:00"}]},
@@ -21278,6 +21371,25 @@ _nightly.check_a5_pages(
     _a5_pages_bad,
     [{"step": "learning", "kind": "raise", "raised": True, "detail": "KeyError"}],
     _a5_derived,
+)
+_a5_refused = {}
+for _a5_who in ("assistant", "learning"):
+    _a5_c = _nightly.Checks()
+    _nightly.check_a5_pages(
+        _a5_c,
+        [{"step": s, "kind": "refused" if s == _a5_who else ("menu" if s in ("init", *_SUBMENU_IDS) else "save")}
+         for s in _a5_derived],
+        _a5_derived,
+    )
+    _a5_refused[_a5_who] = "a5:pages_ok" in _a5_c.failures()
+_a5_form = {"type": "form", "step_id": "assistant", "errors": {"base": "assistant_no_source"}}
+R.check(
+    "a5:pages_ok accepts an empty-submit refusal only on a page registered for it, with its own error",
+    _a5_refused == {"assistant": False, "learning": True}
+    and _nightly.empty_submit_refused("assistant", _a5_form)
+    and not _nightly.empty_submit_refused("assistant", {**_a5_form, "errors": {"base": "assistant_one_source"}})
+    and not _nightly.empty_submit_refused("learning", {**_a5_form, "step_id": "learning"}),
+    str(_a5_refused),
 )
 R.check(
     "a5:pages_ok fails a raise or a short walk, and passes a complete save-or-menu walk",
@@ -34367,7 +34479,24 @@ _PT_EXEMPT = {
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
         "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
-_PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M)
+_PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
+
+
+def _pt_progs(run: str) -> "list[str]":
+    """The script each `node`/`python`/`python3` word in `run` names, past its `-x` options (word parsing,
+    no nested quantifier: code-scanning #80)."""
+    words, out, i = run.split(), [], 0
+    while i < len(words):
+        j = i + 1
+        if words[i] in ("node", "python", "python3"):
+            while j < len(words) and len(words[j]) > 1 and words[j][0] == "-":
+                j += 1
+            m = _PT_PROG_PATH.match(words[j]) if j < len(words) else None
+            if m:
+                out.append(m.group())
+                i = j
+        i += 1
+    return out
 
 
 def _pt_quoted_after(run: str, marker: str) -> "list[str]":
@@ -34390,7 +34519,7 @@ def _pt_seams(docs: dict) -> "set[str]":
             for _s in _steps:
                 if not {"GITHUB_TOKEN", "GH_TOKEN"} & set(_s.get("env") or {}):
                     continue
-                out |= {_layout_canon(_g) for _g in _PT_PROG.findall(str(_s.get("run") or ""))
+                out |= {_layout_canon(_g) for _g in _pt_progs(str(_s.get("run") or ""))
                         if any(_pt_fnmatch.fnmatch(_g, _p) or _g.startswith(_p + "/") for _p in _pins)}
     return out
 
@@ -34689,6 +34818,14 @@ def _friction_none_fixture():
             "none_then_junk": "None\nthis line does not parse as an entry",
             "none_only": "None",
             "junk_only": "this line does not parse as an entry",
+            # #3766: an id `frictionKey` resolves to no policy file is a word
+            # no reader closes; a resolvable id is the null control.
+            "no_file_id": "no-such-rule-file: cost: the id names no policy file",
+            "file_id": "gate-scoping: cost: the id names .claude/rules/gate-scoping.md",
+            # carry_audit's NONE_ITEM: a `none` that goes on to say something
+            # is an item there, so it is no declaration here either (#2341).
+            "none_with_text": "none -- nothing to carry",
+            "none_with_text_then_entry": "none -- see below\n`CLAUDE.md`: cost: real",
         }.items():
             p.write_text(body(friction))
             r = subprocess.run(
@@ -34734,6 +34871,26 @@ R.check(
     and _FRICTION_PARSED.get("entry_only") == 1,
     f"none_only rc={_FN['none_only'][0]}, junk_only rc={_FN['junk_only'][0]}, "
     f"parsed={_FRICTION_PARSED}",
+)
+R.check(
+    "a `## Friction` id frictionKey resolves to no policy file is refused (#3766)",
+    _FN["no_file_id"][0] == 1 and "names no policy file" in _FN["no_file_id"][1],
+    f"rc={_FN['no_file_id'][0]}; an id no reader keys to a file was accepted. "
+    f"out={_FN['no_file_id'][1].strip()[-200:]!r}",
+)
+R.check(
+    "and an id that resolves to a policy file still passes (null control)",
+    _FN["file_id"][0] == 0,
+    f"rc={_FN['file_id'][0]} out={_FN['file_id'][1].strip()[-300:]!r}",
+)
+R.check(
+    "a `## Friction` `none` that goes on to record something is an entry, as carry_audit reads it",
+    _FN["none_with_text"][0] == 1 and "does not parse" in _FN["none_with_text"][1]
+    and _FN["none_with_text_then_entry"][0] == 1
+    and "does not parse" in _FN["none_with_text_then_entry"][1],
+    f"rc={_FN['none_with_text'][0]}; policy_lint read `none -- ...` as no entries "
+    f"while carry_audit's NONE_ITEM reads it as one; above an entry, rc="
+    f"{_FN['none_with_text_then_entry'][0]}. out={_FN['none_with_text'][1].strip()[-200:]!r}",
 )
 
 # The contract workflow is the ONE file that DEFINES the `pr-contract` job
@@ -41687,9 +41844,34 @@ R.check(
     and "nightly_ha: ${{ steps.decide.outputs.nightly_ha }}" in _NHA_SCOPE,
     f"(event, nightly_ha, tests.yml arm ran, nightly.yml arm ran) wrong: {_NHA_REACH}",
 )
-_nha_spec_m = re.search(r'git diff --quiet "\$BASE"\.\.\."\$HEAD" -- \\\n((?:\s+\S+ \\\n)*\s+\S+); then\n'
-                        r'\s+echo "nightly_ha=false"', _NHA_SCOPE)
-_NHA_SPECS = _nha_spec_m.group(1).replace("\\", " ").split() if _nha_spec_m else []
+
+
+def _nha_spec_lines(scope: str) -> "str | None":
+    """The pathspec lines continuing `nightly_ha`'s `git diff --quiet` up to `; then`, when the next line
+    echoes `nightly_ha=false` (line parsing, no nested quantifier: code-scanning #81)."""
+    head = 'git diff --quiet "$BASE"..."$HEAD" -- \\\n'
+    at = scope.find(head)
+    while at != -1:
+        start = pos = at + len(head)
+        while (nl := scope.find("\n", pos)) != -1:
+            line = scope[pos:nl]
+            word = line.lstrip(" \t")
+            if word == line:
+                break
+            if word.endswith(" \\") and word[:-2] and word[:-2].split() == [word[:-2]]:
+                pos = nl + 1
+                continue
+            rest = scope[nl + 1:]
+            if (word.endswith("; then") and word[:-6] and word[:-6].split() == [word[:-6]]
+                    and rest.lstrip() != rest and rest.lstrip().startswith('echo "nightly_ha=false"')):
+                return scope[start:pos + len(line) - 6]
+            break
+        at = scope.find(head, at + 1)
+    return None
+
+
+_nha_spec_text = _nha_spec_lines(_NHA_SCOPE)
+_NHA_SPECS = _nha_spec_text.replace("\\", " ").split() if _nha_spec_text is not None else []
 _NHA_ROOT = Path(__file__).resolve().parents[1]
 _nha_reads: set = set()
 _nha_on = [False]
@@ -49827,13 +50009,6 @@ _R11_CL_REGISTRY = {
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
     ('fabric_learning.py', 'learned_zone_temperature'): ('non_parameter', 'zone baseline temperature state selector; learns no parameter'),
     ('fault_log.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
-    ('flow_lift.py', 'ChargeOffset.restore'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('flow_lift.py', 'FlowCurveBias.fold_charge'): ('guarded', ('dhw_share <= share_limit', 'supply > buffer_c', 'supply > tank_c'), 'features_model.py', 'fold_charge'),
-    ('flow_lift.py', 'CouplingShare.advance_wood'): ('guarded', ('COUPLING_ANCHOR_MAX_H',), 'features_model.py', 'advance_wood'),
-    ('flow_lift.py', 'CouplingShare.observe_share'): ('guarded', ('np.isfinite(sample)',), 'features_model.py', 'observe_share'),
-    ('flow_lift.py', 'CouplingShare.restore'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('flow_lift.py', 'FlowCurveBias.fold_coupling'): ('guarded', ('dhw_share > share_limit', 'detector.heating()'), 'features_model.py', 'fold_coupling'),
     ('flow_lift.py', 'FlowCurveBias.observe'): ('guarded', ('FLOW_SUPPLY_MAX_C', 'np.isfinite(measured_supply)'), 'features.py', 'FlowCurveBias'),
     ('flow_lift.py', 'FlowCurveBias.observe_cop'): ('guarded', ('elec_kwh',), 'features.py', 'observe_cop'),
     ('flow_lift.py', 'FlowCurveBias.observe_temps'): ('non_parameter', 'single-cycle supply/heat snapshot setter; bias learning is in FlowCurveBias.observe'),

@@ -4403,6 +4403,13 @@ _d12_rows = {
                                             "lower_floor_thermal_mass")},
                             "lower_floor_emitter": "radiators"},
     "DHW coil in wood tank": {**_d12_full, "dhw_wood_coil_enabled": True},
+    # R11-ROOM-SOURCE-ROLE-SLOTS: a room source adds the slots its kind reads
+    # (stored: surface and flag; instant: power and flag); the two rows swap the
+    # kinds between A and B, so all six role labels reach every language.
+    "room sources A stored, B instant": {**_d12_full, "room_source_a_kind": "masonry",
+                                         "room_source_b_kind": "air-to-air"},
+    "room sources A instant, B stored": {**_d12_full, "room_source_a_kind": "electric-panel",
+                                         "room_source_b_kind": "stove"},
 }
 # The emitter rows that must relabel nothing, each against the row whose
 # English text it must equal (null control).
@@ -5308,41 +5315,6 @@ R.check(
     f"unconf={_rm_unconf_builds} saves=({_rm_throttled},{_rm_unthrottled},{_rm_empty_skip})",
 )
 
-R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price and the hybrid comparison at the charging outlet")
-import numpy as _tt_np  # noqa: E402
-from types import SimpleNamespace as _TtNs  # noqa: E402
-from heatpump_optimizer import dhw_planner as _tt_dp, heat_price as _tt_hp, hybrid_source as _tt_hs  # noqa: E402
-from heatpump_optimizer import optimizer as _tt_opt, thermal_model as _tt_tm  # noqa: E402
-
-
-def _tt_model(**over):
-    p = _tt_tm.ThermalParameters()
-    for k, v in over.items():
-        setattr(p, k, v)
-    return _tt_tm.ThermalModel(p)
-
-
-# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
-_tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
-_tt_hpt = _tt_np.array([40.0, 45.0, 50.0, 55.0])
-_tt_hpc = _tt_hp.dhw_cops(_tt_dp.DhwPlanner(_tt_hpm, _tt_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
-                          _tt_np.full(4, -3.0), None, _tt_hpt, None)
-R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
-        _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
-        and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
-# Section 5 sibling seam at the fix head: the hybrid comparison prices the pump's buffer charge at its outlet.
-_tt_hsm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0)
-_tt_hsc = _tt_hs._cops_at_tank(_TtNs(outdoor_temps=[-3.0, -3.0], buffer_temp_trajectory=[40.0, None]), _tt_hsm, None)
-R.check("hybrid source: the pump's COP charging the planned tank is marginal_cop('buffer'), at tank + offset",
-        _tt_hsc == [_tt_hsm.marginal_cop(-3.0, "buffer", 40.0), _tt_hsm.compute_cop(-3.0)]
-        and _tt_hsc[0] < _tt_hsm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_hsc}")
-_tt_spm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
-_tt_spc = _tt_hp.space_cops(_tt_spm, _tt_np.full(3, -3.0), [None] * 3, _tt_np.array([35.0, 40.0, 45.0]))
-R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
-        _tt_spc == [_tt_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
-        and _tt_spc[1] < _tt_spm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_spc}")
-
-
 R.section("R11-OWNER-SCENARIO-SAVINGS: counterfactual price resolution, D1/D2 accounting, and backfill")
 
 
@@ -5915,11 +5887,13 @@ def _r11_scen_coverage_and_mutants() -> None:
     )
 
     # -- scenario_offer.py discovery, filtering, validation, scaling --------
+    from urllib.parse import urlsplit as _so_urlsplit
     _h_so = FakeHass()
     _h_so.config.components.add("hacs")
     _url_hacs = _so.install_url_for(_h_so)
     _h_so.config.components.discard("hacs")
     _url_gh = _so.install_url_for(_h_so)
+    _url_gh_parts = _so_urlsplit(_url_gh)
 
     _nw_entry = FakeEntry(entry_id="nw_cfg")
     _nw_entry.domain = "nuclear_whatif"
@@ -5986,7 +5960,8 @@ def _r11_scen_coverage_and_mutants() -> None:
     R.check(
         "R11-SCEN-COV-2: install urls, candidate/excluded filtering, validation & startup cancel",
         "hacs_repository" in _url_hacs
-        and "github.com/" in _url_gh
+        and _url_gh_parts.scheme == "https"
+        and _url_gh_parts.hostname == "github.com"
         and _ext_by_entry is True
         and "sensor.nw_diag" in _excl_list
         and _cand_fb == ["sensor.nw_fallback"]
@@ -6462,6 +6437,7 @@ import itertools as _pv_it
 
 from heatpump_optimizer import const as _pv_c
 from heatpump_optimizer import process_plant as _pv_plant
+from heatpump_optimizer import room_source as _pv_room_source
 from heatpump_optimizer import topology as _pv_topo
 
 _PV_BUFFER = {
@@ -6486,6 +6462,9 @@ _PV_TOGGLES = {
     "cooling": {_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: False},
     "room heat": {_pv_c.CONF_EXTERNAL_HEAT_ENABLED: True, _pv_c.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.s",
                   _pv_c.CONF_WOOD_FURNACE_ENABLED: False},
+    "masonry heater": {_pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m"},
+    "masonry heater, lower zone": {_pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m",
+                                   _pv_c.CONF_ROOM_SOURCE_A_ZONE: "lower"},
     "meter sees dhw": {_pv_c.CONF_HEAT_METER_SEES_DHW: True},
     "rooms": {_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
 }
@@ -6579,7 +6558,7 @@ def _pv_problems(config, setup):
         "hybrid_source": bool(config.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED)),
         "pv": bool(config.get(_pv_c.CONF_PV_ENABLED)),
         "cooling": bool(config.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY)) and not config.get(_pv_c.CONF_NO_COOLING_CIRCUIT),
-        "room_heat_source": bool(config.get(_pv_c.CONF_EXTERNAL_HEAT_ENABLED)) and not any("wood_tank" in e for e in edges),
+        "room_heat_source": bool(_pv_room_source.specs(config)) or (bool(config.get(_pv_c.CONF_EXTERNAL_HEAT_ENABLED)) and not any("wood_tank" in e for e in edges)),
         "lower_zone": p.two_zone_enabled,
         "wood_boiler": any("wood_tank" in e for e in edges),
         "pump_boiler": any("wood_tank" in e for e in edges),
@@ -6722,6 +6701,48 @@ R.check(
     },
     str(_pv_hosted),
 )
+
+# #4244 part 2 (roster carry from #4301, item 7f22d122). A room source set by its
+# kind key is the plant's room heat source, beside a wood tank too. A source heating
+# only the lower floor is hosted there while the plant draws that zone.
+def _pv_room_host(config):
+    hosts = [part.get("host") for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"] if part["id"] == "room_heat_source"]
+    return hosts[0] if hosts else None
+
+
+_pv_room_hosts = {
+    label: _pv_room_host(config)
+    for label, config in (
+        ("masonry, minimal", _PV_TOGGLES["masonry heater"]),
+        ("masonry lower, minimal", _PV_TOGGLES["masonry heater, lower zone"]),
+        ("masonry, two tank", {**_pv_two_tank, **_PV_TOGGLES["masonry heater"]}),
+        ("masonry lower, two tank", {**_pv_two_tank, **_PV_TOGGLES["masonry heater, lower zone"]}),
+        ("no source, two tank", _pv_two_tank),
+    )
+}
+R.check(
+    "#4244 part 2: a room source's kind key places the room heat source, at its zone where the plant draws it",
+    _pv_room_hosts == {
+        "masonry, minimal": "upper_zone",
+        "masonry lower, minimal": "upper_zone",
+        "masonry, two tank": "upper_zone",
+        "masonry lower, two tank": "lower_zone",
+        "no source, two tank": None,
+    },
+    str(_pv_room_hosts),
+)
+# Two slots on the zones axis (D12): the source is hosted at the lower zone only when every slot
+# heats it; one upper slot beside a lower one puts it at the upper zone.
+_pv_slot_b = {_pv_c.CONF_ROOM_SOURCE_B_KIND: "stove", _pv_c.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "sensor.s"}
+_pv_two_slot_hosts = {
+    label: _pv_room_host({**_pv_two_tank, **_PV_TOGGLES["masonry heater, lower zone"], **_pv_slot_b, **b_zone})
+    for label, b_zone in (("b upper", {}), ("b lower", {_pv_c.CONF_ROOM_SOURCE_B_ZONE: "lower"}))
+}
+R.check(
+    "#4244 part 2: two room-source slots, one lower and one upper, host the room heat source at the upper zone; both lower, the lower",
+    _pv_two_slot_hosts == {"b upper": "upper_zone", "b lower": "lower_zone"},
+    str(_pv_two_slot_hosts),
+)
 _pv_templates = {
     layout: _pv_topo.describe_setup({**_pv_two_tank, _pv_c.CONF_TOPOLOGY_LAYOUT: layout})["plant"]["templates"]
     for layout in ("two_tank_4way", "single_tank_valve")
@@ -6856,56 +6877,82 @@ R.check(
 )
 
 
-R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: apply_topology stores the two-tank plumbing answers")
-from heatpump_optimizer import thermal_model as _tc_tm, valve_store as _tc_vs  # noqa: E402
+R.section("R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots")
+from heatpump_optimizer import topology as _rss_topo  # noqa: E402
 
+_rss_full = {
+    "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+    "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 4.5,
+    "dhw_tank_volume": 200.0, "mixing_valve_mode": "manual", "buffer_tank_volume": 750.0,
+}
+# R11-ROOM-SOURCE-ROLE-SLOTS: each room-source entity role is a setup slot
+# exactly when the model reads it -- its slot configured, and the probe its
+# kind runs on (surface for a stored kind, power for an instant one, the flag
+# for both). D12 matrix: no source, A only, A and B, stored and instant kinds,
+# with and without a wood tank, single- and two-tank layouts.
+from heatpump_optimizer import room_source as _rs_mod  # noqa: E402
 
-def _tc_apply(layout, extra, options=None):
-    """Run handle_apply_topology on one fake entry; return (written options, refusal or None)."""
-    import asyncio as _aio
-    from types import SimpleNamespace as _Ns
-    from heatpump_optimizer import services as _svc
-    from homeassistant.exceptions import ServiceValidationError as _SVE
-    entry = _Ns(entry_id="tc", data={"mixing_valve_mode": "manual", "two_zone_mode": "on",
-                                     "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
-                options=dict(options or {}))
-    written = []
-    hass = _Ns(config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
-    saved = _svc._loaded_entries
-    _svc._loaded_entries = lambda h, target_entry=None: [entry]
-    try:
-        _aio.run(_svc.handle_apply_topology(hass, _Ns(data={"layout": layout, **extra})))
-    except _SVE as err:
-        return written, err
-    finally:
-        _svc._loaded_entries = saved
-    return written, None
-
-
-_tc_w, _tc_err = _tc_apply("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "joining_pipe"})
-R.check("(g) apply_topology stores both answers in the entry options, and the model reads them back",
-        _tc_err is None and _tc_w and _tc_w[-1].get("tank_coupling") == "joined"
-        and _tc_w[-1].get("pump_inlet") == "joining_pipe"
-        and _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w[-1])), f"{_tc_w} {_tc_err!r}")
-_tc_w2, _tc_err2 = _tc_apply("single_tank_valve", {"tank_coupling": "joined"})
-R.check("(g) the plumbing answers are refused outside two_tank_4way, and nothing is written",
-        _tc_err2 is not None and getattr(_tc_err2, "translation_key", None) == "apply_topology_plumbing_layout"
-        and not _tc_w2, f"{_tc_w2} {_tc_err2!r}")
-_tc_w3, _tc_err3 = _tc_apply("two_tank_4way", {}, options={"topology_layout": "two_tank_4way"})
-R.check("(g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks",
-        _tc_err3 is None and _tc_w3 and "tank_coupling" not in _tc_w3[-1] and "pump_inlet" not in _tc_w3[-1]
-        and not _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w3[-1])), f"{_tc_w3} {_tc_err3!r}")
-from heatpump_optimizer import topology as _tc_topo  # noqa: E402
-
-_TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
-           "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
-R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
-        _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
-        and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
-            "templates"]["coupling"] == {"tanks": "joined", "typical": False, "inlet": "joining_pipe"})
-_tc_half = _tc_tm.ThermalParameters.from_config({"tank_coupling": "joined", "pump_inlet": "buffer_bottom"})
-R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)",
-        _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
+_rss_roles = {key: (s, role) for key, s, role in _rs_mod.ENTITY_ROLES}
+_rss_wood = {
+    "none": {},
+    "wood, one tank": {"wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
+    "wood, two tanks": {
+        "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt",
+        "mixing_valve_mode": "manual", "topology_layout": "two_tank_4way",
+    },
+}
+_rss_sources = {
+    "no source": {},
+    "kind none, probes stored": {
+        "room_source_a_kind": "none", "room_source_a_surface_entity": "sensor.s",
+        "room_source_a_flag_entity": "binary_sensor.f",
+    },
+    "A stored": {"room_source_a_kind": "masonry"},
+    "A instant": {"room_source_a_kind": "air-to-air"},
+    "A stored, B instant": {"room_source_a_kind": "stove", "room_source_b_kind": "electric-panel"},
+    "B stored alone": {"room_source_b_kind": "fireplace"},
+}
+_rss_bad, _rss_n, _rss_two_tank = [], 0, set()
+for _rss_wl, _rss_wc in _rss_wood.items():
+    for _rss_sl, _rss_sc in _rss_sources.items():
+        _rss_cfg = {**_rss_full, "wood_furnace_enabled": False, **_rss_wc, **_rss_sc}
+        _rss_setup = _rss_topo.describe_setup(_rss_cfg)
+        _rss_two_tank.add(_rss_setup["two_tank_modelled"])
+        _rss_got = {s["key"] for s in _rss_setup["slots"] if s["key"] in _rss_roles}
+        _rss_want = {
+            key for key, (s, role) in _rss_roles.items()
+            if _rs_mod.slot_active(_rss_cfg, s)
+            and role in ("flag", "surface" if _rs_mod.kind_is_stored(_rss_cfg.get(f"room_source_{s}_kind")) else "power")
+        }
+        _rss_n += 1
+        if _rss_got != _rss_want:
+            _rss_bad.append((_rss_wl, _rss_sl, sorted(_rss_got), sorted(_rss_want)))
+R.check(
+    "room-source roles are setup slots exactly when the model reads them",
+    _rss_n == 18 and not _rss_bad and _rss_two_tank == {False, True}
+    and len(_rss_roles) == 6,
+    f"rows={_rss_n} two_tank={sorted(_rss_two_tank)} bad={_rss_bad[:3]}",
+)
+_rss_a = _rss_topo.describe_setup({**_rss_full, "room_source_a_kind": "masonry",
+                               "room_source_a_surface_entity": "sensor.surface"})
+_rss_slot = {s["key"]: s for s in _rss_a["slots"]}.get("room_source_a_surface_entity") or {}
+R.check(
+    "a published room-source slot carries its entity, place, domains and class",
+    _rss_slot.get("entity") == "sensor.surface"
+    and _rss_slot.get("place") == "upper_zone"
+    and _rss_slot.get("domains") == ["sensor"]
+    and _rss_slot.get("device_class") == "temperature",
+    f"{_rss_slot}",
+)
+_rss_both = {**_rss_full, "room_source_a_kind": "masonry", "room_source_b_kind": "air-to-air"}
+_rss_en = {s["key"]: s["label"] for s in _rss_topo.describe_setup(_rss_both)["slots"] if s["key"] in _rss_roles}
+_rss_sv = {s["key"]: s["label"] for s in _rss_topo.describe_setup(_rss_both, "sv")["slots"] if s["key"] in _rss_roles}
+R.check(
+    "every published room-source slot label is translated on a Swedish install",
+    len(_rss_en) == 4 and _rss_sv.keys() == _rss_en.keys()
+    and all(_rss_sv[k] != _rss_en[k] for k in _rss_en),
+    f"en={_rss_en} sv={_rss_sv}",
+)
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
