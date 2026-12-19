@@ -1,0 +1,357 @@
+{
+ "dimension": "D17",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "inputs": [
+  "r12pre/find/D17-k1",
+  "r12pre/find/D17-k2",
+  "r12pre/find/D17-k3",
+  "r12pre/verify/D17-L1",
+  "r12pre/verify/D17-L2",
+  "r12pre/verify/D17-L3"
+ ],
+ "cross_dimension_checked": [
+  "D5",
+  "D8",
+  "D15",
+  "D16"
+ ],
+ "security_privacy_dropped": 0,
+ "findings": [
+  {
+   "id": "D17-k1-A1",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] One-zone direct plant weather curve ignores the configured house heat loss"
+  },
+  {
+   "id": "D17-k1-A2",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. The options-flow behaviour was changed deliberately (commit e6d4c4e0bf, pinned in tests/assistant.py); docs/configuration.md:1666 still promises the return. The fix is the doc line unless the behaviour is reverted.",
+   "issue": "[D17] Options AI assistant: empty submit shows an error; docs promise return to menu"
+  },
+  {
+   "id": "D17-k1-B1",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Hot water windows saved in options do not turn on an explicit dhw_enabled off"
+  },
+  {
+   "id": "D17-k1-B2",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Booster run between two coordinator cycles books no hot-water rescue"
+  },
+  {
+   "id": "D17-k1-B3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Options Pre-fill first form shows an After saving choice that is discarded"
+  },
+  {
+   "id": "D17-k1-B4",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "reproduced: max_dhw_only_min=173.0 (planned_both_steps=6, room_below_plan=1); --perturb 91.0.",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Severity: verifiers voted medium/high/medium; judged medium (bounded comfort shortfall, 173 vs 91 min DHW-only at -3 C with the room under plan).",
+   "issue": "[D17] 90-min hot-water-only cap misses DHW served from both steps under duty control"
+  },
+  {
+   "id": "D17-k1-C1",
+   "ruling": "real",
+   "severity": "high",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "reproduced: econ_minus_auto_mean_room_away10=+3.668 K (econ 50.620 vs auto 16.355 kWh); --perturb -0.210 K / 15.956 kWh; null away18 -0.230 K both readings.",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Economy 15 C clamp raises an away floor and lets the night floor reach 14.5 C"
+  },
+  {
+   "id": "D17-k1-C2",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] While away, the hot-water plan still charges the tank for the home draw profile"
+  },
+  {
+   "id": "D17-k1-C3",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Away recovery ramp sized to weekday comfort now, not the comfort at the return time"
+  },
+  {
+   "id": "D17-k1-D1",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "reproduced: refused=8/8, misplanned=8/8; --fix 0/8, 0/8; null 0/8 both readings.",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Grid fee rules: a rate line merges with a following line that starts with a time"
+  },
+  {
+   "id": "D17-k1-D2",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Selected DSO product re-applies its catalog row on every save, losing edits"
+  },
+  {
+   "id": "D17-k1-D3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Severity cut to low: the plan power is correct; only the published cause names a fuse the entry does not have.",
+   "issue": "[D17] Silent-mode cap on an on/off compressor is published as Capped by the fuse"
+  },
+  {
+   "id": "D17-k1-E1",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Verifier L2 (out of scope, recorded): changing any answer on Quick setup rewrote a stored 800 L wood tank volume to the 500 L default.",
+   "issue": "[D17] Options Quick setup ignores answers changed toward no or cleared"
+  },
+  {
+   "id": "D17-k1-E2",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Verifier L2: the proposed FACTORY_KEPT addition is incomplete for the combi tank; the reset also returns buffer_tank_volume to 35 L, so the combi store stays inactive unless the volume (or combi type key) is kept too.",
+   "issue": "[D17] Settings factory reset drops room source kind and combi tank flag, unhooking them"
+  },
+  {
+   "id": "D17-k1-E3",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Learned-values factory reset keeps the room source learned surface coefficient"
+  },
+  {
+   "id": "D17-k1-E4",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Severity cut to low. Fix caveat (L2): thermal_model.py:1155-1158 makes key presence the two-zone trigger under auto, so a fix must not let preset-derived single-zone writes flip houses to two-zone.",
+   "issue": "[D17] Saving upper/lower floor heat loss at Automatic does not turn the two-zone model on"
+  },
+  {
+   "id": "D17-k2-1",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "reproduced: no_forecast_night_steps_with_sensor_sun=28 (night max 600 W/m2); --perturb 0; nulls 0 both readings.",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Ruled real as a documentation conflict at low: the code matches docs/configuration.md:87 (\"stands in for the whole horizon only when no forecast is available\"); the strings.json help says expected sun never comes from this sensor. Carrying a live irradiance reading into night steps is a physics question for D2. Reached only with no forecast held and the weather entity as irradiance source.",
+   "issue": "[D17] No-forecast horizon copies the live solar sensor reading into night steps"
+  },
+  {
+   "id": "D17-k2-2",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Verifier L2: narrower on the questionnaire branch (only dhw_setpoint and heat_pump_max_power lost), wider on the raw-values branch (5 of 6 questionnaire-derived fields revert).",
+   "issue": "[D17] Continue setup overwrites Quick setup and Pre-fill values with shipped defaults"
+  },
+  {
+   "id": "D17-k2-3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Classed hygiene: the values stay settable on their own pages and via the options-page prefix route.",
+   "issue": "[D17] Five documented device pre-fill fields never shown on the setup Pre-fill page"
+  },
+  {
+   "id": "D17-k2-4",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Setup review screen omits three assigned sensor slots"
+  },
+  {
+   "id": "D17-k2-5",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Severity cut to low: at the default comfort_weight with realistic negative prices the overshoot is under about 0.13 K.",
+   "issue": "[D17] max_temperature not priced like the minimum; plan overshoots at negative prices"
+  },
+  {
+   "id": "D17-k2-6",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Severity cut to low; verifier L3 reads the symmetric pull as a design choice plus a doc overstatement for comfort_weight 20. The fix may equally be the help text.",
+   "issue": "[D17] Daytime comfort sags before day_end_hour at flat prices, even at comfort weight 20"
+  },
+  {
+   "id": "D17-k2-7",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "reproduced: econ_solve_night_bound_cw5=14.50 C, steps_below_15 32 (cw5) / 39 (cw1); --clamp-night 15.00 C, 1 / 5; null auto 15.50 C, 0 / 0 both readings.",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Economy 15 C clamp raises an away floor and lets the night floor reach 14.5 C"
+  },
+  {
+   "id": "D17-k3-1",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Severity cut to low (verifiers medium/low-medium/low); seam rule misses coordinator.py:6346 (mode_superseded -> _fixed_mode_action) per L3.",
+   "issue": "[D17] apply_manual_plan pins have no effect in comfort or boost mode"
+  },
+  {
+   "id": "D17-k3-2",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] apply_topology validates layout before the same call applies its dhw/wood toggles"
+  },
+  {
+   "id": "D17-k3-3",
+   "ruling": "duplicate-of D17-k2-7",
+   "severity": "low",
+   "reason": "same mechanism (15 C clamp at away.py:434-435 applied before the 0.5 K night offset in get_temp_bounds); its perturbation is the same get_temp_bounds wrap and moves D17-k2-7's harness identically. Folded into the D17 issue for D17-k1-C1 + D17-k2-7. Judge re-run: reproduced: economy_floor_below_15_total=144 (cells 36/36/36/36/0, 108 without max cell); --perturb 0."
+  },
+  {
+   "id": "D17-k3-4",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Classed hygiene: dead guard (extend_price_series always fills to n_steps once one step is known); fix either the guard or the documented failure.",
+   "issue": "[D17] run_optimization fewer-than-four-price-steps refusal is unreachable"
+  },
+  {
+   "id": "D17-k3-5",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Classed hygiene: the refusal is loud and deliberate (set_thermal_params_no_hot_water); the docs sentence is what disagrees.",
+   "issue": "[D17] set_thermal_parameters on a tankless entry refuses dhw keys, docs say ignored"
+  },
+  {
+   "id": "D17-k3-6",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Severity cut to low: the user can press again; the lost arm is silent.",
+   "issue": "[D17] Armed system identification or power-response experiment is lost on restart"
+  },
+  {
+   "id": "D17-k3-7",
+   "ruling": "real",
+   "severity": "high",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "reproduced: overrides_counted=0; --perturb 8; nulls learning_off 0, no_reload 8 both readings.",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. Verifier L3: in real HA the update listener is scheduled as a task, so the record lands on the old coordinator; not a stub artefact.",
+   "issue": "[D17] Thermostat override never reaches the comfort learner: reload precedes the record"
+  },
+  {
+   "id": "D17-k3-8",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "unpinned clock the precondition depends on the hour; with dt_util.freeze(2026-12-16 10:07 UTC): space_gate_open_under_block=1 (planned 5.0 kW, published 0.0), --perturb 0; null_unblocked_gate_open=1 both readings. Not void; the harness should pin its clock.",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated. The finder harness keys prices to dt_util.now() and reads 0/0 at hours whose current step is not a space step; pin the clock when re-verifying. L2 measured 13 of 13 space steps across 12 times of day. README row is 787, not 786.",
+   "issue": "[D17] Block Space Heating under duty control leaves the pump in Heating with supply on"
+  },
+  {
+   "id": "D17-k3-9",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] notify_on_manual_plan blueprint sends a notification per solve while slots release"
+  },
+  {
+   "id": "D17-k3-10",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Notifications blueprint never renders the wood-without-price not-counted sentence"
+  },
+  {
+   "id": "D17-k3-11",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "votes": "confirm/confirm/confirm",
+   "judge_measurement": "not re-run (spot-check sample); verifiers reproduced both arms",
+   "reason": "Confirmed 3/3; harness moves under its perturbation as stated.",
+   "issue": "[D17] Notifications blueprint raises on a future input timestamp; nothing is sent"
+  }
+ ]
+}
