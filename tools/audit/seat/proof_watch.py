@@ -625,6 +625,28 @@ def self_test() -> int:
        "(a3) owner mode passes --mandate <id> to merge_pr.sh")
     st(main(["--pr", str(PR), "--head", SHA, "--check", CHECK, "--mode", "owner"]), 2,
        "(a3) --mode owner without --mandate refuses at launch")
+    # (a4) newest_app_verdict is app_approve.sh's filter: the allowlisted login,
+    # type Bot AND id; newest by (created_at, id). verdict_comment refuses when
+    # the gate passed and it finds none (a divergence), and merges nothing.
+    allow = ({"hpo-approver[bot]"}, 330097732)
+    vc = lambda cid, at, user, first: {"id": cid, "created_at": at, "user": dict(user), "body": f"{first}\nx"}
+    imp = dict(APPR, id=1)
+    st(newest_app_verdict([vc(1, "2026-10-12T01:00:00Z", imp, f"Fix review: merge {SHA}"),
+                           vc(2, "2026-10-12T01:00:00Z", dict(APPR, type="User"), f"Fix review: merge {SHA}")], allow),
+       None, "(a4) a same-login comment with another id or a User type is no App verdict")
+    st(newest_app_verdict([vc(5, "2026-10-12T01:00:00Z", APPR, f"Fix review: merge {SHA}"),
+                           vc(3, "2026-10-12T02:00:00Z", APPR, f"fix review: blocked {SHA} x: y"),
+                           vc(9, "2026-10-12T03:00:00Z", APPR, "an App note"),
+                           vc(8, "2026-10-12T04:00:00Z", imp, f"Fix review: merge {SHA}")], allow)["id"],
+       3, "(a4) the App's newest `Fix review:` comment wins, any case; notes and impostors are ignored")
+    f4 = Fixture(); cases.append(f4); f4.set_verdict()
+    f4.verdict["user"] = imp
+    try:
+        f4.watcher(out=[]).watch()
+        st("no abort", "abort", "(a4) the gate passed but no App verdict: refuses the divergence")
+    except Abort as e:
+        st("though the gate passed" in str(e), True, "(a4) the gate passed but no App verdict: refuses the divergence")
+    st(f4.merge_calls, [], "(a4) ... and merges nothing")
     merge_lines = [ln for ln in out if ln.startswith("PROOF-WATCH MERGE")]
     st(len(merge_lines), 1, "(a2) exactly one merge line")
     st(all(k in merge_lines[0] for k in (f"pr=#{PR}", f"head={SHA}", f"check={CHECK}",
