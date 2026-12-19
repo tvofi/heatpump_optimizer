@@ -3542,6 +3542,18 @@ def _plan_let_go(coord: Any) -> bool:
     return coord._mode in (MODE_AUTO, MODE_ECONOMY) and bool(coord._plan_is_stale())
 
 
+async def _async_hand_back(coord: Any) -> bool:
+    """The cycle's restore of what is still armed once the optimizer let go; whether the plan let go.
+
+    Off writes only the restore: a failed one's retry. A stale plan hands back
+    its cut keys, which a latched fault holds. Every cycle runs it, one failing
+    before its writes included (#4398: the update-failure hold, the price latch).
+    """
+    stale = _plan_let_go(coord)
+    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
+    return stale
+
+
 def _space_let_go(coord: Any) -> bool:
     """Whether the space circuit's writers (its pump, the valve, the displace) stop: the plan
     let go, or the pump's mode reads cooling, the user's season (``supply_hold.cycle_pass``)."""
@@ -5979,6 +5991,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #237: the handle ``async_shutdown`` cancels; dropped in the finally
         # below, because on the inline path it is the CALLER's task (#533).
         self._refresh_task = asyncio.current_task()
+        actuated = False
         try:
             await self._async_read_inputs()
 
@@ -5995,6 +6008,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 _LOGGER.debug("Shutdown requested mid-cycle; not actuating")
                 return self._build_data_dict()
 
+            actuated = True
             await self._actuate_plan()
 
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
@@ -6038,6 +6052,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _fail_update_held(self, err)
         finally:
             self._refresh_task = None
+            if not (actuated or self._entry_released):  # a cycle that raised before its writes still hands back (#4398)
+                await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
             if solve_gate.take_trailing(solve_gate.gate_for(self)) and not self._entry_released:
@@ -7615,10 +7631,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
-        # Off and a stale plan write only the restore of what is still armed: a failed
-        # one's retry, and the hand-back on staleness, which a latched fault holds.
-        stale = _plan_let_go(self)
-        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
+        stale = await _async_hand_back(self)
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
