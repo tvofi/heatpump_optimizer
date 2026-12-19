@@ -3543,12 +3543,8 @@ def _plan_let_go(coord: Any) -> bool:
 
 
 async def _async_hand_back(coord: Any) -> bool:
-    """The cycle's restore of what is still armed once the optimizer let go; whether the plan let go.
-
-    Off writes only the restore: a failed one's retry. A stale plan hands back
-    its cut keys, which a latched fault holds. Every cycle runs it, one failing
-    before its writes included (#4398: the update-failure hold, the price latch).
-    """
+    """Off's restore retry and a stale plan's hand-back, which a latched fault holds; whether the plan let go.
+    Every cycle runs it, one failing before its writes included (#4398)."""
     stale = _plan_let_go(coord)
     await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
     return stale
