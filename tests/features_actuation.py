@@ -3431,4 +3431,22 @@ R.check(
     f"wired {_rr_nwired}, coordinators alive {_rr_nlive}",
 )
 
+# The silent slot's reading (#4462 paid ``module_excess_loc`` by making it a lookup): a switch's on and off
+# are held states, anything else is no reading at all; the binary-sensor null control is never a slot.
+_rr_sil_got = {}
+for _rr_sil_raw in ("on", "off", "unavailable", None):
+    _rr_sil_hass = FakeHass()
+    if _rr_sil_raw is not None:
+        _rr_sil_hass.states.set("switch.hp_silent", FakeState(_rr_sil_raw))
+    _rr_sil_got[_rr_sil_raw] = _ca_pa._observed(SimpleNamespace(
+        hass=_rr_sil_hass, config={"heat_pump_capacity_limited_entity": "switch.hp_silent"}), "silent")
+_rr_sil_hass.states.set("binary_sensor.hp_silent", FakeState("on"))
+_rr_sil_bin = _ca_pa._observed(SimpleNamespace(
+    hass=_rr_sil_hass, config={"heat_pump_capacity_limited_entity": "binary_sensor.hp_silent"}), "silent")
+R.check(
+    "the silent switch reads True on, False off, None unavailable or absent; a binary sensor is no slot",
+    _rr_sil_got == {"on": True, "off": False, "unavailable": None, None: None} and _rr_sil_bin is None,
+    f"{_rr_sil_got} binary {_rr_sil_bin!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
