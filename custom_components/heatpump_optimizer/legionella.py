@@ -199,8 +199,8 @@ class LegionellaGuard:
         #: Set when the bound closed a boost the plan still commands; the
         #: switch is not turned back on until the plan stops commanding it.
         self.switch_latched: bool = False
-        #: The (owned switches, latch, lost switches) as last written to the store.
-        self._switch_saved: tuple[tuple[str, ...], bool, tuple[str, ...]] = ((), False, ())
+        #: The (switch record, latch) pair as last written to the store.
+        self._switch_saved: tuple[tuple[tuple[str, ...], tuple[str, ...]], bool] = (((), ()), False)
         self.last_cycle: datetime | None = None
         self.follower = FollowerCycle(lambda tank_c: self.async_track_cycle(tank_c))
         self.store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
@@ -278,12 +278,7 @@ class LegionellaGuard:
         if isinstance(lost, list):
             self.disinfect.lost_standing = [o for o in lost if isinstance(o, str) and o]
         self.switch_latched = stored.get("disinfection_latched") is True
-        self._switch_saved = self._switch_record()
-
-    def _switch_record(self) -> tuple[tuple[str, ...], bool, tuple[str, ...]]:
-        """The switch state the store carries, compared to save on change."""
-        switch = self.disinfect
-        return (tuple(switch.owned), self.switch_latched, tuple(switch.lost_standing))
+        self._switch_saved = (self.disinfect.record, self.switch_latched)
 
     async def async_save(self) -> None:
         """Persist the timestamp of the last completed anti-legionella cycle."""
@@ -298,7 +293,7 @@ class LegionellaGuard:
             payload["disinfection_lost"] = list(self.disinfect.lost_standing)
         if self.switch_latched:
             payload["disinfection_latched"] = True
-        self._switch_saved = self._switch_record()
+        self._switch_saved = (self.disinfect.record, self.switch_latched)
         if self.attempt is not None:
             payload["last_attempt"] = self.attempt.isoformat()
             if self.attempt_peak is not None:
@@ -540,7 +535,7 @@ class LegionellaGuard:
         else:
             switch.end_boost()
             await switch.release(now)
-        if self._switch_record() != self._switch_saved:
+        if (switch.record, self.switch_latched) != self._switch_saved:
             await self.async_save()
         lost, switch.lost = switch.lost, []
         for entity_id in lost:

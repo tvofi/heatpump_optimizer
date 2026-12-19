@@ -131,6 +131,11 @@ class DisinfectionSwitch:
         return EntryConfig.from_mapping(self._config).dhw_disinfection_switch_entity
 
     @property
+    def record(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        """The owned and lost switches, as the owner's store carries them."""
+        return tuple(self.owned), tuple(self.lost_standing)
+
+    @property
     def mode(self) -> str:
         """Observe or control; anything unrecognised reads as observe."""
         return EntryConfig.from_mapping(self._config).dhw_disinfection_mode
