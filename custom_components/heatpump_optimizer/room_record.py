@@ -90,7 +90,7 @@ async def async_note_cycle(coord: Any, now: datetime, readings: Sequence[RoomRea
         await _load(rec)
     rec.period, closed = note(rec.history, rec.period, int(now.timestamp()) // 60, readings, house)
     rec.unsaved += closed
-    if rec.loaded and rec.unsaved >= SAVE_EVERY_ROWS:
+    if rec.unsaved >= SAVE_EVERY_ROWS:
         await _persist(rec)
 
 
