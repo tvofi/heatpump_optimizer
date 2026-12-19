@@ -12,7 +12,7 @@ Totals: confirm=268, refute=6
 - k3: confirm=174, refute=4
 
 ## Cross-cutting
-- C5 counts depend on the word rule and the sentence splitter. The finder splitters in k3 (c5count.py) split only before an uppercase letter or a quote, and several count bare `--`, `...`, `/`, `+` as words. Each batch's own counter (letter-or-digit words; split at .!? + whitespace) is named in its rows. Named units that fail under it are listed per row; 3 of the 6 refutes (k3-34, k3-130, plus the k3-125 rider) rest on this.
+- C5 counts depend on the word rule and the sentence splitter. The finder splitters in k3 (c5count.py) split only before an uppercase letter or a quote, and several count bare `--`, `...`, `/`, `+` as words. Each batch's own counter (letter-or-digit words; split at .!? + whitespace) is named in its rows. Named units that fail under it are listed per row; 2 of the 6 refutes (k3-34, k3-130) rest on this, as does the C5 rider inside confirm k3-125.
 - The finder branches are missing some files their harnesses name: k3 tmp-c5/cov.json, tmp-c5/pert/entities.py, harnesses/chunks/c7_units.tsv. Those inputs were rebuilt or bypassed as each row records.
 - No void: every finder harness reproduced its stated baseline reading and moved under its own perturbation (k1-13, k3-77 needed double backticks; k3-60 was edited in place).
 
