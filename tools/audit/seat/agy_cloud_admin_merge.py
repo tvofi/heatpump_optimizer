@@ -319,6 +319,11 @@ def run_self_test() -> int:
         "bypass_actors": [],
     }
 
+    approver = {"login": "hpo-approver[bot]", "type": "Bot", "id": 330097732}
+
+    def app_comment(first: str, user: "dict | None" = None, at: str = "2026-12-01T00:00:00Z", cid: int = 1) -> dict:
+        return {"id": cid, "created_at": at, "user": user or approver, "body": f"{first}\nEvidence: /x/\n"}
+
     def make_runner(state: dict):
         def runner(argv: list[str], cwd=None, stdin=None):
             state["calls"].append((argv, stdin))
@@ -342,6 +347,8 @@ def run_self_test() -> int:
                 return (0, f"{'b'*40}\trefs/heads/verdict/4271\n", "") if state["has_verdict"] else (0, "", "")
             if "ls-remote" in argv and f"refs/heads/probe/ci-4271-{head[:8]}" in argv:
                 return (0, f"{'c'*40}\trefs/heads/probe/ci-4271-{head[:8]}\n", "") if state["has_receipt"] else (0, "", "")
+            if argv[:2] == ["gh", "api"] and "issues/4271/comments" in cmd:
+                return 0, json.dumps(state.get("comments", [app_comment(f"Fix review: merge {head}")])), ""
             if "fetch" in argv:
                 return 0, "", ""
             if "show" in argv and any(":VERDICT.md" in a for a in argv):
@@ -385,6 +392,8 @@ def run_self_test() -> int:
         repo_dir = tmp / "repo"
         (repo_dir / "tools" / "pr").mkdir(parents=True)
         (repo_dir / "tools" / "audit" / "seat").mkdir(parents=True)
+        (repo_dir / "tools" / "pr" / "app_approve.sh").write_text(
+            'VERDICT_AUTHORS="hpo-approver[bot]"\nVERDICT_AUTHOR_ID=330097732\n', encoding="utf-8")
         state_dir = tmp / "state"
         state_dir.mkdir(parents=True)
         (state_dir / "seat-ledger.md").write_text("", encoding="utf-8")
@@ -417,6 +426,46 @@ def run_self_test() -> int:
                 chk(f"refuse verdict ({label}) without touching ruleset", False)
             except SystemExit:
                 chk(f"refuse verdict ({label}) without touching ruleset", st_bv["ruleset_puts"] == [])
+
+        # 1c. A merge verdict on the verdict ref alone is unauthenticated (#4596): the
+        # approver App's NEWEST `Fix review:` comment must be `merge <reviewed head>`.
+        impostor_login = {"login": "hpo-approver[bot]", "type": "Bot", "id": 1}
+        human = {"login": "tvofi", "type": "User", "id": 70032254}
+        bad_comments = [
+            ("no approver App comment at all", []),
+            ("merge line by a human account", [app_comment(f"Fix review: merge {head}", user=human)]),
+            ("merge line by a Bot reusing the App's login, another id", [app_comment(f"Fix review: merge {head}", user=impostor_login)]),
+            ("App merge verdict at another head", [app_comment(f"Fix review: merge {'e' * 40}")]),
+            ("App's newest verdict blocked, older merge", [
+                app_comment(f"Fix review: merge {head}", cid=1),
+                app_comment(f"Fix review: blocked {head} harness: x", at="2026-12-02T00:00:00Z", cid=2)]),
+            ("App comment quoting the merge line on line 2", [app_comment(f"Note\nFix review: merge {head}")]),
+        ]
+        for label, cs in bad_comments:
+            st_bc = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "comments": cs,
+                     "fail_merge": False, "calls": [], "ruleset_puts": []}
+            try:
+                run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_bc))
+                chk(f"refuse ref-only verdict ({label}) without touching ruleset", False)
+            except SystemExit as e:
+                chk(f"refuse ref-only verdict ({label}) without touching ruleset",
+                    "approver App" in str(e) and st_bc["ruleset_puts"] == [], str(e))
+        st_ok = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": [],
+                 "comments": [app_comment(f"Fix review: blocked {head} harness: x", cid=1),
+                              app_comment(f"Fix review: merge {head}", at="2026-12-02T00:00:00Z", cid=2),
+                              app_comment(f"Fix review: blocked {head} x: y", user=human, at="2026-12-03T00:00:00Z", cid=3)]}
+        verify_verdict(repo_dir, 4271, head, run_fn=make_runner(st_ok), repo=DEFAULT_REPO)
+        chk("null control: the App's newest verdict is merge at the head, a later human line ignored", True)
+        st_nr = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": [],
+                 "comments": [app_comment(f"Fix review: merge {head}")]}
+        (repo_dir / "tools" / "pr" / "app_approve.sh").write_text("# no allowlist\n", encoding="utf-8")
+        try:
+            verify_verdict(repo_dir, 4271, head, run_fn=make_runner(st_nr), repo=DEFAULT_REPO)
+            chk("refuse when the approver allowlist is unreadable (fail closed)", False)
+        except SystemExit as e:
+            chk("refuse when the approver allowlist is unreadable (fail closed)", "allowlist" in str(e), str(e))
+        (repo_dir / "tools" / "pr" / "app_approve.sh").write_text(
+            'VERDICT_AUTHORS="hpo-approver[bot]"\nVERDICT_AUTHOR_ID=330097732\n', encoding="utf-8")
 
         # 2. Fail-closed on head mismatch in receipt
         bad_receipt = f"PR: #4271\nHead: {'d'*40}\nStatus: PASS\nChecks: tests / coverage\n"
