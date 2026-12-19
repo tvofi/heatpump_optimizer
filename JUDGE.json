@@ -1,0 +1,226 @@
+{
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "dimension": "D1",
+ "findings": {
+  "D1-k1-1": {
+   "ruling": "real",
+   "issue_title": "[D1] Unload's supply restore races the early cut-off's switch-off; switch left off",
+   "severity": "high",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (high); L3 confirm (high)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held. "
+  },
+  "D1-k1-3": {
+   "ruling": "real",
+   "issue_title": "[D1] What-if steady pair solves two jobs built from live state read at different times",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-1": {
+   "ruling": "real",
+   "issue_title": "[D1] Admitted ledger record missing an indexed key raises at load; setup fails or resets",
+   "severity": "high",
+   "verifier_votes": "L1 confirm (high); L2 confirm (high); L3 confirm (high)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held. "
+  },
+  "D1-k2-2": {
+   "ruling": "real",
+   "issue_title": "[D1] Boost expiry stamped by a clock ahead re-arms the hot-water boost every restart",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held.  Severity high -> medium: bounded by the writer clock error and each re-arm logs a WARNING (L2, L3 vote medium)."
+  },
+  "D1-k2-3": {
+   "ruling": "real",
+   "issue_title": "[D1] Epoch-number stamps bypass the store load's ahead-of-clock instant bound",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (medium); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held.  Severity medium -> low: loss is diagnostic room-history rows bounded by the clock error, no plan or actuator effect (L3 low, L2 arguably low)."
+  },
+  "D1-k2-4": {
+   "ruling": "real",
+   "issue_title": "[D1] Store load boundary scrubs or drops poisoned leaves with no log line",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-5": {
+   "ruling": "real",
+   "issue_title": "[D1] List or dict choice option survives entry migration; setup raises TypeError",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held.  Severity high -> low: reachable only by hand-editing core.config_entries; no flow writes a list or dict choice (L3 low, L2 medium-or-low)."
+  },
+  "D1-k2-6": {
+   "ruling": "real",
+   "issue_title": "[D1] Unreadable duty-switch record re-read and re-warned every arbiter pass",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-7": {
+   "ruling": "real",
+   "issue_title": "[D1] DefrostDerate.from_dict drops an unreadable factors grid silently",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-8": {
+   "ruling": "real",
+   "issue_title": "[D1] Grid-fee entity unavailable at capture books and publishes a 0.0 fee",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (high)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held.  Severity high -> medium: bounded to the intervals captured while the fee sensor is unreadable; votes medium, low, high."
+  },
+  "D1-k2-9": {
+   "ruling": "real",
+   "issue_title": "[D1] Compressor frequency reading bypasses every freshness gate",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-10": {
+   "ruling": "real",
+   "issue_title": "[D1] Price reply covering no step at now accepted as a successful fetch",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held. Grouped with D1-k3-3: same seam (coordinator._fetch_tibber_prices / pull_prices acceptance) and the same fix; each perturbation is the same coverage check."
+  },
+  "D1-k3-3": {
+   "ruling": "real",
+   "issue_title": "[D1] Price reply covering no step at now accepted as a successful fetch",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held. Grouped with D1-k2-10: same seam (coordinator._fetch_tibber_prices / pull_prices acceptance) and the same fix; each perturbation is the same coverage check."
+  },
+  "D1-k2-11": {
+   "ruling": "real",
+   "issue_title": "[D1] Heat-pump meter read outside InputReader's age gate in two seams",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-12": {
+   "ruling": "real",
+   "issue_title": "[D1] Lost pyranometer with no Open-Meteo holds the last irradiance indefinitely",
+   "severity": "high",
+   "verifier_votes": "L1 confirm (high); L2 confirm (high); L3 confirm (high)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held. "
+  },
+  "D1-k2-13": {
+   "ruling": "real",
+   "issue_title": "[D1] Unavailable weather entity at first fetch plans on an invented 5 C trajectory",
+   "severity": "high",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (high); L3 confirm (high)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held. "
+  },
+  "D1-k2-14": {
+   "ruling": "real",
+   "issue_title": "[D1] Room-source probes use the 60 min polling limit as their on-change limit",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-15": {
+   "ruling": "real",
+   "issue_title": "[D1] External-heat reader's slots are neither return-watched nor reported",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (low); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k2-16": {
+   "ruling": "real",
+   "issue_title": "[D1] Live PV export price read with no freshness gate",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-1": {
+   "ruling": "real",
+   "issue_title": "[D1] Store loader read failure falls back to default and saves it over the record",
+   "severity": "high",
+   "verifier_votes": "L1 confirm (high); L2 confirm (high); L3 confirm (high)",
+   "reason": "Re-measured by the judge: reproduced, moved under its perturbation, null held. "
+  },
+  "D1-k3-2": {
+   "ruling": "real",
+   "issue_title": "[D1] Instant and number parsers let OverflowError escape on representable-but-huge input",
+   "severity": "medium",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-4": {
+   "ruling": "real",
+   "issue_title": "[D1] Assistant JSON parsers raise on hostile shape instead of refusing",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-5": {
+   "ruling": "real",
+   "issue_title": "[D1] Repeatedly failing actuator write logs WARNING/ERROR on every attempt",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-6": {
+   "ruling": "real",
+   "issue_title": "[D1] validate_tibber_token maps every exception to cannot_connect with no log",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-7": {
+   "ruling": "real",
+   "issue_title": "[D1] Fabric-learning replay failures are skipped with no visible log",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-10": {
+   "ruling": "real",
+   "issue_title": "[D1] InputReader non-finite guard runs before unit conversion; inf passes",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-11": {
+   "ruling": "real",
+   "issue_title": "[D1] External price parsers bound rows only by finiteness; absurd values planned",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-12": {
+   "ruling": "real",
+   "issue_title": "[D1] What-if wood override parsers accept non-finite numbers",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k3-13": {
+   "ruling": "real",
+   "issue_title": "[D1] assistant._sanitize_reason regexes run quadratic over an unbounded reason",
+   "severity": "low",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "Spot-check not taken; all three verifiers reproduced, moved under perturbation, null held. "
+  },
+  "D1-k1-2": {
+   "ruling": "duplicate-of D10: [D10] Unloaded entries' coordinators stay alive via pump_arbiter wiring",
+   "verifier_votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)",
+   "reason": "same mechanism (ArbiterState.wiring holds the coordinator after release) and the same fix: clearing wiring in release_supply moves both harnesses to 0"
+  },
+  "D1-k3-9": {
+   "ruling": "duplicate-of D16: [D16] heat_curve.publish answers True on a failed send; the displace is not retried",
+   "verifier_votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)",
+   "reason": "same seam (heat_curve.publish discards publish_ecl110_topics' verdict) and the same fix (publish returns the arms' verdict), which moves both harnesses"
+  },
+  "D1-k3-8": {
+   "ruling": "void",
+   "verifier_votes": "L1 confirm (low); L2 refute (low); L3 refute (none)",
+   "reason": "Stub artefact: the harness reproduces in FakeHass (judge: imperial/kmh adopted 0 rows, 6 failed fetches; perturbed 48 rows, 0 failed) but the input cannot reach the seam in real Home Assistant. The integration reads the forecast only through weather.get_forecasts (coordinator.py:6863-6869), and HA 2026.12's services.py:61 passes every reply through WeatherEntity._convert_forecast, which runs dict(row) per row (entity.py:626) and raises on a non-dict row before the response returns (L3 probe against /opt/hpo/venv-ha: 3 of 3 raised). Verifiers L2 and L3 refuted on the same ground; L1 confirmed on the stub reading only."
+  }
+ },
+ "security_privacy_dropped": 0,
+ "issue_count": 28
+}
