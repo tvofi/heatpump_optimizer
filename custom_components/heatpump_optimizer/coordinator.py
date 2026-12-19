@@ -9096,8 +9096,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if entry is None or int(entry[1]) < CAPACITY_MIN_SAMPLES:
                 continue
             hum = float(humidity[i]) if humidity is not None and i < len(humidity) else None
-            cop_i = max(model.compute_cop(float(np.floor(outdoor / 3.0)) * 3.0, humidity=hum), 1e-6)
-            cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_i), floor, p_max))
+            cop_floor = model.compute_cop(float(np.floor(outdoor / 3.0)) * 3.0, humidity=hum)  # >= 1.0: no guard
+            cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_floor), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i
         return caps if bool(np.any(caps < p_max)) else None
