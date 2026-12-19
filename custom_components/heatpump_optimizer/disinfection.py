@@ -85,11 +85,11 @@ WRITE_TIMEOUT_S: float = 10.0
 ON_ATTEMPTS_PER_BOOST: int = 2
 
 
-#: The persisted record: the owner's store key, and the attribute it holds.
-_RECORD_KEYS: tuple[tuple[str, str], ...] = (
-    ("disinfection_owned", "owned"),
-    ("disinfection_lost", "lost_standing"),
-)
+def _entity_ids(stored: Any, current: list[str]) -> list[str]:
+    """A stored list of entity ids, its non-text entries dropped; ``current`` when none."""
+    if not isinstance(stored, list):
+        return current
+    return [o for o in stored if isinstance(o, str) and o]
 
 
 async def _no_persist() -> None:
@@ -256,14 +256,13 @@ class DisinfectionSwitch:
 
     def load(self, stored: Mapping[str, Any]) -> None:
         """Restore the record ``dump`` saved; anything malformed is dropped."""
-        for key, attr in _RECORD_KEYS:
-            ids = stored.get(key)
-            if isinstance(ids, list):
-                setattr(self, attr, [o for o in ids if isinstance(o, str) and o])
+        self.owned = _entity_ids(stored.get("disinfection_owned"), self.owned)
+        self.lost_standing = _entity_ids(stored.get("disinfection_lost"), self.lost_standing)
 
     def dump(self) -> dict[str, list[str]]:
         """The record for the owner's store: each list that is not empty."""
-        return {key: list(getattr(self, attr)) for key, attr in _RECORD_KEYS if getattr(self, attr)}
+        record = {"disinfection_owned": self.owned, "disinfection_lost": self.lost_standing}
+        return {key: list(ids) for key, ids in record.items() if ids}
 
     async def release_blind(self) -> None:
         """On unload: OFF to every owned switch unread; drop what landed."""
