@@ -7183,6 +7183,98 @@ async def absent_fallbacks_are_proven():
     )
 
 
+# The step every config-flow page renders from a fresh flow but these: the
+# reconfigure screen needs a loaded entry (reconfigure_flow walks it).
+_PAIR_CENSUS_UNRENDERED = {("config", "reconfigure")}
+# The rule that enumerates the ordered pairs (#4417, D4-k2-A2): two
+# NumberSelector keys on one page differing only by one of these swaps.
+_PAIR_SWAPS = (
+    ("_min_", "_max_"), ("_min", "_max"), ("min_", "max_"), ("start", "end"),
+    ("night", "day"), ("low", "high"), ("floor", "ceiling"),
+)
+# Not ("lower", "upper"): it pairs the two zones' floors, not a range.
+
+
+def _pair_partner(key, names):
+    for low, high in _PAIR_SWAPS:
+        other = key.replace(low, high)
+        if low in key and other != key and other in names:
+            return other
+    return None
+
+
+def _post_with(schema, overrides):
+    """``_untouched_post`` with ``overrides`` placed wherever their key nests."""
+    out = _untouched_post(schema)
+
+    def place(node, inner):
+        for marker, value in inner.schema.items():
+            key = str(getattr(marker, "schema", marker))
+            sub = _nested_schema(value)
+            if sub is not None:
+                place(node.setdefault(key, {}), sub)
+            elif key in overrides:
+                node[key] = overrides[key]
+    place(out, schema)
+    return out
+
+
+async def ordered_pairs_refuse_inversion():
+    """P2 census (#4417): every ordered NumberSelector pair on every page of
+    both flows refuses an inverted in-range submit with an error key. The low
+    member is posted at the highest value both selectors admit, the high one at
+    the lowest, through the page's own schema first, so the selector cannot be
+    what refuses it. Preconditions asserted: every step renders except the
+    named ones, and the swap rule finds pairs on both flows."""
+    seen, accepted, unrendered = set(), [], set()
+    for tag, cls in (("config", config_flow.HeatPumpOptimizerConfigFlow),
+                     ("options", config_flow.HeatPumpOptimizerOptionsFlow)):
+        for step in sorted(n[len("async_step_"):] for n in dir(cls) if n.startswith("async_step_")):
+            flow = fresh_flow() if tag == "config" else fresh_options()[0]
+            try:
+                shown = await getattr(flow, f"async_step_{step}")(None)
+            except (AssertionError, AbortFlow, KeyError):
+                unrendered.add((tag, step))
+                continue
+            schema = shown.get("data_schema") if isinstance(shown, dict) else None
+            nums = {str(getattr(m, "schema", m)): v for m, v in _presented_fields(schema)
+                    if type(v).__name__ == "NumberSelector"}
+            for low, sel in nums.items():
+                high = _pair_partner(low, nums)
+                if high is None:
+                    continue
+                top = min(sel.config.get("max", 1e9), nums[high].config.get("max", 1e9))
+                bottom = max(sel.config.get("min", -1e9), nums[high].config.get("min", -1e9))
+                if top <= bottom:
+                    continue
+                seen.add((tag, step, low, high))
+                flow = fresh_flow() if tag == "config" else fresh_options()[0]
+                shown = await getattr(flow, f"async_step_{step}")(None)
+                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom}))
+                result = await getattr(flow, f"async_step_{step}")(posted)
+                if not (shows(result, step) and result.get("errors")):
+                    accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
+                elif tag == "options":
+                    # One submit finishes an options page; the config pages'
+                    # codes are recovered by the walks that reach them.
+                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
+                                               **SAVE_CLOSE})
+    check(
+        "_census",
+        "happy",
+        "ordered-pair census: its preconditions hold (every step renders but the named, pairs on both flows)",
+        unrendered == _PAIR_CENSUS_UNRENDERED and {t for t, *_ in seen} == {"config", "options"},
+        f"unrendered={sorted(unrendered)} pairs={sorted(seen)}",
+    )
+    check(
+        "_census",
+        "happy",
+        "ordered-pair census: every name-swapped NumberSelector pair refuses an inverted in-range submit",
+        not accepted,
+        f"pairs={len(seen)} accepted={accepted}",
+    )
+
+
 def _untouched_post(schema):
     """What the frontend posts for a form nobody edited: shown defaults and suggestions."""
     out = {}
@@ -10835,6 +10927,7 @@ async def main() -> int:
     await reconfigure_flow()
     await absent_fallbacks_are_proven()
     await untouched_option_pages_do_not_reload()
+    await ordered_pairs_refuse_inversion()
     await nightly_a5_resubmits_fit_every_page()
     await nightly_a5_after_migration_fits_every_page()
     await comfort_stored_weekend_survives_untouched_save()
