@@ -1,0 +1,18 @@
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -15150,13 +15150,13 @@
+         channel: "dhw",
+         label: L("slots.lane_dhw"),
+         field: "dhw_power",
+-        color: "#e0544e",
++        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "dhw_slots")),
+       },
+       {
+         channel: "space",
+         label: L("slots.lane_space"),
+         field: "space_power",
+-        color: "#4a90e2",
++        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "space_slots")),
+       },
+     ].filter((spec) => spec.channel !== "dhw" || !this.host.plan.hotWaterAbsent());
+   }

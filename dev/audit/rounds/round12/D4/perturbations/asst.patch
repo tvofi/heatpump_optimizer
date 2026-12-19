@@ -1,0 +1,11 @@
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -14492,7 +14492,7 @@
+   padding: 8px 14px; border-radius: var(--hpo-radius-s, 6px);
+   border: 1px solid var(--hpo-divider, #e0e0e0);
+   background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
+-  font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
++  font-family: inherit; font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
+ }
+ .setup-assistant .asst-btn:disabled {
+   background: var(--hpo-surface, #ffffff); color: var(--hpo-text-2, #727272);

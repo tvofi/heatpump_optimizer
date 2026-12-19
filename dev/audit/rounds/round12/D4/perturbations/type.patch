@@ -1,0 +1,34 @@
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -8363,7 +8363,7 @@
+       .chartwrap svg { touch-action: none; }
+       .empty {
+         padding: var(--hpo-space-5, 24px) var(--hpo-space-3, 12px); text-align: center;
+-        color: var(--hpo-text-2, #727272); line-height: 1.5em;
++        color: var(--hpo-text-2, #727272); line-height: 1.5em; font-size: var(--hpo-text-base, 14px);
+         /* D4-04 (#259): the diagnostic names entity ids, and a 45-character
+            monospace id is wider than a phone tile. Without this it painted
+            up to 47 px outside the card box and gave the document 40 px of
+@@ -14506,7 +14506,7 @@
+ }
+ .setup-assistant .asst-brief {
+   max-height: 220px; overflow: auto; padding: 8px; white-space: pre-wrap;
+-  word-break: break-word; font-size: 12px;
++  word-break: break-word; font-size: var(--hpo-text-xs, 12px);
+   border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: var(--hpo-radius-s, 6px);
+   background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
+ }
+@@ -14706,10 +14706,10 @@
+ 
+ const SCENARIO_SAVINGS_CSS = `
+   .savings-scenario-toolbar { display:flex; justify-content:flex-end; margin:0 0 8px; }
+-  .savings-scenario-chip { border:1px solid var(--divider-color, rgba(127,127,127,0.3)); border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:12px; padding:3px 10px; cursor:pointer; }
++  .savings-scenario-chip { border:1px solid var(--divider-color, rgba(127,127,127,0.3)); border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:var(--hpo-text-xs, 12px); padding:3px 10px; cursor:pointer; }
+   .savings-scenario-chip.active { background:var(--primary-color, #03a9f4); border-color:var(--primary-color, #03a9f4); color:#fff; }
+-  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:rgba(255,152,0,0.12); color:inherit; font-size:12px; }
+-  .savings-scenario-note { margin-top:8px; font-size:12px; opacity:0.8; }
++  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:rgba(255,152,0,0.12); color:inherit; font-size:var(--hpo-text-xs, 12px); }
++  .savings-scenario-note { margin-top:8px; font-size:var(--hpo-text-xs, 12px); opacity:0.8; }
+   .savings-other { opacity:0.8; }
+ `;
+ 
