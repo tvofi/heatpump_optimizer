@@ -3434,9 +3434,10 @@ R.check("controls: a save that suspends on nothing, and no cut, both leave the s
         str(_ik_got))
 
 
-# The class, not the instance: every ``off_restore.async_arm`` call in the integration
-# (the rule: an AST walk of every module) runs inside an ``off_restore.writing`` block or
-# ``off_restore.in_flight`` call naming its key -- lexically, or through every same-module caller of the function holding it.
+# The class, not the instance. The rule is an AST walk of every module for each
+# ``off_restore.async_arm`` call. Each must run inside an ``off_restore.writing`` block
+# or ``off_restore.in_flight`` call naming its key. That holds lexically, or through
+# every same-module caller of the function holding the call.
 import ast as _ik_ast  # noqa: E402
 from pathlib import Path as _IkPath  # noqa: E402
 
