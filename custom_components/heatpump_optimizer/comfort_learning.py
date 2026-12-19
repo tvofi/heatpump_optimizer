@@ -31,6 +31,7 @@ from typing import Any
 
 import numpy as np
 
+from .const import finite_float
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
@@ -70,6 +71,27 @@ class OverrideEvent:
     #: Price at the time, relative to the horizon mean. Above 1 means the plan
     #: was coasting through an expensive period, which is the informative case.
     relative_price: float = 1.0
+
+    @classmethod
+    def from_setpoint(
+        cls, requested: float, *, planned_setpoint: float, prices: list[dict[str, Any]],
+        spot: float | None, indoor_temp: float, when: datetime,
+    ) -> "OverrideEvent":
+        """The override a user's ``requested`` target makes against the plan.
+
+        Spot on BOTH sides of the price ratio: the denominator is a mean over
+        raw price entries, so a fee-inclusive numerator would inflate every
+        override's weight by the fee regardless of hour. No spot (#2229), or a
+        near-zero or negative mean, has no relative price to learn from -- a
+        negative denominator flips the sign, filing an expensive-hour override
+        as a cheap-hour complaint, and a tiny one lets a single override swamp
+        the learner -- so the event is recorded neutral.
+        """
+        totals = [p.get("total", 0.0) for p in prices] or [1.0]
+        mean_price = float(np.mean([finite_float(p, 0.0) for p in totals]))
+        relative = spot / mean_price if spot is not None and mean_price > 1e-6 else 1.0
+        return cls(when=when, delta_c=float(requested) - planned_setpoint, indoor_temp=indoor_temp,
+                   planned_setpoint=planned_setpoint, relative_price=relative)
 
     def evidence(self) -> float:
         """Signed evidence contribution.

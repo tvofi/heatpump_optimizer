@@ -10651,36 +10651,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def record_setpoint_override(self, requested: float) -> None:
         """Note that the user overrode the plan's setpoint.
 
-        Called from the climate entity. Every override is the user saying the
-        plan went too far in one direction, which is the only evidence anyone
-        ever produces about what ``comfort_weight`` should be.
+        Called by ``async_set_target_temperature`` for the thermostat. Every
+        override is the user saying the plan went too far in one direction,
+        the only evidence anyone ever produces about what ``comfort_weight``
+        should be.
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.comfort_learning_enabled:
             return
-        planned = float(self._current_action.get("setpoint", requested))
-        delta = float(requested) - planned
-        prices = [p.get("total", 0.0) for p in self._prices] or [1.0]
-        mean_price = float(np.mean([finite_float(p, 0.0) for p in prices]))
-        # Spot on BOTH sides of the ratio: the denominator is a mean over raw
-        # Tibber entries, so a fee-inclusive numerator (T1's #1) would inflate
-        # every override's price-weight by the fee regardless of hour.
-        # A near-zero or negative mean has no "relative price" to learn
-        # from — a negative denominator flips the sign, filing an
-        # expensive-hour override as a cheap-hour complaint, and a tiny one
-        # lets a single override swamp the learner. Recorded neutral
-        # instead, same guard style as ``_record_quiet_comfort_period``.
-        spot = self._current_spot_price()  # None: no price, no relative (#2229)
-        relative = spot / mean_price if spot is not None and mean_price > 1e-6 else 1.0
-        self._comfort_learner.record_override(
-            OverrideEvent(
-                when=dt_util.now(),
-                delta_c=delta,
-                indoor_temp=ctx._current_state.room_temperature,
-                planned_setpoint=planned,
-                relative_price=relative,
-            )
-        )
+        self._comfort_learner.record_override(OverrideEvent.from_setpoint(
+            requested, planned_setpoint=float(self._current_action.get("setpoint", requested)),
+            prices=self._prices, spot=self._current_spot_price(),
+            indoor_temp=ctx._current_state.room_temperature, when=dt_util.now()))
         self._apply_comfort_weight()
     def _record_quiet_comfort_period(self) -> None:
         """Feed the learner the "nobody complained" half of the signal."""
