@@ -65,12 +65,43 @@ class AssistantTransportError(Exception):
         self.kind = kind
 
 
+def ai_task_entity_ids(hass: HomeAssistant) -> list[str]:
+    """The AI Task entities that can generate data, sorted; none without the service."""
+    if not hass.services.has_service(AI_TASK_DOMAIN, AI_TASK_SERVICE_GENERATE_DATA):
+        return []
+    return sorted(
+        state.entity_id
+        for state in hass.states.async_all(AI_TASK_DOMAIN)
+        if int(state.attributes.get("supported_features") or 0) & AI_TASK_FEATURE_GENERATE_DATA
+    )
+
+
 def ai_task_available(hass: HomeAssistant) -> bool:
     """True when generate_data is registered and an AI Task entity supports it."""
-    return hass.services.has_service(AI_TASK_DOMAIN, AI_TASK_SERVICE_GENERATE_DATA) and any(
-        int(state.attributes.get("supported_features") or 0) & AI_TASK_FEATURE_GENERATE_DATA
-        for state in hass.states.async_all(AI_TASK_DOMAIN)
-    )
+    return bool(ai_task_entity_ids(hass))
+
+
+def sole_ai_task_entity(hass: HomeAssistant) -> str | None:
+    """The one capable AI Task entity the page preselects, or ``None`` for zero or several."""
+    ids = ai_task_entity_ids(hass)
+    return ids[0] if len(ids) == 1 else None
+
+
+def assistant_source(user_input: Mapping[str, Any], sole_entity: str | None) -> tuple[str, str, str | None]:
+    """The reply and entity one export-page submit chose, or the error key refusing it.
+
+    The page preselects ``sole_entity``, so a reply pasted beside that
+    preselection is the source chosen; any other entity beside a reply is two.
+    """
+    answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
+    entity = str(user_input.get(assistant.AI_TASK_FIELD) or "").strip()
+    if answer and entity == sole_entity:
+        entity = ""
+    if answer and entity:
+        return answer, entity, "assistant_one_source"
+    if not answer and not entity:
+        return answer, entity, "assistant_no_source"
+    return answer, entity, None
 
 
 def ai_task_entity_selector() -> selector.EntitySelector:
@@ -91,6 +122,12 @@ def ai_task_entity_selector() -> selector.EntitySelector:
             ],
         )
     )
+
+
+def transport_errors(hass: HomeAssistant, err: AssistantTransportError) -> dict[str, str]:
+    """Key a transport error on the entity field while the re-rendered form shows it, else ``base``."""
+    field = assistant.AI_TASK_FIELD if ai_task_available(hass) else "base"
+    return {field: TRANSPORT_ERROR_KEYS[err.kind]}
 
 
 async def async_answer_from_ai_task(
@@ -403,10 +440,10 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         @property
         def _current(self) -> dict[str, Any]: ...
         def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
-        async def _save_or_menu(self, user_input: dict[str, Any]) -> ConfigFlowResult: ...
-        async def async_step_advanced(
-            self, user_input: dict[str, Any] | None = None
+        async def _save_or_menu(
+            self, user_input: dict[str, Any], step_id: str | None = None
         ) -> ConfigFlowResult: ...
+        async def _parent_menu(self, step_id: str) -> ConfigFlowResult: ...
 
     def _pop_staged(self) -> _StagedProposal | None:
         return _pop_staged_proposal(self.hass, self._entry.entry_id)
@@ -436,12 +473,9 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         if user_input is None:
             return await self._render_assistant_export(ctx)
 
-        answer = str(user_input.get(assistant.ANSWER_FIELD) or "").strip()
-        entity = str(user_input.get(assistant.AI_TASK_FIELD) or "").strip()
-        if answer and entity:
-            return await self._render_assistant_export(ctx, errors={"base": "assistant_one_source"})
-        if not answer and not entity:
-            return await self.async_step_advanced()
+        answer, entity, source_err = assistant_source(user_input, sole_ai_task_entity(self.hass))
+        if source_err:
+            return await self._render_assistant_export(ctx, errors={"base": source_err})
 
         err_field = assistant.ANSWER_FIELD
         if not entity:
@@ -455,9 +489,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             try:
                 answer = await async_answer_from_ai_task(self.hass, entity, prompt, tuple(catalog.items))
             except AssistantTransportError as err:
-                return await self._render_assistant_export(
-                    ctx, errors={assistant.AI_TASK_FIELD: TRANSPORT_ERROR_KEYS[err.kind]}
-                )
+                return await self._render_assistant_export(ctx, errors=transport_errors(self.hass, err))
             err_field = "base"
         parsed = assistant.parse_tuning_answer(answer, catalog, self._current, shape_tuple)
         if parsed.error:
@@ -482,7 +514,13 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             errors = {**(errors or {}), "base": "assistant_brief_failed"}
         schema = _answer_schema(ctx.multiline_text)
         if ai_task_available(self.hass):
-            schema = schema.extend({vol.Optional(assistant.AI_TASK_FIELD): ai_task_entity_selector()})
+            sole = sole_ai_task_entity(self.hass)
+            field = (
+                vol.Optional(assistant.AI_TASK_FIELD, description={"suggested_value": sole})
+                if sole
+                else vol.Optional(assistant.AI_TASK_FIELD)
+            )
+            schema = schema.extend({field: ai_task_entity_selector()})
         return self.async_show_form(
             step_id="assistant",
             data_schema=schema,
@@ -543,11 +581,14 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         stored = self._current
         flat = ctx.flatten_input(dict(user_input))
         after_save = flat.pop(CONF_AFTER_SAVE, None)
+        # A review staged from the dashboard opened on the first menu, and
+        # returns there; one pasted here returns to the menu listing this page.
+        back = "init" if review_staged(self._assistant_review) else "assistant"
         review_keys = {item.key for item in (self._assistant_review or {}).get("items") or ()}
         kept = _kept_review_changes(flat, review_keys, stored, ctx.same_setting)
         if not kept:
             self._assistant_review = None
-            return self._save({}) if after_save == AFTER_SAVE_CLOSE else await self.async_step_advanced()
+            return self._save({}) if after_save == AFTER_SAVE_CLOSE else await self._parent_menu(back)
 
         catalog = await self._load_entry_catalog(ctx)
         if errs := _recheck_kept_errors(kept, catalog, stored):
@@ -559,7 +600,12 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         self._assistant_review = None
         if after_save is not None:
             to_write[CONF_AFTER_SAVE] = after_save
-        return await self._save_or_menu(to_write)
+        return await self._save_or_menu(to_write, back)
+
+
+def review_staged(review: Mapping[str, Any] | None) -> bool:
+    """Whether an assistant review was staged from the dashboard."""
+    return isinstance((review or {}).get("staged_at"), datetime)
 
 
 def _answer_schema(multiline_factory: Callable[[], Any]) -> vol.Schema:
@@ -627,7 +673,7 @@ class ConfigAssistantMixin(_ConfigFlowBase):
             try:
                 text = await async_answer_from_ai_task(self.hass, entity, instructions, assistant.SETUP_KEYS)
             except AssistantTransportError as err:
-                errors[assistant.AI_TASK_FIELD] = TRANSPORT_ERROR_KEYS[err.kind]
+                errors.update(transport_errors(self.hass, err))
             else:
                 parsed = assistant.parse_setup_answer(text)
                 if parsed.error:

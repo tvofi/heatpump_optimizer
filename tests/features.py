@@ -14795,11 +14795,11 @@ R.check(
 )
 
 # Physical bounds, like every other learner here.
-_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
+_tz_ratio_clamp = _two_zone_learner(lower_entity="sensor.lower", ratio=99.0)
 R.check(
     "the split is clamped to a physical range",
-    _clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
-    f"got {_clamp._lower_floor_loss_ratio}",
+    _tz_ratio_clamp._lower_floor_loss_ratio == hp_const.LOWER_FLOOR_LOSS_RATIO_MAX,
+    f"got {_tz_ratio_clamp._lower_floor_loss_ratio}",
 )
 
 # External heat means the house is being warmed by something the model cannot
@@ -15598,7 +15598,7 @@ R.check(
     "the options step shows the scope and the confirmation; unconfirmed, nothing changes (null control)",
     _fr_cancel[0]["type"] == "form" and _fr_cancel[0]["step_id"] == "factory_reset"
     and set(map(str, _fr_cancel[0]["data_schema"].schema)) == {"scope", "confirm"}
-    and _fr_cancel[1]["type"] == "menu" and _fr_cancel[1]["step_id"] == "advanced"
+    and _fr_cancel[1]["type"] == "menu" and _fr_cancel[1]["step_id"] == "menu_learning_system"
     and _fr_cancel[2] == (False, False) and _fr_cancel[3].unloaded == [] and _fr_cancel[3].set_up == [],
     f"{_fr_cancel[1]}, changed {_fr_cancel[2]}",
 )
@@ -15654,9 +15654,9 @@ R.check(
     f"{_fr_off[1]}, changed {_fr_off[2]}",
 )
 R.check(
-    "the advanced menu offers the reset, labelled by the translations",
-    "factory_reset" in _fr_flow.HeatPumpOptimizerOptionsFlow._ADVANCED_MENU
-    and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["advanced"]["menu_options"].get("factory_reset")
+    "the learning menu offers the reset, labelled by the translations",
+    "factory_reset" in _fr_flow.settings_index.menu_children(_fr_flow._MENU_NODES, "menu_learning_system")
+    and all(_fi_json.loads(_FrPath(p).read_text())["options"]["step"]["menu_learning_system"]["menu_options"].get("factory_reset")
             for p in ("custom_components/heatpump_optimizer/strings.json",
                       *(f"custom_components/heatpump_optimizer/{c}" for c in SHIPPED_CATALOGUES))),
 )
@@ -15710,7 +15710,7 @@ _FR_STORES = {
     "debug": "kept: a diagnostics collection",
     "off_restore": "kept: what the optimizer still owes an entity it wrote, at off or unload",
     "room_history": "kept: measured room readings; the report is re-derived on every read",
-    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned",
+    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned", "room_source": "kept: physical stove heat and firing clock, nothing learned",
 }
 _fr_found = set()
 for _fr_p in sorted(_FrPath("custom_components/heatpump_optimizer").glob("*.py")):
@@ -24872,7 +24872,7 @@ _r10st_same = {
         "heat_pump_fault_entity", "heat_pump_defrost_entity", "heat_pump_online_entity",
         "heat_pump_backup_heater_entity", "heat_pump_dhw_booster_entity", "heat_pump_capacity_limited_entity",
         "heat_pump_duty_entity", "valve_outlet_temp_entity", "wood_tank_top_entity", "wood_tank_bottom_entity",
-        "external_heat_entity", "solar_radiation_entity"), "fails safe"),
+        "external_heat_entity", "solar_radiation_entity", "room_source_a_surface_entity", "room_source_a_power_entity", "room_source_b_surface_entity", "room_source_b_power_entity"), "fails safe"),
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     **dict.fromkeys(("pv_production_entity", "pv_forecast_entities"), "fails safe"),
     "buffer_room_temp_entity": "fails safe",  # stale: the configured tank-room number
@@ -34447,7 +34447,7 @@ from heatpump_optimizer import config_flow as _cf_mod  # noqa: E402
 
 R.check(
     "the config flow's errors are the shared rules",
-    _cf_mod._band_errors({"min_temperature": 22.0}, {})
+    _fi_aio.run(_cf_mod.HeatPumpOptimizerOptionsFlow._comfort_errors(None, {"min_temperature": 22.0}, {}))
     == _cb.errors({"min_temperature": 22.0}, {}),
 )
 R.check(
@@ -50617,6 +50617,7 @@ _wf_result = _WfOR(
     outdoor_temps=[-5.0],
     dhw_power_schedule=[0.0],
     dhw_temp_trajectory=[50.0, 50.0],
+    space_cop=[3.0],  # the solve's, which the wood advisor prices (#4001)
 )
 _wf_ready_coord = HeatPumpOptimizerCoordinator(
     FakeHass(),
@@ -50663,7 +50664,7 @@ def _wf_windows_at(zone):
         optimal_setpoints=[21.0, 21.0],
         outdoor_temps=[-5.0, -5.0],
         dhw_power_schedule=[0.0, 0.0],
-        dhw_temp_trajectory=[50.0] * 3,
+        dhw_temp_trajectory=[50.0] * 3, space_cop=[3.0, 3.0],
     )
     _real_zone = _dt_wf.DEFAULT_TIME_ZONE
     try:
@@ -50711,7 +50712,7 @@ R.check(
 # same plan at derate 0 counts no cheaper step.
 _wf_tp = _wf_ready_coord._thermal_params
 _wf_sek = _wf_pub["wood_fuel"]["sek_per_kwh"]
-_wf_cop = float(_wf_ready_coord._thermal_model.compute_cop(-5.0))
+_wf_cop = _wf_result.space_cop[0]
 _wf_ready_coord._optimization_result = _wf_replace(
     _wf_result, prices=[0.98 * _wf_sek * _wf_cop],
     power_schedule=[_wf_tp.max_electrical_power])
@@ -50747,6 +50748,7 @@ _wf_idle = _WfOR(
     outdoor_temps=[-5.0],
     dhw_power_schedule=[0.0],
     dhw_temp_trajectory=[50.0, 50.0],
+    space_cop=[3.0],
 )
 _wf_ready_coord._optimization_result = _wf_idle
 try:
@@ -50839,13 +50841,12 @@ _wf_probe_coord = _WfNS(
     _external_heat=ExternalHeatDetector(),
     _opt_config=_WfNS(min_temp=19.0, dt_hours=1.0),
     _thermal_params=_WfNS(two_tank_modelled=False),
-    _thermal_model=_WfNS(compute_cop=lambda _t: 3.0),
     _current_state=_WfNS(wood_tank_temperature=34.2),
 )
 _wf_probe_result = _WfNS(
     timestamps=_wf_stamps,
     prices=_wf_cheap_night,
-    outdoor_temps=[0.0] * 48,
+    space_cop=[3.0] * 48,
     power_schedule=[0.0] * 48,
     dhw_power_schedule=[0.0] * 48,
     heat_pump_on_schedule=[False] * 48,
@@ -50855,7 +50856,6 @@ _wf_from_probes = _wf_from_coord(
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    thermal_model=_wf_probe_coord._thermal_model,
     current_state=_wf_probe_coord._current_state,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
@@ -50871,7 +50871,6 @@ _wf_from_empty = _wf_from_coord(
     external_heat=_wf_probe_coord._external_heat,
     opt_config=_wf_probe_coord._opt_config,
     thermal_params=_wf_probe_coord._thermal_params,
-    thermal_model=_wf_probe_coord._thermal_model,
     current_state=_wf_probe_coord._current_state,
     result=_wf_probe_result,
     local_tz=_tz_wf.utc,
@@ -60011,22 +60010,7 @@ R.check(
 )
 
 
-# -- _cops and wood_sek_per_kwh --------------------------------------------
-def _g8_cop_at(temp):
-    if temp < -10.0:
-        raise ValueError("below the curve")
-    return 3.0 + temp / 10.0
-
-
-_g8_cops = _g8_wf._cops([0.0, 5.0, None, -20.0, "warm"], _g8_cop_at)
-R.check(
-    "a COP the curve cannot produce becomes zero, per step, not per plan",
-    _g8_cops == [3.0, 3.5, 0.0, 0.0, 3.0],
-    f"{_g8_cops!r} from [0, 5, None, -20, 'warm'] -- the None step and the "
-    "step the curve raises on both read 0.0, which prices the heat pump out "
-    "of that hour rather than out of the whole plan; 'warm' coerces to 0 °C "
-    "through `_force_float`, which is the same choice one level down",
-)
+# -- wood_sek_per_kwh --------------------------------------------------------
 _g8_wsek = _g8_wf.wood_sek_per_kwh(1200.0, "birch", "packed", 75.0)
 _g8_wsek_zero = _t6_call(_g8_wf.wood_sek_per_kwh, 1200.0, "birch", "packed", 0.0)
 R.check(
@@ -63166,8 +63150,10 @@ def _g5_restart(old, **over):
     return coord
 
 
-def _g5_tick(coord, reason):
+def _g5_tick(coord, reason, credit=False):
     """One observation cycle through the coordinator's own update path."""
+    if credit:  # the observer credits the cycle first: the boost close is the credited one
+        coord._legionella.last_cycle = dt_util.now()
     coord._current_action = {"dhw_reason": reason}
     async def _cycle():
         await coord._update_current_state()
@@ -63220,7 +63206,7 @@ R.check(
     _g5_restart(_g5_c)._legionella.disinfect.owned == [_G5_SWITCH],
 )
 for _ in range(3):
-    _g5_tick(_g5_c, "idle")
+    _g5_tick(_g5_c, "idle", credit=True)
 R.check(
     "…and the boost close turns it OFF exactly once, and ownership ends when it reads off",
     _g5_writes(_g5_c) == [_ON, _OFF]
@@ -63252,9 +63238,7 @@ R.check(
     _g5_writes(_g5_c) == [_ON, _OFF] and _g5_c._legionella.boost_active is False,
     f"writes={_g5_writes(_g5_c)} active={_g5_c._legionella.boost_active}",
 )
-# The bound's close holds: the same stale command re-opens the boost window on
-# the next cycle, and the switch must stay off until the plan moves on. Once it
-# has, a new commanded boost turns the switch on again (the latch's null).
+# The bound's close holds: the stale command re-opens the window, the switch stays off until the plan moves on.
 _g5_tick(_g5_c, _LG_REASON)
 _g5_after_reopen = _g5_writes(_g5_c)
 _g5_tick(_g5_c, "idle")
@@ -63438,7 +63422,7 @@ R.check(
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c.hass.services.async_register("homeassistant", "turn_off", _g5_refuse)
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_off_raised = _g5_issue(_g5_c)
 _g5_hardware(_g5_c.hass)
 for _ in range(3):
@@ -63465,7 +63449,7 @@ async def _g5_ignore(call):
 
 
 _g5_c.hass.services.async_register("homeassistant", "turn_off", _g5_ignore)
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_tick(_g5_c, "idle")
 _g5_dropped = _g5_writes(_g5_c)
 _g5_hardware(_g5_c.hass)
@@ -63483,7 +63467,7 @@ R.check(
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c.hass.states.set(_G5_SWITCH, FakeState("unavailable"))
-_g5_tick(_g5_c, "idle")
+_g5_tick(_g5_c, "idle", credit=True)
 _g5_tick(_g5_c, "idle")
 _g5_unavail = (_g5_writes(_g5_c), list(_g5_c._legionella.disinfect.owned))
 _g5_c.hass.states.set(_G5_SWITCH, FakeState("on"))
@@ -63609,7 +63593,7 @@ _g5_r.hass.states._states.pop(_G5_SWITCH)
 _g5_r.hass.states.set(_G5_OTHER, FakeState("off"))
 _g5_tick(_g5_r, "idle")
 _g5_tick(_g5_r, _LG_REASON)
-_g5_tick(_g5_r, "idle")
+_g5_tick(_g5_r, "idle", credit=True)
 _g5_tick(_g5_r, "idle")
 R.check(
     "deleted switch, new one configured: a boost drives the new switch on and off "
@@ -63747,8 +63731,7 @@ R.check(
     f"disk={_g5_storage._DISK.get(_g5_c._legionella.store._key)}",
 )
 
-# The bound's latch survives a restart: the stale plan still commands the
-# cycle after it, and the switch stays off until the plan moves on.
+# The bound's latch survives a restart: the stale plan's command leaves the switch off until it moves on.
 _g5_c = _g5_control()
 _g5_tick(_g5_c, _LG_REASON)
 _g5_c._legionella.boost_started = dt_util.now() - timedelta(hours=_G5_MAX_H + 0.1)
@@ -63852,6 +63835,7 @@ R.check(
         "state": True,
         "turned_on_by_optimizer": False,
         "write_failed": False,
+        "reverted": False,
     },
     f"view={_g5_view!r}",
 )
@@ -70999,7 +70983,7 @@ _P6_READ_ONLY = {
         "external_heat_entity", "heat_pump_backup_heater_entity",
         "heat_pump_capacity_limited_entity", "heat_pump_defrost_entity",
         "heat_pump_dhw_booster_entity", "heat_pump_fault_entity",
-        "heat_pump_online_entity", "hybrid_source_availability_entity",
+        "heat_pump_online_entity", "hybrid_source_availability_entity", "room_source_a_flag_entity", "room_source_b_flag_entity",
     )},
     **{key: "the pump's own start hysteresis, read_temperature_delta_k reads it" for key in (
         hp_const.CONF_SPACE_HYSTERESIS_ENTITY, hp_const.CONF_DHW_HYSTERESIS_ENTITY,

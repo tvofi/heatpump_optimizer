@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.4.16";
+const CARD_VERSION = "10.4.22";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -133,6 +133,12 @@ const STRINGS = {
     "health.input_price_entity": "Price sensor (Nord Pool or similar)",
     "health.input_pv_export_price_entity": "Export compensation entity",
     "health.input_pv_production_entity": "Solar production sensor",
+    "health.input_room_source_a_flag_entity": "Source A firing or on/off sensor",
+    "health.input_room_source_a_power_entity": "Source A electrical power sensor",
+    "health.input_room_source_a_surface_entity": "Source A surface temperature sensor",
+    "health.input_room_source_b_flag_entity": "Source B firing or on/off sensor",
+    "health.input_room_source_b_power_entity": "Source B electrical power sensor",
+    "health.input_room_source_b_surface_entity": "Source B surface temperature sensor",
     "health.input_scenario_entity": "Scenario price entity",
     "health.input_solar_radiation_entity": "Solar radiation sensor",
     "health.input_space_circulation_pump_entity": "Heating circulation pump switch",
@@ -146,6 +152,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Wood tank top sensor",
     "health.learn_savings": "Savings this month",
     "health.learn_savings_why": "Waiting for the first month with a booked saving",
+    "health.savings_wait_open_month_coverage": "Waiting for a day of this month to settle",
+    "health.savings_wait_old_basis": "This month began on an earlier saving reference; next month states its saving",
+    "health.savings_wait_below_meter_floor": "This month's reference is under half the metered energy, so no saving is stated",
+    "health.savings_wait_fuel_unpriced": "A heat source's fuel has no price this month, so no saving is stated",
     "health.learn_cop": "Heat pump COP",
     "health.learn_accuracy": "Prediction accuracy",
     "health.learn_accuracy_why": "Waiting for the first scored interval",
@@ -310,10 +320,10 @@ const STRINGS = {
     "advisor.optin_frequency": "Compressor frequency",
     "advisor.optin_sensor_off": "then turn on its sensor in the entity settings: it is off by default",
     // The options-flow step each opt-in is turned on in (ADVISOR_OPT_IN_STEP).
-    "advisor.step_tuning": "Configure → Savings vs comfort",
-    "advisor.step_building": "Configure → Advanced settings → Heating system and heat storage",
-    "advisor.step_grid": "Configure → Grid peak tariff, then Advanced settings → Fuse and peak guards",
-    "advisor.step_metering": "Configure → Advanced settings → Power and solar sensors",
+    "advisor.step_tuning": "Configure → Savings, grid & solar → Savings vs comfort",
+    "advisor.step_building": "Configure → Heating system & building → Heating system and heat storage",
+    "advisor.step_grid": "Configure → Savings, grid & solar → Grid tariffs & fuse protection → Grid peak tariff, then Savings, grid & solar → Grid tariffs & fuse protection → Fuse and peak guards",
+    "advisor.step_metering": "Configure → Sensors & heat pump → Power and solar sensors",
     // The feedback-sensor recommendation (R9-UX-9, #1956).
     "advisor.feedback_title": "Add a heat pump power, energy, frequency or flow sensor",
     "advisor.feedback_detail":
@@ -342,6 +352,12 @@ const STRINGS = {
     "setup.assistant_btn_ask": "Ask",
     "setup.assistant_ai_task_disclaimer": "Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention.",
     "setup.assistant_err": "Could not run assistant action: {err}",
+    "setup.assistant_busy": "Working…",
+    "setup.assistant_busy_ask": "Asking {entity} — this can take up to a minute…",
+    "setup.assistant_result": "Suggestions: {n} — review them below, then press Apply.",
+    "setup.assistant_result_refused": "Suggestions: {n}, refused: {m} — review them below, then press Apply.",
+    "setup.assistant_none_usable": "No usable suggestion: all {m} were refused (listed below).",
+    "setup.assistant_no_items": "The answer proposed no settings.",
     "savings.col_month": "Month",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Actual",
@@ -801,8 +817,8 @@ const STRINGS = {
     "setup.configure_dest":
       "Configure opens this integration in Settings → Devices & services. " +
       "Home Assistant has no link into an options page, so from there " +
-      "choose Configure → {advanced} → the page named on the button.",
-    "setup.page_advanced": "Advanced settings",
+      "choose Configure → {find} (or the matching group) → the page named on the button.",
+    "setup.page_find_setting": "Find a setting",
     "setup.type_outside": "outside air",
     "setup.type_heat_source": "heat source",
     "setup.type_valve": "mixing valve",
@@ -856,6 +872,11 @@ const STRINGS = {
     "errors.diag_space": "Space heating",
     "errors.diag_dhw": "DHW",
     "errors.no_plan_data": "No plan data available yet.",
+    "startup.ha_starting": "Home Assistant is starting…",
+    "startup.first_solve": "Calculating the first plan…",
+    "startup.pill_planning": "Planning…",
+    "startup.pill_planning_title": "The first plan is being calculated; it normally lands within one optimization interval.",
+    "startup.page_waiting": "Waiting for the first plan.",
     "errors.diag_not_found":
       "{label}: no entity found. Looked for <code>{id}</code>. Check the " +
       "entity id in Developer Tools &gt; States and set " +
@@ -1133,6 +1154,12 @@ const STRINGS = {
     "health.input_price_entity": "Prissensor (Nord Pool eller liknande)",
     "health.input_pv_export_price_entity": "Entitet för ersättning",
     "health.input_pv_production_entity": "Sensor för solproduktion",
+    "health.input_room_source_a_flag_entity": "Källa A eldnings- eller driftgivare",
+    "health.input_room_source_a_power_entity": "Källa A effektmätare",
+    "health.input_room_source_a_surface_entity": "Källa A yttemperaturgivare",
+    "health.input_room_source_b_flag_entity": "Källa B eldnings- eller driftgivare",
+    "health.input_room_source_b_power_entity": "Källa B effektmätare",
+    "health.input_room_source_b_surface_entity": "Källa B yttemperaturgivare",
     "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solinstrålningsgivare",
     "health.input_space_circulation_pump_entity": "Brytare för värmesystemets cirkulationspump",
@@ -1146,6 +1173,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Vedtankens toppgivare",
     "health.learn_savings": "Sparande den här månaden",
     "health.learn_savings_why": "Väntar på den första månaden med bokfört sparande",
+    "health.savings_wait_open_month_coverage": "Väntar på att ett dygn av månaden avräknas",
+    "health.savings_wait_old_basis": "Månaden började på en tidigare sparreferens; nästa månad anger sitt sparande",
+    "health.savings_wait_below_meter_floor": "Månadens referens är under halva den uppmätta energin, så inget sparande anges",
+    "health.savings_wait_fuel_unpriced": "En värmekällas bränsle saknar pris denna månad, så inget sparande anges",
     "health.learn_cop": "Värmepumpens COP",
     "health.learn_accuracy": "Prognosträffsäkerhet",
     "health.learn_accuracy_why": "Väntar på det första bedömda intervallet",
@@ -1305,10 +1336,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Huvudsäkring",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå sedan på dess sensor i entitetsinställningarna: den är avstängd från början",
-    "advisor.step_tuning": "Konfigurera → Besparing kontra komfort",
-    "advisor.step_building": "Konfigurera → Avancerade inställningar → Värmesystem och värmelagring",
-    "advisor.step_grid": "Konfigurera → Effekttariff, sedan Avancerade inställningar → Säkring och effekttak",
-    "advisor.step_metering": "Konfigurera → Avancerade inställningar → Effekt- och solgivare",
+    "advisor.step_tuning": "Konfigurera → Besparing, elnät och sol → Besparing kontra komfort",
+    "advisor.step_building": "Konfigurera → Värmesystem och byggnad → Värmesystem och värmelagring",
+    "advisor.step_grid": "Konfigurera → Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Effekttariff, sedan Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Säkring och effekttak",
+    "advisor.step_metering": "Konfigurera → Givare och värmepump → Effekt- och solgivare",
     "advisor.feedback_title": "Lägg till en givare för värmepumpens effekt, energi, frekvens eller flöde",
     "advisor.feedback_detail":
       "Utan en kan planeraren inte se vad pumpen faktiskt drar, och ingen pålitlig uppskattning finns utan den. En räcker: {list}.",
@@ -1336,6 +1367,12 @@ const STRINGS = {
     "setup.assistant_btn_ask": "Fråga",
     "setup.assistant_ai_task_disclaimer": "Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid.",
     "setup.assistant_err": "Kunde inte köra assistentåtgärden: {err}",
+    "setup.assistant_busy": "Arbetar…",
+    "setup.assistant_busy_ask": "Frågar {entity} — det kan ta upp till en minut…",
+    "setup.assistant_result": "Förslag: {n} — granska dem nedan och tryck sedan på Använd.",
+    "setup.assistant_result_refused": "Förslag: {n}, avvisade: {m} — granska dem nedan och tryck sedan på Använd.",
+    "setup.assistant_none_usable": "Inget användbart förslag: alla {m} avvisades (listade nedan).",
+    "setup.assistant_no_items": "Svaret föreslog inga inställningar.",
     "savings.col_month": "Månad",
     "savings.col_baseline": "Referens",
     "savings.col_actual": "Faktisk",
@@ -1763,9 +1800,9 @@ const STRINGS = {
     "setup.configure_dest":
       "Konfigurera öppnar integrationen under Inställningar → Enheter och " +
       "tjänster. Home Assistant har ingen länk direkt till en " +
-      "alternativsida, så välj därifrån Konfigurera → {advanced} → sidan " +
+      "alternativsida, så välj därifrån Konfigurera → {find} (eller motsvarande grupp) → sidan " +
       "som knappen namnger.",
-    "setup.page_advanced": "Avancerade inställningar",
+    "setup.page_find_setting": "Hitta en inställning",
     "setup.type_outside": "uteluft",
     "setup.type_heat_source": "värmekälla",
     "setup.type_valve": "shuntventil",
@@ -1817,6 +1854,11 @@ const STRINGS = {
     "errors.diag_space": "Uppvärmning",
     "errors.diag_dhw": "Varmvatten",
     "errors.no_plan_data": "Ingen plandata tillgänglig ännu.",
+    "startup.ha_starting": "Home Assistant startar…",
+    "startup.first_solve": "Beräknar den första planen…",
+    "startup.pill_planning": "Planerar…",
+    "startup.pill_planning_title": "Den första planen beräknas; den kommer normalt inom ett optimeringsintervall.",
+    "startup.page_waiting": "Väntar på den första planen.",
     "errors.diag_not_found":
       "{label}: ingen entitet hittades. Letade efter <code>{id}</code>. " +
       "Kontrollera entitets-id:t under Utvecklarverktyg &gt; Tillstånd " +
@@ -2081,6 +2123,12 @@ const STRINGS = {
     "health.input_price_entity": "Preissensor (Nord Pool oder ähnlich)",
     "health.input_pv_export_price_entity": "Entität der Einspeisevergütung",
     "health.input_pv_production_entity": "Sensor der Solarerzeugung",
+    "health.input_room_source_a_flag_entity": "Betriebs- oder Abbrandsensor Quelle A",
+    "health.input_room_source_a_power_entity": "Leistungsmesser Quelle A",
+    "health.input_room_source_a_surface_entity": "Oberflächentemperatursensor Quelle A",
+    "health.input_room_source_b_flag_entity": "Betriebs- oder Abbrandsensor Quelle B",
+    "health.input_room_source_b_power_entity": "Leistungsmesser Quelle B",
+    "health.input_room_source_b_surface_entity": "Oberflächentemperatursensor Quelle B",
     "health.input_scenario_entity": "Szenario-Preissensor",
     "health.input_solar_radiation_entity": "Sensor für Sonneneinstrahlung",
     "health.input_space_circulation_pump_entity": "Schalter der Heizungsumwälzpumpe",
@@ -2094,6 +2142,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Fühler oben am Holzspeicher",
     "health.learn_savings": "Einsparungen diesen Monat",
     "health.learn_savings_why": "Wartet auf den ersten Monat mit verbuchter Einsparung",
+    "health.savings_wait_open_month_coverage": "Wartet, bis ein Tag dieses Monats abgerechnet ist",
+    "health.savings_wait_old_basis": "Der Monat begann mit einer früheren Spar-Referenz; der nächste Monat nennt seine Einsparung",
+    "health.savings_wait_below_meter_floor": "Die Referenz des Monats liegt unter der Hälfte der gemessenen Energie, daher keine Einsparung",
+    "health.savings_wait_fuel_unpriced": "Der Brennstoff einer Wärmequelle hat diesen Monat keinen Preis, daher keine Einsparung",
     "health.learn_cop": "COP der Wärmepumpe",
     "health.learn_accuracy": "Prognosegenauigkeit",
     "health.learn_accuracy_why": "Wartet auf das erste bewertete Intervall",
@@ -2238,10 +2290,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Sicherungsgröße",
     "advisor.optin_frequency": "Verdichterfrequenz",
     "advisor.optin_sensor_off": "dann seinen Sensor in den Entitätseinstellungen aktivieren: er ist standardmäßig deaktiviert",
-    "advisor.step_tuning": "Konfigurieren → Einsparung oder Komfort",
-    "advisor.step_building": "Konfigurieren → Erweiterte Einstellungen → Heizsystem und Wärmespeicher",
-    "advisor.step_grid": "Konfigurieren → Lastspitzentarif des Netzes, dann Erweiterte Einstellungen → Sicherung und Spitzenwächter",
-    "advisor.step_metering": "Konfigurieren → Erweiterte Einstellungen → Leistungs- und Solarsensoren",
+    "advisor.step_tuning": "Konfigurieren → Einsparung, Netz & Solar → Einsparung oder Komfort",
+    "advisor.step_building": "Konfigurieren → Heizsystem & Gebäude → Heizsystem und Wärmespeicher",
+    "advisor.step_grid": "Konfigurieren → Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Lastspitzentarif des Netzes, dann Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Sicherung und Spitzenwächter",
+    "advisor.step_metering": "Konfigurieren → Sensoren & Wärmepumpe → Leistungs- und Solarsensoren",
     "advisor.feedback_title": "Leistungs-, Energie-, Frequenz- oder Durchflusssensor der Wärmepumpe hinzufügen",
     "advisor.feedback_detail": "Ohne einen solchen Sensor kann der Planer nicht sehen, was die Pumpe tatsächlich aufnimmt, und ohne ihn gibt es keine verlässliche Schätzung. Einer genügt: {list}.",
     "advisor.feedback_power": "Leistung",
@@ -2268,6 +2320,12 @@ const STRINGS = {
     "setup.assistant_btn_ask": "Fragen",
     "setup.assistant_ai_task_disclaimer": "Home Assistant sendet den hier gezeigten Text an die von Ihnen gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet eigene Aufbewahrungsfristen an.",
     "setup.assistant_err": "Assistentenaktion fehlgeschlagen: {err}",
+    "setup.assistant_busy": "Wird ausgeführt…",
+    "setup.assistant_busy_ask": "{entity} wird gefragt — das kann bis zu einer Minute dauern…",
+    "setup.assistant_result": "Vorschläge: {n} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
+    "setup.assistant_result_refused": "Vorschläge: {n}, abgelehnt: {m} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
+    "setup.assistant_none_usable": "Kein verwendbarer Vorschlag: alle {m} wurden abgelehnt (unten aufgeführt).",
+    "setup.assistant_no_items": "Die Antwort schlug keine Einstellungen vor.",
     "savings.col_month": "Monat",
     "savings.col_baseline": "Referenz",
     "savings.col_actual": "Tatsächlich",
@@ -2592,8 +2650,8 @@ const STRINGS = {
     "setup.fold_hide": "Die {n} nicht gesetzten Eingänge ausblenden",
     "setup.configure": "Konfigurieren",
     "setup.configure_page": "Konfigurieren: {page}",
-    "setup.configure_dest": "„Konfigurieren“ öffnet diese Integration unter Einstellungen → Geräte & Dienste. Home Assistant hat keinen Link direkt auf eine Optionsseite, wähle dort daher Konfigurieren → {advanced} → die auf der Schaltfläche genannte Seite.",
-    "setup.page_advanced": "Erweiterte Einstellungen",
+    "setup.configure_dest": "„Konfigurieren“ öffnet diese Integration unter Einstellungen → Geräte & Dienste. Home Assistant hat keinen Link direkt auf eine Optionsseite, wähle dort daher Konfigurieren → {find} (oder die passende Gruppe) → die auf der Schaltfläche genannte Seite.",
+    "setup.page_find_setting": "Einstellung finden",
     "setup.type_outside": "Außenluft",
     "setup.type_heat_source": "Wärmequelle",
     "setup.type_valve": "Mischventil",
@@ -2638,6 +2696,11 @@ const STRINGS = {
     "errors.diag_space": "Raumheizung",
     "errors.diag_dhw": "Warmwasser",
     "errors.no_plan_data": "Noch keine Plandaten verfügbar.",
+    "startup.ha_starting": "Home Assistant startet…",
+    "startup.first_solve": "Der erste Plan wird berechnet…",
+    "startup.pill_planning": "Plane…",
+    "startup.pill_planning_title": "Der erste Plan wird berechnet; er liegt normalerweise innerhalb eines Optimierungsintervalls vor.",
+    "startup.page_waiting": "Warte auf den ersten Plan.",
     "errors.diag_not_found": "{label}: keine Entität gefunden. Gesucht wurde <code>{id}</code>. Prüfe die Entitäts-ID unter Entwicklerwerkzeuge &gt; Zustände und setze <code>{kind}_entity</code> in der Kartenkonfiguration.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> ist {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> hat noch kein Prognose-Attribut. Es erscheint nach dem ersten Optimierungslauf.",
@@ -2843,6 +2906,12 @@ const STRINGS = {
     "health.input_price_entity": "Hinta-anturi (Nord Pool tai vastaava)",
     "health.input_pv_export_price_entity": "Myyntikorvauksen entiteetti",
     "health.input_pv_production_entity": "Aurinkotuotannon anturi",
+    "health.input_room_source_a_flag_entity": "Lähteen A poltto- tai käyntianturi",
+    "health.input_room_source_a_power_entity": "Lähteen A tehoanturi",
+    "health.input_room_source_a_surface_entity": "Lähteen A pintalämpötila-anturi",
+    "health.input_room_source_b_flag_entity": "Lähteen B poltto- tai käyntianturi",
+    "health.input_room_source_b_power_entity": "Lähteen B tehoanturi",
+    "health.input_room_source_b_surface_entity": "Lähteen B pintalämpötila-anturi",
     "health.input_scenario_entity": "Skenaariohinta-anturi",
     "health.input_solar_radiation_entity": "Auringonsäteilyanturi",
     "health.input_space_circulation_pump_entity": "Lämmityksen kiertopumpun kytkin",
@@ -2856,6 +2925,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Puuvaraajan yläanturi",
     "health.learn_savings": "Säästöt tässä kuussa",
     "health.learn_savings_why": "Odotetaan ensimmäistä kuukautta, jolle on kirjattu säästöä",
+    "health.savings_wait_open_month_coverage": "Odotetaan, että kuukaudesta on tilitetty yksi vuorokausi",
+    "health.savings_wait_old_basis": "Kuukausi alkoi aiemmalla säästöviitteellä; seuraava kuukausi ilmoittaa säästönsä",
+    "health.savings_wait_below_meter_floor": "Kuukauden viite on alle puolet mitatusta energiasta, joten säästöä ei ilmoiteta",
+    "health.savings_wait_fuel_unpriced": "Lämmönlähteen polttoaineella ei ole hintaa tässä kuussa, joten säästöä ei ilmoiteta",
     "health.learn_cop": "Lämpöpumpun COP",
     "health.learn_accuracy": "Ennusteen tarkkuus",
     "health.learn_accuracy_why": "Odotetaan ensimmäistä pisteytettyä jaksoa",
@@ -3000,10 +3073,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Sulakekoko",
     "advisor.optin_frequency": "Kompressorin taajuus",
     "advisor.optin_sensor_off": "ota sitten sen anturi käyttöön entiteettiasetuksissa: se on oletuksena pois päältä",
-    "advisor.step_tuning": "Määritä → Säästö vs. mukavuus",
-    "advisor.step_building": "Määritä → Lisäasetukset → Lämmitysjärjestelmä ja lämmönvarastointi",
-    "advisor.step_grid": "Määritä → Verkon huipputariffi, sitten Lisäasetukset → Sulake ja huippusuojat",
-    "advisor.step_metering": "Määritä → Lisäasetukset → Teho- ja aurinkoanturit",
+    "advisor.step_tuning": "Määritä → Säästö, sähköverkko ja aurinko → Säästö vs. mukavuus",
+    "advisor.step_building": "Määritä → Lämmitysjärjestelmä ja rakennus → Lämmitysjärjestelmä ja lämmönvarastointi",
+    "advisor.step_grid": "Määritä → Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Verkon huipputariffi, sitten Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Sulake ja huippusuojat",
+    "advisor.step_metering": "Määritä → Anturit ja lämpöpumppu → Teho- ja aurinkoanturit",
     "advisor.feedback_title": "Lisää lämpöpumpun teho-, energia-, taajuus- tai virtausanturi",
     "advisor.feedback_detail": "Ilman sitä suunnittelija ei näe, mitä pumppu todella ottaa, eikä luotettavaa arviota ole olemassa. Yksi riittää: {list}.",
     "advisor.feedback_power": "teho",
@@ -3030,6 +3103,12 @@ const STRINGS = {
     "setup.assistant_btn_ask": "Kysy",
     "setup.assistant_ai_task_disclaimer": "Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja noudattaa omaa säilytysaikaansa.",
     "setup.assistant_err": "Avustajan toiminto epäonnistui: {err}",
+    "setup.assistant_busy": "Käsitellään…",
+    "setup.assistant_busy_ask": "Kysytään {entity} — tämä voi kestää minuutin…",
+    "setup.assistant_result": "Ehdotuksia: {n} — tarkista ne alta ja paina sitten Käytä.",
+    "setup.assistant_result_refused": "Ehdotuksia: {n}, hylätty: {m} — tarkista ne alta ja paina sitten Käytä.",
+    "setup.assistant_none_usable": "Ei käyttökelpoista ehdotusta: kaikki {m} hylättiin (lueteltu alla).",
+    "setup.assistant_no_items": "Vastaus ei ehdottanut asetuksia.",
     "savings.col_month": "Kuukausi",
     "savings.col_baseline": "Vertailukohta",
     "savings.col_actual": "Toteutunut",
@@ -3352,8 +3431,8 @@ const STRINGS = {
     "setup.fold_hide": "Piilota {n} asettamatonta syötettä",
     "setup.configure": "Määritä",
     "setup.configure_page": "Määritä: {page}",
-    "setup.configure_dest": "Määritä avaa tämän integraation kohdassa Asetukset → Laitteet ja palvelut. Home Assistantissa ei ole suoraa linkkiä asetussivulle, joten valitse sieltä Määritä → {advanced} → painikkeessa mainittu sivu.",
-    "setup.page_advanced": "Lisäasetukset",
+    "setup.configure_dest": "Määritä avaa tämän integraation kohdassa Asetukset → Laitteet ja palvelut. Home Assistantissa ei ole suoraa linkkiä asetussivulle, joten valitse sieltä Määritä → {find} (tai vastaava ryhmä) → painikkeessa mainittu sivu.",
+    "setup.page_find_setting": "Etsi asetus",
     "setup.type_outside": "ulkoilma",
     "setup.type_heat_source": "lämmönlähde",
     "setup.type_valve": "sekoitusventtiili",
@@ -3398,6 +3477,11 @@ const STRINGS = {
     "errors.diag_space": "Tilojen lämmitys",
     "errors.diag_dhw": "Käyttövesi",
     "errors.no_plan_data": "Suunnitelmatietoja ei ole vielä saatavilla.",
+    "startup.ha_starting": "Home Assistant käynnistyy…",
+    "startup.first_solve": "Lasketaan ensimmäistä suunnitelmaa…",
+    "startup.pill_planning": "Suunnitellaan…",
+    "startup.pill_planning_title": "Ensimmäistä suunnitelmaa lasketaan; se valmistuu yleensä yhden optimointivälin kuluessa.",
+    "startup.page_waiting": "Odotetaan ensimmäistä suunnitelmaa.",
     "errors.diag_not_found": "{label}: entiteettiä ei löytynyt. Etsittiin tunnusta <code>{id}</code>. Tarkista entiteetin tunnus kohdassa Kehittäjätyökalut &gt; Tilat ja aseta <code>{kind}_entity</code> kortin asetuksissa.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> on {state}.",
     "errors.diag_no_forecast": "{label}: kohteella <code>{id}</code> ei ole vielä forecast-attribuuttia. Se ilmestyy ensimmäisen optimointiajon jälkeen.",
@@ -3596,6 +3680,12 @@ const STRINGS = {
     "health.input_price_entity": "Prissensor (Nord Pool eller lignende)",
     "health.input_pv_export_price_entity": "Entitet for eksportkompensasjon",
     "health.input_pv_production_entity": "Sensor for solproduksjon",
+    "health.input_room_source_a_flag_entity": "Kilde A fyrings- eller på/av-sensor",
+    "health.input_room_source_a_power_entity": "Kilde A effektmåler",
+    "health.input_room_source_a_surface_entity": "Kilde A overflatetemperatursensor",
+    "health.input_room_source_b_flag_entity": "Kilde B fyrings- eller på/av-sensor",
+    "health.input_room_source_b_power_entity": "Kilde B effektmåler",
+    "health.input_room_source_b_surface_entity": "Kilde B overflatetemperatursensor",
     "health.input_scenario_entity": "Scenarioprissensor",
     "health.input_solar_radiation_entity": "Solstrålingssensor",
     "health.input_space_circulation_pump_entity": "Bryter for sirkulasjonspumpen til oppvarmingen",
@@ -3609,6 +3699,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Sensor øverst på vedtanken",
     "health.learn_savings": "Besparelse denne måneden",
     "health.learn_savings_why": "Venter på første måned med bokført besparelse",
+    "health.savings_wait_open_month_coverage": "Venter på at et døgn av måneden er avregnet",
+    "health.savings_wait_old_basis": "Måneden begynte på en tidligere sparereferanse; neste måned oppgir sin besparelse",
+    "health.savings_wait_below_meter_floor": "Månedens referanse er under halvparten av målt energi, så ingen besparelse oppgis",
+    "health.savings_wait_fuel_unpriced": "En varmekildes brensel har ingen pris denne måneden, så ingen besparelse oppgis",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Prognosenøyaktighet",
     "health.learn_accuracy_why": "Venter på første vurderte intervall",
@@ -3753,10 +3847,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Hovedsikring",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå deretter på sensoren i entitetsinnstillingene: den er av som standard",
-    "advisor.step_tuning": "Konfigurer → Besparelse mot komfort",
-    "advisor.step_building": "Konfigurer → Avanserte innstillinger → Varmesystem og varmelager",
-    "advisor.step_grid": "Konfigurer → Effekttopp i nettleien, deretter Avanserte innstillinger → Sikring og effektvakter",
-    "advisor.step_metering": "Konfigurer → Avanserte innstillinger → Effekt- og solsensorer",
+    "advisor.step_tuning": "Konfigurer → Besparelse, strømnett og sol → Besparelse mot komfort",
+    "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
+    "advisor.step_grid": "Konfigurer → Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Effekttopp i nettleien, deretter Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Sikring og effektvakter",
+    "advisor.step_metering": "Konfigurer → Sensorer og varmepumpe → Effekt- og solsensorer",
     "advisor.feedback_title": "Legg til en sensor for varmepumpens effekt, energi, frekvens eller flyt",
     "advisor.feedback_detail": "Uten en kan planleggeren ikke se hva pumpen faktisk trekker, og ingen pålitelig estimering finnes uten den. Én er nok: {list}.",
     "advisor.feedback_power": "effekt",
@@ -3783,6 +3877,12 @@ const STRINGS = {
     "setup.assistant_btn_ask": "Spør",
     "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid.",
     "setup.assistant_err": "Kunne ikke kjøre assistenthandlingen: {err}",
+    "setup.assistant_busy": "Arbeider…",
+    "setup.assistant_busy_ask": "Spør {entity} — dette kan ta opptil ett minutt…",
+    "setup.assistant_result": "Forslag: {n} — se gjennom dem nedenfor, og trykk deretter Bruk.",
+    "setup.assistant_result_refused": "Forslag: {n}, avvist: {m} — se gjennom dem nedenfor, og trykk deretter Bruk.",
+    "setup.assistant_none_usable": "Ingen brukbare forslag: alle {m} ble avvist (oppført nedenfor).",
+    "setup.assistant_no_items": "Svaret foreslo ingen innstillinger.",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Referanse",
     "savings.col_actual": "Faktisk",
@@ -4105,8 +4205,8 @@ const STRINGS = {
     "setup.fold_hide": "Skjul de {n} usatte inngangene",
     "setup.configure": "Konfigurer",
     "setup.configure_page": "Konfigurer: {page}",
-    "setup.configure_dest": "Konfigurer åpner denne integrasjonen under Innstillinger → Enheter og tjenester. Home Assistant har ingen lenke rett til en alternativside, så velg derfra Konfigurer → {advanced} → siden som er navngitt på knappen.",
-    "setup.page_advanced": "Avanserte innstillinger",
+    "setup.configure_dest": "Konfigurer åpner denne integrasjonen under Innstillinger → Enheter og tjenester. Home Assistant har ingen lenke rett til en alternativside, så velg derfra Konfigurer → {find} (eller den aktuelle gruppen) → siden som er navngitt på knappen.",
+    "setup.page_find_setting": "Finn en innstilling",
     "setup.type_outside": "uteluft",
     "setup.type_heat_source": "varmekilde",
     "setup.type_valve": "shuntventil",
@@ -4151,6 +4251,11 @@ const STRINGS = {
     "errors.diag_space": "Romoppvarming",
     "errors.diag_dhw": "Varmtvann",
     "errors.no_plan_data": "Ingen plandata tilgjengelig ennå.",
+    "startup.ha_starting": "Home Assistant starter…",
+    "startup.first_solve": "Beregner den første planen…",
+    "startup.pill_planning": "Planlegger…",
+    "startup.pill_planning_title": "Den første planen beregnes; den kommer normalt innen ett optimeringsintervall.",
+    "startup.page_waiting": "Venter på den første planen.",
     "errors.diag_not_found": "{label}: ingen entitet funnet. Lette etter <code>{id}</code>. Sjekk entitets-ID-en under Utviklerverktøy &gt; Tilstander og sett <code>{kind}_entity</code> i kortets konfigurasjon.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> er {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> har ingen forecast-attributt ennå. Den vises etter den første optimaliseringskjøringen.",
@@ -4349,6 +4454,12 @@ const STRINGS = {
     "health.input_price_entity": "Prissensor (Nord Pool eller lignende)",
     "health.input_pv_export_price_entity": "Entitet for eksportkompensation",
     "health.input_pv_production_entity": "Sensor for solproduktion",
+    "health.input_room_source_a_flag_entity": "Kilde A fyrings- eller til/fra-sensor",
+    "health.input_room_source_a_power_entity": "Kilde A effektmåler",
+    "health.input_room_source_a_surface_entity": "Kilde A overfladetemperatursensor",
+    "health.input_room_source_b_flag_entity": "Kilde B fyrings- eller til/fra-sensor",
+    "health.input_room_source_b_power_entity": "Kilde B effektmåler",
+    "health.input_room_source_b_surface_entity": "Kilde B overfladetemperatursensor",
     "health.input_scenario_entity": "Scenarieprissensor",
     "health.input_solar_radiation_entity": "Sensor for solstråling",
     "health.input_space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe",
@@ -4362,6 +4473,10 @@ const STRINGS = {
     "health.input_wood_tank_top_entity": "Sensor øverst i brændetanken",
     "health.learn_savings": "Besparelse denne måned",
     "health.learn_savings_why": "Venter på den første måned med bogført besparelse",
+    "health.savings_wait_open_month_coverage": "Venter på at et døgn af måneden er afregnet",
+    "health.savings_wait_old_basis": "Måneden begyndte på en tidligere sparereference; næste måned oplyser sin besparelse",
+    "health.savings_wait_below_meter_floor": "Månedens reference er under halvdelen af den målte energi, så ingen besparelse oplyses",
+    "health.savings_wait_fuel_unpriced": "En varmekildes brændsel har ingen pris denne måned, så ingen besparelse oplyses",
     "health.learn_cop": "Varmepumpens COP",
     "health.learn_accuracy": "Forudsigelsesnøjagtighed",
     "health.learn_accuracy_why": "Venter på det første bedømte interval",
@@ -4506,10 +4621,10 @@ const STRINGS = {
     "advisor.optin_fuse": "Sikringsstørrelse",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå derefter dens sensor til i entitetsindstillingerne: den er slået fra som standard",
-    "advisor.step_tuning": "Konfigurer → Besparelse eller komfort",
-    "advisor.step_building": "Konfigurer → Avancerede indstillinger → Varmesystem og varmelager",
-    "advisor.step_grid": "Konfigurer → Spidstarif på nettet, derefter Avancerede indstillinger → Sikring og spidsbeskyttelse",
-    "advisor.step_metering": "Konfigurer → Avancerede indstillinger → Effekt- og solsensorer",
+    "advisor.step_tuning": "Konfigurer → Besparelse, elnet og sol → Besparelse eller komfort",
+    "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
+    "advisor.step_grid": "Konfigurer → Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Spidstarif på nettet, derefter Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Sikring og spidsbeskyttelse",
+    "advisor.step_metering": "Konfigurer → Sensorer og varmepumpe → Effekt- og solsensorer",
     "advisor.feedback_title": "Tilføj en sensor til varmepumpens effekt, energi, frekvens eller flow",
     "advisor.feedback_detail": "Uden en kan planlæggeren ikke se, hvad pumpen faktisk trækker, og uden den findes der intet pålideligt estimat. Én er nok: {list}.",
     "advisor.feedback_power": "effekt",
@@ -4536,6 +4651,12 @@ const STRINGS = {
     "setup.assistant_btn_ask": "Spørg",
     "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten vist her til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaringstid.",
     "setup.assistant_err": "Kunne ikke køre assistenthandlingen: {err}",
+    "setup.assistant_busy": "Arbejder…",
+    "setup.assistant_busy_ask": "Spørger {entity} — det kan tage op til et minut…",
+    "setup.assistant_result": "Forslag: {n} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
+    "setup.assistant_result_refused": "Forslag: {n}, afvist: {m} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
+    "setup.assistant_none_usable": "Intet brugbart forslag: alle {m} blev afvist (vist nedenfor).",
+    "setup.assistant_no_items": "Svaret foreslog ingen indstillinger.",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Faktisk",
@@ -4858,8 +4979,8 @@ const STRINGS = {
     "setup.fold_hide": "Skjul de {n} usatte input",
     "setup.configure": "Konfigurer",
     "setup.configure_page": "Konfigurer: {page}",
-    "setup.configure_dest": "Konfigurer åbner denne integration i Indstillinger → Enheder og tjenester. Home Assistant har intet link ind til en indstillingsside, så vælg derfra Konfigurer → {advanced} → den side, der er nævnt på knappen.",
-    "setup.page_advanced": "Avancerede indstillinger",
+    "setup.configure_dest": "Konfigurer åbner denne integration i Indstillinger → Enheder og tjenester. Home Assistant har intet link ind til en indstillingsside, så vælg derfra Konfigurer → {find} (eller den tilsvarende gruppe) → den side, der er nævnt på knappen.",
+    "setup.page_find_setting": "Find en indstilling",
     "setup.type_outside": "udeluft",
     "setup.type_heat_source": "varmekilde",
     "setup.type_valve": "blandeventil",
@@ -4904,6 +5025,11 @@ const STRINGS = {
     "errors.diag_space": "Rumopvarmning",
     "errors.diag_dhw": "Varmt brugsvand",
     "errors.no_plan_data": "Der er endnu ingen plandata.",
+    "startup.ha_starting": "Home Assistant starter…",
+    "startup.first_solve": "Beregner den første plan…",
+    "startup.pill_planning": "Planlægger…",
+    "startup.pill_planning_title": "Den første plan beregnes; den kommer normalt inden for ét optimeringsinterval.",
+    "startup.page_waiting": "Venter på den første plan.",
     "errors.diag_not_found": "{label}: ingen entitet fundet. Ledte efter <code>{id}</code>. Tjek entitets-id'et under Udviklerværktøjer &gt; Tilstande, og angiv <code>{kind}_entity</code> i kortets konfiguration.",
     "errors.diag_unavailable": "{label}: <code>{id}</code> er {state}.",
     "errors.diag_no_forecast": "{label}: <code>{id}</code> har endnu ingen prognoseattribut. Den vises efter den første optimeringskørsel.",
@@ -9418,6 +9544,47 @@ function bandRow(s, t, unit) {
 // they publish, and the memos that make asking cheap. Reads `host.hass` and
 // `host.config` and nothing else on the host; owns no DOM and renders
 // nothing. The first collaborator out of the god class (PR 1 of #136).
+/** Where the card is in start-up, from the space plan sensor alone: "first_solve"
+ * (setup done, the first plan due within the marker's bound), "ha_starting"
+ * (Home Assistant itself is not running yet) or null (today's output). Every
+ * doubt is null. `host` is the PlanSource. */
+function startupPhase(host) {
+  const st = host.stateOf(host.resolveEntity("space"));
+  if (st && st.state === "no plan") {
+    const a = st.attributes || {};
+    const since = typeof a.first_solve_pending_since === "string" ? Date.parse(a.first_solve_pending_since) : NaN;
+    const bound = a.first_solve_pending_bound_s;
+    return Number.isFinite(since) && finiteNum(bound)
+      && Math.abs(Date.now() - since) < bound * 1000 ? "first_solve" : null;
+  }
+  const core = host.hass && host.hass.config && host.hass.config.state;
+  return (!st || (st.attributes && st.attributes.restored === true))
+    && (core === "NOT_RUNNING" || core === "STARTING") ? "ha_starting" : null;
+}
+
+/** `L(key)`, or the "waiting for the first plan" line while the first solve is due. */
+function startupText(plan, key) {
+  return L(startupPhase(plan) === "first_solve" ? "startup.page_waiting" : key);
+}
+
+/** The instant the first-solve marker stops holding, or null. */
+function startupDeadline(host) {
+  if (startupPhase(host) !== "first_solve") return null;
+  const a = host.stateOf(host.resolveEntity("space")).attributes;
+  return Date.parse(a.first_solve_pending_since) + a.first_solve_pending_bound_s * 1000;
+}
+
+/** In the first-solve phase, one re-render at the marker's bound, so the text
+ * falls back to today's without any state change. Re-armed on every hass. */
+function armStartupTimer(card) {
+  clearTimeout(card._startupTimer);
+  card._startupTimer = null;
+  const at = card.plan && card._hass && card._config ? startupDeadline(card.plan) : null;
+  if (at !== null) {
+    card._startupTimer = setTimeout(() => card._maybeRender(false), Math.max(0, at - Date.now()) + 1);
+  }
+}
+
 class PlanSource {
   constructor(host) {
     this.host = host;
@@ -9758,6 +9925,14 @@ class PlanSource {
    * kind. One owner, because the two call sites used to spell the same three
    * lines twice (ARCH2-s5 C4). */
   noPlanHtml() {
+    const phase = startupPhase(this);
+    if (phase) {
+      const dhw = this.stateOf(this.resolveEntity("dhw"));
+      const hideDhw = phase === "ha_starting"
+        && (!dhw || (dhw.attributes && dhw.attributes.restored === true));
+      return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
+      ${this.diagnose("dhw")}`}</div>`;
+    }
     return `<div class="empty">${L("errors.no_plan_data")}<br>
       ${this.diagnose("space")}<br>
       ${this.diagnose("dhw")}</div>`;
@@ -12898,6 +13073,10 @@ function statusPill(plan, now) {
   const plans = [space, dhw].filter(Boolean);
   if (!plans.length) return null;
   if (plans.every((st) => st.state === "no plan")) {
+    if (startupPhase(plan) === "first_solve") {
+      return { key: "planning", tone: "idle", text: L("startup.pill_planning"),
+        title: L("startup.pill_planning_title") };
+    }
     return { key: "fallback", tone: "crit", text: L("status.fallback"),
       title: L("status.fallback_title") };
   }
@@ -13446,7 +13625,7 @@ function advisorRowHtml(host, row) {
   if (row.status !== "ready") {
     const text = row.status === "waiting"
       ? L("advisor.waiting", { reason: row.reason })
-      : L("advisor.unavailable");
+      : startupText(host.plan, "advisor.unavailable");
     return `<div class="fact-inbox-row fact-${row.status}"><span class="fact-text">${esc(text)}</span></div>`;
   }
   const value = row.value === null ? L("advisor.no_value")
@@ -13507,7 +13686,7 @@ function advisorInboxHtml(host) {
   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
     ${(rows.length ? rows.map((r) => advisorRowHtml(host, r)).join("")
       : feedback.length ? ""
-        : `<div class="empty">${esc(L("advisor.inbox_empty"))}</div>`)
+        : `<div class="empty">${esc(startupText(host.plan, "advisor.inbox_empty"))}</div>`)
       + (feedback.length ? feedbackRowHtml(feedback) : "")}
     <div class="fact-head"><span class="fact-title">${esc(L("advisor.optin_heading"))}</span></div>
     ${optIn}`;
@@ -13715,7 +13894,11 @@ function healthInputsHtml(plan) {
 
 function healthPlanHtml(plan) {
   const age = planAge(plan, Date.now());
-  if (!age) return "";
+  if (!age) {
+    return startupPhase(plan) === "first_solve"
+      ? `<h3 class="health-h">${esc(L("health.plan"))}</h3><div class="health-plan">${healthRow("", L("startup.page_waiting"), "", "")}</div>`
+      : "";
+  }
   const next = plan.statEntity("_next_optimization");
   const due = next ? (Date.parse(next.state) - Date.now()) / 60000 : NaN;
   const steps = plan.forecast(plan.resolveEntity("space")) || plan.forecast(plan.resolveEntity("dhw"));
@@ -13745,12 +13928,19 @@ function healthModelAttrs(plan) {
   return !st || st.state === "unavailable" || st.state === "unknown" ? null : st.attributes || {};
 }
 
+const SAVINGS_WAIT_CODES = ["open_month_coverage", "old_basis", "below_meter_floor", "fuel_unpriced"];
+
 /** Why a waiting sensor waits, in words: the COP from the one COP reading
  * both rows share, the score from its own sensor's code. */
 function healthWaitingWhy(plan, id) {
   if (id === "cop") {
     const cop = (healthModelAttrs(plan) || {}).cop;
     return cop ? copState(cop).reason : scoreReasonText("cop_watch_learning");
+  }
+  if (id === "savings") {
+    // The sensor stays available while it waits and names why (ledger.savings_wait_reason).
+    const code = (((plan.statEntity("_plan_monthly_savings") || {}).attributes) || {}).waiting_for;
+    if (SAVINGS_WAIT_CODES.includes(code)) return L(`health.savings_wait_${code}`);
   }
   if (id === "score") {
     const st = plan.statEntity("_plan_optimization_score");
@@ -13761,7 +13951,8 @@ function healthWaitingWhy(plan, id) {
 
 function healthLearningHtml(plan) {
   const rows = HEALTH_WAITING.filter(([, sfx]) => healthWaiting(plan.statEntity(sfx)))
-    .map(([id]) => healthRow("", L(`health.learn_${id}`), healthWaitingWhy(plan, id), ""));
+    .map(([id]) => healthRow("", L(`health.learn_${id}`),
+      startupPhase(plan) === "first_solve" ? L("startup.page_waiting") : healthWaitingWhy(plan, id), ""));
   return rows.length ? `<div class="health-learning"><h3 class="health-h">${esc(L("health.learning"))}</h3>${rows.join("")}</div>` : "";
 }
 
@@ -14228,7 +14419,7 @@ function advisorPageHtml(host) {
     // sensor is configured. Same shape as the savings page's empty copy
     // -- a page that explains itself rather than drawing an empty table.
     return `<div class="setup-page advisor-page">${inbox}<div class="empty">
-      ${esc(L("advisor.empty"))}</div>
+      ${esc(startupText(host.plan, "advisor.empty"))}</div>
       <div class="setup-result" role="status"></div></div>`;
   }
   const spread = (row) => {
@@ -14367,12 +14558,16 @@ function setupAssistantHtml(host) {
     ? `<p class="asst-note"><strong>${escL("setup.assistant_unchanged_head")}:</strong> ${unchanged.map((k) => esc(String(k))).join(", ")}</p>`
     : "";
   const aiEntities = aiTaskEntities(host.hass);
+  // While one call runs every control is disabled and the clicked one says so.
+  const busy = host._asstBusy || "";
+  const btn = (cls, key, off) => `<button type="button" class="asst-btn ${cls}"${busy || off ? ' disabled=""' : ""}${
+    busy === cls ? ' aria-busy="true"' : ""}>${escL(busy === cls ? "setup.assistant_busy" : key)}</button>`;
   const aiBlock = aiEntities.length
     ? `
       <p class="asst-note">${escL("setup.assistant_ai_task_label")}</p>
       <div class="asst-row">
-        <select class="asst-ai-entity">${aiEntities.map((id) => `<option value="${esc(id)}"${id === host._asstAiEntity ? " selected" : ""}>${esc(id)}</option>`).join("")}</select>
-        <button type="button" class="asst-btn asst-ask">${escL("setup.assistant_btn_ask")}</button>
+        <select class="asst-ai-entity"${busy ? ' disabled=""' : ""}>${aiEntities.map((id) => `<option value="${esc(id)}"${id === host._asstAiEntity ? " selected" : ""}>${esc(id)}</option>`).join("")}</select>
+        ${btn("asst-ask", "setup.assistant_btn_ask")}
       </div>
       <p class="asst-note">${escL("setup.assistant_ai_task_disclaimer")}</p>`
     : "";
@@ -14382,28 +14577,34 @@ function setupAssistantHtml(host) {
       <h3 class="asst-head">${escL("setup.assistant_title")}</h3>
       <p class="asst-note">${escL("setup.assistant_disclaimer")}</p>
       <div class="asst-row">
-        <button type="button" class="asst-btn asst-export">${escL("setup.assistant_btn_export")}</button>
+        ${btn("asst-export", "setup.assistant_btn_export")}
       </div>${aiBlock}
       ${host._asstPrompt ? `<pre class="asst-brief">${esc(host._asstPrompt)}</pre>` : ""}
       <textarea class="asst-answer" rows="5" placeholder="${escL("setup.assistant_answer_ph")}">${esc(host._asstAnswer || "")}</textarea>
       <div class="asst-row">
-        <button type="button" class="asst-btn asst-validate">${escL("setup.assistant_btn_validate")}</button>
-        <button type="button" class="asst-btn asst-apply"${accepted.length ? "" : " disabled"}>${escL("setup.assistant_btn_apply")}</button>
+        ${btn("asst-validate", "setup.assistant_btn_validate")}
+        ${btn("asst-apply", "setup.assistant_btn_apply", !accepted.length)}
       </div>
       <p class="asst-note">${escL("setup.assistant_stage_hint")}</p>
-      ${table}${refBlock}${unchBlock}
       <div class="asst-status" role="status">${esc(host._asstStatus || "")}</div>
+      ${table}${refBlock}${unchBlock}
     </div>`;
+}
+
+/** The status a suggest_settings result leaves: what the table below holds,
+ * or why it is empty -- no usable item (every one refused), nothing to change
+ * (every item already at its value), or no item at all. */
+function assistantOutcomeText(out) {
+  const n = (k) => (Array.isArray(out && out[k]) ? out[k].length : 0);
+  const acc = n("accepted"), ref = n("refused");
+  if (acc) return ref ? L("setup.assistant_result_refused", { n: acc, m: ref }) : L("setup.assistant_result", { n: acc });
+  if (ref) return L("setup.assistant_none_usable", { m: ref });
+  return n("unchanged") ? L("setup.assistant_empty") : L("setup.assistant_no_items");
 }
 
 function attachSetupAssistant(host, root) {
   const box = root.querySelector(".setup-assistant");
   if (!box) return;
-  const setStatus = (msg) => {
-    host._asstStatus = msg;
-    const el = box.querySelector(".asst-status");
-    if (el) el.textContent = msg;
-  };
   const ta = box.querySelector(".asst-answer");
   ta?.addEventListener("input", (ev) => {
     host._asstAnswer = (ev.target && ev.target.value) || "";
@@ -14415,45 +14616,59 @@ function attachSetupAssistant(host, root) {
     const res = await host.hass.callService("heatpump_optimizer", svc, args, undefined, false, true);
     return (res && res.response) || res || {};
   };
+  // The render ending an outcome brings its status line, and the result table
+  // under it, into view: both sit below the brief and the answer field.
+  if (host._asstReveal && !host._asstBusy) {
+    host._asstReveal = false;
+    const st = box.querySelector(".asst-status");
+    if (st && typeof st.scrollIntoView === "function") st.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
   const readAnswer = () => (ta && ta.value) || host._asstAnswer || "";
   // Validate and Ask render the same result; the source decides what Apply re-sends.
   const suggest = async (payload, source) => {
     const out = await call("suggest_settings", payload);
     host._asstResult = out;
     host._asstSource = source;
-    host._asstStatus = (!(out.accepted || []).length && !(out.refused || []).length)
-      ? L("setup.assistant_empty") : "";
-    host._render();
+    host._asstStatus = assistantOutcomeText(out);
+    host._asstReveal = true;
   };
-  const runAction = async (ev, handler) => {
+  // One call at a time, every terminal path rendered: the busy state lives on
+  // the host, so a render while the call runs keeps it.
+  const runAction = async (ev, cls, handler, busyText) => {
     stop(ev);
+    if (host._asstBusy) return;
     if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
+    host._asstAnswer = readAnswer();
+    host._asstBusy = cls;
+    host._asstStatus = busyText ? busyText() : L("setup.assistant_busy");
+    host._render();
     try {
       await handler();
     } catch (err) {
-      setStatus(L("setup.assistant_err", { err: serviceFailureText(host.hass, err) }));
+      host._asstStatus = L("setup.assistant_err", { err: serviceFailureText(host.hass, err) });
+      host._asstReveal = true;
+    } finally {
+      host._asstBusy = "";
     }
+    host._render();
   };
-  const wireAction = (selector, handler) => {
-    box.querySelector(selector)?.addEventListener("click", (ev) => runAction(ev, handler));
+  const wireAction = (cls, handler, busyText) => {
+    box.querySelector(`.${cls}`)?.addEventListener("click", (ev) => runAction(ev, cls, handler, busyText));
   };
-  wireAction(".asst-export", async () => {
+  wireAction("asst-export", async () => {
     const out = await call("export_tuning_brief", {});
     host._asstPrompt = out.prompt || "";
     host._asstStatus = "";
-    host._render();
   });
-  wireAction(".asst-validate", async () => {
-    const answer = readAnswer();
-    host._asstAnswer = answer;
-    await suggest({ answer, stage: false }, "paste");
+  wireAction("asst-validate", async () => {
+    await suggest({ answer: readAnswer(), stage: false }, "paste");
   });
-  wireAction(".asst-ask", async () => {
-    const entity = host._asstAiEntity || aiTaskEntities(host.hass)[0] || "";
-    await suggest({ ai_task_entity: entity, stage: false }, "ai_task");
-  });
+  const askEntity = () => host._asstAiEntity || aiTaskEntities(host.hass)[0] || "";
+  wireAction("asst-ask", async () => {
+    await suggest({ ai_task_entity: askEntity(), stage: false }, "ai_task");
+  }, () => L("setup.assistant_busy_ask", { entity: askEntity() }));
   if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
-    box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, async () => {
+    box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, "asst-apply", async () => {
       const answer = host._asstSource === "ai_task"
         ? JSON.stringify({
           format: "hpo-suggest/1",
@@ -14461,11 +14676,13 @@ function attachSetupAssistant(host, root) {
         })
         : readAnswer();
       const out = await call("suggest_settings", { answer, stage: true });
+      host._asstReveal = true;
       if (out && out.staged === false) {
-        setStatus(L("setup.assistant_empty"));
+        host._asstStatus = L("setup.assistant_empty");
         return;
       }
       host._asstStatus = L("setup.assistant_applied");
+      host._asstBusy = "";
       host._render();
       await openHaLink(host, "options", null);
     }));
@@ -18899,6 +19116,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       Promise.resolve(hass.loadBackendTranslation("exceptions", "heatpump_optimizer"))
         .catch(() => {});
     }
+    armStartupTimer(this);
     this._maybeRender(false);
   }
 
@@ -19030,6 +19248,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
   }
 
   disconnectedCallback() {
+    clearTimeout(this._startupTimer);
+    this._startupTimer = null;
     // Nothing of this card may outlive it on the document.
     this._teardown();
     // A slot drag or a pan in flight parked handlers on `window`, and the
@@ -19093,6 +19313,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
       // plan data changing, so both belong in the signature.
       ACTIVE_LANG,
       this.plan.currency(),
+      startupPhase(this.plan),
+      this._hass && this._hass.config ? this._hass.config.state : "-",
       // The headline reads its own sensors; leaving them out would freeze
       // the row at whatever the first render saw. The tile row reads the
       // indoor sensor and the clock, and the pill the clock (R9-UI-3).
@@ -19489,7 +19711,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
       const emptyBanner = scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>${scenarioBannerHtml(scenStatus)}` : "";
-      return `${emptyBanner}<div class="empty">${esc(L("savings.empty"))}</div>`;
+      return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, "savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
     // denominated in is that sensor's own declaration -- the rule the
@@ -19617,7 +19839,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       ${this.layoutEditor.barHtml(topo)}
       ${this.setup.tankBarHtml(topo)}
       <p class="setup-dest">${esc(L("setup.configure_dest",
-        { advanced: L("setup.page_advanced") }))}</p>
+        { find: L("setup.page_find_setting") }))}</p>
       <div class="setup-canvas">${drawn.html}</div>
       ${this.setup.pickerHtml(topo)}
       <div class="setup-hint">${

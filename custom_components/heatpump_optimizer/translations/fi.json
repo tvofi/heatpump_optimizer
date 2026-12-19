@@ -707,44 +707,109 @@
     "step": {
       "init": {
         "title": "Heat Pump Optimizer -asetukset",
-        "description": "Valitse muutettava asetusryhmä. Anturit, rakennusfysiikka ja ohjauslaitteisto löytyvät kohdasta Lisäasetukset.",
+        "description": "Valitse, mitä haluat muuttaa. Jokainen ryhmä avaa sen sisältämät sivut; Etsi asetus hakee kaikilta sivuilta.",
         "menu_options": {
-          "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
+          "menu_overview_setup": "Järjestelmän yleiskatsaus ja asennus",
           "find_setting": "Etsi asetus",
-          "all_settings": "Kaikki asetukset tekstinä",
-          "comfort": "Mukavuus ja lämpötilat",
-          "hot_water": "Lämmin vesi",
-          "tuning": "Säästö vs. mukavuus",
-          "grid": "Verkon huipputariffi",
-          "away": "Poissaolo- ja lomatila",
-          "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
-          "quick_setup": "Pika-asennus",
-          "advanced": "Lisäasetukset"
+          "menu_comfort_hot_water": "Mukavuus ja lämmin vesi",
+          "menu_savings_energy": "Säästö, sähköverkko ja aurinko",
+          "menu_heating_building": "Lämmitysjärjestelmä ja rakennus",
+          "menu_sensors": "Anturit ja lämpöpumppu",
+          "menu_learning_system": "Oppiminen, diagnostiikka ja nollaus"
         }
       },
-      "advanced": {
-        "title": "Lisäasetukset",
-        "description": "Asetukset, joita yleensä muutetaan vain kerran: anturit, rakennus ja sen lämpömalli, aurinkopaneelit, itseoppiminen ja ohjauslaitteisto.",
+      "menu_overview_setup": {
+        "title": "Järjestelmän yleiskatsaus ja asennus",
+        "description": "Katso järjestelmäsi nykyiset asetukset, käynnistä pika-asennus, esitäytä arvot lämpöpumppulaitteesta tai selaa kaikkia asetuksia tekstinä.",
+        "menu_options": {
+          "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
+          "quick_setup": "Pika-asennus",
+          "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
+          "assistant": "Tekoälyavusteinen määritys",
+          "all_settings": "Kaikki asetukset tekstinä",
+          "back": "Takaisin"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Mukavuus ja lämmin vesi",
+        "description": "Mukavuuslämpötilat, poissaolojaksot, huoneet ja lämpimän veden asetukset.",
+        "menu_options": {
+          "comfort": "Mukavuus ja lämpötilat",
+          "away": "Poissaolo- ja lomatila",
+          "rooms": "Huonelämpömittarit",
+          "hot_water": "Lämmin vesi",
+          "menu_hot_water_hardware": "Käyttövesivaraaja ja kierto",
+          "back": "Takaisin"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Käyttövesivaraaja ja kierto",
+        "description": "Käyttövesivaraaja ja siihen kuuluvat kiertopumput.",
+        "menu_options": {
+          "hot_water_tank": "Käyttövesivaraaja ja sisääntulo",
+          "hot_water_pumps": "Lämpimän veden kierto",
+          "back": "Takaisin"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Säästö, sähköverkko ja aurinko",
+        "description": "Kuinka voimakkaasti säästöjä tavoitellaan sekä sähköverkkoyhtiön säännöt ja aurinkopaneelit.",
+        "menu_options": {
+          "tuning": "Säästö vs. mukavuus",
+          "menu_grid": "Sähköverkkotariffit ja sulakesuojaus",
+          "solar_pv": "Aurinkopaneelit",
+          "scenario_savings": "Skenaariosäästö",
+          "back": "Takaisin"
+        }
+      },
+      "menu_grid": {
+        "title": "Sähköverkkotariffit ja sulakesuojaus",
+        "description": "Sähköverkkoyhtiösi tehotariffi ja siirtomaksut sekä suojat, jotka estävät pääsulaketta palamasta.",
+        "menu_options": {
+          "grid": "Verkon huipputariffi",
+          "grid_fees": "Siirtomaksut ja sopimus",
+          "grid_connection": "Sulake ja huippusuojat",
+          "back": "Takaisin"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Lämmitysjärjestelmä ja rakennus",
+        "description": "Rakennuksesi, sen lämpökäyrä ja lämmitysjärjestelmän toiminta.",
+        "menu_options": {
+          "building": "Lämmitysjärjestelmä ja lämmönvarastointi",
+          "building_preset": "Rakennustyyppi ja lämmönluovuttimet",
+          "heat_curve": "Lämmityskäyrän ohjaus",
+          "menu_thermal_model": "Lämpömalli ja vyöhykkeet (asiantuntija)",
+          "back": "Takaisin"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Lämpömalli ja vyöhykkeet (asiantuntija)",
+        "description": "Asiantuntija-asetukset opitulle lämpömallille ja sen vyöhykkeille.",
+        "menu_options": {
+          "thermal_model": "Lämpömalli (asiantuntija)",
+          "thermal_model_zones": "Kaksivyöhykemalli",
+          "back": "Takaisin"
+        }
+      },
+      "menu_sensors": {
+        "title": "Anturit ja lämpöpumppu",
+        "description": "Anturit ja lämpöpumppuentiteetit, joita optimoija lukee ja ohjaa.",
         "menu_options": {
           "entities": "Anturit ja entiteetit",
           "entities_metering": "Teho- ja aurinkoanturit",
           "entities_pump": "Lämpöpumpun telemetria",
-          "rooms": "Huonelämpömittarit",
-          "building": "Lämmitysjärjestelmä ja lämmönvarastointi",
-          "building_preset": "Rakennustyyppi ja lämmönluovuttimet",
-          "thermal_model": "Lämpömalli (asiantuntija)",
-          "thermal_model_zones": "Kaksivyöhykemalli",
-          "hot_water_tank": "Käyttövesivaraaja ja sisääntulo",
-          "hot_water_pumps": "Lämpimän veden kierto",
-          "solar_pv": "Aurinkopaneelit",
+          "back": "Takaisin"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Oppiminen, diagnostiikka ja nollaus",
+        "description": "Mitä optimoija oppii, sen diagnostiikka ja miten se nollataan.",
+        "menu_options": {
           "learning": "Itseoppiminen ja diagnostiikka",
           "learning_features": "Edistyneet oppimisominaisuudet",
-          "grid_connection": "Sulake ja huippusuojat",
-          "grid_fees": "Siirtomaksut ja sopimus",
-          "scenario_savings": "Skenaariosäästö",
-          "heat_curve": "Lämmityskäyrän ohjaus",
-          "assistant": "Tekoälyavusteinen määritys",
-          "factory_reset": "Palauta tehdasasetukset"
+          "factory_reset": "Palauta tehdasasetukset",
+          "back": "Takaisin"
         }
       },
       "setup_overview": {
@@ -1140,6 +1205,57 @@
             },
             "data_description": {
               "space_circulation_pump_entity": "Lämmityksen kiertopumppua ohjaava kytkin. Kun asetettu, pumppu pysäytetään vain aikaväleillä, jotka ovat todistettavasti joutilaita ja lämpimiä — se käy aina, kun lämpöä on suunniteltu, kun ulkona on pakkasta tai kun jokin huone on lähellä mukavuusalarajaansa."
+            }
+          },
+          "room_source": {
+            "name": "Huonelämmönlähteet",
+            "data": {
+              "room_source_a_kind": "Huonelämmönlähde A",
+              "room_source_a_zone": "Lähteen A lämmitettävä vyöhyke",
+              "room_source_a_surface_entity": "Lähteen A pintalämpötila-anturi (valinnainen)",
+              "room_source_a_power_entity": "Lähteen A tehoanturi (valinnainen)",
+              "room_source_a_flag_entity": "Lähteen A poltto- tai käyntianturi (valinnainen)",
+              "room_source_a_surface_coeff": "Lähteen A pinnan lämmönluovutuskerroin",
+              "room_source_a_firing_kwh": "Lähteen A tyypillinen lämmitysenergia",
+              "room_source_a_burn_hours": "Lähteen A paloaika",
+              "room_source_a_decay_hours": "Lähteen A jäähtymisaikavakio",
+              "room_source_a_factor": "Lähteen A COP tai lämpökerroin",
+              "room_source_a_rated_kw": "Lähteen A nimellislämpöteho",
+              "room_source_b_kind": "Huonelämmönlähde B",
+              "room_source_b_zone": "Lähteen B lämmitettävä vyöhyke",
+              "room_source_b_surface_entity": "Lähteen B pintalämpötila-anturi (valinnainen)",
+              "room_source_b_power_entity": "Lähteen B tehoanturi (valinnainen)",
+              "room_source_b_flag_entity": "Lähteen B poltto- tai käyntianturi (valinnainen)",
+              "room_source_b_surface_coeff": "Lähteen B pinnan lämmönluovutuskerroin",
+              "room_source_b_firing_kwh": "Lähteen B tyypillinen lämmitysenergia",
+              "room_source_b_burn_hours": "Lähteen B paloaika",
+              "room_source_b_decay_hours": "Lähteen B jäähtymisaikavakio",
+              "room_source_b_factor": "Lähteen B COP tai lämpökerroin",
+              "room_source_b_rated_kw": "Lähteen B nimellislämpöteho"
+            },
+            "data_description": {
+              "room_source_a_kind": "Vesikiertoisen lämmönjaon ulkopuolinen huoneilmaa suoraan lämmittävä lähde. Valitse tyyppi ja anna vähintään yksi anturi tai kytkin alla.",
+              "room_source_a_zone": "Mitä kerrosta tämä lähde lämmittää kaksivyöhykemallissa.",
+              "room_source_a_surface_entity": "Varaavan takan tai kamiinan pintalämpötila-anturi.",
+              "room_source_a_power_entity": "Ilmalämpöpumpun tai sähkölämmittimen sähkötehomittari.",
+              "room_source_a_flag_entity": "Polton tai käynnin ilmaiseva kytkin tai binäärianturi.",
+              "room_source_a_surface_coeff": "Lämmöntuotto huonelämpötilan ylittävää astetta kohti (kW/°C). Esitäytetään valitun tyypin mukaan.",
+              "room_source_a_firing_kwh": "Yhden tyypillisen lämmityskerran luovuttama energia (kWh).",
+              "room_source_a_burn_hours": "Tyypillinen aktiivisen palamisen kesto (tuntia).",
+              "room_source_a_decay_hours": "Varastoituneen lämmön eksponentiaalinen aikavakio (tuntia).",
+              "room_source_a_factor": "Lämpötehon suhde mitattuun sähkötehoon.",
+              "room_source_a_rated_kw": "Nimellinen lämpöteho (kW) pelkällä käyntitiedolla ja varaavan piikin rajaajana.",
+              "room_source_b_kind": "Valinnainen toinen huonelämmönlähde, asetetaan itsenäisesti paikasta A.",
+              "room_source_b_zone": "Lähteen B lämmitettävä vyöhyke kaksivyöhykemallissa.",
+              "room_source_b_surface_entity": "Pintalämpötila-anturi lähteelle B.",
+              "room_source_b_power_entity": "Sähkötehoanturi lähteelle B.",
+              "room_source_b_flag_entity": "Poltto- tai käyntianturi lähteelle B.",
+              "room_source_b_surface_coeff": "Pinnan lämmönluovutuskerroin lähteelle B (kW/°C).",
+              "room_source_b_firing_kwh": "Tyypillinen lämmitysenergia lähteelle B (kWh).",
+              "room_source_b_burn_hours": "Paloaika lähteelle B (tuntia).",
+              "room_source_b_decay_hours": "Jäähtymisaikavakio lähteelle B (tuntia).",
+              "room_source_b_factor": "Lämpökerroin lähteelle B.",
+              "room_source_b_rated_kw": "Nimellislämpöteho (kW) lähteelle B."
             }
           }
         }
@@ -1970,7 +2086,7 @@
           "curve_learning_enabled": "Opi lämmityskäyrän korjaus"
         },
         "data_description": {
-          "assistant_answer": "Kopioi yllä oleva kehote tekoälyavustajalle, liitä sen hpo-suggest/1 JSON-vastaus tähän (enintään 12 kohtaa) ja lähetä tarkistaaksesi ehdotetut muutokset. Jätä tyhjäksi palataksesi.",
+          "assistant_answer": "Kopioi yllä oleva kehote tekoälyavustajalle, liitä sen hpo-suggest/1 JSON-vastaus tähän (enintään 12 kohtaa) ja lähetä tarkistaaksesi ehdotetut muutokset.",
           "ai_task_entity": "Liittämisen sijaan valitse AI Task -entiteetti kysyäksesi suoraan. Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja soveltaa omaa säilytysaikaansa. Täytä joko tämä tai vastauskenttä, älä molempia.",
           "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi.",
           "dhw_daily_consumption": "Suunnilleen kuinka monta litraa lämmintä vettä kotitaloutesi käyttää päivässä. Käytetään laskemaan, kuinka paljon varastoidaan ennen kutakin jaksoa.",
@@ -2079,6 +2195,8 @@
       "hybrid_two_tank": "Toista lämmönlähdettä ei ole mallinnettu kahden varaajan asettelussa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
       "hybrid_slab_shunt": "Toista lämmönlähdettä ei ole mallinnettu laattapiirin shunttiventtiilin kanssa. Valitse yhden varaajan venttiiliasettelu tai kytke lähde pois.",
       "hybrid_with_wood": "Toinen lämmönlähde ja puukattila eivät voi olla molemmat päällä. Kytke toinen pois.",
+      "room_source_needs_input": "Valitse tälle huonelämmönlähteelle vähintään yksi anturi tai kytkin, jotta lämmöntuottoa voidaan seurata.",
+      "room_source_entity_shared": "Tämä entiteetti on jo määritetty toiselle lämmönlähteelle. Valitse toinen entiteetti tai poista päällekkäinen paikka käytöstä.",
       "no_setting_found": "Mikään asetus ei vastaa tekstiä. Kokeile toista sanaa tai valitse asetus luettelosta.",
       "scenario_entity_required": "Valitse skenaariohinta-anturi, kun käytät anturi- tai ulkoista skenaariolähdettä.",
       "scenario_entity_not_price": "Valittu entiteetti ei tarjoa hypoteettisia skenaariohintoja.",
@@ -2087,12 +2205,13 @@
       "too_many_pv_forecast_entities": "Valitse enintään 8 aurinkotuotannon ennusteanturia.",
       "pv_forecast_unreadable": "Anturin attribuuteissa ei ole luettavaa ennustesarjaa (forecast, detailedForecast, detailedHourly tai watts). Pelkän tilan näyttävä anturi ei anna ennustejaksoa.",
       "pv_forecast_no_unit": "Ennustesarjalla ei ole tunnistettavaa teho- tai energiayksikköä (W, kW, MW, mW, Wh, kWh tai MWh). Aseta anturille forecast_unit tai unit_of_measurement.",
-      "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
+      "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen.",
       "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
       "assistant_brief_failed": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen.",
       "assistant_one_source": "Täytä joko vastauskenttä tai AI Task -entiteetti, älä molempia.",
       "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
-      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
+      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa.",
+      "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
@@ -2221,6 +2340,25 @@
         "birch": "Koivu",
         "pine": "Mänty",
         "mixed": "Sekapuu"
+      }
+    },
+    "room_source_kind": {
+      "options": {
+        "none": "Ei mitään (pois)",
+        "masonry": "Varaava takka tai vuolukivitakka (suuri massa)",
+        "stove": "Kamiina tai kevyttakka (keskimassa)",
+        "fireplace": "Avotakka (pieni massa)",
+        "other-stored": "Muu varaava lämmönlähde",
+        "air-to-air": "Ilmalämpöpumppu",
+        "electric-panel": "Suora sähkölämmitin tai patteri",
+        "other-instant": "Muu välitön lämmönlähde"
+      }
+    },
+    "room_source_zone": {
+      "options": {
+        "both": "Molemmat kerrokset",
+        "upper": "Yläkerta",
+        "lower": "Alakerta"
       }
     },
     "wood_packing": {
@@ -2376,6 +2514,10 @@
     "dhw_disinfection_write_failed": {
       "title": "Pumpun desinfiointikytkintä ei voitu asettaa",
       "description": "Legionellakierto yritti asettaa {entity_id}:n, ja Home Assistant kieltäytyi kutsusta, joten pumpun oma desinfiointiohjelma ei välttämättä käy, kun suunnitelma sitä odottaa. Kirjoitusta yritetään uudelleen jokaisella päivityksellä, ja tämä ilmoitus poistuu itsestään heti, kun yksi onnistuu. Tarkista, että entiteetti on olemassa ja saatavilla, tai aseta desinfiointikytkimen tila takaisin arvoon Tarkkaile."
+    },
+    "dhw_disinfection_reverted": {
+      "title": "Lämpöpumppu hylkää desinfiointikytkimen",
+      "description": "Optimoija kytki päälle kohteen {entity_id} legionellasyklia varten, ja lämpöpumppu kytki sen takaisin pois tai ei hyväksynyt sitä, kahdesti tässä syklissä. Monet pumput hyväksyvät desinfiointiohjelmansa vain, kun niiden käyttötila tuottaa lämmintä käyttövettä. Tarkista pumpun käyttötila syklin aikana; optimoija yrittää uudelleen seuraavassa syklissä."
     },
     "dhw_legionella_mode_blocked": {
       "title": "Lämpimän veden desinfiointi on myöhässä: lämpöpumpun tila estää sen",

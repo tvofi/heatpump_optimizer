@@ -27,7 +27,8 @@ from typing import Any, Final
 
 import numpy as np
 
-from . import hybrid_source, mixing_valve
+from . import hybrid_source, mixing_valve, room_source
+from .process_plant import describe_plant
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
@@ -134,6 +135,13 @@ _FLOW = "volume_flow_rate"
 # key offers: one list, or the card would offer what the options page refuses.
 _SENSOR = ("sensor",)
 _RELAY = ("switch", "input_boolean")
+# Each room-source role's (label suffix, domains, device class): the domains
+# its options picker offers.
+_ROOM_ROLE: dict[str, tuple[str, tuple[str, ...], str | None]] = {
+    "surface": ("surface temperature", _SENSOR, _TEMPERATURE),
+    "power": ("power", _SENSOR, _POWER),
+    "flag": ("firing or on/off", _FLAG, None),
+}
 _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
     (CONF_OUTDOOR_TEMP_ENTITY, "outdoor", "Outdoor temperature", _TEMP,
      _TEMPERATURE),
@@ -212,6 +220,13 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
     # everywhere else.
     (CONF_VALVE_OUTLET_TEMP_ENTITY, "wood_valve", "Valve outlet temperature",
      _TEMP, _TEMPERATURE),
+) + tuple(
+    # The room-side heat sources (#4301 item 53f6faa5): drawn with the house
+    # they heat, keyed by ``room_source`` so this table reads none of its
+    # constants, and shown only where the model reads them (``describe_setup``).
+    (key, "upper_zone", f"Room heat source {slot.upper()} {_ROOM_ROLE[role][0]}",
+     *_ROOM_ROLE[role][1:])
+    for key, slot, role in room_source.ENTITY_ROLES
 )
 
 #: Every config key a diagram may assign, and the domains it accepts. The one
@@ -220,6 +235,7 @@ _SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
 ASSIGNABLE_KEYS: dict[str, tuple[str, ...]] = {
     key: domains for key, _place, _label, domains, _class in _SLOTS
 }
+_ROOM_KEYS: frozenset[str] = frozenset(key for key, _slot, _role in room_source.ENTITY_ROLES)
 
 
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
@@ -257,6 +273,12 @@ _SV: dict[str, str] = {
     "Space-heating circulation pump": "Cirkulationspump för husvärme",
     "Hot water circulation pump": "Varmvattencirkulationspump",
     "Hot water temperature": "Varmvattentemperatur",
+    "Room heat source A surface temperature": "Rumsvärmekälla A yttemperatur",
+    "Room heat source A power": "Rumsvärmekälla A effekt",
+    "Room heat source A firing or on/off": "Rumsvärmekälla A eldning eller på/av",
+    "Room heat source B surface temperature": "Rumsvärmekälla B yttemperatur",
+    "Room heat source B power": "Rumsvärmekälla B effekt",
+    "Room heat source B firing or on/off": "Rumsvärmekälla B eldning eller på/av",
     "Stove or flue sensor": "Kamin- eller rökgivare",
     "Wood tank top": "Vedtankens topp",
     "Wood tank bottom": "Vedtankens botten",
@@ -387,6 +409,18 @@ _DE: dict[str, str] = {
         "Ventil-Sollwert",
     "Hot water temperature":
         "Warmwassertemperatur",
+    "Room heat source A surface temperature":
+        "Raumheizquelle A Oberflächentemperatur",
+    "Room heat source A power":
+        "Raumheizquelle A Leistung",
+    "Room heat source A firing or on/off":
+        "Raumheizquelle A Befeuerung oder Ein/Aus",
+    "Room heat source B surface temperature":
+        "Raumheizquelle B Oberflächentemperatur",
+    "Room heat source B power":
+        "Raumheizquelle B Leistung",
+    "Room heat source B firing or on/off":
+        "Raumheizquelle B Befeuerung oder Ein/Aus",
     "Stove or flue sensor":
         "Kaminofen- oder Abgassensor",
     "Wood tank top":
@@ -506,6 +540,12 @@ _FI: dict[str, str] = {
     "Buffer tank temperature": "Puskurivaraajan lämpötila",
     "Valve target": "Venttiilin asetusarvo",
     "Hot water temperature": "Käyttöveden lämpötila",
+    "Room heat source A surface temperature": "Huonelämmönlähde A pintalämpötila",
+    "Room heat source A power": "Huonelämmönlähde A teho",
+    "Room heat source A firing or on/off": "Huonelämmönlähde A poltto tai päällä/pois",
+    "Room heat source B surface temperature": "Huonelämmönlähde B pintalämpötila",
+    "Room heat source B power": "Huonelämmönlähde B teho",
+    "Room heat source B firing or on/off": "Huonelämmönlähde B poltto tai päällä/pois",
     "Stove or flue sensor": "Takan tai savukaasun anturi",
     "Wood tank top": "Puukattilan varaajan yläosa",
     "Wood tank bottom": "Puukattilan varaajan alaosa",
@@ -594,6 +634,12 @@ _NB: dict[str, str] = {
     "Buffer tank temperature": "Temperatur buffertank",
     "Valve target": "Ventilens settpunkt",
     "Hot water temperature": "Varmtvannstemperatur",
+    "Room heat source A surface temperature": "Romvarmekilde A overflatetemperatur",
+    "Room heat source A power": "Romvarmekilde A effekt",
+    "Room heat source A firing or on/off": "Romvarmekilde A fyring eller på/av",
+    "Room heat source B surface temperature": "Romvarmekilde B overflatetemperatur",
+    "Room heat source B power": "Romvarmekilde B effekt",
+    "Room heat source B firing or on/off": "Romvarmekilde B fyring eller på/av",
     "Stove or flue sensor": "Ovns- eller røykgassføler",
     "Wood tank top": "Toppen av vedkjeltanken",
     "Wood tank bottom": "Bunnen av vedkjeltanken",
@@ -683,6 +729,12 @@ _DA: dict[str, str] = {
     "Buffer tank temperature": "Buffertankens temperatur",
     "Valve target": "Ventilens setpunkt",
     "Hot water temperature": "Varmtvandstemperatur",
+    "Room heat source A surface temperature": "Rumvarmekilde A overfladetemperatur",
+    "Room heat source A power": "Rumvarmekilde A effekt",
+    "Room heat source A firing or on/off": "Rumvarmekilde A fyring eller tænd/sluk",
+    "Room heat source B surface temperature": "Rumvarmekilde B overfladetemperatur",
+    "Room heat source B power": "Rumvarmekilde B effekt",
+    "Room heat source B firing or on/off": "Rumvarmekilde B fyring eller tænd/sluk",
     "Stove or flue sensor": "Ovn- eller røggasføler",
     "Wood tank top": "Brændekedeltankens top",
     "Wood tank bottom": "Brændekedeltankens bund",
@@ -1079,13 +1131,17 @@ def layout_edges(
     return edges
 
 
-def _slot_driven(key: str, valve_mode: str) -> bool:
-    """Whether a present place's slot has a consumer under this valve mode.
+def _slot_driven(key: str, valve_mode: str, room_keys: frozenset[str]) -> bool:
+    """Whether a present place's slot has a consumer on this install.
 
     The valve's write target is driven only in smart-write mode
     (``coordinator._command_valve_target``); in any other throttling mode the
-    slot would offer a control nothing writes. Every other slot is driven.
+    slot would offer a control nothing writes. A room-source role is read only
+    where ``room_keys`` (``room_source.read_entity_keys``) holds it. Every
+    other slot is driven.
     """
+    if key in _ROOM_KEYS:
+        return key in room_keys
     return (
         key != CONF_MIXING_VALVE_WRITE_ENTITY
         or valve_mode == mixing_valve.MODE_SMART_WRITE
@@ -1137,6 +1193,7 @@ def describe_setup(
     # furnace verdict is the canonical predicate's (R9 D14-s2-01).
     two_tank = p.two_tank_modelled
     wood = wood_furnace_on(config)
+    room_keys = room_source.read_entity_keys(config)
     present = {
         "outdoor": True,
         "upper_zone": True,
@@ -1165,7 +1222,7 @@ def describe_setup(
         }
         for key, place, label, domains, device_class in _SLOTS
         if present.get(_place_home(place, two_tank=two_tank), True)
-        and _slot_driven(key, p.mixing_valve_mode)
+        and _slot_driven(key, p.mixing_valve_mode, room_keys)
     ]
     # The active layout's drawn edges, composed from the catalog — the card
     # draws these rather than hardcoding pipes, so drawing and physics can
@@ -1251,6 +1308,9 @@ def describe_setup(
         },
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
+        # Additive (R11-OWNER-SETUP-PROCESS-VIEW): the plant as parts, ports
+        # and pipes, each pipe implementing one of ``edges``.
+        "plant": describe_plant(config, p, active_edges, zone_emitters),
     }
     # Published only where the install answered at least one emitter
     # question, so an install that never did describes itself exactly as

@@ -793,7 +793,7 @@ zero confidence.
 Added per kWh moved through the grid, and increasingly by time of day: several
 Swedish grid companies charge roughly 25 öre/kWh more on winter weekdays 06–22.
 Tibber's price does not include it, and a price sensor includes it only if you
-added it there yourself. Configure it on **Advanced settings → Transfer fees and
+added it there yourself. Configure it on **Savings, grid & solar → Grid tariffs & fuse protection → Transfer fees and
 contract** — as
 time-of-use rules like `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`, as a flat figure,
 or as a live sensor — and every planned hour is priced at spot *plus* fee, which
@@ -1004,6 +1004,8 @@ the picture and the physics can never disagree.
 
 All of this is off by default: most users have no such source, and a feature
 that cannot save them anything should not be able to cost them anything.
+
+**Heat sources that warm the room directly** — masonry or soapstone heaters, stoves, fireplaces, air-to-air heat pumps or direct electric panels configured in the two room-source slots — bypass the hydronic loop and never hold hot water back. Stored masses decay exponentially across hours (capped cautiously on the forecast horizon and surviving restarts with decay) while instantaneous sources project only the immediate hour; the heat-loss learners replay the estimated heat into the room air so a daily fire does not look like lower house heat loss, while the savings baseline excludes the room source just like a wood furnace so the published saving reflects the pump electricity the fire or panel displaced.
 
 ---
 
@@ -1271,10 +1273,10 @@ response, getting the time constant and loss coefficient in days rather than the
 weeks passive learning needs. The step is small enough not to be noticed,
 comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
-switch on *Allow a one-off measurement experiment* under Advanced settings →
+switch on *Allow a one-off measurement experiment* under Learning, diagnostics & reset →
 Self-learning and diagnostics, and then trigger it with the **Run System
-Identification** button — until the option is on, that button does nothing but
-log that identification is disabled.
+Identification** button — until the option is on, a press on that button is
+refused with the message that system identification is turned off.
 
 **The ceiling probe.** While the pump's maximum is not learned yet, and after
 that once the house has converged or while the fit waits for its 30-day gap,

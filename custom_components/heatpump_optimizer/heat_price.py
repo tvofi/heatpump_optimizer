@@ -8,18 +8,24 @@ They call the COP law the solve does, ``compute_cop`` and ``compute_cop_dhw``,
 behind which the nameplate law, a performance map and a learned scale all sit.
 The chart divides nothing, and nothing computes a second COP for it.
 
-The figure excludes the part-load derate (``heat_per_cop_kw``), which is
-undefined on a step the pump is not planned to run.
+Space heat is priced at ``space_heat_cops``: the COP times the part-load
+factor at the step's planned space draw, the draw the solve's simulation
+derates space heat at, and the one COP the hybrid source sensor prices pump
+heat at. Hot water drawn on the step moves neither, and a step with no space
+draw keeps factor 1. Hot water keeps the bare ``dhw_cop``: its planner derates
+at its own level (``dhw_charges``).
 """
 
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 
 from . import mixing_valve
+from .const import finite_float
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
@@ -70,6 +76,42 @@ def dhw_cops(
     if combi_dhw_fraction is not None or dhw_temps is None or len(dhw_temps) < n:
         return []
     return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
+
+
+def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
+    """``cops`` times each step's part-load factor; a step past ``partload``
+    (and every step, when it is empty) keeps its COP."""
+    return [c * f for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
+
+
+def _heat_cops(
+    cops: Sequence[float] | None, draws: Sequence[object] | None, thermal_params: Any, partload_at: Any,
+) -> list[float]:
+    out = list(cops or ())
+    if partload_at is None:
+        return out
+    return derated_cops(out, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in draws or ()])
+
+
+def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
+    """Per step, the space-heating COP the plan buys heat at: the solve's
+    ``space_cop`` times ``partload_at`` at the step's planned space draw,
+    ``power_schedule``. The hot-water draw is not added: the simulation
+    derates each at its own draw. ``partload_at`` is
+    ``thermal_model.partload_factor``, passed in because ``thermal_model``
+    imports ``wood_fuel``, which imports this module. The bare COP with no
+    ``partload_at``; ``[]`` where the solve published no COP.
+    """
+    return _heat_cops(result.space_cop, result.power_schedule, thermal_params, partload_at)
+
+
+def dhw_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
+    """Per step, the hot-water COP the plan buys heat at: ``dhw_cop`` times
+    ``partload_at`` at the step's hot-water draw alone, ``dhw_power_schedule``,
+    as ``dhw_charges`` prices a level (``heat_per_cop_kw``). Otherwise as
+    ``space_heat_cops``.
+    """
+    return _heat_cops(result.dhw_cop, getattr(result, "dhw_power_schedule", None), thermal_params, partload_at)
 
 
 def heat_prices(

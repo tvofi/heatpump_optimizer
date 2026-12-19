@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather CLAMP_DROP 39f2eb95",
+  "killed_by": "tests/features_surface.py",
+  "old": "            room_heat_kw = np.maximum(0.0, rk[:n_steps])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`room_heat_kw = (0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

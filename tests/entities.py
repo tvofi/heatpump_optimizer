@@ -116,6 +116,7 @@ from heatpump_optimizer import (
     const,
     mixing_valve,
     sensor,
+    settings_index,
     topology,
 )
 from golden import (  # noqa: E402
@@ -766,11 +767,27 @@ def _step_texts(body, kind):
         yield from (_sec.get(kind) or {}).items()
 
 
+_SUBMENUS = [n for n in config_flow._MENU_NODES if isinstance(n, settings_index.Menu)]
+_SUBMENU_IDS = [m.step for m in _SUBMENUS]
+
+
+def _walk_menu(menu_id="init"):
+    """Leaf steps reachable from ``menu_id`` through the strings' menu_options,
+    depth-first in listed order, "back" and submenu ids excluded."""
+    for key in _opt_strings[menu_id]["menu_options"]:
+        if key == "back":
+            continue
+        if key in _SUBMENU_IDS:
+            yield from _walk_menu(key)
+        else:
+            yield key
+
+
 _page_labels = [
-    label
-    for step in ("init", "advanced")
-    for key, label in _opt_strings[step]["menu_options"].items()
-    if key != "advanced"
+    _opt_strings[menu_id]["menu_options"][key]
+    for menu_id in ("init", *_SUBMENU_IDS)
+    for key in _opt_strings[menu_id]["menu_options"]
+    if key != "back" and key not in _SUBMENU_IDS
 ]
 _pages_claim = _re.search(r"menu of (\d+) pages", readme)
 R.check(
@@ -1702,7 +1719,7 @@ _store_holders = (
     _removal_coord._dhw_learner,
     _removal_coord._legionella,
 )
-_store_suffixes = {
+_walked_suffixes = {
     value._key.removeprefix(_store_prefix)
     for holder in _store_holders
     for value in vars(holder).values()
@@ -1714,24 +1731,42 @@ _store_suffixes = {
 # check enforce the README's omission (#837).
 from heatpump_optimizer import away as _away_mod
 from heatpump_optimizer import boost as _boost_mod
-_store_suffixes |= {
+_walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
+# R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
+# load is checked against, not the walk above, which reaches only the stores the
+# coordinator binds or a factory builds (13 of 21: it let the README omit 8).
+# The walk stays as the registry's null control: every key it does build is
+# registered. scenario_offer, when registered, is integration-wide: no entry id.
+from heatpump_optimizer import store as _store_mod
+_store_suffixes = set(_store_mod.DOMAINS) - {"scenario_offer"}
 _listed_suffixes = set(
     _re.findall(r"heatpump_optimizer_<entry id>_(\w+)", _removal_text)
 )
 R.check(
-    "the store files it says are left under .storage are exactly the ones the coordinator keeps",
+    "the store files it says are left under .storage are exactly the ones the store registers",
     _store_suffixes and _listed_suffixes == _store_suffixes,
     f"documented {sorted(_listed_suffixes)}, code keeps {sorted(_store_suffixes)}",
 )
-_store_count_word = {10: "ten", 12: "twelve", 13: "thirteen"}.get(len(_store_suffixes), str(len(_store_suffixes)))
 R.check(
-    "the README's store-file count is the census, not a carried ten",
-    f"in {_store_count_word} files" in _removal_text,
-    f"census is {len(_store_suffixes)}, README does not say '{_store_count_word}'",
+    "every store key the coordinator and its factories build is one store.DOMAINS registers",
+    _walked_suffixes and _walked_suffixes <= _store_suffixes,
+    f"built but unregistered: {sorted(_walked_suffixes - _store_suffixes)}",
+)
+R.check(
+    "the README names the integration-wide scenario-offer file exactly when the store registers it",
+    bool(_re.search(r"\bheatpump_optimizer_scenario_offer\b", _removal_text))
+    == ("scenario_offer" in _store_mod.DOMAINS),
+    f"registered: {'scenario_offer' in _store_mod.DOMAINS}",
+)
+R.check(
+    "the README's per-entry store-file count is the census, not a carried word",
+    f"in {len(_store_suffixes)} files" in _removal_text,
+    f"census is {len(_store_suffixes)}, README does not say 'in {len(_store_suffixes)} files'",
 )
 _hacs_floor = json.loads(Path("hacs.json").read_text())["homeassistant"]
 R.check(
@@ -4018,6 +4053,8 @@ def _p2_registry(sources):
                  "wood_fuel.py::wood_fuel_sek_per_kwh":
                      "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
+                "process_plant.py::_add_hosted":
+                    "not a decision: wood presence is the drawn edges', which describe_setup takes from wood_furnace_on",
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["dhw_enabled"]),
@@ -4336,6 +4373,9 @@ def _p2_registry(sources):
                      "measured power: below it the ratio is noise, whatever the plan says",
                  "freq_control.py::FrequencyMap.observe":
                      "the frequency map's own no-evidence floor on a METERED draw",
+                 "room_source.py::_is_releasing":
+                     "room-source release floor (50 W) gating freeze and occupancy "
+                     "evidence of room-side heaters, not a heat-pump channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs
@@ -5333,6 +5373,7 @@ _EC_RESIDUAL = {
     "thermal_model.py": "ThermalParameters.from_config, the solver's own parsed object, "
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
+    "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
@@ -8167,48 +8208,61 @@ R.check(
 for step in ("building_preset", "grid", "solar_pv", "away", "learning", "thermal_model"):
     R.check(f"the {step} page is offered in the menu", step in options._MENU_LABELS)
 
-# v4.0.0: the menu is two-level. ``_MENU_LABELS`` stays the flat roster of
-# every leaf page — this file and the golden capture walk it expecting each
-# entry to render a form — and the two tuples partition it between the top
-# menu and the advanced submenu. A page in neither menu is unreachable; a
-# page in both renders twice.
-#
-# Since #223 all three are views of ``_OPTION_PAGES``'s ``menu`` column, so
-# the check below is true by construction and is kept as a guard against that
-# derivation being undone rather than as a live invariant. The one with teeth
-# moved to ``registry_drives_every_page`` in tests/config_flow_steps.py: a
-# page in the table with no handler, or a handler no menu offers.
-_top = set(options._TOP_MENU)
-_advanced = set(options._ADVANCED_MENU)
+# The menu is a tree of ``_MENU_NODES``. ``_MENU_LABELS`` stays the flat
+# roster of every leaf page -- this file and the golden capture walk it
+# expecting each entry to render a form. A page no menu reaches is
+# unreachable; a page two menus list renders twice.
+_leaf_steps = [p.step for p in config_flow._OPTION_PAGES]
+_reached = list(_walk_menu())
 R.check(
-    "the top and advanced menus partition the pages exactly",
-    not (_top & _advanced) and (_top | _advanced) == set(options._MENU_LABELS),
-    f"overlap {sorted(_top & _advanced)}, "
-    f"unpartitioned {sorted((_top | _advanced) ^ set(options._MENU_LABELS))}",
+    "every leaf page is reachable from init exactly once",
+    sorted(_reached) == sorted(_leaf_steps) and len(_reached) == len(set(_reached)),
+    f"reached {len(_reached)}, leaves {len(_leaf_steps)}, "
+    f"diff {sorted(set(_reached) ^ set(_leaf_steps))}",
+)
+
+
+def _menu_depth(step, seen=()):
+    """Menus entered to reach ``step``; cycles and a missing parent raise."""
+    node = next(n for n in config_flow._MENU_NODES if n.step == step)
+    assert node.menu not in seen, f"cycle at {node.menu}"
+    return 1 if node.menu == "init" else 1 + _menu_depth(node.menu, (*seen, node.menu))
+
+
+R.check(
+    "the menu tree is acyclic and at most 3 levels deep",
+    max(_menu_depth(s) for s in [*_leaf_steps, *_SUBMENU_IDS]) <= 3,
+    str({s: _menu_depth(s) for s in _leaf_steps}),
 )
 R.check(
-    "'advanced' is a menu, not a page",
-    "advanced" not in options._MENU_LABELS
-    and hasattr(options, "async_step_advanced"),
-    "a menu entry in _MENU_LABELS would be walked here expecting a form",
+    "init offers at most 7 entries and every submenu id is a menu, not a page",
+    len(options._TOP_MENU) <= 7
+    and not set(_SUBMENU_IDS) & set(options._MENU_LABELS)
+    and all(hasattr(options, f"async_step_{m}") for m in _SUBMENU_IDS)
+    and hasattr(options, "async_step_back"),
+    f"top {len(options._TOP_MENU)}, a menu entry in _MENU_LABELS would be walked here expecting a form",
 )
 
 _menu_flow = options(FakeEntry())
 _menu_flow.hass = FakeHass()
 _top_menu = asyncio.run(_menu_flow.async_step_init(None))
 R.check(
-    "the top menu is the everyday pages plus Advanced",
+    "the top menu lists its children in registry order, without Back",
     _top_menu["type"] == "menu"
-    and list(_top_menu["menu_options"]) == list(options._TOP_MENU) + ["advanced"],
+    and list(_top_menu["menu_options"]) == list(options._TOP_MENU)
+    and list(_top_menu["menu_options"])
+    == [n.step for n in config_flow._MENU_NODES if n.menu == "init"],
     str(list(_top_menu.get("menu_options", []))),
 )
-_advanced_menu = asyncio.run(_menu_flow.async_step_advanced(None))
-R.check(
-    "the advanced submenu offers exactly the advanced pages",
-    _advanced_menu["type"] == "menu"
-    and list(_advanced_menu["menu_options"]) == list(options._ADVANCED_MENU),
-    str(list(_advanced_menu.get("menu_options", []))),
-)
+for _sm in _SUBMENUS:
+    _sm_menu = asyncio.run(getattr(_menu_flow, f"async_step_{_sm.step}")(None))
+    R.check(
+        f"the {_sm.step} submenu lists its children in registry order, ending in Back",
+        _sm_menu["type"] == "menu"
+        and list(_sm_menu["menu_options"])
+        == [n.step for n in config_flow._MENU_NODES if n.menu == _sm.step] + ["back"],
+        str(list(_sm_menu.get("menu_options", []))),
+    )
 
 for key in (
     const.CONF_POWER_ENTITY,
@@ -10021,6 +10075,8 @@ _presence_quad = (
     const.CONF_INTER_ZONE_TRANSFER,
     const.CONF_RADIATOR_POWER_FRACTION,
 )
+from nightly_ha import empty_submit_refused as _empty_submit_refused  # noqa: E402
+
 _saved_pages: list[str] = []
 _menu_pages: list[str] = []
 _unwritten_menus: list[str] = []
@@ -10047,6 +10103,12 @@ for _step in options._MENU_LABELS:
             getattr(_sf, f"async_step_{_step}")(_sschema(empty_section_payload(_sschema)))
         )
     _kind = _sresult.get("type")
+    if _empty_submit_refused(_step, _sresult):
+        # R11-HOTFIX-AI-ASK-SILENT: refused on the page, nothing written.
+        _menu_pages.append(_step)
+        if _sf._entry.options or _sf.hass.config_entries.updated:
+            _unwritten_menus.append(_step)
+        continue
     if _kind == "create_entry":
         # The explicit close choice (#100). Untouched submissions default
         # to the menu, so an untouched run never lands here -- a page that
@@ -10619,7 +10681,9 @@ for _step in options._MENU_LABELS:
         _rt_result = asyncio.run(
             getattr(_rt_flow, f"async_step_{_step}")(_rt_schema(_submission(_rt_schema)))
         )
-    if _rt_result.get("type") not in ("create_entry", "menu"):
+    if _empty_submit_refused(_step, _rt_result):
+        pass  # The assistant page shows no setting to accept; its empty submit is refused on the page.
+    elif _rt_result.get("type") not in ("create_entry", "menu"):
         _rejected.append(f"{_step}: submit returned {_rt_result.get('type')}")
     elif _rt_result.get("type") == "menu" and not _rt_result.get("menu_options"):
         # A menu hand-back must actually be the menu; anything else is a
@@ -11641,15 +11705,27 @@ for _flow_name in ("config", "options"):
         )
 
 menu = strings["options"]["step"]["init"]["menu_options"]
-advanced_menu = strings["options"]["step"]["advanced"]["menu_options"]
+_menu_ids = ("init", *_SUBMENU_IDS)
+_flow_menus = {
+    m: list(settings_index.menu_children(config_flow._MENU_NODES, m)) for m in _menu_ids
+}
 R.check(
-    "the two menus in strings.json match the flow, in order",
-    list(menu) == list(options._TOP_MENU) + ["advanced"]
-    and list(advanced_menu) == list(options._ADVANCED_MENU),
-    f"init {list(menu)}, advanced {list(advanced_menu)}",
+    "the menus in strings.json (init and every submenu) match the flow, in order",
+    all(list(strings["options"]["step"][m]["menu_options"]) == _flow_menus[m] for m in _menu_ids),
+    str({m: list(strings["options"]["step"][m]["menu_options"]) for m in _menu_ids
+         if list(strings["options"]["step"][m]["menu_options"]) != _flow_menus[m]}),
 )
+for _lang in TRANSLATED_LANGS:
+    R.check(
+        f"the {_lang} menus carry the same keys, in order, as strings.json",
+        all(list(files[_lang]["options"]["step"][m]["menu_options"]) == _flow_menus[m]
+            for m in _menu_ids),
+        str([m for m in _menu_ids
+             if list(files[_lang]["options"]["step"][m]["menu_options"]) != _flow_menus[m]]),
+    )
 
-for _step_id, _base in (("init", menu), ("advanced", advanced_menu)):
+for _step_id in _menu_ids:
+    _base = strings["options"]["step"][_step_id]["menu_options"]
     for _lang in TRANSLATED_LANGS:
         _tr_menu = files[_lang]["options"]["step"][_step_id]["menu_options"]
         R.check(
@@ -14378,6 +14454,11 @@ def _attr_coordinator(data):
 
 _attr_base_coordinator = _attr_coordinator(DATA)
 _attr_rich_coordinator = _attr_coordinator(_ATTR_RICH)
+_attr_marker_coordinator = _attr_coordinator({
+    **DATA,
+    "first_solve_pending_since": datetime(2026, 1, 15, 9, 0, tzinfo=UTC),
+    "first_solve_pending_bound_s": 1800.0,
+})
 
 _empty_sav = sensor.MonthlySavingsSensor(
     FakeCoordinator({**DATA, "savings_months": []}), ENTRY
@@ -14405,23 +14486,112 @@ R.check(
     == _ATTR_RICH["savings_months"],
     repr(_ready_sav.native_value),
 )
-# D8-s1-03: availability and state read the same row. At a month rollover
-# (only the settled month booked) and on an open row whose saving the ledger
-# withholds (old_basis, below_meter_floor: savings_sek None) the sensor was
-# available with state unknown.
-for _sav_label, _sav_rows in (
-    ("rollover: only the settled month", [{"month": "2026-01", "estimated": False, "savings_sek": 80.0}]),
-    ("open row withheld", [{"month": "2026-01", "estimated": False, "savings_sek": 80.0},
-                           {"month": "2026-02", "estimated": True, "savings_sek": None}]),
+# >>> R11-MONTHLY-SAVINGS: dev/audit/harnesses/r11_monthly_savings_sensor.py execs this block.
+# D8-s1-03 made a sensor with no open saving unavailable; Home Assistant then
+# drops every attribute, so the Savings tab lost each closed month's row and
+# receipt while the open month waited, and the withholding reason was
+# unreadable (R11-OWNER-MONTHLY-SAVINGS-UNAVAILABLE). The rows are built by the
+# ledger itself from a synthetic store: a closed month and an open month.
+from heatpump_optimizer import ledger as _sav_ledger_mod  # noqa: E402
+
+
+def _sav_store(*, wood=True, wood_basis=True, priced=True, hybrid_unpriced=False,
+               open_baseline_kw=2.0, open_basis=None, closed_basis=None):
+    """A ledger with 48 settled hours in November and in December 2026."""
+    led = _sav_ledger_mod.MonthlyLedger()
+    pending = {"baseline_kw": 2.0, "power": 1.0, "stored_kw_th": 0.0, "comfort_kw": 0.0,
+               "steady_cop": 3.0, **({"wood_heated": False} if wood else {})}
+    for start in (datetime(2026, 11, 10), datetime(2026, 12, 1)):
+        for hour in range(48):
+            snap = dict(pending)
+            if start.month == 12:
+                snap["baseline_kw"] = open_baseline_kw
+            if wood and not wood_basis and start.month == 12 and hour == 0:
+                snap.pop("wood_heated")  # booked by a release before the fuel basis
+            if not priced and start.month == 12 and hour == 5:
+                snap.update(wood_heated=True, fuel={"wood": [None, None]})
+            if hybrid_unpriced:
+                unpriced = start.month == 12 and hour == 5
+                snap.update(hybrid_basis=True, fuel={"hybrid": [None if unpriced else 0.0, 1.0]})
+            led.observe_spot_and_settle_savings(start + timedelta(hours=hour), 1.0, snap, 1.2, 1.0)
+    for key, basis in (("2026-11", closed_basis), ("2026-12", open_basis)):
+        if basis is not None:
+            led.months[key]["meta"][_sav_ledger_mod.REFERENCE_BASIS_META] = {"sum": float(basis), "count": 1}
+    return led
+
+
+_SAV_NOW = datetime(2026, 12, 3)
+
+
+def _sav_sensor_from(led, wood=True, hybrid=False):
+    rows = led.savings_months(_SAV_NOW, wood_configured=wood, hybrid_configured=hybrid)
+    return rows, sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": rows}), ENTRY)
+
+
+# D12 rows: wood (basis missing, unpriced), a hybrid source unpriced, and no
+# secondary heat (old reference basis, the meter floor).
+for _sav_label, _sav_kwargs, _sav_cfg, _sav_reason in (
+    ("wood: open month booked before its fuel basis", {"wood_basis": False}, {}, "fuel_unpriced"),
+    ("wood: open month with unpriced wood hours", {"priced": False}, {}, "fuel_unpriced"),
+    ("hybrid: open month with unpriced hybrid hours", {"wood": False, "hybrid_unpriced": True},
+     {"wood": False, "hybrid": True}, "fuel_unpriced"),
+    ("no secondary heat: open month on an old reference basis", {"wood": False, "open_basis": 4},
+     {"wood": False}, "old_basis"),
+    ("no secondary heat: open month under the meter floor", {"wood": False, "open_baseline_kw": 0.2},
+     {"wood": False}, "below_meter_floor"),
 ):
-    _sav_w = sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": _sav_rows}), ENTRY)
+    _sav_rows, _sav_w = _sav_sensor_from(_sav_store(**_sav_kwargs), **_sav_cfg)
+    _sav_attrs = _sav_w.extra_state_attributes
     R.check(
-        f"MonthlySavingsSensor is unavailable, never unknown, with no open saving ({_sav_label}; D8-s1-03)",
-        not _sav_w.available and _sav_w.native_value is None
-        and _sav_w.extra_state_attributes.get("waiting_for") == "open_month_coverage",
+        f"MonthlySavingsSensor stays available naming why the open saving is withheld ({_sav_label})",
+        _sav_w.available and _sav_w.native_value is None
+        and _sav_attrs.get("waiting_for") == _sav_reason
+        and [r["month"] for r in _sav_attrs.get("savings_months")] == ["2026-11", "2026-12"]
+        and _sav_attrs["savings_months"][0]["savings_sek"] is not None,
         f"available {_sav_w.available} value {_sav_w.native_value!r} "
-        f"waiting_for {_sav_w.extra_state_attributes.get('waiting_for')!r}",
+        f"waiting_for {_sav_attrs.get('waiting_for')!r} rows {_sav_rows!r}",
     )
+
+# Null controls. An unchanged basis states the open saving, identical across a
+# restart (the store round trip). A basis change between months withholds only
+# the old month. A fresh install stays unavailable naming
+# settled_savings_month. A rollover with no open row yet is available too, so
+# the month just closed shows its row and receipt.
+_sav_rows_ok, _sav_ok = _sav_sensor_from(_sav_store())
+_sav_rows_restart, _sav_restart = _sav_sensor_from(
+    _sav_ledger_mod.MonthlyLedger.from_dict(_sav_store().as_dict()))
+_sav_rows_change, _sav_change = _sav_sensor_from(_sav_store(closed_basis=4))
+_sav_rows_plain, _sav_plain = _sav_sensor_from(_sav_store(wood=False), wood=False)
+R.check(
+    "MonthlySavingsSensor states the open saving on an unchanged basis, the same after a restart and a basis change",
+    _sav_ok.available and _sav_ok.native_value is not None and _sav_ok.native_value > 0
+    and _sav_ok.extra_state_attributes.get("waiting_for") is None
+    and _sav_rows_restart == _sav_rows_ok and _sav_restart.native_value == _sav_ok.native_value
+    and _sav_change.native_value == _sav_ok.native_value
+    and _sav_rows_change[0]["old_basis"] and _sav_rows_change[0]["savings_sek"] is None
+    and _sav_plain.native_value is not None and _sav_plain.native_value > 0
+    and _sav_plain.extra_state_attributes.get("waiting_for") is None
+    and _sav_ledger_mod.savings_wait_reason(_sav_rows_ok) is None,
+    f"{_sav_ok.native_value!r} / {_sav_restart.native_value!r} / {_sav_change.native_value!r} "
+    f"/ {_sav_plain.native_value!r}",
+)
+_sav_roll = sensor.MonthlySavingsSensor(FakeCoordinator(
+    {**DATA, "savings_months": [{"month": "2026-01", "estimated": False, "savings_sek": 80.0}]}), ENTRY)
+R.check(
+    "MonthlySavingsSensor stays available with only a closed month, waiting for open_month_coverage",
+    _sav_roll.available and _sav_roll.native_value is None
+    and _sav_roll.extra_state_attributes.get("waiting_for") == "open_month_coverage",
+    repr(_sav_roll.extra_state_attributes.get("waiting_for")),
+)
+
+_sav_fresh = sensor.MonthlySavingsSensor(FakeCoordinator({**DATA, "savings_months": []}), ENTRY)
+R.check(
+    "MonthlySavingsSensor is unavailable on a fresh install, waiting for settled_savings_month",
+    not _sav_fresh.available and _sav_fresh.native_value is None
+    and _sav_fresh.extra_state_attributes.get("waiting_for") == "settled_savings_month",
+    repr(_sav_fresh.extra_state_attributes.get("waiting_for")),
+)
+# <<< R11-MONTHLY-SAVINGS
 
 # The census the fact needs (sweep-P2 F18). Every waits-for-evidence sensor
 # the platform builds is available exactly when it has a value, on the empty,
@@ -14978,6 +15148,9 @@ _EMPTY_PLAN_ATTRS = frozenset({
     "sensor_advisor", "setup_topology",
     "wood_fuel",
 })
+_EMPTY_PLAN_MARKER_ATTRS = _EMPTY_PLAN_ATTRS | {
+    "first_solve_pending_since", "first_solve_pending_bound_s",
+}
 _POPULATED_PLAN_ATTRS = frozenset({
     "active_now", "comfort_temp_day", "comfort_temp_night", "currency",
     "day_end_hour", "day_start_hour", "dhw_min_temperature",
@@ -14991,6 +15164,20 @@ _POPULATED_PLAN_ATTRS = frozenset({
 for _plan_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
     _empty_keys = frozenset(
         _plan_cls(_attr_base_coordinator, ENTRY).extra_state_attributes
+    )
+    _marker_attrs = _plan_cls(
+        _attr_marker_coordinator, ENTRY
+    ).extra_state_attributes
+    _marker_keys = frozenset(_marker_attrs)
+    R.check(
+        f"{_plan_cls.__name__} publishes the first-solve markers, and only "
+        "them, on top of the empty-plan key set",
+        _marker_keys == _EMPTY_PLAN_MARKER_ATTRS
+        and _marker_attrs["first_solve_pending_since"]
+        == _attr_marker_coordinator.data["first_solve_pending_since"]
+        and _marker_attrs["first_solve_pending_bound_s"] == 1800.0,
+        f"removed {sorted(_EMPTY_PLAN_MARKER_ATTRS - _marker_keys)}; "
+        f"added {sorted(_marker_keys - _EMPTY_PLAN_MARKER_ATTRS)}",
     )
     _populated_keys = frozenset(
         _plan_cls(_attr_rich_coordinator, ENTRY).extra_state_attributes
@@ -16778,7 +16965,7 @@ _empty_opts = _b3_submit(
 R.check(
     "an empty day reaches comfort_band on the options page as day_window_empty",
     _empty_opts.get("type") == "form"
-    and _empty_opts.get("errors") == {const.CONF_DAY_END_HOUR: "day_window_empty"},
+    and _empty_opts.get("errors") == {const.CONF_DAY_END_HOUR: "day_window_empty", "schedule": "day_window_empty"},
     f"type {_empty_opts.get('type')}, errors {_empty_opts.get('errors')}",
 )
 _empty_setup = _b3_submit(
@@ -17024,7 +17211,7 @@ R.check(
     const.CONF_AFTER_SAVE not in _wt._entry.options,
     str(sorted(_wt._entry.options)),
 )
-# An advanced page comes back to the advanced menu, not the top one.
+# A saved page comes back to its own parent menu, not the top one.
 # (_translated_menu under the stub resolves to the step keys, so the
 # assertion reads keys, not labels.)
 _adv = options(FakeEntry())
@@ -17034,11 +17221,13 @@ _advres = asyncio.run(_adv.async_step_solar_pv(_adv._entry.options))
 _adv_keys = [m[0] if isinstance(m, (tuple, list)) else m
              for m in (_advres.get("menu_options") or [])]
 R.check(
-    "an advanced page returns to the advanced menu",
+    "a saved page returns to its parent menu (solar_pv -> menu_savings_energy)",
     _advres.get("type") == "menu"
+    and _advres.get("step_id") == "menu_savings_energy"
     and "solar_pv" in _adv_keys
+    and "tuning" in _adv_keys
     and "comfort" not in _adv_keys
-    and "advanced" not in _adv_keys,
+    and "menu_savings_energy" not in _adv_keys,
     f"menu: {_adv_keys}",
 )
 # The close choice keeps the historical behaviour exactly.
@@ -17598,6 +17787,277 @@ R.check(
     "a call with no loaded entry is refused, naming the reason",
     _no_entry_outcome.startswith("refused") and "loaded" in _no_entry_outcome,
     _no_entry_outcome,
+)
+
+
+# R11-HOTFIX-10416-FAILED-UNLOAD: an on_unload callback returning a truthy non-coroutine fails the entry's unload (FAILED_UNLOAD on v10.4.16).
+from heatpump_optimizer import scenario_offer as _r11ul_so
+from homeassistant.config_entries import ConfigEntryState as _r11ul_State
+
+
+async def _r11ul_cycle(hass):
+    """One setup then unload of an entry with scenario savings on."""
+    out = {}
+    entry = FakeEntry(data={
+        **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_SCENARIO_SAVINGS_ENABLED: True}, entry_id="r11ul_entry")
+    await ha_setup_entry(integration, hass, entry)
+    out["loaded"] = entry.state == _r11ul_State.LOADED
+    out["registered"] = entry.entry_id in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    try:
+        out["ok"] = await ha_unload_entry(integration, hass, entry)
+        out["err"] = ""
+    except Exception as err:  # FAILED_UNLOAD: the callbacks raised
+        out["ok"] = False
+        out["err"] = f"{type(err).__name__}: {err}"
+    out["state"] = entry.state
+    out["dropped"] = entry.entry_id not in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    return out
+
+
+_r11ul_hass = FakeHass()
+_seed_prices(_r11ul_hass)
+for _r11ul_label in ("first load", "reload"):
+    _r11ul_res = asyncio.run(_r11ul_cycle(_r11ul_hass))
+    R.check(
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: setup registers the "
+        "backfill runtime (precondition)",
+        _r11ul_res["loaded"] and _r11ul_res["registered"],
+        str(_r11ul_res),
+    )
+    R.check(
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: unload returns True, "
+        "ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime",
+        _r11ul_res["ok"] is True and _r11ul_res["state"] == _r11ul_State.NOT_LOADED
+        and _r11ul_res["dropped"] and not _r11ul_res["err"],
+        str(_r11ul_res),
+    )
+
+
+class _r11ul_Integration:
+    async def async_unload_entry(self, hass, entry):
+        return True
+
+
+async def _r11ul_fidelity(second):
+    """Register an appender then ``second`` on a bare entry; unload it."""
+    entry, seen, awaited = FakeEntry(), [], []
+
+    async def _coro():
+        awaited.append(1)
+
+    entry.async_on_unload(lambda: seen.append(1))
+    entry.async_on_unload({"none": lambda: None, "tuple": lambda: (None, None),
+                           "coro": lambda: _coro()}[second])
+    try:
+        await ha_unload_entry(_r11ul_Integration(), FakeHass(), entry)
+        err = None
+    except Exception as exc:
+        err = exc
+    return err, seen, awaited, entry.state
+
+
+_r11ul_err, _r11ul_seen, _, _r11ul_st = asyncio.run(_r11ul_fidelity("tuple"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity: a truthy non-coroutine on_unload return raises "
+    "TypeError, skips the earlier-registered callback and ends FAILED_UNLOAD",
+    isinstance(_r11ul_err, TypeError) and _r11ul_seen == []
+    and _r11ul_st == _r11ul_State.FAILED_UNLOAD,
+    f"{_r11ul_err!r} {_r11ul_seen} {_r11ul_st}",
+)
+_r11ul_err, _r11ul_seen, _, _r11ul_st = asyncio.run(_r11ul_fidelity("none"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity control: a None return unloads, every callback runs",
+    _r11ul_err is None and len(_r11ul_seen) == 1 and _r11ul_st == _r11ul_State.NOT_LOADED,
+    f"{_r11ul_err!r} {_r11ul_seen} {_r11ul_st}",
+)
+_r11ul_err, _r11ul_seen, _r11ul_aw, _r11ul_st = asyncio.run(_r11ul_fidelity("coro"))
+R.check(
+    "R11-HOTFIX-10416 harness fidelity control: a coroutine return is awaited and unloads",
+    _r11ul_err is None and _r11ul_aw == [1] and _r11ul_st == _r11ul_State.NOT_LOADED,
+    f"{_r11ul_err!r} {_r11ul_aw} {_r11ul_st}",
+)
+
+# The class barrier: every on_unload registration in the package hands HA a
+# callback that returns None, or an unsubscribe factory's result.
+_R11UL_HA_UNSUB = {"async_listen_once", "add_update_listener", "async_add_listener",
+                   "async_track_time_interval", "async_track_state_change_event"}
+_R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
+
+
+def _r11ul_defs(tree, name):
+    return [n for n in ast.walk(tree)
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name]
+
+
+def _r11ul_own_returns(fn):
+    stack, found = list(fn.body), []
+    while stack:
+        n = stack.pop()
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        if isinstance(n, ast.Return):
+            found.append(n)
+        stack.extend(ast.iter_child_nodes(n))
+    return found
+
+
+def _r11ul_name(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _r11ul_is_site(n):
+    return isinstance(n, ast.Call) and bool(n.args) and (
+        (isinstance(n.func, ast.Attribute) and n.func.attr == "async_on_unload")
+        or (isinstance(n.func, ast.Name) and n.func.id == "on_unload"))
+
+
+def _r11ul_def_problem(tree, name):
+    defs = _r11ul_defs(tree, name)
+    if not defs:
+        return f"no same-module def named {name}"
+    for fn in defs:
+        if isinstance(fn, ast.AsyncFunctionDef):
+            return f"{name} is async"
+        if not (isinstance(fn.returns, ast.Constant) and fn.returns.value is None):
+            return f"{name} is not annotated -> None"
+        if any(r.value is not None and not (isinstance(r.value, ast.Constant)
+                                            and r.value.value is None)
+               for r in _r11ul_own_returns(fn)):
+            return f"{name} returns a value"
+    return None
+
+
+def _r11ul_violations(module_name, source):
+    tree, bad = ast.parse(source), []
+    for call in filter(_r11ul_is_site, ast.walk(tree)):
+        arg, why = call.args[0], None
+        if isinstance(arg, (ast.Name, ast.Attribute)):
+            why = _r11ul_def_problem(tree, _r11ul_name(arg))
+        elif isinstance(arg, ast.Lambda):
+            callee = _r11ul_name(arg.body.func) if isinstance(arg.body, ast.Call) else None
+            why = ("lambda body is not a call to a same-module function" if callee is None
+                   else _r11ul_def_problem(tree, callee))
+        elif isinstance(arg, ast.Call):
+            callee = _r11ul_name(arg.func)
+            defs = _r11ul_defs(tree, callee) if callee else []
+            if defs:
+                ann = {ast.unparse(d.returns) if d.returns else None for d in defs}
+                if not ann <= {"Callable[[], None]", "CALLBACK_TYPE"}:
+                    why = f"{callee} returns {sorted(map(str, ann))}"
+            elif callee not in _R11UL_HA_UNSUB:
+                why = f"unknown unsubscribe factory {callee}"
+        else:
+            why = f"unclassified argument {type(arg).__name__}"
+        if why:
+            bad.append(f"{module_name}:{call.lineno} {why}")
+    return bad
+
+
+_r11ul_pkg = Path(integration.__file__).parent
+_r11ul_sites, _r11ul_bad, _r11ul_pre_a, _r11ul_pre_b = 0, [], [], []
+for _r11ul_p in sorted(_r11ul_pkg.glob("*.py")):
+    _r11ul_src = _r11ul_p.read_text(encoding="utf-8")
+    _r11ul_tree = ast.parse(_r11ul_src)
+    _r11ul_bad += _r11ul_violations(_r11ul_p.name, _r11ul_src)
+    _r11ul_parents = {c: n for n in ast.walk(_r11ul_tree) for c in ast.iter_child_nodes(n)}
+    for _r11ul_n in ast.walk(_r11ul_tree):
+        _r11ul_sites += _r11ul_is_site(_r11ul_n)
+        _q = _r11ul_parents.get(_r11ul_n)
+        if isinstance(_r11ul_n, ast.Constant) and _r11ul_n.value == "async_on_unload":
+            _g = _r11ul_parents.get(_q)
+            if not (isinstance(_q, ast.Call) and _r11ul_name(_q.func) == "getattr"
+                    and _q.args[1:2] == [_r11ul_n] and isinstance(_g, ast.Assign)
+                    and [getattr(t, "id", None) for t in _g.targets] == ["on_unload"]):
+                _r11ul_pre_a.append(f"{_r11ul_p.name}:{_r11ul_n.lineno}")
+        elif isinstance(_r11ul_n, ast.Attribute) and _r11ul_n.attr == "async_on_unload":
+            if isinstance(_q, ast.Call) and _q.func is _r11ul_n:
+                continue
+            if not (isinstance(_q, ast.Call) and _r11ul_name(_q.func) == "arm" and (
+                    _r11ul_n in _q.args or any(k.value is _r11ul_n for k in _q.keywords))):
+                _r11ul_pre_b.append(f"{_r11ul_p.name}:{_r11ul_n.lineno}")
+_r11ul_arm = [a for a in ast.walk(ast.parse((_r11ul_pkg / "early_cutoff.py").read_text(
+    encoding="utf-8"))) if isinstance(a, ast.AsyncFunctionDef) and a.name == "arm"]
+R.check(
+    "R11-HOTFIX-10416 census precondition: every 'async_on_unload' string is a "
+    "getattr(entry, ..) assigned to on_unload",
+    not _r11ul_pre_a, str(_r11ul_pre_a),
+)
+R.check(
+    "R11-HOTFIX-10416 census precondition: every bare .async_on_unload reference is an "
+    "argument of early_cutoff's arm, which takes on_unload",
+    not _r11ul_pre_b and bool(_r11ul_arm)
+    and "on_unload" in {a.arg for a in _r11ul_arm[0].args.args},
+    f"{_r11ul_pre_b} arm_found={bool(_r11ul_arm)}",
+)
+R.check(
+    f"R11-HOTFIX-10416 census precondition: at least {_R11UL_MIN_SITES} registration sites found",
+    _r11ul_sites >= _R11UL_MIN_SITES, f"{_r11ul_sites} sites",
+)
+R.check(
+    "R11-HOTFIX-10416 class barrier: every on_unload registration returns None "
+    "(or is an unsubscribe factory's result)",
+    not _r11ul_bad, "; ".join(_r11ul_bad),
+)
+R.check(
+    "R11-HOTFIX-10416 census positive control: the classifier flags a tuple-returning lambda",
+    len(_r11ul_violations(
+        "synthetic", "def f(entry, a, b):\n    entry.async_on_unload(lambda: (a.pop(1), b.pop(2)))\n"))
+    == 1,
+)
+R.check(
+    "R11-HOTFIX-10416 census negative control: the classifier passes a None-returning callback",
+    _r11ul_violations(
+        "synthetic", "def f(entry):\n    def _d() -> None:\n        return\n    entry.async_on_unload(_d)\n")
+    == [],
+)
+
+
+# Part 4: the registered callback itself, driven directly (kills line-deletion mutants).
+async def _r11ul_direct(enabled):
+    from types import SimpleNamespace
+
+    hass, entry = FakeHass(), FakeEntry(entry_id="r11ul_direct")
+    _r11ul_so.register_backfill_runtime(
+        hass, entry, SimpleNamespace(scenario_savings_enabled=enabled),
+        object(), object(), lambda c: None, lambda: None)
+    key = (id(hass), "r11ul_direct")
+    _r11ul_so._BACKFILL_TASKS[key] = object()
+    pre = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
+           key in _r11ul_so._BACKFILL_TASKS, len(entry._on_unload))
+    await ha_unload_entry(_r11ul_Integration(), hass, entry)
+    post = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
+            key in _r11ul_so._BACKFILL_TASKS)
+    _r11ul_so._BACKFILL_TASKS.pop(key, None)
+    return pre, post, entry.state
+
+
+_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(True))
+R.check(
+    "R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and "
+    "queues one on_unload callback (precondition)",
+    _r11ul_pre == (True, True, 1), str(_r11ul_pre),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload ends NOT_LOADED",
+    _r11ul_st == _r11ul_State.NOT_LOADED, str(_r11ul_st),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket",
+    _r11ul_post[0] is False, str(_r11ul_post),
+)
+R.check(
+    "R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key",
+    _r11ul_post[1] is False, str(_r11ul_post),
+)
+_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(False))
+R.check(
+    "R11-HOTFIX-10416 direct control: with scenario savings off nothing is registered",
+    _r11ul_pre == (False, True, 0), str(_r11ul_pre),
 )
 
 
@@ -18214,6 +18674,146 @@ R.check(
     "a target inside the band is stored as before",
     _svc_coord._opt_config.target_temp == 22.0
     and _svc_entry.options.get(const.CONF_TARGET_TEMP) == 22.0,
+)
+
+# R11-OWNER-COMFORT-HOLIDAY-BAND: a holiday pair is a setback below the
+# everyday minimum. A stored 18 / 19.5 holiday under a 19.5 minimum is no
+# contradiction on any entry point: apply_schedule, the climate slider and the
+# repair audit. This holds on each D12 row the band reaches (hot water on and
+# off, one zone and two). A holiday above the ceiling still is one (positive
+# control).
+_hol_bad = []
+for _hol_dhw in (True, False):
+    for _hol_zones in (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON):
+        for _hol_day, _hol_ok in ((19.5, True), (23.5, False)):
+            _hol_hass = FakeHass()
+            _seed_prices(_hol_hass)
+            _hol_entry = FakeEntry(data={
+                **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+                const.CONF_DHW_ENABLED: _hol_dhw, const.CONF_TWO_ZONE_MODE: _hol_zones})
+            _hol_entry.options = {
+                const.CONF_MIN_TEMP: 19.5, const.CONF_HOLIDAY_COMFORT_DAY: _hol_day,
+                const.CONF_HOLIDAY_COMFORT_NIGHT: 18.0}
+            asyncio.run(ha_setup_entry(integration, _hol_hass, _hol_entry))
+            _hol_row = f"dhw={_hol_dhw} zones={_hol_zones} holiday_day={_hol_day}"
+            try:
+                asyncio.run(_hol_hass.services.async_call(
+                    const.DOMAIN, const.SERVICE_APPLY_SCHEDULE, {"comfort_temp_day": 21.5}))
+                _hol_sched = _hol_entry.options.get(const.CONF_COMFORT_TEMP_DAY) == 21.5
+            except ServiceValidationError:
+                _hol_sched = False
+            _hol_coord = _hol_entry.runtime_data
+            try:
+                asyncio.run(_hol_coord.async_set_target_temperature(21.5))
+                _hol_slider = _hol_entry.options.get(const.CONF_TARGET_TEMP) == 21.5
+            except ServiceValidationError:
+                _hol_slider = False
+            asyncio.run(_hol_coord._update_current_state())
+            _hol_issue = any(i[1] == "comfort_band_contradiction" for i in getattr(_hol_hass, "issues", []))
+            # apply_schedule refuses only what it introduces, so it saves on both.
+            _hol_want = (True, _hol_ok, not _hol_ok)
+            if (_hol_sched, _hol_slider, _hol_issue) != _hol_want:
+                _hol_bad.append(f"{_hol_row}: got {(_hol_sched, _hol_slider, _hol_issue)} want {_hol_want}")
+R.check(
+    "a holiday setback below the minimum passes apply_schedule, the slider and the repair audit on every "
+    "hot-water and zone row; a holiday above the ceiling is still a contradiction (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    not _hol_bad,
+    "; ".join(_hol_bad),
+)
+
+# The solve delivers that setback (repair (a)): the owner's numbers, minimum
+# 19.5 and a holiday pair of 19.5 day / 18 night, on a fast house that can
+# cool to it overnight. One row per D12 axis the floor reaches: one zone, two
+# zones (the coldest zone), a mold floor of 18.6 (held above the setback) and a
+# 0.5 K room lift (rides on it). The null control is the same horizon with no
+# holiday date, which keeps the everyday floor. Each is read over the second
+# holiday night, 02:00-06:00 on 26 December.
+import numpy as _hs_np
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _HsOpt, OptimizationConfig as _HsCfg
+from heatpump_optimizer.slot_drivers import away_floor_drops as _hs_drops
+from heatpump_optimizer.thermal_model import ThermalModel as _HsModel, ThermalParameters as _HsParams
+from profiles import solve_inputs as _hs_inputs
+from unittest import mock as _hs_mock
+
+_HS_START, _HS_N = datetime(2026, 12, 24, 12, 0), 192
+_HS_HOL = frozenset({datetime(2026, 12, 25).date(), datetime(2026, 12, 26).date()})
+
+
+def _hs_cfg(holiday=True):
+    return _HsCfg(
+        horizon_hours=48, time_step_minutes=15, target_temp=21.0, min_temp=19.5, max_temp=23.0,
+        comfort_temp_day=21.0, comfort_temp_night=19.5, holiday_comfort_day=19.5,
+        holiday_comfort_night=18.0, holiday_dates=_HS_HOL if holiday else frozenset())
+
+
+def _hs_night(two_zone=False, holiday=True, **limits):
+    params = _HsParams(
+        two_zone_enabled=two_zone, room_thermal_mass=2.0, slab_thermal_mass=1.0,
+        heat_loss_coefficient=0.3, upper_floor_thermal_mass=1.0, lower_floor_thermal_mass=2.0,
+        upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15)
+    plan = _HsOpt(_HsModel(params), _hs_cfg(holiday)).optimize(inputs=_hs_inputs(
+        initial_state=ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=-5.0),
+        prices=_hs_np.ones(_HS_N), outdoor_temps=_hs_np.full(_HS_N, -5.0), start_time=_HS_START, **limits))
+    zones = (plan.upper_temp_trajectory, plan.lower_temp_trajectory) if two_zone else (plan.room_temp_trajectory,)
+    return round(min(min(z[152:168]) for z in zones), 2)
+
+
+_hs_rows = {
+    "one zone": (_hs_night(), 18.0, 18.2),
+    "two zones": (_hs_night(two_zone=True), 18.0, 18.2),
+    "mold floor 18.6": (_hs_night(min_temp_floors=_hs_np.full(_HS_N, 18.6)), 18.55, 18.7),
+    "room lift 0.5": (_hs_night(min_temp_margins=_hs_np.full(_HS_N, 0.5)), 18.45, 18.7),
+    "no holiday (null control)": (_hs_night(holiday=False), 19.0, 19.5),
+}
+R.check(
+    "a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; "
+    "a mold floor above it holds, a room lift rides on it, and a working night keeps the everyday floor "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    all(lo <= got <= hi for got, lo, hi in _hs_rows.values()),
+    f"{ {k: v[0] for k, v in _hs_rows.items()} }",
+)
+# The why-now attribution names the floor the setback took off: 1.0 K at a
+# holiday 04:00 (19.0 everyday night floor less 18), 0 at a holiday noon
+# (19.5 both), none on a working day.
+_hs_drop = _hs_drops(
+    _hs_cfg(), _hs_np.array([4.0, 12.0]), [datetime(2026, 12, 25, 4, 0), datetime(2026, 12, 25, 12, 0)], None)
+R.check(
+    "away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None "
+    "with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_drop is not None and list(_hs_drop) == [1.0, 0.0]
+    and _hs_drops(_hs_cfg(False), _hs_np.array([4.0]), [datetime(2026, 12, 25, 4, 0)], None) is None,
+    f"{_hs_drop}",
+)
+# A holiday target above the floor leaves it: a 21 C holiday day at noon keeps
+# the 19.5 floor, never raises it to the target.
+_hs_warm = _HsCfg(min_temp=19.5, max_temp=23.0, holiday_comfort_day=21.0, holiday_dates=_HS_HOL)
+_hs_warm_b = _hs_warm.get_temp_bounds(12.0, when=datetime(2026, 12, 25, 12, 0))
+R.check(
+    "a holiday target above the floor leaves the floor: (19.5, 23.0) at a 21 C holiday noon "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_warm_b == (19.5, 23.0),
+    f"{_hs_warm_b}",
+)
+# The curve learner's comfort evidence reads the floor the solve held at that
+# instant: 18 at a holiday 04:00, so a delivered setback is no comfort miss;
+# 19.0 at 04:00 on a working day (null control).
+_hs_floors = []
+_hs_coord = HeatPumpOptimizerCoordinator(
+    FakeHass({"sensor.indoor": FakeState("18.0", unit="°C")}),
+    FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                    "indoor_temp_entity": "sensor.indoor", "curve_learning_enabled": True,
+                    "ecl110_displace_set_topic": "ecl/set"}))
+_hs_coord._opt_config = _hs_cfg()
+with _hs_mock.patch.object(coordinator_module, "worst_zone_margin_k", lambda temps, floor: _hs_floors.append(floor)), \
+     _hs_mock.patch.object(_hs_coord, "_learning_frozen", lambda *a, **k: None), \
+     _hs_mock.patch.object(coordinator_module, "learner_room_unread", lambda cfg, whole=None: None):
+    for _hs_at in (datetime(2026, 12, 25, 4, 0, tzinfo=UTC), datetime(2026, 12, 23, 4, 0, tzinfo=UTC)):
+        _hs_coord._track_curve_comfort(_hs_at)
+R.check(
+    "the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night "
+    "(R11-OWNER-COMFORT-HOLIDAY-BAND)",
+    _hs_floors == [18.0, 19.0],
+    f"{_hs_floors}",
 )
 
 _svc_call(
@@ -20727,12 +21327,30 @@ R.check(
     f"{[n for n in (*_nightly.A5_INSIDE, *_nightly.A8_INSIDE, *_nightly.A9_INSIDE) if n.startswith('a4:')]}",
 )
 _a5_steps_src = _inspect.getsource(_nightly.option_step_ids)
-_a5_derived = _nightly.option_step_ids(config_flow._OPTION_PAGES)
+_a5_derived = _nightly.option_step_ids(config_flow._MENU_NODES)
 R.check(
-    "A5 walks _OPTION_PAGES plus the two menus, not a carried 23",
-    _a5_derived == ("init", "advanced") + tuple(p.step for p in config_flow._OPTION_PAGES)
+    "A5 walks _OPTION_PAGES plus every menu, not a carried 23",
+    _a5_derived == ("init", *_SUBMENU_IDS) + tuple(p.step for p in config_flow._OPTION_PAGES)
     and "23" not in _a5_steps_src,
     f"steps={_a5_derived} src_has_23={'23' in _a5_steps_src}",
+)
+# run.sh's PYTHONPATH ends in an empty entry, so the repository root is on
+# sys.path and custom_components is importable: _prod_mod then loaded a second
+# package copy whose Menu class no host node is an instance of. Made
+# importable here, so the check holds without run.sh's environment.
+_a5_path = list(sys.path)
+sys.path.insert(0, str(Path(_nightly.ROOT)))
+try:
+    _a5_mod = _nightly._prod_mod("settings_index")
+    _a5_steps_rooted = _nightly.option_step_ids(config_flow._MENU_NODES)
+finally:
+    sys.path[:] = _a5_path
+    for _a5_name in [m for m in sys.modules if m.split(".")[0] == "custom_components"]:
+        del sys.modules[_a5_name]
+R.check(
+    "_prod_mod returns the loaded package copy, not a second one off sys.path",
+    _a5_mod is settings_index and _a5_steps_rooted == _a5_derived,
+    f"mod={_a5_mod.__name__} steps={_a5_steps_rooted}",
 )
 _a8_cat = _nightly.documented_service_names(services)
 _a8_once_src = _inspect.getsource(_nightly.check_a8_register_once)
@@ -20745,7 +21363,7 @@ R.check(
 _a5_pages_ok = _nightly.Checks()
 _nightly.check_a5_pages(
     _a5_pages_ok,
-    [{"step": s, "kind": "menu" if s in ("init", "advanced") else "save"} for s in _a5_derived],
+    [{"step": s, "kind": "menu" if s in ("init", *_SUBMENU_IDS) else "save"} for s in _a5_derived],
     _a5_derived,
 )
 _a5_pages_bad = _nightly.Checks()
@@ -20753,6 +21371,25 @@ _nightly.check_a5_pages(
     _a5_pages_bad,
     [{"step": "learning", "kind": "raise", "raised": True, "detail": "KeyError"}],
     _a5_derived,
+)
+_a5_refused = {}
+for _a5_who in ("assistant", "learning"):
+    _a5_c = _nightly.Checks()
+    _nightly.check_a5_pages(
+        _a5_c,
+        [{"step": s, "kind": "refused" if s == _a5_who else ("menu" if s in ("init", *_SUBMENU_IDS) else "save")}
+         for s in _a5_derived],
+        _a5_derived,
+    )
+    _a5_refused[_a5_who] = "a5:pages_ok" in _a5_c.failures()
+_a5_form = {"type": "form", "step_id": "assistant", "errors": {"base": "assistant_no_source"}}
+R.check(
+    "a5:pages_ok accepts an empty-submit refusal only on a page registered for it, with its own error",
+    _a5_refused == {"assistant": False, "learning": True}
+    and _nightly.empty_submit_refused("assistant", _a5_form)
+    and not _nightly.empty_submit_refused("assistant", {**_a5_form, "errors": {"base": "assistant_one_source"}})
+    and not _nightly.empty_submit_refused("learning", {**_a5_form, "step_id": "learning"}),
+    str(_a5_refused),
 )
 R.check(
     "a5:pages_ok fails a raise or a short walk, and passes a complete save-or-menu walk",
@@ -21128,8 +21765,8 @@ _a5_opts = dict(_a5_seed["options"])
 _a5_data = dict(_a5_seed["data"])
 _a5_walk = {**_a5_data, **_a5_opts}
 _a5_before_b = _nightly.stored_effective_bytes(_a5_data, _a5_opts)
-for _a5_step in _nightly.option_step_ids(config_flow._OPTION_PAGES):
-    if _a5_step in ("init", "advanced", "setup_overview"):
+for _a5_step in _nightly.option_step_ids(config_flow._MENU_NODES):
+    if _a5_step in ("init", *_SUBMENU_IDS, "setup_overview"):
         continue
     _a5_flat = config_flow._flatten_section_input(
         config_flow._page_schema(_a5_step, _a5_walk, FakeHass())(
@@ -21189,6 +21826,112 @@ R.check(
     and "a9:no_growth" not in _a9_g_zero.failures(),
     f"neutered={_a9_g_neutered.results.get('a9:no_growth')} "
     f"shipped={_a9_g_shipped.results.get('a9:no_growth')}",
+)
+
+
+class _A9Hass:
+    """``_async_check_a9``'s hass, with upstream ``core.py``'s two task buckets.
+
+    ``async_block_till_done`` waits on ``_tasks`` only unless
+    ``wait_background_tasks``, then on ``_tasks | _background_tasks``, as
+    upstream does at the 2025.6.0 floor. Each reload starts one task of
+    ``spawn``'s choosing, standing for the entry's background first solve (#4329).
+    """
+
+    def __init__(self, spawn):
+        self._tasks: set = set()
+        self._background_tasks: set = set()
+        self.loop = asyncio.get_running_loop()
+        self._spawn = spawn
+        entry = type("E", (), {"entry_id": "a9", "state": "loaded"})()
+        hass = self
+
+        class _Entries:
+            def async_get_entry(self, entry_id):
+                return entry
+
+            async def async_reload(self, entry_id):
+                hass._spawn(hass)
+
+        class _Bus:
+            def async_listeners(self):
+                return {}
+
+        self.config_entries = _Entries()
+        self.bus = _Bus()
+        self.entry = entry
+
+    def background(self, coro):
+        task = self.loop.create_task(coro)
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+
+    async def async_block_till_done(self, wait_background_tasks: bool = False) -> None:
+        await asyncio.sleep(0)
+        while pending := [
+            t
+            for t in (
+                self._tasks | self._background_tasks if wait_background_tasks else self._tasks
+            )
+            if not t.done()
+        ]:
+            await asyncio.wait(pending)
+
+
+def _a9_series(spawn, in_flight: int = 0) -> list:
+    """``a9:no_growth``'s result when each reload runs ``spawn``.
+
+    ``in_flight`` bounded background tasks are running when the check starts,
+    as setup's own solve can be.
+    """
+
+    async def _drive():
+        hass = _A9Hass(spawn)
+        for _ in range(in_flight):
+            hass.background(asyncio.sleep(0.02))
+        checks = _nightly.Checks()
+        await _nightly._async_check_a9(checks, hass, hass.entry)
+        for task in list(hass._background_tasks):
+            task.cancel()
+        return checks.results.get("a9:no_growth")
+
+    roster, counts = _nightly._owned_roster, _nightly._bus_listener_count
+    settle = getattr(_nightly, "A9_SETTLE_S", None)
+    _nightly._owned_roster = lambda hass, entry: ["sensor.a"]
+    _nightly._bus_listener_count = lambda hass, event=None: 1
+    _nightly.A9_SETTLE_S = 0.2
+    try:
+        return asyncio.run(_drive())
+    finally:
+        _nightly._owned_roster, _nightly._bus_listener_count = roster, counts
+        if settle is None:
+            del _nightly.A9_SETTLE_S
+        else:
+            _nightly.A9_SETTLE_S = settle
+
+
+async def _a9_never() -> None:
+    await asyncio.Event().wait()
+
+
+_a9_bounded = _a9_series(lambda h: h.background(asyncio.sleep(0.02)))
+_a9_leak_bg = _a9_series(lambda h: h.background(_a9_never()))
+_a9_leak_loop = _a9_series(lambda h: h.loop.create_task(_a9_never()))
+_a9_leak_busy = _a9_series(
+    lambda h: h.loop.create_task(_a9_never()), in_flight=_nightly.A9_RELOADS + 1
+)
+R.check(
+    "a9:no_growth samples after the reload's background work settles, and a leak still grows",
+    _a9_bounded is not None
+    and _a9_bounded[0]
+    and _a9_leak_bg is not None
+    and not _a9_leak_bg[0]
+    and _a9_leak_loop is not None
+    and not _a9_leak_loop[0]
+    and _a9_leak_busy is not None
+    and not _a9_leak_busy[0],
+    f"bounded solve={_a9_bounded} background leak={_a9_leak_bg} loop leak={_a9_leak_loop} "
+    f"leak under setup work in flight={_a9_leak_busy}",
 )
 R.check(
     "A9's growth ceiling is the first sample, not a hard zero",
@@ -33736,7 +34479,24 @@ _PT_EXEMPT = {
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
         "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
 }
-_PT_PROG = re.compile(r"(?:^|\s)(?:node|python3?)(?:\s+-\S+)*\s+([\w./-]+\.(?:mjs|py))", re.M)
+_PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
+
+
+def _pt_progs(run: str) -> "list[str]":
+    """The script each `node`/`python`/`python3` word in `run` names, past its `-x` options (word parsing,
+    no nested quantifier: code-scanning #80)."""
+    words, out, i = run.split(), [], 0
+    while i < len(words):
+        j = i + 1
+        if words[i] in ("node", "python", "python3"):
+            while j < len(words) and len(words[j]) > 1 and words[j][0] == "-":
+                j += 1
+            m = _PT_PROG_PATH.match(words[j]) if j < len(words) else None
+            if m:
+                out.append(m.group())
+                i = j
+        i += 1
+    return out
 
 
 def _pt_quoted_after(run: str, marker: str) -> "list[str]":
@@ -33759,7 +34519,7 @@ def _pt_seams(docs: dict) -> "set[str]":
             for _s in _steps:
                 if not {"GITHUB_TOKEN", "GH_TOKEN"} & set(_s.get("env") or {}):
                     continue
-                out |= {_layout_canon(_g) for _g in _PT_PROG.findall(str(_s.get("run") or ""))
+                out |= {_layout_canon(_g) for _g in _pt_progs(str(_s.get("run") or ""))
                         if any(_pt_fnmatch.fnmatch(_g, _p) or _g.startswith(_p + "/") for _p in _pins)}
     return out
 
@@ -34058,6 +34818,14 @@ def _friction_none_fixture():
             "none_then_junk": "None\nthis line does not parse as an entry",
             "none_only": "None",
             "junk_only": "this line does not parse as an entry",
+            # #3766: an id `frictionKey` resolves to no policy file is a word
+            # no reader closes; a resolvable id is the null control.
+            "no_file_id": "no-such-rule-file: cost: the id names no policy file",
+            "file_id": "gate-scoping: cost: the id names .claude/rules/gate-scoping.md",
+            # carry_audit's NONE_ITEM: a `none` that goes on to say something
+            # is an item there, so it is no declaration here either (#2341).
+            "none_with_text": "none -- nothing to carry",
+            "none_with_text_then_entry": "none -- see below\n`CLAUDE.md`: cost: real",
         }.items():
             p.write_text(body(friction))
             r = subprocess.run(
@@ -34103,6 +34871,26 @@ R.check(
     and _FRICTION_PARSED.get("entry_only") == 1,
     f"none_only rc={_FN['none_only'][0]}, junk_only rc={_FN['junk_only'][0]}, "
     f"parsed={_FRICTION_PARSED}",
+)
+R.check(
+    "a `## Friction` id frictionKey resolves to no policy file is refused (#3766)",
+    _FN["no_file_id"][0] == 1 and "names no policy file" in _FN["no_file_id"][1],
+    f"rc={_FN['no_file_id'][0]}; an id no reader keys to a file was accepted. "
+    f"out={_FN['no_file_id'][1].strip()[-200:]!r}",
+)
+R.check(
+    "and an id that resolves to a policy file still passes (null control)",
+    _FN["file_id"][0] == 0,
+    f"rc={_FN['file_id'][0]} out={_FN['file_id'][1].strip()[-300:]!r}",
+)
+R.check(
+    "a `## Friction` `none` that goes on to record something is an entry, as carry_audit reads it",
+    _FN["none_with_text"][0] == 1 and "does not parse" in _FN["none_with_text"][1]
+    and _FN["none_with_text_then_entry"][0] == 1
+    and "does not parse" in _FN["none_with_text_then_entry"][1],
+    f"rc={_FN['none_with_text'][0]}; policy_lint read `none -- ...` as no entries "
+    f"while carry_audit's NONE_ITEM reads it as one; above an entry, rc="
+    f"{_FN['none_with_text_then_entry'][0]}. out={_FN['none_with_text'][1].strip()[-200:]!r}",
 )
 
 # The contract workflow is the ONE file that DEFINES the `pr-contract` job
@@ -41056,9 +41844,34 @@ R.check(
     and "nightly_ha: ${{ steps.decide.outputs.nightly_ha }}" in _NHA_SCOPE,
     f"(event, nightly_ha, tests.yml arm ran, nightly.yml arm ran) wrong: {_NHA_REACH}",
 )
-_nha_spec_m = re.search(r'git diff --quiet "\$BASE"\.\.\."\$HEAD" -- \\\n((?:\s+\S+ \\\n)*\s+\S+); then\n'
-                        r'\s+echo "nightly_ha=false"', _NHA_SCOPE)
-_NHA_SPECS = _nha_spec_m.group(1).replace("\\", " ").split() if _nha_spec_m else []
+
+
+def _nha_spec_lines(scope: str) -> "str | None":
+    """The pathspec lines continuing `nightly_ha`'s `git diff --quiet` up to `; then`, when the next line
+    echoes `nightly_ha=false` (line parsing, no nested quantifier: code-scanning #81)."""
+    head = 'git diff --quiet "$BASE"..."$HEAD" -- \\\n'
+    at = scope.find(head)
+    while at != -1:
+        start = pos = at + len(head)
+        while (nl := scope.find("\n", pos)) != -1:
+            line = scope[pos:nl]
+            word = line.lstrip(" \t")
+            if word == line:
+                break
+            if word.endswith(" \\") and word[:-2] and word[:-2].split() == [word[:-2]]:
+                pos = nl + 1
+                continue
+            rest = scope[nl + 1:]
+            if (word.endswith("; then") and word[:-6] and word[:-6].split() == [word[:-6]]
+                    and rest.lstrip() != rest and rest.lstrip().startswith('echo "nightly_ha=false"')):
+                return scope[start:pos + len(line) - 6]
+            break
+        at = scope.find(head, at + 1)
+    return None
+
+
+_nha_spec_text = _nha_spec_lines(_NHA_SCOPE)
+_NHA_SPECS = _nha_spec_text.replace("\\", " ").split() if _nha_spec_text is not None else []
 _NHA_ROOT = Path(__file__).resolve().parents[1]
 _nha_reads: set = set()
 _nha_on = [False]
@@ -45957,9 +46770,9 @@ _egb3_resolve = {
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now())": ("scenario_offer", "grid_view_bundle"),
-    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, thermal_model=self._thermal_model, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
+    "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: entry_reader(self.hass, ctx._config, now=dt_util.utcnow), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
 }
-_egb3_inline = {"two_tank", "view()", "data"}
+_egb3_inline = {"two_tank", "view()", "data", "payload"}  # "payload": mark_first_solve_pending spreads _build_data_dict's dict
 
 
 def _egb3_energy():
@@ -45992,6 +46805,7 @@ def _egb3_published():
     for n in ast.walk(build):  # the views the assembler loops over
         if isinstance(n, ast.For) and isinstance(n.iter, ast.Tuple):
             roots += [_egb3_fn("coordinator", e.attr) for e in n.iter.elts]
+    roots.append(_egb3_fn("solve_gate", "mark_first_solve_pending"))  # the light first refresh returns payload plus two literal keys
     unresolved, keys = set(), set()
     for r in roots:
         keys |= _egb3_enumerate(r, unresolved)
@@ -46993,7 +47807,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
         ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
-        ("legionella.py", "async_track_cycle"): 5, ("pump_arbiter.py", "_not_held"): 1,
+        ("legionella.py", "async_track_cycle"): 6, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
     },
     "once per event by the function's own state (a refit, an issue raised, a "
@@ -48718,7 +49532,8 @@ R.check(
 # The mixin's contract for a subclass that names no precondition: it fails
 # loud on `available` rather than reading as available with no evidence. A
 # subclass is a reachable input (the mixin is a base every waits-for-evidence
-# sensor builds on); every in-tree one overrides `_waiting_for`.
+# sensor builds on); every in-tree one overrides `_waiting_for`. Six since
+# MonthlySavingsSensor left the mixin: it stays available while it waits.
 class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
     _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
 
@@ -48734,7 +49549,7 @@ _mp_wfe_inherit = sorted(
 R.check(
     "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
     "and every in-tree subclass overrides it",
-    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 6 and not _mp_wfe_inherit,
     f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
@@ -49027,6 +49842,11 @@ _R11_CL_REGISTRY = {
     ('boost.py', '_restore_settle'): ('non_parameter', 'restores a boost settle from its store; learns no parameter'),
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('room_source.py', 'observe_cycle'): ('non_parameter', 'advances the room-source slots\' stored-energy estimate from this cycle\'s readings; learns no physical parameter'),
+    ('room_source.py', 'fold_coefficient'): ('guarded', ('!= 1', 'COEFF_MIN_ZONE_WEIGHT', 'COEFF_MIN_EXCESS_SPREAD_K'), 'features_inputs.py', 'coefficient folds only with one releasing slot'),
+    ('room_source.py', '_fold_tau'): ('guarded', ('firing_since is not None', 'TAU_MIN_EXCESS_K'), 'features_inputs.py', 'learned decay time converges'),
+    ('room_source.py', 'learned_spec'): ('non_parameter', 'read-only: the slot spec with its learned coefficient and decay time where the option is empty; folds nothing'),
     ('boost.py', 'set_hybrid_source'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
@@ -49118,7 +49938,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
     ('coordinator.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
@@ -49279,6 +50099,8 @@ _R11_CL_REGISTRY = {
     ('services.py', 'handle_simulate_plan'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('settings_index.py', 'find_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'text_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('snapshots.py', 'SnapshotRing.observe_bias'): ('non_parameter', 'diagnostic bias history ring; learns no parameter'),
