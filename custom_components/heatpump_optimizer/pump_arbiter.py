@@ -1517,11 +1517,7 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
     if slot == "mode":
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
-        if raw == "on":
-            return True
-        if raw == "off":
-            return False
-        return None
+        return {"on": True, "off": False}.get(raw)
     return read_setpoint(inp.hass, entity)
 
 
@@ -2238,7 +2234,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
 
 
 async def release(coord: Any) -> None:
-    """Unload: let go of the listeners and save the record; nothing is written.
+    """Unload: let go of the listeners and the supply wiring, and save the record; nothing is written.
 
     The unload's restore (:mod:`off_restore`) has written the space set-point's
     baseline back, and the row unless deferred or held by a latched fault
@@ -2247,8 +2243,6 @@ async def release(coord: Any) -> None:
     release_listeners(coord)
     held = state_for(coord)
     release_supply(held)
-    # The wiring is the coordinator's bound methods, and ``STATES`` is weak-keyed
-    # by it: kept, the record pins its own key for good (#4462).
     held.wiring = None
     fault_hold.release(coord.hass, coord.entry)
     if held.loaded:
