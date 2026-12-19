@@ -350,6 +350,12 @@ R.check("under a map the batch twin prices the 35 degC reference for a plant tha
         and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)) == 2.0
         and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), True)[0]) == 1.5,
         f"{_cm_unthrottled._batch_cop(-7.0, None, np.array([55.0]), True)!r} {_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)!r}")
+# The scalar twin: unvalved, the single-zone step's own COP is the plain one, never the tank's outlet.
+_cm_us = _cm_model(_cm_low_text, cop_flow_carnot=True, charge_offset_space_k=5.0)
+_cm_ust = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0, buffer_tank_temperature=55.0)
+R.check("an unvalved single-zone step prices the plain COP, as handed it, not the tank's outlet",
+        _cm_us._simulate_step_single(_cm_ust, 2.0, -7.0)
+        == _cm_us._simulate_step_single(_cm_ust, 2.0, -7.0, _cop=_cm_us.compute_cop(-7.0)))
 
 
 class _CmHumidity:
