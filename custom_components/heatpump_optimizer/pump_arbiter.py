@@ -1589,7 +1589,7 @@ def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], n
 
 
 def _forget(held: ArbiterState) -> None:
-    """Let go of the pump: every record goes but the arbiter's own last space write.
+    """Let go of the pump: every record goes, the hot-water lease too, but the arbiter's own last space write.
 
     That value stays on ``held.dropped`` until a restore replaces it on the
     entity (:func:`_space_restored`): with no baseline armed, Off writes
@@ -1597,7 +1597,7 @@ def _forget(held: ArbiterState) -> None:
     arm after On must not capture it as the person's (:func:`_arm_space`).
     """
     own = _own_space_write(held)
-    held.written, held.misses, held.retry, held.space_before = {}, {}, {}, None
+    held.written, held.misses, held.retry, held.space_before, held.dhw_since = {}, {}, {}, None, None
     held.dropped = {} if own is None else {"space_setpoint": own}
 
 
@@ -1935,9 +1935,7 @@ def _step_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
 
 
 def _ledger_duty(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
-    """``duty`` as the ledger plans it: a hot-water or idle step past its lease is the baseline (``None``).
-    A pass that does not hold the pump (:func:`_controls`) serves nothing, so it ends the lease."""
-    held.dhw_since = held.dhw_since if _controls(inp) else None
+    """``duty`` as the ledger plans it: a hot-water or idle step past its lease is the baseline (``None``)."""
     return None if duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty
 
 

@@ -65888,7 +65888,7 @@ R.check(
 # water) is served as hot water only, so it runs on the same lease as a "d"
 # step: Heating + DHW at minute 91 (31 below the cold rail) with the room under
 # the plan, nothing with it at the plan.
-def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5, duty="control", ledger=None):
+def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5, duty="control", ledger=None, optimizer_off=()):
     coord = _PaCoord(_PA_TUYA, duties="b" * 16, duty=duty)
     coord._optimization_result.power_schedule = [space_kw] * 16  # 3.0 / 3.5 of 15 min: 2.1 min of heating
     coord._optimization_result.dhw_power_schedule = [3.0] * 16
@@ -65899,6 +65899,7 @@ def _pa_both_dhw(room, outdoor=2.0, until=91, off=(), space_kw=0.5, duty="contro
     modes = []
     for m in range(until + 1):
         coord.hass.states.set("switch.hp", FakeState("off" if m in off else "on"))
+        coord._mode = _PA_OFF if m in optimizer_off else _PA_AUTO
         _pa_run(coord, m)
         if ledger is not None:
             ledger.append(_pa.state_for(coord).last_duty)
@@ -65931,16 +65932,21 @@ R.check(
 )
 # The ledger plans a hot-water-only step past its lease as the baseline (None)
 # the pass writes, hot water before it; under Observe no pass serves, so no
-# lease runs and the step stays hot water.
+# lease runs and the step stays hot water. Letting go of the pump (the
+# optimizer off at minute 30) drops the lease with the records: minute 31
+# writes hot water again and its lease ends at 122, not at 91.
 _pa_both_ledger, _pa_obs_ledger = [], []
 _pa_dhw_mild = _pa_both_dhw(20.0, space_kw=0.0, ledger=_pa_both_ledger)
 _pa_dhw_obs = _pa_both_dhw(20.0, space_kw=0.0, duty="observe", ledger=_pa_obs_ledger)
+_pa_dhw_let_go = _pa_both_dhw(20.0, until=122, space_kw=0.0, optimizer_off=(30,))
 R.check(
-    "the ledger plans a lapsed hot-water step as the baseline; under Observe no lease runs",
+    "the ledger plans a lapsed hot-water step as the baseline; under Observe no lease runs; "
+    "letting go of the pump ends the hot-water-only stretch",
     _pa_dhw_mild == [(0, "DHW (Hot Water)"), (91, "Heating + DHW")]
     and _pa_both_ledger[89] == "dhw" and _pa_both_ledger[91] is None
-    and _pa_dhw_obs == [] and _pa_obs_ledger[91] == "dhw",
-    f"{_pa_dhw_mild} / {_pa_both_ledger[89:]} / {_pa_dhw_obs} / {_pa_obs_ledger[89:]}",
+    and _pa_dhw_obs == [] and _pa_obs_ledger[91] == "dhw"
+    and _pa_dhw_let_go == [(0, "DHW (Hot Water)"), (31, "DHW (Hot Water)"), (122, "Heating + DHW")],
+    f"{_pa_dhw_mild} / {_pa_both_ledger[89:]} / {_pa_dhw_obs} / {_pa_obs_ledger[89:]} / {_pa_dhw_let_go}",
 )
 
 _pa_stale = _PaCoord(_PA_TUYA)
