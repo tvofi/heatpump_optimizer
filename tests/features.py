@@ -94535,7 +94535,7 @@ R.check(
 # code is shown.
 _cpd_codes = {
     "pump_max_power_source": {"configured", "ceiling_probe"},
-    "pump_max_power_reason": {"plan_writes_power", "awaiting_probe", "lapsed",
+    "pump_max_power_reason": {"plan_writes_power", "awaiting_probe", "lapsed", "contradicted",
                               "not_below_configured", "measured_below_configured"},
     # R11-OUTSIDE-HONEST-METERED-FLOOR: the bottom end's codes, each reached
     # by its fixture in that group's block (the reached-set check there).
@@ -105496,7 +105496,7 @@ def _cf_fold(drawn, floor_kw=None):
     d.floor_kw = floor_kw
     window = len(d.samples)
     frozen = _lf.reason(_lf.Facts(), (), _LF_K.CEILING,
-                        _lf.Evidence(at_running_floor=_cf_dr.at_running_floor(d, drawn))) is not None
+                        _lf.Evidence(at_running_floor=_cf_dr.at_running_floor(d, drawn, _CF_P.min_electrical_power))) is not None
     _cf_dr.fold(d, drawn, (6.0, 0.0), _CF_P, frozen=False, distorted=False, defrost=False,
                 command=_CF_CEIL, span=_cf_dr.Span(1.0e9, 1.0e9, experiment=True), ceiling_frozen=frozen)
     return frozen, len(d.ceiling), len(d.samples) - window
@@ -105527,6 +105527,9 @@ from heatpump_optimizer.coordinator import _ceiling_frozen as _cf_ask  # noqa: E
 
 def _cf_coord_ask(drawn):
     c = _t2_coord()
+    p = getattr(c, "_ctx", c)._thermal_params
+    # floor_kw is keyed to config (DrawRange.observe): a learned floor belongs to a keyed window.
+    c._accuracy.draw.config = (float(p.min_electrical_power), float(p.max_electrical_power))
     c._accuracy.draw.floor_kw = 1.5
     c._measured_power = drawn
     return _cf_ask(c)
@@ -105555,6 +105558,8 @@ def _k3_store(draws):
     return d
 
 
+from heatpump_optimizer.thermal_model import probe_install as _k3_probe  # noqa: E402
+
 _K3_NOW = 1.7e9 + 900.0 * 20
 _K3_P = dataclasses.replace(ThermalParameters(), min_electrical_power=1.5, max_electrical_power=6.0)
 _k3_reconf = _cf_dr.DrawRange()
@@ -105575,7 +105580,7 @@ R.check(
     f"{_k3_floor}",
 )
 _k3_rows = {
-    name: (d.learned_max_kw(_K3_NOW), (b := _cf_dr.solve_band(d, _K3_P, probe_install({}), _K3_NOW)).max_kw, b.reason)
+    name: (d.learned_max_kw(_K3_NOW), (b := _cf_dr.solve_band(d, _K3_P, _k3_probe({}), _K3_NOW)).max_kw, b.reason)
     for name, d in {
         "censored_floor": _k3_store([1.5] * 8 + [5.0] * 4),
         "censored_partial": _k3_store([1.8] * 8 + [5.0] * 4),
