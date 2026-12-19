@@ -268,7 +268,11 @@ where nothing is published, from the entity names — so check each before
 keeping it. The page itself says which is which: any role it filled from a
 name is listed under the form, as `role → friendly name (entity id)`, so a
 name-matched suggestion can be checked against the entity you recognise.
-The fields are the pump's own settings:
+Which fields appear depends on what the entities can answer: a device can also
+suggest the compressor frequency sensor and the pump's fault alarm, and the
+Modbus register package can also suggest hot-water windows and temperatures,
+the legionella settings, the night-mode schedule and maximum power. The usual
+six are the pump's own settings:
 
 | Field | What it fills |
 |---|---|
