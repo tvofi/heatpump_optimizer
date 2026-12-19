@@ -517,19 +517,18 @@ class DrawRange:
             return None
         if not 0.0 <= now_s - newest <= CEILING_LAPSE_DAYS * 86400.0:
             return None  # lapsed, or stamped ahead of the clock: age unknowable
-        return None if self.ceiling_contradicted() else self._ceiling_median()
+        return None if self._ceiling_contradicted() else self._ceiling_median()
 
-    def ceiling_contradicted(self) -> bool:
+    def _ceiling_contradicted(self) -> bool:
         """Whether the store's own samples overdraw its median (D2-k3-14).
 
         Load only ever bounds a ceiling-commanded draw below the top, so every
         store sample is a lower bound on it: ``CEILING_OVERDRAWS`` samples
         above the median by more than ``AGREE_TOLERANCE`` show the pump draws
         more, as that many ordinary overdraws do (``_overdrawn``), and the
-        median is the house's load, not the top.
+        median is the house's load, not the top. Read on a store of at least
+        ``CEILING_MIN_SAMPLES`` samples, as both readers hold.
         """
-        if not self.ceiling:
-            return False
         bound = (1.0 + AGREE_TOLERANCE) * self._ceiling_median()
         return sum(1 for d, *_ in self.ceiling if d > bound) >= CEILING_OVERDRAWS
 
@@ -1409,7 +1408,7 @@ def solve_band(
     if learned is None:
         if samples < CEILING_MIN_SAMPLES:
             return band(cfg_max, "configured", "awaiting_probe")
-        return band(cfg_max, "configured", "contradicted" if draw.ceiling_contradicted() else "lapsed")
+        return band(cfg_max, "configured", "contradicted" if draw._ceiling_contradicted() else "lapsed")
     if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:
         return band(cfg_max, "configured", "not_below_configured", learned)
     return band(learned, "ceiling_probe", "measured_below_configured", learned)

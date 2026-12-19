@@ -105551,10 +105551,10 @@ R.check(
 # modulating just above the floor -- is told by the store itself: every store
 # sample is a lower bound on the top, so CEILING_OVERDRAWS samples above the
 # median by AGREE_TOLERANCE contradict it and no top is learned.
-def _k3_store(draws):
+def _k3_store(draws, t0_s=1.7e9):
     d = _cf_dr.DrawRange()
     for i, kw in enumerate(draws):
-        d.observe_ceiling(kw, 1.7e9 + 900.0 * i)
+        d.observe_ceiling(kw, t0_s + 900.0 * i)
     return d
 
 
@@ -105584,24 +105584,30 @@ _k3_rows = {
     for name, d in {
         "censored_floor": _k3_store([1.5] * 8 + [5.0] * 4),
         "censored_partial": _k3_store([1.8] * 8 + [5.0] * 4),
+        "censored_near": _k3_store([3.0] * 8 + [4.0] * 4),
         "uncensored": _k3_store([5.0] * 12),
         "one_spike": _k3_store([3.0] * 11 + [5.0]),
         "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
         "tolerance_edge": _k3_store([2.0] * 10 + [(1.0 + _cf_dr.AGREE_TOLERANCE) * 2.0] * 2),
+        "lapsed": _k3_store([5.0] * 12, 1.7e9 - (_cf_dr.CEILING_LAPSE_DAYS + 1.0) * 86400.0),
     }.items()
 }
 R.check(
     "D2-k3-14 seams (b), (c): a store whose samples above its median contradict it (8 at the floor "
-    "or 1.2 x floor, 4 at the 5.0 kW top) learns no top and books the configured 6.0 kW, reason "
+    "or 1.2 x floor, 4 at the 5.0 kW top; 8 at 3.0, 4 at a 4.0 kW top) learns no top and books "
+    "the configured 6.0 kW, reason "
     "contradicted; 12 at 5.0, one spike over eleven at 3.0, a low minority, and two samples "
-    "exactly AGREE_TOLERANCE above the median (the band is closed) keep the median (null controls)",
+    "exactly AGREE_TOLERANCE above the median (the band is closed) keep the median, and a lapsed "
+    "store reads lapsed (null controls)",
     _k3_rows == {
         "censored_floor": (None, 6.0, "contradicted"),
         "censored_partial": (None, 6.0, "contradicted"),
+        "censored_near": (None, 6.0, "contradicted"),
         "uncensored": (5.0, 5.0, "measured_below_configured"),
         "one_spike": (3.0, 3.0, "measured_below_configured"),
         "minority_low": (5.0, 5.0, "measured_below_configured"),
         "tolerance_edge": (2.0, 2.0, "measured_below_configured"),
+        "lapsed": (None, 6.0, "lapsed"),
     },
     f"{_k3_rows}",
 )
