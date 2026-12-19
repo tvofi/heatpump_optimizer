@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_probe_waits RETURN_DEL b60481bc",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return ArmCause(\"probe_recent\", probe_days=f\"{days:.1f}\", probe_min_days=f\"{wait:.0f}\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

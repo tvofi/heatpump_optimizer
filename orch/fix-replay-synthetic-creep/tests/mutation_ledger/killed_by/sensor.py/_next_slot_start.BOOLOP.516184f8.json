@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_next_slot_start BOOLOP 516184f8",
+  "killed_by": "tests/entities.py",
+  "old": "    opens = bool(slots) and slots[0].get(\"start\") == (plan.get(\"forecast\") or [{}])[0].get(\"t\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`opens = bool(slots) or slots[0].get(\"start\") == (plan.get(\"forecast\") or [{}])[0].get(\"t\")`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=1."
+}

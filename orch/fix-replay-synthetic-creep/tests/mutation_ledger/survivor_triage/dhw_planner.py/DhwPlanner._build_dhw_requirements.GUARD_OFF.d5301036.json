@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements GUARD_OFF d5301036",
+  "old": "        if blocked:",
+  "reason": "Alive in the 2026-12-02 01:05 UTC nightly's mutation-ledger shards (run 46784374957, every driver whose closure holds the file) and re-driven at 7c9ffb60 by `mutation_table.py --anchor` against tests/guard_pins.py. The first `if blocked:` only routes a blocked channel through the forced-off door that steers the LP, greedy and repair planners. The same method's second `if blocked:` (anchor d5301036#2, killed by tests/features.py in the ledger) then zeroes the schedule after every path that can add energy, the force-on pin overlay included. A digest of all 14 DhwPlan fields, the returned requirement array and the planner's and optimizer's plain-valued attributes, for blocked 12 h horizons from 20, 45 and 60 C tanks, was identical under the mutant (mutant_run.py NULL SURVIVED, mutant SURVIVED).",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_mark_manual_reasons CMP_BOUND 69bbbda7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if _pin_is_free(pin) or pin < 0.5:",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`if _pin_is_free(pin) or pin <= 0.5:`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 69bbbda7 reason pin 0.5 reads manual'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_registry_step.step BOOLOP 091bca65",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        return await flow._page(step_id, user_input, placeholders=placeholders and placeholders(flow.hass, flow._current))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return await flow._page(step_id, user_input, placeholders=placeholders or placeholders(flow.hass, flow._current))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

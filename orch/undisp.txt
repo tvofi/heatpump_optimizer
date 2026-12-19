@@ -1,0 +1,64 @@
+BOARD-UNDISPOSED 21 line(s) / 21 key(s) of 297 with no live disposition (2026-12-09T09:21:02Z); act, then DISPOSED or OWED-ACK each in seat-ledger.md
+  [BLOCKED-UNFIXED] #4138 (since 2026-12-09T09:20:49Z)
+      BLOCKED-UNFIXED: #4138 7f164b6d
+      ack: OWED-ACK <UTC> BLOCKED-UNFIXED #4138 ttl=1 <next action, by whom>  |  <UTC> DISPOSED BLOCKED-UNFIXED #4138 -- <why>
+  [BLOCKED-UNFIXED] #4155 (since 2026-12-09T09:20:49Z)
+      BLOCKED-UNFIXED: #4155 25b5054f
+      ack: OWED-ACK <UTC> BLOCKED-UNFIXED #4155 ttl=1 <next action, by whom>  |  <UTC> DISPOSED BLOCKED-UNFIXED #4155 -- <why>
+  [BLOCKED-UNFIXED] #4172 (since 2026-12-09T09:20:49Z)
+      BLOCKED-UNFIXED: #4172 4c01523a
+      ack: OWED-ACK <UTC> BLOCKED-UNFIXED #4172 ttl=1 <next action, by whom>  |  <UTC> DISPOSED BLOCKED-UNFIXED #4172 -- <why>
+  [BLOCKED-UNFIXED] #4193 (since 2026-12-09T09:20:49Z)
+      BLOCKED-UNFIXED: #4193 d6a361f9
+      ack: OWED-ACK <UTC> BLOCKED-UNFIXED #4193 ttl=1 <next action, by whom>  |  <UTC> DISPOSED BLOCKED-UNFIXED #4193 -- <why>
+  [MERGE-READY] #4136 (since 2026-12-09T09:20:49Z)
+      MERGE-READY: #4136 3c3ff5fe
+      ack: OWED-ACK <UTC> MERGE-READY #4136 ttl=1 <next action, by whom>  |  <UTC> DISPOSED MERGE-READY #4136 -- <why>
+  [MERGE-READY] #4189 (since 2026-12-09T09:20:49Z)
+      MERGE-READY: #4189 339048fa
+      ack: OWED-ACK <UTC> MERGE-READY #4189 ttl=1 <next action, by whom>  |  <UTC> DISPOSED MERGE-READY #4189 -- <why>
+  [NOT REVIEWABLE] #4139 (since 2026-12-09T09:20:49Z)
+      #4139: NOT REVIEWABLE at 15ec786c: required gate concluded red -- back to its fixer, never a reviewer (K15 (d)) (cause: red-introduced)
+      ack: OWED-ACK <UTC> NOT REVIEWABLE #4139 ttl=1 <next action, by whom>  |  <UTC> DISPOSED NOT REVIEWABLE #4139 -- <why>
+  [NOT REVIEWABLE] #4141 (since 2026-12-09T09:20:49Z)
+      #4141: NOT REVIEWABLE at 6060e22b: required gate concluded red -- back to its fixer, never a reviewer (K15 (d)) (cause: red-introduced)
+      ack: OWED-ACK <UTC> NOT REVIEWABLE #4141 ttl=1 <next action, by whom>  |  <UTC> DISPOSED NOT REVIEWABLE #4141 -- <why>
+  [NOT REVIEWABLE] #4159 (since 2026-12-09T09:20:49Z)
+      #4159: NOT REVIEWABLE at 5e7be711: required gate concluded red -- back to its fixer, never a reviewer (K15 (d)) (cause: red-introduced)
+      ack: OWED-ACK <UTC> NOT REVIEWABLE #4159 ttl=1 <next action, by whom>  |  <UTC> DISPOSED NOT REVIEWABLE #4159 -- <why>
+  [NOT REVIEWABLE] #4194 (since 2026-12-09T09:20:49Z)
+      #4194: NOT REVIEWABLE at afdb8108: required gate concluded red -- back to its fixer, never a reviewer (K15 (d)) (cause: red-introduced)
+      ack: OWED-ACK <UTC> NOT REVIEWABLE #4194 ttl=1 <next action, by whom>  |  <UTC> DISPOSED NOT REVIEWABLE #4194 -- <why>
+  [RED unanswered] #4194 (since 2026-12-09T09:20:49Z)
+      #4194: RED unanswered in ## Red checks: gate
+      ack: OWED-ACK <UTC> RED unanswered #4194 ttl=1 <next action, by whom>  |  <UTC> DISPOSED RED unanswered #4194 -- <why>
+  [RED unanswered] #4196 (since 2026-12-09T09:20:49Z)
+      #4196: RED unanswered in ## Red checks: gate
+      ack: OWED-ACK <UTC> RED unanswered #4196 ttl=1 <next action, by whom>  |  <UTC> DISPOSED RED unanswered #4196 -- <why>
+  [carry-fold] r11-owner-flow-meter-heat-p2 (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> carry-fold refs/heads/handoff-wip/r11-owner-flow-meter-heat-p2 6145d69b7966031019b0e70f5b5085d44c33fb33 BLOCKED.md names no refusal lineand no kept body: not CARRY-LANDED alone, nothing folded
+      ack: OWED-ACK <UTC> carry-fold r11-owner-flow-meter-heat-p2 ttl=1 <next action, by whom>  |  <UTC> DISPOSED carry-fold r11-owner-flow-meter-heat-p2 -- <why>
+  [handoff] r11-d12-apply-schedule-dhw-p2-4194-red (since 2026-12-09T09:20:49Z)
+      OWED handoff: r11-d12-apply-schedule-dhw-p2-4194-red 4e63e3b67782632b45c6540671428aaa730764d5 <age> uncovered=1 repair=opener -- no PR head carries it: open_pr.sh (opener), update_pr.sh (update) or a human decision (review)
+      ack: OWED-ACK <UTC> handoff r11-d12-apply-schedule-dhw-p2-4194-red ttl=1 <next action, by whom>  |  <UTC> DISPOSED handoff r11-d12-apply-schedule-dhw-p2-4194-red -- <why>
+  [handoff-no-pr] r11-d12-curve-learner-surface-4159-red (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> handoff-no-pr refs/heads/handoff/r11-d12-curve-learner-surface-4159-red aa085086a20b40d2e1c02e1c41bdf5225e459285 ct=1796805072 body=b68e0f7454daa155b5a31a66ad5b2c4caec15dc4
+      ack: OWED-ACK <UTC> handoff-no-pr r11-d12-curve-learner-surface-4159-red ttl=1 <next action, by whom>  |  <UTC> DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-red -- <why>
+  [handoff-no-pr] r11-mutpin-sensor-4149-conflict (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> handoff-no-pr refs/heads/handoff/r11-mutpin-sensor-4149-conflict cda4aff440f4718a29b3647e83404984cb869c1f ct=1796804175 body=c8fe4d3f629cad22daba205198446d20b291b966
+      ack: OWED-ACK <UTC> handoff-no-pr r11-mutpin-sensor-4149-conflict ttl=1 <next action, by whom>  |  <UTC> DISPOSED handoff-no-pr r11-mutpin-sensor-4149-conflict -- <why>
+  [push-stuck] fix-r11-d0-solver-basins (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> push-stuck fix-r11-d0-solver-basins 96420 STUCK fix-r11-d0-solver-basins 96420 <age>
+      ack: OWED-ACK <UTC> push-stuck fix-r11-d0-solver-basins ttl=1 <next action, by whom>  |  <UTC> DISPOSED push-stuck fix-r11-d0-solver-basins -- <why>
+  [seat-no-return] fixer-r11-mutation-survivor-routing-4130-block (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> seat-no-return refs/heads/dispatch/fixer-r11-mutation-survivor-routing-4130-block a5980f82e3921394a762ed2d06ab4a14d43563e7 SEAT ENDED NO RETURN r11-mutation-survivor-routing-4130-block <age>
+      ack: OWED-ACK <UTC> seat-no-return fixer-r11-mutation-survivor-routing-4130-block ttl=1 <next action, by whom>  |  <UTC> DISPOSED seat-no-return fixer-r11-mutation-survivor-routing-4130-block -- <why>
+  [verdict-unposted] 4154 (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> verdict-unposted 4154 663a180552e826f74aea890509740daf68cbb223 Fix review: merge 663a180552e826f74aea890509740daf68cbb223
+      ack: OWED-ACK <UTC> verdict-unposted 4154 ttl=1 <next action, by whom>  |  <UTC> DISPOSED verdict-unposted 4154 -- <why>
+  [verdict-unposted] 4174 (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> verdict-unposted 4174 2e485eb0beb53e5c41194a1a00322229271b94c4 Fix review: merge 2e485eb0beb53e5c41194a1a00322229271b94c4
+      ack: OWED-ACK <UTC> verdict-unposted 4174 ttl=1 <next action, by whom>  |  <UTC> DISPOSED verdict-unposted 4174 -- <why>
+  [verdict-unposted] 4187 (since 2026-12-09T09:20:49Z)
+      OWED: OWED <t> verdict-unposted 4187 ea4a9fa0f925101e2d9d78fabf2495ce08768452 Fix review: merge ea4a9fa0f925101e2d9d78fabf2495ce08768452
+      ack: OWED-ACK <UTC> verdict-unposted 4187 ttl=1 <next action, by whom>  |  <UTC> DISPOSED verdict-unposted 4187 -- <why>

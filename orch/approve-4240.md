@@ -1,0 +1,1 @@
+Approved under `@tvofi` mandate `#6893738184` (`scope: all`, valid until `2026-12-15T12:00Z`) following confirmed `Fix review: merge 2fe87cd2c2b132dfae650e7386941677bd75bade` (`verdict/4240` `96a58a3de0`), `review_carry: CARRY` across pure `ci: merge main` (`054ac4e2a782465e495bb12f2e8eb4c29b82ec26`), and full `## Raise justification` payments measured in PR body.

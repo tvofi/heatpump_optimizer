@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._forecast_arrays CLAMP_DROP 12b3aee4",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    humidity[i] = float(np.clip(rh, 0.0, 100.0))",
+  "reason": "CLAMP_DROP (`humidity[i] = float((rh))`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 12b3aee4 Open-Meteo humidity is clipped to 100 %' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

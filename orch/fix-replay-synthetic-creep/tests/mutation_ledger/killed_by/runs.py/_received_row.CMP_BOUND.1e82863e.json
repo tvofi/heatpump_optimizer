@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:_received_row CMP_BOUND 1e82863e",
+  "killed_by": "tests/features_plan.py",
+  "old": "    age: float | None = None if age_h is None or age_h <= 0.0 else float(age_h)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`age: float | None = None if age_h is None or age_h < 0.0 else float(age_h)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

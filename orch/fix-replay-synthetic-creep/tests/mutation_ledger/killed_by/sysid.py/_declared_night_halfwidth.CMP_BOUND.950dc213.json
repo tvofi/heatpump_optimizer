@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_declared_night_halfwidth CMP_BOUND 950dc213",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    hold = (baseline - r0) / (r1 - r0) if abs(r1 - r0) > 1e-12 else 0.0",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`abs(r1 - r0) >= 1e-12`) fails the `R11-MUTPIN-sysid 950dc213` check of tests/guard_pins.py, which requires a 1e-12 K response of the first two _valve_drive probes (patched) to hold at 0 kW, the night equal to a flat response (the mutant divides by 1e-12); NULL mutant survived."
+}

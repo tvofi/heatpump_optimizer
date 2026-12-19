@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP a8295e2d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    + buffer_deficit / max(cop_buffer, 1e-6)",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`+ buffer_deficit / (cop_buffer)`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND 036bc6d8",
+  "old": "        if one_over_c <= 1e-6 or ua_over_c <= 1e-6:",
+  "reason": "Equivalent on every float input reached (both CMP_BOUND mutants, `one_over_c < 1e-6` and `ua_over_c < 1e-6`). They differ only where a coefficient solved by np.linalg.solve and unscaled by col_scale is exactly 1e-6; there the original refuses as implausible signs and the mutant later as out of band, so the tie would be observable if computed. Measured: on a noise-free series with UA/C near 1e-6, walking one room reading 3000 ulps upward crosses the bound (both refusals seen) with 0 inputs where original and mutants disagree, and a 400-ulp walk shows the solved UA/C moving a median 4.5e7 ulps of 1e-6 per input ulp (range -6.7e8 to 9.5e8), so the solve steps over the bound and the tie is not computed; any input that did land on it would be specific to one BLAS kernel's rounding (R11-MUTPIN-sysid, design a15b43a7).",
+  "verdict": "equivalent"
+}

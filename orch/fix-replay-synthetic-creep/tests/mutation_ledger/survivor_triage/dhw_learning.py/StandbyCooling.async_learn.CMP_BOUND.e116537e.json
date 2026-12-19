@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND e116537e",
+  "old": "            if observed < self.rate",
+  "reason": "Equivalent (CMP_BOUND, `<` to `<=`): the arms differ only at observed == self.rate, where both fold (1 - alpha) * rate + alpha * observed to the same rate whichever alpha the comparison picks (DHW_COOLING_ALPHA_DOWN or DHW_COOLING_ALPHA_UP); only the last-ulp rounding of the two products can differ, which no behaviour reads. The below-rate arm is pinned by tests/features.py's 'a quieter cooling reading closes a quarter of the gap each time' (ALPHA_DOWN, ratio 0.75). The line moved unchanged from DhwProfileLearner into StandbyCooling in R11-RECUT-dhw-charge-heat (#4173), which re-keyed it as an added site; its repair's drive with tests/features_inputs.py: SURVIVED.",
+  "verdict": "equivalent"
+}

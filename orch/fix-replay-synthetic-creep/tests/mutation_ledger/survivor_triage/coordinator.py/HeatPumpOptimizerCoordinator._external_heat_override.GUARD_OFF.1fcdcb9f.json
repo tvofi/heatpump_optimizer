@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_override GUARD_OFF 1fcdcb9f",
+  "old": "        if not reading.ok or reading.text is None:",
+  "reason": "Equivalent (GUARD_OFF, `if not reading.ok or reading.text is None:` to `if False:`). The read is read_state(CONF_EXTERNAL_HEAT_ENTITY, max_age_minutes=UNBOUNDED) with no `valid`: InputReader._begin returns no state exactly when it sets a problem (not_configured, missing_entity, unavailable), and `text` then stays None; with a state, read_state sets `text` and _age_gate cannot mark it stale with no limit (both stale branches need a limit), so `ok` is False exactly when `text` is None. The mutant then returns parse_bool(None): the token 'none' is in neither BOOL_TRUE nor BOOL_FALSE and finite_float('none') is None, so it returns None, the original's value, with nothing written in between. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

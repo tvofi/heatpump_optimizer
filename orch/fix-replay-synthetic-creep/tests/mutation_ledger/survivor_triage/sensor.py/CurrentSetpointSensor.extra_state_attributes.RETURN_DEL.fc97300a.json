@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:CurrentSetpointSensor.extra_state_attributes RETURN_DEL fc97300a",
+  "old": "        return {}",
+  "reason": "Alive in the 2026-12-02 01:05 UTC nightly's mutation-ledger shards (run 46784374957, every driver whose closure holds the file) and re-driven at 7c9ffb60 by `mutation_table.py --anchor` against tests/guard_pins.py. With no coordinator data, the property returns None instead of {}. Home Assistant reads it only through `if extra_state_attributes := self.extra_state_attributes: attr |= ...` (Entity, homeassistant 2026.11.3 in /opt/hpo/venv-ha), where both values are falsy and both write no attributes. The only in-package read of a parent's `extra_state_attributes` is SpaceHeatingPlanSensor's, through `_PlanSensorBase`, not this class.",
+  "verdict": "equivalent"
+}

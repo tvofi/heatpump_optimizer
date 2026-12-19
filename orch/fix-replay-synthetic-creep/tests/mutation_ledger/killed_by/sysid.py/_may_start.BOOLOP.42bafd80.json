@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_may_start BOOLOP 42bafd80",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    sweep_gated = ok and experiment.kind == KIND_SWEEP",
+  "reason": "Recorded by `mutation_table.py --anchor` (R11-RECUT-sysid): BOOLOP (`ok or experiment.kind == KIND_SWEEP`) is killed by tests/features_actuation.py, whose baseline is rc=0 failed=0."
+}

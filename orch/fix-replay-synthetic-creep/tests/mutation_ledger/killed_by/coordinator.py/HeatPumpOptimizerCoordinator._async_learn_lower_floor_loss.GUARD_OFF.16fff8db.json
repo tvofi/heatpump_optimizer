@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss GUARD_OFF 16fff8db",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not np.isfinite(residual):",
+  "reason": "GUARD_OFF (`if False:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 16fff8db a NaN lower-floor residual is not oversized' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

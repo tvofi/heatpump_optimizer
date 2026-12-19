@@ -1,0 +1,1 @@
+Approved under `@tvofi` mandate `#6893738184` (`scope: all`, valid until `2026-12-15T12:00Z`) following local adversarial `Fix review: merge b5659c9617636d30d313bd2d27d2d91a0c3892ea` (`bus-nonce: f7b975c82d1b69be0db2dd2ab88868c2`) and green CI across all required checks (`dS +0.0000 NULL`, 0 new unpinned mutation sites, `CODEOWNERS` paths verified).

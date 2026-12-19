@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:ArmCause.__new__ RETURN_DEL de62e0ab",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return cause",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

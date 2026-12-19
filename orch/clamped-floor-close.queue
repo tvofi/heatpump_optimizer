@@ -1,0 +1,1 @@
+#done mark-carry R11-D12-clamped-floor --roster-ref handoff/audit-r11-roster --match 05649806 dismissed "measured and dismissed in PR #4276 (cd24b20638, commit 4665cc44): dhw_charges.commit_charges ships 0 sub-floor steps and both planner remedies measured worse"

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_cap_tighten_starts RETURN_DEL 52dabc2b",
+  "killed_by": "tests/features.py",
+  "old": "    return clipped, np.minimum(_price_ranked_start(prices, energy, p_max, dt), power_caps)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+}

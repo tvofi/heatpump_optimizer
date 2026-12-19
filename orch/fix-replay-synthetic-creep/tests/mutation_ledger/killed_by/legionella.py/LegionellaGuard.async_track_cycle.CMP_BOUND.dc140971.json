@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track_cycle CMP_BOUND dc140971",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            and utc_elapsed_seconds(self.last_cycle, started) >= 0",
+  "reason": "Pinned by R11-MUTPIN-legionella (mutant_run.py --spec, NULL surviving): CMP_BOUND (`and utc_elapsed_seconds(self.last_cycle, started) > 0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1, failing only `R11-MUTPIN-legionella dc140971 a credit at the boost's start instant is success`."
+}

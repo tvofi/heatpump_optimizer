@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:reading_of CMP_BOUND 4e800cb5",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return value == 1.0 or value > EXTERNAL_HEAT_FLUE_ON_C",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return value == 1.0 or value >= EXTERNAL_HEAT_FLUE_ON_C`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
