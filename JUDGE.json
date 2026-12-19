@@ -1,0 +1,258 @@
+{
+ "dimension": "D2",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "findings": [
+  {
+   "id": "D2-k1-1",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "low",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced exactly (leak 0.0866 K, 0 under 0.25 K). L1/L2 note the binary detector trades this leak for the opposite error (space heat dropped on detection, -1.30 K finder grid, -0.54 K L2 grid) and the stated perturbation grows that bucket; a fix is judged against both buckets. Related but distinct: D12 issue \"Unseen DHW charge on a counter-metered pump is booked as space heat\" (no tank probe; this one has a probe with a fixed 1 K rise test)."
+  },
+  {
+   "id": "D2-k1-2",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; L1, L2, L3 reproduced the readings exactly. Severity weakened medium -> low (L2, L3 low; L1 upper edge): it needs a wood tank near the 50 L configuration minimum and a draw concentrated into a 30-60 min window; the 500 L default holds."
+  },
+  {
+   "id": "D2-k1-3",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "low",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge. Scope narrowed to seam (a): L2 isolated it with an exocap arm (combi_dhw_net_kw bounded by heat held above the floor) that removes it (min 10.0094 C), while the finder's perturbation is the metric's own clamp and moves by construction. Seam (b) (two-zone 100 L store at 9.885 C) persists with zero draw and with combi off (L2: 9.91 C), so it is not a draw-floor defect and is not claimed here. At realistic draws (<=25 kW, >=300 L) L2 measures 0 steps below the floor; the violation needs ~30 kW step-mean draws into a 100 L store."
+  },
+  {
+   "id": "D2-k1-4",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "low",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced exactly. L1 measured a swept maximum of 92.786 C (summer_dhw_only, negative_prices), above the stated 78.3 C. Shown only on a forced constant-p_max replay; no solved plan approached the ceiling (every golden plan >= 26.7 K below)."
+  },
+  {
+   "id": "D2-k2-1",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Judge re-run: baseline sim_dhw[winter_cold]_d0.15=56 of 288 (min delivered COP 0.873591), pub_dhw=56, pub_price=56 (thread_factor 0.9999, load1 1.10). The finder's perturbation A (np.maximum(1-d*x, 1.0)) disables the derate and so equals the null arm (L1, L3); the judge ran a discriminating product-floor perturbation instead, in memory: dhw_charge_kw floored at the draw and heat_price.derated_cops floored at 1.0 -> sim_dhw=0 (min delivered COP 1.000000), pub_dhw=0, pub_price=0. Reproduced and not void. Severity weakened medium -> low: the derate is opt-in (default 0), the count is 0 in every climate but winter_cold at the documented 0.05-0.15 range, and L2's 18 real solves at d=0.15 published a minimum DHW COP of 1.0987."
+  },
+  {
+   "id": "D2-k2-2",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "low",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (L2: 6 of 12 single digit-swap typos of the documented map accepted, eta up to 1.719)."
+  },
+  {
+   "id": "D2-k2-3",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "high",
+   "severity_judge": "high",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Judge re-run (--cell winter_cold:auto, thread_factor 1.000, load1 0.65): valve.same.violations=44696 of 76800, min_ratio 0.7195; --perturb tankcop: 6018, min_ratio 0.9897; direct null unchanged (978 -> 978, 784 -> 784). Reproduced. Verifier votes on severity: L1 medium-high, L2 medium, L3 high; kept high on consequence (room 16.03 vs 16.68 C, 43.4 vs 1.4 degree-steps below the floor end to end) with reach limited to capacity_curve_enabled installs (default off)."
+  },
+  {
+   "id": "D2-k2-4",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "medium",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced exactly (0.4710/0.4374 -> 0.0000). L2 votes low (~1 step/day, 0.13 kWh at defaults); L1, L3 medium. Kept medium: the commanded space energy is s/(s+w) of what the plan books on every such step. Distinct from D16 issue \"Flow set-point feedback loop delivers well above the booked space kW\" (opposite sign, feedback-loop seam)."
+  },
+  {
+   "id": "D2-k2-5",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced exactly (2/4/2 steps -> 0). Severity weakened medium -> low (L1 low-medium, L2 low): 0.6-1.24 kWh priced across five climate-days at default config. Related, distinct: D16 issue \"Both step's hot-water leg decided by float noise and a leg measured from now\" (which steps collapse); this one is the pricing of a collapsed step."
+  },
+  {
+   "id": "D2-k2-6",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "low",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (0.0658/0.1083 at d=0.3, 0 at d=0). Opt-in (default derate 0). Same leg-level property as the both-step command finding, but a different seam (booking) and fix."
+  },
+  {
+   "id": "D2-k3-1",
+   "ruling": "real",
+   "verdict": "weakened(medium)",
+   "severity_finder": "high",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (38/0/0/10). Severity weakened high -> medium (L1, L2, L3 all medium): the objective prices the received draw on both paths; only the published predicted_cost / predicted_savings differ, by an amount scaling with the learned approach."
+  },
+  {
+   "id": "D2-k3-2",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "medium",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced the ratios to 3 dp and the flat-price null. L2: the cold-side ratio is deflated by the comfort penalty in the continuation; money-only ratios are 0.74-0.91 (10-25% undervaluation), and part of the horizon undervaluation is present at flat prices (+10.1 kWh_th of +30.7). The 25th-percentile refill is a stated design; the finding is its calibration against a continuation."
+  },
+  {
+   "id": "D2-k3-3",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (maxJ 0.270 -> 1.9e-10). Severity weakened medium -> low (L1 generous, L2 low): only the first L-BFGS-B run lands on the jump; the final run reads maxJ 1.9e-10 and the shipped plan's capacity charge is 0 in both arms, so no plan consequence is demonstrated."
+  },
+  {
+   "id": "D2-k3-4",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced. Severity weakened medium -> low (L1, L2 low): bounded by the buffer's drawable heat (~18 kWh_th, 5.2 SEK, 0.7% of the month) and non-accumulating; it shifts saving between months."
+  },
+  {
+   "id": "D2-k3-5",
+   "ruling": "real",
+   "verdict": "weakened(medium)",
+   "severity_finder": "high",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Judge re-run (--steps 96): baseline gap_kwh_th=-2.3808, gap_sek=-1.3604 (booked -7.0132 vs store change -4.6324 kWh_th); --perturb publish_buffer: gap 0.0000 (booked = store change -6.5459 kWh_th). Reproduced. Severity weakened high -> medium (L1 ledger-only, L2 medium, L3 medium): a wrong published saving (~1.4 SEK/day at a 40 C buffer; L2: -0.31 kWh_th/day at the default 35 L buffer), no control action affected."
+  },
+  {
+   "id": "D2-k3-6",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "medium",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced and both perturbations go to 0. L1: the signed mean depends on phase (+0.63% at phase 7, -0.57% at phase 0), so read it as a per-interval error up to ~3.5% plus deterministic month misbooking of ledger lines, not a systematic bias. Votes L1 medium, L2 low, L3 medium."
+  },
+  {
+   "id": "D2-k3-7",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (2.5 in 8/8 -> 1.0). Severity weakened medium -> low (L1 low-medium, L2 low): the code states the over-charge as a conservative bound; its stated reason (plan past midnight) does not cover windows dated today, and the consequence is a more peak-shy plan."
+  },
+  {
+   "id": "D2-k3-8",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "medium",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Judge re-run (thread_factor 1.000, load1 0.46): --surplus 3 entity_ratio_range=[-0.3000,4.5000], tibber [-0.3000,4.5000], 8/8 off each; --surplus 0: [1.0000,1.0000], 0/8. Reproduced. L1: the money gap per surplus-covered kWh is import minus export, and the fix needs a measured-surplus source the settlement does not have today. L3 votes high; kept medium."
+  },
+  {
+   "id": "D2-k3-9",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "low",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (10 steps, 0.20 SEK/kWh -> 0)."
+  },
+  {
+   "id": "D2-k3-10",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (200/95/56, worst +17.3%). Severity weakened medium -> low (L1 upper edge, L2 low; L3 medium): the harness's worst_weighted_scale_err (blend weight x bias, what the learner receives) is 0.82-3.35%. The confidence 0.29-0.30 statement is not printed by the harness and is not claimed. Related, distinct: D14 issue \"Sysid adoption gate does not price a told COP or outdoor reading error\" (same half-width, other covariates; its perturbation does not move this drift harness)."
+  },
+  {
+   "id": "D2-k3-11",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "medium",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Judge re-run (thread_factor 1.000, load1 1.10): genuine_swing10 day90 gains_err -0.547 kW, scale_err -9.13%; null (gain = prior) +0.004 kW / -0.17%; --perturb (scale frozen at gate open) -0.691 kW / -10.88%. Reproduced, moves as stated. Mechanism restated from L2: opening the gains gate from the first sample leaves the genuine arm unchanged (-0.679 kW both), so gate ordering is not the cause; the scale's single parameter moves every hour per sample while each gains hour is 1/24 of the mean. L2 also measures the scale bias with gains learning OFF (-10.22%), from the fixed, unconfigurable ThermalParameters.internal_gains = 0.3 kW; the opt-in learner does not remove it and adds ~0.18 kW profile drift."
+  },
+  {
+   "id": "D2-k3-12",
+   "ruling": "real",
+   "verdict": "weakened(low)",
+   "severity_finder": "medium",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced. Scope narrowed to white noise: L2's symmetric-clip control (MAX_FACTOR 2) removes the white-noise bias (+0.099 -> -0.006 kW), confirming the asymmetric clip; L1 shows the quantised_0.1C cell (+0.436 kW) rises to +0.557 kW with the clip removed, so that cell has another cause and is not claimed here. Severity weakened medium -> low (L1, L2 low; L3 medium): opt-in learner, scale effect 1-3 pp at 0.05 C."
+  },
+  {
+   "id": "D2-k3-13",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "medium",
+   "severity_judge": "medium",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Not re-run by the judge; all three verifiers reproduced (8 -> 0 per type). L1: the three tank types share a capacity, so 8/30 is one result repeated; failing cells need a charge dip starting after its 15-min slot and a 5-10 min cadence. Votes medium x3 (L1 upper edge)."
+  },
+  {
+   "id": "D2-k3-14",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "high",
+   "severity_judge": "high",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Judge re-run (thread_factor 1.000, load1 0.33): censored_store_only 0.300 / 1.50 kW, censored_cfg_low 0.300 / 1.50, censored_partial 0.360 / 1.80, null arms (cfg_ok, cfg_low_learned) refused / 6.00. --perturb (AGREE_TOLERANCE 0.25): partial -> refused / 6.00 (seam c moves); store_only and cfg_low unchanged, as the finder states. Judge perturbation for seams (a),(b), in memory: draw_range.floor_in_force_kw returns max(original, 1.5 kW true floor) -> store_only and cfg_low refused / 6.00, partial unchanged. All three seams move; not void. Votes L1 confirm, L2 medium, L3 high; kept high: solve max drops 6.0 -> 1.5-1.8 kW on every later solve (wrong comfort silently in cold weather)."
+  },
+  {
+   "id": "D2-k3-15",
+   "ruling": "real",
+   "verdict": "verified",
+   "severity_finder": "low",
+   "severity_judge": "low",
+   "stop_rule_class": "bug",
+   "votes": "L1 confirm, L2 confirm, L3 confirm",
+   "reason": "Judge re-run (thread_factor 0.998, load1 0.24): pump_estimate cop_estimated=True earned_basis=measured_heat voided=True samples 0; --perturb-basis: earned_basis=metered, voided False, samples 500; metered arm unchanged. Reproduced. The perturbation substitutes the basis inside the harness (L1), so the production evidence is the baseline contradiction cop_estimated=True with measured_heat. Votes L1 confirm, L2 low, L3 medium."
+  }
+ ],
+ "security_privacy_dropped": 0,
+ "dedup_against": "r12pre/judge/{D1,D4,D5,D6,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17} issues.jsonl at this sweep"
+}
