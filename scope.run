@@ -1,0 +1,3 @@
+tests/doc_claims.py
+tests/entities.py
+tests/harness_headers.py

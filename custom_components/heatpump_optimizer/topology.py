@@ -1198,7 +1198,7 @@ def describe_setup(
         "outdoor": True,
         "upper_zone": True,
         "heat_pump": True,
-        "buffer_tank": True,
+        "buffer_tank": not config.get("scenario_entity"),
         "lower_zone": p.two_zone_enabled,
         "floor_loop": p.two_zone_enabled,
         "dhw_tank": p.dhw_enabled,

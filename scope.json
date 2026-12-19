@@ -1,0 +1,221 @@
+{
+ "mode": "scoped",
+ "reason": "",
+ "run": [
+  "tests/doc_claims.py",
+  "tests/entities.py",
+  "tests/harness_headers.py"
+ ],
+ "skip": {
+  "tests/arch_score.py": {
+   "closure_size": 166,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/arch_score_head.py": {
+   "closure_size": 175,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/assistant.py": {
+   "closure_size": 151,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/backtest.py": {
+   "closure_size": 52,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/block_duty.py": {
+   "closure_size": 162,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/boost_drift_replay.py": {
+   "closure_size": 136,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/boost_duration.py": {
+   "closure_size": 152,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/card.mjs": {
+   "closure_size": 168,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/card_drift.mjs": {
+   "closure_size": 152,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/config_flow_steps.py": {
+   "closure_size": 184,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/cycle_lane.py": {
+   "closure_size": 135,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/debug_collect.py": {
+   "closure_size": 146,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/deployment_shape.py": {
+   "closure_size": 177,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/edge.py": {
+   "closure_size": 50,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/env_drift.py": {
+   "closure_size": 247,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features.py": {
+   "closure_size": 197,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features_actuation.py": {
+   "closure_size": 162,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features_cycle.py": {
+   "closure_size": 133,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features_dhw.py": {
+   "closure_size": 130,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features_inputs.py": {
+   "closure_size": 151,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features_model.py": {
+   "closure_size": 171,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features_plan.py": {
+   "closure_size": 168,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/features_surface.py": {
+   "closure_size": 178,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/finite_boundary.py": {
+   "closure_size": 164,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/frontend.py": {
+   "closure_size": 6,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/golden.py": {
+   "closure_size": 249,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/guard_pins.py": {
+   "closure_size": 138,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/ha_contract.py": {
+   "closure_size": 40,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/layout.py": {
+   "closure_size": 3,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/manual_plan.py": {
+   "closure_size": 158,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/md_tables.mjs": {
+   "closure_size": 10,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/open_meteo.py": {
+   "closure_size": 5,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/optimality.py": {
+   "closure_size": 54,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/plan_view.py": {
+   "closure_size": 140,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/solar_alignment.py": {
+   "closure_size": 134,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/stress.py": {
+   "closure_size": 61,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/structure.py": {
+   "closure_size": 131,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/typing_ruler.py": {
+   "closure_size": 131,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/validate.py": {
+   "closure_size": 50,
+   "reason": "no changed file is in its measured closure"
+  },
+  "tests/wood_advisor.py": {
+   "closure_size": 140,
+   "reason": "no changed file is in its measured closure"
+  }
+ },
+ "changed": [
+  "dev/programme/delivery/4356.md",
+  "tests/entities.py"
+ ],
+ "entry_changed": [],
+ "closure_sizes": {
+  "tests/arch_score.py": 166,
+  "tests/arch_score_head.py": 175,
+  "tests/assistant.py": 151,
+  "tests/backtest.py": 52,
+  "tests/block_duty.py": 162,
+  "tests/boost_drift_replay.py": 136,
+  "tests/boost_duration.py": 152,
+  "tests/card.mjs": 168,
+  "tests/card_drift.mjs": 152,
+  "tests/config_flow_steps.py": 184,
+  "tests/cycle_lane.py": 135,
+  "tests/debug_collect.py": 146,
+  "tests/deployment_shape.py": 177,
+  "tests/doc_claims.py": 343,
+  "tests/edge.py": 50,
+  "tests/entities.py": 665,
+  "tests/env_drift.py": 247,
+  "tests/features.py": 197,
+  "tests/features_actuation.py": 162,
+  "tests/features_cycle.py": 133,
+  "tests/features_dhw.py": 130,
+  "tests/features_inputs.py": 151,
+  "tests/features_model.py": 171,
+  "tests/features_plan.py": 168,
+  "tests/features_surface.py": 178,
+  "tests/finite_boundary.py": 164,
+  "tests/frontend.py": 6,
+  "tests/golden.py": 249,
+  "tests/guard_pins.py": 138,
+  "tests/ha_contract.py": 40,
+  "tests/harness_headers.py": 467,
+  "tests/layout.py": 3,
+  "tests/manual_plan.py": 158,
+  "tests/md_tables.mjs": 10,
+  "tests/open_meteo.py": 5,
+  "tests/optimality.py": 54,
+  "tests/plan_view.py": 140,
+  "tests/solar_alignment.py": 134,
+  "tests/stress.py": 61,
+  "tests/structure.py": 131,
+  "tests/typing_ruler.py": 131,
+  "tests/validate.py": 50,
+  "tests/wood_advisor.py": 140
+ }
+}
