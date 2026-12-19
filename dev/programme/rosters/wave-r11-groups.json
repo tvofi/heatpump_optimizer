@@ -19769,9 +19769,9 @@
    ],
    "brief": "Owner directive (2026-12-14): at Round 11 closure, after all other Round 11 pull requests have merged, clean up obsolete remote branches on origin so at most 4 branches remain (keeping main and at most 3 explicitly kept branches, pruning obsolete fix/*, handoff/*, handoff-wip/*, handoff-body/*, dispatch/*, verdict/*, probe/*, ciproxy/*, review/*, inbox/*, design/*, design-verdict/*, tokens/*, wip-sync/*, batch/*, claude/*, eval-review/*, survey/*, and plan-verdict/* branches after verifying nothing unmerged is lost). Record a reusable branch-pruning check under tools/audit/seat/ with --dry-run and --self-test, register it in `tools/audit/seat/INSTRUMENTS.md`, and verify the final remote branch count on origin is at most 4.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "361b0cba038f0635d758a2b5c668b1a394890fb2",
     "last_step": null,
     "pr": 4327,
     "next_step": "execute branch cleanup at Round 11 closeout once all other PRs are merged",
