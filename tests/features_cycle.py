@@ -101,4 +101,53 @@ for _ou_err, _ou_state in ((_OU_NotReady("not yet"), _OU_State.SETUP_RETRY),
         f"state {_ou_entry.state}",
     )
 
+R.section("#4492: an unavailable weather entity at the first fetch fabricates nothing")
+# D1-k2-13. Home Assistant refuses weather.get_forecasts with a
+# HomeAssistantError while the weather entity is unavailable (boot, reload,
+# outage). With no forecast held, the fetch fabricated 48 constant rows from
+# that state, which has no temperature attribute, so every row was an invented
+# 5.0 C that replaced _weather_series's no-forecast path, the measured outdoor
+# temperature, for the whole horizon. Driven through the production fetch and
+# series. Null control: an available entity at -8.0 C under the same refusal
+# still fabricates its constant trajectory, stale from birth.
+from homeassistant.exceptions import HomeAssistantError as _FF_HAError  # noqa: E402
+from harness import FakeState as _FF_State  # noqa: E402
+from datetime import datetime  # noqa: E402
+from heatpump_optimizer import const as _ff_const  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _FF_Coord  # noqa: E402
+
+_FF_WX = "weather.home"
+
+
+def _ff_first_fetch(weather_state):
+    """A coordinator whose first forecast fetch is refused, thermometer at -15 C."""
+    async def _refused(domain, service, data=None, **kwargs):
+        raise _FF_HAError("Service call requested response data but did not match any entities")
+
+    coord = _FF_Coord(FakeHass(), FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _FF_WX}))
+    coord.hass.services.async_call = _refused
+    coord.hass.states.set(_FF_WX, weather_state)
+    _asyncio.run(coord._fetch_weather_forecast())
+    coord._ctx._current_state.outdoor_temperature = -15.0
+    return coord, list(coord._weather_series(8, datetime.now(), 0)[0])
+
+
+_ff_unav, _ff_unav_series = _ff_first_fetch(_FF_State("unavailable"))
+R.check(
+    "an unavailable weather entity at the first fetch fabricates nothing: the "
+    "solve plans on the measured outdoor temperature, marked stale (#4492)",
+    not _ff_unav._weather_forecast and not _ff_unav._solar_radiation_forecast
+    and _ff_unav._weather_stale_since is not None and _ff_unav_series == [-15.0] * 8,
+    f"entries {len(_ff_unav._weather_forecast)}, series {_ff_unav_series}",
+)
+_ff_live, _ff_live_series = _ff_first_fetch(
+    _FF_State("cloudy", attributes={"temperature": -8.0, "temperature_unit": "°C"}))
+R.check(
+    "null control: an entity with a temperature still fabricates its constant "
+    "trajectory under the same refusal, stale from birth (#4492)",
+    len(_ff_live._weather_forecast) == len(_ff_live._solar_radiation_forecast) == 48
+    and _ff_live._weather_stale_since is not None and set(_ff_live_series) == {-8.0},
+    f"entries {len(_ff_live._weather_forecast)}, series {_ff_live_series}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

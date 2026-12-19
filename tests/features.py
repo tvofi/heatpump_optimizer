@@ -1032,11 +1032,9 @@ _np_fab_w = _np_fab(temperature=-5.0, wind_speed=1e6)
 _np_fab_ok = _np_fab(temperature=-5.0, wind_speed=3.0)
 R.check(
     "a fabricated forecast windows its source attributes too: an absurd "
-    "temperature fabricates nothing (#4492: no invented 5.0 C) and an absurd "
-    "wind falls to the consumers' 0.0, while a healthy entity fabricates "
-    "unchanged (D1-s2-02)",
-    _np_fab_t == []
-    and len(_np_fab_w) == len(_np_fab_ok) == 48
+    "temperature fabricates nothing (no invented 5.0 C, #4492) and an absurd "
+    "wind falls to the consumers' 0.0; a healthy entity is unchanged (D1-s2-02)",
+    _np_fab_t == [] and len(_np_fab_w) == len(_np_fab_ok) == 48
     and {r["wind_speed"] for r in _np_fab_w} == {None}
     and {r["temperature"] for r in _np_fab_ok} == {-5.0}
     and {r["wind_speed"] for r in _np_fab_ok} == {3.0},
@@ -42435,28 +42433,6 @@ R.check(
     ),
     f"entries {len(_wx_fab._weather_forecast)}, stale "
     f"{_wx_fab.weather_stale_hours()} h",
-)
-
-# #4492 (D1-k2-13): an UNAVAILABLE weather entity at the first fetch carries
-# no temperature attribute, so there is nothing to fabricate from. It used to
-# fabricate 48 rows at an invented 5.0 C, which replaced _weather_series's
-# no-forecast path (the measured outdoor temperature) for the whole horizon.
-# The fetch now leaves the forecast empty, still marked stale. Null control:
-# the -8.0 C entity above, under the same raise, fabricates unchanged.
-_wx_unav = Coord(_FakeHass(), _FakeEntry(data=_wx_cfg))
-_wx_unav.hass.services.async_call = _wx_raising_call
-_wx_unav.hass.states.set(_WX_ENTITY, FakeState("unavailable"))
-_asyncio.run(_wx_unav._fetch_weather_forecast())
-_wx_unav._ctx._current_state.outdoor_temperature = -15.0
-_wx_unav_series = _wx_unav._weather_series(8, datetime.now(), 0)[0]
-R.check(
-    "an unavailable weather entity at the first fetch fabricates nothing: "
-    "the solve plans on the measured outdoor temperature, marked stale (#4492)",
-    not _wx_unav._weather_forecast
-    and not _wx_unav._solar_radiation_forecast
-    and _wx_unav._weather_stale_since is not None
-    and list(_wx_unav_series) == [-15.0] * 8,
-    f"entries {len(_wx_unav._weather_forecast)}, series {list(_wx_unav_series)}",
 )
 
 # Recovery: a good fetch clears the latch and the staleness.
