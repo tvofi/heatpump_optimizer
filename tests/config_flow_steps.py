@@ -1833,6 +1833,26 @@ async def price_entity_is_read_before_it_is_saved():
         not result.get("errors") and entry.options.get(const.CONF_PRICE_ENTITY) == "sensor.prices_ok",
         f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
     )
+    # A price entity left stored under a Tibber source was never accepted as
+    # the feed, so switching the source to it reads it.
+    leftover = {**tibber, const.CONF_PRICE_ENTITY: "sensor.price_dead"}
+    entry = FakeEntry(data={}, options=dict(leftover))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", {**leftover, const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY})
+    check(
+        "opt_entities",
+        "error",
+        "switching the source to a price entity stored under Tibber reads it",
+        shows(result, "entities")
+        and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == "price_entity_empty"
+        and entry.options == leftover,
+        f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+    )
+    await recover(flow, "entities", {
+        **leftover, const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+        const.CONF_PRICE_ENTITY: "sensor.prices_ok", **SAVE_CLOSE,
+    })
     # Design choice, as a new Tibber token alone is tested: a stored entity
     # that is down for the moment does not block saving the page unchanged.
     stored = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_PRICE_ENTITY: "sensor.price_dead"}
