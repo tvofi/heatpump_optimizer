@@ -1,0 +1,365 @@
+{"number": 4360, "class": "N12-empty-collection-raise", "confidence": "medium", "why": "A derivation reshapes or reduces an empty collection the producer legitimately holds before its first member, and raises instead of returning no value."}
+{"number": 4361, "class": "N12-partial-component-publish", "confidence": "medium", "why": "A published per-step power reads one component (space heating) of a quantity the plan splits across space and hot water, so the row understates the plan's own draw."}
+{"number": 4362, "class": "N12-reason-misattribution", "confidence": "medium", "why": "A plan-step label meant to mark a forecast change tests an absolute level of the weather loss factor, so the label names a cause that is not present."}
+{"number": 4363, "class": "N-entity-metadata", "confidence": "medium", "why": "An ENUM entity declares the reserved state string 'unknown' as an option, so Home Assistant stores it as STATE_UNKNOWN and the declared option does not describe the value."}
+{"number": 4364, "class": "N12-duplicate-display-name", "confidence": "high", "why": "Two entities take display names from translation keys that resolve to the same text, so Home Assistant surfaces cannot tell them apart."}
+{"number": 4365, "class": "N12-duplicate-display-name", "confidence": "high", "why": "A second config entry publishes the same device name and requests the same entity_ids as the first, so the two entries' entities cannot be told apart."}
+{"number": 4366, "class": "N-entity-metadata", "confidence": "low", "why": "An entity ships with registry defaults (enabled, no entity category) that do not describe an options-only diagnostic button."}
+{"number": 4367, "class": "I5", "confidence": "high", "why": "A setup doc states a menu answer count the rendered flow no longer has."}
+{"number": 4368, "class": "I5", "confidence": "high", "why": "A configuration doc places fields on screens the rendered flow does not show them on."}
+{"number": 4369, "class": "I5", "confidence": "high", "why": "A doc's settings count and labels drift from the options page it describes."}
+{"number": 4370, "class": "I5", "confidence": "high", "why": "A doc names settings and fields the UI does not offer under those names."}
+{"number": 4371, "class": "I5", "confidence": "medium", "why": "A doc states one-zone formulas where the two-zone code path computes differently."}
+{"number": 4372, "class": "I5", "confidence": "medium", "why": "A doc presents measured figures whose stated basis is not reproducible from the tree."}
+{"number": 4373, "class": "NONE", "confidence": "medium", "why": "A contributing doc omits the test command and a link to the test docs; a one-off content gap, not drift."}
+{"number": 4375, "class": "NONE", "confidence": "medium", "why": "The README install step omits the repository URL and category the HACS dialog asks for; a one-off content gap."}
+{"number": 4376, "class": "I5", "confidence": "high", "why": "Doc sentences state the saving ignores firewood cost after the code began subtracting it."}
+{"number": 4377, "class": "N-orphan-doc", "confidence": "high", "why": "A stub document is linked from no reader document yet is still enumerated in the document set."}
+{"number": 4378, "class": "I5", "confidence": "high", "why": "A doc's count of admin actions drifts from the actions services.py registers."}
+{"number": 4379, "class": "N-comment-style", "confidence": "high", "why": "Doc prose sentences exceed the D5 40-word readability criterion."}
+{"number": 4380, "class": "I5", "confidence": "medium", "why": "Module comments contradict the code they describe, including a parsed option the code never passes on."}
+{"number": 4381, "class": "I5", "confidence": "high", "why": "A docstring states a return contract the function does not keep."}
+{"number": 4382, "class": "I5", "confidence": "high", "why": "Harness and audit-tool comments name paths, jobs or symbols that no longer resolve or contradict the code."}
+{"number": 4383, "class": "I5", "confidence": "high", "why": "CI tool comments contradict the code or name dead references."}
+{"number": 4384, "class": "I5", "confidence": "high", "why": "Stub comments misstate the stub's behaviour or the Home Assistant API it models."}
+{"number": 4385, "class": "I5", "confidence": "high", "why": "Policy-tool and hook comments contradict their code."}
+{"number": 4386, "class": "I5", "confidence": "high", "why": "PR, release and merge tool comments contradict their code."}
+{"number": 4387, "class": "I5", "confidence": "high", "why": "Production comments contradict the code they sit on or name dead references."}
+{"number": 4388, "class": "I5", "confidence": "high", "why": "Production comments contradict the code they sit on or name dead references."}
+{"number": 4389, "class": "N-comment-style", "confidence": "high", "why": "Production comment sentences exceed the D5 40-word criterion."}
+{"number": 4390, "class": "I5", "confidence": "high", "why": "Seat-tool comments contradict their code or name dead references."}
+{"number": 4391, "class": "N-comment-style", "confidence": "high", "why": "Seat-tool comment sentences exceed the D5 40-word criterion."}
+{"number": 4392, "class": "N-comment-style", "confidence": "high", "why": "Seat-tool comment sentences exceed the D5 40-word criterion."}
+{"number": 4393, "class": "I5", "confidence": "high", "why": "Test-suite comments cite file:line sites and claims the code no longer holds."}
+{"number": 4394, "class": "I5", "confidence": "high", "why": "Test-suite comments state enumeration sizes and references the code no longer has."}
+{"number": 4395, "class": "N-comment-style", "confidence": "high", "why": "Test-suite comment sentences exceed the D5 40-word criterion."}
+{"number": 4396, "class": "I5", "confidence": "high", "why": "Tooling docstrings describe models and keys the code no longer writes."}
+{"number": 4397, "class": "N-comment-style", "confidence": "high", "why": "Tooling comment sentences exceed the D5 40-word criterion."}
+{"number": 4398, "class": "N-unreleased-hold", "confidence": "high", "why": "A cycle that raises before actuation never reaches the stale-plan hand-back, so the device keeps the optimizer's last write on that exit."}
+{"number": 4399, "class": "N-unreleased-hold", "confidence": "high", "why": "Heat-curve displace consumers have no restore registration on the plan's let-go, so the displace keeps the optimizer's last write."}
+{"number": 4400, "class": "N12-unverified-write", "confidence": "high", "why": "A restore or release is counted as landed because the service call did not raise, though Home Assistant drops a call to an unavailable entity, so the retry is disarmed without the write landing."}
+{"number": 4401, "class": "NONE", "confidence": "medium", "why": "A minimum-leg comparison lands exactly on its threshold under default settings, so float noise decides whether the leg is kept; a one-off boundary comparison."}
+{"number": 4402, "class": "N12-delivered-not-booked", "confidence": "medium", "why": "The power-feedback controller integrates on a target the plant controller also integrates, so delivered power settles above the plan's booked level."}
+{"number": 4403, "class": "N12-delivered-not-booked", "confidence": "low", "why": "The power-feedback loop drives the supply set-point through the stop threshold inside one planned run, so delivery restarts the compressor the plan books as one run."}
+{"number": 4404, "class": "N12-unrealisable-step", "confidence": "medium", "why": "The plan books a hot-water-only step that the pump's start hysteresis cannot start from the current tank temperature, so the step delivers nothing."}
+{"number": 4405, "class": "N12-delivered-not-booked", "confidence": "medium", "why": "The frequency map returns the first decile reaching the target without interpolation, so delivered power sits above the plan's booked level."}
+{"number": 4406, "class": "N12-unverified-write", "confidence": "high", "why": "The heat-curve publish reports success on a failed or refused send, so the displace is recorded as sent and the retry is suppressed."}
+{"number": 4407, "class": "N12-unverified-write", "confidence": "medium", "why": "A write latch clears only on a target change or a read-back match, so a write that failed while the target holds is never resent."}
+{"number": 4408, "class": "N-mode-coupled-write", "confidence": "medium", "why": "The idle row written during a held minimum run carries the configured hot-water set-point, so a write meant for idling drives a tank charge."}
+{"number": 4409, "class": "N12-unverified-write", "confidence": "medium", "why": "A step-tail write that did not land is not carried into the minute tick, so it is retried only at the next step boundary."}
+{"number": 4410, "class": "N-stale-step-actuation", "confidence": "high", "why": "Actuation after a step boundary that passed during the cycle re-publishes the previous step's displace inside the new step."}
+{"number": 4411, "class": "N-stale-step-actuation", "confidence": "high", "why": "A mode change from idle lands its set-points one arbitration pass after switch-on, so the step runs one tick late against the plan."}
+{"number": 4412, "class": "NONE", "confidence": "medium", "why": "A release judges by cached readings its own write does not update, so it sends turn_off twice; a one-off cache-refresh omission."}
+{"number": 4414, "class": "P9", "confidence": "high", "why": "Slot-editor lanes paint literal colours outside the card token layer."}
+{"number": 4415, "class": "P9", "confidence": "high", "why": "An active chip styles text and banner outside the token layer, so contrast falls under AA."}
+{"number": 4416, "class": "P8", "confidence": "medium", "why": "Four money fields bypass the shared money builder, so they carry no currency unit and a maximum not scaled to the figure currency."}
+{"number": 4417, "class": "P2", "confidence": "high", "why": "One ordered min/max pair lacks the inversion check its thirteen sibling pairs carry."}
+{"number": 4418, "class": "P1", "confidence": "medium", "why": "A configured card entity id is accepted without checking it is that kind's plan sensor, so a wrong value silently drops a series."}
+{"number": 4419, "class": "P9", "confidence": "medium", "why": "A layout clearance constant is smaller than the label's text box, so value-axis tick labels collide."}
+{"number": 4420, "class": "P9", "confidence": "medium", "why": "Two text lines in a card chip are placed closer than their text boxes, so they overlap at 375 px."}
+{"number": 4421, "class": "P9", "confidence": "low", "why": "The layout editor's focus order follows emission order rather than drawn position."}
+{"number": 4422, "class": "NONE", "confidence": "medium", "why": "The wizard keeps a hand-written field order that splits groups the options flow keeps together; a one-off ordering defect."}
+{"number": 4423, "class": "NONE", "confidence": "medium", "why": "Error codes re-rendered on number fields carry no accepted value or range placeholder; one message set."}
+{"number": 4424, "class": "P2", "confidence": "high", "why": "A field the schema declares optional is refused blank by the step's validator, so two predicates decide whether it is required."}
+{"number": 4425, "class": "N12-translation-drop", "confidence": "high", "why": "Five translations drop reference values their English source string carries."}
+{"number": 4426, "class": "P1", "confidence": "high", "why": "The card's config parser accepts a non-string currency option and renders it raw."}
+{"number": 4427, "class": "NONE", "confidence": "medium", "why": "The card editor sets no helper text on any field; a single missing feature."}
+{"number": 4428, "class": "NONE", "confidence": "medium", "why": "Blueprint entity selectors filter by domain only, not by integration; one selector pattern."}
+{"number": 4429, "class": "P9", "confidence": "high", "why": "Card text is sized with literals outside the type-scale tokens."}
+{"number": 4430, "class": "N12-scope-mismatch", "confidence": "medium", "why": "An absolute-floor clamp is applied to the solve-wide minimum instead of the per-step floor, so it raises an away floor and lets the night floor drop."}
+{"number": 4431, "class": "N-dead-input", "confidence": "high", "why": "On a one-zone direct plant the weather curve uses two-zone defaults instead of the configured house heat loss, so the configured value changes nothing there."}
+{"number": 4432, "class": "I5", "confidence": "low", "why": "The options assistant page re-renders an error on an empty submit where the docs say it returns to the menu."}
+{"number": 4433, "class": "P2", "confidence": "low", "why": "Hot-water windows saved in options and the stored dhw_enabled flag decide hot-water planning by divergent predicates."}
+{"number": 4434, "class": "N12-sampled-event-miss", "confidence": "medium", "why": "A booster on/off flag is sampled once per cycle, so a run that starts and ends between cycles is never booked."}
+{"number": 4435, "class": "N12-flow-discards-input", "confidence": "low", "why": "A flow form renders a choice on a page that saves nothing and the next form re-renders it at its default, discarding the user's pick."}
+{"number": 4436, "class": "P2", "confidence": "medium", "why": "The hot-water-only cap is applied on one serving path and missing where hot water is served from both-steps under duty control."}
+{"number": 4437, "class": "P2", "confidence": "medium", "why": "Away state reaches the space bands but not the hot-water planner's window requirement."}
+{"number": 4438, "class": "N12-scope-mismatch", "confidence": "medium", "why": "The away recovery ramp is sized from the comfort in force now instead of the comfort at the return time."}
+{"number": 4439, "class": "NONE", "confidence": "medium", "why": "A rule parser rewrites its separator before decimal-comma splitting, merging a rate line with a following line that starts with a digit; a one-off parse ordering bug."}
+{"number": 4440, "class": "N12-flow-discards-input", "confidence": "high", "why": "While a catalog product stays selected, each save re-applies the catalog row over the user's edits."}
+{"number": 4441, "class": "N12-reason-misattribution", "confidence": "high", "why": "A silent-mode cap on an on/off compressor is published under the fuse-cap reason code because the reason branch does not distinguish the cause."}
+{"number": 4442, "class": "N12-flow-discards-input", "confidence": "medium", "why": "Quick setup writes only answers that differ toward yes from the shipped default, so answers changed toward no or equal to a default are dropped."}
+{"number": 4443, "class": "N12-reset-scope", "confidence": "high", "why": "The factory reset's keep list omits keys (source kind, combi flag) whose siblings it keeps, so the kept entities are unhooked."}
+{"number": 4444, "class": "N12-reset-scope", "confidence": "high", "why": "The learned-values reset's void list omits a learned store, so a learned coefficient stays in force after the reset."}
+{"number": 4445, "class": "N-dead-input", "confidence": "medium", "why": "A two-zone field saved while the model is at Automatic is stored but the coordinator stays single-zone, where nothing reads it."}
+{"number": 4446, "class": "N12-fabricated-fallback", "confidence": "medium", "why": "With no forecast held, the live solar reading is copied into every horizon step including night, so an invented series is planned as a forecast."}
+{"number": 4447, "class": "N12-flow-discards-input", "confidence": "high", "why": "Later wizard pages build their forms from fixed DEFAULTS, so values kept by quick setup or pre-fill are overwritten."}
+{"number": 4448, "class": "N-dead-input", "confidence": "low", "why": "Documented pre-fill fields can never be shown on the setup page that is meant to collect them."}
+{"number": 4449, "class": "N12-incomplete-enumeration", "confidence": "medium", "why": "The setup review screen enumerates a hand-kept slot list that omits three assignable slots."}
+{"number": 4450, "class": "N12-objective-shape", "confidence": "medium", "why": "The objective prices overshoot with no linear term while undershoot has one, so the documented equally firm maximum is soft at negative prices."}
+{"number": 4451, "class": "N12-objective-shape", "confidence": "medium", "why": "A symmetric comfort pull counts warmth carried past day end as discomfort, so the plan coasts below daytime comfort before day_end_hour."}
+{"number": 4452, "class": "P2", "confidence": "medium", "why": "Manual-plan pins are honoured in the auto branch and ignored in the fixed-mode branch, while the published manual_override still reads active."}
+{"number": 4453, "class": "NONE", "confidence": "medium", "why": "A service validates the layout before applying the same call's toggles; a one-off validation ordering bug."}
+{"number": 4454, "class": "N12-guard-wrong-quantity", "confidence": "medium", "why": "A price-step guard counts the prior-filled horizon instead of the published steps, so the documented refusal is unreachable."}
+{"number": 4455, "class": "I5", "confidence": "low", "why": "A service handler refuses a call the docs say it accepts and ignores in part."}
+{"number": 4456, "class": "N-restart", "confidence": "high", "why": "An armed experiment is held only in memory, so any restart before it runs drops it."}
+{"number": 4457, "class": "N-restart", "confidence": "medium", "why": "The setter writes options and reloads the entry before the override is recorded, so the user action is lost to the learner."}
+{"number": 4458, "class": "P2", "confidence": "medium", "why": "A space-heating block zeroes the published action while the arbiter's idle row leaves the pump in Heating with supply on."}
+{"number": 4459, "class": "NONE", "confidence": "medium", "why": "A blueprint triggers on every attribute change instead of the transition it documents; one blueprint."}
+{"number": 4460, "class": "NONE", "confidence": "medium", "why": "A blueprint guard hides a documented sentence on the case it is meant for; one template."}
+{"number": 4461, "class": "P1", "confidence": "high", "why": "A null age crosses into a blueprint template that rounds it, so the template raises and nothing is sent."}
+{"number": 4462, "class": "N-registry-leak", "confidence": "high", "why": "A module-level arbiter record keyed by the coordinator holds a value that references the coordinator, so unload never frees the torn-down coordinator."}
+{"number": 4463, "class": "P1", "confidence": "medium", "why": "An entity price source passes the setup and options flows without being read, so an absent or non-price entity crosses the config boundary unvalidated."}
+{"number": 4464, "class": "N-uncleared-issue", "confidence": "high", "why": "A persistent repair issue has no deletion path, so it outlives the switch loss it reports."}
+{"number": 4465, "class": "P2", "confidence": "medium", "why": "The setup flow refuses a plant identity another entry holds, while the options and reauth saves keep it, so one uniqueness fact is decided by divergent predicates."}
+{"number": 4466, "class": "P1", "confidence": "medium", "why": "A non-finite marker value crosses into the diagnostics payload unguarded."}
+{"number": 4467, "class": "N-log-flood", "confidence": "low", "why": "One action failure is logged at WARNING and then raised as HomeAssistantError, so the condition is reported twice."}
+{"number": 4468, "class": "N-log-flood", "confidence": "medium", "why": "A price outage is logged at ERROR on every setup retry because the counter is rebuilt with each retry, so a persisting condition logs per attempt rather than per transition."}
+{"number": 4469, "class": "NONE", "confidence": "medium", "why": "Per-entry runtime values live in hass.data buckets rather than entry.runtime_data; a one-off placement pattern of the quality scale."}
+{"number": 4470, "class": "NONE", "confidence": "medium", "why": "A persistent repair states no action is required; a one-off misuse of the repairs surface."}
+{"number": 4471, "class": "N-entity-metadata", "confidence": "high", "why": "A temperature-difference sensor declares no device class while its siblings declare the delta class."}
+{"number": 4472, "class": "N-entity-metadata", "confidence": "high", "why": "A closed-state sensor is not declared ENUM with options, so Home Assistant cannot translate or offer its states."}
+{"number": 4473, "class": "N-entity-metadata", "confidence": "medium", "why": "Learning and debug buttons carry no entity category, so Home Assistant files them as primary controls."}
+{"number": 4474, "class": "N-entity-metadata", "confidence": "low", "why": "Binary sensors with state-dependent device-class icons pin one icon for both states."}
+{"number": 4475, "class": "NONE", "confidence": "medium", "why": "Three entities have no description in the docs; a one-off documentation gap."}
+{"number": 4476, "class": "I5", "confidence": "medium", "why": "The quality-scale strict-typing comment claims every entry parameter is typed while sixteen are typed Any, and the census counts only one spelling."}
+{"number": 4477, "class": "I5", "confidence": "medium", "why": "The strict-typing row's stated cause names one untyped requirement where two exist."}
+{"number": 4478, "class": "N-restore-race", "confidence": "high", "why": "An unload's supply restore runs while an untracked switch-off task is suspended inside its own arm save, so the stale restore and the late turn_off interleave and leave the switch off."}
+{"number": 4479, "class": "N-shared-config", "confidence": "high", "why": "Two halves of a what-if pair are built on the loop at different times from live coordinator state, so concurrent writes make the pair inconsistent."}
+{"number": 4480, "class": "P1", "confidence": "high", "why": "A stored record missing a key its consumer indexes passes leaf-level admission, so a malformed record crosses the store boundary and raises at load."}
+{"number": 4481, "class": "N-future-instant", "confidence": "high", "why": "A boost expiry stamped by a clock ahead is bounded only in the returned copy and trusted by the restore, so the boost re-arms every restart."}
+{"number": 4482, "class": "N-future-instant", "confidence": "high", "why": "Epoch-number stamps bypass the load's ahead-of-clock bound, which recognises only ISO strings."}
+{"number": 4483, "class": "N-swallowed-failure", "confidence": "high", "why": "The store load boundary scrubs or drops poisoned leaves with no log record."}
+{"number": 4484, "class": "P1", "confidence": "high", "why": "A list or dict choice option survives migration unrepaired and crosses into the entry parser, which raises TypeError."}
+{"number": 4485, "class": "N-log-flood", "confidence": "medium", "why": "An unreadable record is not marked loaded, so it is re-read and re-warned on every arbiter pass."}
+{"number": 4486, "class": "N-swallowed-failure", "confidence": "high", "why": "An unreadable stored grid is dropped without a WARNING while its sibling grid's failure is logged."}
+{"number": 4487, "class": "N12-fabricated-fallback", "confidence": "high", "why": "An unavailable grid-fee entity is read as 0.0 and that zero is booked and published as the current fee."}
+{"number": 4488, "class": "N-no-expiry", "confidence": "high", "why": "A frequency reading taken raw from the state machine has no age bound, so a silent source keeps feeding the learned map."}
+{"number": 4489, "class": "N-no-expiry", "confidence": "high", "why": "A price series with no row covering now is accepted as a successful fetch, so stale prices are planned as current."}
+{"number": 4490, "class": "N-no-expiry", "confidence": "high", "why": "A meter is read outside the input reader's age gate at two seams, so a silent reading keeps setting the plan ceiling."}
+{"number": 4491, "class": "N-no-expiry", "confidence": "high", "why": "A lost pyranometer's last reading is held and published with no age bound when no fallback source exists."}
+{"number": 4492, "class": "N12-fabricated-fallback", "confidence": "medium", "why": "An unavailable weather entity at the first fetch makes the coordinator plan on an invented constant forecast rather than refusing."}
+{"number": 4493, "class": "N-staleness", "confidence": "high", "why": "Report-on-change probes carry the polling age limit as their on-change limit, so valid quiet readings are declared stale."}
+{"number": 4494, "class": "P2", "confidence": "medium", "why": "A second input reader reads slots outside the return watch and the problem report the main reader arms, so one input fact has two owners."}
+{"number": 4495, "class": "N-no-expiry", "confidence": "high", "why": "A live export price is read with no freshness gate, so a silent source keeps pricing every solve."}
+{"number": 4496, "class": "N12-default-overwrites-store", "confidence": "high", "why": "A store loader that hits a read failure falls back to the default and the next save writes that default over the intact record on disk."}
+{"number": 4497, "class": "P1", "confidence": "high", "why": "Instant and number parsers catch ValueError and TypeError only, so a representable-but-huge input lets OverflowError escape the boundary."}
+{"number": 4498, "class": "P1", "confidence": "high", "why": "Parsers of model-supplied JSON let RecursionError and similar escape on hostile shape instead of refusing."}
+{"number": 4499, "class": "N-log-flood", "confidence": "high", "why": "A repeatedly failing actuator write logs at WARNING or ERROR on every attempt instead of once per episode."}
+{"number": 4500, "class": "N-swallowed-failure", "confidence": "high", "why": "Learner replay failures are caught by a broad except that logs only at DEBUG."}
+{"number": 4501, "class": "P1", "confidence": "high", "why": "The non-finite guard runs before unit conversion, so a finite value the conversion overflows crosses the boundary as inf."}
+{"number": 4502, "class": "P1", "confidence": "high", "why": "Price ingress bounds rows only by finiteness, so an absurd finite value crosses into the plan."}
+{"number": 4503, "class": "P1", "confidence": "high", "why": "A service schema coerces override numbers to float without rejecting nan and inf."}
+{"number": 4504, "class": "N-swallowed-failure", "confidence": "high", "why": "A token validator maps every exception to cannot_connect and emits no log record."}
+{"number": 4505, "class": "N-entry-data-placement", "confidence": "medium", "why": "Required setup values are stored in options while ConfigEntry.data holds only the name, so the data/options split does not follow which values the setup owns."}
+{"number": 4506, "class": "NONE", "confidence": "medium", "why": "A sanitizer runs backtracking regexes over an unbounded model-supplied string before its length cap, so CPU grows quadratically; a one-off ordering of cap and scan."}
+{"number": 4507, "class": "N-silent-zero", "confidence": "medium", "why": "A stats instrument matches one stamp subject by a fallback that voids the window, so it prints no histogram instead of failing loudly."}
+{"number": 4508, "class": "N-silent-zero", "confidence": "low", "why": "One transient HTTP error aborts a stats window with no retry; a fetch-robustness defect of the instrument."}
+{"number": 4509, "class": "I4", "confidence": "medium", "why": "The stats verdict walk reads only a review's first line while the verdict grammar allows it lower in the body, so two definitions of a verdict disagree."}
+{"number": 4510, "class": "I4", "confidence": "medium", "why": "The class split keys only a conventional type prefix while lane titles use group ids, so the instrument's class definition disagrees with the titles it reads."}
+{"number": 4511, "class": "N-vocabulary-drift", "confidence": "high", "why": "Verdict writers use class words the reader's vocabulary does not teach, so they are routed to other and missed by an exact-word match."}
+{"number": 4512, "class": "N-move-stale-path", "confidence": "high", "why": "After the role contracts moved, the friction keyer still matches only the legacy prefix, so moved contracts key to a missing path."}
+{"number": 4513, "class": "I4", "confidence": "medium", "why": "A per-workflow key reads the run name, which now embeds the head sha, so the instrument's workflow identity disagrees with the workflows it counts."}
+{"number": 4514, "class": "I4", "confidence": "medium", "why": "An exclusion list names a bare job id while the delivered check name is prefixed, so exact-string matching excludes nothing."}
+{"number": 4515, "class": "I4", "confidence": "medium", "why": "The merge-keyed failure rate counts runs of unrelated workflows at the merge head and cancelled CI as passes, so its definition of a failed change disagrees with the metric's."}
+{"number": 4516, "class": "I4", "confidence": "medium", "why": "The head-keyed failure rate counts a diff-independent nightly status check, so the instrument's failure definition disagrees with the metric's."}
+{"number": 4517, "class": "I4", "confidence": "medium", "why": "The governance-cost instrument counts skipped caller-job rows as body rounds and omits the merge-commit run, so its definition of a round disagrees with the loop it prices."}
+{"number": 4519, "class": "I5", "confidence": "high", "why": "README states a refusal and an assumed default the code does not have."}
+{"number": 4520, "class": "I5", "confidence": "high", "why": "A docs figure caption states a finish-menu count the flow no longer has."}
+{"number": 4521, "class": "I5", "confidence": "high", "why": "A configuration doc states typing steps, counts and refusals the code lacks."}
+{"number": 4522, "class": "I5", "confidence": "high", "why": "A doc states the off mode's write wrongly against the code."}
+{"number": 4523, "class": "I5", "confidence": "high", "why": "A setup doc misstates reconfigure and pre-fill behaviour against the code."}
+{"number": 4524, "class": "I5", "confidence": "medium", "why": "Release-note stamps state merge counts git does not hold."}
+{"number": 4525, "class": "I5", "confidence": "high", "why": "A card doc carries rows that drifted stale against the shipped card."}
+{"number": 4526, "class": "I5", "confidence": "high", "why": "A doc names buttons and settings by labels the UI lacks."}
+{"number": 4527, "class": "I5", "confidence": "high", "why": "Card legend and grade texts misstate how the figures are computed."}
+{"number": 4528, "class": "P8", "confidence": "medium", "why": "The card's valve advisor reads a state Home Assistant has converted to Fahrenheit, labels it Celsius and applies it, so one unit is resolved differently on two surfaces."}
+{"number": 4529, "class": "I5", "confidence": "high", "why": "A contributing doc states a template rule that the body linter contradicts."}
+{"number": 4530, "class": "I5", "confidence": "high", "why": "A programme doc cites moved paths and stale counts as current."}
+{"number": 4531, "class": "I5", "confidence": "high", "why": "strings.json states facts the production code contradicts."}
+{"number": 4532, "class": "I5", "confidence": "high", "why": "Translations name UI items that do not exist and repeat false facts from the source strings."}
+{"number": 4533, "class": "I5", "confidence": "high", "why": "Option help text says a mode never writes the pump mode while the code writes it."}
+{"number": 4534, "class": "I5", "confidence": "high", "why": "A services.yaml header lists fewer admin-only actions than the code registers."}
+{"number": 4535, "class": "I5", "confidence": "high", "why": "A blueprint describes the price sensor as spot while it publishes spot plus grid fee."}
+{"number": 4536, "class": "I5", "confidence": "high", "why": "A blueprint describes a trigger's scope narrower than the event's."}
+{"number": 4537, "class": "I5", "confidence": "high", "why": "Rendered setup and README figures draw fields and sources the code no longer has."}
+{"number": 4538, "class": "I5", "confidence": "high", "why": "Dimension briefs cite gone code, wrong names and stale counts."}
+{"number": 4539, "class": "I5", "confidence": "high", "why": "Policy files cite a non-existent directory, a wrong decision number and dead globs."}
+{"number": 4540, "class": "I5", "confidence": "high", "why": "tests/README.md states fixture counts and wiring the tree no longer has."}
+{"number": 4541, "class": "I5", "confidence": "high", "why": "The handover states a moved tree as current."}
+{"number": 4542, "class": "I5", "confidence": "high", "why": "Seat instrument pages misstate defaults, wiring and paths against the code."}
+{"number": 4543, "class": "I5", "confidence": "high", "why": "Dev and audit READMEs state stale jobs and counts."}
+{"number": 4544, "class": "I5", "confidence": "high", "why": "User-visible layout texts state facts about the wood model the code contradicts."}
+{"number": 4545, "class": "I5", "confidence": "high", "why": "User-visible texts state defaults and attributes the code contradicts."}
+{"number": 4546, "class": "N-approval-rebuy", "confidence": "high", "why": "Approval gates bind an owner approval to the exact head SHA with no diff-carry path, so a diff-identical head move re-buys the review."}
+{"number": 4547, "class": "N-copy-style", "confidence": "high", "why": "A help text quotes examples in straight single quotes where sibling strings keep the typographic style."}
+{"number": 4548, "class": "N-dropped-refresh", "confidence": "high", "why": "A refresh request landing between clearing the refresh task and taking the trailing request is dropped by the debouncer."}
+{"number": 4549, "class": "N-duplicated-rule", "confidence": "high", "why": "Three rules are kept as agreeing whole-body copies below the duplication census window."}
+{"number": 4550, "class": "N-finally-return", "confidence": "high", "why": "A return escapes a finally block, and no barrier refuses the pattern."}
+{"number": 4551, "class": "N-instrument-locator", "confidence": "high", "why": "The comment-unit lexer swallows newlines at two branches, so it reports wrong line numbers for the units it counts."}
+{"number": 4552, "class": "N-partial-window-extrapolation", "confidence": "high", "why": "A repair projects month cost linearly from the calendar day with no coverage floor."}
+{"number": 4553, "class": "N-postreview-merge-red", "confidence": "high", "why": "The recarry path pushes a merge of main into a reviewed head with no local grade of the merged tree."}
+{"number": 4554, "class": "N-restore-race", "confidence": "medium", "why": "A refit adoption writes learners without awaiting the store read, so the later restore overwrites the adopted values."}
+{"number": 4555, "class": "N-stamp-claim-conflict", "confidence": "high", "why": "The claim merge driver refuses a pre-stamp branch once any post-stamp claim landed, so claim-carrying branches need hand resolution after each stamp."}
+{"number": 4556, "class": "N-step-grid", "confidence": "high", "why": "The card's setpoint input uses a step that marks legal stored values invalid."}
+{"number": 4557, "class": "N-swallowed-failure", "confidence": "high", "why": "Broad except handlers swallow operational failures below WARNING with no barrier refusing the pattern."}
+{"number": 4558, "class": "P10", "confidence": "high", "why": "A least-squares fit runs on the event loop from sensor properties instead of in the worker."}
+{"number": 4559, "class": "P8", "confidence": "high", "why": "Most figure-currency resolutions omit the adopted code, so currency is resolved by divergent precedence across surfaces."}
+{"number": 4560, "class": "I5", "confidence": "medium", "why": "Ledger entries carry status open while naming a runnable detector, so the record's own status rule disagrees with its fields."}
+{"number": 4561, "class": "N-structure-blind", "confidence": "high", "why": "A barrier recognises one spelling of the pattern it gates, so equivalent re-introductions pass unmeasured."}
+{"number": 4562, "class": "N-structure-blind", "confidence": "high", "why": "A boundary census refuses a raw Store only when called by the bare name, so qualified spellings pass unmeasured."}
+{"number": 4563, "class": "N-staleness", "confidence": "medium", "why": "A probe is aged against a fixed 24 h limit outside the input reader regardless of how the source reports, and sits outside the staleness universe the barrier enumerates."}
+{"number": 4564, "class": "P5", "confidence": "high", "why": "The sysid adoption interval does not price error in the told COP or outdoor reading, so the gate is keyed on quantities other than the bias it gates."}
+{"number": 4565, "class": "N-shared-config", "confidence": "high", "why": "The executor fallback hands replay jobs the live thermal model, on which they write per-step scratch while the loop reads it."}
+{"number": 4566, "class": "N-structure-blind", "confidence": "high", "why": "The P2 registry matcher judges a bare call only inside a fixed set of cycle functions, so an unfenced step in another fenced function passes."}
+{"number": 4567, "class": "N-structure-blind", "confidence": "high", "why": "A floor arm keys a floor only in one spelling, so a diverging floor in another spelling passes unmeasured."}
+{"number": 4568, "class": "N-structure-blind", "confidence": "high", "why": "A census guard rule accepts a token appearing in any branch test, so the guard it names can be removed with the census green."}
+{"number": 4569, "class": "P7", "confidence": "high", "why": "An episode close subtracts naive wall-clock stamps on a zoned clock, so the duration is wrong across a DST transition."}
+{"number": 4570, "class": "P4", "confidence": "high", "why": "The solve certificate drives only hot-water-disabled cells, so the hot-water-enabled solve's seed set is never checked against a polished optimum."}
+{"number": 4571, "class": "P2", "confidence": "medium", "why": "The scenario column's meter floor is evaluated on the primary row's lines rather than the scenario's own, so one floor fact is decided from the wrong inputs on one surface."}
+{"number": 4572, "class": "N-structure-blind", "confidence": "high", "why": "A barrier excuses a warning under any if whose test text matches a word list that also names the persisting condition, so a regex proxy stands in for a latch."}
+{"number": 4573, "class": "I2", "confidence": "high", "why": "The closure recorder drops node children on the assumption they read only inert files, so a node child's real reads diverge from the measured closure."}
+{"number": 4574, "class": "I1", "confidence": "high", "why": "The mutation table has no operator for an added exception handler, so an untested guard adds no mutant and its deletion leaves the gate green."}
+{"number": 4575, "class": "I4", "confidence": "medium", "why": "The grammar-discovery arm finds a grammar only as an inline literal in a few regex calls, so grammars passed another way escape the agreement check."}
+{"number": 4576, "class": "I5", "confidence": "medium", "why": "A README count sentence is checked against the product page's copy rather than the translations it counts, so drift goes unseen."}
+{"number": 4577, "class": "N-structure-blind", "confidence": "high", "why": "The import-cycle metric reads only relative from-imports, so cycles through absolute imports pass a zero budget unmeasured."}
+{"number": 4578, "class": "N-move-stale-path", "confidence": "medium", "why": "A stale-path arm misses a cited program whose import sits inside a function, so a moved dependency of that program goes unseen."}
+{"number": 4579, "class": "N-provisional-gate-red-read-final", "confidence": "high", "why": "An automerge guard reads a required gate failure as final while the run that would re-judge it is still live."}
+{"number": 4580, "class": "N-host-platform-unrun", "confidence": "high", "why": "The shell-hazard barrier has no rule for a self-test that plants HOME before the venv shim, the third listed host-platform instance."}
+{"number": 4581, "class": "N-host-platform-unrun", "confidence": "medium", "why": "The shell-hazard check judges only added lines, so host-dependent compares already on main are never judged."}
+{"number": 4582, "class": "N-livehead-operator-cancel", "confidence": "high", "why": "An in-tree canceller posts a run cancel under the operator credential with no live-head rule or namespace guard."}
+{"number": 4583, "class": "N12-detector-blind-spot", "confidence": "medium", "why": "The nightly replay reads no state_class, so an entity-metadata re-introduction passes the detector meant to catch it."}
+{"number": 4584, "class": "N12-detector-blind-spot", "confidence": "medium", "why": "The replay unit invariant has no temperature_delta row and skips the check, so a wrong unit on that class passes."}
+{"number": 4585, "class": "N12-feature-ungated", "confidence": "medium", "why": "A sensor advisor recommends probes from unconfigured slots without asking whether the plant has the feature the probe measures."}
+{"number": 4586, "class": "N12-feature-ungated", "confidence": "medium", "why": "A valve hold is planned and counted from the mode setting without the write entity that would actuate it."}
+{"number": 4587, "class": "N-event-misattribution", "confidence": "high", "why": "A short hot-water charge visible only as a moved last_changed is attributed to space heat on a counter-metered pump."}
+{"number": 4588, "class": "N12-feature-ungated", "confidence": "medium", "why": "A capability predicate treats a switch-only plant as able to duty-cycle, so the plan books switched-on steps below the pump's minimum power."}
+{"number": 4589, "class": "N12-unverified-write", "confidence": "medium", "why": "The heat-curve publish reports success while sending nothing on an install with no heat-curve surface, so the displace is recorded and published as sent."}
+{"number": 4590, "class": "N-solve-recompute", "confidence": "medium", "why": "Once a duty switch is priced, every solve runs a second unpriced multi-start and re-descends each relaxed plan, multiplying CPU per solve."}
+{"number": 4591, "class": "N12-detector-blind-spot", "confidence": "high", "why": "A retained-bytes floor far above the criterion budget lets an injected leak pass the gate."}
+{"number": 4592, "class": "N12-detector-blind-spot", "confidence": "high", "why": "A loop-work channel counts calls in one module only, so most loop work goes unmeasured."}
+{"number": 4593, "class": "N12-detector-blind-spot", "confidence": "high", "why": "The stress gate judges only cold solves, so production's warm-start path is never metered."}
+{"number": 4594, "class": "N12-detector-blind-spot", "confidence": "high", "why": "No memory channel measures growth across solves in the persistent worker, so retained growth per solve is unseen."}
+{"number": 4595, "class": "I3", "confidence": "high", "why": "CODEOWNERS omits policy files CLAUDE.md names, so the code-owner review boundary that should guard them is bypassable."}
+{"number": 4596, "class": "I3", "confidence": "medium", "why": "The non-author merge verdict is provable from GitHub records for fewer than half the merges, so the review gate's boundary rests on comment text."}
+{"number": 4597, "class": "I3", "confidence": "medium", "why": "No merge carries an approval from a principal no seat tool can post as, so reviewer-not-author is not provable from the approval boundary."}
+{"number": 4598, "class": "I3", "confidence": "high", "why": "A temp-path check's grep pathspec omits a directory its scope names, so the refusal passes that directory unscanned."}
+{"number": 4599, "class": "I4", "confidence": "medium", "why": "The steward skill restates mandates owned elsewhere and its copy of the red-check rule diverges, so two definitions of one obligation disagree."}
+{"number": 4600, "class": "N-duplicated-rule", "confidence": "medium", "why": "Policy mandates are stated in full in two or more policy files, so a later edit to one copy forks the rule."}
+{"number": 4601, "class": "N-duplicated-rule", "confidence": "medium", "why": "Decision records and their implementing contracts state the same mandates in full rather than pointing."}
+{"number": 4602, "class": "I4", "confidence": "medium", "why": "Decision records name different rulesets and statuses than the tree and CLAUDE.md, so two definitions of one mandate disagree."}
+{"number": 4603, "class": "N-duplicated-rule", "confidence": "medium", "why": "Rulings entries restate mandates that policy now states, against the file's own drop rule."}
+{"number": 4604, "class": "N-silent-stop", "confidence": "medium", "why": "Automerge-path merges post no disposition line, so the per-merge record is missing on a path no consumer watches."}
+{"number": 4605, "class": "N12-detector-blind-spot", "confidence": "medium", "why": "The recurring-friction detector is handed a single release window, so recurrence across windows is invisible to it."}
+{"number": 4606, "class": "NONE", "confidence": "medium", "why": "Recurring friction ids past the third-instance rule have no root-cause record; a process omission, not a code mechanism."}
+{"number": 4607, "class": "I5", "confidence": "medium", "why": "Handover traps still state defects the tree has closed."}
+{"number": 4608, "class": "NONE", "confidence": "medium", "why": "Two workflows grant write scope at the workflow top level; a one-off permissions configuration."}
+{"number": 4609, "class": "I3", "confidence": "medium", "why": "Bot and stamp commits reach main with no pull request, so the review boundary is bypassed on those paths."}
+{"number": 4610, "class": "NONE", "confidence": "medium", "why": "The release asset carries no signature or provenance; a missing release feature."}
+{"number": 4611, "class": "NONE", "confidence": "low", "why": "Branch-protection settings sit below the scorecard tier; an owner-side configuration, not a code mechanism."}
+{"number": 4612, "class": "I3", "confidence": "medium", "why": "Live rulesets have no in-tree control or drift comparison, so a change to them is unchecked."}
+{"number": 4613, "class": "I1", "confidence": "high", "why": "The policy-lint mutant driver enumerates a subset of the lint's check classes, so deleting the others leaves the control green."}
+{"number": 4614, "class": "I1", "confidence": "medium", "why": "A ledger's may-only-shrink property is enforced by no script, so reseeding it with a new entry passes."}
+{"number": 4615, "class": "I1", "confidence": "high", "why": "Two refusing instruments' self-tests never assert the refusal exit, so deleting the refusal leaves them green."}
+{"number": 4616, "class": "I1", "confidence": "high", "why": "A live-head refusal has no self-test case, so making it a no-op leaves the self-test green."}
+{"number": 4617, "class": "I1", "confidence": "high", "why": "The stamp self-test drives only pure predicates, leaving most production refusals uncontrolled."}
+{"number": 4618, "class": "I1", "confidence": "high", "why": "Shell refusals are asserted by exit status only, so deleting a refusal still exits 1 on another and the test stays green."}
+{"number": 4619, "class": "I1", "confidence": "high", "why": "A CLI refusal sits outside the self-test, which never calls main."}
+{"number": 4620, "class": "I1", "confidence": "high", "why": "The arch-score one-sided-metric refusal can be neutered with every self-test green."}
+{"number": 4621, "class": "I1", "confidence": "high", "why": "Three documented refusals can be neutered with the self-test green."}
+{"number": 4622, "class": "I1", "confidence": "high", "why": "A never-fire-unread refusal has no live control."}
+{"number": 4623, "class": "I1", "confidence": "high", "why": "Four proof-verifier refusals have dead controls."}
+{"number": 4624, "class": "I1", "confidence": "high", "why": "Two never-a-victim exclusions have no live control."}
+{"number": 4625, "class": "I1", "confidence": "high", "why": "Probe guards can be neutered with the self-test green."}
+{"number": 4626, "class": "I1", "confidence": "high", "why": "Dispatch-argument refusals have no live control."}
+{"number": 4627, "class": "I1", "confidence": "high", "why": "A plant refusal has no live control because the self-test fails on another check."}
+{"number": 4628, "class": "I1", "confidence": "high", "why": "Three documented refusals have no live control."}
+{"number": 4629, "class": "I1", "confidence": "high", "why": "An unpushed-keep guard has no live control, so its deletion leaves the self-test green."}
+{"number": 4630, "class": "I1", "confidence": "high", "why": "Mutant drivers named as controls are dead and run by no CI step."}
+{"number": 4631, "class": "I1", "confidence": "high", "why": "A window constant is not pinned by its self-test, so a mutant survives."}
+{"number": 4632, "class": "I3", "confidence": "medium", "why": "The live-header execution check globs only round directories, so harnesses in another directory are never executed by the check."}
+{"number": 4633, "class": "I1", "confidence": "medium", "why": "Two ledger detectors carry no positive control."}
+{"number": 4634, "class": "N12-unchecked-contract", "confidence": "medium", "why": "Mechanical shapes of the harness contract are checked by no script."}
+{"number": 4635, "class": "NONE", "confidence": "medium", "why": "Mutation harnesses rewrite tracked files without the shared restore guard; a one-off unenforced helper use."}
+{"number": 4636, "class": "I1", "confidence": "high", "why": "Mutation-proof harnesses exit 0 when their selector matches no mutant, so a mutation that never applied reads green."}
+{"number": 4637, "class": "N12-unchecked-contract", "confidence": "medium", "why": "The root-cause record shape is read by no script."}
+{"number": 4638, "class": "I3", "confidence": "medium", "why": "A live instrument's self-test is run by no CI step because the wiring universe omits it."}
+{"number": 4639, "class": "I3", "confidence": "medium", "why": "A config fails its own live check and no CI step runs that check, only a hermetic self-test."}
+{"number": 4640, "class": "I1", "confidence": "high", "why": "A hook's self-test controls only part of the sets it enumerates, so members can be deleted with it green."}
+{"number": 4641, "class": "I1", "confidence": "high", "why": "A detector's self-test accepts any answer, so replacing the query with a constant leaves it green."}
+{"number": 4642, "class": "I4", "confidence": "medium", "why": "A hook's policy prefix list omits files the linter's own corpus filter measures, so two definitions of the policy corpus disagree."}
+{"number": 4643, "class": "I4", "confidence": "medium", "why": "A hook's generated-file arm omits a directory the generator writes, so two definitions of generated files disagree."}
+{"number": 4644, "class": "I1", "confidence": "high", "why": "Workflow-script refusals are driven by no checker, so their deletion leaves every gate green."}
+{"number": 4645, "class": "I3", "confidence": "high", "why": "A ruleset-toggle admin merge path lands unreviewed and red-gate PRs on main, bypassing the required check."}
+{"number": 4646, "class": "I3", "confidence": "high", "why": "The mandate gate accepts a grant whose own body declares an agent wrote it, so the owner-only boundary is bypassable."}
+{"number": 4647, "class": "N12-unscaled-threshold", "confidence": "medium", "why": "An unobserved hot-water run is detected by a fixed kelvin rise not scaled by store capacity, so a smaller run is replayed into the slab."}
+{"number": 4648, "class": "N12-energy-not-conserved", "confidence": "high", "why": "A coil model takes heat off one store in full and clamps the other at its inlet without booking the clamped part, so the model fabricates heat."}
+{"number": 4649, "class": "P2", "confidence": "medium", "why": "The combi store has no inlet floor under draws while the separate hot-water tank has one, so a floor guard at one seam is missing at its sibling."}
+{"number": 4650, "class": "N12-missing-physical-bound", "confidence": "medium", "why": "An unvalved plant model has no supply-temperature ceiling, so simulated slab and room exceed the pump's flow ceiling at full power."}
+{"number": 4651, "class": "N-wrong-law", "confidence": "medium", "why": "The part-load derate multiplies in after the resistive floor, so delivered COP falls below 1 and the floor never acts."}
+{"number": 4652, "class": "N12-missing-physical-bound", "confidence": "medium", "why": "COP map validation checks a flat range only, so cells above the Carnot COP are accepted and priced."}
+{"number": 4653, "class": "P2", "confidence": "high", "why": "The capacity cap converts stored heat to an electrical ceiling at a COP other than the one the heat was delivered at, so one capacity fact is decided by two COPs."}
+{"number": 4654, "class": "N12-delivered-not-booked", "confidence": "medium", "why": "The arbiter commands a shortened heating leg at the step-average level, so the leg delivers less than the plan books."}
+{"number": 4655, "class": "P2", "confidence": "medium", "why": "A both step collapsed to hot water serves no heating leg while the plan still prices and books its space draw."}
+{"number": 4656, "class": "P2", "confidence": "low", "why": "Two-leg step heat is booked at each channel's own part-load while the legs run at the combined level."}
+{"number": 4657, "class": "P2", "confidence": "high", "why": "predicted_cost is booked on shipped draw on one solve path and received draw on the other."}
+{"number": 4658, "class": "NONE", "confidence": "medium", "why": "The terminal credit values end-of-horizon heat at a fixed percentile price rather than the marginal continuation cost; a one-off valuation choice."}
+{"number": 4659, "class": "NONE", "confidence": "medium", "why": "A capacity surrogate switches between exact and smooth top-k on a count, making the objective discontinuous; one kernel."}
+{"number": 4660, "class": "N-dead-input", "confidence": "low", "why": "The single-zone settlement's stored-heat measure omits the buffer tank the model moves, so its change never enters savings_stored."}
+{"number": 4661, "class": "P2", "confidence": "medium", "why": "An unvalved two-zone plan publishes no buffer trajectory while the settlement books the solver's buffer, so stored heat is decided by two sources."}
+{"number": 4662, "class": "N12-scope-mismatch", "confidence": "medium", "why": "A settled interval's money is booked at the price, fee and month of its start instant for its whole length."}
+{"number": 4663, "class": "N-inverted-aggregate", "confidence": "low", "why": "A plan window dated today is charged against the month's k-th peak instead of today's already-billed peak, so the same peak is billed twice."}
+{"number": 4664, "class": "P2", "confidence": "high", "why": "The planner prices surplus-covered kWh at the export price while realised settlement books them at import."}
+{"number": 4665, "class": "N12-scope-mismatch", "confidence": "medium", "why": "An off-grid fee edge is applied at the step start rather than piecewise within the step."}
+{"number": 4666, "class": "P5", "confidence": "high", "why": "The sysid adoption gate admits fits biased by a drifting room sensor because its half-width does not price that bias."}
+{"number": 4667, "class": "N-confounded-learner", "confidence": "high", "why": "The heat-loss scale absorbs a genuine internal gain the fixed prior misses."}
+{"number": 4668, "class": "N-confounded-learner", "confidence": "medium", "why": "An asymmetric clip on the internal-gains learner turns zero-mean noise into upward gain bias."}
+{"number": 4669, "class": "N-event-misattribution", "confidence": "high", "why": "A settle window anchored on the last heated sample books a late charge-start dip as a hot-water draw."}
+{"number": 4670, "class": "N-confounded-learner", "confidence": "medium", "why": "Floor-censored draws pass a fixed-band guard and enter the learned top, narrowing it toward the floor."}
+{"number": 4671, "class": "P2", "confidence": "medium", "why": "An entity declared a pump estimate earns the measured-heat basis while the capability object knows it is an estimate."}
+{"number": 4672, "class": "N-structure-blind", "confidence": "high", "why": "Dead-code rows exempt names by name alone and miss several shapes, so dead members pass unmeasured."}
+{"number": 4673, "class": "N-structure-blind", "confidence": "high", "why": "Import censuses read only relative from-imports, so other import spellings are invisible."}
+{"number": 4674, "class": "N-structure-blind", "confidence": "medium", "why": "Production symbols reachable only from tests pass the dead-code census, which counts test reads as use."}
+{"number": 4675, "class": "N-structure-blind", "confidence": "high", "why": "An unread-globals counter reads any name load anywhere as use, so self-loading registries pass."}
+{"number": 4676, "class": "N-structure-blind", "confidence": "high", "why": "Coordinator reach counters find the coordinator only through a few binding spellings."}
+{"number": 4677, "class": "N-structure-blind", "confidence": "high", "why": "A writer counter counts stores in two spellings and misses instance-dict and dunder forms."}
+{"number": 4678, "class": "N-structure-blind", "confidence": "high", "why": "A role engine loses the hub through several call shapes."}
+{"number": 4679, "class": "N-structure-blind", "confidence": "high", "why": "A payload-key metric drops keys behind unfollowed expressions instead of reading them untyped."}
+{"number": 4680, "class": "N-structure-blind", "confidence": "high", "why": "A family-split census reads two catalogues of six and one override spelling."}
+{"number": 4681, "class": "N-structure-blind", "confidence": "high", "why": "A boundary-import tripwire reads only import statements while layering counts dynamic imports."}
+{"number": 4682, "class": "N-structure-blind", "confidence": "high", "why": "A card dead-definition metric counts self-references as use."}
+{"number": 4683, "class": "N-structure-blind", "confidence": "high", "why": "A class-size metric prices a class without its in-package bases."}
+{"number": 4684, "class": "N-structure-blind", "confidence": "high", "why": "A const-read census misses spellings behind its metric."}
+{"number": 4685, "class": "N-structure-blind", "confidence": "medium", "why": "The clone census normalization keeps an annotated assignment apart from the equivalent assignment, so clones pass unmeasured."}
+{"number": 4686, "class": "N-duplicated-rule", "confidence": "high", "why": "One pair-check rule is spelled inline as a second copy of a helper's body."}
+{"number": 4687, "class": "NONE", "confidence": "medium", "why": "The coordinator reads its own normalised price records through a private ingress parser; a one-off coupling."}
+{"number": 4688, "class": "NONE", "confidence": "medium", "why": "Shutdown clears a set its done callbacks already maintain, a redundant write after an await; one site."}
+{"number": 4689, "class": "N-duplicated-rule", "confidence": "high", "why": "The entry reader construction is written inline at ten sites."}
+{"number": 4690, "class": "N-duplicated-rule", "confidence": "high", "why": "The combined grid draw is spelled three times."}
+{"number": 4691, "class": "N-duplicated-rule", "confidence": "high", "why": "Two methods open with the same recorded-begin block."}
+{"number": 4692, "class": "N-duplicated-rule", "confidence": "high", "why": "Soft top-k kernels write the logistic weight and positive-row rule twice."}
+{"number": 4693, "class": "N-duplicated-rule", "confidence": "high", "why": "Three physical laws are spelled in the scalar steps, their batch twin and the valve store."}
+{"number": 4694, "class": "N-duplicated-rule", "confidence": "high", "why": "Validators expand a shared range helper inline, against the module's one-validator rule."}
+{"number": 4695, "class": "N-duplicated-rule", "confidence": "medium", "why": "A no-advice record literal is written at three exits."}
+{"number": 4696, "class": "N-restore-race", "confidence": "medium", "why": "A context read before an await is published after it, so a replacement during the await is overwritten by the stale view."}
+{"number": 4697, "class": "P2", "confidence": "medium", "why": "A freeze reason refuses one sample kind while sibling tank learners fold samples taken under the same reason."}
+{"number": 4698, "class": "P2", "confidence": "high", "why": "Only one of two seams feeding the comfort learner consults the freeze predicate."}
+{"number": 4699, "class": "P5", "confidence": "medium", "why": "The sysid arm-time predictor reads a one-step rollout that cannot move on slab plants, so the gate's predicted half-width rests on a zero hold."}
+{"number": 4700, "class": "I1", "confidence": "medium", "why": "Core lines of newly added modules carry no behavioural pin, so mutants survive."}
+{"number": 4701, "class": "N-duplicated-rule", "confidence": "high", "why": "A currency-mismatch rule is written inline three times across two modules."}
+{"number": 4702, "class": "P2", "confidence": "medium", "why": "A module keeps its own partial unit table instead of the shared normalisers, so a unit is converted by divergent rules."}
+{"number": 4703, "class": "P2", "confidence": "medium", "why": "Naive-to-aware timestamp comparison is implemented outside the owner helper with a different rule."}
+{"number": 4704, "class": "P2", "confidence": "high", "why": "Three private on/off vocabularies disagree with the shared parser."}
+{"number": 4705, "class": "P2", "confidence": "high", "why": "One config key is coerced by two rules in one module."}
+{"number": 4706, "class": "P2", "confidence": "high", "why": "Three seams compute delivered heat without the part-load law every simulation uses."}
+{"number": 4707, "class": "P2", "confidence": "medium", "why": "Plan spend is computed four times and the published total sums rounded inputs, so the copies disagree."}
+{"number": 4708, "class": "P2", "confidence": "high", "why": "One payload decides source-heat-cheaper by two comparisons on differently rounded values."}
+{"number": 4709, "class": "P2", "confidence": "high", "why": "The savings percentage has two implementations with different edge rules."}
+{"number": 4710, "class": "P2", "confidence": "high", "why": "Config keys the entry parser owns are re-parsed by raw readers with their own coercion and defaults."}
+{"number": 4711, "class": "P7", "confidence": "high", "why": "Zoned-stamp differences are subtracted inline as wall clock instead of through the UTC helpers, so DST intervals are wrong."}
+{"number": 4712, "class": "P2", "confidence": "medium", "why": "Persisted instants are decoded outside the stored-instant rule, and loaders disagree with the owner on some leaves."}
+{"number": 4713, "class": "P4", "confidence": "high", "why": "The space multi-start seed set misses a cheaper basin on two-zone winter days."}
+{"number": 4716, "class": "I1", "confidence": "high", "why": "A guard survives deletion under every gate script."}
+{"number": 4717, "class": "I1", "confidence": "high", "why": "A refusal guard survives deletion under every gate script."}
+{"number": 4718, "class": "I1", "confidence": "high", "why": "Boundary mutants survive every gate script."}
+{"number": 4719, "class": "I1", "confidence": "high", "why": "Window-edge mutants survive every gate script."}
+{"number": 4720, "class": "I1", "confidence": "high", "why": "A zero-step mutant survives because no fixture declares step 0."}
+{"number": 4721, "class": "I1", "confidence": "high", "why": "A filter and retention mutant survive every gate script."}
+{"number": 4722, "class": "I1", "confidence": "high", "why": "Constant and clamp mutants survive because tests feed a constant error."}
+{"number": 4723, "class": "I1", "confidence": "high", "why": "A guard on a failed read survives because callers assert only ok and problem."}
+{"number": 4724, "class": "I1", "confidence": "high", "why": "Planner shortcut guards survive deletion."}
+{"number": 4725, "class": "I1", "confidence": "high", "why": "A tie-break mutant survives every gate script."}
+{"number": 4726, "class": "I1", "confidence": "high", "why": "A rollback restore branch can be disabled with every gate green."}
+{"number": 4727, "class": "I1", "confidence": "high", "why": "A recovery-estimate branch can be disabled with every gate green."}
+{"number": 4728, "class": "I1", "confidence": "high", "why": "A warm-up branch can be disabled with every gate green."}
+{"number": 4729, "class": "I1", "confidence": "high", "why": "A preset branch can be disabled with every gate green."}
