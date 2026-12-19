@@ -20268,7 +20268,11 @@
     "stage": "in-progress",
     "branch": null,
     "pr": 4344
-   }
+   },
+   "carry": [
+    "From r11-friction-rca-1219, body item 01f9fbfa: P-R11-FRICTION-REVIEW-EARLY-RED, P-R11-DISPATCH-UNIT-REDS, P-R11-FRICTION-MUTATION-RULE-C, P-R11-FRICTION-CARRY-SHADOW and P-R11-FRICTION-VERDICT-VOCAB, each in section 6 of its `dev/audit/rca/R11-FRICTION-*.md` record. Carry: R11-ROUNDEND-PROPOSAL-TRIAGE (items 01f9fbfa)",
+    "From r11-friction-rca-1219, body item 5647209b: P-R11-FRICTION-PIN-KILLED-CLAUSE (policy, `dev/governance/rules/ci-autofix.md` line 79), with the out-of-tree brief-template identity line, in `dev/audit/rca/R11-FRICTION-FIXER-MD.md` section 6. Carry: R11-ROUNDEND-PROPOSAL-TRIAGE (items 5647209b)"
+   ]
   },
   {
    "group": "R11-DOCS-TRUTH-DELTA",
