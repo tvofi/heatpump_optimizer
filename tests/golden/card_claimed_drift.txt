@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.18
+# claims-for: 10.4.19
 #
-# v10.4.18: climate entity back within minutes of a restart, holiday comfort pair and role slot pickers. The stamp empties the list; the
+# v10.4.19: AI setup assistant answers visibly. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -855,9 +855,3 @@
 # three setup_* states); setup_not_published and every other state render
 # byte-identically to origin/main. ADD-ONLY inside .setup-page.
 
-setup_single_buffer # R11-HOTFIX-AI-ASK-SILENT: the .setup-assistant block renders its buttons through one busy-aware helper (an empty-valued disabled attribute on Apply), and its .asst-status line above the result table
-setup_two_tank # R11-HOTFIX-AI-ASK-SILENT: the .setup-assistant block renders its buttons through one busy-aware helper (an empty-valued disabled attribute on Apply), and its .asst-status line above the result table
-setup_coil # R11-HOTFIX-AI-ASK-SILENT: the .setup-assistant block renders its buttons through one busy-aware helper (an empty-valued disabled attribute on Apply), and its .asst-status line above the result table
-layout_editing_dragged # R11-HOTFIX-AI-ASK-SILENT: the .setup-assistant block renders its buttons through one busy-aware helper (an empty-valued disabled attribute on Apply), and its .asst-status line above the result table
-layout_editing_tidy # R11-HOTFIX-AI-ASK-SILENT: the .setup-assistant block renders its buttons through one busy-aware helper (an empty-valued disabled attribute on Apply), and its .asst-status line above the result table
-picker_open_filtered # R11-HOTFIX-AI-ASK-SILENT: the .setup-assistant block renders its buttons through one busy-aware helper (an empty-valued disabled attribute on Apply), and its .asst-status line above the result table
