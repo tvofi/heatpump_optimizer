@@ -1220,8 +1220,8 @@ def desired(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, *, 
 
 
 def _idle_charges(inp: ArbiterInputs) -> bool:
-    """An idle row on a running pump (a held minimum run: a pass writes only then, :func:`_pump_off`) on a select serving hot water
-    would charge the tank, so it is gated as a space step's (D16-k2-11); not over a disinfection hold, the pump's own charge, an unrecognised mode or no power switch."""
+    """An idle row on a running pump (a pass writes only then, :func:`_pump_off`: a held minimum run) is gated as a space step's (D16-k2-11).
+    A select serving hot water would charge the tank. Not over a disinfection hold, the pump's own charge, an unrecognised mode or no power switch."""
     reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
     return supply_switch(inp) is not None and reading.known and reading.dhw and _disinfecting(inp, "space") == "space"
 

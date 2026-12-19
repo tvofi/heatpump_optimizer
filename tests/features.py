@@ -68077,54 +68077,6 @@ R.check(
 )
 
 
-# ---- D16-k2-11: an idle step the minimum run holds the switch on through asks no tank charge ----
-async def _r11awa_idle_held(select, options, config=None, dis="off"):
-    c = _r11awa_coord(
-        {"select.pump_mode": FakeState(select, attributes={"options": list(options)}),
-         "number.dhw_set": FakeState("30", attributes={"min": 10, "max": 63, "step": 1}),
-         "switch.hp": FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=3)),
-         "switch.dis": FakeState(dis)},
-        config, duties="--------")
-    c._legionella.disinfect.memo = dis == "on"  # the hold the integration's own switch-on records
-    c._current_state.dhw_temperature = 40.0
-    c._current_state.dhw_start_hysteresis_k = 5.0
-    await _r11ar_cycle(c, 1)
-    _r11ar_settle(c.hass)
-    return c.hass.states.get("switch.hp").state, float(c.hass.states.get("number.dhw_set").state)
-
-
-_r11awa_ih = _r11ar_try(_r11ar_aio.run, _r11awa_idle_held("Heat + DHW", _R11AR_MODBUS))
-_r11awa_ih0 = _r11ar_try(_r11ar_aio.run, _r11awa_idle_held("Heating", _R11AR_TUYA))
-R.check(
-    "D16-k2-11: an idle step on a running pump whose select reads Heat + DHW writes the tank gate "
-    "(DHW_GATE_C, below tank 40 + hysteresis 5), not the configured 50",
-    _r11ar_ok(_r11awa_ih, lambda r: r == ("on", _r11ar_pa.DHW_GATE_C)),
-    f"{_r11awa_ih!r}",
-)
-R.check(
-    "D16-k2-11 null control: the same idle step on a select reading Heating writes the configured 50",
-    _r11ar_ok(_r11awa_ih0, lambda r: r == ("on", 50.0)),
-    f"{_r11awa_ih0!r}",
-)
-_r11awa_ihx = {
-    "unrecognised mode": _r11ar_try(_r11ar_aio.run, _r11awa_idle_held("Mystery", ["Mystery"])),
-    "no power switch": _r11ar_try(_r11ar_aio.run, _r11awa_idle_held("Heat + DHW", _R11AR_MODBUS,
-                                                                    {"heat_pump_switch_entity": ""})),
-}
-R.check(
-    "D16-k2-11 domain: an idle step on an unrecognised mode reading, or on an install with no power switch, "
-    "keeps the configured 50",
-    all(_r11ar_ok(v, lambda r: r[1] == 50.0) for v in _r11awa_ihx.values()),
-    f"{_r11awa_ihx!r}",
-)
-_r11awa_ihd = _r11ar_try(_r11ar_aio.run, _r11awa_idle_held("Heat + DHW", _R11AR_MODBUS, dis="on"))
-R.check(
-    "D16-k2-11 domain: a disinfection hold through the idle step keeps its cycle target above the gate",
-    _r11ar_ok(_r11awa_ihd, lambda r: r[1] > 50.0),
-    f"{_r11awa_ihd!r}",
-)
-
-
 # ---- D16-s1-03: a live space boost on an indoor set-point writes the boosted action's set-point ----
 async def _r11awa_indoor(boosted):
     c = _r11awa_coord(
@@ -69521,10 +69473,10 @@ R.check(
 
 _pa_idle = _PaCoord(_PA_TUYA, duties="-")
 _pa_offw = _PaCoord(_PA_TUYA, duties="-")
-with_config(_pa_offw, {"quiet_off_windows": "06:00-08:00"})
-with_config(_pa_offw, {"heat_pump_switch_entity": "switch.pump_power"})
-with_config(_pa_offw, {"heat_pump_capacity_limited_entity": "switch.pump_night_mode"})
-_pa_offw.hass.states.set("switch.pump_power", FakeState("on"))
+with_config(_pa_offw, {"quiet_off_windows": "06:00-08:00", "heat_pump_capacity_limited_entity": "switch.pump_night_mode"})
+for _pa_c in (_pa_idle, _pa_offw):  # both run on the switch: an idle row on a running pump gates the tank (D16-k2-11)
+    with_config(_pa_c, {"heat_pump_switch_entity": "switch.pump_power"})
+    _pa_c.hass.states.set("switch.pump_power", FakeState("on"))
 _pa_offw.hass.states.set("switch.pump_night_mode", FakeState("on"))
 _pa_run(_pa_idle, 1)
 _pa_run(_pa_offw, 1)

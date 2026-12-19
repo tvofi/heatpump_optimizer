@@ -3380,4 +3380,68 @@ R.check(
     str(_rsp_got),
 )
 
+R.section("D16-k2-11: an idle step the minimum run holds the switch on through asks no tank charge (#4408)")
+# The round-11 arbiter plant (tests/plants.py): an idle plan, the switch on three minutes (the minimum run holds
+# it), the tank at 40 with a 5 K start hysteresis and the set-point at the gate a partial step left (30).
+from plants import _r11ar_cycle, _R11AR_TUYA  # noqa: E402
+from heatpump_optimizer.const import MODE_AUTO as _IH_AUTO  # noqa: E402
+
+_IH_MODBUS = ["Off", "Cool + DHW", "Heat + DHW"]
+
+
+async def _ih_pass(select, options, config=None, dis="off"):
+    hass = _r11ar_hass()
+    for ent, st in {"select.pump_mode": FakeState(select, attributes={"options": list(options)}),
+                    "number.dhw_set": FakeState("30", attributes={"min": 10, "max": 63, "step": 1}),
+                    "switch.hp": FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=3)),
+                    "switch.dis": FakeState(dis)}.items():
+        hass.states.set(ent, st)
+    entry = FakeEntry(data={**_r11ar_config(), **(config or {})}, entry_id=f"ih_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    c._mode, c._optimization_result = _IH_AUTO, _r11ar_plan("--------")
+    c._legionella.disinfect.memo = dis == "on"  # the hold the integration's own switch-on records
+    c._current_state.dhw_temperature, c._current_state.dhw_start_hysteresis_k = 40.0, 5.0
+    await _r11ar_cycle(c, 1)
+    _r11ar_settle(hass)
+    _ca_dt.freeze(None)
+    return hass.states.get("switch.hp").state, float(hass.states.get("number.dhw_set").state)
+
+
+def _ih(*args, **kw):
+    try:
+        return _asyncio.run(_ih_pass(*args, **kw))
+    except Exception as err:  # noqa: BLE001 -- a check on a missing symbol fails by name, not by crash
+        return err
+
+
+_ih_got = {
+    "modbus": _ih("Heat + DHW", _IH_MODBUS),
+    "tuya heating": _ih("Heating", _R11AR_TUYA),
+    "unrecognised mode": _ih("Mystery", ["Mystery"]),
+    "no power switch": _ih("Heat + DHW", _IH_MODBUS, {"heat_pump_switch_entity": ""}),
+    "disinfection hold": _ih("Heat + DHW", _IH_MODBUS, dis="on"),
+}
+R.check(
+    "D16-k2-11: an idle step on a running pump whose select reads Heat + DHW writes the tank gate "
+    "(DHW_GATE_C, below tank 40 + hysteresis 5), not the configured 50",
+    _ih_got["modbus"] == ("on", _ca_pa.DHW_GATE_C),
+    f"{_ih_got['modbus']!r}",
+)
+R.check(
+    "D16-k2-11 null control: the same idle step on a select reading Heating writes the configured 50",
+    _ih_got["tuya heating"] == ("on", 50.0),
+    f"{_ih_got['tuya heating']!r}",
+)
+R.check(
+    "D16-k2-11 domain: an idle step on an unrecognised mode reading, or on an install with no power switch, "
+    "keeps the configured 50",
+    all(isinstance(_ih_got[k], tuple) and _ih_got[k][1] == 50.0 for k in ("unrecognised mode", "no power switch")),
+    f"{_ih_got!r}",
+)
+R.check(
+    "D16-k2-11 domain: a disinfection hold through the idle step keeps its cycle target above the gate",
+    isinstance(_ih_got["disinfection hold"], tuple) and _ih_got["disinfection hold"][1] > 50.0,
+    f"{_ih_got['disinfection hold']!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
