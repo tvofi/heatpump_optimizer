@@ -4790,6 +4790,7 @@ def selftest() -> int:
     print("\n=== a layout git merges without a driver (R9-CI-2b) ===")
     _selftest_layout(pin)
     _selftest_recorded(pin)
+    _selftest_recorded_readers(pin)
 
     print("\n=== the batch proof's recordings fail closed (round-9 C2) ===")
     _selftest_proof(pin)
@@ -5242,6 +5243,67 @@ def _selftest_recorded(pin) -> None:
         bool(live) and all((ROOT / s).is_file() and set(e) == {"seconds", "rc"}
                            for s, e in live.items()),
         f"{len(live)} recording(s)")
+
+
+def _selftest_recorded_readers(pin) -> None:
+    """The two callers that take the recordings beside CLOSURES: the lane plan
+    balances on their seconds, and autofix counts a recordings-only re-timing
+    as a change to push (each with its null control)."""
+    global CLOSURES
+    orig = CLOSURES
+    four = ["tests/a.py", "tests/b.py", "tests/c.py", "tests/d.py"]
+    secs = {"tests/a.py": 100.0, "tests/b.py": 90.0, "tests/c.py": 20.0, "tests/d.py": 10.0}
+    with tempfile.TemporaryDirectory() as tds:
+        td = Path(tds)
+        CLOSURES = td / "tests" / "closures.json"
+        CLOSURES.parent.mkdir()
+        try:
+            write_recorded(CLOSURES, {s: {"seconds": v, "rc": 0} for s, v in secs.items()})
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                rc = _lane_plan_cmd(four, td / "lanes", 2)
+            totals = sorted(sum(secs[s] for s in p.read_text().split())
+                            for p in (td / "lanes").glob("lane.*"))
+            pin("lane-plan balances the recordings beside CLOSURES, and prints their seconds",
+                rc == 0 and totals == [110.0, 110.0] and "(110.0s recorded)" in buf.getvalue(),
+                f"rc={rc} {totals} {buf.getvalue()!r}")
+            pin("an empty table plans those four unbalanced (null control)",
+                sorted(sum(secs[s] for s in ln) for ln in lane_plan(four, {}, 2))
+                != [110.0, 110.0])
+            write_closures(CLOSURES, {"closures": {"tests/features.py": ["tests/features.py"]}})
+            write_recorded(CLOSURES, {"tests/features.py": {"seconds": 50.0, "rc": 0}}, retire=True)
+            real_check = globals()["check"]
+
+            def under_scoped_once(in_dir, partial=False, _n=[0]):
+                _n[0] += 1
+                if _n[0] % 2:
+                    print("UNDER-SCOPED: tests/features.py")
+                    return 1
+                return 0
+
+            def drive(tag: str, seconds: float) -> tuple[str, dict]:
+                rec = td / f"rec-{tag}"
+                rec.mkdir()
+                (rec / "features.json").write_text(json.dumps({
+                    "script": "tests/features.py", "rc": 0, "seconds": seconds,
+                    "files": ["tests/features.py"]}))
+                globals()["check"] = under_scoped_once
+                try:
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        status = apply_under_scoped_recordings(rec, partial=True)
+                finally:
+                    globals()["check"] = real_check
+                return status, recorded_table(CLOSURES)
+
+            drive("seed", 50.0)  # merge's own layout, so only the recording can move next
+            moved = drive("moved", 500.0)
+            pin("autofix pushes a re-timing that changes only a recording",
+                moved == ("changed", {"tests/features.py": {"seconds": 500.0, "rc": 0}}),
+                repr(moved))
+            same = drive("same", 500.0)
+            pin("and calls an identical one unchanged (null control)",
+                same[0] == "skip-unchanged", repr(same))
+        finally:
+            CLOSURES = orig
 
 
 def _selftest_layout(pin) -> None:
