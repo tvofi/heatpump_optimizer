@@ -27282,23 +27282,6 @@ R.check(
     and _fm.recommend(6.0, 20.0, 120.0) == 95.0,
     "an inverter runs most efficiently slow",
 )
-_fm_lin = FrequencyMap()
-for _ in range(FREQ_MIN_SAMPLES):
-    _fm_lin.observe(45.0, 2.0, 20.0, 120.0)  # decile 2, mid 45 Hz: predicts 2.0 kW
-    _fm_lin.observe(95.0, 6.0, 20.0, 120.0)  # decile 7, mid 95 Hz: predicts 6.0 kW
-R.check(
-    "between two evidenced mids the answer is their linear crossing, not the "
-    "upper mid (D16-k2-8)",
-    _fm_lin.recommend(4.0, 20.0, 120.0) == 70.0
-    and _fm_lin.recommend(3.0, 20.0, 120.0) == 57.5
-    and _fm_lin.recommend(6.0, 20.0, 120.0) == 95.0
-    and _fm_lin.recommend(2.0, 20.0, 120.0) == 45.0
-    and _fm_lin.recommend(1.0, 20.0, 120.0) == 45.0,
-    f"4.0 kW -> {_fm_lin.recommend(4.0, 20.0, 120.0)} Hz, 3.0 kW -> "
-    f"{_fm_lin.recommend(3.0, 20.0, 120.0)} Hz: the first mid reaching the "
-    "target over-delivers by up to one decile; at a mid, and below the lowest "
-    "one, the answer is that mid (the null)",
-)
 R.check(
     "a target the plan calls off asks the map for nothing (D8-s1-01)",
     _fm.recommend(0.07, 20.0, 120.0) is None

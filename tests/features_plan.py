@@ -48,7 +48,7 @@ from heatpump_optimizer import pump_arbiter as _sa_pa
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer import running_signal as _ds_rs
 from heatpump_optimizer.entry_config import EntryConfig as _DsConfig
-from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES
+from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES, FrequencyMap
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg
 from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP
 
@@ -7890,6 +7890,29 @@ R.check(
     f"opt={_pvp_res_hi.pv_self_consumed_kwh}/{_pvp_res_lo.pv_self_consumed_kwh} "
     f"nobuf={_pvp_nb_hi.pv_self_consumed_kwh}/{_pvp_nb_lo.pv_self_consumed_kwh} "
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
+)
+
+R.section("D16-k2-8: frequency control answers the crossing between evidenced mids (#4405)")
+# FrequencyMap.recommend returned the first evidenced bucket mid whose
+# predicted kW reaches the target, so control over-delivered the plan's kW by
+# up to one decile on every step. The answer between two evidenced mids is
+# where the line joining their predicted kW crosses the target.
+_fm_lin = FrequencyMap()
+for _ in range(FREQ_MIN_SAMPLES):
+    _fm_lin.observe(45.0, 2.0, 20.0, 120.0)  # decile 2, mid 45 Hz: predicts 2.0 kW
+    _fm_lin.observe(95.0, 6.0, 20.0, 120.0)  # decile 7, mid 95 Hz: predicts 6.0 kW
+R.check(
+    "between two evidenced mids the answer is their linear crossing, not the "
+    "upper mid (D16-k2-8)",
+    _fm_lin.recommend(4.0, 20.0, 120.0) == 70.0
+    and _fm_lin.recommend(3.0, 20.0, 120.0) == 57.5
+    and _fm_lin.recommend(6.0, 20.0, 120.0) == 95.0
+    and _fm_lin.recommend(2.0, 20.0, 120.0) == 45.0
+    and _fm_lin.recommend(1.0, 20.0, 120.0) == 45.0,
+    f"4.0 kW -> {_fm_lin.recommend(4.0, 20.0, 120.0)} Hz, 3.0 kW -> "
+    f"{_fm_lin.recommend(3.0, 20.0, 120.0)} Hz: the first mid reaching the "
+    "target over-delivers by up to one decile; at a mid, and below the lowest "
+    "one, the answer is that mid (the null)",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
