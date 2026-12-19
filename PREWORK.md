@@ -1,9 +1,9 @@
-STATUS: BLOCKED scoped gate run in progress (checkpoint; final status follows)
+STATUS: READY
 
 # Pre-work for #4594 (D9-k3-5): no gate memory channel sees retained growth per solve
 
 Base: origin/main 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34.
-Head measured: HEAD_SHA (the commit before this file's last edit; the tip only adds this file).
+Code head measured: 02f59352a47594c701577afb0e35940feea653a0 (every later commit only adds or edits this file).
 
 ## What changed
 
@@ -55,7 +55,15 @@ PROOF: hand, 2 of 2 mutants killed (no LINE_REVERT is drawable outside `custom_c
 
 ## Tests run (head 02f59352a4 unless noted)
 
-GATE_RESULTS
+- Scoped gate: `HPO_GATE_LOCK_LABEL=prework-4594 GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=346ae68de9 ./tests/run.sh`, run under a `gate_lock.py` lease. It printed `MODE: SCOPED -- 6 script(s) run, 37 scoped out` for 3 changed files. Results:
+  - `tests/stress.py`: ALL 126 STRESS CHECKS PASSED, with the new arm printing `retained growth (summer/1z/space, one process, after 200 untraced + 180 traced solves): 95.6 B/solve over 60 solves; 2152.5 B/solve with 2048 B retained per optimize(); B4 199.5 B/solve; 470 optimize() calls`, and its four checks ok.
+  - `tests/harness_headers.py`: ALL 112 HARNESS HEADER CHECKS PASSED.
+  - `tests/doc_claims.py`: ALL 476 checks PASSED.
+  - `tests/cycle_lane.py`: ALL 25 checks PASSED.
+  - `tests/features.py`: passed.
+  - `tests/entities.py`: 1 of 3238 FAILED, `every tracked file is either measured or deliberately classified [these force the FULL suite when touched: PREWORK.md]`.
+  - `tests/layout.py`: rc 1, `placement: PREWORK.md is in 0 categories of tests/layout.json`.
+  The PREWORK.md checkpoint commit landed while the gate ran. Both reds name only PREWORK.md, which the pre-work brief requires at the tip. They clear when round 12's fixer deletes the file (owed item 3), and no classification for it is added here.
 
 - `python3 tests/structure.py`: STRUCTURE RATCHET PASSED.
 - `python3 tests/comment_ratchet.py`: long_units_base=2255 long_units_head=2255, OK. The first doc_claims run had refused three new sentences over 40 words; they were split.
@@ -64,15 +72,15 @@ GATE_RESULTS
 
 ## Figures
 
-- Harness sha1: `harnesses/mem/retain.py` at `r12pre/find/D9-k3` RETAIN_SHA1. `dev/audit/harnesses/d9_retention_arm.py` at d535fefa0d: 083b355f1236c5b2ca076cccdd0b5c637d83a74a. A later edit of that file's header only replaced the measured line.
+- Harness sha1: `harnesses/mem/retain.py` at `r12pre/find/D9-k3` a6b6f45540a61eab4079aa36fff28e73c71d7872. `dev/audit/harnesses/d9_retention_arm.py` at d535fefa0d: 083b355f1236c5b2ca076cccdd0b5c637d83a74a. A later edit of that file's header only replaced the measured line.
 - Cost: one traced solve 0.34-0.41 s and one untraced solve 0.039 s on summer/1z/space (process time, cloud seat). The arm's process takes about 100-110 s of wall time; the companion's three parallel arms took 131 s. It overlaps the memory pass's probe pool. stress.py's recorded run is 1012.2 s (`tests/closures.json` `recorded`).
 - B4 = 10 * 1024 * 1024 / 52560 = 199.5 B/solve, printed by the companion as `budget_b_per_solve=199.5`.
 
 ## What round 12's fixer still owes before opening the PR
 
-1. Rebase is not needed if main has not moved. Otherwise merge origin/main and re-run steps 2-8 of fixer.md.
+1. If origin/main has moved past 346ae68de9, merge it (never rebase) and re-run steps 2-8 of fixer.md.
 2. Run `tools/pr/prepr.sh` on the committed tree (`PREPR_SKIP_CLOSURES=1`) and answer each line it prints. Run `tools/pr/ci_predict.py` too. The new harness is INERT by prefix, but `tests/entities.py` classification should be confirmed there, and `ci_predict.py --apply-inert` repairs it if refused.
-3. Decide whether PREWORK.md stays: delete it in the PR (it is scratch for the handoff, not policy) and carry its figures into the PR body's `## Figures`. Its own classification will otherwise force a FULL scope.
+3. Delete PREWORK.md in the PR and carry its figures into the body's `## Figures`. While it is tracked, `tests/entities.py` (classification) and `tests/layout.py` (placement) refuse it, as measured above.
 4. Residue: the arm judges one scenario (the cheapest row, `dhw=False`, one zone). A leak confined to the DHW or two-zone solve paths is not measured. A second scenario costs about 100 s more of wall time and is a separate cost decision. CI's runner has not yet produced a clean-slope reading; the first push-to-main or nightly run of stress.py prints it (`retained growth (...)` line).
 5. Body: `Closes #4594`. Step-8 enumeration. The rule is `grep -n "tracemalloc.start" tests/*.py` at 02f59352a4, which returns six sites:
    - `stress.py` `_memory_probe_main`: the one-solve probe, which reads a peak in a fresh process. Already the peak channel; blind to retention by construction (the finding).
