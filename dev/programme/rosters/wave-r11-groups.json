@@ -20382,9 +20382,10 @@
    "carry": [],
    "brief": "Carry from the #4339 merge verdict (probe/rev-4339-12fcb162, Fix review: merge 1b55d6c2): two runtime rails compare the house against the plain configured minimum temperature while a holiday or away setback is delivered, so on a night planned down to the setback they act as if the house were below its floor. The space circulation pump rule (pump_schedule.space_pump_should_run called from coordinator.py with floor_temp set to the configured minimum) keeps the pump on, and the power-guard floor hold (_guard_floor_hold in coordinator.py) releases power-guard suppression. The away setback on main behaves the same: away.solve_bands lowers the minimum only inside the solve. Fix: both rails read the delivered floor for the current hour (the same floor get_temp_bounds gives the solve, holiday and away alike), with a failing-first test per rail under a holiday and an away setback, a null control with no setback (behaviour unchanged), mutation-pinned. Efficiency only, no comfort or safety change; production group, Home Assistant runtime.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "pr": 4354
+    "pr": 4354,
+    "commit": "3994baebe9f45aea39a6c8b39c54ab7de0b4ba1f"
    }
   }
  ]
