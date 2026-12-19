@@ -2922,10 +2922,7 @@ class OptimizationConfig:
     holiday_day_start_hour: int | None = None
     holiday_day_end_hour: int | None = None
     holiday_dates: frozenset[date] = field(default_factory=frozenset)
-    #: The floor before a widening (economy, an open window) lowered
-    #: ``min_temp``, °C; None when no widening is in force. Set only on a
-    #: solve's copy by ``away.solve_bands`` (#4430).
-    unwidened_min_temp: float | None = None
+    unwidened_min_temp: float | None = None  # °C, min_temp before away.solve_bands widened it; None: unwidened
 
     # Optimization parameters
     horizon_hours: float = 24.0
@@ -3089,9 +3086,7 @@ class OptimizationConfig:
         _day, _night, start, end = self._comfort_pair(when)
         day = start <= hour < end
         floor = self.min_temp if day else self.min_temp - 0.5
-        if not day and self.unwidened_min_temp is not None:
-            # The night offset takes a widened floor no lower than the absolute
-            # floor, or the unwidened night floor where that sits lower (#4430).
+        if not day and self.unwidened_min_temp is not None:  # a widened night floor stops at 15 C (#4430)
             floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - 0.5))
         return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
 
@@ -3141,12 +3136,6 @@ def _solver_status(
 @dataclass(frozen=True)
 class _Horizon:
     """Everything about one solve that both optimization paths need.
-
-    These eighteen values were previously threaded through two near-identical
-    eighteen-parameter signatures. Collecting them removes that duplication,
-    but the real benefit is that adding a new per-solve input is now a single
-    edit instead of four (two signatures, two call sites) — which is exactly
-    the kind of divergence that let the two objectives drift apart before.
 
     Frozen because nothing downstream should be rewriting the horizon it was
     handed; a path that wants a variation makes its own.
