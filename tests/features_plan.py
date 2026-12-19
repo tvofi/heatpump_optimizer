@@ -1199,13 +1199,13 @@ R.check(
 
 # #4406 over that dedup: a boundary displace an arm failed to take was never in
 # force, so heat_curve.publish answers False and the next boundary re-sends it;
-# once taken, the third is deduplicated. Null control: with no failure the same
-# boundary value is sent once.
+# once taken, the third is deduplicated. Null controls: a boundary repeating the
+# cycle's value sends nothing, and with no failure the boundary value is sent once.
 _RB_HC_ENT = "number.hc_offset"
 
 
 def _rb_arm_seq(fail):
-    """(MQTT payloads, entity values) that landed over three boundaries when ``fail``'s arm raises once at the first."""
+    """(MQTT payloads, entity values) that landed when ``fail``'s arm raises once at the first boundary of three."""
     hc = FakeState("0", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0})
     c = _rb_coord({_RB_HC_ENT: hc}, **{_rb_set_key: "ecl110/displace/set", "heat_curve_displace_entity": _RB_HC_ENT})
     real, armed = c.hass.services.async_call, {"on": False}
@@ -1218,6 +1218,7 @@ def _rb_arm_seq(fail):
 
     c.hass.services.async_call = flaky
     _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True))
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True, boundary=True))  # the cycle's own: deduplicated
     armed["on"] = fail is not None
     for _ in range(3):
         _rb_asyncio.run(c.async_publish_ecl110_command(2.0, True, boundary=True))
