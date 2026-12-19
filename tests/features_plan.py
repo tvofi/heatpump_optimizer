@@ -775,41 +775,43 @@ R.check(
     str(_ml_tie),
 )
 # #4401: _kept_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot water, step 2
-# heating, step 3 hot water, step 4 heating. Exactly at minute 10 the heating leg has ended: the hot-water run from
-# there reads 20 min. Exactly at minute 30 (the hot-water run's end) hot water reads 0. At minute 46 the run held
-# is step 3's alone, 15 min, not one measured from the earlier hot-water run's start.
+# heating, step 3 hot water, step 4 heating. With no lateness allowed it reads what is left from now: 20 min
+# exactly at minute 10, 0 exactly at minute 30 (the run's end), 14.5 at minute 45.5. Allowed one minute late, the
+# pass at 45.5 is credited the half minute of step 3's run already past (15), not a minute of the earlier run, and
+# a pass at minute 12 two minutes into the run is credited one (19).
 _ml_kr_plan = _ds_legs.plan_legs([2.0, 0.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0, 0.0],
                                  rule=_ds_legs.LegRule("space", None))
-_ml_kr = [_ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw") for m in (10, 30, 46)]
+_ml_kr = [_ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw", late)
+          for m, late in ((10, 0.0), (30, 0.0), (45.5, 0.0), (45.5, 1.0), (12, 1.0))]
 R.check(
-    "#4401: the planned hot-water run is 20 min read exactly at its start (minute 10), 0 exactly at its end "
-    "(minute 30), and 15 min for a later run (minute 46), never measured from an earlier run's start",
-    _ml_kr == [20.0, 0.0, 15.0],
+    "#4401: the planned hot-water run reads 20, 0 and 14.5 min from now at minutes 10, 30 (its end) and 45.5; "
+    "allowed a minute late it reads 15 at 45.5 (the half minute of its own run past) and 19 at minute 12",
+    _ml_kr == [20.0, 0.0, 14.5, 15.0, 19.0],
     f"{_ml_kr} {_ml_kr_plan}",
 )
 # #4401 (D16-k2-9): a both step after a heating step, its hot-water leg stretched by R1 to the 10-min minimum, is
-# entered from the heating leg on a pass landing 5 s into the step, at every index 1..95 of a 96-step plan: the
-# planned hot-water run is judged from its own start (here the step's), not from the pass, which is always some
-# seconds late, and within LEG_TOLERANCE_MINUTES (the stretched leg reads 9.999999999999996 min at some indices).
-# Null controls: a plan whose hot-water leg is 6.67 min (minimum legs off in the plan) is not entered under the
-# 10-min minimum; 11 min into the step, past the hot-water leg, the plan keeps hot water 0 min.
+# entered from the heating leg by a pass landing 5 s into the step, at every index 1..95 of a 96-step plan, when
+# the pass may land up to the arbiter's one-minute tick late: those 5 s of the leg count, and the comparison holds
+# within LEG_TOLERANCE_MINUTES (the stretched leg reads 9.999999999999996 min at some indices). Null controls:
+# with no lateness allowed no index enters it; a plan whose hot-water leg is 6.67 min (minimum legs off in the
+# plan) is entered at none; a pass 2 min into the step, one minute later than a tick, is refused at every index.
 _ml_hb_rec = _ds_mod._Record(None, None, leg=(_ML_H, _DS_T0, None))
-_ml_hb = {"fixed": set(), "short plan": set()}
+_ml_hb = {"fixed": set(), "no lateness": set(), "short plan": set(), "2 min in": set()}
 for _ml_i in range(1, 96):
     _ml_sp, _ml_dh = [0.0] * 96, [0.0] * 96
     _ml_sp[_ml_i - 1], _ml_sp[_ml_i], _ml_dh[_ml_i] = 1.0, 2.5, 2.0
     _ml_ti = _DS_T0 + timedelta(minutes=15 * _ml_i)
-    for _ml_k, _ml_pr in (("fixed", _ml_rule(10, 10)), ("short plan", _ml_rule(0, 0))):
-        _ml_hb[_ml_k].add(_ds_mod._kept_leg(_ml_hb_rec, "dhw", _ml_ti + timedelta(seconds=5), _ml_rule(10, 10),
-                                            _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_pr)[_ml_i:], _ml_ti))
-_ml_hb_plan = _ds_legs.plan_legs([1.0, 2.5], [0.0, 2.0], rule=_ml_rule(10, 10))
-_ml_hb_t1 = _DS_T0 + timedelta(minutes=15)
-_ml_hb["past the leg"] = _ds_mod._kept_minutes(_ml_hb_plan[1:], _ml_hb_t1, _ml_hb_t1 + timedelta(minutes=11), "dhw")
+    for _ml_k, _ml_pr, _ml_at, _ml_late in (("fixed", _ml_rule(10, 10), 5, 1.0), ("no lateness", _ml_rule(10, 10), 5, 0.0),
+                                            ("short plan", _ml_rule(0, 0), 5, 1.0),
+                                            ("2 min in", _ml_rule(10, 10), 120, 1.0)):
+        _ml_hb[_ml_k].add(_ds_mod._kept_leg(_ml_hb_rec, "dhw", _ml_ti + timedelta(seconds=_ml_at), _ml_rule(10, 10),
+                                            _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_pr)[_ml_i:], _ml_ti,
+                                            late_min=_ml_late))
 R.check(
     "#4401: a both step after heating, its hot-water leg stretched to the 10-min minimum, is entered from heating "
-    "5 s into the step at every index 1..95; null controls, a 6.67-min planned hot-water leg is not entered at "
-    "any, and 11 min in, past the hot-water leg, the plan keeps hot water 0 min",
-    _ml_hb == {"fixed": {"dhw"}, "short plan": {"space"}, "past the leg": 0.0},
+    "5 s into the step at every index 1..95 when a pass may land a tick late; null controls, with no lateness, a "
+    "6.67-min planned leg, or a pass 2 min in, it is entered at no index",
+    _ml_hb == {"fixed": {"dhw"}, "no lateness": {"space"}, "short plan": {"space"}, "2 min in": {"space"}},
     str(_ml_hb),
 )
 # Heating's share of a step never goes below 0. Take a step whose heating leg
