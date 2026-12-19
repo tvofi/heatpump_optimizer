@@ -66419,9 +66419,10 @@ boost_mod.held_for(_pa_blk_stale).set("space", True, _PA_T0, block=True)
 boost_mod.held_for(_pa_blk_stale).held_off["space"] = (boost_mod.RELEASE_STALE, _PA_T0)  # boost.apply's verdict
 _pa_run(_pa_blk_stale, 1)
 R.check(
-    "a block drops that duty: a space step goes idle, a both step keeps heating, "
+    "a block drops that duty: a space step serves the DHW-only gate (#4458), a both step keeps heating, "
     "and a stale plan holds the block off onto the baseline",
-    all(w[0] != "select" for w in _pa_blk_space.writes())
+    ("select", "select_option", "DHW (Hot Water)") in _pa_blk_space.writes()
+    and all(w[2] not in ("Heating", "Heating + DHW") for w in _pa_blk_space.writes())
     and ("select", "select_option", "Heating") in _pa_blk_both.writes()
     and ("select", "select_option", "DHW (Hot Water)") not in _pa_blk_both.writes()
     and ("select", "select_option", "Heating + DHW") in _pa_blk_stale.writes()

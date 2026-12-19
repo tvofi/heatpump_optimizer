@@ -47,7 +47,7 @@ to the other duty (tvofi, 2026-09-27); a learned stop reorders or merges the
 legs by ``duty_legs.leg_rule``, the rule the planner prices, and so do the
 minimum mode legs, which ``duty_switch.served_leg`` also holds at execution.
 A block drops its duty out of :func:`_planned_duty`, :func:`_share` and the
-lease, so a lease expiry cannot hand it back, and :func:`_gated` serves the other duty's row. The
+lease, so a lease expiry cannot hand it back; :func:`_gated` gates a blocked space duty off. The
 arbitration never writes the power switch; :func:`switch_supply` below is
 that switch's one writer, shared by the cycle's plan write, the step tick
 (:func:`supply_tick`) and the early cut-off (``early_cutoff.py``), so the
@@ -1926,13 +1926,12 @@ def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> 
 
 
 def _gated(coord: Any, served: str | None, now: datetime) -> str | None:
-    """An idle pass under a one-duty block serves the other duty's gate row: a block satisfied nothing, so the
-    mode left may serve the blocked duty, supply on (#4458). The step's duty stays idle for ledger and lease."""
+    """An idle pass under a space block alone serves the hot-water row, whose mode or set-point gate holds space
+    off: a block satisfied nothing, so the mode left may be Heating, supply on (#4458). Ledger and lease keep idle."""
     held = boost.held_for(coord)
-    space_off = held.block_in_force(boost.CHANNEL_SPACE, now)
-    if served != "idle" or space_off == held.block_in_force(boost.CHANNEL_DHW, now):
-        return served
-    return "dhw" if space_off else "space"
+    if served == "idle" and held.block_in_force(boost.CHANNEL_SPACE, now) and not held.block_in_force(boost.CHANNEL_DHW, now):
+        return "dhw"
+    return served
 
 
 async def _lead_mode(coord: Any, on: bool) -> None:

@@ -648,7 +648,7 @@ def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None
     ``_apply_action`` commands the supply switch from that flag, and it
     skips OFF only when the pump's own mode blocks both channels or is
     cooling. Zeroing the flag here would switch the supply off for one
-    duty. The arbiter serves the other duty's gate row (``pump_arbiter._gated``).
+    duty. The arbiter drops it; a space block alone serves the hot-water row (``pump_arbiter._gated``).
 
     A full block (``BoostState.full_block``) leaves no duty, so that reason
     is gone: the action takes the Off row's ``heat_pump_on`` and mode too,

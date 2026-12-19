@@ -910,11 +910,9 @@ def main() -> int:
     for channel in ("space", "dhw"):
         boost_mod.held_for(both_off_pre).set(channel, True, NOW, block=True)
     check(
-        "a space-blocked space step serves the DHW-only row; a DHW-blocked hot-water step serves Heating",
+        "a space-blocked space step serves the DHW-only row, so the Heating mode left is gated off",
         lambda: arb._served(space_blocked, tuya_snap, arb._without_block(space_blocked, "space", NOW), NOW) == "dhw"
-        and arb._mode_for(tuya_snap, arb._served(space_blocked, tuya_snap, "idle", NOW)) == "DHW"
-        and arb._served(dhw_blocked, tuya_snap, arb._without_block(dhw_blocked, "dhw", NOW), NOW) == "space"
-        and arb._mode_for(tuya_snap, arb._served(dhw_blocked, tuya_snap, "idle", NOW)) == "heat",
+        and arb._mode_for(tuya_snap, arb._served(space_blocked, tuya_snap, "idle", NOW)) == "DHW",
     )
     frost = _Coord(tuya_snap)
     for channel in ("space", "dhw"):
@@ -925,8 +923,9 @@ def main() -> int:
         lambda: arb._served(frost, tuya_snap, "idle", NOW) == "space",
     )
     check(
-        "null control: no block and a full block both leave an idle pass idle",
+        "null control: no block, a DHW block alone (no gate row that holds space off) and a full block leave idle",
         lambda: arb._served(_Coord(tuya_snap), tuya_snap, "idle", NOW) == "idle"
+        and arb._served(dhw_blocked, tuya_snap, arb._without_block(dhw_blocked, "dhw", NOW), NOW) == "idle"
         and arb._served(both_off_pre, tuya_snap, "idle", NOW) == "idle",
     )
     equal = _snap(
