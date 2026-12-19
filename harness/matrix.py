@@ -123,6 +123,10 @@ FEATURES = {
                "hybrid_source_capacity_kw": 10.0},
     "hybrid_bare": {"hybrid_source_enabled": True, "hybrid_source_cost": 1.1},
 }
+# Features interact: one cell with every compatible toggle at once.
+FEATURES["everything"] = {k: v for name in ("coil", "wood", "ecl110", "pv", "capacity_tariff", "grid_fee",
+                                            "away", "rooms", "duty_control")
+                          for k, v in FEATURES[name].items()}
 EXTRA_STATES = {
     "select.pump_mode": FakeState("DHW (Hot Water)", attributes={
         "options": ["Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling", "Cooling + DHW"]}),
@@ -169,6 +173,10 @@ def put(hass, table, when):
 
 
 def build(config):
+    # Every cell is a fresh install: the storage stub's class-level "disk"
+    # would otherwise hand cell n the plan cell n-1 persisted.
+    from homeassistant.helpers.storage import _reset_store_disk
+    _reset_store_disk()
     hass = FakeHass()
     put(hass, SENSORS, START)
     for k, v in EXTRA_STATES.items():
@@ -180,6 +188,8 @@ def build(config):
     coord._solar_radiation_forecast = [max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0))
                                        for h in range(48)]
     entry.runtime_data = coord
+    # what async_setup_entry sets before the first refresh (the light path)
+    coord._skip_solve_once = True
     return hass, entry, coord
 
 
