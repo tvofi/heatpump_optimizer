@@ -1,0 +1,128 @@
+{
+ "dimension": "D13",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "security_privacy_dropped": 0,
+ "findings": {
+  "D13-k1-1": {
+   "ruling": "real",
+   "reason": "Reproduced 0->571 under stamp-skip; votes confirm/confirm/confirm.",
+   "issue": "[D13] policy_lint --stats prints no histogram when one stamp subject ends (#N)",
+   "class": "I4",
+   "stop_rule_class": "bug",
+   "register": "verified medium; votes L1 confirm, L2 confirm, L3 confirm"
+  },
+  "D13-k1-5": {
+   "ruling": "real",
+   "reason": "Reproduced header 1->571 under subject-fallback; grouped with k1-1 (same enumeration seam).",
+   "issue": "[D13] policy_lint --stats prints no histogram when one stamp subject ends (#N)",
+   "class": "I4",
+   "stop_rule_class": "bug",
+   "register": "weakened(low) folded into medium group; votes confirm x3"
+  },
+  "D13-k1-2": {
+   "ruling": "real",
+   "reason": "Reproduced 0->571 with one injected 504 and a one-shot retry; null inert.",
+   "issue": "[D13] policy_lint ghGet has no retry; one 5xx voids a whole --stats window",
+   "class": "N-swallowed-failure (nearest; differs: the failure is reported but not retried, voiding the batch)",
+   "stop_rule_class": "hygiene",
+   "register": "weakened(low); votes confirm x3 (L2, L3 low)"
+  },
+  "D13-k1-3": {
+   "ruling": "real",
+   "reason": "Disputed (L2 refute: redefines the metric). Re-run 477->492 reproduced. Ruled real on the narrower claim: embedded Fix review lines are dropped without an outside-the-grammar row, and the STATS ENDPOINTS sentence is false for them. Not a claim that they are verdicts.",
+   "issue": "[D13] --stats files a Fix review line below a review's first line as no verdict",
+   "class": "I4",
+   "stop_rule_class": "hygiene",
+   "register": "weakened(low); votes L1 confirm, L2 refute, L3 confirm"
+  },
+  "D13-k1-4": {
+   "ruling": "real",
+   "reason": "Reproduced untyped 386->111 under group-class.",
+   "issue": "[D13] --stats class split leaves 386 of 571 merges (group-id lanes) untyped",
+   "class": "N-structure-blind",
+   "stop_rule_class": "hygiene",
+   "register": "weakened(low); votes confirm x3 (L2, L3 low)"
+  },
+  "D13-k2-1": {
+   "ruling": "real",
+   "reason": "Concordant independent re-runs by L1 and L2 (48/25/149, perturbation 42, null 48). The judge accepts them without re-fetching the v10.2.3 window.",
+   "issue": "[D13] 48 of 149 blocked verdicts carry class words VERDICT_CLASSES does not teach",
+   "class": "N-vocabulary-drift",
+   "stop_rule_class": "bug",
+   "register": "verified medium; votes confirm x3"
+  },
+  "D13-k2-2": {
+   "ruling": "real",
+   "reason": "Judge re-ran: 11/11/7/11 -> 0/0/7/0 under the BRIEF_FILE edit.",
+   "issue": "[D13] Friction keyer resolves 11 role contracts but keys 7 moved ones to a missing path",
+   "class": "N-move-stale-path",
+   "stop_rule_class": "bug",
+   "register": "verified medium; votes confirm x3 (L2 low)"
+  },
+  "D13-k3-1": {
+   "ruling": "real",
+   "reason": "Judge re-ran: cfr_tests 0.0 -> 0.026 under workflow-key; cfr_any flat.",
+   "issue": "[D13] dora_keys per-workflow CFR keys on a sha-bearing run name; CI and tests read 0",
+   "class": "N-structure-blind",
+   "stop_rule_class": "bug",
+   "register": "verified medium; votes confirm x3"
+  },
+  "D13-k3-2": {
+   "ruling": "real",
+   "reason": "Judge re-ran the fixture pair: 0.181/0.181 vs 0.172/0.181.",
+   "issue": "[D13] cfr_exclusions entry `record` never matches the delivered `governance / record`",
+   "class": "N-vocabulary-drift",
+   "stop_rule_class": "hygiene",
+   "register": "weakened(low); votes confirm x3 (L2, L3 low)"
+  },
+  "D13-k3-3": {
+   "ruling": "real",
+   "reason": "Judge re-ran: 0.172 -> 0.121 under ci-only.",
+   "issue": "[D13] Merge-keyed CFR counts other workflows' reds and cancelled-CI merges as passes",
+   "class": "N-structure-blind",
+   "stop_rule_class": "bug",
+   "register": "verified medium; votes confirm x3"
+  },
+  "D13-k3-4": {
+   "ruling": "real",
+   "reason": "Disputed (L3 refute). Judge re-ran measured-only 116/0.172 -> 26/0.231, and split the cache itself: 76 cancelled-no-failure counted as passes, 14 cancelled-with-failure counted as failures. Premise corrected from 90 to 76; grouped with k3-3 (same merge-keyed population, one fix).",
+   "issue": "[D13] Merge-keyed CFR counts other workflows' reds and cancelled-CI merges as passes",
+   "class": "N-structure-blind",
+   "stop_rule_class": "bug",
+   "register": "weakened(medium, claim corrected); votes L1 confirm, L2 confirm, L3 refute"
+  },
+  "D13-k3-5": {
+   "ruling": "real",
+   "reason": "Judge re-ran all three harnesses: 0.681 -> 0.293, switches 1 vs 60, answers 44 -> 43.",
+   "issue": "[D13] Head-keyed CFR counts diff-independent `tests / nightly-status` red: 0.681 vs 0.293",
+   "class": "N-structure-blind",
+   "stop_rule_class": "bug",
+   "register": "weakened(medium) from high; votes confirm x3 (L2, L3 medium)"
+  },
+  "D13-k3-6": {
+   "ruling": "real",
+   "reason": "Judge re-ran: body_rounds_mean 3.07 -> 0.97.",
+   "issue": "[D13] governance_cost.py miscounts body rounds and omits the merge-commit CI run",
+   "class": "N-structure-blind",
+   "stop_rule_class": "bug",
+   "register": "verified medium; votes confirm x3"
+  },
+  "D13-k3-7": {
+   "ruling": "real",
+   "reason": "Judge re-ran: share 0.188 -> 0.215, gate 14804 -> 24754.",
+   "issue": "[D13] governance_cost.py miscounts body rounds and omits the merge-commit CI run",
+   "class": "N-structure-blind",
+   "stop_rule_class": "bug",
+   "register": "verified medium; votes confirm x3"
+  },
+  "D13-k3-8": {
+   "ruling": "real",
+   "reason": "Disputed (L1 refute). Judge re-ran twins 0.188 -> 0.203 and decomposed it: sweep-self 13 s/merge, arch-score 268. Narrowed to sweep-self, an exact twin by the workflow text. The arch-score half is not upheld because the cited text describes job shape. Folded into the governance_cost issue.",
+   "issue": "[D13] governance_cost.py miscounts body rounds and omits the merge-commit CI run",
+   "class": "N-structure-blind",
+   "stop_rule_class": "hygiene",
+   "register": "weakened(low, narrowed to sweep-self); votes L1 refute, L2 confirm, L3 confirm"
+  }
+ },
+ "dedup": "Checked against the judged issues of D4, D5, D8, D15, D16 and D17 (D15 filed none). No D13 finding shares an owning seam or a harness move with them, so no duplicates were found."
+}
