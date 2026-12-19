@@ -1,3 +1,4 @@
 1797640115 INIT r11-rev-4353
 1797640177 HB alive
 1797640429 CKPT mutants + null control done; language-axis gap found snapshot 3e15f2c60daa
+1797640468 DONE blocked 6c3f1ec2 class-open: axis language; verdict at probe/rev-4353-a654b7a1 3939d35d
