@@ -1,0 +1,23 @@
+
+ALL 155 FEATURE CHECKS (inputs) PASSED
+
+real	0m41.225s
+user	0m35.901s
+sys	0m1.106s
+  ok   R11-OWNER-SETUP-PROCESS-VIEW P1: the plant's estimate inputs are the model's own floored parameters
+
+ALL 824 FEATURE CHECKS (surface) PASSED
+k x0.5 0.9998 0.0800 642.0000 None 0.0000
+k x2 1.0002 0.0800 642.0000 None 0.0000
+k preset 1.0000 0.0800 642.0000 None 0.0000
+k x0.5 scale 1.25 1.0012 0.0801 642.0000 None 0.0000
+k x2 scale 0.8 0.9989 0.0799 642.0000 None 0.0000
+k entered x0.5 (null arm) 0.7887 None 0.0000 None 0.0000
+tau x0.5 (flag) 1.0316 None 0.0000 10.0001 595.0000
+tau x2 (flag) 1.0316 None 0.0000 10.0001 595.0000
+forced flag k x0.5 0.9910 0.0501 642.0000 10.0001 595.0000
+forced flag k x2 1.0063 0.0644 642.0000 10.0001 595.0000
+slope surface-only -0.000001 642
+slope surface+flag -0.001991 642
+
+[exited with code 0]
