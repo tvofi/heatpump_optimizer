@@ -1,0 +1,5 @@
+SEAM custom_components/heatpump_optimizer/price_model.py:789 prices_from_tibber_payload today/tomorrow today+tomorrow guarded
+SEAM custom_components/heatpump_optimizer/price_model.py:864 prices_from_entity_attributes raw_today/raw_tomorrow today+tomorrow guarded
+SEAM custom_components/heatpump_optimizer/price_model.py:864 prices_from_entity_attributes today/tomorrow today+tomorrow guarded
+SEAM custom_components/heatpump_optimizer/scenario_offer.py:189 candidate_external_entities today/tomorrow today+tomorrow guarded
+RESULT seams=4 instances=0

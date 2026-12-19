@@ -1,0 +1,57 @@
+SEAM ci-red bucket=orchestration count=63 engineering_max=84 below
+SEAM carry-missing bucket=record-and-body count=21 engineering_max=84 below
+SEAM root-cause-unanswered bucket=record-and-body count=12 engineering_max=84 below
+SEAM root-cause-detectable bucket=record-and-body count=11 engineering_max=84 below
+SEAM root-cause-unrecorded bucket=record-and-body count=7 engineering_max=84 below
+SEAM body-stale bucket=record-and-body count=7 engineering_max=84 below
+SEAM merge-conflict bucket=orchestration count=5 engineering_max=84 below
+SEAM ci-cancelled bucket=orchestration count=4 engineering_max=84 below
+SEAM figure-wrong bucket=record-and-body count=3 engineering_max=84 below
+SEAM gate-red bucket=orchestration count=3 engineering_max=84 below
+SEAM policy-unapproved bucket=record-and-body count=3 engineering_max=84 below
+SEAM figures-uncited bucket=record-and-body count=3 engineering_max=84 below
+SEAM evidence-cut bucket=record-and-body count=2 engineering_max=84 below
+SEAM main-conflict bucket=orchestration count=2 engineering_max=84 below
+SEAM head-moved bucket=orchestration count=2 engineering_max=84 below
+SEAM ci-pending bucket=orchestration count=2 engineering_max=84 below
+SEAM red-checks bucket=record-and-body count=2 engineering_max=84 below
+SEAM owner-words bucket=record-and-body count=2 engineering_max=84 below
+SEAM scope-overlap bucket=orchestration count=1 engineering_max=84 below
+SEAM findings-unresolved bucket=record-and-body count=1 engineering_max=84 below
+SEAM figure-mislabelled bucket=record-and-body count=1 engineering_max=84 below
+SEAM conflict bucket=orchestration count=1 engineering_max=84 below
+SEAM evidence-comment bucket=record-and-body count=1 engineering_max=84 below
+SEAM comment-evidence bucket=record-and-body count=1 engineering_max=84 below
+SEAM red-unanswered bucket=record-and-body count=1 engineering_max=84 below
+SEAM body bucket=record-and-body count=1 engineering_max=84 below
+SEAM carry-dismissal-unsupported bucket=record-and-body count=1 engineering_max=84 below
+SEAM body-not-applied bucket=record-and-body count=1 engineering_max=84 below
+SEAM part-topic-collision bucket=orchestration count=1 engineering_max=84 below
+SEAM stale-base bucket=orchestration count=1 engineering_max=84 below
+SEAM ci-incomplete bucket=orchestration count=1 engineering_max=84 below
+SEAM semantic-conflict bucket=orchestration count=1 engineering_max=84 below
+SEAM ci-unsettled bucket=orchestration count=1 engineering_max=84 below
+SEAM ci-deferral-red bucket=orchestration count=1 engineering_max=84 below
+SEAM rule-conflict bucket=record-and-body count=1 engineering_max=84 below
+SEAM carry-unmet bucket=record-and-body count=1 engineering_max=84 below
+SEAM citation-false bucket=record-and-body count=1 engineering_max=84 below
+SEAM carry-unanswered bucket=record-and-body count=1 engineering_max=84 below
+SEAM owner-ruling-contradicted bucket=record-and-body count=1 engineering_max=84 below
+SEAM beyond-card bucket=orchestration count=1 engineering_max=84 below
+SEAM pr-closed bucket=orchestration count=1 engineering_max=84 below
+SEAM citation-wrong bucket=record-and-body count=1 engineering_max=84 below
+SEAM ci-red-cancelled bucket=orchestration count=1 engineering_max=84 below
+SEAM pr-contract-red bucket=orchestration count=1 engineering_max=84 below
+SEAM owner-stale bucket=record-and-body count=1 engineering_max=84 below
+SEAM merge-semantics bucket=orchestration count=1 engineering_max=84 below
+SEAM body-carry-missing bucket=record-and-body count=1 engineering_max=84 below
+SEAM carry-over-wide bucket=record-and-body count=1 engineering_max=84 below
+SEAM rule-lost bucket=record-and-body count=1 engineering_max=84 below
+SEAM raise-unjustified bucket=record-and-body count=1 engineering_max=84 below
+SEAM scope-incomplete bucket=orchestration count=1 engineering_max=84 below
+SEAM figure-false bucket=record-and-body count=1 engineering_max=84 below
+SEAM stale-reference bucket=record-and-body count=1 engineering_max=84 below
+WINDOW v7.1.0..92d38ecb640b merges=569 blocked=448
+RESULT engineering_max=84 (class-open)
+RESULT record_and_body_total=94
+RESULT seams=53 instances=0

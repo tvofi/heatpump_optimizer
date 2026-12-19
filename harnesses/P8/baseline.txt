@@ -1,0 +1,22 @@
+custom_components/heatpump_optimizer/config_flow.py:529:_money: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/config_flow.py:1875:<module>: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/config_flow.py:1875:<module>: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/config_flow.py:1875:<module>: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/config_flow.py:2044:_fee_placeholders: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/config_flow.py:3881:_grid_fee_errors: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/coordinator.py:2957:_audit_price_units: feed_currency(2 args) n/a (comparison/audit)
+custom_components/heatpump_optimizer/coordinator.py:2958:_audit_price_units: resolve_currency(1 args) n/a (comparison/audit)
+custom_components/heatpump_optimizer/coordinator.py:2971:_audit_price_units: resolve_currency(1 args) n/a (comparison/audit)
+custom_components/heatpump_optimizer/coordinator.py:3637:__init__: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/coordinator.py:6536:_update_current_state: figure_currency(3 args) guarded
+custom_components/heatpump_optimizer/currency.py:86:figure_currency: feed_currency(2 args) n/a (the shared resolver itself)
+custom_components/heatpump_optimizer/currency.py:86:figure_currency: resolve_currency(1 args) n/a (the shared resolver itself)
+custom_components/heatpump_optimizer/repairs.py:132:async_step_confirm: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/scenario_offer.py:285:validate_scenario_input: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/scenario_offer.py:412:grid_view_bundle: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/scenario_offer.py:434:pending_scenario_field: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/scenario_offer.py:746:on_ledger_loaded: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/scenario_offer.py:792:run_config_scenario_step: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/scenario_offer.py:808:run_options_scenario_step: figure_currency(2 args) instance (figure_currency without adopted: instance code while the feed is down)
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:9857:currency(own) order=own>attrRaw("currency">config.currency>hass.config>hass.config guarded
+RESULT seams=21 instances=14

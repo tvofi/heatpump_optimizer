@@ -1,0 +1,12 @@
+counter  custom_components/heatpump_optimizer/coordinator.py:8737 [self._fuse_advisor.get('month') == month_key(now)] no accumulator reset
+guarded  custom_components/heatpump_optimizer/coordinator.py:9004 [day != self._curve_day] folds record_day at :9006 first
+guarded  custom_components/heatpump_optimizer/coordinator.py:10256 [book['day'] != day] folds _close_score_day at :10257 first
+counter  custom_components/heatpump_optimizer/curve_learning.py:86 [day == self._last_day] no accumulator reset
+guarded  custom_components/heatpump_optimizer/dhw_draws.py:75 [(window_label, date_key) != (self._open_label, self._open_date)] folds _close at :76 first
+counter  custom_components/heatpump_optimizer/dhw_learning.py:770 [self.daytype_last_day[idx] != day] no accumulator reset
+counter  custom_components/heatpump_optimizer/heat_curve.py:589 [state.get('refused_day') != today] no accumulator reset
+counter  custom_components/heatpump_optimizer/legionella.py:762 [days == self.overdue_notice] no accumulator reset
+counter  custom_components/heatpump_optimizer/legionella.py:810 [overdue_days == self.mode_block_notice] no accumulator reset
+counter  custom_components/heatpump_optimizer/snapshots.py:143 [day == self._last_day] no accumulator reset
+guarded  custom_components/heatpump_optimizer/tariff.py:276 [month != self.month] folds _close_window at :282 first
+RESULT seams=11 instances=0

@@ -1,0 +1,36 @@
+guarded	persistent	accuracy_drift	custom_components/heatpump_optimizer/coordinator.py:9452
+guarded	-	comfort_band_contradiction	custom_components/heatpump_optimizer/coordinator.py:7468(via report custom_components/heatpump_optimizer/setpoint_check.py:78)
+guarded	persistent	cop_degradation	custom_components/heatpump_optimizer/coordinator.py:9273
+guarded	-	dhw_disinfection_reverted	custom_components/heatpump_optimizer/legionella.py:550
+instance	persistent	dhw_disinfection_switch_lost_{}	custom_components/heatpump_optimizer/legionella.py:533
+guarded	-	dhw_disinfection_write_failed	custom_components/heatpump_optimizer/legionella.py:561
+guarded	-	dhw_legionella_above_setpoint	custom_components/heatpump_optimizer/legionella.py:646
+guarded	-	dhw_legionella_mode_blocked	custom_components/heatpump_optimizer/legionella.py:821(via _interval_notice custom_components/heatpump_optimizer/legionella.py:773)
+guarded	-	dhw_legionella_off_step	custom_components/heatpump_optimizer/legionella.py:117
+guarded	-	dhw_legionella_overdue	custom_components/heatpump_optimizer/legionella.py:765(via _interval_notice custom_components/heatpump_optimizer/legionella.py:773)
+guarded	persistent	dhw_legionella_unreachable	custom_components/heatpump_optimizer/legionella.py:666
+guarded	persistent	dhw_legionella_unverified	custom_components/heatpump_optimizer/legionella.py:684
+guarded	-	dhw_minimum_above_start	custom_components/heatpump_optimizer/setpoint_check.py:128
+guarded	-	dhw_setpoint_below_disinfection	custom_components/heatpump_optimizer/setpoint_check.py:202
+guarded	-	floor_return_implausible	custom_components/heatpump_optimizer/slab_seed.py:111(via report custom_components/heatpump_optimizer/setpoint_check.py:78)
+guarded	-	floor_return_silent	custom_components/heatpump_optimizer/notifier.py:261
+guarded	persistent	freq_watchdog	custom_components/heatpump_optimizer/coordinator.py:10543
+guarded	-	grid_fee_magnitude	custom_components/heatpump_optimizer/coordinator.py:7425(via report custom_components/heatpump_optimizer/setpoint_check.py:78)
+guarded	-	grid_fee_sign	custom_components/heatpump_optimizer/coordinator.py:7428(via report custom_components/heatpump_optimizer/setpoint_check.py:78)
+guarded	-	lower_floor_modelled	custom_components/heatpump_optimizer/coordinator.py:7450(via report custom_components/heatpump_optimizer/setpoint_check.py:78)
+guarded	-	price_currency	custom_components/heatpump_optimizer/coordinator.py:2961
+guarded	-	price_feed_stale	custom_components/heatpump_optimizer/coordinator.py:6797
+guarded	-	price_unit_{}	custom_components/heatpump_optimizer/coordinator.py:2944
+guarded	-	pump_fault_hold	custom_components/heatpump_optimizer/fault_hold.py:103
+guarded	-	pump_mode_cooling	custom_components/heatpump_optimizer/supply_hold.py:276
+guarded	-	pump_mode_cooling_kept	custom_components/heatpump_optimizer/supply_hold.py:315
+guarded	-	pump_mode_unreadable	custom_components/heatpump_optimizer/coordinator.py:5940
+guarded	-	pump_write_ignored	custom_components/heatpump_optimizer/pump_arbiter.py:1576
+guarded	-	quiet_silent_not_enforced	custom_components/heatpump_optimizer/setpoint_check.py:153
+guarded	-	scenario_external_offer	custom_components/heatpump_optimizer/scenario_offer.py:305
+guarded	persistent	solve_failures	custom_components/heatpump_optimizer/coordinator.py:679
+guarded	persistent	solve_worker_fallback	custom_components/heatpump_optimizer/coordinator.py:2308
+guarded	-	space_setpoint_unreadable	custom_components/heatpump_optimizer/setpoint_check.py:213
+run-scoped	-	store_version_{}	custom_components/heatpump_optimizer/store.py:1074
+guarded	-	valve_target_above_comfort	custom_components/heatpump_optimizer/mixing_valve.py:136(via report custom_components/heatpump_optimizer/setpoint_check.py:78)
+RESULT seams=35 instances=1

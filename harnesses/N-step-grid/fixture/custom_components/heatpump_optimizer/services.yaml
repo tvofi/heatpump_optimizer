@@ -1,0 +1,9 @@
+set_x:
+  fields:
+    hours:
+      example: 30
+      selector:
+        number:
+          min: 15
+          max: 480
+          step: 15

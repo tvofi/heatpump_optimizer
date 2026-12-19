@@ -1,0 +1,10 @@
+on:
+  workflow_dispatch:
+    inputs:
+      lanes: {type: choice, options: [all, one], default: all}
+jobs:
+  a:
+    if: inputs.lanes != 'one'
+    runs-on: ubuntu-latest
+  b:
+    runs-on: ubuntu-latest

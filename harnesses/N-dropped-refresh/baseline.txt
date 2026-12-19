@@ -1,0 +1,23 @@
+class	custom_components/heatpump_optimizer/coordinator.py:3599	HeatPumpOptimizerCoordinator	override_absorbs=True	update_takes_trailing=True	flag=_refresh_task
+instance	custom_components/heatpump_optimizer/coordinator.py:6041	HeatPumpOptimizerCoordinator._async_update_data finally awaits after clearing self._refresh_task and before take_trailing (lines [6041])
+guarded	custom_components/heatpump_optimizer/__init__.py:386	call coordinator.async_request_refresh
+guarded	custom_components/heatpump_optimizer/boost.py:964	call coord.async_request_refresh
+guarded	custom_components/heatpump_optimizer/boost.py:1025	call coord.async_request_refresh
+guarded	custom_components/heatpump_optimizer/button.py:170	call self.coordinator.async_request_refresh
+guarded	custom_components/heatpump_optimizer/button.py:222	call self.coordinator.async_request_refresh
+guarded	custom_components/heatpump_optimizer/button.py:239	call self.coordinator.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:1525	call coord.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:3697	reference self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:3698	reference self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:6486	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:8358	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:8384	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:9492	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:6057	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:6435	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:9643	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:3700	call self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/coordinator.py:9649	reference self.async_request_refresh
+guarded	custom_components/heatpump_optimizer/entity.py:404	call entity.coordinator.async_request_refresh
+guarded	custom_components/heatpump_optimizer/services.py:1456	call coord.async_request_refresh
+RESULT seams=21 instances=1

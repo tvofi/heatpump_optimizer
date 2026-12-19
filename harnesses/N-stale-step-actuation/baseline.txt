@@ -1,0 +1,13 @@
+# tick root custom_components/heatpump_optimizer/debugger.py:1027 async_setup_debugger._minute
+# tick root custom_components/heatpump_optimizer/pump_arbiter.py:2318 _listen._tick
+# tick root custom_components/heatpump_optimizer/pump_arbiter.py:2130 note_supply._tick
+custom_components/heatpump_optimizer/circulation.py:49 command guarded:step-tick
+custom_components/heatpump_optimizer/coordinator.py:10558 HeatPumpOptimizerCoordinator._command_frequency guarded:step-tick
+custom_components/heatpump_optimizer/coordinator.py:7547 HeatPumpOptimizerCoordinator._command_valve_target guarded:step-tick
+custom_components/heatpump_optimizer/disinfection.py:235 DisinfectionSwitch._write guarded:step-tick
+custom_components/heatpump_optimizer/heat_curve.py:567 _write_persistent_target guarded:step-tick
+custom_components/heatpump_optimizer/heat_curve.py:291 publish guarded:step-tick
+custom_components/heatpump_optimizer/heat_curve.py:381 write_displace guarded:step-tick
+custom_components/heatpump_optimizer/pump_arbiter.py:1622 _write guarded:step-tick
+custom_components/heatpump_optimizer/pump_arbiter.py:2003 switch_supply guarded:step-tick
+RESULT seams=9 instances=0

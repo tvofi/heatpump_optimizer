@@ -1,0 +1,4 @@
+custom_components/heatpump_optimizer/pump_arbiter.py:1220 desired duty=space off-target=_bounded(inp, 'dhw_setpoint', _dhw_gate_c(inp), rounding='down') guarded:live-gate(_dhw_gate_c)
+custom_components/heatpump_optimizer/pump_arbiter.py:1222 desired duty=dhw off-target=None if space is None else _bounded(inp, 'space_setpoint', 5.0, rounding='down') guarded:literal-floor(5.0)
+custom_components/heatpump_optimizer/pump_arbiter.py:1223 desired duty=dhw fall-through when not (not _flow_unit(inp.config)) off-target=space guarded:duty-aware-value
+RESULT seams=3 instances=0

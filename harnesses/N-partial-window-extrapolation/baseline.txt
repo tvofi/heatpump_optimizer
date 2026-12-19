@@ -1,0 +1,4 @@
+custom_components/heatpump_optimizer/coordinator.py:9253 _raise_cop_issue [monthly_kwh / max(1, now.day)] INSTANCE:no-coverage-floor
+custom_components/heatpump_optimizer/ledger.py:237 coverage_factor [month_hours(now) / settled] guarded:own-floor
+custom_components/heatpump_optimizer/ledger.py:184 pro_rata_factor [days / max(1, now.day)] guarded:caller-floor(ledger.coverage_factor)
+RESULT seams=3 instances=1

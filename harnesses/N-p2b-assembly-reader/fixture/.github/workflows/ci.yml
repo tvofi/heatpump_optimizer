@@ -1,0 +1,3 @@
+name: CI
+run-name: CI code sha=${{ github.sha }}
+on: push

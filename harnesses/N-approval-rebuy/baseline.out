@@ -1,0 +1,16 @@
+SEAM tools/audit/seat/merge_train.py:2217 post_approval_wait guarded/app-repost
+SEAM tools/audit/seat/merge_train.py:3250 policy_gate instance
+SEAM tools/audit/seat/merge_train.py:3512 _post_carry guarded/readback
+SEAM tools/audit/seat/merge_train.py:3633 approve guarded/app-repost
+SEAM tools/audit/seat/merge_train.py:3734 policy_approval_due instance
+SEAM tools/audit/seat/merge_train.py:4259 review_run_settling guarded/app-repost
+SEAM tools/audit/seat/merge_train.py:5742 admit_add instance
+SEAM tools/audit/seat/orchestrator_tick.py:1468 owner_reviews instance
+SEAM tools/audit/seat/selftest_absorb.py:420 merge_open guarded/readback
+SEAM tools/audit/seat/selftest_absorb.py:714 land_cases guarded/readback
+SEAM tools/audit/seat/selftest_absorb.py:732 land_cases guarded/readback
+SEAM tools/policy/budget_raise_gate.py:641 approval instance
+SEAM tools/pr/app_approve.sh:783 <sh> guarded/readback
+SEAM tools/pr/outside.py:522 approve guarded/readback
+SEAM .github/workflows/nightly.yml:1338 <run-step> guarded/readback
+RESULT seams=15 instances=5

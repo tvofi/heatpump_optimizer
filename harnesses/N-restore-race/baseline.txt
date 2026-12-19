@@ -1,0 +1,83 @@
+guarded	custom_components/heatpump_optimizer/arbiter_record.py:192	load_record	.dropped
+guarded	custom_components/heatpump_optimizer/arbiter_record.py:192	load_record	.night_before
+guarded	custom_components/heatpump_optimizer/arbiter_record.py:192	load_record	.written
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.block_length	[ungated-cycle custom_components/heatpump_optimizer/boost.py:371 BoostState._set_blocked]
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.blocked	[ungated-cycle custom_components/heatpump_optimizer/boost.py:369 BoostState._set_blocked]
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.cool_off	[ungated-cycle custom_components/heatpump_optimizer/boost.py:1190 supply_link]
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.ignore_extheat_block
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.length
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.space_boosted
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.space_settle_until
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.space_since	[ungated-cycle custom_components/heatpump_optimizer/boost.py:400 BoostState.set]
+guarded	custom_components/heatpump_optimizer/boost.py:771	restore	.until
+guarded	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._buffer_cooling_samples	[ungated-cycle custom_components/heatpump_optimizer/coordinator.py:5632 HeatPumpOptimizerCoordinator._async_learn_buffer_cooling]
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._capacity_envelope	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9319 HeatPumpOptimizerCoordinator._apply_learner_payloads
+guarded	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._cop_baseline
+guarded	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._cop_samples
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._curve_learner	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9325 HeatPumpOptimizerCoordinator._apply_learner_payloads
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._flow_bias	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9332 HeatPumpOptimizerCoordinator._apply_learner_payloads
+guarded	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._freq_fallback	[ungated-cycle custom_components/heatpump_optimizer/coordinator.py:10530 HeatPumpOptimizerCoordinator._observe_frequency]
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._freq_map	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9329 HeatPumpOptimizerCoordinator._apply_learner_payloads
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._house_heat_loss_samples	ungated, reachable from user action async_press custom_components/heatpump_optimizer/coordinator.py:10812 HeatPumpOptimizerCoordinator._adopt_system_identification
+guarded	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._immersion_events
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._internal_gains_profile	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9320 HeatPumpOptimizerCoordinator._apply_learner_payloads
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._last_heavy_snow	ungated, reachable from user action async_press custom_components/heatpump_optimizer/coordinator.py:7351 HeatPumpOptimizerCoordinator._update_snow_memory
+guarded	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._lower_floor_loss_samples
+guarded	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._measured_cop
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._snow_accum_cm	ungated, reachable from user action async_press custom_components/heatpump_optimizer/coordinator.py:7348 HeatPumpOptimizerCoordinator._update_snow_memory
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._snow_accum_last	ungated, reachable from user action async_press custom_components/heatpump_optimizer/coordinator.py:7349 HeatPumpOptimizerCoordinator._update_snow_memory
+instance	custom_components/heatpump_optimizer/coordinator.py:4629	HeatPumpOptimizerCoordinator._async_load_thermal_learning	._solar_aperture	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9321 HeatPumpOptimizerCoordinator._apply_learner_payloads
+guarded	custom_components/heatpump_optimizer/coordinator.py:8103	HeatPumpOptimizerCoordinator._async_load_ledger	._ledger
+guarded	custom_components/heatpump_optimizer/coordinator.py:8103	HeatPumpOptimizerCoordinator._async_load_ledger	._month_reports	[ungated-cycle custom_components/heatpump_optimizer/coordinator.py:10218 HeatPumpOptimizerCoordinator._roll_month]
+guarded	custom_components/heatpump_optimizer/coordinator.py:8103	HeatPumpOptimizerCoordinator._async_load_ledger	._operation_score	[ungated-cycle custom_components/heatpump_optimizer/coordinator.py:10293 HeatPumpOptimizerCoordinator._close_score_day]
+guarded	custom_components/heatpump_optimizer/coordinator.py:8103	HeatPumpOptimizerCoordinator._async_load_ledger	._score_day	[ungated-cycle custom_components/heatpump_optimizer/coordinator.py:10264 HeatPumpOptimizerCoordinator._fold_score_sample; ungated-cycle custom_components/heatpump_optimizer/coordinator.py:10288 HeatPumpOptimizerCoordinator._close_score_day]
+guarded	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	._accuracy
+instance	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	._comfort_learner	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9354 HeatPumpOptimizerCoordinator._apply_learner_payloads
+instance	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	._defrost	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/coordinator.py:9360 HeatPumpOptimizerCoordinator._apply_learner_payloads
+guarded	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	._dhw_accuracy
+guarded	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	._mode
+guarded	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	._peak_tracker
+guarded	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	._thermal_params
+guarded	custom_components/heatpump_optimizer/coordinator.py:8155	HeatPumpOptimizerCoordinator._async_load_accuracy	.params
+guarded	custom_components/heatpump_optimizer/coordinator.py:8192	HeatPumpOptimizerCoordinator._async_load_energy_totals	._energy_totals	[ungated-cycle custom_components/heatpump_optimizer/coordinator.py:10081 HeatPumpOptimizerCoordinator._accumulate_energy]
+instance	custom_components/heatpump_optimizer/coordinator.py:8192	HeatPumpOptimizerCoordinator._async_load_energy_totals	._energy_totals_since	ungated, reachable from user action async_press custom_components/heatpump_optimizer/coordinator.py:8046 HeatPumpOptimizerCoordinator._build_data_dict
+guarded	custom_components/heatpump_optimizer/coordinator.py:8192	HeatPumpOptimizerCoordinator._async_load_energy_totals	._outage_dhw_until
+guarded	custom_components/heatpump_optimizer/coordinator.py:8192	HeatPumpOptimizerCoordinator._async_load_energy_totals	._outage_recovery_until
+instance	custom_components/heatpump_optimizer/coordinator.py:8257	HeatPumpOptimizerCoordinator._async_load_manual_plan	._manual_override	ungated, reachable from user action async_press custom_components/heatpump_optimizer/coordinator.py:8311 HeatPumpOptimizerCoordinator._manual_pins
+guarded	custom_components/heatpump_optimizer/coordinator.py:9497	HeatPumpOptimizerCoordinator._async_load_snapshots	._snapshot_ring
+guarded	custom_components/heatpump_optimizer/coordinator.py:9497	HeatPumpOptimizerCoordinator._async_load_snapshots	._snapshots_loaded
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.final	[sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.lifecycle	[ungated-cycle custom_components/heatpump_optimizer/debugger.py:804 DebugCollector.mark; sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.rows	[sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.self_tests	[sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.self_tests_at	[sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.snapshots	[sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.started_at	[ungated-cycle custom_components/heatpump_optimizer/debugger.py:853 DebugCollector.record; sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:773	DebugCollector.async_load	.trace	[sequential restore: every call chain awaits it, none spawns it]
+guarded	custom_components/heatpump_optimizer/debugger.py:1021	async_setup_debugger	.columns
+guarded	custom_components/heatpump_optimizer/debugger.py:1021	async_setup_debugger	.version
+guarded	custom_components/heatpump_optimizer/dhw_learning.py:468	DhwProfileLearner.async_load_profile	.daytype_samples	[ungated-cycle custom_components/heatpump_optimizer/dhw_learning.py:772 DhwProfileLearner.async_learn_usage]
+instance	custom_components/heatpump_optimizer/dhw_learning.py:468	DhwProfileLearner.async_load_profile	.hourly_profile	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/dhw_learning.py:511 DhwProfileLearner.apply_payload	[ungated-cycle custom_components/heatpump_optimizer/dhw_learning.py:746 DhwProfileLearner.async_learn_usage]
+instance	custom_components/heatpump_optimizer/dhw_learning.py:561	DhwProfileLearner.async_load_draws	.draw_stats	ungated, reachable from user action handle_restore_snapshot custom_components/heatpump_optimizer/dhw_learning.py:546 DhwProfileLearner.apply_draws
+guarded	custom_components/heatpump_optimizer/duty_switch.py:652	_load	.learner
+guarded	custom_components/heatpump_optimizer/duty_switch.py:652	_load	.loaded
+guarded	custom_components/heatpump_optimizer/fault_log.py:302	async_setup	.fresh
+guarded	custom_components/heatpump_optimizer/frontend.py:111	_register_lovelace_resource	.loaded
+guarded	custom_components/heatpump_optimizer/legionella.py:247	LegionellaGuard.async_load	._switch_saved
+guarded	custom_components/heatpump_optimizer/legionella.py:247	LegionellaGuard.async_load	.attempt
+guarded	custom_components/heatpump_optimizer/legionella.py:247	LegionellaGuard.async_load	.attempt_peak
+guarded	custom_components/heatpump_optimizer/legionella.py:247	LegionellaGuard.async_load	.last_cycle
+guarded	custom_components/heatpump_optimizer/legionella.py:247	LegionellaGuard.async_load	.owned
+guarded	custom_components/heatpump_optimizer/legionella.py:247	LegionellaGuard.async_load	.switch_latched
+guarded	custom_components/heatpump_optimizer/notifier.py:291	Notifier.async_load	._baseline	[ungated-cycle custom_components/heatpump_optimizer/notifier.py:310 Notifier.handle]
+guarded	custom_components/heatpump_optimizer/notifier.py:291	Notifier.async_load	._sent	[ungated-cycle custom_components/heatpump_optimizer/notifier.py:318 Notifier.handle]
+guarded	custom_components/heatpump_optimizer/off_restore.py:217	_armed_record	.armed
+guarded	custom_components/heatpump_optimizer/off_restore.py:217	_armed_record	.consumers
+guarded	custom_components/heatpump_optimizer/off_restore.py:217	_armed_record	.deferred
+guarded	custom_components/heatpump_optimizer/off_restore.py:217	_armed_record	.loaded
+guarded	custom_components/heatpump_optimizer/room_record.py:64	_load	.history
+guarded	custom_components/heatpump_optimizer/room_record.py:64	_load	.loaded
+guarded	custom_components/heatpump_optimizer/scenario_offer.py:76	load_offer_state	.data
+guarded	custom_components/heatpump_optimizer/store.py:1026	QuarantiningStore.async_load	._readers
+guarded	custom_components/heatpump_optimizer/store.py:1026	QuarantiningStore.async_load	.bounded
+RESULT seams=82 instances=16

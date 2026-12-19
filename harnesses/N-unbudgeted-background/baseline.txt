@@ -1,0 +1,16 @@
+SEAM custom_components/heatpump_optimizer/coordinator.py:1083 _hybrid_replayed model:_hybrid_replay lead(model-work) unguarded entries=1 e.g. custom_components/heatpump_optimizer/coordinator.py:5972 _async_update_data
+SEAM custom_components/heatpump_optimizer/coordinator.py:1142 _replay_interval model:_replay_step lead(model-work) unguarded entries=1 e.g. custom_components/heatpump_optimizer/coordinator.py:5972 _async_update_data
+SEAM custom_components/heatpump_optimizer/coordinator.py:2236 _sysid_step_off_loop model:step_detached lead(model-work) unguarded entries=3 e.g. custom_components/heatpump_optimizer/button.py:104 async_press, custom_components/heatpump_optimizer/serv
+SEAM custom_components/heatpump_optimizer/coordinator.py:2254 _recovery_off_loop model:away_mode.estimate_recovery_hours lead(model-work) unguarded entries=3 e.g. custom_components/heatpump_optimizer/button.py:104 async_press, custom_components/heatp
+SEAM custom_components/heatpump_optimizer/coordinator.py:2276 _with_sensor_advisor model:topology.rank_sensor_advisor lead(model-work) unguarded entries=6 e.g. custom_components/heatpump_optimizer/button.py:263 async_press, custom_components/heatpump
+SEAM custom_components/heatpump_optimizer/coordinator.py:6335 async_run_optimization optimize guarded(main) the main solve, begin_solve in-flight guard
+SEAM custom_components/heatpump_optimizer/coordinator.py:8748 _maybe_run_fuse_advisor simulate(limited=False) guarded
+SEAM custom_components/heatpump_optimizer/coordinator.py:10391 async_diagnose_interval model:diagnosis.diagnose_record lead(model-work) unguarded entries=2 e.g. custom_components/heatpump_optimizer/button.py:263 async_press, custom_components/heatpum
+SEAM custom_components/heatpump_optimizer/coordinator.py:10425 _maybe_refresh_price_tile simulate(limited=False) guarded
+SEAM custom_components/heatpump_optimizer/coordinator.py:10931 async_simulate optimize guarded
+SEAM custom_components/heatpump_optimizer/coordinator.py:10937 async_simulate solve:optimize_in_process guarded
+SEAM custom_components/heatpump_optimizer/coordinator.py:10942 async_simulate model:whatif.reference_days guarded
+SEAM custom_components/heatpump_optimizer/debugger.py:515 _solver_smoke simulate(limited=False) guarded(latch) debug self-tests run once per collection: finalize's callers are gated on collector.final (button available, debug_collect stop, the listen
+SEAM custom_components/heatpump_optimizer/services.py:1059 handle_simulate_plan simulate(wrapper) guarded(wrapper)
+RESULT thread_factor=1.0
+RESULT seams=14 instances=0

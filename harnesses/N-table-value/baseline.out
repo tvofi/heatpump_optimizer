@@ -1,0 +1,48 @@
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/accuracy.py::LEAD_BUCKETS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/config_flow.py::_OPTION_FIELDS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/config_flow.py::_NAMEPLATE_DEFAULTS  (oracle passes; barrier = this oracle)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/config_flow.py::_ABSENT_FALLBACKS  derived by comprehension from _OPTION_FIELDS defaults (config_flow.py:2490); its numbers are those rows' defaults, held by the _OPTION_FIELDS oracle
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::POWER_UNIT_TO_KW  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::FLOW_UNIT_TO_KG_S  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::TEMPERATURE_UNIT_TO_C  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::ENERGY_UNIT_TO_KWH  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::PRICE_ENERGY_TO_KWH  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::INPUT_MAX_AGE_MINUTES  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::FUSE_LADDER_A  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::COMBI_TANK_PRESETS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::INPUT_ON_CHANGE_MAX_AGE_MINUTES  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/const.py::INPUT_PLAUSIBLE_RANGE_C  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py::_PRECIPITATION_UNIT_TO_MM  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py::_WIND_UNIT_TO_MS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py::_FORECAST_FIELD_RANGE  (oracle passes; barrier = this oracle)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py::SCORE_REFERENCE  grade zero-points of a dimensionless score (coordinator.py:3306), a presentation choice with no physical value to be wrong
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/currency.py::_UNITS_PER_SEK  (oracle passes; barrier = this oracle)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/debugger.py::SECTION_VERSIONS  per-section schema version numbers (identifiers), not quantities
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/defrost.py::TEMP_EDGES  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/defrost.py::HUMIDITY_EDGES  (oracle passes; barrier = this oracle)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/device_prefill.py::_TUYA_HEAT_PUMP  vendor data-point map; its numbers are scale factors 1.0 per DP whose truth is device firmware, no offline oracle (unverified, not cleared)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/device_prefill.py::_SOURCES  registry of the prefill tables; its numeric leaves are _TUYA_* scales counted again
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/grid_fee.py::_MONTHS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/grid_fee.py::_DAYS  (oracle passes; barrier = this oracle)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/grid_fee.py::SWEDEN_CATALOG  dated published tariffs (Ellevio, Goteborg Energi 2026); no offline oracle for a tariff figure (unverified, not cleared)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/heat_curve.py::_DELTA_PER_K  (oracle passes; barrier = this oracle)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/modbus_prefill.py::_TENTHS  register addresses (identifiers), not quantities
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/modbus_prefill.py::_RAW_ADDRESSES  register addresses (identifiers), not quantities
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/presets.py::_STRUCTURE_MASS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/presets.py::_FOUNDATION_ADJUST  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/presets.py::_ERA_LOSS_W_PER_M2K  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/pv_forecast.py::_REASON_SEVERITY  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/room_history.py::_RANGES  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/room_source.py::_PRESETS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/runs.py::BANDS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/store.py::_ACCURACY  (oracle passes; barrier = this oracle)
+NA       /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/store.py::_COP_WATCH  store-repair schema domains; its bound derives from COP_HEALTH_THRESHOLD and STAT_CAP_FACTOR, held by their own definitions
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/store.py::DOMAINS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/sysid.py::SWEEP_FRACTIONS  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/thermal_model.py::DHW_HOURLY_DRAW_PATTERN  (oracle passes; barrier = this oracle)
+HOLDS    /tmp/claude-0/-home-user-heatpump-optimizer/8494c745-7f4c-50c6-a400-21908ccf9f2b/scratchpad/wt/custom_components/heatpump_optimizer/wood_fuel.py::WOOD_KWH_M3  (oracle passes; barrier = this oracle)
+RESULT seams=43 count
+RESULT instances=0 count
+RESULT holds=34 count
+RESULT not_applicable=9 count
+RESULT undispositioned=0 count

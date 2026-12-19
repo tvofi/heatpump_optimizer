@@ -1,0 +1,11 @@
+SEAM tools/audit/seat/beat_jobs.py:488 pages.yml inputs=- ref=main groups=1 guarded [pages-build+pages-deploy]
+SEAM tools/audit/seat/ci_probe.py:222 None inputs=- groups=? n/a
+SEAM tools/audit/seat/ci_rerun.py:182 ci.yml inputs=base,pr ref=? groups=1 guarded [arch-score+budget-raise-gate+codeql+gate+governance+hassfest+kernel-points+pr-contract+prelude+sweep-self+tests+validate]
+SEAM tools/audit/seat/merge_train.py:4974 ci.yml inputs=recheck ref=? groups=1 guarded [arch-score+budget-raise-gate+codeql+gate+governance+hassfest+kernel-points+pr-contract+prelude+sweep-self+tests+validate]
+SEAM tools/ci/sweep.py:318 ci.yml inputs=base,pr ref=? groups=1 guarded [arch-score+budget-raise-gate+codeql+gate+governance+hassfest+kernel-points+pr-contract+prelude+sweep-self+tests+validate]
+SEAM tools/release/stamp.py:2684 nightly.yml inputs=lanes ref=main groups=1 guarded [record-autofix]
+SEAM .github/workflows/merge-main.yml:201 ci.yml inputs=base,pr ref=? groups=1 guarded [arch-score+budget-raise-gate+codeql+gate+governance+hassfest+kernel-points+pr-contract+prelude+sweep-self+tests+validate]
+SEAM .github/workflows/tests.yml:2818 ci.yml inputs=base,pr ref=? groups=1 guarded [arch-score+budget-raise-gate+codeql+gate+governance+hassfest+kernel-points+pr-contract+prelude+sweep-self+tests+validate]
+SEAM .github/workflows/tests.yml:3075 ci.yml inputs=base,pr ref=? groups=1 guarded [arch-score+budget-raise-gate+codeql+gate+governance+hassfest+kernel-points+pr-contract+prelude+sweep-self+tests+validate]
+SEAM .github/workflows/tests.yml:3363 ci.yml inputs=base,pr ref=? groups=1 guarded [arch-score+budget-raise-gate+codeql+gate+governance+hassfest+kernel-points+pr-contract+prelude+sweep-self+tests+validate]
+RESULT seams=10 instances=0

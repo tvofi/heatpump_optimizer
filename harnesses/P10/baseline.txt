@@ -1,0 +1,39 @@
+custom_components/heatpump_optimizer/away.py:295: simulate_step in estimate_recovery_hours guarded (worker)
+custom_components/heatpump_optimizer/coordinator.py:1037: simulate_step in _replay_step guarded (worker)
+custom_components/heatpump_optimizer/dhw_planner.py:846: simulate_trajectory_with_dhw in _dhw_coil_wood_forecast guarded (fallback+worker)
+custom_components/heatpump_optimizer/dhw_planner.py:1505: linprog in _plan_dhw_min_cost guarded (fallback+worker)
+custom_components/heatpump_optimizer/dhw_planner.py:1598: simulate_dhw_only in _dhw_plan_temps guarded (fallback+worker)
+custom_components/heatpump_optimizer/dhw_planner.py:1905: simulate_dhw_step in _clamp_dhw_to_capacity guarded (fallback+worker)
+custom_components/heatpump_optimizer/diagnosis.py:56: simulate_step in _room_after guarded (worker)
+custom_components/heatpump_optimizer/drift.py:409: cholesky in _positive_definite unreached
+custom_components/heatpump_optimizer/optimizer.py:1456: minimize in _scoped_minimize guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:1458: minimize in _scoped_minimize guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:1987: simulate_dhw_only in _combi_dhw_exo guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:2034: simulate_trajectory in net_under guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:2128: simulate_trajectory_with_dhw in total guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:5399: simulate_trajectory in _tighten_buffer_caps guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:5622: simulate_trajectory in _space_traj guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:5707: simulate_trajectory_batch in objective_batch guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:6073: simulate_trajectory_with_dhw in arm_through guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:6531: simulate_step in _compute_baseline_power guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:6670: simulate_step in _replay_end_state guarded (fallback+worker)
+custom_components/heatpump_optimizer/optimizer.py:6896: optimize in optimize_in_process guarded (fallback+worker)
+custom_components/heatpump_optimizer/room_history.py:275: lstsq in _fit instance (loop) via _house_line@room_history.py:345 <- identifiability_report@room_history.py:369 <- report_of@room_record.py:98 <- extra_state_attributes@sensor.py:789
+custom_components/heatpump_optimizer/room_history.py:278: inv in _fit instance (loop) via _house_line@room_history.py:345 <- identifiability_report@room_history.py:369 <- report_of@room_record.py:98 <- extra_state_attributes@sensor.py:789
+custom_components/heatpump_optimizer/sysid.py:229: lstsq in _held_state unreached
+custom_components/heatpump_optimizer/sysid.py:238: lstsq in _held_state unreached
+custom_components/heatpump_optimizer/sysid.py:299: simulate_step in _valve_drive unreached
+custom_components/heatpump_optimizer/sysid.py:303: simulate_step in _valve_drive unreached
+custom_components/heatpump_optimizer/sysid.py:848: solve in _lm_solve unreached
+custom_components/heatpump_optimizer/sysid.py:1066: inv in _slab_ua_profile_halfwidth unreached
+custom_components/heatpump_optimizer/sysid.py:1094: inv in _one_state_ua_halfwidth unreached
+custom_components/heatpump_optimizer/sysid.py:1100: inv in _one_state_ua_halfwidth unreached
+custom_components/heatpump_optimizer/sysid.py:2052: _size_step_power in _begin_step_phase unreached
+custom_components/heatpump_optimizer/sysid.py:2062: _unadoptable in _begin_step_phase unreached
+custom_components/heatpump_optimizer/sysid.py:2226: identify_slab in _finish unreached
+custom_components/heatpump_optimizer/sysid.py:2229: identify in _finish unreached
+custom_components/heatpump_optimizer/thermal_model.py:3641: simulate_step in extend_dhw_temps guarded (fallback+worker)
+custom_components/heatpump_optimizer/topology.py:1707: simulate_step in _advisor_replay guarded (worker)
+custom_components/heatpump_optimizer/valve_store.py:252: solve in valve_top_equilibrium guarded (fallback+worker)
+RESULT kernels=15 functions=3688 roots=564 unreached=13
+RESULT seams=37 instances=2

@@ -1,0 +1,24 @@
+PROBE cases=70 mismatches=0
+SEAM custom_components/heatpump_optimizer/config_flow.py:1528 _water_space_setpoint SPACE_SETPOINT_WATER_UNITS gate
+SEAM custom_components/heatpump_optimizer/config_flow.py:1528 _water_space_setpoint DEFAULT_SPACE_SETPOINT_UNIT delegated
+SEAM custom_components/heatpump_optimizer/coordinator.py:3023 _wind_speed_scale_of _WIND_UNIT_TO_MS delegated
+SEAM custom_components/heatpump_optimizer/coordinator.py:3042 _forecast_in_model_units _PRECIPITATION_UNIT_TO_MM delegated
+SEAM custom_components/heatpump_optimizer/coordinator.py:3040 _forecast_in_model_units TEMPERATURE_UNIT_TO_C gate
+SEAM custom_components/heatpump_optimizer/currency.py:91 money_scale _UNITS_PER_SEK guarded
+SEAM custom_components/heatpump_optimizer/external_heat.py:72 reading_of TEMPERATURE_UNIT_TO_C gate
+SEAM custom_components/heatpump_optimizer/inputs.py:296 plausible_c TEMPERATURE_UNIT_TO_C gate
+SEAM custom_components/heatpump_optimizer/inputs.py:388 normalize_power_kw POWER_UNIT_TO_KW guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:402 normalize_flow_kg_s FLOW_UNIT_TO_KG_S guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:417 normalize_temperature_c TEMPERATURE_UNIT_TO_C guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:431 normalize_energy_kwh ENERGY_UNIT_TO_KWH guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:489 temperature_from_c TEMPERATURE_UNIT_TO_C guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:612 read_temperature_delta_k TEMPERATURE_UNIT_TO_C guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:909 normalize_price_per_kwh PRICE_ENERGY_TO_KWH guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:913 normalize_price_per_kwh PRICE_MINOR_UNITS guarded
+SEAM custom_components/heatpump_optimizer/inputs.py:963 _value_in_model_units POWER_UNIT_TO_KW gate
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:398 _flow_unit SPACE_SETPOINT_WATER_UNITS gate
+SEAM custom_components/heatpump_optimizer/pv_forecast.py:55 _unit_scale POWER_UNIT_TO_KW guarded
+SEAM custom_components/heatpump_optimizer/pv_forecast.py:57 _unit_scale ENERGY_UNIT_TO_KWH guarded
+SEAM custom_components/heatpump_optimizer/pv_forecast.py:56 _unit_scale POWER_UNIT_TO_KW guarded
+SEAM custom_components/heatpump_optimizer/pv_forecast.py:57 _unit_scale ENERGY_UNIT_TO_KWH guarded
+RESULT seams=22 instances=0

@@ -1,0 +1,111 @@
+SEAM custom_components/heatpump_optimizer/accuracy.py:548 plan_promise start + i*dt_h unmatched
+SEAM custom_components/heatpump_optimizer/accuracy.py:734 heat_loss_refit dUA = -e*C/(dT*dt) unmatched
+SEAM custom_components/heatpump_optimizer/assistant.py:351 _is_on_step_grid minimum + k * step unmatched
+SEAM custom_components/heatpump_optimizer/boost.py:113 settle_tail e**-2 unmatched
+SEAM custom_components/heatpump_optimizer/config_flow.py:741 _on_grid base + k * step unmatched
+SEAM custom_components/heatpump_optimizer/coordinator.py:4318 async_set_target_temperature max_temp + 1 unmatched
+SEAM custom_components/heatpump_optimizer/coordinator.py:4457 _dhw_mixed_water V·(T_tank − T_inlet)/(40 − T_inlet) unmatched
+SEAM custom_components/heatpump_optimizer/coordinator.py:4828 _dhw_confidence_band i + 1 guarded
+SEAM custom_components/heatpump_optimizer/coordinator.py:4828 _dhw_confidence_band (i + 1) * dt_hours guarded
+SEAM custom_components/heatpump_optimizer/coordinator.py:5826 _async_learn_lower_floor_loss -(T_lower - T_out)·Δt / C_lower unmatched
+SEAM custom_components/heatpump_optimizer/coordinator.py:7451 _audit_comfort_band max_temp + 1 unmatched
+SEAM custom_components/heatpump_optimizer/coordinator.py:8831 _detect_immersion nameplate × IMMERSION_FACTOR unmatched
+SEAM custom_components/heatpump_optimizer/cop_law.py:163 carnot_ratio rating_c - (1.0 - 0.3) / 0.025 guarded
+SEAM custom_components/heatpump_optimizer/debugger.py:189 _aware now - stamp unmatched
+SEAM custom_components/heatpump_optimizer/debugger.py:254 trace_columns key/sub unmatched
+SEAM custom_components/heatpump_optimizer/defrost.py:197 derate_from_duty 1 - duty x DEFROST_LOSS_MULTIPLIER guarded
+SEAM custom_components/heatpump_optimizer/defrost.py:378 observe predicted_power / actual_power unmatched
+SEAM custom_components/heatpump_optimizer/dhw_learning.py:308 async_learn C·dT/dt = -UA·(T - T_ambient) unmatched
+SEAM custom_components/heatpump_optimizer/dhw_learning.py:570 pattern_for w = n/(n+K) unmatched
+SEAM custom_components/heatpump_optimizer/dhw_planner.py:124 _tank_decay T' = decay * T + gain - draw unmatched
+SEAM custom_components/heatpump_optimizer/dhw_planner.py:1339 _plan_dhw_min_cost a^(m-1-j)/C unmatched
+SEAM custom_components/heatpump_optimizer/dhw_planner.py:1339 _plan_dhw_min_cost a^(m-1-j) unmatched
+SEAM custom_components/heatpump_optimizer/dhw_schedule.py:102 cyclic_span first + size - 1 unmatched
+SEAM custom_components/heatpump_optimizer/drift.py:82 utc_shift when + delta guarded
+SEAM custom_components/heatpump_optimizer/drift.py:95 utc_step_starts offset + n - 1 unmatched
+SEAM custom_components/heatpump_optimizer/driving_grade.py:45 tally spot_sum / spot_h unmatched
+SEAM custom_components/heatpump_optimizer/duty_legs.py:291 switch_weights_batch p * level / p_max unmatched
+SEAM custom_components/heatpump_optimizer/duty_legs.py:417 delivered_space 1 - avail guarded
+SEAM custom_components/heatpump_optimizer/duty_legs.py:417 delivered_space space + dhw unmatched
+SEAM custom_components/heatpump_optimizer/external_heat.py:390 _update_displacement f = (T_outlet − T_hp) / (T_wood − T_hp) unmatched
+SEAM custom_components/heatpump_optimizer/fabric_learning.py:85 house_loss_confidence (1 - alpha) ** n unmatched
+SEAM custom_components/heatpump_optimizer/heat_curve.py:479 persistent_target b + delta unmatched
+SEAM custom_components/heatpump_optimizer/ledger.py:651 build_savings_row line_factor = factor * line_factor_scale guarded
+SEAM custom_components/heatpump_optimizer/ledger.py:736 explain_metered metered_space_kwh + metered_dhw_kwh unmatched
+SEAM custom_components/heatpump_optimizer/modbus_prefill.py:199 _clock hour*256+minute unmatched
+SEAM custom_components/heatpump_optimizer/optimizer.py:314 _with_stop_availability p_max - dhw unmatched
+SEAM custom_components/heatpump_optimizer/optimizer.py:367 _switch_cost_fn 1 - r unmatched
+SEAM custom_components/heatpump_optimizer/optimizer.py:367 _switch_cost_fn p * r unmatched
+SEAM custom_components/heatpump_optimizer/optimizer.py:1461 _batch_fd_gradient ((x0+h)-x0) unmatched
+SEAM custom_components/heatpump_optimizer/optimizer.py:2409 idle_codes 0..n-1 unmatched
+SEAM custom_components/heatpump_optimizer/optimizer.py:3487 stored_heat_survival tau = C / UA unmatched
+SEAM custom_components/heatpump_optimizer/optimizer.py:3643 _terminal_row_cost mass * survival guarded
+SEAM custom_components/heatpump_optimizer/plan_step.py:33 plan_step_start midnight + PLAN_STEP_MINUTES·k unmatched
+SEAM custom_components/heatpump_optimizer/presets.py:330 house_grade mass / loss unmatched
+SEAM custom_components/heatpump_optimizer/presets.py:330 house_grade typical_mass / mass unmatched
+SEAM custom_components/heatpump_optimizer/presets.py:330 house_grade typical_tau / tau unmatched
+SEAM custom_components/heatpump_optimizer/presets.py:330 house_grade 100 / (1 + ratio ** slope) unmatched
+SEAM custom_components/heatpump_optimizer/presets.py:330 house_grade grade - 50 guarded
+SEAM custom_components/heatpump_optimizer/price_model.py:135 _in_domain hi / lo guarded
+SEAM custom_components/heatpump_optimizer/price_model.py:516 extend_price_series λ·sigma unmatched
+SEAM custom_components/heatpump_optimizer/pump_signals.py:217 resistive_carve_out nameplate x IMMERSION_FACTOR unmatched
+SEAM custom_components/heatpump_optimizer/quiet_windows.py:391 measured_ceiling_kw hz / hz_max guarded
+SEAM custom_components/heatpump_optimizer/replay_doc.py:635 state_rows [updated, state, attributes | None, reported | None] unmatched
+SEAM custom_components/heatpump_optimizer/room_source.py:542 fold_coefficient residual * capacity / dt unmatched
+SEAM custom_components/heatpump_optimizer/slab_seed.py:123 kept tau = slab_thermal_mass / slab_heat_transfer unmatched
+SEAM custom_components/heatpump_optimizer/store.py:134 _bound_instants now - stamp unmatched
+SEAM custom_components/heatpump_optimizer/sysid.py:668 slab_mode_one_state_identifiability k_s·(T_s − T_r) unmatched
+SEAM custom_components/heatpump_optimizer/sysid.py:1175 _reading_noise_attenuation d**2 / 12 unmatched
+SEAM custom_components/heatpump_optimizer/sysid.py:1189 slab_ua_adoption_halfwidth 1 − hw / bar unmatched
+SEAM custom_components/heatpump_optimizer/sysid.py:1189 slab_ua_adoption_halfwidth prior_rel = s_noise / prior_sd unmatched
+SEAM custom_components/heatpump_optimizer/sysid.py:2630 identify_slab (G − gains_prior_kw) / SLAB_INTERCEPT_PRIOR_SD_KW unmatched
+SEAM custom_components/heatpump_optimizer/sysid.py:2630 identify_slab C_r + C_s unmatched
+SEAM custom_components/heatpump_optimizer/tariff.py:773 _smooth_topk_sum k/n unmatched
+SEAM custom_components/heatpump_optimizer/tariff.py:773 _smooth_topk_sum k × tie_level unmatched
+SEAM custom_components/heatpump_optimizer/tariff.py:817 _smooth_topk_sum_batch k/n unmatched
+SEAM custom_components/heatpump_optimizer/tariff.py:817 _smooth_topk_sum_batch k × tie_level unmatched
+SEAM custom_components/heatpump_optimizer/tariff.py:1047 peak_cost full_price / k unmatched
+SEAM custom_components/heatpump_optimizer/tariff.py:154 marginal_price_per_kw 1/peaks_averaged unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:1751 project_space_against B x N unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:1751 project_space_against [0, p_max - dhw] unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:1751 project_space_against (0, p_min - dhw) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:1774 _span_when left - right guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2168 store_step C * dT = (heat_in - draw - loss - refused + injected) * dt unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2214 dhw_mixed_litres V * (T - T_in) / (T_mix - T_in) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2480 _seeded_tracks n_steps + 1 guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2519 partload_derate_limit heat = cop * P * (1 - d * (P - p_min) / band) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2519 partload_derate_limit cop * (1 - d * (band + p_max) / band) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2519 partload_derate_limit band / (band + p_max) guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2553 partload_factor 1 - cop_partload_derate unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2584 power_for_heat_per_cop_kw heat / cop unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2584 power_for_heat_per_cop_kw heat / cop unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2584 power_for_heat_per_cop_kw h = P - a * P * (P - p_min) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2584 power_for_heat_per_cop_kw a = d / band guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2584 power_for_heat_per_cop_kw b = 1 + a * p_min guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2584 power_for_heat_per_cop_kw h / (1 - d) guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2584 power_for_heat_per_cop_kw heat / cop unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2633 added_power_for_heat_per_cop_kw plan + increment unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2633 added_power_for_heat_per_cop_kw plan + heat / cop unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2649 delivered_heat_kw cop * electrical_power unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2707 mold_safe_room_floor e / limit unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2736 wood_share w * Q_draw unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2736 wood_share f_w = (hp_temp - flow_set) / (hp_temp - wood_temp) guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2736 wood_share (flow_set - hp_temp) / ((flow_set - wood_temp) +   (flow_set - hp_temp unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2885 dhw_draw_scale (T - inlet) / (T_use - inlet) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2909 learner_newton_step -(T - T_out)*dt / C unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2909 learner_newton_step dUA = -e*C / (dT*dt) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2909 learner_newton_step C/u unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2909 learner_newton_step alpha * trust_region unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:2909 learner_newton_step trust_region * current guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:3003 reanchor_heat_loss scale * (U + L * ratio) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:3003 reanchor_heat_loss scale * L * ratio unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:3003 reanchor_heat_loss U_eff' = (1 - phi) * nameplate_new + phi * measured_UA unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:3520 dhw_coast_hours C·dT/dt = -UA·(T - T_ambient) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:3587 simulate_dhw_only n_steps + 1 guarded
+SEAM custom_components/heatpump_optimizer/thermal_model.py:4117 _substeps_and_loss 1 - h*a_ii unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:4117 _substeps_and_loss h*c_ij/C_i unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:4117 _substeps_and_loss h*a_ii unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:4117 _substeps_and_loss ua*(t_mix - zone) unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:4117 _substeps_and_loss q = rad_fraction*thermal_power unmatched
+SEAM custom_components/heatpump_optimizer/thermal_model.py:4728 apply_dhw_coil (1 - scale) * coil unmatched
+RESULT seams=110 instances=0 guarded=20 unmatched=90

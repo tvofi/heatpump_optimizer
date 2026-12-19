@@ -1,0 +1,21 @@
+SEAM optimizer.py:OptimizationResult.prices dhw=False oracle=raw input got=140.120000 want=140.120000 guarded
+SEAM optimizer.py:OptimizationResult.predicted_cost dhw=False oracle=sum raw*(space+dhw)*dt got=18.600000 want=18.600000 guarded
+SEAM optimizer.py:OptimizationResult.baseline_cost dhw=False oracle=lambda=0 solve got=110.037890 want=110.037890 guarded
+SEAM optimizer.py:OptimizationResult.predicted_savings dhw=False oracle=none
+SEAM optimizer.py:OptimizationResult.deferred_energy_cost dhw=False oracle=none
+SEAM optimizer.py:OptimizationResult.fuel_cost dhw=False oracle=none
+SEAM optimizer.py:OptimizationResult.dhw_breach_cost dhw=False oracle=none
+SEAM optimizer.py:OptimizationResult.source_fuel_cost dhw=False oracle=none
+SEAM optimizer.py:OptimizationResult.dhw_heating_cost dhw=False oracle=none
+SEAM optimizer.py:OptimizationResult.peak_cost dhw=False oracle=none
+SEAM optimizer.py:OptimizationResult.prices dhw=True oracle=raw input got=140.120000 want=140.120000 guarded
+SEAM optimizer.py:OptimizationResult.predicted_cost dhw=True oracle=sum raw*(space+dhw)*dt got=26.931181 want=26.931181 guarded
+SEAM optimizer.py:OptimizationResult.baseline_cost dhw=True oracle=lambda=0 solve got=124.869053 want=124.869053 guarded
+SEAM optimizer.py:OptimizationResult.predicted_savings dhw=True oracle=none
+SEAM optimizer.py:OptimizationResult.deferred_energy_cost dhw=True oracle=none
+SEAM optimizer.py:OptimizationResult.fuel_cost dhw=True oracle=none
+SEAM optimizer.py:OptimizationResult.dhw_breach_cost dhw=True oracle=none
+SEAM optimizer.py:OptimizationResult.source_fuel_cost dhw=True oracle=none
+SEAM optimizer.py:OptimizationResult.dhw_heating_cost dhw=True oracle=sum raw*dhw*dt got=9.331644 want=9.331644 guarded
+SEAM optimizer.py:OptimizationResult.peak_cost dhw=True oracle=none
+RESULT seams=7 instances=0

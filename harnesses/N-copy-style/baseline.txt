@@ -1,0 +1,31 @@
+SEAM custom_components/heatpump_optimizer/translations/da.json quote instance double=65 single=5 typographic=0
+SEAM custom_components/heatpump_optimizer/translations/da.json degree guarded bare=0 sign=187
+SEAM custom_components/heatpump_optimizer/translations/da.json titlecase guarded title_case=0/57
+SEAM custom_components/heatpump_optimizer/translations/de.json quote instance double=0 single=4 typographic=132
+SEAM custom_components/heatpump_optimizer/translations/de.json degree guarded bare=0 sign=187
+SEAM custom_components/heatpump_optimizer/translations/en.json quote instance double=65 single=5 typographic=0
+SEAM custom_components/heatpump_optimizer/translations/en.json degree guarded bare=0 sign=187
+SEAM custom_components/heatpump_optimizer/translations/en.json titlecase guarded title_case=0/57
+SEAM custom_components/heatpump_optimizer/translations/fi.json quote instance double=65 single=4 typographic=0
+SEAM custom_components/heatpump_optimizer/translations/fi.json degree guarded bare=0 sign=187
+SEAM custom_components/heatpump_optimizer/translations/fi.json titlecase guarded title_case=0/57
+SEAM custom_components/heatpump_optimizer/translations/nb.json quote instance double=65 single=5 typographic=0
+SEAM custom_components/heatpump_optimizer/translations/nb.json degree guarded bare=0 sign=187
+SEAM custom_components/heatpump_optimizer/translations/nb.json titlecase guarded title_case=0/57
+SEAM custom_components/heatpump_optimizer/translations/sv.json quote instance double=65 single=5 typographic=0
+SEAM custom_components/heatpump_optimizer/translations/sv.json degree guarded bare=0 sign=184
+SEAM custom_components/heatpump_optimizer/translations/sv.json titlecase guarded title_case=0/57
+SEAM custom_components/heatpump_optimizer/strings.json quote instance double=65 single=5 typographic=0
+SEAM custom_components/heatpump_optimizer/strings.json degree guarded bare=0 sign=187
+SEAM custom_components/heatpump_optimizer/strings.json titlecase guarded title_case=0/57
+SEAM custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js::STRINGS.da degree guarded bare=0 sign=25
+SEAM custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js::STRINGS.de quote guarded double=0 single=0 typographic=13
+SEAM custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js::STRINGS.de degree guarded bare=0 sign=25
+SEAM custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js::STRINGS.en degree guarded bare=0 sign=25
+SEAM custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js::STRINGS.fi degree guarded bare=0 sign=25
+SEAM custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js::STRINGS.nb degree guarded bare=0 sign=25
+SEAM custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js::STRINGS.sv degree guarded bare=0 sign=25
+SEAM blueprints/**/*.yaml quote guarded double=1 single=0 typographic=0
+SEAM blueprints/**/*.yaml degree guarded bare=0 sign=2
+RESULT thread_factor=1.0
+RESULT seams=29 instances=7

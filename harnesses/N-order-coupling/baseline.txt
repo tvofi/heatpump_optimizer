@@ -1,0 +1,60 @@
+guarded  custom_components/heatpump_optimizer/accuracy.py:1174 owed_scale: _owed consumes .parked_at; no sibling reads it
+guarded  custom_components/heatpump_optimizer/comfort_learning.py:112 record_override: _decay consumes .last_update; no sibling reads it
+guarded  custom_components/heatpump_optimizer/comfort_learning.py:147 record_quiet_period: _decay consumes .last_update; no sibling reads it
+instance custom_components/heatpump_optimizer/coordinator.py:5810 _async_learn_interval: _closed_carrying_lower_zone consumes ._last_house_sample; sibling(s) _async_learn_heat_span read it [broken]
+instance custom_components/heatpump_optimizer/coordinator.py:5810 _async_learn_interval: _closed_carrying_lower_zone consumes ._last_house_sample_time; sibling(s) _async_learn_heat_span read it [broken]
+guarded  custom_components/heatpump_optimizer/coordinator.py:5978 _async_update_data: _async_first_refresh_light consumes ._energy_totals_since; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:5978 _async_update_data: _async_first_refresh_light consumes ._pump_mode_last_good; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:5978 _async_update_data: _async_first_refresh_light consumes ._pump_mode_last_good_at; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:5983 _async_update_data: _async_read_inputs consumes ._buffer_heating_since_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:5983 _async_update_data: _async_read_inputs consumes ._last_buffer_sample_time; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:5983 _async_update_data: _async_read_inputs consumes ._last_buffer_temp_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:5983 _async_update_data: _async_read_inputs consumes ._pump_mode_last_good; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:5983 _async_update_data: _async_read_inputs consumes ._pump_mode_last_good_at; no sibling reads it
+instance custom_components/heatpump_optimizer/coordinator.py:5983 _async_update_data: _async_read_inputs consumes ._weather_stale_since; sibling(s) _publish_uncycled, _build_data_dict read it [broken]
+instance custom_components/heatpump_optimizer/coordinator.py:5987 _async_update_data: _publish_uncycled consumes ._energy_totals_since; sibling(s) _build_data_dict read it [broken]
+guarded  custom_components/heatpump_optimizer/coordinator.py:5988 _async_update_data: async_run_optimization consumes ._snow_accum_last; no sibling reads it
+instance custom_components/heatpump_optimizer/coordinator.py:5996 _async_update_data: _build_data_dict consumes ._energy_totals_since; sibling(s) _publish_uncycled read it [order-held]
+guarded  custom_components/heatpump_optimizer/coordinator.py:6059 async_apply_held: _publish_uncycled consumes ._energy_totals_since; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6068 _async_read_inputs: _update_current_state consumes ._buffer_heating_since_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6068 _async_read_inputs: _update_current_state consumes ._last_buffer_sample_time; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6068 _async_read_inputs: _update_current_state consumes ._last_buffer_temp_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6068 _async_read_inputs: _update_current_state consumes ._last_house_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6068 _async_read_inputs: _update_current_state consumes ._pump_mode_last_good; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6068 _async_read_inputs: _update_current_state consumes ._pump_mode_last_good_at; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6070 _async_read_inputs: _fetch_tibber_prices consumes ._tibber_reauth_started; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6071 _async_read_inputs: _fetch_weather_forecast consumes ._weather_stale_since; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6104 _async_first_refresh_light: _async_read_inputs consumes ._buffer_heating_since_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6104 _async_first_refresh_light: _async_read_inputs consumes ._last_buffer_sample_time; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6104 _async_first_refresh_light: _async_read_inputs consumes ._last_buffer_temp_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6104 _async_first_refresh_light: _async_read_inputs consumes ._pump_mode_last_good; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6104 _async_first_refresh_light: _async_read_inputs consumes ._pump_mode_last_good_at; no sibling reads it
+instance custom_components/heatpump_optimizer/coordinator.py:6104 _async_first_refresh_light: _async_read_inputs consumes ._weather_stale_since; sibling(s) _build_data_dict read it [broken]
+guarded  custom_components/heatpump_optimizer/coordinator.py:6109 _async_first_refresh_light: _build_data_dict consumes ._energy_totals_since; no sibling reads it
+instance custom_components/heatpump_optimizer/coordinator.py:6284 async_run_optimization: _forecast_arrays consumes ._snow_accum_last; sibling(s) _adopt_system_identification read it [broken]
+guarded  custom_components/heatpump_optimizer/coordinator.py:6715 _update_current_state: _async_learn_buffer_cooling consumes ._buffer_heating_since_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6715 _update_current_state: _async_learn_buffer_cooling consumes ._last_buffer_sample_time; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6715 _update_current_state: _async_learn_buffer_cooling consumes ._last_buffer_temp_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6724 _update_current_state: _async_learn_interval consumes ._last_house_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6724 _update_current_state: _async_learn_interval consumes ._last_house_sample_time; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6780 _fetch_tibber_prices: _tibber_fetch_failed consumes ._tibber_reauth_started; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6801 _tibber_fetch_failed: _tibber_start_reauth consumes ._tibber_reauth_started; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:6860 _fetch_weather_forecast: _weather_fetch_failed consumes ._weather_stale_since; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:7310 _forecast_arrays: _update_snow_memory consumes ._snow_accum_last; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:7517 async_publish_current_action: async_publish_ecl110_command consumes ._ecl110_last_payload; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:8748 _maybe_run_fuse_advisor: async_simulate consumes ._snow_accum_last; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:10403 async_diagnose_interval: _publish_uncycled consumes ._energy_totals_since; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:10425 _maybe_refresh_price_tile: async_simulate consumes ._snow_accum_last; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:10908 async_simulate: _forecast_arrays consumes ._snow_accum_last; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:851 _publish_uncycled: _build_data_dict consumes ._energy_totals_since; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:1161 _closed_carrying_lower_zone: _close_fabric_interval consumes ._last_house_sample; no sibling reads it
+guarded  custom_components/heatpump_optimizer/coordinator.py:1161 _closed_carrying_lower_zone: _close_fabric_interval consumes ._last_house_sample_time; no sibling reads it
+guarded  custom_components/heatpump_optimizer/curve_learning.py:100 record_day: _step_down consumes ._last_step_at; no sibling reads it
+guarded  custom_components/heatpump_optimizer/debugger.py:849 observe: record consumes ._saved_at; no sibling reads it
+guarded  custom_components/heatpump_optimizer/debugger.py:849 observe: record consumes .started_at; no sibling reads it
+instance custom_components/heatpump_optimizer/defrost.py:830 close: _accrue consumes ._since; sibling(s) peek read it [broken]
+guarded  custom_components/heatpump_optimizer/duty_switch.py:250 book: decay consumes .decayed_at; no sibling reads it
+guarded  custom_components/heatpump_optimizer/legionella.py:582 async_observe: async_track consumes .hold_last; no sibling reads it
+instance custom_components/heatpump_optimizer/legionella.py:582 async_observe: async_track consumes .last_cycle; sibling(s) check_overdue, hours_since read it [broken]
+guarded  custom_components/heatpump_optimizer/wear.py:94 note: confirm consumes .pending; no sibling reads it
+RESULT seams=59 instances=9
