@@ -16,3 +16,6 @@ whose closure contains the file, minus stress.py/edge.py/backtest.py, plus env_d
 
 Checkpoint: baselines (33 drivers) and the null control (__init__.py:38 NULL_COMMENT, survived every driver) done; mutants being driven.
 check that should fail); mutation drive still in its baseline phase.
+
+Checkpoint 16:40Z: the all-51 drive was stopped at 16:18Z (projected ~5 h at ~4 mutants per 25 min on 4 cores,
+verdicts printed only at the end); re-driving a consequence-ranked subset of 15 sites (13 anchors) instead.
