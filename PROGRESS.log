@@ -1,2 +1,3 @@
 1797703559 INIT r11-ciproxy-4359-37cb3cce
 1797708795 DONE ciproxy 4359 FAIL no-copies
+1797708814 DONE ciproxy 4359 FAIL closure no-copies
