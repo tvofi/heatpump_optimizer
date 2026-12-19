@@ -1,1 +1,3 @@
 1797700894 INIT r11-ciproxy-4344-53f92a22
+1797700909 HB alive
+1797700909 CKPT ciproxy 4344 replay complete: gate, selftests (verdict-bus once failed under concurrent load, alone rerun rc 0), structure, policy/brief lint, no-copies all run snapshot a6e3e64e7b5b
