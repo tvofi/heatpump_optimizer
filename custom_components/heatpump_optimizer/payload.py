@@ -821,6 +821,9 @@ class AssemblerSlice(TypedDict, total=False):
     # where not estimable (``wood_fuel.wood_fuel_price``); absent without wood.
     wood_fuel_sek_per_kwh: NotRequired[float | None]
     manual_plan: ManualPlan
+    # Only on the setup-time refresh's payload (``solve_gate.mark_first_solve_pending``).
+    first_solve_pending_since: NotRequired[datetime]
+    first_solve_pending_bound_s: NotRequired[float]
 
 
 class PlanSettingsView(TypedDict, total=False):
@@ -989,6 +992,23 @@ class ExternalHeatView(TypedDict, total=False):
     external_heat: ExternalHeat
 
 
+class RoomSourceSlot(TypedDict):
+    kind: str
+    zone: str
+    accuracy: str
+    release_kw: float
+    stored_kwh: float
+    firing_since: str | None
+    unknown: bool
+    unknown_reason: str | None
+    mean_kw: float
+    delivered_kwh: float
+
+
+class RoomSourcesView(TypedDict, total=False):
+    room_sources: dict[str, RoomSourceSlot]
+
+
 class InputHealthView(TypedDict, total=False):
     input_health: str
     stale_inputs: list[str]
@@ -1137,6 +1157,7 @@ class Payload(
     GridView,
     Ecl110View,
     ExternalHeatView,
+    RoomSourcesView,
     InputHealthView,
     RoomsView,
     MixingValveView,

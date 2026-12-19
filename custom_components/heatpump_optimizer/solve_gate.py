@@ -29,6 +29,16 @@ ordinary request, which trails what runs (N-solve-recompute).
 
 THE RUN-NOW PATH. The Optimize Now button and the ``run_optimization``
 action are one refresh, fetch to publish (D17-s3-01): ``async_optimize_now``.
+
+THE FIRST SOLVE. The setup-time refresh publishes without solving; its payload
+says so, with the instant and the bound past which the card stops reading it
+as "calculating the first plan". A full cycle builds a fresh payload without
+it, so nothing latches.
+
+THE READS AHEAD. A solve can take many minutes on the target hardware, and the
+entities gated on a reading (the climate on the indoor thermometer) follow the
+reading, not the plan: a cycle whose reads change which readings stand
+publishes them before it solves, the marker kept, since no plan has landed.
 """
 from __future__ import annotations
 
@@ -36,10 +46,12 @@ import asyncio
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
 from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from .payload import Payload
 
 #: ``hass.data`` key, set when Home Assistant stops: a solve the reap breaks is
 #: neither a worker fault nor a solve failure (D1-s1-01).
@@ -71,6 +83,27 @@ class SolveGate:
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
+
+#: The two payload keys :func:`mark_first_solve_pending` adds, read by the plan sensors.
+FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bound_s")
+
+
+def mark_first_solve_pending(payload: Payload, bound: timedelta | None) -> Payload:
+    """``payload`` plus the first-solve marker: due since now, for at most ``bound`` (none: a zero bound, which holds for nothing)."""
+    return {**payload, "first_solve_pending_since": datetime.now(UTC), "first_solve_pending_bound_s": bound.total_seconds() if bound else 0.0}
+
+
+def reads_ahead(published: Mapping[str, Any] | None, reading_ok: Mapping[str, bool]) -> bool:
+    """Whether a cycle's fresh reads publish before its solve: they change the published ``reading_ok``."""
+    return published is not None and published.get("reading_ok") != reading_ok
+
+
+def keep_first_solve_marker(published: Mapping[str, Any], payload: Payload) -> Payload:
+    """``payload`` plus the first-solve marker ``published`` carries, unchanged."""
+    if "first_solve_pending_since" not in published:
+        return payload
+    return {**payload, "first_solve_pending_since": published["first_solve_pending_since"],
+            "first_solve_pending_bound_s": published["first_solve_pending_bound_s"]}
 
 
 def gate_for(owner: Any) -> SolveGate:

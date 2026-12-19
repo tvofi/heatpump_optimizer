@@ -1206,6 +1206,57 @@
             "data_description": {
               "space_circulation_pump_entity": "Ein Schalter, der die Heizungsumwälzpumpe steuert. Wenn gesetzt, wird die Pumpe nur in Zeitfenstern pausiert, die nachweislich im Leerlauf und warm sind – sie läuft immer, wenn Wärme geplant ist, wenn es draußen friert oder wenn ein Raum nahe an seiner Komfortuntergrenze liegt."
             }
+          },
+          "room_source": {
+            "name": "Raumwärmequellen",
+            "data": {
+              "room_source_a_kind": "Raumwärmequelle A",
+              "room_source_a_zone": "Beheizte Zone von Quelle A",
+              "room_source_a_surface_entity": "Oberflächentemperatursensor Quelle A (optional)",
+              "room_source_a_power_entity": "Leistungsmesser Quelle A (optional)",
+              "room_source_a_flag_entity": "Betriebs- oder Abbrandsensor Quelle A (optional)",
+              "room_source_a_surface_coeff": "Wärmeabgabekoeffizient Quelle A",
+              "room_source_a_firing_kwh": "Typische Abbrandenergie Quelle A",
+              "room_source_a_burn_hours": "Abbranddauer Quelle A",
+              "room_source_a_decay_hours": "Abklingzeitkonstante Quelle A",
+              "room_source_a_factor": "COP oder Wärmefaktor Quelle A",
+              "room_source_a_rated_kw": "Nennheizleistung Quelle A",
+              "room_source_b_kind": "Raumwärmequelle B",
+              "room_source_b_zone": "Beheizte Zone von Quelle B",
+              "room_source_b_surface_entity": "Oberflächentemperatursensor Quelle B (optional)",
+              "room_source_b_power_entity": "Leistungsmesser Quelle B (optional)",
+              "room_source_b_flag_entity": "Betriebs- oder Abbrandsensor Quelle B (optional)",
+              "room_source_b_surface_coeff": "Wärmeabgabekoeffizient Quelle B",
+              "room_source_b_firing_kwh": "Typische Abbrandenergie Quelle B",
+              "room_source_b_burn_hours": "Abbranddauer Quelle B",
+              "room_source_b_decay_hours": "Abklingzeitkonstante Quelle B",
+              "room_source_b_factor": "COP oder Wärmefaktor Quelle B",
+              "room_source_b_rated_kw": "Nennheizleistung Quelle B"
+            },
+            "data_description": {
+              "room_source_a_kind": "Eine Wärmequelle, die die Raumluft direkt außerhalb des Wasserkreises erwärmt. Art wählen und unten mindestens einen Sensor oder Schalter angeben.",
+              "room_source_a_zone": "Welche Etage diese Quelle im Zweizonenbetrieb beheizt.",
+              "room_source_a_surface_entity": "Oberflächentemperaturfühler an einem Grundofen oder Kaminofen.",
+              "room_source_a_power_entity": "Stromleistungssensor einer Luft-Luft-Wärmepumpe oder Elektroheizung.",
+              "room_source_a_flag_entity": "Schalter oder Binärsensor für aktiven Abbrand oder Betrieb.",
+              "room_source_a_surface_coeff": "Wärmeabgabe pro Grad über Raumtemperatur (kW/°C). Wird anhand der gewählten Art vorausgefüllt.",
+              "room_source_a_firing_kwh": "Abgegebene Wärmeenergie pro typischem Abbrand (kWh).",
+              "room_source_a_burn_hours": "Typische Brenndauer pro Feuerung (Stunden).",
+              "room_source_a_decay_hours": "Exponentielle Abklingzeitkonstante der gespeicherten Wärme (Stunden).",
+              "room_source_a_factor": "Verhältnis von Wärmeabgabe zu gemessener elektrischer Leistung.",
+              "room_source_a_rated_kw": "Nennleistung (kW) ohne Leistungsmesser und Begrenzung bei gespeicherter Abgabe.",
+              "room_source_b_kind": "Optionale zweite Raumwärmequelle unabhängig von Platz A.",
+              "room_source_b_zone": "Beheizte Zone für Platz B im Zweizonenbetrieb.",
+              "room_source_b_surface_entity": "Oberflächentemperatursensor für Platz B.",
+              "room_source_b_power_entity": "Leistungsmesser für Platz B.",
+              "room_source_b_flag_entity": "Betriebs- oder Abbrandsensor für Platz B.",
+              "room_source_b_surface_coeff": "Wärmeabgabekoeffizient für Platz B (kW/°C).",
+              "room_source_b_firing_kwh": "Typische Abbrandenergie für Platz B (kWh).",
+              "room_source_b_burn_hours": "Abbranddauer für Platz B (Stunden).",
+              "room_source_b_decay_hours": "Abklingzeitkonstante für Platz B (Stunden).",
+              "room_source_b_factor": "Wärmefaktor für Platz B.",
+              "room_source_b_rated_kw": "Nennheizleistung (kW) für Platz B."
+            }
           }
         }
       },
@@ -2035,7 +2086,7 @@
           "curve_learning_enabled": "Korrektur der Heizkurve lernen"
         },
         "data_description": {
-          "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um jede vorgeschlagene Änderung zu prüfen. Leer lassen, um zurückzugehen.",
+          "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um jede vorgeschlagene Änderung zu prüfen.",
           "ai_task_entity": "Wählen Sie statt des Einfügens eine AI-Task-Entität, um direkt zu fragen. Home Assistant sendet den hier angezeigten Text an die gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet seine eigene Aufbewahrung an. Füllen Sie entweder dieses oder das Antwortfeld aus, nicht beide.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog danach führt.",
           "dhw_daily_consumption": "Ungefähr wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Damit wird berechnet, wie viel vor jedem Zeitraum gespeichert werden soll.",
@@ -2144,6 +2195,8 @@
       "hybrid_two_tank": "Der zweite Wärmeerzeuger ist im Zwei-Speicher-Layout nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
       "hybrid_slab_shunt": "Der zweite Wärmeerzeuger ist mit einer Mischergruppe im Estrichkreis nicht modelliert. Wähle das Layout mit einem Speicher und Ventil oder schalte die Quelle aus.",
       "hybrid_with_wood": "Der zweite Wärmeerzeuger und der Holzofen können nicht beide eingeschaltet sein. Schalte einen davon aus.",
+      "room_source_needs_input": "Wähle mindestens einen Sensor oder Schalter für diese Raumwärmequelle, damit die Wärmeabgabe verfolgt werden kann.",
+      "room_source_entity_shared": "Diese Entität ist bereits einer anderen Wärmequelle zugewiesen. Wähle eine andere Entität oder schalte das doppelte Feld aus.",
       "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste.",
       "scenario_entity_required": "Wähle einen Szenario-Preissensor aus, wenn eine Entität oder externe Szenario-Quelle verwendet wird.",
       "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
@@ -2152,12 +2205,13 @@
       "too_many_pv_forecast_entities": "Wählen Sie höchstens 8 PV-Prognosesensoren aus.",
       "pv_forecast_unreadable": "Dieser Sensor enthält keine lesbare Prognosereihe in seinen Attributen (forecast, detailedForecast, detailedHourly oder watts). Ein reiner Zustandssensor liefert keinen Prognosehorizont.",
       "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh). Setzen Sie forecast_unit oder unit_of_measurement.",
-      "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
+      "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
       "assistant_brief_failed": "Die Konfigurationszusammenfassung konnte nicht erstellt werden; prüfen Sie die gespeicherten Werte und versuchen Sie es erneut.",
       "assistant_one_source": "Füllen Sie entweder das Antwortfeld oder die AI-Task-Entität aus, nicht beide.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
-      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
+      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
+      "assistant_no_source": "Fügen Sie die Antwort des Assistenten ein oder wählen Sie eine AI-Task-Entität und senden Sie dann ab."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
@@ -2286,6 +2340,25 @@
         "birch": "Birke",
         "pine": "Kiefer",
         "mixed": "Gemischt"
+      }
+    },
+    "room_source_kind": {
+      "options": {
+        "none": "Keine (aus)",
+        "masonry": "Grundofen oder Specksteinofen (große Masse)",
+        "stove": "Kaminofen (mittlere Masse)",
+        "fireplace": "Offener Kamin (geringe Masse)",
+        "other-stored": "Andere Speicherwärmequelle",
+        "air-to-air": "Luft-Luft-Wärmepumpe",
+        "electric-panel": "Direktheizung oder Elektroheizkörper",
+        "other-instant": "Andere direkte Wärmequelle"
+      }
+    },
+    "room_source_zone": {
+      "options": {
+        "both": "Beide Etagen",
+        "upper": "Obergeschoss",
+        "lower": "Untergeschoss"
       }
     },
     "wood_packing": {

@@ -27,7 +27,7 @@ The unmutated tree produces no finding.
 
 ## Friction
 
-- `x.md`: unenforced: this is a fixture and states no real friction.
+- `CLAUDE.md`: unenforced: this is a fixture and states no real friction.
 
 ## Contribution licence
 

@@ -23,8 +23,9 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
+import numpy as np
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
@@ -35,6 +36,9 @@ from .entry_config import EntryConfig
 from .const import finite_float
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
+
+if TYPE_CHECKING:
+    from .optimizer import OptimizationConfig
 
 from .const import (
     CONF_AWAY_DHW_MIN_TEMP,
@@ -368,6 +372,45 @@ def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float |
     return None if target is None else max(0.0, opt_config.min_temp - target)
 
 
+def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict[str, float]:
+    """``solve_bands``' comfort fields before any widening: the configured ones, set back while away."""
+    config = {
+        n: v for n in _OPT_FIELDS if (v := getattr(opt_config, n)) is not None
+    }
+    if (target := _setback_target(state)) is None:
+        return config
+    return {
+        **dict.fromkeys(config, target),
+        "target_temp": min(config["target_temp"], target),
+        "min_temp": min(config["min_temp"], target),
+    }
+
+
+def delivered_floor_c(
+    opt_config: OptimizationConfig, state: AwayState | None, when: datetime,
+    holidays: frozenset[date], outdoor_c: float | None,
+    mold_series: Callable[[np.ndarray], np.ndarray | None],
+) -> float:
+    """The comfort floor the space pump's and the power guard's rails hold at
+    ``when``, °C. It is the configured minimum, lowered only by a setback the
+    solve delivers: away's (``solve_bands``), or a holiday date's saved target
+    (``OptimizationConfig.holiday_setback``). It never reads below the mold
+    guard's floor at ``outdoor_c`` (``mold_series``; None: no guard). An
+    unknown outdoor reading lowers nothing. Economy's and an open window's
+    widening stay inside the solve."""
+    if outdoor_c is None:
+        return opt_config.min_temp
+    bands = _setback_fields(opt_config, state)
+    config = replace(opt_config, holiday_dates=holidays, holiday_comfort_day=bands.get("holiday_comfort_day"),
+                     holiday_comfort_night=bands.get("holiday_comfort_night"))
+    floor = bands["min_temp"]
+    if (setback := config.holiday_setback(when.hour + when.minute / 60.0, when)) is not None:
+        floor = min(floor, setback)
+    if (mold := mold_series(np.array([float(outdoor_c)]))) is not None:
+        floor = max(floor, float(mold[0]))
+    return min(floor, opt_config.min_temp)
+
+
 def solve_bands(
     opt_config: _SetbackConfig,
     thermal_params: _SetbackThermal,
@@ -383,17 +426,10 @@ def solve_bands(
     into the objects they were read from, so nothing is unwound after the
     solve and a write landing while it runs survives (#1517).
     """
-    config = {
-        n: v for n in _OPT_FIELDS if (v := getattr(opt_config, n)) is not None
-    }
+    config = _setback_fields(opt_config, state)
     dhw = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
-    if (target := _setback_target(state)) is not None and state is not None:
+    if _setback_target(state) is not None and state is not None:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
-        config = {
-            **dict.fromkeys(config, target),
-            "target_temp": min(config["target_temp"], target),
-            "min_temp": min(config["min_temp"], target),
-        }
         dhw = {n: min(v, floor) for n, v in dhw.items()}
     for by in widen_by:
         config["min_temp"] = max(ECONOMY_ABSOLUTE_FLOOR, config["min_temp"] - by)

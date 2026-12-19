@@ -70,6 +70,9 @@ PARAMS_OVER_10_LEFT = {
         "two (key, default) quartets read out of the candidate and current "
         "option dicts; those dicts are the records, and a schedule record "
         "would name each key twice",
+    "coordinator._replay_step":
+        "the process-pool interval worker; pinned positional replay arguments "
+        "when no room source is configured keep its scalar/optional signature",
     "optimizer.HeatPumpOptimizer._build_result":
         "keyword-only already, and every optional is one published result "
         "field; the OptimizationResult it assembles IS the record",
@@ -86,6 +89,9 @@ PARAMS_OVER_10_LEFT = {
         "a keyword-only scenario probe for the diagnostics estimate, every "
         "parameter an independent knob with a published default; a record "
         "would move those defaults into a second home",
+    "valve_store.single_valve_rates":
+        "the single-zone mixing-valve step law; existing positional callers "
+        "fix its ten leading arguments while room_heat_kw extends free heat",
 }
 
 #: The seven planted parameters the control appends to hold_demand_kw's

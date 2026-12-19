@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_unknown_reason GUARD_OFF ffee5470",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if any(r is not None and not r.ok for r in (surf, pwr, flg)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1773,6 +1773,108 @@ def test_reload_handover_republish_ages(R: Results) -> None:
     )
 
 
+def test_first_solve_marker(R: Results) -> None:
+    """The setup-time light refresh marks its payload as first-solve pending."""
+    R.section("first-solve pending marker")
+    import json
+
+    from heatpump_optimizer import sensor as _sensor
+
+    keys = ("first_solve_pending_since", "first_solve_pending_bound_s")
+
+    def _coord() -> HeatPumpOptimizerCoordinator:
+        c = _mk_coordinator()
+
+        async def _prices() -> None:
+            c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+
+        async def _solve() -> None:
+            return None
+
+        c._fetch_tibber_prices = _prices
+        c.async_run_optimization = _solve
+        return c
+
+    coord = _coord()
+    coord._skip_solve_once = True
+    light = asyncio.run(coord._async_update_data())
+    since = light.get(keys[0])
+    bound = light.get(keys[1])
+    R.check(
+        "light branch payload carries both first-solve markers",
+        all(k in light for k in keys),
+        f"keys: {[k for k in keys if k in light]}",
+    )
+    R.check(
+        "marker bound equals the coordinator's update interval and is positive",
+        bound == coord.update_interval.total_seconds() and bound > 0,
+        f"bound={bound}",
+    )
+    R.check(
+        "marker since is timezone-aware and within 60 s of the real clock",
+        isinstance(since, datetime)
+        and since.tzinfo is not None
+        and abs((datetime.now(timezone.utc) - since).total_seconds()) < 60,
+        f"since={since}",
+    )
+
+    full = asyncio.run(coord._async_update_data())
+    R.check(
+        "a full cycle after the light refresh carries neither marker",
+        not any(k in full for k in keys),
+        f"keys: {[k for k in keys if k in full]}",
+    )
+
+    hand = _mk_coordinator()
+    hand._reload_handover = {
+        "mode": "auto",
+        "last_optimization": dt_util.now(),
+        "plan_age_minutes": 0.0,
+        "plan_stale": False,
+    }
+    hout = asyncio.run(hand._async_first_refresh_light())
+    R.check(
+        "a handover without a marker publishes none",
+        not any(k in hout for k in keys),
+        f"keys: {[k for k in keys if k in hout]}",
+    )
+
+    old = datetime.now(timezone.utc) - timedelta(minutes=10)
+    hand2 = _mk_coordinator()
+    hand2._reload_handover = {
+        "mode": "auto",
+        "last_optimization": dt_util.now(),
+        "plan_age_minutes": 0.0,
+        "plan_stale": False,
+        keys[0]: old,
+        keys[1]: 1800.0,
+    }
+    h2 = asyncio.run(hand2._async_first_refresh_light())
+    R.check(
+        "a handover that already carries a marker keeps since and bound unchanged",
+        h2.get(keys[0]) == old and h2.get(keys[1]) == 1800.0,
+        f"since={h2.get(keys[0])} bound={h2.get(keys[1])}",
+    )
+
+    coord.data = light
+    attrs = _sensor.SpaceHeatingPlanSensor(
+        coord, FakeEntry(data={})
+    ).extra_state_attributes
+    sub = {k: attrs[k] for k in keys if k in attrs}
+    back = json.loads(json.dumps(sub, default=lambda o: o.isoformat()))
+    parsed = (
+        datetime.fromisoformat(back[keys[0]]) if keys[0] in back else None
+    )
+    R.check(
+        "markers survive JSON: since parses to the same aware instant, bound equal",
+        parsed is not None
+        and parsed == since
+        and parsed.utcoffset() is not None
+        and back.get(keys[1]) == bound,
+        f"back={back}",
+    )
+
+
 #: Overrides now expire a fixed number of hours from the moment they are
 #: applied, so the old reason for freezing the clock -- a midnight cap that
 #: silently truncated "two hours from now" when the suite ran at 22:30 -- no
@@ -1780,6 +1882,126 @@ def test_reload_handover_republish_ages(R: Results) -> None:
 #: hour-of-day arithmetic, and a frozen clock keeps a failure meaning the code
 #: changed rather than that the suite ran at an awkward time.
 _TEST_CLOCK = datetime(2026, 1, 15, 9, 0, 0)
+
+def test_reads_publish_before_slow_solve(R: Results) -> None:
+    """A cycle whose reads change which readings stand publishes them before its solve.
+
+    Field case (2026-12-18): the indoor sensor was missing at the setup-time
+    light refresh, so the climate published unavailable; the first full cycle
+    read it fresh but published only once its 808 s solve ended. The solve
+    hook below stands in for that solve and records what was published while
+    it is in flight; a solve that returns at once would hide the defect.
+    """
+    R.section("reads publish before a slow solve")
+    keys = ("first_solve_pending_since", "first_solve_pending_bound_s")
+
+    def _cycle(indoor_at_setup: bool, key: str = "indoor_temp_entity",
+               configured: bool = True, after: bool = True,
+               mode: str = "", then_drop: bool = False) -> tuple[list, list, dict, dict]:
+        hass = FakeHass()
+        data = {"tibber_token": "x", "weather_entity": "weather.home"}
+        if configured:
+            data[key] = "sensor.probe"
+        c = HeatPumpOptimizerCoordinator(hass, FakeEntry(data=data))
+        c._mode = mode or c._mode
+        probe = FakeState("21.3", unit="°C", last_updated=dt_util.utcnow())
+        if indoor_at_setup:
+            hass.states.set("sensor.probe", probe)
+
+        async def _prices() -> None:
+            c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+
+        seen: list = []
+        pushes: list = []
+
+        async def _slow_solve() -> None:
+            seen.append(dict(c.data))
+            return None
+
+        c._fetch_tibber_prices = _prices
+        c.async_run_optimization = _slow_solve
+        c.async_update_listeners = lambda: pushes.append(dict(c.data))
+        c._skip_solve_once = True
+        light = asyncio.run(c._async_update_data())
+        c.data = light
+        hass.states.set("sensor.probe", probe if after else FakeState("unavailable"))
+        full = asyncio.run(c._async_update_data())
+        if then_drop:  # a steady cycle: published without the marker, then the input drops
+            c.data = full
+            hass.states.set("sensor.probe", FakeState("unavailable"))
+            seen.clear()
+            pushes.clear()
+            full = asyncio.run(c._async_update_data())
+        return seen, pushes, light, full
+
+    seen, pushes, light, full = _cycle(indoor_at_setup=False)
+    R.check(
+        "setup without the indoor sensor publishes it unread",
+        light["reading_ok"]["upper_floor_temperature"] is False,
+        f"light reading_ok={light['reading_ok']['upper_floor_temperature']}",
+    )
+    R.check(
+        "the returned indoor reading is published before the solve runs",
+        len(seen) == 1 and seen[0]["reading_ok"]["upper_floor_temperature"] is True
+        and len(pushes) == 1,
+        f"at solve={[d['reading_ok']['upper_floor_temperature'] for d in seen]} "
+        f"pushes={len(pushes)}",
+    )
+    R.check(
+        "the early publish keeps the setup refresh's first-solve marker",
+        len(seen) == 1 and all(seen[0].get(k) == light[k] for k in keys),
+        f"at solve={[{k: d.get(k) for k in keys} for d in seen]}",
+    )
+    R.check(
+        "the cycle's own payload still carries no marker",
+        not any(k in full for k in keys)
+        and full["reading_ok"]["upper_floor_temperature"] is True,
+        f"keys={[k for k in keys if k in full]}",
+    )
+
+    seen0, pushes0, light0, _ = _cycle(indoor_at_setup=True)
+    R.check(
+        "null control: reads that change nothing publish nothing before the solve",
+        len(seen0) == 1 and seen0[0] == light0 and pushes0 == [],
+        f"pushes={len(pushes0)} same={bool(seen0) and seen0[0] == light0}",
+    )
+
+    # D12 census: every input READING_SOURCES gates on, each configured and
+    # returning, configured and dropping out, and unconfigured.
+    from heatpump_optimizer.coordinator import READING_SOURCES
+    rows = []
+    for key in sorted(set(READING_SOURCES.values())):
+        fields = [f for f, k in READING_SOURCES.items() if k == key]
+        back = _cycle(False, key)
+        gone = _cycle(True, key, after=False)
+        unset = _cycle(False, key, configured=False)
+        rows.append((key,
+                     len(back[1]) == 1 and all(back[0][0]["reading_ok"][f] for f in fields),
+                     len(gone[1]) == 1 and not any(gone[0][0]["reading_ok"][f] for f in fields)
+                     and all(gone[2]["reading_ok"][f] for f in fields),
+                     unset[1] == [] and unset[0][0] == unset[2]))
+    R.check(
+        f"every reading source ({len(rows)}) returning or dropping publishes ahead; unconfigured publishes nothing",
+        len(rows) == len(set(READING_SOURCES.values())) >= 6 and all(all(r[1:]) for r in rows),
+        f"rows={[r for r in rows if not all(r[1:])]}",
+    )
+    steady = _cycle(True, then_drop=True)
+    R.check(
+        "a steady cycle's dropped input publishes ahead, with no marker to keep",
+        len(steady[1]) == 1 and steady[0][0]["reading_ok"]["upper_floor_temperature"] is False
+        and not any(k in steady[0][0] for k in keys),
+        f"pushes={len(steady[1])} at solve={[(d['reading_ok']['upper_floor_temperature'], [k for k in keys if k in d]) for d in steady[0]]}",
+    )
+    from heatpump_optimizer.const import MODE_COMFORT, MODE_ECONOMY
+    eco = _cycle(False, mode=MODE_ECONOMY)
+    fixed = _cycle(False, mode=MODE_COMFORT)
+    R.check(
+        "economy publishes ahead; a fixed mode, which solves nothing, publishes once at its end",
+        len(eco[1]) == 1 and fixed[0] == [] and fixed[1] == []
+        and fixed[3]["reading_ok"]["upper_floor_temperature"] is True,
+        f"economy pushes={len(eco[1])} comfort solves={len(fixed[0])} pushes={len(fixed[1])}",
+    )
+
 
 
 def main() -> int:
@@ -1809,6 +2031,8 @@ def _run() -> int:
     test_coordinator(R)
     test_reload_handover_expiry(R)
     test_reload_handover_republish_ages(R)
+    test_first_solve_marker(R)
+    test_reads_publish_before_slow_solve(R)
     return R.close("manual plan checks")
 
 

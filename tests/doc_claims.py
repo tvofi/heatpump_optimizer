@@ -4648,7 +4648,7 @@ def surface_sources(services: dict | None = None) -> list[dict]:
     block = re.search(r"^const DEFAULTS = \{\n(.*?)^\};", card, re.M | re.S)
     defaults = {m.group(1): _js_literal(m.group(2))
                 for m in re.finditer(r"^\s+(\w+):\s*(.+?)\s*$", block.group(1) if block else "", re.M)}
-    for key in sorted(set(defaults) | set(re.findall(r"\bconfig\.([a-z_]\w*)", card))):
+    for key in sorted(set(defaults) | set(re.findall(r"(?<!hass\.)\bconfig\.([a-z_]\w*)", card))):
         add("card_option", key, key, defaults.get(key, _NONE))
     for key, issue in json.loads((PKG / "strings.json").read_text())["issues"].items():
         add("repair", key, issue.get("title", key))
