@@ -5,6 +5,12 @@ Only disables the configured GitHub branch ruleset (default 23698884, `main-prot
 after verifying ALL pre-conditions, and unconditionally restores `enforcement: active` in a
 `finally:` block even if `gh pr merge` fails.
 
+The toggle stands in for the ruleset's required status check only: a check GitHub ran and saw
+fail refuses whatever the receipt names, and the ruleset's review rules are read from GitHub
+and enforced here -- an approving review at the head, no reviewer's latest review requesting
+changes, and on a code-owned path (`.github/CODEOWNERS` at origin/main) the owner's approval
+at the head (#4645).
+
 Usage:
   agy_cloud_admin_merge.py --pr N --head <40-hex> [--issues N ...] [--ruleset-id 23698884] [--dry-run]
   agy_cloud_admin_merge.py --self-test
@@ -26,13 +32,31 @@ from typing import Callable
 DEFAULT_REPO = os.environ.get("HPO_CLOUD_REPO", "tvofi/heatpump_optimizer")
 DEFAULT_RULESET_ID = 23698884
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
-_pw_spec = importlib.util.spec_from_file_location("proof_watch", Path(__file__).resolve().parent / "proof_watch.py")
-_pw_mod = importlib.util.module_from_spec(_pw_spec)
-_pw_spec.loader.exec_module(_pw_mod)
-VERDICT_HEAD_RE = _pw_mod.VERDICT_MERGE
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _load(name: str, path: Path):
+    """Import a sibling tool by path: the concept stays in its one owner, never copied."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+VERDICT_HEAD_RE = _load("proof_watch", ROOT / "tools" / "audit" / "seat" / "proof_watch.py").VERDICT_MERGE
+# The code-owned reader (anchored CODEOWNERS lines, last match wins, refusing a glob) and the
+# owner's pinned identity (login, id, type) each have one owner; both are imported.
+_CODEOWNED = _load("dependabot_merge", ROOT / "tools" / "pr" / "dependabot_merge.py").owned
+_IS_OWNER = _load("budget_raise_gate", ROOT / "tools" / "policy" / "budget_raise_gate.py")._is_owner
 MUTABLE_RULESET_KEYS = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 # Aggregate checks that stay blocked only on underlying checks verified by CI-RECEIPT.md:
 AGGREGATE_CHECKS = frozenset({"gate", "sweep-self"})
+GREEN_CONCLUSIONS = frozenset({"SUCCESS", "NEUTRAL", "SKIPPED"})
+# A check that ran and failed or was killed: no receipt covers it (D11-k3-9). ERROR is a status
+# context's red. A check not yet run (pending, ACTION_REQUIRED, STALE) is the receipt's to cover.
+RED_CONCLUSIONS = frozenset({"FAILURE", "TIMED_OUT", "CANCELLED", "STARTUP_FAILURE", "ERROR"})
+PAGE = 100
+FILES_API_CAP = 3000  # GitHub's pulls/<n>/files lists at most this many; a list that long is not known complete
 
 
 def utc_now() -> str:
@@ -137,26 +161,90 @@ def verify_receipt(repo_dir: Path, pr: int, head: str, run_fn: Callable = defaul
 
 
 def check_gh_ci_coverage(checks: list[dict], covered: set[str]) -> tuple[list[str], list[str]]:
-    """Verify every non-green GitHub check is either an aggregate gate or covered by Cloud CI receipt."""
+    """Admit a non-green GitHub check only when it has not run and the receipt covers it, or it is
+    an aggregate whose red an unrun covered check explains. A check that ran and failed refuses,
+    named in the receipt or not: the receipt is seat-written text, GitHub's conclusion is not."""
     pending_covered: list[str] = []
+    aggregates: list[str] = []
     uncovered: list[str] = []
+    red: list[str] = []
     for c in checks:
         name = c.get("name") or c.get("context") or "?"
         st = c.get("status")
-        conc = c.get("conclusion")
-        if st == "COMPLETED" and conc in ("SUCCESS", "NEUTRAL", "SKIPPED"):
+        conc = c.get("conclusion") or c.get("state")  # a StatusContext carries `state` alone
+        if conc in GREEN_CONCLUSIONS and st in ("COMPLETED", None):
             continue
-        if name in covered:
-            pending_covered.append(name)
-        elif name in AGGREGATE_CHECKS:
+        if name in AGGREGATE_CHECKS:
+            aggregates.append(name)
+        elif conc in RED_CONCLUSIONS:
+            red.append(f"{name}({st}/{conc})")
+        elif name in covered:
             pending_covered.append(name)
         else:
             uncovered.append(f"{name}({st}/{conc})")
+    if red:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE GitHub checks red on GitHub, which no receipt covers: {', '.join(red)}")
     if uncovered:
         raise SystemExit(
             f"agy_cloud_admin_merge: REFUSE GitHub checks not covered by CI receipt: {', '.join(uncovered)}"
         )
-    return pending_covered, uncovered
+    if aggregates and not pending_covered:
+        raise SystemExit(
+            f"agy_cloud_admin_merge: REFUSE aggregate check(s) {', '.join(aggregates)} not green while every "
+            "check under them is: no unrun check the receipt covers explains the red"
+        )
+    return pending_covered + aggregates, uncovered
+
+
+def _pages(repo: str, path: str, what: str, run_fn: Callable) -> list[dict]:
+    out: list[dict] = []
+    page = 1
+    while True:
+        rc, raw, err = run_fn(["gh", "api", f"repos/{repo}/{path}?per_page={PAGE}&page={page}"])
+        if rc != 0:
+            raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read {what}: {err.strip()}")
+        got = json.loads(raw)
+        out.extend(got)
+        if len(got) < PAGE:
+            return out
+        page += 1
+
+
+def check_reviews(repo: str, pr: int, head: str, repo_dir: Path, run_fn: Callable = default_run) -> dict:
+    """The ruleset's review rules, read from GitHub, because disabling the ruleset lifts them too
+    (D11-k2-7). Refuses unless some reviewer's latest decisive review is APPROVED at `head`, none
+    is CHANGES_REQUESTED, and -- when a changed path (or a rename's source) is code-owned at
+    origin/main -- an approval at `head` is by the owner's pinned identity. GitHub refuses an
+    author's approval of their own PR, so the author needs no exclusion here."""
+    latest: dict = {}
+    for r in _pages(repo, f"pulls/{pr}/reviews", f"reviews of #{pr}", run_fn):
+        if r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            u = r.get("user") or {}
+            latest[(u.get("login"), u.get("id"))] = r
+    changes = sorted(str(k[0]) for k, r in latest.items() if r.get("state") == "CHANGES_REQUESTED")
+    if changes:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has a latest review CHANGES_REQUESTED by {', '.join(changes)}")
+    at_head = [r for r in latest.values() if r.get("state") == "APPROVED" and (r.get("commit_id") or "").lower() == head]
+    if not at_head:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has no approving review at {head[:8]}")
+    files = _pages(repo, f"pulls/{pr}/files", f"files of #{pr}", run_fn)
+    if len(files) >= FILES_API_CAP:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read files of #{pr}: {len(files)} is GitHub's cap, not a complete list")
+    paths = sorted({p for f in files for p in (f.get("filename"), f.get("previous_filename")) if p})
+    rc, co, err = run_fn(["git", "-C", str(repo_dir), "show", "origin/main:.github/CODEOWNERS"])
+    if rc != 0:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE unreadable origin/main:.github/CODEOWNERS ({err.strip()})")
+    try:
+        owned = _CODEOWNED(co, paths)
+    except ValueError as exc:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE CODEOWNERS unreadable by the code-owned reader: {exc}")
+    owner_ok = any(_IS_OWNER(r.get("user")) for r in at_head)
+    if owned and not owner_ok:
+        raise SystemExit(
+            f"agy_cloud_admin_merge: REFUSE PR #{pr} changes code-owned path(s) {', '.join(owned)} "
+            f"with no approval by the owner at {head[:8]}"
+        )
+    return {"approvals_at_head": sorted(str((r.get("user") or {}).get("login")) for r in at_head), "code_owned": owned}
 
 
 def ruleset_put_payload(rs: dict, enforcement: str) -> dict:
@@ -199,6 +287,7 @@ def run_admin_merge(
     reviewed_head = verify_verdict(repo_dir, pr, head, run_fn=run_fn)
     receipt = verify_receipt(repo_dir, pr, head, run_fn=run_fn)
     covered_gh, _ = check_gh_ci_coverage(prd.get("statusCheckRollup") or [], receipt["checks"])
+    reviews = check_reviews(repo, pr, head, repo_dir, run_fn=run_fn)
 
     # 3. Preflight on PR title
     title = prd.get("title") or ""
@@ -224,6 +313,7 @@ def run_admin_merge(
         "reviewed_head": reviewed_head,
         "receipt_checks": sorted(receipt["checks"]),
         "github_non_green_covered": covered_gh,
+        **reviews,
         "ruleset_id": ruleset_id,
         "orig_enforcement": orig_enforcement,
     }
@@ -348,6 +438,8 @@ def run_self_test() -> int:
             state["calls"].append((argv, stdin))
             cmd = " ".join(argv)
             fail = state["fail"]
+            pg = re.search(r"[?&]page=(\d+)", cmd)
+            sl = slice((int(pg.group(1)) - 1) * PAGE, int(pg.group(1)) * PAGE) if pg else slice(0, 0)
             if argv[:3] == ["gh", "pr", "view"]:
                 if "pr_view" in fail:
                     return 1, "", "simulated gh failure"
@@ -379,11 +471,11 @@ def run_self_test() -> int:
             if argv[:2] == ["gh", "api"] and "/pulls/4271/reviews" in cmd:
                 if "reviews" in fail:
                     return 1, "", "simulated reviews failure"
-                return 0, json.dumps(state["reviews"] if "page=1" in cmd else []), ""
+                return 0, json.dumps(state["reviews"][sl]), ""
             if argv[:2] == ["gh", "api"] and "/pulls/4271/files" in cmd:
                 if "files" in fail:
                     return 1, "", "simulated files failure"
-                return 0, json.dumps(state["files"] if "page=1" in cmd else []), ""
+                return 0, json.dumps(state["files"][sl]), ""
             if argv[:4] == ["gh", "api", "-X", "PUT"]:
                 body = json.loads(stdin)
                 if "ruleset_put" in fail and body["enforcement"] == "disabled":
@@ -518,6 +610,10 @@ def run_self_test() -> int:
                       reviews=[{"user": {"login": "tvofi", "id": 5, "type": "User"}, "state": "APPROVED", "commit_id": head}]),
                 "code-owned")
         refuses("unreadable PR files", world(fail={"files"}), "could not read files")
+        refuses("a file list at GitHub's cap", world(files=[{"filename": f"f{i}.py"} for i in range(FILES_API_CAP)]),
+                "GitHub's cap")
+        refuses("code-owned path on the second page of files",
+                world(files=[{"filename": f"f{i}.py"} for i in range(PAGE)] + [{"filename": "CLAUDE.md"}]), "code-owned")
         refuses("unreadable CODEOWNERS", world(fail={"codeowners"}), "CODEOWNERS")
         refuses("CODEOWNERS pattern the reader cannot judge", world(codeowners="*.md @tvofi\n"), "CODEOWNERS")
 
