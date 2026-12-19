@@ -12,9 +12,9 @@ Rules are configured as comma- or newline-separated lines of the form::
     Nov-Mar Mon-Fri 06:00-22:00 = 0.25
     Jul = 0.10
 
-A comma between digits is a decimal separator (``0,25`` is ``0.25``, as a
-Swedish keyboard writes it). So it never splits a rule; every other
-comma, ``;`` and a newline separate rules from each other.
+A newline and ``;`` always separate rules. A comma between digits is a
+decimal separator (``0,25`` is ``0.25``, as a Swedish keyboard writes it),
+so it never splits a rule; every other comma separates rules.
 
 Each part before the ``=`` is optional and narrows when the rate applies.
 A part is a month or month range (wrapping allowed, ``Nov-Mar``), a weekday
@@ -248,18 +248,21 @@ def _parse_rule(line: str) -> FeeRule:
 def parse_rules(spec: str | None) -> list[FeeRule]:
     """Parse a whole rule specification. Empty input is an empty list.
 
-    A comma with a digit on both sides is a decimal comma — the rate form
+    A newline or ``;`` always separates rules. Within one such chunk, a
+    comma with a digit on both sides is a decimal comma — the rate form
     ``_parse_rule`` already converts — and never a separator (#929); every
-    other comma, ``;`` and a newline separate rules from each other.
+    other comma separates rules. The decimal-comma test runs per chunk, so
+    a rate ending in a digit never joins a next line starting with a time
+    (#4439).
     """
     if not spec:
         return []
-    raw = str(spec).replace(";", ",").replace("\n", ",")
     rules = []
-    for line in re.split(r"(?<!\d),|,(?!\d)", raw):
-        line = line.strip()
-        if line:
-            rules.append(_parse_rule(line))
+    for chunk in re.split(r"[\n;]", str(spec)):
+        for line in re.split(r"(?<!\d),|,(?!\d)", chunk):
+            line = line.strip()
+            if line:
+                rules.append(_parse_rule(line))
     return rules
 
 
