@@ -5289,4 +5289,79 @@ _rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
 _rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
 R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
 
+R.section("the capacity cap round-trips to its evidence at the plan's own COP law (#4653, D2-k2-3)")
+# The plan's step law delivers compute_cop(out, hum, flow_temp=tank if throttled) times
+# heat_per_cop_kw(draw) (ThermalModel.simulate_step). A unit that delivered heat H at
+# nameplate must be allowed at least H by that law under the learned cap, in the same
+# conditions. Two seams: (a) behind a throttling valve, where the plan charges the tank at
+# the lifted COP; (b) at a bucket's warm edge, after colder samples from that bucket.
+_ce_hpc, _CE_MIN = _tr_tm.heat_per_cop_kw, _tr_const.CAPACITY_MIN_SAMPLES
+
+
+def _ce_coord(**options):
+    """A coordinator with the capacity curve on; ``options`` select the plant."""
+    return Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+                                             "capacity_curve_enabled": True, **options}))
+
+
+def _ce_priced_cop(coord, outdoor_c, tank_c):
+    """The plan's step COP: the tank is the flow only behind a throttling valve."""
+    return coord._thermal_model.compute_cop(outdoor_c, flow_temp=tank_c if coord._thermal_params.cop_flow_carnot else None)
+
+
+def _ce_heat_at_cap(coord, outdoor_c, tank_c):
+    """(plan-law heat the cap at ``outdoor_c`` allows, nameplate heat there)."""
+    params = coord._thermal_params
+    caps = coord._capacity_caps(np.array([outdoor_c]))
+    cap = params.max_electrical_power if caps is None else float(caps[0])
+    cop = _ce_priced_cop(coord, outdoor_c, tank_c)
+    return cop * _ce_hpc(params, cap), cop * _ce_hpc(params, params.max_electrical_power)
+
+
+def _ce_fold(coord, outdoor_c, tank_c, scale=1.0):
+    """One nameplate interval at ``outdoor_c``, tank ``tank_c``, delivering ``scale`` of the heat the plan's law prices."""
+    p_max = coord._thermal_params.max_electrical_power
+    coord._current_state.outdoor_temperature = outdoor_c
+    coord._current_state.buffer_tank_temperature = tank_c
+    coord._current_action = {"power": p_max}
+    coord._measured_power = p_max
+    heat = _ce_priced_cop(coord, outdoor_c, tank_c) * _ce_hpc(coord._thermal_params, p_max) * scale
+    coord._fold_capacity_envelope(heat / p_max, heat)
+    return heat
+
+
+_ce_valve = _ce_coord(mixing_valve_mode="manual")
+for _ in range(_CE_MIN + 2):
+    _ce_h = _ce_fold(_ce_valve, -8.0, 55.0)
+_ce_plan, _ = _ce_heat_at_cap(_ce_valve, -8.0, 55.0)
+R.check(
+    "behind a throttling valve the cap allows the heat its 55 C-tank evidence delivered",
+    _ce_valve._thermal_params.cop_flow_carnot and _ce_plan >= _ce_h - 1e-6,
+    f"plan heat at cap {_ce_plan:.3f} kW vs demonstrated {_ce_h:.3f} kW (#4653 seam a)",
+)
+_ce_direct = _ce_coord()
+_ce_warm = _ce_fold(_ce_direct, -6.1, 40.0)
+for _ in range(60):  # a colder spell in the same bucket, folded since
+    _ce_fold(_ce_direct, -8.9, 40.0)
+_ce_plan_w, _ = _ce_heat_at_cap(_ce_direct, -6.1, 40.0)
+_ce_plan_c, _ = _ce_heat_at_cap(_ce_direct, -8.9, 40.0)
+R.check(
+    "at a bucket's warm edge the cap allows the heat delivered there, after colder samples",
+    not _ce_direct._thermal_params.cop_flow_carnot and _ce_plan_w >= _ce_warm - 1e-6 and _ce_plan_c < _ce_plan_w,
+    f"plan heat at cap {_ce_plan_w:.3f} kW vs demonstrated {_ce_warm:.3f} kW (#4653 seam b); "
+    f"the colder step's {_ce_plan_c:.3f} kW must stay below it: the cap is not lifted to nameplate",
+)
+# Weak evidence binds and round-trips exactly. A unit delivering 0.8 of the priced heat behind a
+# 55 C tank is capped to that heat. No more: a fold pricing no tank lift would cap looser. No
+# less: the null control for the checks above, which read a cap that can bind.
+_ce_weak = _ce_coord(mixing_valve_mode="manual")
+for _ in range(_CE_MIN + 2):
+    _ce_wh = _ce_fold(_ce_weak, -8.0, 55.0, scale=0.8)
+_ce_wplan, _ce_wname = _ce_heat_at_cap(_ce_weak, -8.0, 55.0)
+R.check(
+    "evidence a fifth under nameplate caps the plan to exactly the heat it delivered",
+    abs(_ce_wplan - _ce_wh) < 1e-6 and _ce_wplan < _ce_wname - 1e-3,
+    f"plan heat at cap {_ce_wplan:.4f} kW vs demonstrated {_ce_wh:.4f} kW, nameplate {_ce_wname:.3f} kW",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

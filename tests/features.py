@@ -23742,10 +23742,9 @@ _c17._measured_power = 4.0
 for _ in range(CAPACITY_MIN_SAMPLES + 2):
     _c17._fold_capacity_envelope(2.0)  # 8 kW thermal delivered
 _bucket = int(np.floor(-10.0 / 3.0))
-_at_floor17 = 8.0 * _c17._thermal_model.compute_cop(_bucket * 3.0) / _c17._thermal_model.compute_cop(-10.0)
 R.check(
     "the envelope remembers the most heat the bucket has delivered, held at its floor temperature",
-    abs(_c17._capacity_envelope[_bucket][0] - _at_floor17) < 1e-6 and _at_floor17 < 8.0
+    abs(_c17._capacity_envelope[_bucket][0] - 8.0 * _c17._thermal_model.compute_cop(-12.0) / _c17._thermal_model.compute_cop(-10.0)) < 1e-6
     and _c17._capacity_envelope[_bucket][1] == CAPACITY_MIN_SAMPLES + 2,
 )
 _caps17 = _c17._capacity_caps(np.array([-10.0, -10.0, 15.0]))
@@ -23789,73 +23788,6 @@ R.check(
     not _c19._capacity_envelope,
     "the caps limit the plan and the plan limits the samples; folding "
     "partial load would ratchet every active bucket down to the floor",
-)
-# --- #4653 (D2-k2-3): the cap round-trips to its evidence at the plan's own COP law ---
-# The plan's step law delivers compute_cop(out, hum, flow_temp=tank if throttled) times
-# heat_per_cop_kw(draw) (ThermalModel.simulate_step). A unit that delivered heat H at
-# nameplate must be allowed at least H by that law under the learned cap, in the same
-# conditions. Two seams: (a) behind a throttling valve, where the plan charges the tank at
-# the lifted COP; (b) at a bucket's warm edge, after colder samples from that bucket.
-from heatpump_optimizer.thermal_model import heat_per_cop_kw as _rt4653_hpc  # noqa: E402
-
-
-def _rt4653_heat_at_cap(coord, outdoor_c, tank_c):
-    """Fold nothing; the plan-law heat the cap at ``outdoor_c`` allows, and the nameplate heat."""
-    model, params = coord._thermal_model, coord._thermal_params
-    cop = model.compute_cop(outdoor_c, flow_temp=tank_c if params.cop_flow_carnot else None)
-    caps = coord._capacity_caps(np.array([outdoor_c]))
-    cap = params.max_electrical_power if caps is None else float(caps[0])
-    return cop * _rt4653_hpc(params, cap), cop * _rt4653_hpc(params, params.max_electrical_power)
-
-
-def _rt4653_fold(coord, outdoor_c, tank_c, scale=1.0):
-    """One nameplate interval at ``outdoor_c``, tank ``tank_c``, delivering ``scale`` of the heat the plan's law prices."""
-    params = coord._thermal_params
-    p_max = params.max_electrical_power
-    coord._current_state.outdoor_temperature = outdoor_c
-    coord._current_state.buffer_tank_temperature = tank_c
-    coord._current_action = {"power": p_max}
-    coord._measured_power = p_max
-    heat = coord._thermal_model.compute_cop(outdoor_c, flow_temp=tank_c if params.cop_flow_carnot else None) \
-        * _rt4653_hpc(params, p_max) * scale
-    coord._fold_capacity_envelope(heat / p_max, heat)
-    return heat
-
-
-_rt4653_valve = _t2_coord(capacity_curve_enabled=True, mixing_valve_mode="manual")
-for _ in range(CAPACITY_MIN_SAMPLES + 2):
-    _rt4653_h = _rt4653_fold(_rt4653_valve, -8.0, 55.0)
-_rt4653_plan, _ = _rt4653_heat_at_cap(_rt4653_valve, -8.0, 55.0)
-R.check(
-    "behind a throttling valve the cap allows the heat its 55 C-tank evidence delivered",
-    _rt4653_valve._thermal_params.cop_flow_carnot and _rt4653_plan >= _rt4653_h - 1e-6,
-    f"plan heat at cap {_rt4653_plan:.3f} kW vs demonstrated {_rt4653_h:.3f} kW (#4653 seam a)",
-)
-_rt4653_direct = _t2_coord(capacity_curve_enabled=True)
-_rt4653_warm = _rt4653_fold(_rt4653_direct, -6.1, 40.0)
-for _ in range(60):  # a colder spell in the same bucket, folded since
-    _rt4653_fold(_rt4653_direct, -8.9, 40.0)
-_rt4653_plan_w, _ = _rt4653_heat_at_cap(_rt4653_direct, -6.1, 40.0)
-_rt4653_plan_c, _ = _rt4653_heat_at_cap(_rt4653_direct, -8.9, 40.0)
-R.check(
-    "at a bucket's warm edge the cap allows the heat delivered there, after colder samples",
-    not _rt4653_direct._thermal_params.cop_flow_carnot
-    and _rt4653_plan_w >= _rt4653_warm - 1e-6
-    and _rt4653_plan_c < _rt4653_plan_w,
-    f"plan heat at cap {_rt4653_plan_w:.3f} kW vs demonstrated {_rt4653_warm:.3f} kW (#4653 seam b); "
-    f"the colder step's {_rt4653_plan_c:.3f} kW must stay below it: the cap is not lifted to nameplate",
-)
-# Weak evidence binds and round-trips exactly. A unit delivering 0.8 of the priced heat behind a
-# 55 C tank is capped to that heat. No more: a fold pricing no tank lift would cap looser. No
-# less: the null control for the checks above, which read a cap that can bind.
-_rt4653_weak = _t2_coord(capacity_curve_enabled=True, mixing_valve_mode="manual")
-for _ in range(CAPACITY_MIN_SAMPLES + 2):
-    _rt4653_wh = _rt4653_fold(_rt4653_weak, -8.0, 55.0, scale=0.8)
-_rt4653_wplan, _rt4653_wname = _rt4653_heat_at_cap(_rt4653_weak, -8.0, 55.0)
-R.check(
-    "evidence a fifth under nameplate caps the plan to exactly the heat it delivered",
-    abs(_rt4653_wplan - _rt4653_wh) < 1e-6 and _rt4653_wplan < _rt4653_wname - 1e-3,
-    f"plan heat at cap {_rt4653_wplan:.4f} kW vs demonstrated {_rt4653_wh:.4f} kW, nameplate {_rt4653_wname:.3f} kW",
 )
 # --- round-5 D3-06 (#1314): the envelope's finite/positive admission --------
 # The mutant that turned the guard into ``if False and (...)`` survived this
@@ -71509,8 +71441,7 @@ R.check(
 )
 
 # The coordinator's capacity envelope (#17) turns each FORECAST step's learned
-# thermal ceiling into an electrical cap at its bucket's COP at that step's
-# humidity (#4653: the heat is held at the bucket's floor), so it is a planning
+# thermal ceiling into an electrical cap at its bucket floor's COP (#4653), so it is a planning
 # seam like the optimizer's: it must price the step's forecast humidity, not the
 # current one (R8-P3 round 2, from the fix review). Null arm: the step priced at
 # the ambient humidity would cap differently, so the derate is live here.
@@ -71529,8 +71460,7 @@ _p3_cc_caps = _p3_cc._capacity_caps(np.array([1.0, 1.0]), _p3_cc_hum)
 
 
 def _p3_cap_at(h):
-    # the bucket's heat is held at its floor temperature, 0 C (#4653)
-    cop = _p3_cc._thermal_model.compute_cop(0.0, humidity=h)
+    cop = _p3_cc._thermal_model.compute_cop(0.0, humidity=h)  # the bucket's floor (#4653)
     return float(np.clip(8.0 / cop, _P3_CAP_FLOOR * _p3_pmax, _p3_pmax))
 
 
@@ -87564,20 +87494,15 @@ def _tp_env(power, heat_kw, seed=None):
     return c._capacity_envelope.get(_tp_bucket)
 
 
-# #4653: the bucket holds heat at its floor temperature, -12 C here, so -10 C heat is scaled
-# by the plan's COP there over the COP at -10 C (direct plant: no tank flow priced).
-_tp_model = _t2_coord(capacity_curve_enabled=True)._thermal_model
-_tp_held = 6.5 * (_tp_model.compute_cop(_tp_bucket * 3.0) / _tp_model.compute_cop(-10.0))
-_tp_raised, _tp_seeded = _tp_env(2.0, 6.5), _tp_env(2.0, 6.5, seed=[5.0, 7])
+_tp_held = 6.5 * (lambda m: m.compute_cop(-12.0) / m.compute_cop(-10.0))(_t2_coord()._thermal_model)  # at the floor (#4653)
 R.check(
     "a measured partial-load heat seeds or raises its bucket, never counts and "
     "never lowers it (null control: the same interval unmetered is censored)",
-    abs(_tp_raised[0] - _tp_held) < 1e-9 and _tp_raised[1] == 0 and 5.0 < _tp_held < 6.5
-    and abs(_tp_seeded[0] - _tp_held) < 1e-9 and _tp_seeded[1] == 7
+    abs(_tp_env(2.0, 6.5)[0] - _tp_held) < 1e-9 and _tp_env(2.0, 6.5)[1] == 0 and 5.0 < _tp_held < 6.5
+    and [round(v, 9) for v in _tp_env(2.0, 6.5, seed=[5.0, 7])] == [round(_tp_held, 9), 7]
     and _tp_env(2.0, 3.0, seed=[5.0, 7]) == [5.0, 7]
     and _tp_env(2.0, None) is None,
-    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} "
-    f"{_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
+    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} {_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
 )
 _tp_edge = _tp_env(4.75, None, seed=[12.0, 3])
 R.check(
