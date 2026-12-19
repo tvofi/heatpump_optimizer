@@ -23789,6 +23789,73 @@ R.check(
     "the caps limit the plan and the plan limits the samples; folding "
     "partial load would ratchet every active bucket down to the floor",
 )
+# --- #4653 (D2-k2-3): the cap round-trips to its evidence at the plan's own COP law ---
+# The plan's step law delivers compute_cop(out, hum, flow_temp=tank if throttled) times
+# heat_per_cop_kw(draw) (ThermalModel.simulate_step). A unit that demonstrably delivered
+# heat H at nameplate in some conditions must, under the learned cap, be allowed at least
+# H by that same law in those conditions: (a) behind a throttling valve, where the plan
+# charges the tank at the lifted COP, and (b) at a bucket's warm edge after colder samples
+# from the same 3 K bucket have come in since.
+from heatpump_optimizer.thermal_model import heat_per_cop_kw as _rt4653_hpc  # noqa: E402
+
+
+def _rt4653_heat_at_cap(coord, outdoor_c, tank_c):
+    """Fold nothing; the plan-law heat the cap at ``outdoor_c`` allows, and the nameplate heat."""
+    model, params = coord._thermal_model, coord._thermal_params
+    cop = model.compute_cop(outdoor_c, flow_temp=tank_c if params.cop_flow_carnot else None)
+    caps = coord._capacity_caps(np.array([outdoor_c]))
+    cap = params.max_electrical_power if caps is None else float(caps[0])
+    return cop * _rt4653_hpc(params, cap), cop * _rt4653_hpc(params, params.max_electrical_power)
+
+
+def _rt4653_fold(coord, outdoor_c, tank_c):
+    """One nameplate interval at ``outdoor_c``, tank ``tank_c``: the heat the plan's law says it delivered."""
+    params = coord._thermal_params
+    p_max = params.max_electrical_power
+    coord._current_state.outdoor_temperature = outdoor_c
+    coord._current_state.buffer_tank_temperature = tank_c
+    coord._current_action = {"power": p_max}
+    coord._measured_power = p_max
+    heat = coord._thermal_model.compute_cop(outdoor_c, flow_temp=tank_c if params.cop_flow_carnot else None) \
+        * _rt4653_hpc(params, p_max)
+    coord._fold_capacity_envelope(heat / p_max, heat)
+    return heat
+
+
+_rt4653_valve = _t2_coord(capacity_curve_enabled=True, mixing_valve_mode="manual")
+for _ in range(CAPACITY_MIN_SAMPLES + 2):
+    _rt4653_h = _rt4653_fold(_rt4653_valve, -8.0, 55.0)
+_rt4653_plan, _ = _rt4653_heat_at_cap(_rt4653_valve, -8.0, 55.0)
+R.check(
+    "behind a throttling valve the cap allows the heat its 55 C-tank evidence delivered",
+    _rt4653_valve._thermal_params.cop_flow_carnot and _rt4653_plan >= _rt4653_h - 1e-6,
+    f"plan heat at cap {_rt4653_plan:.3f} kW vs demonstrated {_rt4653_h:.3f} kW (#4653 seam a)",
+)
+_rt4653_direct = _t2_coord(capacity_curve_enabled=True)
+_rt4653_warm = _rt4653_fold(_rt4653_direct, -6.1, 40.0)
+for _ in range(60):  # a colder spell in the same bucket, folded since
+    _rt4653_fold(_rt4653_direct, -8.9, 40.0)
+_rt4653_plan_w, _ = _rt4653_heat_at_cap(_rt4653_direct, -6.1, 40.0)
+_rt4653_plan_c, _ = _rt4653_heat_at_cap(_rt4653_direct, -8.9, 40.0)
+R.check(
+    "at a bucket's warm edge the cap allows the heat delivered there, after colder samples",
+    not _rt4653_direct._thermal_params.cop_flow_carnot
+    and _rt4653_plan_w >= _rt4653_warm - 1e-6
+    and _rt4653_plan_c < _rt4653_plan_w,
+    f"plan heat at cap {_rt4653_plan_w:.3f} kW vs demonstrated {_rt4653_warm:.3f} kW (#4653 seam b); "
+    f"the colder step's {_rt4653_plan_c:.3f} kW must stay below it: the cap is not lifted to nameplate",
+)
+# Null control: weak evidence still caps, so the checks above read a binding cap.
+_rt4653_weak = _t2_coord(capacity_curve_enabled=True, mixing_valve_mode="manual")
+for _ in range(CAPACITY_MIN_SAMPLES + 2):
+    _rt4653_fold(_rt4653_weak, -8.0, 35.0)
+_rt4653_weak._capacity_envelope[int(np.floor(-8.0 / 3.0))][0] *= 0.8
+_rt4653_wplan, _rt4653_wname = _rt4653_heat_at_cap(_rt4653_weak, -8.0, 35.0)
+R.check(
+    "evidence a fifth under nameplate still caps the plan under nameplate heat",
+    _rt4653_wplan < _rt4653_wname - 1e-3,
+    f"plan heat at cap {_rt4653_wplan:.3f} kW vs nameplate {_rt4653_wname:.3f} kW",
+)
 # --- round-5 D3-06 (#1314): the envelope's finite/positive admission --------
 # The mutant that turned the guard into ``if False and (...)`` survived this
 # script's whole closure and the full gate: every _fold_capacity_envelope call
