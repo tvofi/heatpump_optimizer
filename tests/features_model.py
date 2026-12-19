@@ -5312,5 +5312,13 @@ _ov_at, _ov_above, _ov_nospot = _ov_relative(1e-6), _ov_relative(2e-6), _ov_rela
 R.check("an override over a mean price of exactly 1e-6 is recorded neutral, not at spot / 1e-6",
         _ov_at == 1.0 and _ov_above == 0.5e6 and _ov_nospot == 1.0,
         f"at the bound {_ov_at!r}; just above (null) {_ov_above!r}; no spot {_ov_nospot!r}")
+# A row with no total, and a row whose total is not finite, each count as a
+# zero price in the mean: beside a 1.0 row the mean is 0.5, so a spot of 1.0
+# reads 2.0. Counted as anything else, the mean moves and so does the ratio.
+_ov_rel_rows = [_ov_Event.from_setpoint(23.0, planned_setpoint=21.0, prices=[{"total": 1.0}, row], spot=1.0,
+                                        indoor_temp=20.5, when=_ov_when).relative_price
+                for row in ({}, {"total": float("nan")}, {"total": 0.0})]
+R.check("a price row with no total or a non-finite total counts as zero in the override's mean",
+        _ov_rel_rows == [2.0, 2.0, 2.0], f"missing, nan, zero (control): {_ov_rel_rows!r}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

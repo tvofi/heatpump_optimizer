@@ -3427,6 +3427,17 @@ def _ov_saved_at_write(learning, temperature=23.0):
 
 _ov_on = _ov_saved_at_write(True)
 _ov_off = _ov_saved_at_write(False)
+# A target written by anything but the thermostat is no user override.
+_ov_plain = _ov_coord(comfort_learning_enabled=True)
+_ov_plain._current_action = {"setpoint": 21.0}
+_ov_plain._prices = [{"total": 0.0}, {"total": 0.0}]
+_ov_plain._accuracy_store = _OvSavingStore()
+_asyncio.run(_ov_plain.async_set_target_temperature(23.0))
+R.check(
+    "a target set without override=True records no override and saves nothing (#4457)",
+    _ov_plain._comfort_learner.overrides == 0 and _ov_plain._accuracy_store.saved is None,
+    f"overrides={_ov_plain._comfort_learner.overrides!r} saved={_ov_plain._accuracy_store.saved!r}",
+)
 R.check(
     "a thermostat override is on disk before the options write that reloads the entry (#4457)",
     _ov_on == ([1], 1) and _ov_off[0] in ([None], [0]) and _ov_off[1] == 0,
