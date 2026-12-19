@@ -13,3 +13,6 @@ universe=51 (18 unrecorded + 33 debt:D3-s2) of 1292 inventory sites in these fil
 
 Pre-screen in progress: all 51 mutants driven in one `mutation_table.py --anchor` run over every recorded driver
 whose closure contains the file, minus stress.py/edge.py/backtest.py, plus env_drift.py --all.
+
+Checkpoint: per-site static/in-process analysis of all 51 sites done (equivalence vs distinguishing input, the
+check that should fail); mutation drive still in its baseline phase.
