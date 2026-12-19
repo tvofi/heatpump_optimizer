@@ -1,0 +1,6 @@
+TAU_RANGE_H (0.25, 48.0) TAU_ALPHA 0.05 TAU_MIN_EXCESS_K 3.0
+stored preset tau_h {'masonry': 10.0, 'stove': 1.5, 'fireplace': 0.5, 'other-stored': 4.0} all in range: True
+spec tau_learned True decay 10.0
+samples 200000: outer clamp binds at 0
+control tau0=100 (unreachable): 48.0 vs unclamped 95.2436965718278
+restore drops out-of-range decay_hours: {} {} {'tau_h': 12.0, 'tau_samples': 3}
