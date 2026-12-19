@@ -88406,6 +88406,7 @@ from heatpump_optimizer.accuracy import (  # noqa: E402
     COP_REFUSED_DUTY_FLOOR as _HE_FLOOR,
     COP_REFUSED_SPAN_OPEN as _HE_OPEN,
     COP_REFUSED_UNALIGNED as _HE_UNALIGNED,
+    COP_REFUSED_BLENDED as _HE_BLENDED,
 )
 
 _HE_KEY = _fb_const.CONF_HEAT_ENERGY_ENTITY
@@ -88738,7 +88739,8 @@ R.check(
 # known-COP plant exactly, and with heat equal to the model's COP times the
 # electricity (the null) the scale holds. ``power``: the install maps a power
 # entity, or only the two counters (#2854 round 4).
-def _he_cop_span(heat_per_elec, elec_kw=2.0, energy=True, cycles=3, power=True, draw=None, **cfg):
+def _he_cop_span(heat_per_elec, elec_kw=2.0, energy=True, cycles=3, power=True, draw=None, mode=None, **cfg):
+    """``mode``: the mode read's ``last_changed`` per read, as minutes past NOW, read live as heat."""
     c = _t2_coord(**({"heat_pump_power_entity": "sensor.hp_power"} if power else {}),
                   **({"heat_pump_energy_entity": "sensor.e"} if energy else {}), **{_HE_KEY: "sensor.he"}, **cfg)
     if draw is not None:
@@ -88752,6 +88754,8 @@ def _he_cop_span(heat_per_elec, elec_kw=2.0, energy=True, cycles=3, power=True, 
     refusals = []
     for i in range(cycles):
         at = NOW + timedelta(hours=0.5 * i)
+        if mode is not None:
+            m.observe_mode(at, pump_mode.MODE_HEAT, True, NOW + timedelta(minutes=mode[i]))
         m.observe_counters(at, 100.0 + ratio * elec_kw * 0.5 * i, 50.0 + elec_kw * 0.5 * i if energy else None,
                            configured=True, cadence_h=0.5, bounds_h=_HE_BOUNDS, max_heat_kw=30.0)
         # The learners' baseline, as ``_close_fabric_interval`` leaves it.
@@ -88787,6 +88791,16 @@ R.check(
     _he_noelec._cop_samples == 0 and _he_noelec_ref[-1] == _HE_UNALIGNED
     and _he_noelec._measured_cop.refusal == _HE_UNALIGNED,
     f"{_he_noelec_ref} {_he_noelec._measured_cop.refusal}",
+)
+_he_unseen_cop = {k: _he_cop_span(3.7, mode=k) for k in ((-180, 40, 40), (-180, -180, -180))}
+R.check(
+    "a counter span whose counter stepped inside an unseen mode excursion refuses its COP "
+    "as blended_duty and folds no sample (#4587; null control: the mode read unmoved folds one)",
+    _he_unseen_cop[(-180, 40, 40)][0]._cop_samples == 0
+    and _he_unseen_cop[(-180, 40, 40)][1][-1] == _HE_BLENDED
+    and _he_unseen_cop[(-180, -180, -180)][0]._cop_samples == 1
+    and _he_unseen_cop[(-180, -180, -180)][1][-1] is None,
+    f"{[(k, v[0]._cop_samples, v[1]) for k, v in _he_unseen_cop.items()]}",
 )
 # R10-COP-GATE part D carry 1: the published surfaces render that refusal and
 # never a COP gate pass over it (null: the known-COP span publishes its COP and
