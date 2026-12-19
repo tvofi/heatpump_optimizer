@@ -1,0 +1,8 @@
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ _space_only_starts @@
+-        _lower_bound_start(bounds)])
++        np.asarray([0.75 * b[1] for b in bounds], dtype=float), _lower_bound_start(bounds)])
+@@ _dhw_space_starts @@
+-        guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
++        guess, ranked(energy), headroom * 0.5, headroom * 0.75, ranked(energy * _LOW_ENERGY_START_FRACTION),
