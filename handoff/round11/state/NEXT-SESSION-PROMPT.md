@@ -18,6 +18,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OWNER-TWO-TANK-COUPLING-COP (stage in-review): no branch pushed yet, so nothing to fetch
 - R11-DOCS-TRUTH-DELTA (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OWNER-ROLE-SLOT-PICKERS-P3 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-CLASS-RATCHET (stage in-review): no branch pushed yet, so nothing to fetch
 - R11-ROUNDEND-FRICTION-RCA (stage in-review, branch `handoff/r11-friction-rca-1219`): `git fetch origin handoff/r11-friction-rca-1219 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-CLASS-RATCHET, R11-CLOSEOUT-CLEANUP, R11-OWNER-ROLE-SLOT-PICKERS-P3, R11-OWNER-SETUP-PROCESS-VIEW, R11-OWNER-TWO-TANK-COUPLING-COP, R11-ROUNDEND-FRICTION-RCA

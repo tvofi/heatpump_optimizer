@@ -395,7 +395,7 @@ gantt
 | R11-SETBACK-RUNTIME-RAILS | CORE | 1 | done | - | opus/opus | - | Carry from the #4339 merge verdict (probe/rev-4339-12fcb162, Fix review: merge 1b55d6c2): two runtime rails compare the house against the plain configured mi... |  |
 | R11-OWNER-ROLE-SLOT-PICKERS-P2 | CORE | 1 | done | - | opus/opus | - | Follow-on to R11-OWNER-ROLE-SLOT-PICKERS (merged as #4347), cut by the orchestrator under mandate 7761231887 on 2026-12-19 because that group is carries-open... |  |
 | R11-OWNER-ROLE-SLOT-PICKERS-P3 | CORE | 1 | in-progress | - | opus/opus | - | Follow-on on the setup-topology seam, cut by the orchestrator under mandate 7761231887 on 2026-12-19 (owner decision D1 of the round-11 closure plan, default... |  |
-| R11-CLASS-RATCHET | CORE | 1 | not-started | - | opus/opus | - | Cut by the orchestrator on 2026-12-19 under mandate 7761231887 and the owner's order of 13:18Z to close round 11 today with reasonably safe workarounds, as a... |  |
+| R11-CLASS-RATCHET | CORE | 1 | in-review | - | opus/opus | - | Cut by the orchestrator on 2026-12-19 under mandate 7761231887 and the owner's order of 13:18Z to close round 11 today with reasonably safe workarounds, as a... |  |
 | R11-ROUNDEND-FRICTION-RCA | CORE | 1 | in-review | - | opus/opus | - | Cut by the orchestrator on 2026-12-19 under mandate 7761231887 for closure plan action A8 (loop card L8: machinery friction is counted by family and analysed... |  |
 
 ## ETA
