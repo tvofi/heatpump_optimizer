@@ -6,7 +6,7 @@ development branches, archive-as-tags first, and never touch one a rule keeps.
         [--refs-file FILE] [--prs-file FILE]
         [--archive-scope {all,orphans}] [--keep-residue]
         [--verdicts-drained] [--roster-file FILE] [--via {push,api}]
-        [--topic T] [--apply]
+        [--topic T] [--lossless] [--apply | --dry-run]
     python3 tools/audit/seat/prune_refs.py --self-test
 
 WHY THIS EXISTS. The round-9 closure (#2086) leaves main plus at most three
@@ -90,7 +90,18 @@ refs of one topic (`handoff/T`, `handoff-body/T`, their `-rN` variants and
 its tips has a `+` line in `git cherry <main> <tip>` (content not on main) or
 when any ref of it has an open pull request.
 
-`--apply` is required to act; without it (the default) the run is a dry plan:
+THE LOSSLESS ARM (R11-CLOSEOUT-BRANCH-CLEANUP). `--lossless` deletes a ref
+only on proof that nothing unmerged is lost: its tip is reachable from main, or
+a pull request from it merged or closed and merging its tip into main yields
+main's own tree (`merge_adds_nothing`). Every other ref is kept as
+`keep-unproven-unmerged`, so the residue, an unmerged `handoff/*` ref and a
+`ci-probe/*` ref are kept unless proved. It requires `--roster-file`.
+
+THE NAMED KEEP. A ref an OPEN pull request names (its head, its base, or a
+token of its body) or a live roster group names (`branch_of`, or a token of
+its record) is kept in every mode: deleting it cuts a citation still followed.
+
+`--apply` is required to act; `--dry-run` states the default; without it (the default) the run is a dry plan:
 nothing remote is written and every action is printed. Reading the refs and
 the pull requests never writes: `--refs-file` / `--prs-file` are the offline
 path a seat uses to reproduce a plan, and the live path only reads
@@ -149,9 +160,12 @@ DELETE_CI_PROBE = "delete-ci-probe"
 DELETE_PREPR_RECEIPT = "delete-prepr-receipt"
 RESIDUE_CLOSED = "residue-closed-pr"
 RESIDUE_NONE = "residue-no-pr"
+KEEP_NAMED = "keep-named-by-open-pr-or-group"
+KEEP_UNPROVEN = "keep-unproven-unmerged"
+DELETE_CONTENT_ON_MAIN = "delete-pr-closed-content-on-main"
 
-_KEEP_RULES = {KEEP, KEEP_SESSION, KEEP_DESIGN, KEEP_YOUNG}
-_DELETE_RULES = {DELETE_MERGED, DELETE_HANDOFF_PR, DELETE_CI_PROBE}
+_KEEP_RULES = {KEEP, KEEP_SESSION, KEEP_DESIGN, KEEP_YOUNG, KEEP_NAMED, KEEP_UNPROVEN}
+_DELETE_RULES = {DELETE_MERGED, DELETE_HANDOFF_PR, DELETE_CI_PROBE, DELETE_CONTENT_ON_MAIN}
 _RESIDUE_RULES = {RESIDUE_CLOSED, RESIDUE_NONE}
 
 
@@ -227,12 +241,28 @@ def read_prs_file(path: str) -> list:
         return json.load(fh)
 
 
-def live_prs(repo: str, limit: int) -> list:
-    out = subprocess.run(
-        ["gh", "pr", "list", "--repo", repo, "--state", "all",
-         "--limit", str(limit), "--json", "number,state,headRefName"],
-        check=True, capture_output=True, text=True).stdout
-    return json.loads(out)
+def _gh_run(argv: list) -> tuple:
+    r = subprocess.run(argv, capture_output=True, text=True)
+    return r.returncode, r.stdout if r.returncode == 0 else r.stderr
+
+
+def live_prs(repo: str, limit: int = 10000, run=_gh_run) -> list:
+    """Every pull request as `gh pr list --json
+    number,state,headRefName,baseRefName,body` shapes it, read over REST: a
+    cloud seat's proxy refuses `gh pr list`'s GraphQL.
+    `gh_read.read_pages` owns the paging and refuses past `limit` rather than
+    truncate; a failed read raises, never an empty list (an empty list reads
+    every head as PR-less)."""
+    import gh_read
+    code, rows, why = gh_read.read_pages(run, f"repos/{repo}/pulls?state=all",
+                                         max_pages=-(-limit // gh_read.PER_PAGE))
+    if code:
+        raise RuntimeError(f"pull requests of {repo} unread: {why}")
+    return [{"number": r["number"], "headRefName": r["head"]["ref"],
+             "baseRefName": (r.get("base") or {}).get("ref"),
+             "body": r.get("body") or "",
+             "state": "OPEN" if r["state"] == "open"
+             else "MERGED" if r.get("merged_at") else "CLOSED"} for r in rows]
 
 
 def done_group_branches(roster_path: str) -> frozenset:
@@ -260,6 +290,99 @@ def open_group_ids(roster_path: str) -> frozenset:
     import roster_lib
     with open(roster_path, encoding="utf-8") as fh:
         return frozenset(roster_lib.open_groups(json.load(fh)))
+
+
+_TOKEN = re.compile(r"[A-Za-z0-9_./+-]+")
+
+
+def names_in(text: str, names) -> set:
+    """The members of `names` that `text` names as a whole token.
+
+    A token is a maximal run of ref-name characters, so `handoff/xt` never
+    names `handoff/x`; a trailing `.`/`,`/`-` and a `refs/heads/` or `origin/`
+    prefix are peeled, so prose and a fetch refspec both count.
+    """
+    found = set()
+    for tok in _TOKEN.findall(text or ""):
+        for t in {tok, tok.rstrip(".,-")}:
+            for pre in ("refs/heads/", "origin/"):
+                if t.startswith(pre):
+                    t = t[len(pre):]
+            if t in names:
+                found.add(t)
+    return found
+
+
+def named_refs(names, prs_list: list, roster: "dict | None") -> frozenset:
+    """The refs an OPEN pull request or a live (not done) roster group names.
+
+    An open pull request names its head, its base (a stacked PR's base dies
+    with it) and every ref its body cites; a live group names `branch_of` and
+    every ref its record cites (brief, resume, after). Deleting one would cut
+    a citation someone still follows, so `classify` keeps it.
+    """
+    names = set(names)
+    out = set()
+    for p in prs_list:
+        if p.get("state") != "OPEN":
+            continue
+        out |= {n for n in (p.get("headRefName"), p.get("baseRefName")) if n in names}
+        out |= names_in(p.get("body") or "", names)
+    if roster:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import roster_lib
+        for g in roster_lib.open_groups(roster).values():
+            b = roster_lib.branch_of(g)
+            if b in names:
+                out.add(b)
+            out |= names_in(json.dumps(g), names)
+    return frozenset(out)
+
+
+def merge_adds_nothing(main: str, sha: str, git=subprocess.run) -> bool:
+    """True when merging `sha` into `main` yields main's own tree.
+
+    The content proof of `--lossless`: whatever the branch's history (a squash,
+    a superseded head whose content landed), nothing on it is missing from
+    main. A conflict, unrelated histories (an orphan body or brief commit) or
+    an unreadable object is no proof, so the ref is kept.
+    """
+    r = git(["git", "merge-tree", "--write-tree", main, sha],
+            capture_output=True, text=True)
+    t = git(["git", "rev-parse", main + "^{tree}"], capture_output=True, text=True)
+    out = r.stdout.split()
+    return (r.returncode == 0 and t.returncode == 0 and bool(out)
+            and out[0] == t.stdout.strip())
+
+
+def proven_rule(name: str, sha: str, slot: dict, main_reachable: set, on_main) -> str:
+    """`--lossless`: the deletion rule this ref PROVES, or KEEP_UNPROVEN.
+
+    Two proofs, nothing else: the tip is reachable from main, or a pull request
+    from the ref merged or closed and `on_main(sha)` holds (merging it adds
+    nothing). An unmerged commit with no such proof is kept, whatever the
+    ref's family or age.
+    """
+    if sha in main_reachable:
+        return DELETE_MERGED
+    if (slot.get("merged") or slot.get("closed")) and on_main is not None and on_main(sha):
+        return DELETE_CONTENT_ON_MAIN
+    return KEEP_UNPROVEN
+
+
+def family_summary(rows: list) -> list:
+    """One line per family: refs, deletions, and each keep rule's count."""
+    fams: dict = {}
+    for _n, _s, fam, rule, action in rows:
+        f = fams.setdefault(fam, {"refs": 0, "delete": 0, "keep": {}})
+        f["refs"] += 1
+        if action == "archive-delete":
+            f["delete"] += 1
+        else:
+            f["keep"][rule] = f["keep"].get(rule, 0) + 1
+    return [f"{fam:16} refs={v['refs']:4} delete={v['delete']:4} keep="
+            + (",".join(f"{r}:{c}" for r, c in sorted(v["keep"].items())) or "-")
+            for fam, v in sorted(fams.items())]
 
 
 def tip_ages(shas, now: float, git=subprocess.run) -> dict:
@@ -294,7 +417,7 @@ def tip_ages(shas, now: float, git=subprocess.run) -> dict:
 def classify(name: str, sha: str, prs: dict, main_reachable: set,
              done_branches: frozenset = frozenset(),
              open_groups: frozenset = frozenset(),
-             ages: "dict | None" = None) -> str:
+             ages: "dict | None" = None, named: frozenset = frozenset()) -> str:
     """The rule that settles one ref. Order is the precedence, not a detail.
 
     `main` and the `toolchain/*` tools ref first, then an open pull request (the keep that dominates), then a
@@ -321,6 +444,8 @@ def classify(name: str, sha: str, prs: dict, main_reachable: set,
     slot = prs.get(name) or {}
     if slot.get("open"):
         return KEEP
+    if name in named:
+        return KEEP_NAMED
     if name.startswith(CLAUDE_PREFIX):
         return KEEP_SESSION
     for pre in DESIGN_PREFIXES:
@@ -347,8 +472,13 @@ def plan(refs: dict, prs: dict, main_reachable: set, *, archive_scope: str,
          keep_residue: bool, verdicts_drained: bool,
          done_branches: frozenset = frozenset(),
          open_groups: frozenset = frozenset(),
-         ages: "dict | None" = None) -> dict:
+         ages: "dict | None" = None, named: frozenset,
+         lossless: bool, on_main=None) -> dict:
     """The ordered action list for a ref set, or raise on a refused plan.
+
+    `named` (`named_refs`) and `lossless` have no default: every caller --
+    `main`, `plan_topic`, `closeout.plan_refs` -- states both, so no planner
+    of ref deletion can drop the named keep or the lossless rule by omission.
 
     Returns {"rows": [(name, sha, family, rule, action)], "actions":
     [(verb, arg, sha)]} where verb is "tag" or "delete". Raises ValueError when
@@ -357,7 +487,10 @@ def plan(refs: dict, prs: dict, main_reachable: set, *, archive_scope: str,
     rows = []
     for name in sorted(refs):
         rule = classify(name, refs[name], prs, main_reachable, done_branches,
-                        open_groups, ages)
+                        open_groups, ages, named)
+        if lossless and (rule in _DELETE_RULES or rule in _RESIDUE_RULES):
+            rule = proven_rule(name, refs[name], prs.get(name) or {},
+                               main_reachable, on_main)
         if name == MAIN_REF and rule != KEEP:
             raise ValueError("a plan must never act on main")
         if rule in _RESIDUE_RULES:
@@ -645,12 +778,13 @@ def cherry_plus(main: str, sha: str, git=subprocess.run) -> bool:
 
 
 def plan_topic(refs: dict, prs: dict, topic: str, main: str,
-               main_reachable: set, git=subprocess.run) -> dict:
+               main_reachable: set, git=subprocess.run, *, named: frozenset) -> dict:
     """The plan for one topic, or ValueError naming why it is refused.
 
     Refused whole -- nothing scheduled -- when no ref carries the topic, when
-    any of its refs has an open pull request, or when any tip has a `+` cherry
-    line against `main`. Otherwise every topic ref is archived, then deleted.
+    any of its refs has an open pull request or is `named` (`named_refs`), or
+    when any tip has a `+` cherry line against `main`. Otherwise every topic
+    ref is archived, then deleted.
     """
     mine = {n: s for n, s in refs.items() if n != MAIN_REF and topic_matches(n, topic)}
     if not mine:
@@ -658,6 +792,10 @@ def plan_topic(refs: dict, prs: dict, topic: str, main: str,
     opened = sorted(n for n in mine if (prs.get(n) or {}).get("open"))
     if opened:
         raise ValueError(f"topic {topic!r} has an open pull request on {opened[0]}")
+    cited = sorted(set(mine) & set(named))
+    if cited:
+        raise ValueError(f"topic {topic!r} has {cited[0]} named by an open pull "
+                         f"request or a live group")
     # only a code ref (`handoff/`, `-rN`) is content-checked: a handoff-body or
     # dispatch ref is an orphan commit carrying a body or brief, never a patch
     ahead = sorted(n for n, s in mine.items()
@@ -666,8 +804,10 @@ def plan_topic(refs: dict, prs: dict, topic: str, main: str,
     if ahead:
         raise ValueError(f"topic {topic!r} is not on main: {ahead[0]} has a '+' "
                          f"cherry line ({len(ahead)} ref(s))")
+    # nothing is named and every code ref is proved on main above: the plan
+    # below only orders the archive tags before the deletes
     p = plan(mine, {}, set(), archive_scope="all", keep_residue=False,
-             verdicts_drained=False)
+             verdicts_drained=False, named=frozenset(), lossless=False)
     # every topic ref was proved on main above, so each is archive-delete
     # whatever rule the classifier gave it
     p["rows"] = [(n, s, f, r, "archive-delete") for n, s, f, r, _a in p["rows"]]
@@ -729,6 +869,121 @@ def _self_test_keeps(results: list) -> None:
                               ("fix/t", "t", False), ("dispatch/fixer-xt", "t", False)):
         _check(f"topic {topic!r} {'matches' if want else 'skips'} {name}",
                topic_matches(name, topic) is want, results)
+
+
+def _self_test_cli(results: list) -> None:
+    """`main()` over --refs-file/--prs-file/--roster-file: the CLI wiring."""
+    import contextlib
+    import io
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import roster_lib
+    g = {"group": "G-LIVE-CLI", "resume": {"stage": "not-started"},
+         "brief": "after it, read dispatch/other."}
+    own = roster_lib.branch_of(g)
+    _check("named_refs: a live group's composed branch and a ref its brief cites, apart",
+           named_refs({own, "dispatch/other", "fix/b"}, [], {"groups": [g]})
+           == {own, "dispatch/other"}, results)
+    d = Path(tempfile.mkdtemp(prefix="prune_refs_cli."))
+    (d / "refs").write_text(f"{'c' * 40}\trefs/heads/dispatch/cited\n"
+                            f"{'d' * 40}\trefs/heads/fix/orphan\n")
+    (d / "prs").write_text(json.dumps([{"number": 1, "state": "OPEN", "headRefName": "fix/h",
+                                        "baseRefName": "main",
+                                        "body": "rides on `dispatch/cited`"}]))
+    (d / "roster").write_text(json.dumps({"groups": []}))
+    files = ["--refs-file", str(d / "refs"), "--prs-file", str(d / "prs")]
+    saved = globals()["refs_reachable_from_main"]
+    globals()["refs_reachable_from_main"] = lambda _m: set()   # no checkout read
+
+    def run(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = main([*files, *argv])
+        return rc, out.getvalue(), err.getvalue()
+    try:
+        rc, out, _e = run("--json")
+        acts = {r["ref"]: (r["rule"], r["action"]) for r in json.loads(out)["rows"]}
+        _check("cli: a ref an open PR's body cites is kept by main()'s named keep",
+               rc == 0 and acts["dispatch/cited"] == (KEEP_NAMED, "keep"), results)
+        _check("null: the uncited residue ref is archive-deleted in the same run",
+               acts["fix/orphan"] == (RESIDUE_NONE, "archive-delete"), results)
+        rc, out, _e = run()
+        lines = out.splitlines()
+        _check("cli: one summary line per family, deletions counted",
+               f"{'dispatch':16} refs=   1 delete=   0 keep={KEEP_NAMED}:1" in lines
+               and f"{'fix':16} refs=   1 delete=   1 keep=-" in lines, results)
+        rc, _o, err = run("--topic", "cited")
+        _check("cli: --topic refuses a topic whose ref an open PR's body cites",
+               rc == 2 and "named by an open pull request" in err, results)
+        rc, _o, err = run("--lossless")
+        _check("cli: --lossless without --roster-file refuses (rc 2)",
+               rc == 2 and "REFUSED: --lossless needs --roster-file" in err, results)
+        rc, out, _e = run("--lossless", "--roster-file", str(d / "roster"), "--json")
+        acts = {r["ref"]: r["action"] for r in json.loads(out)["rows"]}
+        _check("null: with --roster-file, --lossless runs and keeps the unproven ref",
+               rc == 0 and acts["fix/orphan"] == "keep", results)
+        (d / "prs").write_text(json.dumps([{"number": 1, "state": "OPEN",
+                                            "headRefName": "fix/h", "body": ""}]))
+        rc, out, _e = run("--topic", "cited")
+        _check("null: uncited, the same --topic plans the ref (dry run, rc 0)",
+               rc == 0 and "would-delete   dispatch/cited@" in out, results)
+    finally:
+        globals()["refs_reachable_from_main"] = saved
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def _self_test_lossless(results: list) -> None:
+    """--lossless proofs, the named-ref keep and the token matcher (pure)."""
+    in_main, orphan = "a" * 40, "b" * 40
+    reach = {in_main}
+    yes, no = (lambda _s: True), (lambda _s: False)
+    for slot, on_main, want, why in (
+            ({}, yes, DELETE_MERGED, "a tip in main proves alone"),
+            ({"closed": [1]}, yes, DELETE_CONTENT_ON_MAIN, "a closed PR with content on main proves"),
+            ({"merged": [1]}, yes, DELETE_CONTENT_ON_MAIN, "a merged PR with content on main proves"),
+            ({"closed": [1]}, no, KEEP_UNPROVEN, "null: a closed PR whose content is not on main keeps"),
+            ({}, yes, KEEP_UNPROVEN, "null: content on main with no PR keeps"),
+            ({"merged": [1]}, None, KEEP_UNPROVEN, "no content reader is no proof")):
+        sha = in_main if why.startswith("a tip") else orphan
+        _check(f"proven_rule: {why}", proven_rule("fix/x", sha, slot, reach, on_main) == want,
+               results)
+    refs = {"main": in_main, "handoff/x": orphan, "ci-probe/p": orphan, "fix/m": in_main}
+    pl = plan(refs, {"handoff/x": {"merged": [2]}}, reach, archive_scope="all",
+              keep_residue=False, verdicts_drained=False, lossless=True, on_main=no, named=frozenset())
+    acts = {n: a for n, _s, _f, _r, a in pl["rows"]}
+    _check("lossless: an unmerged handoff ref of a merged PR and a ci-probe ref are kept",
+           acts["handoff/x"] == "keep" and acts["ci-probe/p"] == "keep", results)
+    _check("lossless: the tip in main still deletes, main never acts",
+           acts["fix/m"] == "archive-delete" and acts["main"] == "keep", results)
+    pd = plan(refs, {"handoff/x": {"merged": [2]}}, reach, archive_scope="all",
+              keep_residue=False, verdicts_drained=False, named=frozenset(), lossless=False)
+    _check("null control: the default plan deletes both of those refs",
+           all(r[4] == "archive-delete" for r in pd["rows"] if r[0] in ("handoff/x", "ci-probe/p")),
+           results)
+    names = {"handoff/x", "handoff/x-r2", "dispatch/a", "fix/b", "main"}
+    _check("names_in: backticked, refspec, origin/ and sentence-final forms",
+           names_in("see `handoff/x`, fetch refs/heads/dispatch/a; origin/fix/b.", names)
+           == {"handoff/x", "dispatch/a", "fix/b"}, results)
+    _check("null: names_in never matches a prefix or a longer name",
+           names_in("handoff/xt handoff/x-r22 fix/bb", names) == set(), results)
+    prs = [{"state": "OPEN", "headRefName": "fix/b", "baseRefName": "handoff/x-r2",
+            "body": "rides on dispatch/a"},
+           {"state": "CLOSED", "headRefName": "handoff/x", "baseRefName": "main",
+            "body": "dispatch/a"}]
+    roster = {"groups": [
+        {"group": "G-LIVE", "resume": {"stage": "not-started", "branch": "handoff/x"}},
+        {"group": "G-DONE", "resume": {"stage": "done", "branch": "main"},
+         "brief": "fix/b"}]}
+    _check("named_refs: an open PR's head, base and body cite",
+           named_refs(names, prs, None) == {"fix/b", "handoff/x-r2", "dispatch/a"}, results)
+    _check("named_refs: a live group's branch; a done group and a closed PR name nothing",
+           named_refs(names, prs[1:], roster) == {"handoff/x"}, results)
+    _check("classify: a named ref keeps, even with its tip in main",
+           classify("fix/m", in_main, {}, reach, named=frozenset({"fix/m"})) == KEEP_NAMED,
+           results)
+    _check("null: the same ref unnamed deletes",
+           classify("fix/m", in_main, {}, reach) == DELETE_MERGED, results)
 
 
 STUB_MODE = 0o700  # owner only; PATH lookup of `gh` needs the owner's execute bit
@@ -825,7 +1080,7 @@ def _self_test_git(results: list) -> None:
         # --topic: a topic fully on main is archived, then deleted
         before = heads()
         topic_prs = {"handoff/t-open": {"open": [3]}}
-        p = plan_topic(before, {}, "t-ok", "main", main_reach, runner)
+        p = plan_topic(before, {}, "t-ok", "main", main_reach, runner, named=frozenset())
         _check("topic on main: plans its handoff, body and dispatch refs, tags first",
                p["tags"] == 3 and p["deletes"] == 3 and
                [a[0] for a in p["actions"]] == ["tag"] * 3 + ["delete"] * 3, results)
@@ -849,19 +1104,26 @@ def _self_test_git(results: list) -> None:
         _check("a handoff-body ref's own unique content is not a cherry refusal",
                not cherry_plus("main", ok_tip, runner)
                and plan_topic({"handoff/t-ok": ok_tip, "handoff-body/t-ok": plus_tip},
-                              {}, "t-ok", "main", main_reach, runner)["deletes"] == 2,
+                              {}, "t-ok", "main", main_reach, runner,
+                              named=frozenset())["deletes"] == 2,
                results)
         _check("a topic with a '+' cherry line is refused and nothing is touched",
-               _refused(lambda: plan_topic(heads(), {}, "t-plus", "main", main_reach, runner),
+               _refused(lambda: plan_topic(heads(), {}, "t-plus", "main", main_reach, runner,
+                                           named=frozenset()),
                         "not on main") and heads() == after, results)
         _check("null: the refusal reads the cherry, not the name (t-ok passed above)",
                cherry_plus("main", plus_tip, runner) and not cherry_plus("main", ok_tip, runner),
                results)
         _check("a topic with an open PR is refused",
                _refused(lambda: plan_topic(heads(), topic_prs, "t-open", "main", main_reach,
-                                           runner), "open pull request"), results)
+                                           runner, named=frozenset()), "open pull request"), results)
+        _check("a topic with a ref an open PR or live group names is refused, nothing touched",
+               _refused(lambda: plan_topic(after, {}, "t-plus", "main", main_reach, runner,
+                                           named=frozenset({"handoff/t-plus"})), "named by")
+               and heads() == after, results)
         _check("a topic with no ref is refused",
-               _refused(lambda: plan_topic(heads(), {}, "nope", "main", main_reach, runner),
+               _refused(lambda: plan_topic(heads(), {}, "nope", "main", main_reach, runner,
+                                           named=frozenset()),
                         "no ref"), results)
 
         # the push arm refuses a delete whose tag is missing, before any delete
@@ -962,6 +1224,27 @@ def _self_test_git(results: list) -> None:
                and [v for v, _d in out] == ["tag"] * n + ["delete"] * n, results)
         os.environ.pop("GH_STUB_RC")
         os.environ.pop("GH_STUB_SHA")
+
+        # --lossless against real objects: the content proof is a merge into main
+        _check("merge_adds_nothing: a tip whose change main already holds proves",
+               merge_adds_nothing("main", ok_tip, runner), results)
+        _check("null control: a fixture branch with an unmerged commit does not prove",
+               not merge_adds_nothing("main", plus_tip, runner), results)
+        closed = {"handoff/t-ok": {"closed": [5]}, "handoff/t-plus": {"closed": [6]}}
+        pl = plan({"main": g("rev-parse", "main"), "handoff/t-ok": ok_tip,
+                   "handoff/t-plus": plus_tip}, closed, main_reach,
+                  archive_scope="all", keep_residue=False, verdicts_drained=False,
+                  lossless=True, on_main=lambda sha: merge_adds_nothing("main", sha, runner), named=frozenset())
+        rules = {n: r for n, _s, _f, r, _a in pl["rows"]}
+        _check("lossless keeps the unmerged-commit branch and deletes the one on main",
+               rules["handoff/t-plus"] == KEEP_UNPROVEN
+               and rules["handoff/t-ok"] == DELETE_CONTENT_ON_MAIN
+               and [a[1] for a in pl["actions"] if a[0] == "delete"] == ["handoff/t-ok"],
+               results)
+        pd = plan({"handoff/t-plus": plus_tip}, closed, main_reach, archive_scope="all",
+                  keep_residue=False, verdicts_drained=False, named=frozenset(), lossless=False)
+        _check("null control: without --lossless the same unmerged branch is archive-deleted",
+               pd["rows"][0][4] == "archive-delete", results)
     finally:
         os.environ["PATH"] = saved_path
         import shutil
@@ -1137,8 +1420,62 @@ def _refused(fn, needle: str, exc=ValueError) -> bool:
     return False
 
 
+def _self_test_live_prs(results: list) -> None:
+    """live_prs reads REST pages: a cloud seat's proxy refuses `gh pr list`'s GraphQL."""
+    rows = [{"number": 1, "state": "open", "merged_at": None, "head": {"ref": "fix/o"},
+             "base": {"ref": "handoff/b"}, "body": "rides on dispatch/a"},
+            {"number": 2, "state": "closed", "merged_at": "2026-12-01T00:00:00Z",
+             "head": {"ref": "fix/m"}},
+            {"number": 3, "state": "closed", "merged_at": None, "head": {"ref": "fix/c"}}]
+    asked: list = []
+
+    def rest(argv):
+        asked.append(argv)
+        if argv[:2] == ["gh", "pr"]:
+            return 1, "GraphQL refused"
+        return 0, "".join(json.dumps(r) + "\n" for r in rows)
+
+    try:
+        got = live_prs("o/r", 3000, run=rest)
+    except Exception as e:  # noqa: BLE001  a crash is this arm's FAIL, not the run's
+        got = repr(e)
+    _check("live_prs: REST rows map to the gh pr list shape (OPEN, MERGED, CLOSED)",
+           got == [{"number": 1, "state": "OPEN", "headRefName": "fix/o",
+                    "baseRefName": "handoff/b", "body": "rides on dispatch/a"},
+                   {"number": 2, "state": "MERGED", "headRefName": "fix/m",
+                    "baseRefName": None, "body": ""},
+                   {"number": 3, "state": "CLOSED", "headRefName": "fix/c",
+                    "baseRefName": None, "body": ""}], results)
+    _check("live_prs feeds named_refs: an open PR's head, REST base and body cite",
+           isinstance(got, list) and named_refs(
+               {"fix/o", "handoff/b", "dispatch/a", "fix/m", "fix/c"}, got, None)
+           == {"fix/o", "handoff/b", "dispatch/a"}, results)
+    _check("live_prs: no `gh pr` (GraphQL) call, one REST page of state=all",
+           len(asked) == 1 and asked[0][:2] == ["gh", "api"]
+           and asked[0][2].startswith("repos/o/r/pulls?state=all&"), results)
+    try:
+        live_prs("o/r", 3000, run=lambda argv: (1, "HTTP 403"))
+        raised = False
+    except RuntimeError:
+        raised = True
+    _check("live_prs: a failed read raises, never an empty list", raised, results)
+    full = "".join(json.dumps(dict(rows[0], number=n)) + "\n" for n in range(100))
+    pages: list = []
+    try:
+        live_prs("o/r", 100, run=lambda argv: (pages.append(argv), (0, full))[1])
+        raised = False
+    except RuntimeError:
+        raised = True
+    _check("live_prs: more than `limit` pull requests raises after limit/100 pages, never truncates",
+           raised and len(pages) == 1, results)
+    _check("null control: exactly `limit` on a short last page reads them all",
+           len(live_prs("o/r", 200, run=lambda argv: (0, full if argv[2].endswith("page=1") else ""))) == 100,
+           results)
+
+
 def self_test() -> int:
     results: list = []
+    _self_test_live_prs(results)
     # tip_ages: one missing sha leaves only itself unread (carry 1cb52cd3); the
     # fake git fails a batch holding the missing sha, as `git log --no-walk` does.
     held = {"1" * 40: 1000, "2" * 40: 2000}
@@ -1240,7 +1577,7 @@ def self_test() -> int:
     refs = {"main": main_sha, "fix/x": merged_sha, "handoff/x": orphan_sha}
     prs = {"handoff/x": {"open": [], "merged": [7], "closed": []}}
     plan_all = plan(refs, prs, reachable, archive_scope="all",
-                    keep_residue=False, verdicts_drained=True)
+                    keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     verbs = [a[0] for a in plan_all["actions"]]
     _check("planner tags before deletes",
            verbs == sorted(verbs, key=lambda v: 0 if v == "tag" else 1)
@@ -1250,7 +1587,7 @@ def self_test() -> int:
 
     # --archive-scope orphans skips a tag for a main-reachable tip
     plan_orphans = plan(refs, prs, reachable, archive_scope="orphans",
-                        keep_residue=False, verdicts_drained=True)
+                        keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     tagged = {a[1] for a in plan_orphans["actions"] if a[0] == "tag"}
     _check("orphans scope tags only unmerged tips",
            archive_tag("handoff/x") in tagged and
@@ -1261,14 +1598,14 @@ def self_test() -> int:
 
     # --archive-scope none deletes nothing (the unarchived tip is un-undoable)
     plan_none = plan(refs, prs, reachable, archive_scope="none",
-                     keep_residue=False, verdicts_drained=True)
+                     keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     _check("archive-scope none deletes nothing",
            not any(a[0] == "delete" for a in plan_none["actions"]), results)
 
     # --keep-residue keeps the residue
     refs2 = dict(refs, **{"verdict/1": orphan_sha})
     plan_keep = plan(refs2, prs, reachable, archive_scope="all",
-                     keep_residue=True, verdicts_drained=True)
+                     keep_residue=True, verdicts_drained=True, named=frozenset(), lossless=False)
     _check("keep-residue keeps a no-PR ref",
            "verdict/1" not in {a[1] for a in plan_keep["actions"]}, results)
 
@@ -1284,7 +1621,7 @@ def self_test() -> int:
     _check("null: a probe/ ref (cloud_relay's) is not the ci-probe family",
            classify("probe/a", orphan_sha, {}, reachable) == RESIDUE_NONE, results)
     plan_probe = plan({"ci-probe/a": orphan_sha, "ci-probe/b": orphan_sha}, {"ci-probe/b": {"open": [4]}},
-                      reachable, archive_scope="all", keep_residue=True, verdicts_drained=False)
+                      reachable, archive_scope="all", keep_residue=True, verdicts_drained=False, named=frozenset(), lossless=False)
     _check("the planner deletes the closed probe ref untagged and keeps the open one, even with --keep-residue",
            plan_probe["actions"] == [("delete", "ci-probe/a", orphan_sha)], results)
 
@@ -1292,7 +1629,7 @@ def self_test() -> int:
     raised = False
     try:
         plan({"verdict/1": orphan_sha}, {}, reachable, archive_scope="all",
-             keep_residue=False, verdicts_drained=False)
+             keep_residue=False, verdicts_drained=False, named=frozenset(), lossless=False)
     except ValueError:
         raised = True
     _check("refuses an undrained verdict ref", raised, results)
@@ -1304,7 +1641,7 @@ def self_test() -> int:
     raised = False
     try:
         plan({"main": main_sha}, {}, reachable, archive_scope="all",
-             keep_residue=False, verdicts_drained=True)
+             keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     except ValueError:
         raised = True
     finally:
@@ -1316,16 +1653,18 @@ def self_test() -> int:
     raised = ""
     try:
         plan({leaky: orphan_sha}, {}, reachable, archive_scope="all",
-             keep_residue=False, verdicts_drained=True)
+             keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)
     except ValueError as e:
         raised = str(e)
     _check("refuses an archive tag naming a host path, without echoing it",
            "#2310" in raised and leaky not in raised, results)
     _check("and plans the same tip under a clean name (the null control)",
            plan({"wip-sync/ext-x-0123abcd": orphan_sha}, {}, reachable, archive_scope="all",
-                keep_residue=False, verdicts_drained=True)["tags"] == 1, results)
+                keep_residue=False, verdicts_drained=True, named=frozenset(), lossless=False)["tags"] == 1, results)
 
     _self_test_keeps(results)
+    _self_test_lossless(results)
+    _self_test_cli(results)
     _self_test_git(results)
     _self_test_receipts(results)
 
@@ -1354,7 +1693,8 @@ def main(argv: list) -> int:
     ap.add_argument("--topic", default="",
                     help="restrict to one topic's refs; refused whole when "
                          "its content is not on main or it has an open PR")
-    ap.add_argument("--prs-limit", type=int, default=3000)
+    ap.add_argument("--prs-limit", type=int, default=10000,
+                    help="refused, never truncated, past this many")
     ap.add_argument("--archive-scope", choices=("all", "orphans", "none"),
                     default="all")
     ap.add_argument("--keep-residue", action="store_true")
@@ -1362,7 +1702,14 @@ def main(argv: list) -> int:
     ap.add_argument("--prepr-receipts", action="store_true",
                     help="only the refs/prepr-receipts/* family: delete the dead-tree "
                          "receipts over 24 h old (no archive tag)")
-    ap.add_argument("--apply", action="store_true")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true")
+    mode.add_argument("--dry-run", action="store_true",
+                      help="print the plan and write nothing (also the default)")
+    ap.add_argument("--lossless", action="store_true",
+                    help="delete only a ref proved lossless: tip in main, or a "
+                         "merged/closed PR whose merge into main adds nothing; "
+                         "requires --roster-file")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
@@ -1389,19 +1736,29 @@ def main(argv: list) -> int:
                      if args.roster_file else frozenset())
     open_groups = (open_group_ids(args.roster_file)
                    if args.roster_file else frozenset())
+    if args.lossless and not args.roster_file:
+        print("REFUSED: --lossless needs --roster-file: a live group's branch "
+              "is kept only when the roster is read", file=sys.stderr)
+        return 2
+    roster = None
+    if args.roster_file:
+        with open(args.roster_file, encoding="utf-8") as fh:
+            roster = json.load(fh)
+    named = named_refs(refs, prs_list, roster)
     ages = (None if args.refs_file
             else tip_ages(refs.values(), time.time()))
     try:
         if args.topic:
             p = plan_topic(refs, index_prs(prs_list), args.topic, args.main,
-                           main_reachable)
+                           main_reachable, named=named)
         else:
             p = plan(refs, index_prs(prs_list), main_reachable,
                      archive_scope=args.archive_scope,
                      keep_residue=args.keep_residue,
                      verdicts_drained=args.verdicts_drained,
                      done_branches=done_branches, open_groups=open_groups,
-                     ages=ages)
+                     ages=ages, named=named, lossless=args.lossless,
+                     on_main=lambda sha: merge_adds_nothing(args.main, sha))
     except ValueError as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2
@@ -1411,11 +1768,15 @@ def main(argv: list) -> int:
             "rows": [{"ref": n, "sha": s, "family": f, "rule": r,
                       "action": a} for n, s, f, r, a in p["rows"]],
             "tags": p["tags"], "deletes": p["deletes"],
+            "families": family_summary(p["rows"]),
             "actions": [{"verb": v, "arg": a, "sha": s}
                         for v, a, s in p["actions"]]}, indent=1))
     else:
         for n, s, f, r, a in p["rows"]:
             print(f"{a:14} {r:26} {f:12} {n}@{s[:12]}")
+        print()
+        for line in family_summary(p["rows"]):
+            print(line)
         print(f"\n{len(refs)} ref(s); {p['tags']} tag(s); "
               f"{p['deletes']} deletion(s)")
         print("the citation sweep (brief_lint) is a PREREQUISITE of these "

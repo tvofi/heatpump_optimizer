@@ -1195,11 +1195,14 @@ print(json.dumps([{"number": 7, "title": "t", "head": {"sha": sys.argv[1]}, "bod
 # tests/structure_budgets.json, as every ratchet pull request's does. Without
 # `--base` the contract refuses any budget path as "was not read" (#2912,
 # #2913), so a lowered cap must pass and a raised one stay refused as a raise.
+# The repo carries the tracked policy corpus: `## Friction` ids resolve only
+# against it (`frictionResolves`, #3766), so without it every id is refused.
 eval "$(sed -n '/^row_only_checks() {/,/^}/p' "$SELF")"
 Z="$W/rbase"
 throwaway_git_init "$Z/wt" -q -b main && (cd "$Z/wt" && mkdir -p tests tools/audit && cp -R "$(dirname -- "$SELF")/../policy" tools/ \
   && cp "$W/tool-wt/tests/layout.py" "$W/tool-wt/tests/layout.json" "$(dirname -- "$SELF")/../../tests/structure_budgets.json" tests/ \
-  && cp "$W/tool-wt/tools/audit/carry_audit.py" tools/audit/ && rgit add -A && rgit commit -qm base && rgit update-ref refs/remotes/origin/main HEAD)
+  && cp "$W/tool-wt/tools/audit/carry_audit.py" tools/audit/ \
+  && git -C "$(dirname -- "$SELF")/../.." archive HEAD CLAUDE.md dev/governance | tar -x && rgit add -A && rgit commit -qm base && rgit update-ref refs/remotes/origin/main HEAD)
 zcap() { # max_cc delta -> rc and the contract's output of row_only_checks on a branch moving that cap
   (cd "$Z/wt" && rgit checkout -q -B fix origin/main && python3 -c 'import json, sys
 p = "tests/structure_budgets.json"; d = json.load(open(p)); d["max_cc"] += int(sys.argv[1]); open(p, "w").write(json.dumps(d, indent=2) + "\n")' "$1" \

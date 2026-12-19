@@ -604,7 +604,8 @@ Six passes, each fixing something the previous one cannot see:
    books any genuinely refused heat, so a repaired plan cannot overshoot where
    it matters.
 
-The tank is never planned above `min(70 °C, max(setpoint, legionella temp))`.
+Outside a legionella cycle the tank is never planned above `min(70 °C, setpoint)`;
+a cycle step may go up to `min(70 °C, max(setpoint, legionella temp))`.
 
 ### What a draw actually costs the tank
 
@@ -718,7 +719,8 @@ Everything here is inert until configured or until evidence exists:
   with hot water off or no frames it is left on.
   The space circulation pump pauses only in provably idle, warm slots, and is
   forced on whenever heat is planned, the heat curve is being driven, any room
-  is near its comfort floor, or it is freezing outside.
+  is within 0.3 °C of the floor the plan currently holds (your minimum, or a
+  lower away or holiday setback while one applies), or it is freezing outside.
 
 ### Sharing the compressor
 
@@ -804,7 +806,7 @@ zero confidence.
 Added per kWh moved through the grid, and increasingly by time of day: several
 Swedish grid companies charge roughly 25 öre/kWh more on winter weekdays 06–22.
 Tibber's price does not include it, and a price sensor includes it only if you
-added it there yourself. Configure it on **Advanced settings → Transfer fees and
+added it there yourself. Configure it on **Savings, grid & solar → Grid tariffs & fuse protection → Transfer fees and
 contract** — as
 time-of-use rules like `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`, as a flat figure,
 or as a live sensor — and every planned hour is priced at spot *plus* fee, which
@@ -866,7 +868,8 @@ Four features act on power rather than energy, all inert until configured:
   the main fuse), the guard defers what can wait — electric hot water and a
   small heat-curve nudge — for the rest of the window, then releases. Two
   agreeing readings engage it and two clear ones release it, and a cold tank or
-  a breached comfort floor always outranks it.
+  a breached comfort floor (your minimum, or the away or holiday setback floor
+  in force) always outranks it.
 - **The main fuse** (amperes and phases) becomes a hard per-step ceiling on
   planned space heating *plus* hot water together.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
@@ -1002,6 +1005,23 @@ model that reads high uncorrected. Without the probe, or
 while it is stale, the wood tank is not a store of its own: the model keeps the
 one buffer tank, and a burn is the bounded free heat described above.
 
+**Tanks joined by pipes.** Many installs join the two tanks with a top and a
+bottom pipe, and the heat pump draws its inlet water from the bottom pipe, so
+its flow charges the wood tank too. Tell the setup tab so (the tanks' plumbing
+on the two-tank layout), and the model moves heat from the buffer into the wood
+tank while the pump runs: a share of the pump's flow, times how far the pump's
+outlet is above the wood tank. That share is learned from the wood tank's own
+rise on runs with no fire, once five such intervals are in (a buffer
+temperature, a wood-tank probe and the pump's draw are needed); until then it
+is the wood tank's share of the two tanks' volume. The transfer never pushes the
+wood tank past the two tanks' common temperature in one step, and never above
+95 °C; it conserves energy, so the buffer charges more slowly than the pump's
+heat alone would say. Heat the pump puts into the wood tank this way is kept apart
+from the fire's: the wood heat the savings book is only the fire's share of what
+the wood tank delivers. An install that leaves the answer unset, or says the
+tanks are separate, plans with no transfer between them; after a restart the
+fire's share starts again at all of the wood tank.
+
 If your hot water tank refills **through a coil immersed in the wood tank**,
 enable that option on the **Heating system and heat storage** page: refill water then enters
 preheated whenever the modelled wood tank is warm, each draw costs less
@@ -1041,6 +1061,12 @@ Recovery starts deliberately early: the ramp begins a full estimated recovery
 duration plus an hour's margin before the stated return, and the estimate is
 rounded up and capped at 24 hours. A wrong return time is a comfort failure you
 will notice; arriving to a house half a degree warm costs a little.
+
+On a day the holiday-profile calendar is on, the plan uses the holiday daytime
+and night comfort temperatures, the holiday day hours and the holiday hot-water
+windows in place of the everyday ones; a hot-water window set for that weekday
+still wins. A holiday temperature below your minimum lowers the planned floor to
+it that day, so it then acts as a setback; an active away setback still wins.
 
 A change of the away indicator, the away switch or the holiday calendar
 replans at once, not at the next optimization interval.
@@ -1284,10 +1310,10 @@ response, getting the time constant and loss coefficient in days rather than the
 weeks passive learning needs. The step is small enough not to be noticed,
 comfort is a hard constraint (it aborts if the room drifts too far), and it will
 not repeat on a house that has already converged. It is off on a fresh install:
-switch on *Allow a one-off measurement experiment* under Advanced settings →
+switch on *Allow a one-off measurement experiment* under Learning, diagnostics & reset →
 Self-learning and diagnostics, and then trigger it with the **Run System
-Identification** button — until the option is on, that button does nothing but
-log that identification is disabled.
+Identification** button — until the option is on, a press on that button is
+refused with the message that system identification is turned off.
 
 **The ceiling probe.** While the pump's maximum is not learned yet, and after
 that once the house has converged or while the fit waits for its 30-day gap,

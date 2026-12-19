@@ -903,6 +903,73 @@ async def test_hand_edit_equality_and_staging():
     unl_res = await flow_unl.async_step_init(None)
     R.check("unload clears staged slot", unl_res.get("type") == "menu")
 
+    # Return target: a staged review goes back to init, a pasted one to the menu listing the page.
+    async def _staged_flow(val):
+        await services.handle_suggest_settings(
+            hs,
+            SimpleNamespace(data={"entry_id": es.entry_id, "answer": _answer_json((c.CONF_PRICE_WEIGHT, val, "ret")), "stage": True}),
+        )
+        fl = config_flow.HeatPumpOptimizerOptionsFlow(es)
+        fl.hass = hs
+        opened = await fl.async_step_init(None)
+        assert opened.get("step_id") == "assistant", opened
+        return fl
+
+    def _pasted_flow():
+        hp, ep = _new_entry(_base_config(), {c.CONF_PRICE_WEIGHT: 1.0})
+        fp = config_flow.HeatPumpOptimizerOptionsFlow(ep)
+        fp.hass = hp
+        return fp
+
+    fl_empty = _pasted_flow()
+    await fl_empty.async_step_assistant(None)
+    res = await fl_empty.async_step_assistant({assistant.ANSWER_FIELD: "  "})
+    R.check("empty answer stays on the page with assistant_no_source (R11-HOTFIX-AI-ASK-SILENT)",
+            res.get("type") == "form" and res.get("step_id") == "assistant"
+            and res.get("errors") == {"base": "assistant_no_source"}, repr(res.get("errors")))
+
+    fl_pk = _pasted_flow()
+    await fl_pk.async_step_assistant(None)
+    await fl_pk.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+    res = await fl_pk.async_step_assistant({c.CONF_PRICE_WEIGHT: 3.0})
+    R.check("pasted review saved returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
+    fl_sk = await _staged_flow(3.5)
+    res = await fl_sk.async_step_assistant({c.CONF_PRICE_WEIGHT: 3.5})
+    R.check("staged review saved returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    fl_sn = await _staged_flow(4.0)
+    res = await fl_sn.async_step_assistant({})
+    R.check("staged review with no change returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    # A page whose parent is init returns to init, which opens a staged proposal.
+    await services.handle_suggest_settings(
+        hs,
+        SimpleNamespace(data={"entry_id": es.entry_id, "answer": _answer_json((c.CONF_PRICE_WEIGHT, 4.5, "fs")), "stage": True}),
+    )
+    fl_fs = config_flow.HeatPumpOptimizerOptionsFlow(es)
+    fl_fs.hass = hs
+    fl_fs.cur_step = {"step_id": "menu_sensors"}
+    res = await fl_fs.async_step_back(None)
+    R.check("Back to the first menu with staged proposal opens the staged review",
+            res.get("type") == "form" and res.get("step_id") == "assistant", repr(res))
+    fl_fn = config_flow.HeatPumpOptimizerOptionsFlow(es)
+    fl_fn.hass = hs
+    fl_fn.cur_step = {"step_id": "menu_sensors"}
+    res = await fl_fn.async_step_back(None)
+    R.check("Back to the first menu with nothing staged returns to init",
+            res.get("type") == "menu" and res.get("step_id") == "init", repr(res))
+
+    fl_pn = _pasted_flow()
+    await fl_pn.async_step_assistant(None)
+    await fl_pn.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+    res = await fl_pn.async_step_assistant({})
+    R.check("pasted review with no change returns to menu_overview_setup",
+            res.get("type") == "menu" and res.get("step_id") == "menu_overview_setup", repr(res))
+
     # First-time setup assistant pre-fills quick_setup.
     h_setup = FakeHass()
     setup_flow = config_flow.HeatPumpOptimizerConfigFlow()
@@ -1309,7 +1376,7 @@ async def test_edge_branches_and_errors() -> None:
         and preset_sub.get(c.CONF_BUILDING_PRESET_ENABLED) is True
         and preset_sub.get("building_era") == "1980s"
         and "building_era" not in preset_sub_absent
-        and blank_opt.get("type") == "menu"
+        and blank_opt.get("errors") == {"base": "assistant_no_source"} and blank_opt.get("step_id") == "assistant"
         and c.CONF_PRICE_WEIGHT in rev_form["description_placeholders"]["summary"]
         and c.CONF_TARGET_TEMP in rev_form["description_placeholders"]["summary"]
         and close_res.get("type") == "create_entry"
@@ -1630,7 +1697,33 @@ async def test_ai_task_transport() -> None:
     await flow.async_step_assistant(None)
     hass.states._states.pop(GOOD)
     res = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
-    R.check("presence: entity removed before submit is unavailable", res["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"} and calls == [])
+    R.check("presence: last entity removed before submit errors on base, the field gone",
+            res["errors"] == {"base": "assistant_ai_task_unavailable"} and calls == []
+            and assistant.AI_TASK_FIELD not in _field_keys(res), str(res.get("errors")))
+    # Null control: another capable entity remains, so the field is still shown and keeps the error.
+    hass, entry, flow, calls = _mk(stub={GOOD: 1, "ai_task.other": 1})
+    await flow.async_step_assistant(None)
+    hass.states._states.pop(GOOD)
+
+    def _gone(_data):
+        raise ServiceValidationError("entity not found")
+    box["v"] = _gone
+    res = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD})
+    box["v"] = _typed((c.CONF_PRICE_WEIGHT, 3.0, "w"))
+    R.check("presence: entity removed while another remains keeps the error on the shown field",
+            res["errors"] == {assistant.AI_TASK_FIELD: "assistant_ai_task_unavailable"}
+            and assistant.AI_TASK_FIELD in _field_keys(res), str(res.get("errors")))
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    s3 = config_flow.HeatPumpOptimizerConfigFlow()
+    s3.hass = hass
+    await s3.async_step_user({"name": "N", c.CONF_TIBBER_TOKEN: "t", c.CONF_WEATHER_ENTITY: "weather.home"})
+    await s3.async_step_user_sensors({})
+    await s3.async_step_assistant_setup_ai_task(None)
+    hass.states._states.pop(GOOD)
+    res = await s3.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
+    R.check("presence: setup entity removed before submit errors on base, the field gone",
+            res.get("step_id") == "assistant_setup_ai_task" and res["errors"] == {"base": "assistant_ai_task_unavailable"}
+            and assistant.AI_TASK_FIELD not in _field_keys(res) and calls == [], str(res.get("errors")))
 
     # --- outcomes (page and action) ---
     async def _page(value, **patches):
@@ -1679,10 +1772,45 @@ async def test_ai_task_transport() -> None:
     r, f, _u = await _page(strict)
     R.check("outcome: strict-mode nulls are accepted", _review(f) == floor_paste, str(_review(f)))
 
-    hass, entry, flow, calls = _mk(stub={GOOD: 1})
-    await flow.async_step_assistant(None)
+    # R11-HOTFIX-AI-ASK-SILENT: the page preselects the only capable entity, so
+    # a reply pasted beside that preselection is the source chosen; with two
+    # entities the picker is the user's own choice, and both is still refused.
+    def _suggested(page):
+        for key in page["data_schema"].schema:
+            if str(key) == assistant.AI_TASK_FIELD:
+                return (getattr(key, "description", None) or {}).get("suggested_value")
+        return "absent"
+
+    hass, entry, flow, calls = _mk(stub={GOOD: 1, "ai_task.other": 1})
+    page2 = await flow.async_step_assistant(None)
+    R.check("sources: two capable entities preselect none", _suggested(page2) is None, str(_suggested(page2)))
     both = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD, assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
     R.check("sources: both on the page is assistant_one_source", both["errors"] == {"base": "assistant_one_source"} and calls == [] and flow._assistant_review is None)
+    hass, entry, flow, calls = _mk(stub={GOOD: 1, "ai_task.img": 4})
+    page1 = await flow.async_step_assistant(None)
+    R.check("sources: the one capable entity is preselected, an incapable one not counted", _suggested(page1) == GOOD, str(_suggested(page1)))
+    pasted = await flow.async_step_assistant({assistant.AI_TASK_FIELD: GOOD, assistant.ANSWER_FIELD: _answer_json((c.CONF_PRICE_WEIGHT, 3.0, "w"))})
+    R.check("sources: a reply pasted beside the preselected entity is reviewed, no AI call",
+            pasted.get("step_id") == "assistant" and not pasted.get("errors") and _review(flow) == floor_paste and calls == [], str(pasted.get("errors")))
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    await flow.async_step_assistant(None)
+    for label, sub in (("nothing", {}), ("blank reply, no entity", {assistant.ANSWER_FIELD: "  ", assistant.AI_TASK_FIELD: ""})):
+        empty = await flow.async_step_assistant(sub)
+        R.check(f"sources: an empty submit ({label}) is assistant_no_source on the page, no call",
+                empty.get("step_id") == "assistant" and empty.get("errors") == {"base": "assistant_no_source"}
+                and calls == [] and flow._assistant_review is None, str(empty.get("errors")))
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    hass.services.has_service = lambda domain, service: False
+    no_svc_page = await flow.async_step_assistant(None)
+    R.check("sources: a capable entity without the generate_data service is no entity at all",
+            assistant_flow.ai_task_entity_ids(hass) == [] and _suggested(no_svc_page) == "absent")
+    hass, entry, flow, calls = _mk()
+    floor_page = await flow.async_step_assistant(None)
+    R.check("sources: without the ai_task service there is no entity field to preselect", _suggested(floor_page) == "absent")
+    empty = await flow.async_step_assistant({})
+    R.check("sources: an empty submit without the service is assistant_no_source too", empty.get("errors") == {"base": "assistant_no_source"})
+    hass, entry, flow, calls = _mk(stub={GOOD: 1})
+    await flow.async_step_assistant(None)
     for label, extra in (("both", {"answer": "{}", "ai_task_entity": GOOD}), ("neither", {})):
         try:
             await services.handle_suggest_settings(hass, SimpleNamespace(data={"entry_id": entry.entry_id, **extra}))

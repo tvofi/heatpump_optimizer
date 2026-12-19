@@ -611,15 +611,21 @@ class FakeEntry:
         self._on_unload.append(func)
 
     def async_create_background_task(self, hass, target, name, eager_start=True):
-        """Upstream hands the task to ``hass`` (eagerly started) and cancels
-        it at unload; this hands it to the fake hass's ``async_create_task``,
-        closes it where there is none, and cancels a real task at unload."""
+        """Upstream hands the task to ``hass.async_create_background_task`` and
+        cancels it at unload; this does where the fake hass has that method,
+        else hands it to ``async_create_task``, closes it where there is
+        neither, and cancels a real task at unload."""
         self.background_tasks.append(name)
+        background = getattr(hass, "async_create_background_task", None)
         create = getattr(hass, "async_create_task", None)
-        if create is None:
+        if background is not None:
+            task = background(target, name, eager_start)
+        elif create is None:
             target.close()
             return None
-        task = create(target)
+        else:
+            # Upstream passes eager_start on; a deferred start stays deferred.
+            task = create(target) if eager_start else create(target, eager_start=False)
         if task is not None and hasattr(task, "cancel"):
             self.async_on_unload(lambda: task.cancel() and None)
         return task
@@ -677,20 +683,22 @@ async def ha_setup_entry(integration, hass, entry) -> bool:
 
 async def _process_on_unload(entry) -> None:
     """``ConfigEntry._async_process_on_unload``: pop each ``async_on_unload``
-    callback LIFO, schedule an awaitable it returns as an eager task, and await
-    those tasks before returning. Upstream bounds the wait at 10 s and logs a
-    failure; this raises it, which no passing upstream unload can trip."""
+    callback LIFO, schedule any truthy value it returns as an eager task, and
+    await those tasks before returning. Upstream's ``if job := ...():`` hands
+    every truthy return to ``async_create_task``, whose ``asyncio.Task`` raises
+    ``TypeError`` on a non-coroutine: the callbacks still queued are skipped
+    and the entry ends FAILED_UNLOAD (the v10.4.16 defect). Upstream bounds the
+    wait at 10 s and logs a failure; this raises it, which no passing upstream
+    unload can trip."""
     on_unload = getattr(entry, "_on_unload", None)
     loop = asyncio.get_running_loop()
     tasks = []
     while on_unload:
-        job = on_unload.pop()()
-        if job is not None and inspect.isawaitable(job):
+        if job := on_unload.pop()():
             # ``loop=`` as ``homeassistant.util.async_.create_eager_task``
             # passes it: on 3.13 an eager ``Task`` built without one reads
             # ``None.is_running()`` and raises (the coverage lane's floor).
-            tasks.append(asyncio.Task(job, loop=loop, eager_start=True)
-                         if inspect.iscoroutine(job) else asyncio.ensure_future(job))
+            tasks.append(asyncio.Task(job, loop=loop, eager_start=True))
     if tasks:
         await asyncio.gather(*tasks)
 
@@ -707,7 +715,13 @@ async def ha_unload_entry(integration, hass, entry) -> bool:
     """
     ok = await integration.async_unload_entry(hass, entry)
     if ok:
-        await _process_on_unload(entry)
+        try:
+            await _process_on_unload(entry)
+        except Exception:
+            # Upstream catches, logs and sets FAILED_UNLOAD; re-raised here so
+            # a test unloading without reading the state still goes red.
+            entry.state = ConfigEntryState.FAILED_UNLOAD
+            raise
         if hasattr(entry, "runtime_data"):
             delattr(entry, "runtime_data")
         entry.state = ConfigEntryState.NOT_LOADED

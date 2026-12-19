@@ -2,13 +2,14 @@ import fs from "fs";
 import vm from "vm";
 import path from "path";
 import crypto from "crypto";
+import { execFileSync } from "child_process";
 import { fileURLToPath } from "url";
 import { makeCardContext, CLAIM_FILE, parseClaims, claimVersionError, frozenDateClass,
          CARD_PATH as CLAIMED_CARD_PATH, CAPTURE_SOURCES,
          justifiesSolverClaim, justifiesCardClaim, movesClaimable,
          threeDotFiles, claimsAreThisBranchs, sameClaimMap, judgeCardClaims,
          historyApi, historyFixture, HISTORY_IDS, flushHistory, AD_PRONE_NAME, cardNames,
-         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS, namesSlotTarget } from "./card_rig.mjs";
+         withActuals, buildCard, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS, namesSlotTarget } from "./card_rig.mjs";
 
 // Plan payload written by tests/plan_view.py earlier in the run. The path is
 // argv[2], or HPO_PLANDATA, or a default derived from this checkout's tests/
@@ -4128,7 +4129,7 @@ check("the hand-scheduled reason has a label",
       const dest = (/<p class="setup-dest">([\s\S]*?)<\/p>/.exec(voice.active) || [])[1] || "";
       check("and the page states once where that page is",
         (voice.active.match(/class="setup-dest"/g) || []).length === 1 &&
-        /Advanced settings/.test(dest),
+        /Find a setting/.test(dest),
         dest || "(no caption)");
       // The harmony study's reconciliation of the Badge (H2): the drawing's
       // own tiers, and the disc hidden because the box's accessible name
@@ -4214,12 +4215,22 @@ check("the hand-scheduled reason has a label",
     // derived from the string key (`setup.page_<step>`), so this reads the
     // card's own map rather than a second copy of it. Every place the chip can
     // be drawn for resolves through STRINGS to the label
-    // `translations/en.json` publishes for that step in the advanced menu.
+    // `translations/en.json` publishes for that step in the options menu tree.
     {
       const en = JSON.parse(fs.readFileSync(
         path.join(testsDir, "..", "custom_components", "heatpump_optimizer",
           "translations", "en.json"), "utf8"));
-      const menu = en.options.step.advanced.menu_options;
+      // Menus reachable from init (submenus walked recursively, "back"
+      // skipped): step -> label.
+      const menu = {};
+      const walkMenu = (id) => {
+        for (const [k, v] of Object.entries(en.options.step[id].menu_options)) {
+          if (k === "back" || k in menu) continue;
+          menu[k] = v;
+          if (en.options.step[k] && en.options.step[k].menu_options) walkMenu(k);
+        }
+      };
+      walkMenu("init");
       const strings = vm.runInContext("STRINGS.en", ctx);
       const map = vm.runInContext("SETUP_CONFIGURE_PAGE", ctx);
       const places = Object.entries(map);
@@ -4829,12 +4840,12 @@ const restartStates = (patch = {}) => {
   // #2257 item 7: no URL reaches an options-flow step, so each row names the
   // step its button's entry link leads to, and the button links this entry.
   check("each enable-to-see row names the options step that turns it on",
-    /Wood-stove timing<span class="fact-sub">Configure → Advanced settings → Heating system and heat storage/.test(page)
-    && /Fuse size<span class="fact-sub">Configure → Grid peak tariff/.test(page)
-    && /Compressor frequency<span class="fact-sub">Configure → Advanced settings → Power and solar sensors/.test(page));
+    /Wood-stove timing<span class="fact-sub">Configure → Heating system &amp; building → Heating system and heat storage/.test(page)
+    && /Fuse size<span class="fact-sub">Configure → Savings, grid &amp; solar → Grid tariffs &amp; fuse protection → Grid peak tariff/.test(page)
+    && /Compressor frequency<span class="fact-sub">Configure → Sensors &amp; heat pump → Power and solar sensors/.test(page));
   const ntStep = mkInbox(noTiles).html();
   check("the price-of-a-degree opt-in names Savings vs comfort",
-    /Price of a degree<span class="fact-sub">Configure → Savings vs comfort/.test(ntStep));
+    /Price of a degree<span class="fact-sub">Configure → Savings, grid &amp; solar → Savings vs comfort/.test(ntStep));
   {
     const o = mkInbox(inboxStates());
     o.c.hass.callWS = async (msg) => ({ entity_id: msg.entity_id, config_entry_id: "01JADVISORENTRY" });
@@ -13501,6 +13512,17 @@ check("without an indoor reading the corner now label is absent",
     && /Optimization score/.test(page));
   check("a sensor that has evidence is not listed as learning",
     !/Prediction accuracy/.test(page.slice(page.indexOf("health-learning"), page.indexOf("health-support"))));
+  // R11-OWNER-MONTHLY-SAVINGS-UNAVAILABLE: the savings sensor stays available
+  // with closed months' rows while the open saving waits; the row names why.
+  for (const [code, re] of [["fuel_unpriced", /fuel has no price/], ["old_basis", /earlier saving reference/],
+    ["below_meter_floor", /under half the metered energy/], ["open_month_coverage", /a day of this month/]]) {
+    const st = healthStates();
+    st[`${PFX}_plan_monthly_savings`] = { state: "unknown", last_updated: "t1",
+      attributes: { waiting_for: code, savings_months: [{ month: "2026-11", estimated: false, savings_sek: 50 }] } };
+    const learning = pageOf(mkHealth(st).html());
+    check(`the savings learning row names its wait reason (${code})`,
+      re.test(learning) && !/first month with a booked saving/i.test(learning), learning.slice(0, 400));
+  }
   const allDone = healthStates();
   for (const k of ["plan_monthly_savings", "learning_observed_cop", "plan_optimization_score"]) {
     allDone[`${PFX}_${k}`] = { state: "1", last_updated: "t1", attributes: {} };
@@ -14761,6 +14783,17 @@ check("without an indoor reading the corner now label is absent",
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
     { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "savings+scenario", page: "savings",
+      patch: (s) => {
+        s["sensor.heat_pump_optimizer_monthly_savings"] = {
+          state: "300.0",
+          attributes: {
+            unit_of_measurement: "SEK",
+            savings_months: [{ month: "2026-10", baseline_sek: 1000, actual_sek: 700, savings_sek: 300, savings_pct: 30, estimated: false, scenario_baseline_sek: 1200, scenario_actual_sek: 840, scenario_savings_sek: 360, scenario_savings_pct: 30, scenario_coverage: 1, scenario_estimated: false, scenario_other_basis: false }],
+            scenario_savings: { source: "template", template: "flat", label: "1.0 SEK/kWh", status: "ok" },
+          },
+        };
+      } },
     { name: "setup+assistant_proposal", page: "setup", prep: (c) => {
       c._asstAnswer = "{\"format\":\"hpo-suggest/1\",\"items\":[{\"key\":\"price_weight\",\"value\":1.5,\"reason\":\"test\"}]}";
       c._asstResult = { accepted: [{ key: "price_weight", current: 1.0, value: 1.5, reason: "test" }], refused: [] };
@@ -15163,8 +15196,8 @@ check("without an indoor reading the corner now label is absent",
   // 1. Navigation text names the options flow's own menu labels in the same
   // language. A `setup.page_<step>` string is that step's label. Each
   // comma clause of an `advisor.step_<step>` string ("Configure → A → B,
-  // then C → D") walks the menus (an init page, or the init menu's
-  // advanced entry then an advanced page). One clause ends on the
+  // then C → D") walks the menu tree from init: each segment is the label of
+  // an entry (never "back") of the menu the previous one opened. One clause ends on the
   // step's own page. The de drift this group fixed ("Wärmespeicherung",
   // "Einsparungen vs. Komfort", "Netz-Spitzentarif") passed the en-only
   // Configure-chip check.
@@ -15173,8 +15206,46 @@ check("without an indoor reading the corner now label is absent",
   for (const lang of langs) {
     const st = JSON.parse(read(`translations/${lang}.json`)).options.step;
     const init = st.init.menu_options;
-    const adv = st.advanced.menu_options;
-    const label = (step) => adv[step] ?? init[step];
+    const flat = {};
+    const collect = (id) => {
+      for (const [k, v] of Object.entries(st[id].menu_options)) {
+        if (k === "back" || k in flat) continue;
+        flat[k] = v;
+        if (st[k] && st[k].menu_options) collect(k);
+      }
+    };
+    collect("init");
+    const label = (step) => flat[step];
+    // One walk: each segment a label of a (non-back) entry at the current level.
+    const walkOk = (w) => {
+      let level = init;
+      for (let i = 0; i < w.length; i++) {
+        const hit = Object.entries(level).find(([k, v]) => k !== "back" && v === w[i]);
+        if (!hit) return false;
+        const sub = st[hit[0]] && st[hit[0]].menu_options;
+        if (i === w.length - 1) return !sub;
+        if (!sub) return false;
+        level = sub;
+      }
+      return false;
+    };
+    // A second clause opens at ", <then-word> <first-level label>"; a comma
+    // inside a label ("Savings, grid & solar") opens none.
+    const firsts = Object.values(init);
+    const clauses = (text) => {
+      const out = [];
+      let start = 0;
+      for (let i = text.indexOf(","); i !== -1; i = text.indexOf(",", i + 1)) {
+        const rest = text.slice(i + 1).trimStart();
+        const sp = rest.indexOf(" ");
+        if (sp > 0 && firsts.some((v) => rest.slice(sp + 1).startsWith(v))) {
+          out.push(text.slice(start, i));
+          start = text.length - rest.length + sp + 1;
+        }
+      }
+      out.push(text.slice(start));
+      return out;
+    };
     for (const [key, text] of Object.entries(tbl[lang])) {
       if (key.startsWith("setup.page_")) {
         navSeen++;
@@ -15183,12 +15254,9 @@ check("without an indoor reading the corner now label is absent",
       } else if (key.startsWith("advisor.step_")) {
         navSeen++;
         const own = label(key.slice("advisor.step_".length));
-        const walks = text.split(/,\s*\S+\s+/).map((c, i) => c.split("→").map((s) => s.trim()).slice(i === 0 ? 1 : 0));
+        const walks = clauses(text).map((c, i) => c.split("→").map((s) => s.trim()).slice(i === 0 ? 1 : 0));
         for (const w of walks) {
-          const ok = w.length === 1
-            ? Object.values(init).includes(w[0]) && w[0] !== init.advanced
-            : w.length === 2 && w[0] === init.advanced && Object.values(adv).includes(w[1]);
-          if (!ok) navBad.push(`${lang} ${key}: ${JSON.stringify(w)} is no menu path`);
+          if (!walkOk(w)) navBad.push(`${lang} ${key}: ${JSON.stringify(w)} is no menu path`);
         }
         // A step id that is no options page (`metering` names the opt-in, not a
         // page) is held to the walk alone.
@@ -15789,6 +15857,137 @@ check("without an indoor reading the corner now label is absent",
     JSON.stringify({ onSaved, after: fired2 && fired2.series }));
 }
 
+// --- R11-OWNER-SCENARIO-SAVINGS ---------------------------------------------------------
+{
+  const clearStore = () => { for (const k of Object.keys(store)) delete store[k]; };
+  clearStore();
+  const baseSt = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  const plainRows = [
+    { month: "2026-10", baseline_sek: 1000.0, actual_sek: 700.0, savings_sek: 300.0, savings_pct: 30, estimated: false },
+  ];
+  const offSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": { state: "300.0", attributes: { unit_of_measurement: "SEK", savings_months: plainRows } },
+  };
+  const offCard = build(offSt, { title: "scen-off" });
+  offCard.dialog.open();
+  offCard.dialog.page = "savings";
+  offCard._sig = null;
+  offCard._render();
+  const offHtml = offCard.shadowRoot.innerHTML;
+  check("R11-SCEN card null: inactive install keeps 5-col table, zero scenario chip or note",
+    offCard.shadowRoot.querySelectorAll(".savings-table thead th").length === 5
+    && !/data-scenario-toggle/.test(offHtml)
+    && !/savings-scenario-note/.test(offHtml),
+    offHtml.slice(0, 200));
+
+  // Editor null control (N2): inactive omits show_scenario_savings from schema and data
+  const edOff = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  edOff.hass = { states: offSt, language: "en" };
+  edOff.setConfig(Card.getStubConfig());
+  const edOffForm = edOff.querySelector("ha-form");
+  check("R11-SCEN editor null (N2): inactive omits show_scenario_savings from editor schema & data",
+    !edOffForm.schema.some((s) => s.name === "show_scenario_savings")
+    && !("show_scenario_savings" in edOffForm.data));
+
+  // Active scenario rows: 6th column, toggle chip persisted to localStorage, D2 partial badge, other_basis, counterfactual note + attribution
+  const activeRows = [
+    {
+      month: "2026-09", baseline_sek: 800.0, actual_sek: 600.0, savings_sek: 200.0, savings_pct: 25, estimated: false,
+      scenario_baseline_sek: null, scenario_actual_sek: null, scenario_savings_sek: null, scenario_savings_pct: null,
+      scenario_coverage: 0.3, scenario_estimated: false, scenario_other_basis: true,
+    },
+    {
+      month: "2026-10", baseline_sek: 1000.0, actual_sek: 700.0, savings_sek: 300.0, savings_pct: 30, estimated: false,
+      scenario_baseline_sek: 1200.0, scenario_actual_sek: 840.0, scenario_savings_sek: 360.0, scenario_savings_pct: 30,
+      scenario_coverage: 0.67, scenario_estimated: true, scenario_other_basis: false,
+    },
+  ];
+  const onSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": {
+      state: "300.0",
+      attributes: {
+        unit_of_measurement: "SEK",
+        savings_months: activeRows,
+        scenario_savings: { source: "external_integration", template: "flat", label: "ha-nuclear-whatif", status: "ok" },
+      },
+    },
+  };
+  const onCard = build(onSt, { title: "scen-on" });
+  onCard.dialog.open();
+  onCard.dialog.page = "savings";
+  onCard._sig = null;
+  onCard._render();
+  const onHtml = onCard.shadowRoot.innerHTML;
+  const ths = [...onCard.shadowRoot.querySelectorAll(".savings-table thead th")];
+  check("R11-SCEN card active: 6 columns, chip present, partial(67%), other_basis, counterfactual note & attribution",
+    ths.length === 6
+    && /Scenario savings \(SEK\)/.test(ths[5].textContent)
+    && /data-scenario-toggle/.test(onHtml)
+    && /partial \(67%\)/.test(onHtml)
+    && /other scenario/.test(onHtml)
+    && /hypothetical and counterfactual/i.test(onHtml)
+    && /ha-nuclear-whatif/.test(onHtml),
+    `ths=${ths.length}`);
+
+  // Toggle chip hides 6th col & persists to localStorage `${storageKey}:scenario`
+  onCard.shadowRoot.querySelector("[data-scenario-toggle]").dispatchEvent({ type: "click", stopPropagation() {} });
+  const hiddenCard = build(onSt, { title: "scen-on" });
+  hiddenCard.dialog.open();
+  hiddenCard.dialog.page = "savings";
+  hiddenCard._sig = null;
+  hiddenCard._render();
+  check("R11-SCEN toggle: clicking chip hides 6th col and persists under storageKey:scenario",
+    hiddenCard.shadowRoot.querySelectorAll(".savings-table thead th").length === 5
+    && store[`${hiddenCard.legend.storageKey(hiddenCard.config)}:scenario`] === "false");
+  clearStore();
+
+  // parseConfig validates show_scenario_savings (N14)
+  let badCfgErr = "";
+  try { build(onSt, { show_scenario_savings: "yes" }); } catch (e) { badCfgErr = e.message; }
+  check("R11-SCEN parseConfig (N14): non-boolean show_scenario_savings throws localized error",
+    /show_scenario_savings/.test(badCfgErr), badCfgErr);
+
+  // Editor active exposes show_scenario_savings (N2)
+  const edOn = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  edOn.hass = { states: onSt, language: "en" };
+  edOn.setConfig(Card.getStubConfig());
+  check("R11-SCEN editor active: includes show_scenario_savings boolean",
+    edOn.querySelector("ha-form").schema.some((s) => s.name === "show_scenario_savings"));
+
+  // Warning status banner when unavailable/currency_mismatch even if savings_months is empty
+  const warnSt = {
+    ...baseSt,
+    "sensor.heat_pump_optimizer_monthly_savings": {
+      state: "unavailable",
+      attributes: {
+        savings_months: [],
+        scenario_savings: { source: "external_integration", template: "flat", label: "ha-nuclear-whatif", status: "currency_mismatch" },
+      },
+    },
+  };
+  const warnCard = build(warnSt, { title: "scen-warn" });
+  warnCard.dialog.open();
+  warnCard.dialog.page = "savings";
+  warnCard._sig = null;
+  warnCard._render();
+  check("R11-SCEN status banner: currency_mismatch warning renders",
+    /currency differs/i.test(warnCard.shadowRoot.innerHTML));
+
+  // 6-language STRINGS parity for all 10 new keys
+  const tables = vm.runInContext("STRINGS", ctx);
+  const scenKeys = [
+    "savings.col_scenario_savings", "savings.toggle_scenario", "savings.scenario_estimated",
+    "savings.scenario_other_basis", "savings.scenario_counterfactual_note",
+    "savings.scenario_external_attribution", "savings.scenario_unavailable",
+    "savings.scenario_currency_mismatch", "editor.show_scenario_savings", "errors.cfg_show_scenario_savings",
+  ];
+  check("R11-SCEN STRINGS parity: all 6 languages carry every scenario savings key",
+    ["en", "sv", "de", "fi", "nb", "da"].every((l) => tables[l] && scenKeys.every((k) => typeof tables[l][k] === "string" && tables[l][k].length > 0)),
+    Object.keys(tables).join(","));
+}
+
 // ---------------------------------------------------------------------------
 // R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001): card-equal diagnostic block test and
 // price panel's third comparison series (heat_source) across all six languages.
@@ -15994,6 +16193,377 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   const ap2 = calls.filter(([, s, d]) => s === "suggest_settings" && d.stage === true);
   check("a paste Validate after Ask returns Apply to the paste path",
     ap2.length === 2 && ap2[1][2].answer === c._asstAnswer && !("ai_task_entity" in ap2[1][2]));
+}
+
+// R11-HOTFIX-AI-ASK-SILENT: Ask returned in seconds with a result the owner
+// never saw -- nothing changed while it ran, and the result rendered below the
+// brief with an empty status. Every call now shows a busy state, and every
+// terminal outcome writes a status line the card scrolls into view.
+{
+  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  st[DEFAULT_SPACE].attributes.setup_topology = {
+    layout: "single_buffer",
+    slots: [{ key: "indoor_temp_entity", label: "Indoor", role: "sensor", entity_id: "sensor.in" }],
+  };
+  const stub = { stopPropagation() {}, preventDefault() {} };
+  const fire = (el) => Promise.all((el._listeners.click || []).map((f) => f(stub)));
+  const svc = { ai_task: { generate_data: {} } };
+  const states = { ...st, "ai_task.a": { state: "unknown", attributes: { supported_features: 1 } } };
+  const mk = (reply) => {
+    const calls = [];
+    const c = new Card();
+    c.setConfig({ type: "custom:heatpump-optimizer-card" });
+    c.hass = {
+      states, services: svc, user: { is_admin: true },
+      callWS: async () => ({ config_entry_id: "01JASSISTANTENTRY" }),
+      callService: (domain, s, data) => { calls.push([domain, s, data]); return reply(s, data); },
+    };
+    c._onCardClick({});
+    c.dialog.page = "setup";
+    c._render();
+    return { c, calls };
+  };
+  const q = (c, sel) => c.shadowRoot.querySelector(sel);
+  const status = (c) => (q(c, ".asst-status") || {}).textContent || "";
+  const btns = (c) => [...c.shadowRoot.querySelectorAll(".asst-btn"), q(c, ".asst-ai-entity")];
+  const NP = Object.getPrototypeOf(q(mk(async () => ({})).c, ".asst-status"));
+  const scrolls = [];
+  NP.scrollIntoView = function (o) { scrolls.push([this.className, o && o.block]); };
+  const res = (accepted, refused, unchanged) => ({ response: { accepted, refused, unchanged, staged: false } });
+  const ITEM = { key: "price_weight", current: 1.0, value: 1.5, reason: "ok" };
+
+  // In progress: the call is held open while the card is read.
+  let release;
+  const held = mk(() => new Promise((r) => { release = () => r(res([ITEM], [], [])); }));
+  const askEl = q(held.c, ".asst-ask");
+  const pending = fire(askEl);
+  check("Ask in progress: every assistant button and the picker are disabled",
+    btns(held.c).every((el) => el && el.disabled != null && el.disabled !== false),
+    btns(held.c).map((el) => el && el.className + "=" + el.disabled).join(","));
+  check("Ask in progress: the Ask button says it is working and the status names the entity",
+    q(held.c, ".asst-ask").textContent === "Working…" && q(held.c, ".asst-ask").getAttribute("aria-busy") === "true"
+    && status(held.c) === "Asking ai_task.a — this can take up to a minute…", status(held.c));
+  await fire(askEl);
+  check("Ask in progress: a second press makes no second call",
+    held.calls.filter(([, s]) => s === "suggest_settings").length === 1);
+  scrolls.length = 0;
+  release();
+  await pending;
+  const kids = [...q(held.c, ".setup-assistant").children].map((el) => el.className);
+  check("Ask result: the status names the count and the buttons are live again",
+    status(held.c) === "Suggestions: 1 — review them below, then press Apply."
+    && q(held.c, ".asst-ask").disabled == null && q(held.c, ".asst-ask").textContent === "Ask"
+    && q(held.c, ".asst-apply").disabled == null && !q(held.c, ".asst-ai-entity").disabled, status(held.c));
+  check("Ask result: the status sits above the table and is scrolled into view",
+    kids.indexOf("asst-status") !== -1 && kids.indexOf("asst-status") < kids.indexOf("asst-table")
+    && JSON.stringify(scrolls) === '[["asst-status","start"]]', `${kids} ${JSON.stringify(scrolls)}`);
+
+  // Each outcome a reply can carry says which one it is.
+  const outcomes = [
+    ["accepted and refused", res([ITEM], [{ key: "target_temp", reason_class: "x" }], []),
+      "Suggestions: 1, refused: 1 — review them below, then press Apply."],
+    ["no usable item", res([], [{ key: "a", reason_class: "x" }, { key: "b", reason_class: "y" }], []),
+      "No usable suggestion: all 2 were refused (listed below)."],
+    ["nothing to change", res([], [], ["price_weight"]), "No changes to apply."],
+    ["no item at all", res([], [], []), "The answer proposed no settings."],
+  ];
+  for (const [label, reply, want] of outcomes) {
+    const o = mk(async () => reply);
+    scrolls.length = 0;
+    await fire(q(o.c, ".asst-ask"));
+    check(`Ask outcome visible: ${label}`, status(o.c) === want && scrolls.length === 1, status(o.c));
+  }
+  // Every failure the action raises -- transport, timeout, unavailable entity,
+  // unreadable answer -- reaches the status line, and the controls come back.
+  for (const [label, msg] of [["timeout", "did not return a usable answer within 60 seconds"],
+    ["unavailable", "No AI Task entity that can generate data is available"],
+    ["unreadable", "could not be read as an hpo-suggest/1 JSON object"]]) {
+    const o = mk(async () => { throw new Error(msg); });
+    scrolls.length = 0;
+    await fire(q(o.c, ".asst-ask"));
+    check(`Ask failure visible: ${label}`,
+      status(o.c).startsWith("Could not run assistant action:") && status(o.c).includes(msg)
+      && scrolls.length === 1 && btns(o.c).filter((el) => el.className !== "asst-btn asst-apply").every((el) => !el.disabled)
+      && !o.c._asstBusy, status(o.c));
+  }
+  delete NP.scrollIntoView;
+}
+
+// R11-OWNER-CARD-STARTUP-LOADING: the card says "loading" instead of an error
+// while Home Assistant starts (phase 1) and while the first plan is solved
+// (phase 3). Every doubt renders today's text byte for byte; the null
+// controls assert that text exactly and the absence of every startup.* string.
+{
+  const SP = DEFAULT_SPACE, DH = DEFAULT_DHW;
+  const START = {
+    ha_starting: "Home Assistant is starting…", first_solve: "Calculating the first plan…",
+    pill: "Planning…", pill_title: "The first plan is being calculated; it normally lands within one optimization interval.",
+    waiting: "Waiting for the first plan.",
+  };
+  const noStartup = (d) => Object.values(START).every((t) => !d.includes(t));
+  const iso = (ms) => new Date(ms).toISOString().replace("Z", "+00:00");
+  const mk = (over) => ({ first_solve_pending_since: iso(FROZEN - 60e3), first_solve_pending_bound_s: 1800, ...over });
+  const np = (kind, attrs) => ({ state: "no plan", attributes: { plan_kind: kind, friendly_name: kind,
+    ...(kind === "space" ? { setup_topology: setupTopo() } : {}), ...attrs } });
+  const restored = () => ({ state: "unavailable", attributes: { restored: true, supported_features: 0 } });
+  const stOf = (space, dhw) => ({ ...(space ? { [SP]: space } : {}), ...(dhw ? { [DH]: dhw } : {}) });
+  const dumpOf = (c) => collect(c.shadowRoot).join("\n");
+  const cardOf = (states, coreState, hassExtra) => buildCard(Card, states, {},
+    { ...(coreState === undefined ? {} : { config: { state: coreState } }), ...(hassExtra || {}) });
+  // Today's strings, spelled out.
+  const SPACE_NF = `Space heating: <code>${SP}</code> has no forecast attribute yet. It appears after the first optimization run.`;
+  const DHW_NF = `DHW: <code>${DH}</code> has no forecast attribute yet. It appears after the first optimization run.`;
+  const SPACE_MISSING = `Space heating: no entity found. Looked for <code>${SP}</code>. Check the entity id in Developer Tools &gt; States and set <code>space_entity</code> in the card config.`;
+  const DHW_MISSING = `DHW: no entity found. Looked for <code>${DH}</code>. Check the entity id in Developer Tools &gt; States and set <code>dhw_entity</code> in the card config.`;
+  const unavail = (label, id, s = "unavailable") => `${label}: <code>${id}</code> is ${s}.`;
+  const today = (space, dhw) => `<div class="empty">No plan data available yet.<br>\n      ${space}<br>\n      ${dhw}</div>`;
+  const pillOf = (d) => { const m = d.match(/<span class="status-pill tone-(\w+)" data-status="(\w+)"[^>]*>([^<]*)</);
+    return m ? { tone: m[1], key: m[2], text: m[3] } : null; };
+  const isToday = (name, d, space, dhw) => check(`startup null control ${name}: today's text, no startup text`,
+    d.includes(today(space, dhw)) && noStartup(d), (/<div class="empty">[\s\S]{0,300}/.exec(d) || [d.slice(0, 200)])[0]);
+  const phase3 = (over, dhw) => stOf(np("space", mk(over)), dhw === null ? null : (dhw || np("dhw", {})));
+  const page = (c, name) => { if (!c.dialog.expanded) c.dialog.open(); c.dialog.page = name; c._render(); return dumpOf(c); };
+  const count = (d, t) => d.split(t).length - 1;
+
+  // Phase 1: Home Assistant itself is starting.
+  for (const core of ["NOT_RUNNING", "STARTING"]) {
+    const d = dumpOf(cardOf(stOf(restored(), restored()), core));
+    check(`startup phase 1 (${core}, both restored): the body says Home Assistant is starting, DHW line suppressed`,
+      d.includes(`<div class="empty">${START.ha_starting}</div>`) && !d.includes("No plan data") && !d.includes("<code>")
+      && !pillOf(d), d.slice(0, 300));
+  }
+  const d1 = dumpOf(cardOf({}, "STARTING"));
+  check("startup phase 1: no plan entity yet reads Home Assistant is starting", d1.includes(`<div class="empty">${START.ha_starting}</div>`), d1.slice(0, 200));
+  const d1b = dumpOf(cardOf(stOf(restored(), np("dhw", {})), "STARTING"));
+  check("startup phase 1: a live DHW sensor keeps today's DHW line",
+    d1b.includes(`<div class="empty">${START.ha_starting}<br>\n      ${DHW_NF}</div>`), d1b.slice(0, 300));
+
+  // Phase 3: the first plan is being solved.
+  for (const core of ["RUNNING", "STARTING", "NOT_RUNNING", undefined]) {
+    const c = cardOf(phase3(), core);
+    const d = dumpOf(c), p = pillOf(d);
+    check(`startup phase 3 (${core}): body says calculating, DHW line is today's, pill is Planning`,
+      d.includes(`<div class="empty">${START.first_solve}<br>\n      ${DHW_NF}</div>`) && !d.includes("No plan data")
+      && !!p && p.key === "planning" && p.tone === "idle" && p.text === START.pill && d.includes(START.pill_title)
+      && !d.includes(START.ha_starting), JSON.stringify(p));
+  }
+  check("startup phase 3: a marker up to one bound in the future (clock skew) still holds",
+    dumpOf(cardOf(phase3({ first_solve_pending_since: iso(FROZEN + 60e3) }), "RUNNING")).includes(START.first_solve));
+  check("startup phase 3: a marker one bound-ish old but inside the bound holds",
+    dumpOf(cardOf(phase3({ first_solve_pending_since: iso(FROZEN - 1799e3) }), "RUNNING")).includes(START.first_solve));
+  const noDhw = dumpOf(cardOf(phase3({}, null), "RUNNING"));
+  check("startup phase 3: with no DHW sensor the DHW line is today's not-found line, never loading",
+    noDhw.includes(`<div class="empty">${START.first_solve}<br>\n      ${DHW_MISSING}</div>`) && count(noDhw, START.first_solve) === 1);
+
+  // Phase 3 dialog pages. Phase 1 never opens the dialog (it cannot be opened there).
+  const gapId = SP.replace("_plan_space_heating", "") + "_sensor_gap_advisor";
+  const pageStates = (extra, marker) => ({ ...(marker === false ? stOf(np("space", {}), np("dhw", {})) : phase3()), ...extra });
+  const SAV = SP.replace("_plan_space_heating", "") + "_plan_monthly_savings";
+  const pageProbe = (marker) => {
+    const mkc = (extra) => cardOf(pageStates(extra, marker), "RUNNING");
+    return {
+      row: page(mkc({ [gapId]: { state: "unavailable", attributes: {} } }), "advisor"),
+      inbox: page(mkc({}), "advisor"),
+      health: page(mkc({ [SAV]: { state: "unavailable", attributes: {} } }), "health"),
+      savings: page(mkc({}), "savings"),
+    };
+  };
+  const ph = pageProbe(true);
+  check("startup phase 3 dialog: an unavailable advisor row reads waiting",
+    /<div class="fact-inbox-row fact-error"><span class="fact-text">Waiting for the first plan\.<\/span>/.test(ph.row)
+    && !ph.row.includes("This advice is unavailable right now"));
+  check("startup phase 3 dialog: advisor inbox-empty and the page's empty text read waiting",
+    count(ph.inbox, `<div class="empty">${START.waiting}`) === 1 && count(ph.inbox, START.waiting) >= 2
+    && !ph.inbox.includes("Every optional temperature sensor"), String(count(ph.inbox, START.waiting)));
+  check("startup phase 3 dialog: Health Plan block and Still-learning rows read waiting",
+    count(ph.health, START.waiting) >= 2 && ph.health.includes("Still learning") && ph.health.includes("Savings this month")
+    && !ph.health.includes("Needs a few settled days"), String(count(ph.health, START.waiting)));
+  check("startup phase 3 dialog: savings empty text reads waiting",
+    ph.savings.includes(`<div class="empty">${START.waiting}</div>`) && !ph.savings.includes("No settled savings months yet."));
+
+  // Unconfigured-keys null control: no marker, RUNNING -> today's output on body, pill and every dialog page.
+  const nm = pageProbe(false);
+  const nmBody = dumpOf(cardOf(pageStates({}, false), "RUNNING"));
+  check("startup unconfigured null control: no marker, RUNNING renders today's body and pill",
+    nmBody.includes(today(SPACE_NF, DHW_NF)) && noStartup(nmBody) && pillOf(nmBody).key === "fallback" && pillOf(nmBody).tone === "crit");
+  check("startup unconfigured null control: every dialog page is today's",
+    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("Every optional temperature sensor")
+    && nm.savings.includes("No settled savings months yet.") && nm.health.includes("Still learning")
+    && [nm.row, nm.inbox, nm.health, nm.savings].every(noStartup));
+
+  // Null controls (a)-(h) of the design.
+  isToday("(a) RUNNING, restored", dumpOf(cardOf(stOf(restored(), restored()), "RUNNING")),
+    unavail("Space heating", SP), unavail("DHW", DH));
+  for (const core of ["STOPPING", "FINAL_WRITE", "STOPPED", undefined, "running", "BOGUS"]) {
+    isToday(`(b) ${core} with restored states`, dumpOf(cardOf(stOf(restored(), restored()), core)),
+      unavail("Space heating", SP), unavail("DHW", DH));
+  }
+  isToday("(b) restored flag not exactly true", dumpOf(cardOf(
+    stOf({ state: "unavailable", attributes: { restored: "true" } }, restored()), "STARTING")),
+    unavail("Space heating", SP), unavail("DHW", DH));
+  for (const core of ["RUNNING", "STARTING"]) {
+    isToday(`(c) space unavailable, not restored, ${core}`, dumpOf(cardOf(
+      stOf({ state: "unavailable", attributes: {} }, { state: "unavailable", attributes: {} }), core)),
+      unavail("Space heating", SP), unavail("DHW", DH));
+  }
+  for (const core of ["RUNNING", "STARTING", undefined]) {
+    const d = dumpOf(cardOf(stOf(np("space", {}), np("dhw", {})), core));
+    isToday(`(d) no plan, no marker, ${core}`, d, SPACE_NF, DHW_NF);
+    check(`startup null control (d) ${core}: the crit fallback pill remains`, pillOf(d).key === "fallback" && pillOf(d).tone === "crit");
+  }
+  isToday("(f) space entity absent, RUNNING", dumpOf(cardOf({}, "RUNNING")), SPACE_MISSING, DHW_MISSING);
+  const bad = [["since in the past beyond the bound", { first_solve_pending_since: iso(FROZEN - 1801e3) }],
+    ["since in the future by the bound", { first_solve_pending_since: iso(FROZEN + 1801e3) }],
+    ["since malformed", { first_solve_pending_since: "not a date" }],
+    ["since empty", { first_solve_pending_since: "" }],
+    ["since missing", { first_solve_pending_since: undefined }],
+    ["since a number", { first_solve_pending_since: FROZEN }],
+    ["bound 0", { first_solve_pending_bound_s: 0 }], ["bound negative", { first_solve_pending_bound_s: -5 }],
+    ["bound NaN", { first_solve_pending_bound_s: NaN }], ["bound a string", { first_solve_pending_bound_s: "1800" }],
+    ["bound missing", { first_solve_pending_bound_s: undefined }], ["bound null", { first_solve_pending_bound_s: null }]];
+  for (const [what, over] of bad) {
+    const d = dumpOf(cardOf(phase3(over), "RUNNING"));
+    isToday(`(e) ${what}`, d, SPACE_NF, DHW_NF);
+    check(`startup null control (e) ${what}: the crit fallback pill remains`, pillOf(d).key === "fallback" && pillOf(d).tone === "crit");
+  }
+  // (g) STARTING + restored, then Home Assistant reaches RUNNING.
+  {
+    const states = stOf(restored(), restored());
+    const c = cardOf(states, "STARTING");
+    const before = dumpOf(c).includes(START.ha_starting);
+    c.hass = { states, config: { state: "RUNNING" } };
+    const after = dumpOf(c);
+    check("startup null control (g): STARTING then RUNNING re-renders to today's text",
+      before && after.includes(today(unavail("Space heating", SP), unavail("DHW", DH))) && noStartup(after));
+  }
+  // (h) the bound elapses with no new state: the armed timer re-renders to today's text.
+  {
+    const live = new Map();
+    const realST = ctx.setTimeout, realCT = ctx.clearTimeout, realDate = ctx.Date;
+    ctx.setTimeout = (fn, ms) => { const id = realST(fn, ms); live.set(id, { fn, ms }); return id; };
+    ctx.clearTimeout = (id) => { live.delete(id); realCT(id); };
+    try {
+      const states = phase3();
+      const c = cardOf(states, "RUNNING");
+      const armed = [...live.entries()].filter(([, t]) => t.ms > 1000e3 && t.ms < 1900e3);
+      const wantMs = (FROZEN - 60e3) + 1800e3 - FROZEN + 1;
+      check("startup (h): exactly one re-render timer is armed, at since + bound",
+        armed.length === 1 && armed[0][1].ms === wantMs, JSON.stringify([...live.values()].map((t) => t.ms)));
+      check("startup (h): before the bound the text is the first-solve text", dumpOf(c).includes(START.first_solve));
+      ctx.Date = frozenDateClass(RealDate, FROZEN + 1801e3);
+      if (armed.length) armed[0][1].fn();
+      const d = dumpOf(c);
+      check("startup (h): the timer's re-render at the bound shows today's text and the fallback pill",
+        d.includes(today(SPACE_NF, DHW_NF)) && noStartup(d) && pillOf(d).key === "fallback");
+      ctx.Date = realDate;
+      const c2 = cardOf(states, "RUNNING");
+      c2.hass = { states, config: { state: "RUNNING" } };
+      const mine = () => [...live.values()].filter((t) => t.ms > 1000e3 && t.ms < 1900e3).length;
+      const before = mine();
+      c2.hass = { states, config: { state: "RUNNING" } };
+      check("startup (h): re-arming on a new hass leaves the count of live timers unchanged", mine() === before, `${before} -> ${mine()}`);
+      c2.disconnectedCallback();
+      check("startup (h): disconnecting the card clears its armed timer", mine() === before - 1, `${before} -> ${mine()}`);
+    } finally { ctx.setTimeout = realST; ctx.clearTimeout = realCT; ctx.Date = realDate; }
+  }
+
+  // D12: every axis tools/audit/enumerate.py prints maps to a DESIGN §4 row, and each row's cell holds.
+  {
+    const out = execFileSync("python3", ["tools/audit/enumerate.py", "d12-cells"], { cwd: path.join(testsDir, ".."), encoding: "utf8" });
+    const ROWS = {
+      buffer: ["layout", "BUFFER_TANK_TEMP_ENTITY", "BUFFER_ROOM_TEMP_ENTITY"],
+      extra_heat: ["EXTERNAL_HEAT_ENTITY", "HEAT_PUMP_BACKUP_HEATER_ENTITY", "HYBRID_SOURCE_AVAILABILITY_ENTITY",
+        "HYBRID_SOURCE_COST_ENTITY", "wood_type", "wood_packing", "WOOD_TANK_TOP_ENTITY", "WOOD_TANK_BOTTOM_ENTITY"],
+      valve: ["mixing_valve_mode", "valve_write_target", "MIXING_VALVE_TARGET_ENTITY", "MIXING_VALVE_WRITE_ENTITY", "VALVE_OUTLET_TEMP_ENTITY"],
+      dhw: ["combi_tank", "tank_volume", "DHW_TEMP_ENTITY", "DHW_SETPOINT_ENTITY", "DHW_INLET_ENTITY", "DHW_HYSTERESIS_ENTITY",
+        "DHW_DISINFECTION_SWITCH_ENTITY", "HEAT_PUMP_DHW_BOOSTER_ENTITY", "VVC_PUMP_ENTITY"],
+      two_zone: ["two_zone_mode", "LOWER_FLOOR_TEMP_ENTITY", "FLOOR_RETURN_TEMP_ENTITY"],
+      prices: ["price_source", "PRICE_ENTITY", "price_shape", "grid_fee_mode", "GRID_FEE_ENTITY", "PV_EXPORT_PRICE_ENTITY", "SCENARIO_ENTITY"],
+      operation_mode: ["operation_mode"], language: ["language"], ha_version: ["ha_version_floor", "ha_version_typed"],
+      physics: ["climate", "compressor_modulation", "emitter", "energy_unit", "era", "flow_unit", "foundation",
+        "heat_curve_target_kind", "house_size", "power_unit", "pump_duty_mode", "solar_source", "space_setpoint_unit",
+        "structure", "temperature_unit"],
+    };
+    const rowOf = (axis) => {
+      const bare = axis.replace(/^CONF_/, "");
+      for (const [row, names] of Object.entries(ROWS)) if (names.includes(bare)) return row;
+      return /_ENTITY$|_ENTITIES$/.test(bare) ? "other_entity" : null;
+    };
+    const axes = new Set(), surfaces = [], unparsed = [];
+    for (const line of out.split("\n").filter(Boolean)) {
+      let m;
+      if ((m = /^level (\S+?)=(\S+)\t.+$/.exec(line))) axes.add(m[1]);
+      else if ((m = /^surface (card|blueprint) (\S+)\t.+$/.exec(line))) surfaces.push([m[1], m[2]]);
+      else unparsed.push(line);
+    }
+    check("D12 startup: every line of d12-cells parses", unparsed.length === 0 && axes.size > 0, unparsed.join(" | "));
+    const unmapped = [...axes].filter((a) => !rowOf(a));
+    check(`D12 startup: all ${axes.size} axes map to a DESIGN §4 row`, unmapped.length === 0, unmapped.join(", "));
+    const rows = new Set([...axes].map(rowOf).filter(Boolean));
+    const asBuffer = (name) => {
+      const c = cardOf(phase3(), "RUNNING"); const d = dumpOf(c), p = pillOf(d);
+      const g = page(cardOf({ ...phase3(), [gapId]: { state: "unavailable", attributes: {} } }, "RUNNING"), "advisor");
+      check(`D12 startup row ${name}: body first_solve, pill planning, unavailable advisor row reads waiting`,
+        d.includes(START.first_solve) && !!p && p.key === "planning" && g.includes("fact-error\"><span class=\"fact-text\">" + START.waiting));
+    };
+    const FIX = {
+      buffer: () => asBuffer("buffer"), extra_heat: () => asBuffer("extra_heat"), other_entity: () => asBuffer("other_entity"),
+      physics: () => asBuffer("physics"), two_zone: () => asBuffer("two_zone"),
+      valve: () => {
+        const v = SP.replace("_plan_space_heating", "") + "_valve_target_recommendation";
+        const g = page(cardOf({ ...phase3(), [v]: { state: "unavailable", attributes: {} } }, "RUNNING"), "advisor");
+        const none = page(cardOf(phase3(), "RUNNING"), "advisor");
+        check("D12 startup row valve: the valve advisor row reads waiting; with no valve sensor no such row exists",
+          g.includes("fact-error\"><span class=\"fact-text\">" + START.waiting) && !none.includes("fact-error"));
+      },
+      dhw: () => {
+        const w = dumpOf(cardOf(phase3(), "RUNNING"));
+        const dId = SP.replace("_plan_space_heating", "") + "_dhw_setpoint_advisor";
+        const g = page(cardOf({ ...phase3(), [dId]: { state: "unavailable", attributes: {} } }, "RUNNING"), "advisor");
+        const wo = dumpOf(cardOf(phase3({}, null), "RUNNING"));
+        check("D12 startup row dhw: with DHW the line is no-forecast and the advisor row waits; without, not-found, never loading",
+          w.includes(START.first_solve) && w.includes(DHW_NF) && pillOf(w).key === "planning"
+          && g.includes("fact-error\"><span class=\"fact-text\">" + START.waiting)
+          && wo.includes(START.first_solve) && wo.includes(DHW_MISSING) && count(wo, START.first_solve) === 1 && pillOf(wo).key === "planning");
+      },
+      prices: () => {
+        const d = dumpOf(cardOf(stOf({ state: "unavailable", attributes: {} }, np("dhw", {})), "RUNNING"));
+        check("D12 startup row prices: a price outage leaves the space sensor unavailable, not restored: today's text",
+          d.includes(`<div class="empty">No plan data available yet.<br>\n      ${unavail("Space heating", SP)}<br>`) && noStartup(d));
+        asBuffer("prices");
+      },
+      operation_mode: () => {
+        const d = dumpOf(cardOf(stOf(np("space", {}), np("dhw", {})), "RUNNING"));
+        check("D12 startup row operation_mode: after the first full cycle (no marker) today's output returns",
+          d.includes(today(SPACE_NF, DHW_NF)) && pillOf(d).key === "fallback" && noStartup(d));
+        asBuffer("operation_mode");
+      },
+      language: () => {
+        const T = { en: ["Calculating the first plan…", "Planning…"], sv: ["Beräknar den första planen…", "Planerar…"],
+          de: ["Der erste Plan wird berechnet…", "Plane…"], fi: ["Lasketaan ensimmäistä suunnitelmaa…", "Suunnitellaan…"],
+          nb: ["Beregner den første planen…", "Planlegger…"], da: ["Beregner den første plan…", "Planlægger…"] };
+        const bad2 = Object.entries(T).filter(([lang, [body, pill]]) => {
+          const d = dumpOf(cardOf(phase3(), "RUNNING", { language: lang }));
+          return !(d.includes(`<div class="empty">${body}<br>`) && pillOf(d).text === pill);
+        }).map(([l]) => l);
+        check("D12 startup row language: all six tables carry the first-solve body and pill", bad2.length === 0, bad2.join(","));
+      },
+      ha_version: () => {
+        const bad3 = ["NOT_RUNNING", "STARTING", "RUNNING"].filter((core) => {
+          const d = dumpOf(cardOf(phase3(), core)); return !(d.includes(START.first_solve) && pillOf(d).key === "planning");
+        });
+        check("D12 startup row ha_version: first_solve holds at every config.state", bad3.length === 0, bad3.join(","));
+      },
+    };
+    for (const row of rows) {
+      if (!FIX[row]) check(`D12 startup row ${row} has a fixture`, false);
+      else FIX[row]();
+    }
+    const card = surfaces.filter(([k]) => k === "card"), bps = surfaces.filter(([k]) => k === "blueprint");
+    check("D12 startup surfaces: the card is the subject, and no blueprint reads a marker key",
+      card.length === 1 && bps.length > 0 && bps.every(([, p]) =>
+        !/first_solve_pending/.test(fs.readFileSync(path.join(testsDir, "..", p), "utf8"))), JSON.stringify(surfaces.length));
+  }
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

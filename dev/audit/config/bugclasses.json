@@ -5990,6 +5990,118 @@
       "doc": [
         "dev/audit/rca/r11-rca-metric-gamed.md"
       ]
+    },
+    "R11-N-unload-return": {
+      "class": "N-unload-return",
+      "level": "instance-and-class",
+      "subject": "v10.4.16 config entry left FAILED_UNLOAD by a tuple-returning on_unload lambda (scenario_offer.register_backfill_runtime)",
+      "trigger": "1 (release)",
+      "date": "2026-12-17",
+      "status": "done",
+      "parts_missing": [],
+      "process_state": "(c)",
+      "countermeasure": "faithful tests/harness.py _process_on_unload plus the _r11ul_violations census in tests/entities.py",
+      "landed": null,
+      "doc": [
+        "dev/audit/rca/R11-N-unload-return.md"
+      ],
+      "in_tree_home": "dev/audit/rca/R11-N-unload-return.md"
+    },
+    "R11-FRICTION-RED-AT-REVIEW": {
+      "class": "R10-SELFTEST-RED-INTRODUCED",
+      "level": "instance-or-process",
+      "subject": "#3922 tests-red, #3656 ci-red, #3637 introduced-red and nine rarer spellings: 114 blocked verdicts over round 11 (2.11 per release cycle) on a red check; 65 dispatched while the failing unit ran (first failure a median 22.8 min after dispatch), 35 onto a concluded red (17 tests / mutation), 14 with no failing run; dispatch to verdict median 51.0 min; main-merge heads 65% against 63% of merge-verdict heads",
+      "trigger": "recurring friction (round-11 round-end family analysis, card L8); #3922, #3656, #3637",
+      "date": "2026-12-19",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) the dispatch runs beside CI and the review's unit reads the head, not the owed units' conclusion; (c) the reviewability read's unit omits concluded reds (18 non-mutation known-red, 12 before 2026-12-03 and 6 after)",
+      "countermeasure": "proposed: P-R11-FRICTION-REVIEW-EARLY-RED (the review returns ci-red once an owed unit concludes red; 34 min per cycle against API reads, shadow first) and P-R11-DISPATCH-UNIT-REDS carried (17 min per cycle against 31 s); holding every dispatch for CI refused (up to 654 min per cycle of lead time against 108)",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-FRICTION-RED-AT-REVIEW.md",
+      "doc": [
+        "dev/audit/rca/R11-FRICTION-RED-AT-REVIEW.md"
+      ]
+    },
+    "R11-FRICTION-CLASS-OPEN": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "#3313 class-open: 78 blocks over round 11 (1.44 per release cycle); site or domain 33 to 2026-12-05 and 10 after (1.67 to 0.69 a day), axis blocks 3 and 32 (22 axis d12) after the D12 matrix policy",
+      "trigger": "recurring friction (round-11 round-end family analysis, card L8); #3313",
+      "date": "2026-12-19",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) step 8's unit is a rule run, not a rule recalling the finding's instances; (c) the D12 matrix is prose never joined to d12-cells",
+      "countermeasure": "refused at round-end numbers: R11-RCA-CLASS-OPEN proposal A (5.4 min per cycle against an estimated 11.5); the R11-RCA-CLASS-OPEN-AXIS-D12 proposals carried unchanged with a 2.2 axis blocks a day baseline",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-FRICTION-CLASS-OPEN.md",
+      "doc": [
+        "dev/audit/rca/R11-FRICTION-CLASS-OPEN.md"
+      ]
+    },
+    "R11-FRICTION-MUTATION": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "#3314 mutation-vacuous: 82 blocks over round 11 (1.52 per release cycle); 12.6 to 12.2 per 100 merge verdicts across the 2026-12-03 landing of rules A/B and LINE_REVERT; of 36 later blocks 8 named tools/ instruments, 14 product hand mutants, 5 LINE_REVERT sites unanswered in the body, 9 labels only",
+      "trigger": "recurring friction (round-11 round-end family analysis, card L8); #3314",
+      "date": "2026-12-19",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) the proof's generated operators and the CI lane's custom_components scope do not reach what the reviewer undoes; rule C, a static body-against-head read, runs only at review",
+      "countermeasure": "proposed: P-R11-FRICTION-MUTATION-RULE-C in prepr 7d beside rules A and B (7.5 min per cycle against about 42 s); a tools/ mutation lane and more operators not proposed (no cost side measured)",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-FRICTION-MUTATION.md",
+      "doc": [
+        "dev/audit/rca/R11-FRICTION-MUTATION.md"
+      ]
+    },
+    "R11-FRICTION-HEAD-MOVED": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "#3961 head-moved (rework): 147 re-verifications on 87 PRs over round 11 (2.72 per release cycle); 142 deltas hold a merge of main, 107 only that (78 merge, 29 blocked: 16 reds, 6 conflicts, 6 judgement); 90 of 107 overlap the branch's files",
+      "trigger": "recurring friction (round-11 round-end family analysis, card L8); #3961",
+      "date": "2026-12-19",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) the rework arm counts sanctioned re-verifications (R9-RCA-1990 CM-3 open); the re-review is the only detector of N-postreview-merge-red; why carry did not take the 78 is not established (a post-hoc replay needs live branch tips)",
+      "countermeasure": "proposed: P-R11-FRICTION-CARRY-SHADOW (log review_carry.py's answer per reviewer dispatch, about 86 s per cycle, no routing change); file-disjointness carry refused (10 min per cycle, passes 6 blocked heads)",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-FRICTION-HEAD-MOVED.md",
+      "doc": [
+        "dev/audit/rca/R11-FRICTION-HEAD-MOVED.md"
+      ]
+    },
+    "R11-FRICTION-UNTAUGHT": {
+      "class": "N-vocabulary-drift",
+      "level": "instance-or-process",
+      "subject": "#3369 other (untaught): 40 PRs in the family residual; of the round's untaught entries 58 spell a red check (introduced-red 21, tests-red 14 ...) and 17 a conflict; review_packet.py writes the introduced-red prefix VERDICT_CLASSES does not teach; 27 untaught mechanical blocks at a third or later round each needed a re-cut or --past-three",
+      "trigger": "recurring friction (round-11 round-end family analysis, card L8); #3369",
+      "date": "2026-12-19",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) an instance of N-vocabulary-drift: its barrier's unit is roster_lib's stage and size words; verdict class words have four reader lists and no writer check",
+      "countermeasure": "proposed: P-R11-FRICTION-VERDICT-VOCAB (teach introduced-red; one alias literal folding red and conflict spellings, read by parseVerdict, mechanical_block and review_strength.py; about 0 s standing against at least 2.5 min per cycle)",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-FRICTION-UNTAUGHT.md",
+      "doc": [
+        "dev/audit/rca/R11-FRICTION-UNTAUGHT.md"
+      ]
+    },
+    "R11-FRICTION-FIXER-MD": {
+      "class": null,
+      "level": "instance-or-process",
+      "subject": "#3706 tools/audit/briefs/fixer.md: 46 PRs / 87 entries over round 11 (71 PRs / 121 entries over every fixer id); a bucket, with two recurring mechanisms: a local --pin-killed run stopped (15 PRs, 13 after ci-autofix.md's 2026-12-05 handoff clause contradicting fixer.md step 2) and the brief's tvofi identity against the fire's hpo-fixer (13)",
+      "trigger": "recurring friction (round-11 round-end family analysis, card L8); #3706",
+      "date": "2026-12-19",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) two policy texts disagree on who runs --pin-killed and the later is infeasible on a seat host; (c) out of tree, the identity contradiction is in the orchestrator's templates",
+      "countermeasure": "proposed to the owner: P-R11-FRICTION-PIN-KILLED-CLAUSE (delete ci-autofix.md:79's handoff clause; negative standing cost against about 17 min per cycle); the identity line belongs to the orchestrator's templates; key split and probe fallback refused",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R11-FRICTION-FIXER-MD.md",
+      "doc": [
+        "dev/audit/rca/R11-FRICTION-FIXER-MD.md"
+      ]
     }
   },
   "N-registry-leak": {
@@ -6518,7 +6630,8 @@
     "non_round_instances": [],
     "rca": [
       "R10-N-vocabulary-drift",
-      "r11-carries-open"
+      "r11-carries-open",
+      "R11-FRICTION-UNTAUGHT"
     ],
     "rules": [],
     "rca_planned": [],
@@ -6735,7 +6848,8 @@
       "ee64358be #3425: 4 introduced at c93903f075 against a7628041dc"
     ],
     "rca": [
-      "R10-RCA-PUSHER-CENSUS-ESCAPE"
+      "R10-RCA-PUSHER-CENSUS-ESCAPE",
+      "R11-FRICTION-RED-AT-REVIEW"
     ],
     "rules": [],
     "rca_planned": [],
@@ -8000,6 +8114,39 @@
       "cross_round": true,
       "barriered_any": false,
       "class_rca_on_record": true
+    }
+  },
+  "N-unload-return": {
+    "kind": "production",
+    "mechanism": "An async_on_unload callback returns a truthy non-coroutine; Home Assistant schedules every truthy return as a task, raises TypeError, skips the callbacks still queued and leaves the entry FAILED_UNLOAD",
+    "rounds": [
+      11
+    ],
+    "instances": [
+      "R11 sw:custom_components/heatpump_optimizer/scenario_offer.py::register_backfill_runtime"
+    ],
+    "per_round": {
+      "R11": 1
+    },
+    "total": 1,
+    "max_per_round": 1,
+    "detector": null,
+    "barrier": "The R11 N-unload-return census in tests/entities.py (_r11ul_violations): every async_on_unload / on_unload registration in custom_components/heatpump_optimizer/ must register a sync def annotated -> None returning no value, a lambda calling one, or an HA unsubscribe factory's result; it asserts its alias preconditions and refuses its planted lambda-tuple control; tests/harness.py _process_on_unload schedules every truthy return as upstream does, so each unload test also fails on the class.",
+    "status": "barriered",
+    "nearest_existing": "N-registry-leak",
+    "mechanism_difference": "the unload runs and fails loudly on a callback's return value, rather than completing while a registry entry survives it",
+    "minted": "R11",
+    "aliases": [],
+    "rca": [
+      "R11-N-unload-return"
+    ],
+    "rules": [],
+    "rca_planned": [],
+    "trigger": {
+      "per_round": false,
+      "cross_round": false,
+      "barriered_any": true,
+      "class_rca_on_record": false
     }
   }
 }

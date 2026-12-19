@@ -27,7 +27,8 @@ from typing import Any, Final
 
 import numpy as np
 
-from . import hybrid_source, mixing_valve
+from . import hybrid_source, mixing_valve, room_source
+from .process_plant import describe_plant
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
@@ -42,39 +43,15 @@ from .const import (
     topology_layout_valid,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
-    CONF_ENERGY_ENTITY,
-    CONF_EXTERNAL_HEAT_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_FLOW_METER_ENTITY,
-    CONF_HEAT_PUMP_DEFROST_ENTITY,
-    CONF_HEAT_PUMP_DUTY_ENTITY,
-    CONF_HEAT_PUMP_FAULT_ENTITY,
-    CONF_HEAT_PUMP_MODE_ENTITY,
-    CONF_HEAT_PUMP_ONLINE_ENTITY,
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
-    CONF_HEAT_PUMP_SWITCH_ENTITY,
-    CONF_HOUSE_FLOW_METER_ENTITY,
     CONF_HOUSE_POWER_ENTITY,
-    CONF_HOUSE_RETURN_TEMP_ENTITY,
-    CONF_HOUSE_SUPPLY_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
-    CONF_MIXING_VALVE_WRITE_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
-    CONF_POWER_ENTITY,
-    CONF_PV_PRODUCTION_ENTITY,
-    CONF_SOLAR_RADIATION_ENTITY,
-    CONF_SPACE_PUMP_ENTITY,
-    CONF_THERMAL_POWER_ENTITY,
     CONF_UPPER_EMITTER,
-    CONF_VALVE_OUTLET_TEMP_ENTITY,
-    CONF_VVC_PUMP_ENTITY,
-    CONF_WOOD_TANK_BOTTOM_ENTITY,
-    CONF_WOOD_TANK_TOP_ENTITY,
     CONF_WOOD_TANK_VOLUME,
     DEFAULT_WOOD_TANK_VOLUME,
     HOUSE_HEAT_LOSS_SCALE_MAX,
@@ -84,142 +61,8 @@ from .const import (
     buffer_cooling_rate_bounds,
     finite_float,
 )
+from .setup_slots import SLOTS as _SLOTS, slot_driven
 from .thermal_model import ThermalModel, ThermalParameters, ThermalState
-
-# Every sensor slot the diagram can show: (config key, place, label).
-# Places are stable ids both renderers key their drawing off; adding a place
-# here without teaching the renderers about it is harmless — unknown places
-# land in the "elsewhere" group rather than vanishing.
-# The domains each slot accepts, so the card's picker and the assign service
-# agree about what may go where. Assigning a switch to a temperature slot is
-# the mistake a clickable diagram makes easy, and the one that produces a
-# model quietly planning against nonsense rather than an error.
-_TEMP = ("sensor", "number", "input_number")
-# What the pump reports about itself. A flag may plausibly arrive as a
-# binary_sensor, as a switch (some integrations expose writable DPs that way),
-# as an input_boolean mirroring one, or as a plain sensor carrying the raw
-# code — so all four are accepted and `inputs.parse_bool` reconciles them.
-#: Public because the options flow needs the same four domains for the
-#: electric-heat and night-mode slots, which are options-only and so have no
-#: row in ``_SLOTS`` to read them from. One tuple, not two spellings of one:
-#: a picker that offers what the assign service would refuse is the defect
-#: this table exists to prevent.
-FLAG_DOMAINS: tuple[str, ...] = (
-    "binary_sensor",
-    "switch",
-    "input_boolean",
-    "sensor",
-)
-_FLAG = FLAG_DOMAINS
-_MODE = ("select", "sensor", "input_select")
-
-# What a slot is asking for, where the answer is narrower than the domains it
-# accepts. ``sensor`` covers every reading a house produces, so on an install
-# with hundreds of them the card's picker ranks a matching device class to the
-# top of the list: the probe the slot is for is near the top before a single
-# character is typed. RANKING ONLY -- nothing is hidden by it, because plenty
-# of working sensors carry no device class at all, and a picker that hid those
-# would hide the very probe the user came to assign.
-#
-# It lives here, in the same row as the domains, rather than in a second table
-# inside the card: two descriptions of one slot are two things to keep in step,
-# and the card's copy was reachable by no test at all.
-_TEMPERATURE = "temperature"
-_POWER = "power"
-_ENERGY = "energy"
-_IRRADIANCE = "irradiance"
-_FLOW = "volume_flow_rate"
-# The readings below are each read as a plain sensor by their consumer, so
-# the slot accepts exactly the domains the options-flow picker for the same
-# key offers: one list, or the card would offer what the options page refuses.
-_SENSOR = ("sensor",)
-_RELAY = ("switch", "input_boolean")
-_SLOTS: tuple[tuple[str, str, str, tuple[str, ...], str | None], ...] = (
-    (CONF_OUTDOOR_TEMP_ENTITY, "outdoor", "Outdoor temperature", _TEMP,
-     _TEMPERATURE),
-    (CONF_SOLAR_RADIATION_ENTITY, "outdoor", "Solar radiation", _TEMP,
-     _IRRADIANCE),
-    (CONF_PV_PRODUCTION_ENTITY, "outdoor", "PV production", _TEMP, _POWER),
-    (CONF_INDOOR_TEMP_ENTITY, "upper_zone", "Indoor temperature", _TEMP,
-     _TEMPERATURE),
-    (CONF_LOWER_FLOOR_TEMP_ENTITY, "lower_zone", "Lower floor temperature",
-     _TEMP, _TEMPERATURE),
-    (CONF_FLOOR_RETURN_TEMP_ENTITY, "floor_loop", "Floor loop return", _TEMP,
-     _TEMPERATURE),
-    (CONF_HEAT_PUMP_SWITCH_ENTITY, "heat_pump", "Heat pump switch",
-     ("switch", "input_boolean", "climate"), None),
-    (CONF_POWER_ENTITY, "heat_pump", "Power meter", _TEMP, _POWER),
-    (CONF_ENERGY_ENTITY, "heat_pump", "Energy meter", _TEMP, _ENERGY),
-    (CONF_HOUSE_POWER_ENTITY, "heat_pump", "Whole-house power", _TEMP, _POWER),
-    # v5.3.0: what the pump says about itself. All optional, all read-only,
-    # all at the heat pump because that is the device they describe. None of
-    # them has a device class worth ranking on: a mode is a select, and the
-    # three flags arrive as whichever of four domains the integration chose.
-    (CONF_HEAT_PUMP_MODE_ENTITY, "heat_pump", "Operating mode", _MODE, None),
-    (CONF_HEAT_PUMP_DEFROST_ENTITY, "heat_pump", "Defrosting", _FLAG, None),
-    (CONF_HEAT_PUMP_ONLINE_ENTITY, "heat_pump", "Online status", _FLAG, None),
-    (CONF_HEAT_PUMP_FAULT_ENTITY, "heat_pump", "Fault alarm", _FLAG, None),
-    # Owner order 2026-12-15: every optional role the integration has a key
-    # for is published, so a card or dashboard adopts the measured value the
-    # moment an install assigns it. The pump's own loop: what it moves, at
-    # what temperatures, what heat that carries, and which duty it is on
-    # (``pump_mode.served_duty``'s vocabulary).
-    (CONF_FLOW_METER_ENTITY, "heat_pump", "Heat pump loop flow", _SENSOR,
-     _FLOW),
-    (CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, "heat_pump", "Heat pump supply",
-     _SENSOR, _TEMPERATURE),
-    (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, "heat_pump", "Heat pump return",
-     _SENSOR, _TEMPERATURE),
-    (CONF_THERMAL_POWER_ENTITY, "heat_pump", "Heat output", _SENSOR, _POWER),
-    (CONF_HEAT_PUMP_DUTY_ENTITY, "heat_pump", "Duty under way",
-     ("sensor", "select", "input_select"), None),
-    # The house circuit, on the emitters' water (``flow_meter``), and the pump
-    # that circulates it. Homed in the house box, the one place every layout
-    # draws, rather than on the valve, which a direct-fed house does not have.
-    (CONF_HOUSE_FLOW_METER_ENTITY, "upper_zone", "House circuit flow",
-     _SENSOR, _FLOW),
-    (CONF_HOUSE_SUPPLY_TEMP_ENTITY, "upper_zone", "House circuit supply",
-     _SENSOR, _TEMPERATURE),
-    (CONF_HOUSE_RETURN_TEMP_ENTITY, "upper_zone", "House circuit return",
-     _SENSOR, _TEMPERATURE),
-    (CONF_SPACE_PUMP_ENTITY, "upper_zone", "Space-heating circulation pump",
-     _RELAY, None),
-    (CONF_BUFFER_TANK_TEMP_ENTITY, "buffer_tank", "Buffer tank temperature",
-     _TEMP, _TEMPERATURE),
-    (CONF_MIXING_VALVE_TARGET_ENTITY, "mixing_valve", "Valve target", _TEMP,
-     _TEMPERATURE),
-    # The entity the valve's set-point is written to: writable domains only.
-    (CONF_MIXING_VALVE_WRITE_ENTITY, "mixing_valve", "Valve set-point control",
-     ("number", "input_number", "climate"), None),
-    (CONF_DHW_TEMP_ENTITY, "dhw_tank", "Hot water temperature", _TEMP,
-     _TEMPERATURE),
-    (CONF_VVC_PUMP_ENTITY, "dhw_tank", "Hot water circulation pump", _RELAY,
-     None),
-    # A stove sensor is a thermometer on some installs and a contact on
-    # others, which is why it accepts four domains; ranking one of them would
-    # push the other three down for no reason.
-    (CONF_EXTERNAL_HEAT_ENTITY, "wood_tank", "Stove or flue sensor",
-     ("sensor", "binary_sensor", "switch", "input_boolean"), None),
-    (CONF_WOOD_TANK_TOP_ENTITY, "wood_tank", "Wood tank top", _TEMP,
-     _TEMPERATURE),
-    (CONF_WOOD_TANK_BOTTOM_ENTITY, "wood_tank", "Wood tank bottom", _TEMP,
-     _TEMPERATURE),
-    # "wood_valve" is a slot id, not a drawn place: the wood-side blending
-    # valve was a box of its own until v4.0.0, when the user's #40 feedback
-    # (item 3) had it removed — it modelled nothing, could not be deleted,
-    # and drew a device nobody owns. ``describe_setup`` re-homes this slot
-    # onto the 4-way valve in the two-tank layout and onto the wood tank
-    # everywhere else.
-    (CONF_VALVE_OUTLET_TEMP_ENTITY, "wood_valve", "Valve outlet temperature",
-     _TEMP, _TEMPERATURE),
-)
-
-#: Every config key a diagram may assign, and the domains it accepts. The one
-#: source for the card's picker and the ``assign_entity`` service, so what the
-#: diagram offers and what the service accepts cannot drift apart.
-ASSIGNABLE_KEYS: dict[str, tuple[str, ...]] = {
-    key: domains for key, _place, _label, domains, _class in _SLOTS
-}
 
 
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
@@ -243,6 +86,16 @@ _SV: dict[str, str] = {
     "Defrosting": "Avfrostning",
     "Online status": "Anslutningsstatus",
     "Fault alarm": "Fellarm",
+    "Heat pump COP": "Värmepumpens COP",
+    "Heat energy meter": "Värmeenergimätare",
+    "Compressor frequency": "Kompressorfrekvens",
+    "Backup heater": "Reservvärme",
+    "Capacity limited": "Kapacitetsbegränsad",
+    "Hot water booster": "Varmvattenbooster",
+    "Cold water inlet": "Kallvatteninlopp",
+    "Disinfection switch": "Desinfektionsbrytare",
+    "Buffer room temperature": "Temperatur i buffertrummet",
+    "Indoor humidity": "Inomhusfuktighet",
     "Buffer tank temperature": "Buffertankens temperatur",
     "Valve target": "Ventilens börvärde",
     "Valve set-point control": "Ventilens börvärdesstyrning",
@@ -257,6 +110,12 @@ _SV: dict[str, str] = {
     "Space-heating circulation pump": "Cirkulationspump för husvärme",
     "Hot water circulation pump": "Varmvattencirkulationspump",
     "Hot water temperature": "Varmvattentemperatur",
+    "Room heat source A surface temperature": "Rumsvärmekälla A yttemperatur",
+    "Room heat source A power": "Rumsvärmekälla A effekt",
+    "Room heat source A firing or on/off": "Rumsvärmekälla A eldning eller på/av",
+    "Room heat source B surface temperature": "Rumsvärmekälla B yttemperatur",
+    "Room heat source B power": "Rumsvärmekälla B effekt",
+    "Room heat source B firing or on/off": "Rumsvärmekälla B eldning eller på/av",
     "Stove or flue sensor": "Kamin- eller rökgivare",
     "Wood tank top": "Vedtankens topp",
     "Wood tank bottom": "Vedtankens botten",
@@ -381,12 +240,34 @@ _DE: dict[str, str] = {
         "Online-Status",
     "Fault alarm":
         "Störungsmeldung",
+    "Heat pump COP": "COP der Wärmepumpe",
+    "Heat energy meter": "Wärmemengenzähler",
+    "Compressor frequency": "Kompressorfrequenz",
+    "Backup heater": "Zusatzheizung",
+    "Capacity limited": "Leistung begrenzt",
+    "Hot water booster": "Warmwasser-Zusatzheizung",
+    "Cold water inlet": "Kaltwasserzulauf",
+    "Disinfection switch": "Desinfektionsschalter",
+    "Buffer room temperature": "Temperatur im Pufferraum",
+    "Indoor humidity": "Raumluftfeuchte",
     "Buffer tank temperature":
         "Pufferspeichertemperatur",
     "Valve target":
         "Ventil-Sollwert",
     "Hot water temperature":
         "Warmwassertemperatur",
+    "Room heat source A surface temperature":
+        "Raumheizquelle A Oberflächentemperatur",
+    "Room heat source A power":
+        "Raumheizquelle A Leistung",
+    "Room heat source A firing or on/off":
+        "Raumheizquelle A Befeuerung oder Ein/Aus",
+    "Room heat source B surface temperature":
+        "Raumheizquelle B Oberflächentemperatur",
+    "Room heat source B power":
+        "Raumheizquelle B Leistung",
+    "Room heat source B firing or on/off":
+        "Raumheizquelle B Befeuerung oder Ein/Aus",
     "Stove or flue sensor":
         "Kaminofen- oder Abgassensor",
     "Wood tank top":
@@ -503,9 +384,25 @@ _FI: dict[str, str] = {
     "Defrosting": "Sulatus",
     "Online status": "Yhteyden tila",
     "Fault alarm": "Vikahälytys",
+    "Heat pump COP": "Lämpöpumpun COP",
+    "Heat energy meter": "Lämpöenergiamittari",
+    "Compressor frequency": "Kompressorin taajuus",
+    "Backup heater": "Varalämmitin",
+    "Capacity limited": "Teho rajoitettu",
+    "Hot water booster": "Käyttöveden lisälämmitin",
+    "Cold water inlet": "Kylmän veden tulo",
+    "Disinfection switch": "Desinfiointikytkin",
+    "Buffer room temperature": "Varaajahuoneen lämpötila",
+    "Indoor humidity": "Sisäilman kosteus",
     "Buffer tank temperature": "Puskurivaraajan lämpötila",
     "Valve target": "Venttiilin asetusarvo",
     "Hot water temperature": "Käyttöveden lämpötila",
+    "Room heat source A surface temperature": "Huonelämmönlähde A pintalämpötila",
+    "Room heat source A power": "Huonelämmönlähde A teho",
+    "Room heat source A firing or on/off": "Huonelämmönlähde A poltto tai päällä/pois",
+    "Room heat source B surface temperature": "Huonelämmönlähde B pintalämpötila",
+    "Room heat source B power": "Huonelämmönlähde B teho",
+    "Room heat source B firing or on/off": "Huonelämmönlähde B poltto tai päällä/pois",
     "Stove or flue sensor": "Takan tai savukaasun anturi",
     "Wood tank top": "Puukattilan varaajan yläosa",
     "Wood tank bottom": "Puukattilan varaajan alaosa",
@@ -591,9 +488,25 @@ _NB: dict[str, str] = {
     "Defrosting": "Avriming",
     "Online status": "Tilkoblingsstatus",
     "Fault alarm": "Feilalarm",
+    "Heat pump COP": "Varmepumpens COP",
+    "Heat energy meter": "Varmeenergimåler",
+    "Compressor frequency": "Kompressorfrekvens",
+    "Backup heater": "Reservevarme",
+    "Capacity limited": "Kapasitetsbegrenset",
+    "Hot water booster": "Varmtvannsbooster",
+    "Cold water inlet": "Kaldtvannsinntak",
+    "Disinfection switch": "Desinfeksjonsbryter",
+    "Buffer room temperature": "Temperatur i tankrommet",
+    "Indoor humidity": "Innendørs luftfuktighet",
     "Buffer tank temperature": "Temperatur buffertank",
     "Valve target": "Ventilens settpunkt",
     "Hot water temperature": "Varmtvannstemperatur",
+    "Room heat source A surface temperature": "Romvarmekilde A overflatetemperatur",
+    "Room heat source A power": "Romvarmekilde A effekt",
+    "Room heat source A firing or on/off": "Romvarmekilde A fyring eller på/av",
+    "Room heat source B surface temperature": "Romvarmekilde B overflatetemperatur",
+    "Room heat source B power": "Romvarmekilde B effekt",
+    "Room heat source B firing or on/off": "Romvarmekilde B fyring eller på/av",
     "Stove or flue sensor": "Ovns- eller røykgassføler",
     "Wood tank top": "Toppen av vedkjeltanken",
     "Wood tank bottom": "Bunnen av vedkjeltanken",
@@ -680,9 +593,25 @@ _DA: dict[str, str] = {
     "Defrosting": "Afrimning",
     "Online status": "Forbindelsesstatus",
     "Fault alarm": "Fejlalarm",
+    "Heat pump COP": "Varmepumpens COP",
+    "Heat energy meter": "Varmeenergimåler",
+    "Compressor frequency": "Kompressorfrekvens",
+    "Backup heater": "Backupvarme",
+    "Capacity limited": "Ydelse begrænset",
+    "Hot water booster": "Varmtvandsbooster",
+    "Cold water inlet": "Koldtvandsindløb",
+    "Disinfection switch": "Desinfektionskontakt",
+    "Buffer room temperature": "Temperatur i tankrummet",
+    "Indoor humidity": "Indendørs luftfugtighed",
     "Buffer tank temperature": "Buffertankens temperatur",
     "Valve target": "Ventilens setpunkt",
     "Hot water temperature": "Varmtvandstemperatur",
+    "Room heat source A surface temperature": "Rumvarmekilde A overfladetemperatur",
+    "Room heat source A power": "Rumvarmekilde A effekt",
+    "Room heat source A firing or on/off": "Rumvarmekilde A fyring eller tænd/sluk",
+    "Room heat source B surface temperature": "Rumvarmekilde B overfladetemperatur",
+    "Room heat source B power": "Rumvarmekilde B effekt",
+    "Room heat source B firing or on/off": "Rumvarmekilde B fyring eller tænd/sluk",
     "Stove or flue sensor": "Ovn- eller røggasføler",
     "Wood tank top": "Brændekedeltankens top",
     "Wood tank bottom": "Brændekedeltankens bund",
@@ -1079,17 +1008,6 @@ def layout_edges(
     return edges
 
 
-def _slot_driven(key: str, valve_mode: str) -> bool:
-    """Whether a present place's slot has a consumer under this valve mode.
-
-    The valve's write target is driven only in smart-write mode
-    (``coordinator._command_valve_target``); in any other throttling mode the
-    slot would offer a control nothing writes. Every other slot is driven.
-    """
-    return (
-        key != CONF_MIXING_VALVE_WRITE_ENTITY
-        or valve_mode == mixing_valve.MODE_SMART_WRITE
-    )
 
 
 def _zone_emitters(
@@ -1137,6 +1055,7 @@ def describe_setup(
     # furnace verdict is the canonical predicate's (R9 D14-s2-01).
     two_tank = p.two_tank_modelled
     wood = wood_furnace_on(config)
+    room_keys = room_source.read_entity_keys(config)
     present = {
         "outdoor": True,
         "upper_zone": True,
@@ -1165,7 +1084,7 @@ def describe_setup(
         }
         for key, place, label, domains, device_class in _SLOTS
         if present.get(_place_home(place, two_tank=two_tank), True)
-        and _slot_driven(key, p.mixing_valve_mode)
+        and slot_driven(key, config, p.mixing_valve_mode, room_keys)
     ]
     # The active layout's drawn edges, composed from the catalog — the card
     # draws these rather than hardcoding pipes, so drawing and physics can
@@ -1251,6 +1170,9 @@ def describe_setup(
         },
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
+        # Additive (R11-OWNER-SETUP-PROCESS-VIEW): the plant as parts, ports
+        # and pipes, each pipe implementing one of ``edges``.
+        "plant": describe_plant(config, p, active_edges, zone_emitters),
     }
     # Published only where the install answered at least one emitter
     # question, so an install that never did describes itself exactly as

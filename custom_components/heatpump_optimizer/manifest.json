@@ -4,6 +4,7 @@
   "after_dependencies": [
     "ai_task",
     "mqtt",
+    "nuclear_whatif",
     "recorder"
   ],
   "categories": [
@@ -26,5 +27,5 @@
     "scipy>=1.10.0",
     "threadpoolctl>=3.5.0"
   ],
-  "version": "10.4.15"
+  "version": "10.4.22"
 }

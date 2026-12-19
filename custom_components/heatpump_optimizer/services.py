@@ -38,7 +38,8 @@ from . import debugger
 from . import mixing_valve
 from . import quiet_windows
 from . import settings_index
-from . import topology
+from . import setup_slots
+from . import topology, valve_store
 from .accuracy import REFIT_SETTLED_DAYS
 from .drift import utc_shift
 from .const import (
@@ -231,7 +232,7 @@ SERVICE_SCHEMA_SET_BOOST = vol.Schema(
 # or the diagram becomes a one-way door.
 SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
     {
-        vol.Required("key"): vol.In(sorted(topology.ASSIGNABLE_KEYS)),
+        vol.Required("key"): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)),
         vol.Required("entity_id"): cv.string,
         vol.Optional("entry_id"): cv.string,
         # Indoor °C the valve holds when no target entity is assigned.
@@ -250,6 +251,7 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
 # table, because keying them off a label map is what made a dragged Outside
 # box unsaveable (#546). Free-form edges are never accepted anywhere, which
 # is the whole design.
+_PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in valve_store.PLUMBING_ANSWERS.items()}
 SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
     {
         vol.Required("layout"): vol.In(
@@ -265,6 +267,7 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         vol.Optional("entry_id"): cv.string,
         vol.Optional("dhw"): cv.boolean,
         vol.Optional("wood"): cv.boolean,
+        **_PLUMBING_FIELDS,
     }
 )
 
@@ -1093,7 +1096,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
                 translation_key="assign_entity_missing",
                 translation_placeholders={"entity_id": raw},
             )
-        domains = topology.ASSIGNABLE_KEYS[key]
+        domains = setup_slots.ASSIGNABLE_KEYS[key]
         domain = raw.split(".", 1)[0]
         if domain not in domains:
             raise ServiceValidationError(
@@ -1153,6 +1156,17 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     targets = _loaded_entries(hass, target_entry)
 
+    plumbing = {k: call.data[k] for k in valve_store.PLUMBING_ANSWERS if k in call.data}
+    if plumbing and key != valve_store.PLUMBING_LAYOUT:
+        # The joining pipes exist only between the two tanks of two_tank_4way.
+        raise ServiceValidationError(
+            f"How the tanks are joined applies only to the "
+            f"{topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label} layout",
+            translation_domain=DOMAIN,
+            translation_key="apply_topology_plumbing_layout",
+            translation_placeholders={"layout": topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label},
+        )
+
     for entry in targets:
         merged = {**entry.data, **entry.options}
         p = ThermalParameters.from_config(merged)
@@ -1175,7 +1189,7 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
             )
 
     for entry in targets:
-        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key}
+        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key, **plumbing}
         if positions is not None:
             options[CONF_TOPOLOGY_POSITIONS] = {
                 place: [float(x), float(y)]

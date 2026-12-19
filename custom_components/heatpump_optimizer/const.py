@@ -447,6 +447,17 @@ CONF_TOPOLOGY_LAYOUT: Final = "topology_layout"
 # affects physics; free-form edges are never stored — snapping means the
 # drawn edge set is matched against the catalog and only the KEY is saved.
 CONF_TOPOLOGY_POSITIONS: Final = "topology_positions"
+# Two-tank plumbing answers from the setup tab (R11-OWNER-TWO-TANK-COUPLING-COP),
+# stored by apply_topology for two_tank_4way only; a missing answer is the
+# first value of each pair, separate tanks, today's model.
+CONF_TANK_COUPLING: Final = "tank_coupling"
+TANK_COUPLING_SEPARATE: Final = "separate"
+TANK_COUPLING_JOINED: Final = "joined"
+CONF_PUMP_INLET: Final = "pump_inlet"
+PUMP_INLET_BUFFER_BOTTOM: Final = "buffer_bottom"
+PUMP_INLET_JOINING_PIPE: Final = "joining_pipe"
+TANK_COUPLINGS: Final = (TANK_COUPLING_SEPARATE, TANK_COUPLING_JOINED)
+PUMP_INLETS: Final = (PUMP_INLET_BUFFER_BOTTOM, PUMP_INLET_JOINING_PIPE)
 
 
 def topology_layout_valid(
@@ -552,6 +563,30 @@ DEFAULT_PRICE_RISK_LAMBDA: Final = 0.0
 # 0 means "no fixed contract to compare against".
 CONF_CONTRACT_FIXED_PRICE: Final = "contract_fixed_price"
 DEFAULT_CONTRACT_FIXED_PRICE: Final = 0.0
+
+# Optional counterfactual Scenario savings (R11-OWNER-SCENARIO-SAVINGS).
+CONF_SCENARIO_SAVINGS_ENABLED: Final = "scenario_savings_enabled"
+DEFAULT_SCENARIO_SAVINGS_ENABLED: Final = False
+CONF_SCENARIO_SOURCE: Final = "scenario_source"
+SCENARIO_SOURCE_TEMPLATE: Final = "template"
+SCENARIO_SOURCE_EXTERNAL: Final = "external_integration"
+SCENARIO_SOURCES: Final = (SCENARIO_SOURCE_TEMPLATE, SCENARIO_SOURCE_EXTERNAL)
+DEFAULT_SCENARIO_SOURCE: Final = SCENARIO_SOURCE_TEMPLATE
+CONF_SCENARIO_TEMPLATE: Final = "scenario_template"
+SCENARIO_TEMPLATE_FLAT: Final = "flat"
+SCENARIO_TEMPLATE_SCALED: Final = "scaled"
+SCENARIO_TEMPLATE_ENTITY: Final = "price_entity"
+SCENARIO_TEMPLATES: Final = (SCENARIO_TEMPLATE_FLAT, SCENARIO_TEMPLATE_SCALED, SCENARIO_TEMPLATE_ENTITY)
+DEFAULT_SCENARIO_TEMPLATE: Final = SCENARIO_TEMPLATE_FLAT
+CONF_SCENARIO_FLAT_PRICE: Final = "scenario_flat_price"
+DEFAULT_SCENARIO_FLAT_PRICE: Final = 1.0
+CONF_SCENARIO_SCALE: Final = "scenario_scale"
+DEFAULT_SCENARIO_SCALE: Final = 1.0
+CONF_SCENARIO_OFFSET: Final = "scenario_offset"
+DEFAULT_SCENARIO_OFFSET: Final = 0.0
+CONF_SCENARIO_ENTITY: Final = "scenario_entity"
+CONF_SCENARIO_CURRENCY_FACTOR: Final = "scenario_currency_factor"
+DEFAULT_SCENARIO_CURRENCY_FACTOR: Final = 1.0
 
 # --- Fuse, the live peak guard and outage recovery: v4.0.0 T2 ---------------
 #

@@ -2487,13 +2487,9 @@ def classify_space_steps(
 ) -> list[str]:
     """Why each space-heating step is where it is.
 
-    The plan sensors published *which* slots were chosen but never *why*. A
-    slot could be cheapest-price, comfort-floor, weather pre-heat, terminal
-    value, solar self-consumption or simply scheduled, and nothing
-    distinguished them — so an unexpected slot was indistinguishable from a
-    bug. That makes the optimizer
-    hard to trust and hard to support, and it makes bug reports much weaker
-    than they could be.
+    A slot may be cheapest-price, comfort-floor, weather pre-heat, terminal
+    value, solar self-consumption or simply scheduled; the reason tells an
+    unexpected slot from a bug.
 
     The classification is a post-hoc reading of the solved plan rather than
     something the solver emits, because the objective is a single scalar and
@@ -2549,6 +2545,14 @@ class IdleContext:
     caps: np.ndarray | None = None
 
 
+def _legionella_block(powered: np.ndarray, step: int | None) -> range:
+    """The powered run holding ``step``: the run-up and hold are the cycle, so all carry its reason."""
+    if step is None or not 0 <= step < len(powered) or not powered[step]:
+        return range(0)
+    off = np.flatnonzero(~np.asarray(powered, dtype=bool))
+    return range(int(off[off < step].max(initial=-1)) + 1, int(off[off > step].min(initial=len(powered))))
+
+
 def classify_dhw_steps(
     power: np.ndarray,
     in_window: np.ndarray,
@@ -2558,12 +2562,7 @@ def classify_dhw_steps(
     threshold: float = CHANNEL_ACTIVE_KW,
     idle: IdleContext | None = None,
 ) -> list[str]:
-    """Why each hot-water step is where it is.
-
-    Idle steps take the same sub-codes as space heating. A caller that passes
-    no ``idle`` context gets ``idle``, which is what a hot-water path with
-    none of those arrays in hand used to publish as an empty explanation.
-    """
+    """Why each hot-water step is where it is; idle steps take space heating's sub-codes."""
     ctx = idle or IdleContext()
     reasons: list[str] = []
     power, other = _heating_draws(power, ctx.other)
@@ -2571,11 +2570,12 @@ def classify_dhw_steps(
         n_steps, power, ctx.prices, ctx.level, ctx.floor, ctx.surplus,
         other, ctx.caps, threshold,
     )
+    legionella_block = _legionella_block(power[:n_steps] > threshold, legionella_step)
     for i in range(n_steps):
         if power[i] <= threshold:
             reasons.append(codes[i])
             continue
-        if legionella_step is not None and i == legionella_step:
+        if i in legionella_block:
             reasons.append(REASON_LEGIONELLA)
             continue
         if i < len(ready_temps) and ready_temps[i] > 0:
@@ -2671,10 +2671,8 @@ def _dhw_reason_list(
 ) -> list[str]:
     """Hot-water reasons for a result, including when the caller has no windows.
 
-    The shared builder used to store an empty list and let only the DHW path
-    fill it, so any result that carried hot-water power without that second
-    assignment published no reason at all. Idle steps still get the sub-codes
-    when the caller has no demand windows to pass.
+    Any result carrying hot-water power publishes a reason; idle steps get the
+    sub-codes even with no demand windows to pass.
     """
     if dhw_power is None:
         return []
@@ -3051,30 +3049,21 @@ class OptimizationConfig:
     def _comfort_pair(
         self, when: datetime | None
     ) -> tuple[float, float, int, int]:
-        day = self.comfort_temp_day
-        night = self.comfort_temp_night
-        start = self.day_start_hour
-        end = self.day_end_hour
+        day, night = self.comfort_temp_day, self.comfort_temp_night
+        start, end = self.day_start_hour, self.day_end_hour
+        # A holiday profile wins over a weekend one; each unset field keeps the everyday value.
         if when is not None and when.date() in self.holiday_dates:
-            if self.holiday_comfort_day is not None:
-                day = self.holiday_comfort_day
-            if self.holiday_comfort_night is not None:
-                night = self.holiday_comfort_night
-            if self.holiday_day_start_hour is not None:
-                start = self.holiday_day_start_hour
-            if self.holiday_day_end_hour is not None:
-                end = self.holiday_day_end_hour
+            o_day, o_night, o_start, o_end = (
+                self.holiday_comfort_day, self.holiday_comfort_night,
+                self.holiday_day_start_hour, self.holiday_day_end_hour)
+        elif when is not None and when.weekday() >= 5:
+            o_day, o_night, o_start, o_end = (
+                self.comfort_temp_day_weekend, self.comfort_temp_night_weekend,
+                self.day_start_hour_weekend, self.day_end_hour_weekend)
+        else:
             return day, night, start, end
-        if when is not None and when.weekday() >= 5:
-            if self.comfort_temp_day_weekend is not None:
-                day = self.comfort_temp_day_weekend
-            if self.comfort_temp_night_weekend is not None:
-                night = self.comfort_temp_night_weekend
-            if self.day_start_hour_weekend is not None:
-                start = self.day_start_hour_weekend
-            if self.day_end_hour_weekend is not None:
-                end = self.day_end_hour_weekend
-        return day, night, start, end
+        return (day if o_day is None else o_day, night if o_night is None else o_night,
+                start if o_start is None else o_start, end if o_end is None else o_end)
 
     def get_comfort_temp(
         self, hour: float, when: datetime | None = None
@@ -3088,11 +3077,18 @@ class OptimizationConfig:
     def get_temp_bounds(
         self, hour: float, when: datetime | None = None
     ) -> tuple[float, float]:
-        """Get temperature bounds for a given hour."""
+        """Get temperature bounds for a given hour; on a holiday date a saved holiday target below
+        the floor is the floor, a setback delivered (R11-OWNER-COMFORT-HOLIDAY-BAND)."""
         _day, _night, start, end = self._comfort_pair(when)
-        if start <= hour < end:
-            return (self.min_temp, self.max_temp)
-        return (self.min_temp - 0.5, self.max_temp)
+        floor = self.min_temp if start <= hour < end else self.min_temp - 0.5
+        return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
+
+    def holiday_setback(self, hour: float, when: datetime | None) -> float | None:
+        """The saved holiday target for ``hour``'s period on a holiday date, else None."""
+        if when is None or when.date() not in self.holiday_dates:
+            return None
+        _day, _night, start, end = self._comfort_pair(when)
+        return self.holiday_comfort_day if start <= hour < end else self.holiday_comfort_night
 
     def baseline_load_array(self, n_steps: int) -> np.ndarray:
         """Per-step whole-house baseline load, padded or truncated to fit."""

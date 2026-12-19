@@ -31,8 +31,9 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -40,6 +41,13 @@ from .const import (
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
 )
+from .valve_store import CHARGE_OFFSET_MIN_K, COUPLING_SPREAD_PRIOR_K, charging_outlet_c, tanks_coupled
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from .external_heat import ExternalHeatState
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 #: Weeks-scale EWMA once the bias is seeded. The same alpha the kW-per-Hz map
 #: uses, for the same reason: a curve offset is a property of the
@@ -191,6 +199,94 @@ class ChargeOffset:
             self.samples = got
 
 
+def coupling_phi_sample(c_w_kwh_k: float, d_wood_k_per_h: float, q_wood_loss_kw: float, wood_draw_kw: float,
+                        pump_heat_kw: float, spread_k: float, outlet_c: float, wood_c: float) -> float | None:
+    """The share of the pump's flow crossing into the wood tank over one interval:
+    the heat the tank gained (stored, plus lost, plus drawn) over the pump's
+    heat per kelvin of spread times the outlet's lead over the tank.
+    ``None`` where that denominator is not positive or an input is non-finite."""
+    args = (c_w_kwh_k, d_wood_k_per_h, q_wood_loss_kw, wood_draw_kw, pump_heat_kw, spread_k, outlet_c, wood_c)
+    if not all(np.isfinite(args)):
+        return None
+    denom = pump_heat_kw / spread_k * (outlet_c - wood_c)
+    if not denom > 0.0:
+        return None
+    return float((c_w_kwh_k * d_wood_k_per_h + q_wood_loss_kw + wood_draw_kw) / denom)
+
+
+
+def coupling_sample(
+    p: ThermalParameters, model: ThermalModel, state: ThermalState, power_kw: float, heat_kw: float,
+    wood_rate: tuple[float, float],
+) -> float | None:
+    """This interval's ``coupling_phi_sample`` for joined tanks: the wood tank's
+    measured rate, its loss and the valve's draw from it as the model's own step
+    takes them at the measured state; None for separate tanks or no wood reading."""
+    if not (tanks_coupled(p) and p.two_tank_modelled) or state.wood_tank_temperature is None:
+        return None
+    dt_h, d_wood = wood_rate
+    probe = copy.copy(model)  # the step's scratch figures stay off the live model
+    probe.simulate_step(state, power_kw, state.outdoor_temperature, dt_hours=dt_h, measured_heat_kw=heat_kw)
+    offset = p.charge_offset_space_k
+    return coupling_phi_sample(
+        p.wood_tank_thermal_mass, d_wood, probe._step_wood_loss_kw, probe._step_wood_draw_kw, heat_kw,
+        offset if offset >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K,
+        charging_outlet_c(state.buffer_tank_temperature, offset, p.pump_max_outlet_c), state.wood_tank_temperature)
+
+#: A wood-tank reading older than this, hours, no longer anchors a rate.
+COUPLING_ANCHOR_MAX_H = 1.0
+
+
+@dataclass
+class CouplingShare:
+    """The share of the pump's flow that crosses into the wood tank, learned as
+    the median of the interval samples (clipped to [0, 1]); None below
+    FLOW_BIAS_MIN_SAMPLES of them, where the capacity share is the prior."""
+
+    samples: list[float] = field(default_factory=list)
+    #: The previous fold's ``(timestamp s, wood tank degC)``; not persisted.
+    _anchor: tuple[float, float] | None = field(default=None, repr=False)
+    #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
+    rate: tuple[float, float] | None = None
+
+    def advance_wood(self, ts: float, wood_c: float | None) -> tuple[float, float] | None:
+        """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
+        last, or None with no usable pair (a missing reading or a gap past the horizon drops it)."""
+        self.rate = None
+        prev, self._anchor = self._anchor, (ts, float(wood_c)) if wood_c is not None and np.isfinite(wood_c) else None
+        if prev is None or self._anchor is None:
+            return None
+        dt_h = (ts - prev[0]) / 3600.0
+        if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
+            return None
+        self.rate = (dt_h, (self._anchor[1] - prev[1]) / dt_h)
+        return self.rate
+
+    def observe_share(self, sample: float | None) -> None:
+        """Fold one sample, clipped to [0, 1] (the median of clipped is the clipped median)."""
+        if sample is not None and np.isfinite(sample):
+            self.samples = (self.samples + [float(np.clip(sample, 0.0, 1.0))])[-CHARGE_OFFSET_WINDOW:]
+
+    def phi(self) -> float | None:
+        """The windowed median in [0, 1], or None until enough samples."""
+        if len(self.samples) < FLOW_BIAS_MIN_SAMPLES:
+            return None
+        return float(np.clip(np.median(self.samples), 0.0, 1.0))
+
+    def as_dict(self) -> list[float]:
+        """The sample window, rounded, for the learning store."""
+        return [round(x, 4) for x in self.samples]
+
+    def restore(self, data: Any) -> None:
+        """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
+        try:
+            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+        except (TypeError, ValueError):
+            return
+        if all(0.0 <= x <= 1.0 for x in got):
+            self.samples = got
+
+
 @dataclass
 class FlowCurveBias:
     """The learned supply-vs-curve offset, and this cycle's readings.
@@ -239,6 +335,8 @@ class FlowCurveBias:
     #: (R11-OWNER-TWO-TANK-COUPLING-COP), persisted beside the bias.
     charge_space: ChargeOffset = field(default_factory=lambda: ChargeOffset(CHARGE_OFFSET_SPACE_MAX_K))
     charge_dhw: ChargeOffset = field(default_factory=lambda: ChargeOffset(CHARGE_OFFSET_DHW_MAX_K))
+    #: The pump's flow share crossing into the wood tank (joined tanks), persisted beside them.
+    coupling: CouplingShare = field(default_factory=CouplingShare)
 
     def observe_temps(
         self,
@@ -309,10 +407,12 @@ class FlowCurveBias:
         )
         self.samples += 1
 
-    def charge_fields(self, priors: tuple[float, float]) -> dict[str, float]:
-        """The two charging offsets the model prices at, the priors standing in below enough samples."""
+    def charge_fields(self, priors: tuple[float, float]) -> dict[str, float | None]:
+        """The two charging offsets the model prices at, the priors standing in below enough samples,
+        and the learned coupling share (None: the capacity prior)."""
         return {"charge_offset_space_k": self.charge_space.offset_k(priors[0]),
-                "charge_offset_dhw_k": self.charge_dhw.offset_k(priors[1])}
+                "charge_offset_dhw_k": self.charge_dhw.offset_k(priors[1]),
+                "coupling_phi": self.coupling.phi()}
 
     def fold_charge(self, dhw_share: float, share_limit: float, buffer_c: float | None,
                     tank_c: float | None, ceiling_c: float | None) -> None:
@@ -330,6 +430,20 @@ class FlowCurveBias:
         elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:
             self.charge_dhw.observe(supply, tank_c, ceiling_c=ceiling_c)
 
+    def advance_coupling(self, now: datetime, wood_c: float | None) -> None:
+        """Move the coupling share's wood-tank anchor: every closing interval, whatever the gates."""
+        self.coupling.advance_wood(now.timestamp(), wood_c)
+
+    def fold_coupling(self, dhw_share: float, share_limit: float, plant: tuple[ThermalParameters, ThermalModel],
+                      state: ThermalState, power_kw: float | None, heat_kw: float | None,
+                      detector: ExternalHeatState) -> None:
+        """One space-dominant interval's coupling-share sample (``coupling_sample``); none while the
+        external-heat detector heats, or without the wood tank's rate, a draw or the pump's heat."""
+        rate = self.coupling.rate
+        if rate is None or dhw_share > share_limit or power_kw is None or heat_kw is None or detector.heating():
+            return
+        self.coupling.observe_share(coupling_sample(plant[0], plant[1], state, power_kw, heat_kw, rate))
+
     # -- persistence --------------------------------------------------------
 
     def as_dict(self) -> dict[str, Any]:
@@ -346,6 +460,8 @@ class FlowCurveBias:
             out["charge_space"] = self.charge_space.as_dict()
         if self.charge_dhw.samples:
             out["charge_dhw"] = self.charge_dhw.as_dict()
+        if self.coupling.samples:
+            out["coupling"] = self.coupling.as_dict()
         return out
 
     @classmethod
@@ -356,6 +472,7 @@ class FlowCurveBias:
             return learner
         learner.charge_space.restore(data.get("charge_space", ()))
         learner.charge_dhw.restore(data.get("charge_dhw", ()))
+        learner.coupling.restore(data.get("coupling", ()))
         try:
             bias = float(data.get("bias_k", 0.0))
             samples = int(data.get("samples", 0))

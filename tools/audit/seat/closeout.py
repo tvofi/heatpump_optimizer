@@ -35,7 +35,9 @@ THE STEPS, each gated by the one before (STEPS below is the order):
                deleted while a workflow or citation reads them), no policy file
                still cites a ref about to go (retarget it to the archive tag at
                the same sha), and `node tools/policy/brief_lint.mjs` passes.
-  2 refs       prune_refs' plan over every remote branch, written by
+  2 refs       prune_refs' lossless plan with its named keep over every
+               remote branch (a ref an open PR or live group names, and an
+               unmerged one with no content proof, are kept), written by
                batched pushes: every archive tag first, read back, then the
                deletes; a ref to delete without its tag at its own sha refuses
                the whole step before any delete, and each delete is leased at
@@ -81,6 +83,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import gh_read  # noqa: E402
 import prune_refs  # noqa: E402
 import roster_lib  # noqa: E402
 
@@ -156,19 +159,22 @@ class Ctx:
                 for ln in out.splitlines() if "refs/heads/" in ln}
 
     # -- reads that a test replaces --------------------------------------
-    def gh_json(self, *args):
-        r = subprocess.run(["gh", *args], capture_output=True, text=True)
-        return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
+    #: REST only (`gh issue list` and `gh pr list` are GraphQL, which a cloud
+    #: seat's proxy refuses); an unread list is None, never empty.
+    gh_run = staticmethod(prune_refs._gh_run)
 
     def open_issues(self):
         if self.issues_file:
             return json.load(open(self.issues_file, encoding="utf-8"))
-        return self.gh_json("issue", "list", "--repo", self.repo, "--state", "open",
-                            "--limit", "1000", "--json", "number,title")
+        code, rows, _why = gh_read.read_pages(self.gh_run, f"repos/{self.repo}/issues?state=open")
+        return None if code else [{"number": r["number"], "title": r["title"]}
+                                  for r in rows if "pull_request" not in r]
 
     def open_prs(self):
-        return self.gh_json("pr", "list", "--repo", self.repo, "--state", "all",
-                            "--limit", "3000", "--json", "number,state,headRefName")
+        try:
+            return prune_refs.live_prs(self.repo, run=self.gh_run)
+        except RuntimeError:
+            return None
 
     def brief_lint(self):
         r = subprocess.run(["node", "tools/policy/brief_lint.mjs"], cwd=self.checkout,
@@ -250,12 +256,16 @@ def plan_refs(c: Ctx, refs=None, prs=None) -> dict:
         raise ValueError("the pull requests cannot be read; a plan without them could "
                          "delete an open head")
     reach = set(c.git("rev-list", c.main, check=True).stdout.split())
+    # the named keep and the lossless rule, as `prune_refs.py --lossless`: the
+    # round's own roster is always read, so `--lossless`'s precondition holds
     return prune_refs.plan(
         refs, prune_refs.index_prs(prs), reach, archive_scope="all",
         keep_residue=False, verdicts_drained=c.verdicts_drained,
         done_branches=prune_refs.done_group_branches(c.roster_path),
         open_groups=prune_refs.open_group_ids(c.roster_path),
-        ages=prune_refs.tip_ages(refs.values(), c.now, git=c.run_git))
+        ages=prune_refs.tip_ages(refs.values(), c.now, git=c.run_git),
+        named=prune_refs.named_refs(refs, prs, c.roster), lossless=True,
+        on_main=lambda sha: prune_refs.merge_adds_nothing(c.main, sha, git=c.run_git))
 
 
 def step_refs(c: Ctx, p: dict, apply: bool) -> list:
@@ -497,6 +507,32 @@ def self_test() -> int:
     check("a round-11 roster proceeds past its own group and names R10's as a blocker",
           roster_blockers(r11, self_group_for("wave-r11-groups.json"))
           == ["R10-CLOSEOUT-CLEANUP"])
+    # The live readers go over REST (a cloud seat's proxy refuses GraphQL): an
+    # issue page's pull requests are dropped; a refused read is None, never [].
+    check("the live reader is prune_refs' REST runner",
+          getattr(Ctx, "gh_run", None) is prune_refs._gh_run)
+    rd = Ctx.__new__(Ctx)
+    rd.repo, rd.issues_file, asked = "o/r", "", []
+
+    def rest(argv):
+        asked.append(argv)
+        if argv[1] != "api":
+            return 1, "GraphQL refused"
+        if "/issues?" in argv[2]:
+            return 0, ('{"number": 5, "title": "i"}\n'
+                       '{"number": 6, "title": "p", "pull_request": {}}\n')
+        return 0, '{"number": 6, "state": "open", "merged_at": null, "head": {"ref": "fix/p"}}\n'
+    rd.gh_run = rest
+    check("open_issues reads REST and drops pull requests",
+          rd.open_issues() == [{"number": 5, "title": "i"}])
+    check("open_prs reads REST in the gh pr list shape",
+          rd.open_prs() == [{"number": 6, "state": "OPEN", "headRefName": "fix/p",
+                             "baseRefName": None, "body": ""}])
+    check("no reader asks GraphQL (`gh issue` / `gh pr`)",
+          len(asked) == 2 and all(a[1] == "api" for a in asked))
+    rd.gh_run = lambda argv: (1, "HTTP 403")
+    check("a refused read is None for both lists, never empty",
+          rd.open_issues() is None and rd.open_prs() is None)
     try:
         self_group_for("notes.json")
         refused = False
@@ -549,6 +585,9 @@ def self_test() -> int:
         g("checkout", "-q", "-b", "side", base)
         side = commit("side", "1\n")
         g("checkout", "-q", "main")
+        (seat / "side").write_text("1\n")   # old-topic's content lands on main as a
+        g("add", "side")                     # squash: same tree, a commit of its own
+        g("commit", "-q", "-m", "squash old-topic")
         g("push", "-q", "origin", "main", f"{side}:refs/heads/handoff/old-topic",
           f"{side}:refs/heads/handoff-body/old-topic", f"{side}:refs/heads/fix/open-pr",
           f"{base}:refs/heads/probe/merged")
@@ -569,7 +608,8 @@ def self_test() -> int:
         class T(Ctx):
             lint_rc = 0
             issues = [{"number": 7, "title": "successor"}]
-            prs = [{"number": 1, "state": "OPEN", "headRefName": "fix/open-pr"}]
+            prs = [{"number": 1, "state": "OPEN", "headRefName": "fix/open-pr"},
+                   {"number": 2, "state": "MERGED", "headRefName": "handoff/old-topic"}]
             gc_calls = 0
 
             def git(self, *argv, cwd=None, check=False):
@@ -752,9 +792,11 @@ def self_test() -> int:
         after = remote_state()
         check("--apply with every other group done runs steps 1-3; step 4 passes with only the successor",
               rc == 0 and any(x.startswith("step issues: ok") for x in lines))
-        check("every tag precedes every delete: the archive tags exist at the old shas",
-              all(f"refs/tags/archive/{n} {side}" in after
-                  for n in ("handoff/old-topic", "handoff-body/old-topic")))
+        check("every tag precedes every delete: the archive tag exists at the old sha",
+              f"refs/tags/archive/handoff/old-topic {side}" in after)
+        check("lossless: the orphan handoff-body ref (no PR, tip not in main) is kept",
+              f"refs/heads/handoff-body/old-topic {side}" in after
+              and "refs/tags/archive/handoff-body/old-topic" not in after)
         check("the deleted refs are gone from the remote",
               "refs/heads/handoff/old-topic" not in after
               and "refs/heads/probe/merged" not in after)
@@ -806,6 +848,28 @@ def self_test() -> int:
         check("step 2: a ref moved after the plan read is not deleted; the step reports it",
               planned and any(x.startswith("delete-FAILED") for x in problems)
               and f"refs/heads/probe/late {side}" in remote_state())
+
+        # step 2 plans under the named keep and the lossless rule (#4327 review): an
+        # open PR's body cite and base, and a closed PR's unmerged ref, are kept
+        cited = ("dispatch/cited", "fix/stack-base", "handoff/unmerged")
+        g("checkout", "-q", "-b", "loose", base)
+        loose = commit("loose", "2\n")      # a commit main never receives
+        g("checkout", "-q", "main")
+        g("push", "-q", "origin", *[f"{s}:refs/heads/{n}" for s, n in zip((base, base, loose), cited)])
+        closed = {"number": 5, "state": "CLOSED", "headRefName": "handoff/unmerged"}
+        live = [{"number": 1, "state": "OPEN", "headRefName": "fix/open-pr",
+                 "baseRefName": "fix/stack-base", "body": "brief: `dispatch/cited`."}, closed]
+        rows = {n: (r, a) for n, _s, _f, r, a in plan_refs(mk(all_done, prs=live))["rows"]}
+        check("step 2 keeps a ref an open PR's body cites, and its base (named keep)",
+              rows["dispatch/cited"] == rows["fix/stack-base"]
+              == (prune_refs.KEEP_NAMED, "keep"))
+        check("step 2 keeps a closed PR's ref whose content is not on main (lossless)",
+              rows["handoff/unmerged"] == (prune_refs.KEEP_UNPROVEN, "keep"))
+        bare = [dict(live[0], baseRefName="main", body=""), closed]
+        rows = {n: a for n, _s, _f, _r, a in plan_refs(mk(all_done, prs=bare))["rows"]}
+        check("null: uncited and off the base, the same two refs (tips in main) delete",
+              rows["dispatch/cited"] == rows["fix/stack-base"] == "archive-delete")
+        g("push", "-q", "origin", "--delete", *cited)
 
         # step 3's local delete is leased at the sha proved pushed
         g("branch", "-f", "lb", base)

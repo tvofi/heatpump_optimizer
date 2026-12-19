@@ -350,6 +350,12 @@ R.check("under a map the batch twin prices the 35 degC reference for a plant tha
         and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)) == 2.0
         and float(_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), True)[0]) == 1.5,
         f"{_cm_unthrottled._batch_cop(-7.0, None, np.array([55.0]), True)!r} {_cm_flagged._batch_cop(-7.0, None, np.array([55.0]), False)!r}")
+# The scalar twin: unvalved, the single-zone step's own COP is the plain one, never the tank's outlet.
+_cm_us = _cm_model(_cm_low_text, cop_flow_carnot=True, charge_offset_space_k=5.0)
+_cm_ust = ThermalState(room_temperature=20.0, slab_temperature=22.0, upper_floor_temperature=20.0, buffer_tank_temperature=55.0)
+R.check("an unvalved single-zone step prices the plain COP, as handed it, not the tank's outlet",
+        _cm_us._simulate_step_single(_cm_ust, 2.0, -7.0)
+        == _cm_us._simulate_step_single(_cm_ust, 2.0, -7.0, _cop=_cm_us.compute_cop(-7.0)))
 
 
 class _CmHumidity:
@@ -4591,6 +4597,7 @@ from heatpump_optimizer import (  # noqa: E402
     wood_fuel as _p3c_wf,
 )
 from heatpump_optimizer.coordinator import _ctx_of as _p3c_ctx, _fold_flow_lift as _p3c_fold, _watch_lift as _p3c_wl  # noqa: E402
+from heatpump_optimizer import heat_price as _hpr  # noqa: E402
 
 _p3c_tp = _p3c_tm.ThermalParameters.from_config(_HB_ON)
 _p3c_model = _p3c_tm.ThermalModel(_p3c_tp)
@@ -4610,6 +4617,9 @@ _p3c_res = _p3c_opt.OptimizationResult(
     heat_pump_on_schedule=[True, True, False, False],
     dhw_power_schedule=[0.0, 0.0, 0.0, 0.0],
     buffer_temp_trajectory=[34.0, 36.0, 35.0, 33.0, 32.0],
+    # The solve's space COPs at the planned tank temperature (heat_price.space_cops
+    # at this fixture's model, valve mode and tank trajectory), recorded.
+    space_cop=[2.7125, 2.5659924612139444, 2.5375, 2.45],
     source_kw_schedule=[0.0, 0.0, 2.5, 3.0],
     source_fuel_cost=0.6875,
 )
@@ -4618,7 +4628,6 @@ _p3c_null_view = _hy.view_from_parts(
     flags=_HY_F(),
     observed_state=_hy.Observed(),
     thermal_params=_p3c_tp,
-    thermal_model=_p3c_model,
     result=_p3c_res,
 )
 _p3c_c_off = _hy_coord_of(**_HB_V)
@@ -4635,11 +4644,10 @@ _p3c_view = _hy.view_from_parts(
     flags=_HY_F(),
     observed_state=_hy.Observed(interval=(1.375, 0.0)),
     thermal_params=_p3c_tp,
-    thermal_model=_p3c_model,
     result=_p3c_res,
 )
 # Pinned by value, not by re-running the formula (tests/README.md): price over
-# the pump COP at the planned tank temperature, part-load derated, recorded at
+# the solve's space COP (space_cop), part-load derated, recorded at
 # this fixture (COPs 2.7125, 2.566, 2.5375, 2.45). Step 1 alone runs below the
 # source's 0.25/kWh, so it is the one cheaper step.
 _p3c_want_costs = [0.147, 0.468, 0.118, 0.653]
@@ -4660,9 +4668,192 @@ R.check(
     and (_p3c_view.get("source_alone_cost") or 0.0) > (_p3c_view.get("fuel_cost") or 0.0)
     and _p3c_d_on.get("hybrid_source") == _hy.view_from_parts(
         _p3c_ctx(_p3c_c_on)._config, flags=_HY_F(), observed_state=_hy.observed(_p3c_c_on),
-        thermal_params=_p3c_ctx(_p3c_c_on)._thermal_params, thermal_model=_p3c_c_on._thermal_model,
+        thermal_params=_p3c_ctx(_p3c_c_on)._thermal_params,
         result=_p3c_res),
     f"view={_p3c_view}",
+)
+
+# R11-OUTSIDE-HYBRID-SOURCE-P5 (#4001, carry fa94e1a9): the sensor's pump heat
+# cost and the chart's heat price are one COP, the solve's space_cop derated at
+# the planned draw. Step 0 runs at 4 kW (factor 0.85 at derate 0.2): 0.40 over
+# the bare COP 2.7125 is 0.147 and over the derated one 0.173, so a 0.16 source
+# flips between them. Step 2 is off (factor 1.0): both prices agree by
+# construction, the null control.
+_p5_cfg = {**_HB_ON, _hb_c.CONF_HYBRID_SOURCE_COST: 0.16, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: 0.2}
+_p5_c = _hy_coord_of(**_p5_cfg)
+_p5_c._optimization_result = replace(
+    _p3c_res, power_schedule=[4.0, 4.0, 0.0, 0.0],
+    space_cop=[2.7125, 2.5659924612139444, 2.5375, 2.45])
+_p5_d = _p5_c._build_data_dict()
+_p5_rows = (_p5_d.get("space_plan") or {}).get("forecast") or []
+_p5_hs = _p5_d.get("hybrid_source") or {}
+
+
+def _p5_agree(i):
+    row = _p5_rows[i] if i < len(_p5_rows) else {}
+    hc = (_p5_hs.get("pump_heat_cost") or [None] * 4)[i]
+    return (hc is not None and row.get("heat_price") == hc
+            and (_p5_hs.get("step_cheaper") or [None] * 4)[i] == _hy._step_label(row.get("heat_source_price"), row.get("heat_price")))
+
+
+R.check(
+    "hybrid sensor and plan chart price a step's pump heat at one COP, so they name the same cheaper "
+    "source on a step where the derate flips it (step 0) and on an off step where they agree by construction (step 2)",
+    len(_p5_rows) == 4 and _p5_agree(2) and _p5_agree(0)
+    and _p5_hs.get("step_cheaper", [None])[0] == "source" and _p5_hs.get("cheaper_steps", [None])[0] is True,
+    f"rows={[(r.get('heat_price'), r.get('heat_source_price')) for r in _p5_rows]} sensor={_p5_hs.get('pump_heat_cost')} "
+    f"labels={_p5_hs.get('step_cheaper')}",
+)
+
+# D12 matrix for P5: every valve mode x part-load derate x cooling. The sensor's
+# pump heat cost is the chart's heat price wherever the source is offered. The
+# no-valve layout is refused and publishes none. Cooling prices nothing on
+# either side. At the default derate (0) the chart is the bare space_cop price,
+# as before (null control).
+_p5_mx_bad = {}
+for _mode in ("manual", "smart_read", "smart_write", "none"):
+    for _der in (0.0, 0.2):
+        for _cool in (False, True):
+            _cfg = {**_HB_ON, _hb_c.CONF_MIXING_VALVE_MODE: _mode, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der}
+            _tp = _p3c_tm.ThermalParameters.from_config(_cfg)
+            _res = replace(_p3c_res, power_schedule=[4.0, 1.4, 0.0, 0.0], space_cop=_hpr.space_cops(
+                _p3c_tm.ThermalModel(_tp), np.array(_p3c_res.outdoor_temps), [None] * 4,
+                np.array(_p3c_res.buffer_temp_trajectory)))
+            _v = _hy.view_from_parts(_cfg, flags=_HY_F(), observed_state=_hy.Observed(), thermal_params=_tp,
+                                     result=_res, cooling=_cool)
+            _chart = _hpr.heat_prices(_res.prices, _hpr.space_heat_cops(_res, _tp, _p3c_tm.partload_factor), 4, _cool)
+            _bare = _hpr.heat_prices(_res.prices, _res.space_cop, 4, _cool)
+            _want = [] if _mode == "none" else _chart
+            if (_v.get("pump_heat_cost") != _want or (_cool and any(x is not None for x in _chart))
+                    or (not _cool and (_der == 0.0) != (_chart == _bare)) or ((_mode == "none") != (_v.get("status") == "refused"))):
+                _p5_mx_bad[(_mode, _der, _cool)] = (_v.get("status"), _v.get("pump_heat_cost"), _chart, _bare)
+R.check(
+    "D12 P5 matrix: valve mode (manual, smart_read, smart_write, none) x derate (0, 0.2) x cooling (off, on): "
+    "sensor pump heat cost equals the chart heat price where offered, none refused, cooling prices nothing, "
+    "derate 0 leaves the chart at the bare space_cop price",
+    not _p5_mx_bad,
+    repr(_p5_mx_bad),
+)
+
+# D12 DHW axis for P5: space heat is priced at the space draw alone, as the
+# solve's simulation derates it. Hot water drawing on a space-on step (1) or a
+# space-off step (2) moves neither the chart nor the sensor. Pinned by value from partload_factor at 1-5 kW: 4 kW is 0.85, 1.4 kW
+# is 0.98, 0 kW is 1. At derate 0 every row is the bare price (null control).
+_p5_dhw_want = {0.2: [0.173, 0.477, 0.118, 0.653], 0.0: [0.147, 0.468, 0.118, 0.653]}
+_p5_dhw_bad = {}
+for _der, _want in _p5_dhw_want.items():
+    for _dhw in ([0.0, 0.0, 0.0, 0.0], [0.0, 3.0, 3.0, 0.0]):
+        _c = _hy_coord_of(**{**_p5_cfg, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der})
+        _c._optimization_result = replace(_p5_c._optimization_result, power_schedule=[4.0, 1.4, 0.0, 0.0],
+                                          dhw_power_schedule=_dhw)
+        _d = _c._build_data_dict()
+        _chart = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
+        _sensor = (_d.get("hybrid_source") or {}).get("pump_heat_cost")
+        if _chart != _want or _sensor != _want:
+            _p5_dhw_bad[(_der, tuple(_dhw))] = (_chart, _sensor)
+R.check(
+    "D12 P5 DHW axis: derate (0, 0.2) x hot-water draw (none, 3 kW on a space-on and a space-off step): "
+    "the chart's space heat price and the sensor's pump heat cost are derated at the space draw alone",
+    not _p5_dhw_bad,
+    repr(_p5_dhw_bad),
+)
+
+# R11-OUTSIDE-HYBRID-SOURCE-P6 (#4001, carry-4001.json carry 1): the wood advisor
+# prices pump heat at heat_price.space_heat_cops, the COP the chart and the hybrid
+# sensor read, not compute_cop(outdoor). Wood at 0.462/kWh (589.05 SEK/m3 mixed
+# packed at 75 %) sits between step 1's two prices behind the manual valve:
+# 1.20 over the tank-flow space_cop 2.566 is 0.468 (wood cheaper), over the
+# outdoor-only COP 2.625 it is 0.457 (pump cheaper). With no valve the two COPs
+# are one and wood is cheaper nowhere (null control).
+from types import SimpleNamespace as _NS_P6  # noqa: E402
+
+_P6_WOOD = {"wood_tank_top_entity": "sensor.wood_tank_top", "external_heat_detection_enabled": True,
+            "wood_type": "mixed", "wood_packing": "packed", "wood_price_sek_m3": 589.05,
+            "wood_furnace_efficiency": 75.0}
+
+
+def _p6_data(mode, derate, dhw, wood, dhw_cop=()):
+    cfg = {_hb_c.CONF_MIXING_VALVE_MODE: mode, _hb_c.CONF_BUFFER_TANK_VOLUME: 750.0,
+           _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: derate, **(_P6_WOOD if wood else {})}
+    c = _hy_coord_of(**cfg)
+    tp = _p3c_ctx(c)._thermal_params
+    c._optimization_result = replace(
+        _p3c_res, power_schedule=[4.0, 1.4, 0.0, 0.0], dhw_power_schedule=list(dhw), dhw_cop=list(dhw_cop),
+        space_cop=_hpr.space_cops(_p3c_tm.ThermalModel(tp), np.array(_p3c_res.outdoor_temps), [None] * 4,
+                                  np.array(_p3c_res.buffer_temp_trajectory)))
+    return c._build_data_dict()
+
+
+_p6_flip = [(_p6_data(m, 0.0, [0.0] * 4, True).get("wood_fuel") or {}).get("cheaper_hour_count")
+            for m in ("manual", "none")]
+R.check(
+    "the wood advisor prices pump heat at the chart's space COP: behind the manual valve wood at 0.462 "
+    "is cheaper on step 1 (0.468 at the tank-flow COP), with no valve on none (null control)",
+    _p6_flip == [1, 0],
+    repr(_p6_flip),
+)
+
+# Carry 2. The chart's hot-water heat price is dhw_cop derated at the hot-water
+# draw alone, as dhw_charges prices a level. The fixture: dhw_cop 2.0 and 3 kW
+# of hot water on steps 1 and 2. The factor at 1-5 kW and derate 0.2 is 0.9
+# there and 1 on the undrawn steps. Pinned by value: 1.20 / 1.8 = 0.667 and
+# 0.30 / 1.8 = 0.167. At derate 0 every step is the bare price (null control).
+# A plan with no hot-water COP publishes none.
+_p6_dhw = {
+    _der: [r.get("heat_price") for r in ((_p6_data("manual", _der, [0.0, 3.0, 3.0, 0.0], False, [2.0] * 4)
+                                          .get("dhw_plan") or {}).get("forecast") or [])]
+    for _der in (0.2, 0.0)
+}
+_p6_dhw_none = [r.get("heat_price") for r in ((_p6_data("manual", 0.2, [0.0] * 4, False).get("dhw_plan") or {})
+                                              .get("forecast") or [])]
+R.check(
+    "the chart's hot-water heat price is dhw_cop derated at the hot-water draw alone: derate 0.2 "
+    "reads [0.2, 0.667, 0.167, 0.8], derate 0 the bare [0.2, 0.6, 0.15, 0.8], no dhw_cop none",
+    _p6_dhw == {0.2: [0.2, 0.667, 0.167, 0.8], 0.0: [0.2, 0.6, 0.15, 0.8]} and _p6_dhw_none == [None] * 4,
+    repr((_p6_dhw, _p6_dhw_none)),
+)
+
+# D12 matrix for P6: valve mode x hot water (absent, 3 kW on steps 1-2) x wood
+# (absent, present) x derate (0, 0.2). With wood the advisor's cheaper count is
+# the count of running steps whose chart heat price is above the wood price;
+# without wood it is never ready and counts nothing. The hot-water price is
+# dhw_cop over the hot-water draw's factor, None without a hot-water COP.
+_p6_bad = {}
+for _mode in ("manual", "smart_read", "smart_write", "none"):
+    for _dhw in ((0.0,) * 4, (0.0, 3.0, 3.0, 0.0)):
+        for _wood in (False, True):
+            for _der in (0.0, 0.2):
+                _cop = [2.0] * 4 if any(_dhw) else []
+                _d = _p6_data(_mode, _der, _dhw, _wood, _cop)
+                _sp = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
+                _hw = [r.get("heat_price") for r in (_d.get("dhw_plan") or {}).get("forecast") or []]
+                _wf = _d.get("wood_fuel") or {}
+                _want_n = sum(1 for i in (0, 1) if _wood and _sp[i] is not None and _sp[i] > 0.462)
+                _f = [1.0 - _der * 0.5 if x else 1.0 for x in _dhw]
+                _want_hw = [round(p / (2.0 * f), 3) for p, f in zip(_p3c_res.prices, _f)] if _cop else [None] * 4
+                if (len(_sp) != 4 or _wf.get("ready") is not _wood or _wf.get("cheaper_hour_count") != _want_n
+                        or _hw != _want_hw):
+                    _p6_bad[(_mode, any(_dhw), _wood, _der)] = (_sp, _hw, _wf.get("ready"), _wf.get("cheaper_hour_count"))
+
+# The draw read's edges. A non-finite draw is 0 kW, which keeps factor 1 at a
+# 0.5-3 kW band (1 kW would read 0.96 at derate 0.1). A plan that published no
+# COP list (None) prices nothing, with or without a part-load law.
+_p6_tp = _p3c_tm.ThermalParameters(min_electrical_power=0.5, max_electrical_power=3.0, cop_partload_derate=0.1)
+_p6_nan = _NS_P6(space_cop=[3.0], power_schedule=[float("nan")], dhw_cop=None, dhw_power_schedule=None)
+_p6_edges = [_hpr.space_heat_cops(_p6_nan, _p6_tp, _p3c_tm.partload_factor),
+             _hpr.dhw_heat_cops(_p6_nan, _p6_tp, _p3c_tm.partload_factor), _hpr.dhw_heat_cops(_p6_nan, _p6_tp, None)]
+R.check(
+    "a non-finite draw prices at 0 kW (factor 1, the bare COP 3.0), and a plan with no COP list prices nothing "
+    "with or without the part-load law",
+    _p6_edges == [[3.0], [], []],
+    repr(_p6_edges),
+)
+R.check(
+    "D12 P6 matrix: valve mode (manual, smart_read, smart_write, none) x hot water x wood x derate: the wood "
+    "advisor counts the running steps the chart prices above wood, and the hot-water price is dhw_cop at "
+    "the hot-water draw's factor",
+    not _p6_bad,
+    repr(_p6_bad),
 )
 
 R.check(
@@ -4682,9 +4873,9 @@ _p3c_refused = {
 _p3c_ref_bad = {}
 for _name, (_tag, _cfg, _want_ref) in _p3c_refused.items():
     _v_avail = _hy.view_from_parts(_cfg, flags=_HY_F(enabled=True), observed_state=_hy.Observed(),
-                                   thermal_params=_p3c_tp, thermal_model=_p3c_model, result=None)
+                                   thermal_params=_p3c_tp, result=None)
     _v_dis = _hy.view_from_parts(_cfg, flags=_HY_F(enabled=False), observed_state=_hy.Observed(),
-                                 thermal_params=_p3c_tp, thermal_model=_p3c_model, result=None)
+                                 thermal_params=_p3c_tp, result=None)
     if (_v_avail.get("status"), _v_avail.get("refusal"), _v_avail.get("space_learning_frozen"),
         _v_avail.get("freeze_reason")) != ("refused", _want_ref, True, "refused_unmodelled"):
         _p3c_ref_bad[f"{_name}:avail"] = _v_avail
@@ -4765,10 +4956,6 @@ def _p3c_unit_edges() -> bool:
         return False
     if _hs.comparison_cost(cfg_num, f_on, rdr_none, cooling=False) != 1.235:
         return False
-    cops = _hs._cops_at_tank(_NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[None]), tm, [50.0])
-    cops_none = _hs._cops_at_tank(_NS(outdoor_temps=[None, 2.0], buffer_temp_trajectory=[35.0, 45.0]), tm, None)
-    if len(cops) != 2 or not all(c > 0.0 for c in cops) or cops_none[0] != 0.0 or cops_none[1] <= 0.0:
-        return False
     if (_hs._freeze_reason(False, None, None, None) is not None
             or _hs._freeze_reason(True, "wood", None, None) != "refused_unmodelled"
             or _hs._freeze_reason(True, None, "stale", None) != "stale"
@@ -4782,16 +4969,16 @@ def _p3c_unit_edges() -> bool:
     if (_hs._pump_heat_costs([0.6], [3.0], True) != [None]
             or _hs._pump_heat_costs([0.6, 0.9, 1.2], [3.0, 0.0], False) != [0.2, None, None]):
         return False
-    res_base = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], prices=[0.6, 1.8],
+    res_base = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], space_cop=[3.0, 2.0], prices=[0.6, 1.8],
                    heat_pump_on_schedule=[True, False], source_kw_schedule=[0.0, 4.0], power_schedule=[1.0, -1.0, 2.0])
-    res_fuel = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], prices=[0.6, 1.8],
+    res_fuel = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], space_cop=[3.0, 2.0], prices=[0.6, 1.8],
                    heat_pump_on_schedule=[True, False], source_kw_schedule=[0.0, 4.0], power_schedule=[1.0, 2.0],
                    source_fuel_cost=5.4326)
-    pm0 = _hs._plan_metrics(None, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
-    pm1 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=True, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
-    pm2 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason=None)
-    pm3 = _hs._plan_metrics(1.1, res_base, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason="stale")
-    pm4 = _hs._plan_metrics(1.1, res_fuel, tp, tm, cooling=False, partload_at=None, dt_hours=0.25, humidity_of=None, avail_reason="stale")
+    pm0 = _hs._plan_metrics(None, res_base, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason=None)
+    pm1 = _hs._plan_metrics(1.1, res_base, tp, cooling=True, partload_at=None, dt_hours=0.25, avail_reason=None)
+    pm2 = _hs._plan_metrics(1.1, res_base, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason=None)
+    pm3 = _hs._plan_metrics(1.1, res_base, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason="stale")
+    pm4 = _hs._plan_metrics(1.1, res_fuel, tp, cooling=False, partload_at=None, dt_hours=0.25, avail_reason="stale")
     if (pm0["cheaper_steps"] or pm0["fuel_cost"] is not None or pm0["source_alone_cost"] is not None
             or pm1["cheaper_steps"] or pm2["fuel_cost"] != 0.0 or pm3["fuel_cost"] is not None or pm4["fuel_cost"] != 5.433):
         return False
@@ -4801,23 +4988,23 @@ def _p3c_unit_edges() -> bool:
     )] != ["refused", "stale", "no_cost", "standby", "active"]:
         return False
     ref_cfg = {**_HB_V, _c.CONF_MIXING_VALVE_MODE: "none", _c.CONF_HYBRID_SOURCE_ENABLED: True, _c.CONF_HYBRID_SOURCE_COST: 0.25}
-    v_ref = _hs.view_from_parts(ref_cfg, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, thermal_model=tm, result=res_fuel)
+    v_ref = _hs.view_from_parts(ref_cfg, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, result=res_fuel)
     v_stale = _hs.view_from_parts(cfg_av, flags=f_on, observed_state=_hs.Observed(reading=_NS(flag=False, ok=True, stale=True)),
-                                  cost_reading=cost_rd, thermal_params=tp, thermal_model=tm, result=res_fuel)
+                                  cost_reading=cost_rd, thermal_params=tp, result=res_fuel)
     v_ok = _hs.view_from_parts(cfg_av, flags=f_on, observed_state=_hs.Observed(reading=_NS(flag=True, ok=True, stale=False)),
-                               cost_reading=cost_rd, thermal_params=tp, thermal_model=tm, result=res_fuel)
-    if (_hs.view_from_parts({}, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, thermal_model=tm, result=res_fuel) != {}
+                               cost_reading=cost_rd, thermal_params=tp, result=res_fuel)
+    if (_hs.view_from_parts({}, flags=f_on, observed_state=_hs.Observed(), thermal_params=tp, result=res_fuel) != {}
             or v_ref["planned_pump_heat_kwh"] != 0.0 or v_stale["available"] is not False or v_ok["available"] is not True):
         return False
     if _hs.step_price_field({}, f_on, None, lambda *a, **k: rdr, lambda: 0, cooling=False) != {}:
         return False
     if _hs.coordinator_payload({}, flags=f_on, observed_state=_hs.Observed(), reader_of=lambda: rdr,
-                               thermal_params=tp, thermal_model=tm, result=res_fuel,
+                               thermal_params=tp, result=res_fuel,
                                cooling=False, dt_hours=0.25) != {}:
         return False
     cp_ent = _hs.coordinator_payload(cfg_ent, flags=f_on, observed_state=_hs.Observed(),
                                      reader_of=lambda: rdr, thermal_params=tp,
-                                     thermal_model=tm, result=res_fuel, cooling=False, dt_hours=0.25)
+                                     result=res_fuel, cooling=False, dt_hours=0.25)
     if cp_ent.get("hybrid_source", {}).get("cost_per_kwh") != 0.987:
         return False
     return (_hs.sensor_value({}) is None and _hs.sensor_value({"hybrid_source": {}}) is None
@@ -5203,6 +5390,14 @@ R.check("r3-n3: approach samples under the tank and a cooling interval are dropp
         (_tt_ap.charge_dhw.samples, _tt_ap.charge_space.samples, _tt_ap.charge_dhw.offset_k(10.0))
         == ([1.0, 6.0, 10.0, 11.0, 12.0, 12.0], [], 10.5), f"{_tt_ap.charge_dhw.samples}")
 
+# The cycle's return reading reaches fold_charge's space sample: a supply not above it is no delivery.
+_tt_rt = _tt_fl.FlowCurveBias()
+for _tt_sup, _tt_ret in ((45.0, 46.0), (45.0, 45.0), (45.0, 40.0), (47.0, None)):
+    _tt_rt.observe_temps(_tt_sup, returned=_tt_ret)
+    _tt_rt.fold_charge(0.0, 0.25, 40.0, None, None)
+R.check("observe_temps' return bounds fold_charge's space sample; a cycle with no return reading still samples",
+        _tt_rt.charge_space.samples == [5.0, 7.0], f"{_tt_rt.charge_space.samples}")
+
 # Both scalar steps price the throttled tank at its outlet: a larger offset leaves the tank cooler.
 def _tt_step(two_zone, k):
     m = _tt_model(cop_flow_carnot=True, charge_offset_space_k=k, mixing_valve_mode="manual", two_zone_enabled=two_zone)
@@ -5324,5 +5519,267 @@ R.check("a metered step still warms the zones with room heat",
 _rh_sp = _tr_params(None, **_TR_PLANTS["one zone, valve"])
 _rh_q = [_tr_vs.single_valve_rates(_rh_sp, 50.0, 24.0, 3.0, -5.0, 0.3, None, 0.25, room_heat_kw=rk)[0] for rk in (None, (0.8, 0.8))]
 R.check("the single-zone valve law draws less from the tank once room heat lowers its curve", _rh_q[1] < _rh_q[0] - 1e-6, f"{_rh_q}")
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: the joined tanks' coupling flux")
+from heatpump_optimizer import valve_store as _tc_vs  # noqa: E402
+
+
+def _tc_step(coupled, dt=0.05, **over):
+    """One single-substep two-tank step, pump heat measured at 6 kW, no fire."""
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+        topology_layout_override="two_tank_4way", wood_tank_volume=500.0,
+        tank_coupling="joined" if coupled else None, pump_inlet="joining_pipe", **over)
+    m = _hm_tm.ThermalModel(p)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=30.0)
+    o = m.simulate_step(s, 2.0, 0.0, dt_hours=dt, measured_heat_kw=6.0)
+    c_buf, c_w = _tc_vs.buffer_capacity(p), p.wood_tank_thermal_mass
+    d_e = c_buf * (o.buffer_tank_temperature - 45.0) + c_w * (o.wood_tank_temperature - 30.0)
+    loss = (p.buffer_tank_heat_loss_coefficient * (45.0 - p.buffer_room_temp)
+            + p.wood_tank_heat_loss_coefficient * (30.0 - p.tank_room_temp)) * dt
+    return o, d_e - (6.0 * dt - m._step_emitter_kwh - loss)
+
+
+_tc_sep, _tc_sep_res = _tc_step(False)
+_tc_join, _tc_join_res = _tc_step(True)
+R.check("(a) joined, pump on, no fire: the wood tank warms where separate tanks let it only cool",
+        _tc_join.wood_tank_temperature > 30.0 > _tc_sep.wood_tank_temperature
+        and _tc_join.buffer_tank_temperature < _tc_sep.buffer_tank_temperature,
+        f"wood {_tc_sep.wood_tank_temperature:.4f} -> {_tc_join.wood_tank_temperature:.4f}")
+R.check("(a) joined: stored energy changes by pump heat minus delivery minus losses, to 1e-6",
+        abs(_tc_join_res) < 1e-6 and abs(_tc_sep_res) < 1e-6, f"{_tc_join_res!r} {_tc_sep_res!r}")
+_tc_q = _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 0.5, (0.2, 0.6), 0.25)
+R.check("coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium; "
+        "none against a hotter wood tank or with no pump heat (cooling, off)",
+        _tc_q == min(0.5 * 6.0 / _tc_vs.COUPLING_SPREAD_PRIOR_K * 15.0, 0.2 * 0.6 / 0.8 * 15.0 / 0.25)
+        and _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.2 * 0.6 / 0.8 * 15.0
+        and _tc_vs.coupling_flux_kw(6.0, 45.0, 50.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.0
+        and _tc_vs.coupling_flux_kw(-6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.0
+        and _tc_vs.coupling_flux_kw(6.0, 96.0, 94.9, 0.0, 1.0, (0.2, 0.6), 1.0) < 0.6 * 0.2,
+        f"{_tc_q}")
+
+_cp_p = _hm_tm.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+    topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+    pump_inlet="joining_pipe", coupling_phi=0.3, charge_offset_space_k=20.0)
+_cp_m = _hm_tm.ThermalModel(_cp_p)
+_cp_s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_cp_o = _cp_m.simulate_step(_cp_s, 2.0, 0.0, dt_hours=0.05, measured_heat_kw=6.0)
+_cp_args = (_cp_p.wood_tank_thermal_mass, (_cp_o.wood_tank_temperature - 60.0) / 0.05,
+            _cp_p.wood_tank_heat_loss_coefficient * (60.0 - _cp_p.tank_room_temp))
+_cp_tail = (6.0, _tc_vs.COUPLING_SPREAD_PRIOR_K if _cp_p.charge_offset_space_k < _tc_vs.CHARGE_OFFSET_MIN_K
+            else _cp_p.charge_offset_space_k,
+            _tc_vs.charging_outlet_c(45.0, _cp_p.charge_offset_space_k, _cp_p.pump_max_outlet_c), 60.0)
+_cp_hit = _tt_fl.coupling_phi_sample(*_cp_args, _cp_m._step_wood_draw_kw, *_cp_tail)
+_cp_no = _tt_fl.coupling_phi_sample(*_cp_args, 0.0, *_cp_tail)
+R.check("the phi estimator is unbiased on a wood-first fixture",
+        _cp_m._step_wood_draw_kw > 0.0 and _cp_hit is not None and abs(_cp_hit - 0.3) < 1e-9,
+        f"draw {_cp_m._step_wood_draw_kw} sample {_cp_hit}")
+R.check("perturbation: without the wood draw the same sample is off by more than 0.01",
+        _cp_no is not None and abs(_cp_no - 0.3) > 0.01, f"{_cp_no}")
+_cp_sh = _tt_fl.CouplingShare()
+for _cp_x in (0.2, 1.4, 0.3, 0.25):
+    _cp_sh.observe_share(_cp_x)
+_cp_four = _cp_sh.phi()
+_cp_sh.observe_share(0.35)
+_cp_hi = _tt_fl.CouplingShare()
+for _cp_x in (1.5,) * 5:
+    _cp_hi.observe_share(_cp_x)
+_cp_re = _tt_fl.CouplingShare()
+_cp_re.restore(_cp_sh.as_dict())
+_cp_fb = _tt_fl.FlowCurveBias()
+_cp_fb.coupling = _cp_sh
+R.check("CouplingShare: None below 5 samples, the clipped median from 5, and it round-trips",
+        _cp_four is None and abs(_cp_sh.phi() - 0.3) < 1e-9 and _cp_hi.phi() == 1.0
+        and _cp_re.phi() == _cp_sh.phi()
+        and _tt_fl.FlowCurveBias.from_dict(_cp_fb.as_dict()).coupling.phi() == _cp_sh.phi()
+        and _cp_fb.charge_fields((5.0, 5.0))["coupling_phi"] == _cp_sh.phi()
+        and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0}).coupling.phi() is None,
+        f"{_cp_four} {_cp_sh.phi()} {_cp_hi.phi()}")
+_cp_aw = _tt_fl.CouplingShare()
+_cp_aw_first = _cp_aw.advance_wood(0.0, 60.0)
+_cp_aw_in = _cp_aw.advance_wood(1800.0, 61.0)
+_cp_aw_gap = _cp_aw.advance_wood(1800.0 + 3600.0 * _tt_fl.COUPLING_ANCHOR_MAX_H + 1.0, 62.0)
+_cp_aw_edge = _cp_aw.advance_wood(1800.0 + 3600.0 * (2.0 * _tt_fl.COUPLING_ANCHOR_MAX_H) + 1.0, 63.0)
+_cp_aw_none = _cp_aw.advance_wood(1800.0 + 3600.0 * (2.0 * _tt_fl.COUPLING_ANCHOR_MAX_H) + 60.0, None)
+R.check("CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, "
+        "or on a missing reading; the horizon itself is inside",
+        _cp_aw_first is None and _cp_aw_in == (0.5, 2.0) and _cp_aw_gap is None and _cp_aw.rate is None
+        and _cp_aw_edge is not None and abs(_cp_aw_edge[0] - _tt_fl.COUPLING_ANCHOR_MAX_H) < 1e-9
+        and _cp_aw_none is None and _cp_aw._anchor is None,
+        f"{_cp_aw_first} {_cp_aw_in} {_cp_aw_gap} {_cp_aw_edge} {_cp_aw_none}")
+
+# Each learner's refusal branch, driven: a refused input leaves its holder as it was, never a raise or a guess.
+def _cv_try(fn):
+    """fn()'s value, or the name of the exception it raised (a refusal that raises fails as a value)."""
+    try:
+        return fn()
+    except Exception as err:  # noqa: BLE001 -- the check reports the raise rather than dying on it
+        return type(err).__name__
+
+
+_cv_lo = _tt_fl.ChargeOffset(max_k=25.0)
+for _cv_pair in ((float("nan"), 46.0), (55.0, float("inf")), (None, 46.0), (55.0, None)):
+    _cv_try(lambda pair=_cv_pair: _cv_lo.observe(*pair))
+R.check("ChargeOffset.observe: a missing or non-finite supply or store is no sample",
+        _cv_lo.samples == [], f"{_cv_lo.samples}")
+_cv_rs = {repr(bad): (_tt_fl.ChargeOffset(max_k=25.0), _tt_fl.CouplingShare()) for bad in (None, 3.0, ["x"], [0.2, "y"])}
+for _cv_bad, (_cv_co, _cv_cs) in zip((None, 3.0, ["x"], [0.2, "y"]), _cv_rs.values(), strict=True):
+    _cv_rs[repr(_cv_bad)] = (_cv_try(lambda co=_cv_co, b=_cv_bad: co.restore(b)), _cv_co.samples,
+                             _cv_try(lambda cs=_cv_cs, b=_cv_bad: cs.restore(b)), _cv_cs.samples)
+R.check("ChargeOffset.restore and CouplingShare.restore: a non-iterable or non-numeric stored window loads nothing, "
+        "and does not raise",
+        all(v == (None, [], None, []) for v in _cv_rs.values())
+        and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0, "charge_space": 7, "coupling": ["z"]})
+        .charge_fields((5.0, 10.0)) == {"charge_offset_space_k": 5.0, "charge_offset_dhw_k": 10.0, "coupling_phi": None},
+        f"{_cv_rs}")
+_cv_ok = (_cp_p.wood_tank_thermal_mass, 2.0, 0.1, 0.0, 6.0, 5.0, 50.0, 40.0)
+_cv_phi = {name: _cv_try(lambda a=args: _tt_fl.coupling_phi_sample(*a)) for name, args in (
+    ("ok", _cv_ok), ("nan rate", _cv_ok[:1] + (float("nan"),) + _cv_ok[2:]),
+    ("inf store", (float("inf"),) + _cv_ok[1:]), ("outlet under wood", _cv_ok[:6] + (38.0, 40.0)),
+    ("outlet at wood", _cv_ok[:6] + (40.0, 40.0)), ("no pump heat", _cv_ok[:4] + (0.0,) + _cv_ok[5:]))}
+R.check("coupling_phi_sample: a non-finite input, an outlet not above the wood tank and no pump heat give None; "
+        "a sound interval its share",
+        _cv_phi["ok"] == (_cp_p.wood_tank_thermal_mass * 2.0 + 0.1) / (6.0 / 5.0 * 10.0)
+        and all(_cv_phi[k] is None for k in ("nan rate", "inf store", "outlet under wood", "outlet at wood",
+                                             "no pump heat")), f"{_cv_phi}")
+_cv_rate = (0.05, (_cp_o.wood_tank_temperature - 60.0) / 0.05)
+_cv_cs = {name: _cv_try(lambda p=p, s=s: _tt_fl.coupling_sample(p, _hm_tm.ThermalModel(p), s, 2.0, 6.0, _cv_rate))
+          for name, p, s in (("joined", _cp_p, _cp_s), ("separate", replace(_cp_p, tank_coupling="separate"), _cp_s),
+                             ("no wood reading", _cp_p, replace(_cp_s, wood_tank_temperature=None)))}
+R.check("coupling_sample: separate tanks or no wood-tank reading give None; joined tanks with a reading sample",
+        isinstance(_cv_cs["joined"], float) and np.isfinite(_cv_cs["joined"])
+        and _cv_cs["separate"] is None and _cv_cs["no wood reading"] is None, f"{_cv_cs}")
+_cv_fb = _tt_fl.FlowCurveBias()
+_cv_fold = _cv_try(lambda: _cv_fb.fold_charge(0.0, 0.25, 40.0, None, None))
+_cv_fb.observe(float("nan"), 40.0)
+_cv_fb.observe(45.0, float("inf"))
+R.check("fold_charge with no supply reading this cycle, and a non-finite bias pair, fold nothing",
+        (_cv_fold, _cv_fb.charge_space.samples, _cv_fb.samples, _cv_fb.bias_k) == (None, [], 0, 0.0),
+        f"{_cv_fold} {_cv_fb.charge_space.samples} {_cv_fb.samples} {_cv_fb.bias_k}")
+_cv_st = _tt_fl.FlowCurveBias()
+_cv_st.charge_space.samples = [4.5, 5.25]
+R.check("store: a sampled space offset is written under charge_space and reads back",
+        _cv_st.as_dict() == {"bias_k": 0.0, "samples": 0, "charge_space": [4.5, 5.25]}
+        and _tt_fl.FlowCurveBias.from_dict(_cv_st.as_dict()).charge_space.samples == [4.5, 5.25],
+        f"{_cv_st.as_dict()}")
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)")
+
+
+def _tc_traj(layout, answers, ext=None, batch=False):
+    """A 12-step two-zone trajectory: (buffer, wood) rows, the scalar path or the batch twin's three rows."""
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True,
+        wood_tank_configured=layout == "two_tank_4way", topology_layout_override=layout,
+        wood_tank_volume=500.0, charge_offset_space_k=4.0, **answers)
+    m = _hm_tm.ThermalModel(p)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0,
+                            wood_tank_temperature=30.0 if layout == "two_tank_4way" else None)
+    w = _hm_tm.WeatherSeries(outdoor_temps=np.full(12, -3.0), external_heat_kw=ext)
+    rows = np.array([[2.0, 0.0, 3.0, 1.5] * 3, [1.0] * 12, [0.0] * 12])
+    if batch:
+        b = m.simulate_trajectory_batch(s, rows, w)
+        return [(b["buffer"][r], b["wood"][r] if b.get("wood") is not None else None) for r in range(3)]
+    return [(t[4], t[6]) for t in (m.simulate_trajectory(s, rows[r], w) for r in range(3))]
+
+
+def _tc_same(a, b):
+    return all(np.array_equal(x[0], y[0]) and (x[1] is None and y[1] is None or np.array_equal(x[1], y[1]))
+               for x, y in zip(a, b, strict=True))
+
+
+_TC_J = {"tank_coupling": "joined", "pump_inlet": "joining_pipe"}
+for _tc_lay in ("single_tank_valve", "valve_upper_direct_slab"):
+    R.check(f"D12 layout {_tc_lay}: joined answers move nothing (no wood tank, no coupling)",
+            _tc_same(_tc_traj(_tc_lay, _TC_J), _tc_traj(_tc_lay, {})))
+R.check("D12 two_tank_4way, separate tanks or the inlet at the buffer's bottom: bit for bit the unanswered plan",
+        _tc_same(_tc_traj("two_tank_4way", {"tank_coupling": "separate", "pump_inlet": "joining_pipe"}),
+                 _tc_traj("two_tank_4way", {}))
+        and _tc_same(_tc_traj("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "buffer_bottom"}),
+                     _tc_traj("two_tank_4way", {})))
+_tc_jt, _tc_jb = _tc_traj("two_tank_4way", _TC_J), _tc_traj("two_tank_4way", _TC_J, batch=True)
+_tc_un = _tc_traj("two_tank_4way", {})
+R.check("D12 joined: the pump-on rows warm the wood tank, the pump-off row is the unanswered plan bit for bit",
+        _tc_jt[0][1][-1] > _tc_un[0][1][-1] and _tc_jt[1][1][-1] > _tc_un[1][1][-1] and _tc_same(_tc_jt[2:], _tc_un[2:]),
+        f"{_tc_jt[0][1][-1]:.3f} vs {_tc_un[0][1][-1]:.3f}")
+R.check("D12 joined: the batch twin is the scalar step bit for bit, every row", _tc_same(_tc_jt, _tc_jb))
+_tc_fire = np.array([0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0, 0.0])
+R.check("D12 joined with a fire: the batch twin still equals the scalar step, and the fire adds to the coupling",
+        _tc_same(_tc_traj("two_tank_4way", _TC_J, _tc_fire), _tc_traj("two_tank_4way", _TC_J, _tc_fire, batch=True))
+        and _tc_traj("two_tank_4way", _TC_J, _tc_fire)[0][1][-1] > _tc_jt[0][1][-1])
+
+
+_tc_pm = _hm_tm.ThermalModel(_hm_tm.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+    topology_layout_override="two_tank_4way", wood_tank_volume=500.0))
+_tc_ps = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_tc_pm.simulate_step(_tc_ps, 2.0, 0.0, dt_hours=0.05)
+_tc_d1 = (_tc_pm._step_wood_draw_kw, _tc_pm._step_wood_loss_kw)
+_tc_pm.simulate_step(_hm_tm.replace(_tc_ps, wood_tank_temperature=None), 2.0, 0.0, dt_hours=0.05)
+R.check("the step's wood draw and loss (the coupling estimator's inputs) clear on a step without the wood tank",
+        _tc_d1[0] > 0.0 and _tc_d1[1] > 0.0 and (_tc_pm._step_wood_draw_kw, _tc_pm._step_wood_loss_kw) == (0.0, 0.0),
+        f"{_tc_d1}")
+
+
+_tc_bad = _hm_tm.ThermalParameters.from_config({"tank_coupling": "bogus", "pump_inlet": 1.0})
+R.check("an unknown plumbing answer is dropped to None (unanswered: separate tanks), never carried",
+        (_tc_bad.tank_coupling, _tc_bad.pump_inlet) == (None, None))
+
+
+from heatpump_optimizer import flow_lift as _tc_fl  # noqa: E402
+from types import SimpleNamespace as _TcNs  # noqa: E402
+
+
+def _tc_fold(heating, share=0.0):
+    """fold_coupling on a joined wood-first plant with a closed interval's rate: the samples it took."""
+    b = _tc_fl.FlowCurveBias()
+    b.coupling.rate = (0.05, 1.0)
+    p = _hm_tm.ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+        topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+        pump_inlet="joining_pipe", charge_offset_space_k=20.0)
+    st = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+    b.fold_coupling(share, 0.2, (p, _hm_tm.ThermalModel(p)), st, 2.0, 6.0, _TcNs(heating=lambda: heating))
+    return b.coupling.samples
+
+
+R.check("fold_coupling samples a space interval with the detector idle, and nothing while it heats or past the share",
+        len(_tc_fold(False)) == 1 and _tc_fold(True) == [] and _tc_fold(False, share=0.5) == [],
+        f"{_tc_fold(False)}")
+
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price at the charging outlet")
+import numpy as _hpo_np  # noqa: E402
+from heatpump_optimizer import dhw_planner as _hpo_dp, heat_price as _hpo_hp  # noqa: E402
+from heatpump_optimizer import optimizer as _hpo_opt, thermal_model as _hpo_tm  # noqa: E402
+
+
+def _hpo_model(**over):
+    p = _hpo_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _hpo_tm.ThermalModel(p)
+
+
+# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
+_hpo_hpm = _hpo_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
+_hpo_hpt = _hpo_np.array([40.0, 45.0, 50.0, 55.0])
+_hpo_dpl = _hpo_dp.DhwPlanner(_hpo_hpm, _hpo_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15))
+_hpo_hpc = _hpo_hp.dhw_cops(_hpo_dpl, _hpo_np.full(4, -3.0), None, _hpo_hpt, None)
+R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
+        _hpo_hpc == [float(_hpo_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _hpo_hpt]
+        and _hpo_hpc[0] < float(_hpo_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_hpo_hpc}")
+_hpo_spm = _hpo_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
+_hpo_spc = _hpo_hp.space_cops(_hpo_spm, _hpo_np.full(3, -3.0), [None] * 3, _hpo_np.array([35.0, 40.0, 45.0]))
+R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
+        _hpo_spc == [_hpo_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
+        and _hpo_spc[1] < _hpo_spm.compute_cop(-3.0, flow_temp=40.0), f"{_hpo_spc}")
+
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

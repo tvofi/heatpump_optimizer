@@ -26,7 +26,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .drift import utc_elapsed_seconds
 from .const import (
@@ -38,6 +38,10 @@ from .const import (
 from .inputs import normalize_power_kw
 from .payload import ExternalHeat, ExternalHeatView
 from .pump_signals import PumpSignals
+from .valve_store import wood_coupling_kw
+
+if TYPE_CHECKING:
+    from .thermal_model import ThermalParameters
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -159,7 +163,24 @@ class ExternalHeatObservation:
     #: mode warms it with the compressor off. See :func:`refused_rises`.
     dhw_rise_refused: bool = False
     buffer_rise_refused: bool = False
+    #: The plant and the pump's heat now, kW, from which the joined tanks'
+    #: coupling into the wood tank is priced (``valve_store.wood_coupling_kw``);
+    #: ``None``: no plant given or no heat known, so no pump-origin heat.
+    plant: ThermalParameters | None = None
+    pump_heat_kw: float | None = None
 
+
+def pump_origin_after(prev_kwh: float, prev_e: float | None, e: float, coupling_kw: float, dt_h: float) -> float:
+    """The pump-origin share of the wood tank's energy: debited pro rata with
+    the tank's own energy, credited with the coupling heat, held to ``[0, e]``."""
+    if prev_e is not None and 0.0 < prev_e and e < prev_e:
+        prev_kwh *= e / prev_e
+    return min(max(prev_kwh + coupling_kw * dt_h, 0.0), e)
+
+
+def fire_share_of(pump_origin_kwh: float, e: float) -> float:
+    """The fire's share of the wood tank's energy, ``[0, 1]``; 1 when empty."""
+    return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e > 0.0 else 1.0
 
 
 def refused_rises(signals: PumpSignals, disinfecting: bool | None) -> dict[str, bool]:
@@ -206,6 +227,10 @@ class ExternalHeatState:
     #: Sensible energy left in the wood tank above the useful floor, kWh.
     #: ``None`` when the tank pair is not sensed.
     wood_energy_kwh: float | None = None
+    #: Part of ``wood_energy_kwh`` that came from the pump, kWh, and the
+    #: fire's share of it; 0 and 1 unless the tanks are joined.
+    pump_origin_kwh: float = 0.0
+    fire_share: float = 1.0
 
     def heating(self) -> bool:
         """Whether the external source heats the house now: a fire active or
@@ -251,7 +276,28 @@ class ExternalHeatState:
             out["free_heat_kw"] = round(self.free_heat_kw, 2)
         if self.wood_energy_kwh is not None:
             out["wood_energy_kwh"] = round(self.wood_energy_kwh, 1)
+        if self.fire_share < 1.0:
+            out["fire_share"] = round(self.fire_share, 3)
+            out["pump_origin_kwh"] = round(self.pump_origin_kwh, 1)
         return out
+
+
+def account_provenance(
+    e: float | None, pump_origin_kwh: float, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation
+) -> tuple[float, float, tuple[datetime, float] | None]:
+    """Split the wood tank's energy ``e`` into pump-origin and fire-origin
+    (R11-OWNER-TWO-TANK-COUPLING-COP): ``(pump-origin kWh, fire share, next
+    anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1."""
+    anchor = None if e is None else (obs.now, e)
+    dt_h = 0.0 if prev is None else utc_elapsed_seconds(obs.now, prev[0]) / 3600.0
+    if not 0.0 < dt_h <= 1.0:
+        dt_h, prev = 0.0, None
+    coupling = wood_coupling_kw(obs.plant, obs.pump_heat_kw, obs.buffer_temp,
+                                wood_mean_temperature(obs.wood_top, obs.wood_bottom), dt_h or 1.0)
+    if coupling is None or e is None:
+        return 0.0, 1.0, anchor
+    origin = pump_origin_after(pump_origin_kwh, None if prev is None else prev[1], e, coupling, dt_h)
+    return origin, fire_share_of(origin, e), anchor
 
 
 class ExternalHeatDetector:
@@ -264,6 +310,7 @@ class ExternalHeatDetector:
         self._releases = 0
         self._prev_dhw: tuple[datetime, float] | None = None
         self._prev_buffer: tuple[datetime, float] | None = None
+        self._prev_wood: tuple[datetime, float] | None = None
 
     # -- helpers ------------------------------------------------------------
 
@@ -421,6 +468,8 @@ class ExternalHeatDetector:
                 * WATER_SPECIFIC_HEAT
             )
 
+        state.pump_origin_kwh, state.fire_share, self._prev_wood = account_provenance(
+            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs)
         state.displacement = 0.0
         state.free_heat_kw = 0.0
         if not (state.active or state.fading):
@@ -444,7 +493,7 @@ class ExternalHeatDetector:
         if obs.space_demand_kw is not None:
             state.free_heat_kw = state.displacement * max(
                 0.0, obs.space_demand_kw
-            )
+            ) * state.fire_share
 
     def forecast_free_heat(
         self, n_steps: int, dt_hours: float, tank_modelled: bool = False

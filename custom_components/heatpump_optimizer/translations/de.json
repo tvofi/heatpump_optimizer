@@ -9,14 +9,40 @@
           "price_source": "Quelle für den Strompreis",
           "tibber_token": "Tibber-API-Token",
           "price_entity": "Preissensor (Nord Pool oder ähnlich)",
-          "weather_entity": "Wettervorhersage"
+          "weather_entity": "Wettervorhersage",
+          "scenario_savings_enabled": "Optionale Szenario-Einsparung konfigurieren"
         },
         "data_description": {
           "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsnamen verwenden den festen Gerätenamen Heat Pump Optimizer.",
           "price_source": "Tibber verwendet dein API-Token. Entität liest einen Preissensor aus Home Assistant, z. B. Nord Pool.",
           "tibber_token": "Wird verwendet, um deine stündlichen Strompreise abzufragen. Erstelle eines unter developer.tibber.com. Unverändert lassen, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
           "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
-          "weather_entity": "Woher die Vorhersage für Außentemperatur, Wind und Regen stammt. Der Optimierer plant 24 Stunden voraus, daher ist eine Vorhersage erforderlich."
+          "weather_entity": "Woher die Vorhersage für Außentemperatur, Wind und Regen stammt. Der Optimierer plant 24 Stunden voraus, daher ist eine Vorhersage erforderlich.",
+          "scenario_savings_enabled": "Optional: Nach der Ersteinrichtung gegen ein kontrafaktisches Strompreisszenario vergleichen."
+        }
+      },
+      "scenario_savings": {
+        "title": "Szenario-Einsparung",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
+          "scenario_source": "Szenario-Quelle",
+          "scenario_template": "Vorlagenmodus",
+          "scenario_flat_price": "Festpreis",
+          "scenario_scale": "Preisskalierungsfaktor",
+          "scenario_offset": "Preisaufschlag",
+          "scenario_entity": "Szenario-Preissensor",
+          "scenario_currency_factor": "Währungsumrechnungsfaktor"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Erzielte Optimierungseinsparungen mit einem kontrafaktischen Preisszenario vergleichen.",
+          "scenario_source": "Wähle eine integrierte Preisvorlage oder eine externe kontrafaktische Preisintegration.",
+          "scenario_template": "Wie die integrierte Vorlage den kontrafaktischen Energiepreis vor Netzentgelten berechnet.",
+          "scenario_flat_price": "Konstanter kontrafaktischer Energiepreis in {currency}/kWh vor Netzentgelten (bei Festpreis).",
+          "scenario_scale": "Multiplikator auf den Spotpreis (bei Skaliertem Spotpreis).",
+          "scenario_offset": "Fester Aufschlag in {currency}/kWh nach Skalierung des Spotpreises (bei Skaliertem Spotpreis).",
+          "scenario_entity": "Preissensor mit Stunden- oder Viertelstundenpreisen (für Vorlage Preissensor oder Externe Integration).",
+          "scenario_currency_factor": "Umrechnungsfaktor von der Währung der Szenario-Entität nach {currency} (bei gleicher Währung 1.0 lassen)."
         }
       },
       "temperature": {
@@ -423,6 +449,10 @@
       "flow_target_needs_two_zone": "„Vorlauftemperatur“ wird aus der eigenen Vorlaufkurve des Zwei-Zonen-Gebäudemodells abgeleitet, die bei diesem Eintrag nicht konfiguriert ist. Konfiguriere zuerst das Zwei-Zonen-Modell oder belasse dies auf „Innentemperatur“.",
       "prefill_device_unreadable": "Dieses Gerät konnte nicht gelesen werden. Seine Integration hat hier noch keine Zuordnung, oder keine seiner Entitäten enthält einen Wert. Lass das Gerät leer, um das Vorbefüllen zu überspringen und die Einrichtung fortzusetzen; der Weg über das Modbus-Paket-Präfix befindet sich auf der Optionsseite unter „Aus einem Wärmepumpengerät vorbefüllen“.",
       "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
+      "scenario_entity_required": "Wähle einen Szenario-Preissensor aus, wenn eine Entität oder externe Szenario-Quelle verwendet wird.",
+      "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
+      "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab — setze einen Umrechnungsfaktor ungleich 1.0.",
+      "scenario_invalid_number": "Gib einen gültigen endlichen Szenariowert innerhalb des Bereichs ein.",
       "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
@@ -461,6 +491,9 @@
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} ist eine Entität der Domain {domain}; {key} akzeptiert {domains}"
+    },
+    "apply_topology_plumbing_layout": {
+      "message": "Die Verbindung der Speicher gilt nur für das Layout {layout}"
     },
     "apply_topology_unsupported": {
       "message": "Dieses System kann das Layout {layout} nicht verwenden: Es benötigt {requirement}"
@@ -677,43 +710,109 @@
     "step": {
       "init": {
         "title": "Optionen für Heat Pump Optimizer",
-        "description": "Wähle die Einstellungsgruppe, die du ändern möchtest. Sensoren, Gebäudephysik und Steuerungshardware findest du unter „Erweiterte Einstellungen“.",
+        "description": "Wählen Sie, was Sie ändern möchten. Jede Gruppe öffnet die darin enthaltenen Seiten; „Einstellung finden“ durchsucht alle Seiten.",
         "menu_options": {
-          "setup_overview": "Deine Anlage, wie konfiguriert",
+          "menu_overview_setup": "Systemübersicht & Einrichtung",
           "find_setting": "Einstellung finden",
-          "all_settings": "Alle Einstellungen als Text",
-          "comfort": "Komfort und Temperaturen",
-          "hot_water": "Warmwasser",
-          "tuning": "Einsparung oder Komfort",
-          "grid": "Lastspitzentarif des Netzes",
-          "away": "Abwesenheits- und Feiertagsmodus",
-          "modbus_prefill": "Aus einem Wärmepumpengerät vorbefüllen",
-          "quick_setup": "Schnelleinrichtung",
-          "advanced": "Erweiterte Einstellungen"
+          "menu_comfort_hot_water": "Komfort & Warmwasser",
+          "menu_savings_energy": "Einsparung, Netz & Solar",
+          "menu_heating_building": "Heizsystem & Gebäude",
+          "menu_sensors": "Sensoren & Wärmepumpe",
+          "menu_learning_system": "Lernen, Diagnose & Zurücksetzen"
         }
       },
-      "advanced": {
-        "title": "Erweiterte Einstellungen",
-        "description": "Einstellungen, die du in der Regel nur einmal anfasst: Sensoren, das Gebäude und sein thermisches Modell, Solarmodule, Selbstlernen und die Steuerungshardware.",
+      "menu_overview_setup": {
+        "title": "Systemübersicht & Einrichtung",
+        "description": "Sehen Sie Ihr System wie konfiguriert, starten Sie die Schnelleinrichtung, füllen Sie Werte aus einem Wärmepumpengerät vor oder durchsuchen Sie alle Einstellungen als Text.",
+        "menu_options": {
+          "setup_overview": "Deine Anlage, wie konfiguriert",
+          "quick_setup": "Schnelleinrichtung",
+          "modbus_prefill": "Aus einem Wärmepumpengerät vorbefüllen",
+          "assistant": "KI-Einrichtungsassistent",
+          "all_settings": "Alle Einstellungen als Text",
+          "back": "Zurück"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Komfort & Warmwasser",
+        "description": "Ihre Komforttemperaturen, Abwesenheitszeiten, Räume und die Warmwasser-Einstellungen.",
+        "menu_options": {
+          "comfort": "Komfort und Temperaturen",
+          "away": "Abwesenheits- und Feiertagsmodus",
+          "rooms": "Raumthermometer",
+          "hot_water": "Warmwasser",
+          "menu_hot_water_hardware": "Warmwasserspeicher & Zirkulation",
+          "back": "Zurück"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Warmwasserspeicher & Zirkulation",
+        "description": "Der Warmwasserspeicher und die zugehörigen Zirkulationspumpen.",
+        "menu_options": {
+          "hot_water_tank": "Warmwasserspeicher und Zulauf",
+          "hot_water_pumps": "Warmwasserzirkulation",
+          "back": "Zurück"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Einsparung, Netz & Solar",
+        "description": "Wie stark Einsparungen verfolgt werden, dazu die Regeln Ihres Netzbetreibers und Ihre Solaranlage.",
+        "menu_options": {
+          "tuning": "Einsparung oder Komfort",
+          "menu_grid": "Netztarife & Sicherungsschutz",
+          "solar_pv": "Solarmodule",
+          "scenario_savings": "Szenario-Einsparung",
+          "back": "Zurück"
+        }
+      },
+      "menu_grid": {
+        "title": "Netztarife & Sicherungsschutz",
+        "description": "Der Spitzentarif und die Übertragungsentgelte Ihres Netzbetreibers sowie die Schutzfunktionen, die die Hauptsicherung vor dem Auslösen bewahren.",
+        "menu_options": {
+          "grid": "Lastspitzentarif des Netzes",
+          "grid_fees": "Netzentgelte und Vertrag",
+          "grid_connection": "Sicherung und Spitzenwächter",
+          "back": "Zurück"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Heizsystem & Gebäude",
+        "description": "Ihr Gebäude, seine Heizkurve und das Verhalten des Heizsystems.",
+        "menu_options": {
+          "building": "Heizsystem und Wärmespeicher",
+          "building_preset": "Gebäudetyp und Heizflächen",
+          "heat_curve": "Heizkurvensteuerung",
+          "menu_thermal_model": "Thermisches Modell & Zonen (Experten)",
+          "back": "Zurück"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Thermisches Modell & Zonen (Experten)",
+        "description": "Experteneinstellungen für das gelernte thermische Modell und seine Zonen.",
+        "menu_options": {
+          "thermal_model": "Thermisches Modell (Experten)",
+          "thermal_model_zones": "Zwei-Zonen-Modell",
+          "back": "Zurück"
+        }
+      },
+      "menu_sensors": {
+        "title": "Sensoren & Wärmepumpe",
+        "description": "Die Sensoren und Wärmepumpen-Entitäten, die der Optimierer ausliest und steuert.",
         "menu_options": {
           "entities": "Sensoren und Entitäten",
           "entities_metering": "Leistungs- und Solarsensoren",
           "entities_pump": "Wärmepumpen-Telemetrie",
-          "rooms": "Raumthermometer",
-          "building": "Heizsystem und Wärmespeicher",
-          "building_preset": "Gebäudetyp und Heizflächen",
-          "thermal_model": "Thermisches Modell (Experten)",
-          "thermal_model_zones": "Zwei-Zonen-Modell",
-          "hot_water_tank": "Warmwasserspeicher und Zulauf",
-          "hot_water_pumps": "Warmwasserzirkulation",
-          "solar_pv": "Solarmodule",
+          "back": "Zurück"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Lernen, Diagnose & Zurücksetzen",
+        "description": "Was der Optimierer lernt, seine Diagnose und wie Sie ihn zurücksetzen.",
+        "menu_options": {
           "learning": "Selbstlernen und Diagnose",
           "learning_features": "Erweiterte Lernfunktionen",
-          "grid_connection": "Sicherung und Spitzenwächter",
-          "grid_fees": "Netzentgelte und Vertrag",
-          "heat_curve": "Heizkurvensteuerung",
-          "assistant": "KI-Einrichtungsassistent",
-          "factory_reset": "Auf Werkseinstellungen zurücksetzen"
+          "factory_reset": "Auf Werkseinstellungen zurücksetzen",
+          "back": "Zurück"
         }
       },
       "setup_overview": {
@@ -1741,6 +1840,32 @@
           "after_save": "Das Speichern wirkt sofort; hier legst du fest, wohin der Dialog als Nächstes führt."
         }
       },
+      "scenario_savings": {
+        "title": "Szenario-Einsparung",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
+          "scenario_source": "Szenario-Quelle",
+          "scenario_template": "Vorlagenmodus",
+          "scenario_flat_price": "Festpreis",
+          "scenario_scale": "Preisskalierungsfaktor",
+          "scenario_offset": "Preisaufschlag",
+          "scenario_entity": "Szenario-Preissensor",
+          "scenario_currency_factor": "Währungsumrechnungsfaktor",
+          "after_save": "Nach dem Speichern"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Erzielte Optimierungseinsparungen mit einem kontrafaktischen Preisszenario vergleichen.",
+          "scenario_source": "Wähle eine integrierte Preisvorlage oder eine externe kontrafaktische Preisintegration.",
+          "scenario_template": "Wie die integrierte Vorlage den kontrafaktischen Energiepreis vor Netzentgelten berechnet.",
+          "scenario_flat_price": "Konstanter kontrafaktischer Energiepreis in {currency}/kWh vor Netzentgelten (bei Festpreis).",
+          "scenario_scale": "Multiplikator auf den Spotpreis (bei Skaliertem Spotpreis).",
+          "scenario_offset": "Fester Aufschlag in {currency}/kWh nach Skalierung des Spotpreises (bei Skaliertem Spotpreis).",
+          "scenario_entity": "Preissensor mit Stunden- oder Viertelstundenpreisen (für Vorlage Preissensor oder Externe Integration).",
+          "scenario_currency_factor": "Umrechnungsfaktor von der Währung der Szenario-Entität nach {currency} (bei gleicher Währung 1.0 lassen).",
+          "after_save": "Das Speichern wirkt sofort; hier legst du fest, wohin der Dialog als Nächstes führt."
+        }
+      },
       "learning_features": {
         "title": "Erweiterte Lernfunktionen",
         "description": "Planbeeinflussende Lernmodelle, die echte Wärme oder Physik verschieben.",
@@ -1966,7 +2091,7 @@
           "curve_learning_enabled": "Korrektur der Heizkurve lernen"
         },
         "data_description": {
-          "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um jede vorgeschlagene Änderung zu prüfen. Leer lassen, um zurückzugehen.",
+          "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um jede vorgeschlagene Änderung zu prüfen.",
           "ai_task_entity": "Wählen Sie statt des Einfügens eine AI-Task-Entität, um direkt zu fragen. Home Assistant sendet den hier angezeigten Text an die gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet seine eigene Aufbewahrung an. Füllen Sie entweder dieses oder das Antwortfeld aus, nicht beide.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog danach führt.",
           "dhw_daily_consumption": "Ungefähr wie viele Liter Warmwasser dein Haushalt pro Tag verbraucht. Damit wird berechnet, wie viel vor jedem Zeitraum gespeichert werden soll.",
@@ -2078,15 +2203,20 @@
       "room_source_needs_input": "Wähle mindestens einen Sensor oder Schalter für diese Raumwärmequelle, damit die Wärmeabgabe verfolgt werden kann.",
       "room_source_entity_shared": "Diese Entität ist bereits einer anderen Wärmequelle zugewiesen. Wähle eine andere Entität oder schalte das doppelte Feld aus.",
       "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste.",
+      "scenario_entity_required": "Wähle einen Szenario-Preissensor aus, wenn eine Entität oder externe Szenario-Quelle verwendet wird.",
+      "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
+      "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von der Preisfeed-Währung ab — setze einen Umrechnungsfaktor ungleich 1.0.",
+      "scenario_invalid_number": "Gib einen gültigen endlichen Szenariowert innerhalb des Bereichs ein.",
       "too_many_pv_forecast_entities": "Wählen Sie höchstens 8 PV-Prognosesensoren aus.",
       "pv_forecast_unreadable": "Dieser Sensor enthält keine lesbare Prognosereihe in seinen Attributen (forecast, detailedForecast, detailedHourly oder watts). Ein reiner Zustandssensor liefert keinen Prognosehorizont.",
       "pv_forecast_no_unit": "Diese Prognosereihe hat keine erkannte Leistungs- oder Energieeinheit (W, kW, MW, mW, Wh, kWh oder MWh). Setzen Sie forecast_unit oder unit_of_measurement.",
-      "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
+      "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
       "assistant_brief_failed": "Die Konfigurationszusammenfassung konnte nicht erstellt werden; prüfen Sie die gespeicherten Werte und versuchen Sie es erneut.",
       "assistant_one_source": "Füllen Sie entweder das Antwortfeld oder die AI-Task-Entität aus, nicht beide.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
-      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
+      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
+      "assistant_no_source": "Fügen Sie die Antwort des Assistenten ein oder wählen Sie eine AI-Task-Entität und senden Sie dann ab."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
@@ -2276,6 +2406,25 @@
         "offset": "Offset (0 ist neutral, flüchtig)",
         "persistent": "Beständig (vom Regler gespeichert, beim Ausschalten zurückgeschrieben)"
       }
+    },
+    "scenario_source": {
+      "options": {
+        "template": "Vorlage",
+        "external_integration": "Externe Integration (ha-nuclear-whatif)"
+      }
+    },
+    "scenario_template": {
+      "options": {
+        "flat": "Festpreis",
+        "scaled": "Skalierter Spotpreis",
+        "price_entity": "Preissensor"
+      }
+    },
+    "scenario_offer_action": {
+      "options": {
+        "connect": "ha-nuclear-whatif verbinden",
+        "decline": "Ablehnen (nicht wieder anzeigen)"
+      }
     }
   },
   "issues": {
@@ -2370,6 +2519,10 @@
     "dhw_disinfection_write_failed": {
       "title": "Der Desinfektionsschalter der Pumpe konnte nicht gesetzt werden",
       "description": "Der Legionellenzyklus wollte {entity_id} setzen, und Home Assistant hat den Aufruf abgelehnt, sodass das Desinfektionsprogramm der Pumpe möglicherweise nicht läuft, wenn der Plan es erwartet. Der Schreibvorgang wird bei jeder Aktualisierung wiederholt, und dieser Hinweis verschwindet von selbst, sobald einer durchgeht. Prüfe, ob die Entität existiert und verfügbar ist, oder stelle den Modus des Desinfektionsschalters wieder auf Beobachten."
+    },
+    "dhw_disinfection_reverted": {
+      "title": "Wärmepumpe lehnt den Desinfektionsschalter ab",
+      "description": "Der Optimierer hat {entity_id} für einen Legionellen-Zyklus eingeschaltet, und die Wärmepumpe hat ihn wieder ausgeschaltet oder nicht angenommen, zweimal in diesem Zyklus. Viele Pumpen akzeptieren ihr Desinfektionsprogramm nur, solange ihre Betriebsart Warmwasser bereitet. Prüfen Sie die Betriebsart der Pumpe während des Zyklus; der Optimierer versucht es im nächsten Zyklus erneut."
     },
     "dhw_legionella_mode_blocked": {
       "title": "Die Warmwasserdesinfektion ist überfällig: Der Modus der Wärmepumpe blockiert sie",
@@ -2506,6 +2659,34 @@
     "dhw_minimum_above_start": {
       "title": "Die Wärmepumpe kann das Warmwasser-Minimum nicht halten",
       "description": "Das Warmwasser-Minimum beträgt {floor} °C, aber bei einer Starthysterese von {hysteresis} K startet die Wärmepumpe eine Ladung erst, wenn der Speicher unter {start} °C liegt (ihr Ziel von {target} °C abzüglich der Hysterese). Der Plan setzt keine Ladung an, die die Pumpe nicht starten würde, und zeigt daher den Speicher vor jeder Ladung unter das Minimum fallen. Senke das Warmwasser-Minimum auf {start} °C oder weniger, erhöhe den Warmwasser-Sollwert oder verringere die Hysterese an der Wärmepumpe."
+    },
+    "scenario_external_offer": {
+      "title": "Optionale Szenario-Quelle erkannt: ha-nuclear-whatif",
+      "fix_flow": {
+        "flow_title": "Optionale Szenario-Quelle: ha-nuclear-whatif",
+        "step": {
+          "confirm": {
+            "title": "ha-nuclear-whatif verbinden oder ablehnen",
+            "description": "ha-nuclear-whatif wurde erkannt. Verbinde einen hypothetischen Preissensor für die optionale kontrafaktische Szenario-Einsparung (Feed-Währung: {currency}), oder lehne diesen Hinweis ab.",
+            "data": {
+              "offer_action": "Aktion",
+              "scenario_entity": "Szenario-Preissensor",
+              "scenario_currency_factor": "Währungsumrechnungsfaktor"
+            },
+            "data_description": {
+              "offer_action": "Szenario-Einsparung mit ha-nuclear-whatif aktivieren oder dieses Angebot dauerhaft ablehnen.",
+              "scenario_entity": "Hypothetischer Preissensor von ha-nuclear-whatif.",
+              "scenario_currency_factor": "Umrechnungsfaktor von der Währung der Szenario-Entität nach {currency} (z. B. EUR in SEK)."
+            }
+          }
+        },
+        "error": {
+          "scenario_entity_required": "Wähle einen Szenario-Preissensor aus.",
+          "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
+          "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von {currency} ab — gib einen Umrechnungsfaktor ungleich 1.0 ein.",
+          "scenario_invalid_number": "Gib einen Währungsumrechnungsfaktor zwischen 0.001 und 1000 ein."
+        }
+      }
     }
   },
   "entity": {
@@ -3254,6 +3435,14 @@
         "wood": {
           "name": "Holzspeicher",
           "description": "Wenn gesetzt, wird der Holz-/Fremdwärmespeicher für diese Anlage ein- oder ausgeschaltet: Holzempfehlungen und Fremdwärmeerkennung laufen, und der Speicher wird im Anlagenbild gezeigt, nur im eingeschalteten Zustand. Weglassen, um den Speicher unverändert zu lassen."
+        },
+        "tank_coupling": {
+          "name": "Speicherverbindung",
+          "description": "Wie die beiden Speicher verbunden sind: getrennt oder über ein oberes und ein unteres Rohr verbunden."
+        },
+        "pump_inlet": {
+          "name": "Wärmepumpen-Rücklauf",
+          "description": "Woher die Wärmepumpe ihr Rücklaufwasser bezieht: vom Boden des Pufferspeichers oder aus dem unteren Verbindungsrohr."
         }
       }
     },

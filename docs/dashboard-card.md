@@ -21,7 +21,7 @@ each panel with its own scale:
     for steps the plan assumed as silent or off, from the plan sensor's
     resolved actions. The chips appear only while those steps exist.
 - **Temperatures** (°C)
-  - **Outdoor temperature** (smooth dashed-blue line)
+  - **Outdoor temperature** (smooth blue line)
   - **DHW tank temperature** (smooth line, with the prediction's expected
     error drawn as a dashed pair around it)
   - **House temperature** (smooth line; upper/lower zones drawn as dashed
@@ -71,6 +71,7 @@ precedence:
 |---|---|
 | **Manual plan until HH:MM** | You applied a plan by hand; it holds until the time shown. |
 | **Fallback: pump's own curve** | Neither plan sensor has a plan, so the optimizer actuates nothing and the pump follows its own heating curve. |
+| **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would read Fallback. |
 | **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
 | **External heat detected** | The External Heat Source sensor is on: something other than the heat pump, such as a stove, is warming the tanks, and planned heating is held back while they stay warm enough. |
 | **Heating space**, **Heating DHW** or **Heating space+DHW** | A space heating step, a hot water step, or both, is heating right now. |
@@ -79,6 +80,13 @@ precedence:
 Hovering the stale, fallback or external heat pill says what the pump does meanwhile. With no
 plan sensor at all the pill is left out, because the card's diagnostics already
 say why.
+
+While Home Assistant is still starting and the plan sensor is missing or only
+restored, the card says "Home Assistant is starting…" in place of its no-plan message. Once setup has finished and the
+first plan is being calculated, it says "Calculating the first plan…" instead,
+for at most one optimization interval. If the plan has not landed by then, or
+Home Assistant is already running with the sensor missing or unavailable, the
+card returns to its diagnostic message.
 
 ### The stat tiles
 
@@ -143,7 +151,7 @@ price. Turn one on with its chip, or with `series` in the config. The COP is
 the one the plan itself prices with, whichever COP source you configured (the
 nameplate curve, a performance map, the learned scale), at the start of the
 step: behind a mixing valve it reads the planned tank temperature as the flow.
-It leaves out part-load losses. Space heating and hot water get a series each
+Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's own draw: the planned space-heating power for heating, the hot-water power for hot water. At 0 it is the bare COP. Space heating and hot water get a series each
 because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 
@@ -368,10 +376,11 @@ yourself and yours wins in every language.
 
 Prices are labelled with the first currency the card can find:
 
-1. `currency:` in the card config.
+1. A figure's own declared unit (the savings sensor's).
 2. The `currency` attribute the plan sensors publish.
-3. Home Assistant's own configured currency.
-4. `SEK`, as a last resort.
+3. `currency:` in the card config, used only where the plan sensors publish none.
+4. Home Assistant's own configured currency.
+5. `SEK`, as a last resort.
 
 That currency labels the price axis, the tooltip and the slot editor's running
 total. It relabels; it does not convert.
@@ -737,6 +746,16 @@ against an earlier baseline than the one in force (`REFERENCE_BASIS` in
 booked, every month up to the update stops stating a saving. That is a low-side check, not a validation of
 the figure: a baseline above it can still be wrong.
 
+When optional **Scenario savings** is configured, a **Show scenario** chip appears
+above the table to toggle an optional sixth column (**Scenario savings**) persisted
+per card in browser storage, along with a counterfactual disclaimer below the table
+naming the scenario source (and citing `ha-nuclear-whatif` when an external integration
+is selected). A month whose scenario covers at least 50% but not all of its settled
+hours carries a *partial* coverage badge; a month under 50% coverage shows a dash in
+place of its scenario figure, and one booked under a different scenario is marked
+*other scenario* with no figure. Entity or currency-conversion problems render a
+status banner above the table.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/savings-dark.png">
   <img alt="The Savings tab: a table of months with the baseline, what was paid, the difference and its percentage, and a bar per month" src="img/card/savings-light.png">
@@ -797,14 +816,16 @@ own advisor sensors, not from the card.*
   (`flow_meter_entity`): without one of them the planner cannot see what the
   pump really draws. The row names the four classes and the config key each
   would use; any one is enough. The row names the options step that holds
-  them (Configure → Advanced settings → Power and solar sensors); **Open
+  them (Configure → Sensors & heat pump → Power and solar sensors); **Open
   settings** opens this integration's entry, whose **Configure** starts that
   flow, and **Dismiss** hides the row in this browser.
 
 A row reads its own state: an advisor still learning says what it is waiting
 for, and one that is unavailable says "This advice is unavailable right now".
 Home Assistant hides an entity's attributes while it is unavailable, so that
-row has no reason to show. When there is nothing to do, the page says "Nothing
+row has no reason to show. While the first plan is still being calculated, this
+row, the empty advisor text, the Health tab's Plan and Still learning rows and
+the savings page's empty text all read "Waiting for the first plan." When there is nothing to do, the page says "Nothing
 to do: the plan is already as cheap as your settings allow."
 
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
@@ -911,7 +932,7 @@ figure of its own.* The page shows, top to bottom:
   opens the integration's page in Home Assistant, whose menu has the same
   download. The file holds the last diagnosis, the input states, a plan
   summary (counts and totals, no per-step series) and the learning view, with
-  the token, the entry name, every `person.*` and `calendar.*` entity id and
+  the token, the entry name, every `person.*`, `device_tracker.*` and `calendar.*` entity id and
   the location removed.
 - **Debug collection.** Off until a bug report asks for one: **Start**
   records a week of cycles and minute readings into the diagnostics file, and the row counts the
@@ -952,7 +973,7 @@ Every card ends with a **Configure** button naming the options page that
 owns its inputs, for example *Heating system and heat storage*. Home
 Assistant has no link into a single options page, so the button opens this
 integration in **Settings → Devices & services**, where **Configure →
-Advanced settings** leads to the page the button names; the line above the
+Find a setting** (or the matching group) leads to the page the button names; the line above the
 drawing says so once.
 
 These are three real layouts, drawn by the card's own renderer rather than by
@@ -1000,13 +1021,14 @@ and links to the integration settings, where pressing **Configure** opens the
 review form (single-use; proposals not opened within five minutes or opened
 elsewhere must be applied again). Suggestions may be wrong, you review every
 value before saving, and comfort and hot-water temperatures are never proposed.
+**Ask**, shown when an AI Task entity can generate data, sends the brief to the entity picked beside it; while a call runs every button is disabled, and the status line then shows the number of suggestions or why none was usable.
 
 ## Keyboard and screen readers
 
 Everything the card lets you click is a real button: the legend chips, the
 Plan by reason and Why now headers (which announce whether they are expanded),
 the expand button in the header, the overlay's close button and its **Plan**,
-**Setup**, **Savings** and **Advisor** tabs, the zoom controls, and the
+**Setup**, **Savings**, **Advisor** and **Health** tabs, the zoom controls, and the
 buttons in the schedule editor. They
 take focus in reading order and carry spoken labels rather than relying on
 their glyphs — the zoom controls announce themselves as "Zoom out", "Zoom in"
@@ -1109,7 +1131,10 @@ The form offers every documented option:
 - **The three plan sensors**, as entity pickers filtered to this integration's
   own sensors rather than to every sensor in the house.
 - **Hours to show**, as a number box stepping whole hours from 1 to 168.
-- **Show the schedule editor** and **Show the headline stats**, as toggles.
+- **Show the schedule editor**, **Show the headline stats** and **Show the boost
+  controls**, as toggles.
+- **Show scenario savings column**, as a toggle, offered only when scenario
+  savings is active or the key is already set in the card's config.
 - **Currency**, as a dropdown of the likely codes that still accepts any other
   ISO code typed in.
 - **Series shown by default**, as an expandable group of one toggle per
@@ -1141,7 +1166,8 @@ hours: 24                                # optional, hours forward to plot, defa
 what_if: true                            # optional, schedule editor in the enlarged view
 show_stats: true                         # optional, headline row under the header
 show_boost: true                         # optional, the boost row under the tiles
-currency: SEK                            # optional, overrides the resolved currency
+show_scenario_savings: true              # optional, scenario column when enabled
+currency: SEK                            # optional, used only where the plan sensors publish none
 series:                                  # optional, initial per-series visibility
   price: true
   dhw_slots: true
@@ -1167,9 +1193,10 @@ series:                                  # optional, initial per-series visibili
 | `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
-| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then Home Assistant's configured currency, then `SEK`. Only override this if your price feed disagrees with all of them. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
+| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
+| `show_scenario_savings` | boolean | `true` (when scenario enabled) | Default visibility of the optional **Scenario savings** column on the Savings page; omitted from the visual editor unless scenario savings is active or explicitly configured. |
 | `series`       | map     | all `true` but `heat_space`, `heat_dhw`, and `heat_source` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`, `heat_source`. The three heat price series start hidden. |
 
 ### Entity discovery

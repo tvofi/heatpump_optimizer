@@ -9,14 +9,40 @@
           "price_source": "Kilde for strømpris",
           "tibber_token": "Tibber API-token",
           "price_entity": "Prissensor (Nord Pool eller lignende)",
-          "weather_entity": "Værprognose"
+          "weather_entity": "Værprognose",
+          "scenario_savings_enabled": "Konfigurer valgfri scenariobesparelse"
         },
         "data_description": {
           "name": "Tittelen på denne oppføringen under Enheter og tjenester. Entitetsnavnene bruker det faste enhetsnavnet Heat Pump Optimizer.",
           "price_source": "Tibber bruker API-tokenet ditt. Entitet leser en prissensor i Home Assistant, for eksempel Nord Pool.",
           "tibber_token": "Brukes til å lese timeprisene på strøm. Opprett et på developer.tibber.com. La det stå som det er med mindre det har endret seg. Trengs ikke når priskilden er en entitet.",
           "price_entity": "Kreves når priskilden er en entitet. Vanlige attributter er raw_today og raw_tomorrow.",
-          "weather_entity": "Hvor prognosen for utetemperatur, vind og regn kommer fra. Optimalisereren planlegger 24 timer frem i tid, så en prognose er påkrevd."
+          "weather_entity": "Hvor prognosen for utetemperatur, vind og regn kommer fra. Optimalisereren planlegger 24 timer frem i tid, så en prognose er påkrevd.",
+          "scenario_savings_enabled": "Valgfritt: sammenlign mot et kontrafaktisk strømprisscenario etter oppsettet."
+        }
+      },
+      "scenario_savings": {
+        "title": "Scenariobesparelse",
+        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Aktiver scenariobesparelse",
+          "scenario_source": "Scenariokilde",
+          "scenario_template": "Malmodus",
+          "scenario_flat_price": "Fastpris",
+          "scenario_scale": "Prisskaleringsfaktor",
+          "scenario_offset": "Prispåslag",
+          "scenario_entity": "Scenarioprissensor",
+          "scenario_currency_factor": "Valutaomregningsfaktor"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Sammenlign oppnådd optimeringsbesparelse mot et kontrafaktisk prisscenario.",
+          "scenario_source": "Velg en innebygd prismal eller en ekstern kontrafaktisk prisintegrasjon.",
+          "scenario_template": "Hvordan den innebygde malen beregner den kontrafaktiske energiprisen før nettleie.",
+          "scenario_flat_price": "Konstant kontrafaktisk energipris i {currency}/kWh før nettleie (når Fastpris brukes).",
+          "scenario_scale": "Multiplikator som brukes på spotprisen (når Skalert spotpris brukes).",
+          "scenario_offset": "Fast tillegg i {currency}/kWh lagt til etter skalering av spotprisen (når Skalert spotpris brukes).",
+          "scenario_entity": "Prissensor med time- eller kvarterpriser (brukes for Prissensormal eller Ekstern integrasjon).",
+          "scenario_currency_factor": "Multiplikator fra scenarioentitetens valuta til {currency} (la stå på 1.0 når valutaene er like)."
         }
       },
       "temperature": {
@@ -423,6 +449,10 @@
       "flow_target_needs_two_zone": "\"Turtemperatur\" utledes fra tosonebygningsmodellens egen turkurve, som denne oppføringen ikke har konfigurert. Konfigurer tosonemodellen først, eller la dette stå på \"Innetemperatur\".",
       "prefill_device_unreadable": "Den enheten kunne ikke leses. Integrasjonen har ingen tilordning her ennå, eller ingen av entitetene har en verdi. La enheten stå tom for å hoppe over forhåndsutfyllingen og fortsette oppsettet; Modbus-pakkeprefikset finnes på alternativsiden, under Forhåndsutfyll fra en varmepumpeenhet.",
       "heat_curve_entity_in_use": "Entiteten for varmekurveforskyvning skrives allerede av optimalisereren til et annet formål (et settpunkt, ventilen, kompressoren eller modusen). Velg en annen entitet for en av dem.",
+      "scenario_entity_required": "Velg en scenarioprissensor når du bruker en entitet eller ekstern scenariokilde.",
+      "scenario_entity_not_price": "Den valgte entiteten leverer ikke hypotetiske scenariopriser.",
+      "scenario_currency_mismatch": "Scenarioentitetens valuta avviker fra prisstrømmens valuta — angi en valutaomregningsfaktor forskjellig fra 1.0.",
+      "scenario_invalid_number": "Skriv inn en gyldig endelig scenarioverdi innenfor området.",
       "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake.",
       "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
@@ -461,6 +491,9 @@
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} er en {domain}-entitet; {key} godtar {domains}"
+    },
+    "apply_topology_plumbing_layout": {
+      "message": "Tankenes kobling gjelder bare for oppsettet {layout}"
     },
     "apply_topology_unsupported": {
       "message": "Dette systemet kan ikke bruke oppsettet {layout}: det trenger {requirement}"
@@ -677,43 +710,109 @@
     "step": {
       "init": {
         "title": "Alternativer for Heat Pump Optimizer",
-        "description": "Velg gruppen av innstillinger du vil endre. Sensorer, bygningsfysikk og styringsmaskinvare finnes under Avanserte innstillinger.",
+        "description": "Velg hva du vil endre. Hver gruppe åpner sidene i den; Finn en innstilling søker gjennom alle sider.",
         "menu_options": {
-          "setup_overview": "Anlegget ditt, slik det er konfigurert",
+          "menu_overview_setup": "Systemoversikt og oppsett",
           "find_setting": "Finn en innstilling",
-          "all_settings": "Alle innstillinger som tekst",
-          "comfort": "Komfort og temperaturer",
-          "hot_water": "Varmtvann",
-          "tuning": "Besparelse mot komfort",
-          "grid": "Effekttopp i nettleien",
-          "away": "Borte- og feriemodus",
-          "modbus_prefill": "Forhåndsutfyll fra en varmepumpeenhet",
-          "quick_setup": "Hurtigoppsett",
-          "advanced": "Avanserte innstillinger"
+          "menu_comfort_hot_water": "Komfort og varmtvann",
+          "menu_savings_energy": "Besparelse, strømnett og sol",
+          "menu_heating_building": "Varmesystem og bygning",
+          "menu_sensors": "Sensorer og varmepumpe",
+          "menu_learning_system": "Læring, diagnostikk og tilbakestilling"
         }
       },
-      "advanced": {
-        "title": "Avanserte innstillinger",
-        "description": "Innstillinger du vanligvis rører én gang: sensorer, bygningen og dens termiske modell, solceller, selvlæring og styringsmaskinvaren.",
+      "menu_overview_setup": {
+        "title": "Systemoversikt og oppsett",
+        "description": "Se systemet slik det er satt opp, kjør hurtigoppsett, forhåndsutfyll fra en varmepumpeenhet eller bla gjennom alle innstillinger som tekst.",
+        "menu_options": {
+          "setup_overview": "Anlegget ditt, slik det er konfigurert",
+          "quick_setup": "Hurtigoppsett",
+          "modbus_prefill": "Forhåndsutfyll fra en varmepumpeenhet",
+          "assistant": "AI-oppsettsassistent",
+          "all_settings": "Alle innstillinger som tekst",
+          "back": "Tilbake"
+        }
+      },
+      "menu_comfort_hot_water": {
+        "title": "Komfort og varmtvann",
+        "description": "Komforttemperaturene dine, fraværsperioder, rom og innstillinger for varmtvann.",
+        "menu_options": {
+          "comfort": "Komfort og temperaturer",
+          "away": "Borte- og feriemodus",
+          "rooms": "Romtermometre",
+          "hot_water": "Varmtvann",
+          "menu_hot_water_hardware": "Varmtvannsbereder og sirkulasjon",
+          "back": "Tilbake"
+        }
+      },
+      "menu_hot_water_hardware": {
+        "title": "Varmtvannsbereder og sirkulasjon",
+        "description": "Varmtvannsberederen og sirkulasjonspumpene som hører til den.",
+        "menu_options": {
+          "hot_water_tank": "Varmtvannsbereder og tilløp",
+          "hot_water_pumps": "Varmtvannssirkulasjon",
+          "back": "Tilbake"
+        }
+      },
+      "menu_savings_energy": {
+        "title": "Besparelse, strømnett og sol",
+        "description": "Hvor hardt du vil jakte besparelser, pluss nettselskapets regler og solcellepanelene dine.",
+        "menu_options": {
+          "tuning": "Besparelse mot komfort",
+          "menu_grid": "Nettleietariffer og sikringsvern",
+          "solar_pv": "Solceller",
+          "scenario_savings": "Scenariobesparelse",
+          "back": "Tilbake"
+        }
+      },
+      "menu_grid": {
+        "title": "Nettleietariffer og sikringsvern",
+        "description": "Nettselskapets effekttariff og overføringsavgifter, og vernene som hindrer at hovedsikringen løser ut.",
+        "menu_options": {
+          "grid": "Effekttopp i nettleien",
+          "grid_fees": "Overføringsavgifter og avtale",
+          "grid_connection": "Sikring og effektvakter",
+          "back": "Tilbake"
+        }
+      },
+      "menu_heating_building": {
+        "title": "Varmesystem og bygning",
+        "description": "Bygningen din, varmekurven og varmesystemets oppførsel.",
+        "menu_options": {
+          "building": "Varmesystem og varmelager",
+          "building_preset": "Bygningstype og varmeavgivere",
+          "heat_curve": "Varmekurvestyring",
+          "menu_thermal_model": "Termisk modell og soner (ekspert)",
+          "back": "Tilbake"
+        }
+      },
+      "menu_thermal_model": {
+        "title": "Termisk modell og soner (ekspert)",
+        "description": "Ekspertinnstillinger for den innlærte termiske modellen og sonene dens.",
+        "menu_options": {
+          "thermal_model": "Termisk modell (ekspert)",
+          "thermal_model_zones": "Tosonemodell",
+          "back": "Tilbake"
+        }
+      },
+      "menu_sensors": {
+        "title": "Sensorer og varmepumpe",
+        "description": "Sensorene og varmepumpeenhetene som optimalisereren leser og styrer.",
         "menu_options": {
           "entities": "Sensorer og entiteter",
           "entities_metering": "Effekt- og solsensorer",
           "entities_pump": "Varmepumpetelemetri",
-          "rooms": "Romtermometre",
-          "building": "Varmesystem og varmelager",
-          "building_preset": "Bygningstype og varmeavgivere",
-          "thermal_model": "Termisk modell (ekspert)",
-          "thermal_model_zones": "Tosonemodell",
-          "hot_water_tank": "Varmtvannsbereder og tilløp",
-          "hot_water_pumps": "Varmtvannssirkulasjon",
-          "solar_pv": "Solceller",
+          "back": "Tilbake"
+        }
+      },
+      "menu_learning_system": {
+        "title": "Læring, diagnostikk og tilbakestilling",
+        "description": "Hva optimalisereren lærer, diagnostikken og hvordan du tilbakestiller den.",
+        "menu_options": {
           "learning": "Selvlæring og diagnostikk",
           "learning_features": "Avanserte læringsfunksjoner",
-          "grid_connection": "Sikring og effektvakter",
-          "grid_fees": "Overføringsavgifter og avtale",
-          "heat_curve": "Varmekurvestyring",
-          "assistant": "AI-oppsettsassistent",
-          "factory_reset": "Tilbakestill til fabrikkinnstillinger"
+          "factory_reset": "Tilbakestill til fabrikkinnstillinger",
+          "back": "Tilbake"
         }
       },
       "setup_overview": {
@@ -1741,6 +1840,32 @@
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
         }
       },
+      "scenario_savings": {
+        "title": "Scenariobesparelse",
+        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).{external_offer}",
+        "data": {
+          "scenario_savings_enabled": "Aktiver scenariobesparelse",
+          "scenario_source": "Scenariokilde",
+          "scenario_template": "Malmodus",
+          "scenario_flat_price": "Fastpris",
+          "scenario_scale": "Prisskaleringsfaktor",
+          "scenario_offset": "Prispåslag",
+          "scenario_entity": "Scenarioprissensor",
+          "scenario_currency_factor": "Valutaomregningsfaktor",
+          "after_save": "Etter lagring"
+        },
+        "data_description": {
+          "scenario_savings_enabled": "Sammenlign oppnådd optimeringsbesparelse mot et kontrafaktisk prisscenario.",
+          "scenario_source": "Velg en innebygd prismal eller en ekstern kontrafaktisk prisintegrasjon.",
+          "scenario_template": "Hvordan den innebygde malen beregner den kontrafaktiske energiprisen før nettleie.",
+          "scenario_flat_price": "Konstant kontrafaktisk energipris i {currency}/kWh før nettleie (når Fastpris brukes).",
+          "scenario_scale": "Multiplikator som brukes på spotprisen (når Skalert spotpris brukes).",
+          "scenario_offset": "Fast tillegg i {currency}/kWh lagt til etter skalering av spotprisen (når Skalert spotpris brukes).",
+          "scenario_entity": "Prissensor med time- eller kvarterpriser (brukes for Prissensormal eller Ekstern integrasjon).",
+          "scenario_currency_factor": "Multiplikator fra scenarioentitetens valuta til {currency} (la stå på 1.0 når valutaene er like).",
+          "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
+        }
+      },
       "learning_features": {
         "title": "Avanserte læringsfunksjoner",
         "description": "Lærere som påvirker planen og flytter reell varme eller fysikk.",
@@ -1966,7 +2091,7 @@
           "curve_learning_enabled": "Lær en korreksjon til varmekurven"
         },
         "data_description": {
-          "assistant_answer": "Kopier ledeteksten ovenfor inn i AI-assistenten, lim inn JSON-svaret i formatet hpo-suggest/1 her (høyst 12 punkter), og send inn for å gjennomgå foreslåtte endringer. La stå tomt for å gå tilbake.",
+          "assistant_answer": "Kopier ledeteksten ovenfor inn i AI-assistenten, lim inn JSON-svaret i formatet hpo-suggest/1 her (høyst 12 punkter), og send inn for å gjennomgå foreslåtte endringer.",
           "ai_task_entity": "Velg en AI Task-entitet for å spørre direkte i stedet for å lime inn. Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid. Fyll ut enten dette eller svarfeltet, ikke begge.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre.",
           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
@@ -2078,15 +2203,20 @@
       "room_source_needs_input": "Velg minst én sensor eller bryter for denne romvarmekilden slik at varmeavgivelsen kan følges.",
       "room_source_entity_shared": "Denne entiteten er allerede tildelt en annen varmekilde. Velg en egen entitet eller slå av duplikatplassen.",
       "no_setting_found": "Ingen innstilling passer til teksten. Prøv et annet ord, eller velg en fra listen.",
+      "scenario_entity_required": "Velg en scenarioprissensor når du bruker en entitet eller ekstern scenariokilde.",
+      "scenario_entity_not_price": "Den valgte entiteten leverer ikke hypotetiske scenariopriser.",
+      "scenario_currency_mismatch": "Scenarioentitetens valuta avviker fra prisstrømmens valuta — angi en valutaomregningsfaktor forskjellig fra 1.0.",
+      "scenario_invalid_number": "Skriv inn en gyldig endelig scenarioverdi innenfor området.",
       "too_many_pv_forecast_entities": "Velg høyst 8 prognosesensorer for solproduksjon.",
       "pv_forecast_unreadable": "Sensoren har ingen lesbar prognoseserie i attributtene sine (forecast, detailedForecast, detailedHourly eller watts). En sensor med bare nåverdi kan ikke gi en prognosehorisont.",
       "pv_forecast_no_unit": "Prognoseserien mangler en gjenkjent effekt- eller energienhet (W, kW, MW, mW, Wh, kWh eller MWh). Sett forecast_unit eller unit_of_measurement på sensoren.",
-      "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake.",
+      "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt.",
       "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt.",
       "assistant_brief_failed": "Kunne ikke lage konfigurasjonssammendraget for gjeldende oppsett; kontroller lagrede verdier og prøv igjen.",
       "assistant_one_source": "Fyll ut enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten.",
+      "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter."
     },
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
@@ -2276,6 +2406,25 @@
         "offset": "Forskyvning (0 er nøytral, flyktig)",
         "persistent": "Varig (lagres av regulatoren, skrives tilbake ved av)"
       }
+    },
+    "scenario_source": {
+      "options": {
+        "template": "Mal",
+        "external_integration": "Ekstern integrasjon (ha-nuclear-whatif)"
+      }
+    },
+    "scenario_template": {
+      "options": {
+        "flat": "Fastpris",
+        "scaled": "Skalert spotpris",
+        "price_entity": "Prissensor"
+      }
+    },
+    "scenario_offer_action": {
+      "options": {
+        "connect": "Koble til ha-nuclear-whatif",
+        "decline": "Avslå (ikke vis igjen)"
+      }
     }
   },
   "issues": {
@@ -2370,6 +2519,10 @@
     "dhw_disinfection_write_failed": {
       "title": "Pumpens desinfeksjonsbryter kunne ikke settes",
       "description": "Antilegionella-syklusen prøvde å sette {entity_id}, og Home Assistant avviste kallet, så pumpens eget desinfeksjonsprogram kjører kanskje ikke når planen forventer det. Skrivingen prøves på nytt ved hver oppdatering, og dette varselet fjernes av seg selv så snart en går gjennom. Sjekk at entiteten finnes og er tilgjengelig, eller sett modusen for desinfeksjonsbryteren tilbake til observer."
+    },
+    "dhw_disinfection_reverted": {
+      "title": "Varmepumpen avviser desinfeksjonsbryteren",
+      "description": "Optimaliseringen slo på {entity_id} for en anti-legionella-syklus, og varmepumpen slo den av igjen eller godtok den ikke, to ganger i denne syklusen. Mange pumper godtar bare desinfeksjonsprogrammet sitt mens driftsmodusen lager varmtvann. Sjekk pumpens driftsmodus under syklusen; optimaliseringen prøver igjen i neste syklus."
     },
     "dhw_legionella_mode_blocked": {
       "title": "Varmtvannsdesinfeksjon er forsinket: varmepumpens modus blokkerer den",
@@ -2506,6 +2659,34 @@
     "dhw_minimum_above_start": {
       "title": "Varmepumpen kan ikke holde varmtvannsminimumet",
       "description": "Varmtvannsminimumet er {floor} °C, men med en starthysterese på {hysteresis} K starter varmepumpen en lading først når tanken er under {start} °C (målet på {target} °C minus hysteresen). Planen legger ingen lading pumpen ikke ville startet, så den viser tanken falle under minimumet før hver lading. Senk varmtvannsminimumet til {start} °C eller mindre, hev varmtvannssettpunktet, eller reduser hysteresen på varmepumpen."
+    },
+    "scenario_external_offer": {
+      "title": "Valgfri scenariokilde oppdaget: ha-nuclear-whatif",
+      "fix_flow": {
+        "flow_title": "Valgfri scenariokilde: ha-nuclear-whatif",
+        "step": {
+          "confirm": {
+            "title": "Koble til eller avslå ha-nuclear-whatif",
+            "description": "ha-nuclear-whatif ble oppdaget. Koble til en hypotetisk prissensor for valgfri kontrafaktisk Scenariobesparelse (strømvaluta: {currency}), eller avslå denne meldingen.",
+            "data": {
+              "offer_action": "Handling",
+              "scenario_entity": "Scenarioprissensor",
+              "scenario_currency_factor": "Valutaomregningsfaktor"
+            },
+            "data_description": {
+              "offer_action": "Aktiver Scenariobesparelse med ha-nuclear-whatif, eller avvis dette tilbudet permanent.",
+              "scenario_entity": "Hypotetisk prissensor fra ha-nuclear-whatif.",
+              "scenario_currency_factor": "Multiplikator fra scenarioentitetens valuta til {currency} (f.eks. EUR til NOK)."
+            }
+          }
+        },
+        "error": {
+          "scenario_entity_required": "Velg en scenarioprissensor.",
+          "scenario_entity_not_price": "Den valgte entiteten leverer ikke hypotetiske scenariopriser.",
+          "scenario_currency_mismatch": "Scenarioentitetens valuta avviker fra {currency} — angi en valutaomregningsfaktor forskjellig fra 1.0.",
+          "scenario_invalid_number": "Angi en valutaomregningsfaktor mellom 0.001 og 1000."
+        }
+      }
     }
   },
   "entity": {
@@ -3254,6 +3435,14 @@
         "wood": {
           "name": "Vedtank",
           "description": "Når den er satt, slå ved-/ekstern varme-tanken på eller av for dette systemet: vedråd og oppdagelse av ekstern varme kjører, og tanken tegnes i systembildet, bare mens det er på. Utelat for å la tanken stå som den er."
+        },
+        "tank_coupling": {
+          "name": "Tankforbindelse",
+          "description": "Hvordan de to tankene er koblet: separate, eller koblet med et topp- og et bunnrør."
+        },
+        "pump_inlet": {
+          "name": "Varmepumpens innløp",
+          "description": "Hvor varmepumpen henter returvannet sitt: bunnen av buffertanken eller det nederste forbindelsesrøret."
         }
       }
     },

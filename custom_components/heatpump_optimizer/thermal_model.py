@@ -48,7 +48,7 @@ from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
     two_zone_uas, valve_flow_set,
-    valve_ua, charging_outlet_c, dhw_heat_cap_kw,
+    valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -458,6 +458,12 @@ class ThermalParameters:
     charge_offset_dhw_k: float = 0.0
     #: The pump's maximum outlet temperature, °C, a machine rating; None: no ceiling.
     pump_max_outlet_c: float | None = None
+    #: Two-tank plumbing answers (``two_tank_4way``, R11-OWNER-TWO-TANK-COUPLING-COP), as
+    #: apply_topology stored them: ``CONF_TANK_COUPLING`` and ``CONF_PUMP_INLET``; None: unanswered.
+    tank_coupling: str | None = None
+    pump_inlet: str | None = None
+    #: The coupling's learned share of the pump's flow, 0-1; None: ``valve_store.coupling_phi``'s prior.
+    coupling_phi: float | None = None
     inter_zone_transfer: float = DEFAULT_INTER_ZONE_TRANSFER  # kW/°C
     radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION  # 0-1
     #: Share of the heated area on the upper floor; splits internal gains.
@@ -1127,6 +1133,8 @@ class ThermalParameters:
         )
 
         values["two_zone_enabled"] = two_zone_from_config(config)
+        for key, allowed in PLUMBING_ANSWERS.items():
+            values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = finite_float(config.get(const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP))
         values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
             bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
@@ -2514,14 +2522,21 @@ def _seeded_tracks(
 
 def _two_tank_rates(
     thermal_power: Any, q_rad: Any, q_floor: Any, q_buf_loss: Any, wood_draw: Any,
-    ext: Any, q_wood_loss: Any, C_buf: float, C_w: float,
+    ext: Any, q_wood_loss: Any, C_buf: float, C_w: float, q_x: Any = None,
 ) -> tuple[Any, Any]:
     """dT/dt of the buffer and the wood tank with the wood tank modelled, K/h.
 
     One expression for the scalar step and its batch twin: the wood draw
     joins the buffer's numerator before the division, never as a separate
-    add of quotients -- that re-association is a different float.
+    add of quotients -- that re-association is a different float. ``q_x``,
+    the joined tanks' coupling flux, moves from the buffer to the wood tank;
+    absent for separate tanks, so their floats are the ones before it.
     """
+    if q_x is not None:
+        return (
+            (thermal_power - q_rad - q_floor - q_buf_loss + wood_draw - q_x) / C_buf,
+            (ext + q_x - wood_draw - q_wood_loss) / C_w,
+        )
     return (
         (thermal_power - q_rad - q_floor - q_buf_loss + wood_draw) / C_buf,
         (ext - wood_draw - q_wood_loss) / C_w,
@@ -2591,6 +2606,19 @@ def heat_per_cop_kw(params: ThermalParameters, electrical_power: Any) -> Any:
     if params.cop_partload_derate:
         return electrical_power * partload_factor(params, electrical_power)
     return electrical_power
+
+
+def pump_heat_now_kw(
+    model: ThermalModel, measured_kw: float | None, outdoor_c: float, power_kw: float | None,
+) -> float | None:
+    """The pump's heat now, kW: the meter's where one reads it, else the
+    model's at the measured draw; None with neither."""
+    if measured_kw is not None:
+        return measured_kw
+    if power_kw is None:
+        return None
+    return float(model.compute_cop(outdoor_c, humidity=model.params.ambient_humidity)
+                 * heat_per_cop_kw(model.params, power_kw))
 
 
 def power_for_heat_per_cop_kw(
@@ -3177,6 +3205,9 @@ class ThermalModel:
     #: energy balance that cannot see the refused term reads the deleted heat
     #: as a conservation failure of the model itself.
     _step_wood_refused: float = 0.0
+    #: The wood tank's draw the last two-zone step used, kW (the coupling estimator's input).
+    _step_wood_draw_kw: float = 0.0
+    _step_wood_loss_kw: float = 0.0
     #: The priced second source's heat this step, kW, sub-step averaged like
     #: the refused ledgers (R11-OUTSIDE-HYBRID-SOURCE, #4001, Markus8510).
     _step_source_kw: float = 0.0
@@ -3652,8 +3683,7 @@ class ThermalModel:
         ``exo_kw`` the combi store's space-side flux, per step (``simulate_dhw_step``).
         """
         schedule = np.asarray(dhw_power_schedule, dtype=float)
-        n_steps = schedule.size
-        temps = np.empty(n_steps + 1)
+        temps = np.empty(schedule.size + 1)
         temps[0] = initial_temp
         return self.extend_dhw_temps(
             temps,
@@ -3681,14 +3711,15 @@ class ThermalModel:
         heat_per_cop = heat_per_cop_kw(self.params, np.asarray(dhw_power_schedule, dtype=float))
         outdoor = np.asarray(outdoor_temps, dtype=float)
         draws = np.asarray(draw_rates, dtype=float)
-        temp = float(temps[from_step])
-        simulate_step = self.simulate_dhw_step
-        store = self.params.dhw_store
+        temp, p = float(temps[from_step]), self.params  # tank_law: no ceiling or offset, the law's float 2 calls cheaper
+        store = p.dhw_store
+        tank_law = p.pump_max_outlet_c is None and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0
         for i in range(from_step, heat_per_cop.size):
-            cop = self.marginal_cop(outdoor[i], "dhw", temp, None if humidity is None else humidity[i])
-            temp = simulate_step(
+            h = None if humidity is None else humidity[i]
+            temp = self.simulate_dhw_step(
                 dhw_temp=temp,
-                dhw_power_thermal=dhw_heat_kw(self.params, cop, temp, heat_per_cop[i]),
+                dhw_power_thermal=(self.compute_cop_dhw(outdoor[i], temp, humidity=h) * heat_per_cop[i] if tank_law
+                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, heat_per_cop[i])),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
@@ -3740,8 +3771,8 @@ class ThermalModel:
         # precomputed COP cannot stand in; unvalved it is the caller's.
         cop = _cop
         if throttled or cop is None:
-            cop = self.marginal_cop(
-                outdoor_temp, "buffer", state.buffer_tank_temperature if throttled else None, humidity)
+            cop = (self.marginal_cop(outdoor_temp, "buffer", state.buffer_tank_temperature, humidity)
+                   if throttled else self.compute_cop(outdoor_temp, humidity=humidity))
         # Free thermal input (a wood furnace, item 28) joins the pump's output
         # at the hydronic mix. It is heat, not electricity, so it never touches
         # the COP and costs the plan nothing. The pump's own term is measured
@@ -3895,8 +3926,9 @@ class ThermalModel:
         # Reset before the wood block rather than beside the buffer's below:
         # the booking at the block's end must not be wiped by it, and a step
         # without a wood reading must still clear a stale figure.
-        self._step_wood_refused = 0.0
+        self._step_wood_refused = self._step_wood_draw_kw = self._step_wood_loss_kw = 0.0
         if two_tank and wood_temp is not None:
+            self._step_wood_draw_kw, self._step_wood_loss_kw = wood_draw, q_wood_loss  # read by the coupling estimator
             # The HP tank supplies what the emitters received minus the wood
             # side's contribution — written as the single-tank expression
             # plus `wood_draw` so that at w == 0 the bits are identical, and
@@ -3912,9 +3944,10 @@ class ThermalModel:
             # One capacity per store, read once per step (D2-01): the raw
             # `C_buf`/`C_w` -- never a floor -- is what the rate, the
             # availability bounds above and `_substeps_and_loss` all use.
+            q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
             dT_buf, dT_wood = _two_tank_rates(
                 thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,
-                wood_draw, ext, q_wood_loss, C_buf, C_w,
+                wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
             )
             dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(
                 dt_hours, 1e-6
@@ -4448,7 +4481,7 @@ class ThermalModel:
         throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
         # Uniform across the batch by construction: every row shares the
         # initial state, so the wood probe's presence cannot vary per row.
-        two_tank = throttled and two_tank_active(p, initial_state)
+        two_tank, coupled = throttled and two_tank_active(p, initial_state), tanks_coupled(p)  # coupled: asked once per batch
         gains_clock = step_hours if p.internal_gains_profile is not None else None
         lifts = lift is not None and source_lifts(p, throttled, two_tank)
         # Configuration constants hoisted out of the step (uniform per batch).
@@ -4542,9 +4575,10 @@ class ThermalModel:
 
                     if two_tank and T_wood is not None:
                         # The scalar step's own expression (_two_tank_rates).
+                        q_x = two_tank_coupling_kw(p, cop * heat_per_cop_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
                         dT_buf, dT_wood = _two_tank_rates(
                             thermal_power, q_rad, q_floor, q_buf_loss,
-                            wood_draw, ext, q_wood_loss, C_buf, C_w,
+                            wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
                         )
                         dT_wood_cap = np.maximum(0.0, WOOD_TANK_MAX_TEMP - T_wood) / max(dt, 1e-6)
                         T_wood = T_wood + np.minimum(dT_wood, dT_wood_cap) * dt
