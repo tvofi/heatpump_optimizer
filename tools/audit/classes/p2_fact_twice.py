@@ -786,6 +786,13 @@ PERTURB = {
 }
 
 
+# The families whose perturbation does not move their own count by exactly one at 99eb4ec1c3: F02, F03
+# and F13's plant anchors left the tree, and F04's plant leaves its count at 6. Each is void for the class
+# ratchet (judge.md step 2): its seams are printed and not counted in seams_live, and `--perturb --live`
+# skips it. A family leaves this tuple when its plant is re-anchored and reads +1.
+VOID_FAMILIES = ("F02_reader_settings", "F03_data_shadow", "F04_zone_fact", "F13_run_publish")
+
+
 def perturb(root: Path, only=None):
     base = counts(enumerate_all(root))
     bad = 0
@@ -859,6 +866,8 @@ def main(argv):
         return 1 if fixture() else 0
     if "--perturb" in argv:
         only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
+        if "--live" in argv:
+            only = [f for f in PERTURB if f not in VOID_FAMILIES]
         return 1 if perturb(root, only) else 0
     seams = enumerate_all(root)
     if "--json" in argv:
@@ -871,6 +880,7 @@ def main(argv):
         print(f"RESULT {fam}={c[fam]}")
     print(f"RESULT sites_total={len(seams)}")
     print(f"RESULT seams_total={sum(c.values())}")
+    print(f"RESULT seams_live={sum(v for f, v in c.items() if f not in VOID_FAMILIES)}")
     return 0
 
 

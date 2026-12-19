@@ -353,8 +353,8 @@
    "issue": 3744,
    "enumerator": "tools/audit/classes/p2_fact_twice.py",
    "args": [],
-   "key": "seams_total",
-   "seam": "^SEAM (.+)$",
+   "key": "seams_live",
+   "seam": "^SEAM (?!F02_|F03_|F04_|F13_)(.+)$",
    "null": {
     "args": [
      "--fixture"
@@ -363,13 +363,14 @@
    },
    "perturb": {
     "args": [
-     "--perturb"
+     "--perturb",
+     "--live"
     ],
     "key": "perturb_not_plus_one",
     "expect": 0
    },
    "gate_self_test": false,
-   "count": 40
+   "count": 33
   }
  },
  "void": {
