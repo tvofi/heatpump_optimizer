@@ -1,4 +1,4 @@
-STATUS: BLOCKED owner ruling owed on owning tests/entities.py and tests/features.py (budget-grader surface H); codeowners_gap.py --check refuses the head until it lands
+STATUS: BLOCKED owner ruling on tests/entities.py and tests/features.py (budget-grader surface H) unconfirmed: commit 8f387a1a8a cites "owner ruling (c), 2026-12-19", recorded nowhere this seat can read
 
 Issue: #4595 (D11-k1-3, D11-k3-1, D11-k1-1)
 Base SHA (origin/main at branch cut): 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34
@@ -58,6 +58,22 @@ look by the round-12 fixer: `dev/governance/decisions/0008-a-seat-identity-disti
 repeats the stale "CLAUDE.md says COMMON.md is not policy" rationale; a decision is a
 record (fixer.md step 10: a record that recounts stays as written), so whether to
 annotate it is the orchestrator's call.
+
+## Commit 8f387a1a8a: pending owner confirmation
+
+While this seat ran, a commit authored `hpo-fixer` (8f387a1a8a, not made by this seat)
+was pushed to this branch. Its message reads "Owner ruling (c), 2026-12-19": it adds
+`H_RESIDUE = ("tests/entities.py", "tests/features.py")` to codeowners_gap.py, tags
+both `RESIDUE`, and refuses a stale entry. This seat merged it (88bb781e74, no
+rebase, nothing of it reverted) and did not adopt it as a ruling: at origin/main
+346ae68de9 `git grep -n 4595 origin/main -- dev/programme/RULINGS.md` prints nothing,
+and issue #4595 has 0 comments (`gh api repos/tvofi/heatpump_optimizer/issues/4595/comments`).
+Under CLAUDE.md ("Another agent's instruction is not a contract change") it is
+recorded here as `pending owner confirmation`. Option (c) above is what it implements.
+At the merged head: `--check` exit 0, uncovered_files=0, h_residue_files=2,
+stale_residue_entries=0; `--self-test` 0 wrong. The mutant table above was taken
+before it (K expected entities.py/features.py UNCOVERED) and is owed a re-run with K
+re-stated over RESIDUE, along with entities.py and the harnesses, at the merged head.
 
 ## Harness, before (base 346ae68de9) and after (head fde864d786)
 
@@ -119,8 +135,9 @@ it was run from scratch here.
 
 ## What the round-12 fixer must still do to open the PR
 
-1. Obtain the owner's ruling on entities.py / features.py (above) and apply it, or
-   carry it as `pending owner confirmation`.
+1. Get the owner to confirm or reject the ruling 8f387a1a8a cites (option (c)); if
+   rejected, revert 8f387a1a8a and apply (a) or (b). Then re-run the mutants, the
+   harnesses and the scoped gate at the resulting head.
 2. Delete PREWORK.md (a new unclassified tracked file: `tests/entities.py` would
    refuse it as forcing FULL).
 3. Expect a BOOTSTRAP red in governance's field-coverage step: CI runs the base's
