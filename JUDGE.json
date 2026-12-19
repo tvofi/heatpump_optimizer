@@ -1,0 +1,527 @@
+{
+ "dimension": "D7",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "rulings": [
+  {
+   "id": "D7-k1-1",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] tests/structure.py dead-code rows miss seven shapes of unreachable code",
+   "reason": "Judge re-ran: baseline 0/0, control 2/1, holes async_setup_entry 1/0, is_on 1/0, platform dropped 0/0; scoped exemption in memory: baseline dead_top_level_symbols=1 (const.py:17 PLATFORMS). Reproduced."
+  },
+  {
+   "id": "D7-k1-2",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] tests/structure.py dead-code rows miss seven shapes of unreachable code",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-3",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Import census reads only relative from-imports in two more counters",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-4",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Import census reads only relative from-imports in two more counters",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks. Partly overlaps [D14] 'structure.py import_cycle_modules reads only relative from-imports' (arms a, b); the issue carries only the residual arms and counters."
+  },
+  {
+   "id": "D7-k1-5",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Coordinator reach counters miss annotated/cast locals and writes of _ctx",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-6",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Coordinator reach counters miss annotated/cast locals and writes of _ctx",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-7",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] tests/structure.py dead-code rows miss seven shapes of unreachable code",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-8",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Production symbols reachable only from the test suite, or from nothing",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-9",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] tests/structure.py dead-code rows miss seven shapes of unreachable code",
+   "reason": "Judge re-ran: controls 1 (private), 1/1 (public); holes (two dead functions calling each other) 0/0. Reproduced."
+  },
+  {
+   "id": "D7-k1-10",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] C7 unread_private_globals misses a self-loading registry and class-body registry",
+   "reason": "Judge re-ran: control (attempt-08 tuple) unread_private_globals=1; self-loading list+append 0; class-body registry 0. Reproduced."
+  },
+  {
+   "id": "D7-k1-11",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 refute",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] tests/structure.py dead-code rows miss seven shapes of unreachable code",
+   "reason": "Judge re-ran: controls 1/1/0 and 1/0/1; unpacked arms 0/0/0. Reproduced. Verifier L3's refute concerns the seam rule only, not the harness; the rule below is widened to every module-scope binding that is not a single-Name Assign/AnnAssign directly in tree.body (if/try-nested Assign and module-level walrus also read 0, L3 probe)."
+  },
+  {
+   "id": "D7-k1-12",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 refute",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] tests/structure.py dead-code rows miss seven shapes of unreachable code",
+   "reason": "Judge re-ran: control 1, nested uncalled helper 0. Reproduced. Seam rule corrected per L3: a method of a class nested in a function IS censused (reads 1); module-scope defs under if/try read 0 and are added."
+  },
+  {
+   "id": "D7-k1-13",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] hub_solve_writes role engine loses the hub through four call shapes",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-14",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] hub_solve_writes role engine loses the hub through four call shapes",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-15",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] hub_solve_writes role engine loses the hub through four call shapes",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-16",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 refute",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] hub_solve_writes role engine loses the hub through four call shapes",
+   "reason": "Judge re-ran: by-reference 1, partial 1, lambda-wrapped 0. Reproduced. Seam rule widened per L3: getattr(self, '<m>') and a local alias passed as the callback also read 0."
+  },
+  {
+   "id": "D7-k1-17",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Instance-dict and dunder store spellings escape coordinator_writers and tripwires",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-18",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] untyped_payload_keys misses aliased Any, unfollowed expressions, a second producer",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-19",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 refute",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] untyped_payload_keys misses aliased Any, unfollowed expressions, a second producer",
+   "reason": "Judge re-ran: Any 1, module alias 1, typed int 0, import alias 0. Reproduced. Seam rule widened per L3: an if-nested `_AnyAlias = Any` and a tuple-bound alias also read 0 (_alias_bindings reads single-Name statements in tree.body only)."
+  },
+  {
+   "id": "D7-k1-20",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] family_splits reads two catalogues and one override spelling",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-21",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] family_splits reads two catalogues and one override spelling",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-22",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] unused_boundary_imports misses dynamic imports and parses every short string",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-23",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] unused_boundary_imports misses dynamic imports and parses every short string",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-24",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] card_dead_definitions counts self-references as use and misses two member forms",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-25",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] card_dead_definitions counts self-references as use and misses two member forms",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-26",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] untyped_payload_keys misses aliased Any, unfollowed expressions, a second producer",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-27",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] class_excess_loc prices a class without its in-package bases",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-28",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Instance-dict and dunder store spellings escape coordinator_writers and tripwires",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-29",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Instance-dict and dunder store spellings escape coordinator_writers and tripwires",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-30",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] const_names_read misses const spellings behind const_modules_over_50",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-31",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Clone census normalization keeps AnnAssign apart from the equivalent Assign",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-32",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] comfort_band spells the everyday and away pair checks twice",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-33",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] _known_prices_for reads prices through price_model's private ingress parser",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-34",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] async_shutdown clears _background_tasks after the done callbacks own the set",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-35",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 refute",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Coordinator builds its entry reader inline at ten sites",
+   "reason": "Judge re-ran: duplication_copies 9->8, other metrics flat; null patch 9->9. Reproduced. Rescoped per L3: coordinator.py has 10 inline entry_reader(..., now=dt_util.utcnow) calls (2999, 5241, 6223, 6535, 8040, 8917, 9542, 9556, 9871, 11010), the patch covers 9 (not 2999). Separately hybrid_source.py:533 passes now=now_fn() (a datetime) where InputReader expects a callable, so that site falls back to datetime.now(UTC) rather than Home Assistant's clock (consequence limited to frozen-clock tests; production clocks agree)."
+  },
+  {
+   "id": "D7-k1-36",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 refute",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Combined grid draw spelled three times in optimizer.py",
+   "reason": "Judge re-ran: duplication_copies 9->8, null 9->9. Reproduced. Rescoped per L3: the combined-draw rule is spelled three times in optimizer.py (4227 total_power for the grid report, 5650 objective, 5717 objective_batch); the patch moves two."
+  },
+  {
+   "id": "D7-k1-37",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] InputReader.read and read_state open with the same recorded-begin block",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-38",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Soft top-k kernels write the logistic weight and positive-row rule twice",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-39",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 refute",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Three physical laws spelled in scalar steps, batch twin and valve_store",
+   "reason": "Judge re-ran: duplication_copies 9->8, null 9->9. Reproduced. Rescoped per L3: the floor-weighted room average has a third spelling at valve_store.py:258-259, which sits below thermal_model, so its single home must be valve_store (as buffer_loss_kw is) for one spelling to hold."
+  },
+  {
+   "id": "D7-k1-40",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] services.py validators break its own one-validator-per-setting rule",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k1-41",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] wood_fuel.night_advice spells its no-advice record at three exits",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k2-1",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Replaced CoordinatorContext read before an await is published after it",
+   "reason": "Judge re-ran ctx_republish.py: race arms stale_values=1 on params-first-seed, ecl110-first-seed and ecl110-note-cycle; null arms 0. Reproduced."
+  },
+  {
+   "id": "D7-k2-2",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Hybrid source owning DHW does not freeze the PLANT-kind tank learners",
+   "reason": "Judge re-ran: contaminated standby_ingested=5, dhw_probe_admitted=6, rate 0.1354 C/h (equal to the null arm, i.e. the flag changes nothing); --perturb 0/0. Reproduced."
+  },
+  {
+   "id": "D7-k2-3",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Setpoint override reaches the comfort learner without the freeze gate",
+   "reason": "Judge re-ran: override ingested and comfort_weight +0.600 under ventilation and external heat while the sibling refuses; --perturb 0 / 0.000. Reproduced. The only production caller is climate.py:333; the already-judged [D17] issue 'Thermostat override never reaches the comfort learner: reload precedes the record' shows that call currently lands on the coordinator being torn down, so at the baseline the contaminated override is not persisted. It becomes live as soon as that D17 issue is fixed; severity low until then."
+  },
+  {
+   "id": "D7-k2-4",
+   "verifier_votes": "L1 confirm, L2 refute, L3 confirm",
+   "ruling": "void",
+   "stop_rule_class": null,
+   "reason": "Judge re-ran m2_plant.py: --truth-substeps 1 (the finding's baseline) prod_admitted_over_10pct=3, outside_own_interval=5; --truth-substeps 3 (converged truth, the setting of the finding's own null control) over_10pct=0, outside_own_interval=0, worst admitted 5.99 %. The headline exists only when the truth plant is integrated in one 15-min step, which biases the truth itself (the finding's baseline and null control are measured at different settings, so not comparable). Verifier L2 refuted on the same readings (substeps 3 and 12 both 0/0). The claimed admitted bias above the gate does not survive a converged harness; void. Residual (2-3 heavy_old fits marginally outside own half-width at <=1.5 pp, L2) is below issue threshold."
+  },
+  {
+   "id": "D7-k2-5",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Sysid arm-time predictor reads 0 kW settle hold on slab plants",
+   "reason": "Judge re-ran m2_plant.py --truth-substeps 3: predictor hold 0.000 kW on 3 of 3 presets (steady-state holds 0.888, 5.280, 2.805 kW; r1-r0=0), armed_then_refused=10 cells on the full grid. Reproduced."
+  },
+  {
+   "id": "D7-k3-1",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Train modules' core logic not pinned by a behavioural test",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-2",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Scenario currency-mismatch and factor rules written three times inline",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-3",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Production symbols reachable only from the test suite, or from nothing",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-4",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] tests/structure.py dead-code rows miss seven shapes of unreachable code",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-5",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Production symbols reachable only from the test suite, or from nothing",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-6",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "duplicate-of",
+   "survivor": {
+    "dimension": "D1",
+    "title": "[D1] Instant and number parsers let OverflowError escape on representable-but-huge input"
+   },
+   "reason": "Same seam and mechanism: that D1 issue lists pump_arbiter._observed (night-mode number 'inf') among its OverflowError seams; its fix (reject the overflow at the parse) moves this harness's disagreements_num_text 4 -> 0 exactly as this finding's perturbation does."
+  },
+  {
+   "id": "D7-k3-7",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] scenario_offer._scale_stat_value keeps its own partial unit table",
+   "reason": "Judge re-ran M8-B_parse_agreement.py: disagreements_unit=12 (10/22 probes agree). Reproduced."
+  },
+  {
+   "id": "D7-k3-8",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Naive-to-aware timestamp comparison implemented outside drift.comparable_ts",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-9",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Three on/off vocabularies disagree with inputs.parse_bool",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-10",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] hybrid_source coerces CONF_HYBRID_SOURCE_COST by two rules",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-11",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Three seams compute delivered heat without the part-load law",
+   "reason": "Judge re-ran M8-C_physics_money_agreement.py: heat_power disagreements _max_pump_rise 6, _thermostat_weight 7, sysid step 12; null (derate 0) 0. Reproduced."
+  },
+  {
+   "id": "D7-k3-12",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Plan spend computed four times; published total_cost sums rounded inputs",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-13",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Hybrid payload decides 'source heat cheaper' by two comparisons",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-14",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Savings percentage has two implementations with different edge rules",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-15",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] EntryConfig-parsed keys re-parsed by raw float()/or-default readers",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  },
+  {
+   "id": "D7-k3-16",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Zoned-stamp differences and shifts bypass drift's UTC helpers at many sites",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks. dhw_approach instances are [D14] 'dhw_approach books episode close with naive wall-clock arithmetic across DST' and are excluded from this issue."
+  },
+  {
+   "id": "D7-k3-17",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "bug",
+   "issue": "[D7] Zoned-stamp differences and shifts bypass drift's UTC helpers at many sites",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks. dhw_approach instances are [D14] 'dhw_approach books episode close with naive wall-clock arithmetic across DST' and are excluded from this issue."
+  },
+  {
+   "id": "D7-k3-18",
+   "verifier_votes": "L1 confirm, L2 confirm, L3 confirm",
+   "ruling": "real",
+   "stop_rule_class": "hygiene",
+   "issue": "[D7] Persisted instants decoded outside drift.stored_instant at 18 calls",
+   "reason": "All three verifiers re-ran the harness, perturbation and null control and reproduced (L1 confirm, L2 confirm, L3 confirm); not re-run by the judge beyond spot checks."
+  }
+ ],
+ "counts": {
+  "findings": 64,
+  "real": 62,
+  "void": 1,
+  "duplicate": 1,
+  "issues": 41,
+  "security_privacy_dropped": 0
+ }
+}
