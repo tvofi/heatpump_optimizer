@@ -7298,5 +7298,61 @@ R.check(
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
 )
 
+# 7. R11-REPLAY-SYNTHETIC-CREEP: when space is mode-blocked without a wood coil,
+# _optimize_with_dhw skips the duplicate all-off arm, zero-range bounds skip
+# _relaxed_plans, and _co_optimize does not treat blocked zero space as pinned.
+_sb_n = 24
+_sb_prm = _DspTP(
+    dhw_enabled=True, dhw_tank_volume=180.0, dhw_setpoint=55.0, dhw_min_temp=48.0,
+    min_electrical_power=1.0, max_electrical_power=3.0,
+)
+_sb_cfg = _DspCfg(
+    horizon_hours=6.0, time_step_minutes=15.0,
+    mode_leg_heat_min_minutes=10.0, mode_leg_dhw_min_minutes=10.0,
+)
+_sb_opt = _DspOpt(_DspTM(_sb_prm), _sb_cfg)
+_sb_state = _dsp_om.ThermalState(
+    room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+    slab_temperature=20.0, outdoor_temperature=-5.0, dhw_temperature=42.0,
+)
+_sb_prices = np.array([0.4 + 0.8 * ((i // 4) % 2) for i in range(_sb_n)], dtype=float)
+_sb_inputs = solve_inputs(
+    initial_state=_sb_state, prices=_sb_prices, outdoor_temps=np.full(_sb_n, -5.0),
+    start_time=_PVP_T0, space_blocked=True,
+)
+_sb_counts = {"solve_space": 0, "relaxed": 0, "dhw_build": 0}
+_sb_real_ss = _dsp_om.HeatPumpOptimizer._solve_space
+_sb_real_rp = _dsp_om._relaxed_plans
+_sb_real_db = _dsp_om._dhw_build
+
+
+def _sb_spy_ss(self, *a, **kw):
+    _sb_counts["solve_space"] += 1
+    return _sb_real_ss(self, *a, **kw)
+
+
+def _sb_spy_rp(*a, **kw):
+    _sb_counts["relaxed"] += 1
+    return _sb_real_rp(*a, **kw)
+
+
+def _sb_spy_db(*a, **kw):
+    _sb_counts["dhw_build"] += 1
+    return _sb_real_db(*a, **kw)
+
+
+with _sa_mk.patch.object(_dsp_om.HeatPumpOptimizer, "_solve_space", _sb_spy_ss), \
+        _sa_mk.patch.object(_dsp_om, "_relaxed_plans", _sb_spy_rp), \
+        _sa_mk.patch.object(_dsp_om, "_dhw_build", _sb_spy_db):
+    _sb_res = _sb_opt.optimize(inputs=_sb_inputs)
+R.check(
+    "space-blocked DHW solve runs one arm, skips zero-range relaxed descent, and does not re-plan DHW as pinned",
+    _sb_counts == {"solve_space": 1, "relaxed": 0, "dhw_build": 1}
+    and not np.any(np.asarray(_sb_res.power_schedule) > 0.0)
+    and float(np.sum(_sb_res.dhw_power_schedule)) > 0.0,
+    f"counts={_sb_counts} max_space={float(np.max(_sb_res.power_schedule)):.4f} "
+    f"dhw_sum={float(np.sum(_sb_res.dhw_power_schedule)):.4f}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

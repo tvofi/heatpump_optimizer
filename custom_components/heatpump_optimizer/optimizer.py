@@ -4278,12 +4278,13 @@ class HeatPumpOptimizer:
         side's net flux into it (``combi_space_net_kw``, R10-COMBI-TANK), the flux exchange.
         """
         try:
-            headroom = duty_legs.space_headroom(
-                p_max, dhw_power, self._space_avail, _duty_floor(self))
+            headroom = duty_legs.space_headroom(p_max, dhw_power, self._space_avail, _duty_floor(self))
             # Where space heating sits hard against the ceiling hot water left
             # it, it wanted more power than it could have; its unconstrained
             # demand there is at least the full compressor.
             pinned = (dhw_power > 1e-6) & (space_power >= headroom - 1e-3)
+            if h.power_caps is not None:
+                pinned &= h.power_caps > 0.0
             wood_temps = planner._dhw_coil_wood_forecast(h, space_power, dhw_power)
             coil_replan = False
             if wood_temps is not None:
@@ -5190,7 +5191,7 @@ class HeatPumpOptimizer:
             objective=objective, objective_batch=objective_batch)
         headroom, scope = rescope(guess)
         bounds, objective, objective_batch, _ = scope
-        if arm == _OFF:  # the all-off arm stands undescended at its scope's own objective (D0-s3-02)
+        if arm == _OFF or all(hi <= lo for lo, hi in bounds):  # the all-off arm stands undescended at its scope's own objective (D0-s3-02)
             return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
@@ -5975,9 +5976,7 @@ class HeatPumpOptimizer:
         # profile it actually has to share the pump with.
 
         # ``_solve_objectives`` builds the objective both paths share.
-        _, objective, objective_batch, paid_cost_of = (
-            self._solve_objectives(h)
-        )
+        _, objective, objective_batch, paid_cost_of = self._solve_objectives(h)
 
         # The reference holds the comfort schedule, not the plan's (#2255): the
         # solve's seeds and the baseline cost below both read it.
@@ -6000,9 +5999,8 @@ class HeatPumpOptimizer:
                 p_max,
                 init_base, baseline_power,
                 objective if exo is None else partial(objective, buffer_exo_kw=exo),
-                objective_batch if exo is None
-                else partial(objective_batch, buffer_exo_kw=exo),
-                *(() if arm == _BOTH and first is None else (arm, first)),
+                objective_batch if exo is None else partial(objective_batch, buffer_exo_kw=exo),
+                arm, first,
             )
 
         # The seam between the DHW LP stage above and the gradient space
@@ -6041,18 +6039,14 @@ class HeatPumpOptimizer:
                     self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
 
-        shipped = _lowest_arm(self, arm_through, h.branch_descents)
+        shipped = arm_through(_BOTH, None) if h.space_blocked and entry_wood is None else _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
 
-        baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
-            planner._baseline_dhw_economics(
-                outdoor_temps, n_steps, dhw_setpoint,
-                paid_cost_of, baseline_power, heat_space, optimal_dhw, h.humidity,
-                self._combi_dhw_fraction,
-            )
-        )
+        baseline_dhw, baseline_cost, predicted_cost, dhw_cost = planner._baseline_dhw_economics(
+            outdoor_temps, n_steps, dhw_setpoint, paid_cost_of, baseline_power, heat_space,
+            optimal_dhw, h.humidity, self._combi_dhw_fraction)
 
         # Settle up the heat the optimized plan left unstored at the horizon end.
         # The baseline reference ends with a tank at setpoint, so compare against
