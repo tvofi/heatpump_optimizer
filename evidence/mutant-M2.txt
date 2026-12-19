@@ -1,0 +1,46 @@
+ custom_components/heatpump_optimizer/topology.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index f4cac476ec..2397b3b172 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -1198,7 +1198,7 @@ def describe_setup(
+         "outdoor": True,
+         "upper_zone": True,
+         "heat_pump": True,
+-        "buffer_tank": True,
++        "buffer_tank": not config.get("scenario_entity"),
+         "lower_zone": p.two_zone_enabled,
+         "floor_loop": p.two_zone_enabled,
+         "dhw_tank": p.dhw_enabled,
+--- run: PYTHONPATH=tests/hastub python3 tests/entities.py (stopped after the new block reports)
+631:  ok   the scenario price input is offered on the scenario-savings page only
+632:  ok   and the page rule tells pages apart: the buffer probe is offered elsewhere
+633:  ok   the scenario matrix reaches the no-valve, one-tank and two-tank layouts
+634:  FAIL the scenario price input draws nothing over all 32 setups  [False/False/off/none: the scenario price input moved the layout; False/False/off/manual: the scenario price input moved the layout; False/False/off/smart_read: the scenario price input moved the layout; False/False/off/smart_write: the scenario price input moved the layout; False/False/on/none: the scenario price input moved the layout]
+--- run log tail
+
+-- Binary sensors
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-12-19T15:54:40.498724+00:00 is ahead of the clock; bounded to 2026-01-15 06:07:00+00:00
+
+-- Buttons
+
+-- Options flow
+  FAIL the scenario price input draws nothing over all 32 setups  [False/False/off/none: the scenario price input moved the layout; False/False/off/manual: the scenario price input moved the layout; False/False/off/smart_read: the scenario price input moved the layout; False/False/off/smart_write: the scenario price input moved the layout; False/False/on/none: the scenario price input moved the layout]
+
+-- Tibber Pulse auto-bind (#703)
+
+-- Nord Pool / price entity (#701)
+Price entity is empty
+
+-- DSO tariff catalog (#698)
+Unknown DSO catalog product not_a_swedish_dso_2026; not writing
+
+-- Weekend and holiday comfort/DHW (#700)
+
+-- Sensor-gap euro advisor (#699)
+
+-- Sensor advisor: unconfigured sensors ranked by model spread (#1269)
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+
+-- Option page schemas
