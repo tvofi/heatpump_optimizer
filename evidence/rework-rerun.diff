@@ -1,0 +1,22 @@
+35,36c35,36
+< #3844	2026-11-22T14:34	unread
+< #3844	2026-11-22T21:22	unread
+---
+> #3844	2026-11-22T14:34	head-moved	12	bot+main
+> #3844	2026-11-22T21:22	merge	5	bot+main
+97c97
+< #4055	2026-12-04T00:16	unread
+---
+> #4055	2026-12-04T00:16	merge	4	bot+main
+148,149c148,149
+< ANY	bot	26
+< ANY	main	139
+---
+> ANY	bot	29
+> ANY	main	142
+155c155
+< TALLY	bot+main	22
+---
+> TALLY	bot+main	25
+162d161
+< TALLY	unread	3
