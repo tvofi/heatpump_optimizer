@@ -1,0 +1,396 @@
+{
+ "dimension": "D14",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "security_privacy_dropped": 0,
+ "rulings": [
+  {
+   "id": "D14-k1-1",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-approval-rebuy",
+   "reason": "Not re-run by the judge: all three verifiers reproduced seams=15 instances=5, carry perturbation 4, null 0. Exact-head binding at budget_raise_gate.py and merge_train.py is what CLAUDE.md rule 2 (\"approving review at its head\") and policy_gate's docstring state. Changing those two sites is a policy change and needs owner approval before merge. The remaining sites are carry candidates.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-2",
+   "ruling": "duplicate-of",
+   "survivor_dimension": "D5",
+   "survivor_title": "[D5] Tooling comments outside seat/ carry sentences over 40 words",
+   "reason": "The D5 long-sentence issues (production, tests, tools/audit/seat, tooling outside seat/) cover the same units under the same text_ledger split, and the tooling issue already cites comment_ratchet.in_scope covering only tests/ and the package; shortening a unit there moves this harness count down.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-copy-style",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-4",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-dropped-refresh",
+   "reason": "Judge spot-check at the baseline: detect.py seams=21 instances=1; probe updates=1 (dropped request). Reproduced.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k1-5",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-duplicated-rule",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-6",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-finally-return",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-7",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-instrument-locator",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k1-8",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-partial-window-extrapolation",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k1-9",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-postreview-merge-red",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k1-10",
+   "ruling": "duplicate-of",
+   "survivor_dimension": "D10",
+   "survivor_title": "[D10] Unloaded entries' coordinators stay alive via pump_arbiter wiring",
+   "reason": "Same mechanism and seam: arbiter_record.STATES WeakKeyDictionary value ArbiterState.wiring holds bound methods of the coordinator; clearing wiring on unload (the D10 fix) moves this harness 1 -> 0.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k1-11",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-restore-race",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-12",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-stamp-claim-conflict",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-13",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-step-grid",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-14",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-swallowed-failure",
+   "reason": "Judge re-ran at the baseline (load1 0.82, 4 cores, count metric): detect.py RESULT seams=269 instances=56; probe warning_records=0 debug_records=5. Perturbation store.py:945 _LOGGER.debug -> _LOGGER.warning: instances=55, probe warning_records=5. Fixture null: seams=6 instances=0. L1's refute is upheld on the count: the 56 includes teardown and intended-fallback sites (L1 counted at least 9 of the 12 no-record sites as intended or carried by return code). The census and the missing barrier are real. Three named instances are already filed separately: [D1] Store loader read failure falls back to default and saves it over the record (legionella.py, store loaders), [D1] Fabric-learning replay failures are skipped with no visible log (coordinator.py:1087, 1148), and [D1] validate_tibber_token maps every exception to cannot_connect with no log (config_flow.py:438). This issue is for the class barrier and the allow-list. Severity lowered to low because the user-visible instances are filed under D1.",
+   "votes": "L1 refute (medium); L2 confirm (medium); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k1-15",
+   "ruling": "duplicate-of",
+   "survivor_dimension": "D10",
+   "survivor_title": "[D10] Persistent repair dhw_disinfection_switch_lost is never deleted",
+   "reason": "Same issue id and seam (legionella.py LegionellaGuard._drive_switch, no delete path); adding the delete moves this harness 1 -> 0.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-16",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "P10",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k1-17",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "P8",
+   "reason": "Judge re-ran at the baseline: detect.py seams=21 instances=14; probe diverging_surfaces=4; --feed-up 0. L2's attack tested with two judge variants of the probe. (a) The unavailable feed state keeps unit_of_measurement=\"EUR/kWh\". Home Assistant writes the unit on an unavailable entity's state but drops its extra attributes. Result: diverging_surfaces=0, so the claim's headline scenario does not reproduce for a feed whose unit carries the code. (b) The feed entity is removed from the state machine. Result: diverging_surfaces=4. The defect is real for a removed or renamed feed, and for a feed that declares its code only through an extra attribute, on an instance whose currency differs. Severity lowered to low.",
+   "votes": "L1 confirm (medium); L2 refute (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k2-1",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "(ledger)",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-A1",
+   "ruling": "duplicate-of",
+   "survivor_dimension": "D1",
+   "survivor_title": "[D1] Epoch-number stamps bypass the store load's ahead-of-clock instant bound",
+   "reason": "Same seam (store._bound_instants recognises only ISO strings) and same room-history epoch rows; bounding epoch leaves at load (the D1 fix) moves this harness 407 -> 7 under its --bound arm. The barrier-arm half (tests/finite_boundary._instants) is the same fix's regression pin.",
+   "votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k2-A2",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-no-expiry",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-A3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "P1",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-A4",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-staleness",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-B1",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P5",
+   "reason": "Judge spot-check at the baseline: --cop-ratio 0.9 adopted=4, adopted_outside_bar=4; --cop-ratio 1.0 (null) adopted_outside_bar=0. Reproduced. All three verifiers lowered the severity from high to medium. The adopted scale is blended, a booked heat meter removes the COP effect, and the planner uses the same told COP.",
+   "votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k2-B2",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-shared-config",
+   "reason": "Judge re-ran at the baseline: sc_live_model.py --arm live loop_results_moved=1066 of 2000 (worst 0.0015 K), job_results_moved=2; --arm copy 0 and 0; --arm null 0. The harness moves, so it is not void. L3's reach attack is upheld: grep at the baseline finds no loop-side simulate_step or _step_* access on coord._thermal_model, and the cycle's replays and away recovery run as sequential awaits. No production concurrent party is shown, so the race is latent. The seam is real as hygiene: a live mutable model is handed through _await_off_loop's executor fallback, and no hand-off check sees it. Low, hygiene.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 refute (low)"
+  },
+  {
+   "id": "D14-k2-B3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-B4",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "P3",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-B5",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-confounded-learner",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-C1",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "P7",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-C2",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P4",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k2-C3",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-unmetered-reference",
+   "reason": "Judge spot-check at the baseline: misjudged=2 (wrong_scenario_published=1); --fix misjudged=0. Nulls: both_ok published 1, both_low 0. Reproduced.",
+   "votes": "L1 confirm (medium); L2 confirm (medium); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-C4",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-log-flood",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-D1",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I2",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-D2",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I1",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k2-D3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I4",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-D4",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "I5",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-D5",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-structure-blind",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-D6",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-move-stale-path",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-E1",
+   "ruling": "real",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-provisional-gate-red-read-final",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (medium); L2 confirm (low); L3 confirm (medium)"
+  },
+  {
+   "id": "D14-k2-E2",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-host-platform-unrun",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-E3",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-host-platform-unrun",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-E4",
+   "ruling": "void",
+   "reason": "Re-ran at the baseline: topic_family_replan.py gives divergent=3 and --perturb gives 0, null 0 of 5, so the harness moves. But the count is keyed on topic_grammar.family, the ref-listing rule. topic_grammar.owner_topic is the grammar's own head-to-group rule (`name == t or name.startswith(t + \"-\")`, longest wins; roster_sync.py:270 uses it). Judge re-keyed: owner_topic(h, {R10-STORE: r10-store}) returns [R10-STORE] for r10-store-census, r10-store-2 and r10-store-hotfix-pr, the same as replan.production_groups_since, so divergent=0 against the grammar. The claimed divergence from the grammar does not exist. What is left is a copied regex in place of a call to owner_topic, with no wrong credit shown. L1 and L2 refuted on the same ground.",
+   "votes": "L1 refute (low); L2 refute (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k2-E5",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-livehead-operator-cancel",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k3-1",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-entity-metadata",
+   "reason": "Judge spot-check at the baseline: unperturbed metadata_offenders=0, replay_offenders=0. With sensor.py:1946 SensorStateClass.TOTAL -> MEASUREMENT: metadata_offenders=3, replay_offenders=0, so the replay stays blind. Reproduced.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  },
+  {
+   "id": "D14-k3-2",
+   "ruling": "real",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-entity-metadata",
+   "reason": "Not re-run by the judge: all three verifiers reproduced the finder's numbers and saw them move under the stated perturbation; null controls held.",
+   "votes": "L1 confirm (low); L2 confirm (low); L3 confirm (low)"
+  }
+ ]
+}
