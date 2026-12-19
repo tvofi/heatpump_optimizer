@@ -8380,13 +8380,13 @@ for _key in _SIGNAL_KEYS + _PUMP_TEMP_KEYS:
         and _pump_domains(_key) == list(setup_slots.ASSIGNABLE_KEYS[_key]),
         "one list, or the diagram offers what the service would refuse",
     )
-# The three flags have no slot to agree with; their pickers still come from
-# the one flag-domain tuple rather than a repeated literal.
+# The three flags are slots drawn only when assigned (R11-OWNER-ROLE-SLOT-
+# PICKERS-P3); their pickers read their row, which is the one flag-domain tuple.
 for _key in _PUMP_ONLY_KEYS:
     R.check(
-        f"{_key} is not a card slot",
-        _key not in setup_slots.ASSIGNABLE_KEYS,
-        "the unpublished register below names why",
+        f"{_key} is a card slot drawn only when assigned",
+        _key in setup_slots.ASSIGNABLE_KEYS and _key in setup_slots.ASSIGNED_ONLY,
+        "the D12 matrix of the P3 roles below pins where it is drawn",
     )
     R.check(
         f"the picker for {_key} offers the shared flag domains",
@@ -8810,10 +8810,10 @@ R.check(
 )
 
 # #1067 W1067-G5: the pump's own disinfection switch and its observe/control
-# mode, on the hot_water_tank page. Neither is a card slot (the unpublished
-# register below names why for the switch); the picker offers the two
-# writable flag domains, not the read-only ones, because control mode turns
-# it on and off.
+# mode, on the hot_water_tank page. The switch is a slot drawn only when
+# assigned (R11-OWNER-ROLE-SLOT-PICKERS-P3); the mode is a setting, not a
+# role. The picker offers the two writable flag domains, not the read-only
+# ones, because control mode turns it on and off.
 _dis_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t"}))
 _dis_flow.hass = FakeHass()
 _dis_schema = asyncio.run(_dis_flow.async_step_hot_water_tank(None))["data_schema"]
@@ -8827,8 +8827,9 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
         "a required field here would break every existing install on save",
     )
     R.check(
-        f"{_key} is options-only, not a card slot",
-        _key not in setup_slots.ASSIGNABLE_KEYS,
+        f"{_key} is a card slot exactly when it is an entity role",
+        (_key in setup_slots.ASSIGNABLE_KEYS)
+        == (_key == const.CONF_DHW_DISINFECTION_SWITCH_ENTITY),
     )
 R.check(
     "the disinfection switch can be cleared again once set",
