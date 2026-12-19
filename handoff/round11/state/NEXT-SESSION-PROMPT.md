@@ -15,13 +15,12 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-CLOSEOUT-CLEANUP (stage carries-open, branch `fix/r11-closeout-cleanup-p2-c43-1217`): `git fetch origin fix/r11-closeout-cleanup-p2-c43-1217 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-SETUP-PROCESS-VIEW (stage carries-open): no branch pushed yet, so nothing to fetch
-- R11-OWNER-TWO-TANK-COUPLING-COP (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-ROUNDEND-PROPOSAL-TRIAGE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OWNER-TWO-TANK-COUPLING-COP (stage in-review): no branch pushed yet, so nothing to fetch
+- R11-ROUNDEND-PROPOSAL-TRIAGE (stage in-review): no branch pushed yet, so nothing to fetch
 - R11-DOCS-TRUTH-DELTA (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-OWNER-ROLE-SLOT-PICKERS-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-ROUNDEND-FRICTION-RCA (stage in-review, branch `handoff/r11-friction-rca-1219`): `git fetch origin handoff/r11-friction-rca-1219 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CLASS-RATCHET, R11-CLOSEOUT-CLEANUP, R11-OWNER-ROLE-SLOT-PICKERS-P2, R11-OWNER-ROLE-SLOT-PICKERS-P3, R11-OWNER-SETUP-PROCESS-VIEW, R11-OWNER-TWO-TANK-COUPLING-COP, R11-ROUNDEND-FRICTION-RCA, R11-ROUNDEND-PROPOSAL-TRIAGE
+Ready next (after-edges satisfied; nothing open constrains them): R11-CLASS-RATCHET, R11-CLOSEOUT-CLEANUP, R11-OWNER-ROLE-SLOT-PICKERS-P3, R11-OWNER-SETUP-PROCESS-VIEW, R11-OWNER-TWO-TANK-COUPLING-COP, R11-ROUNDEND-FRICTION-RCA, R11-ROUNDEND-PROPOSAL-TRIAGE
 
 ## Resume steps
 
