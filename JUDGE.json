@@ -1,0 +1,442 @@
+{
+ "dimension": "D11",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "findings_in": 72,
+ "real": 69,
+ "duplicate": 2,
+ "void": 1,
+ "security_privacy_dropped": 0,
+ "issues": 52,
+ "rulings": {
+  "D11-k1-1": {
+   "ruling": "real",
+   "issue": "[D11] CODEOWNERS leaves COMMON.md and six ratchet graders without owner review",
+   "severity": "high",
+   "reason": "Re-run by the judge and reproduced. verifiers L1 confirm; L2 confirm; L3 confirm (high); perturbation moved the harness in the stated direction in all three lenses. k1-3 and k3-1 are the same gap (COMMON.md un-owned at .github/CODEOWNERS:59) with the same perturbation; k1-1 is the same file and the same fix shape (own the files the record treats as owner-gated, and derive the owned set by a check)."
+  },
+  "D11-k1-2": {
+   "ruling": "real",
+   "issue": "[D11] Four of five live rulesets have no in-tree control or drift comparison",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1/L2: five live rulesets at the baseline (toolchain-stable 28726563 and 28726572 were created 2026-12-04), so four lack a control, not two. GitHub enforces them server-side; the gap is detection of drift."
+  },
+  "D11-k1-3": {
+   "ruling": "real",
+   "issue": "[D11] CODEOWNERS leaves COMMON.md and six ratchet graders without owner review",
+   "severity": "high",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (high); perturbation moved the harness in the stated direction in all three lenses. k1-3 and k3-1 are the same gap (COMMON.md un-owned at .github/CODEOWNERS:59) with the same perturbation; k1-1 is the same file and the same fix shape (own the files the record treats as owner-gated, and derive the owned set by a check)."
+  },
+  "D11-k1-4": {
+   "ruling": "real",
+   "issue": "[D11] policy_lint passes and classes outside policy_lint_mutants' control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm (low); L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. One owning seam (policy_lint.mjs's control: policy_lint_mutants.mjs and the acceptance) and one fix (enumerate every CHECKS class and pass, pinned by a `must` substring). L2 votes k1-4 low: two of its five unarmed classes are naming-convention misses; the full-lane duplicates arm was not re-run (900 s cap)."
+  },
+  "D11-k1-5": {
+   "ruling": "real",
+   "issue": "[D11] tmp_paths.py and ref_privacy.py self-tests never assert the --check refusal exit",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k1-6": {
+   "ruling": "real",
+   "issue": "[D11] merge_pr.sh HEAD MOVED refusal has no self-test case",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. The merge stays head-pinned by --match-head-commit; what is uncovered is the early refusal."
+  },
+  "D11-k1-7": {
+   "ruling": "real",
+   "issue": "[D11] stamp.py --self-test leaves 19 production refusals in main() uncontrolled",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1: 1 of the 20 survivors is inside the self-test, so 19 production refusals."
+  },
+  "D11-k1-8": {
+   "ruling": "real",
+   "issue": "[D11] App-identity shell tools' refusals asserted by exit status only",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm (low); L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. One fix pattern in tools/pr App-identity shell tools: assert the refusal message, not only the exit status. k1-8 weakened medium -> low (L2, L3): main-protect-checks refuses a direct push to main by hpo-author, so the consequence is a missing assertion."
+  },
+  "D11-k1-9": {
+   "ruling": "real",
+   "issue": "[D11] App-identity shell tools' refusals asserted by exit status only",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. One fix pattern in tools/pr App-identity shell tools: assert the refusal message, not only the exit status. k1-8 weakened medium -> low (L2, L3): main-protect-checks refuses a direct push to main by hpo-author, so the consequence is a missing assertion."
+  },
+  "D11-k1-10": {
+   "ruling": "real",
+   "issue": "[D11] dependabot_merge.py main() empty-path refusal is outside its self-test",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k2-1": {
+   "ruling": "real",
+   "issue": "[D11] Scorecard Token-Permissions 0: release.yml and codeql.yml grant write at top level",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. L1: the claim understates tests/entities.py `_forgery_defects`, which does refuse top-level checks/statuses write and write-all. Score from the finder's re-implementation of Scorecard (binary not runnable here); inputs checked against the live API."
+  },
+  "D11-k2-2": {
+   "ruling": "real",
+   "issue": "[D11] Scorecard Code-Review 0: 11 of the last 30 main commits have no pull request",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. Score from the finder's re-implementation of Scorecard; inputs checked against the live API."
+  },
+  "D11-k2-3": {
+   "ruling": "real",
+   "issue": "[D11] Release zip carries no signature or provenance (Scorecard 0, SLSA Build L0)",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. One owning seam (release.yml asset publication) and one fix (attest and publish provenance for the installed zip)."
+  },
+  "D11-k2-4": {
+   "ruling": "real",
+   "issue": "[D11] Scorecard Branch-Protection 4: strict checks and last-push approval off on main",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. Dismiss-stale-reviews is recorded as refused by the owner in round 9; it is context, not part of this issue's fix."
+  },
+  "D11-k2-5": {
+   "ruling": "real",
+   "issue": "[D11] mandate_state accepts a mandate grant whose body says an agent posted it",
+   "severity": "medium",
+   "reason": "Re-run by the judge and reproduced. verifiers L1 confirm; L2 confirm; L3 confirm (high); perturbation moved the harness in the stated direction in all three lenses. Weakened from high: RULINGS.md:26-29 records the owner directing mandate 6893738184's posting, so no unauthorised approval is shown; the defect is that the gate checks only the posting account and cannot tell owner-written from agent-written mandate text (L1). The proposed regex also matches an owner-written 'Successor to mandate <id>' (L1)."
+  },
+  "D11-k2-6": {
+   "ruling": "real",
+   "issue": "[D11] No window merge carries an approval from a principal no seat tool can post as",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. Approvers at head were hpo-approver[bot] (46 PRs) and tvofi (63), and seat tools can post as both, so reviewer != author is not provable from GitHub records."
+  },
+  "D11-k2-7": {
+   "ruling": "real",
+   "issue": "[D11] Ruleset-toggle admin merge lands red-gate and unreviewed PRs on main",
+   "severity": "critical",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (critical); perturbation moved the harness in the stated direction in all three lenses. One owning seam: agy_cloud_admin_merge.py and the ruleset-toggle merge path. k2-7 and k2-10 measure the same merges from GitHub's records; k3-9 is the code path that lets a red required check through; k3-8 is the same driver's missing self-test arms. Ruleset history (403) and bypass_actors were not readable, so a switch-off is inferred from the driver and comments, not observed."
+  },
+  "D11-k2-8": {
+   "ruling": "real",
+   "issue": "[D11] Release zip carries no signature or provenance (Scorecard 0, SLSA Build L0)",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. One owning seam (release.yml asset publication) and one fix (attest and publish provenance for the installed zip)."
+  },
+  "D11-k2-9": {
+   "ruling": "void",
+   "reason": "Judge re-read at the baseline: the only production call to has_merge_verdict is in priority_act, behind `setting[\"priority_cancel\"]`, which dev/audit/config/ci_priority.json:10 sets false; ci.yml:220 calls `cancel_superseded.py run`, not `sweep --priority`. The claimed CI reach does not exist, and an accepted verdict only protects a PR from cancellation. The predicate's acceptance of any account reproduces (L1, L2) but the finding as stated does not (L3 refute)."
+  },
+  "D11-k2-10": {
+   "ruling": "real",
+   "issue": "[D11] Ruleset-toggle admin merge lands red-gate and unreviewed PRs on main",
+   "severity": "critical",
+   "reason": "Re-run by the judge and reproduced. verifiers L1 confirm; L2 confirm; L3 confirm (critical); perturbation moved the harness in the stated direction in all three lenses. One owning seam: agy_cloud_admin_merge.py and the ruleset-toggle merge path. k2-7 and k2-10 measure the same merges from GitHub's records; k3-9 is the code path that lets a red required check through; k3-8 is the same driver's missing self-test arms. Ruleset history (403) and bypass_actors were not readable, so a switch-off is inferred from the driver and comments, not observed."
+  },
+  "D11-k2-11": {
+   "ruling": "real",
+   "issue": "[D11] Non-author merge verdict at head provable from GitHub for 41 of 91 merges",
+   "severity": "high",
+   "reason": "Re-run by the judge and reproduced. verifiers L1 confirm; L2 confirm; L3 confirm (high); perturbation moved the harness in the stated direction in all three lenses. Related to the approval-principal issue (k2-6) but a different metric and fix: this one is the App-posted verdict at the merged head. Sub-counts of the 50 others not re-derived by L1 (provisional)."
+  },
+  "D11-k2-12": {
+   "ruling": "real",
+   "issue": "[D11] #3394 disposition line missing for 34 of 116 merges; record merges post none",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k2-13": {
+   "ruling": "real",
+   "issue": "[D11] Steward skill restates five mandates owned elsewhere; red-checks copy diverges",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm (medium); L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. k2-13 weakened high -> medium (L2, L3): pr-contract enforces the body answer; only the verdict class (blocking vs note) differs, and L3 found a fourth diverging copy in decision 0013. k2-15's four agreeing copies are low on their own (L2, L3) and share k2-13's owning file and fix (replace restatements with pointers)."
+  },
+  "D11-k2-14": {
+   "ruling": "real",
+   "issue": "[D11] Decisions 0007, 0013, 0018 read differently from the tree; status lines unchecked",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm (low); L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. One owning seam (dev/governance/decisions/, outside policy_lint's corpus) and one fix (status notes plus a check). k2-14 weakened to low (L2, L3): 0007 predates main-protect-checks; CLAUDE.md names the right ruleset. 12 of k2-27's 14 unresolved paths are history narrative; the live cases are 0013 and 0018 (L1)."
+  },
+  "D11-k2-15": {
+   "ruling": "real",
+   "issue": "[D11] Steward skill restates five mandates owned elsewhere; red-checks copy diverges",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm (low); L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. k2-13 weakened high -> medium (L2, L3): pr-contract enforces the body answer; only the verdict class (blocking vs note) differs, and L3 found a fourth diverging copy in decision 0013. k2-15's four agreeing copies are low on their own (L2, L3) and share k2-13's owning file and fix (replace restatements with pointers)."
+  },
+  "D11-k2-16": {
+   "ruling": "real",
+   "issue": "[D11] Six policy mandates stated in full in two or more policy files",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. All copies agree today; D11.md ranks agreeing duplication as a finding at low. One fix pattern: keep the mandate in its owning file and point to it elsewhere. k2-19 (rulings bind) includes the CLAUDE.md / orchestrator.md section 8 pair, which CLAUDE.md records as deliberate; that pair is for the owner to rule, not to remove."
+  },
+  "D11-k2-17": {
+   "ruling": "real",
+   "issue": "[D11] Six policy mandates stated in full in two or more policy files",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. All copies agree today; D11.md ranks agreeing duplication as a finding at low. One fix pattern: keep the mandate in its owning file and point to it elsewhere. k2-19 (rulings bind) includes the CLAUDE.md / orchestrator.md section 8 pair, which CLAUDE.md records as deliberate; that pair is for the owner to rule, not to remove."
+  },
+  "D11-k2-18": {
+   "ruling": "real",
+   "issue": "[D11] Six policy mandates stated in full in two or more policy files",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. All copies agree today; D11.md ranks agreeing duplication as a finding at low. One fix pattern: keep the mandate in its owning file and point to it elsewhere. k2-19 (rulings bind) includes the CLAUDE.md / orchestrator.md section 8 pair, which CLAUDE.md records as deliberate; that pair is for the owner to rule, not to remove."
+  },
+  "D11-k2-19": {
+   "ruling": "real",
+   "issue": "[D11] Six policy mandates stated in full in two or more policy files",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. All copies agree today; D11.md ranks agreeing duplication as a finding at low. One fix pattern: keep the mandate in its owning file and point to it elsewhere. k2-19 (rulings bind) includes the CLAUDE.md / orchestrator.md section 8 pair, which CLAUDE.md records as deliberate; that pair is for the owner to rule, not to remove."
+  },
+  "D11-k2-20": {
+   "ruling": "real",
+   "issue": "[D11] Six policy mandates stated in full in two or more policy files",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. All copies agree today; D11.md ranks agreeing duplication as a finding at low. One fix pattern: keep the mandate in its owning file and point to it elsewhere. k2-19 (rulings bind) includes the CLAUDE.md / orchestrator.md section 8 pair, which CLAUDE.md records as deliberate; that pair is for the owner to rule, not to remove."
+  },
+  "D11-k2-21": {
+   "ruling": "real",
+   "issue": "[D11] Six policy mandates stated in full in two or more policy files",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. All copies agree today; D11.md ranks agreeing duplication as a finding at low. One fix pattern: keep the mandate in its owning file and point to it elsewhere. k2-19 (rulings bind) includes the CLAUDE.md / orchestrator.md section 8 pair, which CLAUDE.md records as deliberate; that pair is for the owner to rule, not to remove."
+  },
+  "D11-k2-22": {
+   "ruling": "real",
+   "issue": "[D11] Live decisions and their implementing contracts state the same mandates in full",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm (low); L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. Weakened medium -> low (L2, L3): copies agree; about 4 of 9 clusters already carry a pointer or carry note (L3) and judged_pairs.tsv (14 pairs) is absent from the finder branch (L1)."
+  },
+  "D11-k2-23": {
+   "ruling": "real",
+   "issue": "[D11] Seven RULINGS.md entries state mandates that policy now states",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k2-24": {
+   "ruling": "duplicate-of",
+   "survivor_dimension": "D13",
+   "survivor_title": "[D13] policy_lint --stats prints no histogram when one stamp subject ends (#N)",
+   "reason": "Same stamp commit 62a4f29 (subject ending (#4291)), same resolvePrFromCommit/confirmGapMerge abort of the whole window; D13's stamp-skip perturbation moves this harness's stats_window_prs reading too."
+  },
+  "D11-k2-25": {
+   "ruling": "real",
+   "issue": "[D11] Recurring-friction detector run per release window sees 1 of 14 recurring ids",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. Not a duplicate of D13's friction-keyer or --stats issues: this one is the window governance.yml hands the detector, not the keying or the enumeration."
+  },
+  "D11-k2-26": {
+   "ruling": "real",
+   "issue": "[D11] Three recurring friction items past the third-instance rule have no RCA record",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. L1: seat-identity and fixer-identity are one contradiction, so three distinct recurring items, not four."
+  },
+  "D11-k2-27": {
+   "ruling": "real",
+   "issue": "[D11] Decisions 0007, 0013, 0018 read differently from the tree; status lines unchecked",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. One owning seam (dev/governance/decisions/, outside policy_lint's corpus) and one fix (status notes plus a check). k2-14 weakened to low (L2, L3): 0007 predates main-protect-checks; CLAUDE.md names the right ruleset. 12 of k2-27's 14 unresolved paths are history narrative; the live cases are 0013 and 0018 (L1)."
+  },
+  "D11-k2-28": {
+   "ruling": "duplicate-of",
+   "survivor_dimension": "D6",
+   "survivor_title": "[D6] dev/programme/plan-2026-09-open-issues.md cites 29 moved paths and stale counts",
+   "reason": "D6's issue names the same .claude/workflows/wave-{4,5,ux}-groups.json citations (now dev/archive/rosters/) in the same plan file; repointing the plan clears both harnesses."
+  },
+  "D11-k2-29": {
+   "ruling": "real",
+   "issue": "[D11] Five HANDOVER.md traps still state defects the tree has closed",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. Partial overlap: the closeout.py --orch-root trap is also in D6's '[D6] dev/programme/HANDOVER.md states a moved tree as current'; this issue covers the other five (merge_pr.sh UNSTABLE, body_push.sh layout guard, plan page, four flakes Unrouted, R10-FLY-MUTANT-RESTORE)."
+  },
+  "D11-k3-1": {
+   "ruling": "real",
+   "issue": "[D11] CODEOWNERS leaves COMMON.md and six ratchet graders without owner review",
+   "severity": "high",
+   "reason": "Re-run by the judge and reproduced. verifiers L1 confirm; L2 confirm; L3 confirm (high); perturbation moved the harness in the stated direction in all three lenses. k1-3 and k3-1 are the same gap (COMMON.md un-owned at .github/CODEOWNERS:59) with the same perturbation; k1-1 is the same file and the same fix shape (own the files the record treats as owner-gated, and derive the owned set by a check)."
+  },
+  "D11-k3-2": {
+   "ruling": "real",
+   "issue": "[D11] policy_lint passes and classes outside policy_lint_mutants' control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. One owning seam (policy_lint.mjs's control: policy_lint_mutants.mjs and the acceptance) and one fix (enumerate every CHECKS class and pass, pinned by a `must` substring). L2 votes k1-4 low: two of its five unarmed classes are naming-convention misses; the full-lane duplicates arm was not re-run (900 s cap)."
+  },
+  "D11-k3-3": {
+   "ruling": "real",
+   "issue": "[D11] policy_lint passes and classes outside policy_lint_mutants' control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. One owning seam (policy_lint.mjs's control: policy_lint_mutants.mjs and the acceptance) and one fix (enumerate every CHECKS class and pass, pinned by a `must` substring). L2 votes k1-4 low: two of its five unarmed classes are naming-convention misses; the full-lane duplicates arm was not re-run (900 s cap)."
+  },
+  "D11-k3-4": {
+   "ruling": "real",
+   "issue": "[D11] policy_lint passes and classes outside policy_lint_mutants' control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. One owning seam (policy_lint.mjs's control: policy_lint_mutants.mjs and the acceptance) and one fix (enumerate every CHECKS class and pass, pinned by a `must` substring). L2 votes k1-4 low: two of its five unarmed classes are naming-convention misses; the full-lane duplicates arm was not re-run (900 s cap)."
+  },
+  "D11-k3-5": {
+   "ruling": "real",
+   "issue": "[D11] Known-bad ledger's 'may only shrink' property is enforced by no script",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1: COMMON.md is a linted corpus file with no code owner, so a reseed there reaches main without owner review."
+  },
+  "D11-k3-6": {
+   "ruling": "real",
+   "issue": "[D11] arch-score gate.py one-sided-metric refusal has no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-7": {
+   "ruling": "real",
+   "issue": "[D11] fold_ledger.py fold: three documented refusals have no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1: a first pass reused stale .pyc; all arms re-run with bytecode caching off."
+  },
+  "D11-k3-8": {
+   "ruling": "real",
+   "issue": "[D11] Ruleset-toggle admin merge lands red-gate and unreviewed PRs on main",
+   "severity": "critical",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm (medium); L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. One owning seam: agy_cloud_admin_merge.py and the ruleset-toggle merge path. k2-7 and k2-10 measure the same merges from GitHub's records; k3-9 is the code path that lets a red required check through; k3-8 is the same driver's missing self-test arms. Ruleset history (403) and bypass_actors were not readable, so a switch-off is inferred from the driver and comments, not observed."
+  },
+  "D11-k3-9": {
+   "ruling": "real",
+   "issue": "[D11] Ruleset-toggle admin merge lands red-gate and unreviewed PRs on main",
+   "severity": "critical",
+   "reason": "Re-run by the judge and reproduced. verifiers L1 confirm; L2 confirm; L3 confirm (critical); perturbation moved the harness in the stated direction in all three lenses. One owning seam: agy_cloud_admin_merge.py and the ruleset-toggle merge path. k2-7 and k2-10 measure the same merges from GitHub's records; k3-9 is the code path that lets a red required check through; k3-8 is the same driver's missing self-test arms. Ruleset history (403) and bypass_actors were not readable, so a switch-off is inferred from the driver and comments, not observed."
+  },
+  "D11-k3-10": {
+   "ruling": "real",
+   "issue": "[D11] agy_dispatch_brief.py never-fire-unread refusal has no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-11": {
+   "ruling": "real",
+   "issue": "[D11] agy_compact_done.sh: four proof-verifier refusals have no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-12": {
+   "ruling": "real",
+   "issue": "[D11] ci_pause.py: two never-a-victim exclusions have no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-13": {
+   "ruling": "real",
+   "issue": "[D11] ci_probe.py dispatch, push and parse guards have no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. Not a duplicate of D14's '[D14] ci_probe.py cancel posts a run cancel with no live-head rule or namespace guard': that issue is a guard absent from cancel; this one is untested guards on dispatch, push and argument parsing. Survivors under the security hold are counted, not described (L3)."
+  },
+  "D11-k3-14": {
+   "ruling": "real",
+   "issue": "[D11] agy_cloud_dispatch.py dispatch-argument refusals have no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1: the merge consequence is overstated (agy_cloud_admin_merge.py:180-181 refuses a non-40-hex head); the control gap holds."
+  },
+  "D11-k3-15": {
+   "ruling": "real",
+   "issue": "[D11] text_ledger.py --plant refusal has no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-16": {
+   "ruling": "real",
+   "issue": "[D11] plan_audit.py's three documented refusals have no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1: only the instrument-mismatch refusal got a behavioural harness; the other two rest on self-test survival."
+  },
+  "D11-k3-17": {
+   "ruling": "real",
+   "issue": "[D11] worktree_gc.sh class-C unpushed keep has no live control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-18": {
+   "ruling": "real",
+   "issue": "[D11] Three mutant drivers named as controls are dead and run by no CI step",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-19": {
+   "ruling": "real",
+   "issue": "[D11] scorecard.py line C window size is not pinned by its self-test",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-20": {
+   "ruling": "real",
+   "issue": "[D11] tmp_paths.py --check never scans dev/audit/harnesses although scope() names it",
+   "severity": "high",
+   "reason": "Re-run by the judge and reproduced. verifiers L1 confirm; L2 confirm; L3 confirm (high); perturbation moved the harness in the stated direction in all three lenses. Severity kept at high by D11's scale: the instrument's own scope() and self-test state the directory is enforced and nothing reads it."
+  },
+  "D11-k3-21": {
+   "ruling": "real",
+   "issue": "[D11] harness_headers.py live-header execution skips dev/audit/harnesses",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. Weakened medium -> low (L3): no dev/audit/harnesses file declares live-header today, so latent; widening the glob also runs r10_leaf_solver_closure.py with 5 false FAILs (substring marker match, L1)."
+  },
+  "D11-k3-22": {
+   "ruling": "real",
+   "issue": "[D11] Two bugclasses.json detectors in dev/audit/harnesses have no positive control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1: fold_ledger's check tests only that the detector file exists."
+  },
+  "D11-k3-23": {
+   "ruling": "real",
+   "issue": "[D11] Harness contract thread-pin and RESULT shapes are checked by no script",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-24": {
+   "ruling": "real",
+   "issue": "[D11] Eight mutation harnesses rewrite tracked files without mutant_guard.py",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-25": {
+   "ruling": "real",
+   "issue": "[D11] Seven mutation-proof harnesses exit 0 when the selector matches no mutant",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-26": {
+   "ruling": "real",
+   "issue": "[D11] Root-cause record shape in dev/audit/rca/*.md is checked by no script",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-27": {
+   "ruling": "real",
+   "issue": "[D11] inherited_red.py --self-test leaves its live decision paths uncontrolled",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-28": {
+   "ruling": "real",
+   "issue": "[D11] scopes.json fails its own live check at baseline; no CI step runs it",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. L1: the self-test's hermetic caps are deliberate (check_scopes.py:1117) and audit-find Prepare refuses on scopes_rc != 0."
+  },
+  "D11-k3-29": {
+   "ruling": "real",
+   "issue": "[D11] pre-bash.sh self-test leaves 5 of 9 git movers and 6 wrap words unpinned",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses. L1: the MOVERS half applies only when orch-checkout is set; WRAP always applies."
+  },
+  "D11-k3-30": {
+   "ruling": "real",
+   "issue": "[D11] session-start.sh shallow-clone detector self-test accepts any answer",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-31": {
+   "ruling": "real",
+   "issue": "[D11] stop-selfcheck.sh POLICY_PREFIXES omits two files policy_lint measures",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses. Weakened medium -> low (L3): the CI policy-lint job backstops the same files; early-detector gap."
+  },
+  "D11-k3-32": {
+   "ruling": "real",
+   "issue": "[D11] pre-edit.sh generated-file arm does not refuse .claude/rules/**",
+   "severity": "low",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (low); perturbation moved the harness in the stated direction in all three lenses."
+  },
+  "D11-k3-33": {
+   "ruling": "real",
+   "issue": "[D11] web-stamp.js main-gate and two workflow-script guards have no control",
+   "severity": "medium",
+   "reason": "Spot-check sample not drawn; verifiers L1 confirm; L2 confirm; L3 confirm (medium); perturbation moved the harness in the stated direction in all three lenses."
+  }
+ }
+}
