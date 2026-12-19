@@ -1,0 +1,6 @@
+CARRY-MISSING R11-ROUNDEND-PROPOSAL-TRIAGE body item 01f9fbfa: not in its brief or carries: '- P-R11-FRICTION-REVIEW-EARLY-RED, P-R11-DISPATCH-UNIT-REDS, P-R11-FRICTION-MUTATION-RULE-C, P-R11-F'
+CARRY-MISSING R11-ROUNDEND-PROPOSAL-TRIAGE body item 5647209b: not in its brief or carries: '- P-R11-FRICTION-PIN-KILLED-CLAUSE (policy, `dev/governance/rules/ci-autofix.md` line 79), with the '
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
