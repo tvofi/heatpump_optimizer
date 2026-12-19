@@ -1,0 +1,53 @@
+{
+ "dimension": "D8",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "security_privacy_dropped": 0,
+ "cross_dimension_checked": [
+  "D15 (0 issues)"
+ ],
+ "rulings": {
+  "D8-k1-1": {
+   "ruling": "real",
+   "issue": "[D8] Room Separability raises on an empty room ring; listener raise can latch solve gate",
+   "reason": "Judge re-run: state_raises 2 -> 0, attrs_raise 2 -> 0 under the stated guard; null 23 cells 0. Consequence corrected: HA 2026.12.2 catches per listener; the no-try versions the verifiers read (and the stub) propagate, and L3's stub probe latches solve_gate at coordinator.py:6275. Severity medium."
+  },
+  "D8-k1-2": {
+   "ruling": "real",
+   "issue": "[D8] Optimization Schedule rows publish space-only power, without the step's DHW share",
+   "reason": "Reproduced 24 -> 0 by all three verifiers. The judge did not re-run it, because every verifier confirmed it. Severity lowered to low: the DHW share is published on the DHW schedule sensor, and no reader uses schedule[].power."
+  },
+  "D8-k1-3": {
+   "ruling": "real",
+   "issue": "[D8] preheat_weather label fires on any steady wind above 3.3 m/s, with no weather change",
+   "reason": "Judge re-run: breeze_flat_preheat 172 -> 0, scale_delta 28 -> 0; null calm arms 0 in both; leave-one-out 146."
+  },
+  "D8-k1-4": {
+   "ruling": "real",
+   "issue": "[D8] ENUM sensors publish the reserved state 'unknown' as an option",
+   "reason": "Reproduced 27 -> 0 by all three verifiers, with null cycle 2 at 0. Hygiene, low."
+  },
+  "D8-k2-1": {
+   "ruling": "real",
+   "issue": "[D8] Sensor and switch hybrid_source share the display name 'Second Heat Source'",
+   "reason": "Reproduced en 1 -> 0 by all three verifiers, with untouched sv staying at 1. Low."
+  },
+  "D8-k2-2": {
+   "ruling": "real",
+   "issue": "[D8] A second config entry repeats the first entry's friendly names and entity_ids",
+   "reason": "Reproduced 84 -> 0 by all three verifiers, with the same-title null staying at 84. Low, hygiene."
+  },
+  "D8-k3-1": {
+   "ruling": "void",
+   "reason": "Judge re-run reproduces the harness (power_meter 2 -> 0, capacity_tariff 2 -> 0 under --perturb-optin), but the harness state is unreachable: all four entities are built on the ordinary install (roster --table: off/unavail) and so first register with the feature off; CONF_POWER_ENTITY and CONF_PEAK_TARIFF_ENABLED appear only in options steps (config_flow.py:1623 entities_metering, :1845 grid); modbus_prefill._NAMED and infer() carry neither; the integration writes disabled_by nowhere. HA applies entity_registry_enabled_default only at first registration, so the claimed fix moves a real install's outcome 0 -> 0 (L1's first-registration probe: 0 -> 0). The behaviour matches README rows 693, 697-699. Votes: L1 refute, L2 confirm(low), L3 refute."
+  },
+  "D8-k3-2": {
+   "ruling": "real",
+   "issue": "[D8] Finalize Debug Collection button is enabled by default; only an option lights it",
+   "reason": "Judge re-run: option_gated_enabled_dead 1 -> 0 under --perturb-debug; ha_visible_marker 0; null enabled-dead time-lit entities unchanged."
+  },
+  "D8-k3-3": {
+   "ruling": "void",
+   "reason": "Judge re-run: graduated_matrix_scripts=0 in both readings, so the headline test-gap metric does not move under the stated perturbation. The metric that does move, matrix_false_enabled 3 -> 0, is in dev/audit/rounds/round3/D8/d8_matrix.py, which tests/harness_headers.py reads only for its header, so it gates nothing. No surviving production mutation was shown, and L2's step-4 mutation (MonthlyPeakSensor gate) is killed by tests/entities.py, which gates alive-while-disabled and shipped-dead through registry_default on the ordinary install. Votes: L1 confirm, L2 refute, L3 confirm. Method step 5 is an instruction for the finder's own matrix, not a defect."
+  }
+ }
+}
