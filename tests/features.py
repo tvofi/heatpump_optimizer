@@ -10338,7 +10338,7 @@ declared = {
 }
 # Fields that are deliberately not user-configurable.
 runtime_only = {
-    "dhw_hourly_draw_pattern",  # learned from observed draws
+    "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
@@ -10347,7 +10347,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias",          # #1067 learned by flow_lift, set per solve
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k",  # learned by flow_lift
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10366,7 +10366,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map"}  # cop_map: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet"}  # cop_map: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -42618,7 +42618,7 @@ _ET_KEYS = {
     "set_thermal_params_zone_field_one_zone": {"field"},
     "assign_entity_missing": {"entity_id"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
-    "apply_topology_unsupported": {"layout", "requirement"},
+    "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"},
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
     **{f"windows_{r}": {"token"} for r in ("invalid_time", "invalid_minute", "invalid_hour",
                                            "selector_without_range", "invalid_range", "empty_range")},
@@ -48816,9 +48816,9 @@ def _tz_unchanged():
     _tz_carnot.flow_curve_bias = 5.0
     _tz_cases = {
         "direct_flow_carnot": _tz_carnot,
-        "install direct slab": _tz_install(
+        "install direct slab": dataclasses.replace(_tz_install(  # supply probe: 5 K prior off, the store's bits
             topology_layout="valve_upper_direct_slab",
-            wood_tank_top_entity=None, wood_tank_bottom_entity=None),
+            wood_tank_top_entity=None, wood_tank_bottom_entity=None), charge_offset_space_k=0.0),
     }
     _tz_out = {}
     for _tz_name, _tz_q in _tz_cases.items():
@@ -70775,7 +70775,7 @@ R.check(
 # DESIGN CHOICE, stated: the consult's presence is checked, not that it
 # dominates the write -- the per-learner behaviour checks own that.
 _P5_READS = {"as_dict", "summary", "recommend", "evidence_exhausted",
-             "get", "items", "values", "isoformat"}
+             "get", "items", "values", "isoformat", "charge_fields"}
 _P5_DISPOSED = {
     "_adopt_system_identification": "consumes the result of the experiment "
     "_run_system_identification gated; it records no evidence",
@@ -71800,7 +71800,7 @@ _P3_FILES = (
 )
 _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
-    ("coordinator.py", "_dhw_setpoint_sweep", "compute_cop_dhw", "outdoor"):
+    ("coordinator.py", "_dhw_setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
     ("coordinator.py", "_max_pump_rise", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the pump's rise right now",

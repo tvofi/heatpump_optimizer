@@ -1365,6 +1365,7 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump nominal COP | the setup value | 1.5–6.0 | Units of heat per unit of electricity under normal conditions. |
 | Heat pump max power | the setup value | 1–20 kW | Electrical input at full output. |
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
+| Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
 | Heat pump COP loss at max power | the setup value | 0–0.5 | The share of efficiency lost at max power rather than min power. See [the setup screen](#thermal-model--optimization) for the limit the page enforces. |
 | Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
@@ -1760,6 +1761,17 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 | Valve on the radiators, slab fed direct | Only the radiator circuit sits behind the valve; the slab drinks raw tank water | a throttling valve, two zones, and no wood-tank probe | yes |
 | Separate slab shunt | A second shunt on the slab circuit | — | **no** — recorded as a known layout, not selectable until physics exists for it |
 
+On **Two tanks, one 4-way valve**, the setup tab also asks how the tanks are
+plumbed, saved by the `apply_topology` service with the layout:
+
+| Answer | Values | Default | Effect |
+|---|---|---|---|
+| How the tanks are joined (`tank_coupling`) | `separate`, `joined` (a top and a bottom pipe) | separate | With `joined` and the inlet on the joining pipe, the pump's flow charges the wood tank too ([how it works](how-it-works.md)) |
+| Where the heat pump draws its inlet (`pump_inlet`) | `buffer_bottom`, `joining_pipe` | buffer bottom | Only the bottom joining pipe couples the tanks |
+
+Both are refused on every other layout. Unset, the two tanks are modelled as
+separate.
+
 ---
 
 ## Services
@@ -1800,7 +1812,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
 | `apply_schedule` | 10 optional schedule fields + `entry_id` | optional |
 | `assign_entity` | `key`, `entity_id` (both required) + `manual_setpoint`, `entry_id` | optional |
-| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `entry_id` | optional |
+| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `entry_id` | optional |
 | `apply_manual_plan` | `space_slots`, `dhw_slots`, `expires_at`, `entry_id` | optional |
 | `clear_manual_plan` | `entry_id` | optional |
 | `restore_learned_snapshot` | `entry_id`, `source` (`snapshot` or `refit`, default `snapshot`) | optional |
@@ -1933,7 +1945,8 @@ write.
 `layout` is one of the four selectable catalog keys above, and `positions` is an
 optional `{place: [x, y]}` map of cosmetic box coordinates. `dhw` and `wood`
 are optional booleans that set the hot-water and wood-furnace toggles alongside
-the layout. Free-form edge sets
+the layout. `tank_coupling` and `pump_inlet` are the two-tank plumbing answers
+above, accepted with `two_tank_4way` only. Free-form edge sets
 are never stored — the editor matches a drawing against the catalog and saves
 only the key.
 
