@@ -20168,7 +20168,7 @@
    ],
    "brief": "Follow-on to R11-OWNER-TOPOLOGY-ROLE-SLOTS (merged as #4321), cut by the orchestrator under mandate 7761231887 because both of its pending carries arrived after its handoff and every live group on the setup-topology seam had already handed off. Starts from main once R11-OPTIONS-FLOW-CONSOLIDATION (#4324) merges, since that group rewrites the options pages this one edits. Part 1, the picker domains: some role slots in topology.py accept more entity domains than the options picker in config_flow.py offers for the same key, because the picker rows in `_OPTION_FIELDS` filter against a narrower domain list than `ASSIGNABLE_KEYS` gives that slot. Re-measure the mismatched slots at your merge base (derive the count, never carry the one in the carry text). Direction, decided by the orchestrator under the mandate: widen each picker to the slot's accepted domains, never narrow a slot, because narrowing removes an assignment a user may already hold while widening only adds choices. Part 2, the mixing-valve position feedback: the carry records that no stored option key exists for a mixing-valve position feedback entity. Add one only if a role slot or the card reads such a position today; if nothing reads it, the fixer records that measurement in the body and builds nothing. A new key is optional, has no default and needs no migration. D12 matrix: run the picker check across every setup the topology describes (single source, hybrid source, wood heater, two tanks, mixing valve on and off). Null control: every stored option of an existing entry reads back unchanged after the change, and a slot whose picker already matched its domains shows an identical picker.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "commit": "841de52392807b9a74aca70757083f19e16c72f6",
     "last_step": null,
@@ -20179,9 +20179,9 @@
    "issues": [],
    "fixes": [],
    "carry": [
-    "From r11-options-flow-consolidation-4324-mm2-1217, body item 7e3d8ff8: From R11-OWNER-TOPOLOGY-ROLE-SLOTS (orchestrator NOTE 1): no mixing-valve position feedback option key exists; adding one is a new stored option key, which the decoupling ruling keeps out of this group. R11-OWNER-TOPOLOGY-ROLE-SLOTS is carries-open and `carry_audit.py check --pr-group R11-OPTIONS-FLOW-CONSOLIDATION` lists no live group after this one. Carry: R11-OWNER-ROLE-SLOT-PICKERS (orchestrator ruling 2026-12-17: the new group receives the option-key question) (items 7e3d8ff8)",
+    "From r11-options-flow-consolidation-4324-mm2-1217, body item 7e3d8ff8: From R11-OWNER-TOPOLOGY-ROLE-SLOTS (orchestrator NOTE 1): no mixing-valve position feedback option key exists; adding one is a new stored option key, which the decoupling ruling keeps out of this group. R11-OWNER-TOPOLOGY-ROLE-SLOTS is carries-open and `carry_audit.py check --pr-group R11-OPTIONS-FLOW-CONSOLIDATION` lists no live group after this one. Carry: R11-OWNER-ROLE-SLOT-PICKERS (orchestrator ruling 2026-12-17: the new group receives the option-key question) (items 7e3d8ff8) [moved: R11-OWNER-ROLE-SLOT-PICKERS-P2]",
     "From r11-options-flow-consolidation-4324-mm2-1217, body item c709805f: Carry 0 (roster, from R11-OWNER-TOPOLOGY-ROLE-SLOTS body item 8c0e5004): 17 of 21 earlier slots accept more domains than their options picker offers (`_OPTION_FIELDS` selector filters against `ASSIGNABLE_KEYS`). Not built here: widening a picker changes which entities an options page offers, a selector decision this diff does not touch (every `_OPTION_FIELDS` row is unchanged, under the owner decoupling ruling 2026-12-16), and narrowing a slot removes a card assignment; either needs that seam's choice of direction, and R11-OWNER-TOPOLOGY-ROLE-SLOTS is carries-open with no live group after this one (same audit). Carry: R11-OWNER-ROLE-SLOT-PICKERS (orchestrator ruling 2026-12-17: pickers widen to slot domains, slots never narrow) (items c709805f) [implemented: 841de52392807b9a74aca70757083f19e16c72f6]",
-    "From r11-owner-scenario-savings-slot-1217, body item c46a65ad: `dev/programme/rosters/wave-r11-groups.json` (branch `handoff/audit-r11-roster`), group R11-OWNER-ROLE-SLOT-PICKERS: `scenario_entity` registered unpublished (`_TARIFF`), not published as a `setup_topology` slot: a price input has no place on a plant layout (`## Head`). Carry: R11-OWNER-ROLE-SLOT-PICKERS (items c46a65ad)",
+    "From r11-owner-scenario-savings-slot-1217, body item c46a65ad: `dev/programme/rosters/wave-r11-groups.json` (branch `handoff/audit-r11-roster`), group R11-OWNER-ROLE-SLOT-PICKERS: `scenario_entity` registered unpublished (`_TARIFF`), not published as a `setup_topology` slot: a price input has no place on a plant layout (`## Head`). Carry: R11-OWNER-ROLE-SLOT-PICKERS (items c46a65ad) [moved: R11-OWNER-ROLE-SLOT-PICKERS-P2]",
     "From #4324 (r11-options-flow-4324-mm4), body item fbc87816: Card and setup screenshots in `docs/img/card/` and `docs/img/setup/` that show the old first menu or Advanced settings are not refreshed here (design section 7); R11-OWNER-ROLE-SLOT-PICKERS changes these same menus next and refreshes them once (after-edge on this group). Carry: R11-OWNER-ROLE-SLOT-PICKERS (items fbc87816) [moved: R11-DOCS-TRUTH-DELTA]"
    ]
   },
@@ -20397,6 +20397,52 @@
     "branch": null,
     "pr": 4354,
     "commit": "3994baebe9f45aea39a6c8b39c54ab7de0b4ba1f"
+   }
+  },
+  {
+   "group": "R11-OWNER-ROLE-SLOT-PICKERS-P2",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "production",
+   "severity": "low",
+   "size": "S",
+   "source": "user",
+   "seam": "setup topology",
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "hot_files": [
+    "config_flow.py",
+    "topology.py"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/entry_config.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "tests/config_flow_steps.py"
+   ],
+   "brief": "Follow-on to R11-OWNER-ROLE-SLOT-PICKERS (merged as #4347), cut by the orchestrator under mandate 7761231887 on 2026-12-19 because that group is carries-open with two pending carries, its fixer handed off, and no live group on the setup-topology seam remains to receive them (finding-propagation.md: a new group cut for it). Starts from main. Part 1, the mixing-valve position feedback (carry item 7e3d8ff8): no stored option key exists for a mixing-valve position feedback entity. Measure at your merge base whether any role slot in topology.py, the card or the coordinator reads a mixing-valve position today. If one does, add the option key (optional, no default, no migration) with its picker and its strings in every translation; if nothing reads it, record that measurement and its command in the body and build nothing, since a key nothing reads is dead configuration. Part 2, the scenario price input (carry item c46a65ad): CONF_SCENARIO_ENTITY is registered as an unpublished slot and not published as a setup-topology slot, on the reasoning that a price input has no place on a plant layout. Verify that the setup topology view, the options flow and the card agree with that placement (the entity is offered where the scenario savings option is configured and nowhere on the plant layout); fix any surface that disagrees, else record the check in the body. D12 matrix for both parts: every setup the topology describes (single source, hybrid source, wood heater, two tanks, mixing valve on and off), with a null control named for each check. Re-measure everything at your merge base; carry no figure from the carry text.",
+   "carry": [
+    "From r11-options-flow-consolidation-4324-mm2-1217, body item 7e3d8ff8: From R11-OWNER-TOPOLOGY-ROLE-SLOTS (orchestrator NOTE 1): no mixing-valve position feedback option key exists; adding one is a new stored option key, which the decoupling ruling keeps out of this group. R11-OWNER-TOPOLOGY-ROLE-SLOTS is carries-open and `carry_audit.py check --pr-group R11-OPTIONS-FLOW-CONSOLIDATION` lists no live group after this one. Carry: R11-OWNER-ROLE-SLOT-PICKERS (orchestrator ruling 2026-12-17: the new group receives the option-key question) (items 7e3d8ff8)",
+    "From r11-owner-scenario-savings-slot-1217, body item c46a65ad: `dev/programme/rosters/wave-r11-groups.json` (branch `handoff/audit-r11-roster`), group R11-OWNER-ROLE-SLOT-PICKERS: `scenario_entity` registered unpublished (`_TARIFF`), not published as a `setup_topology` slot: a price input has no place on a plant layout (`## Head`). Carry: R11-OWNER-ROLE-SLOT-PICKERS (items c46a65ad)"
+   ],
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null
    }
   }
  ]
