@@ -1,0 +1,2 @@
+RESULT winter/2z/dhw leak=0 warm=200 n=200 slope_b_per_cycle=237.8 slope_first_half=246.6 slope_second_half=214.0 slope_minus_leak=237.8 diff_sd=357 lane_estimator=3150
+RESULT winter/2z/dhw leak=200 warm=200 n=200 slope_b_per_cycle=484.6 slope_first_half=491.6 slope_second_half=473.7 slope_minus_leak=284.6 diff_sd=417 lane_estimator=2324

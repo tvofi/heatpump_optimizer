@@ -1,0 +1,15 @@
+load1_start 5.58 4.08 1.91 5/246 2514
+
+=== Stress and economics ===
+RESULT winter/1z/space retained_b_per_cycle=2404 (limit 16384) loop_calls=3515 payload_b=87349 yields=454 solves=1 red=[]
+   pkg_calls(2 passes, all files)=97991 coordinator.py=35146 top: coordinator.py:35146, drift.py:13877, thermal_model.py:9317, const.py:8655, entry_config.py:6422, inputs.py:5560, price_model.py:3218, dhw_schedule.py:1450
+RESULT winter/1z/dhw retained_b_per_cycle=2478 (limit 16384) loop_calls=3527 payload_b=90590 yields=736 solves=2 red=[]
+   pkg_calls(2 passes, all files)=98968 coordinator.py=35266 top: coordinator.py:35266, drift.py:13880, thermal_model.py:9318, const.py:8656, entry_config.py:6422, inputs.py:5560, price_model.py:3218, plan_slots.py:1700
+RESULT winter/2z/dhw retained_b_per_cycle=2611 (limit 16384) loop_calls=3725 payload_b=94345 yields=764 solves=1 red=['loop_calls']
+   pkg_calls(2 passes, all files)=102876 coordinator.py=36854 top: coordinator.py:36854, drift.py:14648, thermal_model.py:9376, const.py:8672, entry_config.py:6438, inputs.py:5560, price_model.py:3218, plan_slots.py:2900
+RESULT heavy_old/shoulder retained_b_per_cycle=2280 (limit 16384) loop_calls=3526 payload_b=91237 yields=442 solves=1 red=[]
+   pkg_calls(2 passes, all files)=98898 coordinator.py=35256 top: coordinator.py:35256, drift.py:13880, thermal_model.py:9318, const.py:8656, entry_config.py:6422, inputs.py:5560, price_model.py:3218, plan_slots.py:1640
+RESULT winter/cycle retained_b_per_cycle=2932 (limit 16384) loop_calls=3725 payload_b=94345 yields=764 solves=1 red=['loop_calls']
+   pkg_calls(2 passes, all files)=102876 coordinator.py=36854 top: coordinator.py:36854, drift.py:14648, thermal_model.py:9376, const.py:8672, entry_config.py:6438, inputs.py:5560, price_model.py:3218, plan_slots.py:2900
+RESULT arm outside2x:coordinator._comparable_ts lane_fails 2
+wall 71s load1_end 4.99 4.23 2.12 5/252 2718

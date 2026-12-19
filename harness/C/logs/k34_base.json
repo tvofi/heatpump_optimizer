@@ -1,0 +1,442 @@
+{
+ "heavy_old/winter": {
+  "cold": {
+   "runs": 12,
+   "nit": 123,
+   "nfev": 393
+  },
+  "warm": {
+   "runs": 16,
+   "nit": 129,
+   "nfev": 472
+  },
+  "cold_cpu_ms": 753.8386399999999,
+  "warm_cpu_ms": 738.2237709999999,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 175.17980273939673,
+  "warm_obj": 175.17980273939673,
+  "cold_evals_stress": 786,
+  "cold_sim_stress": 3547774
+ },
+ "light_new/shoulder": {
+  "cold": {
+   "runs": 10,
+   "nit": 17,
+   "nfev": 157
+  },
+  "warm": {
+   "runs": 12,
+   "nit": 19,
+   "nfev": 183
+  },
+  "cold_cpu_ms": 300.65195700000015,
+  "warm_cpu_ms": 325.45919899999996,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 1131.655903319316,
+  "warm_obj": 1131.6558965702786,
+  "cold_evals_stress": 314,
+  "cold_sim_stress": 1337190
+ },
+ "shoulder/cycle": {
+  "cold": {
+   "runs": 17,
+   "nit": 148,
+   "nfev": 660
+  },
+  "warm": {
+   "runs": 19,
+   "nit": 158,
+   "nfev": 764
+  },
+  "cold_cpu_ms": 2043.5153159999998,
+  "warm_cpu_ms": 2272.60986,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 14.695529160002557,
+  "warm_obj": 14.695529160002557,
+  "cold_evals_stress": 1320,
+  "cold_sim_stress": 5443302
+ },
+ "summer/1z/dhw": {
+  "cold": {
+   "runs": 10,
+   "nit": 7,
+   "nfev": 31
+  },
+  "warm": {
+   "runs": 12,
+   "nit": 7,
+   "nfev": 33
+  },
+  "cold_cpu_ms": 83.14300199999991,
+  "warm_cpu_ms": 76.97933800000013,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 6437.29343696263,
+  "warm_obj": 6437.29343696263,
+  "cold_evals_stress": 62,
+  "cold_sim_stress": 210616
+ },
+ "summer/1z/dhw/fuse-cap": {
+  "cold": {
+   "runs": 10,
+   "nit": 7,
+   "nfev": 31
+  },
+  "warm": {
+   "runs": 12,
+   "nit": 7,
+   "nfev": 33
+  },
+  "cold_cpu_ms": 84.02865700000018,
+  "warm_cpu_ms": 78.74082299999952,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 6437.3599864584685,
+  "warm_obj": 6437.3599864584685,
+  "cold_evals_stress": 62,
+  "cold_sim_stress": 208591
+ },
+ "summer/1z/space": {
+  "cold": {
+   "runs": 10,
+   "nit": 5,
+   "nfev": 22
+  },
+  "warm": {
+   "runs": 12,
+   "nit": 5,
+   "nfev": 24
+  },
+  "cold_cpu_ms": 36.34942600000013,
+  "warm_cpu_ms": 35.80292599999968,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 6435.620174082218,
+  "warm_obj": 6435.620174082218,
+  "cold_evals_stress": 44,
+  "cold_sim_stress": 121920
+ },
+ "summer/1z/space/valve": {
+  "cold": {
+   "runs": 10,
+   "nit": 8,
+   "nfev": 19
+  },
+  "warm": {
+   "runs": 12,
+   "nit": 8,
+   "nfev": 21
+  },
+  "cold_cpu_ms": 74.5947290000002,
+  "warm_cpu_ms": 72.82271600000013,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 9179.347749603867,
+  "warm_obj": 9179.347749603867,
+  "cold_evals_stress": 38,
+  "cold_sim_stress": 103680
+ },
+ "summer/2z/dhw": {
+  "cold": {
+   "runs": 14,
+   "nit": 7,
+   "nfev": 21
+  },
+  "warm": {
+   "runs": 16,
+   "nit": 7,
+   "nfev": 23
+  },
+  "cold_cpu_ms": 81.17641000000032,
+  "warm_cpu_ms": 78.00637400000011,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 10599.640818573243,
+  "warm_obj": 10599.640818573243,
+  "cold_evals_stress": 42,
+  "cold_sim_stress": 80440
+ },
+ "summer/2z/dhw/pin-off": {
+  "cold": {
+   "runs": 14,
+   "nit": 7,
+   "nfev": 21
+  },
+  "warm": {
+   "runs": 16,
+   "nit": 7,
+   "nfev": 23
+  },
+  "cold_cpu_ms": 88.64578499999976,
+  "warm_cpu_ms": 81.68101299999987,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 10599.640818573243,
+  "warm_obj": 10599.640818573243,
+  "cold_evals_stress": 42,
+  "cold_sim_stress": 79672
+ },
+ "summer/2z/space": {
+  "cold": {
+   "runs": 15,
+   "nit": 6,
+   "nfev": 21
+  },
+  "warm": {
+   "runs": 17,
+   "nit": 6,
+   "nfev": 23
+  },
+  "cold_cpu_ms": 53.780002999999965,
+  "warm_cpu_ms": 51.4566830000005,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 10597.96755569283,
+  "warm_obj": 10597.96755569283,
+  "cold_evals_stress": 42,
+  "cold_sim_stress": 75552
+ },
+ "summer/2z/space/valve-direct-slab": {
+  "cold": {
+   "runs": 15,
+   "nit": 12,
+   "nfev": 49
+  },
+  "warm": {
+   "runs": 17,
+   "nit": 12,
+   "nfev": 51
+  },
+  "cold_cpu_ms": 269.47994100000017,
+  "warm_cpu_ms": 275.05452000000116,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 14579.901375068177,
+  "warm_obj": 14579.901375068177,
+  "cold_evals_stress": 98,
+  "cold_sim_stress": 336384
+ },
+ "summer/2z/space/wood-two-tank": {
+  "cold": {
+   "runs": 13,
+   "nit": 10,
+   "nfev": 23
+  },
+  "warm": {
+   "runs": 15,
+   "nit": 10,
+   "nfev": 25
+  },
+  "cold_cpu_ms": 206.49607100000011,
+  "warm_cpu_ms": 187.87531899999976,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 22573.292229734867,
+  "warm_obj": 22573.292229734867,
+  "cold_evals_stress": 46,
+  "cold_sim_stress": 141504
+ },
+ "typical_slab/winter": {
+  "cold": {
+   "runs": 10,
+   "nit": 25,
+   "nfev": 39
+  },
+  "warm": {
+   "runs": 12,
+   "nit": 25,
+   "nfev": 41
+  },
+  "cold_cpu_ms": 127.03803099999966,
+  "warm_cpu_ms": 129.62115300000045,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 87.4477139053268,
+  "warm_obj": 87.4477139053268,
+  "cold_evals_stress": 78,
+  "cold_sim_stress": 288338
+ },
+ "winter/1z/space/pin-off": {
+  "cold": {
+   "runs": 10,
+   "nit": 19,
+   "nfev": 33
+  },
+  "warm": {
+   "runs": 12,
+   "nit": 19,
+   "nfev": 35
+  },
+  "cold_cpu_ms": 62.36720999999967,
+  "warm_cpu_ms": 64.20268099999937,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 60.1042784820211,
+  "warm_obj": 60.1042784820211,
+  "cold_evals_stress": 66,
+  "cold_sim_stress": 222144
+ },
+ "winter/pv": {
+  "cold": {
+   "runs": 14,
+   "nit": 160,
+   "nfev": 784
+  },
+  "warm": {
+   "runs": 16,
+   "nit": 160,
+   "nfev": 824
+  },
+  "cold_cpu_ms": 2534.140665000001,
+  "warm_cpu_ms": 2529.8582209999995,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 87.7763646065373,
+  "warm_obj": 87.7763646065373,
+  "cold_evals_stress": 1568,
+  "cold_sim_stress": 7022642
+ },
+ "winter/pv+cycle": {
+  "cold": {
+   "runs": 22,
+   "nit": 203,
+   "nfev": 1216
+  },
+  "warm": {
+   "runs": 25,
+   "nit": 184,
+   "nfev": 1161
+  },
+  "cold_cpu_ms": 3883.9841699999997,
+  "warm_cpu_ms": 3666.8346839999977,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 91.20365715818984,
+  "warm_obj": 91.20365715818984,
+  "cold_evals_stress": 2432,
+  "cold_sim_stress": 10345490
+ },
+ "winter/tariff": {
+  "cold": {
+   "runs": 14,
+   "nit": 181,
+   "nfev": 886
+  },
+  "warm": {
+   "runs": 16,
+   "nit": 181,
+   "nfev": 928
+  },
+  "cold_cpu_ms": 3135.0664150000007,
+  "warm_cpu_ms": 3117.630390999999,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 154.85032709076586,
+  "warm_obj": 154.85032709076586,
+  "cold_evals_stress": 1772,
+  "cold_sim_stress": 7819129
+ },
+ "winter/tariff+cycle": {
+  "cold": {
+   "runs": 17,
+   "nit": 165,
+   "nfev": 900
+  },
+  "warm": {
+   "runs": 19,
+   "nit": 166,
+   "nfev": 942
+  },
+  "cold_cpu_ms": 3175.533822000002,
+  "warm_cpu_ms": 3432.4113830000015,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 155.20587538611994,
+  "warm_obj": 155.20587538611994,
+  "cold_evals_stress": 1800,
+  "cold_sim_stress": 7877305
+ },
+ "winter/tariff+pv": {
+  "cold": {
+   "runs": 14,
+   "nit": 181,
+   "nfev": 886
+  },
+  "warm": {
+   "runs": 16,
+   "nit": 181,
+   "nfev": 928
+  },
+  "cold_cpu_ms": 3073.833067999999,
+  "warm_cpu_ms": 3094.972747,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 154.85032709076586,
+  "warm_obj": 154.85032709076586,
+  "cold_evals_stress": 1772,
+  "cold_sim_stress": 7819129
+ },
+ "winter/tariff+pv+cycle": {
+  "cold": {
+   "runs": 17,
+   "nit": 165,
+   "nfev": 900
+  },
+  "warm": {
+   "runs": 19,
+   "nit": 166,
+   "nfev": 942
+  },
+  "cold_cpu_ms": 3299.9954080000007,
+  "warm_cpu_ms": 3417.7501620000044,
+  "cold_wss": {
+   "entered": 1,
+   "nonnone": 0
+  },
+  "cold_obj": 155.20587538611994,
+  "warm_obj": 155.20587538611994,
+  "cold_evals_stress": 1800,
+  "cold_sim_stress": 7877305
+ }
+}

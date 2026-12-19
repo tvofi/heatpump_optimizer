@@ -1,0 +1,1 @@
+RESULT winter/1z/space leak=0 warm=200 n=200 slope_b_per_cycle=4380.0 slope_first_half=4388.8 slope_second_half=4367.8 slope_minus_leak=4380.0 diff_sd=627 lane_estimator=5990

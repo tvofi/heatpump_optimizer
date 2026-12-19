@@ -1,0 +1,28 @@
+
+=== Stress and economics ===
+heavy_old/winter                   cold runs/nit/nfev=12/123/393 warm=20/149/543 nfev w/c=1.3817 cpu w/c=1.163 cold _warm_start_starts entered=1 nonNone=0
+light_new/shoulder                 cold runs/nit/nfev=10/17/157 warm=14/21/207 nfev w/c=1.3185 cpu w/c=1.207 cold _warm_start_starts entered=1 nonNone=0
+shoulder/cycle                     cold runs/nit/nfev=17/148/660 warm=21/167/846 nfev w/c=1.2818 cpu w/c=1.210 cold _warm_start_starts entered=1 nonNone=0
+summer/1z/dhw                      cold runs/nit/nfev=10/7/31 warm=14/7/35 nfev w/c=1.1290 cpu w/c=0.999 cold _warm_start_starts entered=1 nonNone=0
+summer/1z/dhw/fuse-cap             cold runs/nit/nfev=10/7/31 warm=14/7/35 nfev w/c=1.1290 cpu w/c=1.009 cold _warm_start_starts entered=1 nonNone=0
+summer/1z/space                    cold runs/nit/nfev=10/5/22 warm=14/5/26 nfev w/c=1.1818 cpu w/c=1.019 cold _warm_start_starts entered=1 nonNone=0
+summer/1z/space/valve              cold runs/nit/nfev=10/8/19 warm=14/8/23 nfev w/c=1.2105 cpu w/c=1.008 cold _warm_start_starts entered=1 nonNone=0
+summer/2z/dhw                      cold runs/nit/nfev=14/7/21 warm=18/7/25 nfev w/c=1.1905 cpu w/c=0.959 cold _warm_start_starts entered=1 nonNone=0
+summer/2z/dhw/pin-off              cold runs/nit/nfev=14/7/21 warm=18/7/25 nfev w/c=1.1905 cpu w/c=1.021 cold _warm_start_starts entered=1 nonNone=0
+summer/2z/space                    cold runs/nit/nfev=15/6/21 warm=19/6/25 nfev w/c=1.1905 cpu w/c=0.929 cold _warm_start_starts entered=1 nonNone=0
+summer/2z/space/valve-direct-slab  cold runs/nit/nfev=15/12/49 warm=19/12/53 nfev w/c=1.0816 cpu w/c=1.003 cold _warm_start_starts entered=1 nonNone=0
+summer/2z/space/wood-two-tank      cold runs/nit/nfev=13/10/23 warm=17/10/27 nfev w/c=1.1739 cpu w/c=0.974 cold _warm_start_starts entered=1 nonNone=0
+typical_slab/winter                cold runs/nit/nfev=10/25/39 warm=14/28/46 nfev w/c=1.1795 cpu w/c=1.006 cold _warm_start_starts entered=1 nonNone=0
+winter/1z/space/pin-off            cold runs/nit/nfev=10/19/33 warm=14/21/39 nfev w/c=1.1818 cpu w/c=1.098 cold _warm_start_starts entered=1 nonNone=0
+winter/pv                          cold runs/nit/nfev=14/160/784 warm=18/175/896 nfev w/c=1.1429 cpu w/c=1.101 cold _warm_start_starts entered=1 nonNone=0
+winter/pv+cycle                    cold runs/nit/nfev=22/203/1216 warm=30/232/1467 nfev w/c=1.2064 cpu w/c=1.167 cold _warm_start_starts entered=1 nonNone=0
+winter/tariff                      cold runs/nit/nfev=14/181/886 warm=18/206/1057 nfev w/c=1.1930 cpu w/c=1.100 cold _warm_start_starts entered=1 nonNone=0
+winter/tariff+cycle                cold runs/nit/nfev=17/165/900 warm=21/183/1083 nfev w/c=1.2033 cpu w/c=1.181 cold _warm_start_starts entered=1 nonNone=0
+winter/tariff+pv                   cold runs/nit/nfev=14/181/886 warm=18/206/1057 nfev w/c=1.1930 cpu w/c=1.142 cold _warm_start_starts entered=1 nonNone=0
+winter/tariff+pv+cycle             cold runs/nit/nfev=17/165/900 warm=21/183/1083 nfev w/c=1.2033 cpu w/c=1.240 cold _warm_start_starts entered=1 nonNone=0
+RESULT warm/cold runs: median=1.2967 min=1.2353 max=1.6667 pooled=1.3284
+RESULT warm/cold nit: median=1.0995 min=1.0000 max=1.2353 pooled=1.1264
+RESULT warm/cold nfev: median=1.1905 min=1.0816 max=1.3817 pooled=1.2124
+RESULT warm/cold cpu (provisional; cold includes build_case setup): median=1.059
+RESULT cold_build_case _warm_start_starts entered 20 non-None 0
+RESULT load1 3.75537109375

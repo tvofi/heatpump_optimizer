@@ -1,0 +1,64 @@
+
+=== Stress and economics ===
+load1 4.921875 threads 1
+winter/1z/space                    inj=0 evals=1.0000 sim=1.0000 kernel=0.956 cpu=0.901
+winter/1z/dhw                      inj=0 evals=1.0000 sim=1.0000 kernel=0.992 cpu=0.969
+winter/2z/space                    inj=0 evals=1.0000 sim=1.0000 kernel=0.998 cpu=0.995
+winter/2z/dhw                      inj=0 evals=1.0000 sim=1.0000 kernel=1.014 cpu=1.022
+winter_extreme/1z/space            inj=0 evals=1.0000 sim=1.0000 kernel=1.005 cpu=1.017
+winter_extreme/1z/dhw              inj=0 evals=1.0000 sim=1.0000 kernel=0.994 cpu=0.988
+winter_extreme/2z/space            inj=0 evals=1.0000 sim=1.0000 kernel=1.009 cpu=1.020
+winter_extreme/2z/dhw              inj=0 evals=1.0000 sim=1.0000 kernel=0.992 cpu=0.984
+winter_mild/1z/space               inj=0 evals=1.0000 sim=1.0000 kernel=1.007 cpu=1.014
+winter_mild/1z/dhw                 inj=0 evals=1.0000 sim=1.0000 kernel=0.999 cpu=1.003
+winter_mild/2z/space               inj=0 evals=1.0000 sim=1.0000 kernel=0.996 cpu=0.991
+winter_mild/2z/dhw                 inj=0 evals=1.0000 sim=1.0000 kernel=0.988 cpu=0.983
+shoulder/1z/space                  inj=0 evals=1.0000 sim=1.0000 kernel=1.010 cpu=1.011
+shoulder/1z/dhw                    inj=0 evals=1.0000 sim=1.0000 kernel=1.001 cpu=1.003
+shoulder/2z/space                  inj=0 evals=1.0000 sim=1.0000 kernel=0.993 cpu=0.983
+shoulder/2z/dhw                    inj=0 evals=1.0000 sim=1.0000 kernel=0.989 cpu=0.982
+summer/1z/space                    inj=0 evals=1.0000 sim=1.0000 kernel=0.963 cpu=0.997
+summer/1z/dhw                      inj=0 evals=1.0000 sim=1.0000 kernel=0.986 cpu=0.980
+summer/2z/space                    inj=0 evals=1.0000 sim=1.0000 kernel=1.010 cpu=1.006
+summer/2z/dhw                      inj=0 evals=1.0000 sim=1.0000 kernel=1.000 cpu=0.994
+summer_negative/1z/space           inj=0 evals=1.0000 sim=1.0000 kernel=1.014 cpu=1.004
+summer_negative/1z/dhw             inj=0 evals=1.0000 sim=1.0000 kernel=1.001 cpu=0.991
+summer_negative/2z/space           inj=0 evals=1.0000 sim=1.0000 kernel=1.011 cpu=1.009
+summer_negative/2z/dhw             inj=0 evals=1.0000 sim=1.0000 kernel=1.014 cpu=1.029
+flat/1z/space                      inj=0 evals=1.0000 sim=1.0000 kernel=0.987 cpu=0.980
+flat/1z/dhw                        inj=0 evals=1.0000 sim=1.0000 kernel=1.023 cpu=1.041
+flat/2z/space                      inj=0 evals=1.0000 sim=1.0000 kernel=0.999 cpu=0.983
+flat/2z/dhw                        inj=0 evals=1.0000 sim=1.0000 kernel=0.977 cpu=0.974
+winter/cycle                       inj=0 evals=1.0000 sim=1.0000 kernel=0.992 cpu=0.986
+winter/pv                          inj=0 evals=1.0000 sim=1.0000 kernel=1.000 cpu=1.013
+winter/pv+cycle                    inj=0 evals=1.0000 sim=1.0000 kernel=1.008 cpu=1.011
+winter/tariff                      inj=1 evals=1.0000 sim=1.0000 kernel=0.998 cpu=2.012
+winter/tariff+cycle                inj=1 evals=1.0000 sim=1.0000 kernel=0.988 cpu=1.954
+winter/tariff+pv                   inj=1 evals=1.0000 sim=1.0000 kernel=1.010 cpu=2.009
+winter/tariff+pv+cycle             inj=1 evals=1.0000 sim=1.0000 kernel=0.993 cpu=1.981
+shoulder/cycle                     inj=0 evals=1.0000 sim=1.0000 kernel=1.018 cpu=1.008
+shoulder/pv                        inj=0 evals=1.0000 sim=1.0000 kernel=0.991 cpu=0.984
+shoulder/pv+cycle                  inj=0 evals=1.0000 sim=1.0000 kernel=0.997 cpu=0.992
+shoulder/tariff                    inj=1 evals=1.0000 sim=1.0000 kernel=1.004 cpu=1.976
+shoulder/tariff+cycle              inj=1 evals=1.0000 sim=1.0000 kernel=0.968 cpu=1.913
+shoulder/tariff+pv                 inj=1 evals=1.0000 sim=1.0000 kernel=0.998 cpu=1.984
+shoulder/tariff+pv+cycle           inj=1 evals=1.0000 sim=1.0000 kernel=0.999 cpu=2.000
+light_new/winter                   inj=0 evals=1.0000 sim=1.0000 kernel=1.018 cpu=1.041
+light_new/shoulder                 inj=0 evals=1.0000 sim=1.0000 kernel=0.999 cpu=1.011
+heavy_old/winter                   inj=0 evals=1.0000 sim=1.0000 kernel=0.976 cpu=0.963
+heavy_old/shoulder                 inj=0 evals=1.0000 sim=1.0000 kernel=1.000 cpu=0.999
+typical_slab/winter                inj=0 evals=1.0000 sim=1.0000 kernel=0.992 cpu=0.992
+typical_slab/shoulder              inj=0 evals=1.0000 sim=1.0000 kernel=1.024 cpu=1.037
+summer/1z/dhw/fuse-cap             inj=0 evals=1.0000 sim=1.0000 kernel=0.964 cpu=0.960
+summer/2z/dhw/pin-off              inj=0 evals=1.0000 sim=1.0000 kernel=0.994 cpu=0.987
+winter/1z/space/pin-off            inj=0 evals=1.0000 sim=1.0000 kernel=0.997 cpu=1.007
+summer/1z/space/valve              inj=0 evals=1.0000 sim=1.0000 kernel=1.019 cpu=1.027
+summer/2z/space/valve-direct-slab  inj=0 evals=1.0000 sim=1.0000 kernel=0.988 cpu=0.988
+summer/2z/space/wood-two-tank      inj=0 evals=1.0000 sim=1.0000 kernel=1.026 cpu=1.023
+RESULT mode family2x:tariff=True rounds 2
+RESULT scenarios 54 injected 8 covered_same_basin 54
+RESULT injected_cpu_ratio min/median/max 1.913/1.983/2.012
+RESULT max_kernel_ratio 1.026 (factor 1.80)
+RESULT sweep_solve_cpu_median 1.004 (factor 1.414) judged 54
+RESULT checks_fired 0 {'work': 0, 'kernel': 0, 'scenario_cpu_budget': 0, 'sweep_solve_cpu_median': 0}
+load1_end 2.625

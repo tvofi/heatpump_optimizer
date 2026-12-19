@@ -1,0 +1,78 @@
+winter/1z/space                cpu_ratio_head/base=0.915 unit_ratio base=2.7 head=2.7 rec=1.69 evals=1.0000 sim=1.0000 kernel=0.960 same_obj=True
+winter/1z/dhw                  cpu_ratio_head/base=0.886 unit_ratio base=6.1 head=5.9 rec=5.99 evals=1.0000 sim=1.0000 kernel=0.946 same_obj=True
+winter/2z/space                cpu_ratio_head/base=0.986 unit_ratio base=68.3 head=73.7 rec=48.84 evals=1.0000 sim=1.0000 kernel=0.987 same_obj=True
+winter/2z/dhw                  cpu_ratio_head/base=0.968 unit_ratio base=100.5 head=107.0 rec=52.49 evals=1.0000 sim=1.0000 kernel=0.975 same_obj=True
+winter_extreme/1z/space        cpu_ratio_head/base=1.021 unit_ratio base=3.1 head=3.4 rec=2.07 evals=1.0000 sim=1.0000 kernel=1.002 same_obj=True
+winter_extreme/1z/dhw          cpu_ratio_head/base=1.018 unit_ratio base=5.2 head=5.6 rec=4.23 evals=1.0000 sim=1.0000 kernel=1.002 same_obj=True
+winter_extreme/2z/space        cpu_ratio_head/base=0.968 unit_ratio base=125.1 head=128.5 rec=63.41 evals=1.0000 sim=1.0000 kernel=0.984 same_obj=True
+winter_extreme/2z/dhw          cpu_ratio_head/base=0.965 unit_ratio base=104.5 head=107.0 rec=66.21 evals=1.0000 sim=1.0000 kernel=0.973 same_obj=True
+winter_mild/1z/space           cpu_ratio_head/base=0.951 unit_ratio base=33.1 head=33.1 rec=16.43 evals=1.0000 sim=1.0000 kernel=0.973 same_obj=True
+winter_mild/1z/dhw             cpu_ratio_head/base=1.004 unit_ratio base=35.5 head=38.1 rec=22.62 evals=1.0000 sim=1.0000 kernel=1.003 same_obj=True
+winter_mild/2z/space           cpu_ratio_head/base=0.984 unit_ratio base=88.5 head=93.2 rec=54.03 evals=1.0000 sim=1.0000 kernel=0.987 same_obj=True
+winter_mild/2z/dhw             cpu_ratio_head/base=0.974 unit_ratio base=105.0 head=109.9 rec=55.79 evals=1.0000 sim=1.0000 kernel=0.980 same_obj=True
+shoulder/1z/space              cpu_ratio_head/base=0.847 unit_ratio base=23.0 head=21.0 rec=12.36 evals=1.0000 sim=1.0000 kernel=0.897 same_obj=True
+shoulder/1z/dhw                cpu_ratio_head/base=0.999 unit_ratio base=29.9 head=32.1 rec=19.89 evals=1.0000 sim=1.0000 kernel=0.999 same_obj=True
+shoulder/2z/space              cpu_ratio_head/base=0.960 unit_ratio base=82.1 head=83.7 rec=47.7 evals=1.0000 sim=1.0000 kernel=0.966 same_obj=True
+shoulder/2z/dhw                cpu_ratio_head/base=0.975 unit_ratio base=86.6 head=90.6 rec=63.32 evals=1.0000 sim=1.0000 kernel=0.984 same_obj=True
+summer/1z/space                cpu_ratio_head/base=1.049 unit_ratio base=1.6 head=1.8 rec=1.33 evals=1.0000 sim=1.0000 kernel=1.014 same_obj=True
+summer/1z/dhw                  cpu_ratio_head/base=0.996 unit_ratio base=3.5 head=3.8 rec=3.09 evals=1.0000 sim=1.0000 kernel=0.984 same_obj=True
+summer/2z/space                cpu_ratio_head/base=1.054 unit_ratio base=2.1 head=2.3 rec=2.4 evals=1.0000 sim=1.0000 kernel=1.010 same_obj=True
+summer/2z/dhw                  cpu_ratio_head/base=1.014 unit_ratio base=3.7 head=3.9 rec=3.11 evals=1.0000 sim=1.0000 kernel=0.960 same_obj=True
+summer_negative/1z/space       cpu_ratio_head/base=1.047 unit_ratio base=1.6 head=1.8 rec=1.37 evals=1.0000 sim=1.0000 kernel=0.994 same_obj=True
+summer_negative/1z/dhw         cpu_ratio_head/base=1.025 unit_ratio base=3.7 head=4.1 rec=3.14 evals=1.0000 sim=1.0000 kernel=0.979 same_obj=True
+summer_negative/2z/space       cpu_ratio_head/base=1.084 unit_ratio base=2.1 head=2.4 rec=2.43 evals=1.0000 sim=1.0000 kernel=1.011 same_obj=True
+summer_negative/2z/dhw         cpu_ratio_head/base=1.020 unit_ratio base=3.6 head=3.8 rec=3.39 evals=1.0000 sim=1.0000 kernel=0.998 same_obj=True
+flat/1z/space                  cpu_ratio_head/base=1.006 unit_ratio base=25.5 head=26.1 rec=18.18 evals=1.0000 sim=1.0000 kernel=0.991 same_obj=True
+flat/1z/dhw                    cpu_ratio_head/base=0.957 unit_ratio base=30.4 head=29.6 rec=16.48 evals=1.0000 sim=1.0000 kernel=0.964 same_obj=True
+flat/2z/space                  cpu_ratio_head/base=1.014 unit_ratio base=100.0 head=105.8 rec=63.25 evals=1.0000 sim=1.0000 kernel=0.997 same_obj=True
+flat/2z/dhw                    cpu_ratio_head/base=1.010 unit_ratio base=95.0 head=100.5 rec=53.7 evals=1.0000 sim=1.0000 kernel=0.995 same_obj=True
+winter/cycle                   cpu_ratio_head/base=0.980 unit_ratio base=157.3 head=161.9 rec=84.45 evals=1.0000 sim=1.0000 kernel=0.985 same_obj=True
+winter/pv                      cpu_ratio_head/base=0.953 unit_ratio base=99.9 head=102.0 rec=46.18 evals=1.0000 sim=1.0000 kernel=0.965 same_obj=True
+winter/pv+cycle                cpu_ratio_head/base=0.951 unit_ratio base=158.3 head=162.6 rec=87.47 evals=1.0000 sim=1.0000 kernel=0.974 same_obj=True
+winter/tariff                  cpu_ratio_head/base=1.114 unit_ratio base=129.7 head=156.2 rec=81.63 evals=1.0000 sim=1.0000 kernel=0.982 same_obj=True
+winter/tariff+cycle            cpu_ratio_head/base=1.112 unit_ratio base=137.3 head=163.6 rec=69.09 evals=1.0000 sim=1.0000 kernel=0.993 same_obj=True
+winter/tariff+pv               cpu_ratio_head/base=1.119 unit_ratio base=133.9 head=160.1 rec=75.56 evals=1.0000 sim=1.0000 kernel=0.988 same_obj=True
+winter/tariff+pv+cycle         cpu_ratio_head/base=1.110 unit_ratio base=144.5 head=163.5 rec=70.67 evals=1.0000 sim=1.0000 kernel=0.990 same_obj=True
+shoulder/cycle                 cpu_ratio_head/base=1.033 unit_ratio base=89.9 head=94.5 rec=79.65 evals=1.0000 sim=1.0000 kernel=1.011 same_obj=True
+shoulder/pv                    cpu_ratio_head/base=0.956 unit_ratio base=171.5 head=166.8 rec=103.43 evals=1.0000 sim=1.0000 kernel=0.976 same_obj=True
+shoulder/pv+cycle              cpu_ratio_head/base=1.010 unit_ratio base=187.3 head=192.1 rec=154.84 evals=1.0000 sim=1.0000 kernel=1.005 same_obj=True
+shoulder/tariff                cpu_ratio_head/base=1.124 unit_ratio base=161.5 head=181.3 rec=96.9 evals=1.0000 sim=1.0000 kernel=0.994 same_obj=True
+shoulder/tariff+cycle          cpu_ratio_head/base=1.137 unit_ratio base=151.5 head=167.6 rec=254.29 evals=1.0000 sim=1.0000 kernel=1.007 same_obj=True
+shoulder/tariff+pv             cpu_ratio_head/base=1.081 unit_ratio base=153.7 head=160.6 rec=200.68 evals=1.0000 sim=1.0000 kernel=1.027 same_obj=True
+shoulder/tariff+pv+cycle       cpu_ratio_head/base=1.301 unit_ratio base=309.5 head=395.6 rec=242.87 evals=1.0000 sim=1.0000 kernel=1.031 same_obj=True
+light_new/winter               cpu_ratio_head/base=1.032 unit_ratio base=35.6 head=35.5 rec=18.32 evals=1.0000 sim=1.0000 kernel=1.022 same_obj=True
+light_new/shoulder             cpu_ratio_head/base=1.056 unit_ratio base=13.8 head=13.7 rec=11.49 evals=1.0000 sim=1.0000 kernel=1.021 same_obj=True
+heavy_old/winter               cpu_ratio_head/base=1.020 unit_ratio base=34.5 head=33.1 rec=23.39 evals=1.0000 sim=1.0000 kernel=0.991 same_obj=True
+heavy_old/shoulder             cpu_ratio_head/base=0.969 unit_ratio base=41.3 head=38.1 rec=24.76 evals=1.0000 sim=1.0000 kernel=0.993 same_obj=True
+typical_slab/winter            cpu_ratio_head/base=0.946 unit_ratio base=5.9 head=5.3 rec=4.2 evals=1.0000 sim=1.0000 kernel=0.978 same_obj=True
+typical_slab/shoulder          cpu_ratio_head/base=0.967 unit_ratio base=54.8 head=50.7 rec=31.92 evals=1.0000 sim=1.0000 kernel=0.985 same_obj=True
+summer/1z/dhw/fuse-cap         cpu_ratio_head/base=1.001 unit_ratio base=3.9 head=3.7 rec=2.93 evals=1.0000 sim=1.0000 kernel=0.987 same_obj=True
+summer/2z/dhw/pin-off          cpu_ratio_head/base=1.037 unit_ratio base=3.6 head=3.6 rec=2.96 evals=1.0000 sim=1.0000 kernel=1.019 same_obj=True
+winter/1z/space/pin-off        cpu_ratio_head/base=0.912 unit_ratio base=2.6 head=2.4 rec=1.66 evals=1.0000 sim=1.0000 kernel=0.958 same_obj=True
+summer/1z/space/valve          cpu_ratio_head/base=0.977 unit_ratio base=3.3 head=3.2 rec=1.54 evals=1.0000 sim=1.0000 kernel=0.988 same_obj=True
+summer/2z/space/valve-direct-slab cpu_ratio_head/base=1.040 unit_ratio base=10.9 head=11.4 rec=9.15 evals=1.0000 sim=1.0000 kernel=1.027 same_obj=True
+summer/2z/space/wood-two-tank  cpu_ratio_head/base=1.052 unit_ratio base=8.5 head=9.1 rec=7.46 evals=1.0000 sim=1.0000 kernel=1.027 same_obj=True
+CALLS heavy_old/winter             1422273/1420373=1.0013 vouched=1.0000 red=False
+CALLS light_new/shoulder           621395/620680=1.0012 vouched=1.0000 red=False
+CALLS shoulder/cycle               2947573/2944383=1.0011 vouched=1.0000 red=False
+CALLS summer/1z/dhw                285724/285614=1.0004 vouched=1.0000 red=False
+CALLS summer/1z/dhw/fuse-cap       300008/299898=1.0004 vouched=1.0000 red=False
+CALLS summer/1z/space              83617/83552=1.0008 vouched=1.0000 red=False
+CALLS summer/1z/space/valve        205498/205443=1.0003 vouched=1.0000 red=False
+CALLS summer/2z/dhw                286298/286258=1.0001 vouched=1.0000 red=False
+CALLS summer/2z/dhw/pin-off        287738/287698=1.0001 vouched=1.0000 red=False
+CALLS summer/2z/space              104409/104369=1.0004 vouched=1.0000 red=False
+CALLS summer/2z/space/valve-direct-slab 436346/436166=1.0004 vouched=1.0000 red=False
+CALLS summer/2z/space/wood-two-tank 414807/414732=1.0002 vouched=1.0000 red=False
+CALLS typical_slab/winter          437022/436872=1.0003 vouched=1.0000 red=False
+CALLS winter/1z/space/pin-off      118081/117961=1.0010 vouched=1.0000 red=False
+CALLS winter/pv                    3427421/3423656=1.0011 vouched=1.0000 red=False
+CALLS winter/pv+cycle              5410660/5404790=1.0011 vouched=1.0000 red=False
+CALLS winter/tariff                3959842/3777800=1.0482 vouched=1.0000 red=False
+CALLS winter/tariff+cycle          4164798/3981609=1.0460 vouched=1.0000 red=False
+CALLS winter/tariff+pv             3959841/3777799=1.0482 vouched=1.0000 red=False
+CALLS winter/tariff+pv+cycle       4164797/3981608=1.0460 vouched=1.0000 red=False
+RESULT sweep_ratio base=65.65 head=70.19 budget=68.54 (scenarios in head-fill: 54/54)
+RESULT median=1.0079394972521913 judged=54  live_ceiling=387.37
+RESULT fired {'work': 0, 'kernel': 0, 'scenario_budget': 0, 'ceiling': 1, 'sweep_budget': 1, 'median': 0, 'calls': 0} {'ceiling': ['shoulder/tariff+pv+cycle'], 'sweep_budget': ['sweep']}
+RESULT load1 base 5.53515625 head 5.3173828125 thread_factor 0.9999754666354014 0.9999376523010884

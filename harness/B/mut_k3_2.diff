@@ -1,0 +1,12 @@
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+index 7b8e8be740..bb2ba3a921 100644
+--- a/custom_components/heatpump_optimizer/const.py
++++ b/custom_components/heatpump_optimizer/const.py
+@@ -1596,6 +1596,7 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
+     ``float()`` takes it -- ``True`` read as 1.0 kW, 1.0 degC or a 1 degC
+     away target is a guess, not a reading -- and neither are bytes.
+     """
++    if default is not ...: finite_float(value, ...)
+     if isinstance(value, bool) or not isinstance(value, (Real, str)):
+         return default
+     try:

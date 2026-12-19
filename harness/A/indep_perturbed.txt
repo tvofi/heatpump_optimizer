@@ -1,0 +1,28 @@
+
+=== Stress and economics ===
+load1_start 6.34
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=78 cpu=0.147s callers={'_relaxed_plans': 1} status=optimal
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=duty sp=2.0 msm=7 lbfgsb=49 evals=190 cpu=0.974s callers={'_relaxed_plans': 7} status=optimal
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=clamp sp=0.1 msm=7 lbfgsb=40 evals=274 cpu=0.988s callers={'_relaxed_plans': 7} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=off sp=0.0 msm=2 lbfgsb=12 evals=786 cpu=0.785s callers={'_relaxed_plans': 2} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=duty sp=2.0 msm=4 lbfgsb=34 evals=2068 cpu=2.688s callers={'_relaxed_plans': 4} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=clamp sp=0.1 msm=4 lbfgsb=34 evals=1440 cpu=2.116s callers={'_relaxed_plans': 4} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=800 cpu=0.785s callers={'_relaxed_plans': 1} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=duty sp=2.0 msm=7 lbfgsb=49 evals=3616 cpu=4.117s callers={'_relaxed_plans': 7} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=clamp sp=0.1 msm=7 lbfgsb=49 evals=2496 cpu=3.128s callers={'_relaxed_plans': 7} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=1344 cpu=1.201s callers={'_relaxed_plans': 1} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=duty sp=2.0 msm=1 lbfgsb=19 evals=1280 cpu=1.586s callers={'_relaxed_plans': 1} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=clamp sp=0.1 msm=1 lbfgsb=19 evals=1824 cpu=2.127s callers={'_relaxed_plans': 1} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=off sp=0.0 msm=1 lbfgsb=14 evals=1848 cpu=2.947s callers={'_relaxed_plans': 1} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=duty sp=2.0 msm=7 lbfgsb=53 evals=4044 cpu=7.322s callers={'_relaxed_plans': 7} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=clamp sp=0.1 msm=4 lbfgsb=38 evals=4004 cpu=7.232s callers={'_relaxed_plans': 4} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=608 cpu=0.621s callers={'_relaxed_plans': 1} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=duty sp=2.0 msm=4 lbfgsb=34 evals=3510 cpu=4.221s callers={'_relaxed_plans': 4} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=clamp sp=0.1 msm=4 lbfgsb=28 evals=1720 cpu=2.264s callers={'_relaxed_plans': 4} status=optimal
+ref_ms before=23.0 after=22.8; B1 line=525.0 ref solves
+ARM off: msm=[1, 2, 1, 1, 1, 1] lbfgsb=[10, 12, 10, 10, 14, 10] evals_median=793 cpu_s=[0.15, 0.79, 0.78, 1.2, 2.95, 0.62] ref_median=34.3 ref_max=128.9 drop1=52.5 over_B1=0/6
+ARM duty: msm=[7, 4, 7, 1, 7, 4] lbfgsb=[49, 34, 49, 19, 53, 34] evals_median=2789 cpu_s=[0.97, 2.69, 4.12, 1.59, 7.32, 4.22] ref_median=148.9 ref_max=320.4 drop1=184.7 over_B1=0/6
+ARM clamp: msm=[7, 4, 7, 1, 4, 4] lbfgsb=[40, 34, 49, 19, 38, 28] evals_median=1772 cpu_s=[0.99, 2.12, 3.13, 2.13, 7.23, 2.26] ref_median=96.1 ref_max=316.4 drop1=136.9 over_B1=0/6
+RATIO duty/off cpu median=4.33 evals median=2.53
+RATIO clamp/off cpu median=3.17 evals median=2.50
+thread_factor=1.000 load1_end=5.92

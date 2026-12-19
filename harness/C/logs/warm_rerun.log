@@ -1,0 +1,33 @@
+
+=== Stress and economics ===
+thread_factor pin: OMP=1 OPENBLAS=1
+scenario                                   coldE   warmE   E w/c     coldS     warmS   S w/c    obj w-c
+heavy_old/winter                             786     944  1.2010   3547774   3548446  1.0002     0.0000
+light_new/shoulder                           314     366  1.1656   1337190   1495782  1.1186    -0.0000
+shoulder/cycle                              1320    1528  1.1576   5443302   6384102  1.1728     0.0000
+summer/1z/dhw                                 62      66  1.0645    210616    210712  1.0005     0.0000
+summer/1z/dhw/fuse-cap                        62      66  1.0645    208591    208687  1.0005     0.0000
+summer/1z/space                               44      48  1.0909    121920    122016  1.0008     0.0000
+summer/1z/space/valve                         38      42  1.1053    103680    103776  1.0009     0.0000
+summer/2z/dhw                                 42      46  1.0952     80440     80536  1.0012     0.0000
+summer/2z/dhw/pin-off                         42      46  1.0952     79672     79768  1.0012     0.0000
+summer/2z/space                               42      46  1.0952     75552     75552  1.0000     0.0000
+summer/2z/space/valve-direct-slab             98     102  1.0408    336384    336384  1.0000     0.0000
+summer/2z/space/wood-two-tank                 46      50  1.0870    141504    141504  1.0000     0.0000
+typical_slab/winter                           78      82  1.0513    288338    288434  1.0003     0.0000
+winter/1z/space/pin-off                       66      70  1.0606    222144    222240  1.0004     0.0000
+winter/pv                                   1568    1648  1.0510   7022642   7190642  1.0239     0.0000
+winter/pv+cycle                             2432    2322  0.9548  10345490   9809714  0.9482     0.0000
+winter/tariff                               1772    1856  1.0474   7819129   7819417  1.0000     0.0000
+winter/tariff+cycle                         1800    1884  1.0467   7877305   8249977  1.0473     0.0000
+winter/tariff+pv                            1772    1856  1.0474   7819129   7819417  1.0000     0.0000
+winter/tariff+pv+cycle                      1800    1884  1.0467   7877305   8249977  1.0473     0.0000
+RESULT base scenarios_examined=20/20
+RESULT base warm/cold evals ratio min=0.9548 median=1.0645 max=1.2010 | leave-one-out(drop max) median=1.0645 max=1.1656
+RESULT base warm/cold simulate ratio min=0.9482 median=1.0005 max=1.1728 | leave-one-out(drop max) median=1.0005 max=1.1186
+RESULT base pooled warm/cold evals=14952/14184=1.0541 simulate=62437083/60958107=1.0243
+RESULT base warm_more_evals_cells=19/20 warm_more_simulate_cells=16/20
+RESULT null_control(identity wrapper) cold(stress-judged) evals ratio=1.0000 simulate ratio=1.0000 bit_identical_cold_counts_and_plans=True
+RESULT null_control(identity wrapper) warm pooled evals ratio=1.0000 simulate ratio=1.0000 warm_cells_moved=0/20 per-cell evals min=1.0000 max=1.0000 simulate min=1.0000 max=1.0000
+RESULT perturbation(warm candidate x2) cold(stress-judged) evals ratio=1.0000 simulate ratio=1.0000 bit_identical_cold_counts_and_plans=True
+RESULT perturbation(warm candidate x2) warm pooled evals ratio=1.0741 simulate ratio=1.0000 warm_cells_moved=20/20 per-cell evals min=1.0392 max=1.1674 simulate min=1.0000 max=1.0001

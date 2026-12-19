@@ -1,0 +1,52 @@
+
+=== Stress and economics ===
+load1_start 2.44
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=78 cpu=0.148s callers={'_relaxed_plans': 1} status=optimal
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=cost_only sp=2.0 msm=2 lbfgsb=18 evals=84 cpu=0.283s callers={'_relaxed_plans': 2} status=optimal
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=duty sp=2.0 msm=10 lbfgsb=72 evals=288 cpu=1.162s callers={'_relaxed_plans': 10} status=optimal
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=duty_lo sp=0.5 msm=10 lbfgsb=64 evals=248 cpu=1.087s callers={'_relaxed_plans': 10} status=optimal
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=clamp_off sp=0.1 msm=2 lbfgsb=16 evals=94 cpu=0.266s callers={'_relaxed_plans': 2} status=optimal
+cell0 {'season': 'winter', 'building': 'typical_slab'} arm=clamp sp=0.1 msm=10 lbfgsb=60 evals=380 cpu=1.208s callers={'_relaxed_plans': 10} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=off sp=0.0 msm=2 lbfgsb=12 evals=786 cpu=0.839s callers={'_relaxed_plans': 2} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=cost_only sp=2.0 msm=2 lbfgsb=18 evals=1030 cpu=1.122s callers={'_relaxed_plans': 2} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=duty sp=2.0 msm=6 lbfgsb=52 evals=3288 cpu=4.034s callers={'_relaxed_plans': 6} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=duty_lo sp=0.5 msm=6 lbfgsb=52 evals=2854 cpu=3.508s callers={'_relaxed_plans': 6} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=clamp_off sp=0.1 msm=2 lbfgsb=18 evals=930 cpu=1.032s callers={'_relaxed_plans': 2} status=optimal
+cell1 {'season': 'winter', 'building': 'heavy_old'} arm=clamp sp=0.1 msm=6 lbfgsb=52 evals=2500 cpu=3.153s callers={'_relaxed_plans': 6} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=800 cpu=0.794s callers={'_relaxed_plans': 1} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=cost_only sp=2.0 msm=2 lbfgsb=18 evals=1152 cpu=1.177s callers={'_relaxed_plans': 2} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=duty sp=2.0 msm=10 lbfgsb=72 evals=5128 cpu=5.632s callers={'_relaxed_plans': 10} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=duty_lo sp=0.5 msm=9 lbfgsb=67 evals=3796 cpu=4.348s callers={'_relaxed_plans': 9} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=clamp_off sp=0.1 msm=1 lbfgsb=13 evals=918 cpu=0.923s callers={'_relaxed_plans': 1} status=optimal
+cell2 {'season': 'winter', 'building': 'light_new'} arm=clamp sp=0.1 msm=10 lbfgsb=72 evals=4066 cpu=4.743s callers={'_relaxed_plans': 10} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=1344 cpu=1.188s callers={'_relaxed_plans': 1} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=cost_only sp=2.0 msm=1 lbfgsb=13 evals=934 cpu=0.914s callers={'_relaxed_plans': 1} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=duty sp=2.0 msm=2 lbfgsb=32 evals=2402 cpu=2.645s callers={'_relaxed_plans': 2} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=duty_lo sp=0.5 msm=2 lbfgsb=32 evals=3278 cpu=3.447s callers={'_relaxed_plans': 2} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=clamp_off sp=0.1 msm=1 lbfgsb=13 evals=1244 cpu=1.234s callers={'_relaxed_plans': 1} status=optimal
+cell3 {'season': 'shoulder', 'building': 'typical_slab'} arm=clamp sp=0.1 msm=2 lbfgsb=32 evals=3182 cpu=3.632s callers={'_relaxed_plans': 2} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=off sp=0.0 msm=1 lbfgsb=14 evals=1848 cpu=2.899s callers={'_relaxed_plans': 1} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=cost_only sp=2.0 msm=2 lbfgsb=22 evals=2680 cpu=4.309s callers={'_relaxed_plans': 2} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=duty sp=2.0 msm=9 lbfgsb=75 evals=6766 cpu=11.854s callers={'_relaxed_plans': 9} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=duty_lo sp=0.5 msm=6 lbfgsb=60 evals=6058 cpu=10.533s callers={'_relaxed_plans': 6} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=clamp_off sp=0.1 msm=2 lbfgsb=22 evals=2134 cpu=3.517s callers={'_relaxed_plans': 2} status=optimal
+cell4 {'season': 'winter_extreme', 'building': 'typical_slab', 'two_zone': True} arm=clamp sp=0.1 msm=6 lbfgsb=60 evals=5958 cpu=10.268s callers={'_relaxed_plans': 6} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=off sp=0.0 msm=1 lbfgsb=10 evals=608 cpu=0.601s callers={'_relaxed_plans': 1} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=cost_only sp=2.0 msm=2 lbfgsb=18 evals=1146 cpu=1.211s callers={'_relaxed_plans': 2} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=duty sp=2.0 msm=6 lbfgsb=52 evals=4874 cpu=5.562s callers={'_relaxed_plans': 6} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=duty_lo sp=0.5 msm=6 lbfgsb=52 evals=3382 cpu=4.006s callers={'_relaxed_plans': 6} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=clamp_off sp=0.1 msm=2 lbfgsb=18 evals=1436 cpu=1.581s callers={'_relaxed_plans': 2} status=optimal
+cell5 {'season': 'flat', 'building': 'heavy_old'} arm=clamp sp=0.1 msm=6 lbfgsb=49 evals=3202 cpu=3.975s callers={'_relaxed_plans': 6} status=optimal
+ref_ms before=22.7 after=22.9; B1 line=525.9 ref solves
+ARM off: msm=[1, 2, 1, 1, 1, 1] lbfgsb=[10, 12, 10, 10, 14, 10] evals_median=793 cpu_s=[0.15, 0.84, 0.79, 1.19, 2.9, 0.6] ref_median=35.8 ref_max=127.1 drop1=52.1 over_B1=0/6
+ARM cost_only: msm=[2, 2, 2, 1, 2, 2] lbfgsb=[18, 18, 18, 13, 22, 18] evals_median=1088 cpu_s=[0.28, 1.12, 1.18, 0.91, 4.31, 1.21] ref_median=50.4 ref_max=188.8 drop1=53.1 over_B1=0/6
+ARM duty: msm=[10, 6, 10, 2, 9, 6] lbfgsb=[72, 52, 72, 32, 75, 52] evals_median=4081 cpu_s=[1.16, 4.03, 5.63, 2.64, 11.85, 5.56] ref_median=210.3 ref_max=519.5 drop1=246.8 over_B1=0/6
+ARM duty_lo: msm=[10, 6, 9, 2, 6, 6] lbfgsb=[64, 52, 67, 32, 60, 52] evals_median=3330 cpu_s=[1.09, 3.51, 4.35, 3.45, 10.53, 4.01] ref_median=164.7 ref_max=461.7 drop1=190.6 over_B1=0/6
+ARM clamp_off: msm=[2, 2, 1, 1, 2, 2] lbfgsb=[16, 18, 13, 13, 22, 18] evals_median=1087 cpu_s=[0.27, 1.03, 0.92, 1.23, 3.52, 1.58] ref_median=49.7 ref_max=154.1 drop1=69.3 over_B1=0/6
+ARM clamp: msm=[10, 6, 10, 2, 6, 6] lbfgsb=[60, 52, 72, 32, 60, 49] evals_median=3192 cpu_s=[1.21, 3.15, 4.74, 3.63, 10.27, 3.98] ref_median=166.7 ref_max=450.0 drop1=207.9 over_B1=0/6
+RATIO cost_only/off cpu median=1.48 evals median=1.38
+RATIO duty/off cpu median=5.95 evals median=3.94
+RATIO duty_lo/off cpu median=4.83 evals median=3.45
+RATIO clamp_off/off cpu median=1.22 evals median=1.17
+RATIO clamp/off cpu median=4.86 evals median=4.05
+thread_factor=1.000 load1_end=6.34

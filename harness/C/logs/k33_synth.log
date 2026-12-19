@@ -1,0 +1,13 @@
+SYNTH k=0/54 at exactly 2.00x, rest 1.00x: median=1.000 judged=54 red=False
+SYNTH k=8/54 at exactly 2.00x, rest 1.00x: median=1.000 judged=54 red=False
+SYNTH k=26/54 at exactly 2.00x, rest 1.00x: median=1.000 judged=54 red=False
+SYNTH k=27/54 at exactly 2.00x, rest 1.00x: median=1.500 judged=54 red=True
+SYNTH k=28/54 at exactly 2.00x, rest 1.00x: median=2.000 judged=54 red=True
+SYNTH k=36/54 at exactly 2.00x, rest 1.00x: median=2.000 judged=54 red=True
+SYNTH k=54/54 at exactly 2.00x, rest 1.00x: median=2.000 judged=54 red=True
+SYNTH k=8 at 3.00x, rest 0.9/1.1x: median=1.100 red=False
+RECORD mean_ratio=46.23 tariff_share_of_sweep_cpu=0.4373 SWEEP_BUDGET_RATIO=68.54
+RECORD tariff x1.6: sweep_ratio~58.36 ceiling_hits(>387.4)=['shoulder/tariff+cycle', 'shoulder/tariff+pv+cycle'] scenario_budget_hits=[]
+RECORD tariff x2.0: sweep_ratio~66.45 ceiling_hits(>387.4)=['shoulder/tariff+cycle', 'shoulder/tariff+pv', 'shoulder/tariff+pv+cycle'] scenario_budget_hits=[]
+RECORD tariff x2.2: sweep_ratio~70.49 ceiling_hits(>387.4)=['shoulder/tariff+cycle', 'shoulder/tariff+pv', 'shoulder/tariff+pv+cycle'] scenario_budget_hits=[]
+RECORD tariff factor that trips sweep budget: 2.104; that trips the ceiling on the dearest tariff scenario: 1.523

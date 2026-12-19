@@ -1,0 +1,6 @@
+TREE wt3
+RESULT probe label=summer/1z/space thresholds traced>1.290 rss_attrib>0.750 baseline_rss=95.8 draws(traced,attrib,verdict)=[(1.1, 0.0, 'pass'), (1.1, 0.0, 'pass'), (1.1, 0.0, 'pass')] load1=6.03
+RESULT slope label=summer/1z/space warm=100 n=120 slope_B_per_solve=96.1 first_half=177.2 second_half=52.1 endpoint=175.5 load1=5.31
+TREE mine/C/mut35
+RESULT probe label=summer/1z/space thresholds traced>1.290 rss_attrib>0.750 baseline_rss=95.5 draws(traced,attrib,verdict)=[(1.1, 0.3, 'pass'), (1.1, 0.3, 'pass'), (1.1, 0.5, 'pass')] load1=5.21
+RESULT slope label=summer/1z/space warm=100 n=120 slope_B_per_solve=2180.4 first_half=2231.8 second_half=2144.4 endpoint=2228.0 load1=5.35

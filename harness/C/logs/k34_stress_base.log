@@ -1,0 +1,23 @@
+
+=== Stress and economics ===
+summer/1z/space 1.65
+summer/1z/dhw 4.19
+summer/2z/space 2.09
+summer/2z/dhw 3.46
+winter/pv 102.69
+winter/pv+cycle 167.65
+winter/tariff 141.49
+winter/tariff+cycle 147.96
+winter/tariff+pv 138.62
+winter/tariff+pv+cycle 139.91
+shoulder/cycle 89.99
+light_new/shoulder 13.41
+heavy_old/winter 33.99
+typical_slab/winter 5.58
+summer/1z/dhw/fuse-cap 3.78
+summer/2z/dhw/pin-off 3.66
+winter/1z/space/pin-off 2.61
+summer/1z/space/valve 3.28
+summer/2z/space/valve-direct-slab 11.37
+summer/2z/space/wood-two-tank 9.05
+load1 4.220703125 thread_factor 0.9999626130122825

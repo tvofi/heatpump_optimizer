@@ -1,0 +1,12 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index bf5c82deb3..a8b422e92d 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -8073,6 +8073,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         else:
+             _apply_unsolved_payload(data)
+ 
++        self.__dict__.setdefault("_snapshots", []).append(str(data)[:4096])
+         return data
+ 
+     # ==================================================================
