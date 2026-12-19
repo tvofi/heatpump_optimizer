@@ -214,7 +214,7 @@ class ModeDwell:
             hi = end if _after(until, end) else until
             if not _after(hi, lo):
                 continue
-            if seg.duty is None or seg.duty == UNSEEN:
+            if seg.duty in (None, UNSEEN):
                 return None
             if seg.duty == SPACE:
                 space += _hours(hi, lo)
