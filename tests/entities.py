@@ -8435,12 +8435,6 @@ R.check(
 _TARIFF = "a price input, not a reading of the plant: no place on any layout"
 _LIST = "a list of entities; a slot holds exactly one"
 _HOUSEHOLD = "the household's plans, not a reading of the plant"
-_FANOUT = (
-    "a reading the owner order reaches and this group left unplaced: "
-    "topology.py would read more than the const fan-out cap "
-    "(structure.py const_modules_over_50); moving the slot table to a module "
-    "of its own is the payment that publishes it"
-)
 _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
@@ -8468,16 +8462,6 @@ _UNPUBLISHED_ROLES = {
     const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
     const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
-    const.CONF_BUFFER_ROOM_TEMP_ENTITY: _FANOUT,
-    const.CONF_COMPRESSOR_FREQ_SENSOR: _FANOUT,
-    const.CONF_COP_ENTITY: _FANOUT,
-    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY: _FANOUT,
-    const.CONF_DHW_INLET_ENTITY: _FANOUT,
-    const.CONF_HEAT_ENERGY_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
-    const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
 }
 _role_pickers = {
     row.key
@@ -8733,6 +8717,95 @@ R.check(
     ),
     "the census's own precondition: a matrix that never drew the hot-water "
     "tank, or never hid it, would pass its presence check vacuously",
+)
+
+# R11-OWNER-ROLE-SLOT-PICKERS-P3 (carries e8d8bad2, 93ed3cfb): the ten roles
+# published once the slot table left topology.py. Each is a slot drawn only
+# when assigned, at a literal place, device class and domain list read from no
+# production table, and labelled in every language the setup text ships. D12
+# matrix: each role assigned vs not, over single/hybrid source, one/two zones,
+# with/without wood heater and hot water on/off (three roles sit at the
+# hot-water tank). Null control: an install assigning none of them describes
+# with none of their keys, and assigning one moves nothing but its own slot.
+_P3_FLAG = ("binary_sensor", "switch", "input_boolean", "sensor")
+_P3_ROLE_WANT = {
+    const.CONF_COP_ENTITY: ("heat_pump", None, ("sensor",)),
+    const.CONF_HEAT_ENERGY_ENTITY: ("heat_pump", "energy", ("sensor",)),
+    const.CONF_COMPRESSOR_FREQ_SENSOR: ("heat_pump", "frequency", ("sensor",)),
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: ("heat_pump", None, _P3_FLAG),
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: ("heat_pump", None, _P3_FLAG),
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: ("dhw_tank", None, _P3_FLAG),
+    const.CONF_DHW_INLET_ENTITY: ("dhw_tank", "temperature", ("sensor",)),
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY:
+        ("dhw_tank", None, ("switch", "input_boolean")),
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: ("buffer_tank", "temperature", ("sensor",)),
+    const.CONF_INDOOR_HUMIDITY_ENTITY: ("upper_zone", "humidity", ("sensor",)),
+}
+_p3_cells = list(itertools.product(
+    (False, True),  # hybrid source
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),
+    (False, True),  # wood heater, with its tank probe
+    (False, True),  # hot water
+))
+_p3_bad: list[str] = []
+_p3_axes: set[tuple[str, object]] = set()
+for _hyb, _tz, _wood, _dhw in _p3_cells:
+    _cfg = {
+        const.CONF_HYBRID_SOURCE_ENABLED: _hyb,
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+        const.CONF_DHW_ENABLED: _dhw,
+    }
+    _cell = f"{_hyb}/{_tz}/{_wood}/{_dhw}"
+    _bare = topology.describe_setup(_cfg)
+    _p3_axes |= {("hybrid", "hybrid_source" in _bare), ("two_zone", _bare["two_zone"]),
+                 ("wood", _bare["wood"]["present"]), ("dhw", _bare["dhw"])}
+    if {sl["key"] for sl in _bare["slots"]} & set(_P3_ROLE_WANT):
+        _p3_bad.append(f"{_cell}: an unassigned role is drawn")
+    for _key, (_place, _class, _domains) in _P3_ROLE_WANT.items():
+        _ent = f"{_domains[0]}.p3_role"
+        for _empty in (None, ""):
+            if topology.describe_setup({**_cfg, _key: _empty}) != _bare:
+                _p3_bad.append(f"{_cell}: {_key}={_empty!r} moved the setup")
+        _full = topology.describe_setup({**_cfg, _key: _ent})
+        _got = [sl for sl in _full["slots"] if sl["key"] == _key]
+        _shown = _place != "dhw_tank" or _dhw
+        _want = [{"key": _key, "place": _place, "entity": _ent,
+                  "domains": list(_domains), "device_class": _class}]
+        if [{k: sl[k] for k in _want[0]} for sl in _got] != (_want if _shown else []):
+            _p3_bad.append(f"{_cell}: {_key} drew {_got} want shown={_shown}")
+        _rest = {**_full, "slots": [sl for sl in _full["slots"] if sl["key"] != _key]}
+        if _rest != _bare:
+            _p3_bad.append(f"{_cell}: assigning {_key} moved more than its slot")
+        if _shown and _ent not in topology.render_text_summary(_full):
+            _p3_bad.append(f"{_cell}: {_key} is missing from the text summary")
+R.check(
+    f"each of the {len(_P3_ROLE_WANT)} published roles is drawn exactly when "
+    f"assigned and its place is drawn, over all {len(_p3_cells)} D12 cells",
+    not _p3_bad,
+    "; ".join(_p3_bad[:5]),
+)
+R.check(
+    "the P3 matrix reaches both ends of every axis it names",
+    _p3_axes == {(a, v) for a in ("hybrid", "two_zone", "wood", "dhw") for v in (False, True)},
+    f"{sorted(_p3_axes, key=str)}",
+)
+_p3_all = {const.CONF_DHW_ENABLED: True,
+           **{k: f"{d[0]}.p3_{i}" for i, (k, (_p, _c, d)) in enumerate(_P3_ROLE_WANT.items())}}
+_p3_en = {sl["key"]: sl["label"]
+          for sl in topology.describe_setup(_p3_all)["slots"] if sl["key"] in _P3_ROLE_WANT}
+_p3_untr = [
+    f"{_lg}/{sl['key']}"
+    for _lg in topology._TRANSLATIONS
+    for sl in topology.describe_setup(_p3_all, _lg)["slots"]
+    if sl["key"] in _P3_ROLE_WANT and sl["label"] == _p3_en[sl["key"]]
+]
+R.check(
+    "every published role is labelled, in English and in every shipped language",
+    set(_p3_en) == set(_P3_ROLE_WANT) and all(_p3_en.values()) and not _p3_untr
+    and len(topology._TRANSLATIONS) >= 5,
+    f"labelled={sorted(_p3_en)} untranslated={_p3_untr}",
 )
 
 # #1067 W1067-G5: the pump's own disinfection switch and its observe/control
