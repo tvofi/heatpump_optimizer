@@ -1,0 +1,103 @@
+# config=dhw arm=clean cycles=13
+RESULT data_dict_bytes_max=84121 mean=83624
+RESULT entities=91 attr_universe=60 owners_examined=60
+RESULT row sensor:PlanNarrativeSensor:test_entry_plan_narrative owner=PlanNarrativeSensor recorded_b=1016 unrecorded_b=0 changes=10/12 top=items:486,lines:466,stat_kind:16,language:4
+RESULT row sensor:ModelStatusSensor:test_entry_model_status owner=ModelStatusSensor recorded_b=906 unrecorded_b=830 changes=0/12 top=cop:156,pump_min_power:100,pump_max_power:95,system_identification_outcome:73
+RESULT row climate:HeatPumpOptimizerClimate:test_entry_climate owner=HeatPumpOptimizerClimate recorded_b=794 unrecorded_b=0 changes=12/12 top=ecl110_effective_displace:19,pre_heat_urgency:19,predicted_savings:18,savings_percentage:18
+RESULT row sensor:PredictiveInsightSensor:test_entry_predictive_insight owner=PredictiveInsightSensor recorded_b=788 unrecorded_b=433 changes=12/12 top=dhw_planned_heating_hours:83,dhw_peak_usage_hours:63,dhw_windows:26,pre_heat_urgency:19
+RESULT row sensor:SpaceHeatingPlanSensor:test_entry_space_heating_plan owner=SpaceHeatingPlanSensor recorded_b=526 unrecorded_b=30198 changes=9/12 top=projection:112,next_slot_start:27,plan_kind:7,space_blocked:5
+RESULT row sensor:DHWHeatingPlanSensor:test_entry_dhw_heating_plan owner=_PlanSensorBase recorded_b=523 unrecorded_b=30855 changes=0/12 top=projection:112,next_slot_start:27,plan_kind:5,space_blocked:5
+RESULT row sensor:TotalCostSensor:test_entry_total_cost owner=_AccumulatingSensor recorded_b=495 unrecorded_b=0 changes=0/12 top=split_method:259,period:162,counting_since:12,measured:5
+RESULT row sensor:OptimizationScoreSensor:test_entry_optimization_score owner=OptimizationScoreSensor recorded_b=408 unrecorded_b=0 changes=0/12 top=reasons:119,machine_evidence:45,stat_kind:20,waiting_for:18
+RESULT row sensor:DHWTemperatureSensor:test_entry_dhw_temperature owner=DHWTemperatureSensor recorded_b=397 unrecorded_b=0 changes=12/12 top=dhw_windows:26,dhw_heating_active:5,dhw_in_demand_window:5,dhw_cooling_rate_learned:5
+RESULT row sensor:DHWScheduleSensor:test_entry_dhw_schedule owner=DHWScheduleSensor recorded_b=361 unrecorded_b=6648 changes=12/12 top=dhw_planned_heating_hours:83,dhw_windows:26,dhw_in_demand_window:5,dhw_legionella_due:5
+RESULT row sensor:HybridSourceSensor:test_entry_hybrid_source owner=HybridSourceSensor recorded_b=327 unrecorded_b=58 changes=0/12 top=refusal:20,freeze_reason:20,available:5,manual:5
+RESULT row sensor:ThermalBatterySensor:test_entry_thermal_battery owner=ThermalBatterySensor recorded_b=301 unrecorded_b=451 changes=12/12 top=modelled_components:19,measured_components:9,usable_capacity_kwh:6,stored_energy_kwh:5
+RESULT row sensor:ObservedCOPSensor:test_entry_observed_cop owner=ObservedCOPSensor recorded_b=243 unrecorded_b=0 changes=3/12 top=waiting_for:23,last_refusal:19,observability:19,measured_at:4
+RESULT row sensor:SensorGapAdvisorSensor:test_entry_sensor_gap_advisor owner=SensorGapAdvisorSensor recorded_b=231 unrecorded_b=285 changes=0/12 top=feedback_gaps:197,top_slot:4
+RESULT row sensor:DutyStepSensor:test_entry_duty_step owner=DutyStepSensor recorded_b=215 unrecorded_b=0 changes=8/12 top=start:27,tank_open:17,tank_close:17,counts:16
+RESULT row sensor:PredictionAccuracySensor:test_entry_prediction_accuracy owner=PredictionAccuracySensor recorded_b=212 unrecorded_b=0 changes=0/12 top=waiting_for:23,temperature_mae:4,temperature_bias:4,power_ratio:4
+RESULT row sensor:FrequencyAdvisorSensor:test_entry_frequency_advisor owner=FrequencyAdvisorSensor recorded_b=204 unrecorded_b=0 changes=0/12 top=waiting_for:29,mode:14,fallback_active:5,evidence_exhausted:5
+RESULT row sensor:ThermalBatteryEnergySensor:test_entry_thermal_battery_energy owner=ThermalBatteryEnergySensor recorded_b=179 unrecorded_b=0 changes=12/12 top=modelled_components:19,usable_capacity_kwh:6,charge_rate_kw:5,discharge_rate_kw:5
+RESULT row binary_sensor:InputHealthBinarySensor:test_entry_input_health owner=InputHealthBinarySensor recorded_b=177 unrecorded_b=0 changes=0/12 top=learner_freeze_reason:15,summary:4,learners_frozen:4,stale_inputs:2
+RESULT row sensor:ContractComparisonSensor:test_entry_contract_comparison owner=ContractComparisonSensor recorded_b=165 unrecorded_b=0 changes=12/12 top=cheapest:18,month:9,kwh:5,hourly_spot_sek:4
+RESULT row binary_sensor:ExternalHeatBinarySensor:test_entry_external_heat owner=ExternalHeatBinarySensor recorded_b=164 unrecorded_b=0 changes=0/12 top=source:10,fading:5,suppressing_electric_dhw:5,since:4
+RESULT row binary_sensor:AwayModeBinarySensor:test_entry_away_mode owner=AwayModeBinarySensor recorded_b=149 unrecorded_b=0 changes=0/12 top=source:6,recovery_active:5,return_time:4,hours_until_return:4
+RESULT row sensor:SavingsPercentageSensor:test_entry_savings_percentage owner=SavingsPercentageSensor recorded_b=147 unrecorded_b=0 changes=12/12 top=stat_kind:20,baseline_cost:18,predicted_cost:18,deferred_energy_cost:18
+RESULT row sensor:HeatPumpActionSensor:test_entry_heat_pump_action owner=HeatPumpActionSensor recorded_b=136 unrecorded_b=0 changes=4/12 top=price:6,heat_pump_on:5,solar_gain_kw:5,setpoint:4
+RESULT row sensor:RoomSeparabilitySensor:test_entry_room_separability owner=RoomSeparabilitySensor recorded_b=123 unrecorded_b=0 changes=4/12 top=rooms:67,house:28,rows:1
+RESULT row sensor:RoomAverageTempSensor:test_entry_room_average_temp owner=RoomAverageTempSensor recorded_b=122 unrecorded_b=0 changes=0/12 top=dropped:59,per_room:2,valid_count:1,configured_count:1
+RESULT row sensor:OptimizationStatusSensor:test_entry_optimization_status owner=OptimizationStatusSensor recorded_b=115 unrecorded_b=0 changes=12/12 top=solve_time_ms:18,two_zone_enabled:5,prices_available:2,weather_forecast_available:2
+RESULT row sensor:DHWSetpointAdvisorSensor:test_entry_dhw_setpoint_advisor owner=DHWSetpointAdvisorSensor recorded_b=109 unrecorded_b=478 changes=0/12 top=covers_heaviest_window:5,current_setpoint:4,heaviest_window_kwh:4,recommended_setpoint:2
+RESULT row binary_sensor:WoodCheaperBinarySensor:test_entry_wood_cheaper owner=WoodCheaperBinarySensor recorded_b=106 unrecorded_b=0 changes=0/12 top=sek_per_kwh:4,lighting_start:4,lighting_end:4,cheaper_windows:2
+RESULT row sensor:MonthlyPeakSensor:test_entry_monthly_peak owner=MonthlyPeakSensor recorded_b=98 unrecorded_b=0 changes=2/12 top=projected_peak_kw:5,free_headroom_threshold_kw:4,projected_peak_cost:3,month:2
+RESULT row sensor:RoomSpreadSensor:test_entry_room_spread owner=RoomSpreadSensor recorded_b=97 unrecorded_b=0 changes=0/12 top=lift:44,coldest_entity:4,warmest_entity:4
+RESULT row sensor:SpaceEnergySensor:test_entry_space_energy owner=_AccumulatingSensor recorded_b=94 unrecorded_b=448 changes=5/12 top=counting_since:12,measured:5,this_month_kwh:5,this_month_cost:4
+RESULT row sensor:SpaceCostSensor:test_entry_space_cost owner=_AccumulatingSensor recorded_b=94 unrecorded_b=448 changes=5/12 top=counting_since:12,measured:5,this_month_kwh:5,this_month_cost:4
+RESULT row sensor:DHWEnergySensor:test_entry_dhw_energy owner=_AccumulatingSensor recorded_b=91 unrecorded_b=448 changes=0/12 top=counting_since:12,measured:5,this_month_kwh:3,this_month_cost:3
+RESULT row sensor:DHWCostSensor:test_entry_dhw_cost_total owner=_AccumulatingSensor recorded_b=91 unrecorded_b=448 changes=0/12 top=counting_since:12,measured:5,this_month_kwh:3,this_month_cost:3
+RESULT row sensor:MonthlySavingsSensor:test_entry_monthly_savings owner=MonthlySavingsSensor recorded_b=88 unrecorded_b=34 changes=0/12 top=waiting_for:23,saving_includes_wood:5,savings_months:2
+RESULT row sensor:SolarHeatGainSensor:test_entry_solar_heat_gain owner=SolarHeatGainSensor recorded_b=85 unrecorded_b=0 changes=0/12 top=window_area_m2:4,solar_radiation_wm2:3,shgc:3,orientation_factor:3
+RESULT row sensor:DHWHeavyDaySensor:test_entry_dhw_heavy_day owner=DHWHeavyDaySensor recorded_b=85 unrecorded_b=0 changes=0/12 top=06:00-08:30:27,17:00-22:00:27
+RESULT row sensor:ComfortWeightSensor:test_entry_comfort_weight owner=ComfortWeightSensor recorded_b=83 unrecorded_b=0 changes=0/12 top=configured:3,learned:3,evidence:3,recent_overrides:2
+RESULT row sensor:ModelRestartAdvisorSensor:test_entry_model_restart_advisor owner=ModelRestartAdvisorSensor recorded_b=69 unrecorded_b=0 changes=0/12 top=drift_alarm:5,refit:4,restore:4,current_scale:3
+RESULT row sensor:MixedHotWaterSensor:test_entry_dhw_mixed_water owner=MixedHotWaterSensor recorded_b=66 unrecorded_b=0 changes=8/12 top=litres_40c:5,tank_temperature:4,shower_minutes:4
+RESULT row sensor:SolarIrradianceSensor:test_entry_solar_irradiance owner=SolarIrradianceSensor recorded_b=65 unrecorded_b=15 changes=0/12 top=source:9,plan_kind:7,solar_heat_gain_kw:3
+RESULT row sensor:MeasuredPowerSensor:test_entry_measured_power owner=MeasuredPowerSensor recorded_b=65 unrecorded_b=0 changes=3/12 top=recommended_power:4,house_power:4,energy_meter:4
+RESULT row binary_sensor:MoldFloorBreachBinarySensor:test_entry_mold_floor_breach owner=MoldFloorBreachBinarySensor recorded_b=57 unrecorded_b=0 changes=0/12 top=space_blocked:5,floor_c:4,shortfall_c:4
+RESULT row sensor:CompressorStartsSensor:test_entry_compressor_starts owner=CompressorStartsSensor recorded_b=51 unrecorded_b=0 changes=0/12 top=wear_price_per_start:3,lifetime:1,month:1
+RESULT row sensor:TotalEnergySensor:test_entry_total_energy owner=_AccumulatingSensor recorded_b=48 unrecorded_b=448 changes=0/12 top=counting_since:12,measured:5
+RESULT row switch:OptimizerEnableSwitch:test_entry_optimizer_switch owner=OptimizerEnableSwitch recorded_b=47 unrecorded_b=0 changes=0/12 top=optimization_status:9,mode:6
+RESULT row sensor:WoodBurnAdvisorSensor:test_entry_wood_burn_advisor owner=WoodBurnAdvisorSensor recorded_b=41 unrecorded_b=0 changes=0/12 top=action:6,when:4,reason:2
+RESULT row sensor:ECL110EffectiveDisplaceSensor:test_entry_ecl110_effective_displace owner=ECL110EffectiveDisplaceSensor recorded_b=37 unrecorded_b=0 changes=0/12 top=command_topic:2,state_topic:2
+RESULT row sensor:PredictedSavingsSensor:test_entry_predicted_savings owner=PredictedSavingsSensor recorded_b=33 unrecorded_b=0 changes=0/12 top=stat_kind:19
+RESULT row sensor:IndoorTempSensor:test_entry_indoor_temp owner=IndoorTempSensor recorded_b=33 unrecorded_b=0 changes=0/12 top=source_entity:15
+RESULT row sensor:CurrentPowerSensor:test_entry_current_power owner=CurrentPowerSensor recorded_b=32 unrecorded_b=0 changes=0/12 top=measured_heat_output_kw:4
+RESULT row sensor:OutdoorTempSensor:test_entry_outdoor_temp owner=OutdoorTempSensor recorded_b=32 unrecorded_b=0 changes=0/12 top=source:21
+RESULT row sensor:UpperFloorTempSensor:test_entry_upper_floor_temp owner=UpperFloorTempSensor recorded_b=31 unrecorded_b=0 changes=0/12 top=source:20
+RESULT row button:DebugFinalizeButton:test_entry_debug_finalize owner=DebugFinalizeButton recorded_b=31 unrecorded_b=0 changes=0/12 top=waiting_for:15
+RESULT row sensor:PVSurplusSensor:test_entry_pv_surplus owner=PVSurplusSensor recorded_b=25 unrecorded_b=0 changes=0/12 top=self_consumed_kwh:3
+RESULT row switch:ExternalHeatIgnoreBlockSwitch:test_entry_external_heat_ignore_block owner=ExternalHeatIgnoreBlockSwitch recorded_b=23 unrecorded_b=0 changes=0/12 top=block_ignored:5
+RESULT row sensor:PredictedIndoorTempSensor:test_entry_indoor_temp_predicted owner=PredictedIndoorTempSensor recorded_b=20 unrecorded_b=0 changes=0/12 top=waiting_for:4
+RESULT row binary_sensor:VentilationBinarySensor:test_entry_ventilation owner=VentilationBinarySensor recorded_b=15 unrecorded_b=0 changes=0/12 top=evidence:2
+RESULT row sensor:OptimizationModeSensor:test_entry_mode owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:PredictedCostSensor:test_entry_predicted_cost owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:BaselineCostSensor:test_entry_baseline_cost owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:CurrentPriceSensor:test_entry_current_price owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:CurrentSetpointSensor:test_entry_current_setpoint owner=CurrentSetpointSensor recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:CurrentCOPSensor:test_entry_current_cop owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:SlabTempSensor:test_entry_slab_temp owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:NextOptimizationSensor:test_entry_next_optimization owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:LastOptimizationSensor:test_entry_last_optimization owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:ScheduleSensor:test_entry_schedule owner=ScheduleSensor recorded_b=0 unrecorded_b=20905 changes=0/12 top=
+RESULT row sensor:ScheduleStepsSensor:test_entry_schedule_steps owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:LowerFloorTempSensor:test_entry_lower_floor_temp owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:FloorReturnTempSensor:test_entry_floor_return_temp owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:BufferTankTempSensor:test_entry_buffer_tank_temp owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:DHWHeatingCostSensor:test_entry_dhw_heating_cost owner=DHWHeatingCostSensor recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:ECL110DisplaceSensor:test_entry_ecl110_displace owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:PowerHeadroomSensor:test_entry_power_headroom owner=PowerHeadroomSensor recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row sensor:ValveTargetRecommendationSensor:test_entry_valve_target_recommendation owner=ValveTargetRecommendationSensor recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row button:ForceOptimizationButton:test_entry_force_optimization owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row button:SystemIdentificationButton:test_entry_system_identification owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row button:PowerResponseSweepButton:test_entry_power_response_sweep owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row button:ResetComfortWeightButton:test_entry_reset_comfort_weight owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row button:ResetHeatLossButton:test_entry_reset_heat_loss owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row button:DiagnoseIntervalButton:test_entry_diagnose_interval owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row switch:AwaySwitch:test_entry_away owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row switch:BoostDhwSwitch:test_entry_boost_dhw owner=TimedDutySwitch recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row switch:BoostSpaceSwitch:test_entry_boost_space owner=TimedDutySwitch recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row switch:BlockDhwSwitch:test_entry_block_dhw owner=TimedDutySwitch recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row switch:BlockSpaceSwitch:test_entry_block_space owner=TimedDutySwitch recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row switch:HybridSourceSwitch:test_entry_hybrid_source owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row switch:HybridManualSwitch:test_entry_hybrid_manual owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT row datetime:AwayReturnDateTime:test_entry_away_return owner=None recorded_b=0 unrecorded_b=0 changes=0/12 top=
+RESULT recorded_changed_b_per_cycle=4867
+RESULT recorded_b_per_day=700908 (B6 budget 5000000)
+RESULT recorded_total_b_per_cycle_if_all_change=11366
+RESULT unrecorded_total_b=93430
+RESULT entities_over_16384=0
+RESULT thread_factor=1.001
+RESULT load1=2.40
+RESULT swapins=0
+RESULT ru_maxrss_kb=116148

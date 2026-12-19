@@ -1,0 +1,68 @@
+Could not persist learned thermal parameters: Object of type bytes is not JSON serializable
+Traceback (most recent call last):
+  File "/home/user/wt/custom_components/heatpump_optimizer/store.py", line 966, in save_held
+    await save()
+  File "/home/user/wt/custom_components/heatpump_optimizer/coordinator.py", line 4823, in save
+    await self._thermal_learning_store.async_save(
+        self._thermal_learning_payload()
+    )
+  File "/home/user/wt/custom_components/heatpump_optimizer/store.py", line 1104, in async_save
+    await super().async_save(data)
+  File "/home/user/wt/tests/hastub/homeassistant/helpers/storage.py", line 117, in async_save
+    _DISK[self._key] = json.dumps(data)
+                       ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/__init__.py", line 235, in dumps
+    return _default_encoder.encode(obj)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/encoder.py", line 182, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type bytes is not JSON serializable
+when serializing list item 0
+when serializing dict item 'immersion_events'
+# config=all_features arm=leak1k warmup=800 measured=800 step=10min
+RESULT universe=17 examined=17
+RESULT collection _background_tasks bytes_end=216 slope_b_per_cycle=0.0
+RESULT collection _capacity_envelope bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _cop_baseline bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _current_action bytes_end=4564 slope_b_per_cycle=-0.1
+RESULT collection _ecl110_last_payload bytes_end=1480 slope_b_per_cycle=0.0
+RESULT collection _energy_totals bytes_end=736 slope_b_per_cycle=0.0
+RESULT collection _fuse_advisor bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _immersion_events bytes_end=1705560 slope_b_per_cycle=1066.3
+RESULT collection _internal_gains_profile bytes_end=16 slope_b_per_cycle=0.0
+RESULT collection _month_reports bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _pending_prediction bytes_end=5126 slope_b_per_cycle=-0.1
+RESULT collection _prices bytes_end=14361 slope_b_per_cycle=0.0
+RESULT collection _pv_summary bytes_end=595 slope_b_per_cycle=0.0
+RESULT collection _score_day bytes_end=789 slope_b_per_cycle=0.0
+RESULT collection _solar_aperture bytes_end=582 slope_b_per_cycle=0.0
+RESULT collection _solar_radiation_forecast bytes_end=1600 slope_b_per_cycle=0.0
+RESULT collection _weather_forecast bytes_end=13951 slope_b_per_cycle=0.0
+RESULT other _accuracy bytes_end=328431 slope_b_per_cycle=94.1
+RESULT other _thermal_model bytes_end=70782 slope_b_per_cycle=3.4
+RESULT other _defrost bytes_end=57690 slope_b_per_cycle=3.4
+RESULT other _ctx bytes_end=96614 slope_b_per_cycle=3.4
+RESULT other _price_learner bytes_end=8163 slope_b_per_cycle=0.4
+RESULT other slab_keep bytes_end=841 slope_b_per_cycle=0.0
+RESULT other _vent_cusum bytes_end=2395 slope_b_per_cycle=0.0
+RESULT other _valve_target bytes_end=534 slope_b_per_cycle=0.0
+RESULT other _thermal_learning_store bytes_end=953 slope_b_per_cycle=0.0
+RESULT other _sysid bytes_end=4125 slope_b_per_cycle=0.0
+RESULT other _start_counter bytes_end=1206 slope_b_per_cycle=0.0
+RESULT other _snapshot_store bytes_end=882 slope_b_per_cycle=0.0
+RESULT other _snapshot_ring bytes_end=912 slope_b_per_cycle=0.0
+RESULT other _pump_signals bytes_end=2152 slope_b_per_cycle=0.0
+RESULT other _price_model_store bytes_end=948 slope_b_per_cycle=0.0
+RESULT coord_deep_slope_b_per_cycle=1170.9
+RESULT tracemalloc_slope_b_per_cycle=1358.2
+RESULT tracemalloc_series=[43736, 632301, 766708, 869729, 984793, 1086442, 1193137, 1313806, 1403593, 1515125, 1610178]
+RESULT year_extrapolation_mib=68.08 (B4 budget 10 MiB)
+RESULT thread_factor=1.000
+RESULT load1=3.19
+RESULT swapins=0
+RESULT ru_maxrss_kb=116288

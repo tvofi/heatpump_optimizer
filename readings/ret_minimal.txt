@@ -1,0 +1,42 @@
+# config=minimal arm=clean warmup=200 measured=4000 step=10min
+RESULT universe=17 examined=17
+RESULT collection _background_tasks bytes_end=216 slope_b_per_cycle=0.0
+RESULT collection _capacity_envelope bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _cop_baseline bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _current_action bytes_end=3867 slope_b_per_cycle=0.0
+RESULT collection _ecl110_last_payload bytes_end=1480 slope_b_per_cycle=0.0
+RESULT collection _energy_totals bytes_end=736 slope_b_per_cycle=0.0
+RESULT collection _fuse_advisor bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _immersion_events bytes_end=56 slope_b_per_cycle=0.0
+RESULT collection _internal_gains_profile bytes_end=16 slope_b_per_cycle=0.0
+RESULT collection _month_reports bytes_end=5273 slope_b_per_cycle=1.3
+RESULT collection _pending_prediction bytes_end=5102 slope_b_per_cycle=0.0
+RESULT collection _prices bytes_end=14361 slope_b_per_cycle=0.0
+RESULT collection _pv_summary bytes_end=64 slope_b_per_cycle=0.0
+RESULT collection _score_day bytes_end=789 slope_b_per_cycle=0.0
+RESULT collection _solar_aperture bytes_end=582 slope_b_per_cycle=0.0
+RESULT collection _solar_radiation_forecast bytes_end=1600 slope_b_per_cycle=0.0
+RESULT collection _weather_forecast bytes_end=13951 slope_b_per_cycle=0.0
+RESULT other _accuracy bytes_end=328527 slope_b_per_cycle=50.6
+RESULT other _thermal_model bytes_end=69435 slope_b_per_cycle=9.5
+RESULT other _defrost bytes_end=57690 slope_b_per_cycle=9.5
+RESULT other _ctx bytes_end=95171 slope_b_per_cycle=9.5
+RESULT other _price_learner bytes_end=10617 slope_b_per_cycle=0.9
+RESULT other _ledger bytes_end=8216 slope_b_per_cycle=0.7
+RESULT other slab_keep bytes_end=841 slope_b_per_cycle=0.0
+RESULT other _vent_cusum bytes_end=2395 slope_b_per_cycle=0.0
+RESULT other _valve_target bytes_end=534 slope_b_per_cycle=0.0
+RESULT other _thermal_learning_store bytes_end=953 slope_b_per_cycle=0.0
+RESULT other _sysid bytes_end=4125 slope_b_per_cycle=0.0
+RESULT other _start_counter bytes_end=1206 slope_b_per_cycle=0.0
+RESULT other _snapshot_store bytes_end=882 slope_b_per_cycle=0.0
+RESULT other _snapshot_ring bytes_end=912 slope_b_per_cycle=0.0
+RESULT other _pump_signals bytes_end=2152 slope_b_per_cycle=0.0
+RESULT coord_deep_slope_b_per_cycle=81.9
+RESULT tracemalloc_slope_b_per_cycle=0.0
+RESULT tracemalloc_series=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+RESULT year_extrapolation_mib=0.00 (B4 budget 10 MiB)
+RESULT thread_factor=1.000
+RESULT load1=2.96
+RESULT swapins=0
+RESULT ru_maxrss_kb=110168
