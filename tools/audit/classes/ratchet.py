@@ -66,15 +66,16 @@ def count(entry: dict) -> tuple[int | None, list[str], str]:
     return read_key(out, entry["key"]), seams, out
 
 
-def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> list[str]:
-    """The class's null control and perturbation; the failures, empty when both hold. `tree` is the
-    class's tree count when the caller has it (a perturbation based on the tree reads it plus one)."""
+def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> tuple[list[str], list[str]]:
+    """The class's null control and perturbation: (one line per run, the failures, empty when both
+    hold). `tree` is the class's tree count when the caller has it (a perturbation based on the tree
+    reads it plus one)."""
     entry = entry or load()[cid]
-    bad = []
+    bad, lines = [], []
     null = entry["null"]
     out, _ = run(entry, null["args"])
     got_null = read_key(out, null.get("key", entry["key"]))
-    print(f"  {cid} null      {' '.join(null['args'])}: {null.get('key', entry['key'])}={got_null} (want 0)")
+    lines.append(f"CONTROL {cid} null {' '.join(null['args'])}: {null.get('key', entry['key'])}={got_null} (want 0)")
     if got_null != 0:
         bad.append(f"{cid}: null control read {got_null}, not 0")
     for pert in entry["perturb"] if isinstance(entry["perturb"], list) else [entry["perturb"]]:
@@ -90,11 +91,11 @@ def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> l
                 tree = count(entry)[0] if tree is None else tree
                 base = tree
             want = None if base is None else base + 1
-        print(f"  {cid} perturb   {' '.join(pert['args'])}: {key}={got} (want {want})")
+        lines.append(f"CONTROL {cid} perturb {' '.join(pert['args'])}: {key}={got} (want {want})")
         if got is None or got != want:
             bad.append(f"{cid}: perturbation {' '.join(pert['args'])} read {got}, not {want} -- the harness "
                        "does not move under its own perturbation (void, judge.md step 2)")
-    return bad
+    return lines, bad
 
 
 def main(argv: list[str]) -> int:
@@ -103,7 +104,9 @@ def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         bad = []
         for cid in ids:
-            bad += self_test(cid, classes[cid])
+            lines, fails = self_test(cid, classes[cid])
+            print("\n".join(lines))
+            bad += fails
         for b in bad:
             print("FAIL", b)
         print(f"RESULT self_test_classes={len(ids)} failed={len(bad)}")

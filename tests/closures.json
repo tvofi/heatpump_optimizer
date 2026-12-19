@@ -1333,6 +1333,25 @@
    "tests/plan_view.py",
    "tests/profiles.py"
   ],
+  "tests/class_ratchet.py": [
+   "dev/audit/config/class_ratchet.json",
+   "tests/class_ratchet.py",
+   "tools/audit/classes/n_dropped_refresh.py",
+   "tools/audit/classes/n_finally_return.py",
+   "tools/audit/classes/n_leaf_imports_solver.py",
+   "tools/audit/classes/n_mode_coupled_write.py",
+   "tools/audit/classes/n_silent_zero.py",
+   "tools/audit/classes/n_solve_recompute.py",
+   "tools/audit/classes/n_stale_step_actuation.py",
+   "tools/audit/classes/n_staleness.py",
+   "tools/audit/classes/n_step_grid.py",
+   "tools/audit/classes/n_swallowed_failure.py",
+   "tools/audit/classes/n_uncleared_issue.py",
+   "tools/audit/classes/p11_write_record.py",
+   "tools/audit/classes/p1_nonfinite_input.py",
+   "tools/audit/classes/p2_fact_twice.py",
+   "tools/audit/classes/ratchet.py"
+  ],
   "tests/config_flow_steps.py": [
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
@@ -8603,6 +8622,10 @@
   "tests/card_drift.mjs": {
    "rc": 0,
    "seconds": 5.2
+  },
+  "tests/class_ratchet.py": {
+   "rc": 0,
+   "seconds": 126.0
   },
   "tests/config_flow_steps.py": {
    "rc": 0,

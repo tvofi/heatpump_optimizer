@@ -44,7 +44,19 @@ def judge(cid: str, entry: dict, got: int | None) -> tuple[bool, str]:
     return True, f"ok   {cid}: {entry['key']}={got} at its recorded {rec}"
 
 
+def judge_controls() -> list[str]:
+    """The ratchet's own controls: a count above its record, or none at all, fails; at or below passes."""
+    e = {"count": 5, "key": "seams", "issue": 0}
+    want = {6: False, None: False, 5: True, 4: True}
+    return [f"FAIL judge: {e['key']}={got} against {e['count']} read {'pass' if not ok else 'fail'}"
+            for got, ok in want.items() if judge("X", e, got)[0] != ok]
+
+
 def main(argv: list[str]) -> int:
+    own = judge_controls()
+    if own:
+        print("\n".join(own))
+        return 1
     classes = ratchet.load()
     ids = [a for a in argv if not a.startswith("--")] or sorted(classes)
     unknown = [c for c in ids if c not in classes]
@@ -70,7 +82,8 @@ def main(argv: list[str]) -> int:
             print(f"FAIL {cid}: {len(seams)} seam line(s) named for {classes[cid]['key']}={got}: "
                   "the seam regex and the count disagree")
             bad += 1
-    for cid, fails in controls.items():
+    for cid, (lines, fails) in controls.items():
+        print("\n".join(lines))
         for f in fails:
             print("FAIL", f)
         bad += bool(fails)
