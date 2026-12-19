@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed admin merge for PRs cleared by a Cloud CI receipt and a merge verdict.
+"""Fail-closed admin merge for PRs cleared by a Cloud CI receipt and a merge verdict the approver App posted.
 
 Only disables the configured GitHub branch ruleset (default 23698884, `main-protect-checks`)
 after verifying ALL pre-conditions, and unconditionally restores `enforcement: active` in a
@@ -90,8 +90,28 @@ def parse_ci_receipt(text: str, pr: int, head: str) -> dict:
     return {"pr": pr, "head": head, "status": status_val, "checks": covered}
 
 
-def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = default_run) -> str:
-    """Verify origin refs/heads/verdict/<pr> carries a merge verdict valid for `head`."""
+def verify_app_verdict(repo_dir: Path, repo: str, pr: int, reviewed: str, run_fn: Callable = default_run) -> None:
+    """Refuse unless the approver App's NEWEST `Fix review:` comment on <pr> is
+    `Fix review: merge <reviewed>`. The verdict ref's commit metadata authenticates
+    nobody (#4596); the App's comment is the record of a seat other than the author.
+    Identity, filter and grammar are app_approve.sh's, read through proof_watch."""
+    allow = _pw_mod.verdict_allowlist(repo_dir / "tools" / "pr" / "app_approve.sh")
+    if allow is None:
+        raise SystemExit("agy_cloud_admin_merge: REFUSE could not read the approver App allowlist off tools/pr/app_approve.sh (fail closed)")
+    rc, raw, err = run_fn(["gh", "api", "--paginate", f"repos/{repo}/issues/{pr}/comments?per_page=100"])
+    if rc != 0:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read the comments on #{pr}: {err.strip()}")
+    c = _pw_mod.newest_app_verdict(_pw_mod._json_docs(raw), allow)
+    if c is None:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE no 'Fix review:' verdict on #{pr} from the approver App; the verdict ref alone authenticates nobody")
+    first = (c.get("body") or "").split("\n", 1)[0].strip()
+    if _pw_mod.parse_verdict(first) != ("merge", reviewed):
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE the approver App's newest verdict on #{pr} is {first[:120]!r}, not 'Fix review: merge {reviewed}'")
+
+
+def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = default_run, repo: str = DEFAULT_REPO) -> str:
+    """Verify origin refs/heads/verdict/<pr> carries a merge verdict valid for `head`,
+    posted by the approver App at the same reviewed head."""
     ref = f"refs/heads/verdict/{pr}"
     rc, out, err = run_fn(["git", "-C", str(repo_dir), "ls-remote", "origin", ref])
     if rc != 0 or not out.strip():
@@ -108,6 +128,7 @@ def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = defaul
     if not m:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE verdict/PR does not record a merge verdict at a 40-hex head: {first!r}")
     reviewed = m.group(1).lower()
+    verify_app_verdict(repo_dir, repo, pr, reviewed, run_fn=run_fn)
     if reviewed == head:
         return reviewed
     rc_c, out_c, err_c = run_fn(
@@ -196,7 +217,7 @@ def run_admin_merge(
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has mergeStateStatus=DIRTY (merge conflicts)")
 
     # 2. Verify verdict & Cloud CI receipt BEFORE touching any ruleset
-    reviewed_head = verify_verdict(repo_dir, pr, head, run_fn=run_fn)
+    reviewed_head = verify_verdict(repo_dir, pr, head, run_fn=run_fn, repo=repo)
     receipt = verify_receipt(repo_dir, pr, head, run_fn=run_fn)
     covered_gh, _ = check_gh_ci_coverage(prd.get("statusCheckRollup") or [], receipt["checks"])
 
