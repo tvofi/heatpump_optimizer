@@ -45871,7 +45871,7 @@ try:
     _ghc_pub(_gpr, 2.0)  # the miss, rewritten once: misses 1, saved
     _gpr_sent = _gw3_pclk.t
     _gw3_pclk.t = _gpr_sent + _ghcp_td(minutes=60)
-    _ghc_pub(_gpr, 2.0)  # the second miss: latched
+    _gpr_latch_warn = _ghc_logged(lambda: _ghc_pub(_gpr, 2.0))  # the second miss: latched
     _gpr_latched = list(_ghc_writes(_gpr))
     _gpr2 = _ghcp_coord(hass=_gpr.hass, entry_id="ghcp_w3_release", value=None)
     _gw3_pclk.t = _gpr_sent + _ghcp_td(seconds=_ghc.NOT_HELD_RETRY_S - 1)
@@ -45886,8 +45886,10 @@ finally:
 R.check(
     "kind persistent: the latch and its stamp survive a restart, nothing resent a second before "
     "NOT_HELD_RETRY_S (W3)",
-    _gpr_latched == [24] and _gpr_early == (False, [24], 1),
-    "latched=%r early=%r" % (_gpr_latched, _gpr_early),
+    _gpr_latched == [24] and _gpr_early == (False, [24], 1)
+    and [m for m in _gpr_latch_warn if "does not hold" in m] == [
+        "Heat-curve entity %s does not hold 24.0 after a rewrite: %s until it holds" % (_GHCP_ENT, _gw3_msg)],
+    "latched=%r early=%r warn=%r" % (_gpr_latched, _gpr_early, _gpr_latch_warn),
 )
 R.check(
     "and at exactly NOT_HELD_RETRY_S the latched 24 is resent with no person acting, the warning "
