@@ -1,0 +1,2 @@
+NULL-CONTROL delivered_floor_c no setback: 5000 draws, 0 differ from configured min_temp
+AWAY floor == min(configured, max(target, mold)) in 5000 draws: 0 differ

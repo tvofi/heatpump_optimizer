@@ -1,0 +1,3 @@
+M1 solve_bands ignores setback | tests/guard_pins.py: rc=0 0 FAIL-lines []
+M5 get_temp_bounds no holiday setback | tests/guard_pins.py: rc=0 0 FAIL-lines []
+M6 holiday_setback day/night swap | tests/guard_pins.py: rc=0 0 FAIL-lines []

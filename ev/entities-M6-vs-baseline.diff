@@ -1,0 +1,15 @@
+0a1
+>   FAIL a holiday night is planned down to the saved 18 C setback under a 19.5 minimum, one zone and two; a mold floor above it holds, a room lift rides on it, and a working night keeps the everyday floor (R11-OWNER-COMFORT-HOLIDAY-BAND)  [{'one zone': 19.0, 'two zones': 19.0, 'mold floor 18.6': 19.0, 'room lift 0.5': 19.5, 'no holiday (null control)': 19.37}]
+41c42
+<   FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['diagnose_interval__dup', 'set_away__dup', 'set_boost__dup']; missing=[]]
+---
+>   FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['diagnose_interval__dup', 'factory_reset__dup', 'reset_heat_loss_learners__dup']; missing=[]]
+48a50
+>   FAIL away_floor_drops reads a holiday setback below the floor as 1.0 K at night and 0 by day, and None with no holiday date (R11-OWNER-COMFORT-HOLIDAY-BAND)  [[0.  1.5]]
+61,62c63,65
+<   FAIL hb:positive_control  [a 600 ms spin read as 600.6 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+<   FAIL hb:positive_control  [a 600 ms spin read as 725.2 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+---
+>   FAIL hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+>   FAIL hb:positive_control  [a 600 ms spin read as 757.6 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+>   FAIL the curve learner's comfort floor is 18 at a holiday night hour and 19.0 on a working night (R11-OWNER-COMFORT-HOLIDAY-BAND)  [[19.0, 19.0]]

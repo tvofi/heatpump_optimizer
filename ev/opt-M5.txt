@@ -1,0 +1,1 @@
+M5 get_temp_bounds no holiday setback | tests/features.py: rc=1 1 FAIL-lines ["  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']"]

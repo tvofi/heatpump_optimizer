@@ -1,0 +1,64 @@
+25,27c25,27
+< setback=holiday two_zone=False mold=None outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=False mold=None outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=False mold=None outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=holiday two_zone=False mold=None outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=False mold=None outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=False mold=None outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])
+29,31c29,31
+< setback=holiday two_zone=False mold=17.0 outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=False mold=17.0 outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=False mold=17.0 outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=holiday two_zone=False mold=17.0 outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=False mold=17.0 outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=False mold=17.0 outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])
+37,39c37,39
+< setback=holiday two_zone=True mold=None outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=True mold=None outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=True mold=None outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=holiday two_zone=True mold=None outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=True mold=None outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=True mold=None outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])
+41,43c41,43
+< setback=holiday two_zone=True mold=17.0 outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=True mold=17.0 outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=holiday two_zone=True mold=17.0 outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=holiday two_zone=True mold=17.0 outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=True mold=17.0 outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=holiday two_zone=True mold=17.0 outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])
+49,51c49,51
+< setback=away two_zone=False mold=None outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=False mold=None outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=False mold=None outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=away two_zone=False mold=None outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=False mold=None outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=False mold=None outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])
+53,55c53,55
+< setback=away two_zone=False mold=17.0 outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=False mold=17.0 outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=False mold=17.0 outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=away two_zone=False mold=17.0 outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=False mold=17.0 outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=False mold=17.0 outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])
+61,63c61,63
+< setback=away two_zone=True mold=None outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=True mold=None outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=True mold=None outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=away two_zone=True mold=None outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=True mold=None outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=True mold=None outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])
+65,67c65,67
+< setback=away two_zone=True mold=17.0 outdoor=5.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=True mold=17.0 outdoor=0.0 -> (True, [('turn_on', 'switch.space')])
+< setback=away two_zone=True mold=17.0 outdoor=-10.0 -> (True, [('turn_on', 'switch.space')])
+---
+> setback=away two_zone=True mold=17.0 outdoor=5.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=True mold=17.0 outdoor=0.0 -> (False, [('turn_off', 'switch.space')])
+> setback=away two_zone=True mold=17.0 outdoor=-10.0 -> (False, [('turn_on', 'switch.space')])

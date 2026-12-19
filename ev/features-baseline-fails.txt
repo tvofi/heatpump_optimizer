@@ -1,0 +1,3 @@
+ALL 142 DST / QUARTER-GRID CHECKS PASSED
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+1 of 6488 FEATURE CHECKS FAILED
