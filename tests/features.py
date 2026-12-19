@@ -42618,8 +42618,7 @@ _ET_KEYS = {
     "set_thermal_params_zone_field_one_zone": {"field"},
     "assign_entity_missing": {"entity_id"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
-    "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"},
-    "apply_topology_exchanger_tank": set(),
+    "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
     **{f"windows_{r}": {"token"} for r in ("invalid_time", "invalid_minute", "invalid_hour",
                                            "selector_without_range", "invalid_range", "empty_range")},
