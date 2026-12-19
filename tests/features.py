@@ -67679,7 +67679,7 @@ def _r11ar_neutrals():
         _r11ar_circ.SPACE: _r11ar_or._CONSUMERS[_r11ar_circ.SPACE]({"space_circulation_pump_entity": "switch.s"}),
         _pa.SUPPLY: _r11ar_or._CONSUMERS[_pa.SUPPLY]({"heat_pump_switch_entity": "switch.hp"}),
     }
-    return {k: (r.entity_id, r.neutral) for k, r in made.items()}, \
+    return {k: (r.entity_id, r.neutral, r.unread_value, r.baseline_of is not None) for k, r in made.items()}, \
         _r11ar_or._CONSUMERS[_r11ar_circ.DHW]({}), _r11ar_or._CONSUMERS[_pa.SUPPLY]({})
 
 
@@ -67706,11 +67706,12 @@ R.check(
 )
 _r11ar_nt = _r11ar_try(_r11ar_neutrals)
 R.check(
-    "the two circulation pumps and the supply switch are restored to on (neutral 1.0) on the entity the config "
-    "names, and an entity not configured has no restorer",
+    "the supply switch is restored to on (neutral 1.0) and the two circulation pumps to the state read before the "
+    "first write (on where none was captured; hacs/default#14201), each on the entity the config names, and an "
+    "entity not configured has no restorer",
     _r11ar_ok(_r11ar_nt, lambda r: r[0] == {
-        "circulation_dhw": ("switch.v", 1.0), "circulation_space": ("switch.s", 1.0),
-        "pump_arbiter_supply": ("switch.hp", 1.0)} and r[1] is None and r[2] is None),
+        "circulation_dhw": ("switch.v", None, 1.0, True), "circulation_space": ("switch.s", None, 1.0, True),
+        "pump_arbiter_supply": ("switch.hp", 1.0, None, False)} and r[1] is None and r[2] is None),
     f"{_r11ar_nt!r}",
 )
 _r11ar_sd = _r11ar_try(_r11ar_space_drive, True)
