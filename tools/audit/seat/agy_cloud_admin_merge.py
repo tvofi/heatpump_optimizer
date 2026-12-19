@@ -438,8 +438,10 @@ def run_self_test() -> int:
             state["calls"].append((argv, stdin))
             cmd = " ".join(argv)
             fail = state["fail"]
-            pg = re.search(r"[?&]page=(\d+)", cmd)
-            sl = slice((int(pg.group(1)) - 1) * PAGE, int(pg.group(1)) * PAGE) if pg else slice(0, 0)
+            # GitHub's own paging: per_page as asked, capped at 100 -- never this module's PAGE.
+            pg, pp = re.search(r"[?&]page=(\d+)", cmd), re.search(r"[?&]per_page=(\d+)", cmd)
+            per = min(int(pp.group(1)) if pp else 30, 100)
+            sl = slice((int(pg.group(1)) - 1) * per, int(pg.group(1)) * per) if pg else slice(0, 0)
             if argv[:3] == ["gh", "pr", "view"]:
                 if "pr_view" in fail:
                     return 1, "", "simulated gh failure"
@@ -592,7 +594,7 @@ def run_self_test() -> int:
                 world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": "e" * 40}]), "no approving review")
         refuses("a reviewer's latest review requests changes",
                 world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
-                               {"user": owner, "state": "CHANGES_REQUESTED", "commit_id": head}]), "CHANGES_REQUESTED")
+                               {"user": owner, "state": "CHANGES_REQUESTED", "commit_id": head}]), "CHANGES_REQUESTED by tvofi")
         refuses("approval superseded by the same reviewer's change request",
                 world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
                                {"user": approver, "state": "CHANGES_REQUESTED", "commit_id": head}]), "CHANGES_REQUESTED")
@@ -610,10 +612,10 @@ def run_self_test() -> int:
                       reviews=[{"user": {"login": "tvofi", "id": 5, "type": "User"}, "state": "APPROVED", "commit_id": head}]),
                 "code-owned")
         refuses("unreadable PR files", world(fail={"files"}), "could not read files")
-        refuses("a file list at GitHub's cap", world(files=[{"filename": f"f{i}.py"} for i in range(FILES_API_CAP)]),
+        refuses("a file list at GitHub's cap", world(files=[{"filename": f"f{i}.py"} for i in range(3000)]),
                 "GitHub's cap")
         refuses("code-owned path on the second page of files",
-                world(files=[{"filename": f"f{i}.py"} for i in range(PAGE)] + [{"filename": "CLAUDE.md"}]), "code-owned")
+                world(files=[{"filename": f"f{i}.py"} for i in range(100)] + [{"filename": "CLAUDE.md"}]), "code-owned")
         refuses("unreadable CODEOWNERS", world(fail={"codeowners"}), "CODEOWNERS")
         refuses("CODEOWNERS pattern the reader cannot judge", world(codeowners="*.md @tvofi\n"), "CODEOWNERS")
 
