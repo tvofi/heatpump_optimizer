@@ -1030,23 +1030,7 @@ class QuarantiningStore(Store[_StorePayload]):
         _NEWER_ON_DISK.discard(self._store_key)
         _UNREAD.discard(self._store_key)
         try:
-            try:
-                data = _sanitize(await super().async_load())
-            except _DOWNGRADE:
-                _NEWER_ON_DISK.add(self._store_key)
-                self._surface_version(
-                    "store_version_newer", "it was saved by a newer release than this one"
-                )
-                raise
-            except NotImplementedError:  # read, at a version no migration reads: a reset, saved
-                raise
-            except Exception as err:
-                _UNREAD.add(self._store_key)
-                _LOGGER.warning(
-                    "%s: could not be read (%s); its loader starts afresh and the stored "
-                    "document is not saved over until a read lands", self._store_key, err,
-                )
-                raise
+            data = _sanitize(await super().async_load())
             where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
             node = _tries().get(store_name(where) or "", {})
             data = _unflag_numbers(data, node)
@@ -1056,7 +1040,23 @@ class QuarantiningStore(Store[_StorePayload]):
                 self.bounded = hits
                 data = _bound_instants(data, bound, where, self._naive_zone, hits, (), node)
             _log_off_domain(self, data)
+            log_held(self._issue_hass, f"store_unread_{self._store_key}", False)
             return cast(_StorePayload | None, data)
+        except _DOWNGRADE:
+            _NEWER_ON_DISK.add(self._store_key)
+            self._surface_version("store_version_newer", "it was saved by a newer release than this one")
+            raise
+        except NotImplementedError:  # read, at a version no migration reads: a reset, saved
+            raise
+        except Exception as err:
+            _UNREAD.add(self._store_key)
+            # Latched on hass: a loader that reads again each cycle warns once.
+            log_held(
+                self._issue_hass, f"store_unread_{self._store_key}", True,
+                "%s: could not be read (%s); its loader starts afresh and the stored "
+                "document is not saved over until a read lands", self._store_key, err,
+            )
+            raise
         finally:
             self._readers = self._readers - {task}
             reading.set_result(None)

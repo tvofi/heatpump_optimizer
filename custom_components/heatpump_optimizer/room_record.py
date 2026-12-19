@@ -60,11 +60,17 @@ def _record_for(coord: Any) -> _Record:
 
 
 async def _load(rec: _Record) -> None:
+    """Read the stored ring; a failed read leaves the record unloaded, so the next cycle reads again.
+
+    Rows the cycles note meanwhile are kept in memory and replaced by the read
+    that lands: the stored ring is the longer record, and a save before that
+    read would replace it (#4496; the store refuses one too).
+    """
     try:
         raw = await rec.store.async_load()
-    except Exception as err:  # noqa: BLE001 - an unreadable record starts empty
+    except Exception as err:  # noqa: BLE001 - an unreadable record is read again
         _LOGGER.debug("Could not load the room history: %s", err)
-        raw = None
+        return
     rec.history, rec.loaded = loaded(raw), True
 
 
@@ -84,7 +90,7 @@ async def async_note_cycle(coord: Any, now: datetime, readings: Sequence[RoomRea
         await _load(rec)
     rec.period, closed = note(rec.history, rec.period, int(now.timestamp()) // 60, readings, house)
     rec.unsaved += closed
-    if rec.unsaved >= SAVE_EVERY_ROWS:
+    if rec.loaded and rec.unsaved >= SAVE_EVERY_ROWS:
         await _persist(rec)
 
 

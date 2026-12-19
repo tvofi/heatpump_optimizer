@@ -3153,7 +3153,7 @@ def _unread_arm(by_name) -> None:
         reads.append(self)
         return await real_load(self)
 
-    tap, log = _Tap(), _store._LOGGER
+    tap, log = _Tap(), logging.getLogger(_store._LOGGER.name.rpartition(".")[0])  # store and log_latch
     old, floor = log.level, logging.root.manager.disable
     logging.disable(logging.NOTSET)
     log.addHandler(tap)
