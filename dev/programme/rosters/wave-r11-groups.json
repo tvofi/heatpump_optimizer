@@ -19769,7 +19769,7 @@
    ],
    "brief": "Owner directive (2026-12-14): at Round 11 closure, after all other Round 11 pull requests have merged, clean up obsolete remote branches on origin so at most 4 branches remain (keeping main and at most 3 explicitly kept branches, pruning obsolete fix/*, handoff/*, handoff-wip/*, handoff-body/*, dispatch/*, verdict/*, probe/*, ciproxy/*, review/*, inbox/*, design/*, design-verdict/*, tokens/*, wip-sync/*, batch/*, claude/*, eval-review/*, survey/*, and plan-verdict/* branches after verifying nothing unmerged is lost). Record a reusable branch-pruning check under tools/audit/seat/ with --dry-run and --self-test, register it in `tools/audit/seat/INSTRUMENTS.md`, and verify the final remote branch count on origin is at most 4.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "commit": "361b0cba038f0635d758a2b5c668b1a394890fb2",
     "last_step": null,
@@ -19781,7 +19781,7 @@
    "fixes": [],
    "carry": [
     "From r11-closeout-branch-cleanup-prep, body item 75c4ff91: The lossless rule cannot reach the \"at most 4 branches\" end state. After every round-11 PR merges, about 4000 refs will still be `keep-unproven-unmerged`. Most are orphan-commit families (`handoff-body`, `dispatch`, `verdict`, `tokens`, `inbox`, `probe`, `review`), whose tips share no history with main, so `merge_adds_nothing` can never prove them. The deletion seat needs an owner ruling on whether an archive tag at the tip counts as \"nothing unmerged is lost\", as the 2026-10-14 ruling held for R9. Without that ruling, the seat stops at roughly the kept count above. Re-measure the figure at the deletion seat's own head with the dry-run command above (null control: the same run without `--lossless`). Carry: R11-CLOSEOUT-BRANCH-CLEANUP (items 75c4ff91) [dismissed: answered by orchestrator decision D2 of 2026-12-19T13:03Z under mandate 7761231887 (an archive tag at the tip counts as nothing lost); applied in the round-11 closeout refs step, not a group]",
-    "From r11-closeout-branch-cleanup-prep, body item 3a74df06: `prune_refs.py`'s live PR read is `gh pr list`, which is GraphQL and refused in cloud seats. The dry run used `--prs-file`, built from REST `pulls?state=all` pages with `body` and `baseRefName`. The deletion seat builds the same file. Carry: R11-CLOSEOUT-BRANCH-CLEANUP (items 3a74df06)"
+    "From r11-closeout-branch-cleanup-prep, body item 3a74df06: `prune_refs.py`'s live PR read is `gh pr list`, which is GraphQL and refused in cloud seats. The dry run used `--prs-file`, built from REST `pulls?state=all` pages with `body` and `baseRefName`. The deletion seat builds the same file. Carry: R11-CLOSEOUT-BRANCH-CLEANUP (items 3a74df06) [dismissed: instruction to the closeout refs step the orchestrator runs (prune_refs.py fed a PR file built from REST pulls pages); no further group]"
    ]
   },
   {
