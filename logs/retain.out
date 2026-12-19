@@ -1,0 +1,45 @@
+
+=== Stress and economics ===
+# scenario summer/1z/space; leak 2048 B/optimize(); positive control 1048576 B
+RESULT slope_bare_bytes_per_solve=359.2 bytes (solves 1-60 after 200+10 warm-up)
+RESULT slope_bare_late_bytes_per_solve=21.1 bytes (solves 181-240); all 240: 122.4 B/solve, traced current 25970->64311
+RESULT slope_null_bytes_per_solve=379.8 bytes (solves 1-60 after 200+10 warm-up)
+RESULT slope_null_late_bytes_per_solve=53.6 bytes (solves 181-240); all 240: 126.5 B/solve, traced current 23207->63641
+RESULT slope_null_optimize_calls=450 count (msm entries 450)
+RESULT slope_leak_bytes_per_solve=2461.4 bytes (solves 1-60 after 200+10 warm-up)
+RESULT slope_leak_late_bytes_per_solve=2099.7 bytes (solves 181-240); all 240: 2205.2 B/solve, traced current 47925->584262
+RESULT slope_leak_optimize_calls=450 count (msm entries 450)
+RESULT B4_slope_bare_year_MiB=18.01 MiB (x 52560; B4 199 B/cycle = 10 MiB/yr) over
+RESULT B4_slope_null_year_MiB=19.04 MiB (x 52560; B4 199 B/cycle = 10 MiB/yr) over
+RESULT B4_slope_leak_year_MiB=123.38 MiB (x 52560; B4 199 B/cycle = 10 MiB/yr) over
+RESULT slope_delta_leak_minus_null=2081.6 bytes
+RESULT B4_slope_late_bare_year_MiB=1.06 MiB (x 52560; B4 199 B/cycle = 10 MiB/yr) under
+RESULT B4_slope_late_null_year_MiB=2.68 MiB (x 52560; B4 199 B/cycle = 10 MiB/yr) under
+RESULT B4_slope_late_leak_year_MiB=105.25 MiB (x 52560; B4 199 B/cycle = 10 MiB/yr) over
+RESULT slope_late_delta_leak_minus_null=2046.1 bytes
+RESULT probe_record_summer/1z/space=rss_attrib 0.5 / traced 0.86 / rss_peak 76.3 MiB; fail thresholds rss_attrib>0.750 traced>1.290 MiB
+RESULT probe_gate_traced_peak_mb=[1.1, 1.1, 1.1] MiB
+RESULT probe_gate_rss_attrib_mb=[0.0, 0.1, 0.0] MiB (baseline 95.9 MiB)
+RESULT probe_gate_verdicts=['pass', 'pass', 'pass']
+RESULT probe_null_traced_peak_mb=[1.11, 1.11, 1.1] MiB
+RESULT probe_null_rss_attrib_mb=[0.0, 0.0, 0.0] MiB (baseline 95.9 MiB)
+RESULT probe_null_verdicts=['pass', 'pass', 'pass']
+RESULT probe_null_optimize_calls_per_process=[1, 1, 1] count (msm entries [1, 1, 1])
+RESULT probe_leak2k_traced_peak_mb=[1.11, 1.11, 1.11] MiB
+RESULT probe_leak2k_rss_attrib_mb=[0.2, 0.0, 0.1] MiB (baseline 95.8 MiB)
+RESULT probe_leak2k_verdicts=['pass', 'pass', 'pass']
+RESULT probe_leak2k_optimize_calls_per_process=[1, 1, 1] count (msm entries [1, 1, 1])
+RESULT probe_pos1m_traced_peak_mb=[2.1, 2.11, 2.1] MiB
+RESULT probe_pos1m_rss_attrib_mb=[0.8, 0.1, 0.0] MiB (baseline 95.9 MiB)
+RESULT probe_pos1m_verdicts=['rss_attrib+traced', 'traced', 'traced']
+RESULT probe_pos1m_optimize_calls_per_process=[1, 1, 1] count (msm entries [1, 1, 1])
+RESULT probe_traced_delta_leak2k_minus_null=0.003 MiB
+RESULT probe_traced_delta_pos1m_minus_null=0.997 MiB
+RESULT probe_min_detectable_leak_per_solve=188744 bytes (traced threshold 1.290 - clean max 1.11 MiB; 948x B4; 9.2 GiB/yr)
+RESULT cycle_lane_null_retained_b_per_cycle=2349 bytes (record 2636, limit 16384, ok; optimize calls counting/traced 5/0)
+RESULT cycle_lane_leak_retained_b_per_cycle=2597 bytes (record 2636, limit 16384, ok; optimize calls counting/traced 5/0)
+RESULT cycle_lane_null_noreplay_retained_b_per_cycle=109036 bytes (record 2636, limit 16384, FAIL; optimize calls counting/traced -/5)
+RESULT cycle_lane_leak_noreplay_retained_b_per_cycle=112287 bytes (record 2636, limit 16384, FAIL; optimize calls counting/traced -/5)
+RESULT thread_factor=1.000
+RESULT load1=2.07
+RESULT swapins=0

@@ -1,0 +1,21 @@
+
+=== Stress and economics ===
+window 0-60: slope 445.8 B/solve, growth 29309
+window 60-120: slope 156.4 B/solve, growth 9620
+window 120-180: slope 117.6 B/solve, growth 7745
+window 180-240: slope 71.6 B/solve, growth 4774
+window 240-300: slope 66.0 B/solve, growth 3949
+window 0-300: slope 140.7 B/solve, growth 55605
+TOTAL 57619
+/home/user/d9/mem/long_slope.py:19: size=11.9 KiB (+11.9 KiB), count=303 (+303), average=40 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/_external/array_api_compat/numpy/_aliases.py:94: size=11.0 KiB (+9200 B), count=244 (+200), average=46 B
+/home/user/base/custom_components/heatpump_optimizer/thermal_model.py:1027: size=12.6 KiB (+9103 B), count=201 (+141), average=64 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/lib/_stride_tricks_impl.py:465: size=8869 B (+6713 B), count=181 (+137), average=49 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/_core/fromnumeric.py:97: size=6380 B (+4840 B), count=145 (+110), average=44 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/scipy/_external/array_api_extra/_delegation.py:79: size=6732 B (+3825 B), count=132 (+75), average=51 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:4708: size=4136 B (+3608 B), count=94 (+82), average=44 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/threadpoolctl.py:308: size=9367 B (+2685 B), count=128 (+36), average=73 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:4713: size=2948 B (+2640 B), count=67 (+60), average=44 B
+/opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:4719: size=1848 B (+1584 B), count=42 (+36), average=44 B
+/home/user/d9/mem/long_slope.py:17: size=768 B (+768 B), count=1 (+1), average=768 B
+/home/user/base/custom_components/heatpump_optimizer/thermal_model.py:1040: size=696 B (+405 B), count=10 (+6), average=70 B
