@@ -1,0 +1,116 @@
+{
+ "dimension": "D9",
+ "baseline": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+ "inputs": [
+  "r12pre/find/D9-k1",
+  "r12pre/find/D9-k2",
+  "r12pre/find/D9-k3",
+  "r12pre/verify/D9-L1",
+  "r12pre/verify/D9-L2",
+  "r12pre/verify/D9-L3"
+ ],
+ "judge_box": "4 vCPU container, threads pinned, thread_factor 1.00008-1.0001, load1 0.4-2.3; counts and bytes final, timing provisional",
+ "security_privacy_dropped": 0,
+ "dedup_against": [
+  "D1",
+  "D4",
+  "D5",
+  "D8",
+  "D10",
+  "D13",
+  "D15",
+  "D16",
+  "D17"
+ ],
+ "findings": [
+  {
+   "id": "D9-k1-1",
+   "ruling": "real",
+   "verdict": "weakened(medium)",
+   "stop_rule_class": "bug",
+   "class": "N-priced-pipeline-multiplier",
+   "class_nearest": "N-solve-recompute",
+   "class_differs": "the solve repeats whole multi-start descents as pipeline stages under one config condition, not invariant per-iterate or per-row work",
+   "votes": {
+    "L1": "confirm",
+    "L2": "confirm (weaken B1 main-solve part)",
+    "L3": "confirm (magnitude overstated)"
+   },
+   "judge_number": "h_duty_b1 base: duty ON msm 6 in 9/10 cells (p6 shoulder 2), 4.91-11.37 s; OFF msm 1-2, 0.11-2.49 s. drop_unpriced: ON msm 6->4 in 9/9, shoulder 2->1, CPU down 9/10; OFF unchanged. thread_factor 1.00008, load1 1.87, ref 24.9 ms",
+   "reason": "Harness reproduced exactly and moves under its perturbation; null control quiet. The B1 '11/12 cycles, main solve alone' magnitude is not reproduced (verifiers 9/12, 2/6, 7/12; judge single main solve 24.5-57 Pi s < 60) and is carried as provisional; the 4-5x multiplier and 6 msm entries are final. No duplicate in judged dimensions."
+  },
+  {
+   "id": "D9-k3-1",
+   "ruling": "real",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "class": "I1",
+   "votes": {
+    "L1": "confirm",
+    "L2": "confirm (threshold 62-67x B4)",
+    "L3": "confirm"
+   },
+   "judge_number": "lane.py leak:8192 10509-10854 B/cycle lane_fails 0; leak:32768 35103-35688 lane_fails 5; clean 2225-2928 lane_fails 0",
+   "reason": "Reproduced; perturbation moves; null quiet. Body carries L3's correction that the lane's clean baseline is itself 11-17x B4."
+  },
+  {
+   "id": "D9-k3-2",
+   "ruling": "real",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "class": "I1",
+   "votes": {
+    "L1": "confirm",
+    "L2": "confirm (share 0.288-0.295 by PY_START)",
+    "L3": "confirm"
+   },
+   "judge_number": "outside2x:const.finite_float const.py 17310, loop_calls 2879 = clean, lane_fails 0; outside2x:coordinator._comparable_ts loop_calls 3515-3725, lane_fails 2",
+   "reason": "Reproduced exactly; perturbation moves; null quiet. Metric definitions of the share differ (0.336 vs 0.29); not comparable, the claim does not depend on it."
+  },
+  {
+   "id": "D9-k3-3",
+   "ruling": "void",
+   "verdict": "refuted",
+   "stop_rule_class": "hygiene",
+   "class": "I1",
+   "votes": {
+    "L1": "confirm",
+    "L2": "refute",
+    "L3": "confirm"
+   },
+   "judge_number": "inj.py family2x:tariff=True (1 round): injected cpu 1.945/2.004/2.092, sweep median 1.006, checks_fired 0; none: checks_fired 0. tests/stress_budgets.json arithmetic: tariff-only 2.0x puts shoulder/tariff+cycle 508.6x, shoulder/tariff+pv 401.4x, shoulder/tariff+pv+cycle 485.7x over the graded per-scenario ceiling live_solve_budget_ratio() = 352.15 x 1.10 = 387.37x (tests/stress.py:260, 4950-4965, 5045, timing_check binding where the suite grades); sweep 66.45 vs 68.54",
+   "reason": "The finder's harness reproduces under its own four emulated channels, but it omits two graded CPU checks of tests/stress.py: the per-scenario absolute ceiling and the whole-sweep budget. On the gate's own recorded ratios a tariff-confined 2x crosses the ceiling on 3 scenarios, so the headline 'trips none of the stress sweep's checks' is false for the instance claimed; L2's one-line tariff mutation also turned the ceiling and sweep red (provisional timing). The median-channel blind spot below 27/54 is real but documented at tests/stress.py:1992-1994. Not filed.",
+   "lead": "Carry: D9 stress-gate seat (round 12). Narrower, unharnessed: a 2x confined to the 4 winter tariff scenarios (recorded 69-82x -> 138-163x, under 387.37x; sweep +5.5 -> 51.7 < 68.54; 2x < SCENARIO_BUDGET_FACTOR 3.0) would pass every graded channel by the record's arithmetic, and the stress.py:1992-1994 comment hands that case to per-scenario channels that cannot see 2x. Needs its own harness before it is a finding."
+  },
+  {
+   "id": "D9-k3-4",
+   "ruling": "real",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "class": "I1",
+   "votes": {
+    "L1": "confirm",
+    "L2": "confirm",
+    "L3": "confirm (19/20)"
+   },
+   "judge_number": "spot-check by code: grep -c _prev_shipped_plan tests/stress.py = 0; coordinator.py:2430 sets it; harness readings reproduced exactly by all three lenses",
+   "reason": "Confirmed by three independent re-runs with exact agreement; judge spot-checked the code path, not re-run. Body carries 19/20."
+  },
+  {
+   "id": "D9-k3-5",
+   "ruling": "real",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "class": "I1",
+   "votes": {
+    "L1": "confirm (borderline medium)",
+    "L2": "confirm",
+    "L3": "confirm (low defensible)"
+   },
+   "judge_number": "spot-check by code: stress.py:3207-3245 one build_case per probe process; cycle_lane.py:110-121 replay; coordinator.py:1902 persistent worker. Slope delta reproduced by all three lenses (2050.6-2150.8 B/solve)",
+   "reason": "Confirmed by three independent re-runs, one with an independent harness and a production mutation; judge spot-checked the code, not re-run. Kept medium."
+  }
+ ],
+ "issues_filed": 5,
+ "groupings": "none: k3-1, k3-2 share tests/cycle_lane.py but need different fixes; k3-4, k3-5 share tests/stress.py but need different fixes"
+}
