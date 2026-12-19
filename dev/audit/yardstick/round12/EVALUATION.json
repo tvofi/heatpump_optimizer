@@ -83,7 +83,13 @@
    "record": "pending-remeasure",
    "status": "pending-remeasure",
    "enumerator": "python3 -I tools/audit/product_reads.py generality --ledger <ledger> --repo . --jobs 2",
-   "draft_read": "not re-run over the seed ledger by this seat; D12's finder ledger is refused: `python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/D12/s1/ledger.tsv --repo . --jobs 2` -> `REFUSE: ...ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated`, so the examined count can read only the three seed rows (objective draft: 3 of 27719)",
+   "draft_read": {
+    "value": 0.000108,
+    "printed": "RESULT read=generality universe=27719 examined=3 levels=3 pairs=0 reached-only=3",
+    "ledger": "dev/audit/rounds/round11/product-reads/generality.tsv (the tracked seed ledger)",
+    "measured_at": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674"
+   },
+   "beside_ledger": "D12's finder ledger is refused: `python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/D12/s1/ledger.tsv --repo . --jobs 2` -> `REFUSE: ...ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated`, so the examined count reads the three seed rows and none of the round's D12 work",
    "denominator": {
     "command": "python3 tools/audit/check_scopes.py --repo . --ref 20d2f3a9e5 --population",
     "draft_read": {
