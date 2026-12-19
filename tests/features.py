@@ -105587,19 +105587,21 @@ _k3_rows = {
         "uncensored": _k3_store([5.0] * 12),
         "one_spike": _k3_store([3.0] * 11 + [5.0]),
         "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
+        "tolerance_edge": _k3_store([2.0] * 10 + [(1.0 + _cf_dr.AGREE_TOLERANCE) * 2.0] * 2),
     }.items()
 }
 R.check(
     "D2-k3-14 seams (b), (c): a store whose samples above its median contradict it (8 at the floor "
     "or 1.2 x floor, 4 at the 5.0 kW top) learns no top and books the configured 6.0 kW, reason "
-    "contradicted; 12 at 5.0, one spike over eleven at 3.0, and a low minority keep the median "
-    "(null controls)",
+    "contradicted; 12 at 5.0, one spike over eleven at 3.0, a low minority, and two samples "
+    "exactly AGREE_TOLERANCE above the median (the band is closed) keep the median (null controls)",
     _k3_rows == {
         "censored_floor": (None, 6.0, "contradicted"),
         "censored_partial": (None, 6.0, "contradicted"),
         "uncensored": (5.0, 5.0, "measured_below_configured"),
         "one_spike": (3.0, 3.0, "measured_below_configured"),
         "minority_low": (5.0, 5.0, "measured_below_configured"),
+        "tolerance_edge": (2.0, 2.0, "measured_below_configured"),
     },
     f"{_k3_rows}",
 )
