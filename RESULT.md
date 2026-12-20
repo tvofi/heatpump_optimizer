@@ -1,2 +1,36 @@
-IN PROGRESS. share: tests/backtest.py,tests/config_flow_steps.py,tests/doc_claims.py,tests/features.py,tests/features_plan.py,tests/guard_pins.py,tests/manual_plan.py,tests/plan_view.py,tests/typing_ruler.py
-Run 1 INCONCLUSIVE (doc_claims baseline red at adbeeb06). Run 2 (8 drivers, 50 min): ALIVE flow_lift.py:198 CMP_BOUND x2, :233 CMP_BOUND, :274 CLAMP_DROP; 30 NOT-RUN for budget. Run 3: last 18 min on those 30.
+share: tests/backtest.py,tests/config_flow_steps.py,tests/doc_claims.py,tests/features.py,tests/features_plan.py,tests/guard_pins.py,tests/manual_plan.py,tests/plan_view.py,tests/typing_ruler.py
+flow_lift.py:198 CMP_BOUND ALIVE
+flow_lift.py:198 CMP_BOUND ALIVE
+flow_lift.py:233 CMP_BOUND ALIVE
+flow_lift.py:274 CLAMP_DROP ALIVE
+flow_lift.py:286 CMP_BOUND NOT-RUN
+flow_lift.py:286 CMP_BOUND NOT-RUN
+flow_lift.py:427 CMP_BOUND NOT-RUN
+flow_lift.py:428 CMP_BOUND NOT-RUN
+flow_lift.py:430 CMP_BOUND NOT-RUN
+flow_lift.py:430 CMP_BOUND NOT-RUN
+flow_lift.py:443 CMP_BOUND NOT-RUN
+process_plant.py:296 GUARD_OFF NOT-RUN
+services.py:1160 BOOLOP NOT-RUN
+services.py:1160 GUARD_OFF NOT-RUN
+thermal_model.py:2616 GUARD_OFF NOT-RUN
+thermal_model.py:2694 GUARD_OFF NOT-RUN
+thermal_model.py:2720 CLAMP_DROP NOT-RUN
+thermal_model.py:2720 CLAMP_DROP NOT-RUN
+thermal_model.py:3400 BOOLOP NOT-RUN
+thermal_model.py:3658 CMP_BOUND NOT-RUN
+thermal_model.py:3660 CLAMP_DROP NOT-RUN
+valve_store.py:38 CONST NOT-RUN
+valve_store.py:46 CMP_BOUND NOT-RUN
+valve_store.py:55 CONST NOT-RUN
+valve_store.py:70 CMP_BOUND NOT-RUN
+valve_store.py:75 BOOLOP NOT-RUN
+valve_store.py:75 GUARD_OFF NOT-RUN
+valve_store.py:77 CLAMP_DROP NOT-RUN
+valve_store.py:77 CLAMP_DROP NOT-RUN
+valve_store.py:77 CLAMP_DROP NOT-RUN
+valve_store.py:120 GUARD_OFF NOT-RUN
+valve_store.py:136 CMP_BOUND NOT-RUN
+valve_store.py:136 GUARD_OFF NOT-RUN
+valve_store.py:138 CLAMP_DROP NOT-RUN
+cmd: python3 wrap.py (tests/mutation_table.py main, new_unpinned filtered to the 34 candidate sites) --base 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34 --pin-killed --jobs 4 --scripts <share less tests/doc_claims.py> at adbeeb061c; run 1 with doc_claims --budget-minutes 75: INCONCLUSIVE after 24 min, doc_claims baseline red at adbeeb06 (comment ratchet REFUSE tests/features_model.py long units 0 -> 1, "The window is a day of 15-minute cycles, 96 samples: 96 at ..."; doc_claims verdicts NOT-RUN); run 2 --budget-minutes 50: 32 min, 4 lives, 30 not started for budget (features.py dominates); run 3 --budget-minutes 18 on the 30: 0 started; ALIVE = no share driver but doc_claims kills it; null control survived every driver; total wall 57 min, no pins committed
