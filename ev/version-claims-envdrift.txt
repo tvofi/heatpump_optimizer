@@ -1,0 +1,10 @@
+VERSION/manifest/notes UNTOUCHED
+own commits: claim files byte-identical to 37cb3cce
+    numpy_build      706d9da04a53
+    packages         805216f11c05
+    platform         a867d37fa8d4
+    sensitive        541346c5f2b4
+==========================================================================
+  captured 57 scenarios from branch
+
+[exited with code 0]

@@ -1,0 +1,25 @@
+== head assistant
+ALL 174 assistant checks PASSED
+== M1 services.py: restore go-back clause in raised message
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL sources: the action's bad-format error, raised and in every language, offers no empty-to-go-back path  [That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.]
+1 of 174 assistant checks FAILED
+== M2 sv.json: restore exceptions clause
+ custom_components/heatpump_optimizer/translations/sv.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL sources: the action's bad-format error, raised and in every language, offers no empty-to-go-back path  [That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.]
+1 of 174 assistant checks FAILED
+== head config_flow_steps
+ALL 1041 checks PASSED
+== M3 config_flow: drop 'was_active or'
+ custom_components/heatpump_optimizer/config_flow.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL changing an active room-source kind writes the new preset over a typed decay  [{'room_source_a_kind': 'stove', 'room_source_a_surface_entity': 'sensor.masonry_surf', 'room_source_a_decay_hours': 25.0, 'room_source_a_surface_coeff': 0.08, 'room_source_a_firing_kwh': 8.0, 'room_source_a_burn_hours': 1.5, 'room_source_a_rated_kw': 0.0}]
+1 of 1041 checks FAILED
+== M4 config_flow: always overwrite (if True)
+ custom_components/heatpump_optimizer/config_flow.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL a first pick of a room-source kind keeps a decay typed in the same save  [{'room_source_a_kind': 'masonry', 'room_source_a_surface_entity': 'sensor.masonry_surf', 'room_source_a_decay_hours': 10.0, 'room_source_a_surface_coeff': 0.08, 'room_source_a_firing_kwh': 30.0, 'room_source_a_burn_hours': 2.0, 'room_source_a_rated_kw': 0.0}]
+1 of 1041 checks FAILED
+DONE
