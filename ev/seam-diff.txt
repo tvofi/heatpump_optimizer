@@ -1,0 +1,2 @@
+15a16
+> SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py	_fold_flow_lift	step_keyed=0
