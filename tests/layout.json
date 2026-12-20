@@ -80,6 +80,7 @@
     "dev/programme/rosters/*.json",
     "dev/programme/round9/**",
     "dev/programme/round10/**",
+    "dev/programme/round11/**",
     "dev/programme/round*/phases.json",
     "dev/programme/register/*.md",
     "dev/programme/triage/*.md"
@@ -954,6 +955,7 @@
   "dev/programme/rosters/",
   "dev/programme/round9/",
   "dev/programme/round10/",
+  "dev/programme/round11/",
   "RELEASE_NOTES.md",
   "tests/golden/",
   "tests/mutation_ledger/",
