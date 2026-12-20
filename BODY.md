@@ -29,6 +29,16 @@ Merges, read in each merged artifact (merge only, no re-cut; orchestrator.md sec
 
 ## Head
 
+`9f9ac5e1f3ee40fb6b4d1f4cd287b30ddbc059ef`, measured at origin/main 533daacf8a3c4668b9528e307af9f89eebcd032b (merge base d178aa90ce4ad9a666273a0e4bc2c5c486c63201), stamped 2026-12-20T15:44Z. It adds two commits to the PR head b22b0a739556f4d0d85a56662601e3708ebcffcc, the repair of the `Fix review: blocked b22b0a73 carry-missing: own-group` verdict (no merge of main: `git merge-tree --write-tree origin/main HEAD` exits 0 with no conflict section).
+
+Repair of b22b0a7395 (commits f44e331146 and 9f9ac5e1f3, tests only; 9f9ac5e1f3 only splits the census docstring into sentences under 40 words, after `tests/doc_claims.py`'s comment ratchet refused one sentence at f44e331146 with `REFUSE tests/features_surface.py: long units 0 -> 1`; the mutant runs below were taken at f44e331146, whose check logic 9f9ac5e1f3 leaves unchanged):
+- The own-group carry (the diverter's A leg at the buffer's top port, the exchanger return at the heat-pump inlet) is built here, not carried. The plant already drew both: at b22b0a73 `describe_setup` on the owner cell (`two tank + tanks joined, inlet joining_pipe, wood coil`) emits `supply heat_pump.out -> buffer_tank.top` (leg a) and `return dhw_tank.coil_out -> heat_pump.in` (leg b), and the card's `processNetwork` keeps them as `diverter.a -> buffer_tank.top` and `dhw_tank.coil_out -> heat_pump.in` (a temporary print in `tests/card.mjs`, reverted). No check pinned either one: card bullet 4 accepted `buffer_tank.(top|mid)`, and bullet 5 accepted any lane-L source into `heat_pump.in`. The commit adds two checks:
+  - `tests/features_surface.py`, `R11-OWNER-TWO-TANK-COUPLING-COP P3: the A leg lands on the buffer's top port and the exchanger return on the heat pump inlet, in every cell with a diverter`. The census is `_pv_charge_legs` over every `tests/plant_cells.py` cell the P1-a census already builds: 731 cells with a diverter, 82 of them two-tank. It asserts its own precondition, at least one two-tank cell. The buffer's port is `top`, or `supply` when the buffer is absent.
+  - `tests/card.mjs` bullet 4 now requires `diverter.a -> buffer_tank.top` and no other target. Bullet 5 now requires `dhw_tank.coil_out` to reach `heat_pump.in` alone.
+- Gate for this delta: `python3 tests/closure.py select --diff b22b0a739556f4d0d85a56662601e3708ebcffcc` prints `MODE: SCOPED -- 6 script(s) run` (doc_claims, entities, features_surface, plan_view, card.mjs, card_drift). Results are under `## Figures`. Against the merge base the scope is still `MODE: FULL` (`tests/closure.py changes the gate itself`), which is CI's under fixer.md step 5.
+
+Earlier heads:
+
 `e52cc2a91b82f51286910dd9ff7b35a6e13d8f82`, measured at origin/main b29766d502e072e96fafb72f09778f3cc04d7bbe, stamped 2026-12-20T09:18Z. It merges origin/main into the previous head d0f5c68532264b78ccf548da4dce2f4ed547c5bb (CI stand-in `ciproxy/4359-d0f5c685`: VERDICT PASS against main c5caddb8); every figure below the merge note was taken at earlier heads, whose code this head carries unchanged.
 
 Merge-main repair (378a67e7b4, then e52cc2a91b):
@@ -92,6 +102,12 @@ Card (JavaScript, which `mutant_run.py` does not draw): each hand mutant is appl
 - the joined loop's zero on the top pipe (line deleted): KILLED (rc 1), first red `FAIL  process view (a) golden: the owner cell's view in both themes`
 - P3 Save write (SetupPage.applyTopology's apply_topology call deleted): KILLED (rc 1), first red `FAIL  toggling the DHW tank calls apply_topology`
 
+Repair f44e331146 (the A leg and exchanger return pins). Production is unchanged, so no `LINE_REVERT` exists. Each hand mutant was applied alone to a `git archive f44e331146` copy and judged twice: by this head's checks, and by b22b0a73's `tests/card.mjs` / `tests/features_surface.py` copied into the same tree. The driver is out of tree (scratch `muts.sh`; it refuses an unapplied mutant). Controls: the unmutated copy prints `ALL 842 FEATURE CHECKS (surface) PASSED` (rc 0) and `ALL CARD CHECKS PASSED` (rc 0).
+- P1, `process_plant._sink_ports` lands the buffer's sink on `mid` on `two_tank_4way` (the A leg on the mid-port pipe). At the head: KILLED by the new census (`[['d12-installs F', 'd12-installs F - cooling', 'd12-installs F - indoor']]`). At b22b0a73's checks: also red, through `P1: each layout's pipe graph names its valve kind, ports and Ts as drawn`.
+- P2, `process_plant._add_return` returns the exchanger to `buffer_tank.bottom` (the bottom pipe). At the head: KILLED by the new census and by P1-a. At b22b0a73's checks: red only through P1-a (`unknown endpoint buffer_tank.bottom`).
+- J1, the card's `processCouple` routes `dhw_tank.coil_out` into the bottom pipe's `j_inlet` T. At the head: KILLED, `process view (a): the owner's reference plant draws every hydraulics bullet (1-9)` plus the golden. At b22b0a73's checks: bullets 1-9 pass and only the golden is red. This is the failing-first gap the tightened bullet 5 closes.
+- J2, `processCouple` moves `diverter.a` onto `buffer_tank.mid`. At the head: KILLED by bullets 1-9 plus the golden. At b22b0a73's checks: bullets 1-9 pass (the old `(top|mid)`) and only the golden is red. The tightened bullet 4 closes it.
+
 ## Null control
 
 - **One tank, no coupling, default view: plans and goldens are identical to #4333's.** `GOLDEN_MODE=drift GOLDEN_REF=595d09f6aca0f1993bc7bfa9c44509eb2aa9daf6 PYTHONPATH=tests/hastub python3 tests/golden.py`. The ref is #4333's head merged with this head's origin/main, a local commit made because `golden.py` refuses a ref at another VERSION. Every one of 57 fixtures is unmoved: 37 print `is byte-identical to 595d09f6…`, the other 20 `may-drift … did not move here`, `config_flow` (the options-flow golden) included. Every claim this branch carried then reads STALE, which is what a stack that moves no fixture prints.
@@ -122,6 +138,17 @@ Not reached, as the designs state: potable draw (no signal), valve position feed
 
 ## Figures
 
+At the repaired head 9f9ac5e1f3 (origin/main 533daacf8a, 2026-12-20), the delta's scope from `closure.py select --diff b22b0a739556f4d0d85a56662601e3708ebcffcc`, run with `PYTHONPATH=tests/hastub`:
+- `python3 tests/features_surface.py`: `ALL 842 FEATURE CHECKS (surface) PASSED` (841 at b22b0a73, plus the new census).
+- `node tests/card.mjs`: `ALL CARD CHECKS PASSED` (at f44e331146; 9f9ac5e1f3 changes only a docstring in `tests/features_surface.py`).
+- `python3 tests/doc_claims.py`: `ALL 476 checks PASSED`. At f44e331146 it printed `1 of 476 checks FAILED`, the comment ratchet that 9f9ac5e1f3 repairs.
+- `python3 tests/plan_view.py`: `plan reason codes, price provenance and slot energy OK`.
+- `node tests/card_drift.mjs`: `card_drift: 49 state(s) moved and claimed, 1 identical`.
+- `python3 tests/entities.py`: `ALL 3238 ENTITY CHECKS PASSED`.
+- `PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` at 9f9ac5e1f3 ran every code step `ok` or `skip`. It printed `CI PREDICT: no closures, fast, governance or instrument red predicted against d178aa90ce4a` and `merged structure: STRUCTURE RATCHET PASSED (... HEAD merged with origin/main)`, with one WARN, the 99 unpinned sites (`## Unpinned sites`). The harness stopped that run at its 30-minute background limit before the body steps. The body steps were then re-run with `PREPR_SKIP_CODE=1` on this text-only delta (`## Friction`).
+
+Earlier heads:
+
 - Gate scope: `python3 tests/closure.py select --diff 82fd691f54742ebb498b9e79363e1ec14a6a2eda --workdir $D` prints `MODE: FULL` (reason: `tests/closure.py changes the gate itself`, P2's `NOT_A_TEST` entry for `plant_cells.py`). Under fixer.md step 5 that scope is CI's, not reproduced locally. Scripts run at this head with `PYTHONPATH=tests/hastub`:
   - `python3 tests/features_surface.py`: `ALL 841 FEATURE CHECKS (surface) PASSED`.
   - `node tests/card.mjs`: `ALL CARD CHECKS PASSED`.
@@ -138,11 +165,11 @@ Not reached, as the designs state: potable draw (no signal), valve position feed
 - Architecture: `python3 tools/audit/archscore/score.py --diff b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668` (this stack alone) prints `Architecture score: dS +0.0000 NULL`. Three-dot against 82fd691f54 it prints `dS -0.0017 WORSENS (inadmissible: coord_footprint 2518->2521)`. The same command in a tree of #4333's head merged with origin/main (595d09f6) prints the identical line, so the rise is #4333's.
 - Vacuous probe (`proto/vacuous-probe`'s `vacuous_probe.py --repo . --head HEAD --base b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668 --body <this body>`): `VACUOUS-PROBE: PASS -- 2 changed production file(s); rule A 0, B 0, C 0`.
   - Against 82fd691f54 the same probe prints `FAIL … rule C 26`. Each of those 26 lines (coordinator 3, dhw_charges 1, dhw_planner 11, external_heat 1, flow_meter 1, heat_price 1, services 1, thermal_model 7) is present verbatim at #4333's head (`git show b6ef3c1a:<file> | grep -xF <line>`: 26 of 26), so they are #4333's to answer.
-- Structure budgets: `git diff b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668 HEAD -- tests/structure_budgets.json` prints nothing; this stack moves no row.
+- Structure budgets at f44e331146, three-dot against the merge base: `git diff d178aa90ce4ad9a666273a0e4bc2c5c486c63201...HEAD -- tests/structure_budgets.json` prints `class_excess_loc` 16409 -> 16440, `max_class_loc` 7439 -> 7443 and `module_excess_loc` 21492 -> 21587, which is #4333's raise. `git diff b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668...HEAD -- tests/structure_budgets.json` (#4333's head is an ancestor) prints `module_excess_loc` 21589 -> 21587 and `recorded_at` 734967f4b4 -> 82fd691f54. That is main's re-recording, brought by this branch's merges of main, and a decrease; no commit of this stack writes the file. `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
 
 ## Raise justification
 
-This stack raises no budget: `git diff b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668 HEAD -- tests/structure_budgets.json` prints nothing. Three-dot against origin/main the diff carries #4333's raise (`class_excess_loc` 16409 -> 16440, `max_class_loc` 7439 -> 7443, `module_excess_loc` 21494 -> 21589), justified in #4333's body and approved at #4333's head under mandate 7761231887 (scope all). It leaves this diff when #4333 merges.
+This stack raises no budget: against #4333's head b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668, `tests/structure_budgets.json` moves only by main's re-recording (`module_excess_loc` 21589 -> 21587, a decrease; `## Figures`). Three-dot against the merge base d178aa90ce the diff carries #4333's raise (`class_excess_loc` 16409 -> 16440, `max_class_loc` 7439 -> 7443, `module_excess_loc` 21492 -> 21587), justified in #4333's body and approved at #4333's head under mandate 7761231887 (scope all). It leaves this diff when #4333 merges.
 Budgets raised: none by this stack; the three-dot raise is #4333's.
 Payments tried: by this stack's own parts, each measured and taken, so neither part moves a row:
 - P3 moved the exchanger vocabulary and its tank rule out of `const.py` and `services.py` into `process_plant.py` (`module_excess_loc` 21608 -> 21603, `const_modules_over_50` 5 -> 4).
@@ -159,16 +186,9 @@ Architecture score: dS -0.0017 WORSENS
 ## Unpinned sites
 
 - Python, this stack's own sites: `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668 --scripts tests/features_surface.py` at d3ecaca5dc printed `PIN KILLED -- 7 new unpinned site(s)` and then `PIN KILLED: 7 pinned, 0 left unpinned`, with its null control (`process_plant.py:44 NULL_COMMENT survived tests/features_surface.py`). The seven `killed_by` rows (`process_plant.py` `_add_dhw` BOOLOP x2, `dhw_answers_refused` GUARD_OFF and RETURN_DEL; `services.py` `_refuse_plumbing` BOOLOP, GUARD_OFF x2) are committed in af0444be08. Every site this stack adds is pinned.
-- #4333's sites (three-dot against origin/main): prepr's step 6d lists 131. Each line's text is present verbatim at #4333's head (`git show b6ef3c1a:<file> | grep -xF <line>`: 131 of 131), so none is this stack's. Each is dispositioned "pinned by mutation-autofix" (ci-autofix.md; its lane mutates `custom_components/`, which every site is in), as #4333's body dispositions them. They leave this diff when #4333 merges.
+- #4333's sites (three-dot against origin/main): at 9f9ac5e1f3 prepr's step 6d lists 99 (`ci_predict.py --base origin/main`, the `ADDED UNPINNED` lines). Each site's line text is present verbatim at #4333's head: `git show b6ef3c1a:<file> | grep -xF <line>` matches 99 of 99. Null control: the same grep for this stack's own `CONF_DHW_EXCHANGER = "dhw_exchanger"` prints 0. None of the 99 is this stack's. Each is dispositioned "pinned by mutation-autofix" (ci-autofix.md; its lane mutates `custom_components/`, which holds every site), as #4333's body dispositions them, and each leaves this diff when #4333 merges.
 
-- custom_components/heatpump_optimizer/coordinator.py:977 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:980 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:980 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:997 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:997 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/coordinator.py:4551 CLAMP_DROP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:5349 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/dhw_planner.py:1415 CLAMP_DROP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/dhw_planner.py:1453 CLAMP_DROP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/dhw_planner.py:1745 CLAMP_DROP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/dhw_planner.py:1758 CLAMP_DROP: pinned by mutation-autofix
@@ -176,51 +196,28 @@ Architecture score: dS -0.0017 WORSENS
 - custom_components/heatpump_optimizer/external_heat.py:176 CMP_BOUND*2: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:176 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:178 CLAMP_DROP*2: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:178 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:183 CLAMP_DROP*2: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:183 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:183 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:279 CMP_BOUND: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:279 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:293 CMP_BOUND*2: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:293 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:297 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:300 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:46 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:132 CONST: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:138 CONST: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:139 CONST: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:142 CONST: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:144 CONST: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:154 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:154 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:156 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:173 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:175 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:175 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:175 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:177 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:177 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:183 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:185 CLAMP_DROP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:185 RETURN_DEL: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:189 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:198 CMP_BOUND*2: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:209 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:212 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:212 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:214 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:225 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:225 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:233 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:237 CONST: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:256 BOOLOP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:257 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:260 CMP_BOUND*2: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:260 GUARD_OFF: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:263 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:267 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:267 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:268 CLAMP_DROP: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:272 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:272 GUARD_OFF: pinned by mutation-autofix
@@ -228,12 +225,10 @@ Architecture score: dS -0.0017 WORSENS
 - custom_components/heatpump_optimizer/flow_lift.py:274 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:278 RETURN_DEL: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:286 CMP_BOUND*2: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:286 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:425 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:427 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:427 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:428 BOOLOP: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:428 CMP_BOUND: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:428 GUARD_OFF: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:430 CMP_BOUND*2: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:443 CMP_BOUND: pinned by mutation-autofix
@@ -299,11 +294,11 @@ Architecture score: dS -0.0017 WORSENS
 R11-OWNER-SETUP-PROCESS-VIEW (P2's carries, by 0-based index):
 - Carry 0 (owner topology-population order): every cell `tests/plant_cells.py` generates draws complete and distinct (C1), on P1's vocabulary. `plant.rooms` is not drawn. Carry: dismissed: rooms are probe entity ids, no D12 axis of the design's matrix draws them
 - Carry 1 (pipework settings in the setup tab): built by two-tank P3 in this PR (the plumbing editor). Carry: dismissed: built in this diff
-- Carry 2 / Carry 5 (ten `_FANOUT` roles, e8d8bad2 / 93ed3cfb): not published here; publishing needs `topology._SLOTS` moved or an owner raise of `const_modules_over_50`. Carry: R11-OWNER-ROLE-SLOT-PICKERS
+- Carry 2 / Carry 5 (ten `_FANOUT` roles, e8d8bad2 / 93ed3cfb): built on main by R11-OWNER-ROLE-SLOT-PICKERS-P3, #4374, merge 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34. The roster at handoff/audit-r11-roster 063a032bcd66dea46183c82204cc1809ab8f2ee5 tags both items `[implemented: 346ae68de9…]`. Measured: `git grep -c _FANOUT 346ae68de9~1 -- tests/entities.py` prints 11; at this head the same grep matches nothing; `git merge-base --is-ancestor 346ae68de9 HEAD` exits 0. Carry: dismissed: built by #4374 (346ae68de9), an ancestor of this head
 - Carry 3 (a51a4999, the coupling template's readings): built, acceptance (a) bullets 1 and 5 with their perturbations. Carry: dismissed: built in this diff
 - Carry 4 (13728cd3, P2): built: (b1)-(b3), C1, symbol presence, control (4), the null controls, `tests/plant_cells.py`, and the browser scenarios `process_owner` and `process_no_buffer`. Carry: dismissed: built in this diff
 - The hot-water exchanger answer (jacket against coil): P2 drew the typical coil for want of a key; P3 in this PR stores and draws the answer (two-tank Carry 3 below). Carry: dismissed: built in this diff
-- P1's vocabulary lands the diverter's A leg at the buffer's top port, not a T on the mid-port pipe, and the exchanger return at the heat-pump inlet, not the bottom pipe's T, as the owner's reference plant has them; the view draws the vocabulary. Carry: R11-OWNER-TWO-TANK-COUPLING-COP
+- P1's vocabulary lands the diverter's A leg at the buffer's top port, not a T on the mid-port pipe, and the exchanger return at the heat-pump inlet, not the bottom pipe's T, as the owner's reference plant has them; the view draws the vocabulary. Built in f44e331146: the census over all 731 diverter cells, plus card bullets 4 and 5, with mutants P1, P2, J1 and J2 killed (`## Mutation proof`). Carry: dismissed: built in this diff
 
 R11-OWNER-TWO-TANK-COUPLING-COP (P3's carries, by 0-based index, `dev/programme/rosters/wave-r11-groups.json`):
 - Carry 1 (owner ruling 2026-12-15, the plumbing answers on the setup tab, saved through `apply_topology`): built: the editor, test (e) and its census, the null control. Carry: dismissed: built in this diff
@@ -327,6 +322,7 @@ none
 
 ## Friction
 
+- dev/governance/roles/fixer.md: cost: the scoped prepr at 9f9ac5e1f3 needed more than 30 minutes (`ci predict` alone took 882 s). The harness's default background limit stopped it after the last code step (`diff mutants`, skipped with `MUTANT_CMD` unset), so the body steps ran again under `PREPR_SKIP_CODE=1`. That is a text-only delta since a code lane that finished. Carry: dismissed: a seat-environment limit, met by re-running with a longer limit; no tree change
 - dev/governance/rules/gate-scoping.md: cost: prepr.sh ran with `PREPR_SKIP_CLOSURES=1` (the brief's ruling, triage s6-batch194 P616), so no `derive_closures.sh --single` re-derivation ran at the merge; `tests/closures.json` holds both parents' closures merged as sets by the ledger driver, and closures-autofix covers the pull request. Carry: dismissed: the ruling names closures-autofix as the repair path.
 - CLAUDE.md: cost: under `GATE_SCOPE=full` in this container `tests/golden.py` runs `GOLDEN_MODE=strict` and prints `56 of 57 GOLDEN SCENARIOS CHANGED` against the recorded fixtures; the same command at bare origin/main 346ae68de9 prints the same `56 of 57 GOLDEN SCENARIOS CHANGED` (rc 1), so it is this environment against the recorded fixtures, not this diff (CLAUDE.md rule 3: drift mode, which passed, is the check). Carry: dismissed: environment-recorded fixtures are only reproducible on the canonical environment; no seat action.
 - dev/governance/rules/gate-scoping.md: cost: `derive_closures.sh --single` deletes the recorded script's output on a failed run and prints only `exit 1`, so a refusal costs one ~45-minute re-run with `--record-only --out-dir` just to read which checks failed. Here the cause was the features.py freeze, which `features_freeze.tree_refusals` reports in under a second. Carry: dismissed: one instance this round; the freeze check is already in entities.py, and a pre-derive run of `features_freeze.py` is the seat's own step.
