@@ -1325,7 +1325,8 @@ def main():
         # it, and an exclusion table without their directory names every record
         # under it, the ones earlier rounds wrote included. So a round that
         # follows 0018 section 6 is not refused by coverage.
-        recs = set(records(11)) | {f for f in tree if f.startswith(YARDSTICK)}
+        recs = set(records(11))
+        recs |= {f for f in tree if f.startswith(YARDSTICK)}
         bare_y = copy.deepcopy(scopes)
         bare_y["_coverage_excluded"] = {next(q for q in expand_braces(g) if not q.startswith(YARDSTICK)) if any(q.startswith(YARDSTICK) for q in expand_braces(g)) else g: r
                                         for g, r in scopes.get("_coverage_excluded", {}).items()}
