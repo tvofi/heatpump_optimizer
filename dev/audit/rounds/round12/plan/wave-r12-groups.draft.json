@@ -44,9 +44,7 @@
     "P7"
    ],
    "seam": "shared kernel",
-   "hot_files": [
-    "coordinator.py"
-   ],
+   "hot_files": [],
    "fixture": false,
    "owner_gate": null,
    "rca": [],
@@ -65,8 +63,7 @@
    "files": [
     "custom_components/heatpump_optimizer/drift.py",
     "custom_components/heatpump_optimizer/dhw_approach.py",
-    "custom_components/heatpump_optimizer/replay_doc.py",
-    "custom_components/heatpump_optimizer/coordinator.py"
+    "custom_components/heatpump_optimizer/replay_doc.py"
    ],
    "brief": "drift owns every instant: zoned differences and shifts through its UTC helpers, persisted instants through stored_instant, naive-to-aware comparison through comparable_ts, and its parsers bound representable-but-huge input. 4569 (dhw_approach across DST) is merged into 4711: one root, the helpers bypassed. 5 issues (1 merged in), 6 finding ids, size M; class tags P1, P2, P7. Plan: ADR-R12-001 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
@@ -517,7 +514,6 @@
     "sysid.py",
     "thermal_model.py",
     "tests/features_model.py",
-    "optimizer.py",
     "tests/mutation_table.py",
     "wood_fuel.py"
    ],
@@ -544,7 +540,6 @@
     "custom_components/heatpump_optimizer/cop_law.py",
     "tests/features_model.py",
     "custom_components/heatpump_optimizer/battery.py",
-    "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/binary_sensor.py",
     "custom_components/heatpump_optimizer/presets.py",
     "tests/mutation_table.py",
@@ -600,11 +595,9 @@
    "hot_files": [
     "thermal_model.py",
     "pump_arbiter.py",
-    "config_flow.py",
     "docs/configuration.md",
     "tests/features.py",
     "topology.py",
-    "coordinator.py",
     "www/heatpump-optimizer-card.js"
    ],
    "fixture": false,
@@ -625,12 +618,10 @@
    "files": [
     "custom_components/heatpump_optimizer/thermal_model.py",
     "custom_components/heatpump_optimizer/pump_arbiter.py",
-    "custom_components/heatpump_optimizer/config_flow.py",
     "docs/configuration.md",
     "tests/features.py",
     "custom_components/heatpump_optimizer/dhw_schedule.py",
     "custom_components/heatpump_optimizer/topology.py",
-    "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
    ],
    "brief": "The configured plant decides which features are on: switch-only plants never plan below p_min, saving upper/lower heat loss at Automatic turns the two-zone model on, saved hot-water windows turn dhw on, the one-zone direct curve reads the configured heat loss, a declared pump estimate does not earn measured_heat, holiday hot-water windows default to everyday, and the sensor advisor lists only probes the plant has. 7 issues (0 merged in), 7 finding ids, size M; class tags I1, N-dead-input, N12-feature-ungated, P2. Plan: ADR-R12-004 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
@@ -1077,7 +1068,6 @@
     "scenario_savings.py",
     "tests/features.py",
     "tests/guard_pins.py",
-    "config_flow.py",
     "scenario_offer.py"
    ],
    "fixture": false,
@@ -1106,7 +1096,6 @@
     "custom_components/heatpump_optimizer/scenario_savings.py",
     "tests/features.py",
     "tests/guard_pins.py",
-    "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/scenario_offer.py"
    ],
    "brief": "The ledger owns settlement, not the coordinator: a settled interval is booked piecewise at its own prices, fee and month, surplus-covered kWh at the export price, plan spend and savings percentage computed once, the scenario meter floor judged on the scenario's lines, the cop_degradation repair projects only with coverage, and every figure_currency call passes the adopted currency. 8 issues (0 merged in), 9 finding ids, size L; class tags I1, N-partial-window-extrapolation, N12-scope-mismatch, P2, P8. Plan: ADR-R12-006 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
@@ -1234,7 +1223,6 @@
     "optimizer.py",
     "strings.js",
     "docs/configuration.md",
-    "coordinator.py",
     "thermal_model.py"
    ],
    "fixture": false,
@@ -1256,7 +1244,6 @@
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/strings.js",
     "docs/configuration.md",
-    "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/thermal_model.py",
     "tests/optimality.py"
    ],
@@ -1313,7 +1300,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. Each coordinator.data key this group corrects is declared in a package TypedDict on its path to coordinator.data (ADR-R12-007), which is the round's planned P6 move (untyped_payload_keys). 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -1330,7 +1317,7 @@
     "docs/configuration.md",
     "custom_components/heatpump_optimizer/coordinator.py"
    ],
-   "brief": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
+   "brief": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. Each coordinator.data key this group corrects is declared in a package TypedDict on its path to coordinator.data (ADR-R12-007), which is the round's planned P6 move (untyped_payload_keys). 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
    "carry": [],
    "wave": 12,
@@ -2360,7 +2347,6 @@
    ],
    "seam": "entity and service surface",
    "hot_files": [
-    "coordinator.py",
     "inputs.py",
     "ledger.py"
    ],
@@ -2381,7 +2367,6 @@
    "after": [],
    "files": [
     "docs/automations.md",
-    "custom_components/heatpump_optimizer/coordinator.py",
     "blueprints/automation/notify_on_manual_plan.yaml",
     "tests/manual_plan.py",
     "custom_components/heatpump_optimizer/inputs.py",
@@ -2433,7 +2418,6 @@
    "seam": "card",
    "hot_files": [
     "www/heatpump-optimizer-card.js",
-    "config_flow.py",
     "services.py",
     "docs/dashboard-card.md",
     "sensor.py"
@@ -2455,7 +2439,6 @@
    "after": [],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
-    "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/services.py",
     "docs/dashboard-card.md",
     "custom_components/heatpump_optimizer/sensor.py"
@@ -2580,12 +2563,9 @@
    "hot_files": [
     "tests/entities.py",
     "accuracy.py",
-    "coordinator.py",
     "tests/features.py",
     "heat_energy.py",
-    "tests/finite_boundary.py",
-    "optimizer.py",
-    "config_flow.py"
+    "tests/finite_boundary.py"
    ],
    "fixture": false,
    "owner_gate": null,
@@ -2605,13 +2585,10 @@
    "files": [
     "tests/entities.py",
     "custom_components/heatpump_optimizer/accuracy.py",
-    "custom_components/heatpump_optimizer/coordinator.py",
     "tests/features.py",
     "custom_components/heatpump_optimizer/plan_step.py",
     "custom_components/heatpump_optimizer/heat_energy.py",
     "tests/finite_boundary.py",
-    "custom_components/heatpump_optimizer/optimizer.py",
-    "custom_components/heatpump_optimizer/config_flow.py",
     "dev/archive/handoff/r9-f2-solver-4/mutation_proof.py"
    ],
    "brief": "Each barrier in tests/entities.py, tests/features.py and tests/finite_boundary.py recognises every spelling of its rule, with a planted positive per spelling the finding names; two barriers are new (broad except below WARNING, a jump out of finally). 9 issues (0 merged in), 9 finding ids, size L; class tags N-finally-return, N-move-stale-path, N-structure-blind, N-swallowed-failure. Plan: ADR-R12-013 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
@@ -2667,8 +2644,6 @@
    "seam": "test suite",
    "hot_files": [
     "tests/stress.py",
-    "coordinator.py",
-    "optimizer.py",
     "sensor.py",
     "tests/closure.py",
     "tests/doc_claims.py",
@@ -2695,8 +2670,6 @@
     "tests/cycle_lane.py",
     "dev/governance/dimensions/criteria/D9-criteria.md",
     "tests/stress.py",
-    "custom_components/heatpump_optimizer/coordinator.py",
-    "custom_components/heatpump_optimizer/optimizer.py",
     "dev/audit/harnesses/d9_retention_arm.py",
     "custom_components/heatpump_optimizer/sensor.py",
     "tests/replay.py",
@@ -2856,7 +2829,7 @@
     "tools/audit/seat/orchestrator_tick.py"
    ],
    "fixture": false,
-   "owner_gate": "owner approving review (policy, CODEOWNERS or budget path)",
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage); then the owner's approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
    "architect_note": "No path lands a pull request on main without a green gate and an approving review at its head: the ruleset-toggle admin merge (4645, critical) refuses red-gate and unreviewed heads, a non-author verdict at head is provable, a window merge carries a postable approval, mandate_state refuses a grant whose body says an agent posted it, the live rulesets have an in-tree drift check, CODEOWNERS covers COMMON.md and the six ratchet graders, and the approval gates' head binding gets a stated diff-carry rule. Prework: prework/r12/4645, 4596, 4595 READY are the start, 4645 first. CODEOWNERS and the gates are policy: merges on the owner's approving review. 7 issues (0 merged in), 12 finding ids, size M; class tags I3, N-approval-rebuy. Plan: ADR-R12-015 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -2952,7 +2925,7 @@
     "tools/audit/fold_ledger.py"
    ],
    "fixture": false,
-   "owner_gate": null,
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage)",
    "rca": [],
    "architect_note": "Every scanner covers the scope it names: tmp_paths.py --check scans dev/audit/harnesses, the tmp_paths and ref_privacy self-tests assert the refusal exit, harness_headers runs dev/audit/harnesses, scopes.json passes its own live check in a CI step, mutation harnesses run under mutant_guard and fail on no match, and bugclasses detectors carry positive controls. Prework: prework/r12/4598 READY is the start; hot-file order after R12-INSTR-REF-PRIVACY-ATTRIB (ref_privacy.py). 8 issues (0 merged in), 8 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-015 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -3020,7 +2993,8 @@
     4630,
     4631,
     4616,
-    4638
+    4638,
+    4380
    ],
    "fixes": [],
    "findings": [
@@ -3036,12 +3010,14 @@
     "D11-k3-18",
     "D11-k3-19",
     "D11-k1-6",
-    "D11-k3-27"
+    "D11-k3-27",
+    "D5-k2-28"
    ],
    "merged": {},
    "classes": [
     "I1",
-    "I3"
+    "I3",
+    "I5"
    ],
    "seam": "governance instruments",
    "hot_files": [
@@ -3051,12 +3027,13 @@
     "tools/audit/seat/plan_audit.py",
     "tools/audit/seat/r10_deeplink_mutants.py",
     "tools/audit/seat/merge_pr.sh",
-    "tools/audit/seat/bus.sh"
+    "tools/audit/seat/bus.sh",
+    "tools/audit/seat/orchestrator_tick.py"
    ],
    "fixture": false,
-   "owner_gate": null,
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage)",
    "rca": [],
-   "architect_note": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. 13 issues (0 merged in), 13 finding ids, size L; class tags I1, I3. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. #4380 is a code defect, not a comment: orchestrator_tick.py parses --grace-hours (line 6094 at b29766d502) and no caller passes args.grace_hours to Tick; the fix wires or removes the flag, with a self-test row, and corrects its stale comments. 14 issues (0 merged in), 14 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -3088,9 +3065,10 @@
     "tools/audit/seat/merge_pr.sh",
     "tools/audit/seat/bus.sh",
     "tools/audit/seat/ci_rerun.py",
-    "tools/audit/seat/selftest_wiring.py"
+    "tools/audit/seat/selftest_wiring.py",
+    "tools/audit/seat/orchestrator_tick.py"
    ],
-   "brief": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. 13 issues (0 merged in), 13 finding ids, size L; class tags I1, I3. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
+   "brief": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. #4380 is a code defect, not a comment: orchestrator_tick.py parses --grace-hours (line 6094 at b29766d502) and no caller passes args.grace_hours to Tick; the fix wires or removes the flag, with a self-test row, and corrects its stale comments. 14 issues (0 merged in), 14 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
    "carry": [],
    "wave": 12,
@@ -3150,7 +3128,7 @@
     ".github/workflows/governance.yml"
    ],
    "fixture": false,
-   "owner_gate": null,
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage)",
    "rca": [],
    "architect_note": "One live control per documented refusal in tools/policy, tools/release, tools/pr, the .claude hooks and the arch-score gate's one-sided refusal (a control beside gate.py; score.py, vector.py, weights and calibration untouched). Light carries. 9 issues (0 merged in), 13 finding ids, size L; class tags I1. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -3242,7 +3220,7 @@
     "tools/audit/seat/postmerge.py"
    ],
    "fixture": false,
-   "owner_gate": null,
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage)",
    "rca": [],
    "architect_note": "CI-reading instruments read only final state: record_row's automerge guard waits for a live ci.yml run, the recarry path grades a main merge into a reviewed head, ci_probe cancel has a live-head and namespace guard, shell_hazard judges whole files and the HOME-before-shim self-test, text_ledger's C-like scanner keeps newlines, and agreement.mjs finds a grammar wherever it is declared. 7 issues (0 merged in), 7 finding ids, size M; class tags I4, N-host-platform-unrun, N-instrument-locator, N-livehead-operator-cancel, N-postreview-merge-red, N-provisional-gate-red-read-final. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -3343,7 +3321,7 @@
     ".github/workflows/governance.yml"
    ],
    "fixture": false,
-   "owner_gate": null,
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage)",
    "rca": [],
    "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -3416,7 +3394,7 @@
     "tests/harness_headers.py"
    ],
    "fixture": false,
-   "owner_gate": "owner approving review (policy, CODEOWNERS or budget path)",
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage); then the owner's approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
    "architect_note": "A record shape a policy states is checked by a script: the #3394 disposition line per merge (record merges included), the root-cause record shape, the harness contract's thread-pin and RESULT shapes; and the three friction items past the third instance get their RCA records. The #3394 line is posted by tools/audit/seat/postmerge.py, which R12-INSTR-OWED-LINES also edits: if this fix lands there, it goes after that group in the hot-file order. Policy text merges on the owner's approving review. 4 issues (0 merged in), 4 finding ids, size M; class tags N-silent-stop, N12-unchecked-contract. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -3503,7 +3481,7 @@
     "tools/policy/rules_sync.mjs"
    ],
    "fixture": false,
-   "owner_gate": "owner approving review (policy, CODEOWNERS or budget path)",
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage); then the owner's approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
    "architect_note": "Each mandate is stated once, in its owner's file, and cited elsewhere: the steward skill, six duplicated mandates, decisions against their contracts, RULINGS.md entries now policy, decision status lines checked, stop-selfcheck's POLICY_PREFIXES matching policy_lint, and pre-edit.sh refusing .claude/rules/**. Policy: merges on the owner's approving review. 7 issues (0 merged in), 14 finding ids, size M; class tags I4, N-duplicated-rule. Plan: ADR-R12-017 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -3570,7 +3548,7 @@
    "seam": "governance instruments",
    "hot_files": [],
    "fixture": false,
-   "owner_gate": "owner approving review (policy, CODEOWNERS or budget path)",
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage); then the owner's approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
    "architect_note": "release.yml and codeql.yml grant write per job, not at top level; the release zip carries a provenance attestation. Workflow changes: the owner reviews .github/. 2 issues (0 merged in), 3 finding ids, size S; class tags none. Plan: ADR-R12-015 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
@@ -3658,9 +3636,7 @@
    "seam": "entity and service surface",
    "hot_files": [
     "price_model.py",
-    "optimizer.py",
     "strings.js",
-    "config_flow.py",
     "comfort_band.py",
     "assistant_flow.py",
     "docs/configuration.md",
@@ -3670,7 +3646,6 @@
     "climate.py",
     "topology.py",
     "www/heatpump-optimizer-card.js",
-    "coordinator.py",
     "thermal_model.py"
    ],
    "fixture": false,
@@ -3697,11 +3672,9 @@
    "files": [
     "custom_components/heatpump_optimizer/translations/en.js",
     "custom_components/heatpump_optimizer/price_model.py",
-    "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/translations/de.js",
     "custom_components/heatpump_optimizer/translations/da.js",
     "custom_components/heatpump_optimizer/strings.js",
-    "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/comfort_band.py",
     "custom_components/heatpump_optimizer/translations/nb.js",
     "custom_components/heatpump_optimizer/assistant_flow.py",
@@ -3712,7 +3685,6 @@
     "custom_components/heatpump_optimizer/climate.py",
     "custom_components/heatpump_optimizer/topology.py",
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
-    "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/thermal_model.py"
    ],
    "brief": "strings.json, the translations, topology captions, card notes and entry_config texts state what the code does, after the behaviour groups that change it. Light text carries. 11 issues (0 merged in), 24 finding ids, size L; class tags I5, N-copy-style, N12-translation-drop. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
@@ -3787,7 +3759,6 @@
     "ledger.py",
     "docs/setup.md",
     "sysid.py",
-    "coordinator.py",
     "tests/doc_claims.py",
     "tests/harness.py",
     "scenario_offer.py",
@@ -3824,7 +3795,6 @@
     "docs/setup.md",
     "custom_components/heatpump_optimizer/manifest.js",
     "custom_components/heatpump_optimizer/sysid.py",
-    "custom_components/heatpump_optimizer/coordinator.py",
     "tests/doc_claims.py",
     "tests/harness.py",
     "custom_components/heatpump_optimizer/scenario_offer.py",
@@ -3902,15 +3872,12 @@
    "seam": "reader docs",
    "hot_files": [
     "docs/heat-curve.md",
-    "config_flow.py",
     "docs/how-it-works.md",
     "docs/configuration.md",
     "grid_fee.py",
     "thermal_model.py",
-    "optimizer.py",
     "sysid.py",
     "strings.js",
-    "coordinator.py",
     "docs/dashboard-card.md",
     "www/heatpump-optimizer-card.js",
     "README.md",
@@ -3940,16 +3907,13 @@
    ],
    "files": [
     "docs/heat-curve.md",
-    "custom_components/heatpump_optimizer/config_flow.py",
     "docs/ecl110.md",
     "docs/how-it-works.md",
     "docs/configuration.md",
     "custom_components/heatpump_optimizer/grid_fee.py",
     "custom_components/heatpump_optimizer/thermal_model.py",
-    "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/sysid.py",
     "custom_components/heatpump_optimizer/strings.js",
-    "custom_components/heatpump_optimizer/coordinator.py",
     "docs/dashboard-card.md",
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "README.md",
@@ -4127,7 +4091,6 @@
     4390,
     4391,
     4392,
-    4380,
     4382,
     4383,
     4385,
@@ -4202,7 +4165,6 @@
     "D5-k3-115",
     "D5-k3-116",
     "D5-k3-117",
-    "D5-k2-28",
     "D5-k2-1",
     "D5-k2-2",
     "D5-k2-21",
@@ -4346,7 +4308,6 @@
     "tools/audit/seat/plan_audit.py",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/proof_watch.py",
-    "tools/audit/seat/orchestrator_tick.py",
     "tools/policy/agreement.mjs",
     "tools/policy/policy_lint.mjs",
     "tools/pr/prepr.sh",
@@ -4359,9 +4320,9 @@
     "tests/harness_headers.py"
    ],
    "fixture": false,
-   "owner_gate": null,
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage)",
    "rca": [],
-   "architect_note": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). After the instrument groups that edit the same files. 14 issues (2 merged in), 189 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). Hot-file order, not edges: after R12-GOV-selftest-seat, R12-GOV-ci-hazards and R12-SEAM-test-barriers on the files they share (tests/entities.py, tests/finite_boundary.py, tools/audit/seat/*). 13 issues (2 merged in), 188 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -4372,11 +4333,7 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [
-    "R12-GOV-selftest-seat",
-    "R12-GOV-ci-hazards",
-    "R12-SEAM-test-barriers"
-   ],
+   "after": [],
    "files": [
     "tools/audit/seat/cloud-setup.sh",
     "tools/audit/seat/merge_train.py",
@@ -4387,7 +4344,6 @@
     "tools/audit/seat/review_packet.py",
     "tools/audit/seat/review_strength.py",
     "tools/audit/seat/roster_edit.py",
-    "tools/audit/seat/orchestrator_tick.py",
     "tools/audit/prepare_baseline.sh",
     "tools/ci/prelude.py",
     "tools/ci/sweep.py",
@@ -4416,7 +4372,7 @@
     "tests/rolling.py",
     "tests/solar_alignment.py"
    ],
-   "brief": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). After the instrument groups that edit the same files. 14 issues (2 merged in), 189 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
+   "brief": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). Hot-file order, not edges: after R12-GOV-selftest-seat, R12-GOV-ci-hazards and R12-SEAM-test-barriers on the files they share (tests/entities.py, tests/finite_boundary.py, tools/audit/seat/*). 13 issues (2 merged in), 188 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
    "carry": [],
    "wave": 12,
@@ -4504,7 +4460,7 @@
     "tools/release/stamp.py"
    ],
    "fixture": false,
-   "owner_gate": "owner approving review (policy, CODEOWNERS or budget path)",
+   "owner_gate": "pending owner confirmation of ADR-R12-019 (build at round 12's start or defer to the round-end triage); then the owner's approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
    "architect_note": "Development-record text states the tree: dimension briefs, policy citations, HANDOVER.md traps, dev/README and dev/audit/README, the plan-2026-09 page, tests/README.md, the seat instrument pages, the strict-typing row, and the two release-note bodies that miscount merges (bodies only; headings are stamp.py's). Policy files merge on the owner's approving review. 10 issues (0 merged in), 30 finding ids, size L; class tags I5. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "effort": "medium",

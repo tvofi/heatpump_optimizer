@@ -1,6 +1,53 @@
 {
  "round": 12,
- "status": "pre-finder draft; every figure tied to the R12 baseline is pending-baseline",
+ "status": "pre-finder draft, revision 1; every figure tied to the R12 baseline is pending-baseline",
+ "decision_cards": "DECISION-CARDS.md (the eight deferrals)",
+ "hot_files_narrowed": {
+  "R12-SEAM-kernel-time": [
+   "coordinator.py"
+  ],
+  "R12-SEAM-plant-laws": [
+   "optimizer.py"
+  ],
+  "R12-SEAM-plant-shape": [
+   "config_flow.py",
+   "coordinator.py"
+  ],
+  "R12-SEAM-money-settlement": [
+   "config_flow.py"
+  ],
+  "R12-SEAM-solver-objective": [
+   "coordinator.py"
+  ],
+  "R12-SEAM-blueprints": [
+   "coordinator.py"
+  ],
+  "R12-SEAM-card-data": [
+   "config_flow.py"
+  ],
+  "R12-SEAM-test-barriers": [
+   "coordinator.py",
+   "optimizer.py",
+   "config_flow.py"
+  ],
+  "R12-SEAM-test-gates": [
+   "coordinator.py",
+   "optimizer.py"
+  ],
+  "R12-TEXT-product-strings": [
+   "optimizer.py",
+   "config_flow.py",
+   "coordinator.py"
+  ],
+  "R12-TEXT-docs-setup": [
+   "coordinator.py"
+  ],
+  "R12-TEXT-docs-mechanics": [
+   "config_flow.py",
+   "optimizer.py",
+   "coordinator.py"
+  ]
+ },
  "fork": "pending-baseline: <BASE> = green main after the R12 start evaluation and the D5/D6 re-split (dev/audit/rounds/round12/finder-cut/README.md); drafted at origin/main b29766d502e072e96fafb72f09778f3cc04d7bbe",
  "target_dS": 22.7,
  "draft": "dev/audit/rounds/round12/plan/wave-r12-groups.draft.json",
@@ -3714,6 +3761,20 @@
    "condition": "re-verified at the R12 baseline by R12V-D11-2; NOT-REPRODUCED closes it with the number"
   },
   {
+   "issue": 4380,
+   "ids": [
+    "D5-k2-28"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-GOV-selftest-seat",
+   "round": 12,
+   "reason": "governance instruments seam",
+   "condition": "re-verified at the R12 baseline by R12V-D5-1; NOT-REPRODUCED closes it with the number"
+  },
+  {
    "issue": 4613,
    "ids": [
     "D11-k1-4",
@@ -5066,20 +5127,6 @@
    "condition": "re-verified at the R12 baseline by R12V-D5-1; NOT-REPRODUCED closes it with the number"
   },
   {
-   "issue": 4380,
-   "ids": [
-    "D5-k2-28"
-   ],
-   "dimension": "D5",
-   "severity": "low",
-   "class": "I5",
-   "verdict": "keep",
-   "into": "R12-TEXT-comments-tooling",
-   "round": 12,
-   "reason": "outside the package seam",
-   "condition": "re-verified at the R12 baseline by R12V-D5-1; NOT-REPRODUCED closes it with the number"
-  },
-  {
    "issue": 4382,
    "ids": [
     "D5-k2-1",
@@ -5507,10 +5554,11 @@
    "class": "N-structure-blind",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": "round 13 start (card C1 option 1)",
    "reason": "an edit of the scorer's counters (tools/audit/archscore/metrics): architect-planner.md step 6 forbids P3 planning a scorer edit; owner card owed: build after round 12's end-to-end reading, so the round is read by one scorer",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C1",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   },
   {
    "issue": 4678,
@@ -5525,10 +5573,11 @@
    "class": "N-structure-blind",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": "round 13 start (card C1 option 1)",
    "reason": "as 4675: archscore hub_solve_writes role engine, a scorer edit",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C1",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   },
   {
    "issue": 4679,
@@ -5542,10 +5591,11 @@
    "class": "N-structure-blind",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": "round 13 start (card C1 option 1)",
    "reason": "as 4675: archscore untyped_payload_keys, a scorer edit",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C1",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   },
   {
    "issue": 4680,
@@ -5558,10 +5608,11 @@
    "class": "N-structure-blind",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": "round 13 start (card C1 option 1)",
    "reason": "as 4675: archscore family_splits, a scorer edit",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C1",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   },
   {
    "issue": 4681,
@@ -5574,10 +5625,11 @@
    "class": "N-structure-blind",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": "round 13 start (card C1 option 1)",
    "reason": "as 4675: archscore unused_boundary_imports, a scorer edit",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C1",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   },
   {
    "issue": 4682,
@@ -5590,10 +5642,11 @@
    "class": "N-structure-blind",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": "round 13 start (card C1 option 1)",
    "reason": "as 4675: archscore card_dead_definitions, a scorer edit",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C1",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   },
   {
    "issue": 4609,
@@ -5605,10 +5658,11 @@
    "class": "I3",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": 13,
    "reason": "11 of 30 main commits without a pull request are stamp and record pushes the policy routes over the deploy key (CLAUDE.md Identity); a change is the owner's",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C2",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   },
   {
    "issue": 4611,
@@ -5620,10 +5674,11 @@
    "class": "NONE",
    "verdict": "defer",
    "into": null,
-   "round": "owner card",
+   "round": 13,
    "reason": "strict up-to-date checks and last-push approval on main are ruleset settings, the owner's; strict checks multiply CI runs, which the owner's CI rulings bound",
-   "card": "owed (pending owner confirmation)",
-   "condition": "re-verified at the R12 baseline like every intake issue"
+   "card": "C3",
+   "condition": "re-verified at the R12 baseline like every intake issue",
+   "card_file": "dev/audit/rounds/round12/plan/DECISION-CARDS.md"
   }
  ],
  "rollups": [
@@ -6490,6 +6545,7 @@
    "verdict": "keep",
    "into": [
     "R12-GOV-scan-coverage",
+    "R12-GOV-selftest-seat",
     "R12-SEAM-services-repairs",
     "R12-TEXT-comments-production",
     "R12-TEXT-comments-tooling",
@@ -6525,9 +6581,7 @@
    "severity": "medium",
    "size": "M",
    "seam": "shared kernel",
-   "hot_files": [
-    "coordinator.py"
-   ],
+   "hot_files": [],
    "after": [],
    "architect_note": "drift owns every instant: zoned differences and shifts through its UTC helpers, persisted instants through stored_instant, naive-to-aware comparison through comparable_ts, and its parsers bound representable-but-huge input. 4569 (dhw_approach across DST) is merged into 4711: one root, the helpers bypassed. 5 issues (1 merged in), 6 finding ids, size M; class tags P1, P2, P7. Plan: ADR-R12-001 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-001",
@@ -6758,7 +6812,6 @@
     "sysid.py",
     "thermal_model.py",
     "tests/features_model.py",
-    "optimizer.py",
     "tests/mutation_table.py",
     "wood_fuel.py"
    ],
@@ -6795,11 +6848,9 @@
    "hot_files": [
     "thermal_model.py",
     "pump_arbiter.py",
-    "config_flow.py",
     "docs/configuration.md",
     "tests/features.py",
     "topology.py",
-    "coordinator.py",
     "www/heatpump-optimizer-card.js"
    ],
    "after": [],
@@ -7028,7 +7079,6 @@
     "scenario_savings.py",
     "tests/features.py",
     "tests/guard_pins.py",
-    "config_flow.py",
     "scenario_offer.py"
    ],
    "after": [
@@ -7101,7 +7151,6 @@
     "optimizer.py",
     "strings.js",
     "docs/configuration.md",
-    "coordinator.py",
     "thermal_model.py"
    ],
    "after": [],
@@ -7138,7 +7187,7 @@
     "coordinator.py"
    ],
    "after": [],
-   "architect_note": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. Each coordinator.data key this group corrects is declared in a package TypedDict on its path to coordinator.data (ADR-R12-007), which is the round's planned P6 move (untyped_payload_keys). 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-007",
    "design_owed": false,
    "prework": {}
@@ -7646,7 +7695,6 @@
    "size": "M",
    "seam": "entity and service surface",
    "hot_files": [
-    "coordinator.py",
     "inputs.py",
     "ledger.py"
    ],
@@ -7678,7 +7726,6 @@
    "seam": "card",
    "hot_files": [
     "www/heatpump-optimizer-card.js",
-    "config_flow.py",
     "services.py",
     "docs/dashboard-card.md",
     "sensor.py"
@@ -7754,12 +7801,9 @@
    "hot_files": [
     "tests/entities.py",
     "accuracy.py",
-    "coordinator.py",
     "tests/features.py",
     "heat_energy.py",
-    "tests/finite_boundary.py",
-    "optimizer.py",
-    "config_flow.py"
+    "tests/finite_boundary.py"
    ],
    "after": [],
    "architect_note": "Each barrier in tests/entities.py, tests/features.py and tests/finite_boundary.py recognises every spelling of its rule, with a planted positive per spelling the finding names; two barriers are new (broad except below WARNING, a jump out of finally). 9 issues (0 merged in), 9 finding ids, size L; class tags N-finally-return, N-move-stale-path, N-structure-blind, N-swallowed-failure. Plan: ADR-R12-013 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
@@ -7797,8 +7841,6 @@
    "seam": "test suite",
    "hot_files": [
     "tests/stress.py",
-    "coordinator.py",
-    "optimizer.py",
     "sensor.py",
     "tests/closure.py",
     "tests/doc_claims.py",
@@ -7968,7 +8010,8 @@
     "D11-k3-18",
     "D11-k3-19",
     "D11-k1-6",
-    "D11-k3-27"
+    "D11-k3-27",
+    "D5-k2-28"
    ],
    "issues": [
     4621,
@@ -7983,7 +8026,8 @@
     4630,
     4631,
     4616,
-    4638
+    4638,
+    4380
    ],
    "merged": {},
    "severity": "medium",
@@ -7996,10 +8040,11 @@
     "tools/audit/seat/plan_audit.py",
     "tools/audit/seat/r10_deeplink_mutants.py",
     "tools/audit/seat/merge_pr.sh",
-    "tools/audit/seat/bus.sh"
+    "tools/audit/seat/bus.sh",
+    "tools/audit/seat/orchestrator_tick.py"
    ],
    "after": [],
-   "architect_note": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. 13 issues (0 merged in), 13 finding ids, size L; class tags I1, I3. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "One live control per documented refusal in tools/audit/seat and its neighbours (fold_ledger, agy_dispatch_brief, agy_compact_done, ci_pause, ci_probe, agy_cloud_dispatch, text_ledger, plan_audit, worktree_gc, the dead mutant drivers, scorecard, merge_pr.sh HEAD MOVED, inherited_red). Light carries: a self-test row each. #4380 is a code defect, not a comment: orchestrator_tick.py parses --grace-hours (line 6094 at b29766d502) and no caller passes args.grace_hours to Tick; the fix wires or removes the flag, with a self-test row, and corrects its stale comments. 14 issues (0 merged in), 14 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-016",
    "design_owed": false,
    "prework": {}
@@ -8290,9 +8335,7 @@
    "seam": "entity and service surface",
    "hot_files": [
     "price_model.py",
-    "optimizer.py",
     "strings.js",
-    "config_flow.py",
     "comfort_band.py",
     "assistant_flow.py",
     "docs/configuration.md",
@@ -8302,7 +8345,6 @@
     "climate.py",
     "topology.py",
     "www/heatpump-optimizer-card.js",
-    "coordinator.py",
     "thermal_model.py"
    ],
    "after": [
@@ -8369,7 +8411,6 @@
     "ledger.py",
     "docs/setup.md",
     "sysid.py",
-    "coordinator.py",
     "tests/doc_claims.py",
     "tests/harness.py",
     "scenario_offer.py",
@@ -8431,15 +8472,12 @@
    "seam": "reader docs",
    "hot_files": [
     "docs/heat-curve.md",
-    "config_flow.py",
     "docs/how-it-works.md",
     "docs/configuration.md",
     "grid_fee.py",
     "thermal_model.py",
-    "optimizer.py",
     "sysid.py",
     "strings.js",
-    "coordinator.py",
     "docs/dashboard-card.md",
     "www/heatpump-optimizer-card.js",
     "README.md",
@@ -8623,7 +8661,6 @@
     "D5-k3-115",
     "D5-k3-116",
     "D5-k3-117",
-    "D5-k2-28",
     "D5-k2-1",
     "D5-k2-2",
     "D5-k2-21",
@@ -8756,7 +8793,6 @@
     4390,
     4391,
     4392,
-    4380,
     4382,
     4383,
     4385,
@@ -8781,7 +8817,6 @@
     "tools/audit/seat/plan_audit.py",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/proof_watch.py",
-    "tools/audit/seat/orchestrator_tick.py",
     "tools/policy/agreement.mjs",
     "tools/policy/policy_lint.mjs",
     "tools/pr/prepr.sh",
@@ -8793,12 +8828,8 @@
     "tests/entities.py",
     "tests/harness_headers.py"
    ],
-   "after": [
-    "R12-GOV-selftest-seat",
-    "R12-GOV-ci-hazards",
-    "R12-SEAM-test-barriers"
-   ],
-   "architect_note": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). After the instrument groups that edit the same files. 14 issues (2 merged in), 189 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "after": [],
+   "architect_note": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). Hot-file order, not edges: after R12-GOV-selftest-seat, R12-GOV-ci-hazards and R12-SEAM-test-barriers on the files they share (tests/entities.py, tests/finite_boundary.py, tools/audit/seat/*). 13 issues (2 merged in), 188 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
    "adr": "ADR-R12-018",
    "design_owed": false,
    "prework": {}
@@ -8991,8 +9022,7 @@
    "group": "R12-SEAM-kernel-time",
    "adr": "ADR-R12-001",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "pending-baseline"
    },
    "dS": null,
    "dS_status": "pending-baseline",
@@ -9056,8 +9086,7 @@
    "group": "R12-SEAM-plant-shape",
    "adr": "ADR-R12-004",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "pending-baseline"
    },
    "dS": null,
    "dS_status": "pending-baseline",
@@ -9130,8 +9159,7 @@
    "group": "R12-SEAM-solver-objective",
    "adr": "design owed",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "pending-baseline"
    },
    "dS": null,
    "dS_status": "pending-baseline",
@@ -9142,7 +9170,8 @@
    "adr": "ADR-R12-007",
    "metrics": {
     "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "coord_footprint": "pending-baseline",
+    "untyped_payload_keys": "pending-baseline"
    },
    "dS": null,
    "dS_status": "pending-baseline",
@@ -9250,30 +9279,29 @@
    "dS": null,
    "dS_status": "pending-baseline",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
-  },
-  {
-   "group": "R12-SEAM-blueprints",
-   "adr": "ADR-R12-011",
-   "metrics": {
-    "coord_footprint": "pending-baseline"
-   },
-   "dS": null,
-   "dS_status": "pending-baseline",
-   "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   }
  ],
  "projected_dS": null,
  "projected_dS_status": "pending-baseline: python3 tools/audit/archscore/vector.py <BASE checkout> > fork.json, then each move's prediction re-cut against it",
  "critical_chain": [
-  "R12-SEAM-test-barriers",
   "R12-TEXT-comments-tooling"
  ],
  "depth": 3,
+ "hours_option_defer": {
+  "model": "as hours, with the 11 owner_gate groups of ADR-R12-019 removed (43 groups)",
+  "critical_path_hours": 105.29,
+  "wall_hours": 311.0,
+  "closure": "2027-01-02T23:00:00Z",
+  "chain": [
+   "R12-SEAM-money-tariff",
+   "R12-TEXT-comments-production"
+  ]
+ },
  "hours": {
   "model": "tools/plan/replan.py at origin/main b29766d502, durations blob d6ece5958f, start 2026-12-21T00:00:00Z (assumed), 20 slots, coordinator cap 2",
   "critical_path_hours": 105.29,
-  "wall_hours": 485.78,
-  "closure": "2027-01-10T05:47:00Z",
+  "wall_hours": 313.73,
+  "closure": "2027-01-03T01:44:00Z",
   "command": "python3 tools/plan/replan.py --repo . --roster-file <copy named wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --out plan.json"
  },
  "risks": "PLAN.md step 9",
@@ -9287,7 +9315,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/wave-r12-groups.draft.json",
-   "roster_blob": "15610a2a1ec92c1f534f768f16e23ec09b0184ae",
+   "roster_blob": "4ee10637eff0146aaad59a4c5631815addfb4c06",
    "start": "2026-12-21T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -9978,11 +10006,13 @@
      "D11-k3-18",
      "D11-k3-19",
      "D11-k1-6",
-     "D11-k3-27"
+     "D11-k3-27",
+     "D5-k2-28"
     ],
     "classes": [
      "I1",
-     "I3"
+     "I3",
+     "I5"
     ],
     "rank": 1
    },
@@ -10323,7 +10353,6 @@
      "D5-k3-115",
      "D5-k3-116",
      "D5-k3-117",
-     "D5-k2-28",
      "D5-k2-1",
      "D5-k2-2",
      "D5-k2-21",
@@ -10525,7 +10554,7 @@
   "dispositions": {}
  },
  "revision": {
-  "n": 0,
-  "note": "pre-finder draft; revision 1 is the re-cut after the R12 judge register (finder delta since 20d2f3a9e5) and the re-verification of every intake issue at <BASE>"
+  "n": 1,
+  "note": "plan review revise at 35048615 answered (seven points, PLAN.md Revision 1); still pre-finder: the next revision re-cuts after the R12 judge register and the re-verification at <BASE>"
  }
 }
