@@ -26,6 +26,11 @@ Files in this directory:
 - `OBJECTIVE-CHECK.txt`: what the objective check printed, or why it could not run.
 - `COMPLETENESS.txt`: the open issues, round 11's subtraction, the set difference and its
   placement, with the command that printed each count (revision 5).
+- `dev/programme/round12/phases.json` (outside this directory): round 12's phases for the plan
+  page, forecasts from `PROJECTION-draft.json`. It lands with the round-12 roster pull request,
+  the one that moves this draft to `dev/programme/rosters/wave-r12-groups.json` after the
+  round-11 stamp, so the page reads round 12 from round 12's start. `dev/programme/` is on
+  `tests/closure.py`'s INERT list, as for round 11's file.
 - `recount.py`: the completeness check; exit 1 when a round-12 open issue sits in no group
   or in more than one.
 

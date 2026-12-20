@@ -1,0 +1,132 @@
+{
+  "round": 12,
+  "as_of": "2026-12-20T20:00:00Z",
+  "note": "Pre-start: round 11 has not closed. Every forecast is replan.py's cap-3 projection of plan/r12 d2e2b85a78 (dev/audit/rounds/round12/plan/PROJECTION-draft.json), start 2026-12-21T00:00:00Z assumed until <BASE> is pinned. The model has no <BASE>, finder, verify or judge milestone, so those phases are bounded by the groups it does schedule. The post-judge re-plan (R12-P3-REPLAN) re-projects every later phase from the judge's real fold time.",
+  "phases": [
+    {
+      "phase": "round-start",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-21T00:00:00Z",
+        "start_to": "2026-12-23T06:16:00Z",
+        "basis": "projection start 2026-12-21T00:00:00Z; <BASE> is pinned at once without the D5 seat, or after R12-INSTR-D5-SEAT-CONTINGENT (projected finish 2026-12-23T06:16:00Z) with it"
+      },
+      "entry": "round 11 closed by its closing stamp, and the round-11 closeout's hand-off (R11-POSTCLOSE-HANDOFF) wired into the round-12 roster",
+      "exit": "a baseline SHA <BASE> pinned at a green main after the start evaluation's merge and the D5/D6 re-split",
+      "items": [
+        {
+          "name": "Start evaluation (decision 0018)",
+          "status": "running",
+          "detail": "EVALUATION.json on handoff/r12-evaluation 15632f0f71; owner card rulings 2026-12-20; E12-COVERAGE, -D12, -D16 non-gating"
+        },
+        {
+          "name": "Finder cut and baseline <BASE>",
+          "status": "running",
+          "detail": "handoff/r12-finder-cut 1653a5e63b: delta 20d2f3a9e5..<BASE>, D5/D6 re-split (README step 0)"
+        },
+        {
+          "name": "R12-INSTR-D5-SEAT-CONTINGENT",
+          "status": "not-started",
+          "detail": "only if a D5 seat reads over ledger.max_units 4500 at the <BASE> candidate; projected 2026-12-22T09:57:00Z to 2026-12-23T06:16:00Z"
+        }
+      ]
+    },
+    {
+      "phase": "finders",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-21T00:00:00Z",
+        "start_to": "2026-12-23T06:16:00Z",
+        "basis": "finders fire at <BASE> (round-start forecast); catch-up passes are projected 2026-12-22T06:46:00Z to 2026-12-23T16:56:00Z"
+      },
+      "exit": "every fired finder seat and every catch-up pass has reported",
+      "items": [
+        {
+          "name": "Finder seats on the delta, D1 control arm included",
+          "status": "not-started",
+          "detail": "finder-cut README rule (e): D1-s1..s3 re-run at full scope as round 11's twin; 21 opus re-verify seats R12V-* start at <BASE>"
+        },
+        {
+          "name": "Catch-up passes (R12-CATCHUP-D15-M1, -D15-M8, -D15-M9, -D2-M5, -D6-M2, -D14-M3M4)",
+          "status": "not-started",
+          "detail": "each after its harness group; projected 2026-12-22T06:46:00Z to 2026-12-23T16:56:00Z"
+        }
+      ]
+    },
+    {
+      "phase": "verify-judge",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-23T06:16:00Z",
+        "start_to": "2026-12-23T16:56:00Z",
+        "basis": "not modelled by replan.py: bounded by <BASE> at the latest and the projected start of R12-P3-REPLAN"
+      },
+      "items": [
+        {
+          "name": "Verify (one verifier per dimension, verifier.md)",
+          "status": "not-started"
+        },
+        {
+          "name": "Judge (judge.md), register folded with the catch-up findings",
+          "status": "not-started"
+        }
+      ]
+    },
+    {
+      "phase": "plan",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-23T16:56:00Z",
+        "start_to": "2026-12-24T14:32:00Z",
+        "basis": "R12-P3-REPLAN projected 2026-12-23T16:56:00Z to 2026-12-24T14:32:00Z; re-projected at the judge's real fold time"
+      },
+      "entry": "pre-finder draft approved at plan/r12 (revision 5)",
+      "exit": "R12-P3-REPLAN: every accepted new finding in a round-12 group, replan.py re-run at cap 3, plan review approve",
+      "items": [
+        {
+          "name": "R12-P3-REPLAN (re-projected)",
+          "status": "not-started",
+          "detail": "fills or removes the 36 reserve groups R12-RESERVE-01..36 (ADR-R12-030)"
+        }
+      ]
+    },
+    {
+      "phase": "fix-waves",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-21T00:00:00Z",
+        "start_to": "2026-12-21T00:00:00Z",
+        "basis": "projection: the first groups start at 2026-12-21T00:00:00Z and the last finishes 2026-12-30T23:36:00Z; reserve groups 2026-12-24T14:32:00Z to 2026-12-28T18:23:00Z"
+      },
+      "exit": "every round-12 group merged (register closure rule, ADR-R12-031)"
+    },
+    {
+      "phase": "stamps",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-22T10:57:00Z",
+        "start_to": "2026-12-31T01:36:00Z",
+        "basis": "projection: 28 stamps, the first a patch at 2026-12-22T10:57:00Z, the last v12.0.0 at closure"
+      }
+    },
+    {
+      "phase": "instrument-triage",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-30T01:36:00Z",
+        "start_to": "2026-12-31T01:36:00Z",
+        "basis": "playbook phase 12b opens about 24 h before closeout; projected closure 2026-12-31T01:36:00Z. R12-TRIAGE-FRICTION runs here by its dispatch rule"
+      }
+    },
+    {
+      "phase": "closure",
+      "status": "not-started",
+      "forecast": {
+        "start_from": "2026-12-31T01:36:00Z",
+        "start_to": "2026-12-31T01:36:00Z",
+        "basis": "projection closure 2026-12-31T01:36:00Z (v12.0.0); the register closes only when every new finding's group has merged"
+      },
+      "exit": "closeout: every issue recount.py counts as round 12's closed"
+    }
+  ]
+}
