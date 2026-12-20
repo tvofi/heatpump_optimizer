@@ -1,0 +1,75 @@
+ref=341252a478a1eb46daeecc3949f86c8e763d0965 seats=74
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22788loc, s2:3f/22788loc, s3:3f/22788loc]
+FAIL D1 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+   owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M1', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M4', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/accuracy.py', 'M1', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/accuracy.py', 'M4', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/approach.py', 'M1', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/approach.py', 'M4', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/arbiter_record.py', 'M1', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/arbiter_record.py', 'M4', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/assistant.py', 'M1', None) by ['s1', 's2']
+   owned twice ('custom_components/heatpump_optimizer/assistant.py', 'M4', None) by ['s1', 's2']
+ok D2 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D3 mode=cells seats=3 universe=213 [s1:12f/31942loc, s2:18f/18854loc, s3:183f/63123loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/24761loc, s2:18f/24761loc, s3:18f/24761loc]
+ok D5 mode=cells seats=10 universe=1099 [s1:17f/0loc/0u, s2:457f/0loc/0u, s3:64f/46502loc/0u, s4:66f/67417loc/0u, s5:93f/0loc/0u, s6:115f/0loc/0u, s7:1f/0loc/0u, s8:188f/0loc/0u, s9:73f/0loc/0u, s10:42f/0loc/0u]
+ok D6 mode=files seats=11 universe=429 [s1:15f/0loc/0u, s2:111f/0loc/0u, s3:130f/93564loc/0u, s4:1f/20355loc/0u, s5:165f/0loc/0u, s6:1f/0loc/0u, s7:2f/0loc/0u, s8:1f/0loc/0u, s9:1f/0loc/0u, s10:1f/0loc/0u, s11:1f/0loc/0u]
+ok D7 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4970loc, s2:6f/4970loc, s3:6f/4970loc]
+ok D9 mode=cells seats=3 universe=130 [s1:130f/113919loc, s2:130f/113919loc, s3:130f/113919loc]
+ok D10 mode=cells seats=3 universe=151 [s1:151f/113919loc, s2:151f/113919loc, s3:151f/113919loc]
+ok D11 mode=cells seats=3 universe=1749 [s1:1749f/0loc, s2:1749f/0loc, s3:1749f/0loc]
+ok D12 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D17 mode=cells seats=3 universe=136 [s1:136f/93564loc, s2:136f/93564loc, s3:136f/93564loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22788loc, s2:3f/22788loc, s3:3f/22788loc]
+ok D1 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+FAIL D2 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M3', None)
+   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M4', None)
+   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M5', None)
+   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M3', None)
+   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M4', None)
+   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M5', None)
+   unowned ('custom_components/heatpump_optimizer/approach.py', 'M3', None)
+   unowned ('custom_components/heatpump_optimizer/approach.py', 'M4', None)
+   unowned ('custom_components/heatpump_optimizer/approach.py', 'M5', None)
+   unowned ('custom_components/heatpump_optimizer/arbiter_record.py', 'M3', None)
+ok D3 mode=cells seats=3 universe=213 [s1:12f/31942loc, s2:18f/18854loc, s3:183f/63123loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/24761loc, s2:18f/24761loc, s3:18f/24761loc]
+ok D5 mode=cells seats=10 universe=1099 [s1:17f/0loc/0u, s2:457f/0loc/0u, s3:64f/46502loc/0u, s4:66f/67417loc/0u, s5:93f/0loc/0u, s6:115f/0loc/0u, s7:1f/0loc/0u, s8:188f/0loc/0u, s9:73f/0loc/0u, s10:42f/0loc/0u]
+ok D6 mode=files seats=11 universe=429 [s1:15f/0loc/0u, s2:111f/0loc/0u, s3:130f/93564loc/0u, s4:1f/20355loc/0u, s5:165f/0loc/0u, s6:1f/0loc/0u, s7:2f/0loc/0u, s8:1f/0loc/0u, s9:1f/0loc/0u, s10:1f/0loc/0u, s11:1f/0loc/0u]
+ok D7 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4970loc, s2:6f/4970loc, s3:6f/4970loc]
+ok D9 mode=cells seats=3 universe=130 [s1:130f/113919loc, s2:130f/113919loc, s3:130f/113919loc]
+ok D10 mode=cells seats=3 universe=151 [s1:151f/113919loc, s2:151f/113919loc, s3:151f/113919loc]
+ok D11 mode=cells seats=3 universe=1749 [s1:1749f/0loc, s2:1749f/0loc, s3:1749f/0loc]
+ok D12 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D17 mode=cells seats=3 universe=136 [s1:136f/93564loc, s2:136f/93564loc, s3:136f/93564loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+   D16 and D17 arms: 5/5 held
+   coverage arm drop D10's universe: refused=True names ['custom_components/heatpump_optimizer/py.typed']=True
+   coverage arm strip tests/ and blueprints/ globs: refused=True names ['tests/closure.py', 'blueprints/automation/notifications.yaml']=True
+   coverage arms dead/unreasoned exclusion: refused=True/True
+   coverage arm exclude a covered path: refused=True; null control custom_components/heatpump_optimizer/optimizer.py covered=True
+   harness-citation arms: True, null True
+   harness-citation arm over 19 briefs: True
+   ledger arms: live True, cap refused True, line refused True/True/True/True; D5 at its cap True, one under refuses s8 True
+   D5 comment-line arms: plant measured True, outside refused True, D6 null refused True, no line refused True, narrow refused True, unstatic refused True
+   default verdict: live True, no D10 refused True, uncited refused True
+   default invocation: live rc=0, blueprints dropped rc=1
+   yardstick records: covered=True, refused without the exclusion=True
+   evaluation arms: 68/68 held; --round 1 rc=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']
+   population arms: 28/28 held
+SELF-TEST passed (every perturbed scope refused)
+rc=0

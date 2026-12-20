@@ -1,0 +1,19 @@
+merges: 633
+fp commits: 731
+releases: 54
+groups: 363
+v10 sha: 13cbe48de4236b7979c754640cc5b1a099ef7475
+b297 time: 2026-12-20T08:36:57+01:00
+c3e4 parent: b29766d502e072e96fafb72f09778f3cc04d7bbe tree: c6262d1e52e5cc2cac3cd1eb71222f2c6b94fa04
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+    ot=list(o["terms"]) if isinstance(o["terms"],dict) else [t.get("name") or t.get("id") for t in o["terms"]]
+                                                             ^^^^^
+AttributeError: 'str' object has no attribute 'get'
+{"churn_per_kilo_product_lines": 15227, "exempted": ["2deba45f7cbc2e46d9eeb6573527972fff8f92dd"], "head": "b29766d502e072e96fafb72f09778f3cc04d7bbe", "machinery": 394, "nonproduct_lines": 929516, "nonproduction_merges": 452, "product_lines": 61042, "production": 181, "record": 58, "window": 633}
+b297 tree: e02e84f7ba32d3fb26501e797cad9355e9fc1893
+tree
+fatal: invalid --pretty format: r10 tree field check skipped
+r10 tree field 26dbf7c43ec3742101398b098dbdcc61bbee8f19 until 13cbe48de4236b7979c754640cc5b1a099ef7475
+terms 13 order==objective True keys==r10 True
+values 6 no_reads 7
