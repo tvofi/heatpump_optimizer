@@ -1,0 +1,14 @@
+## at head
+layout: GUARD: 0 refusal(s) against d178aa90ce4a
+## both layout.json lines removed
+    placement: dev/programme/round11/state/FLOW-BOARD.md is in 0 categories of tests/layout.json; add it where its kind belongs, or a category for the kind
+    placement: dev/programme/round11/state/NEXT-SESSION-PROMPT.md is in 0 categories of tests/layout.json; add it where its kind belongs, or a category for the kind
+    placement: dev/programme/round11/state/PLAN-TABLE.md is in 0 categories of tests/layout.json; add it where its kind belongs, or a category for the kind
+    placement: dev/programme/round11/state/RESUME-CURRENT.md is in 0 categories of tests/layout.json; add it where its kind belongs, or a category for the kind
+    new-reference: dev/programme/round11/state/PLAN-TABLE.md cites retired path tools/audit/README.md: | R11-CARRY-POLICY-BUDGETS | IN | 1 | absorbed | - | sonnet/opus | - | Stale corpus keys: dev/governance/config/policy_b
+layout: GUARD: 5 refusal(s) against d178aa90ce4a
+## historical line removed only
+    new-reference: dev/programme/round11/state/PLAN-TABLE.md cites retired path tools/audit/README.md: | R11-CARRY-POLICY-BUDGETS | IN | 1 | absorbed | - | sonnet/opus | - | Stale corpus keys: dev/governance/config/policy_b
+layout: GUARD: 1 refusal(s) against d178aa90ce4a
+## placement glob removed only
+layout: GUARD: 4 refusal(s) against d178aa90ce4a
