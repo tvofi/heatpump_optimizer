@@ -17663,7 +17663,8 @@
    "resume": {
     "stage": "deferred",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round",
+    "next_step": "none in round 11: refused 2026-12-20 on the round-end triage, dev/programme/triage/r11-roundend.md entry P828 (pull request 4344, merged at 3e96b7a4ed): LOG: cc644803 is moot (3529 closed 2026-11-18); the three live checks on a test fork are an orchestrator act, run when it next holds the App key, not a group"
    }
   },
   {
