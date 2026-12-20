@@ -1,0 +1,6 @@
+$ python3 -I tools/audit/seat/plan_audit.py objective-check --ref be74f636143f10ed5b5892d327f3accd3e8f9707 --plan dev/audit/rounds/round12/plan/PLAN.json --register dev/audit/rounds/round12/plan/REGISTER-r12pre.json
+check_scopes.py --open-cards refused (rc=2): --open-cards needs --round <N> and dev/audit/yardstick/round12/EVALUATION.json tracked at be74f636143f10ed5b5892d327f3accd3e8f9707
+exit 1
+(wall 29 s, run 2026-12-20 on the plan's own SHA)
+
+Not yet runnable: dev/audit/yardstick/round12/EVALUATION.json, dev/audit/yardstick/round11/OBJECTIVE.json and a roster at dev/programme/rosters/wave-r12-groups.json are all absent at this SHA. In-process check_block (PLAN.md step 10) returned 0 refusals.

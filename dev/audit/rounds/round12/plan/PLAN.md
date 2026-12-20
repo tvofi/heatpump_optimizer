@@ -21,7 +21,7 @@ Files in this directory:
 - `REGISTER-r12pre.json`: the intake register, normalised as `plan_audit.py`'s
   `--register` reads it.
 - `PROJECTION-draft.json`: replan.py's projection of the draft.
-- `OBJECTIVE-CHECK.txt`: what the objective check printed, or why it could not run.
+- `OBJECTIVE-CHECK.txt`: what the objective check printed (it cannot pass before the R12 baseline).
 
 ## Where every number comes from
 
@@ -705,15 +705,18 @@ R12-SEAM-actuation-feedback's design note at `design/R12-SEAM-actuation-feedback
 9. **The finder delta** adds findings in the seams round 11's tail changed (146 changed
    files, 177 in W, at the dry run). Check: revision 1 groups them into these seams before
    adding a group.
-10. **The objective check cannot run yet** (step 10). Check: run it at revision 1.
+10. **The objective check cannot pass yet** (step 10). It needs the R12 start evaluation, round 11's OBJECTIVE.json and a roster at its tracked name. Check: run it at revision 1.
 
 ## Step 10. Handoff at `plan/r12`
 
 Everything steps 1 to 9 produced is in this directory, on branch `plan/r12`. What this draft
 cannot do yet:
 
-- **The objective check.** `plan_audit.py objective-check` cannot pass at this SHA, for two
-  reasons. The baseline record `dev/audit/yardstick/round11/OBJECTIVE.json` does not exist at
+- **The objective check.** `plan_audit.py objective-check` was run on this plan's first
+  commit `be74f63614`. It exited 1 after 29 s, before projecting: `check_scopes.py
+  --open-cards refused (rc=2): ... needs ... dev/audit/yardstick/round12/EVALUATION.json`
+  (`OBJECTIVE-CHECK.txt`). The R12 start evaluation does not exist yet. Two further blockers
+  would follow it. The baseline record `dev/audit/yardstick/round11/OBJECTIVE.json` does not exist at
   origin/main `b29766d502` (only `EVALUATION.json` does), because round 11's closeout writes it
   at the stamp. And `roster_lib.roster_round` refuses any roster basename that is not
   `wave-r<N>-groups.json`, which this draft's name is not, by decision 0016's placement. The
