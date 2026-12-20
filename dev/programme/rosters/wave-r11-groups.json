@@ -17585,7 +17585,7 @@
    "files": [],
    "brief": "Round-end instrument triage: the budget-table checkers compare absolutely, and a new ratchet row should land in its own pull request ahead of any raise (P-R11-99). Carried from R11-CLOSEOUT-CLEANUP (item 2252fa00).\n\nVerbatim carries:\n\n[0] (R11-CLOSEOUT-CLEANUP carry 9) From rca-modex, body item 2252fa00: The record's open questions are proposal P-R11-99 for round-end triage and land in `dev/programme/rosters/wave-r11-groups.json`, group `R11-CLOSEOUT-CLEANUP`, as a carry: whether the other budget-table checkers compare absolutely, and how many of the 14 merges that introduced new budget keys since 2026-10-01 suffered the class. The brief line to land a new ratchet row in its own pull request ahead of any raise is a plan change, proposed there too. Carry: R11-CLOSEOUT-CLEANUP (items 2252fa00)",
    "resume": {
-    "stage": "deferred",
+    "stage": "refused",
     "branch": null,
     "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round",
     "next_step": "none in round 11: refused 2026-12-20 on the round-end triage, dev/programme/triage/r11-roundend.md entry P826 (pull request 4344, merged at 3e96b7a4ed): ACCEPT for round 12 as an item of R12-RATCHET-LOCAL-ROWS (entry P808), no new group; not built in round 11 under the instrument freeze. Owed by finding-propagation.md: when round 12 appends R12-RATCHET-LOCAL-ROWS, its brief carries item 2252fa00 verbatim from this group's brief"
