@@ -157,3 +157,5 @@ to 56 s of seat time each. Round 11 took 37.7 h from close to baseline (study, 2
   evaluation PR 3 h 16 min (round 11's), check_scopes 2 min 23 s, cut.py 35 s, baseline to fire
   18 min. Add 20.32 h (replan.py duration model, not measured) only if a D5 seat passes 4500
   units at the baseline.
+
+- D11 (owner "yes", about 10:55Z): round 11's shortfall was a seat cut, not a window. D11-s3 held M4+M5 alone and reached 66 of 229 rows; its box finished about 2.5 h into 13 h. The re-split branch (`handoff/r12-scopes-resplit` 8c3f66df9c) now spreads M4/M5 over three seats; check_scopes rc 0 at 533daacf8a. Plan risk 8 is mitigated by this fix; whether coverage actually rises is read at the close, not here.

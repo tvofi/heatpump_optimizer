@@ -3,6 +3,7 @@ This re-cuts the D5 and D6 finder seats so that each holds at most `ledger.max_u
 The fix moves whole globs between existing seats and adds no seat, so `.claude/workflows/audit-find.js` BOXES and `tools/policy/check-wave-script.mjs` are unchanged. The moves are produced by `dev/audit/rounds/round12/finder-cut/resplit.py` (on `handoff/r12-finder-cut`) and re-run on main after the round-11 stamp, because the round-11 tail moves the units:
 
 - D5: tools/pr/** s5->s10; tests/features_*, tools/audit/{archscore,round4}/**, tools/release/** s8->s2.
+- D11: M4+M5 spread over all three seats by tool family (s1 tools/audit/**, s2 tools/{pr,ci,plan,policy,release}/**, s3 rest). In round 11, D11-s3 held both steps alone and reached 66 of 229 rows (its REPORT.json coverage), finishing inside its window.
 - D6: RELEASE_NOTES.md s1->s8; docs/index.html s1->s9; dev/governance briefs s2->s7; package *.py split from s3 to s6 ({_..p}) and s11 ({q..z}).
 
 ## Head
