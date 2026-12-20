@@ -1,14 +1,80 @@
-# CI-proxy result, PR #4359 at de5d1d02 (interim, 2026-12-20T22:09:22Z)
+# CI-proxy result, PR #4359 at de5d1d02 (final, 2026-12-20T22:41:49Z)
 head=de5d1d029d36008b76f057025c50b3ae3ceff67f
 target=HEAD
 main=93a8170c3dcef67257f9d7cf7b89527f67badcf8
 merged-tree=c90c4edf422cc4c17f13ba9d54ef443071544fbd
-run.sh rc=pending (still running at push; pid 850, inside tests/entities.py, MODE line not yet printed)
-selftests rc=1 verdict-bus (74 steps ran; the only failed step is verdict-bus)
+run.sh rc=1 MODE: FULL -- every test script runs, nothing is scoped out.
+  failed: tests/doc_claims.py (comment ratchet: a new 96-word sentence in tests/features_model.py; long units 0 -> 1, scope total 2255 -> 2256)
+  failed: tests/stress.py in the run (ModuleNotFoundError: homeassistant under venv-ci; the run's own stress output)
+selftests rc=1 verdict-bus (74 steps ran; the only failed step is verdict-bus: 261 checks, 1 failed, "adopt refuses a head branch name a shell would expand")
 structure rc=0
 policy_lint rc=0 brief_lint rc=0
 closure-no-copies rc=0
-VERDICT: FAIL (selftest verdict-bus rc=1; run.sh not finished)
+stress alone rc=0 (tests/gate_lock.py take, then /opt/hpo/venv-ha/bin/python tests/stress.py after pip install --require-hashes --no-deps of the repo's scipy==1.18.1 pin into venv-ha; "ALL 123 STRESS CHECKS PASSED")
+owed-reds printed (see owed-reds.log)
+VERDICT: FAIL (run.sh rc=1 on tests/doc_claims.py; selftest verdict-bus rc=1)
+
+## run.sh log tail (last 60 lines)
+  ok   a bounded child runs with every BLAS pool pinned to one thread
+  ok   a recorded run does not grade the CPU headroom (closure.py's flag)
+  ok   an unrecorded run past half its bound still fails the headroom (null control)
+  ok   and an unrecorded run within it passes
+  ok   the executed harnesses leave their committed output byte-identical
+  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+
+ALL 112 HARNESS HEADER CHECKS PASSED
+
+########## wall clock ##########
+       1s  python3 tests/env_drift.py --claims-only 93a8170c3dcef67257f9d7cf7b89527f67badcf8
+       5s  python3 tests/closure.py selftest
+    1225s  python3 tests/features.py
+     898s  python3 tests/features_plan.py
+      77s  python3 tests/features_surface.py
+      41s  python3 tests/features_inputs.py
+      34s  python3 tests/features_model.py
+       6s  python3 tests/features_actuation.py
+       1s  python3 tests/features_cycle.py
+       2s  python3 tests/features_dhw.py
+    1304s  python3 tests/entities.py
+      13s  python3 tests/block_duty.py
+       1s  python3 tests/boost_duration.py
+     191s  python3 tests/doc_claims.py
+       1s  node tests/md_tables.mjs
+       0s  python3 tests/wood_advisor.py
+      34s  python3 tests/config_flow_steps.py
+       3s  python3 tests/assistant.py
+      58s  python3 tests/cycle_lane.py
+      28s  python3 tests/structure.py
+      22s  python3 tests/typing_ruler.py
+       1s  python3 tests/ha_contract.py
+       7s  python3 tests/manual_plan.py
+       0s  python3 tests/open_meteo.py
+       1s  python3 tests/solar_alignment.py
+       9s  python3 tests/guard_pins.py
+       2s  python3 tests/debug_collect.py
+     107s  python3 tests/finite_boundary.py
+      10s  python3 tests/layout.py
+       2s  python3 tests/deployment_shape.py
+     474s  python3 tests/env_drift.py --all 93a8170c3dcef67257f9d7cf7b89527f67badcf8
+    2195s  python3 tests/arch_score.py
+      77s  python3 tests/arch_score_head.py
+     112s  python3 tests/validate.py
+     113s  python3 tests/edge.py
+      95s  python3 tests/backtest.py
+     281s  python3 tests/boost_drift_replay.py
+     305s  python3 tests/optimality.py
+       1s  python3 tests/plan_view.py
+       1s  python3 tests/frontend.py
+     272s  node tests/card.mjs
+       1s  node tests/setup_qa_render.mjs
+       9s  node tests/card_drift.mjs 93a8170c3dcef67257f9d7cf7b89527f67badcf8
+     664s  python3 tests/stress.py
+     132s  python3 tests/harness_headers.py
+    4882s  TOTAL (3 lane(s))
+
+2 TEST SCRIPT(S) FAILED
 
 ## verdict-bus log tail (last 60 lines)
   ok   R11: a red inherited with main's tip still red names the wait for main's fix
