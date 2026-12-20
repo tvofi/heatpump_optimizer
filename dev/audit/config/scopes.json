@@ -998,6 +998,15 @@
      "steps": [
       "M1"
      ]
+    },
+    {
+     "files": [
+      "tools/audit/**"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
     }
    ],
    "s2": [
@@ -1009,13 +1018,20 @@
       "M2",
       "M3"
      ]
+    },
+    {
+     "files": [
+      "tools/{pr,ci,plan,policy,release}/**"
+     ],
+     "steps": [
+      "M4",
+      "M5"
+     ]
     }
    ],
    "s3": [
     {
-     "files": [
-      "**"
-     ],
+     "files": "rest",
      "steps": [
       "M4",
       "M5"
