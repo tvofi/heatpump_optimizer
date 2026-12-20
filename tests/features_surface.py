@@ -5751,8 +5751,7 @@ def _r11_scen_surface_lifecycle() -> None:
         and _stored_offer_d.get("install_declined") is True
         and _stored_offer_d.get("connect_offered") is True
         and _stored_offer_d.get("connect_declined") is True
-        and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after
-        and "marketplace_repository" in _so.install_url_for(_hass_lc),
+        and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after,
         f"has_offer={_has_offer} offer={_stored_offer!r}",
     )
 
@@ -5887,13 +5886,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     )
 
     # -- scenario_offer.py discovery, filtering, validation, scaling --------
-    from urllib.parse import urlsplit as _so_urlsplit
     _h_so = FakeHass()
-    _h_so.config.components.add("hacs")
-    _url_hacs = _so.install_url_for(_h_so)
-    _h_so.config.components.discard("hacs")
-    _url_gh = _so.install_url_for(_h_so)
-    _url_gh_parts = _so_urlsplit(_url_gh)
 
     _nw_entry = FakeEntry(entry_id="nw_cfg")
     _nw_entry.domain = "nuclear_whatif"
@@ -5958,11 +5951,8 @@ def _r11_scen_coverage_and_mutants() -> None:
     )
 
     R.check(
-        "R11-SCEN-COV-2: install urls, candidate/excluded filtering, validation & startup cancel",
-        "hacs_repository" in _url_hacs
-        and _url_gh_parts.scheme == "https"
-        and _url_gh_parts.hostname == "github.com"
-        and _ext_by_entry is True
+        "R11-SCEN-COV-2: candidate/excluded filtering, validation & startup cancel",
+        _ext_by_entry is True
         and "sensor.nw_diag" in _excl_list
         and _cand_fb == ["sensor.nw_fallback"]
         and _cand_pref == ["sensor.nw_pref"]
@@ -5986,7 +5976,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         and _so._scale_stat_value(2.0, "°C", "°C") == 2.0
         and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
         and _live_excl[0] is None and _live_excl[1] == "entity_unavailable",
-        f"url={_url_hacs!r} fb={_cand_fb!r} pref={_cand_pref!r} excl={_excl_list!r} sids={(_sid_custom, _sid_er, _sid_non_nw)!r} live={_live_excl!r}",
+        f"fb={_cand_fb!r} pref={_cand_pref!r} excl={_excl_list!r} sids={(_sid_custom, _sid_er, _sid_non_nw)!r} live={_live_excl!r}",
     )
 
     # -- Backfill executor abort, raw price stats, schedule_backfill & config/options acceptance --
@@ -6119,9 +6109,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _er_fl.add("sensor.nw_eur", unique_id="nw_eur", config_entry_id="nw", platform="nuclear_whatif")
     _h_fl.states.set("sensor.nw_eur", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True}))
 
-    _ph_on = _aio.run(_so.external_offer_placeholder(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True}))
     _h_fl.config.components.add("nuclear_whatif")
-    _ph_inst = _aio.run(_so.external_offer_placeholder(_h_fl, {}))
     _err_excl_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_diag", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
     _err_mism_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_eur", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
     _sel_tpl_ent = _so.entity_selector(_h_fl, {_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE})
@@ -6181,7 +6169,6 @@ def _r11_scen_coverage_and_mutants() -> None:
         and _res_abort == "ok"
         and _ss.SCENARIO_BASELINE_LINE not in _led_abort.months.get("2026-11", {}).get("lines", {})
         and _task_cleaned is True and _save_count == 1
-        and _ph_on == "" and _ph_inst == ""
         and _err_excl_sel == {_c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}
         and _err_mism_sel == {_c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_currency_mismatch"}
         and "integration" not in _sel_tpl_ent.config["filter"][0]
@@ -6395,14 +6382,23 @@ def _r11_scen_coverage_and_mutants() -> None:
 def _r11_scen_ext_placeholder_cov():
     import asyncio as _aio
     from homeassistant.helpers import storage as _ha_storage
+    from heatpump_optimizer import config_flow as _cf
     from heatpump_optimizer import repairs as _rep
-    from heatpump_optimizer import scenario_offer as _so
 
     _saved_disk = dict(_ha_storage._DISK)
     try:
         _ha_storage._DISK.clear()
         _h_clean = FakeHass()
-        _ph = _aio.run(_so.external_offer_placeholder(_h_clean, {}))
+        # hacs/default#14201: no config or options dialog promotes another project. The
+        # clean install (nothing declined, ha-nuclear-whatif not installed) is the one the
+        # pitch rendered for; each scenario_savings form there carries the currency alone.
+        _cf_clean = _cf.HeatPumpOptimizerConfigFlow()
+        _cf_clean.hass = _h_clean
+        _cf_clean._data = {"tibber_token": "t", "weather_entity": "weather.home"}
+        _of_clean = _cf.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="e_clean", data=dict(_cf_clean._data)))
+        _of_clean.hass = _h_clean
+        _ph = {name: dict(_aio.run(flow.async_step_scenario_savings(None)).get("description_placeholders") or {})
+               for name, flow in (("config", _cf_clean), ("options", _of_clean))}
         _h_clean.states.set("sensor.nw_scen", FakeState("1.0", attributes={"hypothetical": True, "unit_of_measurement": "SEK/kWh"}))
         _flow = _rep.ScenarioExternalOfferRepairFlow()
         _flow.hass = _h_clean
@@ -6413,10 +6409,19 @@ def _r11_scen_ext_placeholder_cov():
     finally:
         _ha_storage._DISK.clear()
         _ha_storage._DISK.update(_saved_disk)
+    _pkg = _fl_pathlib.Path(_cf.__file__).parent
+    _offer_text = [
+        f"{p.name}:{sect}" for p in [_pkg / "strings.json", *sorted((_pkg / "translations").glob("*.json"))]
+        for sect in ("config", "options")
+        if any(w in _fl_json.loads(p.read_text(encoding="utf-8"))[sect]["step"]["scenario_savings"]["description"]
+               for w in ("{external_offer}", "nuclear"))
+    ]
     R.check(
-        "R11-SCEN-COV-5: external_offer_placeholder, _apply_connect {}, and confirm create_entry",
-        bool(_ph)
-        and "github.com/tvofi/ha-nuclear-whatif" in _ph
+        "R11-SCEN-COV-5: the config and options scenario_savings forms carry no external offer "
+        "(text or placeholder, every strings file); the repair still connects ha-nuclear-whatif",
+        _ph == {"config": {"currency": _ph["config"].get("currency")}, "options": {"currency": _ph["options"].get("currency")}}
+        and all(_ph[k]["currency"] for k in _ph)
+        and not _offer_text
         and _form_res.get("type") == "form"
         and _conn_res == {}
         and _step_res.get("type") == "create_entry",
@@ -6875,58 +6880,6 @@ R.check(
     },
     str(_pv_topo.describe_setup({})["plant"]["estimate"]),
 )
-
-
-R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: apply_topology stores the two-tank plumbing answers")
-from heatpump_optimizer import thermal_model as _tc_tm, valve_store as _tc_vs  # noqa: E402
-
-
-def _tc_apply(layout, extra, options=None):
-    """Run handle_apply_topology on one fake entry; return (written options, refusal or None)."""
-    import asyncio as _aio
-    from types import SimpleNamespace as _Ns
-    from heatpump_optimizer import services as _svc
-    from homeassistant.exceptions import ServiceValidationError as _SVE
-    entry = _Ns(entry_id="tc", data={"mixing_valve_mode": "manual", "two_zone_mode": "on",
-                                     "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
-                options=dict(options or {}))
-    written = []
-    hass = _Ns(config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
-    saved = _svc._loaded_entries
-    _svc._loaded_entries = lambda h, target_entry=None: [entry]
-    try:
-        _aio.run(_svc.handle_apply_topology(hass, _Ns(data={"layout": layout, **extra})))
-    except _SVE as err:
-        return written, err
-    finally:
-        _svc._loaded_entries = saved
-    return written, None
-
-
-_tc_w, _tc_err = _tc_apply("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "joining_pipe"})
-R.check("(g) apply_topology stores both answers in the entry options, and the model reads them back",
-        _tc_err is None and _tc_w and _tc_w[-1].get("tank_coupling") == "joined"
-        and _tc_w[-1].get("pump_inlet") == "joining_pipe"
-        and _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w[-1])), f"{_tc_w} {_tc_err!r}")
-_tc_w2, _tc_err2 = _tc_apply("single_tank_valve", {"tank_coupling": "joined"})
-R.check("(g) the plumbing answers are refused outside two_tank_4way, and nothing is written",
-        _tc_err2 is not None and getattr(_tc_err2, "translation_key", None) == "apply_topology_plumbing_layout"
-        and not _tc_w2, f"{_tc_w2} {_tc_err2!r}")
-_tc_w3, _tc_err3 = _tc_apply("two_tank_4way", {}, options={"topology_layout": "two_tank_4way"})
-R.check("(g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks",
-        _tc_err3 is None and _tc_w3 and "tank_coupling" not in _tc_w3[-1] and "pump_inlet" not in _tc_w3[-1]
-        and not _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w3[-1])), f"{_tc_w3} {_tc_err3!r}")
-from heatpump_optimizer import topology as _tc_topo  # noqa: E402
-
-_TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
-           "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
-R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
-        _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
-        and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
-            "templates"]["coupling"] == {"tanks": "joined", "typical": False, "inlet": "joining_pipe"})
-_tc_half = _tc_tm.ThermalParameters.from_config({"tank_coupling": "joined", "pump_inlet": "buffer_bottom"})
-R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)",
-        _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
 
 
 R.section("R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots")

@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparing",
-        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Aktivera scenariobesparing",
           "scenario_source": "Scenariokälla",
@@ -491,9 +491,6 @@
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} är en {domain}-enhet; {key} accepterar {domains}"
-    },
-    "apply_topology_plumbing_layout": {
-      "message": "Tankarnas koppling gäller bara layouten {layout}"
     },
     "apply_topology_unsupported": {
       "message": "Det här systemet kan inte använda layouten \"{layout}\": den kräver {requirement}"
@@ -1420,7 +1417,6 @@
           "heat_pump_cop_nominal": "Värmepumpens nominella COP",
           "heat_pump_max_power": "Värmepump max effekt (kW)",
           "heat_pump_min_power": "Värmepump min effekt (kW)",
-          "heat_pump_max_outlet_temp": "Värmepumpens maximala framledningstemperatur (°C)",
           "compressor_modulation": "Kompressorn går under min effekt",
           "heat_pump_cop_partload_derate": "Värmepumpens COP-förlust vid maxeffekt",
           "heat_pump_cop_map": "Värmepumpens prestandakarta (COP)",
@@ -1436,7 +1432,6 @@
           "heat_pump_cop_nominal": "Enheter värme per enhet el under normala förhållanden. Se databladet; 3 till 4 är vanligt för luft/vatten, 4 till 5 för bergvärme.",
           "heat_pump_max_power": "Eleffekt vid full drift. Sätter taket för hur mycket billig el som kan lagras per timme.",
           "heat_pump_min_power": "Lägsta eleffekt pumpen klarar utan att börja starta och stanna.",
-          "heat_pump_max_outlet_temp": "Det varmaste vatten pumpen levererar. En varmvattenladdning går långsammare när tanken närmar sig den och stannar där; lämna tomt om okänt.",
           "compressor_modulation": "Om kompressorn kan gå under min effekt ovan. Av/på: varje planerat steg är antingen avstängt eller mellan min- och maxeffekt, och varmvatten och rumsvärme delar den enda kompressorn. Modulerande: en nivå under min effekt planeras som ett medelvärde som pumpen når genom att gå en del av steget. Automatiskt avgör utifrån de kopplade entiteterna: en strömbrytare plus ett börvärde och ingen frekvensentitet räknas som av/på, allt annat som modulerande.",
           "heat_pump_cop_partload_derate": "Andel av verkningsgraden som går förlorad vid maxeffekt jämfört med mineffekt, som bråkdel (0,1 = 10 %). Större värmeflöden kräver större temperaturskillnad över värmeväxlarna. 0 låter effekten vara utan inverkan på COP; vanliga luft/vatten-pumpar förlorar 0,05 till 0,15. Ingen värmemätare behövs. Håll den under band / (band + maxeffekt), där bandet är max- minus mineffekt, annars sjunker värmen när effekten stiger.",
           "heat_pump_cop_map": "Valfritt. Ersätter kurvan för nominell COP med din värmepumps egna värden. Första raden: utetemperaturer i °C. Sedan en rad per framledningstemperatur: framledningstemperaturen i °C, sedan COP vid varje utetemperatur. Separera med mellanslag, tabbar eller semikolon. Tomt använder nominell COP. En ändrad karta startar om den inlärda COP-korrigeringen.",
@@ -1842,7 +1837,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparing",
-        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Aktivera scenariobesparing",
           "scenario_source": "Scenariokälla",
@@ -3435,14 +3430,6 @@
         "wood": {
           "name": "Vedtank",
           "description": "När fältet anges, slå på eller av ved-/externvärmetanken för systemet: vedråd och detektering av extern värme körs, och tanken ritas i systembilden, bara när den är på. Utelämna för att lämna tanken som den är."
-        },
-        "tank_coupling": {
-          "name": "Tankkoppling",
-          "description": "Hur de två tankarna är kopplade: separata, eller förbundna med ett topp- och ett bottenrör."
-        },
-        "pump_inlet": {
-          "name": "Värmepumpens inlopp",
-          "description": "Var värmepumpen hämtar sitt returvatten: buffertankens botten eller det nedre förbindelseröret."
         }
       }
     },

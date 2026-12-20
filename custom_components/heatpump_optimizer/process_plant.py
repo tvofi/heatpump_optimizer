@@ -20,7 +20,6 @@ from typing import Any
 
 from . import hybrid_source, room_source
 from .const import (
-    TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
@@ -289,11 +288,7 @@ def describe_plant(
         "templates": {},
     }
     if p.topology_layout == TOPOLOGY_TWO_TANK_4WAY:
-        # The stored plumbing answers (R11-OWNER-TWO-TANK-COUPLING-COP): a
-        # missing answer reads as separate tanks, and says it is typical.
-        coupling: dict[str, Any] = {
-            "tanks": p.tank_coupling or TANK_COUPLING_SEPARATE, "typical": p.tank_coupling is None}
-        if p.pump_inlet is not None:
-            coupling["inlet"] = p.pump_inlet
-        plant["templates"]["coupling"] = coupling
+        # No tank-coupling key exists yet (R11-OWNER-TWO-TANK-COUPLING-COP):
+        # a missing answer reads as separate tanks, and says it is typical.
+        plant["templates"]["coupling"] = {"tanks": "separate", "typical": True}
     return plant

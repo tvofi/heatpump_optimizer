@@ -487,18 +487,6 @@ apply_topology:
     wood:
       selector:
         boolean: null
-    tank_coupling:
-      selector:
-        select:
-          options:
-          - separate
-          - joined
-    pump_inlet:
-      selector:
-        select:
-          options:
-          - buffer_bottom
-          - joining_pipe
 apply_schedule:
   fields:
     day_start_hour:
