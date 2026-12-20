@@ -1,1 +1,2 @@
 1797804576 INIT r11-ciproxy-4359-de5d1d02
+1797806511 DONE ciproxy 4359 de5d1d02: FAIL (run.sh doc_claims rc=1; verdict-bus rc=1); result on ciproxy/4359-de5d1d02
