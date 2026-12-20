@@ -16770,8 +16770,12 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     out[3] = !!seg((s) => s.from === "wood_tank.mid" && s.to === "mixing_valve.a") && !!seg((s) => s.from === "buffer_tank.mid" && s.to === "mixing_valve.b")
       && !!seg((s) => lane(s.from) === "L" && s.to === "mixing_valve.c")
       && ["upper_zone.in", "lower_zone.in"].every((z) => seg((s) => s.to === z && s.from === (zoneT || {}).id));
-    out[4] = !!seg((s) => s.from === "diverter.a" && /^buffer_tank\.(top|mid)$/.test(s.to)) && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in");
-    out[5] = !!seg((s) => s.to === "heat_pump.in" && lane(s.from) === "L");
+    // The A leg lands on the buffer's top port, not a T on the mid-port pipe; the exchanger
+    // return reaches the heat pump inlet, not the bottom pipe's T (P1's vocabulary, drawn as stored).
+    out[4] = !!seg((s) => s.from === "diverter.a" && s.to === "buffer_tank.top") && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in")
+      && !net.segments.some((s) => s.from === "diverter.a" && s.to !== "buffer_tank.top");
+    out[5] = !!seg((s) => s.to === "heat_pump.in" && lane(s.from) === "L")
+      && net.segments.filter((s) => s.from === "dhw_tank.coil_out").map((s) => s.to).join() === "heat_pump.in";
     out[6] = ["upper_zone.out", "lower_zone.out"].every((z) => seg((s) => s.from === z && lane(s.to) === "L"));
     out[7] = !!seg((s) => s.from === "cold" && s.to === "wood_tank.coil_in") && !!seg((s) => s.from === "wood_tank.coil_out" && s.to === "dhw_tank.cold_in")
       && !!seg((s) => s.from === "dhw_tank.hot_out" && s.to === "taps");
