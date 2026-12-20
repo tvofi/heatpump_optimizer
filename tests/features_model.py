@@ -5881,12 +5881,13 @@ from copy import copy as _kb_copy  # noqa: E402
 _kb_cp = replace(_cp_p, charge_offset_space_k=0.5)
 _kb_m = _hm_tm.ThermalModel(_kb_cp)
 _kb_pr = _kb_copy(_kb_m)
-_kb_pr.simulate_step(_cp_s, 2.0, _cp_s.outdoor_temperature, dt_hours=0.05, measured_heat_kw=6.0)
-_kb_smp = _tt_fl.coupling_sample(_kb_cp, _kb_m, _cp_s, 2.0, 6.0, _cv_rate)
+_kb_st = replace(_cp_s, wood_tank_temperature=40.0)
+_kb_pr.simulate_step(_kb_st, 2.0, _kb_st.outdoor_temperature, dt_hours=0.05, measured_heat_kw=6.0)
+_kb_smp = _tt_fl.coupling_sample(_kb_cp, _kb_m, _kb_st, 2.0, 6.0, _cv_rate)
 R.check("coupling_sample: an offset of exactly 0.5 K is the learned spread, not the prior",
-        _kb_smp == _tt_fl.coupling_phi_sample(
+        isinstance(_kb_smp, float) and _kb_smp == _tt_fl.coupling_phi_sample(
             _kb_cp.wood_tank_thermal_mass, _cv_rate[1], _kb_pr._step_wood_loss_kw, _kb_pr._step_wood_draw_kw, 6.0,
-            0.5, 45.5, 60.0), f"{_kb_smp}")
+            0.5, 45.5, 40.0), f"{_kb_smp}")
 # The hot-water taper and the pump's heat now.
 _kb_tp = _hm_tm.ThermalParameters(dhw_enabled=True, pump_max_outlet_c=55.0, charge_offset_dhw_k=5.0)
 _kb_tm = _hm_tm.ThermalModel(_kb_tp)
