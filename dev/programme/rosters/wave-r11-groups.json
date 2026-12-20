@@ -17511,7 +17511,8 @@
    "resume": {
     "stage": "deferred",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round",
+    "next_step": "none in round 11: refused 2026-12-20 on the round-end triage, dev/programme/triage/r11-roundend.md entry P824 (pull request 4344, merged at 3e96b7a4ed): LOG: the next round-end triage re-reads failure_logs.sh's one-page read (fba77d2f) and the tmp_paths.py pin (7bef7da0, with its re-measure text R11-INTAKE-R10-RESIDUE carry 76) on any instance of a hidden red or a temp path on main"
    }
   },
   {
