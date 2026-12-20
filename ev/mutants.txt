@@ -1,0 +1,7 @@
+M1 delete-owner rc=1
+MUTATION ROUTING @2026-12-20: 432 open, 431 routed, 1 unrouted (1 past 3 d), 69 gap, 0 gap unowned, 0 gap past due
+swap custom_components/heatpump_optimizer/away.py:<module> CONST 7356eb30
+M2 wrong-seat rc=1
+MUTATION ROUTING @2026-12-20: 432 open, 432 routed, 0 unrouted (0 past 3 d), 69 gap, 0 gap unowned, 0 gap past due
+M3 dead-group rc=1
+MUTATION ROUTING @2026-12-20: 432 open, 432 routed, 0 unrouted (0 past 3 d), 69 gap, 0 gap unowned, 0 gap past due
