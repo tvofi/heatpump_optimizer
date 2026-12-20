@@ -5824,6 +5824,83 @@ _hpo_spc = _hpo_hp.space_cops(_hpo_spm, _hpo_np.full(3, -3.0), [None] * 3, _hpo_
 R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
         _hpo_spc == [_hpo_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
         and _hpo_spc[1] < _hpo_spm.compute_cop(-3.0, flow_temp=40.0), f"{_hpo_spc}")
+R.check("marginal_cop: a building-mass store with a temperature, or the buffer with none, prices at the plain curve",
+        _hpo_spm.marginal_cop(-3.0, "slab", 45.0) == _hpo_spm.compute_cop(-3.0)
+        == _hpo_spm.marginal_cop(-3.0, "buffer", None) != _hpo_spm.marginal_cop(-3.0, "buffer", 45.0))
+
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the coupling and charge laws at their bounds")
+# The offset's floor is 0.5 K inclusive; the spread prior where none is learned is 5 K.
+_kb_q = _tc_vs.coupling_flux_kw(1.0, 45.0, 30.0, 0.5, 0.1, (100.0, 100.0), 1.0)
+_kb_p = _tc_vs.coupling_flux_kw(1.0, 45.0, 30.0, 0.0, 0.1, (100.0, 100.0), 1.0)
+R.check("charging offset: 0.5 K charges at store + 0.5 with that spread; under it the store and the 5 K prior",
+        (_tc_vs.charging_outlet_c(45.0, 0.5), _tc_vs.charging_outlet_c(45.0, 0.49)) == (45.5, 45.0)
+        and abs(_kb_q - 0.1 * 1.0 / 0.5 * 15.5) < 1e-12 and abs(_kb_p - 0.1 * 1.0 / 5.0 * 15.0) < 1e-12,
+        f"{_kb_q} {_kb_p}")
+# Scalar and batch paths of the coupling flux agree row by row, each bound binding on some row.
+_kb_rows = ((6.0, 45.0, 30.0, 1.0), (6.0, 45.0, 50.0, 1.0), (6.0, 96.0, 94.9, 1.0), (60.0, 45.0, 30.0, 0.05),
+            (0.5, 45.0, 30.0, 1.0))
+_kb_one = [_tc_vs.coupling_flux_kw(q, b, w, 0.0, 1.0, (0.2, 0.6), dt) for q, b, w, dt in _kb_rows]
+_kb_arr = [_tc_vs.coupling_flux_kw(_hpo_np.array([q]), _hpo_np.array([b]), _hpo_np.array([w]), 0.0, 1.0,
+                                   (0.2, 0.6), dt)[0] for q, b, w, dt in _kb_rows]
+_kb_mix = _tc_vs.coupling_flux_kw(_hpo_np.array([6.0, 0.5]), 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0)
+R.check("coupling flux: the batch rows equal the scalar step's builtin floats (none, room, equilibrium, flux bound); "
+        "an array of pump heat against one wood reading stays elementwise",
+        all(type(x) is float for x in _kb_one) and _kb_arr == _kb_one and _kb_one[1] == 0.0
+        and len(set(_kb_one)) == len(_kb_one) and list(_kb_mix) == [_kb_one[0], _kb_one[4]], f"{_kb_one} {_kb_arr}")
+R.check("wood_coupling_kw: a missing pump heat, buffer or wood reading gives None on a joined two-tank plant",
+        isinstance(_tc_vs.wood_coupling_kw(_cp_p, 6.0, 45.0, 30.0, 0.25), float)
+        and all(_tc_vs.wood_coupling_kw(_cp_p, *a, 0.25) is None
+                for a in ((None, 45.0, 30.0), (6.0, None, 30.0), (6.0, 45.0, None))))
+R.check("dhw_heat_cap_kw: an offset of 0.5 K tapers, no ceiling tapers nothing, a tank above the ceiling takes 0",
+        _tc_vs.dhw_heat_cap_kw(4.0, 50.0, 0.5, 55.0) == 40.0 and _tc_vs.dhw_heat_cap_kw(4.0, 50.0, 5.0, None) is None
+        and _tc_vs.dhw_heat_cap_kw(4.0, 60.0, 5.0, 55.0) == 0.0)
+# The persisted windows' inclusive bounds, and the share's [0, 1] on its own field.
+_kb_co = _tt_fl.ChargeOffset(10.0)
+_kb_co.restore([0.0, _tt_fl.FLOW_SUPPLY_MAX_C])
+_kb_cs = _tt_fl.CouplingShare()
+_kb_cs.restore([0.0, 1.0])
+R.check("restore keeps samples on the inclusive bounds; a share window above 1 reads its clip",
+        _kb_co.samples == [0.0, 75.0] and _kb_cs.samples == [0.0, 1.0]
+        and _tt_fl.CouplingShare(samples=[1.4] * 5).phi() == 1.0, f"{_kb_co.samples} {_kb_cs.samples}")
+
+
+def _kb_fold(share, limit, buffer_c, tank_c, supply=45.0):
+    """fold_charge at one supply: the (space, hot-water) samples it took."""
+    b = _tt_fl.FlowCurveBias()
+    b.observe_temps(supply)
+    b.fold_charge(share, limit, buffer_c, tank_c, None)
+    return b.charge_space.samples, b.charge_dhw.samples
+
+
+R.check("fold_charge: a share at the limit samples space, at 1 - limit hot water; a supply equal to the store none",
+        _kb_fold(0.25, 0.25, 40.0, None) == ([5.0], []) and _kb_fold(0.75, 0.25, None, 40.0) == ([], [5.0])
+        and _kb_fold(0.0, 0.25, 45.0, None) == ([], []) and _kb_fold(1.0, 0.25, None, 45.0) == ([], []))
+R.check("fold_coupling: a share at the limit is a space interval and samples", len(_tc_fold(False, share=0.2)) == 1)
+from copy import copy as _kb_copy  # noqa: E402
+_kb_cp = replace(_cp_p, charge_offset_space_k=0.5)
+_kb_m = _hm_tm.ThermalModel(_kb_cp)
+_kb_pr = _kb_copy(_kb_m)
+_kb_st = replace(_cp_s, wood_tank_temperature=40.0)
+_kb_pr.simulate_step(_kb_st, 2.0, _kb_st.outdoor_temperature, dt_hours=0.05, measured_heat_kw=6.0)
+_kb_smp = _tt_fl.coupling_sample(_kb_cp, _kb_m, _kb_st, 2.0, 6.0, _cv_rate)
+R.check("coupling_sample: an offset of exactly 0.5 K is the learned spread, not the prior",
+        isinstance(_kb_smp, float) and _kb_smp == _tt_fl.coupling_phi_sample(
+            _kb_cp.wood_tank_thermal_mass, _cv_rate[1], _kb_pr._step_wood_loss_kw, _kb_pr._step_wood_draw_kw, 6.0,
+            0.5, 45.5, 40.0), f"{_kb_smp}")
+# The hot-water taper and the pump's heat now.
+_kb_tp = _hm_tm.ThermalParameters(dhw_enabled=True, pump_max_outlet_c=55.0, charge_offset_dhw_k=5.0)
+_kb_tm = _hm_tm.ThermalModel(_kb_tp)
+_kb_cap = _hm_tm.dhw_cap_per_cop_kw(_kb_tp, 54.0)
+R.check("dhw_added_power_kw: asking past the taper buys the taper; a step already past it buys nothing",
+        _hm_tm.dhw_added_power_kw(_kb_tp, 54.0, 0.0, 100.0) == _hm_tm.dhw_added_power_kw(_kb_tp, 54.0, 0.0, _kb_cap)
+        > _hm_tm.dhw_added_power_kw(_kb_tp, 54.0, 0.0, 0.5 * _kb_cap)
+        and abs(_hm_tm.dhw_added_power_kw(_kb_tp, 54.0, _kb_tp.max_electrical_power, 1.0)) < 1e-9)
+R.check("pump_heat_now_kw: the meter's reading wins; neither reading is None",
+        _hm_tm.pump_heat_now_kw(_kb_tm, 7.0, 0.0, 2.0) == 7.0 and _hm_tm.pump_heat_now_kw(_kb_tm, None, 0.0, None) is None
+        and _hm_tm.pump_heat_now_kw(_kb_tm, None, 0.0, 2.0) != 7.0)
+R.check("simulate_dhw_step: a zero-length step under the outlet ceiling does not raise and leaves the tank",
+        _kb_tm.simulate_dhw_step(50.0, 2.0, 0.0, dt_hours=0.0, draw_power=0.0) == 50.0)
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
