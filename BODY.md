@@ -29,6 +29,17 @@ Merges, read in each merged artifact (merge only, no re-cut; orchestrator.md sec
 
 ## Head
 
+`e52cc2a91b82f51286910dd9ff7b35a6e13d8f82`, measured at origin/main b29766d502e072e96fafb72f09778f3cc04d7bbe, stamped 2026-12-20T09:18Z. It merges origin/main into the previous head d0f5c68532264b78ccf548da4dce2f4ed547c5bb (CI stand-in `ciproxy/4359-d0f5c685`: VERDICT PASS against main c5caddb8); every figure below the merge note was taken at earlier heads, whose code this head carries unchanged.
+
+Merge-main repair (378a67e7b4, then e52cc2a91b):
+- `git merge --no-edit origin/main` (claimnotes and ledger drivers installed, `python3 tests/env_drift.py --install-merge-driver`: `MERGE-CLAIM: already-installed`) conflicted only in `tests/closures.json`: `LEDGER-MERGE: refused tests/closures.json: recorded: both sides changed it differently`. Main had moved the `recorded` block into per-script files under `tests/closures_recorded/`. The resolution takes main's `closures.json`, which has no `recorded` block. The branch had changed three `recorded` entries against the merge base 346ae68de9 (`tests/golden.py`, `tests/features_dhw.py`, `tests/card_drift.mjs`; a jq-style diff of `recorded` at HEAD vs merge base). Each was re-derived on the merged tree with `tests/derive_closures.sh --single <script>`, never a full derive. `golden.py` and `features_dhw.py` exited 0 and changed only their `seconds` (0.7 -> 4.9, 0.9 -> 2.5). `card_drift.mjs` exited 0 after `tests/plan_view.py` wrote its payload; the payload is a precondition, and without it the run exits 1 with `plan payload ... not found`. Its re-derivation on the committed tree leaves `closures.json` and its recording byte-identical to main's (`git status --short` empty). An earlier run on the uncommitted tree had added a `tests/closures_recorded/` directory line; that run is discarded. Main's entries are kept for every other script.
+- Null control: `git merge-tree --write-tree origin/main e52cc2a91b` exits 0 and prints a tree id with no conflict section. Before the merge, at d0f5c68532, the same command conflicted in `tests/closures.json`.
+- Re-run at this head (`PYTHONPATH=tests/hastub`): `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`; `python3 tests/features_surface.py` (the stack's killing check): `ALL 841 FEATURE CHECKS (surface) PASSED`. `python3 tests/closure.py select --diff d0f5c68532 --workdir $D` prints `MODE: FULL` (reason: `.github/workflows/tests.yml changes the gate itself`, main's own delta), so the rest of the scope is CI's under fixer.md step 5.
+
+Earlier heads:
+
+`4eb677790fc8344f762dafcf5beda890d59ad825` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+
 27cefbc4b5ad4229f9c31a52795b1690e753f9dc, measured at origin/main 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34, stamped 2026-12-19T20:02Z. The two commits since 37cb3cce316379dcf9ad06a43545fd2c86bdbae5 are the repair below; every other figure in this body was taken at af0444be086ec32b511f7206e2ccda397fc9193c, whose code this head carries unchanged outside the repair.
 
 `fda138fb5181030556130b88e1d25335a9a98a94` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4359.md`. The authored code head is `af0444be086ec32b511f7206e2ccda397fc9193c`.
@@ -324,4 +335,5 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`.
+
 
