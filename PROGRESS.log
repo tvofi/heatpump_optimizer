@@ -22,3 +22,4 @@
 1797789908 HB alive
 1797790514 HB alive
 1797791119 HB alive
+1797791538 DONE ciproxy 4715 190a1cee: VERDICT FAIL (run.sh harness_headers; selftest verdict-bus); pushed ciproxy/4715-190a1cee
