@@ -5635,6 +5635,43 @@ R.check("ChargeOffset.restore and CouplingShare.restore: a non-iterable or non-n
         and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0, "charge_space": 7, "coupling": ["z"]})
         .charge_fields((5.0, 10.0)) == {"charge_offset_space_k": 5.0, "charge_offset_dhw_k": 10.0, "coupling_phi": None},
         f"{_cv_rs}")
+# The learners' bounds, as values: a mutation-survivor set (PR #4333) that the checks above, all written against
+# the module's own constants, could not see.
+_cv_fb = _tt_fl.FlowCurveBias()
+for _cv_i in range(5):
+    _cv_fb.charge_space.observe(70.0, 50.0)
+    _cv_fb.charge_dhw.observe(85.0, 50.0)
+_cv_neg = _tt_fl.ChargeOffset(max_k=25.0)
+for _cv_i in range(5):
+    _cv_neg.observe(47.0, 50.0)
+R.check("ChargeOffset.offset_k: a learned space offset is held at 15 K and a hot-water one at 25 K (a 20 K and a "
+        "35 K median), and a supply under its store learns 0, never a negative offset",
+        _cv_fb.charge_fields((5.0, 10.0))["charge_offset_space_k"] == 15.0
+        and _cv_fb.charge_fields((5.0, 10.0))["charge_offset_dhw_k"] == 25.0 and _cv_neg.offset_k(5.0) == 0.0,
+        f"{_cv_fb.charge_fields((5.0, 10.0))} {_cv_neg.offset_k(5.0)}")
+_cv_band = _tt_fl.ChargeOffset(max_k=25.0)
+_cv_band.observe(58.0, 50.0, ceiling_c=60.0)
+_cv_band_in = _tt_fl.ChargeOffset(max_k=25.0)
+_cv_band_in.observe(57.9, 50.0, ceiling_c=60.0)
+R.check("ChargeOffset.observe: a supply exactly CHARGE_CEILING_BAND_K under the ceiling is held there, no sample; "
+        "null: 0.1 K further under is one",
+        _cv_band.samples == [] and len(_cv_band_in.samples) == 1, f"{_cv_band.samples} {_cv_band_in.samples}")
+_cv_aw = _tt_fl.CouplingShare()
+_cv_aw.advance_wood(0.0, 60.0)
+_cv_aw_same = _cv_try(lambda: _cv_aw.advance_wood(0.0, 61.0))
+_cv_aw.advance_wood(600.0, 61.0)
+_cv_aw_90 = _cv_aw.advance_wood(600.0 + 5400.0, 62.0)
+_cv_aw.advance_wood(7200.0, 62.0)
+_cv_aw_45 = _cv_aw.advance_wood(7200.0 + 2700.0, 63.0)
+R.check("CouplingShare.advance_wood: a second reading at the same instant is no rate (no division by a zero "
+        "interval), and a 90-minute gap anchors none; null: a 45-minute gap does",
+        _cv_aw_same is None and _cv_aw_90 is None and _cv_aw_45 == (0.75, 4.0 / 3.0),
+        f"{_cv_aw_same} {_cv_aw_90} {_cv_aw_45}")
+_cv_os = _tt_fl.CouplingShare()
+_cv_os_r = [_cv_try(lambda x=x: _cv_os.observe_share(x)) for x in (float("nan"), None, float("inf"))]
+_cv_os.observe_share(0.4)
+R.check("CouplingShare.observe_share: a missing or non-finite sample is none and does not raise; null: 0.4 is one",
+        _cv_os_r == [None, None, None] and _cv_os.samples == [0.4], f"{_cv_os_r} {_cv_os.samples}")
 _cv_ok = (_cp_p.wood_tank_thermal_mass, 2.0, 0.1, 0.0, 6.0, 5.0, 50.0, 40.0)
 _cv_phi = {name: _cv_try(lambda a=args: _tt_fl.coupling_phi_sample(*a)) for name, args in (
     ("ok", _cv_ok), ("nan rate", _cv_ok[:1] + (float("nan"),) + _cv_ok[2:]),
