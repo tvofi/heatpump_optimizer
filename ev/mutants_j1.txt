@@ -1,0 +1,6 @@
+MUTANT J1-ret-bottom surface rc=0: ALL 842 FEATURE CHECKS (surface) PASSED
+MUTANT J1-ret-bottom card rc=1: 3 CARD CHECK(S) FAILED
+  FAIL  process view (a): the owner's reference plant draws every hydraulics bullet (1-9)
+  FAIL  process view (a) golden: the owner cell's view in both themes
+  FAIL  process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common
+3 CARD CHECK(S) FAILED

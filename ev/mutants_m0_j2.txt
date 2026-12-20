@@ -1,0 +1,7 @@
+MUTANT M0-null surface rc=0: ALL 842 FEATURE CHECKS (surface) PASSED
+MUTANT M0-null card rc=0: ALL CARD CHECKS PASSED
+MUTANT J2-aleg-mid surface rc=0: ALL 842 FEATURE CHECKS (surface) PASSED
+MUTANT J2-aleg-mid card rc=1: 2 CARD CHECK(S) FAILED
+  FAIL  process view (a): the owner's reference plant draws every hydraulics bullet (1-9)
+  FAIL  process view (a) golden: the owner cell's view in both themes
+2 CARD CHECK(S) FAILED

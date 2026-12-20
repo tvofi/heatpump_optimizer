@@ -1,0 +1,8 @@
+MUTANT P3-legswap surface rc=1: 2 of 842 FEATURE CHECKS (surface) FAILED
+  FAIL R11-OWNER-TWO-TANK-COUPLING-COP P3: the A leg lands on the buffer's top port and the exchanger return on the heat pump inlet, in every cell with a diverter (731 cells, 82 two-tank)  [['d12-installs F', 'd12-installs F - valve', 'd12-installs F - buffer']]
+  FAIL R11-OWNER-SETUP-PROCESS-VIEW P1: meter_leg follows heat_meter_sees_dhw, and the diverter's legs are a (space) and b (hot water)  [{False: 'a', True: 'common'} [(('heat_pump', 'buffer_tank'), 'return', 'b'), (('heat_pump', 'buffer_tank'), 'supply', 'b'), (('heat_pump', 'dhw_tank'), 'return', 'a'), (('heat_pump', 'dhw_tank'), 'supply', 'a')]]
+MUTANT P3-legswap card rc=1: 3 CARD CHECK(S) FAILED
+  FAIL  process view C1: every cell (954) in six languages has no label on a pipe, no part overlap, and draws exactly layout_edges
+  FAIL  process view (a): the owner's reference plant draws every hydraulics bullet (1-9)
+  FAIL  process view (a) golden: the owner cell's view in both themes
+3 CARD CHECK(S) FAILED

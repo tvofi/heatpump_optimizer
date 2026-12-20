@@ -1,0 +1,7 @@
+MUTANT M0-null surface rc=0: ALL 842 FEATURE CHECKS (surface) PASSED
+MUTANT M0-null card rc=1: FAIL: plan payload /tmp/plandata-367db49acc11.json not found — run tests/plan_view.py first
+FAIL: plan payload /tmp/plandata-367db49acc11.json not found — run tests/plan_view.py first
+MUTANT M1-top-to-mid surface rc=1: 1 of 842 FEATURE CHECKS (surface) FAILED
+  FAIL R11-OWNER-SETUP-PROCESS-VIEW P1: a 3-way valve draws a stored buffer from its top; only the 4-way draws each tank at mid  [{'3-way, 300 L': ['return buffer_tank.bottom -> heat_pump.in', 'supply buffer_tank.mid -> mixing_valve.a'], '4-way': ['return buffer_tank.bottom -> heat_pump.in', 'supply buffer_tank.mid -> mixing_valve.b', 'supply wood_tank.mid -> mixing_valve.a']}]
+MUTANT M1-top-to-mid card rc=1: FAIL: plan payload /tmp/plandata-2429b75d666e.json not found — run tests/plan_view.py first
+FAIL: plan payload /tmp/plandata-2429b75d666e.json not found — run tests/plan_view.py first
