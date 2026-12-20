@@ -2334,9 +2334,13 @@ async def _async_check_hb(checks: Checks, hass, entry) -> None:
         await _async_hb_settle(hass, eid)
 
     async def menu_saves():
-        flow = _flow_id(await flows.async_init(eid))
-        for value in values[1:]:
-            await flows.async_configure(flow, {"next_step_id": HB_PAGE})
+        # The first open walks HB_PAGE's menu chain from init; every later one
+        # picks HB_PAGE from the menu the save returned to, which real Home
+        # Assistant refuses unless that menu lists it.
+        flow = _flow_id(await _async_open_options_step(hass, entry, HB_PAGE))
+        for i, value in enumerate(values[1:]):
+            if i:
+                await flows.async_configure(flow, {"next_step_id": HB_PAGE})
             await flows.async_configure(flow, heartbeat_payload(
                 HB_PAGE, current(), HB_KEY, value, const.AFTER_SAVE_MENU))
         flows.async_abort(flow)
