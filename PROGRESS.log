@@ -1,2 +1,3 @@
 1797809840 INIT r11-ciproxy-4786-5e02db0f
 1797809842 CKPT gate, selftests and lints finished; writing RESULT.md snapshot 35de4253b83e
+1797809856 DONE ciproxy 4786 at 5e02db0f: VERDICT PASS, result pushed to ciproxy/4786-5e02db0f
