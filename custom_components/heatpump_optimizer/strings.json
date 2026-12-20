@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Scenario savings",
-        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).{external_offer}",
+        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).",
         "data": {
           "scenario_savings_enabled": "Enable scenario savings",
           "scenario_source": "Scenario source",
@@ -1845,7 +1845,7 @@
       },
       "scenario_savings": {
         "title": "Scenario savings",
-        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).{external_offer}",
+        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).",
         "data": {
           "scenario_savings_enabled": "Enable scenario savings",
           "scenario_source": "Scenario source",

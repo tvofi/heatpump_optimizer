@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparing",
-        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Aktivera scenariobesparing",
           "scenario_source": "Scenariokälla",
@@ -1845,7 +1845,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparing",
-        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).{external_offer}",
+        "description": "Valfri kontrafaktisk besparingsjämförelse mot ett alternativt elprisscenario (valuta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Aktivera scenariobesparing",
           "scenario_source": "Scenariokälla",
