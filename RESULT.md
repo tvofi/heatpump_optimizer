@@ -1,0 +1,33 @@
+share: tests/assistant.py,tests/boost_duration.py,tests/deployment_shape.py,tests/env_drift.py,tests/features_dhw.py,tests/frontend.py,tests/layout.py,tests/optimality.py,tests/structure.py
+flow_lift.py:198 CMP_BOUND ALIVE
+flow_lift.py:198 CMP_BOUND ALIVE
+flow_lift.py:233 CMP_BOUND ALIVE
+flow_lift.py:274 CLAMP_DROP ALIVE
+flow_lift.py:286 CMP_BOUND ALIVE
+flow_lift.py:427 CMP_BOUND ALIVE
+flow_lift.py:428 CMP_BOUND ALIVE
+flow_lift.py:430 CMP_BOUND ALIVE
+flow_lift.py:430 CMP_BOUND ALIVE
+flow_lift.py:443 CMP_BOUND ALIVE
+process_plant.py:296 GUARD_OFF ALIVE
+services.py:1160 BOOLOP ALIVE
+services.py:1160 GUARD_OFF ALIVE
+thermal_model.py:2616 GUARD_OFF NOT-RUN
+thermal_model.py:2694 GUARD_OFF NOT-RUN
+thermal_model.py:2720 CLAMP_DROP NOT-RUN
+thermal_model.py:3400 BOOLOP NOT-RUN
+thermal_model.py:3658 CMP_BOUND NOT-RUN
+thermal_model.py:3660 CLAMP_DROP NOT-RUN
+valve_store.py:38 CONST NOT-RUN
+valve_store.py:46 CMP_BOUND NOT-RUN
+valve_store.py:55 CONST NOT-RUN
+valve_store.py:70 CMP_BOUND NOT-RUN
+valve_store.py:75 BOOLOP NOT-RUN
+valve_store.py:75 GUARD_OFF NOT-RUN
+valve_store.py:77 CLAMP_DROP NOT-RUN
+valve_store.py:77 CLAMP_DROP NOT-RUN
+valve_store.py:120 GUARD_OFF NOT-RUN
+valve_store.py:136 CMP_BOUND NOT-RUN
+valve_store.py:136 GUARD_OFF NOT-RUN
+valve_store.py:138 CLAMP_DROP NOT-RUN
+command: python3 tests/mutation_table.py --base 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34 --pin-killed --jobs 4 --budget-minutes 75 --scripts tests/assistant.py,tests/boost_duration.py,tests/deployment_shape.py,tests/env_drift.py,tests/features_dhw.py,tests/frontend.py,tests/layout.py,tests/optimality.py,tests/structure.py (worktree at adbeeb061ceb2db1fbfc780d649f61faa5699d24; pins not committed; drivers in play: assistant, boost_duration, deployment_shape, env_drift, features_dhw, optimality, structure -- frontend.py and layout.py reach no file in scope; null control NULL_COMMENT survived; summary: 3 pinned (flow_lift.py:260 GUARD_OFF, flow_meter.py:353 RETURN_DEL by structure.py; optimizer.py:1244 RETURN_DEL by env_drift.py), 38 survived, 49 not started for the budget; ALIVE = survived every in-play driver of this share; NOT-RUN = not started for the budget); wall time 4245 s
