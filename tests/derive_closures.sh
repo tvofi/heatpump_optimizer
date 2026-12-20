@@ -229,7 +229,7 @@ fi
 
 if [ -n "$SCRIPTS_FROM" ]; then
   # The lane runner, both arms. `lane-plan` shards the list (balance over
-  # the recorded seconds table, the ordering constraints kept inside one
+  # the recorded seconds (tests/closures_recorded/), the ordering constraints kept inside one
   # lane) and writes one lane.<n> file per lane; each lane below is one
   # background shell recording its file's scripts in order, into the shared
   # OUTDIR. A lane that dies without recording everything it was handed is
