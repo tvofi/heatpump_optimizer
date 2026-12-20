@@ -206,7 +206,7 @@ ZONES_ANSWERS = {
 # 52 °C charge limit is legitimate and must PROCEED, with the warning in
 # the log -- that is a real branch of the dhw handler, counted in the
 # ledger like the errors beside it.
-DHW_SCREEN_ANSWERS = {
+DHW_FORM_ANSWERS = {
     const.CONF_DHW_TANK_VOLUME: 200.0,
     const.CONF_DHW_SETPOINT: 52.0,
     const.CONF_DHW_MIN_TEMP: 42.0,
@@ -221,7 +221,7 @@ DHW_SCREEN_ANSWERS = {
 }
 HOT_WATER_PAGE_ANSWERS = {
     k: v
-    for k, v in DHW_SCREEN_ANSWERS.items()
+    for k, v in DHW_FORM_ANSWERS.items()
     if k
     in (
         const.CONF_DHW_SCHEDULE_ENABLED,
@@ -236,7 +236,7 @@ HOT_WATER_PAGE_ANSWERS = {
 }
 HOT_WATER_TANK_ANSWERS = {
     k: v
-    for k, v in DHW_SCREEN_ANSWERS.items()
+    for k, v in DHW_FORM_ANSWERS.items()
     if k
     in (
         const.CONF_DHW_TANK_VOLUME,
@@ -1120,7 +1120,7 @@ async def walk_questionnaire():
     seeded = lambda: fresh_flow(data={**FULL_FIRST_SCREEN, **TEMPERATURE_ANSWERS, **QUESTIONNAIRE_ANSWERS, **EXTRAS_ANSWERS, **derived_into(flow)})  # noqa: E731
 
     bad_spec_flow = seeded()
-    bad_spec = await submit(bad_spec_flow, "dhw", {**DHW_SCREEN_ANSWERS, const.CONF_DHW_WINDOWS: "garbage"})
+    bad_spec = await submit(bad_spec_flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_WINDOWS: "garbage"})
     check(
         "dhw",
         "error",
@@ -1130,10 +1130,10 @@ async def walk_questionnaire():
         == "invalid_dhw_windows",
         str(bad_spec.get("errors")),
     )
-    await recover(bad_spec_flow, "dhw", DHW_SCREEN_ANSWERS, DHW_FINISH)
+    await recover(bad_spec_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
     too_short_flow = seeded()
     too_short = await submit(
-        too_short_flow, "dhw", {**DHW_SCREEN_ANSWERS, const.CONF_DHW_WINDOWS: "06:05-06:10"}
+        too_short_flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_WINDOWS: "06:05-06:10"}
     )
     check(
         "dhw",
@@ -1144,7 +1144,7 @@ async def walk_questionnaire():
         == "dhw_window_too_short",
         str(too_short.get("errors")),
     )
-    await recover(too_short_flow, "dhw", DHW_SCREEN_ANSWERS, DHW_FINISH)
+    await recover(too_short_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
     too_close_flow = seeded()
     too_close = await submit(
         too_close_flow,
@@ -1160,7 +1160,7 @@ async def walk_questionnaire():
         == "dhw_min_too_close",
         str(too_close.get("errors")),
     )
-    await recover(too_close_flow, "dhw", DHW_SCREEN_ANSWERS, DHW_FINISH)
+    await recover(too_close_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
 
     # The legionella pair is a WARNING: 60 over 52 proceeds, and says so.
     warnings: list[str] = []
@@ -1172,7 +1172,7 @@ async def walk_questionnaire():
     logger = logging.getLogger("heatpump_optimizer.config_flow")
     logger.addHandler(Capture())
     try:
-        result = await submit(flow, "dhw", DHW_SCREEN_ANSWERS)
+        result = await submit(flow, "dhw", DHW_FORM_ANSWERS)
     finally:
         logger.removeHandler(Capture())
     check(
@@ -1418,7 +1418,7 @@ async def walk_expert():
         str(flow._data.get(const.CONF_UPPER_FLOOR_THERMAL_MASS)),
     )
 
-    result = await submit(flow, "dhw", {**DHW_SCREEN_ANSWERS, const.CONF_DHW_LEGIONELLA_ENABLED: False})
+    result = await submit(flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_LEGIONELLA_ENABLED: False})
     check(
         "dhw",
         "happy",
@@ -1704,7 +1704,7 @@ async def options_entry_data():
         await submit(flow, "temperature", TEMPERATURE_ANSWERS)
         await submit(flow, "building_describe", QUESTIONNAIRE_ANSWERS)
         await submit(flow, "building_extras", EXTRAS_ANSWERS)
-        await submit(flow, "dhw", DHW_SCREEN_ANSWERS)
+        await submit(flow, "dhw", DHW_FORM_ANSWERS)
         result = await submit(flow, "weather_sensitivity", WEATHER_ANSWERS)
         if result.get("type") != "create_entry":
             result = await submit(flow, "setup_overview", {})
