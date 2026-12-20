@@ -3934,17 +3934,15 @@ def census_deferral_note(budgets: dict, scope: str) -> str:
 
 
 def recorded_entries() -> dict[str, dict]:
-    """Each script's committed recording (tests/closures_recorded/, read by
-    `closure.recorded_table`): ``{"seconds": float, "rc": int, ...}``. The
-    solo-gate measurement, one script at a time -- NOT the 3-worker pool's
-    cost of the same script."""
-    sys.path.insert(0, str(ROOT / "tests"))
-    import closure  # noqa: PLC0415  (tests/closure.py owns the recordings)
-    return closure.recorded_table(CLOSURES)
+    """Each script's committed recording as tests/closures.json records it:
+    ``{"seconds": float, "rc": int, ...}``. The solo-gate measurement, one
+    script at a time -- NOT the 3-worker pool's cost of the same script."""
+    raw = json.loads(CLOSURES.read_text()).get("recorded", {})
+    return {s: r for s, r in raw.items() if isinstance(r, dict)}
 
 
 def recorded_seconds() -> dict[str, float]:
-    """Each script's seconds as its committed recording measured them:
+    """Each script's seconds as tests/closures.json's recording measured them:
     the sweep order's cost for a lazy driver, which has no baseline yet."""
     return {s: float(r.get("seconds", 0.0))
             for s, r in recorded_entries().items()}

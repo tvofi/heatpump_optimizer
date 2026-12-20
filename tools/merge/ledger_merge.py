@@ -34,7 +34,7 @@ The driver parses base, ours and theirs and merges three ways per key:
     ``mutation_budgets.json`` an integer is a count, so it takes base plus
     both deltas, and a fraction is a cap (``max_survivor_fraction``), so it
     takes the lower -- a sum of two raises would loosen a budget neither side
-    chose; in a recording (``tests/closures_recorded/``: seconds, rc),
+    chose; in ``closures.json`` it sits under ``recorded`` (seconds, rc),
     which no check reads for a decision, so it takes the larger -- except a
     ``seconds`` inside SECONDS_BAND of the base, which is noise the writer
     keeps out (R9-CI-2b): the side outside the band wins, else the base;
@@ -107,24 +107,6 @@ LEDGERS = {
     f"{D6_REGISTER}/claims.json": "table",
     f"{D6_REGISTER}/claims.md": "table",
 }
-#: Directory -> how a number both sides changed is merged, for a ledger kept one
-#: file per row (tests/closure.py's UNIT_DIRS). tests/closure.py's RECORDED_REL:
-#: one script's {seconds, rc} per file, merged under closures.json's own rule.
-LEDGER_DIRS = {"tests/closures_recorded/": "max"}
-#: The .gitattributes pattern routing each LEDGER_DIRS entry here.
-_DIR_PATTERN = "{}**"
-
-
-def numbers_rule(pathname: str) -> str:
-    """How `pathname`'s numbers merge: its LEDGERS entry, else its LEDGER_DIRS one, else sum."""
-    if pathname in LEDGERS:
-        return LEDGERS[pathname]
-    for d, rule in LEDGER_DIRS.items():
-        if pathname.startswith(d):
-            return rule
-    return "sum"
-
-
 #: Ledgers merged by their own writer's three-way function, not by merge3.
 _TABLE_ARMS = {
     "tests/case_closures.json": ("tests/case_select.py", "merge_tables"),
@@ -135,7 +117,7 @@ _TABLE_ARMS = {
 #: and string lists sorted, ``sort_keys``. GitHub merges with no driver, so the
 #: layout is what keeps two branches apart there; the driver writes it from
 #: either side's layout, so a branch cut before the layout merges once into it.
-LAYOUT = {"tests/closures.json": ("closures", "inert_reads")}
+LAYOUT = {"tests/closures.json": ("closures", "inert_reads", "recorded")}
 #: tests/closure.py's SECONDS_BAND: a re-timing inside it of the base is the
 #: run-to-run noise that writer keeps out of the file.
 SECONDS_BAND = 2.0
@@ -445,7 +427,7 @@ def run_driver(base_path: str, ours_path: str, theirs_path: str,
             merged = _table_arm(pathname, base, ours, theirs)
             notes.append(f"{pathname}: merged by {' '.join(_TABLE_ARMS[pathname])}")
         else:
-            merged = merge_text(base, ours, theirs, numbers_rule(pathname), notes=notes,
+            merged = merge_text(base, ours, theirs, LEDGERS.get(pathname, "sum"), notes=notes,
                                 raw=pathname in RAW, layout=LAYOUT.get(pathname, ()))
     except Refuse as why:
         # Fall back to git's own text merge, so the driver is never worse than
@@ -513,7 +495,7 @@ def gitattributes_error(repo: str = ROOT, text: str | None = None) -> str | None
     routed = {line.split()[0] for line in text.splitlines()
               if line.strip() and not line.lstrip().startswith("#")
               and f"merge={DRIVER_NAME}" in line.split()[1:]}
-    missing = sorted((set(LEDGERS) | {_DIR_PATTERN.format(d) for d in LEDGER_DIRS}) - routed)
+    missing = sorted(set(LEDGERS) - routed)
     if not missing:
         return None
     return ("UNROUTED LEDGER: .gitattributes does not send "
@@ -594,20 +576,6 @@ def self_test() -> int:
         _dump({"recorded": {"a": {"seconds": t, "rc": 0}}}), "max"))["recorded"]["a"]["seconds"]
     check("closures: two re-timings inside 2x of the base keep the base", band(180.0, 230.0) == 200.0)
     check("closures: a re-timing outside 2x wins over one inside", band(180.0, 450.0) == 450.0)
-    # R11-SHARED-LIST-FRAGMENTS K1: the recordings moved to one file per script,
-    # merged under the same rule, which `numbers_rule` reaches by directory.
-    rec = "tests/closures_recorded/tests/a.py.json"
-    one = lambda o, t: json.loads(merge_text(
-        _dump({"rc": 0, "seconds": 200.0}), _dump({"rc": 0, "seconds": o}),
-        _dump({"rc": 0, "seconds": t}), numbers_rule(rec)))["seconds"]
-    check("recordings: a per-script file takes closures.json's rule (max), not the default sum",
-          numbers_rule(rec) == "max" == LEDGERS["tests/closures.json"]
-          and numbers_rule("tests/other.json") == "sum")
-    check("recordings: two re-timings of one script inside 2x keep the base", one(180.0, 230.0) == 200.0)
-    check("recordings: a re-timing outside 2x wins over one inside", one(180.0, 450.0) == 450.0)
-    check("recordings: .gitattributes must route the directory (null control: a text without it refuses)",
-          "tests/closures_recorded/**" in (gitattributes_error(text="tests/closures.json merge=ledgermerge\n") or "")
-          and gitattributes_error() is None)
     with tempfile.TemporaryDirectory() as td:
         legacy = {"_comment": "c", "recorded": {"t/b": {"seconds": 1.0, "rc": 0},
                                                 "t/a": {"seconds": 1.0, "rc": 0}},

@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparelse",
-        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).",
+        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).{external_offer}",
         "data": {
           "scenario_savings_enabled": "Aktiver scenariobesparelse",
           "scenario_source": "Scenariokilde",
@@ -491,6 +491,9 @@
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} er en {domain}-entitet; {key} godtar {domains}"
+    },
+    "apply_topology_plumbing_layout": {
+      "message": "Tankenes kobling gjelder bare for oppsettet {layout}"
     },
     "apply_topology_unsupported": {
       "message": "Dette systemet kan ikke bruke oppsettet {layout}: det trenger {requirement}"
@@ -1417,6 +1420,7 @@
           "heat_pump_cop_nominal": "Varmepumpens nominelle COP",
           "heat_pump_max_power": "Varmepumpens maks effekt (kW)",
           "heat_pump_min_power": "Varmepumpens min effekt (kW)",
+          "heat_pump_max_outlet_temp": "Varmepumpens maksimale turtemperatur (°C)",
           "compressor_modulation": "Kompressoren går under minste effekt",
           "heat_pump_cop_partload_derate": "Tap i varmepumpens COP ved maks effekt",
           "heat_pump_cop_map": "Ytelseskart for varmepumpen (COP)",
@@ -1432,6 +1436,7 @@
           "heat_pump_cop_nominal": "Enheter varme produsert per enhet strøm under normale forhold. Sjekk databladet; 3 til 4 er typisk for luft-til-vann, 4 til 5 for bergvarme.",
           "heat_pump_max_power": "Elektrisk tilførsel ved full ytelse. Begrenser hvor mye billig strøm som kan lagres per time.",
           "heat_pump_min_power": "Laveste elektriske tilførsel varmepumpen kan gå på uten å slå seg av og på hele tiden.",
+          "heat_pump_max_outlet_temp": "Det varmeste vannet pumpen leverer. En varmtvannslading går saktere når tanken nærmer seg den, og stopper der; la stå tomt hvis ukjent.",
           "compressor_modulation": "Om kompressoren kan gå under minste effekt ovenfor. På/av: hvert planlagte trinn er enten av eller mellom minste og største effekt, der varmtvann og romoppvarming deler den ene kompressoren. Modulerende: et nivå under minste effekt planlegges som et gjennomsnitt pumpen når ved å gå en del av trinnet. Automatisk avgjør ut fra de tilordnede entitetene: en strømbryter pluss et settpunkt og ingen frekvensentitet regnes som på/av, alt annet som modulerende.",
           "heat_pump_cop_partload_derate": "Andelen effektivitet som går tapt ved å kjøre på maks effekt i stedet for minste effekt, som en brøk (0,1 = 10 %). Større varmestrømmer krever større temperaturforskjeller over varmevekslerne. 0 holder effekt utenfor COP-en; typiske luft-til-vann-enheter taper 0,05 til 0,15. En varmemåler trengs ikke. Hold den under bånd / (bånd + maks effekt), der bånd er maks minus minste effekt, ellers ville varmen falle når effekten stiger.",
           "heat_pump_cop_map": "Valgfritt. Erstatter den nominelle COP-kurven med varmepumpens egne tall. Første linje: utetemperaturer i °C. Deretter én linje per turtemperatur: turtemperaturen i °C, så COP ved hver utetemperatur. Skill med mellomrom, tabulatorer eller semikolon. Tomt bruker nominell COP. Endring av kartet starter den lærte COP-korreksjonen på nytt.",
@@ -1837,7 +1842,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparelse",
-        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).",
+        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).{external_offer}",
         "data": {
           "scenario_savings_enabled": "Aktiver scenariobesparelse",
           "scenario_source": "Scenariokilde",
@@ -3430,6 +3435,14 @@
         "wood": {
           "name": "Vedtank",
           "description": "Når den er satt, slå ved-/ekstern varme-tanken på eller av for dette systemet: vedråd og oppdagelse av ekstern varme kjører, og tanken tegnes i systembildet, bare mens det er på. Utelat for å la tanken stå som den er."
+        },
+        "tank_coupling": {
+          "name": "Tankforbindelse",
+          "description": "Hvordan de to tankene er koblet: separate, eller koblet med et topp- og et bunnrør."
+        },
+        "pump_inlet": {
+          "name": "Varmepumpens innløp",
+          "description": "Hvor varmepumpen henter returvannet sitt: bunnen av buffertanken eller det nederste forbindelsesrøret."
         }
       }
     },

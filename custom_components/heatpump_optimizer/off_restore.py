@@ -104,10 +104,7 @@ class Restorer:
     ``write_unread``: an unreadable baseline arms a restore of nothing, and
     the write proceeds rather than waiting for a person to act. That entry is
     kept until a restore drops it, so the optimizer's own write is never
-    captured as the baseline. ``unread_value``, when given, is what an entry
-    with no baseline restores: an unreadable first reading's under
-    ``write_unread``, or one an earlier release armed before the consumer
-    captured baselines; None restores nothing there.
+    captured as the baseline.
     """
 
     entity_id: str
@@ -116,7 +113,6 @@ class Restorer:
     baseline_of: Callable[[HomeAssistant, str], float | None] | None = None
     restored: Callable[[Any, str, float], None] | None = None
     write_unread: bool = False
-    unread_value: float | None = None
 
 
 Factory = Callable[[Any], "Restorer | None"]
@@ -402,9 +398,8 @@ async def _restore_key(
     restorer = factory(config) if factory is not None else None
     if isinstance(baseline, dict):
         return await _restore_baseline(hass, entry, held, key, restorer, reason)
-    value = None if restorer is None else next(
-        (v for v in (restorer.neutral, baseline, restorer.unread_value) if v is not None), None)
-    if restorer is not None and value is not None:
+    if restorer is not None and (restorer.neutral is not None or baseline is not None):
+        value = restorer.neutral if restorer.neutral is not None else baseline
         return await _land(entry, held, key, restorer, restorer.entity_id, value, reason,
                            restorer.write(hass, restorer.entity_id, value), False)
     release = _RELEASES.get(key)

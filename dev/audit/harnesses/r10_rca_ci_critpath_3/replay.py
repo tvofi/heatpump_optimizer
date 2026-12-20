@@ -19,7 +19,7 @@ the third red's window 21.967 after #3180).
                    count of runs whose `tests / closures` lane drew the slow
                    host class (> 30 min for the same 34-script plan).
   3. candidate  -- the PLANNED critical path (tests/closure.py lane_plan over
-                   the recorded seconds closure.recorded_table() reads, 3 lanes) at this tree;
+                   tests/closures.json's recorded seconds, 3 lanes) at this tree;
                    a determinism check (the same input twice: it controls
                    nothing about hosts); a perturbation it must detect (one
                    script +300 s); and the lane totals CI printed in a 38.2-min
@@ -162,7 +162,7 @@ def _scripts(td: str) -> list[str]:
 
 
 def candidate(scripts: list[str]) -> bool:
-    recorded = closure.recorded_table()
+    recorded = json.loads((ROOT / "tests/closures.json").read_text())["recorded"]
     a, b = _planned(recorded, scripts), _planned(recorded, scripts)
     bumped = json.loads(json.dumps(recorded))
     bumped["tests/stress.py"]["seconds"] = float(bumped["tests/stress.py"]["seconds"]) + 300

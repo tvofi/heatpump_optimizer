@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Szenario-Einsparung",
-        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
         "data": {
           "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
           "scenario_source": "Szenario-Quelle",
@@ -491,6 +491,9 @@
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} ist eine Entität der Domain {domain}; {key} akzeptiert {domains}"
+    },
+    "apply_topology_plumbing_layout": {
+      "message": "Die Verbindung der Speicher gilt nur für das Layout {layout}"
     },
     "apply_topology_unsupported": {
       "message": "Dieses System kann das Layout {layout} nicht verwenden: Es benötigt {requirement}"
@@ -1417,6 +1420,7 @@
           "heat_pump_cop_nominal": "Nenn-COP der Wärmepumpe",
           "heat_pump_max_power": "Maximale Leistung der Wärmepumpe (kW)",
           "heat_pump_min_power": "Mindestleistung der Wärmepumpe (kW)",
+          "heat_pump_max_outlet_temp": "Maximale Vorlauftemperatur der Wärmepumpe (°C)",
           "compressor_modulation": "Verdichter läuft unterhalb der Mindestleistung",
           "heat_pump_cop_partload_derate": "COP-Verlust der Wärmepumpe bei maximaler Leistung",
           "heat_pump_cop_map": "Leistungskennfeld der Wärmepumpe (COP)",
@@ -1432,6 +1436,7 @@
           "heat_pump_cop_nominal": "Erzeugte Wärme pro eingesetzter Einheit Strom unter Normalbedingungen. Prüfe das Datenblatt; 3 bis 4 ist typisch für Luft-Wasser, 4 bis 5 für Erdwärme.",
           "heat_pump_max_power": "Elektrische Leistungsaufnahme bei voller Leistung. Begrenzt, wie viel günstiger Strom pro Stunde gespeichert werden kann.",
           "heat_pump_min_power": "Niedrigste elektrische Leistungsaufnahme, bei der die Wärmepumpe laufen kann, ohne zu takten.",
+          "heat_pump_max_outlet_temp": "Das heißeste Wasser, das die Pumpe liefert. Eine Warmwasserladung wird langsamer, je näher der Speicher ihr kommt, und endet dort; leer lassen, wenn unbekannt.",
           "compressor_modulation": "Ob der Verdichter unterhalb der oben angegebenen Mindestleistung laufen kann. Ein/Aus: Jeder geplante Schritt ist entweder aus oder liegt zwischen Mindest- und Maximalleistung, wobei sich Warmwasser und Raumheizung diesen einen Verdichter teilen. Modulierend: Eine Stufe unterhalb der Mindestleistung wird als Mittelwert geplant, den die Wärmepumpe erreicht, indem sie nur während eines Teils des Schritts läuft. Automatisch entscheidet anhand der zugeordneten Entitäten: Ein Ein/Aus-Schalter plus ein Sollwert ohne Frequenz-Entität gilt als Ein/Aus, alles andere als modulierend.",
           "heat_pump_cop_partload_derate": "Anteil der Effizienz, der beim Betrieb mit maximaler statt minimaler Leistung verloren geht, als Bruchteil (0,1 = 10 %). Größere Wärmeströme erfordern größere Temperaturdifferenzen an den Wärmetauschern. 0 lässt die Leistung aus dem COP heraus; typische Luft-Wasser-Geräte verlieren 0,05 bis 0,15. Ein Wärmemengenzähler ist nicht nötig. Halte den Wert unter Spanne / (Spanne + maximale Leistung), wobei die Spanne maximale minus minimale Leistung ist, sonst würde die Wärme bei steigender Leistung sinken.",
           "heat_pump_cop_map": "Optional. Ersetzt die Kurve der Nenn-COP durch die eigenen Werte Ihrer Wärmepumpe. Erste Zeile: Außentemperaturen in °C. Danach eine Zeile je Vorlauftemperatur: die Vorlauftemperatur in °C, dann der COP bei jeder Außentemperatur. Trennen Sie mit Leerzeichen, Tabulatoren oder Semikolons. Leer verwendet die Nenn-COP. Eine Änderung des Kennfelds startet die gelernte COP-Korrektur neu.",
@@ -1837,7 +1842,7 @@
       },
       "scenario_savings": {
         "title": "Szenario-Einsparung",
-        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
         "data": {
           "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
           "scenario_source": "Szenario-Quelle",
@@ -3430,6 +3435,14 @@
         "wood": {
           "name": "Holzspeicher",
           "description": "Wenn gesetzt, wird der Holz-/Fremdwärmespeicher für diese Anlage ein- oder ausgeschaltet: Holzempfehlungen und Fremdwärmeerkennung laufen, und der Speicher wird im Anlagenbild gezeigt, nur im eingeschalteten Zustand. Weglassen, um den Speicher unverändert zu lassen."
+        },
+        "tank_coupling": {
+          "name": "Speicherverbindung",
+          "description": "Wie die beiden Speicher verbunden sind: getrennt oder über ein oberes und ein unteres Rohr verbunden."
+        },
+        "pump_inlet": {
+          "name": "Wärmepumpen-Rücklauf",
+          "description": "Woher die Wärmepumpe ihr Rücklaufwasser bezieht: vom Boden des Pufferspeichers oder aus dem unteren Verbindungsrohr."
         }
       }
     },

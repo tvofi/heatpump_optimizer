@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Scenario savings",
-        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).",
+        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).{external_offer}",
         "data": {
           "scenario_savings_enabled": "Enable scenario savings",
           "scenario_source": "Scenario source",
@@ -491,6 +491,9 @@
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} is a {domain} entity; {key} accepts {domains}"
+    },
+    "apply_topology_plumbing_layout": {
+      "message": "How the tanks are joined applies only to the {layout} layout"
     },
     "apply_topology_unsupported": {
       "message": "This system cannot use the {layout} layout: it needs {requirement}"
@@ -1417,6 +1420,7 @@
           "heat_pump_cop_nominal": "Heat pump nominal COP",
           "heat_pump_max_power": "Heat pump max power (kW)",
           "heat_pump_min_power": "Heat pump min power (kW)",
+          "heat_pump_max_outlet_temp": "Heat pump maximum outlet temperature (°C)",
           "compressor_modulation": "Compressor runs below min power",
           "heat_pump_cop_partload_derate": "Heat pump COP loss at max power",
           "heat_pump_cop_map": "Heat pump performance map (COP)",
@@ -1432,6 +1436,7 @@
           "heat_pump_cop_nominal": "Units of heat produced per unit of electricity under normal conditions. Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source.",
           "heat_pump_max_power": "Electrical input at full output. Caps how much cheap electricity can be stored per hour.",
           "heat_pump_min_power": "Lowest electrical input the pump can run at without cycling on and off.",
+          "heat_pump_max_outlet_temp": "The hottest water the pump delivers. A hot-water charge slows as the tank nears it and stops there; leave empty if unknown.",
           "compressor_modulation": "Whether the compressor can run below the min power above. On/off: every planned step is either off or between min and max power, with hot water and space heating sharing that one compressor. Modulating: a level below min power is planned as an average the pump reaches by running part of the step. Automatic decides from the mapped entities: a power switch plus a setpoint and no frequency entity counts as on/off, anything else as modulating.",
           "heat_pump_cop_partload_derate": "Share of efficiency lost running at max power rather than min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers. 0 leaves power out of the COP; typical air-to-water units lose 0.05 to 0.15. A heat meter is not needed. Keep it below band / (band + max power), band being max minus min power, or heat would fall as power rises.",
           "heat_pump_cop_map": "Optional. Replaces the nominal COP curve with your heat pump's own figures. First line: outdoor temperatures in °C. Then one line per supply temperature: the supply °C, then the COP at each outdoor temperature. Separate with spaces, tabs or semicolons. Empty uses the nominal COP. Changing the map restarts the learned COP correction.",
@@ -1837,7 +1842,7 @@
       },
       "scenario_savings": {
         "title": "Scenario savings",
-        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).",
+        "description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).{external_offer}",
         "data": {
           "scenario_savings_enabled": "Enable scenario savings",
           "scenario_source": "Scenario source",
@@ -3430,6 +3435,14 @@
         "wood": {
           "name": "Wood tank",
           "description": "When set, switch the wood / external-heat tank on or off for this system: wood advice and external-heat detection run, and the tank is drawn in the system picture, only while it is on. Omit to leave the tank as it is."
+        },
+        "tank_coupling": {
+          "name": "Tank coupling",
+          "description": "How the two tanks of the two_tank_4way layout are joined: separate, or joined by a top and a bottom pipe. Omit to leave it as it is."
+        },
+        "pump_inlet": {
+          "name": "Heat pump inlet",
+          "description": "Where the heat pump draws its inlet water: the buffer tank's bottom, or the bottom joining pipe. Omit to leave it as it is."
         }
       }
     },

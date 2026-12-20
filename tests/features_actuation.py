@@ -546,47 +546,6 @@ R.check(
     f"{_cw_hb}",
 )
 
-
-# hacs/default#14201: the restore returns each pump to the state read before the
-# optimizer's first write, never to a fixed on. Rows: the pump's prior state x the
-# optimizer's writes (on alone, on then off, off alone, off then on); each restore
-# writes the prior state once. The legacy row: a record an earlier release armed
-# without a baseline (``null``, its neutral on) still switches the pump back on, so
-# a pump held off across the upgrade is not left off. Null control: the prior-on rows
-# restore on, as the fixed neutral did.
-from homeassistant.helpers import storage as _cw_storage  # noqa: E402
-
-
-async def _cw_prior_restore(prior, writes, legacy=False):
-    hass = FakeHass({"switch.circ": FakeState(prior)})
-    cfg = {"space_circulation_pump_entity": "switch.circ"}
-    entry = FakeEntry(data=cfg, entry_id=f"cw_prior_{prior}_{'_'.join(map(str, writes))}_{legacy}")
-    if legacy:
-        _cw_storage._DISK[f"heatpump_optimizer_{entry.entry_id}_off_restore"] = '{"armed": {"circulation_space": null}}'
-    for on in writes:
-        await _cw_circ.command(hass, entry, cfg, _cw_circ.SPACE, on, "test")
-    armed = await _cw_or.async_armed_entry(hass, entry, _cw_circ.SPACE)
-    n0 = len(hass.services.calls)
-    await _cw_or.async_restore(hass, entry, cfg, "off")
-    return [(svc, (data or {}).get("entity_id")) for _d, svc, data in hass.services.calls[n0:]], armed
-
-
-_cw_prior_rows = [(p, w, False) for p in ("off", "on") for w in ((True,), (True, False), (False,), (False, True))]
-_cw_prior_rows.append(("off", (), True))
-_cw_prior_got = {row: _ca_run(_cw_prior_restore(*row)) for row in _cw_prior_rows}
-# The captured baseline is the pump's own on/off value (1.0, 0.0), the legacy row arms
-# none, and what that row restores is the very value a captured on restores.
-_cw_prior_want = {row: ([("turn_on" if row[0] == "on" or row[2] else "turn_off", "switch.circ")],
-                        None if row[2] else {"entity_id": "switch.circ", "value": 1.0 if row[0] == "on" else 0.0})
-                  for row in _cw_prior_rows}
-_cw_legacy_value = _cw_or._CONSUMERS[_cw_circ.SPACE]({"space_circulation_pump_entity": "switch.circ"}).unread_value
-R.check(
-    "the circulation restore returns each pump to the state it read before the first write "
-    "(a pump the user had off stays off); a legacy baseline-less record still restores on",
-    len(_cw_prior_rows) == 9 and _cw_prior_got == _cw_prior_want and _cw_legacy_value == 1.0,
-    f"legacy={_cw_legacy_value} { {k: v for k, v in _cw_prior_got.items() if v != _cw_prior_want[k]} }",
-)
-
 # The hand-back waits out a latched fault hold, as the stale one does. With the alarm
 # on for 11 minutes (past FAULT_HOLD_AFTER, latched by the production consult) and
 # the select turned to cooling, a pass restores nothing. Once the alarm clears, the

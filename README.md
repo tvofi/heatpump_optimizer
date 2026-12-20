@@ -80,11 +80,6 @@ can see what your tariff choice is worth. Optional scenario savings sets your
 cost beside an alternative price scenario — a flat price, a scaled or offset
 copy of your prices, or a price sensor you pick.
 
-One such price sensor comes from
-[ha-nuclear-whatif](https://github.com/tvofi/ha-nuclear-whatif), a separate
-integration that publishes hypothetical, counterfactual Nordic day-ahead prices.
-Once it is installed, a repair offers to connect it to Scenario savings.
-
 **Handles real plumbing.** A mixing valve is what lets a buffer tank store
 anything, so it is modelled explicitly. A wood furnace tank is a store of its
 own, drawn wood-first while it is usable, with an optional hot-water inlet coil.

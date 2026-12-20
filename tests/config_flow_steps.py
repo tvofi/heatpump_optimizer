@@ -10536,7 +10536,8 @@ async def scenario_savings_flow_checks():
         "opt_scenario_savings",
         "happy",
         "saved template source keeps scenario_entity selector at sensor filter without integration restriction",
-        ent_sel.config.get("filter") == [{"domain": ["sensor"]}],
+        ent_sel.config.get("filter") == [{"domain": ["sensor"]}]
+        and "{install_url}" not in r_open_tpl.get("description_placeholders", {}).get("external_offer", ""),
         repr(ent_sel.config),
     )
 
@@ -10618,14 +10619,16 @@ async def scenario_savings_flow_checks():
     r_turn_off = await submit(turn_off_flow, "scenario_savings", {const.CONF_SCENARIO_SAVINGS_ENABLED: False})
     offer_after = json.loads(ha_storage._DISK.get(f"{const.DOMAIN}_scenario_offer", "{}"))
     offer_after_d = offer_after.get("data", offer_after)
+    ph_after = await scenario_offer.external_offer_placeholder(hass3, entry_err.options)
     check(
         "opt_scenario_savings",
         "happy",
-        "True -> False in options stores install_declined & connect_declined",
+        "True -> False in options stores install_declined & connect_declined and clears {external_offer}",
         shows_menu(r_turn_off, "menu_savings_energy")
         and offer_after_d.get("install_declined") is True
-        and offer_after_d.get("connect_declined") is True,
-        f"offer={offer_after!r}",
+        and offer_after_d.get("connect_declined") is True
+        and ph_after == "",
+        f"offer={offer_after!r} ph={ph_after!r}",
     )
 
     # Reconfigure leaves scenario options untouched (N7)

@@ -22,8 +22,6 @@ tests/golden/card_claimed_drift.txt merge=claimnotes
 tests/mutation_budgets.json merge=ledgermerge
 tests/structure_budgets.json merge=ledgermerge
 tests/closures.json merge=ledgermerge
-# Its recordings, one file per script (tests/closure.py RECORDED_REL), by the same rule.
-tests/closures_recorded/** merge=ledgermerge
 
 # The bug-class register: every root-cause pull request appends an `_rca`
 # entry after the same last one, so two in flight conflict in a line merge

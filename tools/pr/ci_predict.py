@@ -1565,9 +1565,7 @@ def repairs(root: Path, preds, scripts: set) -> list[str]:
     """
     out = []
     if scripts:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
-        import closure  # noqa: PLC0415  (tests/closure.py owns the recordings)
-        rec = closure.recorded_table(root / "tests" / "closures.json")
+        rec = json.loads((root / "tests" / "closures.json").read_text()).get("recorded", {})
         secs = sum(float(rec.get(s, {}).get("seconds") or 0) for s in scripts)
         many = len(scripts) > 3
         out.append(f"an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: "
@@ -1922,29 +1920,6 @@ def null_control_self_test(root: Path) -> int:
     return bad
 
 
-def recorded_repair_self_test() -> int:
-    """The --single repair line prices its scripts from the per-script recordings
-    (tests/closures_recorded/, closure.recorded_table), never a closures.json table."""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        root = Path(td)
-        d = root / "tests" / "closures_recorded" / "tests"
-        d.mkdir(parents=True)
-        (d / "a.py.json").write_text('{"rc": 0, "seconds": 12.0}\n')
-        (d / "b.py.json").write_text('{"rc": 0, "seconds": 30.0}\n')
-        (root / "tests" / "closures.json").write_text(
-            '{"closures": {}, "recorded": {"tests/a.py": {"rc": 0, "seconds": 999.0}}}\n')
-        got = repairs(root, [], {"tests/a.py", "tests/b.py"})
-        none = repairs(root, [], {"tests/c.py"})
-    ok = bool(got) and "took 42 s in all" in got[0]
-    print(f"  {'ok  ' if ok else 'FAIL'} the --single repair line sums the scripts' per-script recordings "
-          f"(42 s), not a legacy table's{'' if ok else ' -- ' + repr(got)}")
-    nul = bool(none) and "took 0 s in all" in none[0]
-    print(f"  {'ok  ' if nul else 'FAIL'} null control: a script with no recording adds 0 s"
-          f"{'' if nul else ' -- ' + repr(none)}")
-    return (not ok) + (not nul)
-
-
 def self_test() -> int:
     """The carry arm over a plant and a null, through carry_audit's own audit."""
     import tempfile
@@ -1978,7 +1953,6 @@ def self_test() -> int:
     bad += roundref_self_test(root)
     bad += stackbase_self_test(root)
     bad += import_arm_self_test()
-    bad += recorded_repair_self_test()
     gate = root / "tools" / "ci" / "gate.py"
     if gate.exists():
         sys.path.insert(0, str(root / "tools" / "ci"))

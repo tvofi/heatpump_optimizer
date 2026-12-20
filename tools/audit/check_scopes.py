@@ -51,8 +51,7 @@ what would read them and who builds it (a group the newest roster at --ref can s
 carry, or a card), no removal on a NO-READ in any spelling, and a card for every unset threshold, owner
 criterion and unowned item, an accepted one only once its value is set. The two records live under
 dev/audit/yardstick/, which scopes.json excludes from every universe: --self-test adds one of each
-to the tree and has coverage pass, and refuse every record there by name once the exclusion loses
-the directory.
+to the tree and has coverage pass, and refuse both by name once the exclusion loses the directory.
 --population prints the install population objective.json lists, read from the sources at --ref:
 one line per axis (levels), then LEVELS, PAIRS (level pairs from two axes) and NO-READ AXES; exit 1
 and `UNREADABLE <axis>: <why>` when a source is missing or an axis yields no level. A `name` axis is
@@ -1322,11 +1321,9 @@ def main():
         # (above) exits 0: the refusal is --round's and reaches the exit code.
         # The two records --round reads are tracked files of the round that
         # writes them: with one of each in the tree the live scopes still cover
-        # it, and an exclusion table without their directory names every record
-        # under it, the ones earlier rounds wrote included. So a round that
-        # follows 0018 section 6 is not refused by coverage.
+        # it, and an exclusion table without their directory names both. So a
+        # round that follows 0018 section 6 is not refused by coverage.
         recs = set(records(11))
-        recs |= {f for f in tree if f.startswith(YARDSTICK)}
         bare_y = copy.deepcopy(scopes)
         bare_y["_coverage_excluded"] = {next(q for q in expand_braces(g) if not q.startswith(YARDSTICK)) if any(q.startswith(YARDSTICK) for q in expand_braces(g)) else g: r
                                         for g, r in scopes.get("_coverage_excluded", {}).items()}

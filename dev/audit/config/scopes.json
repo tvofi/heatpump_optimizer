@@ -9,7 +9,6 @@
   "dev/programme/{delivery,register,round9,round10,round11,triage}/**": "delivery rows, the register, round notes and triage records: records of decisions the mechanism already made",
   "docs/design/**": "dated design records of shipped features; the user docs D5 and D6 measure are what describes them now",
   "docs/site/fonts/**": "vendored font files and their SIL OFL licence texts; no behaviour and no claim",
-  "tests/closures_recorded/**": "recorded seconds and rc of each gate script, one file per script; tests/closure.py, which reads them, is measured",
   "tests/golden/**": "value-bearing golden fixtures, claimed and never re-derived by a finder (CLAUDE.md rule 3); the scripts that read them are in D3's and D11's universes",
   "tests/mutation_ledger/**": "recorded mutation outcomes and survivor triage; tests/mutation_table.py, which reads them, is measured",
   "{LICENSE,NOTICE}": "licence and attribution text; no behaviour and no claim a dimension can test"
