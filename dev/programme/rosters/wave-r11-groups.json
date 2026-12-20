@@ -9881,7 +9881,7 @@
     "branch": "handoff/r11-gh-read-prcontract-wire",
     "commit": "82fac117063c8ab1c7b12fb4f6d2fd5641f06dea",
     "last_step": "half 1 (the pr-contract wire) merged as pull request 4021 (82fac11706)",
-    "next_step": "the remaining git-transport classifier half (14 merge_train seams plus app_approve) is instrument work, deferred to the round-end instrument triage under the instrument freeze; not dispatched mid-round",
+    "next_step": "none in round 11: refused 2026-12-20 on the round-end triage, dev/programme/triage/r11-roundend.md entry P817 (pull request 4344, merged at 3e96b7a4ed): REJECT as leave by card L5: half 1 is on main (4021), issue 2731 closed 2026-12-14, the rest lands in merge_train.py; re-filed only on a merge_train git-transport failure dated after 3f85f410e7, as input to that instrument's next redesign",
     "note": "issue 2731 keeps an owner here until the classifier half is built, so the group cannot close as done; deferred to the round-end instrument triage under the instrument freeze",
     "pr": 4021
    }
