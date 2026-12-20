@@ -14,7 +14,13 @@
   "draft_until": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 committed 2026-12-19T14:15:42Z",
   "roster": "974f8079f78e16ccfe00fc41f7c6046c73381c0b:dev/programme/rosters/wave-r11-groups.json (the tip of handoff/audit-r11-roster when read); pending-remeasure at the close",
   "record": "dev/audit/yardstick/round11/OBJECTIVE.json: absent on origin/main at the graded sha. A draft is on refs/heads/handoff-wip/r11-objective-draft-1219 (e0aa327a39, at origin/main 82fd691f54); it is read as a lead for which figures arrive at the close and never as the record",
-  "evidence": "dev/audit/rounds/round12/evaluation/coverage_read.py is the one script this draft adds; every other command is a tracked script of round 11's evaluation (dev/audit/rounds/round11/evaluation/) or of tools/. GitHub was not read; the CI run and job listings are the beat's cached ones. <scorecard> is the beat's state directory `scorecard/` (round_metrics.py produce's output), read in place and never written by this seat"
+  "evidence": "dev/audit/rounds/round12/evaluation/ holds the scripts this evaluation adds: coverage_read.py (the coverage lead), objects_delta.py (the object re-check at a second sha) and finalise.sh (one command per pending_remeasure entry, run after the stamp); every other command is a tracked script of round 11's evaluation (dev/audit/rounds/round11/evaluation/) or of tools/. GitHub was not read; the CI run and job listings are the beat's cached ones. <scorecard> is the beat's state directory `scorecard/` (round_metrics.py produce's output), read in place and never written by this seat",
+  "objects_recheck": {
+   "second_sha": "b29766d502e072e96fafb72f09778f3cc04d7bbe (origin/main 2026-12-20), used for this check only; every verdict and every other figure stays at the graded sha",
+   "command": "python3 -I dev/audit/rounds/round12/evaluation/objects_delta.py --repo . --graded 20d2f3a9e5 --head b29766d502",
+   "printed": "OBJECTS graded_sha=231 head_sha=231 evaluation=231 evaluation_equals_graded=True objective_json_unchanged=True; ADDED -; REMOVED -; CHANGED 6 .github/workflows/tests.yml dev/governance/dimensions/D3.md dev/governance/rules/gate-scoping.md tests/closure.py tests/mutation_table.py tools/policy/policy_lint.mjs",
+   "reading": "No object was added or removed, so none is graded anew. One first-parent merge changed all six changed objects (`git log --first-parent --format='%h %s' 20d2f3a9e5..b29766d502 -- <the six>` -> b29766d502, pull request 4336): the recorded closure seconds move from tests/closures.json into tests/closures_recorded/, and each changed sentence or reader follows them. No verdict rests on those lines; their cost lines are re-read at the stamp with every object's (pending entry P16). tests/closures.json still carries `closures` at b29766d502 (`git show b29766d502:tests/closures.json | python3 -I -c 'import json,sys;print(list(json.load(sys.stdin)))'` -> ['_comment', 'closures', 'inert_reads']), which is what the round-12 finder cut widens by."
+  }
  },
  "finder_gating": {
   "ruling": "tvofi, 2026-12-19 about 14:45Z, relayed verbatim in this seat's dispatch brief: \"Yes, start the round 12 prep on both rulings\"; the second ruling is that the six round-12 ACCEPT groups of pull request 4344 do not gate round-12 finders",
@@ -45,6 +51,25 @@
    }
   },
   "why_no_finder_input": "A measured read by the round-12 parallel-finders study (2026-12-19, blockers row 4): none of the six names a finder instrument in its stated files (audit-find.js, check_scopes.py, dev/audit/config/scopes.json, a dimension brief). dev/audit/README.md round start step 4 says ACCEPTs are built before finders; the owner's ruling sets these six beside the finders, and the record of it in each group's `gates_finders` (roster_edit.py set-field) is the orchestrator's write once the round-12 roster exists (decision 0016: no round-12 roster before the round-11 stamp)."
+ },
+ "finder_trim": {
+  "ruling": "tvofi, 2026-12-19 about 19:07Z: \"round 12 should trim its scope due to this intake\"; the shape below, put to him, ruled \"yes\" about 19:12Z. Relayed verbatim in this seat's dispatch brief. This seat writes no decision and no ruling on any card.",
+  "shape": "Round 12's finders run only on `git diff 20d2f3a9..<R12 baseline>` widened by tests/closures.json; D5 and D6 only on changed docs plus docs citing changed code; DX0, D11 and D13 whole scope; D1 keeps a full-scope control run with unchanged briefs; intake issues are re-verified by their own harness at the R12 baseline. It overrides `every dimension checks everything` only to that extent.",
+  "encoding": "origin/handoff/r12-finder-cut 22c7f7ddd8, dev/audit/rounds/round12/finder-cut/README.md: C = `git diff --name-status -M 20d2f3a9..<BASE>` less deletions; W = C plus every tests/closures.json script whose closure meets C; delta mode for D0 D2 D3 D4 D7 D8 D9 D10 D12 D14 D15 D16 D17 and D1's delta arm (cells whose file is in W; D14 and D15, with no file axis, report only findings owned by a file in W); docs mode for D5 D6; whole mode for D11 D13 DX0; D1's control arm is D1-s1..s3 at full scope as round 11's twin; INTAKE.json holds 365 findings in 44 class roll-ups, REVERIFY.tsv 21 re-verify seats",
+  "dry_run": {
+   "command": "WT=<checkout at b29766d502> bash dev/audit/rounds/round12/evaluation/finalise.sh b29766d502 <objective lead> P19 (runs cut.py of origin/handoff/r12-finder-cut 22c7f7ddd8 with --base b29766d502; it exits 1 on the D5/D6 seats over max_units, P17, and its --out equals CUT-dryrun-b29766d5.json's per-dimension counts)",
+   "printed": "D0=delta:0/3 D1=delta:4/129 D10=delta:4/151 D11=whole:1749/1749 D12=delta:4/129 D13=whole:1/1 D14=delta:1/1 D15=delta:1/1 D16=delta:4/129 D17=delta:4/136 D2=delta:4/129 D3=delta:42/213 D4=delta:1/18 D5=docs:29/1099 D6=docs:88/429 D7=delta:4/129 D8=delta:0/6 D9=delta:4/130 DX0=whole:1/1",
+   "note": "a dry run at b29766d502, not at the baseline: a proxy, never the cut (the finder cut's README says the same). Changed 146, pulled by closures 31, W 177 (the README's table, `python3 -I cut.py --repo <wt> --base b29766d502`)"
+  },
+  "how_0018_terms_read_under_the_trim": {
+   "coverage": "0018 section 2 reads `coverage` per dimension as the least examined/universe over its steps, each universe the step's named command, and a dimension not run counts 0; section 5 names `declare a smaller universe` as the cheapest false move. The trim does not change the universe: scopes.json and each step's command still draw it. Read literally at round 12's close, a delta or docs dimension's examined count holds only the W cells, so its coverage is at most in-scope/universe (dry run: D1 4/129 files, D3 42/213, D5 29/1099, D6 88/429), and D0 and D8, which fire no seat (0/3, 0/6), read 0. The other reading counts a cell outside W as examined by the r12pre intake sweep at 20d2f3a9 when neither it nor its closure changed since. That carries examination across a baseline, which 0018 does not define. Which reading round 12's coverage takes is the owner's ruling: card E12-TRIM-COVERAGE. Until he rules, round 12's coverage is read both ways, and the literal one is the 0018 term. The trim leaves round 11's coverage, which this evaluation grades, untouched.",
+   "dimension_rows": "The objects graded here are round 11's briefs, read over round 11's reports; the trim moves none of their verdicts. It moves what an accepted brief card can reach in round 12: a brief change (E12-COVERAGE, E12-D12, E12-D16) acts only on W cells in a delta dimension, so its before and after (0018 section 5: kept only on a measured before and after with a null control) is read on W in round 12 and on the whole universe no earlier than round 13. D1's control arm runs `unchanged briefs` (round 11's D1.md, the finder cut's twin), so a D1.md change from E12-COVERAGE cannot reach it: card E12-TRIM-D1-CONTROL.",
+   "unexamined": "Unchanged in definition, and no card. Round 12's `unexamined` counts production merges after the R12 baseline that no finder pass examined before round 12's close. The trimmed delta pass examines merges before that baseline (20d2f3a9..BASE), so it neither enters round 12's term nor relieves it. Round 11's term (merges after round 11's baseline left unexamined at round 11's close) is read at the stamp (P09), and a round-12 pass after the close does not relieve it.",
+   "escapes_and_unowned": "0018 counts as an escape an objective bug in a released version reported in the window by anyone but the round's finder seats. The r12pre intake sweep ran in round 11's window (at 20d2f3a9, before round 11's close) on seats that were not round 11's finders, and the ruling treats it as round 12's examination of the unchanged code. 0018 does not settle whether its judged bugs in released code are round 11 escapes (and, with no owning dimension, `unowned`) or round 12's finds: card E12-TRIM-INTAKE-ATTRIBUTION. Its size: `git show origin/handoff/r12-finder-cut:dev/audit/rounds/round12/finder-cut/INTAKE.json | python3 -I -c '<len findings; Counter severity>'` -> 365 findings: low 225, medium 123, high 16, critical 1. How many are judged objective bugs in a released version is not read here.",
+   "generality_operation_regret": "Unchanged: each is read by its own command over the whole population, the write-site cells or the price grid, never through a finder's cut. In round 12, D12's and D16's cell ledgers grow only through W cells and the intake re-verify seats.",
+   "D11_D13_DX0": "Unchanged: whole scope, as scopes.json draws it.",
+   "section_4_p": "For a cell outside W in round 12, 0018 section 4's p (the least chance a bug is found in a round, coverage times recall) is the intake sweep's at 20d2f3a9 under the crediting reading, and 0 under the literal one. The D1 control arm measures what the trim loses: each of its findings outside W is a bug the trimmed pass would have missed. It is read at round 12's close and is the null control of card E12-TRIM-COVERAGE."
+  }
  },
  "terms": {
   "regret": {
@@ -232,92 +257,135 @@
   {
    "what": "term regret",
    "command": "python3 -I tools/audit/regret_oracle.py grid --repo . --jobs 4",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P01",
+   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here)"
   },
   {
    "what": "term operation",
    "command": "python3 -I tools/audit/product_reads.py operation --ledger <D16's cell ledger at the close> --repo .",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P02",
+   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here); its universe counts (enumerate.py d16-writes) are local"
   },
   {
    "what": "term generality",
    "command": "python3 -I tools/audit/product_reads.py generality --ledger <ledger> --repo . --jobs 2",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P03",
+   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here); its denominator (check_scopes.py --population) is local"
   },
   {
    "what": "term unowned",
    "command": "the owned_by=none rows loop_ledger.py prints per round, or a by-hand ledger on round 10's rule at the close",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P04",
+   "where": "local"
   },
   {
    "what": "term escapes",
    "command": "loop_ledger.py's round-11 escapes line once found_by, owned_by and caused_by are recorded; meanwhile a by-hand ledger with dev/audit/rounds/round11/evaluation/escapes.py's matching rule",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P05",
+   "where": "local"
   },
   {
    "what": "term injected",
    "command": "loop_ledger.py's injected line over production merges (round_metrics.py's denominator)",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P06",
+   "where": "local"
   },
   {
    "what": "term product_green",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P07",
+   "where": "local"
   },
   {
    "what": "term coverage",
    "command": "the per-step examined/universe rows of round 11's reports (all 164 carry them), aggregated per dimension over the brief's steps",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P08",
+   "where": "local"
   },
   {
    "what": "term unexamined",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P09",
+   "where": "local"
   },
   {
    "what": "term first_pass",
    "command": "python3 tools/audit/seat/flow_metrics.py --repo . --window 2026-11-15T05:22:47Z..2026-12-19T14:15:42Z --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json --prefix R11-",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P10",
+   "where": "local"
   },
   {
    "what": "term lead_time",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P11",
+   "where": "local"
   },
   {
    "what": "term closure_slip",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P12",
+   "where": "local"
   },
   {
    "what": "term tokens_per_change",
    "command": "the same line once the cloud class has rows (token_ledger.py collect --seat-class cloud over transcripts the host can read)",
-   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then"
+   "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
+   "finalise": "P13",
+   "where": "local"
   },
   {
    "what": "every dimension row's escapes in its territory",
    "command": "python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard>; python3 dev/audit/rounds/round11/evaluation/escapes.py --repo . --ref <close> --roster <roster at the close> --ledger <round-11 ledger>",
-   "why": "a dimension verdict can move to `change` on an escape in its territory (0018 section 3); none is counted in this draft"
+   "why": "a dimension verdict can move to `change` on an escape in its territory (0018 section 3); none is counted in this draft",
+   "finalise": "P14",
+   "where": "local"
   },
   {
    "what": "fixer.md and fix-review.md",
    "command": "python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard> (round 11's injected line), or the closing record's by-hand injected read",
-   "why": "0018 section 3: `injected` above 0 makes the fixer's or the reviewer's contract a `change`; both are `keep` here only because the read is pending"
+   "why": "0018 section 3: `injected` above 0 makes the fixer's or the reviewer's contract a `change`; both are `keep` here only because the read is pending",
+   "finalise": "P15",
+   "where": "local"
   },
   {
    "what": "the cost lines of every object (lines and window merges)",
    "command": "the same commands with 20d2f3a9e5 replaced by the closeout stamp",
-   "why": "the window ends at the stamp"
+   "why": "the window ends at the stamp",
+   "finalise": "P16",
+   "where": "local"
   },
   {
    "what": "the D5 and D6 seat cut",
    "command": "python3 -I tools/audit/check_scopes.py --repo . --ref <baseline>",
-   "why": "D5 s5 and s8 and D6 s1, s2 and s3 hold more than ledger.max_units 4500 at the graded sha; the open text-adding merges move the units, so the re-split follows them"
+   "why": "D5 s5 and s8 and D6 s1, s2 and s3 hold more than ledger.max_units 4500 at the graded sha; the open text-adding merges move the units, so the re-split follows them",
+   "finalise": "P17",
+   "where": "local"
   },
   {
    "what": "instrument and gate rows' local-class figures",
    "command": "python3 -I tools/audit/seat/session_yield.py --projects <each host project directory> --since 2026-11-15T05:22:47Z --until <close> --repo .",
-   "why": "the window ends at the stamp; the cloud class stays NO-READ either way"
+   "why": "the window ends at the stamp; the cloud class stays NO-READ either way",
+   "finalise": "P18",
+   "where": "local"
+  },
+  {
+   "what": "card E12-TRIM-COVERAGE's how-much at the R12 baseline",
+   "command": "python3 -I <origin/handoff/r12-finder-cut:dev/audit/rounds/round12/finder-cut/cut.py> --repo . --base <BASE> --out <CUT.json>, printed per dimension as mode:in_scope_files/universe",
+   "why": "the dry run is at b29766d502; the cut is drawn at the baseline, after round 11's tail merges",
+   "finalise": "P19",
+   "where": "local (35 s at the dry run)"
   }
  ],
  "not_followed": [
@@ -1487,11 +1555,51 @@
    "null_control": "while unset every comparison needing it is undecided (0018 section 2); check_scopes.py --round refuses the start with it uncarded",
    "cost": "None beyond the owner's ruling",
    "finder_critical": "no"
+  },
+  "E12-TRIM-COVERAGE": {
+   "object": "dev/governance/decisions/0018-objective-function.md",
+   "paths": [
+    "dev/governance/decisions/0018-objective-function.md"
+   ],
+   "proposal": "Rule how round 12's `coverage` (0018 section 2) is read under the trim ruling of 2026-12-19. (a) Literally: examined/universe over round 12's own reports, with a dimension not run counting 0. The trim is then a measured fall in a layer-1 term, which the owner accepts by this card (0018 section 2 rule 1). (b) A cell outside W counts as examined when the r12pre intake sweep at 20d2f3a9 examined it and neither it nor any file its tests/closures.json closure reads has changed since. That changes the term's definition, which lands in 0018 by pull request before round 12's close. Either way the universe stays scopes.json's (0018 section 5: a smaller universe is the false move).",
+   "term": "`coverage` (layer 1). Dry run at b29766d502, in-scope files over the universe's files: D0 0/3 and D8 0/6 (no seat fires: 0 under (a)), D1 4/129, D2 4/129, D3 42/213, D4 1/18, D5 29/1099, D6 88/429, D7 4/129, D9 4/130, D10 4/151, D12 4/129, D16 4/129, D17 4/136; D11, D13 and DX0 whole; D14 and D15 have no file axis. Under (a), each delta and docs dimension's coverage falls to at most these shares, against round 11's leads (finalise.sh P08). Under (b), it is round 11's sweep plus W. finalise.sh P19 re-reads the shares at the baseline.",
+   "null_control": "D1's control arm (D1-s1..s3 at full scope, unchanged briefs): a finding it makes on a file outside W is a bug the trimmed pass missed, so under (b) the credited cells must hold no such finding. Round 11's coverage, read at the stamp (P08), does not move under either reading.",
+   "cost": "(a) none beyond the ruling. (b) a 0018 paragraph, plus a carry-of-examination read in the coverage instrument (card E12-N-COVERAGE-READ's round_metrics.py line gains the intake sweep's rows); one code-owned pull request.",
+   "finder_critical": "no: the cut is the owner's ruling and runs either way; the card decides only how its result is read"
+  },
+  "E12-TRIM-INTAKE-ATTRIBUTION": {
+   "object": "dev/governance/decisions/0018-objective-function.md",
+   "paths": [
+    "dev/governance/decisions/0018-objective-function.md"
+   ],
+   "proposal": "Rule how the r12pre intake sweep is attributed. It ran D0-D17 at 20d2f3a9, inside round 11's window and before its close, on seats that were not round 11's finders. Either it counts as round 12's finder pass, so its judged bugs are round 12's finds; or it counts as reports `by anyone but the round's finder seats`, so each objective bug it found in a released version is a round-11 escape (and `unowned` where no dimension owns it).",
+   "term": "`escapes` and `unowned` (layer 1), round 11; beside them the removed count and removed/(removed+escapes). Up to 365 intake findings (low 225, medium 123, high 16, critical 1; INTAKE.json). How many are judged objective bugs in released code is not read here; it is pending at the stamp with the by-hand escapes ledger (P05, P14).",
+   "null_control": "an intake finding whose cause merged after the last release in the window (no released version holds it) leaves round 11's escapes unchanged under either ruling",
+   "cost": "None beyond the ruling; the by-hand escapes ledger (escapes.py's matching rule) gains one column, the reporting pass",
+   "finder_critical": "no"
+  },
+  "E12-TRIM-D1-CONTROL": {
+   "object": "dev/governance/dimensions/D1.md",
+   "paths": [
+    "dev/governance/dimensions/D1.md"
+   ],
+   "proposal": "Rule which D1.md the control arm runs if card E12-COVERAGE's D1.md change is accepted. The ruling says `unchanged briefs`, and the finder cut renders the arm as round 11's twin, so the reading here is that the arm runs D1.md at 20d2f3a9 and only the delta arm takes the new brief. The alternative (both arms on the new brief) loses the control's comparison with round 11.",
+   "term": "`coverage` (layer 1) for D1, and the null control of E12-TRIM-COVERAGE; D1's round-11 lead is 0.883 (D1.M5 227/257, coverage_read.py at the graded sha)",
+   "null_control": "if E12-COVERAGE is not accepted for D1, D1.md is the same in both arms, and the arms differ only in scope",
+   "cost": "None beyond the ruling; the render already pins the twin to round 11's brief",
+   "finder_critical": "yes for the three D1 control seats only: they cannot be rendered until this card and E12-COVERAGE's D1 part are ruled"
   }
  },
  "tally": {
   "command": "python3 -I dev/audit/rounds/round11/evaluation/tally.py dev/audit/yardstick/round12/EVALUATION.json",
-  "printed": "TOTAL 231 keep=211 change=18 remove=2 NO-READ=211 unscored share 211/231 (0.91); by class: dimension 19 (3 keep, 16 change), role 18 (17, 1), rule 12 (12, 0), instrument 153 (152, 1), gate 29 (27 keep, 2 remove)",
-  "round_11": "196 of the 221 objects round 11 graded were kept on a NO-READ (0.89); the share is 0018 section 3's, direction down, and it rose. The 10 instrument guides added in the window (agy_*.sh.md, agy_*.py.md, hpo_exec.sh.md) are unscored like every instrument; and 8 of round 11's 25 non-keep rows are kept here on a NO-READ yield: ci.yml, governance.yml and tests.yml (their reds' causes are still unread), D10.md (every step reached its universe), COMMON.md (164 of 164 rows carry the denominator), fixer.md and fix-review.md (`injected` pending-remeasure) and scorecard.py.md (its producer is tracked)"
+  "printed": "class objects keep change remove NO-READ | dimension 19 3 16 0 3 | role 18 17 1 0 17 | rule 12 12 0 0 12 | instrument 153 152 1 0 152 | gate 29 27 0 2 27 | TOTAL 231 keep=211 change=18 remove=2 NO-READ=211 unscored share 211/231 (0.91) | TERMS 13 read=0 NO-READ=6 | CARDS 19 no-read or other=8 object=6 threshold=5 decided=0",
+  "round_11": "196 of the 221 objects round 11 graded were kept on a NO-READ (0.89); the share is 0018 section 3's, direction down, and it rose. The 10 instrument guides added in the window (agy_*.sh.md, agy_*.py.md, hpo_exec.sh.md) are unscored like every instrument; and 8 of round 11's 25 non-keep rows are kept here on a NO-READ yield: ci.yml, governance.yml and tests.yml (their reds' causes are still unread), D10.md (every step reached its universe), COMMON.md (164 of 164 rows carry the denominator), fixer.md and fix-review.md (`injected` pending-remeasure) and scorecard.py.md (its producer is tracked)",
+  "since_the_draft": "The objects and their verdicts are unchanged (objects_delta.py: none added or removed at b29766d502). Cards 16 -> 19: E12-TRIM-COVERAGE, E12-TRIM-INTAKE-ATTRIBUTION and E12-TRIM-D1-CONTROL, from the trim ruling (`finder_trim`); pending_remeasure 18 -> 19 (P19)."
+ },
+ "finalise": {
+  "command": "bash dev/audit/rounds/round12/evaluation/finalise.sh <closeout stamp sha> <path to dev/audit/yardstick/round11/OBJECTIVE.json> [Pnn ...]",
+  "env": "WT SCORECARD ROSTER_REF D16_LEDGER D12_LEDGER PROJECTS BASE RUN_HEAVY CUTREF (described in the script's header)",
+  "heavy": "P01 the regret grid, P02 the operation ledger read and P03 the generality ledger read run on cloud seats; every other entry is local",
+  "tested": "Run on this host with b29766d502 standing in for the stamp and the round-11 objective draft e0aa327a39 (a lead) as OBJECTIVE_JSON, entries P01 P05 P08 P10 P13 P17, then P19: each printed its header, the record's entry and its command. P01 printed `HEAVY: not run here`; P05 and P13 printed `MISSING $SCORECARD` (the scorecard directory is the beat's host state, not on this seat), and P05's release count printed 54; P08, P10, P17 and P19 printed their figures. The six entries took 1044.95 s real (`time`). These are test figures at a stand-in sha, never values."
  }
 }
