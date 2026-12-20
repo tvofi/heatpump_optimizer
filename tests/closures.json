@@ -2947,6 +2947,7 @@
    "tests/card_rig.mjs",
    "tests/case_select.py",
    "tests/ci_ratchet.py",
+   "tests/class_ratchet.py",
    "tests/closures.json",
    "tests/comment_ratchet.py",
    "tests/config_flow_steps.py",
