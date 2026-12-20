@@ -76,7 +76,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-dead-state",
@@ -135,7 +136,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-inputs-freshness",
@@ -232,7 +234,8 @@
    "prework": {
     "4491": "READY",
     "4492": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-inputs-guards",
@@ -301,7 +304,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-entry-config",
@@ -373,7 +377,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-store",
@@ -460,7 +465,8 @@
    "prework": {
     "4480": "no STATUS line",
     "4496": "READY"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-plant-laws",
@@ -556,7 +562,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-plant-shape",
@@ -635,7 +642,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-learners-sysid",
@@ -729,7 +737,8 @@
    },
    "prework": {
     "4360": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-learners-admission",
@@ -817,7 +826,8 @@
    },
    "prework": {
     "4457": "READY"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-learners-dhw",
@@ -919,7 +929,8 @@
    "prework": {
     "4670": "no STATUS line",
     "4587": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-money-tariff",
@@ -1021,7 +1032,8 @@
    "prework": {
     "4653": "no STATUS line",
     "4439": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-money-settlement",
@@ -1109,7 +1121,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-money-scenario-hybrid",
@@ -1179,7 +1192,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-solver-objective",
@@ -1258,7 +1272,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-solver-publish",
@@ -1328,7 +1343,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-solver-dhw-legs",
@@ -1409,7 +1425,8 @@
    },
    "prework": {
     "4401": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-modes",
@@ -1503,7 +1520,8 @@
    },
    "prework": {
     "4430": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-actuation-release",
@@ -1607,7 +1625,8 @@
     "4406": "READY",
     "4407": "READY",
     "4398": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-actuation-lifecycle",
@@ -1695,7 +1714,8 @@
     "4478": "READY",
     "4462": "READY",
     "4464": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-actuation-feedback",
@@ -1776,7 +1796,8 @@
     "4403": "BLOCKED",
     "4404": "BLOCKED",
     "4405": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-actuation-step",
@@ -1870,7 +1891,8 @@
     "4408": "no STATUS line",
     "4436": "no STATUS line",
     "4458": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-cycle",
@@ -1943,7 +1965,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-config-flow-input",
@@ -2054,7 +2077,8 @@
    },
    "prework": {
     "4417": "no STATUS line"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-config-validation",
@@ -2161,7 +2185,8 @@
    },
    "prework": {
     "4463": "READY"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-entity-metadata",
@@ -2243,7 +2268,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-services-repairs",
@@ -2319,7 +2345,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-blueprints",
@@ -2387,7 +2414,8 @@
    },
    "prework": {
     "4459": "READY"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-card-data",
@@ -2454,7 +2482,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-card-visual",
@@ -2520,7 +2549,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-test-barriers",
@@ -2602,7 +2632,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-test-gates",
@@ -2697,7 +2728,8 @@
    },
    "prework": {
     "4594": "READY"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-SEAM-structure-counters",
@@ -2778,7 +2810,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-merge-integrity",
@@ -2881,7 +2914,8 @@
     "4645": "READY",
     "4596": "READY",
     "4595": "READY"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-scan-coverage",
@@ -2974,7 +3008,8 @@
    },
    "prework": {
     "4598": "READY"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-selftest-seat",
@@ -3082,7 +3117,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-selftest-policy",
@@ -3172,7 +3208,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-ci-hazards",
@@ -3265,7 +3302,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-metrics",
@@ -3359,7 +3397,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-record-contracts",
@@ -3433,7 +3472,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-policy-dedup",
@@ -3528,7 +3568,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-GOV-supply-chain",
@@ -3582,7 +3623,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-TEXT-product-strings",
@@ -3702,7 +3744,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-TEXT-docs-setup",
@@ -3825,7 +3868,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-TEXT-docs-mechanics",
@@ -3939,7 +3983,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-TEXT-comments-production",
@@ -4082,7 +4127,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-TEXT-comments-tooling",
@@ -4387,7 +4433,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-TEXT-dev-docs",
@@ -4519,7 +4566,8 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
-   }
+   },
+   "gates_finders": false
   },
   {
    "group": "R12-ARCHSCORE-COUNTERS",
