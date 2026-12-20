@@ -1,0 +1,1 @@
+2026-12-20T12:54:06.7719106Z   ERROR   [pr-body] /tmp/pr-body.md: check(s) are red at this Dependabot head (tests / nightly-status); no one writes `## Red checks` for a bot, so a red keeps the pull request for a seat
