@@ -1,6 +1,6 @@
 # Round 12 plan (P3): pre-finder draft
 
-Status: **pre-finder draft, revision 4**. It applies the owner's ruling of 2026-12-20 on round 11's coverage gaps (section "Revision 4" at the end), on revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
+Status: **pre-finder draft, revision 5**. It applies the owner's ruling of 2026-12-20 that the plan close every open issue not round 11's and every finding of the finder phase (section "Revision 5" at the end), on revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
 round 11 closes. Its inputs are the r12pre intake register, the prework branches, the round-11
 round-end triage and round 11's roster, which is read only. The plan is **re-cut after the baseline (the post-baseline revision)**
@@ -15,7 +15,7 @@ decision 0016 allows no round-12 roster before the round-11 stamp.
 Files in this directory:
 
 - `PLAN.md`: this file.
-- `ADRS.md`: ADR-R12-001 to 028, each with context, decision, alternatives, consequences and scenarios.
+- `ADRS.md`: ADR-R12-001 to 031, each with context, decision, alternatives, consequences and scenarios.
 - `DECISION-CARDS.md`: cards C1 to C3 and the owner's ruling on each.
 - `PLAN.json`: the plan as data, with its `objective` block.
 - `wave-r12-groups.draft.json`: the roster draft, with round 11's group keys.
@@ -24,6 +24,10 @@ Files in this directory:
 - `PROJECTION-draft.json`: replan.py's projection of the draft at coordinator cap 3 (owner ruling).
 - `PROJECTION-cap2.json`: the same roster at coordinator cap 2, for comparison.
 - `OBJECTIVE-CHECK.txt`: what the objective check printed, or why it could not run.
+- `COMPLETENESS.txt`: the open issues, round 11's subtraction, the set difference and its
+  placement, with the command that printed each count (revision 5).
+- `recount.py`: the completeness check; exit 1 when a round-12 open issue sits in no group
+  or in more than one.
 
 ## Where every number comes from
 
@@ -36,10 +40,12 @@ Files in this directory:
 | issues by dimension | D11 52, D7 41, D14 39, D17 32, D5 30, D1 28, D6 27, D2 25, D10 17, D4 16, D16 15, D3 14, D13 11, D8 7, D9 5, D12 5, D0 1 | `INTAKE.json` `dimension` |
 | prework branches: READY / BLOCKED / no PREWORK.md | 15 / 3 / 16 (34) | first line of `PREWORK.md` at each `origin/prework/r12/<n>` tip, read 2026-12-20 |
 | package modules assigned to a component | 129 of 129 | `ls custom_components/heatpump_optimizer/*.py` against the table in step 1 |
-| groups (81): S / M / L | 19 / 37 / 25 | `wave-r12-groups.draft.json` |
-| groups listing `coordinator.py` after narrowing (was 26) | 17 | same file, `files`; the narrowing rule is in step 8 |
-| projected critical path / wall / closure, coordinator cap 3 | 105.29 h / 228.75 h / 2026-12-30T12:45Z | `python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3` |
-| same roster, coordinator cap 2 | 105.29 h / 313.73 h / 2027-01-03T01:44Z | same command with `--coordinator-cap 2` |
+| open issues / round 11's own / standing / round 12's | 449 / 3 / 1 / 445 | `gh issue list -R tvofi/heatpump_optimizer --state open --limit 2000 --json number,title,labels,milestone`, then `recount.py` (`COMPLETENESS.txt`) |
+| groups (122): S / M / L / XL | 24 / 56 / 39 / 3 | `wave-r12-groups.draft.json` |
+| groups listing `coordinator.py` after narrowing (was 26) | 18 | same file, `files`; the narrowing rule is in step 8 |
+| round 11's accepted findings / in fix groups / fix groups / open-to-merge minutes | 215 / 152 / 25 / 111970 | `dev/audit/rounds/round11/JUDGE.json` verdicts; `handoff/audit-r11-roster` `findings`; `gh pr view <pr> --json createdAt,mergedAt` (`COMPLETENESS.txt` 6) |
+| projected critical path / wall / closure, coordinator cap 3 | 157.67 h / 264.25 h / 2027-01-01T00:15Z | `python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3` |
+| same roster, coordinator cap 2 | 157.67 h / 379.2 h / 2027-01-05T19:12Z | same command with `--coordinator-cap 2` |
 | round 11's projection A at its plan, for comparison | critical path 139.68 h, wall 190.78 h | `dev/audit/rounds/round11/PLAN/OBJECTIVE-CHECK.txt` on `plan/r11` |
 | structure budget metrics | 21 | the keys of `tests/structure_budgets.json` less `recorded_at` |
 
@@ -690,7 +696,7 @@ The plan does not choose among these before the fork vector exists. Whether the 
 alone reach +22.7 is also unknown until then. If they fall short, the post-baseline revision adds refactor groups chosen for
 architectural value. Each such group carries evidence: a harness, a prototype or a
 prediction, and the scenario it serves. The likeliest such group is the coordinator's
-remaining settlement and reader code, because coordinator.py is the file 17 groups list after narrowing.
+remaining settlement and reader code, because coordinator.py is the file 18 groups list after narrowing.
 The plan never deletes behaviour, renames to dodge a counter, splits or merges to move a
 count, or edits the scorer, its weights or its calibration (ADR-R12-021).
 
@@ -719,7 +725,8 @@ The fork's holdouts (pending-baseline):
 
 ## Step 8. Roster
 
-The draft is `wave-r12-groups.draft.json`, 70 groups. Sizes: S 12, M 34, L 24. Size is set
+The draft is `wave-r12-groups.draft.json`, 122 groups. Sizes: S 24, M 56, L 39, XL 3 (the
+three XL are reserve groups, revision 5). Size is set
 by issue count (3 or fewer S, 4 to 7 M, 8 to 12 L) and raised to L for a design group.
 Light text and self-test groups are held at L by kind (owner ruling 2026-11-13 on carries by
 kind).
@@ -733,8 +740,8 @@ R12-SEAM-entry-config -> R12-SEAM-config-flow-input -> R12-TEXT-product-strings.
 
 | coordinator cap | groups | critical path | wall | closure | binding chain | file |
 |---|---|---|---|---|---|---|
-| 3 (owner ruling 2026-12-20) | 81 | 105.29 h | 228.75 h | 2026-12-30T12:45Z | R12-TEXT-comments-tooling | `PROJECTION-draft.json` |
-| 2 (comparison) | 81 | 105.29 h | 313.73 h | 2027-01-03T01:44Z | R12-TEXT-comments-tooling | `PROJECTION-cap2.json` |
+| 3 (owner ruling 2026-12-20) | 122 | 157.67 h | 264.25 h | 2027-01-01T00:15Z | R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV -> R12-TRIAGE-FRICTION | `PROJECTION-draft.json` |
+| 2 (comparison) | 122 | 157.67 h | 379.2 h | 2027-01-05T19:12Z | same | `PROJECTION-cap2.json` |
 
 **The path to `<BASE>`.** `<BASE>` is outside replan.py's model, because the model has no
 milestone. Since the owner's ruling of 2026-12-20 ~10:20Z, E12-COVERAGE, E12-D12 and E12-D16
@@ -824,7 +831,7 @@ group goes after every behaviour group on a shared file (ADR-R12-018). A READY p
 branch is taken in the order ADR-R12-008 names. The 30 most-shared files follow; the full
 list is regenerated by the post-baseline revision:
 
-- coordinator.py (17): R12-SEAM-entry-config -> R12-SEAM-money-tariff -> R12-SEAM-actuation-release -> R12-SEAM-entity-metadata -> R12-SEAM-plant-laws -> R12-SEAM-money-settlement -> R12-SEAM-services-repairs -> R12-SEAM-inputs-freshness -> R12-SEAM-learners-sysid -> R12-SEAM-actuation-lifecycle -> R12-SEAM-actuation-step -> R12-SEAM-cycle -> R12-SEAM-learners-admission -> R12-SEAM-learners-dhw -> R12-SEAM-modes -> R12-SEAM-solver-publish -> R12-TEXT-comments-production
+- coordinator.py (18): R12-SEAM-entry-config -> R12-SEAM-money-tariff -> R12-SEAM-actuation-release -> R12-SEAM-entity-metadata -> R12-SEAM-plant-laws -> R12-SEAM-money-settlement -> R12-SEAM-services-repairs -> R12-SEAM-inputs-freshness -> R12-SEAM-learners-sysid -> R12-SEAM-actuation-lifecycle -> R12-SEAM-actuation-step -> R12-SEAM-cycle -> R12-SEAM-learners-admission -> R12-SEAM-learners-dhw -> R12-SEAM-modes -> R12-SEAM-solver-publish -> R12-TEXT-comments-production -> R12-TEXT-comments-tooling
 - tests/features.py (16): R12-SEAM-inputs-guards -> R12-SEAM-plant-shape -> R12-SEAM-money-tariff -> R12-SEAM-actuation-release -> R12-SEAM-test-barriers -> R12-TEXT-dev-docs -> R12-SEAM-money-settlement -> R12-SEAM-inputs-freshness -> R12-SEAM-learners-sysid -> R12-SEAM-solver-dhw-legs -> R12-SEAM-actuation-feedback -> R12-SEAM-actuation-lifecycle -> R12-SEAM-actuation-step -> R12-SEAM-learners-admission -> R12-SEAM-learners-dhw -> R12-SEAM-modes
 - docs/configuration.md (15): R12-SEAM-entry-config -> R12-SEAM-plant-shape -> R12-SEAM-money-tariff -> R12-SEAM-solver-objective -> R12-SEAM-config-flow-input -> R12-SEAM-config-validation -> R12-SEAM-entity-metadata -> R12-TEXT-docs-mechanics -> R12-SEAM-inputs-freshness -> R12-TEXT-docs-setup -> R12-TEXT-product-strings -> R12-SEAM-actuation-step -> R12-SEAM-cycle -> R12-SEAM-learners-dhw -> R12-SEAM-solver-publish
 - tests/entities.py (9): R12-SEAM-test-barriers -> R12-SEAM-test-gates -> R12-SEAM-config-flow-input -> R12-SEAM-entity-metadata -> R12-ARCHSCORE-COUNTERS -> R12-SEAM-learners-admission -> R12-SEAM-learners-dhw -> R12-SEAM-modes -> R12-TEXT-comments-tooling
@@ -860,8 +867,8 @@ R12-SEAM-actuation-feedback's design note at `design/R12-SEAM-actuation-feedback
 
 ## Step 9. Risks
 
-1. **The coordinator cap binds the round** (step 8): 17 groups after narrowing, and a
-   a 210.73 h wall at cap 3 (313.73 h at cap 2). Check: at the re-cut, count the groups whose designs name `coordinator.py`
+1. **The coordinator cap binds the round** (step 8): 18 groups after narrowing, and a
+   264.25 h wall at cap 3 (379.2 h at cap 2; revision 5). Check: at the re-cut, count the groups whose designs name `coordinator.py`
    as an edited file, and re-project.
 2. **The register is stale by one round's tail.** The intake was judged at `20d2f3a9e5`.
    Round 11 is still merging (#4333 and the process-view and two-tank stack). Check: the
@@ -895,6 +902,17 @@ R12-SEAM-actuation-feedback's design note at `design/R12-SEAM-actuation-feedback
    files, 177 in W, at the dry run). Check: the post-baseline revision groups them into these seams before
    adding a group.
 11. **The objective check cannot run yet** (step 10). Check: run it at the post-baseline revision.
+12. **The reserve is sized on a whole-scope round.** Round 11's 215 accepted findings came
+   from finders over the whole scope; round 12's finders read the delta (`handoff/r12-finder-cut`)
+   plus the catch-up passes. Check: R12-P3-REPLAN removes every unused reserve group with the
+   count in its body, and re-projects; a judge count above 215 adds groups there, never a deferral.
+13. **The class closures rest on round 11's #4518** (`tools/audit/classes/ratchet.py`), which is
+   open. Check: at R12-CLASS-R11-RESIDUE's dispatch, `git ls-tree origin/main tools/audit/classes/`;
+   if absent, ADR-R12-029's fallback (member fixes and a cited sweep) applies.
+14. **The projection starts the re-plan too early.** replan.py has no verify/judge milestone, so
+   R12-P3-REPLAN starts when the catch-ups and the D5 seat finish (2026-12-23T16:56Z) and the reserve
+   runs 2026-12-24T14:37Z to 2026-12-28T17:09Z. Check: the re-plan re-projects from the judge's
+   real fold time.
 
 ## Step 10. Handoff at `plan/r12`
 
@@ -1023,6 +1041,85 @@ and N-order-coupling. They get no group and no re-cut.
 **Re-check at `<BASE>`.** Count D3.M2's mutants on the changed files in W. If the count exceeds
 what one seat drives in its window, split M2 across the D3 seats. Round 11's rate was about 6
 mutants an hour. Each D3 seat's window is in `SEATS-<BASE>.tsv` (`window_min`).
+
+## Revision 5 (owner ruling, 2026-12-20: close every issue not round 11's, and the finder phase's)
+
+The ruling, relayed by the round-12 coordinator: "Make sure the plan will close all issues not
+belonging to round 11 plus the new ones that will be found in the finder phase." Every count
+below is in `COMPLETENESS.txt` with the command that printed it.
+
+**Completeness against the live tracker (ADR-R12-029).**
+
+- 449 open issues.
+- Less 3 that are round 11's own: #3768, #3789 and #3790. R11-CLOSEOUT-CLEANUP holds them,
+  the hand-off group does not, and #4518 reports each at 0.
+- Less 1 standing record issue, #3394, which neither round closes.
+- That leaves 445 that are round 12's: the 409 intake issues (365 + 44) and 36 issues that
+  R11-POSTCLOSE-HANDOFF hands over. The 36 are 28 round-11 class issues and 8 friction
+  issues.
+- None of the four round-11 PRs carries a closing reference.
+- At revision 4, `recount.py` found 80 of the 445 in no group: the 44 roll-ups and the 36
+  handed issues.
+- Now 444 sit in exactly one group each, and #4611 is decided with its reason.
+  `recount.py` exits 0.
+
+| new or extended | issues | runs after |
+|---|---|---|
+| 23 member groups | the roll-up whose members are all in that group, plus 6 round-11 counterparts | - |
+| R12-CLASS-CLOSE-PRODUCT (M, CORE) | 13 roll-ups spanning groups, plus 6 round-11 counterparts | every member group |
+| R12-CLASS-CLOSE-GOV (M, IN) | 8 roll-ups spanning groups, plus 6 round-11 counterparts | every member group |
+| R12-CLASS-R11-RESIDUE (M, IN) | 10 round-11 classes with no round-12 roll-up | - (needs #4518 on main) |
+| R12-TRIAGE-FRICTION (S, IN) | 8 governance-cron friction issues (round-end triage entry P827) | R12-CLASS-CLOSE-GOV |
+
+A class issue closes at its group's merge on the class enumerator's 0, or on a count held in
+`class_ratchet.json` with its reason. With no enumerator, it closes on the member fixes and a
+cited sweep. Ambiguous ownership is named in `COMPLETENESS.txt` section 5: the 36 issues
+listed both by R11-CLOSEOUT-CLEANUP and by the hand-off, and #3768, #3789 and #3790 if round
+11 leaves them open.
+
+**Finder-phase findings (ADR-R12-030).** R12-P3-REPLAN is the planned P3 step after round
+12's verify and judge.
+
+- It places every accepted new finding, catch-up findings included, in a round-12 group:
+  on its owning seam, in a reserve group, or in R12-CLASS-CLOSE-*.
+- It re-runs replan.py at cap 3 and the objective check, and goes to plan review before the
+  fix phase.
+
+The reserve is measured from round 11, not guessed:
+
+- Round 11 had 215 accepted findings (170 verified + 45 weakened).
+- 152 of them sat in 25 fix groups, sized S 2, M 11, L 10, XL 2.
+- Those 25 PRs took 111970 open-to-merge minutes, 736.6 per finding.
+- The reserve is 36 groups, R12-RESERVE-01..36: XL 3, L 14, M 16, S 3, each after
+  R12-P3-REPLAN.
+- At round 11's rate this is 158378 open-to-merge group-minutes.
+
+**Register closure (ADR-R12-031).** Round 12's register closes only when two things hold:
+
+- every accepted round-12 finding (intake, finder phase and catch-up passes) sits in a
+  merged round-12 group;
+- every issue `recount.py` counts as round 12's is closed.
+
+Nothing goes to round 13. Both rules are in `PLAN.json` `finder_phase`.
+
+**Projection at cap 3 (122 groups).**
+
+- Critical path: 157.67 h, up from 105.29 h.
+- Wall: 264.25 h, up 35.5 h from revision 4's 228.75 h.
+- Closure: 2027-01-01T00:15Z.
+- CI: 12487.5 min over 83 batches.
+- Binding chain: R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV -> R12-TRIAGE-FRICTION.
+
+At cap 2: 379.2 h, closure 2027-01-05T19:12Z.
+
+The in-process `check_block` returns 0 refusals. Two notes on it:
+
+- It takes as known cards the 17 accepted cards, all of which it finds in `EVALUATION.json`
+  at 15632f0f71.
+- Following the existing groups, the objective entries of the new groups name only classes
+  that are in `bugclasses.json`. The `N12-*` classes stay in the roster's `classes`.
+
+The path to `<BASE>` is unchanged.
 
 ## Limits of this draft
 
@@ -1420,47 +1517,47 @@ mutants an hour. Each D3 seat's window is in `SEATS-<BASE>.tsv` (`window_min`).
 
 | roll-up | class | members | owning groups | disposition |
 |---|---|---|---|---|
-| #4730 | R12-I5 | #4376, #4523, #4533, #4535, #4538, #4540, #4541, #4542, #4367, #4368, #4369, #4370, #4371, #4372, #4378, #4380, #4381, #4382, #4383, #4384, #4385, #4386, #4387, #4388, #4390, #4393, #4394, #4396, #4432, #4455, #4476, #4477, #4519, #4520, #4521, #4522, #4524, #4525, #4526, #4527, #4529, #4530, #4531, #4532, #4534, #4536, #4537, #4539, #4543, #4544, #4545, #4560, #4576, #4607 | R12-GOV-scan-coverage, R12-GOV-selftest-seat, R12-SEAM-services-repairs, R12-TEXT-comments-production, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-TEXT-docs-mechanics, R12-TEXT-docs-setup, R12-TEXT-product-strings | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4731 | R12-I1 | #4716, #4717, #4574, #4613, #4614, #4615, #4617, #4620, #4621, #4622, #4623, #4624, #4625, #4626, #4627, #4628, #4629, #4633, #4640, #4641, #4644, #4718, #4719, #4720, #4721, #4726, #4727, #4728, #4729, #4616, #4618, #4619, #4630, #4631, #4636, #4700, #4722, #4723, #4724, #4725 | R12-GOV-scan-coverage, R12-GOV-selftest-policy, R12-GOV-selftest-seat, R12-SEAM-actuation-feedback, R12-SEAM-actuation-step, R12-SEAM-inputs-guards, R12-SEAM-learners-admission, R12-SEAM-learners-dhw, R12-SEAM-learners-sysid, R12-SEAM-modes, R12-SEAM-money-scenario-hybrid, R12-SEAM-money-settlement, R12-SEAM-money-tariff, R12-SEAM-plant-laws, R12-SEAM-plant-shape, R12-SEAM-solver-dhw-legs, R12-SEAM-test-gates | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4732 | R12-P2 | #4653, #4417, #4433, #4436, #4437, #4458, #4494, #4571, #4657, #4661, #4664, #4702, #4706, #4710, #4424, #4452, #4465, #4649, #4655, #4656, #4671, #4697, #4698, #4703, #4704, #4705, #4707, #4708, #4709, #4712 | R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-entry-config, R12-SEAM-inputs-freshness, R12-SEAM-kernel-time, R12-SEAM-learners-admission, R12-SEAM-modes, R12-SEAM-money-scenario-hybrid, R12-SEAM-money-settlement, R12-SEAM-money-tariff, R12-SEAM-plant-laws, R12-SEAM-plant-shape, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-publish | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4733 | R12-N-structure-blind | #4672, #4675, #4561, #4562, #4566, #4567, #4568, #4572, #4577, #4673, #4674, #4676, #4677, #4678, #4679, #4680, #4681, #4682, #4683, #4684, #4685 | R12-ARCHSCORE-COUNTERS, R12-SEAM-dead-state, R12-SEAM-structure-counters, R12-SEAM-test-barriers | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4734 | R12-N-duplicated-rule | #4549, #4600, #4601, #4603, #4686, #4689, #4690, #4691, #4692, #4693, #4694, #4695, #4701 | R12-GOV-policy-dedup, R12-SEAM-entry-config, R12-SEAM-inputs-guards, R12-SEAM-modes, R12-SEAM-money-scenario-hybrid, R12-SEAM-money-tariff, R12-SEAM-plant-laws, R12-SEAM-services-repairs, R12-SEAM-solver-objective | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4735 | R12-I4 | #4513, #4515, #4516, #4517, #4599, #4509, #4510, #4514, #4575, #4602, #4642, #4643 | R12-GOV-ci-hazards, R12-GOV-metrics, R12-GOV-policy-dedup | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4736 | R12-P1 | #4480, #4418, #4463, #4497, #4426, #4461, #4466, #4484, #4498, #4501, #4502, #4503 | R12-SEAM-blueprints, R12-SEAM-card-data, R12-SEAM-config-validation, R12-SEAM-entry-config, R12-SEAM-inputs-guards, R12-SEAM-kernel-time, R12-SEAM-money-tariff, R12-SEAM-services-repairs, R12-SEAM-store | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4737 | R12-I3 | #4645, #4595, #4596, #4598, #4597, #4612, #4638, #4646, #4609, #4632, #4639 | R12-GOV-identity-exemption, R12-GOV-merge-integrity, R12-GOV-scan-coverage, R12-GOV-selftest-seat | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4738 | R12-N12-detector-blind-spot | #4591, #4594, #4605, #4583, #4584, #4592, #4593 | R12-GOV-metrics, R12-SEAM-test-gates | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4739 | R12-N-comment-style | #4379, #4389, #4391, #4392, #4395, #4397 | R12-TEXT-comments-production, R12-TEXT-comments-tooling, R12-TEXT-docs-mechanics | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4740 | R12-N-entity-metadata | #4363, #4366, #4471, #4472, #4473, #4474 | R12-SEAM-entity-metadata | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4741 | R12-P9 | #4414, #4415, #4419, #4420, #4421, #4429 | R12-SEAM-card-visual | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4742 | R12-N-no-expiry | #4491, #4488, #4489, #4490, #4495 | R12-SEAM-inputs-freshness, R12-SEAM-money-tariff | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4743 | R12-N-swallowed-failure | #4483, #4486, #4500, #4504, #4557 | R12-SEAM-config-validation, R12-SEAM-learners-sysid, R12-SEAM-store, R12-SEAM-test-barriers | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4744 | R12-N12-unverified-write | #4400, #4406, #4407, #4409, #4589 | R12-SEAM-actuation-release | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4745 | R12-N-dead-input | #4431, #4445, #4448, #4660 | R12-SEAM-config-flow-input, R12-SEAM-plant-shape, R12-SEAM-solver-publish | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4746 | R12-N-log-flood | #4485, #4467, #4468, #4499 | R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release, R12-SEAM-services-repairs | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4747 | R12-N12-delivered-not-booked | #4402, #4403, #4405, #4654 | R12-SEAM-actuation-feedback | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4748 | R12-N12-flow-discards-input | #4440, #4442, #4447, #4435 | R12-SEAM-config-flow-input | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4749 | R12-N12-scope-mismatch | #4430, #4438, #4662, #4665 | R12-SEAM-modes, R12-SEAM-money-settlement, R12-SEAM-money-tariff | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4750 | R12-N-confounded-learner | #4670, #4667, #4668 | R12-SEAM-learners-dhw, R12-SEAM-learners-sysid | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4751 | R12-N-restore-race | #4478, #4554, #4696 | R12-SEAM-actuation-lifecycle, R12-SEAM-cycle, R12-SEAM-learners-sysid | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4752 | R12-P5 | #4564, #4699, #4666 | R12-SEAM-learners-sysid | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4753 | R12-P8 | #4416, #4528, #4559 | R12-SEAM-card-data, R12-SEAM-config-flow-input, R12-SEAM-money-settlement | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4754 | R12-N12-fabricated-fallback | #4492, #4487, #4446 | R12-SEAM-inputs-freshness | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4755 | R12-N12-feature-ungated | #4586, #4588, #4585 | R12-SEAM-plant-shape, R12-SEAM-solver-objective | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4756 | R12-N-event-misattribution | #4587, #4669 | R12-SEAM-learners-dhw | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4757 | R12-N-future-instant | #4481, #4482 | R12-SEAM-store | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4758 | R12-N-host-platform-unrun | #4580, #4581 | R12-GOV-ci-hazards | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4759 | R12-N-move-stale-path | #4512, #4578 | R12-GOV-metrics, R12-SEAM-test-barriers | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4760 | R12-N-restart | #4457, #4456 | R12-SEAM-learners-admission | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4761 | R12-N-shared-config | #4479, #4565 | R12-SEAM-cycle | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4762 | R12-N-silent-zero | #4507, #4508 | R12-GOV-metrics | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4763 | R12-N-stale-step-actuation | #4410, #4411 | R12-SEAM-actuation-step | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4764 | R12-N-staleness | #4493, #4563 | R12-SEAM-inputs-freshness | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4765 | R12-N-unreleased-hold | #4398, #4399 | R12-SEAM-actuation-release | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4766 | R12-P4 | #4570, #4713 | R12-SEAM-solver-objective | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4767 | R12-P7 | #4711, #4569 | R12-SEAM-kernel-time | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4768 | R12-N12-duplicate-display-name | #4364, #4365 | R12-SEAM-entity-metadata | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4769 | R12-N12-missing-physical-bound | #4650, #4652 | R12-SEAM-plant-laws | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4770 | R12-N12-objective-shape | #4450, #4451 | R12-SEAM-solver-objective | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4771 | R12-N12-reason-misattribution | #4362, #4441 | R12-SEAM-solver-publish | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4772 | R12-N12-reset-scope | #4443, #4444 | R12-SEAM-entry-config, R12-SEAM-learners-admission | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
-| #4773 | R12-N12-unchecked-contract | #4637, #4634 | R12-GOV-record-contracts | keep as a class tag; closes when its last member's group merges; its sweep is a fitness function of each owning group |
+| #4730 | R12-I5 | #4376, #4523, #4533, #4535, #4538, #4540, #4541, #4542, #4367, #4368, #4369, #4370, #4371, #4372, #4378, #4380, #4381, #4382, #4383, #4384, #4385, #4386, #4387, #4388, #4390, #4393, #4394, #4396, #4432, #4455, #4476, #4477, #4519, #4520, #4521, #4522, #4524, #4525, #4526, #4527, #4529, #4530, #4531, #4532, #4534, #4536, #4537, #4539, #4543, #4544, #4545, #4560, #4576, #4607 | R12-GOV-scan-coverage, R12-GOV-selftest-seat, R12-SEAM-services-repairs, R12-TEXT-comments-production, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-TEXT-docs-mechanics, R12-TEXT-docs-setup, R12-TEXT-product-strings | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4731 | R12-I1 | #4716, #4717, #4574, #4613, #4614, #4615, #4617, #4620, #4621, #4622, #4623, #4624, #4625, #4626, #4627, #4628, #4629, #4633, #4640, #4641, #4644, #4718, #4719, #4720, #4721, #4726, #4727, #4728, #4729, #4616, #4618, #4619, #4630, #4631, #4636, #4700, #4722, #4723, #4724, #4725 | R12-GOV-scan-coverage, R12-GOV-selftest-policy, R12-GOV-selftest-seat, R12-SEAM-actuation-feedback, R12-SEAM-actuation-step, R12-SEAM-inputs-guards, R12-SEAM-learners-admission, R12-SEAM-learners-dhw, R12-SEAM-learners-sysid, R12-SEAM-modes, R12-SEAM-money-scenario-hybrid, R12-SEAM-money-settlement, R12-SEAM-money-tariff, R12-SEAM-plant-laws, R12-SEAM-plant-shape, R12-SEAM-solver-dhw-legs, R12-SEAM-test-gates | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4732 | R12-P2 | #4653, #4417, #4433, #4436, #4437, #4458, #4494, #4571, #4657, #4661, #4664, #4702, #4706, #4710, #4424, #4452, #4465, #4649, #4655, #4656, #4671, #4697, #4698, #4703, #4704, #4705, #4707, #4708, #4709, #4712 | R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-entry-config, R12-SEAM-inputs-freshness, R12-SEAM-kernel-time, R12-SEAM-learners-admission, R12-SEAM-modes, R12-SEAM-money-scenario-hybrid, R12-SEAM-money-settlement, R12-SEAM-money-tariff, R12-SEAM-plant-laws, R12-SEAM-plant-shape, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-publish | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4733 | R12-N-structure-blind | #4672, #4675, #4561, #4562, #4566, #4567, #4568, #4572, #4577, #4673, #4674, #4676, #4677, #4678, #4679, #4680, #4681, #4682, #4683, #4684, #4685 | R12-ARCHSCORE-COUNTERS, R12-SEAM-dead-state, R12-SEAM-structure-counters, R12-SEAM-test-barriers | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4734 | R12-N-duplicated-rule | #4549, #4600, #4601, #4603, #4686, #4689, #4690, #4691, #4692, #4693, #4694, #4695, #4701 | R12-GOV-policy-dedup, R12-SEAM-entry-config, R12-SEAM-inputs-guards, R12-SEAM-modes, R12-SEAM-money-scenario-hybrid, R12-SEAM-money-tariff, R12-SEAM-plant-laws, R12-SEAM-services-repairs, R12-SEAM-solver-objective | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4735 | R12-I4 | #4513, #4515, #4516, #4517, #4599, #4509, #4510, #4514, #4575, #4602, #4642, #4643 | R12-GOV-ci-hazards, R12-GOV-metrics, R12-GOV-policy-dedup | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4736 | R12-P1 | #4480, #4418, #4463, #4497, #4426, #4461, #4466, #4484, #4498, #4501, #4502, #4503 | R12-SEAM-blueprints, R12-SEAM-card-data, R12-SEAM-config-validation, R12-SEAM-entry-config, R12-SEAM-inputs-guards, R12-SEAM-kernel-time, R12-SEAM-money-tariff, R12-SEAM-services-repairs, R12-SEAM-store | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4737 | R12-I3 | #4645, #4595, #4596, #4598, #4597, #4612, #4638, #4646, #4609, #4632, #4639 | R12-GOV-identity-exemption, R12-GOV-merge-integrity, R12-GOV-scan-coverage, R12-GOV-selftest-seat | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4738 | R12-N12-detector-blind-spot | #4591, #4594, #4605, #4583, #4584, #4592, #4593 | R12-GOV-metrics, R12-SEAM-test-gates | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4739 | R12-N-comment-style | #4379, #4389, #4391, #4392, #4395, #4397 | R12-TEXT-comments-production, R12-TEXT-comments-tooling, R12-TEXT-docs-mechanics | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4740 | R12-N-entity-metadata | #4363, #4366, #4471, #4472, #4473, #4474 | R12-SEAM-entity-metadata | keep; closes at the merge of R12-SEAM-entity-metadata (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4741 | R12-P9 | #4414, #4415, #4419, #4420, #4421, #4429 | R12-SEAM-card-visual | keep; closes at the merge of R12-SEAM-card-visual (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4742 | R12-N-no-expiry | #4491, #4488, #4489, #4490, #4495 | R12-SEAM-inputs-freshness, R12-SEAM-money-tariff | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4743 | R12-N-swallowed-failure | #4483, #4486, #4500, #4504, #4557 | R12-SEAM-config-validation, R12-SEAM-learners-sysid, R12-SEAM-store, R12-SEAM-test-barriers | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4744 | R12-N12-unverified-write | #4400, #4406, #4407, #4409, #4589 | R12-SEAM-actuation-release | keep; closes at the merge of R12-SEAM-actuation-release (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4745 | R12-N-dead-input | #4431, #4445, #4448, #4660 | R12-SEAM-config-flow-input, R12-SEAM-plant-shape, R12-SEAM-solver-publish | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4746 | R12-N-log-flood | #4485, #4467, #4468, #4499 | R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-release, R12-SEAM-services-repairs | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4747 | R12-N12-delivered-not-booked | #4402, #4403, #4405, #4654 | R12-SEAM-actuation-feedback | keep; closes at the merge of R12-SEAM-actuation-feedback (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4748 | R12-N12-flow-discards-input | #4440, #4442, #4447, #4435 | R12-SEAM-config-flow-input | keep; closes at the merge of R12-SEAM-config-flow-input (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4749 | R12-N12-scope-mismatch | #4430, #4438, #4662, #4665 | R12-SEAM-modes, R12-SEAM-money-settlement, R12-SEAM-money-tariff | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4750 | R12-N-confounded-learner | #4670, #4667, #4668 | R12-SEAM-learners-dhw, R12-SEAM-learners-sysid | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4751 | R12-N-restore-race | #4478, #4554, #4696 | R12-SEAM-actuation-lifecycle, R12-SEAM-cycle, R12-SEAM-learners-sysid | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4752 | R12-P5 | #4564, #4699, #4666 | R12-SEAM-learners-sysid | keep; closes at the merge of R12-SEAM-learners-sysid (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4753 | R12-P8 | #4416, #4528, #4559 | R12-SEAM-card-data, R12-SEAM-config-flow-input, R12-SEAM-money-settlement | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4754 | R12-N12-fabricated-fallback | #4492, #4487, #4446 | R12-SEAM-inputs-freshness | keep; closes at the merge of R12-SEAM-inputs-freshness (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4755 | R12-N12-feature-ungated | #4586, #4588, #4585 | R12-SEAM-plant-shape, R12-SEAM-solver-objective | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4756 | R12-N-event-misattribution | #4587, #4669 | R12-SEAM-learners-dhw | keep; closes at the merge of R12-SEAM-learners-dhw (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4757 | R12-N-future-instant | #4481, #4482 | R12-SEAM-store | keep; closes at the merge of R12-SEAM-store (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4758 | R12-N-host-platform-unrun | #4580, #4581 | R12-GOV-ci-hazards | keep; closes at the merge of R12-GOV-ci-hazards (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4759 | R12-N-move-stale-path | #4512, #4578 | R12-GOV-metrics, R12-SEAM-test-barriers | keep; closes at the merge of R12-CLASS-CLOSE-GOV (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4760 | R12-N-restart | #4457, #4456 | R12-SEAM-learners-admission | keep; closes at the merge of R12-SEAM-learners-admission (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4761 | R12-N-shared-config | #4479, #4565 | R12-SEAM-cycle | keep; closes at the merge of R12-SEAM-cycle (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4762 | R12-N-silent-zero | #4507, #4508 | R12-GOV-metrics | keep; closes at the merge of R12-GOV-metrics (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4763 | R12-N-stale-step-actuation | #4410, #4411 | R12-SEAM-actuation-step | keep; closes at the merge of R12-SEAM-actuation-step (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4764 | R12-N-staleness | #4493, #4563 | R12-SEAM-inputs-freshness | keep; closes at the merge of R12-SEAM-inputs-freshness (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4765 | R12-N-unreleased-hold | #4398, #4399 | R12-SEAM-actuation-release | keep; closes at the merge of R12-SEAM-actuation-release (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4766 | R12-P4 | #4570, #4713 | R12-SEAM-solver-objective | keep; closes at the merge of R12-SEAM-solver-objective (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4767 | R12-P7 | #4711, #4569 | R12-SEAM-kernel-time | keep; closes at the merge of R12-SEAM-kernel-time (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4768 | R12-N12-duplicate-display-name | #4364, #4365 | R12-SEAM-entity-metadata | keep; closes at the merge of R12-SEAM-entity-metadata (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4769 | R12-N12-missing-physical-bound | #4650, #4652 | R12-SEAM-plant-laws | keep; closes at the merge of R12-SEAM-plant-laws (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4770 | R12-N12-objective-shape | #4450, #4451 | R12-SEAM-solver-objective | keep; closes at the merge of R12-SEAM-solver-objective (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4771 | R12-N12-reason-misattribution | #4362, #4441 | R12-SEAM-solver-publish | keep; closes at the merge of R12-SEAM-solver-publish (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4772 | R12-N12-reset-scope | #4443, #4444 | R12-SEAM-entry-config, R12-SEAM-learners-admission | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+| #4773 | R12-N12-unchecked-contract | #4637, #4634 | R12-GOV-record-contracts | keep; closes at the merge of R12-GOV-record-contracts (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |

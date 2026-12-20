@@ -1,4 +1,4 @@
-# Round 12 plan: architecture decision records (pre-finder draft, revision 4)
+# Round 12 plan: architecture decision records (pre-finder draft, revision 5)
 
 Every record has the same five fields: context, decision, alternatives, consequences, and
 the scenarios it serves (PLAN.md step 2, by scenario id). A record marked "approved shape"
@@ -499,3 +499,93 @@ withdrawn at the re-cut.
   - The D15 bundle stays on the owner's host.
 - Scenarios: S-D2-a, S-D6-a, S-D14-a, S-D1-b.
 
+## ADR-R12-029: every round-12 open issue closes at one group's merge; class issues close on their enumerator (approved shape: R12-CLASS-CLOSE-PRODUCT, R12-CLASS-CLOSE-GOV, R12-CLASS-R11-RESIDUE, R12-TRIAGE-FRICTION)
+
+- Context:
+  - The owner ruled on 2026-12-20 (relayed) that the plan close every open issue not round
+    11's.
+  - At revision 4, `recount.py` found 80 of round 12's 445 open issues in no group.
+    - The 44 class roll-ups. Revision 4 said each closes "when its last member's group
+      merges", but no group's merge closed one.
+    - 28 round-11 class issues and 8 friction issues that R11-POSTCLOSE-HANDOFF hands to
+      round 12 (`COMPLETENESS.txt`).
+- Decision:
+  - Each open issue that is round 12's sits in exactly one group's `issues`.
+  - A roll-up whose members are all in one group joins that group.
+  - A roll-up whose members span groups goes to a closure group that runs after every
+    member group: R12-CLASS-CLOSE-PRODUCT, or R12-CLASS-CLOSE-GOV for the I-classes and the
+    structure, path, comment and detector classes.
+  - A handed round-11 class issue goes with its round-12 counterpart. One with no counterpart
+    goes to R12-CLASS-R11-RESIDUE, which runs its enumerator and fixes instances to 0.
+  - The friction issues go to R12-TRIAGE-FRICTION at the round-end triage. It closes each
+    with its figure or builds the countermeasure; routing out of round 12 is not an outcome.
+  - A class issue closes when one of these holds:
+    - the class enumerator (`tools/audit/classes/ratchet.py`, from round 11's #4518) reads 0
+      at the merge SHA with its controls holding;
+    - its count is held in `class_ratchet.json` with a cited reason;
+    - the class has no enumerator, and the member fixes and a sweep are cited in the body.
+- Alternatives:
+  - (a) One closure group after every group. Refused: it holds the 23 single-group roll-ups
+    to the round's end for no reason.
+  - (b) One closure group per class. Refused: 21 more S groups and 21 more gate runs, for the
+    same `after` edges.
+  - (c) Close a roll-up by hand when its last member merges. Refused: no merge closes it, so
+    nothing checks it, and the owner's ruling asks for a plan that closes it.
+- Consequences:
+  - 5 more groups. The binding chain becomes R12-TEXT-comments-tooling ->
+    R12-CLASS-CLOSE-GOV -> R12-TRIAGE-FRICTION.
+  - A finding the finder phase adds to a class is placed by R12-P3-REPLAN. If it lands in a
+    new member group, the roll-up moves to a closure group.
+  - The closures depend on #4518 (round 11, open). The fallback is the third closing
+    condition above.
+  - `recount.py` re-derives the placement at any time; it exits 1 on a gap.
+- Scenarios: S-D14-a, S-D11-b, S-D3-b.
+
+## ADR-R12-030: a planned P3 re-plan after the judge, and a fix reserve measured from round 11 (approved shape: R12-P3-REPLAN, R12-RESERVE-01..36)
+
+- Context:
+  - The same ruling covers "the new ones that will be found in the finder phase".
+  - The draft holds only the intake. The finder delta and the six catch-up passes add
+    findings whose count is unknown before the judge folds them.
+- Decision:
+  - R12-P3-REPLAN runs after round 12's verify and judge.
+    - It places every accepted new finding in a round-12 group: its owning seam, a reserve
+      group, or R12-CLASS-CLOSE-*.
+    - It re-runs replan.py at cap 3 and the objective check, and goes to plan review before
+      the fix phase.
+  - The fix reserve is 36 groups (XL 3, L 14, M 16, S 3), each after R12-P3-REPLAN.
+    - It is round 11's 25 fix groups scaled from the 152 findings they held to round 11's
+      215 accepted findings (`dev/audit/rounds/round11/JUDGE.json`, 170 verified + 45
+      weakened), keeping round 11's size mix.
+    - At round 11's 736.6 open-to-merge minutes per finding, it is 158378 group-minutes.
+- Alternatives:
+  - (a) No reserve; re-plan only. Refused: the projection would show a closure the finder
+    phase cannot meet, and the ruling asks the plan to close those findings.
+  - (b) Size the reserve from the r12pre intake rate. Refused: the coordinator's brief asks
+    for round 11's actual count and fix minutes.
+  - (c) Scale the reserve down for the delta trim. Refused: no measured ratio exists before
+    the judge, and the plan does not guess one.
+- Consequences:
+  - The cap-3 wall rises from 228.75 h to 264.25 h (PLAN.md Revision 5).
+  - The re-plan removes unused reserve groups, with the count in its body.
+  - The projection starts the re-plan when the catch-ups and the D5 seat finish, because
+    replan.py has no judge milestone (risk 14).
+- Scenarios: S-D14-a, S-D13-a.
+
+## ADR-R12-031: round 12's register closes only when every new finding's group has merged
+
+- Context: the ruling asks that the finder phase's findings close within round 12. Ruling 0
+  (2026-12-20) rules out round 13 as a destination.
+- Decision:
+  - Round 12's register closes only when every accepted round-12 finding (intake, finder
+    phase and catch-up passes) sits in a merged round-12 group.
+  - It also requires every issue `recount.py` counts as round 12's to be closed.
+  - The rule is `PLAN.json` `finder_phase.register_closure_rule`.
+- Alternatives:
+  - (a) Close the register at the judge's fold. Refused: findings would outlive the round.
+  - (b) Close it at the last planned group. Refused: findings placed by the re-plan would be
+    outside it.
+- Consequences:
+  - Round 12's closeout waits on the last finding group.
+  - A late catch-up finding extends the round instead of leaving it.
+- Scenarios: S-D14-a, S-D13-a.

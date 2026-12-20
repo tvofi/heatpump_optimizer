@@ -4,3 +4,9 @@ exit 1
 (wall 29 s, run 2026-12-20 on the plan's own SHA)
 
 Not yet runnable: dev/audit/yardstick/round12/EVALUATION.json, dev/audit/yardstick/round11/OBJECTIVE.json and a roster at dev/programme/rosters/wave-r12-groups.json are all absent at this SHA. In-process check_block (PLAN.md step 10) returned 0 refusals.
+
+Revision 5 (2026-12-20T19:40Z): objective-check still cannot run at this SHA, for the same reasons
+(no round-11 OBJECTIVE.json, no round-12 EVALUATION.json on main, draft roster name). The
+in-process plan_audit.check_block over PLAN.json (122 groups, 122 objective entries: rank 1 65,
+rank 2 57), REGISTER-r12pre.json, objective.json terms, PROJECTION-draft.json and the 17 cards
+read from EVALUATION.json at 15632f0f71 returned 0 refusals.

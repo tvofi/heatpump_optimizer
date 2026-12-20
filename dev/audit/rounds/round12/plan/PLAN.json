@@ -1,6 +1,6 @@
 {
  "round": 12,
- "status": "pre-finder draft, revision 4; every figure tied to the R12 baseline is pending-baseline",
+ "status": "pre-finder draft, revision 5; every figure tied to the R12 baseline is pending-baseline",
  "decision_cards": "DECISION-CARDS.md (the eight deferrals)",
  "hot_files_narrowed": {
   "R12-SEAM-kernel-time": [
@@ -5689,7 +5689,7 @@
    "into": [
     "R12-GOV-record-contracts"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4772,
@@ -5700,10 +5700,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-entry-config",
-    "R12-SEAM-learners-admission"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 2 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4771,
@@ -5716,7 +5715,7 @@
    "into": [
     "R12-SEAM-solver-publish"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4770,
@@ -5729,7 +5728,7 @@
    "into": [
     "R12-SEAM-solver-objective"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4769,
@@ -5742,7 +5741,7 @@
    "into": [
     "R12-SEAM-plant-laws"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4768,
@@ -5755,7 +5754,7 @@
    "into": [
     "R12-SEAM-entity-metadata"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4767,
@@ -5768,7 +5767,7 @@
    "into": [
     "R12-SEAM-kernel-time"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4766,
@@ -5781,7 +5780,7 @@
    "into": [
     "R12-SEAM-solver-objective"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4765,
@@ -5794,7 +5793,7 @@
    "into": [
     "R12-SEAM-actuation-release"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4764,
@@ -5807,7 +5806,7 @@
    "into": [
     "R12-SEAM-inputs-freshness"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4763,
@@ -5820,7 +5819,7 @@
    "into": [
     "R12-SEAM-actuation-step"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4762,
@@ -5833,7 +5832,7 @@
    "into": [
     "R12-GOV-metrics"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4761,
@@ -5846,7 +5845,7 @@
    "into": [
     "R12-SEAM-cycle"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4760,
@@ -5859,7 +5858,7 @@
    "into": [
     "R12-SEAM-learners-admission"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4759,
@@ -5870,10 +5869,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-GOV-metrics",
-    "R12-SEAM-test-barriers"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 2 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4758,
@@ -5886,7 +5884,7 @@
    "into": [
     "R12-GOV-ci-hazards"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4757,
@@ -5899,7 +5897,7 @@
    "into": [
     "R12-SEAM-store"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4756,
@@ -5912,7 +5910,7 @@
    "into": [
     "R12-SEAM-learners-dhw"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4755,
@@ -5924,10 +5922,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-plant-shape",
-    "R12-SEAM-solver-objective"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 2 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4754,
@@ -5941,7 +5938,7 @@
    "into": [
     "R12-SEAM-inputs-freshness"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4753,
@@ -5953,11 +5950,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-card-data",
-    "R12-SEAM-config-flow-input",
-    "R12-SEAM-money-settlement"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4752,
@@ -5971,7 +5966,7 @@
    "into": [
     "R12-SEAM-learners-sysid"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4751,
@@ -5983,11 +5978,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-actuation-lifecycle",
-    "R12-SEAM-cycle",
-    "R12-SEAM-learners-sysid"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4750,
@@ -5999,10 +5992,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-learners-dhw",
-    "R12-SEAM-learners-sysid"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 2 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4749,
@@ -6015,11 +6007,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-modes",
-    "R12-SEAM-money-settlement",
-    "R12-SEAM-money-tariff"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4748,
@@ -6034,7 +6024,7 @@
    "into": [
     "R12-SEAM-config-flow-input"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4747,
@@ -6049,7 +6039,7 @@
    "into": [
     "R12-SEAM-actuation-feedback"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4746,
@@ -6062,11 +6052,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-actuation-lifecycle",
-    "R12-SEAM-actuation-release",
-    "R12-SEAM-services-repairs"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4745,
@@ -6079,11 +6067,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-config-flow-input",
-    "R12-SEAM-plant-shape",
-    "R12-SEAM-solver-publish"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4744,
@@ -6099,7 +6085,7 @@
    "into": [
     "R12-SEAM-actuation-release"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4743,
@@ -6113,12 +6099,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-config-validation",
-    "R12-SEAM-learners-sysid",
-    "R12-SEAM-store",
-    "R12-SEAM-test-barriers"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 4 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4742,
@@ -6132,10 +6115,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-inputs-freshness",
-    "R12-SEAM-money-tariff"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 2 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4741,
@@ -6152,7 +6134,7 @@
    "into": [
     "R12-SEAM-card-visual"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4740,
@@ -6169,7 +6151,7 @@
    "into": [
     "R12-SEAM-entity-metadata"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
   },
   {
    "issue": 4739,
@@ -6184,11 +6166,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-TEXT-comments-production",
-    "R12-TEXT-comments-tooling",
-    "R12-TEXT-docs-mechanics"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4738,
@@ -6204,10 +6184,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-GOV-metrics",
-    "R12-SEAM-test-gates"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 2 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4737,
@@ -6227,12 +6206,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-GOV-identity-exemption",
-    "R12-GOV-merge-integrity",
-    "R12-GOV-scan-coverage",
-    "R12-GOV-selftest-seat"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 4 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4736,
@@ -6253,17 +6229,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-blueprints",
-    "R12-SEAM-card-data",
-    "R12-SEAM-config-validation",
-    "R12-SEAM-entry-config",
-    "R12-SEAM-inputs-guards",
-    "R12-SEAM-kernel-time",
-    "R12-SEAM-money-tariff",
-    "R12-SEAM-services-repairs",
-    "R12-SEAM-store"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 9 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4735,
@@ -6284,11 +6252,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-GOV-ci-hazards",
-    "R12-GOV-metrics",
-    "R12-GOV-policy-dedup"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 3 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4734,
@@ -6310,17 +6276,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-GOV-policy-dedup",
-    "R12-SEAM-entry-config",
-    "R12-SEAM-inputs-guards",
-    "R12-SEAM-modes",
-    "R12-SEAM-money-scenario-hybrid",
-    "R12-SEAM-money-tariff",
-    "R12-SEAM-plant-laws",
-    "R12-SEAM-services-repairs",
-    "R12-SEAM-solver-objective"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 9 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4733,
@@ -6350,12 +6308,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-ARCHSCORE-COUNTERS",
-    "R12-SEAM-dead-state",
-    "R12-SEAM-structure-counters",
-    "R12-SEAM-test-barriers"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 4 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4732,
@@ -6394,23 +6349,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-SEAM-actuation-step",
-    "R12-SEAM-config-flow-input",
-    "R12-SEAM-config-validation",
-    "R12-SEAM-entry-config",
-    "R12-SEAM-inputs-freshness",
-    "R12-SEAM-kernel-time",
-    "R12-SEAM-learners-admission",
-    "R12-SEAM-modes",
-    "R12-SEAM-money-scenario-hybrid",
-    "R12-SEAM-money-settlement",
-    "R12-SEAM-money-tariff",
-    "R12-SEAM-plant-laws",
-    "R12-SEAM-plant-shape",
-    "R12-SEAM-solver-dhw-legs",
-    "R12-SEAM-solver-publish"
+    "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 15 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4731,
@@ -6459,25 +6400,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-GOV-scan-coverage",
-    "R12-GOV-selftest-policy",
-    "R12-GOV-selftest-seat",
-    "R12-SEAM-actuation-feedback",
-    "R12-SEAM-actuation-step",
-    "R12-SEAM-inputs-guards",
-    "R12-SEAM-learners-admission",
-    "R12-SEAM-learners-dhw",
-    "R12-SEAM-learners-sysid",
-    "R12-SEAM-modes",
-    "R12-SEAM-money-scenario-hybrid",
-    "R12-SEAM-money-settlement",
-    "R12-SEAM-money-tariff",
-    "R12-SEAM-plant-laws",
-    "R12-SEAM-plant-shape",
-    "R12-SEAM-solver-dhw-legs",
-    "R12-SEAM-test-gates"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 17 groups; the closure group runs after all of them (ADR-R12-029)"
   },
   {
    "issue": 4730,
@@ -6540,17 +6465,9 @@
    ],
    "verdict": "keep",
    "into": [
-    "R12-GOV-scan-coverage",
-    "R12-GOV-selftest-seat",
-    "R12-SEAM-services-repairs",
-    "R12-TEXT-comments-production",
-    "R12-TEXT-comments-tooling",
-    "R12-TEXT-dev-docs",
-    "R12-TEXT-docs-mechanics",
-    "R12-TEXT-docs-setup",
-    "R12-TEXT-product-strings"
+    "R12-CLASS-CLOSE-GOV"
    ],
-   "reason": "class tag; one group per owning seam; the class sweep is each group's fitness function; the roll-up closes when its last member group merges"
+   "reason": "revision 5: members span 9 groups; the closure group runs after all of them (ADR-R12-029)"
   }
  ],
  "groups": [
@@ -6565,11 +6482,12 @@
     "D1-k3-2"
    ],
    "issues": [
-    4711,
+    4497,
     4569,
-    4712,
     4703,
-    4497
+    4711,
+    4712,
+    4767
    ],
    "merged": {
     "4569": "4711"
@@ -6579,7 +6497,7 @@
    "seam": "shared kernel",
    "hot_files": [],
    "after": [],
-   "architect_note": "drift owns every instant: zoned differences and shifts through its UTC helpers, persisted instants through stored_instant, naive-to-aware comparison through comparable_ts, and its parsers bound representable-but-huge input. 4569 (dhw_approach across DST) is merged into 4711: one root, the helpers bypassed. 5 issues (1 merged in), 6 finding ids, size M; class tags P1, P2, P7. Plan: ADR-R12-001 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "drift owns every instant: zoned differences and shifts through its UTC helpers, persisted instants through stored_instant, naive-to-aware comparison through comparable_ts, and its parsers bound representable-but-huge input. 4569 (dhw_approach across DST) is merged into 4711: one root, the helpers bypassed. 5 issues (1 merged in), 6 finding ids, size M; class tags P1, P2, P7. Plan: ADR-R12-001 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4767 (R12-P7), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-001",
    "design_owed": false,
    "prework": {}
@@ -6624,16 +6542,19 @@
     "D1-k2-15"
    ],
    "issues": [
-    4491,
-    4495,
-    4488,
-    4490,
-    4563,
-    4493,
-    4492,
+    3774,
     4446,
     4487,
-    4494
+    4488,
+    4490,
+    4491,
+    4492,
+    4493,
+    4494,
+    4495,
+    4563,
+    4754,
+    4764
    ],
    "merged": {
     "4446": "4492"
@@ -6652,7 +6573,7 @@
     "docs/configuration.md"
    ],
    "after": [],
-   "architect_note": "InputReader is the one age gate: every live value the cycle reads (irradiance, PV export price, compressor frequency, meter, DHW inlet, room-source probes, grid-fee entity, external-heat slots) passes its age and its on-change limit, and an unavailable source is reported as missing, never replaced by an invented value (4446 merged into 4492: one fallback trajectory). Prework: prework/r12/4491 READY is the start; prework/r12/4492 (no STATUS line) is a delta the fixer re-verifies before use. 10 issues (1 merged in), 10 finding ids, size L; class tags N-no-expiry, N-staleness, N12-fabricated-fallback, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "InputReader is the one age gate: every live value the cycle reads (irradiance, PV export price, compressor frequency, meter, DHW inlet, room-source probes, grid-fee entity, external-heat slots) passes its age and its on-change limit, and an unavailable source is reported as missing, never replaced by an invented value (4446 merged into 4492: one fallback trajectory). Prework: prework/r12/4491 READY is the start; prework/r12/4492 (no STATUS line) is a delta the fixer re-verifies before use. 10 issues (1 merged in), 10 finding ids, size L; class tags N-no-expiry, N-staleness, N12-fabricated-fallback, P2. Plan: ADR-R12-002 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4764, #3774 (R12-N-staleness), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4754 (R12-N12-fabricated-fallback), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-002",
    "design_owed": false,
    "prework": {
@@ -6741,7 +6662,8 @@
     4482,
     4483,
     4486,
-    4496
+    4496,
+    4757
    ],
    "merged": {
     "4482": "4481"
@@ -6760,7 +6682,7 @@
    "after": [
     "R12-SEAM-kernel-time"
    ],
-   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-003",
    "design_owed": false,
    "prework": {
@@ -6784,17 +6706,18 @@
     "D7-k1-41"
    ],
    "issues": [
-    4706,
-    4656,
-    4651,
-    4650,
-    4649,
-    4648,
-    4652,
-    4693,
     4549,
+    4648,
+    4649,
+    4650,
+    4651,
+    4652,
+    4656,
+    4693,
+    4695,
+    4706,
     4729,
-    4695
+    4769
    ],
    "merged": {
     "4656": "4706"
@@ -6812,7 +6735,7 @@
     "wood_fuel.py"
    ],
    "after": [],
-   "architect_note": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "One owner per physical law: delivered heat everywhere through the part-load law (4656 merged into 4706), the resistive floor after the derate, a supply ceiling on unvalved direct plants, an inlet floor on combi stores, energy conserved in apply_dhw_coil, COP cells bounded by Carnot, the three laws spelled in scalar, batch and valve_store paths shared, battery's three copied rules one, wood_fuel.night_advice's no-advice record one, and the preset derive keeps upstairs slab mass. Hot-file order behind round 11's R11-OWNER-TWO-TANK-COUPLING-COP (thermal_model.py, valve_store.py). 11 issues (1 merged in), 11 finding ids, size L; class tags I1, N-duplicated-rule, N-wrong-law, N12-energy-not-conserved, N12-missing-physical-bound, P2. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4769 (R12-N12-missing-physical-bound), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": null,
    "design_owed": true,
    "prework": {}
@@ -6870,16 +6793,18 @@
     "D14-k1-16"
    ],
    "issues": [
+    3767,
+    4360,
+    4500,
+    4554,
+    4558,
     4564,
     4666,
-    4699,
     4667,
     4668,
-    4554,
-    4500,
+    4699,
     4717,
-    4360,
-    4558
+    4752
    ],
    "merged": {},
    "severity": "high",
@@ -6895,7 +6820,7 @@
     "sensor.py"
    ],
    "after": [],
-   "architect_note": "The adoption gate prices every error it can be told (COP, outdoor reading, drifting room sensor), the arm-time predictor reads the slab's settle hold, the heat-loss scale and internal-gain clip are not confounded, refit adoption waits for the thermal store read, replay failures log, zero-heat intervals never fold into the COP learner, room separability returns no value on an empty ring, and the least-squares fit leaves the event loop. Prework: prework/r12/4360 (no STATUS line) is re-verified before use. 10 issues (0 merged in), 10 finding ids, size L; class tags I1, N-confounded-learner, N-restore-race, N-swallowed-failure, N12-empty-collection-raise, P10, P5. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The adoption gate prices every error it can be told (COP, outdoor reading, drifting room sensor), the arm-time predictor reads the slab's settle hold, the heat-loss scale and internal-gain clip are not confounded, refit adoption waits for the thermal store read, replay failures log, zero-heat intervals never fold into the COP learner, room separability returns no value on an empty ring, and the least-squares fit leaves the event loop. Prework: prework/r12/4360 (no STATUS line) is re-verified before use. 10 issues (0 merged in), 10 finding ids, size L; class tags I1, N-confounded-learner, N-restore-race, N-swallowed-failure, N12-empty-collection-raise, P10, P5. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4752, #3767 (R12-P5), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": null,
    "design_owed": true,
    "prework": {
@@ -6915,12 +6840,13 @@
     "D3-k2-7"
    ],
    "issues": [
-    4457,
-    4698,
-    4697,
-    4456,
     4444,
-    4722
+    4456,
+    4457,
+    4697,
+    4698,
+    4722,
+    4760
    ],
    "merged": {},
    "severity": "high",
@@ -6937,7 +6863,7 @@
     "tests/features.py"
    ],
    "after": [],
-   "architect_note": "learning_freeze is the one predicate on which interval a learner takes: the setpoint override goes through it, a hybrid source owning DHW freezes the PLANT-kind tank learners, a thermostat override reaches the comfort learner after a reload, an armed experiment survives a restart, and a learned-values reset clears the room-source coefficient. Prework: prework/r12/4457 READY is the start. 6 issues (0 merged in), 8 finding ids, size M; class tags I1, N-restart, N12-reset-scope, P2. Plan: ADR-R12-005 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "learning_freeze is the one predicate on which interval a learner takes: the setpoint override goes through it, a hybrid source owning DHW freezes the PLANT-kind tank learners, a thermostat override reaches the comfort learner after a reload, an armed experiment survives a restart, and a learned-values reset clears the room-source coefficient. Prework: prework/r12/4457 READY is the start. 6 issues (0 merged in), 8 finding ids, size M; class tags I1, N-restart, N12-reset-scope, P2. Plan: ADR-R12-005 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4760 (R12-N-restart), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-005",
    "design_owed": false,
    "prework": {
@@ -6955,12 +6881,13 @@
     "D17-k1-B2"
    ],
    "issues": [
+    4434,
+    4587,
+    4647,
     4669,
     4670,
     4726,
-    4587,
-    4647,
-    4434
+    4756
    ],
    "merged": {},
    "severity": "high",
@@ -6984,7 +6911,7 @@
     "docs/configuration.md"
    ],
    "after": [],
-   "architect_note": "A hot-water event is booked where it happened: the ChargeSettle window anchors on the charge, floor-censored draws do not pass the ceiling guard, an unseen DHW charge on a counter-metered pump is not space heat, a sub-1 K run is not replayed into the slab, a rollback restores the 24-hour draw profile, and a booster run between two cycles is booked as a hot-water rescue. Prework: prework/r12/4670 and prework/r12/4587 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-confounded-learner, N-event-misattribution, N12-sampled-event-miss, N12-unscaled-threshold. Plan: ADR-R12-005 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "A hot-water event is booked where it happened: the ChargeSettle window anchors on the charge, floor-censored draws do not pass the ceiling guard, an unseen DHW charge on a counter-metered pump is not space heat, a sub-1 K run is not replayed into the slab, a rollback restores the 24-hour draw profile, and a booster run between two cycles is booked as a hot-water rescue. Prework: prework/r12/4670 and prework/r12/4587 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-confounded-learner, N-event-misattribution, N12-sampled-event-miss, N12-unscaled-threshold. Plan: ADR-R12-005 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4756 (R12-N-event-misattribution), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-005",
    "design_owed": false,
    "prework": {
@@ -7130,14 +7057,17 @@
     "D14-k2-C2"
    ],
    "issues": [
-    4713,
-    4451,
+    3785,
     4450,
+    4451,
+    4570,
+    4586,
+    4590,
     4658,
     4690,
-    4590,
-    4586,
-    4570
+    4713,
+    4766,
+    4770
    ],
    "merged": {},
    "severity": "medium",
@@ -7150,7 +7080,7 @@
     "thermal_model.py"
    ],
    "after": [],
-   "architect_note": "The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal credit at the horizon's own refill price, combined grid draw spelled once, the priced duty switch not multiplying multi-starts, a valve hold with no write entity not planned, and the solve certificate run on DHW-enabled cells. 8 issues (0 merged in), 9 finding ids, size L; class tags N-duplicated-rule, N-solve-recompute, N12-feature-ungated, N12-objective-shape, P4. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal credit at the horizon's own refill price, combined grid draw spelled once, the priced duty switch not multiplying multi-starts, a valve hold with no write entity not planned, and the solve certificate run on DHW-enabled cells. 8 issues (0 merged in), 9 finding ids, size L; class tags N-duplicated-rule, N-solve-recompute, N12-feature-ungated, N12-objective-shape, P4. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4770 (R12-N12-objective-shape), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4766, #3785 (R12-P4), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": null,
    "design_owed": true,
    "prework": {}
@@ -7166,12 +7096,13 @@
     "D8-k1-2"
    ],
    "issues": [
-    4661,
-    4660,
-    4657,
+    4361,
     4362,
     4441,
-    4361
+    4657,
+    4660,
+    4661,
+    4771
    ],
    "merged": {},
    "severity": "medium",
@@ -7183,7 +7114,7 @@
     "coordinator.py"
    ],
    "after": [],
-   "architect_note": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. Each coordinator.data key this group corrects is declared in a package TypedDict on its path to coordinator.data (ADR-R12-007), which is the round's planned P6 move (untyped_payload_keys). 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw basis, a preheat_weather label only on a weather change, a silent-mode cap named as such, and schedule rows carrying the DHW share. Each coordinator.data key this group corrects is declared in a package TypedDict on its path to coordinator.data (ADR-R12-007), which is the round's planned P6 move (untyped_payload_keys). 6 issues (0 merged in), 6 finding ids, size M; class tags N-dead-input, N12-partial-component-publish, N12-reason-misattribution, P2. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4771 (R12-N12-reason-misattribution), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-007",
    "design_owed": false,
    "prework": {}
@@ -7291,15 +7222,18 @@
     "D1-k3-5"
    ],
    "issues": [
+    3749,
+    4398,
+    4399,
     4400,
     4406,
     4407,
-    4399,
-    4398,
     4409,
-    4589,
     4412,
-    4499
+    4499,
+    4589,
+    4744,
+    4765
    ],
    "merged": {},
    "severity": "high",
@@ -7320,7 +7254,7 @@
     "disinfection.py"
    ],
    "after": [],
-   "architect_note": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4765, #3749 (R12-N-unreleased-hold), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4744 (R12-N12-unverified-write), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-008",
    "design_owed": false,
    "prework": {
@@ -7387,7 +7321,8 @@
     4404,
     4405,
     4654,
-    4728
+    4728,
+    4747
    ],
    "merged": {},
    "severity": "medium",
@@ -7403,7 +7338,7 @@
    "after": [
     "R12-SEAM-plant-laws"
    ],
-   "architect_note": "The flow set-point feedback loop's authority is undecided: prework/r12/4402, 4403 and 4404 are BLOCKED on a design (the loop's down authority on an inlet-integrating controller; a stop memory the loop does not read; a dhw-only step on a tank above set-point less hysteresis, where the harness rewards the unsound fix). The designer states what the loop may move, what the arbiter books, and how a step the pump cannot start is dropped (dhw_start.drop_unstartable) rather than forced; frequency choice and the both-step heating leg follow the same booked-equals-delivered rule. Prework: prework/r12/4405 (no STATUS line) is re-verified before use. 6 issues (0 merged in), 6 finding ids, size L; class tags I1, N12-delivered-not-booked, N12-unrealisable-step. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The flow set-point feedback loop's authority is undecided: prework/r12/4402, 4403 and 4404 are BLOCKED on a design (the loop's down authority on an inlet-integrating controller; a stop memory the loop does not read; a dhw-only step on a tank above set-point less hysteresis, where the harness rewards the unsound fix). The designer states what the loop may move, what the arbiter books, and how a step the pump cannot start is dropped (dhw_start.drop_unstartable) rather than forced; frequency choice and the both-step heating leg follow the same booked-equals-delivered rule. Prework: prework/r12/4405 (no STATUS line) is re-verified before use. 6 issues (0 merged in), 6 finding ids, size L; class tags I1, N12-delivered-not-booked, N12-unrealisable-step. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4747 (R12-N12-delivered-not-booked), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": null,
    "design_owed": true,
    "prework": {
@@ -7424,12 +7359,14 @@
     "D3-k1-8"
    ],
    "issues": [
+    3764,
     4408,
-    4411,
     4410,
+    4411,
     4436,
     4458,
-    4719
+    4719,
+    4763
    ],
    "merged": {},
    "severity": "medium",
@@ -7446,7 +7383,7 @@
    "after": [
     "R12-SEAM-actuation-release"
    ],
-   "architect_note": "Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the switch, a late actuation after a boundary does not re-publish step k-1, the 90-min hot-water cap counts DHW from both steps, Block Space Heating under duty control leaves the pump out of Heating, and the ECL110 displace window edges are pinned. Prework: prework/r12/4408, 4436, 4458 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-mode-coupled-write, N-stale-step-actuation, P2. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the switch, a late actuation after a boundary does not re-publish step k-1, the 90-min hot-water cap counts DHW from both steps, Block Space Heating under duty control leaves the pump out of Heating, and the ECL110 displace window edges are pinned. Prework: prework/r12/4408, 4436, 4458 (no STATUS line) are re-verified before use. 6 issues (0 merged in), 6 finding ids, size M; class tags I1, N-mode-coupled-write, N-stale-step-actuation, P2. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4763, #3764 (R12-N-stale-step-actuation), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-008",
    "design_owed": false,
    "prework": {
@@ -7467,13 +7404,14 @@
     "D17-k3-4"
    ],
    "issues": [
+    4454,
     4479,
-    4565,
-    4696,
-    4688,
-    4687,
     4548,
-    4454
+    4565,
+    4687,
+    4688,
+    4696,
+    4761
    ],
    "merged": {},
    "severity": "medium",
@@ -7485,7 +7423,7 @@
     "docs/configuration.md"
    ],
    "after": [],
-   "architect_note": "The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after the await, shutdown leaves the done callbacks' set alone, prices come through price_model's public reader, a refresh during the disinfection follower is queued, and the fewer-than-four-price-steps refusal is reachable or removed. 7 issues (0 merged in), 7 finding ids, size M; class tags N-dropped-refresh, N-restore-race, N-shared-config, N12-guard-wrong-quantity. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after the await, shutdown leaves the done callbacks' set alone, prices come through price_model's public reader, a refresh during the disinfection follower is queued, and the fewer-than-four-price-steps refusal is reachable or removed. 7 issues (0 merged in), 7 finding ids, size M; class tags N-dropped-refresh, N-restore-race, N-shared-config, N12-guard-wrong-quantity. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4761 (R12-N-shared-config), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-007",
    "design_owed": false,
    "prework": {}
@@ -7506,16 +7444,17 @@
     "D4-k2-A1"
    ],
    "issues": [
-    4447,
-    4440,
-    4435,
-    4442,
-    4449,
-    4448,
+    4416,
     4417,
-    4424,
     4422,
-    4416
+    4424,
+    4435,
+    4440,
+    4442,
+    4447,
+    4448,
+    4449,
+    4748
    ],
    "merged": {},
    "severity": "medium",
@@ -7541,7 +7480,7 @@
    "after": [
     "R12-SEAM-entry-config"
    ],
-   "architect_note": "A flow step writes only the fields it rendered: Continue setup keeps Quick setup and Pre-fill answers, a DSO product re-applies its row only when chosen, the discarded After-saving choice goes, Quick setup takes answers changed to no, the review lists every assigned slot, the Pre-fill page shows its documented fields, compressor Hz min/max are ordered, tibber_token is required where it is required, related fields sit together, and money fields go through _money. Prework: prework/r12/4417 (no STATUS line) is re-verified before use. 10 issues (0 merged in), 11 finding ids, size L; class tags N-dead-input, N12-flow-discards-input, N12-incomplete-enumeration, P2, P8. Plan: ADR-R12-010 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "A flow step writes only the fields it rendered: Continue setup keeps Quick setup and Pre-fill answers, a DSO product re-applies its row only when chosen, the discarded After-saving choice goes, Quick setup takes answers changed to no, the review lists every assigned slot, the Pre-fill page shows its documented fields, compressor Hz min/max are ordered, tibber_token is required where it is required, related fields sit together, and money fields go through _money. Prework: prework/r12/4417 (no STATUS line) is re-verified before use. 10 issues (0 merged in), 11 finding ids, size L; class tags N-dead-input, N12-flow-discards-input, N12-incomplete-enumeration, P2, P8. Plan: ADR-R12-010 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4748 (R12-N12-flow-discards-input), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-010",
    "design_owed": false,
    "prework": {
@@ -7608,13 +7547,15 @@
    ],
    "issues": [
     4363,
+    4364,
+    4365,
     4366,
     4471,
     4472,
     4473,
     4474,
-    4364,
-    4365
+    4740,
+    4768
    ],
    "merged": {},
    "severity": "low",
@@ -7630,7 +7571,7 @@
     "docs/setup.md"
    ],
    "after": [],
-   "architect_note": "Entity metadata states what the entity is: no reserved 'unknown' option, ENUM where the state set is closed, device class and entity category where they apply, a two-state icon for stateful binary sensors, distinct display names, and a second entry's names and entity_ids distinct from the first's. 8 issues (0 merged in), 8 finding ids, size L; class tags N-entity-metadata, N12-duplicate-display-name. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "Entity metadata states what the entity is: no reserved 'unknown' option, ENUM where the state set is closed, device class and entity category where they apply, a two-state icon for stateful binary sensors, distinct display names, and a second entry's names and entity_ids distinct from the first's. 8 issues (0 merged in), 8 finding ids, size L; class tags N-entity-metadata, N12-duplicate-display-name. Plan: ADR-R12-011 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4768 (R12-N12-duplicate-display-name), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4740 (R12-N-entity-metadata), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-011",
    "design_owed": false,
    "prework": {}
@@ -7750,8 +7691,9 @@
     4419,
     4420,
     4421,
+    4427,
     4429,
-    4427
+    4741
    ],
    "merged": {},
    "severity": "medium",
@@ -7761,7 +7703,7 @@
     "www/heatpump-optimizer-card.js"
    ],
    "after": [],
-   "architect_note": "The card paints from its tokens: slot-editor lanes and the savings chip at 3:1 or better, tick labels and Configure chip lines apart, Tab order by drawn position, type tokens for every text, helper text on the editor's fields. Hot-file order behind round 11's R11-OWNER-SETUP-PROCESS-VIEW if it is carried. 7 issues (0 merged in), 8 finding ids, size M; class tags P9. Plan: ADR-R12-012 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The card paints from its tokens: slot-editor lanes and the savings chip at 3:1 or better, tick labels and Configure chip lines apart, Tab order by drawn position, type tokens for every text, helper text on the editor's fields. Hot-file order behind round 11's R11-OWNER-SETUP-PROCESS-VIEW if it is carried. 7 issues (0 merged in), 8 finding ids, size M; class tags P9. Plan: ADR-R12-012 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4741 (R12-P9), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-012",
    "design_owed": false,
    "prework": {}
@@ -8102,13 +8044,14 @@
     "D14-k2-D3"
    ],
    "issues": [
-    4579,
-    4553,
-    4582,
-    4581,
-    4580,
     4551,
-    4575
+    4553,
+    4575,
+    4579,
+    4580,
+    4581,
+    4582,
+    4758
    ],
    "merged": {},
    "severity": "medium",
@@ -8127,7 +8070,7 @@
     "tools/audit/seat/postmerge.py"
    ],
    "after": [],
-   "architect_note": "CI-reading instruments read only final state: record_row's automerge guard waits for a live ci.yml run, the recarry path grades a main merge into a reviewed head, ci_probe cancel has a live-head and namespace guard, shell_hazard judges whole files and the HOME-before-shim self-test, text_ledger's C-like scanner keeps newlines, and agreement.mjs finds a grammar wherever it is declared. 7 issues (0 merged in), 7 finding ids, size M; class tags I4, N-host-platform-unrun, N-instrument-locator, N-livehead-operator-cancel, N-postreview-merge-red, N-provisional-gate-red-read-final. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "CI-reading instruments read only final state: record_row's automerge guard waits for a live ci.yml run, the recarry path grades a main merge into a reviewed head, ci_probe cancel has a live-head and namespace guard, shell_hazard judges whole files and the HOME-before-shim self-test, text_ledger's C-like scanner keeps newlines, and agreement.mjs finds a grammar wherever it is declared. 7 issues (0 merged in), 7 finding ids, size M; class tags I4, N-host-platform-unrun, N-instrument-locator, N-livehead-operator-cancel, N-postreview-merge-red, N-provisional-gate-red-read-final. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4758 (R12-N-host-platform-unrun), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-016",
    "design_owed": false,
    "prework": {}
@@ -8153,18 +8096,20 @@
     "D11-k2-25"
    ],
    "issues": [
-    4513,
-    4515,
-    4516,
-    4514,
-    4517,
+    3758,
+    4507,
+    4508,
+    4509,
+    4510,
     4511,
     4512,
-    4510,
-    4509,
-    4508,
-    4507,
-    4605
+    4513,
+    4514,
+    4515,
+    4516,
+    4517,
+    4605,
+    4762
    ],
    "merged": {},
    "severity": "medium",
@@ -8178,7 +8123,7 @@
     ".github/workflows/governance.yml"
    ],
    "after": [],
-   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": null,
    "design_owed": true,
    "prework": {}
@@ -8193,9 +8138,10 @@
    ],
    "issues": [
     4604,
-    4637,
+    4606,
     4634,
-    4606
+    4637,
+    4773
    ],
    "merged": {},
    "severity": "medium",
@@ -8211,7 +8157,7 @@
     "tests/harness_headers.py"
    ],
    "after": [],
-   "architect_note": "A record shape a policy states is checked by a script: the #3394 disposition line per merge (record merges included), the root-cause record shape, the harness contract's thread-pin and RESULT shapes; and the three friction items past the third instance get their RCA records. The #3394 line is posted by tools/audit/seat/postmerge.py, which R12-INSTR-OWED-LINES also edits: if this fix lands there, it goes after that group in the hot-file order. Policy text merges on the owner's approving review. 4 issues (0 merged in), 4 finding ids, size M; class tags N-silent-stop, N12-unchecked-contract. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "A record shape a policy states is checked by a script: the #3394 disposition line per merge (record merges included), the root-cause record shape, the harness contract's thread-pin and RESULT shapes; and the three friction items past the third instance get their RCA records. The #3394 line is posted by tools/audit/seat/postmerge.py, which R12-INSTR-OWED-LINES also edits: if this fix lands there, it goes after that group in the hot-file order. Policy text merges on the owner's approving review. 4 issues (0 merged in), 4 finding ids, size M; class tags N-silent-stop, N12-unchecked-contract. Plan: ADR-R12-016 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4773 (R12-N12-unchecked-contract), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "adr": "ADR-R12-016",
    "design_owed": false,
    "prework": {}
@@ -9538,6 +9484,821 @@
    "prework": {},
    "gates_finders": false,
    "catch_up_minutes": 210
+  },
+  {
+   "group": "R12-CLASS-CLOSE-PRODUCT",
+   "findings": [],
+   "issues": [
+    3744,
+    3748,
+    3757,
+    3762,
+    3784,
+    3787,
+    4732,
+    4734,
+    4736,
+    4742,
+    4743,
+    4745,
+    4746,
+    4749,
+    4750,
+    4751,
+    4753,
+    4755,
+    4772
+   ],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "class closure, product classes",
+   "hot_files": [],
+   "after": [
+    "R12-GOV-policy-dedup",
+    "R12-SEAM-actuation-lifecycle",
+    "R12-SEAM-actuation-release",
+    "R12-SEAM-actuation-step",
+    "R12-SEAM-blueprints",
+    "R12-SEAM-card-data",
+    "R12-SEAM-config-flow-input",
+    "R12-SEAM-config-validation",
+    "R12-SEAM-cycle",
+    "R12-SEAM-entry-config",
+    "R12-SEAM-inputs-freshness",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-kernel-time",
+    "R12-SEAM-learners-admission",
+    "R12-SEAM-learners-dhw",
+    "R12-SEAM-learners-sysid",
+    "R12-SEAM-modes",
+    "R12-SEAM-money-scenario-hybrid",
+    "R12-SEAM-money-settlement",
+    "R12-SEAM-money-tariff",
+    "R12-SEAM-plant-laws",
+    "R12-SEAM-plant-shape",
+    "R12-SEAM-services-repairs",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-solver-objective",
+    "R12-SEAM-solver-publish",
+    "R12-SEAM-store",
+    "R12-SEAM-test-barriers"
+   ],
+   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
+   "adr": "ADR-R12-029",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-CLASS-CLOSE-GOV",
+   "findings": [],
+   "issues": [
+    3746,
+    3747,
+    3755,
+    3756,
+    3777,
+    3778,
+    4730,
+    4731,
+    4733,
+    4735,
+    4737,
+    4738,
+    4739,
+    4759
+   ],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "class closure, governance and instrument classes",
+   "hot_files": [],
+   "after": [
+    "R12-ARCHSCORE-COUNTERS",
+    "R12-GOV-ci-hazards",
+    "R12-GOV-identity-exemption",
+    "R12-GOV-merge-integrity",
+    "R12-GOV-metrics",
+    "R12-GOV-policy-dedup",
+    "R12-GOV-scan-coverage",
+    "R12-GOV-selftest-policy",
+    "R12-GOV-selftest-seat",
+    "R12-SEAM-actuation-feedback",
+    "R12-SEAM-actuation-step",
+    "R12-SEAM-dead-state",
+    "R12-SEAM-inputs-guards",
+    "R12-SEAM-learners-admission",
+    "R12-SEAM-learners-dhw",
+    "R12-SEAM-learners-sysid",
+    "R12-SEAM-modes",
+    "R12-SEAM-money-scenario-hybrid",
+    "R12-SEAM-money-settlement",
+    "R12-SEAM-money-tariff",
+    "R12-SEAM-plant-laws",
+    "R12-SEAM-plant-shape",
+    "R12-SEAM-services-repairs",
+    "R12-SEAM-solver-dhw-legs",
+    "R12-SEAM-structure-counters",
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-test-gates",
+    "R12-TEXT-comments-production",
+    "R12-TEXT-comments-tooling",
+    "R12-TEXT-dev-docs",
+    "R12-TEXT-docs-mechanics",
+    "R12-TEXT-docs-setup",
+    "R12-TEXT-product-strings"
+   ],
+   "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
+   "adr": "ADR-R12-029",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-CLASS-R11-RESIDUE",
+   "findings": [],
+   "issues": [
+    3761,
+    3766,
+    3770,
+    3771,
+    3783,
+    3788,
+    3792,
+    3794,
+    3796,
+    3800
+   ],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "class closure, round-11 classes",
+   "hot_files": [],
+   "after": [],
+   "architect_note": "Revision 5. Round 11's class issues handed to round 12 (R11-POSTCLOSE-HANDOFF) whose class has no round-12 roll-up: #3761 I2, #3766 N-vocabulary-drift, #3770 N-instrument-locator, #3771 N-objective-as-money, #3783 N-step-grid, #3788 N-finally-return, #3792 N-orphan-doc, #3794 N-solve-recompute, #3796 N-uncleared-issue, #3800 P11. For each, at the group's base: run its enumerator (tools/audit/classes, from #4518); fix every instance it reports to 0 in this group, or build the enumerator where none exists; then close the issue with the count and the controls. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). It needs #4518 (round 11's) merged; files are unknown until the enumerators run, so it lists none and the coordinator cap cannot see it (risk 9).",
+   "adr": "ADR-R12-029",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-TRIAGE-FRICTION",
+   "findings": [],
+   "issues": [
+    3313,
+    3314,
+    3369,
+    3637,
+    3656,
+    3706,
+    3922,
+    3961
+   ],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "round-end triage",
+   "hot_files": [],
+   "after": [
+    "R12-CLASS-CLOSE-GOV"
+   ],
+   "architect_note": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral).",
+   "adr": "ADR-R12-029",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-P3-REPLAN",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "P3 re-plan",
+   "hot_files": [],
+   "after": [
+    "R12-CATCHUP-D14-M3M4",
+    "R12-CATCHUP-D15-M1",
+    "R12-CATCHUP-D15-M8",
+    "R12-CATCHUP-D15-M9",
+    "R12-CATCHUP-D2-M5",
+    "R12-CATCHUP-D6-M2",
+    "R12-INSTR-D5-SEAT-CONTINGENT"
+   ],
+   "architect_note": "Revision 5, planned P3 step (architect-planner.md), run after round 12's verify and judge have folded the register, catch-up findings included. It places every accepted new finding in a round-12 group: an existing group on its owning seam, or a reserve group (R12-RESERVE-*), which it renames and fills; a class with members in several groups goes to R12-CLASS-CLOSE-*. Then it re-runs replan.py at cap 3 and plan_audit objective-check, and hands the plan to plan review before the fix phase. It cannot defer a finding or route it out of round 12. Unused reserve groups are removed here, with the count in the body.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-01",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "XL",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, XL: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-02",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "XL",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, XL: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-03",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "XL",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, XL: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-04",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-05",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-06",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-07",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-08",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-09",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-10",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-11",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-12",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-13",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-14",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-15",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-16",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-17",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, L: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-18",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-19",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-20",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-21",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-22",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-23",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-24",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-25",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-26",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-27",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-28",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-29",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-30",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-31",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-32",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-33",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, M: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-34",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-35",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
+  },
+  {
+   "group": "R12-RESERVE-36",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "reserved for finder-phase findings",
+   "hot_files": [],
+   "after": [
+    "R12-P3-REPLAN"
+   ],
+   "architect_note": "Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). R12-P3-REPLAN fills it with a seam and its findings, or removes it.",
+   "adr": "ADR-R12-030",
+   "design_owed": false,
+   "prework": null
   }
  ],
  "moves": [
@@ -9821,7 +10582,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/wave-r12-groups.draft.json",
-   "roster_blob": "99d402d0e2b3c14503025704e66520be06c537cb",
+   "roster_blob": "7b8dcd5aee9b09bd60ff83854d20725601f0654e",
    "start": "2026-12-21T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -11215,13 +11976,242 @@
    "R12-CATCHUP-D14-M3M4": {
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-CLASS-CLOSE-PRODUCT": {
+    "classes": [
+     "N-confounded-learner",
+     "N-dead-input",
+     "N-duplicated-rule",
+     "N-log-flood",
+     "N-no-expiry",
+     "N-restore-race",
+     "N-swallowed-failure",
+     "P1",
+     "P2",
+     "P8"
+    ],
+    "rank": 1
+   },
+   "R12-CLASS-CLOSE-GOV": {
+    "classes": [
+     "I1",
+     "I3",
+     "I4",
+     "I5",
+     "N-comment-style",
+     "N-move-stale-path",
+     "N-structure-blind"
+    ],
+    "rank": 1
+   },
+   "R12-CLASS-R11-RESIDUE": {
+    "classes": [
+     "I2",
+     "N-finally-return",
+     "N-instrument-locator",
+     "N-objective-as-money",
+     "N-orphan-doc",
+     "N-solve-recompute",
+     "N-step-grid",
+     "N-uncleared-issue",
+     "N-vocabulary-drift",
+     "P11"
+    ],
+    "rank": 1
+   },
+   "R12-TRIAGE-FRICTION": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-P3-REPLAN": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-01": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-02": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-03": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-04": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-05": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-06": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-07": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-08": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-09": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-10": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-11": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-12": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-13": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-14": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-15": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-16": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-17": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-18": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-19": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-20": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-21": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-22": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-23": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-24": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-25": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-26": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-27": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-28": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-29": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-30": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-31": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-32": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-33": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-34": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-35": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-RESERVE-36": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    }
   },
   "edges": [],
   "dispositions": {}
  },
  "revision": {
-  "n": 4,
-  "note": "owner ruling of 2026-12-20 on round 11 coverage gaps applied (PLAN.md Revision 4: five groups, six catch-up passes); on revision 3 (E12-COVERAGE, -D12, -D16 non-gating), revision 2 (rulings ~09:15Z) and revision 1 (plan review revise at 35048615 answered); still pre-finder: the next revision re-cuts after the R12 judge register and the re-verification at <BASE>"
+  "n": 5,
+  "note": "owner ruling 2026-12-20 (every open issue not round 11's closes in round 12; finder-phase findings planned) applied: PLAN.md Revision 5; on revision 4 (coverage gaps), 3, 2 and 1; still pre-finder"
+ },
+ "finder_phase": {
+  "replan_group": "R12-P3-REPLAN",
+  "reserve": {
+   "r11_judge_verdicts": 220,
+   "r11_verified": 170,
+   "r11_weakened": 45,
+   "r11_accepted": 215,
+   "r11_fix_groups": 25,
+   "r11_findings_in_fix_groups": 152,
+   "r11_fix_group_sizes": {
+    "L": 10,
+    "M": 11,
+    "S": 2,
+    "XL": 2
+   },
+   "r11_fix_pr_open_to_merge_minutes": {
+    "total": 111970,
+    "median": 4827,
+    "per_finding": 736.6
+   },
+   "reserve_groups": 36,
+   "reserve_sizes": {
+    "L": 14,
+    "M": 16,
+    "S": 3,
+    "XL": 3
+   },
+   "reserve_open_to_merge_minutes_at_r11_rate": 158378
+  },
+  "reserve_commands": [
+   "python3 -c \"import json;v=json.load(open('dev/audit/rounds/round11/JUDGE.json'))['verdicts'];import collections;print(len(v),collections.Counter(x['verdict'] for x in v))\" (origin/main)",
+   "roster groups of handoff/audit-r11-roster 063a032bcd whose `findings` hold an accepted id, and `gh pr view <resume.pr> --json createdAt,mergedAt` for each"
+  ],
+  "register_closure_rule": "Round 12's register closes only when every accepted finding of round 12 (intake, finder phase and catch-up passes) sits in a merged round-12 group, and every open issue recount.py counts as round 12s is closed (ADR-R12-031)."
  }
 }
