@@ -23,6 +23,10 @@ What changed, by owner seam, P2 (coupling and provenance):
 
 ## Head
 
+`a21b7cd78a48f99d9ba23d053c0075f40dcb8669` (repair g-1220, seat fixer-r11-owner-two-tank-coupling-cop-r4-1217) is two test-only commits on the bot head `098328ac8d9e84b84c726e9b9fd2e38f41887a03` (`ci: pin killed mutants`), measured on origin/main `b29766d502`, stamped 2026-12-20T08:46Z; `git merge-tree --write-tree origin/main HEAD` exits 0, so no main merge. It answers the 5bef5ca87e block (class mutation-survivors): the 18 added sites mutation-autofix job 156117416148 left alive. No production line, budget or coverage input changes: `git diff --stat 098328ac8d a21b7cd78a` touches `tests/features_inputs.py`, `tests/features_model.py` and five new rows under `tests/mutation_ledger/survivor_triage/`.
+
+`5bef5ca87ee10e3178bb63e43e6ac502a9d77d7c` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+
 `aa6dbb3e5040f0d9b0e32b1281c45bab54525434` merges origin/main `346ae68de9e2cdf7ddaffe199717bb5b7afb1b34` (#4374) into the previous head `d44351cf35631a1e741084200c8be119a7a48433`, measured on that origin/main, stamped 2026-12-19T20:05Z. Seat fixer-r11-owner-two-tank-coupling-cop-r4-1217 (merge-main), with `python3 tests/env_drift.py --install-merge-driver` installed; this is a pure merge-resolution delta, no other line changed:
 - `custom_components/heatpump_optimizer/services.py`, one conflict, the import block: #4374 added `from . import setup_slots` beside `from . import topology`, this PR changed that line to `from . import topology, valve_store`. Resolved as the union, `from . import setup_slots` then `from . import topology, valve_store`; every other hunk of both sides auto-merged (#4374's `setup_slots.ASSIGNABLE_KEYS` in `SERVICE_SCHEMA_ASSIGN_ENTITY` and `handle_assign_entity`; this PR's `_PLUMBING_FIELDS` and `apply_topology` plumbing arm). Against main, `git diff 346ae68de9 aa6dbb3e50 -- custom_components/heatpump_optimizer/services.py` deletes two lines, each replaced by this PR's own version (`from . import topology` -> `from . import topology, valve_store`; the options write gains `**plumbing`); against the previous head, `git diff d44351cf35 aa6dbb3e50` on the file changes exactly #4374's three lines (`from . import setup_slots` added, two `topology.ASSIGNABLE_KEYS` -> `setup_slots.ASSIGNABLE_KEYS`). `git show aa6dbb3e50 --cc -- custom_components/heatpump_optimizer/services.py` shows the one combined hunk.
 - `tests/structure_budgets.json` (ledger driver: `module_excess_loc: 21494 + both deltas = 21587`) and `dev/audit/rounds/round4/D6/claims.md` / `claims.json` (`tools/merge/d6_register.py`) resolved by their drivers.
@@ -113,6 +117,21 @@ Repairs the previous seat made over the checkpoint d3742dbf4f (test and ledger f
 
 ## Mutation proof
 
+### This repair (g-1220)
+
+Rule: the site set is mutation-autofix job 156117416148's `AUTOFIX_SURVIVORS` line (18 sites); each site's mutants are those `tests/mutation_table.py`'s `candidates()` draws at that file:line and kind (22 mutants: four sites carry two). Instrument: a scratch driver that applies each mutant to a `git archive HEAD` copy and runs one script (`PYTHONPATH=tests/hastub`), KILLED on a non-zero exit. Baselines at a21b7cd78a (the same test files as 264622047e): `tests/features_model.py` `ALL 308 FEATURE CHECKS (MODEL SEAM) PASSED` (304 at 098328ac8d, the four added), `tests/features_inputs.py` `ALL 165 FEATURE CHECKS (inputs) PASSED`. Null control at the previous head 098328ac8d: `flow_lift.py:267 BOOLOP` and `flow_lift.py:260 CMP_BOUND` (`0.0 <= dt_h`) SURVIVED `tests/features_model.py` rc 0, the survival CI measured; `external_heat.py:43 GUARD_OFF` (`if False:`) SURVIVED `tests/features_inputs.py` at 264622047e, the null of the drive (a mutant no check can see reads SURVIVED).
+
+Killed at 264622047e (the test commit; a21b7cd78a adds only the triage rows), 13 sites, 17 mutants, each failing the named check:
+- `flow_lift.py:138 CONST` (30.0) and `:139 CONST` (50.0), `:185 CLAMP_DROP` (`float((np.median(self.samples)))`): `ChargeOffset.offset_k: a learned space offset is held at 15 K and a hot-water one at 25 K ...` (`tests/features_model.py`).
+- `flow_lift.py:177 CMP_BOUND` (`supply > ceiling_c - ...`): `ChargeOffset.observe: a supply exactly CHARGE_CEILING_BAND_K under the ceiling is held there, no sample; null: 0.1 K further under is one`.
+- `flow_lift.py:237 CONST` (2.0) and `:260 CMP_BOUND` (`0.0 <= dt_h`, a ZeroDivisionError): `CouplingShare.advance_wood: a second reading at the same instant is no rate ..., and a 90-minute gap anchors none; null: a 45-minute gap does`. `:260`'s other mutant (`dt_h < COUPLING_ANCHOR_MAX_H`) fails the existing `CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, ...` check.
+- `flow_lift.py:267 BOOLOP` (`or`: NaN appended, None a TypeError): `CouplingShare.observe_share: a missing or non-finite sample is none and does not raise; null: 0.4 is one`.
+- `external_heat.py:176 GUARD_OFF`, `:176 CMP_BOUND` both (`0.0 <= prev_e`: ZeroDivisionError; `e <= prev_e`: an infinite unchanged energy debits by NaN), `:178 CLAMP_DROP` both: `wood provenance: pump_origin_after debits pro rata with the tank's own fall (4 of 10 kWh, the tank at 5: 2), holds the result to [0, e], ...` (`tests/features_inputs.py`).
+- `external_heat.py:183 CLAMP_DROP` both: `wood provenance: fire_share_of is held to [0, 1] ...; null: 1 of 4 kWh is 0.75`.
+- `external_heat.py:293 GUARD_OFF` and `:293 CMP_BOUND` both: `wood provenance: account_provenance credits the coupling over an interval within one hour, the hour itself inside; an anchor at the same instant or past the hour neither credits nor debits` (half hour and the hour each credit 1.392 kWh over the 1 kWh kept; same instant and two hours keep 1.0).
+
+Each check calls the production function and compares it with a literal stated value, never a re-derived formula. Triaged `equivalent`, 5 sites (each row's reason is the argument; the four `CLAMP_DROP` rows re-key the triage main already carried for the same clamp, deleted by this PR when the call inside it changed): `coordinator.py:4551` (06f3a28e), `dhw_planner.py:1745` (529a17a0) and `:1758` (22eb9569), where `marginal_cop` is never below `_cop_law`'s 1.0 floor, so the 0.5 and 1e-6 floors cannot bind; `dhw_planner.py:1453` (1e27ea92), a 1e-9 kWh LP bound against 0 at a step whose heat cap is 0, inside HiGHS's 1e-7 feasibility tolerance and back-converted to 0 kW either way; `external_heat.py:43` (e1433e05), `if TYPE_CHECKING:` is `if False:` at run time.
+
 ### This repair (f-1219)
 
 The reviewer's M14 is `flow_lift.py` `FlowCurveBias.observe_temps` with its `self.last_return_c = float(returned) if ...` line replaced by `self.last_return_c = None`, so no return bound reaches `fold_charge`'s space sample. It is a spec mutant (`{"name":"M14","file":"custom_components/heatpump_optimizer/flow_lift.py","old":"self.last_return_c = float(returned) if returned is not None and np.isfinite(returned) else None","new":"self.last_return_c = None"}`). The run is `PYTHONPATH=tests/hastub python3 tools/audit/seat/mutant_run.py --spec m14.json --cmd 'python3 tests/features_model.py'`.
@@ -200,6 +219,8 @@ Added lines, mutated by hand in a detached copy of the head (`/root/hand.py` pat
 
 ## Unpinned sites
 
+This repair (g-1220): the 18 sites below that mutation-autofix left alive now read killed (13, pinned by that lane on its next run, `ci-autofix.md`: `--pin-killed` is its) or triaged (5, a row each in this diff). `python3 tests/mutation_table.py --pin-killed --base $(git merge-base origin/main HEAD)` was started at a21b7cd78a and was still driving its sites at handoff (`## Friction`), so no pin commit is in this head.
+
 This repair (f-1219): `PYTHONPATH=tests/hastub timeout 2400 python3 tests/mutation_table.py --pin-killed --base origin/main` at 0b1e4a6fb4 printed `735 unpinned site(s) of 10663 candidate sites, 590 at the ratchet base 160bfb8ce2...; the ledger agrees with the deterministic inventory` and `PIN KILLED -- 145 new unpinned site(s) against 160bfb8ce2... to drive`. It did not finish: it was killed at its 2400 s bound (rc 124) after the env_drift (477 s) and features_model (48 s) baselines and their null controls, and before any mutant was measured. No pin is committed and the tree is unchanged (`git status --short` is empty). The repair adds no production line. The M14 site, `custom_components/heatpump_optimizer/flow_lift.py:364` (`self.last_return_c = float(returned) if ...`), is now killed by `tests/features_model.py` (`## Mutation proof`, f-1219) and goes to mutation-autofix with this branch's other `custom_components/` sites (`ci-autofix.md`).
 
 - custom_components/heatpump_optimizer/flow_lift.py:364 (M14: `last_return_c` forced to None): pinned by mutation-autofix (killed by tests/features_model.py at 0b1e4a6fb4; survived at 9b06298b68)
@@ -216,31 +237,31 @@ Step 6d (`ci_predict.py`) at 64588a885d against origin/main 3f85f410e7: 131 unpi
 - custom_components/heatpump_optimizer/coordinator.py:980 GUARD_OFF if a.space + a.dhw <= 1e-6: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/coordinator.py:997 CMP_BOUND if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/coordinator.py:997 GUARD_OFF if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/coordinator.py:4551 CLAMP_DROP cop = max(float(self._thermal_model.marginal_cop(outdoor, "d: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/coordinator.py:4551 CLAMP_DROP cop = max(float(self._thermal_model.marginal_cop(outdoor, "d: triage `equivalent`, tests/mutation_ledger/survivor_triage/coordinator.py/HeatPumpOptimizerCoordinator._dhw_setpoint_sweep.CLAMP_DROP.06f3a28e.json
 - custom_components/heatpump_optimizer/coordinator.py:5355 RETURN_DEL return self._thermal_model.compute_cop_dhw(outdoor, at), Tru: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/coordinator.py:5349 RETURN_DEL return self._thermal_model.compute_cop_dhw(outdoor, at), Tru: pinned by mutation-autofix (the same site at the previous head 603a640f, where it sits six lines higher)
 - custom_components/heatpump_optimizer/dhw_planner.py:1415 CLAMP_DROP cop_temps = np.maximum(requirement, ctx.store.store_temp_for: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/dhw_planner.py:1453 CLAMP_DROP energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps,: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/dhw_planner.py:1745 CLAMP_DROP params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/dhw_planner.py:1758 CLAMP_DROP params, float(temps[j]), plan[j], float(room_c[j_local]) * c: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:43 GUARD_OFF if TYPE_CHECKING: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:176 CMP_BOUND*2 if prev_e is not None and 0.0 < prev_e and e < prev_e: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:176 GUARD_OFF if prev_e is not None and 0.0 < prev_e and e < prev_e: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:178 CLAMP_DROP*2 return min(max(prev_kwh + coupling_kw * dt_h, 0.0), e): pinned by mutation-autofix
+- custom_components/heatpump_optimizer/dhw_planner.py:1453 CLAMP_DROP energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps,: triage `equivalent`, tests/mutation_ledger/survivor_triage/dhw_planner.py/DhwPlanner._plan_dhw_min_cost.CLAMP_DROP.1e27ea92.json
+- custom_components/heatpump_optimizer/dhw_planner.py:1745 CLAMP_DROP params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw: triage `equivalent`, tests/mutation_ledger/survivor_triage/dhw_planner.py/DhwPlanner._repair_dhw_floor.CLAMP_DROP.529a17a0.json
+- custom_components/heatpump_optimizer/dhw_planner.py:1758 CLAMP_DROP params, float(temps[j]), plan[j], float(room_c[j_local]) * c: triage `equivalent`, tests/mutation_ledger/survivor_triage/dhw_planner.py/DhwPlanner._repair_dhw_floor.CLAMP_DROP.22eb9569.json
+- custom_components/heatpump_optimizer/external_heat.py:43 GUARD_OFF if TYPE_CHECKING: triage `equivalent`, tests/mutation_ledger/survivor_triage/external_heat.py/@module.GUARD_OFF.e1433e05.json
+- custom_components/heatpump_optimizer/external_heat.py:176 CMP_BOUND*2 if prev_e is not None and 0.0 < prev_e and e < prev_e: killed by tests/features_inputs.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
+- custom_components/heatpump_optimizer/external_heat.py:176 GUARD_OFF if prev_e is not None and 0.0 < prev_e and e < prev_e: killed by tests/features_inputs.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
+- custom_components/heatpump_optimizer/external_heat.py:178 CLAMP_DROP*2 return min(max(prev_kwh + coupling_kw * dt_h, 0.0), e): killed by tests/features_inputs.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/external_heat.py:178 RETURN_DEL return min(max(prev_kwh + coupling_kw * dt_h, 0.0), e): pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:183 CLAMP_DROP*2 return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e >: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/external_heat.py:183 CLAMP_DROP*2 return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e >: killed by tests/features_inputs.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/external_heat.py:183 CMP_BOUND return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e >: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:183 RETURN_DEL return min(max(1.0 - pump_origin_kwh / e, 0.0), 1.0) if e >: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:279 CMP_BOUND if self.fire_share < 1.0: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:279 GUARD_OFF if self.fire_share < 1.0: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:293 CMP_BOUND*2 if not 0.0 < dt_h <= 1.0: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/external_heat.py:293 GUARD_OFF if not 0.0 < dt_h <= 1.0: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/external_heat.py:293 CMP_BOUND*2 if not 0.0 < dt_h <= 1.0: killed by tests/features_inputs.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
+- custom_components/heatpump_optimizer/external_heat.py:293 GUARD_OFF if not 0.0 < dt_h <= 1.0: killed by tests/features_inputs.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/external_heat.py:297 GUARD_OFF if coupling is None or e is None: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/external_heat.py:300 RETURN_DEL return origin, fire_share_of(origin, e), anchor: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:46 GUARD_OFF if TYPE_CHECKING: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:132 CONST CHARGE_OFFSET_SPACE_PRIOR_K = 5.0: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:138 CONST CHARGE_OFFSET_SPACE_MAX_K = 15.0: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:139 CONST CHARGE_OFFSET_DHW_MAX_K = 25.0: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/flow_lift.py:138 CONST CHARGE_OFFSET_SPACE_MAX_K = 15.0: killed by tests/features_model.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
+- custom_components/heatpump_optimizer/flow_lift.py:139 CONST CHARGE_OFFSET_DHW_MAX_K = 25.0: killed by tests/features_model.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/flow_lift.py:142 CONST CHARGE_CEILING_BAND_K = 2.0: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:144 CONST CHARGE_OFFSET_WINDOW = 96: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:154 BOOLOP if not supply and ceiling_c is None: pinned by mutation-autofix
@@ -250,10 +271,10 @@ Step 6d (`ci_predict.py`) at 64588a885d against origin/main 3f85f410e7: 131 unpi
 - custom_components/heatpump_optimizer/flow_lift.py:175 BOOLOP if returned is not None and not supply > returned: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:175 CMP_BOUND if returned is not None and not supply > returned: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:175 GUARD_OFF if returned is not None and not supply > returned: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:177 CMP_BOUND if ceiling_c is not None and supply >= ceiling_c - CHARGE_CE: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/flow_lift.py:177 CMP_BOUND if ceiling_c is not None and supply >= ceiling_c - CHARGE_CE: killed by tests/features_model.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/flow_lift.py:177 GUARD_OFF if ceiling_c is not None and supply >= ceiling_c - CHARGE_CE: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:183 CMP_BOUND if len(self.samples) < FLOW_BIAS_MIN_SAMPLES: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:185 CLAMP_DROP return float(np.clip(np.median(self.samples), 0.0, self.max_: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/flow_lift.py:185 CLAMP_DROP return float(np.clip(np.median(self.samples), 0.0, self.max_: killed by tests/features_model.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/flow_lift.py:185 RETURN_DEL return float(np.clip(np.median(self.samples), 0.0, self.max_: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:189 RETURN_DEL return [round(x, 3) for x in self.samples]: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:198 CMP_BOUND*2 if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got): pinned by mutation-autofix
@@ -264,13 +285,13 @@ Step 6d (`ci_predict.py`) at 64588a885d against origin/main 3f85f410e7: 131 unpi
 - custom_components/heatpump_optimizer/flow_lift.py:225 BOOLOP if not (tanks_coupled(p) and p.two_tank_modelled) or state.w: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:225 GUARD_OFF if not (tanks_coupled(p) and p.two_tank_modelled) or state.w: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:233 CMP_BOUND offset if offset >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:237 CONST COUPLING_ANCHOR_MAX_H = 1.0: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/flow_lift.py:237 CONST COUPLING_ANCHOR_MAX_H = 1.0: killed by tests/features_model.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/flow_lift.py:256 BOOLOP prev, self._anchor = self._anchor, (ts, float(wood_c)) if wo: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:257 GUARD_OFF if prev is None or self._anchor is None: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:260 CMP_BOUND*2 if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H: pinned by mutation-autofix
+- custom_components/heatpump_optimizer/flow_lift.py:260 CMP_BOUND*2 if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H: killed by tests/features_model.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/flow_lift.py:260 GUARD_OFF if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:263 RETURN_DEL return self.rate: pinned by mutation-autofix
-- custom_components/heatpump_optimizer/flow_lift.py:267 BOOLOP if sample is not None and np.isfinite(sample): pinned by mutation-autofix
+- custom_components/heatpump_optimizer/flow_lift.py:267 BOOLOP if sample is not None and np.isfinite(sample): killed by tests/features_model.py at a21b7cd78a: the CI lane pins it (`ci-autofix.md`)
 - custom_components/heatpump_optimizer/flow_lift.py:267 GUARD_OFF if sample is not None and np.isfinite(sample): pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:268 CLAMP_DROP self.samples = (self.samples + [float(np.clip(sample, 0.0, 1: pinned by mutation-autofix
 - custom_components/heatpump_optimizer/flow_lift.py:272 CMP_BOUND if len(self.samples) < FLOW_BIAS_MIN_SAMPLES: pinned by mutation-autofix
@@ -412,6 +433,13 @@ Axes this diff reaches (design section 6 rows; P2's coupling rows are P2's). Eac
 
 ## Figures
 
+### This repair (g-1220), at a21b7cd78a on origin/main b29766d502
+
+- `PYTHONPATH=tests/hastub python3 tests/features_model.py`: `ALL 308 FEATURE CHECKS (MODEL SEAM) PASSED`; `tests/features_inputs.py`: `ALL 165 FEATURE CHECKS (inputs) PASSED`; `tests/doc_claims.py`: `ALL 476 checks PASSED`. These and `tests/entities.py` are the delta's scope: `python3 tests/closure.py select --diff 098328ac8d` prints `MODE: SCOPED -- 4 script(s) run, 39 scoped out`.
+- `PYTHONPATH=tests/hastub python3 tests/entities.py`: `ALL 3238 ENTITY CHECKS PASSED`, rc 0.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- The kill and triage counts are under `## Mutation proof`: 22 mutants over 18 sites, 17 killed, 5 survived, each survivor on a triaged site.
+
 ### This repair (f-1219), at 0b1e4a6fb4 on origin/main 160bfb8ce2
 
 - `git merge-tree --write-tree origin/main 9b06298b68` exits 1 with a conflict in `tests/features_surface.py` only, as the reviewer found. After db1aeeffc3, `git merge-tree --write-tree origin/main HEAD` exits 0.
@@ -542,7 +570,7 @@ Read at 603a640fbd (run 50420209866 and its checks), the owed set from `python3 
 - `budget-raise-gate / budget-raise-gate`: red by design until the approval is recorded at the head: module_excess_loc 21493 -> 21588, class_excess_loc 16408 -> 16439 and max_class_loc 7438 -> 7442 over origin/main 160bfb8ce2's `tests/structure_budgets.json`, measured at 0b1e4a6fb4 and approved under mandate 7761231887 (scope all), `## Raise justification`. The f-1219 repair moves no budget (`git diff 9b06298b68 0b1e4a6fb4 -- tests/structure_budgets.json` is empty). No cheaper detector is owed: `tests/structure.py`, run before the push, is the gate's own input.
 - `arch-score / arch-score`: `python3 tools/audit/archscore/score.py --diff origin/main` at 707b584dbe and at 849ec91ab9 prints `dS -0.0017 WORSENS (inadmissible: coord_footprint 2520->2523)`. At 0b1e4a6fb4 against origin/main 160bfb8ce2 it prints `dS -0.0017 WORSENS (inadmissible: coord_footprint 2517->2520)`, the same +3, and `score.py --diff 9b06298b68` prints `dS +0.0000 NULL` for the f-1219 repair. The e-1219 repair's own delta reads `dS +0.0000 NULL` (`score.py --diff 603a640fbd`). The one rise is explained per function under `## Architecture score`, gate.py's explained-rise path. No cheaper detector: the score already runs locally before the push.
 - `tests / fast (3.14)` via `entities.py`: `ALL 3222 ENTITY CHECKS PASSED` at 64588a885d; shards 1/4 to 3/4 green at 603a640fbd.
-- `tests / mutation`: red at 603a640fbd; predicted red by prepr.sh's step 6d (`ci_predict.py`) for the unpinned added sites under `## Unpinned sites`. Answer: mutation-autofix pins killed mutants of `custom_components/` on the pull request (`ci-autofix.md`). Cheaper detector: prepr.sh's step 6d, which already predicts it locally. Carry: dismissed: mutation-autofix's lane covers it
+- `tests / mutation`: red at 5bef5ca87e (job 155946849384, `MUTATION TABLE REFUSED -- 764 unpinned site(s) ... 145 of them added by this diff`); mutation-autofix (job 156117416148) pinned every kill as 098328ac8d and left 18 added sites alive. This repair kills 13 of them (17 mutants, `## Mutation proof`) for that lane to pin, and triages the other 5 as equivalent in this diff: 0 of the 18 left without a killing check or a triage row. Cheaper detector: prepr.sh's step 6d (`ci_predict.py`) already lists the unpinned added sites locally; the survivors were known before CI, and the seat that could not finish `--pin-killed` locally left them to the lane by design. Carry: dismissed: answered by this repair
 - `tests / coverage-ratchet`: red at 603a640fbd (job 155596930651: `FAIL every module >= 95.0 %  (1 below)`, `flow_lift.py: 93.68 %`). The coverage lane is CI-only here; this repair adds no `flow_lift.py` line, and its brief names only the two reds above, so the coverage line is the orchestrator's to route. Carry: dismissed: outside this repair's brief, owed at the head for the orchestrator
 - `tests / nightly-ha (floor)`, `tests / nightly-ha (stable)` and `tests / nightly-status`: outside the owed set (`merge_train.py owed-reds`).
 
@@ -554,6 +582,8 @@ Destination file: `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit
 
 ## Friction
 
+- dev/governance/roles/fixer.md: cost: (g-1220) `mutation_table.py --pin-killed` at a21b7cd78a spent its first 40 minutes on driver baselines (`env_drift.py` alone 398 s) on this 4-core host and had pinned nothing at handoff; the kills are measured per mutant instead (`## Mutation proof`) and left to mutation-autofix. Carry: dismissed: the seat's own environment, no tree change
+- dev/governance/roles/fixer.md: cost: (g-1220) the step ref still held the previous seat's 8a83c729c1; this seat's step pushes are commits with it as first parent and the code tip's tree, keeping the ref fast-forward. Carry: dismissed: a leftover ref, no tree change
 - dev/governance/rules/gate-scoping.md: cost: (merge-main 1219) prepr.sh ran with `PREPR_SKIP_CLOSURES=1` (`fixer.md` step 5, prepr runs scoped); the merge changes no measured closure (`## Head`). Carry: dismissed: the standing ruling, no finding
 - dev/governance/roles/fixer.md: cost: (merge-main 1219) `refs/heads/handoff-wip/r11-owner-two-tank-coupling-cop-r4-1217` still held the Dec 17 seat's BLOCKED.md commit 7893413f56, not deleted after that seat's later body push, so this seat's step push was non-fast-forward; it was pushed as 8a83c729c1, a commit with that stale commit and the merge head as parents and the merge head's tree, keeping the ref fast-forward. Carry: dismissed: a leftover ref, no tree change
 - dev/governance/roles/fixer.md: cost: (d-1218) `mutation_table.py --pin-killed --base origin/main` did not complete here in three attempts: stopped at the harness's 30-minute background default, then at its 2-hour cap, then lost to a container restart after 5 h 55 min detached, still past its driver baselines with no pin written. No pin commit is in this head; `tests / mutation`'s killed mutants are left to mutation-autofix (`ci-autofix.md`, fixer.md step 2: `--pin-killed` is that lane's). Carry: dismissed: the seat's own environment, no tree change
@@ -567,6 +597,7 @@ Destination file: `dev/programme/rosters/wave-r11-groups.json` on `handoff/audit
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`.
+
 
 
 
