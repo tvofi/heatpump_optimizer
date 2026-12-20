@@ -141,3 +141,19 @@ to 56 s of seat time each. Round 11 took 37.7 h from close to baseline (study, 2
   extra seat, plus the owner's time on any remaining confirmation.
 
 - **Confirmed by tvofi (decision card, about 10:05Z): "Mandate approval".** The card text on `handoff/r12-evaluation` is updated to match. ADR-R12-024 stands.
+
+## Update 2026-12-20 ~10:40Z: the three cards made non-gating (tvofi, "Yes" in this session; the round-11 session relayed "Ok")
+
+- Evaluation `handoff/r12-evaluation` 15632f0f71: E12-COVERAGE, E12-D12 and E12-D16 stay
+  accepted, now with `gates_finders` false. Until their briefs merge, the D12 and D16 ledger
+  formats ride in the finder prompts via `cut_prompts.py` (`handoff/r12-finder-cut` 1ddb3cc11f).
+  The prompt gives each seat `product_reads.py` generality or operation as the check to pass
+  before it reports.
+- Plan revision 3 is `plan/r12` 64ef375889. The only group gating the finders is the contingent
+  R12-INSTR-D5-SEAT-CONTINGENT. Projection unchanged at cap 3: wall 210.73 h, critical path
+  105.29 h, closure 2026-12-29T18:44Z. D11's coverage is likely to read low again (risk 8).
+- **Stamp to first finder, revised: about 4.4 h plus the delta evaluation review, with all
+  owner rulings now given.** The components are measured: heavy finalise reads about 35 min,
+  evaluation PR 3 h 16 min (round 11's), check_scopes 2 min 23 s, cut.py 35 s, baseline to fire
+  18 min. Add 20.32 h (replan.py duration model, not measured) only if a D5 seat passes 4500
+  units at the baseline.
