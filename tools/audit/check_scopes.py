@@ -1325,13 +1325,12 @@ def main():
         # it, and an exclusion table without their directory names every record
         # under it, the ones earlier rounds wrote included. So a round that
         # follows 0018 section 6 is not refused by coverage.
-        recs = set(records(11))
-        yard = sorted(f for f in tree | recs if f.startswith(YARDSTICK))
+        recs = set(records(11)) | {f for f in tree if f.startswith(YARDSTICK)}
         bare_y = copy.deepcopy(scopes)
         bare_y["_coverage_excluded"] = {next(q for q in expand_braces(g) if not q.startswith(YARDSTICK)) if any(q.startswith(YARDSTICK) for q in expand_braces(g)) else g: r
                                         for g, r in scopes.get("_coverage_excluded", {}).items()}
         cov["the round's records are covered once written"] = coverage(scopes, tree | recs, quiet=True) == (True, [])
-        cov["and refused by name without the exclusion"] = coverage(bare_y, tree | recs, quiet=True) == (False, yard)
+        cov["and refused by name without the exclusion"] = coverage(bare_y, tree | recs, quiet=True) == (False, sorted(recs))
         print(f"   yardstick records: covered={cov['the round\'s records are covered once written']}, refused without the exclusion={cov['and refused by name without the exclusion']}")
         ev = evaluation_self_test(tree, show)
         cov.update({"evaluation: " + k: v for k, v in ev.items()})
