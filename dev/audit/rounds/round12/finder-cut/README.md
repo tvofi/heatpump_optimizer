@@ -76,3 +76,7 @@ python3 -I $CUTDIR/cut_prompts.py --cut $R12/CUT.json --prompts $R12/finder-prom
 
 DX0 runs on the owner's local seats only (`owner_only`). It writes nothing to an issue or to any
 public ref.
+
+## Owner ruling 2026-12-20 ~10:20Z
+
+E12-COVERAGE, E12-D12 and E12-D16 are accepted and do **not** gate the finders. Until `D12.md` and `D16.md` carry their ledger format, `cut_prompts.py` adds a ROUND-12 LEDGER paragraph to every D12 and D16 seat prompt. The paragraph names `tools/audit/product_reads.py` generality or operation as the oracle the seat runs before it reports. Dry run at b29766d502: 56 seats fired, each D12 and D16 seat prompt carries the paragraph once, and rc is 0.

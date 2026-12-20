@@ -8,6 +8,7 @@ For every <box>/<dim>-<sN>.md:
   * a seat cut.py kept gets one ROUND-12 SCOPE paragraph inserted before "YOUR CELLS." (exactly one
     match, or exit 2: a moved prompt is a refusal, never a silent no-op);
   * a seat cut.py dropped is reported NOT-FIRED and left out of that box's --seats list.
+D12 and D16 seats also get a ROUND-12 LEDGER paragraph (cards E12-D12, E12-D16, non-gating) until their briefs merge.
 D1's control arm is round 11's twin render (`--twin D1-sN`), left as rendered: full scope, unchanged
 brief, ids from 71, report under D1/sN-twin/. Prints, per box, the --seats list finder_box_dispatch.py takes.
 Without --write nothing is written (a dry run that still checks every anchor)."""
@@ -15,6 +16,27 @@ import argparse, json, sys
 from pathlib import Path
 
 ANCHOR = "YOUR CELLS."
+
+
+LEDGER = {
+    "D12": ("generality", "enumerate.py d12-cells --pairs",
+            "`<level cell>\\t<source>\\t<script>::<check>`, one row per cell; a pair cell counts only on a run whose "
+            "generator is shown to have drawn it"),
+    "D16": ("operation", "enumerate.py d16-writes --cells",
+            "`<cell>\\t<script>::<check>`, re-cut to the universe that command prints at this baseline; a seed row naming "
+            "no item of it is re-keyed or dropped"),
+}
+
+
+def ledger_block(dim):
+    """Owner ruling tvofi 2026-12-20 (cards E12-D12, E12-D16 accepted and non-gating): the ledger format rides in
+    the prompt until the brief edits merge."""
+    term, universe, fmt = LEDGER[dim]
+    return (f"ROUND-12 LEDGER (owner ruling tvofi 2026-12-20, card E12-{dim}, until {dim}.md carries it): your report's "
+            f"cell ledger is the one `python3 -I tools/audit/product_reads.py {term} --ledger <your ledger> --repo .` reads, "
+            f"over the universe `python3 -I tools/audit/{universe}` prints at this baseline. A row is {fmt}. Before you "
+            f"report, run that command on your ledger: it must print a RESULT line and exit 0. A REFUSE (exit 2) is a "
+            f"ledger to fix, never a finding to report.\n\n")
 
 
 def block(dim, e, seat):
@@ -67,7 +89,7 @@ def main():
                 rc = 2
                 continue
             e2 = dict(e, _from=cut["from"], _widened=cut["widened"])
-            t = t.replace(ANCHOR, block(dim, e2, seat) + ANCHOR)
+            t = t.replace(ANCHOR, block(dim, e2, seat) + (ledger_block(dim) if dim in LEDGER else "") + ANCHOR)
             if a.write:
                 f.write_text(t)
             keep.append(sid)
