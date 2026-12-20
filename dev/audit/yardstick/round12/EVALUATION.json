@@ -1396,8 +1396,8 @@
    "cost": "More finder seats on the steps below 1 (their tokens are NO-READ: card E12-N-CLOUD-TRANSCRIPTS); the D5/D6 re-split owed at the baseline is the same edit of scopes.json",
    "finder_critical": "yes: scopes.json is what audit-find.js dispatches from",
    "decision": "accepted",
-   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
-   "gates_finders": true
+   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders). Gating changed by tvofi 2026-12-20 ~10:20Z in the round-12 prep session (\"Yes\" to making E12-COVERAGE, E12-D12 and E12-D16 non-gating, with the D12 and D16 ledger formats carried in the finder prompts until the briefs merge): gates_finders false.",
+   "gates_finders": false
   },
   "E12-D12": {
    "object": "dev/governance/dimensions/D12.md",
@@ -1410,8 +1410,8 @@
    "cost": "The brief's lines and the ledger writer in D12's harness; one policy pull request under the owner's review",
    "finder_critical": "yes: the brief is what D12's seats run from",
    "decision": "accepted",
-   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
-   "gates_finders": true
+   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders). Gating changed by tvofi 2026-12-20 ~10:20Z in the round-12 prep session (\"Yes\" to making E12-COVERAGE, E12-D12 and E12-D16 non-gating, with the D12 and D16 ledger formats carried in the finder prompts until the briefs merge): gates_finders false.",
+   "gates_finders": false
   },
   "E12-D16": {
    "object": "dev/governance/dimensions/D16.md",
@@ -1425,8 +1425,8 @@
    "cost": "The brief's lines and the ledger writer; one policy pull request",
    "finder_critical": "yes: the brief is what D16's seats run from",
    "decision": "accepted",
-   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
-   "gates_finders": true
+   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders). Gating changed by tvofi 2026-12-20 ~10:20Z in the round-12 prep session (\"Yes\" to making E12-COVERAGE, E12-D12 and E12-D16 non-gating, with the D12 and D16 ledger formats carried in the finder prompts until the briefs merge): gates_finders false.",
+   "gates_finders": false
   },
   "E12-N-CONVERGENCE-FIELDS": {
    "object": "dev/governance/roles/orchestrator.md",
