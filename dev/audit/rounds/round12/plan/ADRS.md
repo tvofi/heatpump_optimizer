@@ -1,4 +1,4 @@
-# Round 12 plan: architecture decision records (pre-finder draft, revision 1)
+# Round 12 plan: architecture decision records (pre-finder draft, revision 2)
 
 Every record has the same five fields: context, decision, alternatives, consequences, and
 the scenarios it serves (PLAN.md step 2, by scenario id). A record marked "approved shape"
@@ -279,24 +279,27 @@ withdrawn at the re-cut.
   goes first.
 - Scenarios: S-D5-a, S-D6-a.
 
-## ADR-R12-019: instrument findings in the intake register are built at round 12's start (recommendation, pending owner confirmation)
+## ADR-R12-019: instrument findings in the intake register are built at round 12's start (decided)
 
 - Context: round 11 deferred its D11, D13 and tooling D14 findings to the round-end triage
-  under the freeze (card P11). The owner's 2026-12-19 ruling: every r12-intake issue is
-  "closed with the number, or its fix planned". The freeze lets instrument work be built
-  at a round's start.
-- Decision (recommended): build 11 groups and their 93 issues at round 12's start. The
-  groups are the nine R12-GOV groups (merge-integrity, scan-coverage, selftest-seat,
-  selftest-policy, ci-hazards, metrics, record-contracts, policy-dedup, supply-chain), plus
-  R12-TEXT-comments-tooling and R12-TEXT-dev-docs. Each carries `owner_gate` in the draft
-  roster until the owner answers. A group not started when the R12 judge register lands
-  goes to round 12's round-end triage.
-- Alternatives: (a) round 11's precedent: defer all 11 groups to the round-end triage.
-  (b) Build only #4645's group at the start and defer the rest.
-- Consequences (replan.py, both options, same start and model): building at the start
-  projects a wall of 313.73 h and closure 2027-01-03T01:44Z. Deferring all 11 projects
-  311.0 h and 2027-01-02T23:00Z. Deferral saves 2.73 h of wall time and leaves 93 issues
-  open for a round, #4645 (critical) among them.
+  under the instrument freeze (card P11). The owner's ruling of 2026-12-19 says every
+  r12-intake issue is "closed with the number, or its fix planned".
+- Decision: the owner ruled on 2026-12-20, about 09:15Z (ruling P1, relayed by the round-12
+  coordinator), that 11 groups with 93 issues between them are built at round 12's start:
+  - the nine R12-GOV groups that hold intake issues: merge-integrity, scan-coverage,
+    selftest-seat, selftest-policy, ci-hazards, metrics, record-contracts, policy-dedup
+    and supply-chain;
+  - R12-TEXT-comments-tooling and R12-TEXT-dev-docs.
+
+  Their pending `owner_gate` is removed. Five of them keep their owner-review gate for the
+  policy, CODEOWNERS or workflow paths they touch: R12-GOV-merge-integrity,
+  -policy-dedup, -record-contracts, -supply-chain and R12-TEXT-dev-docs.
+- Alternatives:
+  - (a) Follow round 11's precedent and defer all 11 to the round-end triage. Ruled out;
+    revision 1 projected it at 311.0 h of wall, against 313.73 h at cap 2.
+  - (b) Build only #4645's group. Ruled out.
+- Consequences: these 11 groups and the 16 evaluation and ruling groups share the IN and
+  C lanes from the start (PLAN.md step 8).
 - Scenarios: S-D11-a, S-D11-b, S-D11-c, S-D13-a.
 
 ## ADR-R12-020: a prework branch is a starting point, not a fix
@@ -314,17 +317,30 @@ withdrawn at the re-cut.
   re-run after the rebase.
 - Scenarios: S-D1-b, S-D16-a, S-D16-b, S-D11-a.
 
-## ADR-R12-021: the scorer is not edited in the round it measures (defers #4675, #4678 to #4682)
+## ADR-R12-021: the scorer's counters are fixed at round 12's start; the round is read by the `<BASE>` scorer (approved shape: R12-ARCHSCORE-COUNTERS)
 
-- Context: six D7 findings are blind spots in the archscore counters. Fixing them edits
-  the scorer, which `architect-planner.md` step 6 forbids P3 to plan.
-- Decision: defer them with a decision card (DECISION-CARDS.md, card C1). The card offers
-  to build them as the first group after round 12's end-to-end reading, so that round 13's
-  fork is read by the corrected scorer.
-- Alternatives: (a) build them now. Refused: the round's dS would be read by a moving
-  scorer. (b) Never build them. Refused: the counters stay blind.
-- Consequences: round 12's dS is read by the scorer at `<BASE>` and keeps these six blind
-  spots, which risk 4 in PLAN.md names.
+- Context: six D7 findings (#4675, #4678 to #4682) are blind spots in the archscore
+  counters. `architect-planner.md` step 6 forbids a planned move to edit the scorer for
+  dS. The owner ruled on card C1 on 2026-12-20: build them at round 12's start as one M
+  instrument group with `gates_finders: false`.
+- Decision:
+  - R12-ARCHSCORE-COUNTERS fixes the six counters. Weights and calibration are untouched.
+  - The round's end-to-end dS is read with `score.py` taken from `<BASE>`:
+    `git show <BASE>:tools/audit/archscore/...` into a scratch tree, then
+    `score.py --diff <BASE> <main after the last merge>`.
+  - The corrected scorer's reading of the same pair is recorded beside it, and no move
+    is credited for the difference between the two.
+  - The group is a findings fix, not a planned move. It carries no dS of its own, and its
+    PR's `## Architecture score` block reads the change in instrument, not in code.
+- Alternatives:
+  - (a) Read the round with the corrected scorer. Refused: dS would then move by
+    instrument, which is the metric-gamed case `plan_audit.py ledger` refuses.
+  - (b) Build after the round's end-to-end reading. Ruled out by the owner (ruling 0: no
+    later-round destination, and C1's start).
+- Consequences:
+  - `plan_audit.py end-to-end` and the ledger run with the `<BASE>` instrument tree. The
+    snapshot already does this for the holdouts with `--instrument <BASE>`.
+  - The second reading shows how much the blind spots hid.
 - Scenarios: S-D7-a, S-D14-a.
 
 ## ADR-R12-022: the six round-11 ACCEPT groups do not gate the finders
@@ -343,3 +359,102 @@ withdrawn at the re-cut.
   them after the finders. Refused by the same ruling, which says "at round 12's start".
 - Consequences: they share the IN lane's slots with the R12-GOV groups from the start.
 - Scenarios: S-D11-b, S-D13-a.
+
+## ADR-R12-023: stamp and record pushes are a named exemption, not a gap (approved shape: R12-GOV-identity-exemption)
+
+- Context: #4609. Eleven of the last 30 main commits have no pull request. CLAUDE.md
+  Identity routes stamps over the deploy key (`stamp.py --push --push-key`), and record
+  beats push to main. The owner ruled card C2 option (a) on 2026-12-20.
+- Decision:
+  - CLAUDE.md Identity records an exemption naming the two commit classes, stamp pushes
+    and record pushes.
+  - The Scorecard reading stays as measured, and every commit it counts falls in a named
+    class.
+  - Null control: a planted direct push by any other identity is still counted.
+- Alternatives:
+  - (b) Route stamps and records through pull requests. Not chosen by the owner: every
+    stamp would wait on a review.
+  - (c) Route records only. Not chosen.
+- Consequences: one policy PR in lane C with `gates_finders: false`, approved as ADR-R12-024
+  states.
+- Scenarios: S-D11-a, S-D11-c.
+
+## ADR-R12-024: two policy groups are approved under the mandate (recorded as relayed)
+
+- Context:
+  - The source is relayed. The round-12 coordinator wrote on 2026-12-20: "tvofi,
+    2026-12-20, in the round-11 session's chat, 'You approve under the mandate', relayed by
+    the round-11 orchestrator".
+  - It covers R12-0018-TRIM-DEFINITIONS, which holds the two decision-0018 definition
+    changes, and R12-GOV-identity-exemption (card C2).
+  - CLAUDE.md's policy section reads "Approval is the owner's approving GitHub review".
+  - Mandate 7761231887 has scope `all` and is valid to 2027-01-15T06:14Z. Approving sound
+    policy under a scope-all mandate is the standing practice the coordinator cites.
+- Decision: the orchestrator approves both pull requests under mandate 7761231887 once
+  their reviewer returns `merge`, and neither waits for an owner review. The plan records
+  the route as relayed, with the source above. The merge seat confirms that the mandate
+  is in force at the merge. Every other owner-review gate stays.
+- Alternatives:
+  - (a) Owner review for both. This was the plan before the addendum, and it is the
+    fallback if the mandate is not in force at the merge.
+  - (b) A mandate approval for every policy group. Not ruled; the addendum names these two.
+- Consequences: none on the projection, because replan.py models no owner-review wait. The
+  decision 0018 rows change by a mandate-approved pull request, and the round's evaluation
+  reads them from the merge on.
+- Scenarios: S-D11-c, S-D13-a.
+
+## ADR-R12-025: evaluation cards are groups; the finder-gating ones are on the path to `<BASE>` (approved shape: every R12-EVAL group, R12-0018-TRIM-DEFINITIONS, R12-OBJECTIVE-THRESHOLDS)
+
+- Context: the round-12 evaluation (`EVALUATION.json` on `handoff/r12-evaluation` at
+  aab7e9c93c) accepted 17 cards. The owner ruled on them on 2026-12-20.
+  - E12-COVERAGE, E12-D12 and E12-D16 carry `gates_finders: true`, and
+    `check_scopes.py --round 12` requires them merged at `<BASE>`.
+  - Every other accepted card carries `gates_finders: false`.
+- Decision:
+  - One group per card, except two that are joined: the two 0018 cards are one group, and
+    the four threshold cards are one S group.
+  - The three gating groups and the contingent D5 seat (ADR-R12-027) are dispatched first,
+    in the top tier, at round 12's start.
+  - R12-EVAL-COVERAGE-READ waits on R12-0018-TRIM-DEFINITIONS, because its intake-sweep
+    rows implement option (b) of E12-TRIM-COVERAGE.
+  - band_model_gap stays null.
+- Alternatives:
+  - (a) Fold the cards into the register groups. Refused: each card names its own object
+    and null control.
+  - (b) Gate the finders on all cards. Refused: the owner's per-card booleans rule it out.
+- Consequences:
+  - The path to `<BASE>` is 30.77 h, or 51.09 h with the contingent seat (PLAN.md step 8).
+  - The non-gating card groups key their card in the objective (`cards`), so their rank is 1.
+- Scenarios: S-D3-a, S-D12-a, S-D16-a, S-D13-a.
+
+## ADR-R12-026: the coordinator cap is 3 for round 12
+
+- Context: 17 groups list `coordinator.py` after narrowing. At cap 2 the wall is 313.73 h.
+  The owner ruled cap 3 on 2026-12-20.
+- Decision: the dispatch and replan.py run at `--coordinator-cap 3`.
+- Alternatives: (a) cap 2, with a 313.73 h wall; (b) cut the coordinator's code first
+  (ADR-R12-002, -006). That move stays planned, and it is not the lever for the cap.
+- Consequences:
+  - The wall is 210.73 h and closure is 2026-12-29T18:44Z. The critical path stays
+    105.29 h.
+  - The risk is three concurrent edits of one file, so the hot-file order on
+    `coordinator.py` (PLAN.md step 8) is the merge order.
+- Scenarios: S-D7-a.
+
+## ADR-R12-027: a D5 seat over ledger.max_units at `<BASE>` gets a new seat before `<BASE>` (contingent: R12-INSTR-D5-SEAT-CONTINGENT)
+
+- Context: at the finder-cut dry run, D5-s7 (`tests/features.py`) read 4456 units and D5-s9
+  read 4460, against a cap of 4500. They cannot be re-split by moving globs. Adding a seat
+  changes `audit-find.js` BOXES. The owner ruled R12-PREP-C5 on 2026-12-20.
+- Decision:
+  - Measure at the `<BASE>` candidate with `check_scopes.py --round 12` and
+    `glob_units.py`.
+  - If a D5 seat is over 4500, add a seat or split `tests/features.py` on the file axis,
+    landing before `<BASE>`.
+  - Otherwise the group closes with the reading.
+- Alternatives:
+  - (a) Raise `ledger.max_units`. Refused: no ruling covers it.
+  - (b) Run an over-cap seat anyway. Refused: `audit-find.js` refuses the round at rc 1.
+- Consequences: the path to `<BASE>` grows by 20.32 h only when the measurement calls for it.
+- Scenarios: S-D5-a.
+
