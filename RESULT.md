@@ -1,2 +1,2 @@
-IN PROGRESS: pin-killed run over the 34 candidate sites started 2026-12-20T16:09:57Z, budget 75 min.
-share: tests/backtest.py,tests/config_flow_steps.py,tests/doc_claims.py,tests/features.py,tests/features_plan.py,tests/guard_pins.py,tests/manual_plan.py,tests/plan_view.py,tests/typing_ruler.py
+IN PROGRESS. share: tests/backtest.py,tests/config_flow_steps.py,tests/doc_claims.py,tests/features.py,tests/features_plan.py,tests/guard_pins.py,tests/manual_plan.py,tests/plan_view.py,tests/typing_ruler.py
+Run 1 (75 min budget) INCONCLUSIVE after 24 min: baseline red in tests/doc_claims.py at adbeeb06 -- comment ratchet REFUSE tests/features_model.py long units 0 -> 1 ("The window is a day of 15-minute cycles, 96 samples: 96 at ..."). Run 2 restarted without doc_claims, 50 min budget.
