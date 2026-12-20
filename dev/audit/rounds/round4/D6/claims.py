@@ -166,7 +166,7 @@ from harness import FakeCoordinator, FakeEntry, FakeHass, FakeState  # noqa: E40
 from golden import _nested_schema, _presented_fields  # noqa: E402
 
 import heatpump_optimizer as integration  # noqa: E402
-from heatpump_optimizer import config_flow, const, services as svc, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, services as svc, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 
 import yaml  # noqa: E402
@@ -556,14 +556,14 @@ _assignable_n = re.search(r"one of\s+the\s+(\d+)\s+assignable",
                           DOCS["configuration.md"])
 eq("C24", "docs/configuration.md", "assign_entity's `key` is one of "
    f"{_assignable_n.group(1)} assignable configuration keys, listed", CMD,
-   sorted(re.findall(r"`([a-z0-9_]+_entity)`",
+   sorted(re.findall(r"`([a-z0-9_]+)`",
           re.search(r"assignable\s+configuration\s+keys\s+\((.*?)\)\s+and\s+`entity_id`",
                     DOCS["configuration.md"], re.S).group(1))),
-   sorted(topology.ASSIGNABLE_KEYS))
+   sorted(setup_slots.ASSIGNABLE_KEYS))
 eq("C25", "docs/configuration.md",
    f"the count in that sentence is {_assignable_n.group(1)}", CMD,
    int(_assignable_n.group(1)),
-   len(topology.ASSIGNABLE_KEYS))
+   len(setup_slots.ASSIGNABLE_KEYS))
 
 # --- C26..C31 options pages ------------------------------------------------
 OPTIONS = config_flow.HeatPumpOptimizerOptionsFlow
