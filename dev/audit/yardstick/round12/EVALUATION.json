@@ -1394,7 +1394,10 @@
    "term": "`coverage` per dimension (lead, `python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref 20d2f3a9e5 --round 11 --steps`): D0 0.988 (D0.M6 732/741 (2 rows); D0.M8 2400/2401); D1 0.883 (D1.M5 227/257); D11 0.288 (D11.M4 66/229; D11.M5 66/229); D14 0.721 (D14.M3 49/68 (3 rows); D14.M4 49/68 (3 rows)); D15 0.000 (D15.M1 1/2; D15.M5 92/112; D15.M7 24/25; D15.M8 5/12; D15.M9 0/8); D17 0.997 (D17.M3 306/307 (3 rows)); D2 0.655 (D2.M5 19/29); D3 0.089 (D3.M2 23/258; D3.M5 28/29); D4 0.933 (D4.M1 132/135; D4.M2 14/15); D5 0.810 (D5.M4 21796/26909 (9 rows)); D6 0.469 (D6.M1 20018/23677 (7 rows); D6.M2 9742/20782 (7 rows)); D7 0.821 (D7.M7 78/95); D8 0.992 (D8.M1 393/396); D9 0.953 (D9.M1 183/192 (2 rows)); toward 1 in each",
    "null_control": "the same read on D10, D13 and D16, whose every step reached its universe in round 11, prints least=1.000; the read moves for a dimension only where its cut, its input or its universe moves",
    "cost": "More finder seats on the steps below 1 (their tokens are NO-READ: card E12-N-CLOUD-TRANSCRIPTS); the D5/D6 re-split owed at the baseline is the same edit of scopes.json",
-   "finder_critical": "yes: scopes.json is what audit-find.js dispatches from"
+   "finder_critical": "yes: scopes.json is what audit-find.js dispatches from",
+   "decision": "accepted",
+   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": true
   },
   "E12-D12": {
    "object": "dev/governance/dimensions/D12.md",
@@ -1405,7 +1408,10 @@
    "term": "`generality` (layer 1): the examined count reads 3 seed rows of 27719 cells because D12's own ledger is refused (`REFUSE: ...D12/s1/ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated`); D12's coverage lead 0.010 (M1 199/19091)",
    "null_control": "product_reads.py's own self-test: a row whose check does not move under its level switched counts nothing; the seed ledger keeps reading 3 with the brief unchanged",
    "cost": "The brief's lines and the ledger writer in D12's harness; one policy pull request under the owner's review",
-   "finder_critical": "yes: the brief is what D12's seats run from"
+   "finder_critical": "yes: the brief is what D12's seats run from",
+   "decision": "accepted",
+   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": true
   },
   "E12-D16": {
    "object": "dev/governance/dimensions/D16.md",
@@ -1417,7 +1423,10 @@
    "term": "`operation` (layer 1): NO-READ -> read; the seed ledger is refused (`...operation.tsv:3: 'write ...pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed`)",
    "null_control": "product_reads.py operation's own refusal of a row whose site is not in the printed universe; an unchanged ledger keeps refusing",
    "cost": "The brief's lines and the ledger writer; one policy pull request",
-   "finder_critical": "yes: the brief is what D16's seats run from"
+   "finder_critical": "yes: the brief is what D16's seats run from",
+   "decision": "accepted",
+   "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": true
   },
   "E12-N-CONVERGENCE-FIELDS": {
    "object": "dev/governance/roles/orchestrator.md",
@@ -1428,7 +1437,10 @@
    "term": "`escapes`, `injected` and `unowned` (layer 1): NO-READ (54 of 54 owing round-11 groups unrecorded) -> read from the next merge on",
    "null_control": "loop_ledger.py --self-test: a roster whose every owing group is recorded prints values, and dropping one field from one group turns that read alone unread",
    "cost": "One `set-field` call per owing merge (54 groups in round 11 to the draft sha); the round-11 backfill is a by-hand read the closing objective record owes anyway",
-   "finder_critical": "no: no finder reads the fields"
+   "finder_critical": "no: no finder reads the fields",
+   "decision": "accepted",
+   "ruling": "tvofi: \"CONVERGENCE-FIELDS, CLOUD-TRANSCRIPTS, ROUND-METRICS, COVERAGE-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-N-CLOUD-TRANSCRIPTS": {
    "object": "tools/audit/seat/instruments/token_ledger.py.md",
@@ -1441,7 +1453,10 @@
    "term": "`tokens_per_change` (layer 3): NO-READ -> read; beside it the instrument, rule and dimension cost and yield rows that are NO-READ on the cloud class alone",
    "null_control": "round_metrics.py's tokens line prints unread while any seat class has no row in the window, and a value once every class has one (its self-test)",
    "cost": "One collect at each cloud seat's exit and one beat job; no product code",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"CONVERGENCE-FIELDS, CLOUD-TRANSCRIPTS, ROUND-METRICS, COVERAGE-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-ROUND-METRICS": {
    "object": "tools/audit/seat/instruments/round_metrics.py.md",
@@ -1452,7 +1467,10 @@
    "term": "`unexamined` and `product_green` (layer 1) and the gate cost: unread at the graded sha (`unexamined unread (no finder baseline recorded ...)` with 1154 baseline lines present; `product_green unread (8 of 34 ...)`; `runner_s unread (180 of 1000 ...)`) -> read",
    "null_control": "`git grep -h -E '\"baseline_sha\":[[:space:]]*\"([0-9a-f]{7,40})\"' origin/main -- dev/audit/rounds/round11/ | wc -l` -> 1154 here and on Linux; a round with no baseline still prints unread",
    "cost": "A one-line pattern change and a resume loop in an existing producer; tools/ CI time is unchanged",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"CONVERGENCE-FIELDS, CLOUD-TRANSCRIPTS, ROUND-METRICS, COVERAGE-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-R-WORKFLOWS": {
    "object": ".claude/workflows/audit-fix.js",
@@ -1465,7 +1483,10 @@
    "null_control": "the live fix path (`fix/` branches) shows merged fix pull requests in the same window by flow_metrics.py (622 merges), so the zero is the scripts', not the measure's",
    "cost": "One small pull request",
    "finder_critical": "no",
-   "tracked_check": "`git show 20d2f3a9e5:tests/closure.py | grep -n 'audit-fix.js\\|audit-wave.js'` -> 972 and 980 (`git show b29766d502:tests/closure.py | grep -n ...` -> 982 and 990); `git grep -n 'audit-fix.js\\|audit-wave.js' 20d2f3a9e5 -- tests tools .github` -> those two lines, tests/case_closures.json:179,182, tests/closures.json:2396,2399, tools/ci/selftest_closures.json:9435,9438,13099,13102"
+   "tracked_check": "`git show 20d2f3a9e5:tests/closure.py | grep -n 'audit-fix.js\\|audit-wave.js'` -> 972 and 980 (`git show b29766d502:tests/closure.py | grep -n ...` -> 982 and 990); `git grep -n 'audit-fix.js\\|audit-wave.js' 20d2f3a9e5 -- tests tools .github` -> those two lines, tests/case_closures.json:179,182, tests/closures.json:2396,2399, tools/ci/selftest_closures.json:9435,9438,13099,13102",
+   "decision": "accepted",
+   "ruling": "tvofi: \"RULE-YIELD, REGRET-INSTALLS, R-WORKFLOWS, DX0-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-N-RULE-YIELD": {
    "object": "dev/audit/config/bugclasses.json",
@@ -1477,7 +1498,10 @@
    "term": "every rule object's yield: NO-READ -> read",
    "null_control": "fold_ledger.py check on the current ledger prints the same classes; a rule naming no class prints unread, never 0",
    "cost": "A date per instance (1227 rows, most derivable from their pull request) and a class per rule",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"RULE-YIELD, REGRET-INSTALLS, R-WORKFLOWS, DX0-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-N-COVERAGE-READ": {
    "object": "tools/audit/seat/instruments/round_metrics.py.md",
@@ -1488,7 +1512,10 @@
    "term": "`coverage` (layer 1): NO-READ -> read",
    "null_control": "a report set whose every row has examined equal to universe prints 1 for every dimension; dropping one step's row prints 0 for that dimension",
    "cost": "One report line in an existing instrument",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"CONVERGENCE-FIELDS, CLOUD-TRANSCRIPTS, ROUND-METRICS, COVERAGE-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-N-REGRET-INSTALLS": {
    "object": "dev/governance/dimensions/D15.md",
@@ -1499,7 +1526,10 @@
    "term": "`regret` (layer 1), its install-day half: NO-READ -> read",
    "null_control": "regret_oracle.py's flat-price null: on a flat price every plan costs the same and regret reads 0",
    "cost": "A product change to what the bundle records (its size grows by the horizon's forecast per decision), which is the owner's to rule",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"RULE-YIELD, REGRET-INSTALLS, R-WORKFLOWS, DX0-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-N-DX0-READ": {
    "object": "dev/governance/dimensions/DX0.md",
@@ -1510,7 +1540,10 @@
    "term": "the unscored share (0018 section 3, direction down) carries this one object permanently",
    "null_control": "none applies: no tracked read exists by rule",
    "cost": "None",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"RULE-YIELD, REGRET-INSTALLS, R-WORKFLOWS, DX0-READ\". Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-T-closure_slip_ceiling": {
    "object": "dev/audit/config/objective.json",
@@ -1519,7 +1552,10 @@
    "term": "round 11's draft read is 1.21 days per day (round_metrics.py), so the proposed 0.2 would read it as missed",
    "null_control": "while unset every comparison needing it is undecided (0018 section 2); check_scopes.py --round refuses the start with it uncarded",
    "cost": "None beyond the owner's ruling",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"Set 0.2 where proposed\": value 0.2. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-T-band_lead_time": {
    "object": "dev/audit/config/objective.json",
@@ -1528,7 +1564,10 @@
    "term": "round 11's draft read p50 71.4 h and p90 199.9 h (round_metrics.py at the graded sha) sets nothing: a draft read is no value. The first read is the one round 11's OBJECTIVE.json records at the stamp (finalise.sh P11), and it sets the baseline (0018 section 2).",
    "null_control": "while unset every comparison needing it is undecided (0018 section 2); check_scopes.py --round refuses the start with it uncarded",
    "cost": "None beyond the owner's ruling",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"Set 0.2 where proposed\": value 0.2. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-T-band_closure_slip": {
    "object": "dev/audit/config/objective.json",
@@ -1537,7 +1576,10 @@
    "term": "round 11's draft read 1.21 days per day (round_metrics.py at the graded sha) sets nothing: a draft read is no value. The first read is the one round 11's OBJECTIVE.json records at the stamp (finalise.sh P12), and it sets the baseline (0018 section 2).",
    "null_control": "while unset every comparison needing it is undecided (0018 section 2); check_scopes.py --round refuses the start with it uncarded",
    "cost": "None beyond the owner's ruling",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"Set 0.2 where proposed\": value 0.2. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-T-band_tokens_per_change": {
    "object": "dev/audit/config/objective.json",
@@ -1546,7 +1588,10 @@
    "term": "the term is NO-READ (cloud class), so no comparison needs the band yet",
    "null_control": "while unset every comparison needing it is undecided (0018 section 2); check_scopes.py --round refuses the start with it uncarded",
    "cost": "None beyond the owner's ruling",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"Set 0.2 where proposed\": value 0.2. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-T-band_model_gap": {
    "object": "dev/audit/config/objective.json",
@@ -1555,7 +1600,9 @@
    "term": "round 11's D15 step 9 read the model gap |C_real-C_model|/C_real at 0.10 to 1.87 over 8 install-days of one bundle (dev/audit/rounds/round11/reports, D15.M9), a lead and not a cell's read",
    "null_control": "while unset every comparison needing it is undecided (0018 section 2); check_scopes.py --round refuses the start with it uncarded",
    "cost": "None beyond the owner's ruling",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "rejected",
+   "ruling": "tvofi: \"Set 0.2 where proposed\": this threshold had no proposed value, so it stays unset. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim."
   },
   "E12-TRIM-COVERAGE": {
    "object": "dev/governance/decisions/0018-objective-function.md",
@@ -1566,7 +1613,10 @@
    "term": "`coverage` (layer 1). Dry run at b29766d502, in-scope files over the universe's files: D0 0/3 and D8 0/6 (no seat fires: 0 under (a)), D1 4/129, D2 4/129, D3 42/213, D4 1/18, D5 29/1099, D6 88/429, D7 4/129, D9 4/130, D10 4/151, D12 4/129, D16 4/129, D17 4/136; D11, D13 and DX0 whole; D14 and D15 have no file axis. Under (a), each delta and docs dimension's coverage falls to at most these shares, against round 11's leads (finalise.sh P08). Under (b), it is round 11's sweep plus W. finalise.sh P19 re-reads the shares at the baseline.",
    "null_control": "For D1 only: D1's control arm (D1-s1..s3 at full scope, round 11's brief) examines the cells outside W, so a finding it makes on a file outside W is a bug the trimmed pass missed, and under (b) the credited D1 cells must hold none. Option (b) would credit 16 dimensions (the 13 in delta mode, D0 D2 D3 D4 D7 D8 D9 D10 D12 D14 D15 D16 D17; D1's delta arm; D5 and D6 in docs mode). It has no null control for the 15 other than D1: nothing re-examines their cells outside W in round 12. The control 0018 section 5 names for `coverage` (planted defects spread over the natural universe) is NO-READ (R11-PRE-ROUND-METRICS). Under (a) no control is needed: the literal read is the term. Round 11's coverage, read at the stamp (P08), moves under neither option.",
    "cost": "(a) none beyond the ruling. (b) a 0018 paragraph, plus a carry-of-examination read in the coverage instrument (card E12-N-COVERAGE-READ's round_metrics.py line gains the intake sweep's rows); one code-owned pull request.",
-   "finder_critical": "no: the cut is the owner's ruling and runs either way; the card decides only how its result is read"
+   "finder_critical": "no: the cut is the owner's ruling and runs either way; the card decides only how its result is read",
+   "decision": "accepted",
+   "ruling": "tvofi: \"Credit the intake sweep\": option (b), a change to 0018's coverage reading, built by a code-owned PR the owner approves. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   },
   "E12-TRIM-INTAKE-ATTRIBUTION": {
    "object": "dev/governance/decisions/0018-objective-function.md",
@@ -1578,12 +1628,15 @@
    "term": "`escapes` and `unowned` (layer 1), round 11; beside them the removed count and removed/(removed+escapes). The intake holds 365 findings (`git show origin/handoff/r12-finder-cut:dev/audit/rounds/round12/finder-cut/INTAKE.json | python3 -I -c '<len findings; Counter severity>'` -> 365: low 225, medium 123, high 16, critical 1). How many are judged objective bugs in a released version is not read here; it is pending at the stamp with the by-hand escapes ledger (finalise.sh P05, P14). Under the change that count leaves round 11's `escapes`.",
    "null_control": "an intake finding whose cause merged after the last release in the window (no released version holds it) is no escape under either definition, so the change moves only findings in released code",
    "cost": "Refused: none. Accepted: a 0018 paragraph by code-owned pull request; the by-hand escapes ledger (escapes.py's matching rule) gains one column, the reporting pass",
-   "finder_critical": "no"
+   "finder_critical": "no",
+   "decision": "accepted",
+   "ruling": "tvofi: \"R12 finds\": the proposed change to 0018's escapes definition, built by a code-owned PR the owner approves. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "gates_finders": false
   }
  },
  "tally": {
   "command": "python3 -I dev/audit/rounds/round11/evaluation/tally.py dev/audit/yardstick/round12/EVALUATION.json",
-  "printed": "class objects keep change remove NO-READ | dimension 19 3 16 0 3 | role 18 17 1 0 17 | rule 12 12 0 0 12 | instrument 153 152 1 0 152 | gate 29 27 0 2 27 | TOTAL 231 keep=211 change=18 remove=2 NO-READ=211 unscored share 211/231 (0.91) | TERMS 13 read=0 NO-READ=6 | CARDS 18 no-read or other=7 object=6 threshold=5 decided=0",
+  "printed": "class\tobjects\tkeep\tchange\tremove\tNO-READ\ndimension\t19\t3\t16\t0\t3\nrole\t18\t17\t1\t0\t17\nrule\t12\t12\t0\t0\t12\ninstrument\t153\t152\t1\t0\t152\ngate\t29\t27\t0\t2\t27\nTOTAL\t231\tkeep=211\tchange=18\tremove=2\tNO-READ=211\tunscored share 211/231 (0.91)\nTERMS\t13\tread=0\tNO-READ=6\nCARDS\t18\tno-read or other=7\tobject=6\tthreshold=5\tdecided=18",
   "round_11": "196 of the 221 objects round 11 graded were kept on a NO-READ (0.89); the share is 0018 section 3's, direction down, and it rose. The 10 instrument guides added in the window (agy_*.sh.md, agy_*.py.md, hpo_exec.sh.md) are unscored like every instrument; and 8 of round 11's 25 non-keep rows are kept here on a NO-READ yield: ci.yml, governance.yml and tests.yml (their reds' causes are still unread), D10.md (every step reached its universe), COMMON.md (164 of 164 rows carry the denominator), fixer.md and fix-review.md (`injected` pending-remeasure) and scorecard.py.md (its producer is tracked)",
   "since_the_draft": "The objects and their verdicts are unchanged (objects_delta.py: none added or removed at b29766d502). Cards 16 -> 18: E12-TRIM-COVERAGE and E12-TRIM-INTAKE-ATTRIBUTION, from the trim ruling (`finder_trim`); a third, on the D1 control's brief, was dropped because the ruling settles it. pending_remeasure 18 -> 19 (P19)."
  },
@@ -1592,5 +1645,8 @@
   "env": "WT SCORECARD ROSTER_REF D16_LEDGER D12_LEDGER PROJECTS BASE RUN_HEAVY CUTREF (described in the script's header)",
   "heavy": "P01 the regret grid, P02 the operation ledger read and P03 the generality ledger read run on cloud seats; every other entry is local",
   "tested": "Run on this host with b29766d502 standing in for the stamp and the round-11 objective draft e0aa327a39 (a lead) as OBJECTIVE_JSON, entries P01 P05 P08 P10 P13 P17, then P19: each printed its header, the record's entry and its command. P01 printed `HEAVY: not run here`; P05 and P13 printed `MISSING $SCORECARD` (the scorecard directory is the beat's host state, not on this seat), and P05's release count printed 54; P08, P10, P17 and P19 printed their figures. The six entries took 1044.95 s real (`time`). These are test figures at a stand-in sha, never values."
+ },
+ "rulings_transcribed": {
+  "2026-12-20": "Transcribed by the round-12 prep orchestrator session (0018 section 5), not by the evaluator. Also ruled the same session: \"Round 13 deferral is haram\" (no round-12 item is deferred to round 13)."
  }
 }
