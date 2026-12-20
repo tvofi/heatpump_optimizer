@@ -17755,7 +17755,8 @@
    "resume": {
     "stage": "deferred",
     "branch": null,
-    "note": "cut 2026-12-10 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN order for R11-MUTATION-SURVIVOR-ROUTING; deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round"
+    "note": "cut 2026-12-10 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN order for R11-MUTATION-SURVIVOR-ROUTING; deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round",
+    "next_step": "none in round 11: refused 2026-12-20 on the round-end triage, dev/programme/triage/r11-roundend.md entry P829 (pull request 4344, merged at 3e96b7a4ed): LOG: carry 13 (mutation-vacuous) goes to the round-end family root-cause record with P816's class-open share; carries 0, 1, 2, 6, 8, 9, 11, 12 and 14 are re-read by the next round-end triage or by mutation_table.py's redesign"
    }
   },
   {
