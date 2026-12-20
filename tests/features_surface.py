@@ -6539,10 +6539,13 @@ def _pv_problems(config, setup):
 
 
 _pv_failures = {}
+_pv_plants = {}
 _pv_count = 0
 for _pv_label, _pv_config in _pv_cells():
     _pv_count += 1
-    _pv_bad = _pv_problems(_pv_config, _pv_topo.describe_setup(dict(_pv_config)))
+    _pv_setup = _pv_topo.describe_setup(dict(_pv_config))
+    _pv_plants[_pv_label] = _pv_setup["plant"]
+    _pv_bad = _pv_problems(_pv_config, _pv_setup)
     if _pv_bad:
         _pv_failures[_pv_label] = _pv_bad
 # The catalog also draws layouts no install can store (the slab shunt): the
@@ -6560,6 +6563,33 @@ R.check(
     f"R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge ({_pv_count} cells)",
     not _pv_failures and _pv_count > 0 and len(_pv_installs) > 0,
     str(dict(list(_pv_failures.items())[:3])),
+)
+
+
+def _pv_charge_legs(plant):
+    """Whether the diverter's legs meet the plant as the owner's reference plant has them.
+
+    The A leg's supply lands on the buffer's top port, or its supply port when the buffer is
+    absent, never on a T on the mid-port pipe. The exchanger's return reaches the heat pump
+    inlet, never the bottom pipe's T. None where the plant has no diverter."""
+    if not any(part["id"] == "diverter" for part in plant["parts"]):
+        return None
+    buffer = next(part for part in plant["parts"] if part["id"] == "buffer_tank")
+    top = "buffer_tank.top" if "top" in buffer["ports"] else "buffer_tank.supply"
+    legs = [(pipe["side"], pipe.get("leg"), pipe["from_port"], pipe["to_port"]) for pipe in plant["pipes"] if pipe.get("leg")]
+    return (("supply", "a", "heat_pump.out", top) in legs and ("return", "b", "dhw_tank.coil_out", "heat_pump.in") in legs
+            and len(legs) == 4)
+
+
+_pv_legs = {label: _pv_charge_legs(plant) for label, plant in _pv_plants.items()}
+_pv_legs_two_tank = [label for label, ok in _pv_legs.items()
+                     if ok is not None and _pv_plants[label]["templates"].get("coupling")]
+R.check(
+    "R11-OWNER-TWO-TANK-COUPLING-COP P3: the A leg lands on the buffer's top port and the exchanger return on "
+    f"the heat pump inlet, in every cell with a diverter ({sum(ok is not None for ok in _pv_legs.values())} cells, "
+    f"{len(_pv_legs_two_tank)} two-tank)",
+    all(ok is not False for ok in _pv_legs.values()) and len(_pv_legs_two_tank) > 0,
+    str([label for label, ok in _pv_legs.items() if ok is False][:3]),
 )
 
 
