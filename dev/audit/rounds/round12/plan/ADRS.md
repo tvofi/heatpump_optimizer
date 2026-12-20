@@ -533,7 +533,8 @@ withdrawn at the re-cut.
     nothing checks it, and the owner's ruling asks for a plan that closes it.
 - Consequences:
   - 5 more groups. The binding chain becomes R12-TEXT-comments-tooling ->
-    R12-CLASS-CLOSE-GOV -> R12-TRIAGE-FRICTION.
+    R12-CLASS-CLOSE-GOV. R12-TRIAGE-FRICTION has no `after` edge; a dispatch rule in its note
+    runs it at the round-end triage.
   - A finding the finder phase adds to a class is placed by R12-P3-REPLAN. If it lands in a
     new member group, the roll-up moves to a closure group.
   - The closures depend on #4518 (round 11, open). The fallback is the third closing
@@ -566,7 +567,7 @@ withdrawn at the re-cut.
   - (c) Scale the reserve down for the delta trim. Refused: no measured ratio exists before
     the judge, and the plan does not guess one.
 - Consequences:
-  - The cap-3 wall rises from 228.75 h to 264.25 h (PLAN.md Revision 5).
+  - The cap-3 wall rises from 228.75 h to 241.6 h (PLAN.md Revision 5).
   - The re-plan removes unused reserve groups, with the count in its body.
   - The projection starts the re-plan when the catch-ups and the D5 seat finish, because
     replan.py has no judge milestone (risk 14).

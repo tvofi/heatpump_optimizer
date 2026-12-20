@@ -6604,7 +6604,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral).",
+   "architect_note": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral). Dispatch rule: the orchestrator dispatches this group at round 12's round-end triage (proposal-triage.md), which the hand-off names as the place each key is measured; it has no roster prerequisite, so it carries no after edge (revision 5, plan review).",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -6615,11 +6615,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [
-    "R12-CLASS-CLOSE-GOV"
-   ],
+   "after": [],
    "files": [],
-   "brief": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral).",
+   "brief": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral). Dispatch rule: the orchestrator dispatches this group at round 12's round-end triage (proposal-triage.md), which the hand-off names as the place each key is measured; it has no roster prerequisite, so it carries no after edge (revision 5, plan review).",
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [],

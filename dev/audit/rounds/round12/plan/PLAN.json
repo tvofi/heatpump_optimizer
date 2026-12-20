@@ -9657,10 +9657,8 @@
    "size": "S",
    "seam": "round-end triage",
    "hot_files": [],
-   "after": [
-    "R12-CLASS-CLOSE-GOV"
-   ],
-   "architect_note": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral).",
+   "after": [],
+   "architect_note": "Revision 5. The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961, handed by R11-POSTCLOSE-HANDOFF (round-end triage file entry P827): at round 12's round-end triage each key is measured against the repair of pull request 4081 and closed with the figure, or its countermeasure is built in this group (root-cause.md). Routing out of round 12 is not an outcome (owner ruling 2026-12-20, no round-13 deferral). Dispatch rule: the orchestrator dispatches this group at round 12's round-end triage (proposal-triage.md), which the hand-off names as the place each key is measured; it has no roster prerequisite, so it carries no after edge (revision 5, plan review).",
    "adr": "ADR-R12-029",
    "design_owed": false,
    "prework": null
@@ -10582,7 +10580,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/wave-r12-groups.draft.json",
-   "roster_blob": "7b8dcd5aee9b09bd60ff83854d20725601f0654e",
+   "roster_blob": "1d0c2b99581240fca12b683c9ba33c0828948d83",
    "start": "2026-12-21T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },

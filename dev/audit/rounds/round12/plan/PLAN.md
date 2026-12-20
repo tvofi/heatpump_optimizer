@@ -44,8 +44,8 @@ Files in this directory:
 | groups (122): S / M / L / XL | 24 / 56 / 39 / 3 | `wave-r12-groups.draft.json` |
 | groups listing `coordinator.py` after narrowing (was 26) | 18 | same file, `files`; the narrowing rule is in step 8 |
 | round 11's accepted findings / in fix groups / fix groups / open-to-merge minutes | 215 / 152 / 25 / 111970 | `dev/audit/rounds/round11/JUDGE.json` verdicts; `handoff/audit-r11-roster` `findings`; `gh pr view <pr> --json createdAt,mergedAt` (`COMPLETENESS.txt` 6) |
-| projected critical path / wall / closure, coordinator cap 3 | 157.67 h / 264.25 h / 2027-01-01T00:15Z | `python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3` |
-| same roster, coordinator cap 2 | 157.67 h / 379.2 h / 2027-01-05T19:12Z | same command with `--coordinator-cap 2` |
+| projected critical path / wall / closure, coordinator cap 3 | 136.06 h / 241.6 h / 2026-12-31T01:36Z | `python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3` |
+| same roster, coordinator cap 2 | 136.06 h / 356.45 h / 2027-01-04T20:27Z | same command with `--coordinator-cap 2` |
 | round 11's projection A at its plan, for comparison | critical path 139.68 h, wall 190.78 h | `dev/audit/rounds/round11/PLAN/OBJECTIVE-CHECK.txt` on `plan/r11` |
 | structure budget metrics | 21 | the keys of `tests/structure_budgets.json` less `recorded_at` |
 
@@ -740,8 +740,8 @@ R12-SEAM-entry-config -> R12-SEAM-config-flow-input -> R12-TEXT-product-strings.
 
 | coordinator cap | groups | critical path | wall | closure | binding chain | file |
 |---|---|---|---|---|---|---|
-| 3 (owner ruling 2026-12-20) | 122 | 157.67 h | 264.25 h | 2027-01-01T00:15Z | R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV -> R12-TRIAGE-FRICTION | `PROJECTION-draft.json` |
-| 2 (comparison) | 122 | 157.67 h | 379.2 h | 2027-01-05T19:12Z | same | `PROJECTION-cap2.json` |
+| 3 (owner ruling 2026-12-20) | 122 | 136.06 h | 241.6 h | 2026-12-31T01:36Z | R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV | `PROJECTION-draft.json` |
+| 2 (comparison) | 122 | 136.06 h | 356.45 h | 2027-01-04T20:27Z | same | `PROJECTION-cap2.json` |
 
 **The path to `<BASE>`.** `<BASE>` is outside replan.py's model, because the model has no
 milestone. Since the owner's ruling of 2026-12-20 ~10:20Z, E12-COVERAGE, E12-D12 and E12-D16
@@ -868,7 +868,7 @@ R12-SEAM-actuation-feedback's design note at `design/R12-SEAM-actuation-feedback
 ## Step 9. Risks
 
 1. **The coordinator cap binds the round** (step 8): 18 groups after narrowing, and a
-   264.25 h wall at cap 3 (379.2 h at cap 2; revision 5). Check: at the re-cut, count the groups whose designs name `coordinator.py`
+   241.6 h wall at cap 3 (356.45 h at cap 2; revision 5). Check: at the re-cut, count the groups whose designs name `coordinator.py`
    as an edited file, and re-project.
 2. **The register is stale by one round's tail.** The intake was judged at `20d2f3a9e5`.
    Round 11 is still merging (#4333 and the process-view and two-tank stack). Check: the
@@ -1069,7 +1069,7 @@ below is in `COMPLETENESS.txt` with the command that printed it.
 | R12-CLASS-CLOSE-PRODUCT (M, CORE) | 13 roll-ups spanning groups, plus 6 round-11 counterparts | every member group |
 | R12-CLASS-CLOSE-GOV (M, IN) | 8 roll-ups spanning groups, plus 6 round-11 counterparts | every member group |
 | R12-CLASS-R11-RESIDUE (M, IN) | 10 round-11 classes with no round-12 roll-up | - (needs #4518 on main) |
-| R12-TRIAGE-FRICTION (S, IN) | 8 governance-cron friction issues (round-end triage entry P827) | R12-CLASS-CLOSE-GOV |
+| R12-TRIAGE-FRICTION (S, IN) | 8 governance-cron friction issues (round-end triage entry P827) | - (dispatch rule: at the round-end triage) |
 
 A class issue closes at its group's merge on the class enumerator's 0, or on a count held in
 `class_ratchet.json` with its reason. With no enumerator, it closes on the member fixes and a
@@ -1104,13 +1104,13 @@ Nothing goes to round 13. Both rules are in `PLAN.json` `finder_phase`.
 
 **Projection at cap 3 (122 groups).**
 
-- Critical path: 157.67 h, up from 105.29 h.
-- Wall: 264.25 h, up 35.5 h from revision 4's 228.75 h.
-- Closure: 2027-01-01T00:15Z.
-- CI: 12487.5 min over 83 batches.
-- Binding chain: R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV -> R12-TRIAGE-FRICTION.
+- Critical path: 136.06 h, up from 105.29 h.
+- Wall: 241.6 h, up 12.85 h from revision 4's 228.75 h.
+- Closure: 2026-12-31T01:36Z.
+- CI: 12150.0 min over 80 batches.
+- Binding chain: R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV.
 
-At cap 2: 379.2 h, closure 2027-01-05T19:12Z.
+At cap 2: 356.45 h, closure 2027-01-04T20:27Z.
 
 The in-process `check_block` returns 0 refusals. Two notes on it:
 

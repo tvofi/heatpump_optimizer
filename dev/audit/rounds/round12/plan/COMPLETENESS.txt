@@ -121,9 +121,9 @@ $ python3 -c "import json,collections;v=json.load(open('dev/audit/rounds/round11
 7. Projection at coordinator cap 3, 122 groups
 
 $ python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3
-summary: closure 2027-01-01T00:15:00Z | wall 264.25 h | CI 12487.5 min | batches 83
-binding chain: R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV -> R12-TRIAGE-FRICTION | critical path 157.67 h
-(The same command with --coordinator-cap 2: wall 379.2 h, closure 2027-01-05T19:12Z.)
+summary: closure 2026-12-31T01:36:00Z | wall 241.6 h | CI 12150.0 min | batches 80
+binding chain: R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV | critical path 136.06 h
+(The same command with --coordinator-cap 2: wall 356.45 h, closure 2027-01-04T20:27Z.)
 
 The model has no verify/judge milestone, so it starts R12-P3-REPLAN when the catch-up passes
 and the D5 seat finish (2026-12-23T16:56Z to 2026-12-24T14:32Z). The reserve therefore runs
