@@ -1615,7 +1615,7 @@
    "cost": "(a) none beyond the ruling. (b) a 0018 paragraph, plus a carry-of-examination read in the coverage instrument (card E12-N-COVERAGE-READ's round_metrics.py line gains the intake sweep's rows); one code-owned pull request.",
    "finder_critical": "no: the cut is the owner's ruling and runs either way; the card decides only how its result is read",
    "decision": "accepted",
-   "ruling": "tvofi: \"Credit the intake sweep\": option (b), a change to 0018's coverage reading, built by a code-owned PR the owner approves. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "ruling": "tvofi: \"Credit the intake sweep\": option (b), a change to 0018's coverage reading, built by a code-owned PR approved by the orchestrator under mandate 7761231887 once its reviewer returns merge (tvofi 2026-12-20, \"You approve under the mandate\", relayed by the round-11 session and confirmed by tvofi in the round-12 prep session's decision card: \"Mandate approval\"). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
    "gates_finders": false
   },
   "E12-TRIM-INTAKE-ATTRIBUTION": {
@@ -1630,7 +1630,7 @@
    "cost": "Refused: none. Accepted: a 0018 paragraph by code-owned pull request; the by-hand escapes ledger (escapes.py's matching rule) gains one column, the reporting pass",
    "finder_critical": "no",
    "decision": "accepted",
-   "ruling": "tvofi: \"R12 finds\": the proposed change to 0018's escapes definition, built by a code-owned PR the owner approves. Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
+   "ruling": "tvofi: \"R12 finds\": the proposed change to 0018's escapes definition, built by a code-owned PR approved by the orchestrator under mandate 7761231887 once its reviewer returns merge (tvofi 2026-12-20, \"You approve under the mandate\", relayed by the round-11 session and confirmed by tvofi in the round-12 prep session's decision card: \"Mandate approval\"). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders).",
    "gates_finders": false
   }
  },
