@@ -67706,9 +67706,8 @@ R.check(
 )
 _r11ar_nt = _r11ar_try(_r11ar_neutrals)
 R.check(
-    "the supply switch is restored to on (neutral 1.0) and the two circulation pumps to the state read before the "
-    "first write (on where none was captured; hacs/default#14201), each on the entity the config names, and an "
-    "entity not configured has no restorer",
+    "the supply switch is restored to on (neutral 1.0), the two circulation pumps to the state read before the first "
+    "write (on where none was captured; hacs/default#14201), on its configured entity; an unconfigured one has none",
     _r11ar_ok(_r11ar_nt, lambda r: r[0] == {
         "circulation_dhw": ("switch.v", None, 1.0, True), "circulation_space": ("switch.s", None, 1.0, True),
         "pump_arbiter_supply": ("switch.hp", 1.0, None, False)} and r[1] is None and r[2] is None),
