@@ -1,0 +1,210 @@
+:41:06.9511495Z   PR_NUMBER: 4779
+2026-12-20T12:41:06.9511722Z ##[endgroup]
+2026-12-20T12:41:11.1864529Z ##[group]Run set -euo pipefail
+2026-12-20T12:41:11.1864884Z [36;1mset -euo pipefail[0m
+2026-12-20T12:41:11.1865261Z [36;1m# --no-renames, and it is not cosmetic: a rename is reported by its[0m
+2026-12-20T12:41:11.1865783Z [36;1m# DESTINATION only, so moving CLAUDE.md to RENAMED.md yields a list[0m
+2026-12-20T12:41:11.1866297Z [36;1m# matching no glob and the approval gate would not fire on the change[0m
+2026-12-20T12:41:11.1866826Z [36;1m# that removed a policy file. Measured both ways before wiring it.[0m
+2026-12-20T12:41:11.1867369Z [36;1mgit diff --no-renames --name-only "$PR_BASE...$PR_HEAD" > /tmp/pr-files.txt[0m
+2026-12-20T12:41:11.1867818Z [36;1mwc -l < /tmp/pr-files.txt[0m
+2026-12-20T12:41:11.1868188Z [36;1m# The same diff less its additions: what the base already had. A[0m
+2026-12-20T12:41:11.1868669Z [36;1m# reporter that grades `main` is exempt from `## Red checks` only[0m
+2026-12-20T12:41:11.1869178Z [36;1m# while the diff touches none of its inputs, and a delivery row the[0m
+2026-12-20T12:41:11.1869668Z [36;1m# pull request ADDS (its own) is not one; a row it edits or deletes is.[0m
+2026-12-20T12:41:11.1870256Z [36;1mgit diff --no-renames --name-only --diff-filter=a "$PR_BASE...$PR_HEAD" > /tmp/pr-existing.txt[0m
+2026-12-20T12:41:11.1905819Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:11.1906129Z env:
+2026-12-20T12:41:11.1906390Z   PR_BASE: d178aa90ce4ad9a666273a0e4bc2c5c486c63201
+2026-12-20T12:41:11.1906749Z   PR_HEAD: 87939e226e1cd5036d8a5bf2ca9e9b53355ede70
+2026-12-20T12:41:11.1907056Z ##[endgroup]
+2026-12-20T12:41:11.2011606Z 2
+2026-12-20T12:41:11.2072301Z ##[group]Run set -euo pipefail
+2026-12-20T12:41:11.2072754Z [36;1mset -euo pipefail[0m
+2026-12-20T12:41:11.2073061Z [36;1mtest -n "$PR_NUMBER" && test -n "$BASE_REF"[0m
+2026-12-20T12:41:11.2073699Z [36;1mpython3 -I tools/ci/codescan_wait.py --pr "$PR_NUMBER" --base "$BASE_REF" ${CS_BASE_REPEATS:+--base-repeats} > /tmp/pr-alerts.txt[0m
+2026-12-20T12:41:11.2074499Z [36;1mprintf 'code-scanning alerts the body must answer: %s\n' "$(paste -sd, /tmp/pr-alerts.txt)"[0m
+2026-12-20T12:41:11.2105965Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:11.2106240Z env:
+2026-12-20T12:41:11.2109356Z   GH_TOKEN: ***
+2026-12-20T12:41:11.2109599Z   PR_NUMBER: 4779
+2026-12-20T12:41:11.2109823Z   BASE_REF: main
+2026-12-20T12:41:11.2110044Z   CS_BASE_REPEATS: 
+2026-12-20T12:41:11.2110279Z ##[endgroup]
+2026-12-20T12:41:13.0626013Z code-scanning alerts the body must answer: 
+2026-12-20T12:41:13.0665460Z ##[group]Run set -euo pipefail
+2026-12-20T12:41:13.0665812Z [36;1mset -euo pipefail[0m
+2026-12-20T12:41:13.0666210Z [36;1m# Fail-closed, on the paths-file step's own principle: a derivation[0m
+2026-12-20T12:41:13.0666749Z [36;1m# that fails must fail the step, because an empty red list read from[0m
+2026-12-20T12:41:13.0667243Z [36;1m# a failed fetch is "no reds" -- the fail-open this wiring closes.[0m
+2026-12-20T12:41:13.0667738Z [36;1mpython3 -I tools/audit/seat/gh_read_run.py gh api --paginate \[0m
+2026-12-20T12:41:13.0668221Z [36;1m  "repos/${GITHUB_REPOSITORY}/commits/${PR_HEAD}/check-runs" \[0m
+2026-12-20T12:41:13.0668605Z [36;1m  --jq '.check_runs[][0m
+2026-12-20T12:41:13.0668962Z [36;1m         | select(.status == "completed" and .conclusion == "failure")[0m
+2026-12-20T12:41:13.0669397Z [36;1m         | select(.name != "pr-contract / pr-contract")[0m
+2026-12-20T12:41:13.0669758Z [36;1m         | select(.name != "gate")[0m
+2026-12-20T12:41:13.0670123Z [36;1m         | .name' | sort -u > /tmp/pr-reds-api.txt[0m
+2026-12-20T12:41:13.0670567Z [36;1m# One admitted merge (codeowners_gap's allowlist refuses `sort -o`,[0m
+2026-12-20T12:41:13.0671325Z [36;1m# which then left every later grader in this job unpinned).[0m
+2026-12-20T12:41:13.0671813Z [36;1msort -u /tmp/pr-reds-api.txt /tmp/pr-alerts.txt > /tmp/pr-reds.txt[0m
+2026-12-20T12:41:13.0672263Z [36;1mprintf 'red checks the body must answer: %s\n' \[0m
+2026-12-20T12:41:13.0672621Z [36;1m  "$(paste -sd, /tmp/pr-reds.txt)"[0m
+2026-12-20T12:41:13.0707846Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:13.0708112Z env:
+2026-12-20T12:41:13.0711314Z   GH_TOKEN: ***
+2026-12-20T12:41:13.0711606Z   PR_HEAD: 87939e226e1cd5036d8a5bf2ca9e9b53355ede70
+2026-12-20T12:41:13.0711932Z ##[endgroup]
+2026-12-20T12:41:13.9441551Z red checks the body must answer: ,tests / nightly-status
+2026-12-20T12:41:13.9478184Z ##[group]Run set -euo pipefail
+2026-12-20T12:41:13.9478565Z [36;1mset -euo pipefail[0m
+2026-12-20T12:41:13.9478928Z [36;1m# One --red flag per name, never one comma-joined value: a check[0m
+2026-12-20T12:41:13.9479415Z [36;1m# name containing a comma would split into fragments neither the[0m
+2026-12-20T12:41:13.9479835Z [36;1m# refusal nor `## Red checks` can match.[0m
+2026-12-20T12:41:13.9480138Z [36;1mRED_ARGS=()[0m
+2026-12-20T12:41:13.9480384Z [36;1mwhile IFS= read -r name; do[0m
+2026-12-20T12:41:13.9480666Z [36;1m  RED_ARGS+=(--red "$name")[0m
+2026-12-20T12:41:13.9481223Z [36;1mdone < /tmp/pr-reds.txt[0m
+2026-12-20T12:41:13.9481526Z [36;1mPR_TITLE=$(cat /tmp/pr-title.txt)[0m
+2026-12-20T12:41:13.9481952Z [36;1m# --outside-pull, --outside-ref (decision 0017): for an author that is[0m
+2026-12-20T12:41:13.9482483Z [36;1m# neither App, policy_lint spawns the base's tools/pr/outside.py (the[0m
+2026-12-20T12:41:13.9483023Z [36;1m# restore above takes tools/pr/*.py) over the pull request the API[0m
+2026-12-20T12:41:13.9483515Z [36;1m# step saved, with no token; admitted, the author arm alone relaxes.[0m
+2026-12-20T12:41:13.9483988Z [36;1m# An early signal: a fork head runs its own merge ref's workflow[0m
+2026-12-20T12:41:13.9484470Z [36;1m# files, so `bus.sh adopt`, from main's copy on our machine, is the gate.[0m
+2026-12-20T12:41:13.9485053Z [36;1mif test -f .claude/workflows/policy_lint.mjs; then[0m
+2026-12-20T12:41:13.9485441Z [36;1m  node .claude/workflows/policy_lint.mjs \[0m
+2026-12-20T12:41:13.9485928Z [36;1m    --pr-body /tmp/pr-body.md --head "$PR_HEAD" --base "$PR_BASE" --title "$PR_TITLE" \[0m
+2026-12-20T12:41:13.9486526Z [36;1m    --author "$(cat /tmp/pr-author.txt)" --commits-file /tmp/pr-commits.tsv \[0m
+2026-12-20T12:41:13.9487085Z [36;1m    --paths-file /tmp/pr-files.txt --existing-file /tmp/pr-existing.txt \[0m
+2026-12-20T12:41:13.9487601Z [36;1m    --outside-pull /tmp/pr-pull.json --outside-ref "$PR_BASE" \[0m
+2026-12-20T12:41:13.9487987Z [36;1m    "${RED_ARGS[@]}"[0m
+2026-12-20T12:41:13.9488315Z [36;1melse[0m
+2026-12-20T12:41:13.9488559Z [36;1m  node tools/policy/policy_lint.mjs \[0m
+2026-12-20T12:41:13.9489026Z [36;1m    --pr-body /tmp/pr-body.md --head "$PR_HEAD" --base "$PR_BASE" --title "$PR_TITLE" \[0m
+2026-12-20T12:41:13.9489590Z [36;1m    --author "$(cat /tmp/pr-author.txt)" --commits-file /tmp/pr-commits.tsv \[0m
+2026-12-20T12:41:13.9490122Z [36;1m    --paths-file /tmp/pr-files.txt --existing-file /tmp/pr-existing.txt \[0m
+2026-12-20T12:41:13.9490623Z [36;1m    --outside-pull /tmp/pr-pull.json --outside-ref "$PR_BASE" \[0m
+2026-12-20T12:41:13.9491326Z [36;1m    "${RED_ARGS[@]}"[0m
+2026-12-20T12:41:13.9491582Z [36;1mfi[0m
+2026-12-20T12:41:13.9525896Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:13.9526162Z env:
+2026-12-20T12:41:13.9526412Z   PR_HEAD: 87939e226e1cd5036d8a5bf2ca9e9b53355ede70
+2026-12-20T12:41:13.9526780Z   PR_BASE: d178aa90ce4ad9a666273a0e4bc2c5c486c63201
+2026-12-20T12:41:13.9529588Z   GH_TOKEN: ***
+2026-12-20T12:41:13.9529817Z ##[endgroup]
+2026-12-20T12:41:15.6028207Z   record   red-history           1 commit(s) between origin/main and this head, every failure conclusion across them: tests / nightly-status
+2026-12-20T12:41:15.6029760Z DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)
+2026-12-20T12:41:15.6030464Z 
+2026-12-20T12:41:15.6030648Z /tmp/pr-body.md
+2026-12-20T12:41:15.6032190Z   ERROR   [pr-body] /tmp/pr-body.md: check(s) are red at this Dependabot head (tests / nightly-status); no one writes `## Red checks` for a bot, so a red keeps the pull request for a seat
+2026-12-20T12:41:15.6033325Z 
+2026-12-20T12:41:15.6033628Z PR-BODY: 1 error(s) in /tmp/pr-body.md
+2026-12-20T12:41:15.6114642Z ##[error]Process completed with exit code 1.
+2026-12-20T12:41:15.6167407Z ##[group]Run if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs --pr-body /tmp/pr-body.md; else node tools/policy/figure_lint.mjs --pr-body /tmp/pr-body.md; fi
+2026-12-20T12:41:15.6168765Z [36;1mif test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs --pr-body /tmp/pr-body.md; else node tools/policy/figure_lint.mjs --pr-body /tmp/pr-body.md; fi[0m
+2026-12-20T12:41:15.6204291Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:15.6204566Z ##[endgroup]
+2026-12-20T12:41:15.6565716Z FIGURES: no `## Figures` section -- `policy_lint.mjs --pr-body` is the check that refuses that
+2026-12-20T12:41:15.6641952Z ##[group]Run python3 -I tools/pr/figure_block.py verify /tmp/pr-body.md
+2026-12-20T12:41:15.6642523Z [36;1mpython3 -I tools/pr/figure_block.py verify /tmp/pr-body.md[0m
+2026-12-20T12:41:15.6678140Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:15.6678417Z ##[endgroup]
+2026-12-20T12:41:15.7040198Z figure_block verify: 0 stored block marker(s) refused
+2026-12-20T12:41:15.7125848Z ##[group]Run set -euo pipefail
+2026-12-20T12:41:15.7126364Z [36;1mset -euo pipefail[0m
+2026-12-20T12:41:15.7126795Z [36;1m# jq, NOT python. The derivation must stay on this job's pin[0m
+2026-12-20T12:41:15.7127511Z [36;1m# allowlist (`codeowners_gap.py`'s admitted(): no heredoc, no `-c`,[0m
+2026-12-20T12:41:15.7140669Z [36;1m# no `-`). A `python3 - <<'PY'` heredoc is not an admitted command, so[0m
+2026-12-20T12:41:15.7141490Z [36;1m# it taints the job from its line on and unpins every file after it --[0m
+2026-12-20T12:41:15.7142178Z [36;1m# `tools/pr/preflight.sh` just below and `tools/pr/prepr.sh` in the[0m
+2026-12-20T12:41:15.7142695Z [36;1m# version-edit step, both of which the restore above puts back from[0m
+2026-12-20T12:41:15.7143200Z [36;1m# the base. That unpinning is what `codeowners_gap.py --check` refuses[0m
+2026-12-20T12:41:15.7143695Z [36;1m# (#1515; decision 0013), so a rewrite back to python must keep an[0m
+2026-12-20T12:41:15.7144197Z [36;1m# admitted command or the pin falls. Same extraction and set[0m
+2026-12-20T12:41:15.7144673Z [36;1m# arithmetic as the seat's prepr.sh states: closes = a number after a[0m
+2026-12-20T12:41:15.7145161Z [36;1m# closing keyword; never = a roster `issues` number no group names in[0m
+2026-12-20T12:41:15.7145672Z [36;1m# `fixes`; intended = closes minus never.[0m
+2026-12-20T12:41:15.7147356Z [36;1mINTENDED=$(jq -rs --rawfile body /tmp/pr-body.md '. as $r | [$r[].groups[]? | .fixes[]?] as $fixes | [$r[].groups[]? | .issues[]?] as $issues | [$issues[] | select(. as $n | ($fixes | index($n)) == null)] as $never | [ $body | match("\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\s*:?\\s+(?:https?://[^ ]*/issues/|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#|GH-|#)([0-9]+)"; "gi") | .captures[0].string | tonumber ] as $closes | [$closes[] | select(. as $n | ($never | index($n)) == null)] | unique | sort | map(tostring) | join(" ")' dev/programme/rosters/wave-r*-groups.json)[0m
+2026-12-20T12:41:15.7149421Z [36;1mif test -f tools/audit/preflight.sh; then bash tools/audit/preflight.sh $INTENDED < /tmp/pr-body.md; else bash tools/pr/preflight.sh $INTENDED < /tmp/pr-body.md; fi[0m
+2026-12-20T12:41:15.7184711Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:15.7184982Z ##[endgroup]
+2026-12-20T12:41:15.8167693Z   check    quantifiers -- did you enumerate the SET, or sample it?
+2026-12-20T12:41:15.8180430Z              15:all
+2026-12-20T12:41:15.8181126Z              17:all
+2026-12-20T12:41:15.8181519Z              34:every
+2026-12-20T12:41:15.8181964Z              46:both
+2026-12-20T12:41:15.8182392Z              52:all
+2026-12-20T12:41:15.8182782Z              52:each
+2026-12-20T12:41:15.8183171Z              52:none
+2026-12-20T12:41:15.8183553Z              58:none
+2026-12-20T12:41:15.8222145Z   check    figures -- each is in ## Figures with its command, or is an instrument's own output and not restated
+2026-12-20T12:41:15.8236151Z              34 f
+2026-12-20T12:41:15.8236527Z              125,000
+2026-12-20T12:41:15.8236810Z              40 m
+2026-12-20T12:41:15.8237131Z              60 p
+2026-12-20T12:41:15.8237356Z              176 p
+2026-12-20T12:41:15.8237591Z              175,430
+2026-12-20T12:41:16.0297294Z   ok       policy corpus -- current with origin/main (0 file(s) authored here, not stale)
+2026-12-20T12:41:16.0367566Z   clean    no refusal (the 'check' lines above are yours to answer)
+2026-12-20T12:41:16.0406115Z ##[group]Run set -euo pipefail
+2026-12-20T12:41:16.0406463Z [36;1mset -euo pipefail[0m
+2026-12-20T12:41:16.0406853Z [36;1mgit fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main[0m
+2026-12-20T12:41:16.0407743Z [36;1mif test -f tools/audit/prepr.sh; then bash tools/audit/prepr.sh --version-edit origin/main "$PR_HEAD"; else bash tools/pr/prepr.sh --version-edit origin/main "$PR_HEAD"; fi[0m
+2026-12-20T12:41:16.0443304Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:16.0443576Z env:
+2026-12-20T12:41:16.0443830Z   PR_HEAD: 87939e226e1cd5036d8a5bf2ca9e9b53355ede70
+2026-12-20T12:41:16.0444157Z ##[endgroup]
+2026-12-20T12:41:16.7952771Z no version edit: origin/main...87939e226e1cd5036d8a5bf2ca9e9b53355ede70 moves none of VERSION, the manifest version or a notes heading
+2026-12-20T12:41:16.8006980Z ##[group]Run set -uo pipefail
+2026-12-20T12:41:16.8007584Z [36;1mset -uo pipefail[0m
+2026-12-20T12:41:16.8008255Z [36;1mecho "### Registered figures at $PR_HEAD" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-20T12:41:16.8009877Z [36;1mpython3 -I tools/pr/figure_block.py render merge-base --base "$PR_BASE" --head "$PR_HEAD" >> "$GITHUB_STEP_SUMMARY" 2>&1 || echo "(merge-base not rendered: exit status $?)" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-20T12:41:16.8012649Z [36;1mpython3 -I tools/pr/figure_block.py render scope-line --base "$PR_BASE" --head "$PR_HEAD" >> "$GITHUB_STEP_SUMMARY" 2>&1 || echo "(scope-line not rendered: exit status $?)" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-20T12:41:16.8015097Z [36;1mpython3 -I tools/pr/figure_block.py render structure-ratchet --base "$PR_BASE" --head "$PR_HEAD" >> "$GITHUB_STEP_SUMMARY" 2>&1 || echo "(structure-ratchet not rendered: exit status $?)" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-20T12:41:16.8054470Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:16.8054773Z env:
+2026-12-20T12:41:16.8055030Z   PR_HEAD: 87939e226e1cd5036d8a5bf2ca9e9b53355ede70
+2026-12-20T12:41:16.8055499Z   PR_BASE: d178aa90ce4ad9a666273a0e4bc2c5c486c63201
+2026-12-20T12:41:16.8055822Z ##[endgroup]
+2026-12-20T12:41:59.8541342Z ##[group]Run set -euo pipefail
+2026-12-20T12:41:59.8541718Z [36;1mset -euo pipefail[0m
+2026-12-20T12:41:59.8542257Z [36;1mgit fetch --no-tags origin '+refs/heads/handoff/audit-r*-roster:refs/remotes/origin/handoff/audit-r*-roster'[0m
+2026-12-20T12:41:59.8542994Z [36;1mpython3 -I tools/audit/carry_audit.py check --body /tmp/pr-body.md --branch "$HEAD_REF"[0m
+2026-12-20T12:41:59.8577823Z shell: /usr/bin/bash -e {0}
+2026-12-20T12:41:59.8578095Z env:
+2026-12-20T12:41:59.8578399Z   HEAD_REF: dependabot/npm_and_yarn/tools/site/site-ab0911b615
+2026-12-20T12:41:59.8578756Z ##[endgroup]
+2026-12-20T12:42:00.6586485Z CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+2026-12-20T12:42:00.6799828Z Post job cleanup.
+2026-12-20T12:42:00.7665966Z [command]/usr/bin/git version
+2026-12-20T12:42:00.7708460Z git version 2.56.1
+2026-12-20T12:42:00.7744287Z Temporarily overriding HOME='/home/runner/work/_temp/769b3f5c-5aba-4e93-a514-d4917bbd566c' before making global git config changes
+2026-12-20T12:42:00.7746102Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T12:42:00.7749838Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-20T12:42:00.7783678Z Removing SSH command configuration
+2026-12-20T12:42:00.7789748Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T12:42:00.7826707Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T12:42:00.8129685Z Removing HTTP extra header
+2026-12-20T12:42:00.8135029Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T12:42:00.8173096Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T12:42:00.8474243Z Removing includeIf entries pointing to credentials config files
+2026-12-20T12:42:00.8480668Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T12:42:00.8508143Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-20T12:42:00.8509514Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-20T12:42:00.8510513Z includeif.gitdir:/github/workspace/.git.path
+2026-12-20T12:42:00.8511338Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T12:42:00.8517813Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-20T12:42:00.8541436Z /home/runner/work/_temp/git-credentials-56c4b8f0-8063-4edf-ae04-682b0325d926.config
+2026-12-20T12:42:00.8552110Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-56c4b8f0\-8063\-4edf\-ae04\-682b0325d926\.config
+2026-12-20T12:42:00.8596193Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-20T12:42:00.8621953Z /home/runner/work/_temp/git-credentials-56c4b8f0-8063-4edf-ae04-682b0325d926.config
+2026-12-20T12:42:00.8632183Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-56c4b8f0\-8063\-4edf\-ae04\-682b0325d926\.config
+2026-12-20T12:42:00.8663825Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-20T12:42:00.8687019Z /github/runner_temp/git-credentials-56c4b8f0-8063-4edf-ae04-682b0325d926.config
+2026-12-20T12:42:00.8695640Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-56c4b8f0\-8063\-4edf\-ae04\-682b0325d926\.config
+2026-12-20T12:42:00.8728439Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T12:42:00.8751074Z /github/runner_temp/git-credentials-56c4b8f0-8063-4edf-ae04-682b0325d926.config
+2026-12-20T12:42:00.8763216Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-56c4b8f0\-8063\-4edf\-ae04\-682b0325d926\.config
+2026-12-20T12:42:00.8796404Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T12:42:00.9109101Z Removing credentials config '/home/runner/work/_temp/git-credentials-56c4b8f0-8063-4edf-ae04-682b0325d926.config'
+2026-12-20T12:42:00.9313344Z Cleaning up orphan processes
