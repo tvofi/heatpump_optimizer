@@ -302,7 +302,7 @@
   ok   r3-n2: a ceiling under the disinfection top demands no pump run-up; the cycle keeps its top; no ceiling ramps
   ok   r3-n2: the pump adds no heat to a tank at or above its ceiling (only the pump's share is clipped)
   ok   r3-n3: approach samples under the tank and a cooling interval are dropped; the median is the charge's
-  FAIL observe_temps' return bounds fold_charge's space sample; a cycle with no return reading still samples  [[5.0, 5.0, 5.0, 7.0]]
+  ok   observe_temps' return bounds fold_charge's space sample; a cycle with no return reading still samples
   ok   single- and two-zone steps: a throttled tank charged at a higher outlet ends cooler
   ok   store: no charge keys until sampled; a window round-trips; an out-of-domain sample empties it to the prior
   ok   setpoint sweep: each setpoint's daily cost is priced at tank + the charging offset
@@ -325,6 +325,12 @@
   ok   perturbation: without the wood draw the same sample is off by more than 0.01
   ok   CouplingShare: None below 5 samples, the clipped median from 5, and it round-trips
   ok   CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None on the first reading, past the horizon, or on a missing reading; the horizon itself is inside
+  ok   ChargeOffset.observe: a missing or non-finite supply or store is no sample
+  ok   ChargeOffset.restore and CouplingShare.restore: a non-iterable or non-numeric stored window loads nothing, and does not raise
+  FAIL coupling_phi_sample: a non-finite input, an outlet not above the wood tank and no pump heat give None; a sound interval its share  [{'ok': 0.105, 'nan rate': None, 'inf store': None, 'outlet under wood': -0.525, 'outlet at wood': 'ZeroDivisionError', 'no pump heat': 'ZeroDivisionError'}]
+  ok   coupling_sample: separate tanks or no wood-tank reading give None; joined tanks with a reading sample
+  ok   fold_charge with no supply reading this cycle, and a non-finite bias pair, fold nothing
+  ok   store: a sampled space offset is written under charge_space and reads back
 
 -- R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)
   ok   D12 layout single_tank_valve: joined answers move nothing (no wood tank, no coupling)
@@ -341,4 +347,4 @@
   ok   (h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature
   ok   heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)
 
-1 of 298 FEATURE CHECKS (MODEL SEAM) FAILED
+1 of 304 FEATURE CHECKS (MODEL SEAM) FAILED
