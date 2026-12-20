@@ -159,3 +159,9 @@ to 56 s of seat time each. Round 11 took 37.7 h from close to baseline (study, 2
   units at the baseline.
 
 - D11 (owner "yes", about 10:55Z): round 11's shortfall was a seat cut, not a window. D11-s3 held M4+M5 alone and reached 66 of 229 rows; its box finished about 2.5 h into 13 h. The re-split branch (`handoff/r12-scopes-resplit` 8c3f66df9c) now spreads M4/M5 over three seats; check_scopes rc 0 at 533daacf8a. Plan risk 8 is mitigated by this fix; whether coverage actually rises is read at the close, not here.
+
+- Coverage gaps (owner "yes", ~11:20Z; finders use landed harnesses within round 12): plan revision 4, `plan/r12` 68f9b39d62.
+  - Harness groups, all non-gating: D15 cold-restart arm and second bundle; D2 per-layout coordinator; D6 flow/golden harnesses; D14 GitHub arm. Also a D6.md every-unit-gets-a-row carry.
+  - Six catch-up finder passes, each after its harness merges. They hold neither the baseline nor the other finders, and finish before the register closes.
+  - Projection at cap 3: 81 groups, wall 228.75 h, critical path 105.29 h, closure 2026-12-30T12:45Z.
+  - Stamp to first finder is unchanged.
