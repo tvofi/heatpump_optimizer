@@ -139,3 +139,5 @@ to 56 s of seat time each. Round 11 took 37.7 h from close to baseline (study, 2
   its PR (3 h 16 min measured precedent), so the gating groups set the path. Add 18 min from
   baseline to first fire (round 11, measured). That gives about 31 h, or 51.5 h with the
   extra seat, plus the owner's time on any remaining confirmation.
+
+- **Confirmed by tvofi (decision card, about 10:05Z): "Mandate approval".** The card text on `handoff/r12-evaluation` is updated to match. ADR-R12-024 stands.
