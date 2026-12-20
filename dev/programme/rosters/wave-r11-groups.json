@@ -17359,7 +17359,8 @@
    "resume": {
     "stage": "deferred",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round",
+    "next_step": "none in round 11: refused 2026-12-20 on the round-end triage, dev/programme/triage/r11-roundend.md entry P820 (pull request 4344, merged at 3e96b7a4ed): LOG: round 12's phase 12b (dev/audit/README.md) reads the decision 0018 records, the escapes_hand.tsv reader and the round-start pickup refusal as instrument input, with the off-cadence-reads-0 null control"
    }
   },
   {
