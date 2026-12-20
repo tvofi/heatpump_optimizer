@@ -11,9 +11,9 @@ Alternatives considered:
 
 ## Head
 
-fc0a8a41d928fda0ff5cbbe02c63bc8c1c0af388, measured against merge base 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34 (origin/main's tip, 346ae68de9, at 2026-12-19 20:30 UTC, `date -u`; the branch is cut from it).
+d6b4a84f0c8e59fc46d250a85e4d26ff9ba70dc4 is this PR's head, measured against merge base 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34. At the measuring run origin/main's tip was c5caddb844 (`git log -1 origin/main`, 2026-12-20 08:26 UTC, `date -u`), and `git merge-tree --write-tree origin/main HEAD` reports no conflict, so main is not merged in. The red repair on top of 3d9c90060b is two commits: `tests/features.py` netted back to its frozen line count, and the four mutation-ledger pins for this diff's added sites.
 
-`tools/pr/prepr.sh` with `PREPR_SKIP_CLOSURES=1` ran its code steps and its self-test (`608 passed, 0 failed`) at 9f60dc0311 and passed. It was stopped by the session's 30-minute background limit after `claims hygiene`. The delta from 9f60dc0311 to this head is the one pin in `tests/features.py` named under Figures and the five `tests/mutation_ledger/killed_by/` pins on lines this diff rewrote (`circulation.py` `command` and `_register.restorer`, `off_restore.py` `_restore_key`), which `ci_predict.py` reported as stale. `git diff 9f60dc0311 HEAD --stat` lists only those files, and the full `tests/features.py` exits 0 at this head (`ALL 6488 FEATURE CHECKS PASSED`). So the clean prepr run at this head is `PREPR_SKIP_CLOSURES=1 PREPR_SKIP_CODE=1`, which writes no receipt; CI's governance job reruns the self-test.
+The predecessor's head fc0a8a41d9 (code) was measured as the body's earlier revision states: prepr.sh code steps and self-test `608 passed, 0 failed` at 9f60dc0311, the full `tests/features.py` `ALL 6488 FEATURE CHECKS PASSED`. This pass reran `PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` on the committed head with this body, which printed `PRE-PR: d6b4a84f0c8e59fc46d250a85e4d26ff9ba70dc4 ... rc=0 elapsed=2313s`.
 
 ## Mutation proof
 
@@ -46,18 +46,23 @@ fc0a8a41d928fda0ff5cbbe02c63bc8c1c0af388, measured against merge base 346ae68de9
 - `python3 tools/audit/archscore/score.py --diff 346ae68de9`: `Architecture score: dS +0.0000 NULL`.
 - `tests/features.py`: the pin `the two circulation pumps and the supply switch are restored to on (neutral 1.0) ...` read `Restorer.neutral` 1.0 for both pumps, and the design moves from that value, so it went red at the first head. The check is rewritten to read each restorer's `(entity_id, neutral, unread_value, baseline_of set)`: the supply switch `("switch.hp", 1.0, None, False)`, each pump `(…, None, 1.0, True)`. `python3 tools/audit/seat/features_block.py --prelude 'from heatpump_optimizer import pump_arbiter as _pa' 'R11-SEAM-actuation-release: one restore owner'` prints it `ok`.
 - `tests/doc_claims.py`: the 40-word comment ratchet refused a first draft of `circulation.py`'s module docstring (`long units 0 -> 1`). The sentence was split, and the re-run printed `ALL 476 checks PASSED`.
+- Red repair, `tests / fast (3.14, 1/4)`: the job's `tests/entities.py` failed `4 of 3238 ENTITY CHECKS FAILED`. The four were `tests/features.py keeps the freeze ...` and three of its null controls, each carrying `lines: tests/features.py has 106227 lines, above the 106226 tests/features_frozen_budgets.json records`. `git diff --numstat 346ae68de9...3d9c90060b -- tests/features.py` printed `6 5`: the rewritten restorer check's description grew by one line. Its description now takes two lines with the same content, and `wc -l tests/features.py` prints `106226`. Reproduced with the check's own reader, `features_freeze.tree_refusals(.)` from `dev/audit/harnesses/features_freeze.py`: at 3d9c90060b it returns the `lines:` refusal above, and at the head it returns `[]`. The rewritten check's block (`features_block.py` from `R11-SEAM-actuation-release` to `N-service-clamp/P1`) prints `ALL 196 FEATURES BLOCK PASSED`, the restorer check among them `ok`. The manifest's `lines` is not raised.
+- Red repair, `tests / mutation` and `tests / mutation-autofix`: `tests / mutation` refused `623 unpinned site(s) against 619 at the ratchet base 346ae68de9..., 4 of them added by this diff`. The autofix lane printed `mutation-autofix: skip-measure-failed -- THE REPAIR DID NOT HAPPEN`, so no bot commit comes. `python3 tests/mutation_table.py --pin-killed --base origin/main` (`PYTHONPATH=tests/hastub`) over every default driver killed all four: `PIN KILLED: 4 pinned, 0 left unpinned`. The `off_restore.py:407 BOOLOP` site was killed by `tests/features.py`, the other three by `tests/features_actuation.py`. That run refused to write (`HEAD moved ... while the pins were measured`), because the features.py commit landed during it. It was re-run with `--scripts tests/features_actuation.py`, which printed `3 pinned, 1 left unpinned`: the BOOLOP site lives under that driver alone. Then with `--scripts tests/features.py` for the BOOLOP site: `pinned   custom_components/heatpump_optimizer/off_restore.py:407 BOOLOP -- killed by tests/features.py`, `PIN KILLED: 1 pinned, 0 left unpinned`. The four ledger files are committed under `tests/mutation_ledger/killed_by/`.
 
 ## Unpinned sites
 
-- custom_components/heatpump_optimizer/circulation.py:64 GUARD_OFF: pinned by mutation-autofix; killed by tests/features_actuation.py in the `mutant_run.py --diff` run under Mutation proof
-- custom_components/heatpump_optimizer/circulation.py:76 RETURN_DEL: pinned by mutation-autofix; killed by tests/features_actuation.py (same run)
-- custom_components/heatpump_optimizer/off_restore.py:407 BOOLOP: pinned by mutation-autofix; killed by tests/features_actuation.py (same run)
-- custom_components/heatpump_optimizer/off_restore.py:407 GUARD_OFF: pinned by mutation-autofix; killed by tests/features_actuation.py (same run)
+- custom_components/heatpump_optimizer/circulation.py:64 GUARD_OFF: pinned in this PR, killed by tests/features_actuation.py (`--pin-killed`, under Figures)
+- custom_components/heatpump_optimizer/circulation.py:76 RETURN_DEL: pinned in this PR, killed by tests/features_actuation.py (same run)
+- custom_components/heatpump_optimizer/off_restore.py:407 BOOLOP: pinned in this PR, killed by tests/features.py (same run)
+- custom_components/heatpump_optimizer/off_restore.py:407 GUARD_OFF: pinned in this PR, killed by tests/features_actuation.py (same run)
 - `custom_components/heatpump_optimizer/circulation.py:80 LINE_REVERT`: equivalent, a docstring line; it survives because no behaviour reads it.
 
 ## Red checks
 
-- `tests / mutation` at fc0a8a41d928: red by construction on the 4 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / fast (3.14, 1/4)` at 3d9c90060b: red on the `tests/features.py` frozen line count (106227 against 106226), which the fc0a8a41 rewrite of the restorer check grew by one line. Repaired here without raising the manifest (Figures). A cheaper detector exists: `dev/audit/harnesses/features_freeze.py`'s `tree_refusals`, which takes under a second. prepr.sh did not reach it because the line was added after its run at 9f60dc0311 (Head). Process state (b): the existing check was not rerun on the final delta. No new detector is built, because the existing one already catches this.
+- `tests / mutation` at 3d9c90060b: red by construction on the four sites this diff added, as the earlier body predicted. They are pinned here (Unpinned sites).
+- `tests / mutation-autofix` at 3d9c90060b: red on `skip-measure-failed`, the lane's no-repair outcome. No bot commit came, so `--pin-killed` was run by hand here, and no survivor was left to triage.
+- `gate` at 3d9c90060b: red only as the aggregate of the three reds above.
 
 ## Forward-carry
 
@@ -66,8 +71,10 @@ none
 ## Friction
 
 - dev/governance/roles/fixer.md: cost: prepr.sh's owed self-test took 777 s on this seat and the whole run went past the cloud session's 30-minute background limit, which stopped it, so the run at the handoff head is `PREPR_SKIP_CODE=1` (see Head). Carry: dismissed: a limit of this seat's environment, not a gap in the policy
+- dev/governance/roles/fixer.md: cost: prepr.sh ran with `PREPR_SKIP_CLOSURES=1` at d6b4a84f0c, as the seat brief directs when the closures step cannot run in this environment; closures-autofix covers the pull request. Carry: dismissed: the brief's standing ruling (triage s6-batch194 P616), no gap to route
 
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`.
+
