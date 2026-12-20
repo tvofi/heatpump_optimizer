@@ -29,6 +29,10 @@ Merges, read in each merged artifact (merge only, no re-cut; orchestrator.md sec
 
 ## Head
 
+`abcddcff622387ebb7329bc13851b124c9509601`, measured at origin/main 93a8170c3dcef67257f9d7cf7b89527f67badcf8, stamped 2026-12-20T19:59Z. It merges #4333's final head `0965c05c02965335802b5e583626ca040d144cc1` into the previous head `87b5ab3778df64dedc774634aa974986a3cbfd1a` (merge c6aa391253), then origin/main (037a117adf, no conflict), then drops two stale pins (abcddcff62); `## Stack` names each resolution. Every figure below this paragraph was taken at earlier heads; at this head `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`.
+
+`87b5ab3778df64dedc774634aa974986a3cbfd1a` merges the authored code head `9f9ac5e1f3ee40fb6b4d1f4cd287b30ddbc059ef`.
+
 `9f9ac5e1f3ee40fb6b4d1f4cd287b30ddbc059ef`, measured at origin/main 533daacf8a3c4668b9528e307af9f89eebcd032b (merge base d178aa90ce4ad9a666273a0e4bc2c5c486c63201), stamped 2026-12-20T15:44Z. It adds two commits to the PR head b22b0a739556f4d0d85a56662601e3708ebcffcc, the repair of the `Fix review: blocked b22b0a73 carry-missing: own-group` verdict (no merge of main: `git merge-tree --write-tree origin/main HEAD` exits 0 with no conflict section).
 
 Repair of b22b0a7395 (commits f44e331146 and 9f9ac5e1f3, tests only; 9f9ac5e1f3 only splits the census docstring into sentences under 40 words, after `tests/doc_claims.py`'s comment ratchet refused one sentence at f44e331146 with `REFUSE tests/features_surface.py: long units 0 -> 1`; the mutant runs below were taken at f44e331146, whose check logic 9f9ac5e1f3 leaves unchanged):
@@ -60,6 +64,14 @@ Repair of 37cb3cce316379dcf9ad06a43545fd2c86bdbae5:
 - 1d6bd6688b renames `tests/config_flow_steps.py`'s dhw form-answer table `DHW_ANSWERS` to `DHW_FORM_ANSWERS` (11 references, `grep -c DHW_FORM_ANSWERS tests/config_flow_steps.py`). It is the config-flow step's form answers (tank volume, setpoint, windows, legionella), not a copy of production's `process_plant.DHW_ANSWERS` (the exchanger-answer enum this stack adds), so the test keeps its own table under a name production does not define; no allow-list entry. `python3 tests/closure.py no-copies`: rc 1 with the old file restored (null control), rc 0 at this head (`closure: no test file defines a symbol production also defines`). `PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`: `ALL 1039 checks PASSED`.
 - 27cefbc4b5 merges origin/main 346ae68de9 (merge drivers installed: `python3 tests/env_drift.py --install-merge-driver` printed `MERGE-CLAIM: already-installed`). One textual conflict, the import block of `custom_components/heatpump_optimizer/services.py`: this stack's `from . import topology, valve_store` against main's `from . import setup_slots` / `from . import topology`. Resolved as the union, `from . import setup_slots` and `from . import topology, valve_store`: main's `setup_slots.ASSIGNABLE_KEYS` reads and this stack's `valve_store.PLUMBING_ANSWERS` / `process_plant.DHW_ANSWERS` reads both resolve (`import custom_components.heatpump_optimizer.services` under `tests/hastub`, `_PLUMBING_ANSWERS` has 3 keys). Semantic check of main's move of slot tables out of `topology.py`: each name main deleted from `topology.py` (16, from `git diff 37cb3cce...origin/main -- custom_components/heatpump_optimizer/topology.py`) grepped as `topology.<name>` across `custom_components tests tools dev/audit/harnesses` at the merge: only comments match, no code reference. Ledger files (`tests/closures.json`, `tests/structure_budgets.json`, round-4 D6 register) merged by their drivers.
 - Gate at the merge: the scope is `MODE: FULL` (this stack changes `tests/closure.py`), so `GATE_SCOPE=full bash tests/run.sh` ran. Every script passed except `tests/golden.py` under `GOLDEN_MODE=strict` (56 of 57 scenarios changed against the recorded fixtures); the drift check that replaces it, `python3 tests/env_drift.py origin/main`, passed, as did `env_drift.py --claims-only origin/main` and `node tests/card_drift.mjs origin/main`. See `## Friction` for the strict-golden control.
+
+## Stack
+
+Built on #4333's final head 0965c05c02965335802b5e583626ca040d144cc1 (`git merge --no-edit 0965c05c…` after `python3 tests/env_drift.py --install-merge-driver`: `MERGE-CLAIM: already-installed`). Resolutions:
+- Seven add/add conflicts under `tests/mutation_ledger/killed_by/flow_lift.py/` (`ChargeOffset.as_dict.RETURN_DEL.924ece17`, `ChargeOffset.observe.GUARD_OFF.363132d8`, `CouplingShare.advance_wood.GUARD_OFF.4e0d9754`, `CouplingShare.restore.GUARD_OFF.fd15dc89`, `FlowCurveBias.fold_charge.CMP_BOUND.54f45d0e`, `coupling_phi_sample.RETURN_DEL.9fcab69f`, `coupling_sample.GUARD_OFF.3b4d6a66`): both sides pinned the same mutant id; each keeps #4333's entry (killer `tests/features_model.py`), so these files leave this diff once #4333 merges. Re-measured at the merged tree, per anchor: `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --anchor '<anchor>' --scripts tests/features_model.py` prints `PIN RE-VERIFICATION: 1 reproduced, 0 not reproduced, 0 not re-verified` for all 7; each run's null control (`flow_lift.py:52 NULL_COMMENT`) survived `tests/features_model.py`. Control: `git diff 0965c05c02965335802b5e583626ca040d144cc1 HEAD -- tests/mutation_ledger/killed_by/flow_lift.py/` prints nothing.
+- `tests/mutation_ledger/killed_by/services.py/handle_apply_topology.{BOOLOP,GUARD_OFF}.422679de.json` (added by #4333, no textual conflict) removed in abcddcff62: they pin `if plumbing and key != valve_store.PLUMBING_LAYOUT:`, which this stack moved into `_refuse_plumbing` (its sites pinned at `_refuse_plumbing.BOOLOP.640b7b03`, `_refuse_plumbing.GUARD_OFF.640b7b03`, `.9205411f`). With them present every `mutation_table.py --anchor` run refused: `MUTATION TABLE REFUSED -- the ledger disagrees with the deterministic inventory: … disposition names no site the inventory generates`; with them removed the 7 runs above complete (0 `REFUSED`).
+- `tests/structure_budgets.json`, `tests/golden/claimed_drift.txt` and the round-4 D6 register merged by their drivers.
+Null controls: `git merge-tree --write-tree 0965c05c02965335802b5e583626ca040d144cc1 abcddcff62` and `git merge-tree --write-tree origin/main abcddcff62` each exit 0 with no conflict section; before the merge, merging 0965c05c into 87b5ab3778 conflicted in the 7 files above.
 
 ## Mutation proof
 
@@ -331,5 +343,6 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`.
+
 
 
