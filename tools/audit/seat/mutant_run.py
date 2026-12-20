@@ -83,7 +83,7 @@ mutants without running. The command is the group's named self-test or
 `python3 tools/audit/seat/features_block.py "<marker>"`.
 
 TIMEOUT. Without `--timeout` (or MUTANT_RUN_TIMEOUT_S) each mutant's bound is
-3 x the slower of the killing script's seconds in tests/closures.json `recorded`
+3 x the slower of the killing script's seconds in tests/closures_recorded/
 (`features_block.py` reads tests/features.py's) and this host's unedited run,
 never under 60 s; the unedited run's own bound is 600 s or 3 x the recorded
 seconds. stderr names the bound and both inputs. A mutant past it is KILLED (a
@@ -320,18 +320,22 @@ def run_cmd(argv: list[str], cwd: Path, timeout: float) -> int:
             _subreaper(prev)
 
 
+#: tests/closure.py's RECORDED_REL, one `<script>.json` per recorded script. Read here one file per
+#: command word, so a copy of this tool with no tests/closure.py beside it (prepr's self-test) still reads it.
+RECORDED_DIR = "tests/closures_recorded"
+
+
 def recorded_seconds(argv: list[str], root: Path, cwd: Path | None = None) -> tuple[str, float] | None:
-    """(script, seconds) for the first command word that is a script tests/closures.json records
-    (`features_block.py` drives `tests/features.py`), None where the command names none."""
-    try:
-        recorded = json.loads((root / "tests" / "closures.json").read_text(encoding="utf-8")).get("recorded", {})
-    except (OSError, ValueError, AttributeError):
-        return None
+    """(script, seconds) for the first command word that is a script `root`'s tests/closures_recorded/
+    records (`features_block.py` drives `tests/features.py`), None where the command names none."""
     for word in argv:
         rel = os.path.relpath(os.path.join(str(cwd or root), word), str(root)) if not os.path.isabs(word) \
             else os.path.relpath(word, str(root))
         rel = "tests/features.py" if rel.endswith("features_block.py") else rel
-        row = recorded.get(rel)
+        try:
+            row = json.loads((root / RECORDED_DIR / (rel + ".json")).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
         if isinstance(row, dict) and isinstance(row.get("seconds"), (int, float)):
             return rel, float(row["seconds"])
     return None
@@ -340,7 +344,7 @@ def recorded_seconds(argv: list[str], root: Path, cwd: Path | None = None) -> tu
 class Bound:
     """The per-mutant timeout. An explicit `--timeout` (or MUTANT_RUN_TIMEOUT_S, the overlay's) is used
     as given; otherwise it is TIMEOUT_SCALE x the slower of the killing script's seconds in
-    tests/closures.json and this host's own unedited run, never under TIMEOUT_FLOOR_S, so a slow host
+    tests/closures_recorded/ and this host's own unedited run, never under TIMEOUT_FLOOR_S, so a slow host
     reads a hang, not a kill, only past three of its own baselines."""
 
     def __init__(self, argv: list[str], root: Path, given: float | None):
@@ -1249,19 +1253,35 @@ def _revert_probe_checks(check, repo: Path, g, drive, env, left) -> None:
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py")
     check("bound: with nothing recorded the per-mutant timeout is the 60 s floor over this host's baseline",
           "per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline " in err)
-    w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 40.0, "rc": 0}}}))
+    w("tests/closures_recorded/check_fix.py.json", json.dumps({"seconds": 40.0, "rc": 0}))
     g("add", "-A")
     g("commit", "-q", "-m", "record")
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py")
-    check("bound: a script tests/closures.json records 40 s for gets 3 x 40 = 120 s per mutant",
+    check("bound: a script tests/closures_recorded/ records 40 s for gets 3 x 40 = 120 s per mutant",
           "per-mutant timeout 120s = max(60, 3 x max(check_fix.py recorded 40s, " in err)
-    w("tests/closures.json", json.dumps({"recorded": {"check_fix.py": {"seconds": 400.0}, "tests/features.py": {"seconds": 9.0}}}))
+    w("tests/closures_recorded/check_fix.py.json", json.dumps({"seconds": 400.0}))
+    w("tests/closures_recorded/tests/features.py.json", json.dumps({"seconds": 9.0}))
     check("bound: the unedited run's own bound is 600 s, or 3 x the recorded seconds where that is longer",
           Bound(["python3", "check_ne.py"], repo, None).baseline() == BASELINE_FLOOR_S == 600.0
           and Bound(["python3", "check_fix.py"], repo, None).baseline() == 1200.0)
     check("bound: features_block.py reads tests/features.py's recorded seconds",
           recorded_seconds(["python3", "tools/audit/seat/features_block.py", "M"], repo) == ("tests/features.py", 9.0))
-    g("checkout", "--", "tests/closures.json")
+    alone = Path(tempfile.mkdtemp()) / "tools" / "audit" / "seat"
+    alone.mkdir(parents=True)
+    shutil.copy2(Path(__file__), alone / "mutant_run.py")
+    probe = subprocess.run([sys.executable, "-I", "-c",
+                            "import importlib.util, sys; from pathlib import Path\n"
+                            "s = importlib.util.spec_from_file_location('mr', sys.argv[1]); m = importlib.util.module_from_spec(s)\n"
+                            "s.loader.exec_module(m); print(m.recorded_seconds(['python3', 'check_fix.py'], Path(sys.argv[2])))",
+                            str(alone / "mutant_run.py"), str(repo)], capture_output=True, text=True)
+    shutil.rmtree(alone.parents[2], ignore_errors=True)
+    check("bound: a copy of this tool with no tests/closure.py beside it reads the recording, as prepr's scratch tree runs it",
+          probe.returncode == 0 and probe.stdout.strip() == "('check_fix.py', 400.0)")
+    import closure  # noqa: PLC0415  (the literal this tool carries is tests/closure.py's directory)
+    check("bound: the recordings directory read here is tests/closure.py's RECORDED_REL",
+          RECORDED_DIR + "/" == closure.RECORDED_REL)
+    g("checkout", "--", "tests/closures_recorded")
+    g("clean", "-fdq", "--", "tests/closures_recorded")
     rc, out, err = drive("--spec", str(spec), "--cmd", "python3 check_fix.py", "--timeout", "7")
     check("bound: an explicit --timeout is used as given", "per-mutant timeout 7s (given)" in err)
 
