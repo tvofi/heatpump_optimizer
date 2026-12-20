@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/features_actuation.py recorded 5s, this host's baseline 5.1s))
+SURVIVED custom_components/heatpump_optimizer/circulation.py:80 LINE_REVERT  """The restore switched the pump on: the record of it goes."""
