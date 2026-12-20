@@ -28,7 +28,6 @@ from .thermal_model import ThermalModel
 from .wood_fuel import wood_furnace_on
 
 EXTERNAL_INTEGRATION_DOMAIN: Final = "nuclear_whatif"
-EXTERNAL_REPO: Final = "tvofi/ha-nuclear-whatif"
 SCENARIO_OFFER_STORE_VERSION: Final = 1
 ISSUE_EXTERNAL_OFFER: Final = "scenario_external_offer"
 _OFFER_STORE_KEY = f"{c.DOMAIN}_scenario_offer"
@@ -46,16 +45,6 @@ SCENARIO_OPTION_KEYS: Final[tuple[str, ...]] = (
     c.CONF_SCENARIO_ENTITY,
     c.CONF_SCENARIO_CURRENCY_FACTOR,
 )
-
-EXTERNAL_OFFER_TEXT: Final[dict[str, str]] = {
-    "en": "\n\nExample external source: the integration owner's (tvofi's) own integration ha-nuclear-whatif ([install or view guide]({install_url})) publishes hypothetical, counterfactual Nordic day-ahead prices.",
-    "sv": "\n\nExtern exempelkälla: integrationsägarens (tvofis) egen integration ha-nuclear-whatif ([installera eller läs guide]({install_url})) publicerar hypotetiska, kontrafaktiska nordiska spotpriser.",
-    "de": "\n\nExterne Beispielquelle: die eigene Integration des Autors (tvofi), ha-nuclear-whatif ([installieren oder Anleitung öffnen]({install_url})), veröffentlicht hypothetische, kontrafaktische nordische Day-Ahead-Preise.",
-    "fi": "\n\nUlkoinen esimerkkilähde: integraation tekijän (tvofi) oma ha-nuclear-whatif-integraatio ([asenna tai lue ohje]({install_url})) julkaisee hypoteettisia, kontrafaktuaalisia pohjoismaisia vuorokausihintoja.",
-    "nb": "\n\nEkstern eksempelkilde: integrasjonseierens (tvofis) egen integrasjon ha-nuclear-whatif ([installer eller les veiledning]({install_url})) publiserer hypotetiske, kontrafaktiske nordiske spotpriser.",
-    "da": "\n\nEkstern eksempelkilde: integrationsejerens (tvofis) egen integration ha-nuclear-whatif ([installer eller læs vejledning]({install_url})) udgiver hypotetiske, kontrafaktiske nordiske spotpriser.",
-}
-
 
 def offer_store(hass: HomeAssistant) -> QuarantiningStore[dict[str, Any]]:
     """Return the integration-wide scenario-offer quarantining store."""
@@ -114,16 +103,6 @@ def _hass_components(hass: HomeAssistant) -> set[str]:
     return set(getattr(getattr(hass, "config", None), "components", None) or ())
 
 
-def install_url_for(hass: HomeAssistant) -> str:
-    """Pick Marketplace 2026.11+, pre-2026.11 HACS, or manual GitHub guide URL."""
-    comps = _hass_components(hass)
-    if "marketplace" in comps:
-        return "https://my.home-assistant.io/redirect/marketplace_repository/?owner=tvofi&repository=ha-nuclear-whatif&category=integration"
-    if "hacs" in comps:
-        return "https://my.home-assistant.io/redirect/hacs_repository/?owner=tvofi&repository=ha-nuclear-whatif&category=integration"
-    return f"https://github.com/{EXTERNAL_REPO}#installation"
-
-
 async def _external_installed(hass: HomeAssistant) -> bool:
     if EXTERNAL_INTEGRATION_DOMAIN in _hass_components(hass):
         return True
@@ -135,19 +114,6 @@ async def _external_installed(hass: HomeAssistant) -> bool:
         return integration is not None
     except Exception:  # noqa: BLE001 - optional external integration detection
         return False
-
-
-async def external_offer_placeholder(hass: HomeAssistant, current: Mapping[str, Any] | None = None) -> str:
-    """Return localized example-integration blurb or empty string when suppressed."""
-    cfg = EntryConfig.from_mapping(current or {})
-    if cfg.scenario_savings_enabled:
-        return ""
-    offer = await load_offer_state(hass)
-    if offer["install_declined"] or offer["connect_declined"] or await _external_installed(hass):
-        return ""
-    lang = str(getattr(getattr(hass, "config", None), "language", "en") or "en").split("-", 1)[0].lower()
-    tmpl = EXTERNAL_OFFER_TEXT.get(lang, EXTERNAL_OFFER_TEXT["en"])
-    return tmpl.format(install_url=install_url_for(hass))
 
 
 def _state_attrs(hass: HomeAssistant, entity_id: str) -> dict[str, Any] | None:
@@ -790,12 +756,11 @@ async def run_config_scenario_step(
 
     current = {**flow._data, **(flatten_fn(user_input) if user_input is not None else {})}
     cur = figure_currency(flow.hass, price_feed(current))
-    offer_str = await external_offer_placeholder(flow.hass, current)
     return flow.async_show_form(
         step_id="scenario_savings",
         data_schema=schema_fn("scenario_savings", current, flow.hass, include_after_save=False),
         errors=errors,
-        description_placeholders={"currency": cur, "external_offer": offer_str},
+        description_placeholders={"currency": cur},
     )
 
 
@@ -806,11 +771,8 @@ async def run_options_scenario_step(
 ) -> Any:
     """Render/submit options-flow ``scenario_savings`` step with decline persistence."""
     cur = figure_currency(flow.hass, price_feed(flow._current))
-    offer_str = await external_offer_placeholder(flow.hass, flow._current)
     was_enabled = bool(flow._current.get(c.CONF_SCENARIO_SAVINGS_ENABLED))
-    res = await flow._page(
-        "scenario_savings", user_input, placeholders={"currency": cur, "external_offer": offer_str}
-    )
+    res = await flow._page("scenario_savings", user_input, placeholders={"currency": cur})
     if user_input is not None and res.get("type") != "form":
         flat_in = flatten_fn(user_input)
         now_enabled = bool(flat_in.get(c.CONF_SCENARIO_SAVINGS_ENABLED, flow._current.get(c.CONF_SCENARIO_SAVINGS_ENABLED)))
