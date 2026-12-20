@@ -1,0 +1,5 @@
+SEAM N-finally-return custom_components/heatpump_optimizer/const.py:2077:return
+SEAM N-finally-return dev/archive/handoff/r9-f2-solver-4/mutation_proof.py:224:return
+FAIL N-finally-return: seams=2 above its recorded 1 (#3788): a new seam of the class; close it, or name why it is not one
+RESULT classes=1 controls_run=0 void=2 failed=1
+rcB=1
