@@ -1,0 +1,18 @@
+v12 light readme.html pre=2 svg=2 api=run,initialize errors=0 
+v12 light how-it-works.html pre=2 svg=2 api=run,initialize errors=0 
+v12 light configuration.html pre=1 svg=1 api=run,initialize errors=0 
+v12 light architecture.html pre=1 svg=1 api=run,initialize errors=0 
+v12 dark readme.html pre=2 svg=2 api=run,initialize errors=0 
+v12 dark how-it-works.html pre=2 svg=2 api=run,initialize errors=0 
+v12 dark configuration.html pre=1 svg=1 api=run,initialize errors=0 
+v12 dark architecture.html pre=1 svg=1 api=run,initialize errors=0 
+v13 light readme.html pre=2 svg=2 api=initialize,run errors=0 
+v13 light how-it-works.html pre=2 svg=2 api=initialize,run errors=0 
+v13 light configuration.html pre=1 svg=1 api=initialize,run errors=0 
+v13 light architecture.html pre=1 svg=1 api=initialize,run errors=0 
+v13 dark readme.html pre=2 svg=2 api=initialize,run errors=0 
+v13 dark how-it-works.html pre=2 svg=2 api=initialize,run errors=0 
+v13 dark configuration.html pre=1 svg=1 api=initialize,run errors=0 
+v13 dark architecture.html pre=1 svg=1 api=initialize,run errors=0 
+13 readme svg-before=2 svg-after-toggle=2 theme=dark pageerrors=0
+null readme svg-before=0 svg-after-toggle=0 theme=dark pageerrors=2
