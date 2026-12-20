@@ -701,6 +701,15 @@ R.check(
     (_wp_fs(6.0, 5.0), _wp_fs(-1.0, 5.0), _wp_fs(1.0, 4.0)) == (0.0, 1.0, 0.75),
     repr((_wp_fs(6.0, 5.0), _wp_fs(-1.0, 5.0), _wp_fs(1.0, 4.0))),
 )
+try:
+    _wp_empty = (_wp_fs(0.0, 0.0), _wp_fs(0.0, -1.0), _wp_fs(0.0, 1e-9))
+except ZeroDivisionError as _wp_err:
+    _wp_empty = type(_wp_err).__name__
+R.check(
+    "wood provenance: fire_share_of reads an empty or negative tank as all fire (1.0), never a division by its zero "
+    "energy; null: a positive energy with no pump origin is 1.0 by the formula",
+    _wp_empty == (1.0, 1.0, 1.0), repr(_wp_empty),
+)
 
 
 def _wp_acc_at(prev_dt_h, prev_e):
