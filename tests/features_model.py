@@ -5286,6 +5286,13 @@ _tt_lo.observe(52.0, 46.0, returned=53.0)  # supply not above the return: droppe
 R.check("learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5",
         (_tt_fl.ChargeOffset(max_k=25.0).offset_k(10.0), len(_tt_lo.samples), _tt_lo.offset_k(10.0)) == (10.0, 6, 10.5),
         f"{_tt_lo.samples}")
+# The window is a day of 15-minute cycles, 96 samples: 96 at 1 K then 96 at 9 K keep only the 9 K day
+# (a mutation survivor of PR #4333; a wider window keeps both days and reads 5 K).
+_tt_win = _tt_fl.ChargeOffset(max_k=25.0)
+for _tt_s in [47.0] * 96 + [55.0] * 96:
+    _tt_win.observe(_tt_s, 46.0)
+R.check("learner: the window keeps the last 96 samples, the older day dropped; null: one day alone reads its own median",
+        (len(_tt_win.samples), _tt_win.offset_k(10.0)) == (96, 9.0), f"{len(_tt_win.samples)} {_tt_win.offset_k(10.0)}")
 
 # (c) a jacket tank with a ceiling: the rise slows above ceiling - offset and stops at the ceiling.
 _tt_kw = dict(dhw_enabled=True, max_electrical_power=2.0, charge_offset_dhw_k=10.0)
