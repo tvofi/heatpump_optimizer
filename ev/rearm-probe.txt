@@ -1,0 +1,5 @@
+Restore of switch.a to 0.0 on rearm failed: gone
+armed after A: {'entity_id': 'switch.a', 'value': 0.0}
+calls with A failing: [('turn_off', 'switch.a')]
+next cycle, A answers: [('turn_off', 'switch.a'), ('turn_on', 'switch.b')]
+armed now: {'entity_id': 'switch.b', 'value': 0.0}
