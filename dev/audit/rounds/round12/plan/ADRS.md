@@ -1,4 +1,4 @@
-# Round 12 plan: architecture decision records (pre-finder draft, revision 2)
+# Round 12 plan: architecture decision records (pre-finder draft, revision 3)
 
 Every record has the same five fields: context, decision, alternatives, consequences, and
 the scenarios it serves (PLAN.md step 2, by scenario id). A record marked "approved shape"
@@ -403,28 +403,29 @@ withdrawn at the re-cut.
   reads them from the merge on.
 - Scenarios: S-D11-c, S-D13-a.
 
-## ADR-R12-025: evaluation cards are groups; the finder-gating ones are on the path to `<BASE>` (approved shape: every R12-EVAL group, R12-0018-TRIM-DEFINITIONS, R12-OBJECTIVE-THRESHOLDS)
+## ADR-R12-025: evaluation cards are groups; only the contingent D5 seat is on the path to `<BASE>` (approved shape: every R12-EVAL group, R12-0018-TRIM-DEFINITIONS, R12-OBJECTIVE-THRESHOLDS)
 
 - Context: the round-12 evaluation (`EVALUATION.json` on `handoff/r12-evaluation` at
-  aab7e9c93c) accepted 17 cards. The owner ruled on them on 2026-12-20.
-  - E12-COVERAGE, E12-D12 and E12-D16 carry `gates_finders: true`, and
-    `check_scopes.py --round 12` requires them merged at `<BASE>`.
-  - Every other accepted card carries `gates_finders: false`.
+  15632f0f71) accepted 17 cards. Since the owner's ruling of 2026-12-20 ~10:20Z, every one
+  carries `gates_finders: false`, including E12-COVERAGE, E12-D12 and E12-D16, which were
+  gating at aab7e9c93c. Until D12.md and D16.md merge, `cut_prompts.py` carries the D12 and
+  D16 ledger formats in the finder prompts (`handoff/r12-finder-cut` 1ddb3cc11f).
 - Decision:
-  - One group per card, except two that are joined: the two 0018 cards are one group, and
-    the four threshold cards are one S group.
-  - The three gating groups and the contingent D5 seat (ADR-R12-027) are dispatched first,
-    in the top tier, at round 12's start.
+  - One group per card. The two 0018 cards share one group, and the four threshold cards
+    share one S group.
+  - All of them build beside the finders.
   - R12-EVAL-COVERAGE-READ waits on R12-0018-TRIM-DEFINITIONS, because its intake-sweep
     rows implement option (b) of E12-TRIM-COVERAGE.
   - band_model_gap stays null.
 - Alternatives:
-  - (a) Fold the cards into the register groups. Refused: each card names its own object
+  - (a) Keep E12-COVERAGE, D12 and D16 on the path to `<BASE>`. Ruled out by the owner on
+    2026-12-20 at ~10:20Z.
+  - (b) Fold the cards into the register groups. Refused: each card names its own object
     and null control.
-  - (b) Gate the finders on all cards. Refused: the owner's per-card booleans rule it out.
 - Consequences:
-  - The path to `<BASE>` is 30.77 h, or 51.09 h with the contingent seat (PLAN.md step 8).
-  - The non-gating card groups key their card in the objective (`cards`), so their rank is 1.
+  - The path to `<BASE>` holds no plan group unless the D5 seat is needed (ADR-R12-027).
+  - Each card group keys its card in the objective, so its rank is 1.
+  - D11's coverage is likely to read low again (PLAN.md risk 8).
 - Scenarios: S-D3-a, S-D12-a, S-D16-a, S-D13-a.
 
 ## ADR-R12-026: the coordinator cap is 3 for round 12
@@ -455,6 +456,11 @@ withdrawn at the re-cut.
 - Alternatives:
   - (a) Raise `ledger.max_units`. Refused: no ruling covers it.
   - (b) Run an over-cap seat anyway. Refused: `audit-find.js` refuses the round at rc 1.
-- Consequences: the path to `<BASE>` grows by 20.32 h only when the measurement calls for it.
+- Consequences:
+  - With the seat, the path to `<BASE>` is 20.32 h of plan work. Without it, the path
+    holds no plan group.
+  - The seat is measured on scopes.json as the start evaluation and the D5/D6 re-split
+    leave it. E12-COVERAGE lands later, beside the finders, so the seat has no `after`
+    edge.
 - Scenarios: S-D5-a.
 

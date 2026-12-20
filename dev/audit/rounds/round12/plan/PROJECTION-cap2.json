@@ -12,7 +12,6 @@
    "at": "2026-12-22T06:46:00Z",
    "groups": [
     "R12-0018-TRIM-DEFINITIONS",
-    "R12-EVAL-COVERAGE",
     "R12-GOV-policy-dedup",
     "R12-GOV-record-contracts"
    ],
@@ -47,14 +46,15 @@
   {
    "at": "2026-12-22T11:32:00Z",
    "groups": [
-    "R12-DESIGN-REVIEW-READINESS"
+    "R12-DESIGN-REVIEW-READINESS",
+    "R12-GOV-metrics"
    ],
    "id": 5
   },
   {
    "at": "2026-12-23T13:27:00Z",
    "groups": [
-    "R12-GOV-metrics"
+    "R12-GOV-scan-coverage"
    ],
    "id": 6
   },
@@ -64,27 +64,27 @@
     "R12-ARCHSCORE-COUNTERS",
     "R12-EVAL-CLOUD-TRANSCRIPTS",
     "R12-EVAL-CONVERGENCE-FIELDS",
-    "R12-EVAL-ROUND-METRICS"
+    "R12-EVAL-COVERAGE"
    ],
    "id": 7
   },
   {
    "at": "2026-12-23T17:52:00Z",
    "groups": [
+    "R12-EVAL-ROUND-METRICS",
     "R12-EVAL-RULE-YIELD",
     "R12-GOV-ci-hazards",
     "R12-GOV-merge-integrity",
-    "R12-INSTR-OWED-LINES",
-    "R12-INSTR-PREPR-SIMPLIFY"
+    "R12-INSTR-OWED-LINES"
    ],
    "id": 8
   },
   {
    "at": "2026-12-23T18:18:00Z",
    "groups": [
-    "R12-GOV-scan-coverage",
     "R12-GOV-selftest-policy",
     "R12-GOV-selftest-seat",
+    "R12-INSTR-PREPR-SIMPLIFY",
     "R12-RATCHET-LOCAL-ROWS",
     "R12-TEXT-dev-docs"
    ],
@@ -470,7 +470,7 @@
    "level": 1,
    "live": false,
    "size": "L",
-   "slot": 19,
+   "slot": 18,
    "sort_key": [
     5,
     null,
@@ -546,32 +546,32 @@
   },
   "R12-EVAL-COVERAGE": {
    "after": [],
-   "batch": 2,
+   "batch": 7,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
    "duration_minutes": 1846,
-   "finish": "2026-12-22T06:46:00Z",
+   "finish": "2026-12-23T16:43:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 18,
+   "slot": 13,
    "sort_key": [
     5,
     null,
-    -51.079,
+    -30.769,
     -1846,
     "R12-EVAL-COVERAGE"
    ],
    "stamp": null,
-   "start": "2026-12-21T00:00:00Z",
-   "start_reason": "dispatched at the replan instant (priority)",
+   "start": "2026-12-22T09:57:00Z",
+   "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 1
+   "wave": 4
   },
   "R12-EVAL-COVERAGE-READ": {
    "after": [
@@ -751,18 +751,18 @@
   },
   "R12-EVAL-ROUND-METRICS": {
    "after": [],
-   "batch": 7,
+   "batch": 8,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
    "duration_minutes": 1846,
-   "finish": "2026-12-23T16:43:00Z",
+   "finish": "2026-12-23T17:52:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 13,
+   "slot": 7,
    "sort_key": [
     5,
     null,
@@ -771,12 +771,12 @@
     "R12-EVAL-ROUND-METRICS"
    ],
    "stamp": null,
-   "start": "2026-12-22T09:57:00Z",
+   "start": "2026-12-22T11:06:00Z",
    "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 4
+   "wave": 5
   },
   "R12-EVAL-RULE-YIELD": {
    "after": [],
@@ -791,7 +791,7 @@
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 7,
+   "slot": 8,
    "sort_key": [
     5,
     null,
@@ -820,7 +820,7 @@
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 8,
+   "slot": 9,
    "sort_key": [
     5,
     null,
@@ -878,7 +878,7 @@
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 9,
+   "slot": 10,
    "sort_key": [
     5,
     null,
@@ -896,18 +896,18 @@
   },
   "R12-GOV-metrics": {
    "after": [],
-   "batch": 6,
+   "batch": 5,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
    "duration_minutes": 2132,
-   "finish": "2026-12-23T13:27:00Z",
+   "finish": "2026-12-22T11:32:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "L",
-   "slot": 14,
+   "slot": 19,
    "sort_key": [
     5,
     null,
@@ -916,12 +916,12 @@
     "R12-GOV-metrics"
    ],
    "stamp": null,
-   "start": "2026-12-22T01:55:00Z",
-   "start_reason": "slot cap 20: waited behind higher-priority groups",
+   "start": "2026-12-21T00:00:00Z",
+   "start_reason": "dispatched at the replan instant (priority)",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 2
+   "wave": 1
   },
   "R12-GOV-policy-dedup": {
    "after": [],
@@ -983,18 +983,18 @@
   },
   "R12-GOV-scan-coverage": {
    "after": [],
-   "batch": 9,
+   "batch": 6,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
    "duration_minutes": 2132,
-   "finish": "2026-12-23T18:18:00Z",
+   "finish": "2026-12-23T13:27:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "L",
-   "slot": 15,
+   "slot": 14,
    "sort_key": [
     5,
     null,
@@ -1003,12 +1003,12 @@
     "R12-GOV-scan-coverage"
    ],
    "stamp": null,
-   "start": "2026-12-22T06:46:00Z",
+   "start": "2026-12-22T01:55:00Z",
    "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 3
+   "wave": 2
   },
   "R12-GOV-selftest-policy": {
    "after": [],
@@ -1023,7 +1023,7 @@
    "level": 1,
    "live": false,
    "size": "L",
-   "slot": 16,
+   "slot": 15,
    "sort_key": [
     5,
     null,
@@ -1052,7 +1052,7 @@
    "level": 1,
    "live": false,
    "size": "L",
-   "slot": 17,
+   "slot": 16,
    "sort_key": [
     5,
     null,
@@ -1098,9 +1098,7 @@
    "wave": 9
   },
   "R12-INSTR-D5-SEAT-CONTINGENT": {
-   "after": [
-    "R12-EVAL-COVERAGE"
-   ],
+   "after": [],
    "batch": 15,
    "coordinator": false,
    "done": false,
@@ -1109,7 +1107,7 @@
    "finish": "2026-12-24T14:11:00Z",
    "inherited": false,
    "lane": "Instruments",
-   "level": 2,
+   "level": 1,
    "live": false,
    "size": "S",
    "slot": 10,
@@ -1141,7 +1139,7 @@
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 10,
+   "slot": 11,
    "sort_key": [
     5,
     null,
@@ -1159,18 +1157,18 @@
   },
   "R12-INSTR-PREPR-SIMPLIFY": {
    "after": [],
-   "batch": 8,
+   "batch": 9,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
    "duration_minutes": 1846,
-   "finish": "2026-12-23T17:52:00Z",
+   "finish": "2026-12-23T18:18:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 11,
+   "slot": 18,
    "sort_key": [
     5,
     null,
@@ -1179,12 +1177,12 @@
     "R12-INSTR-PREPR-SIMPLIFY"
    ],
    "stamp": null,
-   "start": "2026-12-22T11:06:00Z",
+   "start": "2026-12-22T11:32:00Z",
    "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 5
+   "wave": 6
   },
   "R12-INSTR-REF-PRIVACY-ATTRIB": {
    "after": [],
@@ -2323,7 +2321,7 @@
    "level": 2,
    "live": false,
    "size": "L",
-   "slot": 18,
+   "slot": 17,
    "sort_key": [
     5,
     null,
@@ -2635,8 +2633,8 @@
    "groups": [
     "R12-0018-TRIM-DEFINITIONS",
     "R12-DESIGN-REVIEW-READINESS",
-    "R12-EVAL-COVERAGE",
     "R12-EVAL-REGRET-INSTALLS",
+    "R12-GOV-metrics",
     "R12-GOV-policy-dedup",
     "R12-GOV-record-contracts",
     "R12-SEAM-blueprints",
@@ -2664,7 +2662,7 @@
    ],
    "drains": "2026-12-23T13:27:00Z",
    "groups": [
-    "R12-GOV-metrics"
+    "R12-GOV-scan-coverage"
    ],
    "opens": "2026-12-22T01:55:00Z",
    "stamp": null,
@@ -2676,7 +2674,6 @@
    ],
    "drains": "2026-12-23T18:18:00Z",
    "groups": [
-    "R12-GOV-scan-coverage",
     "R12-GOV-selftest-policy",
     "R12-GOV-selftest-seat",
     "R12-TEXT-dev-docs"
@@ -2696,7 +2693,7 @@
     "R12-ARCHSCORE-COUNTERS",
     "R12-EVAL-CLOUD-TRANSCRIPTS",
     "R12-EVAL-CONVERGENCE-FIELDS",
-    "R12-EVAL-ROUND-METRICS",
+    "R12-EVAL-COVERAGE",
     "R12-SEAM-actuation-release",
     "R12-SEAM-config-flow-input",
     "R12-SEAM-config-validation",
@@ -2713,11 +2710,11 @@
    ],
    "drains": "2026-12-23T22:12:00Z",
    "groups": [
+    "R12-EVAL-ROUND-METRICS",
     "R12-EVAL-RULE-YIELD",
     "R12-GOV-ci-hazards",
     "R12-GOV-merge-integrity",
     "R12-INSTR-OWED-LINES",
-    "R12-INSTR-PREPR-SIMPLIFY",
     "R12-SEAM-money-settlement"
    ],
    "opens": "2026-12-22T11:06:00Z",
@@ -2730,6 +2727,7 @@
    ],
    "drains": "2026-12-23T18:18:00Z",
    "groups": [
+    "R12-INSTR-PREPR-SIMPLIFY",
     "R12-RATCHET-LOCAL-ROWS"
    ],
    "opens": "2026-12-22T11:32:00Z",

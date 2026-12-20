@@ -1,6 +1,6 @@
 {
  "_comment": [
-  "Round-12 roster DRAFT (revision 2), pre-finder (plan/r12). Not a roster: decision 0016 forbids a round-12 roster under dev/programme/rosters/ before the round-11 stamp. Group keys follow dev/programme/rosters/wave-r11-groups.json on handoff/audit-r11-roster. Re-cut after the R12 judge register lands (finder delta since 20d2f3a9e5) and after round 11's closeout disposes its live groups."
+  "Round-12 roster DRAFT (revision 3), pre-finder (plan/r12). Not a roster: decision 0016 forbids a round-12 roster under dev/programme/rosters/ before the round-11 stamp. Group keys follow dev/programme/rosters/wave-r11-groups.json on handoff/audit-r11-roster. Re-cut after the R12 judge register lands (finder delta since 20d2f3a9e5) and after round 11's closeout disposes its live groups."
  ],
  "session": "r12",
  "repo": "tvofi/heatpump_optimizer",
@@ -4976,7 +4976,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-COVERAGE (accepted, gates_finders true): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Pre-finder: merged before <BASE>, which check_scopes.py --round 12 requires of an accepted card whose gates_finders is true. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5005,18 +5005,20 @@
     "dev/governance/dimensions/D8.md",
     "dev/governance/dimensions/D9.md"
    ],
-   "brief": "Card E12-COVERAGE (accepted, gates_finders true): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Pre-finder: merged before <BASE>, which check_scopes.py --round 12 requires of an accepted card whose gates_finders is true. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
-   "gates_finders": true,
+   "gates_finders": false,
    "carry": [],
    "wave": 12,
-   "cards": [],
+   "cards": [
+    "E12-COVERAGE"
+   ],
    "resume": {
     "stage": "not-started",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "pre-finder: merge before <BASE>",
+    "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
    }
   },
@@ -5037,7 +5039,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-D12 (accepted, gates_finders true): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Pre-finder, merged before <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5052,18 +5054,20 @@
    "files": [
     "dev/governance/dimensions/D12.md"
    ],
-   "brief": "Card E12-D12 (accepted, gates_finders true): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Pre-finder, merged before <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
-   "gates_finders": true,
+   "gates_finders": false,
    "carry": [],
    "wave": 12,
-   "cards": [],
+   "cards": [
+    "E12-D12"
+   ],
    "resume": {
     "stage": "not-started",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "pre-finder: merge before <BASE>",
+    "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
    }
   },
@@ -5084,7 +5088,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-D16 (accepted, gates_finders true): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Pre-finder, merged before <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5100,18 +5104,20 @@
     "dev/governance/dimensions/D16.md",
     "dev/audit/rounds/round11/product-reads/operation.tsv"
    ],
-   "brief": "Card E12-D16 (accepted, gates_finders true): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Pre-finder, merged before <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
-   "gates_finders": true,
+   "gates_finders": false,
    "carry": [],
    "wave": 12,
-   "cards": [],
+   "cards": [
+    "E12-D16"
+   ],
    "resume": {
     "stage": "not-started",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "pre-finder: merge before <BASE>",
+    "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
    }
   },
@@ -5145,9 +5151,7 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [
-    "R12-EVAL-COVERAGE"
-   ],
+   "after": [],
    "files": [
     ".claude/workflows/audit-find.js",
     "dev/audit/config/scopes.json"
@@ -5184,7 +5188,7 @@
    "fixture": false,
    "owner_gate": "approved by the orchestrator under mandate 7761231887 (scope all, to 2027-01-15T06:14Z) once its reviewer returns merge; no owner-review wait. Relayed ruling: tvofi 2026-12-20, round-11 session chat, 'You approve under the mandate', relayed by the round-11 orchestrator through the round-12 coordinator (ADR-R12-024)",
    "rca": [],
-   "architect_note": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-024 is its approved shape.",
+   "architect_note": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-024 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5200,7 +5204,7 @@
     "dev/governance/decisions/0018-objective-function.md",
     "dev/audit/rounds/round11/evaluation/escapes.py"
    ],
-   "brief": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-024 is its approved shape.",
+   "brief": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-024 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5237,7 +5241,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5254,7 +5258,7 @@
    "files": [
     "tools/audit/seat/round_metrics.py"
    ],
-   "brief": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5290,7 +5294,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5305,7 +5309,7 @@
    "files": [
     "tools/audit/seat/round_metrics.py"
    ],
-   "brief": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5341,7 +5345,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5357,7 +5361,7 @@
     "dev/governance/roles/orchestrator.md",
     "tools/audit/seat/loop_ledger.py"
    ],
-   "brief": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5391,7 +5395,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5408,7 +5412,7 @@
     "tools/audit/seat/cloud_dispatch.py",
     "tools/audit/seat/session_yield.py"
    ],
-   "brief": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5445,7 +5449,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5461,7 +5465,7 @@
     "dev/audit/config/bugclasses.json",
     "tools/audit/fold_ledger.py"
    ],
-   "brief": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5497,7 +5501,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: designer owed (designer.md), design review before the fixer.",
+   "architect_note": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: designer owed (designer.md), design review before the fixer.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5513,7 +5517,7 @@
     "dev/governance/dimensions/D15.md",
     "custom_components/heatpump_optimizer/diagnostics.py"
    ],
-   "brief": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: designer owed (designer.md), design review before the fixer.",
+   "brief": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: designer owed (designer.md), design review before the fixer.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5550,7 +5554,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5570,7 +5574,7 @@
     "tests/case_closures.json",
     "tools/ci/selftest_closures.json"
    ],
-   "brief": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5604,7 +5608,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5619,7 +5623,7 @@
    "files": [
     "dev/governance/dimensions/DX0.md"
    ],
-   "brief": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -5653,7 +5657,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -5668,7 +5672,7 @@
    "files": [
     "dev/audit/config/objective.json"
    ],
-   "brief": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (aab7e9c93c). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
