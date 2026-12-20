@@ -1,0 +1,5 @@
+origin/main 44 44 differ: ['tests/entities.py', 'tests/features_dhw.py', 'tests/features_plan.py', 'tests/golden.py']
+   tests/entities.py head {'rc': 0, 'seconds': 3936.8} main {'rc': 1, 'seconds': 3936.8}
+   tests/features_dhw.py head {'rc': 0, 'seconds': 3.3} main {'rc': 0, 'seconds': 0.9}
+   tests/features_plan.py head {'rc': 0, 'seconds': 1625.4} main {'rc': 0, 'seconds': 769.7}
+   tests/golden.py head {'rc': 0, 'seconds': 1.8} main {'rc': 0, 'seconds': 0.7}
