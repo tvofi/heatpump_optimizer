@@ -1,1 +1,2 @@
 1797800708 INIT r11-ciproxy-4333-accff2e5
+1797800711 CKPT gate, selftests, structure, policy/brief lint, closure no-copies run; doc_claims failed; result pushed to ciproxy/4333-accff2e5 snapshot f37a441cfb78
