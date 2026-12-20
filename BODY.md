@@ -23,6 +23,8 @@ What changed, by owner seam, P2 (coupling and provenance):
 
 ## Head
 
+`0965c05c02965335802b5e583626ca040d144cc1` (repair kills-1220, seat fixer-4333-kills-1220) is test-only commits on the PR head `fd055376df5d5cb4ea95c8de8e7c69d6ea07f7de`, measured on origin/main `8fe4297eac`, stamped 2026-12-20T18:36Z; `git merge-tree --write-tree origin/main HEAD` exits 0, so no main merge. It answers the 34 candidate sites four measurement seats (handoff-wip/4333-meas-q1 0298616e, q2 b4989807, q3 9f9f264a, meas-4333-q4 284d5859) drove at adbeeb06: the 31 alive under every driver that ran are killed (29) or triaged equivalent (2). No production line, budget or coverage input changes: `git diff --stat fd055376 HEAD -- custom_components` is empty; the diff is `tests/features_model.py`, two `survivor_triage` rows and `killed_by` rows.
+
 `a21b7cd78a48f99d9ba23d053c0075f40dcb8669` (repair g-1220, seat fixer-r11-owner-two-tank-coupling-cop-r4-1217) is two test-only commits on the bot head `098328ac8d9e84b84c726e9b9fd2e38f41887a03` (`ci: pin killed mutants`), measured on origin/main `b29766d502`, stamped 2026-12-20T08:46Z; `git merge-tree --write-tree origin/main HEAD` exits 0, so no main merge. It answers the 5bef5ca87e block (class mutation-survivors): the 18 added sites mutation-autofix job 156117416148 left alive. No production line, budget or coverage input changes: `git diff --stat 098328ac8d a21b7cd78a` touches `tests/features_inputs.py`, `tests/features_model.py` and five new rows under `tests/mutation_ledger/survivor_triage/`.
 
 `5bef5ca87ee10e3178bb63e43e6ac502a9d77d7c` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
@@ -116,6 +118,28 @@ Repairs the previous seat made over the checkpoint d3742dbf4f (test and ledger f
 `git merge-tree --write-tree origin/main HEAD` at d42a3b3010: rc 0, and `git merge-base --is-ancestor origin/main HEAD` holds (the conflict the previous seat stopped on was #4301's and is resolved by its repaired head, merged here).
 
 ## Mutation proof
+
+### This repair (kills-1220)
+
+Rule: the site set is the brief's list of the 34 candidates' survivors (31 sites after process_plant.py:296 GUARD_OFF and services.py:1160 BOOLOP/GUARD_OFF, killed by tests/features_surface.py in q1); each site's mutants are those `tests/mutation_table.py`'s `_generate` draws at that file:line and kind (33 mutants: flow_lift.py:198, :286, :430, thermal_model.py:2720 carry two, valve_store.py:77 three). Instrument: `python3 tools/audit/seat/mutant_run.py --probe --diff 346ae68de9...HEAD --spec <the 29 killable mutants> --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'` at 3fd1250500: 28 `PROOF` (killed by tests/features_model.py, green on the head and on an inert edit), 1 `SURVIVED` (flow_lift.py:233 CMP_BOUND: the check's wood tank sat above the outlet, so both arms read None); after the fixture moved the wood tank to 40 °C, the same probe at that commit's successor reads `PROOF flow_lift.py:233_CMP_BOUND`. Null control: `mutant_run.py --spec` with a comment-only edit of valve_store.py:38 (`CHARGE_OFFSET_MIN_K = 0.5  # null control`) reads `SURVIVED NULL` and `SURVIVED NULL_COMMENT_valve_store.py:38`, rc 0. `tests/features_model.py`: `ALL 321 FEATURE CHECKS (MODEL SEAM) PASSED` (308 before, 13 added).
+
+Killed, by the check that names it:
+- valve_store.py:38 CONST, :46 CMP_BOUND, :70 CMP_BOUND, :55 CONST: `charging offset: 0.5 K charges at store + 0.5 with that spread; under it the store and the 5 K prior` (literal 45.5/45.0, spread 0.5 and 5 K).
+- valve_store.py:75 GUARD_OFF, :75 BOOLOP, :77 CLAMP_DROP x3: `coupling flux: the batch rows equal the scalar step's builtin floats ...` (scalar path returns `float`; one-row arrays equal the scalar rows over no-lead, room, equilibrium and flux bounds; an array of pump heat against a scalar wood tank stays elementwise).
+- valve_store.py:120 GUARD_OFF: `wood_coupling_kw: a missing pump heat, buffer or wood reading gives None on a joined two-tank plant`.
+- valve_store.py:136 CMP_BOUND, :136 GUARD_OFF, :138 CLAMP_DROP: `dhw_heat_cap_kw: an offset of 0.5 K tapers, no ceiling tapers nothing, a tank above the ceiling takes 0`.
+- flow_lift.py:198 CMP_BOUND x2, :286 CMP_BOUND x2, :274 CLAMP_DROP: `restore keeps samples on the inclusive bounds; a share window above 1 reads its clip` (the [0, 1] bound `phi()` documents, on a window set through the dataclass field).
+- flow_lift.py:427, :428, :430 x2 CMP_BOUND: `fold_charge: a share at the limit samples space, at 1 - limit hot water; a supply equal to the store none`.
+- flow_lift.py:443 CMP_BOUND: `fold_coupling: a share at the limit is a space interval and samples`.
+- flow_lift.py:233 CMP_BOUND: `coupling_sample: an offset of exactly 0.5 K is the learned spread, not the prior`.
+- thermal_model.py:2616 GUARD_OFF: `pump_heat_now_kw: the meter's reading wins; neither reading is None`.
+- thermal_model.py:2720 CLAMP_DROP x2: `dhw_added_power_kw: asking past the taper buys the taper; a step already past it buys nothing`.
+- thermal_model.py:3400 BOOLOP: `marginal_cop: a building-mass store with a temperature, or the buffer with none, prices at the plain curve`.
+- thermal_model.py:3660 CLAMP_DROP: `simulate_dhw_step: a zero-length step under the outlet ceiling does not raise and leaves the tank`.
+
+Triaged equivalent (a `survivor_triage` row each, the argument in its `reason`):
+- thermal_model.py:2694 GUARD_OFF (`dhw_cap_per_cop_kw`): with no ceiling the mutant calls `dhw_heat_cap_kw(..., None)`, whose own first guard returns the same None.
+- thermal_model.py:3658 CMP_BOUND (`simulate_dhw_step`, `> 0.0` -> `>= 0.0`): at power 0.0 the branch computes `min(0.0, non-negative)` = 0.0, the head's argument.
 
 ### This repair (g-1220)
 
@@ -218,6 +242,8 @@ Added lines, mutated by hand in a detached copy of the head (`/root/hand.py` pat
 - `simulate_dhw_step` ceiling clip → `if False:`: KILLED, 1 red — `r3-n2: the pump adds no heat to a tank at or above its ceiling ...`.
 
 ## Unpinned sites
+
+This repair (kills-1220): `python3 tests/mutation_table.py --pin-killed --scope changed --base 346ae68de9e2cdf7ddaffe199717bb5b7afb1b34 --scripts tests/features_model.py --jobs 4 --budget-minutes 45` at e5fbb49385's parent printed `PIN KILLED: 81 pinned, 7 left unpinned (7 survived, 0 not started ...)`; then `--scripts tests/features_surface.py,tests/features_inputs.py` on those 7 printed `PIN KILLED: 7 pinned, 0 left unpinned` (external_heat.py:183 CMP_BOUND, valve_store.py:118 BOOLOP/GUARD_OFF, valve_store.py:124 CLAMP_DROP by features_inputs.py; process_plant.py:296 GUARD_OFF, services.py:1160 BOOLOP/GUARD_OFF by features_surface.py): 88 pinned, 2 triaged, 0 unpinned added sites. The 31 sites of `## Mutation proof` (kills-1220) are each pinned or triaged.
 
 This repair (g-1220): the 18 sites below that mutation-autofix left alive now read killed (13, pinned by that lane on its next run, `ci-autofix.md`: `--pin-killed` is its) or triaged (5, a row each in this diff). `python3 tests/mutation_table.py --pin-killed --base $(git merge-base origin/main HEAD)` was started at a21b7cd78a and was still driving its sites at handoff (`## Friction`), so no pin commit is in this head.
 
