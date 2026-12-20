@@ -80,3 +80,7 @@ public ref.
 ## Owner ruling 2026-12-20 ~10:20Z
 
 E12-COVERAGE, E12-D12 and E12-D16 are accepted and do **not** gate the finders. Until `D12.md` and `D16.md` carry their ledger format, `cut_prompts.py` adds a ROUND-12 LEDGER paragraph to every D12 and D16 seat prompt. The paragraph names `tools/audit/product_reads.py` generality or operation as the oracle the seat runs before it reports. Dry run at b29766d502: 56 seats fired, each D12 and D16 seat prompt carries the paragraph once, and rc is 0.
+
+## D11 re-cut (owner "yes", 2026-12-20)
+
+In round 11, D11-s3 held both M4 and M5 alone and reached 66 of 229 inventory rows; it was not stopped by its window. `resplit.py` now spreads M4/M5 over all three D11 seats by tool family, with no new seat: s1 takes `tools/audit/**`, s2 `tools/{pr,ci,plan,policy,release}/**`, s3 the rest. `check_scopes.py --scopes` at 533daacf8a: rc 0.

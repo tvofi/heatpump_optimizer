@@ -22,6 +22,21 @@ MOVES = [
 PY_SPLIT = ("D6", "s3", PKG + "*.py", [("s6", PKG + "{_,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p}*.py"),
                                        ("s11", PKG + "{q,r,s,t,u,v,w,x,y,z}*.py")], M3)
 
+# D11: round 11's D11-s3 held M4+M5 alone over the 229-row inventory and reached 66 (REPORT.json
+# coverage), finishing about 2.5 h into a 13 h box window while s1 and s2 finished their steps in about 2 h.
+# M4+M5 are spread over all three seats by tool family; no seat is added.
+D11_M45 = {"s1": ["tools/audit/**"], "s2": ["tools/{pr,ci,plan,policy,release}/**"], "s3": "rest"}
+
+
+def recut_d11(s):
+    seats = s["D11"]["seats"]
+    for blocks in seats.values():
+        for b in list(blocks):
+            if b["steps"] == ["M4", "M5"]:
+                blocks.remove(b)
+    for seat, files in D11_M45.items():
+        seats[seat].append({"files": files, "steps": ["M4", "M5"]})
+
 
 def take(seat, glob):
     for b in seat:
@@ -50,4 +65,5 @@ dim, frm, glob, halves, steps = PY_SPLIT
 assert take(s[dim]["seats"][frm], glob) == steps
 for to, g in halves:
     give(s[dim]["seats"][to], g, steps)
+recut_d11(s)
 json.dump(s, open(sys.argv[2], "w"), indent=1, ensure_ascii=False)
