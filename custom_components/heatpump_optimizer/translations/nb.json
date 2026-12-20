@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparelse",
-        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).{external_offer}",
+        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Aktiver scenariobesparelse",
           "scenario_source": "Scenariokilde",
@@ -1845,7 +1845,7 @@
       },
       "scenario_savings": {
         "title": "Scenariobesparelse",
-        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).{external_offer}",
+        "description": "Valgfri kontrafaktisk besparelsessammenligning mot et alternativt strømprisscenario (valuta: {currency}).",
         "data": {
           "scenario_savings_enabled": "Aktiver scenariobesparelse",
           "scenario_source": "Scenariokilde",
