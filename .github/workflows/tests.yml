@@ -2655,7 +2655,7 @@ jobs:
           echo "::add-mask::$AUTH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/closures.json
+          git add tests/closures.json tests/closures_recorded/
           git diff --cached --quiet && {
             echo "closures.json unchanged after apply; not pushing"
             exit 0

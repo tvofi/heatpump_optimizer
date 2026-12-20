@@ -23,7 +23,7 @@
       },
       "scenario_savings": {
         "title": "Szenario-Einsparung",
-        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).",
         "data": {
           "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
           "scenario_source": "Szenario-Quelle",
@@ -1842,7 +1842,7 @@
       },
       "scenario_savings": {
         "title": "Szenario-Einsparung",
-        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).{external_offer}",
+        "description": "Optionaler kontrafaktischer Einsparungsvergleich gegen ein alternatives Strompreisszenario (Währung: {currency}).",
         "data": {
           "scenario_savings_enabled": "Szenario-Einsparung aktivieren",
           "scenario_source": "Szenario-Quelle",
