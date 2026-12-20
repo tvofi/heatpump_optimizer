@@ -1,0 +1,19 @@
+Fix review: blocked 5bef5ca87ee10e3178bb63e43e6ac502a9d77d7c mutation-survivors: tests / mutation red at this head; mutation-autofix pinned every kill and left 18 added sites alive (flow_lift.py, external_heat.py, dhw_planner.py, coordinator.py)
+
+bus-nonce: 696a6a6351c2a74da382b5c5d5c499a9
+
+## Block
+- `tests / mutation` (in `merge_train.py owed-reds`) is red at 5bef5ca87e: `MUTATION TABLE REFUSED -- 764 unpinned site(s) against 619 at the ratchet base 346ae68de9, 145 of them added by this diff` (job 155946849384). `tests / mutation-autofix` (job 156117416148) then pinned every kill (commit 098328ac8d, `ci: pin killed mutants`, now the PR head) and reports `mutation-autofix: changed -- 18 added site(s) left alive`: coordinator.py:4551 CLAMP_DROP; dhw_planner.py:1453, 1745, 1758 CLAMP_DROP; external_heat.py:176 CMP_BOUND, 176 GUARD_OFF, 178 CLAMP_DROP, 183 CLAMP_DROP, 293 CMP_BOUND, 293 GUARD_OFF, 43 GUARD_OFF; flow_lift.py:138 CONST, 139 CONST, 177 CMP_BOUND, 185 CLAMP_DROP, 237 CONST, 260 CMP_BOUND, 267 BOOLOP. These are production lines this diff adds that no check kills; no tool disposes a survivor (ci-autofix.md), so each needs a killing check or a recorded disposition from the fixer. `merge_train.py classify 5bef5ca87e --pr 4333` prints `RED 5bef5ca87ee10e3178bb63e43e6ac502a9d77d7c pending: none red: gate`; a red head takes no merge verdict (C8).
+
+## Findings
+- Residual: the 18 surviving added mutation sites listed under `## Block` are owed killing checks (or a recorded disposition) on this PR's next head; the autofix pin commit 098328ac8d leaves them alive, so the head after it stays red on `tests / mutation`. Carry: dismissed: the block above, settled on this PR's repair head
+
+## Evidence
+- Round: a delta round over b6ef3c1abf (the packet's `## Review scope: delta`). The packet does not state the ordinal; the earlier verdicts it cites (probe/rev-4333-1cbfa70b, the b6ef3c1abf block) make this at least the third, so I did not re-derive whether the fourth-round re-cut rule applies.
+- Delta: `git diff <merge-base>...b6ef3c1abf` vs `<merge-base>...5bef5ca87e` differ only in hunk offsets from main merges and in `tests/features_model.py` (+55, commit 09a01d0fa7); no production line of the PR's own diff changed, so the scope is not widened.
+- Previous finding (coverage-ratchet, flow_lift.py 94.21 %) resolved: `tests / coverage` and `tests / coverage-ratchet` are success at this head, the ratchet printing `COVERAGE RATCHET PASSED` (`ev/coverage-ratchet.tail.log`).
+- Delta mutation proof (my targeted mutants, `PYTHONPATH=tests/hastub python3 tests/features_model.py` in a detached worktree at 5bef5ca87e): baseline rc 0, 0 FAIL. flow_lift.py:174 `return` -> `pass`: rc 1, `FAIL ChargeOffset.observe: a missing or non-finite supply or store is no sample`. flow_lift.py:460 key `charge_space` renamed: rc 1, `FAIL store: a sampled space offset is written under charge_space and reads back`. flow_lift.py:213 `return None` -> `pass`: rc 1, `FAIL coupling_phi_sample: ...`. Each restored; the delta's checks are not vacuous on the lines sampled.
+- Merge: `git merge-tree --write-tree origin/main 5bef5ca87e` exit 0 (`ev/merge-tree.txt`): no conflict.
+- Head moved: the PR head is now 098328ac8d (one bot commit, `ci: pin killed mutants`); `review_carry.py 5bef5ca87e 098328ac8d` prints `CARRY`. A red never carries, and the autofix log says the 18 survivors remain at that head.
+- Other reds at this head: `budget-raise-gate` (approval follows a verdict), `tests / nightly-ha (floor|stable)`, `tests / nightly-status` and `tests / mutation-autofix` are outside the owed-reds set (`tests / coverage-ratchet`, `tests / fast (3.14)`, `tests / mutation`, `tests / typing`, `validate / validate-hacs`), so neither answered nor blocking here.
+- Not re-run: the gate and the mutation table (CI's heavy runs are cited, by job id). The finder's harness: the packet names none (`## Finder's harness: none named`).
