@@ -6567,10 +6567,11 @@ R.check(
 
 
 def _pv_charge_legs(plant):
-    """Where the diverter's legs meet the plant: the A leg's supply lands on the buffer's top
-    port (its supply port when the buffer is absent), never a T on the mid-port pipe, and the
-    exchanger's return reaches the heat pump inlet, never the bottom pipe's T; as the owner's
-    reference plant has them. None where the plant has no diverter."""
+    """Whether the diverter's legs meet the plant as the owner's reference plant has them.
+
+    The A leg's supply lands on the buffer's top port, or its supply port when the buffer is
+    absent, never on a T on the mid-port pipe. The exchanger's return reaches the heat pump
+    inlet, never the bottom pipe's T. None where the plant has no diverter."""
     if not any(part["id"] == "diverter" for part in plant["parts"]):
         return None
     buffer = next(part for part in plant["parts"] if part["id"] == "buffer_tank")
