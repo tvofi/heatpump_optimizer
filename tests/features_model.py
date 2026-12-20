@@ -5286,8 +5286,9 @@ _tt_lo.observe(52.0, 46.0, returned=53.0)  # supply not above the return: droppe
 R.check("learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5",
         (_tt_fl.ChargeOffset(max_k=25.0).offset_k(10.0), len(_tt_lo.samples), _tt_lo.offset_k(10.0)) == (10.0, 6, 10.5),
         f"{_tt_lo.samples}")
-# The window is a day of 15-minute cycles, 96 samples: 96 at 1 K then 96 at 9 K keep only the 9 K day
-# (a mutation survivor of PR #4333; a wider window keeps both days and reads 5 K).
+# The window is a day of 15-minute cycles, 96 samples.
+# Fed 96 at 1 K then 96 at 9 K, it keeps only the 9 K day.
+# A wider window keeps both days and reads 5 K (a mutation survivor of PR #4333).
 _tt_win = _tt_fl.ChargeOffset(max_k=25.0)
 for _tt_s in [47.0] * 96 + [55.0] * 96:
     _tt_win.observe(_tt_s, 46.0)
