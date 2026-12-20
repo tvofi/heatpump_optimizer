@@ -1,0 +1,236 @@
+47.6722852Z  * [new tag]               v6.4.1                      -> v6.4.1
+2026-12-20T20:03:47.6722972Z  * [new tag]               v6.4.2                      -> v6.4.2
+2026-12-20T20:03:47.6723090Z  * [new tag]               v6.4.3                      -> v6.4.3
+2026-12-20T20:03:47.6723212Z  * [new tag]               v6.4.4                      -> v6.4.4
+2026-12-20T20:03:47.6723329Z  * [new tag]               v6.5.0                      -> v6.5.0
+2026-12-20T20:03:47.6723458Z  * [new tag]               v6.5.1                      -> v6.5.1
+2026-12-20T20:03:47.6723580Z  * [new tag]               v6.6.0                      -> v6.6.0
+2026-12-20T20:03:47.6723695Z  * [new tag]               v6.6.1                      -> v6.6.1
+2026-12-20T20:03:47.6723867Z  * [new tag]               v6.6.10                     -> v6.6.10
+2026-12-20T20:03:47.6723988Z  * [new tag]               v6.6.11                     -> v6.6.11
+2026-12-20T20:03:47.6724113Z  * [new tag]               v6.6.12                     -> v6.6.12
+2026-12-20T20:03:47.6724236Z  * [new tag]               v6.6.2                      -> v6.6.2
+2026-12-20T20:03:47.6724352Z  * [new tag]               v6.6.3                      -> v6.6.3
+2026-12-20T20:03:47.6724472Z  * [new tag]               v6.6.4                      -> v6.6.4
+2026-12-20T20:03:47.6724589Z  * [new tag]               v6.6.5                      -> v6.6.5
+2026-12-20T20:03:47.6724713Z  * [new tag]               v6.6.6                      -> v6.6.6
+2026-12-20T20:03:47.6724930Z  * [new tag]               v6.6.7                      -> v6.6.7
+2026-12-20T20:03:47.6725057Z  * [new tag]               v6.6.8                      -> v6.6.8
+2026-12-20T20:03:47.6725188Z  * [new tag]               v6.6.9                      -> v6.6.9
+2026-12-20T20:03:47.6725311Z  * [new tag]               v6.7.0                      -> v6.7.0
+2026-12-20T20:03:47.6725436Z  * [new tag]               v6.7.1                      -> v6.7.1
+2026-12-20T20:03:47.6725555Z  * [new tag]               v6.7.10                     -> v6.7.10
+2026-12-20T20:03:47.6725684Z  * [new tag]               v6.7.11                     -> v6.7.11
+2026-12-20T20:03:47.6725801Z  * [new tag]               v6.7.12                     -> v6.7.12
+2026-12-20T20:03:47.6725929Z  * [new tag]               v6.7.13                     -> v6.7.13
+2026-12-20T20:03:47.6726065Z  * [new tag]               v6.7.14                     -> v6.7.14
+2026-12-20T20:03:47.6726186Z  * [new tag]               v6.7.15                     -> v6.7.15
+2026-12-20T20:03:47.6726314Z  * [new tag]               v6.7.16                     -> v6.7.16
+2026-12-20T20:03:47.6726478Z  * [new tag]               v6.7.17                     -> v6.7.17
+2026-12-20T20:03:47.6726716Z  * [new tag]               v6.7.2                      -> v6.7.2
+2026-12-20T20:03:47.6726846Z  * [new tag]               v6.7.3                      -> v6.7.3
+2026-12-20T20:03:47.6726964Z  * [new tag]               v6.7.4                      -> v6.7.4
+2026-12-20T20:03:47.6727087Z  * [new tag]               v6.7.5                      -> v6.7.5
+2026-12-20T20:03:47.6727208Z  * [new tag]               v6.7.6                      -> v6.7.6
+2026-12-20T20:03:47.6727329Z  * [new tag]               v6.7.7                      -> v6.7.7
+2026-12-20T20:03:47.6727450Z  * [new tag]               v6.7.8                      -> v6.7.8
+2026-12-20T20:03:47.6727638Z  * [new tag]               v6.7.9                      -> v6.7.9
+2026-12-20T20:03:47.6727765Z  * [new tag]               v7.0.0                      -> v7.0.0
+2026-12-20T20:03:47.6727886Z  * [new tag]               v7.0.1                      -> v7.0.1
+2026-12-20T20:03:47.6728011Z  * [new tag]               v7.0.2                      -> v7.0.2
+2026-12-20T20:03:47.6728132Z  * [new tag]               v7.0.3                      -> v7.0.3
+2026-12-20T20:03:47.6728255Z  * [new tag]               v7.0.4                      -> v7.0.4
+2026-12-20T20:03:47.6728372Z  * [new tag]               v7.0.5                      -> v7.0.5
+2026-12-20T20:03:47.6728495Z  * [new tag]               v7.1.0                      -> v7.1.0
+2026-12-20T20:03:47.6728616Z  * [new tag]               v7.1.1                      -> v7.1.1
+2026-12-20T20:03:47.6728736Z  * [new tag]               v7.1.10                     -> v7.1.10
+2026-12-20T20:03:47.6728858Z  * [new tag]               v7.1.11                     -> v7.1.11
+2026-12-20T20:03:47.6728978Z  * [new tag]               v7.1.12                     -> v7.1.12
+2026-12-20T20:03:47.6729104Z  * [new tag]               v7.1.13                     -> v7.1.13
+2026-12-20T20:03:47.6729231Z  * [new tag]               v7.1.14                     -> v7.1.14
+2026-12-20T20:03:47.6729349Z  * [new tag]               v7.1.15                     -> v7.1.15
+2026-12-20T20:03:47.6729471Z  * [new tag]               v7.1.16                     -> v7.1.16
+2026-12-20T20:03:47.6729654Z  * [new tag]               v7.1.17                     -> v7.1.17
+2026-12-20T20:03:47.6729777Z  * [new tag]               v7.1.2                      -> v7.1.2
+2026-12-20T20:03:47.6729897Z  * [new tag]               v7.1.3                      -> v7.1.3
+2026-12-20T20:03:47.6730020Z  * [new tag]               v7.1.4                      -> v7.1.4
+2026-12-20T20:03:47.6730141Z  * [new tag]               v7.1.5                      -> v7.1.5
+2026-12-20T20:03:47.6730256Z  * [new tag]               v7.1.6                      -> v7.1.6
+2026-12-20T20:03:47.6730378Z  * [new tag]               v7.1.7                      -> v7.1.7
+2026-12-20T20:03:47.6730553Z  * [new tag]               v7.1.8                      -> v7.1.8
+2026-12-20T20:03:47.6730677Z  * [new tag]               v7.1.9                      -> v7.1.9
+2026-12-20T20:03:47.6730883Z  * [new ref]               af53a4599d6b522f638139de45b6f73d5fabc4bd -> pull/4779/merge
+2026-12-20T20:03:47.6731926Z ##[endgroup]
+2026-12-20T20:03:47.6732197Z ##[group]Determining the checkout info
+2026-12-20T20:03:47.6732419Z ##[endgroup]
+2026-12-20T20:03:47.6732544Z [command]/usr/bin/git sparse-checkout disable
+2026-12-20T20:03:47.6733032Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-20T20:03:47.6733586Z ##[group]Checking out the ref
+2026-12-20T20:03:47.6733811Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4779/merge
+2026-12-20T20:03:48.1335578Z Updating files:  30% (6619/22012)
+2026-12-20T20:03:48.1558165Z Updating files:  31% (6824/22012)
+2026-12-20T20:03:48.1757771Z Updating files:  32% (7044/22012)
+2026-12-20T20:03:48.2541508Z Updating files:  33% (7264/22012)
+2026-12-20T20:03:48.2807665Z Updating files:  34% (7485/22012)
+2026-12-20T20:03:48.2966373Z Updating files:  35% (7705/22012)
+2026-12-20T20:03:48.3137258Z Updating files:  36% (7925/22012)
+2026-12-20T20:03:48.3739542Z Updating files:  37% (8145/22012)
+2026-12-20T20:03:48.4083033Z Updating files:  38% (8365/22012)
+2026-12-20T20:03:48.4559835Z Updating files:  39% (8585/22012)
+2026-12-20T20:03:48.4664595Z Updating files:  40% (8805/22012)
+2026-12-20T20:03:48.4773689Z Updating files:  41% (9025/22012)
+2026-12-20T20:03:48.4881504Z Updating files:  42% (9246/22012)
+2026-12-20T20:03:48.5004068Z Updating files:  43% (9466/22012)
+2026-12-20T20:03:48.5119231Z Updating files:  44% (9686/22012)
+2026-12-20T20:03:48.5218439Z Updating files:  45% (9906/22012)
+2026-12-20T20:03:48.5361357Z Updating files:  46% (10126/22012)
+2026-12-20T20:03:48.5493383Z Updating files:  47% (10346/22012)
+2026-12-20T20:03:48.5608836Z Updating files:  48% (10566/22012)
+2026-12-20T20:03:48.5724841Z Updating files:  49% (10786/22012)
+2026-12-20T20:03:48.6162565Z Updating files:  50% (11006/22012)
+2026-12-20T20:03:48.6791232Z Updating files:  51% (11227/22012)
+2026-12-20T20:03:48.7328979Z Updating files:  52% (11447/22012)
+2026-12-20T20:03:48.7405880Z Updating files:  53% (11667/22012)
+2026-12-20T20:03:48.7483297Z Updating files:  54% (11887/22012)
+2026-12-20T20:03:48.7559708Z Updating files:  55% (12107/22012)
+2026-12-20T20:03:48.7638741Z Updating files:  56% (12327/22012)
+2026-12-20T20:03:48.7715379Z Updating files:  57% (12547/22012)
+2026-12-20T20:03:48.7794964Z Updating files:  58% (12767/22012)
+2026-12-20T20:03:48.7873293Z Updating files:  59% (12988/22012)
+2026-12-20T20:03:48.7952853Z Updating files:  60% (13208/22012)
+2026-12-20T20:03:48.8035973Z Updating files:  61% (13428/22012)
+2026-12-20T20:03:48.8133817Z Updating files:  62% (13648/22012)
+2026-12-20T20:03:48.8208823Z Updating files:  63% (13868/22012)
+2026-12-20T20:03:48.8283923Z Updating files:  64% (14088/22012)
+2026-12-20T20:03:48.8361728Z Updating files:  65% (14308/22012)
+2026-12-20T20:03:48.8437507Z Updating files:  66% (14528/22012)
+2026-12-20T20:03:48.8517177Z Updating files:  67% (14749/22012)
+2026-12-20T20:03:48.8590778Z Updating files:  68% (14969/22012)
+2026-12-20T20:03:48.8665084Z Updating files:  69% (15189/22012)
+2026-12-20T20:03:48.8736813Z Updating files:  70% (15409/22012)
+2026-12-20T20:03:48.8809690Z Updating files:  71% (15629/22012)
+2026-12-20T20:03:48.8884138Z Updating files:  72% (15849/22012)
+2026-12-20T20:03:48.8959716Z Updating files:  73% (16069/22012)
+2026-12-20T20:03:48.9035760Z Updating files:  74% (16289/22012)
+2026-12-20T20:03:48.9113140Z Updating files:  75% (16509/22012)
+2026-12-20T20:03:48.9187091Z Updating files:  76% (16730/22012)
+2026-12-20T20:03:48.9265376Z Updating files:  77% (16950/22012)
+2026-12-20T20:03:48.9342862Z Updating files:  78% (17170/22012)
+2026-12-20T20:03:48.9420825Z Updating files:  79% (17390/22012)
+2026-12-20T20:03:48.9495267Z Updating files:  80% (17610/22012)
+2026-12-20T20:03:48.9573671Z Updating files:  81% (17830/22012)
+2026-12-20T20:03:48.9654571Z Updating files:  82% (18050/22012)
+2026-12-20T20:03:48.9729127Z Updating files:  83% (18270/22012)
+2026-12-20T20:03:48.9805638Z Updating files:  84% (18491/22012)
+2026-12-20T20:03:48.9880464Z Updating files:  85% (18711/22012)
+2026-12-20T20:03:48.9952302Z Updating files:  86% (18931/22012)
+2026-12-20T20:03:49.0028286Z Updating files:  87% (19151/22012)
+2026-12-20T20:03:49.0103438Z Updating files:  88% (19371/22012)
+2026-12-20T20:03:49.0175309Z Updating files:  89% (19591/22012)
+2026-12-20T20:03:49.0252047Z Updating files:  90% (19811/22012)
+2026-12-20T20:03:49.0329636Z Updating files:  91% (20031/22012)
+2026-12-20T20:03:49.0405764Z Updating files:  92% (20252/22012)
+2026-12-20T20:03:49.0482768Z Updating files:  93% (20472/22012)
+2026-12-20T20:03:49.0555158Z Updating files:  94% (20692/22012)
+2026-12-20T20:03:49.0646321Z Updating files:  95% (20912/22012)
+2026-12-20T20:03:49.0845882Z Updating files:  96% (21132/22012)
+2026-12-20T20:03:49.1043841Z Updating files:  97% (21352/22012)
+2026-12-20T20:03:49.1113931Z Updating files:  98% (21572/22012)
+2026-12-20T20:03:49.1320104Z Updating files:  98% (21694/22012)
+2026-12-20T20:03:49.1620210Z Updating files:  99% (21792/22012)
+2026-12-20T20:03:49.1621030Z Updating files: 100% (22012/22012)
+2026-12-20T20:03:49.1621799Z Updating files: 100% (22012/22012), done.
+2026-12-20T20:03:49.1884775Z Note: switching to 'refs/remotes/pull/4779/merge'.
+2026-12-20T20:03:49.1885367Z 
+2026-12-20T20:03:49.1885726Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-20T20:03:49.1886893Z changes and commit them, and you can discard any commits you make in this
+2026-12-20T20:03:49.1887815Z state without impacting any branches by switching back to a branch.
+2026-12-20T20:03:49.1888337Z 
+2026-12-20T20:03:49.1888670Z If you want to create a new branch to retain commits you create, you may
+2026-12-20T20:03:49.1889652Z do so (now or later) by using -c with the switch command. Example:
+2026-12-20T20:03:49.1890141Z 
+2026-12-20T20:03:49.1890334Z   git switch -c <new-branch-name>
+2026-12-20T20:03:49.1890640Z 
+2026-12-20T20:03:49.1890816Z Or undo this operation with:
+2026-12-20T20:03:49.1891107Z 
+2026-12-20T20:03:49.1891260Z   git switch -
+2026-12-20T20:03:49.1891477Z 
+2026-12-20T20:03:49.1891853Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-20T20:03:49.1892432Z 
+2026-12-20T20:03:49.1893092Z HEAD is now at af53a4599d Merge 87939e226e1cd5036d8a5bf2ca9e9b53355ede70 into d178aa90ce4ad9a666273a0e4bc2c5c486c63201
+2026-12-20T20:03:49.1999746Z ##[endgroup]
+2026-12-20T20:03:49.2054735Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T20:03:49.2084888Z af53a4599d6b522f638139de45b6f73d5fabc4bd
+2026-12-20T20:03:49.2094949Z ##[group]Removing auth
+2026-12-20T20:03:49.2095633Z Removing SSH command configuration
+2026-12-20T20:03:49.2099530Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T20:03:49.2153735Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T20:03:49.2466188Z Removing HTTP extra header
+2026-12-20T20:03:49.2471369Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T20:03:49.2508482Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T20:03:49.2821728Z Removing includeIf entries pointing to credentials config files
+2026-12-20T20:03:49.2825315Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T20:03:49.2852989Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-20T20:03:49.2854001Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-20T20:03:49.2854861Z includeif.gitdir:/github/workspace/.git.path
+2026-12-20T20:03:49.2855373Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T20:03:49.2861934Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-20T20:03:49.2886009Z /home/runner/work/_temp/git-credentials-3b5ab5ec-8257-40b5-9879-27465ecd4762.config
+2026-12-20T20:03:49.2899207Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3b5ab5ec\-8257\-40b5\-9879\-27465ecd4762\.config
+2026-12-20T20:03:49.2933560Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-20T20:03:49.2956127Z /home/runner/work/_temp/git-credentials-3b5ab5ec-8257-40b5-9879-27465ecd4762.config
+2026-12-20T20:03:49.2964675Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3b5ab5ec\-8257\-40b5\-9879\-27465ecd4762\.config
+2026-12-20T20:03:49.2998141Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-20T20:03:49.3021349Z /github/runner_temp/git-credentials-3b5ab5ec-8257-40b5-9879-27465ecd4762.config
+2026-12-20T20:03:49.3030354Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-3b5ab5ec\-8257\-40b5\-9879\-27465ecd4762\.config
+2026-12-20T20:03:49.3068887Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T20:03:49.3092973Z /github/runner_temp/git-credentials-3b5ab5ec-8257-40b5-9879-27465ecd4762.config
+2026-12-20T20:03:49.3102712Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3b5ab5ec\-8257\-40b5\-9879\-27465ecd4762\.config
+2026-12-20T20:03:49.3138006Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T20:03:49.3440760Z Removing credentials config '/home/runner/work/_temp/git-credentials-3b5ab5ec-8257-40b5-9879-27465ecd4762.config'
+2026-12-20T20:03:49.3451224Z ##[endgroup]
+2026-12-20T20:03:49.3677246Z ##[group]Run set -euo pipefail
+2026-12-20T20:03:49.3677637Z [36;1mset -euo pipefail[0m
+2026-12-20T20:03:49.3677983Z [36;1mif [ -z "$PINNED" ] && [ -n "${INPUT_BASE:-}" ]; then[0m
+2026-12-20T20:03:49.3678481Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-20T20:03:49.3678983Z [36;1m  PINNED=$(git rev-parse "refs/remotes/origin/$INPUT_BASE")[0m
+2026-12-20T20:03:49.3679328Z [36;1mfi[0m
+2026-12-20T20:03:49.3679535Z [36;1mif [ -n "$PINNED" ]; then[0m
+2026-12-20T20:03:49.3679842Z [36;1m  git checkout "$PINNED" -- 'tools/ci/*.py'[0m
+2026-12-20T20:03:49.3680183Z [36;1m  echo "programs restored from $PINNED"[0m
+2026-12-20T20:03:49.3680465Z [36;1mfi[0m
+2026-12-20T20:03:49.3720242Z shell: /usr/bin/bash -e {0}
+2026-12-20T20:03:49.3720522Z env:
+2026-12-20T20:03:49.3720783Z   PINNED: d178aa90ce4ad9a666273a0e4bc2c5c486c63201
+2026-12-20T20:03:49.3721261Z   INPUT_BASE: 
+2026-12-20T20:03:49.3721474Z ##[endgroup]
+2026-12-20T20:03:49.4663030Z programs restored from d178aa90ce4ad9a666273a0e4bc2c5c486c63201
+2026-12-20T20:03:49.4715484Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-12-20T20:03:49.4716104Z [36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+2026-12-20T20:03:49.4752593Z shell: /usr/bin/bash -e {0}
+2026-12-20T20:03:49.4752867Z env:
+2026-12-20T20:03:49.4755780Z   GH_TOKEN: ***
+2026-12-20T20:03:49.4756023Z   PR: 4779
+2026-12-20T20:03:49.4756229Z   BASE: main
+2026-12-20T20:03:49.4756434Z   KIND: code
+2026-12-20T20:03:49.4757141Z   WORKSET: arch-score budget-raise-gate codeql governance hassfest pr-contract tests validate
+2026-12-20T20:03:49.4757809Z   FAST_SHARDS: ["1/3","2/3","3/3"]
+2026-12-20T20:03:49.4758088Z ##[endgroup]
+2026-12-20T20:03:57.1098376Z FAIL pr-contract / pr-contract: failure (run 50672361926)
+2026-12-20T20:03:57.1248267Z ##[error]Process completed with exit code 1.
+2026-12-20T20:03:57.1414258Z Post job cleanup.
+2026-12-20T20:03:57.2291683Z [command]/usr/bin/git version
+2026-12-20T20:03:57.2335745Z git version 2.56.1
+2026-12-20T20:03:57.2371942Z Temporarily overriding HOME='/home/runner/work/_temp/b07cfeac-717c-4b4e-9df4-49c8f179dcba' before making global git config changes
+2026-12-20T20:03:57.2373060Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T20:03:57.2378294Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-20T20:03:57.2410969Z Removing SSH command configuration
+2026-12-20T20:03:57.2417289Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T20:03:57.2451909Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T20:03:57.2755677Z Removing HTTP extra header
+2026-12-20T20:03:57.2761260Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T20:03:57.2798130Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T20:03:57.3095014Z Removing includeIf entries pointing to credentials config files
+2026-12-20T20:03:57.3101692Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T20:03:57.3135475Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T20:03:57.3593016Z Cleaning up orphan processes
