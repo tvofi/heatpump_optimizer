@@ -13,7 +13,7 @@ runs in shard 1. Each shard intersects its scripts with run.sh's own GATE_SCOPE 
 union of what the shards run is exactly what one unsharded run would run, whatever the estimate
 below got wrong.
 
-Seconds: `tests/closures.json`'s `recorded` table at REF, the span sums of
+Seconds: the per-script recordings under `tests/closures_recorded/` at REF, the span sums of
 `tests/case_closures.json` for the scripts it splits, both committed and so pinned: a re-run of
 the same event reads the same files and draws the same plan. A recording with a nonzero `rc`,
 a non-positive or non-finite figure, or one the table's own comment discloses as a stub (the two
@@ -173,10 +173,11 @@ def _show(ref: str, rel: str) -> dict | None:
         return None
 
 
-def timings(closures: dict | None, cases: dict | None) -> dict[str, float]:
-    """Seconds per script from the two committed tables; only figures that can be a timing."""
+def timings(recorded: dict | None, cases: dict | None) -> dict[str, float]:
+    """Seconds per script from the committed recordings (`closure.recorded_table_at`) and the
+    span table; only figures that can be a timing."""
     out: dict[str, float] = {}
-    for script, rec in ((closures or {}).get("recorded") or {}).items():
+    for script, rec in (recorded or {}).items():
         if not isinstance(rec, dict) or rec.get("rc", 0) != 0 or script in STUB_TIMED:
             continue
         s = rec.get("seconds")
@@ -222,7 +223,7 @@ def outputs(changed: list[str] | None, ref: str) -> dict[str, str]:
     """The prelude's two outputs; empty strings (one unsharded `fast (3.14)` job) on any failure."""
     try:
         scripts, always = suite_scripts(RUN_SH.read_text())
-        known = timings(_show(ref, "tests/closures.json"), _show(ref, "tests/case_closures.json"))
+        known = timings(_closure().recorded_table_at(ref, ROOT), _show(ref, "tests/case_closures.json"))
         selected = None
         if changed:
             got = _closure().select(changed)
@@ -341,9 +342,9 @@ def self_test() -> int:
     ck("the tree's run.sh names features.py, stress.py and the setup render",
        all(s in real for s in ("tests/features.py", "tests/stress.py", "tests/setup_qa_render.mjs")), True)
     ck("the tree's run_always lines include harness_headers.py", "tests/harness_headers.py" in real_always, True)
-    cl = {"recorded": {"tests/a.py": {"seconds": 100.0, "rc": 0}, "tests/b.py": {"seconds": 5.0, "rc": 1},
-                       "tests/env_drift.py": {"seconds": 1.0, "rc": 0}, "tests/c.py": {"seconds": float("nan")},
-                       "tests/d.py": {"seconds": 0}, "tests/e.py": {"seconds": 40.0}}}
+    cl = {"tests/a.py": {"seconds": 100.0, "rc": 0}, "tests/b.py": {"seconds": 5.0, "rc": 1},
+          "tests/env_drift.py": {"seconds": 1.0, "rc": 0}, "tests/c.py": {"seconds": float("nan")},
+          "tests/d.py": {"seconds": 0}, "tests/e.py": {"seconds": 40.0}}
     cs = {"scripts": {"tests/f.py": {"spans": {"x": {"seconds": 30.0}, "y": {"seconds": 20.0}}}}}
     ck("timings drop a failed run, a stub, a NaN and a zero; span sums stand for their script",
        timings(cl, cs), {"tests/a.py": 100.0, "tests/e.py": 40.0, "tests/f.py": 50.0})
