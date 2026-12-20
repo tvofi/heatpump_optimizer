@@ -8325,6 +8325,7 @@
    "run_sha": "8a12b8665684a89b1d235783bfcda1ebb1ccafa0299a5b924e594cc3ed18e62b",
    "files": [
     "dev/audit/harnesses/mutant_guard.py",
+    "tests/closure.py",
     "tests/throwaway_git.py",
     "tools/audit/seat/mutant_run.py"
    ],
