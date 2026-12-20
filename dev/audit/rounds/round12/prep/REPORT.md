@@ -112,3 +112,30 @@ to 56 s of seat time each. Round 11 took 37.7 h from close to baseline (study, 2
 - The new files under `dev/audit/rounds/round12/` are covered by `_coverage_excluded`
   `dev/audit/{rounds,yardstick}/**`. Their `tests/closure.py` classification (INERT or closure) is
   owed by the PR that lands them; none is on main yet.
+
+## Update 2026-12-20 ~10:00Z: owner rulings applied (supersedes the sections above where they differ)
+
+- Rulings: tvofi, about 09:15Z. Every card was ruled, and "Round 13 deferral is haram".
+  Transcribed on the evaluation at `handoff/r12-evaluation` aab7e9c93c: 18 of 18 decided.
+  17 accepted; E12-T-band_model_gap rejected (no value proposed). `gates_finders` true on
+  E12-COVERAGE, E12-D12 and E12-D16 only. TRIM-COVERAGE: (b), credit the intake sweep.
+  TRIM-INTAKE-ATTRIBUTION: round-12 finds. Both change 0018 and need a code-owned PR.
+- Plan revision 2: `plan/r12` 6f9b63f643, `Plan review: approve 6f9b63f643` (delta review).
+  - 70 groups: S 12, M 34, L 24.
+  - Triage: keep 355, merge 9, decided 1 (#4611 closed as a recorded decision), defer 0.
+  - C1: counters built at R12 start, read with the `<BASE>` scorer. C2: (a), policy PR.
+    Coordinator cap 3. C5: contingent extra D5 seat (ADR-027).
+  - `replan.py --coordinator-cap 3 --start 2026-12-21T00:00:00Z`: wall 210.73 h, critical
+    path 105.29 h, closure 2026-12-29T18:44Z. At cap 2: 313.73 h.
+- Approval route, relayed: the two 0018 PRs and the C2 PR are approved by the orchestrator
+  under mandate 7761231887. The source is tvofi's 2026-12-20 ruling in the round-11 session
+  ("You approve under the mandate"), relayed by that session (ADR-R12-024). EVALUATION.json's
+  card text still reads "a code-owned PR the owner approves". **Owner confirmation owed**:
+  confirm ADR-024's route, or the card text stands.
+- **Revised estimate, stamp to first finder.** The three gating cards now merge before
+  `<BASE>`. The path to `<BASE>` is 30.77 h, or 51.09 h if a D5 seat passes 4500 units. These
+  are replan.py duration-model hours for EVAL-COVERAGE (30.77 h) and D12, D16 and the D5 seat
+  (20.32 h each), not measurements. They run in parallel with the evaluation finalisation and
+  its PR (3 h 16 min measured precedent), so the gating groups set the path. Add 18 min from
+  baseline to first fire (round 11, measured). That gives about 31 h, or 51.5 h with the
+  extra seat, plus the owner's time on any remaining confirmation.
