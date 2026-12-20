@@ -1,6 +1,6 @@
 # Round 12 plan (P3): pre-finder draft
 
-Status: **pre-finder draft, revision 3**. It applies the owner's ruling of 2026-12-20 ~10:20Z (section "Revision 3" at the end), on revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
+Status: **pre-finder draft, revision 4**. It applies the owner's ruling of 2026-12-20 on round 11's coverage gaps (section "Revision 4" at the end), on revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
 round 11 closes. Its inputs are the r12pre intake register, the prework branches, the round-11
 round-end triage and round 11's roster, which is read only. The plan is **re-cut after the baseline (the post-baseline revision)**
@@ -15,7 +15,7 @@ decision 0016 allows no round-12 roster before the round-11 stamp.
 Files in this directory:
 
 - `PLAN.md`: this file.
-- `ADRS.md`: ADR-R12-001 to 027, each with context, decision, alternatives, consequences and scenarios.
+- `ADRS.md`: ADR-R12-001 to 028, each with context, decision, alternatives, consequences and scenarios.
 - `DECISION-CARDS.md`: cards C1 to C3 and the owner's ruling on each.
 - `PLAN.json`: the plan as data, with its `objective` block.
 - `wave-r12-groups.draft.json`: the roster draft, with round 11's group keys.
@@ -36,9 +36,9 @@ Files in this directory:
 | issues by dimension | D11 52, D7 41, D14 39, D17 32, D5 30, D1 28, D6 27, D2 25, D10 17, D4 16, D16 15, D3 14, D13 11, D8 7, D9 5, D12 5, D0 1 | `INTAKE.json` `dimension` |
 | prework branches: READY / BLOCKED / no PREWORK.md | 15 / 3 / 16 (34) | first line of `PREWORK.md` at each `origin/prework/r12/<n>` tip, read 2026-12-20 |
 | package modules assigned to a component | 129 of 129 | `ls custom_components/heatpump_optimizer/*.py` against the table in step 1 |
-| groups (70): S / M / L | 12 / 34 / 24 | `wave-r12-groups.draft.json` |
+| groups (81): S / M / L | 19 / 37 / 25 | `wave-r12-groups.draft.json` |
 | groups listing `coordinator.py` after narrowing (was 26) | 17 | same file, `files`; the narrowing rule is in step 8 |
-| projected critical path / wall / closure, coordinator cap 3 | 105.29 h / 210.73 h / 2026-12-29T18:44Z | `python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3` |
+| projected critical path / wall / closure, coordinator cap 3 | 105.29 h / 228.75 h / 2026-12-30T12:45Z | `python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3` |
 | same roster, coordinator cap 2 | 105.29 h / 313.73 h / 2027-01-03T01:44Z | same command with `--coordinator-cap 2` |
 | round 11's projection A at its plan, for comparison | critical path 139.68 h, wall 190.78 h | `dev/audit/rounds/round11/PLAN/OBJECTIVE-CHECK.txt` on `plan/r11` |
 | structure budget metrics | 21 | the keys of `tests/structure_budgets.json` less `recorded_at` |
@@ -336,7 +336,7 @@ file are ordered in step 8, and that order is not an edge.
 | R12-SEAM-store | CORE | M | high | persisted store | 4480, 4481, 4482, 4483, 4486, 4496 | R12-SEAM-kernel-time | ADR-R12-003 | 2026-12-22T09:57 -> 2026-12-23T19:54 |
 | R12-SEAM-plant-laws | CORE | L | medium | plant model | 4706, 4656, 4651, 4650, 4649, 4648, 4652, 4693, 4549, 4729, 4695 | - | designer owed | 2026-12-22T11:06 -> 2026-12-23T22:12 |
 | R12-SEAM-plant-shape | CORE | M | high | plant model | 4588, 4445, 4433, 4431, 4671, 4716, 4585 | - | ADR-R12-004 | 2026-12-21T00:00 -> 2026-12-22T09:57 |
-| R12-SEAM-learners-sysid | CORE | L | high | learners | 4564, 4666, 4699, 4667, 4668, 4554, 4500, 4717, 4360, 4558 | - | designer owed | 2026-12-23T22:12 -> 2026-12-25T09:18 |
+| R12-SEAM-learners-sysid | CORE | L | high | learners | 4564, 4666, 4699, 4667, 4668, 4554, 4500, 4717, 4360, 4558 | - | designer owed | 2026-12-24T16:13 -> 2026-12-26T03:19 |
 | R12-SEAM-learners-admission | CORE | M | high | learners | 4457, 4698, 4697, 4456, 4444, 4722 | - | ADR-R12-005 | 2026-12-26T16:57 -> 2026-12-28T02:54 |
 | R12-SEAM-learners-dhw | CORE | M | high | learners | 4669, 4670, 4726, 4587, 4647, 4434 | - | ADR-R12-005 | 2026-12-26T19:15 -> 2026-12-28T05:12 |
 | R12-SEAM-money-tariff | CORE | L | high | money | 4653, 4663, 4659, 4692, 4665, 4439, 4725, 4489, 4502 | - | designer owed | 2026-12-21T00:00 -> 2026-12-22T11:06 |
@@ -344,13 +344,13 @@ file are ordered in step 8, and that order is not an edge.
 | R12-SEAM-money-scenario-hybrid | CORE | M | medium | money | 4702, 4701, 4700, 4708, 4705 | - | ADR-R12-006 | 2026-12-21T00:00 -> 2026-12-22T09:57 |
 | R12-SEAM-solver-objective | CORE | L | medium | solver | 4713, 4451, 4450, 4658, 4690, 4590, 4586, 4570 | - | designer owed | 2026-12-21T00:00 -> 2026-12-22T11:06 |
 | R12-SEAM-solver-publish | CORE | M | medium | solver | 4661, 4660, 4657, 4362, 4441, 4361 | - | ADR-R12-007 | 2026-12-28T02:54 -> 2026-12-29T12:51 |
-| R12-SEAM-solver-dhw-legs | CORE | M | medium | solver | 4655, 4401, 4724, 4437 | R12-SEAM-plant-laws | ADR-R12-007 | 2026-12-23T22:12 -> 2026-12-25T08:09 |
-| R12-SEAM-modes | CORE | M | high | cycle | 4430, 4438, 4727, 4718, 4686, 4452 | - | ADR-R12-007 | 2026-12-26T19:15 -> 2026-12-28T05:12 |
+| R12-SEAM-solver-dhw-legs | CORE | M | medium | solver | 4655, 4401, 4724, 4437 | R12-SEAM-plant-laws | ADR-R12-007 | 2026-12-24T17:02 -> 2026-12-26T02:59 |
+| R12-SEAM-modes | CORE | M | high | cycle | 4430, 4438, 4727, 4718, 4686, 4452 | - | ADR-R12-007 | 2026-12-27T13:16 -> 2026-12-28T23:13 |
 | R12-SEAM-actuation-release | CORE | L | high | actuation | 4400, 4406, 4407, 4399, 4398, 4409, 4589, 4412, 4499 | - | ADR-R12-008 | 2026-12-21T00:00 -> 2026-12-22T11:06 |
 | R12-SEAM-actuation-lifecycle | CORE | M | high | actuation | 4478, 4462, 4464, 4485 | R12-SEAM-actuation-release | ADR-R12-008 | 2026-12-25T07:00 -> 2026-12-26T16:57 |
 | R12-SEAM-actuation-feedback | CORE | L | medium | actuation | 4402, 4403, 4404, 4405, 4654, 4728 | R12-SEAM-plant-laws | designer owed | 2026-12-23T22:12 -> 2026-12-25T09:18 |
 | R12-SEAM-actuation-step | CORE | M | medium | actuation | 4408, 4411, 4410, 4436, 4458, 4719 | R12-SEAM-actuation-release | ADR-R12-008 | 2026-12-25T09:18 -> 2026-12-26T19:15 |
-| R12-SEAM-cycle | CORE | M | medium | cycle | 4479, 4565, 4696, 4688, 4687, 4548, 4454 | - | ADR-R12-007 | 2026-12-25T09:18 -> 2026-12-26T19:15 |
+| R12-SEAM-cycle | CORE | M | medium | cycle | 4479, 4565, 4696, 4688, 4687, 4548, 4454 | - | ADR-R12-007 | 2026-12-26T03:19 -> 2026-12-27T13:16 |
 | R12-SEAM-config-flow-input | CORE | L | medium | config surface | 4447, 4440, 4435, 4442, 4449, 4448, 4417, 4424, 4422, 4416 | R12-SEAM-entry-config | ADR-R12-010 | 2026-12-22T09:57 -> 2026-12-23T21:03 |
 | R12-SEAM-config-validation | CORE | M | medium | config surface | 4463, 4465, 4504, 4498, 4506, 4469 | R12-SEAM-entry-config | ADR-R12-010 | 2026-12-22T09:57 -> 2026-12-23T19:54 |
 | R12-SEAM-entity-metadata | CORE | L | low | entity and service surface | 4363, 4366, 4471, 4472, 4473, 4474, 4364, 4365 | - | ADR-R12-011 | 2026-12-22T09:57 -> 2026-12-23T21:03 |
@@ -361,43 +361,54 @@ file are ordered in step 8, and that order is not an edge.
 | R12-SEAM-test-barriers | D3 | L | low | test suite | 4578, 4572, 4568, 4566, 4561, 4567, 4562, 4557, 4550 | - | ADR-R12-013 | 2026-12-21T00:00 -> 2026-12-22T11:06 |
 | R12-SEAM-test-gates | D3 | L | medium | test suite | 4591, 4592, 4593, 4594, 4583, 4584, 4573, 4574, 4555 | - | designer owed | 2026-12-21T00:00 -> 2026-12-22T11:06 |
 | R12-SEAM-structure-counters | D3 | L | medium | test suite | 4672, 4673, 4676, 4677, 4683, 4684, 4685, 4577 | - | ADR-R12-014 | 2026-12-21T00:00 -> 2026-12-22T11:06 |
-| R12-GOV-merge-integrity | IN | M | critical | governance instruments | 4645, 4596, 4597, 4646, 4612, 4595, 4546 | - | ADR-R12-015 | 2026-12-22T11:32 -> 2026-12-23T18:18 |
+| R12-GOV-merge-integrity | IN | M | critical | governance instruments | 4645, 4596, 4597, 4646, 4612, 4595, 4546 | - | ADR-R12-015 | 2026-12-23T18:18 -> 2026-12-25T01:04 |
 | R12-GOV-scan-coverage | IN | L | high | governance instruments | 4598, 4615, 4632, 4639, 4635, 4636, 4633, 4560 | - | ADR-R12-015 | 2026-12-22T06:46 -> 2026-12-23T18:18 |
-| R12-GOV-selftest-seat | IN | L | medium | governance instruments | 4621, 4622, 4623, 4624, 4625, 4626, 4627, 4628, 4629, 4630, 4631, 4616, 4638, 4380 | - | ADR-R12-016 | 2026-12-22T06:46 -> 2026-12-23T18:18 |
+| R12-GOV-selftest-seat | IN | L | medium | governance instruments | 4621, 4622, 4623, 4624, 4625, 4626, 4627, 4628, 4629, 4630, 4631, 4616, 4638, 4380 | - | ADR-R12-016 | 2026-12-22T09:57 -> 2026-12-23T21:29 |
 | R12-GOV-selftest-policy | IN | L | medium | governance instruments | 4613, 4614, 4617, 4618, 4619, 4620, 4640, 4641, 4644 | - | ADR-R12-016 | 2026-12-22T06:46 -> 2026-12-23T18:18 |
-| R12-GOV-ci-hazards | IN | M | medium | governance instruments | 4579, 4553, 4582, 4581, 4580, 4551, 4575 | - | ADR-R12-016 | 2026-12-22T11:06 -> 2026-12-23T17:52 |
-| R12-GOV-metrics | C | L | medium | governance instruments | 4513, 4515, 4516, 4514, 4517, 4511, 4512, 4510, 4509, 4508, 4507, 4605 | - | designer owed | 2026-12-22T01:55 -> 2026-12-23T13:27 |
+| R12-GOV-ci-hazards | IN | M | medium | governance instruments | 4579, 4553, 4582, 4581, 4580, 4551, 4575 | - | ADR-R12-016 | 2026-12-23T18:18 -> 2026-12-25T01:04 |
+| R12-GOV-metrics | C | L | medium | governance instruments | 4513, 4515, 4516, 4514, 4517, 4511, 4512, 4510, 4509, 4508, 4507, 4605 | - | designer owed | 2026-12-22T06:46 -> 2026-12-23T18:18 |
 | R12-GOV-record-contracts | C | M | medium | governance text | 4604, 4637, 4634, 4606 | - | ADR-R12-016 | 2026-12-21T00:00 -> 2026-12-22T06:46 |
 | R12-GOV-policy-dedup | C | M | medium | governance text | 4599, 4600, 4601, 4603, 4602, 4642, 4643 | - | ADR-R12-017 | 2026-12-21T00:00 -> 2026-12-22T06:46 |
-| R12-GOV-supply-chain | IN | S | low | governance instruments | 4608, 4610 | - | ADR-R12-015 | 2026-12-23T18:18 -> 2026-12-24T14:37 |
+| R12-GOV-supply-chain | IN | S | low | governance instruments | 4608, 4610 | - | ADR-R12-015 | 2026-12-23T21:52 -> 2026-12-24T18:11 |
 | R12-TEXT-product-strings | DOCS | L | medium | entity and service surface | 4531, 4532, 4533, 4423, 4425, 4547, 4432, 4455, 4545, 4544, 4527 | R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-services-repairs, R12-SEAM-entity-metadata, R12-SEAM-card-data | ADR-R12-018 | 2026-12-25T07:00 -> 2026-12-26T18:06 |
 | R12-TEXT-docs-setup | DOCS | L | medium | reader docs | 4376, 4375, 4519, 4576, 4523, 4521, 4367, 4520, 4368, 4537, 4373, 4529, 4475 | R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-money-settlement | ADR-R12-018 | 2026-12-23T22:12 -> 2026-12-25T09:18 |
 | R12-TEXT-docs-mechanics | DOCS | L | medium | reader docs | 4369, 4370, 4371, 4372, 4526, 4522, 4525, 4377, 4378, 4379, 4535, 4536, 4534 | R12-SEAM-plant-shape, R12-SEAM-actuation-release, R12-SEAM-money-tariff, R12-SEAM-card-visual, R12-SEAM-blueprints | ADR-R12-018 | 2026-12-22T11:06 -> 2026-12-23T22:12 |
 | R12-TEXT-comments-production | DOCS | M | low | outside the package | 4387, 4388, 4389, 4381 | R12-SEAM-money-tariff, R12-SEAM-card-visual | ADR-R12-018 | 2026-12-28T05:12 -> 2026-12-29T15:09 |
-| R12-TEXT-comments-tooling | DOCS | L | low | outside the package | 4390, 4391, 4392, 4382, 4383, 4385, 4386, 4396, 4397, 4384, 4393, 4394, 4395 | - | ADR-R12-018 | 2026-12-28T05:12 -> 2026-12-29T16:44 |
+| R12-TEXT-comments-tooling | DOCS | L | low | outside the package | 4390, 4391, 4392, 4382, 4383, 4385, 4386, 4396, 4397, 4384, 4393, 4394, 4395 | - | ADR-R12-018 | 2026-12-28T23:13 -> 2026-12-30T10:45 |
 | R12-TEXT-dev-docs | DOCS | L | medium | governance text | 4538, 4539, 4541, 4543, 4530, 4607, 4540, 4542, 4477, 4524 | R12-GOV-policy-dedup, R12-GOV-record-contracts | ADR-R12-018 | 2026-12-22T09:57 -> 2026-12-23T21:29 |
-| R12-ARCHSCORE-COUNTERS | IN | M | medium | governance instruments | 4675, 4678, 4679, 4680, 4681, 4682 | - | ADR-R12-021 | 2026-12-22T09:57 -> 2026-12-23T16:43 |
-| R12-GOV-identity-exemption | C | S | low | governance text | 4609 | - | ADR-R12-023 | 2026-12-23T18:18 -> 2026-12-24T14:37 |
-| R12-INSTR-REF-PRIVACY-ATTRIB | IN | S | medium | governance instruments | (triage P805) | - | ADR-R12-022 | 2026-12-23T19:54 -> 2026-12-24T16:13 |
-| R12-INSTR-PREPR-SIMPLIFY | IN | M | medium | governance instruments | (triage P806) | - | ADR-R12-022 | 2026-12-23T16:43 -> 2026-12-24T23:29 |
-| R12-CI-STRESS-SCOPE | IN | S | medium | governance instruments | (triage P807) | - | ADR-R12-022 | 2026-12-23T16:43 -> 2026-12-24T13:02 |
-| R12-RATCHET-LOCAL-ROWS | IN | M | medium | governance instruments | (triage P808) | - | ADR-R12-022 | 2026-12-23T16:43 -> 2026-12-24T23:29 |
-| R12-INSTR-OWED-LINES | IN | M | medium | governance instruments | (triage P809) | - | ADR-R12-022 | 2026-12-23T13:27 -> 2026-12-24T20:13 |
-| R12-DESIGN-REVIEW-READINESS | IN | L | medium | governance instruments | (triage P810) | - | designer owed | 2026-12-21T00:00 -> 2026-12-22T11:32 |
-| R12-EVAL-COVERAGE | C | M | medium | governance text | (triage Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71) | - | ADR-R12-025 | 2026-12-22T11:06 -> 2026-12-23T17:52 |
-| R12-EVAL-D12 | C | S | medium | governance text | (triage Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71) | - | ADR-R12-025 | 2026-12-23T17:52 -> 2026-12-24T14:11 |
-| R12-EVAL-D16 | C | S | medium | governance text | (triage Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71) | - | ADR-R12-025 | 2026-12-23T17:52 -> 2026-12-24T14:11 |
-| R12-INSTR-D5-SEAT-CONTINGENT | IN | S | medium | governance instruments | (triage Contingent (owner ruling R12-PREP-C5, 2026-12-20) | - | ADR-R12-027 | 2026-12-23T18:18 -> 2026-12-24T14:37 |
+| R12-ARCHSCORE-COUNTERS | IN | M | medium | governance instruments | 4675, 4678, 4679, 4680, 4681, 4682 | - | ADR-R12-021 | 2026-12-22T11:06 -> 2026-12-23T17:52 |
+| R12-GOV-identity-exemption | C | S | low | governance text | 4609 | - | ADR-R12-023 | 2026-12-23T21:29 -> 2026-12-24T17:48 |
+| R12-INSTR-REF-PRIVACY-ATTRIB | IN | S | medium | governance instruments | (triage P805) | - | ADR-R12-022 | 2026-12-24T17:35 -> 2026-12-25T13:54 |
+| R12-INSTR-PREPR-SIMPLIFY | IN | M | medium | governance instruments | (triage P806) | - | ADR-R12-022 | 2026-12-23T18:18 -> 2026-12-25T01:04 |
+| R12-CI-STRESS-SCOPE | IN | S | medium | governance instruments | (triage P807) | - | ADR-R12-022 | 2026-12-23T20:43 -> 2026-12-24T17:02 |
+| R12-RATCHET-LOCAL-ROWS | IN | M | medium | governance instruments | (triage P808) | - | ADR-R12-022 | 2026-12-23T19:54 -> 2026-12-25T02:40 |
+| R12-INSTR-OWED-LINES | IN | M | medium | governance instruments | (triage P809) | - | ADR-R12-022 | 2026-12-23T18:18 -> 2026-12-25T01:04 |
+| R12-DESIGN-REVIEW-READINESS | IN | L | medium | governance instruments | (triage P810) | - | designer owed | 2026-12-22T01:55 -> 2026-12-23T13:27 |
+| R12-EVAL-COVERAGE | C | M | medium | governance text | (triage Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71) | - | ADR-R12-025 | 2026-12-22T15:06 -> 2026-12-23T21:52 |
+| R12-EVAL-D12 | C | S | medium | governance text | (triage Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71) | - | ADR-R12-025 | 2026-12-23T21:03 -> 2026-12-24T17:22 |
+| R12-EVAL-D16 | C | S | medium | governance text | (triage Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71) | - | ADR-R12-025 | 2026-12-23T21:16 -> 2026-12-24T17:35 |
+| R12-INSTR-D5-SEAT-CONTINGENT | IN | S | medium | governance instruments | (triage Contingent (owner ruling R12-PREP-C5, 2026-12-20) | - | ADR-R12-027 | 2026-12-24T17:22 -> 2026-12-25T13:41 |
 | R12-0018-TRIM-DEFINITIONS | C | M | medium | governance text | (triage Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) | - | ADR-R12-024 | 2026-12-21T00:00 -> 2026-12-22T06:46 |
-| R12-EVAL-COVERAGE-READ | IN | S | medium | governance instruments | (triage Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0) | R12-0018-TRIM-DEFINITIONS | ADR-R12-025 | 2026-12-23T17:52 -> 2026-12-24T14:11 |
-| R12-EVAL-ROUND-METRICS | IN | M | medium | governance instruments | (triage Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole) | - | ADR-R12-025 | 2026-12-22T11:06 -> 2026-12-23T17:52 |
-| R12-EVAL-CONVERGENCE-FIELDS | C | M | medium | governance text | (triage Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) | - | ADR-R12-025 | 2026-12-22T09:57 -> 2026-12-23T16:43 |
-| R12-EVAL-CLOUD-TRANSCRIPTS | IN | M | medium | governance instruments | (triage Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry) | - | ADR-R12-025 | 2026-12-22T09:57 -> 2026-12-23T16:43 |
-| R12-EVAL-RULE-YIELD | IN | M | medium | governance instruments | (triage Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) | - | ADR-R12-025 | 2026-12-22T11:06 -> 2026-12-23T17:52 |
+| R12-EVAL-COVERAGE-READ | IN | S | medium | governance instruments | (triage Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0) | R12-0018-TRIM-DEFINITIONS | ADR-R12-025 | 2026-12-23T20:43 -> 2026-12-24T17:02 |
+| R12-EVAL-ROUND-METRICS | IN | M | medium | governance instruments | (triage Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole) | - | ADR-R12-025 | 2026-12-23T13:27 -> 2026-12-24T20:13 |
+| R12-EVAL-CONVERGENCE-FIELDS | C | M | medium | governance text | (triage Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) | - | ADR-R12-025 | 2026-12-22T11:32 -> 2026-12-23T18:18 |
+| R12-EVAL-CLOUD-TRANSCRIPTS | IN | M | medium | governance instruments | (triage Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry) | - | ADR-R12-025 | 2026-12-22T11:06 -> 2026-12-23T17:52 |
+| R12-EVAL-RULE-YIELD | IN | M | medium | governance instruments | (triage Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) | - | ADR-R12-025 | 2026-12-23T17:52 -> 2026-12-25T00:38 |
 | R12-EVAL-REGRET-INSTALLS | CORE | L | medium | entity and service surface | (triage Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision) | - | designer owed | 2026-12-21T00:00 -> 2026-12-22T11:06 |
-| R12-EVAL-R-WORKFLOWS | IN | S | medium | governance instruments | (triage Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records) | - | ADR-R12-025 | 2026-12-23T18:18 -> 2026-12-24T14:37 |
-| R12-EVAL-DX0-READ | C | S | medium | governance text | (triage Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71) | - | ADR-R12-025 | 2026-12-23T17:52 -> 2026-12-24T14:11 |
-| R12-OBJECTIVE-THRESHOLDS | C | S | medium | governance text | (triage Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed') | - | ADR-R12-025 | 2026-12-23T19:54 -> 2026-12-24T16:13 |
+| R12-EVAL-R-WORKFLOWS | IN | S | medium | governance instruments | (triage Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records) | - | ADR-R12-025 | 2026-12-23T21:29 -> 2026-12-24T17:48 |
+| R12-EVAL-DX0-READ | C | S | medium | governance text | (triage Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71) | - | ADR-R12-025 | 2026-12-23T21:22 -> 2026-12-24T17:41 |
+| R12-OBJECTIVE-THRESHOLDS | C | S | medium | governance text | (triage Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed') | - | ADR-R12-025 | 2026-12-24T17:41 -> 2026-12-25T14:00 |
+| R12-HARN-D15-INPUTS | D3 | M | medium | test suite | (triage D15's inputs: a cold-restart arm in tests/replay.py's run_fixture, so D15.M8's unsolved_publish anomaly reproduces through debug_replay (round 11 D15-s3 unfinished: 'unsolved_publish (needs a cold-restart arm in run_fixture) | - | ADR-R12-028 | 2026-12-22T09:57 -> 2026-12-23T16:43 |
+| R12-HARN-D2-M5 | D3 | M | medium | test suite | (triage D2.M5's harness: a live coordinator per layout and an emitter config mapping (floor or radiators) | - | ADR-R12-028 | 2026-12-22T11:06 -> 2026-12-23T17:52 |
+| R12-HARN-D6-M2 | D3 | L | medium | test suite | (triage D6.M2's harnesses: a config-flow harness, a coordinator harness and a golden-scenario harness that claim checks run against (round 11 examined 9,742 of 20,782 claim units) | - | ADR-R12-028 | 2026-12-21T00:00 -> 2026-12-22T11:32 |
+| R12-HARN-D14-GH | IN | M | medium | governance instruments | (triage D14's GitHub and Actions reading arm: one reader that writes the 7 input rows D14.M3 and D14.M4 lacked (check-runs at recarry heads, reviewed against merged patch ids, the blocked-verdict population and the like) | - | ADR-R12-028 | 2026-12-22T09:57 -> 2026-12-23T16:43 |
+| R12-D6-UNIT-ROWS | C | S | medium | governance text | (triage A carry into D6.md by finding-propagation.md: every claim unit gets a row, and no seat leaves units unrowed 'outside the hand checks' (round 11's D6-s3 and D6-s5) | - | ADR-R12-028 | 2026-12-23T19:54 -> 2026-12-24T16:13 |
+| R12-CATCHUP-D15-M1 | F | S | medium | finders | (triage Catch-up finder pass for D15.M1 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files) | R12-HARN-D15-INPUTS | ADR-R12-028 | 2026-12-23T16:43 -> 2026-12-23T20:43 |
+| R12-CATCHUP-D15-M8 | F | S | medium | finders | (triage Catch-up finder pass for D15.M8 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files) | R12-HARN-D15-INPUTS | ADR-R12-028 | 2026-12-23T16:43 -> 2026-12-23T20:43 |
+| R12-CATCHUP-D15-M9 | F | S | medium | finders | (triage Catch-up finder pass for D15.M9 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files) | R12-EVAL-REGRET-INSTALLS | ADR-R12-028 | 2026-12-22T11:06 -> 2026-12-22T15:06 |
+| R12-CATCHUP-D2-M5 | F | S | medium | finders | (triage Catch-up finder pass for D2.M5 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files) | R12-HARN-D2-M5 | ADR-R12-028 | 2026-12-23T17:52 -> 2026-12-23T21:16 |
+| R12-CATCHUP-D6-M2 | F | S | medium | finders | (triage Catch-up finder pass for D6.M2 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files) | R12-HARN-D6-M2, R12-D6-UNIT-ROWS | ADR-R12-028 | 2026-12-24T17:02 -> 2026-12-24T20:56 |
+| R12-CATCHUP-D14-M3M4 | F | S | medium | finders | (triage Catch-up finder pass for D14.M3 and D14.M4 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files) | R12-HARN-D14-GH | ADR-R12-028 | 2026-12-23T17:52 -> 2026-12-23T21:22 |
 
 Architect notes, one per group (the same text is the roster draft's `architect_note`):
 
@@ -463,7 +474,7 @@ Architect notes, one per group (the same text is the roster draft's `architect_n
 
 **R12-SEAM-test-barriers** (L, test suite; hot files: tests/entities.py, accuracy.py, tests/features.py, heat_energy.py, tests/finite_boundary.py). Each barrier in tests/entities.py, tests/features.py and tests/finite_boundary.py recognises every spelling of its rule, with a planted positive per spelling the finding names; two barriers are new (broad except below WARNING, a jump out of finally). 9 issues (0 merged in), 9 finding ids, size L; class tags N-finally-return, N-move-stale-path, N-structure-blind, N-swallowed-failure. Plan: ADR-R12-013 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.
 
-**R12-SEAM-test-gates** (L, test suite; hot files: tests/stress.py, sensor.py, tests/closure.py, tests/doc_claims.py, tests/mutation_table.py, __init__.py, tests/entities.py). Each gate lane sees what it claims: cycle_lane's retained-bytes floor and loop_calls cover the whole cycle, the stress gate meters the warm-start path and a long-lived worker's retained growth per solve, replay judges state_class and temperature_delta units, closure.strace keeps node children, mutation_table gains an added-handler operator, and the claimnotes driver accepts a pre-stamp branch. Prework: prework/r12/4594 READY is the start; hot-file order with R12-CI-STRESS-SCOPE (tests/stress.py). 9 issues (0 merged in), 9 finding ids, size L; class tags I1, I2, N-stamp-claim-conflict, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.
+**R12-SEAM-test-gates** (L, test suite; hot files: tests/stress.py, sensor.py, tests/replay.py, tests/closure.py, tests/doc_claims.py, tests/mutation_table.py, __init__.py, tests/entities.py). Each gate lane sees what it claims: cycle_lane's retained-bytes floor and loop_calls cover the whole cycle, the stress gate meters the warm-start path and a long-lived worker's retained growth per solve, replay judges state_class and temperature_delta units, closure.strace keeps node children, mutation_table gains an added-handler operator, and the claimnotes driver accepts a pre-stamp branch. Prework: prework/r12/4594 READY is the start; hot-file order with R12-CI-STRESS-SCOPE (tests/stress.py). 9 issues (0 merged in), 9 finding ids, size L; class tags I1, I2, N-stamp-claim-conflict, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.
 
 **R12-SEAM-structure-counters** (L, test suite; hot files: tests/structure.py, const.py, __init__.py). tests/structure.py's counters see every spelling their docstrings claim. The tools/audit/archscore paths the findings cite are read as evidence and never edited (ADR-R12-021). A counter that sees more raises a measured count: each re-record carries its reason in the commit, and any budget raise waits for the owner's confirmation before the push (CLAUDE.md rule 2). 8 issues (0 merged in), 18 finding ids, size L; class tags N-structure-blind. Plan: ADR-R12-014 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.
 
@@ -513,7 +524,7 @@ Architect notes, one per group (the same text is the roster draft's `architect_n
 
 **R12-DESIGN-REVIEW-READINESS** (L, governance instruments; hot files: tools/audit/seat/bus.sh, tools/audit/seat/merge_train.py). A design group (designer.md): one readiness verdict read by the review gate and the train, the CI sources it accepts (GitHub checks, a ciproxy result at the exact head) and the bot commits a result survives; its inputs (block share, head-to-reviewer median) are re-measured at round 12's start (triage P810). Source: dev/programme/triage/r11-roundend.md P810 (+P833 to P838, P847). gates_finders false (owner ruling 2026-12-19 ~14:45Z).
 
-**R12-EVAL-COVERAGE** (M, governance text; hot files: dev/audit/config/scopes.json, dev/governance/dimensions/D15.md, dev/governance/dimensions/D17.md, dev/governance/dimensions/D7.md, dev/governance/dimensions/D9.md). Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.
+**R12-EVAL-COVERAGE** (M, governance text; hot files: dev/audit/config/scopes.json, dev/governance/dimensions/D14.md, dev/governance/dimensions/D15.md, dev/governance/dimensions/D17.md, dev/governance/dimensions/D6.md, dev/governance/dimensions/D7.md, dev/governance/dimensions/D9.md). Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.
 
 **R12-EVAL-D12** (S, governance text; hot files: none). Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.
 
@@ -540,6 +551,28 @@ Architect notes, one per group (the same text is the roster draft's `architect_n
 **R12-EVAL-DX0-READ** (S, governance text; hot files: none). Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.
 
 **R12-OBJECTIVE-THRESHOLDS** (S, governance text; hot files: none). Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.
+
+**R12-HARN-D15-INPUTS** (M, test suite; hot files: tests/replay.py, dev/governance/dimensions/D15.md). D15's inputs: a cold-restart arm in tests/replay.py's run_fixture, so D15.M8's unsolved_publish anomaly reproduces through debug_replay (round 11 D15-s3 unfinished: 'unsolved_publish (needs a cold-restart arm in run_fixture)'), and a second diagnostics bundle for D15.M1 (round 11 had only the 2026-11-16 download). The bundle stays on the owner's host with D15's local seats (privacy placement); the tree carries only the arm and how a seat names a bundle. Beside R12-EVAL-REGRET-INSTALLS, which serves D15.M9. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).
+
+**R12-HARN-D2-M5** (M, test suite; hot files: none). D2.M5's harness: a live coordinator per layout and an emitter config mapping (floor or radiators) for the booked-against-metered check of _accumulate_energy; round 11's D2-s3 reached 19 of 29 M5 cells and left the 10 layout x emitter cells unreached ('needs a live coordinator per layout and an emitter config mapping ... no harness written'). gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).
+
+**R12-HARN-D6-M2** (L, test suite; hot files: none). D6.M2's harnesses: a config-flow harness, a coordinator harness and a golden-scenario harness that claim checks run against (round 11 examined 9,742 of 20,782 claim units). Claims whose only evidence is GitHub history stay outside D6. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).
+
+**R12-HARN-D14-GH** (M, governance instruments; hot files: dev/governance/dimensions/D14.md). D14's GitHub and Actions reading arm: one reader that writes the 7 input rows D14.M3 and D14.M4 lacked (check-runs at recarry heads, reviewed against merged patch ids, the blocked-verdict population and the like) to a file the D14 seat reads, so the seat itself still does not read GitHub. D14.md names the file. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).
+
+**R12-D6-UNIT-ROWS** (S, governance text; hot files: dev/governance/dimensions/D6.md). A carry into D6.md by finding-propagation.md: every claim unit gets a row, and no seat leaves units unrowed 'outside the hand checks' (round 11's D6-s3 and D6-s5). Hot-file order after R12-EVAL-COVERAGE on D6.md. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).
+
+**R12-CATCHUP-D15-M1** (S, finders; hot files: none). Catch-up finder pass for D15.M1 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D15-INPUTS merges, the orchestrator dispatches a catch-up seat for exactly D15.M1's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D15-s1 4.0 h; one seat (local, privacy placement)).
+
+**R12-CATCHUP-D15-M8** (S, finders; hot files: none). Catch-up finder pass for D15.M8 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D15-INPUTS merges, the orchestrator dispatches a catch-up seat for exactly D15.M8's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D15-s3 4.0 h; one seat (local, privacy placement)).
+
+**R12-CATCHUP-D15-M9** (S, finders; hot files: none). Catch-up finder pass for D15.M9 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-EVAL-REGRET-INSTALLS merges, the orchestrator dispatches a catch-up seat for exactly D15.M9's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D15-s3 4.0 h; one seat (local, privacy placement)).
+
+**R12-CATCHUP-D2-M5** (S, finders; hot files: none). Catch-up finder pass for D2.M5 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D2-M5 merges, the orchestrator dispatches a catch-up seat for exactly D2.M5's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D2-s3 3.4 h; one seat).
+
+**R12-CATCHUP-D6-M2** (S, finders; hot files: none). Catch-up finder pass for D6.M2 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D6-M2, R12-D6-UNIT-ROWS merges, the orchestrator dispatches a catch-up seat for exactly D6.M2's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (the fired D6 seats in parallel, each on its own M2 cells: D6-s1 2.6 h, D6-s2 3.5 h, D6-s3 3.5 h, D6-s5 3.9 h, D6-s7 2.5 h; the group's minutes are the longest, 3.9 h).
+
+**R12-CATCHUP-D14-M3M4** (S, finders; hot files: none). Catch-up finder pass for D14.M3 and D14.M4 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D14-GH merges, the orchestrator dispatches a catch-up seat for exactly D14.M3 and D14.M4's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (the D14 seats in parallel: D14-s1 2.5 h, D14-s2 3.5 h, D14-s3 3.5 h; the group's minutes are the longest, 3.5 h).
 
 **The prerequisite graph** (`after` edges, Mikado style). An edge means the later group
 reads something the earlier one establishes:
@@ -700,8 +733,8 @@ R12-SEAM-entry-config -> R12-SEAM-config-flow-input -> R12-TEXT-product-strings.
 
 | coordinator cap | groups | critical path | wall | closure | binding chain | file |
 |---|---|---|---|---|---|---|
-| 3 (owner ruling 2026-12-20) | 70 | 105.29 h | 210.73 h | 2026-12-29T18:44Z | R12-TEXT-comments-tooling | `PROJECTION-draft.json` |
-| 2 (comparison) | 70 | 105.29 h | 313.73 h | 2027-01-03T01:44Z | R12-TEXT-comments-tooling | `PROJECTION-cap2.json` |
+| 3 (owner ruling 2026-12-20) | 81 | 105.29 h | 228.75 h | 2026-12-30T12:45Z | R12-TEXT-comments-tooling | `PROJECTION-draft.json` |
+| 2 (comparison) | 81 | 105.29 h | 313.73 h | 2027-01-03T01:44Z | R12-TEXT-comments-tooling | `PROJECTION-cap2.json` |
 
 **The path to `<BASE>`.** `<BASE>` is outside replan.py's model, because the model has no
 milestone. Since the owner's ruling of 2026-12-20 ~10:20Z, E12-COVERAGE, E12-D12 and E12-D16
@@ -930,6 +963,66 @@ revision".
 | re-projection at cap 3 | Critical path 105.29 h, wall 210.73 h, closure 2026-12-29T18:44Z. These match revision 2: the three groups were not on the binding chain. |
 | path to `<BASE>` | No plan group without the D5 seat; 20.32 h with it (step 8). |
 | D11 coverage | Risk 8. |
+
+## Revision 4 (owner ruling, 2026-12-20, round 11's coverage gaps; relayed by the round-12 coordinator)
+
+Each of the five groups below is a round-12 group with `gates_finders: false`, and the
+round-12 finders use it within the round once it lands. Each harness group has a catch-up
+finder pass, modelled as a roster group with an `after` edge from its group and included in
+the projection (ADR-R12-028).
+
+| group | size | lane | what it adds | catch-up pass (after) | catch-up minutes |
+|---|---|---|---|---|---|
+| R12-HARN-D15-INPUTS | M | D3 | a cold-restart arm in `run_fixture` for D15.M8's unsolved_publish; a second diagnostics bundle for D15.M1, kept on the owner's host | R12-CATCHUP-D15-M1, R12-CATCHUP-D15-M8 | 240, 240 |
+| R12-EVAL-REGRET-INSTALLS (revision 2) | L | CORE | the bundle's issued forecasts, for D15.M9 | R12-CATCHUP-D15-M9 | 240 |
+| R12-HARN-D2-M5 | M | D3 | a live coordinator per layout plus an emitter config mapping (10 booked-against-metered cells; D2-s3 reached 19 of 29) | R12-CATCHUP-D2-M5 | 204 |
+| R12-HARN-D6-M2 | L | D3 | flow, coordinator and golden-scenario harnesses for claim checks (9,742 of 20,782 examined); GitHub-only history stays outside D6 | R12-CATCHUP-D6-M2 (also after R12-D6-UNIT-ROWS) | 234 |
+| R12-HARN-D14-GH | M | IN | a GitHub and Actions reading arm for the 7 input rows of D14.M3 and D14.M4, written to a file the seat reads | R12-CATCHUP-D14-M3M4 | 210 |
+| R12-D6-UNIT-ROWS | S | C | the D6.md carry (finding-propagation.md): every claim unit gets a row | none (not a harness) | - |
+
+**How the catch-up minutes are set.** Each figure is round 11's seat estimate, `r11_est_h` in
+`SEATS-dryrun-b29766d5.tsv` on `handoff/r12-finder-cut`, for the seat that owns the step. It
+goes on the roster as `owner_price_minutes`, with the ruling as the citation, so replan.py
+plans those minutes and not a pull request's size:
+
+- D15-s1 4.0 h (M1).
+- D15-s3 4.0 h (M8, M9).
+- D2-s3 3.4 h (M5).
+- D6.M2 runs on every fired D6 seat in parallel, so the group takes the longest of D6-s1
+  2.6, s2 3.5, s3 3.5, s5 3.9 and s7 2.5 h, which is 3.9 h.
+- D14.M3/M4 runs on D14-s1 2.5, s2 3.5 and s3 3.5 h in parallel, so 3.5 h.
+
+A seat's estimate covers all of that seat's steps, so it bounds one step from above.
+
+**The rule.** When a harness group merges, the orchestrator dispatches a catch-up seat for
+exactly the affected step's cells, at the merge SHA, restricted to the round-12 cut. Its
+findings enter the register through `audit-find.js`'s catch-up batch (`args.defer`). It holds
+neither `<BASE>` nor the other finders, and it must finish before the round's register
+closes.
+
+In the projection the six catch-ups run between 2026-12-22T11:06Z and 2026-12-24T20:56Z. The
+register-close milestone is outside replan.py's model, as `<BASE>` is.
+
+**Projection at cap 3 (81 groups):**
+
+- Critical path: 105.29 h.
+- Wall: 228.75 h, up 18.02 h from revision 3's 210.73 h.
+- Closure: 2026-12-30T12:45Z.
+- CI: 6975.0 min over 47 batches.
+
+Two limits of replan.py apply. It prices each catch-up as a merge and gates it like one, so the
+CI minutes and batch count over-count by up to six gate runs. It also places lane `F`
+(finders) in its "Core model" lane. The path to `<BASE>` is unchanged: no plan group without
+the D5 seat, 20.32 h with it.
+
+**Cuts the trim shrinks, so no re-cut.** Two kinds of round-11 row are cuts that the round-12
+trim shrinks: D3.M2's mutant drive, and D14's "not built for time" rows. Examples of the
+latter, from D14-s1's REPORT.json `unfinished`, are N-period-rollover, N-confounded-learner
+and N-order-coupling. They get no group and no re-cut.
+
+**Re-check at `<BASE>`.** Count D3.M2's mutants on the changed files in W. If the count exceeds
+what one seat drives in its window, split M2 across the D3 seats. Round 11's rate was about 6
+mutants an hour. Each D3 seat's window is in `SEATS-<BASE>.tsv` (`window_min`).
 
 ## Limits of this draft
 

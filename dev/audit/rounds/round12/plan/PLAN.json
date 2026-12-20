@@ -1,6 +1,6 @@
 {
  "round": 12,
- "status": "pre-finder draft, revision 3; every figure tied to the R12 baseline is pending-baseline",
+ "status": "pre-finder draft, revision 4; every figure tied to the R12 baseline is pending-baseline",
  "decision_cards": "DECISION-CARDS.md (the eight deferrals)",
  "hot_files_narrowed": {
   "R12-SEAM-kernel-time": [
@@ -9343,6 +9343,201 @@
     "E12-T-band_tokens_per_change"
    ],
    "gates_finders": false
+  },
+  {
+   "group": "R12-HARN-D15-INPUTS",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "test suite",
+   "hot_files": [],
+   "after": [],
+   "architect_note": "D15's inputs: a cold-restart arm in tests/replay.py's run_fixture, so D15.M8's unsolved_publish anomaly reproduces through debug_replay (round 11 D15-s3 unfinished: 'unsolved_publish (needs a cold-restart arm in run_fixture)'), and a second diagnostics bundle for D15.M1 (round 11 had only the 2026-11-16 download). The bundle stays on the owner's host with D15's local seats (privacy placement); the tree carries only the arm and how a seat names a bundle. Beside R12-EVAL-REGRET-INSTALLS, which serves D15.M9. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false
+  },
+  {
+   "group": "R12-HARN-D2-M5",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "test suite",
+   "hot_files": [],
+   "after": [],
+   "architect_note": "D2.M5's harness: a live coordinator per layout and an emitter config mapping (floor or radiators) for the booked-against-metered check of _accumulate_energy; round 11's D2-s3 reached 19 of 29 M5 cells and left the 10 layout x emitter cells unreached ('needs a live coordinator per layout and an emitter config mapping ... no harness written'). gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false
+  },
+  {
+   "group": "R12-HARN-D6-M2",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "test suite",
+   "hot_files": [],
+   "after": [],
+   "architect_note": "D6.M2's harnesses: a config-flow harness, a coordinator harness and a golden-scenario harness that claim checks run against (round 11 examined 9,742 of 20,782 claim units). Claims whose only evidence is GitHub history stay outside D6. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false
+  },
+  {
+   "group": "R12-HARN-D14-GH",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "M",
+   "seam": "governance instruments",
+   "hot_files": [],
+   "after": [],
+   "architect_note": "D14's GitHub and Actions reading arm: one reader that writes the 7 input rows D14.M3 and D14.M4 lacked (check-runs at recarry heads, reviewed against merged patch ids, the blocked-verdict population and the like) to a file the D14 seat reads, so the seat itself still does not read GitHub. D14.md names the file. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false
+  },
+  {
+   "group": "R12-D6-UNIT-ROWS",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "governance text",
+   "hot_files": [],
+   "after": [],
+   "architect_note": "A carry into D6.md by finding-propagation.md: every claim unit gets a row, and no seat leaves units unrowed 'outside the hand checks' (round 11's D6-s3 and D6-s5). Hot-file order after R12-EVAL-COVERAGE on D6.md. gates_finders false; the round-12 finders use it within round 12 once it lands (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false
+  },
+  {
+   "group": "R12-CATCHUP-D15-M1",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "finders",
+   "hot_files": [],
+   "after": [
+    "R12-HARN-D15-INPUTS"
+   ],
+   "architect_note": "Catch-up finder pass for D15.M1 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D15-INPUTS merges, the orchestrator dispatches a catch-up seat for exactly D15.M1's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D15-s1 4.0 h; one seat (local, privacy placement)).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false,
+   "catch_up_minutes": 240
+  },
+  {
+   "group": "R12-CATCHUP-D15-M8",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "finders",
+   "hot_files": [],
+   "after": [
+    "R12-HARN-D15-INPUTS"
+   ],
+   "architect_note": "Catch-up finder pass for D15.M8 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D15-INPUTS merges, the orchestrator dispatches a catch-up seat for exactly D15.M8's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D15-s3 4.0 h; one seat (local, privacy placement)).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false,
+   "catch_up_minutes": 240
+  },
+  {
+   "group": "R12-CATCHUP-D15-M9",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "finders",
+   "hot_files": [],
+   "after": [
+    "R12-EVAL-REGRET-INSTALLS"
+   ],
+   "architect_note": "Catch-up finder pass for D15.M9 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-EVAL-REGRET-INSTALLS merges, the orchestrator dispatches a catch-up seat for exactly D15.M9's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D15-s3 4.0 h; one seat (local, privacy placement)).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false,
+   "catch_up_minutes": 240
+  },
+  {
+   "group": "R12-CATCHUP-D2-M5",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "finders",
+   "hot_files": [],
+   "after": [
+    "R12-HARN-D2-M5"
+   ],
+   "architect_note": "Catch-up finder pass for D2.M5 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D2-M5 merges, the orchestrator dispatches a catch-up seat for exactly D2.M5's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (D2-s3 3.4 h; one seat).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false,
+   "catch_up_minutes": 204
+  },
+  {
+   "group": "R12-CATCHUP-D6-M2",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "finders",
+   "hot_files": [],
+   "after": [
+    "R12-HARN-D6-M2",
+    "R12-D6-UNIT-ROWS"
+   ],
+   "architect_note": "Catch-up finder pass for D6.M2 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D6-M2, R12-D6-UNIT-ROWS merges, the orchestrator dispatches a catch-up seat for exactly D6.M2's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (the fired D6 seats in parallel, each on its own M2 cells: D6-s1 2.6 h, D6-s2 3.5 h, D6-s3 3.5 h, D6-s5 3.9 h, D6-s7 2.5 h; the group's minutes are the longest, 3.9 h).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false,
+   "catch_up_minutes": 234
+  },
+  {
+   "group": "R12-CATCHUP-D14-M3M4",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "S",
+   "seam": "finders",
+   "hot_files": [],
+   "after": [
+    "R12-HARN-D14-GH"
+   ],
+   "architect_note": "Catch-up finder pass for D14.M3 and D14.M4 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D14-GH merges, the orchestrator dispatches a catch-up seat for exactly D14.M3 and D14.M4's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (the D14 seats in parallel: D14-s1 2.5 h, D14-s2 3.5 h, D14-s3 3.5 h; the group's minutes are the longest, 3.5 h).",
+   "adr": "ADR-R12-028",
+   "design_owed": false,
+   "prework": {},
+   "gates_finders": false,
+   "catch_up_minutes": 210
   }
  ],
  "moves": [
@@ -9626,7 +9821,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/wave-r12-groups.draft.json",
-   "roster_blob": "cfb3ff1078ab8c1c40b2c1c656ac491c729fda02",
+   "roster_blob": "9356379ffa0d2dbe09724f0e285840ebf43d7921",
    "start": "2026-12-21T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -10976,13 +11171,57 @@
      "E12-T-band_tokens_per_change"
     ],
     "rank": 1
+   },
+   "R12-HARN-D15-INPUTS": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-HARN-D2-M5": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-HARN-D6-M2": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-HARN-D14-GH": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-D6-UNIT-ROWS": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-CATCHUP-D15-M1": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-CATCHUP-D15-M8": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-CATCHUP-D15-M9": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-CATCHUP-D2-M5": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-CATCHUP-D6-M2": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
+   },
+   "R12-CATCHUP-D14-M3M4": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    }
   },
   "edges": [],
   "dispositions": {}
  },
  "revision": {
-  "n": 3,
-  "note": "owner ruling of 2026-12-20 ~10:20Z applied (PLAN.md Revision 3: E12-COVERAGE, -D12, -D16 non-gating); on revision 2 (rulings ~09:15Z) and revision 1 (plan review revise at 35048615 answered); still pre-finder: the next revision re-cuts after the R12 judge register and the re-verification at <BASE>"
+  "n": 4,
+  "note": "owner ruling of 2026-12-20 on round 11 coverage gaps applied (PLAN.md Revision 4: five groups, six catch-up passes); on revision 3 (E12-COVERAGE, -D12, -D16 non-gating), revision 2 (rulings ~09:15Z) and revision 1 (plan review revise at 35048615 answered); still pre-finder: the next revision re-cuts after the R12 judge register and the re-verification at <BASE>"
  }
 }

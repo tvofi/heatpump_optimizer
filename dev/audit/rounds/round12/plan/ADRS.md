@@ -1,4 +1,4 @@
-# Round 12 plan: architecture decision records (pre-finder draft, revision 3)
+# Round 12 plan: architecture decision records (pre-finder draft, revision 4)
 
 Every record has the same five fields: context, decision, alternatives, consequences, and
 the scenarios it serves (PLAN.md step 2, by scenario id). A record marked "approved shape"
@@ -463,4 +463,39 @@ withdrawn at the re-cut.
     leave it. E12-COVERAGE lands later, beside the finders, so the seat has no `after`
     edge.
 - Scenarios: S-D5-a.
+
+## ADR-R12-028: round 11's coverage gaps are harness groups, each followed by a catch-up finder pass (approved shape: R12-HARN-D15-INPUTS, -D2-M5, -D6-M2, -D14-GH, R12-D6-UNIT-ROWS, every R12-CATCHUP group)
+
+- Context: round 11's REPORT.json files left steps unreached for want of a harness:
+  - D15.M8's cold restart, and D15.M1's single bundle.
+  - D2.M5, where 10 of 29 cells were unreached.
+  - D6.M2, where 9,742 of 20,782 units were examined.
+  - D14.M3 and M4, which lacked 7 GitHub input rows.
+
+  The owner ruled on 2026-12-20 (relayed) that each gap is a round-12 group with
+  `gates_finders: false`, and that the finders use it within round 12.
+- Decision:
+  - One group per gap, plus the D6.md row carry.
+  - Each harness group, and R12-EVAL-REGRET-INSTALLS for D15.M9, is followed by a catch-up
+    finder pass.
+  - Each pass is a roster group with an `after` edge from the harness group and is priced at
+    round 11's seat estimate for its step (`owner_price_minutes`, with the ruling as the
+    citation).
+  - Each pass is dispatched at the merge SHA, restricted to the round-12 cut, and its
+    findings enter the register through `audit-find.js`'s catch-up batch.
+  - The passes hold neither `<BASE>` nor the other finders, and each finishes before the
+    register closes.
+- Alternatives:
+  - (a) Gate the finders on the harnesses. Ruled out (`gates_finders: false`).
+  - (b) Let the next round's finders reach the cells. Ruled out: the ruling is "within
+    round 12", and ruling 0 rules out later-round destinations.
+  - (c) Re-run the whole dimension at the merge. Refused: only the affected step's cells
+    changed.
+- Consequences:
+  - The cap-3 wall rises to 228.75 h (PLAN.md Revision 4).
+  - replan.py counts each pass as a merge, so its CI figures over-count by up to six gate
+    runs.
+  - D14's seat still reads no GitHub itself; the arm hands it a file.
+  - The D15 bundle stays on the owner's host.
+- Scenarios: S-D2-a, S-D6-a, S-D14-a, S-D1-b.
 
