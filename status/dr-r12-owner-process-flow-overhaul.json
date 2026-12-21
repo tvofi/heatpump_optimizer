@@ -1,7 +1,12 @@
 {
   "id": "dr-r12-owner-process-flow-overhaul",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T23:28:50Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T23:34:27Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-owner-process-flow-overhaul"
+  ],
+  "commit": "e7e129385ca13afe6f05c424470643fa6a195f9d",
+  "verdict": "REVISE",
+  "note": "Design review: revise 3242e17374a07c7a84779186862c7251a4a58a68 architecture-unsound class-open harness"
 }
