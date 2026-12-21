@@ -1,0 +1,15 @@
+{
+  "id": "r12-process-flow-beta-badge-r3",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "r12-process-flow-beta-badge-r3",
+  "pr": 4799,
+  "head": "95c609277fc6",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-process-flow-beta-badge-r3.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-process-flow-beta-badge-r3",
+    "refs/heads/handoff-body/r12-process-flow-beta-badge-r3"
+  ],
+  "created_at": "2026-12-21T18:43:23Z"
+}
