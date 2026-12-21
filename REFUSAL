@@ -1,0 +1,24 @@
+PREDICT governance / wave-script AGREEMENT agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing (the base's copy, over tests/entities.py)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/__init__.py:242 GUARD_OFF: if choices:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:199 RETURN_DEL: return None if parsed is None else not parsed
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:207 RETURN_DEL: return parse_bool(value, strict=True)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3666 BOOLOP: if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRIC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3666 GUARD_OFF: if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRIC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2813 RETURN_DEL: return entry_reader(coord.hass, ctx._config, now=dt_util.utc
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9558 RETURN_DEL: return _live_reader(self).read_state_power_kw(CONF_PV_PRODUC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:117 BOOLOP: return value if isinstance(value, str) and value in allowed 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:119 RETURN_DEL: return parse
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/hybrid_source.py:219 BOOLOP: costs = (finite_float(reading.value) if reading is not None 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:2232 BOOLOP: off = state is not None and parse_bool(state) is False
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:444 CMP_BOUND: if fraction is None or fraction >= 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:444 GUARD_OFF: if fraction is None or fraction >= 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:154 GUARD_OFF: if parsed is None or parsed is value:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:162 RETURN_DEL: return None if state is None else parse_bool(state)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:186 CMP_BOUND: and cfg.wood_price_sek_m3 > 0.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:187 CMP_BOUND*2: and 10.0 <= cfg.wood_furnace_efficiency <= 95.0
+CI PREDICT: 17 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 8178ae9f363a -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
