@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T15:54:31Z",
+  "updated_at": "2026-12-21T15:58:39Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-kernel-time",
       "role": "fixer",
       "started_at": "2026-12-21T15:21:29Z",
-      "last_activity_at": "2026-12-21T15:44:54Z",
+      "last_activity_at": "2026-12-21T15:54:59Z",
       "step": "working"
     },
     {
       "id": "r12-seam-solver-publish",
       "role": "fixer",
       "started_at": "2026-12-21T15:23:05Z",
-      "last_activity_at": "2026-12-21T15:44:54Z",
+      "last_activity_at": "2026-12-21T15:54:59Z",
       "step": "working"
     },
     {
       "id": "r12-seam-learners-sysid",
       "role": "fixer",
       "started_at": "2026-12-21T15:24:47Z",
-      "last_activity_at": "2026-12-21T15:44:54Z",
+      "last_activity_at": "2026-12-21T15:54:59Z",
       "step": "working"
     }
   ],
-  "load_avg": "6.47",
-  "mem_free_mb": 13765,
+  "load_avg": "6.05",
+  "mem_free_mb": 13412,
   "note": "polling queue; 3 active, 1 unclaimed"
 }
