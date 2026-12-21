@@ -1838,6 +1838,7 @@
    "tests/open_meteo.py",
    "tests/optimality.py",
    "tests/plan_view.py",
+   "tests/plant_cells.py",
    "tests/plants.py",
    "tests/profiles.py",
    "tests/replay.py",
