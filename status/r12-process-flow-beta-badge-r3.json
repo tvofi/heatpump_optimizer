@@ -1,8 +1,11 @@
 {
   "id": "r12-process-flow-beta-badge-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:51:01Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T19:34:27Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-process-flow-beta-badge-r3",
+    "refs/heads/handoff-body/r12-process-flow-beta-badge-r3"
+  ],
+  "note": "done; claimed 49 card_drift states + MAX_BUFFER fix, card.mjs & card_drift.mjs & body_push ok"
 }
