@@ -1,8 +1,11 @@
 {
   "id": "rev-4811-22180909",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T20:17:35Z",
-  "pushed_refs": [],
-  "note": "reclaimed by cloud-2 after quota reset"
+  "updated_at": "2026-12-21T20:29:24Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4811-22180909",
+    "refs/heads/review/4811"
+  ],
+  "note": "Fix review: blocked 221809091e1037ea0ab4f58f7a372d3a6dd6fa21 (mutation-vacuous: wood_fuel.py:477 kw-half)"
 }
