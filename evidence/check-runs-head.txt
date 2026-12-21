@@ -1,0 +1,58 @@
+=== PR 4798 status snapshot at 4681df893e983a2cc17e80230ddbb544a946c029 ===
+2026-12-21T21:27:12Z
+{"headRefOid":"4681df893e983a2cc17e80230ddbb544a946c029","mergeStateStatus":"BLOCKED","mergeable":"MERGEABLE"}
+=== check-runs ===
+completed	success	arch-score / arch-score	157120244340
+completed	success	arch-score / arch-score	157122657624
+completed	success	budget-raise-gate / budget-raise-gate	157120244637
+completed	success	budget-raise-gate / budget-raise-gate	157122657718
+completed	success	cancel-superseded	157118817349
+completed	success	cancel-superseded	157118829559
+completed	skipped	codeql	157122661331
+completed	success	CodeQL	157124410039
+completed	success	codeql / Analyze (actions)	157120244583
+completed	success	codeql / Analyze (javascript-typescript)	157120244412
+completed	success	codeql / Analyze (python)	157120244581
+completed	failure	gate	157126355872
+completed	skipped	governance	157122661353
+in_progress	null	governance / env-matrix	157120244511
+in_progress	null	governance / instrument-self-tests	157120244489
+completed	success	governance / policy-docs	157120244606
+completed	skipped	governance / record	157120247829
+completed	success	governance / wave-script	157120244404
+completed	skipped	hassfest	157122660891
+completed	success	hassfest / hassfest	157120244433
+completed	skipped	kernel-points	157120246756
+completed	skipped	kernel-points	157122660421
+completed	skipped	pr-contract	157126357297
+completed	success	prelude	157118816759
+completed	success	prelude	157118828937
+completed	skipped	sweep-self	157127973608
+completed	skipped	tests	157122660850
+completed	success	tests / arch-instrument	157124016577
+completed	success	tests / briefs	157120244660
+completed	success	tests / browser	157124016612
+in_progress	null	tests / closures	157124016741
+completed	success	tests / closure-scope	157120244673
+completed	success	tests / coverage	157124016587
+queued	null	tests / coverage-ratchet	157125764373
+in_progress	null	tests / fast (3.14, 1/3)	157124016722
+in_progress	null	tests / fast (3.14, 2/3)	157124016729
+in_progress	null	tests / fast (3.14, 3/3)	157124016692
+queued	null	tests / graders-head-copy	157125764037
+completed	success	tests / mutation	157120244474
+completed	skipped	tests / mutation-autofix	157122211382
+completed	skipped	tests / mutation-pins	157122210041
+completed	skipped	tests / nightly-ha	157124021156
+completed	failure	tests / nightly-status	157120244584
+completed	skipped	tests / replay	157124019107
+completed	success	tests / typing	157124016755
+completed	skipped	validate	157122660571
+completed	success	validate / validate-hacs	157120244572
+=== tests / nightly-status log summary ===
+2026-12-21T21:17:26.2521312Z NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+2026-12-21T21:17:26.2522270Z   dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'
+2026-12-21T21:17:26.2523899Z     mutation-ledger-plan  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834898
+2026-12-21T21:17:26.2524764Z     mutation-nightly  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834921
+2026-12-21T21:17:26.2525355Z     nightly-ha (floor)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834904
+2026-12-21T21:17:26.2526352Z This check is NOT one of the required contexts on `main-protect`; a red here does not block a merge. The nightly lanes can fail for reasons outside this repository (a registry outage, a Home Assistant release), which is why they are unrequired and why this must stay unrequired too.

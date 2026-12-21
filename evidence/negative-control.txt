@@ -1,0 +1,8 @@
+=== R3 check-wave-script negative control & step 17 shadow check ===
+hasFull=true
+beforeStripHasDetectable=true
+afterStripHasDetectable=false
+hasHarness=true
+step17VisualCheckPresent=true
+step17ClassInVerdictClasses=true
+step17ReasonShadowsTaughtWord=false

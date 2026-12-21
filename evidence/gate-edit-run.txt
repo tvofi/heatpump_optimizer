@@ -1,0 +1,7 @@
+=== gate job 157126355872 (edit run 50900316128) ===
+2026-12-21T21:26:26.7103068Z HEAD is now at 77fc43b007 Merge 4681df893e983a2cc17e80230ddbb544a946c029 into 89df4c1b29d87e25e92ff3b0a435cff51c461535
+2026-12-21T21:26:26.8217155Z   echo "programs restored from $PINNED"
+2026-12-21T21:26:27.6409591Z programs restored from 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+2026-12-21T21:26:27.6442812Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-12-21T21:26:27.6443250Z python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-12-21T21:26:30.0216320Z FAIL run(s) [50900312571] at this head are still being judged; their gate decides

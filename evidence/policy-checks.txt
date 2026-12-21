@@ -1,0 +1,55 @@
+=== git diff --stat (base...head) ===
+ dev/governance/roles/design-review.md | 18 +++++------
+ dev/governance/roles/fix-review.md    | 58 +++++++++++++++++------------------
+ 2 files changed, 37 insertions(+), 39 deletions(-)
+=== git diff protected/generated paths line count ===
+VERSION/manifest.json/RELEASE_NOTES.md: 0
+.cursor/.claude/dev/governance/rules: 0
+origin/main roles drift: 0
+=== merge-tree ===
+1c453b33e4ca129e14a2daf26741537757fabd1f
+=== file sizes (base vs head) ===
+dev/governance/roles/design-review.md base: lines=52 bytes=3111 approx_tokens=778
+dev/governance/roles/design-review.md head: lines=50 bytes=3020 approx_tokens=755
+dev/governance/roles/fix-review.md base: lines=134 bytes=11099 approx_tokens=2775
+dev/governance/roles/fix-review.md head: lines=134 bytes=11075 approx_tokens=2769
+=== rules_sync.mjs --check ===
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+=== policy_lint.mjs (summary lines) ===
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+TOTAL: 0 error(s) across 58 policy file(s)
+FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+=== policy_lint.mjs --budgets (relevant lines) ===
+file                                           lines cap  ~tokens  cap always
+dev/governance/roles/fix-review.md               134  140     2769  2775   key tools/audit/briefs/fix-review.md
+dev/governance/roles/design-review.md             50   53      755   778 
+always-loaded: ~3610 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72237 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6268 tokens, cap 5852 +band 500 = 6352
+role record    ~7237 tokens, cap 7405 +band 500 = 7905
+role policy    ~9988 tokens, cap 9958 +band 500 = 10458
+=== check-wave-script.mjs (step 17, root-cause, tail) ===
+  ok   a root-cause-unanswered verdict dispatches the root-cause seat, not another repair
+  ok   a root-cause-detectable verdict routes as itself, blocks, and dispatches the root-cause seat rather than a repair
+  ok   the stats histogram keys root-cause-detectable as its own row, the same class the wave routes
+  ok   the reviewer prompt defines root-cause-detectable as a red a cheaper detector could have shown before the handoff
+  ok   fix-review.md example parses: blocked <sha> root-cause-detectable: <check>
+  ok   fix-review.md example parses: blocked <sha> harness: visual-check <artifact or mismatch>
+  ok   fix-review.md teaches block class "root-cause-detectable", and VERDICT_CLASSES carries it
+  ok   fix-review.md teaches "root-cause-unanswered", a class the wave routes to the root-cause seat
+  ok   fix-review.md teaches "root-cause-detectable", a class the wave routes to the root-cause seat
+  ok   the shadow predicate fires on the #1414 spelling (negative control)
+  ok   the shadow predicate passes a free-text reason (null control)
+  class  #1418 expected=root-cause-unanswered taught=1 histogram_key=root-cause-unanswered wave_route=root-cause-unanswered disagree=0
+304 passed, 0 failed
+=== role_pack.py check ===
+ok   fix-review: 33196 chars, 6 blocks
+ok   design-review: 23846 chars, 6 blocks
+=== self-tests ===
+carry_audit self-test: 462 checks, 0 failed
+review_packet self-test: 147 checks, 0 failed
+review_strength self-test: 146 checks, 0 failed
+review_carry self-test: 35 checks, 0 failed
+verdict_audit self-test: 20 checks, 0 failed
+35 passed, 0 failed
