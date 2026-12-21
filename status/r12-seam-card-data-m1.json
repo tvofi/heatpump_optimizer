@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-card-data-m1",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T20:46:48Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T21:08:57Z",
+  "pushed_refs": [
+    "refs/heads/handoff/fix/r12-seam-card-data",
+    "refs/heads/handoff-body/fix/r12-seam-card-data"
+  ],
+  "note": "merge b1546f3567, body 7fc401d425; tests/card.mjs conflict resolved, card_drift 50/50 identical, body_push.sh passed"
 }
