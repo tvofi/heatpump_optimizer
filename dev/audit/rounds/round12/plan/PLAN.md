@@ -1566,3 +1566,7 @@ The path to `<BASE>` is unchanged.
 | #4771 | R12-N12-reason-misattribution | #4362, #4441 | R12-SEAM-solver-publish | keep; closes at the merge of R12-SEAM-solver-publish (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
 | #4772 | R12-N12-reset-scope | #4443, #4444 | R12-SEAM-entry-config, R12-SEAM-learners-admission | keep; closes at the merge of R12-CLASS-CLOSE-PRODUCT (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
 | #4773 | R12-N12-unchecked-contract | #4637, #4634 | R12-GOV-record-contracts | keep; closes at the merge of R12-GOV-record-contracts (revision 5, ADR-R12-029); its sweep is a fitness function of each owning group |
+
+## Revision 6 (2026-12-21): Ledgered mutation survivors
+
+- Owner ruling (2026-12-21): added `R12-LEDGERED-SURVIVORS` to `wave-r12-groups.draft.json` and `PLAN.json` to triage and fix every ledgered survivor in `tests/mutation_survivors.json` (live count derived at merge base; never hardcode a literal). Each entry receives either a behavioural test killing the mutant (`tests/mutation_ledger/killed_by/`) or, only when provably equivalent, a recorded equivalence proof (`tests/mutation_ledger/survivor_triage/` via `tests/mutation_table.py`). Never automated (`ci-autofix.md`); split into seam-owned sub-parts at `R12-P3-REPLAN` if needed.
