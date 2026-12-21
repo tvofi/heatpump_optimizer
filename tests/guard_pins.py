@@ -5342,9 +5342,12 @@ def _sysid_noise_pins() -> dict[str, bool]:
     # White noise (unquantised readings, so the d^2/12 floor is ~0): only the
     # residual's variance can refuse it. Seed 17 is a white_0.02 night whose UA
     # misses its own interval at weight 0.
-    res_w, dec_w, ua_w = _sysid_noise_night(quantised=False, white_seed=17)
-    with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
-        res_w0, dec_w0, _u = _sysid_noise_night(quantised=False, white_seed=17)
+    # Isolate _reading_noise_attenuation from _slab_drift_bias_halfwidth: seed 17's
+    # initial reading spike also trips the AR(1)-adjusted drift check (#4666).
+    with mock.patch.object(sysid_mod, "_slab_drift_bias_halfwidth", lambda *a: 0.0):
+        res_w, dec_w, ua_w = _sysid_noise_night(quantised=False, white_seed=17)
+        with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
+            res_w0, dec_w0, _u = _sysid_noise_night(quantised=False, white_seed=17)
     hw_w0 = sysid_mod.slab_ua_adoption_halfwidth(
         res_w0.ua_profile_halfwidth, res_w0.ua_prior_halfwidth, res_w0.ua_told_halfwidth, 0.0)
     out["a 0.02 degC white-noise night the term refuses misses its interval at weight 0"] = (

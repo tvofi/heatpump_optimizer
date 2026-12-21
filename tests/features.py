@@ -74865,6 +74865,52 @@ R.check(
     and _r12d_clean == 0.0,
     f"admit={_r12d_dec.admit} noise_hw={_r12d_res.ua_noise_halfwidth:.4f} clean={_r12d_clean:.4f}",
 )
+# R12 (#4666 r2): -0.005 C/h drift under 0.002 C white sensor noise (sysid_bias.py
+# s_true=0.8 cap=1.4 seed=1) drops naive F below 49.0 (F=21.83) with +11.1% bias.
+_r12n_decl = ThermalParameters()
+_r12n_ua0 = _r12n_decl.heat_loss_coefficient * _r12n_decl.house_heat_loss_scale
+_r12n_cr0 = _r12n_decl.room_thermal_mass
+_r12n_cs, _r12n_ks = _r12n_decl.slab_thermal_mass, _r12n_decl.slab_heat_transfer
+_r12n_ua, _r12n_cr = _r12n_ua0 * 0.8, _r12n_cr0 * 1.4
+_r12n_mod = _SysIdModule._candidate_model(_r12n_ua, _r12n_cr, 0.3, _r12n_cs, _r12n_ks, None)
+_r12n_st = _SysIdModule._held_state(_r12n_mod, 21.0, 0.0)
+_r12n_hold = max(_r12n_ua * 21.0 - 0.3, 0.0)
+_r12n_cad = 10.0 / 60.0
+_r12n_sub = int(np.ceil(_r12n_cad / _SysIdModule.SYSID_ROLLOUT_STEP_HOURS - 1e-9))
+_r12n_rng = np.random.default_rng(1000 * 1 + 80 + 14)
+_r12n_sid = _SysIdModule.SystemIdentification(_SysIdModule.SysIdConfig(gains_prior_kw=0.3))
+_r12n_sid._slab_pair, _r12n_sid._slab_prior = (_r12n_cs, _r12n_ks), (_r12n_ua0, _r12n_cr0)
+_r12n_t = 0.0
+for _r12n_ph, _r12n_q, _r12n_cnt in (
+    (_SysIdModule.PHASE_SETTLING, _r12n_hold, 6),
+    (_SysIdModule.PHASE_STEP, _r12n_hold + 3.0, 12),
+    (_SysIdModule.PHASE_RELAX, 0.0, 12),
+):
+    for _ in range(_r12n_cnt):
+        _r12n_sid.samples.append(_SysIdModule.SysIdSample(
+            _z1524_night + timedelta(hours=_r12n_t),
+            float(_r12n_st.room_temperature + _r12n_rng.normal(0.0, 0.002) - 0.005 * _r12n_t),
+            0.0, _r12n_q, _r12n_ph,
+        ))
+        for _ in range(_r12n_sub):
+            _r12n_st = _SysIdModule._valve_drive(_r12n_mod, _r12n_st, _r12n_q, 0.0, _r12n_cad / _r12n_sub)
+        _r12n_t += _r12n_cad
+_r12n_sid.samples.append(_SysIdModule.SysIdSample(
+    _z1524_night + timedelta(hours=_r12n_t),
+    float(_r12n_st.room_temperature + _r12n_rng.normal(0.0, 0.002) - 0.005 * _r12n_t),
+    0.0, 0.0, _SysIdModule.PHASE_RELAX,
+))
+_r12n_res = _r12n_sid.identify_slab()
+_r12n_dec = _SysIdModule.adoption_decision(_r12n_res, _r12n_decl)
+_r12n_hw = _SysIdModule.slab_ua_adoption_halfwidth(
+    _r12n_res.ua_profile_halfwidth, _r12n_res.ua_prior_halfwidth,
+    _r12n_res.ua_told_halfwidth, _r12n_res.ua_noise_halfwidth,
+)
+R.check(
+    "#4666: s_true=0.8 cap=1.4 at -0.005 C/h drift + 0.002 C noise is priced and refused",
+    _r12n_res.completed and not _r12n_dec.admit and _r12n_hw > _SysIdModule.UA_ADOPTION_HALFWIDTH_BAR,
+    f"admit={_r12n_dec.admit} hw={_r12n_hw:.4f} noise_hw={_r12n_res.ua_noise_halfwidth:.4f}",
+)
 _r9p5_over, _r9p5_nights = [], 0
 for _r9p5_zone in (False, True):
     for _r9p5_name in _b942:
@@ -106544,6 +106590,11 @@ for _r12_k in range(1200):
     if _r12_out is not None:
         _r12_scn, _r12_prn = _r12_out
 _r12_fl.reset_joint_gains_moments(_r12_own)
+R.check(
+    "#4554: reset_joint_gains_moments drops the owner entry from _JOINT_MOMENTS",
+    _r12_own not in _r12_fl._JOINT_MOMENTS and _r12_own_n in _r12_fl._JOINT_MOMENTS,
+    f"own={_r12_own in _r12_fl._JOINT_MOMENTS} other={_r12_own_n in _r12_fl._JOINT_MOMENTS}",
+)
 R.check(
     "#4668: fold_joint_heat_loss_and_gains stays near 0.30 kW under 0.05 C white reading noise without clip bias",
     _r12_prn is not None and abs(float(np.mean(_r12_prn)) - 0.30) < 0.08 and abs(_r12_scn - 1.25) < 0.05,

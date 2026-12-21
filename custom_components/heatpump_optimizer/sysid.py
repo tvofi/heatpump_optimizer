@@ -596,8 +596,6 @@ SLAB_PAIR_PRIOR_LOG_SD = 0.1
 COP_PRIOR_LOG_SD = 0.010
 #: One-sigma offset (K) on the told outdoor reading (#4564); 0.15 K (~0.3 K at 95 %) widens on mild nights.
 OUTDOOR_BIAS_PRIOR_SD_K = 0.15
-#: Variance-reduction F threshold separating room-sensor drift (61.7..1655.9) from 5-min vs 1-min discretization (<= 41.0) (#4666).
-SLAB_DRIFT_F_THRESHOLD = 49.0
 
 #: The 95 % critical value for a one-degree-of-freedom profile-likelihood
 #: interval (chi-square), the threshold the interval's cost must stay under.
@@ -1151,7 +1149,7 @@ def _slab_ua_told_halfwidth(
 def _slab_drift_bias_halfwidth(
     best_x: np.ndarray, path_error: _PathError, dts: np.ndarray, prior_g: float, width_kw: float,
 ) -> float:
-    """``|d log UA|`` from a room-sensor ramp exceeding :data:`SLAB_DRIFT_F_THRESHOLD` (#4666)."""
+    """``|d log UA|`` from a room-sensor ramp above AR(1)-adjusted 95% F (:data:`_PROFILE_CHI2_95`, #4666)."""
     base_err = path_error(best_x)
     cost3 = float(base_err @ base_err)
     if not np.isfinite(cost3) or cost3 <= 0.0:
@@ -1166,9 +1164,11 @@ def _slab_drift_bias_halfwidth(
     cost4 = float(err4 @ err4)
     if not np.isfinite(cost4) or cost3 <= cost4:
         return 0.0
-    if (cost3 - cost4) / max(cost4 / max(int(dts.size) - 4, 1), 1e-18) <= SLAB_DRIFT_F_THRESHOLD:
-        return 0.0
-    return abs(float(x4[0]) - float(best_x[0]))
+    # Smooth discretization residuals (ac1 ~ 0.8-0.87) overstate naive F by (1+rho)/(1-rho); iid noise has rho ~ 0.
+    e4c = err4 - float(np.mean(err4))
+    rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.size > 1 and (den := float(e4c @ e4c)) > 0.0 else 0.0
+    f_eff = (cost3 - cost4) / max(cost4 / max(int(dts.size) - 4, 1), 1e-18) * (1.0 - rho) / (1.0 + rho)
+    return 0.0 if f_eff <= _PROFILE_CHI2_95 else abs(float(x4[0]) - float(best_x[0]))
 
 
 def _reading_noise_attenuation(rooms: np.ndarray, error: np.ndarray) -> float:
