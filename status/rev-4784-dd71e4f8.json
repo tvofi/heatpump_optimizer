@@ -1,0 +1,7 @@
+{
+  "state": "claimed",
+  "worker": "cloud-1",
+  "worker_conv": "ed6e253a22202d082c1792f84ad69cef",
+  "updated_at": "2026-12-21T13:52:39Z",
+  "note": "dispatched reviewer for PR #4784 at dd71e4f8 (nonce 121fca21)"
+}
