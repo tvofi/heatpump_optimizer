@@ -12208,12 +12208,12 @@ _ct_terms_st = (
     (_ct_stored(_ct_two), _ct_stored(_ct_p), _ct_stored(_ct_off), _ct_stored(_ct_two_off))
     if _ct_two is not None else None)
 R.check(
-    "combi settlement: two-zone counts the store once, as the buffer; single-zone "
-    "counts it as the DHW term at the store's capacity; off, the separate tank's",
-    _ct_terms_st is not None and _ct_terms_st[0] == 0.0 and _ct_terms_st[2] > 0.0
-    and _ct_terms_st[3] == _ct_terms_st[2]
-    and abs(_ct_terms_st[1] * _ct_off.dhw_tank_thermal_mass
-            - _ct_terms_st[2] * _ct_s.capacity_kwh_per_c) < 1e-12,
+    "combi settlement: two-zone and single-zone valved combi count the store once, "
+    "as the buffer (DHW term 0.0); off, the separate tank's",
+    _ct_terms_st is not None
+    and _ct_terms_st[0] == 0.0
+    and _ct_terms_st[1] == 0.0
+    and _ct_terms_st[2] > 0.0 and _ct_terms_st[3] == _ct_terms_st[2],
     f"the DHW term (two-zone combi, combi, off, two-zone off): {_ct_terms_st}",
 )
 
@@ -76691,20 +76691,20 @@ _r9egb1_cv = {
     "fuse only": _r9egb1_caps_rig(fuse=True, curve=False),
     "envelope only": _r9egb1_caps_rig(fuse=False, curve=True),
 }
+_r9egb1_cv_off = _r9egb1_caps_rig(fuse=False, curve=False)
 R.check(
     "#1736 the learned capacity envelope composes into the record's fuse "
     "caps through the same channel -- min(fuse, envelope), never the fuse "
     "caps alone with the envelope dropped",
     all(v is not None and len(v) == len(_r9egb1_cv["fuse only"])
-        and float(np.min(np.abs(v))) > 0.0
-        for v in _r9egb1_cv.values())
-    and np.allclose(_r9egb1_cv["fuse+envelope"],
-                    np.minimum(_r9egb1_cv["fuse only"],
-                               _r9egb1_cv["envelope only"]))
+        and float(np.min(np.abs(v))) > 0.0 for v in _r9egb1_cv.values())
+    and _r9egb1_cv_off is None
+    and np.allclose(_r9egb1_cv["fuse+envelope"], np.minimum(_r9egb1_cv["fuse only"], _r9egb1_cv["envelope only"]))
     and not np.allclose(_r9egb1_cv["fuse+envelope"], _r9egb1_cv["fuse only"]),
     f"fuse+envelope {None if _r9egb1_cv['fuse+envelope'] is None else list(np.round(_r9egb1_cv['fuse+envelope'][:3], 3))}"
     f" vs fuse only {None if _r9egb1_cv['fuse only'] is None else list(np.round(_r9egb1_cv['fuse only'][:3], 3))}"
-    f", envelope only {None if _r9egb1_cv['envelope only'] is None else list(np.round(_r9egb1_cv['envelope only'][:3], 3))}",
+    f", envelope only {None if _r9egb1_cv['envelope only'] is None else list(np.round(_r9egb1_cv['envelope only'][:3], 3))}"
+    f", off {_r9egb1_cv_off is None}",
 )
 
 # R9-EG-A2 (#1874): the helpers the one-copy consolidation introduced, held to the contract each
