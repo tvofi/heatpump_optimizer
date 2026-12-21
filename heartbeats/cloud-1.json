@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T19:06:58Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T19:08:25Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-seam-structure-counters",
       "role": "fixer",
       "started_at": "2026-12-21T16:56:10Z",
-      "last_activity_at": "2026-12-21T19:06:48Z",
+      "last_activity_at": "2026-12-21T19:08:14Z",
       "step": "working"
     },
     {
       "id": "dr-r12-seam-solver-objective-r2",
       "role": "design-reviewer",
       "started_at": "2026-12-21T19:04:13Z",
-      "last_activity_at": "2026-12-21T19:06:48Z",
+      "last_activity_at": "2026-12-21T19:08:14Z",
       "step": "working"
+    },
+    {
+      "id": "dr-r12-seam-test-gates-r2",
+      "role": "design-reviewer",
+      "started_at": "2026-12-21T19:08:16Z",
+      "last_activity_at": "2026-12-21T19:08:16Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "7.37",
-  "mem_free_mb": 11252,
-  "note": "2 active subagent(s); last r12-gov-record-contracts -> done"
+  "load_avg": "6.36",
+  "mem_free_mb": 13120,
+  "note": "3 active subagent(s); claimed dr-r12-seam-test-gates-r2"
 }
