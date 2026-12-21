@@ -1,0 +1,14 @@
+{
+  "id": "dr-r12-seam-test-gates-r2",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "R12-SEAM-test-gates",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/dr-r12-seam-test-gates-r2.md",
+  "return_refs": [
+    "refs/heads/design-verdict/R12-SEAM-test-gates"
+  ],
+  "created_at": "2026-12-21T18:50:46Z"
+}
