@@ -3735,4 +3735,146 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
+R.section("R12-SEAM-inputs-guards: post-conversion finiteness, zero-step grid, absent read_state text, recorded begin")
+from heatpump_optimizer import inputs as _ig_in  # noqa: E402
+
+_IG_NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+_IG_FRESH = minutes_ago(1, _IG_NOW)
+
+
+def _ig_reader(config=None, states=None):
+    return _InReader(FakeHass(states or {}), config or {}, now=lambda: _IG_NOW)
+
+
+# #4501: finiteness after unit conversion in _value_in_model_units/read and its
+# unit-converting siblings (read_power_kw, read_flow_kg_s, price_per_kwh).
+_ig_en_mwh = _ig_reader(
+    {_in_const.CONF_ENERGY_ENTITY: "sensor.en"},
+    {"sensor.en": FakeState("1e306", last_updated=_IG_FRESH, unit="MWh")},
+).read(_in_const.CONF_ENERGY_ENTITY)
+_ig_en_kwh = _ig_reader(
+    {_in_const.CONF_ENERGY_ENTITY: "sensor.en"},
+    {"sensor.en": FakeState("1e306", last_updated=_IG_FRESH, unit="kWh")},
+).read(_in_const.CONF_ENERGY_ENTITY)
+_ig_pw_mw = _ig_reader(
+    {_in_const.CONF_POWER_ENTITY: "sensor.pw"},
+    {"sensor.pw": FakeState("1e306", last_updated=_IG_FRESH, unit="MW")},
+).read_power_kw(_in_const.CONF_POWER_ENTITY)
+_ig_pw_kw = _ig_reader(
+    {_in_const.CONF_POWER_ENTITY: "sensor.pw"},
+    {"sensor.pw": FakeState("1e306", last_updated=_IG_FRESH, unit="kW")},
+).read_power_kw(_in_const.CONF_POWER_ENTITY)
+_ig_pw_unk = _ig_reader(
+    {_in_const.CONF_POWER_ENTITY: "sensor.pw"},
+    {"sensor.pw": FakeState("5.0", last_updated=_IG_FRESH, unit="bogus")},
+).read_power_kw(_in_const.CONF_POWER_ENTITY)
+_ig_fl_m3s = _ig_reader(
+    {_in_const.CONF_FLOW_METER_ENTITY: "sensor.fl"},
+    {"sensor.fl": FakeState("1e306", last_updated=_IG_FRESH, unit="m³/s")},
+).read_flow_kg_s(_in_const.CONF_FLOW_METER_ENTITY)
+_ig_fl_kgs = _ig_reader(
+    {_in_const.CONF_FLOW_METER_ENTITY: "sensor.fl"},
+    {"sensor.fl": FakeState("1e306", last_updated=_IG_FRESH, unit="kg/s")},
+).read_flow_kg_s(_in_const.CONF_FLOW_METER_ENTITY)
+_ig_fl_neg = _ig_reader(
+    {_in_const.CONF_FLOW_METER_ENTITY: "sensor.fl"},
+    {"sensor.fl": FakeState("-1.0", last_updated=_IG_FRESH, unit="kg/s")},
+).read_flow_kg_s(_in_const.CONF_FLOW_METER_ENTITY)
+_ig_fl_zero = _ig_reader(
+    {_in_const.CONF_FLOW_METER_ENTITY: "sensor.fl"},
+    {"sensor.fl": FakeState("0.0", last_updated=_IG_FRESH, unit="kg/s")},
+).read_flow_kg_s(_in_const.CONF_FLOW_METER_ENTITY)
+_ig_fl_unk = _ig_reader(
+    {_in_const.CONF_FLOW_METER_ENTITY: "sensor.fl"},
+    {"sensor.fl": FakeState("1.0", last_updated=_IG_FRESH, unit="bogus")},
+).read_flow_kg_s(_in_const.CONF_FLOW_METER_ENTITY)
+R.check(
+    "#4501: energy, power, flow and price conversions refuse a finite input that overflows to inf; "
+    "the same number in the model unit passes, and unknown or negative units keep their own problem",
+    (not _ig_en_mwh.ok and _ig_en_mwh.value is None and _ig_en_mwh.problem == "not_numeric")
+    and (_ig_en_kwh.ok and _ig_en_kwh.value == 1e306)
+    and (not _ig_pw_mw.ok and _ig_pw_mw.value is None and _ig_pw_mw.problem == "not_numeric")
+    and (_ig_pw_kw.ok and _ig_pw_kw.value == 1e306)
+    and (_ig_pw_unk.problem == "unknown_unit")
+    and (not _ig_fl_m3s.ok and _ig_fl_m3s.value is None and _ig_fl_m3s.problem == "not_numeric")
+    and (_ig_fl_kgs.ok and _ig_fl_kgs.value == 1e306)
+    and (_ig_fl_neg.problem == "implausible")
+    and (_ig_fl_zero.ok and _ig_fl_zero.value == 0.0)
+    and (_ig_fl_unk.problem == "unknown_unit")
+    and _ig_in.price_per_kwh("1e306", "SEK/Wh") is None
+    and _ig_in.price_per_kwh("1e306", "SEK/kWh") == 1e306
+    and _ig_in.price_per_kwh("1e306", "badunit") == 1e306,
+    f"en=({_ig_en_mwh.value!r},{_ig_en_mwh.problem!r}) pw=({_ig_pw_mw.value!r},{_ig_pw_mw.problem!r}) "
+    f"fl=({_ig_fl_m3s.value!r},{_ig_fl_m3s.problem!r}) price={_ig_in.price_per_kwh('1e306', 'SEK/Wh')!r}",
+)
+_ig_pre_nf = []
+for _ig_raw in (float("inf"), float("nan")):
+    try:
+        _ig_in._value_in_model_units(FakeState("0", unit="°C"), _ig_raw, _ig_in.InputReading("k", "sensor.x"))
+        _ig_pre_nf.append("passed")
+    except ValueError:
+        _ig_pre_nf.append("ValueError")
+R.check(
+    "#4501: _value_in_model_units still refuses non-finite raw inputs before conversion",
+    _ig_pre_nf == ["ValueError", "ValueError"],
+    f"{_ig_pre_nf}",
+)
+
+# #4720: a step-0 (or negative-step) set-point entity falls back to DEFAULT_SETPOINT_STEP
+# instead of dividing by zero in on_entity_grid.
+_ig_step_hass = FakeHass({
+    "climate.zero": FakeState("heat", attributes={"target_temp_step": 0, "temperature": 21.0, "min_temp": 5, "max_temp": 30}),
+    "climate.neg": FakeState("heat", attributes={"target_temp_step": -0.5, "temperature": 21.0, "min_temp": 5, "max_temp": 30}),
+    "number.zero": FakeState("21.0", attributes={"step": 0, "min": 5, "max": 30}),
+    "climate.half": FakeState("heat", attributes={"target_temp_step": 0.5, "temperature": 21.0, "min_temp": 5, "max_temp": 30}),
+})
+R.check(
+    "#4720: a set-point entity declaring step 0 or negative uses DEFAULT_SETPOINT_STEP and snaps without "
+    "ZeroDivisionError; null control step 0.5 snaps 21.3 to 21.5",
+    _ig_in.setpoint_step(_ig_step_hass, "climate.zero") == _ig_in.DEFAULT_SETPOINT_STEP
+    and _ig_in.on_entity_grid(_ig_step_hass, "climate.zero", 21.3) == 21.0
+    and _ig_in.setpoint_step(_ig_step_hass, "climate.neg") == _ig_in.DEFAULT_SETPOINT_STEP
+    and _ig_in.setpoint_step(_ig_step_hass, "number.zero") == _ig_in.DEFAULT_SETPOINT_STEP
+    and _ig_in.on_entity_grid(_ig_step_hass, "number.zero", 21.3) == 21.0
+    and _ig_in.setpoint_step(_ig_step_hass, "climate.half") == 0.5
+    and _ig_in.on_entity_grid(_ig_step_hass, "climate.half", 21.3) == 21.5,
+    f"zero={_ig_in.setpoint_step(_ig_step_hass, 'climate.zero')!r}",
+)
+
+# #4723 & #4691: read_state publishes text=None on refused reads and records them in
+# InputHealth via _begin_recorded; non-recording readers (read_room, read_entity_state) do not.
+_IG_MODE_KEY = _in_const.CONF_HEAT_PUMP_MODE_ENTITY
+_ig_rs_unconf = _ig_reader()
+_ig_m_unconf = _ig_rs_unconf.read_state(_IG_MODE_KEY)
+_ig_rs_miss = _ig_reader({_IG_MODE_KEY: "select.mode"})
+_ig_m_miss = _ig_rs_miss.read_state(_IG_MODE_KEY)
+_ig_rs_unavail = _ig_reader({_IG_MODE_KEY: "select.mode"}, {"select.mode": FakeState("unavailable")})
+_ig_m_unavail = _ig_rs_unavail.read_state(_IG_MODE_KEY)
+_ig_rs_ok = _ig_reader({_IG_MODE_KEY: "select.mode"}, {"select.mode": FakeState("heat", last_updated=_IG_FRESH)})
+_ig_m_ok = _ig_rs_ok.read_state(_IG_MODE_KEY)
+_ig_bool_unconf = _ig_reader().read_bool(_in_const.CONF_HEAT_PUMP_DEFROST_ENTITY)
+_ig_rd_unconf = _ig_reader()
+_ig_num_unconf = _ig_rd_unconf.read(_in_const.CONF_ENERGY_ENTITY)
+_ig_nonrec = _ig_reader()
+_ig_in.read_room(_ig_nonrec, "sensor.missing_room")
+_ig_in.read_entity_state(_ig_nonrec, "room_temp_entity", "sensor.missing_other")
+R.check(
+    "#4723/#4691: read_state returns text=None on unconfigured, missing and unavailable mode entities "
+    "and records each refused read in InputHealth; read records refused reads too, read_room and "
+    "read_entity_state do not; null control reads 'heat'",
+    (_ig_m_unconf.text is None and not _ig_m_unconf.ok and _ig_m_unconf.problem == "not_configured"
+     and _ig_rs_unconf.health.readings.get(_IG_MODE_KEY) is _ig_m_unconf)
+    and (_ig_m_miss.text is None and not _ig_m_miss.ok and _ig_m_miss.problem == "missing_entity"
+         and _ig_rs_miss.health.readings.get(_IG_MODE_KEY) is _ig_m_miss)
+    and (_ig_m_unavail.text is None and not _ig_m_unavail.ok and _ig_m_unavail.problem == "unavailable"
+         and _ig_rs_unavail.health.readings.get(_IG_MODE_KEY) is _ig_m_unavail)
+    and (_ig_m_ok.text == "heat" and _ig_m_ok.ok and _ig_m_ok.problem is None)
+    and (_ig_bool_unconf.text is None and _ig_bool_unconf.flag is None and not _ig_bool_unconf.ok)
+    and (not _ig_num_unconf.ok and _ig_num_unconf.problem == "not_configured"
+         and _ig_rd_unconf.health.readings.get(_in_const.CONF_ENERGY_ENTITY) is _ig_num_unconf)
+    and _ig_nonrec.health.readings == {},
+    f"unconf={_ig_m_unconf.text!r}/{_ig_m_unconf.problem!r} miss={_ig_m_miss.text!r} "
+    f"unavail={_ig_m_unavail.text!r} ok={_ig_m_ok.text!r} nonrec={_ig_nonrec.health.readings!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

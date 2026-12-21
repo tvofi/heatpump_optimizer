@@ -61552,6 +61552,93 @@ R.check(
     "answered about a DIFFERENT fuel than the one asked about is worse than "
     "one that declines",
 )
+# #4503: what-if wood override parsers refuse non-finite numbers, bools,
+# datetime floor overflows and overflowed cost/power products.
+_g8_s0, _g8_s1 = _G8_WSTAMPS[1].isoformat(), _G8_WSTAMPS[3].isoformat()
+_g8_nf_err = {
+    f"liters={v!r}": _g8_wf._wood_slots_error(
+        [{"liters": v, "start": _g8_s0, "end": _g8_s1}], _G8_WSTAMPS
+    )
+    for v in (0.0, "nan", "inf", "-inf", float("nan"), float("inf"), True, 10 ** 400)
+}
+_g8_nf_err["zero_hours"] = _g8_wf._wood_slots_error(
+    [{"liters": 50.0, "start": _g8_s0, "end": _g8_s0}],
+    _G8_WSTAMPS,
+)
+_g8_nf_err["start_floor"] = _g8_wf._wood_slots_error(
+    [{"liters": 50.0, "start": "0001-01-01T00:00:00+05:00", "end": _g8_s1}],
+    _G8_WSTAMPS,
+)
+_g8_nf_ok = {
+    "half_liter": _g8_wf._wood_slots_error(
+        [{"liters": 0.5, "start": _g8_s0, "end": _g8_s1}], _G8_WSTAMPS
+    ),
+    "one_hour": _g8_wf._wood_slots_error(
+        [{"liters": 50.0, "start": _G8_WSTAMPS[1].isoformat(), "end": _G8_WSTAMPS[2].isoformat()}],
+        _G8_WSTAMPS,
+    ),
+}
+_g8_nf_kw = _g8_wf.wood_slots_to_kw(
+    [{"liters": v, "start": _g8_s0, "end": _g8_s1}
+     for v in ("nan", "inf", "-inf", True)]
+    + ["not_a_dict", {"liters": 50.0, "start": "0001-01-01T00:00:00+05:00", "end": _g8_s1}],
+    _G8_WSTAMPS, 1.0, "birch", "packed", 75.0,
+)
+_g8_nf_fuel = {
+    f"price={v!r}": _g8_wf._wood_override_fuel({_G8_W_PRICE: v}, dict(_G8_W_OK))
+    for v in ("nan", "inf", "-inf", 10 ** 400, True, None)
+}
+_g8_nf_fuel.update({
+    f"eff={v!r}": _g8_wf._wood_override_fuel({_G8_W_EFF: v}, dict(_G8_W_OK))
+    for v in ("nan", "inf", "-inf", 10 ** 400, True, None)
+})
+_g8_nf_fuel["cfg_no_price"] = _g8_wf._wood_override_fuel(
+    {}, {k: v for k, v in _G8_W_OK.items() if k != _G8_W_PRICE}
+)
+_g8_nf_fuel["cfg_no_eff"] = _g8_wf._wood_override_fuel(
+    {}, {k: v for k, v in _G8_W_OK.items() if k != _G8_W_EFF}
+)
+_g8_nf_sim = {
+    "price_nan": _g8_wf.simulate_wood_slots(
+        {_G8_W_PRICE: "nan", "wood_slots": [{"liters": 50, "start": _g8_s0, "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+    "price_inf": _g8_wf.simulate_wood_slots(
+        {_G8_W_PRICE: "inf", "wood_slots": [{"liters": 50, "start": _g8_s0, "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+    "eff_nan": _g8_wf.simulate_wood_slots(
+        {_G8_W_EFF: "nan", "wood_slots": [{"liters": 50, "start": _g8_s0, "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+    "liters_nan": _g8_wf.simulate_wood_slots(
+        {"wood_slots": [{"liters": "nan", "start": _g8_s0, "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+    "start_floor": _g8_wf.simulate_wood_slots(
+        {"wood_slots": [{"liters": 50, "start": "0001-01-01T00:00:00+05:00", "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+    "sek_overflow": _g8_wf.simulate_wood_slots(
+        {_G8_W_PRICE: 1e308, "wood_slots": [{"liters": 50000, "start": _g8_s0, "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+    "kw_overflow": _g8_wf.simulate_wood_slots(
+        {"wood_slots": [{"liters": 1e308, "start": _g8_s0, "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+    "null": _g8_wf.simulate_wood_slots(
+        {_G8_W_PRICE: 800.0, "wood_slots": [{"liters": 50, "start": _g8_s0, "end": _g8_s1}]},
+        dict(_G8_W_OK), len(_G8_WSTAMPS), 1.0, _G8_WSTAMPS[0]),
+}
+_g8_nf_want_kwh = _g8_wf.liters_to_kwh(50, "birch", "packed", 75.0)
+R.check(
+    "#4503: wood override parsers refuse non-finite numbers, bools, huge ints, floor timestamps and overflowed products",
+    all(v == "invalid_wood_slots" for v in _g8_nf_err.values())
+    and all(v is None for v in _g8_nf_ok.values())
+    and _g8_nf_kw == [0.0] * len(_G8_WSTAMPS)
+    and all(v is None for v in _g8_nf_fuel.values())
+    and all(_g8_nf_sim[k] == ("wood_fuel_not_ready", None, 0.0) for k in ("price_nan", "price_inf", "eff_nan"))
+    and all(_g8_nf_sim[k] == ("invalid_wood_slots", None, 0.0)
+            for k in ("liters_nan", "start_floor", "sek_overflow", "kw_overflow"))
+    and _g8_nf_sim["null"][0] is None and _g8_nf_sim["null"][2] == 40.0
+    and _g8_nf_sim["null"][1] is not None and abs(sum(_g8_nf_sim["null"][1]) - _g8_nf_want_kwh) < 1e-9,
+    f"err={_g8_nf_err!r} ok={_g8_nf_ok!r} kw={_g8_nf_kw!r} fuel={_g8_nf_fuel!r} sim={_g8_nf_sim!r}",
+)
+
 
 
 R.section("#1067 W1067-G7 — pre-filling options from the GCHV Modbus package")
