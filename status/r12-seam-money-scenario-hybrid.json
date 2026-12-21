@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-money-scenario-hybrid",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T18:20:33Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T19:12:54Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-money-scenario-hybrid",
+    "refs/heads/handoff-body/r12-seam-money-scenario-hybrid"
+  ],
+  "note": "done: 5/5 issues (#4700-#4702, #4705, #4708); handoff (810a3751), body (e6ee4c9e); dS +0.0000 NULL"
 }
