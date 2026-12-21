@@ -1018,6 +1018,12 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
         debugger._COLLECTORS.pop(coord, None)
         if prior is not None:
             debugger._COLLECTORS[coord] = prior
+        # A state written while the stand-in was registered (a coordinator
+        # publish inside the window) read it: the finalize-debug button went
+        # out available on an install with the option off, and a4 then took
+        # that for a published value it lost (Nightly 50715060230, floor).
+        for entity in _entry_entities(hass, entry):
+            entity.async_write_ha_state()
     writer, name = ha_download_writer(hass, PACKAGE_NAME, entry.entry_id)
     loop = asyncio.get_running_loop()
 
@@ -1026,6 +1032,18 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
 
     await loop.run_in_executor(None, judge)
     print(f"  a16: the download writer judged was {name}; {inline_rows} row(s) inline")
+
+
+def _entry_entities(hass, entry) -> list:
+    """The entry's entity objects, from every platform the package set up."""
+    from homeassistant.helpers import entity_platform
+
+    return [
+        entity
+        for platform in entity_platform.async_get_platforms(hass, PACKAGE_NAME)
+        if getattr(platform.config_entry, "entry_id", None) == entry.entry_id
+        for entity in platform.entities.values()
+    ]
 
 
 def _prod_mod(name: str):

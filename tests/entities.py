@@ -20648,6 +20648,73 @@ for _a4_exc in (asyncio.CancelledError(), KeyboardInterrupt()):
     )
 
 
+def _nightly_a16_last_published() -> list[bool]:
+    """Drive the real ``_async_check_a16`` with a coordinator publish inside
+    its window; return the finalize-debug button's availability per write.
+
+    The debugger, diagnostics and download writer are the seams the lane
+    reaches through the installed package, stubbed here; so is the
+    platform lookup, which ``tests/hastub`` does not carry (only the nightly
+    lane runs ``_entry_entities`` against real Home Assistant).
+    """
+    collectors: dict = {}
+    coord = object()
+    published: list[bool] = []
+
+    class _Button:
+        def async_write_ha_state(self):
+            published.append(coord in collectors)
+
+    button = _Button()
+
+    class _Collector:
+        def __init__(self, hass, entry_id, spawn):
+            self.rows, self.started_at = [], None
+
+    async def _diagnostics(hass, entry):
+        if not published:
+            button.async_write_ha_state()  # the coordinator publish in the window
+        return {"debug": {}}
+
+    debugger = _types.SimpleNamespace(
+        _COLLECTORS=collectors, DebugCollector=_Collector, INLINE_CAP_BYTES=1 << 20,
+        DOWNLOAD_HEADROOM_BYTES=0, rest_bytes=lambda d: 0,
+        download_bytes=lambda d: 10 + 100 * len(d.get("cycle_rows", ())),
+    )
+    mods = {"debugger": debugger,
+            "diagnostics": _types.SimpleNamespace(async_get_config_entry_diagnostics=_diagnostics)}
+    entry = _types.SimpleNamespace(runtime_data=coord, entry_id="e")
+    names = ("_prod_mod", "ha_download_writer", "check_a16", "_entry_entities")
+    saved = {n: getattr(_nightly, n, None) for n in names}
+    _nightly._prod_mod = mods.__getitem__
+    _nightly.ha_download_writer = lambda hass, domain, entry_id: (None, "stub")
+    _nightly.check_a16 = lambda *args: None
+    _nightly._entry_entities = lambda hass, entry: [button]
+    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
+    try:
+        asyncio.run(_nightly._async_check_a16(_nightly.Checks(), None, entry))
+    finally:
+        sys.stdout = _saved_stdout
+        for n, v in saved.items():
+            setattr(_nightly, n, v)
+    return published
+
+
+# Nightly 50715060230 (floor): a16 registers a stand-in debug collector, and
+# a coordinator publish inside its window put the finalize-debug button out
+# available on an install whose option is off. a16 removed the stand-in and
+# wrote nothing, so a4 counted the button as a published value it then "lost"
+# (a4:bridged, a4:recovered). What a16 leaves published must be the
+# availability the restored registry gives.
+_a16_published = _nightly_a16_last_published()
+R.check(
+    "the nightly a16 check leaves no availability its stand-in collector lent",
+    _a16_published[:1] == [True] and _a16_published[-1] is False,
+    f"writes={_a16_published}: tests/nightly_ha.py _async_check_a16 must "
+    "republish the entry's entities once its stand-in collector is gone",
+)
+
+
 # The pin is a ratchet and BOTH directions fail. Growth is a new defect; decay
 # is a pin outliving the defect it was written for.
 _nightly_new, _ = _nightly_scan(_NIGHTLY_CLEAN + "\n" + _NIGHTLY_REPORT_IMPORT)
