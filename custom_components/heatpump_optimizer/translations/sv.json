@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} är en {domain}-enhet; {key} accepterar {domains}"
     },
+    "apply_topology_exchanger_tank": {
+      "message": "Varmvattnets värmeväxlare gäller bara en separat varmvattentank"
+    },
     "apply_topology_plumbing_layout": {
       "message": "Tankarnas koppling gäller bara layouten {layout}"
     },
@@ -3443,6 +3446,10 @@
         "pump_inlet": {
           "name": "Värmepumpens inlopp",
           "description": "Var värmepumpen hämtar sitt returvatten: buffertankens botten eller det nedre förbindelseröret."
+        },
+        "dhw_exchanger": {
+          "name": "Varmvattenväxlare",
+          "description": "Hur en separat varmvattentank värms: en slinga i tanken eller en mantel runt den. Bara för en separat tank. Utelämna för att lämna den som den är."
         }
       }
     },

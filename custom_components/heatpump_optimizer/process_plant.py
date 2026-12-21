@@ -26,6 +26,7 @@ from .const import (
     COMBI_TANK_PRESETS,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_COMBI_TANK_TYPE,
+    CONF_DHW_ENABLED,
     CONF_EXTERNAL_HEAT_ENABLED,
     CONF_HEAT_METER_SEES_DHW,
     CONF_HEAT_PUMP_MODE_ENTITY,
@@ -170,18 +171,34 @@ def _add_valves(b: _Builder, places: set[str]) -> None:
             b.part(valve, valve, ("a", "b", "c", "ab") if four_way else ("a", "b", "ab"), ways=4 if four_way else 3)
 
 
+#: The separate hot-water tank's heat exchanger, a setup-tab plumbing answer apply_topology stores
+#: on any layout while hot water is a separate tank; unanswered, the first value, the typical coil.
+CONF_DHW_EXCHANGER = "dhw_exchanger"
+DHW_EXCHANGERS = ("coil", "jacket")
+DHW_ANSWERS: dict[str, tuple[str, ...]] = {CONF_DHW_EXCHANGER: DHW_EXCHANGERS}
+
+
+def dhw_answers_refused(answers: Mapping[str, Any], config: Mapping[str, Any], dhw: bool | None) -> bool:
+    """Whether ``answers`` hold a hot-water answer the tank cannot take, as a write switching
+    hot water to ``dhw`` (None: unchanged) leaves it: a jacket or a coil is only a separate tank's."""
+    if not DHW_ANSWERS.keys() & answers.keys():
+        return False
+    p = ThermalParameters.from_config(config if dhw is None else {**config, CONF_DHW_ENABLED: dhw})
+    return not p.dhw_enabled or p.combi_tank_active
+
+
 def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> None:
     """The hot water tank, and the diverter a separate one is charged through."""
     separate = not p.combi_tank_active
+    answered = separate and config.get(CONF_DHW_EXCHANGER) in DHW_EXCHANGERS
     if separate:
         b.part("diverter", "diverter", ("ab", "a", "b"))
     b.part(
         "dhw_tank", "dhw_tank", ("coil_in", "coil_out", "cold_in", "hot_out"),
         variant="separate" if separate else _combi_type(config),
-        # No key answers jacket against coil yet: the separate tank reads
-        # the typical coil, and says so.
-        exchanger="coil" if separate else None,
-        typical=separate,
+        # apply_topology's stored answer; unanswered, the typical coil, and says so.
+        exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
+        typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
     )
     b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")

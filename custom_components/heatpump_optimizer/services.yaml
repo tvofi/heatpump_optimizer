@@ -499,6 +499,12 @@ apply_topology:
           options:
           - buffer_bottom
           - joining_pipe
+    dhw_exchanger:
+      selector:
+        select:
+          options:
+          - coil
+          - jacket
 apply_schedule:
   fields:
     day_start_hour:

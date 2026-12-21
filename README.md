@@ -1052,7 +1052,8 @@ add to and remove from, with a running total and an **Apply this plan** button
 that pins your arrangement. Below that, a panel lets you move the heating day,
 the hot-water windows and silent or off windows, price the change with **Simulate these slots**, and commit
 it with **Save as my schedule**. A Setup tab draws your configured system with
-live sensor readings in place, where clicking a sensor assigns or clears it. A
+live sensor readings in place, where clicking a sensor assigns or clears it, and
+its Process switch draws the plant as a process mimic with live flows. A
 Savings tab settles the months so far in one table, and an Advisor tab ranks the
 temperature sensors you have not configured by how much they would tighten the
 model — clicking a row opens the picker that assigns that sensor.

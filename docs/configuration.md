@@ -1775,6 +1775,13 @@ plumbed, saved by the `apply_topology` service with the layout:
 Both are refused on every other layout. Unset, the two tanks are modelled as
 separate.
 
+On any layout with a separate hot-water tank (not a combi store), the setup tab
+also asks how that tank is heated: `dhw_exchanger` is `coil` (a coil inside the
+tank, the default) or `jacket` (a jacket around it). It is drawn on the Process
+view and refused while hot water is off or is the combi store. The setup tab
+shows each unanswered answer as its typical value and sends only the answers
+you change, with **Save plumbing**.
+
 ---
 
 ## Services
@@ -1815,7 +1822,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
 | `apply_schedule` | 10 optional schedule fields + `entry_id` | optional |
 | `assign_entity` | `key`, `entity_id` (both required) + `manual_setpoint`, `entry_id` | optional |
-| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `entry_id` | optional |
+| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `dhw_exchanger`, `entry_id` | optional |
 | `apply_manual_plan` | `space_slots`, `dhw_slots`, `expires_at`, `entry_id` | optional |
 | `clear_manual_plan` | `entry_id` | optional |
 | `restore_learned_snapshot` | `entry_id`, `source` (`snapshot` or `refit`, default `snapshot`) | optional |
@@ -1958,7 +1965,8 @@ write.
 optional `{place: [x, y]}` map of cosmetic box coordinates. `dhw` and `wood`
 are optional booleans that set the hot-water and wood-furnace toggles alongside
 the layout. `tank_coupling` and `pump_inlet` are the two-tank plumbing answers
-above, accepted with `two_tank_4way` only. Free-form edge sets
+above, accepted with `two_tank_4way` only; `dhw_exchanger` is accepted only for a
+separate hot-water tank. Free-form edge sets
 are never stored — the editor matches a drawing against the catalog and saves
 only the key.
 

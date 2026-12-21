@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} is a {domain} entity; {key} accepts {domains}"
     },
+    "apply_topology_exchanger_tank": {
+      "message": "The hot-water exchanger applies only to a separate hot-water tank"
+    },
     "apply_topology_plumbing_layout": {
       "message": "How the tanks are joined applies only to the {layout} layout"
     },
@@ -3443,6 +3446,10 @@
         "pump_inlet": {
           "name": "Heat pump inlet",
           "description": "Where the heat pump draws its inlet water: the buffer tank's bottom, or the bottom joining pipe. Omit to leave it as it is."
+        },
+        "dhw_exchanger": {
+          "name": "Hot-water exchanger",
+          "description": "How a separate hot-water tank is heated: a coil inside the tank, or a jacket around it. Only for a separate tank. Omit to leave it as it is."
         }
       }
     },
