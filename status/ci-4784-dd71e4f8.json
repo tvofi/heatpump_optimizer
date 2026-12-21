@@ -1,0 +1,7 @@
+{
+  "state": "claimed",
+  "worker": "cloud-1",
+  "worker_conv": "1322225c2369624c20c5d134e8dbcdb3",
+  "updated_at": "2026-12-21T11:48:23Z",
+  "note": "dispatched ci-runner for PR #4784 at dd71e4f8"
+}
