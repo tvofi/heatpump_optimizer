@@ -1,8 +1,10 @@
 {
   "id": "rev-4800-3828ae96",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T21:45:00Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T21:50:15Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4800-3828ae96"
+  ],
+  "note": "Fix review: blocked 3828ae963541c866b3d569bc3bba47fbf9e77727 absorb-verify (two-parent merge commit fails selftest_absorb.py verify; underlying 35d80020869f passes); verdict pushed at 471732c918"
 }
