@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:50:37Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T20:52:08Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T20:50:25Z",
+      "last_activity_at": "2026-12-21T20:51:56Z",
       "step": "working"
     },
     {
       "id": "r12-process-flow-beta-badge-m1",
       "role": "fixer",
       "started_at": "2026-12-21T20:48:27Z",
-      "last_activity_at": "2026-12-21T20:50:25Z",
+      "last_activity_at": "2026-12-21T20:51:56Z",
       "step": "working"
+    },
+    {
+      "id": "prepr-r12-gov-record-contracts-v2",
+      "role": "fixer",
+      "started_at": "2026-12-21T20:52:00Z",
+      "last_activity_at": "2026-12-21T20:52:00Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "4.88",
-  "mem_free_mb": 12158,
-  "note": "2 active subagent(s); last fix-4795-r2 -> done"
+  "load_avg": "3.77",
+  "mem_free_mb": 13062,
+  "note": "3 active subagent(s); claimed prepr-r12-gov-record-contracts-v2"
 }
