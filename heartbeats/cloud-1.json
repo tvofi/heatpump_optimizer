@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T22:19:41Z",
+  "updated_at": "2026-12-21T22:22:46Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "fixing D6 claims.py:623"
     }
   ],
-  "load_avg": "6.42",
-  "mem_free_mb": 14872,
+  "load_avg": "6.10",
+  "mem_free_mb": 14366,
   "note": "polling queue; 3 active, 2 unclaimed"
 }
