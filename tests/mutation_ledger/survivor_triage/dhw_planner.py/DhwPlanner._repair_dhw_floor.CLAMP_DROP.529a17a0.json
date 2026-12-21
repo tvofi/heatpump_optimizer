@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CLAMP_DROP 529a17a0",
-  "old": "                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / max(dt * cop_j, 1e-6))",
-  "reason": "Equivalent: `cop_j = max(marginal_cop(...), 0.5)` and `marginal_cop` is at least 1.0 (`_cop_law`'s `max(cop, 1.0)` floor), so `dt * cop_j >= dt`, which exceeds 1e-6 for any step longer than 1e-6 h; the planner's step is `time_step_minutes / 60` = 0.25 h. The max cannot select its second arm. Re-keyed from eb4ca0bc (the same triage at main): R11-OWNER-TWO-TANK-COUPLING-COP moved the quotient into `dhw_added_power_kw`'s argument; the clamp is the base's.",
-  "verdict": "equivalent"
-}
