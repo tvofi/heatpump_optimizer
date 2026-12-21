@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T19:03:58Z",
-  "note": "claiming dr-r12-seam-solver-objective-r2"
+  "worker_conv": "e4e6fa01549d8744389f6b2218c515e1",
+  "updated_at": "2026-12-21T19:04:22Z",
+  "note": "dispatched R2 design-reviewer for R12-SEAM-solver-objective"
 }
