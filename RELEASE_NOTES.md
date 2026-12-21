@@ -1,3 +1,36 @@
+## v11.0.0
+
+**Round 11 closeout stamp: 30 merges since v10.4.22 (major version per audit-round numbering).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4333 Two-tank coupling and its effect on heat pump efficiency (part 1): thermal coupling between two tanks, max-outlet taper, charging offset learning, and two-tank plumbing topology answers (`R11-OWNER-TWO-TANK-COUPLING-COP`).
+- #4359 Two-tank coupling part 3 and process view part 2 stacked on #4333 (`R11-OWNER-TWO-TANK-COUPLING-COP`, `R11-OWNER-SETUP-PROCESS-VIEW`).
+- #4374 Setup pickers for the ten fan-out roles (`R11-OWNER-ROLE-SLOT-PICKERS`).
+- #4356 Measured placement of mixing-valve position and scenario-price roles pinned in `tests/entities.py` (`R11-OWNER-ROLE-SLOT-PICKERS-P2`).
+- #4715 HACS review fixes: removed flow text promoting another project and ensured circulation restore returns the pump to its prior state.
+- #4355 Docs truth delta: verified shipped docs against every product merge since `2f8bf998` and refreshed `03-menu.png` (`R11-DOCS-TRUTH-DELTA`).
+- #4784 Docs truth delta part 2: updated `configuration.md`, `dashboard-card.md`, `how-it-works.md`, and fixed `assistant_bad_format` across all six translations (`R11-DOCS-TRUTH-DELTA`).
+
+### CI, governance, and tooling
+
+- #4327 Lossless branch-pruning check with dry-run record (`R11-CLOSEOUT-BRANCH-CLEANUP`).
+- #4332 Halved wall time for the coverage CI lane.
+- #4336 Split per-script closure timings into individual files.
+- #4337, #4358, #4714, #4776, #4785, #4794 Absorbed measured instrument self-test reads from `main`.
+- #4344 Round 11 round-end proposal triage, first pass (`P801` to `P816`).
+- #4351, #4413, #4774, #4788, #4789 Autofix delivery rows for merged PRs.
+- #4357 Root-cause records for round-11 friction families.
+- #4518 Class ratchet enumerators for open bug classes (`R11-CLASS-RATCHET`).
+- #4775 Round 11 objective record under decision 0018.
+- #4777 Round 11 state docs in the tree and `carry-loop-ledger` citation at its archive tag.
+- #4786 Route mutation survivors refused by `mutation-ledger-push`.
+- #4787 `nightly-ha` options menu save fix on floor and stable.
+- #4790 `gate_lock`: hold unwinding signals across the `run_group` spawn.
+- #4791 `nightly_ha`: republish every entity in `a16` after restoring the registry.
+
 ## v10.4.22
 
 **Patch stamp: 1 merge since v10.4.21: a masonry heater, stove or fireplace learns its own surface coefficient and decay time (`#4349`).**
