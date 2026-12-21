@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T18:22:45Z",
+  "updated_at": "2026-12-21T18:25:59Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "fixer",
       "started_at": "2026-12-21T18:22:36Z",
       "last_activity_at": "2026-12-21T18:22:36Z",
-      "step": "dispatched"
+      "step": "running prepr.sh"
     }
   ],
-  "load_avg": "10.55",
-  "mem_free_mb": 12323,
-  "note": "3 active subagent(s); last prepr-r12-plan-html-fixes -> claimed"
+  "load_avg": "15.18",
+  "mem_free_mb": 11515,
+  "note": "polling queue; 3 active, 6 unclaimed"
 }
