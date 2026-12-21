@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-money-tariff-r2-retry",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T20:21:57Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T20:28:03Z",
+  "pushed_refs": [
+    "refs/heads/handoff/fix/r12-seam-money-tariff",
+    "refs/heads/handoff-wip/fix/r12-seam-money-tariff-body"
+  ],
+  "note": "code pushed at 5d68aa9b07 (all 4 blocking findings resolved); body_push.sh retained BODY.md at refs/heads/handoff-wip/fix/r12-seam-money-tariff-body (6b4fa1f1b4) due to missing v6.5.0 tag in clone (agreement_py.py)"
 }
