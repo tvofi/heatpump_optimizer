@@ -1,8 +1,9 @@
 {
   "id": "rev-4811-22180909",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:41:27Z",
+  "updated_at": "2026-12-21T20:15:32Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "note": "pro subagent hit resource_exhausted (quota reached) on cloud-2; requeue"
 }
