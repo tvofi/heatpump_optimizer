@@ -117,6 +117,7 @@ from heatpump_optimizer import (
     mixing_valve,
     sensor,
     settings_index,
+    setup_slots,
     topology,
 )
 from golden import (  # noqa: E402
@@ -1154,8 +1155,8 @@ R.check(
 )
 
 # #934 (D3-INST): two claims the suite makes about its own cost. First,
-# closures.json is the only per-script timing table in the tree, and the
-# two differential guards' `recorded` seconds are the cheap stub
+# the per-script recordings (tests/closures_recorded/) are the only timing
+# table in the tree, and the two differential guards' recorded seconds are the cheap stub
 # invocations derive_closures.sh records with (golden.py --only
 # __no_such_scenario__, env_drift.py --cache-key <ref> --all) -- 0.5 s
 # recorded against a standalone golden.py run the judge measured at
@@ -4064,6 +4065,8 @@ def _p2_registry(sources):
                      "probe presence, not the hot-water fact",
                  "coordinator.py::HeatPumpOptimizerCoordinator._dhw_probe_temperature":
                      "probe presence",
+                 "coordinator.py::_fold_flow_lift":
+                     "probe presence, not the hot-water fact: the charging sample needs a tank reading",
                  "topology.py::rank_sensor_gaps": "probe presence",
                  "services.py::handle_set_thermal_params": "service data write",
                  "services.py::handle_apply_topology": "service data write",
@@ -8371,26 +8374,26 @@ for _key in _PUMP_PAGE_KEYS:
 for _key in _SIGNAL_KEYS + _PUMP_TEMP_KEYS:
     R.check(
         f"{_key} is a topology slot, so the card and the service agree",
-        _key in topology.ASSIGNABLE_KEYS,
+        _key in setup_slots.ASSIGNABLE_KEYS,
     )
     R.check(
         f"the picker for {_key} offers exactly its slot's domains",
         _pump_fields[_key] is not None
-        and _pump_domains(_key) == list(topology.ASSIGNABLE_KEYS[_key]),
+        and _pump_domains(_key) == list(setup_slots.ASSIGNABLE_KEYS[_key]),
         "one list, or the diagram offers what the service would refuse",
     )
-# The three flags have no slot to agree with; their pickers still come from
-# the one flag-domain tuple rather than a repeated literal.
+# The three flags are slots drawn only when assigned (R11-OWNER-ROLE-SLOT-
+# PICKERS-P3); their pickers read their row, which is the one flag-domain tuple.
 for _key in _PUMP_ONLY_KEYS:
     R.check(
-        f"{_key} is not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
-        "the unpublished register below names why",
+        f"{_key} is a card slot drawn only when assigned",
+        _key in setup_slots.ASSIGNABLE_KEYS and _key in setup_slots.ASSIGNED_ONLY,
+        "the D12 matrix of the P3 roles below pins where it is drawn",
     )
     R.check(
         f"the picker for {_key} offers the shared flag domains",
-        _pump_domains(_key) == list(topology.FLAG_DOMAINS),
-        f"{_pump_domains(_key)} against {list(topology.FLAG_DOMAINS)} -- one "
+        _pump_domains(_key) == list(setup_slots.FLAG_DOMAINS),
+        f"{_pump_domains(_key)} against {list(setup_slots.FLAG_DOMAINS)} -- one "
         "tuple, not a second spelling of it",
     )
 # The two water slots owe the same "not a card slot", plus the one thing a
@@ -8419,8 +8422,8 @@ R.check(
 )
 R.check(
     "and the flag-domain tuple really is the one the card slots use",
-    list(topology.ASSIGNABLE_KEYS[const.CONF_HEAT_PUMP_FAULT_ENTITY])
-    == list(topology.FLAG_DOMAINS),
+    list(setup_slots.ASSIGNABLE_KEYS[const.CONF_HEAT_PUMP_FAULT_ENTITY])
+    == list(setup_slots.FLAG_DOMAINS),
     "the null control for the check above: if FLAG_DOMAINS were a private "
     "copy, comparing against it would prove nothing",
 )
@@ -8435,12 +8438,6 @@ R.check(
 _TARIFF = "a price input, not a reading of the plant: no place on any layout"
 _LIST = "a list of entities; a slot holds exactly one"
 _HOUSEHOLD = "the household's plans, not a reading of the plant"
-_FANOUT = (
-    "a reading the owner order reaches and this group left unplaced: "
-    "topology.py would read more than the const fan-out cap "
-    "(structure.py const_modules_over_50); moving the slot table to a module "
-    "of its own is the payment that publishes it"
-)
 _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
@@ -8468,16 +8465,6 @@ _UNPUBLISHED_ROLES = {
     const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
     const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
-    const.CONF_BUFFER_ROOM_TEMP_ENTITY: _FANOUT,
-    const.CONF_COMPRESSOR_FREQ_SENSOR: _FANOUT,
-    const.CONF_COP_ENTITY: _FANOUT,
-    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY: _FANOUT,
-    const.CONF_DHW_INLET_ENTITY: _FANOUT,
-    const.CONF_HEAT_ENERGY_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _FANOUT,
-    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: _FANOUT,
-    const.CONF_INDOOR_HUMIDITY_ENTITY: _FANOUT,
 }
 _role_pickers = {
     row.key
@@ -8495,31 +8482,101 @@ R.check(
     "the role census sees both rules' members",
     const.CONF_COMPRESSOR_FREQ_SENSOR in _role_pickers
     and const.CONF_AWAY_RETURN_ENTITY in _role_consts
-    and len(_role_pickers) > len(topology.ASSIGNABLE_KEYS),
+    and len(_role_pickers) > len(setup_slots.ASSIGNABLE_KEYS),
     "the census's own precondition: a rule that returned nothing would make "
     "every check below vacuous",
 )
 R.check(
     "every optional entity role is a setup slot or deliberately unpublished",
-    _roles == set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
-    f"unplaced: {sorted(_roles - set(topology.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
-    f"stale: {sorted((set(topology.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
+    _roles == set(setup_slots.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES),
+    f"unplaced: {sorted(_roles - set(setup_slots.ASSIGNABLE_KEYS) - set(_UNPUBLISHED_ROLES))}; "
+    f"stale: {sorted((set(setup_slots.ASSIGNABLE_KEYS) | set(_UNPUBLISHED_ROLES)) - _roles)}",
 )
 R.check(
     "no role is both a slot and listed as unpublished",
-    not (set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
-    f"{sorted(set(topology.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
+    not (set(setup_slots.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES)),
+    f"{sorted(set(setup_slots.ASSIGNABLE_KEYS) & set(_UNPUBLISHED_ROLES))}",
 )
 R.check(
     "every slot's options picker reads the slot's own domains or a narrower set",
     all(
         set(row.widget.config["filter"][0]["domain"])
-        <= set(topology.ASSIGNABLE_KEYS[row.key])
+        <= set(setup_slots.ASSIGNABLE_KEYS[row.key])
         for row in config_flow._OPTION_FIELDS
-        if row.key in topology.ASSIGNABLE_KEYS
+        if row.key in setup_slots.ASSIGNABLE_KEYS
         and isinstance(row.widget, config_flow.selector.EntitySelector)
     ),
     "a picker offering a domain the assign service refuses is two lists",
+)
+
+# R11-OWNER-ROLE-SLOT-PICKERS-P2 (carry c46a65ad): the scenario price input is
+# unpublished as a price input. Both flows offer it on the scenario-savings page
+# alone. Assigning it moves nothing the plant layout draws, in any setup.
+_flow_steps = json.loads((ROOT / "strings.json").read_text())
+
+
+def _steps_offering(key: str) -> set[str]:
+    return {
+        f"{flow}/{step}"
+        for flow in ("config", "options")
+        for step, body in _flow_steps[flow]["step"].items()
+        if key in body.get("data", {})
+    } | {
+        f"picker/{row.step}"
+        for row in config_flow._OPTION_FIELDS
+        if row.key == key
+    }
+
+
+R.check(
+    "the scenario price input is offered on the scenario-savings page only",
+    _steps_offering(const.CONF_SCENARIO_ENTITY)
+    == {"config/scenario_savings", "options/scenario_savings",
+        "picker/scenario_savings"},
+    f"{sorted(_steps_offering(const.CONF_SCENARIO_ENTITY))}",
+)
+R.check(
+    "and the page rule tells pages apart: the buffer probe is offered elsewhere",
+    "options/scenario_savings" not in _steps_offering(
+        const.CONF_BUFFER_TANK_TEMP_ENTITY
+    )
+    and _steps_offering(const.CONF_BUFFER_TANK_TEMP_ENTITY),
+    "the null control for the check above: a rule that returned the same "
+    "pages for every key would pass it for any placement",
+)
+_scen_bad: list[str] = []
+_scen_layouts: set[str] = set()
+_scen_cells = list(itertools.product(
+    (False, True),  # hybrid source
+    (False, True),  # wood heater, with its tank probe
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),  # two tanks need both
+    tuple(mixing_valve.SELECTABLE_MODES),  # mixing valve off and each mode on
+))
+for _hyb, _wood, _tz, _vm in _scen_cells:
+    _cfg = {
+        const.CONF_HYBRID_SOURCE_ENABLED: _hyb,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_MIXING_VALVE_MODE: _vm,
+    }
+    _cell = f"{_hyb}/{_wood}/{_tz}/{_vm}"
+    _bare = topology.describe_setup(_cfg)
+    _scen_layouts.add(_bare["layout"])
+    if topology.describe_setup({**_cfg, const.CONF_SCENARIO_ENTITY: "sensor.sc"}) != _bare:
+        _scen_bad.append(f"{_cell}: the scenario price input moved the layout")
+    if topology.describe_setup({**_cfg, const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.bt"}) == _bare:
+        _scen_bad.append(f"{_cell}: null control: a plant probe moved nothing")
+R.check(
+    "the scenario matrix reaches the no-valve, one-tank and two-tank layouts",
+    {const.TOPOLOGY_NO_VALVE, const.TOPOLOGY_SINGLE_TANK_VALVE,
+     const.TOPOLOGY_TWO_TANK_4WAY} <= _scen_layouts,
+    f"{sorted(_scen_layouts)}",
+)
+R.check(
+    f"the scenario price input draws nothing over all {len(_scen_cells)} setups",
+    not _scen_bad,
+    "; ".join(_scen_bad[:5]),
 )
 
 # The D12 matrix for the slots the owner order added (R11-OWNER-TOPOLOGY-ROLE-
@@ -8540,7 +8597,7 @@ _ADDED_SLOT_KEYS = (
 )
 R.check(
     "every added slot key is a slot",
-    set(_ADDED_SLOT_KEYS) <= set(topology.ASSIGNABLE_KEYS)
+    set(_ADDED_SLOT_KEYS) <= set(setup_slots.ASSIGNABLE_KEYS)
     and len(set(_ADDED_SLOT_KEYS)) == len(_ADDED_SLOT_KEYS),
 )
 _d12_cells = list(itertools.product(
@@ -8582,7 +8639,7 @@ for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
             _d12_bad.append(f"{_cell}: {_key} shown={bool(_got)} want={_want}")
         elif _got and (
             _got[0]["entity"] is not None
-            or _got[0]["domains"] != list(topology.ASSIGNABLE_KEYS[_key])
+            or _got[0]["domains"] != list(setup_slots.ASSIGNABLE_KEYS[_key])
             or _got[0]["place"] != _place
         ):
             _d12_bad.append(f"{_cell}: {_key} published {_got[0]}")
@@ -8665,11 +8722,100 @@ R.check(
     "tank, or never hid it, would pass its presence check vacuously",
 )
 
+# R11-OWNER-ROLE-SLOT-PICKERS-P3 (carries e8d8bad2, 93ed3cfb): the ten roles
+# published once the slot table left topology.py. Each is a slot drawn only
+# when assigned, at a literal place, device class and domain list read from no
+# production table, and labelled in every language the setup text ships. D12
+# matrix: each role assigned vs not, over single/hybrid source, one/two zones,
+# with/without wood heater and hot water on/off (three roles sit at the
+# hot-water tank). Null control: an install assigning none of them describes
+# with none of their keys, and assigning one moves nothing but its own slot.
+_P3_FLAG = ("binary_sensor", "switch", "input_boolean", "sensor")
+_P3_ROLE_WANT = {
+    const.CONF_COP_ENTITY: ("heat_pump", None, ("sensor",)),
+    const.CONF_HEAT_ENERGY_ENTITY: ("heat_pump", "energy", ("sensor",)),
+    const.CONF_COMPRESSOR_FREQ_SENSOR: ("heat_pump", "frequency", ("sensor",)),
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: ("heat_pump", None, _P3_FLAG),
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: ("heat_pump", None, _P3_FLAG),
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: ("dhw_tank", None, _P3_FLAG),
+    const.CONF_DHW_INLET_ENTITY: ("dhw_tank", "temperature", ("sensor",)),
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY:
+        ("dhw_tank", None, ("switch", "input_boolean")),
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: ("buffer_tank", "temperature", ("sensor",)),
+    const.CONF_INDOOR_HUMIDITY_ENTITY: ("upper_zone", "humidity", ("sensor",)),
+}
+_p3_cells = list(itertools.product(
+    (False, True),  # hybrid source
+    (const.TWO_ZONE_MODE_OFF, const.TWO_ZONE_MODE_ON),
+    (False, True),  # wood heater, with its tank probe
+    (False, True),  # hot water
+))
+_p3_bad: list[str] = []
+_p3_axes: set[tuple[str, object]] = set()
+for _hyb, _tz, _wood, _dhw in _p3_cells:
+    _cfg = {
+        const.CONF_HYBRID_SOURCE_ENABLED: _hyb,
+        const.CONF_TWO_ZONE_MODE: _tz,
+        const.CONF_WOOD_FURNACE_ENABLED: _wood,
+        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top" if _wood else None,
+        const.CONF_DHW_ENABLED: _dhw,
+    }
+    _cell = f"{_hyb}/{_tz}/{_wood}/{_dhw}"
+    _bare = topology.describe_setup(_cfg)
+    _p3_axes |= {("hybrid", "hybrid_source" in _bare), ("two_zone", _bare["two_zone"]),
+                 ("wood", _bare["wood"]["present"]), ("dhw", _bare["dhw"])}
+    if {sl["key"] for sl in _bare["slots"]} & set(_P3_ROLE_WANT):
+        _p3_bad.append(f"{_cell}: an unassigned role is drawn")
+    for _key, (_place, _class, _domains) in _P3_ROLE_WANT.items():
+        _ent = f"{_domains[0]}.p3_role"
+        for _empty in (None, ""):
+            if topology.describe_setup({**_cfg, _key: _empty}) != _bare:
+                _p3_bad.append(f"{_cell}: {_key}={_empty!r} moved the setup")
+        _full = topology.describe_setup({**_cfg, _key: _ent})
+        _got = [sl for sl in _full["slots"] if sl["key"] == _key]
+        _shown = _place != "dhw_tank" or _dhw
+        _want = [{"key": _key, "place": _place, "entity": _ent,
+                  "domains": list(_domains), "device_class": _class}]
+        if [{k: sl[k] for k in _want[0]} for sl in _got] != (_want if _shown else []):
+            _p3_bad.append(f"{_cell}: {_key} drew {_got} want shown={_shown}")
+        _rest = {**_full, "slots": [sl for sl in _full["slots"] if sl["key"] != _key]}
+        if _rest != _bare:
+            _p3_bad.append(f"{_cell}: assigning {_key} moved more than its slot")
+        if _shown and _ent not in topology.render_text_summary(_full):
+            _p3_bad.append(f"{_cell}: {_key} is missing from the text summary")
+R.check(
+    f"each of the {len(_P3_ROLE_WANT)} published roles is drawn exactly when "
+    f"assigned and its place is drawn, over all {len(_p3_cells)} D12 cells",
+    not _p3_bad,
+    "; ".join(_p3_bad[:5]),
+)
+R.check(
+    "the P3 matrix reaches both ends of every axis it names",
+    _p3_axes == {(a, v) for a in ("hybrid", "two_zone", "wood", "dhw") for v in (False, True)},
+    f"{sorted(_p3_axes, key=str)}",
+)
+_p3_all = {const.CONF_DHW_ENABLED: True,
+           **{k: f"{d[0]}.p3_{i}" for i, (k, (_p, _c, d)) in enumerate(_P3_ROLE_WANT.items())}}
+_p3_en = {sl["key"]: sl["label"]
+          for sl in topology.describe_setup(_p3_all)["slots"] if sl["key"] in _P3_ROLE_WANT}
+_p3_untr = [
+    f"{_lg}/{sl['key']}"
+    for _lg in topology._TRANSLATIONS
+    for sl in topology.describe_setup(_p3_all, _lg)["slots"]
+    if sl["key"] in _P3_ROLE_WANT and sl["label"] == _p3_en[sl["key"]]
+]
+R.check(
+    "every published role is labelled, in English and in every shipped language",
+    set(_p3_en) == set(_P3_ROLE_WANT) and all(_p3_en.values()) and not _p3_untr
+    and len(topology._TRANSLATIONS) >= 5,
+    f"labelled={sorted(_p3_en)} untranslated={_p3_untr}",
+)
+
 # #1067 W1067-G5: the pump's own disinfection switch and its observe/control
-# mode, on the hot_water_tank page. Neither is a card slot (the unpublished
-# register below names why for the switch); the picker offers the two
-# writable flag domains, not the read-only ones, because control mode turns
-# it on and off.
+# mode, on the hot_water_tank page. The switch is a slot drawn only when
+# assigned (R11-OWNER-ROLE-SLOT-PICKERS-P3); the mode is a setting, not a
+# role. The picker offers the two writable flag domains, not the read-only
+# ones, because control mode turns it on and off.
 _dis_flow = options(FakeEntry(options={const.CONF_TIBBER_TOKEN: "t"}))
 _dis_flow.hass = FakeHass()
 _dis_schema = asyncio.run(_dis_flow.async_step_hot_water_tank(None))["data_schema"]
@@ -8683,8 +8829,9 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
         "a required field here would break every existing install on save",
     )
     R.check(
-        f"{_key} is options-only, not a card slot",
-        _key not in topology.ASSIGNABLE_KEYS,
+        f"{_key} is a card slot exactly when it is an entity role",
+        (_key in setup_slots.ASSIGNABLE_KEYS)
+        == (_key == const.CONF_DHW_DISINFECTION_SWITCH_ENTITY),
     )
 R.check(
     "the disinfection switch can be cleared again once set",
@@ -19254,28 +19401,75 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             stolen = _gate_lock.take("successor", lock_dir=d, wait=False).label == "successor"
         except BlockingIOError:
             stolen = False
-        wrapper = _subprocess.Popen([sys.executable, "-c",
-            "import signal, sys; import gate_lock as g\n"
-            "signal.signal(signal.SIGTERM, lambda n, f: sys.exit(143))\n"
-            "g.run_group(['bash', '-c', 'sleep 60 & echo $! > ' + sys.argv[1] + '; wait'])\n",
-            str(pidf)], env=env)
-        for _ in range(50):
-            if pidf.exists() and pidf.read_text().strip():
-                break
-            _time.sleep(0.1)
-        wrapper.send_signal(_sig.SIGTERM)
+        def group_survives(spawn_window: bool) -> bool:
+            """A SIGTERM to run_group's wrapper takes its gate's grandchild down.
+
+            `spawn_window` lands the signal INSIDE the spawn on every run: a
+            Popen shim sends it once the grandchild's pid is written, after the
+            child exists and before Popen returns. Load reached that window by
+            chance (r11 hotfix 0121: 4 of 25 loaded runs leaked).
+            Otherwise the test sends it once the pid is written, while the
+            wrapper waits. Death is polled to a deadline, never sampled after a
+            fixed sleep. The grandchild sleeps past every deadline here, so it
+            is gone only because the group was signalled."""
+            pidf = Path(td) / f"pid-{spawn_window}"
+            shim = ("import os, signal, subprocess, time\n"
+                    "real = subprocess.Popen\n"
+                    "def popen(*a, **k):\n"
+                    "    p = real(*a, **k)\n"
+                    "    while not (f.exists() and f.read_text().strip()):\n"
+                    "        time.sleep(0.01)\n"
+                    "    os.kill(os.getpid(), signal.SIGTERM)\n"
+                    "    return p\n"
+                    "g.subprocess.Popen = popen\n") if spawn_window else ""
+            wrapper = _subprocess.Popen([sys.executable, "-c",
+                "import signal, sys; from pathlib import Path; import gate_lock as g\n"
+                "f = Path(sys.argv[1])\n"
+                "signal.signal(signal.SIGTERM, lambda n, f: sys.exit(143))\n" + shim +
+                "g.run_group(['bash', '-c', 'sleep 300 & echo $! > ' + sys.argv[1] + '; wait'])\n",
+                str(pidf)], env=env)
+            deadline = _time.monotonic() + 60
+            while not (pidf.exists() and pidf.read_text().strip()) and _time.monotonic() < deadline:
+                _time.sleep(0.05)
+            if not spawn_window:
+                wrapper.send_signal(_sig.SIGTERM)
+            try:
+                wrapper.wait(timeout=30)
+                hung = False
+            except _subprocess.TimeoutExpired:  # the holder never came down: that is the defect
+                wrapper.kill()
+                wrapper.wait()
+                hung = True
+            try:
+                grandchild = int(pidf.read_text())
+            except (OSError, ValueError):
+                return True  # no pid to prove dead: never a pass
+            deadline = _time.monotonic() + 15
+            while True:
+                stat = _subprocess.run(["ps", "-o", "stat=", "-p", str(grandchild)],
+                                       capture_output=True, text=True).stdout.strip()[:1]
+                if stat in ("", "Z"):
+                    return hung
+                if _time.monotonic() > deadline:
+                    try:
+                        _os.kill(grandchild, _sig.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    return True
+                _time.sleep(0.05)
+
+        orphan = group_survives(spawn_window=False)
+        spawn_orphan = group_survives(spawn_window=True)
+        # A spawn that raises puts back the handlers run_group held across it.
+        def sentinel(_n, _f) -> None:
+            return None
+        prior = _sig.signal(_sig.SIGTERM, sentinel)
         try:
-            wrapper.wait(timeout=30)
-        except _subprocess.TimeoutExpired:  # the holder never came down: that is the defect
-            wrapper.kill()
-            wrapper.wait()
-        _time.sleep(0.3)
-        try:
-            _os.kill(int(pidf.read_text()), 0)
-            orphan = _subprocess.run(["ps", "-o", "stat=", "-p", pidf.read_text().strip()],
-                                     capture_output=True, text=True).stdout.strip()[:1] not in ("", "Z")
-        except (ProcessLookupError, ValueError):
-            orphan = False
+            _gate_lock.run_group([str(Path(td) / "absent")])
+        except OSError:
+            pass
+        restored = _sig.getsignal(_sig.SIGTERM) is sentinel
+        _sig.signal(_sig.SIGTERM, prior)
         # #1089 round 1: SIGKILL of the holder ALONE while its gate lives.
         d, pidf = Path(td) / "orphan", Path(td) / "pids"
         holder = _subprocess.Popen([sys.executable, "-c",
@@ -19325,8 +19519,10 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             pass
         gate.wait()
         execd = "waiting for the lease" not in text and "##########" in text
-    ok = wins == [1] * 10 and stolen and not orphan and refused and after and execd
+    ok = (wins == [1] * 10 and stolen and not orphan and not spawn_orphan and restored and refused
+          and after and execd)
     return ok, (f"winners={wins} crash_stolen={stolen} grandchild_alive={orphan} "
+                f"spawn_window_grandchild_alive={spawn_orphan} failed_spawn_restores_handlers={restored} "
                 f"holder_only_kill_refused={refused} taken_after_gate_dead={after} run_sh_unleased={execd}")
 
 
@@ -19501,6 +19697,8 @@ def _gl_stub_tree(td: Path) -> Path:
     the real gate_lock.py beside them: what runs under the lease is observable."""
     (td / "tests").mkdir(parents=True)
     (td / "tests/gate_lock.py").write_text((_closure.ROOT / "tests/gate_lock.py").read_text())
+    # gate_lock reads the recordings through closure.recorded_table.
+    (td / "tests/closure.py").write_text((_closure.ROOT / "tests/closure.py").read_text())
     for name in ("stress", "other", "harness_headers"):
         (td / f"tests/{name}.py").write_text(
             f"from pathlib import Path; Path('{td}/{name}.ran').write_text('1')\n")
@@ -19609,7 +19807,8 @@ def _gl_run_sh_wait_unrun() -> dict[str, tuple[bool, str]]:
     fns = "".join(_re.findall(r"(?ms)^(?:scope_script|run_always|leased)\(\) \{.*?^\}\n", text))
     with _tempfile.TemporaryDirectory() as tds:
         td = _gl_stub_tree(Path(tds) / "t")
-        (td / "tests/closures.json").write_text('{"recorded": {"tests/stress.py": {"seconds": 1}}}')
+        (td / "tests/closures_recorded/tests").mkdir(parents=True)
+        (td / "tests/closures_recorded/tests/stress.py.json").write_text('{"seconds": 1}')
         lock = Path(tds) / "lock"
         script = td / "drive.sh"
         script.write_text("PYTHON=%s; LANE=x; step=0; WAIT_UNRUN=\n%s\nrun_always \"$PYTHON\" tests/stress.py\n"
@@ -20465,7 +20664,7 @@ def _nightly_a4_escapes(exc: BaseException) -> tuple[bool, list]:
             raise RuntimeError("recovery refresh failed")
 
     class _Hass:
-        async def async_block_till_done(self):
+        async def async_block_till_done(self, wait_background_tasks: bool = False):
             return None
 
     checks = _nightly.Checks()
@@ -20498,6 +20697,73 @@ for _a4_exc in (asyncio.CancelledError(), KeyboardInterrupt()):
         f"escaped={_a4_escaped} a4:recovered={_a4_recovered[0]!r}: "
         "tests/nightly_ha.py _async_check_a4 must not return inside finally",
     )
+
+
+def _nightly_a16_last_published() -> list[bool]:
+    """Drive the real ``_async_check_a16`` with a coordinator publish inside
+    its window; return the finalize-debug button's availability per write.
+
+    The debugger, diagnostics and download writer are stubbed: the lane
+    reaches them through the installed package. So is the platform lookup,
+    which ``tests/hastub`` does not carry. Only the nightly lane runs
+    ``_entry_entities`` against real Home Assistant.
+    """
+    collectors: dict = {}
+    coord = object()
+    published: list[bool] = []
+
+    class _Button:
+        def async_write_ha_state(self):
+            published.append(coord in collectors)
+
+    button = _Button()
+
+    class _Collector:
+        def __init__(self, hass, entry_id, spawn):
+            self.rows, self.started_at = [], None
+
+    async def _diagnostics(hass, entry):
+        if not published:
+            button.async_write_ha_state()  # the coordinator publish in the window
+        return {"debug": {}}
+
+    debugger = _types.SimpleNamespace(
+        _COLLECTORS=collectors, DebugCollector=_Collector, INLINE_CAP_BYTES=1 << 20,
+        DOWNLOAD_HEADROOM_BYTES=0, rest_bytes=lambda d: 0,
+        download_bytes=lambda d: 10 + 100 * len(d.get("cycle_rows", ())),
+    )
+    mods = {"debugger": debugger,
+            "diagnostics": _types.SimpleNamespace(async_get_config_entry_diagnostics=_diagnostics)}
+    entry = _types.SimpleNamespace(runtime_data=coord, entry_id="e")
+    names = ("_prod_mod", "ha_download_writer", "check_a16", "_entry_entities")
+    saved = {n: getattr(_nightly, n, None) for n in names}
+    _nightly._prod_mod = mods.__getitem__
+    _nightly.ha_download_writer = lambda hass, domain, entry_id: (None, "stub")
+    _nightly.check_a16 = lambda *args: None
+    _nightly._entry_entities = lambda hass, entry: [button]
+    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
+    try:
+        asyncio.run(_nightly._async_check_a16(_nightly.Checks(), None, entry))
+    finally:
+        sys.stdout = _saved_stdout
+        for n, v in saved.items():
+            setattr(_nightly, n, v)
+    return published
+
+
+# Nightly 50715060230 (floor): the a16 check registers a stand-in debug
+# collector. A coordinator publish inside its window put the finalize-debug
+# button out available, its option off. The check removed the stand-in and
+# wrote nothing. The a4 check then read the button as a published value it
+# lost (a4:bridged, a4:recovered). What a16 leaves published must be the
+# restored registry's availability.
+_a16_published = _nightly_a16_last_published()
+R.check(
+    "the nightly a16 check leaves no availability its stand-in collector lent",
+    _a16_published[:1] == [True] and _a16_published[-1] is False,
+    f"writes={_a16_published}: tests/nightly_ha.py _async_check_a16 must "
+    "republish the entry's entities once its stand-in collector is gone",
+)
 
 
 # The pin is a ratchet and BOTH directions fail. Growth is a new defect; decay
@@ -21876,6 +22142,81 @@ class _A9Hass:
             if not t.done()
         ]:
             await asyncio.wait(pending)
+
+
+def _nightly_a4_trailing(stuck: bool) -> dict:
+    """``_async_check_a4``'s verdicts when each refresh leaves a trailing solve.
+
+    The coordinator's ``finally`` starts a refresh asked for mid-solve as a
+    background task; ``ForceOptimizationButton.available`` is false while the
+    solve gate reads solving. Here each refresh starts one bounded background
+    task that holds the button unavailable until it ends. ``stuck`` keeps the
+    button unavailable after the first refresh whatever the gate says: the
+    defect a4 exists to catch. The hass is ``_A9Hass``'s two task buckets.
+    """
+    state = {"solving": 0, "refreshes": 0}
+
+    async def _trailing_solve():
+        state["solving"] += 1
+        try:
+            await asyncio.sleep(0.02)
+        finally:
+            state["solving"] -= 1
+
+    def _records(hass, entry):
+        gone = state["solving"] or (stuck and state["refreshes"])
+        return [
+            {"entity_id": "sensor.a", "state": "1"},
+            {"entity_id": "button.heat_pump_optimizer_optimize_now",
+             "state": "unavailable" if gone else "unknown"},
+        ]
+
+    async def _drive():
+        hass = _A9Hass(lambda h: None)
+
+        class _Coordinator:
+            last_update_success = True
+
+            async def async_refresh(self):
+                state["refreshes"] += 1
+                hass.background(_trailing_solve())
+
+        checks = _nightly.Checks()
+        entry = _types.SimpleNamespace(runtime_data=_Coordinator(), entry_id="e")
+        hass.background(_trailing_solve())
+        await asyncio.sleep(0)
+        await _nightly._async_check_a4(checks, hass, entry)
+        return checks.results
+
+    names = ("break_price_source", "end_price_curve", "_a4_records", "_a4_issue_raised")
+    saved = {n: getattr(_nightly, n) for n in names}
+    _nightly.break_price_source = _nightly.end_price_curve = lambda flag: None
+    _nightly._a4_records = _records
+    _nightly._a4_issue_raised = lambda hass, key: True
+    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
+    try:
+        return asyncio.run(_drive())
+    finally:
+        sys.stdout = _saved_stdout
+        for n, v in saved.items():
+            setattr(_nightly, n, v)
+
+
+# Nightly 50724985505 (floor): a4 read its bridged records while the trailing
+# refresh's solve still ran, so the self-gated optimize-now button read gone.
+# A4 reads once background work settles. A button stuck unavailable still reds.
+_a4_settled = _nightly_a4_trailing(stuck=False)
+_a4_stuck = _nightly_a4_trailing(stuck=True)
+R.check(
+    "the nightly a4 check reads after the trailing refresh's solve, and a stuck entity still reds",
+    _a4_settled.get("a4:bridged", [None])[0] is True
+    and _a4_settled.get("a4:recovered", [None])[0] is True
+    and _a4_stuck.get("a4:bridged", [None])[0] is False
+    and _a4_stuck.get("a4:recovered", [None])[0] is False,
+    f"settled={ {k: v[0] for k, v in _a4_settled.items()} } "
+    f"stuck={ {k: v[0] for k, v in _a4_stuck.items()} }: tests/nightly_ha.py "
+    "_async_check_a4 must settle background tasks before each _a4_records read",
+)
 
 
 def _a9_series(spawn, in_flight: int = 0) -> list:
@@ -23405,7 +23746,6 @@ with _tempfile.TemporaryDirectory() as _un_td:
     _un_out.write_text(json.dumps({
         "closures": {_un_script: ["VERSION", "tests/card.mjs",
                                   "custom_components/heatpump_optimizer/frontend.py"]},
-        "recorded": {},
     }))
     _un_rec = _un_root / "rec"
     _un_rec.mkdir()
@@ -24787,7 +25127,6 @@ with _tempfile.TemporaryDirectory() as _af_td:
     _af_script = "tests/open_meteo.py"
     _af_committed = {
         "closures": {_af_script: [_af_script, "tests/harness.py"]},
-        "recorded": {},
     }
     _af_closures = _af_root / "closures.json"
     _af_closures.write_text(json.dumps(_af_committed))
@@ -24817,7 +25156,7 @@ with _tempfile.TemporaryDirectory() as _af2_td:
     _af2_list = sorted([_af2_script, "tests/harness.py", "tests/run.sh"])
     _af2_closures = _af2_root / "closures.json"
     _af2_closures.write_text(_closure.canonical_text(
-        {"closures": {_af2_script: _af2_list}, "recorded": {}}))
+        {"closures": {_af2_script: _af2_list}}))
     _af2_rec = _af2_root / "rec"
     _af2_rec.mkdir()
     (_af2_rec / "open_meteo.json").write_text(json.dumps({
@@ -24857,7 +25196,7 @@ def _af_case(committed, records, check_txt=None, inert=()):
     _closure.is_inert = lambda rel: rel in inert or real_is_inert(rel)
     with _tempfile.TemporaryDirectory() as td:
         path = Path(td) / "closures.json"
-        before = json.dumps({"closures": committed, "recorded": {}})
+        before = json.dumps({"closures": committed})
         path.write_text(before)
         rec = Path(td) / "rec"
         rec.mkdir()
@@ -24899,7 +25238,7 @@ with _tempfile.TemporaryDirectory() as _af3u_td:
     _af3u_path = Path(_af3u_td) / "closures.json"
     _af3u_path.write_text(json.dumps({"closures": {
         "tests/open_meteo.py": ["tests/open_meteo.py"],
-        "tests/frontend.py": ["tests/frontend.py"]}, "recorded": {}}))
+        "tests/frontend.py": ["tests/frontend.py"]}}))
     _af3u_rec = Path(_af3u_td) / "rec"
     _af3u_rec.mkdir()
     for _i, _r in enumerate([
@@ -25114,7 +25453,6 @@ with _tempfile.TemporaryDirectory() as _af4_td:
     _af4_closures = _af4_root / "closures.json"
     _af4_before = json.dumps({
         "closures": {"tests/open_meteo.py": ["tests/open_meteo.py"]},
-        "recorded": {},
     })
     _af4_closures.write_text(_af4_before)
     _af4_rec = _af4_root / "rec"
@@ -25143,13 +25481,12 @@ R.check(
 # driven by a check that fails on its second call: the merge wrote real bytes
 # (the fold grew features.py's list), so the restore undoes a change, not a
 # no-op.
-def _af5_run(fail_second_check: bool) -> tuple[str, str, str]:
+def _af5_run(fail_second_check: bool) -> tuple[str, str, str, dict]:
     with _tempfile.TemporaryDirectory() as _td:
         _root = Path(_td)
         _closures = _root / "closures.json"
         _before = json.dumps({
             "closures": {"tests/features.py": ["tests/features.py"]},
-            "recorded": {},
         })
         _closures.write_text(_before)
         _rec = _root / "rec"
@@ -25157,6 +25494,12 @@ def _af5_run(fail_second_check: bool) -> tuple[str, str, str]:
         (_rec / "dst_checks.json").write_text(json.dumps({
             "script": "tests/dst_checks.py", "rc": 0,
             "files": ["tests/dst_checks.py", "tests/harness.py"],
+        }))
+        # The driver's own recording too, so the merge also writes a per-script
+        # recording (tests/closures_recorded/) the restore must remove.
+        (_rec / "features.json").write_text(json.dumps({
+            "script": "tests/features.py", "rc": 0, "seconds": 50.0,
+            "files": ["tests/features.py", "tests/harness.py"],
         }))
         _orig, _closure.CLOSURES = _closure.CLOSURES, _closures
         _real_check, _calls = _closure.check, []
@@ -25169,24 +25512,26 @@ def _af5_run(fail_second_check: bool) -> tuple[str, str, str]:
         _closure.check = _check
         try:
             _status = _closure.apply_under_scoped_recordings(_rec, partial=True)
-            return _status, _before, _closures.read_text()
+            return (_status, _before, _closures.read_text(),
+                    _closure.recorded_table(_closures))
         finally:
             _closure.CLOSURES, _closure.check = _orig, _real_check
 
 
-_af5_status, _af5_before, _af5_after = _af5_run(False)
+_af5_status, _af5_before, _af5_after, _af5_rec = _af5_run(False)
 R.check(
     "a driven child's recording repairs its driver's closure (R9-F10.9)",
     _af5_status == "changed"
     and {"tests/dst_checks.py", "tests/harness.py"}
-    <= set(json.loads(_af5_after)["closures"]["tests/features.py"]),
-    f"status={_af5_status}",
+    <= set(json.loads(_af5_after)["closures"]["tests/features.py"])
+    and _af5_rec == {"tests/features.py": {"seconds": 50.0, "rc": 0}},
+    f"status={_af5_status} recorded={_af5_rec}",
 )
-_af5_status, _af5_before, _af5_after = _af5_run(True)
+_af5_status, _af5_before, _af5_after, _af5_rec = _af5_run(True)
 R.check(
-    "a merge that still fails check is restored, not pushed",
-    _af5_status == "skip-still-fails" and _af5_after == _af5_before,
-    f"status={_af5_status}",
+    "a merge that still fails check is restored, not pushed: the table and its recordings",
+    _af5_status == "skip-still-fails" and _af5_after == _af5_before and _af5_rec == {},
+    f"status={_af5_status} recorded={_af5_rec}",
 )
 R.check(
     "a GITHUB_TOKEN autofix push must retrigger Tests",
@@ -25907,12 +26252,14 @@ R.check(
 # tests/entities.py is the third entry: countermeasure B's pin reads every
 # non-INERT .py under tests/ and tools/, so every such edit re-derives it.
 # tests/doc_claims.py is the fourth: its comment ratchet reads every tests/ script.
+# tests/class_ratchet.py is the fifth: its N-finally-return enumerator parses every
+# tracked .py, so a `return` under `finally` in the child moves a class count.
 _A_DRIVEN = _closure.affected(["tests/dst_checks.py"])
 R.check(
     "a change to a subprocess-driven script re-derives its driver and itself",
     _A_DRIVEN["case"] == "scoped"
-    and _A_DRIVEN["rederive"] == ["tests/doc_claims.py", "tests/entities.py", "tests/features.py",
-                                  "tests/dst_checks.py"],
+    and _A_DRIVEN["rederive"] == ["tests/class_ratchet.py", "tests/doc_claims.py", "tests/entities.py",
+                                  "tests/features.py", "tests/dst_checks.py"],
     f"case={_A_DRIVEN['case']} rederive={_A_DRIVEN['rederive']}",
 )
 # A tests/closures.json change runs the scripts whose entry moved, measured
@@ -50094,6 +50441,13 @@ _R11_CL_REGISTRY = {
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
     ('fabric_learning.py', 'learned_zone_temperature'): ('non_parameter', 'zone baseline temperature state selector; learns no parameter'),
     ('fault_log.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
+    ('flow_lift.py', 'ChargeOffset.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('flow_lift.py', 'FlowCurveBias.fold_charge'): ('guarded', ('dhw_share <= share_limit', 'supply > buffer_c', 'supply > tank_c'), 'features_model.py', 'fold_charge'),
+    ('flow_lift.py', 'CouplingShare.advance_wood'): ('guarded', ('COUPLING_ANCHOR_MAX_H',), 'features_model.py', 'advance_wood'),
+    ('flow_lift.py', 'CouplingShare.observe_share'): ('guarded', ('np.isfinite(sample)',), 'features_model.py', 'observe_share'),
+    ('flow_lift.py', 'CouplingShare.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('flow_lift.py', 'FlowCurveBias.fold_coupling'): ('guarded', ('dhw_share > share_limit', 'detector.heating()'), 'features_model.py', 'fold_coupling'),
     ('flow_lift.py', 'FlowCurveBias.observe'): ('guarded', ('FLOW_SUPPLY_MAX_C', 'np.isfinite(measured_supply)'), 'features.py', 'FlowCurveBias'),
     ('flow_lift.py', 'FlowCurveBias.observe_cop'): ('guarded', ('elec_kwh',), 'features.py', 'observe_cop'),
     ('flow_lift.py', 'FlowCurveBias.observe_temps'): ('non_parameter', 'single-cycle supply/heat snapshot setter; bias learning is in FlowCurveBias.observe'),

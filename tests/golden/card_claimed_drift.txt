@@ -19,10 +19,11 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.22
+# claims-for: 11.0.0
 #
-# v10.4.22: masonry heater learns its surface coefficient and decay time. The stamp empties the list; the
+# v11.0.0: Audit round 11 closeout: two-tank coupling, role slot pickers, HACS review fixes and docs truth. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
+#
 #
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price

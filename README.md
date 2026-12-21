@@ -76,13 +76,22 @@ PV self-consumption priced at what consuming actually costs you, and a learned
 diurnal price prior for the part of the horizon that has not been published yet.
 A live peak guard and a main-fuse headroom advisor act inside the metering window
 the plan never saw, and a contract comparison settles the month three ways so you
-can see what your tariff choice is worth.
+can see what your tariff choice is worth. Optional scenario savings sets your
+cost beside an alternative price scenario — a flat price, a scaled or offset
+copy of your prices, or a price sensor you pick.
+
+One such price sensor comes from
+[ha-nuclear-whatif](https://github.com/tvofi/ha-nuclear-whatif), a separate
+integration that publishes hypothetical, counterfactual Nordic day-ahead prices.
+Once it is installed, a repair offers to connect it to Scenario savings.
 
 **Handles real plumbing.** A mixing valve is what lets a buffer tank store
 anything, so it is modelled explicitly. A wood furnace tank is a store of its
 own, drawn wood-first while it is usable, with an optional hot-water inlet coil.
-Your hydronic layout is picked from a catalog of drawn arrangements rather than
-described in prose, and circulation pumps — the hot-water loop and the space
+Up to two room heat sources — a masonry heater, stove or fireplace, an
+air-to-air pump or an electric panel — can be declared, and the heat they give
+the room is counted. Your hydronic layout is picked from a catalog of drawn
+arrangements rather than described in prose, and circulation pumps — the hot-water loop and the space
 pump — are scheduled instead of left running.
 
 **Hot water that fits your household.** Hot water is guaranteed inside demand
@@ -116,8 +125,9 @@ it observes and advises until you explicitly turn writing on.
 
 **Stays out of trouble.** A staleness watchdog treats a sensor that stopped
 updating as missing and pauses learning rather than training on a flatline. Open
-windows are detected and freeze the learners. Away and holiday mode sets back
-deeply and buys the recovery heat in the cheapest hours before you get home. An
+windows are detected and freeze the learners. Away mode sets back deeply and
+buys the recovery heat in the cheapest hours before you get home; a holiday
+calendar switches to its own comfort band and hot-water windows instead. An
 optional mould guard watches surface humidity. Safety — tank minimums, the
 legionella clock, the comfort floor — releases pinned slots it cannot honour and
 tells you which.
@@ -1042,7 +1052,8 @@ add to and remove from, with a running total and an **Apply this plan** button
 that pins your arrangement. Below that, a panel lets you move the heating day,
 the hot-water windows and silent or off windows, price the change with **Simulate these slots**, and commit
 it with **Save as my schedule**. A Setup tab draws your configured system with
-live sensor readings in place, where clicking a sensor assigns or clears it. A
+live sensor readings in place, where clicking a sensor assigns or clears it, and
+its Process switch draws the plant as a process mimic with live flows. A
 Savings tab settles the months so far in one table, and an Advisor tab ranks the
 temperature sensors you have not configured by how much they would tighten the
 model — clicking a row opens the picker that assigns that sensor.
@@ -1203,8 +1214,10 @@ What leaves your Home Assistant, and what stays:
   learned state and ledgers live in the files under `.storage/` listed in
   [Removal](#removal).
 - **Diagnostics are yours to share or not.** *Download diagnostics* writes a
-  file on your own machine. The Tibber token, the entry name, coordinates and
-  `person.*`, `device_tracker.*` and `calendar.*` entity ids are redacted from it; other entity
+  file on your own machine. The Tibber token, the entry name, coordinates, the away indicator,
+  the expected-return entity and the holiday-profile calendar (whatever their
+  domain), and any `person.*`, `device_tracker.*` and `calendar.*` entity ids
+  are redacted from it; other entity
   ids, MQTT topics, building and tariff settings and sensor readings are
   kept. Read the file before attaching it to a public issue.
 

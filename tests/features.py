@@ -10338,7 +10338,7 @@ declared = {
 }
 # Fields that are deliberately not user-configurable.
 runtime_only = {
-    "dhw_hourly_draw_pattern",  # learned from observed draws
+    "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
@@ -10347,7 +10347,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias",          # #1067 learned by flow_lift, set per solve
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k",  # learned by flow_lift
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10366,7 +10366,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map"}  # cop_map: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet"}  # cop_map: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -14272,6 +14272,7 @@ R.check(
 R.section("Setup topology: one description for every picture (items 32/33)")
 
 from heatpump_optimizer import topology as _topo  # noqa: E402
+from heatpump_optimizer import setup_slots as _slots  # noqa: E402
 
 _full_cfg = {
     "indoor_temp_entity": "sensor.indoor",
@@ -14388,14 +14389,14 @@ _flow_text = _topo.render_text_summary(_full)
 R.check(
     "every assignable slot carries the domains it accepts",
     all(s.get("domains") for s in _full["slots"])
-    and {s["key"] for s in _full["slots"]} <= set(_topo.ASSIGNABLE_KEYS),
+    and {s["key"] for s in _full["slots"]} <= set(_slots.ASSIGNABLE_KEYS),
     "the picker filters and the service validates from one list, so a "
     "diagram cannot offer what the service would refuse",
 )
 R.check(
     "a temperature slot does not accept a switch",
-    "switch" not in _topo.ASSIGNABLE_KEYS[hp_const.CONF_INDOOR_TEMP_ENTITY]
-    and "switch" in _topo.ASSIGNABLE_KEYS[
+    "switch" not in _slots.ASSIGNABLE_KEYS[hp_const.CONF_INDOOR_TEMP_ENTITY]
+    and "switch" in _slots.ASSIGNABLE_KEYS[
         hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY
     ],
     "assigning a switch to a temperature slot is the mistake a clickable "
@@ -42618,7 +42619,7 @@ _ET_KEYS = {
     "set_thermal_params_zone_field_one_zone": {"field"},
     "assign_entity_missing": {"entity_id"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
-    "apply_topology_unsupported": {"layout", "requirement"},
+    "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
     **{f"windows_{r}": {"token"} for r in ("invalid_time", "invalid_minute", "invalid_hour",
                                            "selector_without_range", "invalid_range", "empty_range")},
@@ -48816,9 +48817,9 @@ def _tz_unchanged():
     _tz_carnot.flow_curve_bias = 5.0
     _tz_cases = {
         "direct_flow_carnot": _tz_carnot,
-        "install direct slab": _tz_install(
+        "install direct slab": dataclasses.replace(_tz_install(  # supply probe: 5 K prior off, the store's bits
             topology_layout="valve_upper_direct_slab",
-            wood_tank_top_entity=None, wood_tank_bottom_entity=None),
+            wood_tank_top_entity=None, wood_tank_bottom_entity=None), charge_offset_space_k=0.0),
     }
     _tz_out = {}
     for _tz_name, _tz_q in _tz_cases.items():
@@ -67678,7 +67679,7 @@ def _r11ar_neutrals():
         _r11ar_circ.SPACE: _r11ar_or._CONSUMERS[_r11ar_circ.SPACE]({"space_circulation_pump_entity": "switch.s"}),
         _pa.SUPPLY: _r11ar_or._CONSUMERS[_pa.SUPPLY]({"heat_pump_switch_entity": "switch.hp"}),
     }
-    return {k: (r.entity_id, r.neutral) for k, r in made.items()}, \
+    return {k: (r.entity_id, r.neutral, r.unread_value, r.baseline_of is not None) for k, r in made.items()}, \
         _r11ar_or._CONSUMERS[_r11ar_circ.DHW]({}), _r11ar_or._CONSUMERS[_pa.SUPPLY]({})
 
 
@@ -67705,11 +67706,11 @@ R.check(
 )
 _r11ar_nt = _r11ar_try(_r11ar_neutrals)
 R.check(
-    "the two circulation pumps and the supply switch are restored to on (neutral 1.0) on the entity the config "
-    "names, and an entity not configured has no restorer",
+    "the supply switch is restored to on (neutral 1.0), the two circulation pumps to the state read before the first "
+    "write (on where none was captured; hacs/default#14201), on its configured entity; an unconfigured one has none",
     _r11ar_ok(_r11ar_nt, lambda r: r[0] == {
-        "circulation_dhw": ("switch.v", 1.0), "circulation_space": ("switch.s", 1.0),
-        "pump_arbiter_supply": ("switch.hp", 1.0)} and r[1] is None and r[2] is None),
+        "circulation_dhw": ("switch.v", None, 1.0, True), "circulation_space": ("switch.s", None, 1.0, True),
+        "pump_arbiter_supply": ("switch.hp", 1.0, None, False)} and r[1] is None and r[2] is None),
     f"{_r11ar_nt!r}",
 )
 _r11ar_sd = _r11ar_try(_r11ar_space_drive, True)
@@ -70775,7 +70776,7 @@ R.check(
 # DESIGN CHOICE, stated: the consult's presence is checked, not that it
 # dominates the write -- the per-learner behaviour checks own that.
 _P5_READS = {"as_dict", "summary", "recommend", "evidence_exhausted",
-             "get", "items", "values", "isoformat"}
+             "get", "items", "values", "isoformat", "charge_fields"}
 _P5_DISPOSED = {
     "_adopt_system_identification": "consumes the result of the experiment "
     "_run_system_identification gated; it records no evidence",
@@ -70926,7 +70927,7 @@ R.section("Actuation routing: every accepted domain reaches its consumer (#1526)
 # resolves against `switch.*` entities only: those installs never followed the
 # plan. This census is the class barrier. It reads every slot's accepted
 # domains from both producers (the config and options flows' entity pickers,
-# and `topology.ASSIGNABLE_KEYS`, which `assign_entity` validates against),
+# and `setup_slots.ASSIGNABLE_KEYS`, which `assign_entity` validates against),
 # drives the REAL consumer of every written slot once per accepted domain, and
 # refuses a recorded call the target's domain does not implement. A domain
 # added to an accept-list without a route fails here by construction.
@@ -70941,7 +70942,6 @@ import asyncio as _p6_aio  # noqa: E402
 from harness import FakeEntry as _P6Entry  # noqa: E402
 from heatpump_optimizer import config_flow as _p6_cf  # noqa: E402
 from heatpump_optimizer import inputs as _p6_inputs  # noqa: E402
-from heatpump_optimizer import topology as _p6_topo  # noqa: E402
 from heatpump_optimizer.disinfection import DisinfectionSwitch as _P6Dis  # noqa: E402
 
 _P6_IMPLEMENTS = {
@@ -71005,7 +71005,7 @@ def _p6_accepts():
         return [d for f in (getattr(widget, "config", None) or {}).get("filter", [])
                 for d in f.get("domain", [])]
 
-    for key, domains in _p6_topo.ASSIGNABLE_KEYS.items():
+    for key, domains in _slots.ASSIGNABLE_KEYS.items():
         acc.setdefault(key, set()).update(domains)
     fields = [(r.key, r.widget) for r in _p6_cf._OPTION_FIELDS]
     fields += list(_p6_cf._user_sensors_fields(FakeHass()).items())
@@ -71800,7 +71800,7 @@ _P3_FILES = (
 )
 _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
-    ("coordinator.py", "_dhw_setpoint_sweep", "compute_cop_dhw", "outdoor"):
+    ("coordinator.py", "_dhw_setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
     ("coordinator.py", "_max_pump_rise", "compute_cop",
      "ctx._current_state.outdoor_temperature"): "the pump's rise right now",

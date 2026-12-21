@@ -81,8 +81,8 @@ Hovering the stale, fallback or external heat pill says what the pump does meanw
 plan sensor at all the pill is left out, because the card's diagnostics already
 say why.
 
-While Home Assistant is still starting, the card says "Home Assistant is
-starting…" in place of its no-plan message. Once setup has finished and the
+While Home Assistant is still starting and the plan sensor is missing or only
+restored, the card says "Home Assistant is starting…" in place of its no-plan message. Once setup has finished and the
 first plan is being calculated, it says "Calculating the first plan…" instead,
 for at most one optimization interval. If the plan has not landed by then, or
 Home Assistant is already running with the sensor missing or unavailable, the
@@ -151,7 +151,7 @@ price. Turn one on with its chip, or with `series` in the config. The COP is
 the one the plan itself prices with, whichever COP source you configured (the
 nameplate curve, a performance map, the learned scale), at the start of the
 step: behind a mixing valve it reads the planned tank temperature as the flow.
-It leaves out part-load losses. Space heating and hot water get a series each
+Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's own draw: the planned space-heating power for heating, the hot-water power for hot water. At 0 it is the bare COP. Space heating and hot water get a series each
 because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 
@@ -1013,6 +1013,35 @@ layout can be saved, and the page says which one it matched, or what the
 closest one is missing. Colors follow your Home Assistant theme in both
 light and dark mode.
 
+### The process view
+
+A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
+default and unchanged. **Process** draws the same configured plant as a
+process mimic: tanks as domed vessels with temperature bands, the heat pump,
+the wood boiler and its charging pump, the 3-way and 4-way valves and the
+diverter as valve symbols, the pumps, and the house on the right with one
+floor per zone and its radiators or underfloor loop. The drawing is derived
+from your configuration, so it fits any supported installation: a missing
+buffer is drawn as one dashed header captioned "no buffer configured", two tanks
+joined by a top and a bottom pipe are drawn joined only when you set that
+plumbing, and while any plumbing answer is unset and drawn in its typical
+form the legend adds "typical plumbing (not configured)".
+
+Pipes are coloured by the temperature their sensor reads (grey without one).
+A solid pipe is measured by a flow meter; a dashed pipe is estimated: from the heat pump's thermal power, its electrical
+power and nominal COP, by balancing the flows at each junction, or, where
+nothing measures it, from a design flow, the radiators' share of the heat or
+the valve's mixing share. Moving dots show the flow direction and
+speed and stop when nothing flows; with reduced motion turned on in your
+system they stay still. A strip of figures above the plant shows outdoor
+temperature, heat output, the COP right now (only where heat output is not a
+guess), the heat stored above the house return, hot water with its set-point,
+and indoor temperature. A sensor you have not assigned shows "—" and "not
+configured", never a made-up value; the stored-heat tile is left out without
+a house return sensor or a store with a volume, and the COP tile without an
+electrical power sensor. On a phone the plant keeps its size and
+scrolls sideways.
+
 Administrators also see an **AI setup assistant** section below the diagram:
 **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`),
 the reply box and **Validate** run deterministic checks without changing settings
@@ -1021,13 +1050,14 @@ and links to the integration settings, where pressing **Configure** opens the
 review form (single-use; proposals not opened within five minutes or opened
 elsewhere must be applied again). Suggestions may be wrong, you review every
 value before saving, and comfort and hot-water temperatures are never proposed.
+**Ask**, shown when an AI Task entity can generate data, sends the brief to the entity picked beside it; while a call runs every button is disabled, and the status line then shows the number of suggestions or why none was usable.
 
 ## Keyboard and screen readers
 
 Everything the card lets you click is a real button: the legend chips, the
 Plan by reason and Why now headers (which announce whether they are expanded),
 the expand button in the header, the overlay's close button and its **Plan**,
-**Setup**, **Savings** and **Advisor** tabs, the zoom controls, and the
+**Setup**, **Savings**, **Advisor** and **Health** tabs, the zoom controls, and the
 buttons in the schedule editor. They
 take focus in reading order and carry spoken labels rather than relying on
 their glyphs — the zoom controls announce themselves as "Zoom out", "Zoom in"
@@ -1132,6 +1162,8 @@ The form offers every documented option:
 - **Hours to show**, as a number box stepping whole hours from 1 to 168.
 - **Show the schedule editor**, **Show the headline stats** and **Show the boost
   controls**, as toggles.
+- **Show scenario savings column**, as a toggle, offered only when scenario
+  savings is active or the key is already set in the card's config.
 - **Currency**, as a dropdown of the likely codes that still accepts any other
   ISO code typed in.
 - **Series shown by default**, as an expandable group of one toggle per

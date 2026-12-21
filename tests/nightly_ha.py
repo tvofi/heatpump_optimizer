@@ -1018,6 +1018,11 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
         debugger._COLLECTORS.pop(coord, None)
         if prior is not None:
             debugger._COLLECTORS[coord] = prior
+        # A coordinator publish inside the window read the stand-in. The
+        # finalize-debug button went out available with the option off. The
+        # a4 check took it for a published value it lost (Nightly 50715060230).
+        for entity in _entry_entities(hass, entry):
+            entity.async_write_ha_state()
     writer, name = ha_download_writer(hass, PACKAGE_NAME, entry.entry_id)
     loop = asyncio.get_running_loop()
 
@@ -1026,6 +1031,18 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
 
     await loop.run_in_executor(None, judge)
     print(f"  a16: the download writer judged was {name}; {inline_rows} row(s) inline")
+
+
+def _entry_entities(hass, entry) -> list:
+    """The entry's entity objects, from every platform the package set up."""
+    from homeassistant.helpers import entity_platform
+
+    return [
+        entity
+        for platform in entity_platform.async_get_platforms(hass, PACKAGE_NAME)
+        if getattr(platform.config_entry, "entry_id", None) == entry.entry_id
+        for entity in platform.entities.values()
+    ]
 
 
 def _prod_mod(name: str):
@@ -1590,18 +1607,22 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
        a curve that ended before now, which the price pull accepts -- then
        break the source: the update fails (``a4:failed`` and the rest).
     Neither phase sets ``last_update_success`` or the coordinator's price cache.
+    Each read follows ``_async_settle``: a refresh asked for mid-solve runs as
+    a background task, whose solve gates the optimize-now button unavailable
+    until it ends (Nightly 50724985505).
     """
     coordinator = getattr(entry, "runtime_data", None)
     if coordinator is None:
         for name in A4_INSIDE:
             checks.check(name, False, "no runtime_data")
         return
+    await _async_settle(hass)
     before = _a4_records(hass, entry)
     break_price_source(True)
     try:
         try:
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
             check_a4_bridged(
                 checks,
                 getattr(coordinator, "last_update_success", False),
@@ -1617,11 +1638,11 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
             break_price_source(False)
             end_price_curve(True)
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
             before_failure = _a4_records(hass, entry)
             break_price_source(True)
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
             broken = _a4_records(hass, entry)
             check_a4_failed(checks, getattr(coordinator, "last_update_success", True))
             check_a4_unavailable(checks, broken)
@@ -1639,7 +1660,7 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
         # from the try, a cancellation included (PEP 765, D7-s3-51).
         try:
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
         except Exception:  # noqa: BLE001
             check_a4_recovered(checks, False, before, [])
             recovered = False
@@ -2334,9 +2355,13 @@ async def _async_check_hb(checks: Checks, hass, entry) -> None:
         await _async_hb_settle(hass, eid)
 
     async def menu_saves():
-        flow = _flow_id(await flows.async_init(eid))
-        for value in values[1:]:
-            await flows.async_configure(flow, {"next_step_id": HB_PAGE})
+        # The first open walks HB_PAGE's menu chain from init; every later one
+        # picks HB_PAGE from the menu the save returned to, which real Home
+        # Assistant refuses unless that menu lists it.
+        flow = _flow_id(await _async_open_options_step(hass, entry, HB_PAGE))
+        for i, value in enumerate(values[1:]):
+            if i:
+                await flows.async_configure(flow, {"next_step_id": HB_PAGE})
             await flows.async_configure(flow, heartbeat_payload(
                 HB_PAGE, current(), HB_KEY, value, const.AFTER_SAVE_MENU))
         flows.async_abort(flow)

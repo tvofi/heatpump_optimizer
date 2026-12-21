@@ -244,6 +244,17 @@ under-charging: the solver would store heat only when the price spread also
 covered a COP gap the physics never charged. The buffer derate is gated on `cop_flow_carnot`, so installs with
 no throttling valve return the plain curve bit for bit.
 
+**The charging outlet.** The pump's outlet runs above the store it charges. The
+plan prices a charge at that outlet: the store's temperature plus a charging
+offset. With a supply temperature sensor, the optimizer learns the offset as the
+median of supply minus store over recent charging intervals. A buffer starts at
+5 K and a hot-water tank at 10 K, or 5 K for a combi store, until enough
+samples arrive. Without a supply sensor both offsets are 0 and the plan is
+unchanged, except that an entered maximum outlet gives the hot water its
+default. If you enter the pump's maximum outlet temperature, a hot-water
+charge slows as the tank nears it and stops there. Measured evidence is still
+judged at the supply the pump actually ran at.
+
 **Settlement caps** stop the reverse error — being paid for heat nobody needs:
 
 - **Room** is capped at the comfort *target*, not the ceiling. A house sitting
@@ -593,7 +604,8 @@ Six passes, each fixing something the previous one cannot see:
    books any genuinely refused heat, so a repaired plan cannot overshoot where
    it matters.
 
-The tank is never planned above `min(70 °C, max(setpoint, legionella temp))`.
+Outside a legionella cycle the tank is never planned above `min(70 °C, setpoint)`;
+a cycle step may go up to `min(70 °C, max(setpoint, legionella temp))`.
 
 ### What a draw actually costs the tank
 
@@ -707,7 +719,8 @@ Everything here is inert until configured or until evidence exists:
   with hot water off or no frames it is left on.
   The space circulation pump pauses only in provably idle, warm slots, and is
   forced on whenever heat is planned, the heat curve is being driven, any room
-  is near its comfort floor, or it is freezing outside.
+  is within 0.3 °C of the floor the plan currently holds (your minimum, or a
+  lower away or holiday setback while one applies), or it is freezing outside.
 
 ### Sharing the compressor
 
@@ -855,7 +868,8 @@ Four features act on power rather than energy, all inert until configured:
   the main fuse), the guard defers what can wait — electric hot water and a
   small heat-curve nudge — for the rest of the window, then releases. Two
   agreeing readings engage it and two clear ones release it, and a cold tank or
-  a breached comfort floor always outranks it.
+  a breached comfort floor (your minimum, or the away or holiday setback floor
+  in force) always outranks it.
 - **The main fuse** (amperes and phases) becomes a hard per-step ceiling on
   planned space heating *plus* hot water together.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
@@ -991,6 +1005,23 @@ model that reads high uncorrected. Without the probe, or
 while it is stale, the wood tank is not a store of its own: the model keeps the
 one buffer tank, and a burn is the bounded free heat described above.
 
+**Tanks joined by pipes.** Many installs join the two tanks with a top and a
+bottom pipe, and the heat pump draws its inlet water from the bottom pipe, so
+its flow charges the wood tank too. Tell the setup tab so (the tanks' plumbing
+on the two-tank layout), and the model moves heat from the buffer into the wood
+tank while the pump runs: a share of the pump's flow, times how far the pump's
+outlet is above the wood tank. That share is learned from the wood tank's own
+rise on runs with no fire, once five such intervals are in (a buffer
+temperature, a wood-tank probe and the pump's draw are needed); until then it
+is the wood tank's share of the two tanks' volume. In one step the transfer never pushes the wood tank past the temperature the
+two tanks would share were the buffer at the pump's outlet temperature, and
+never above 95 °C; it conserves energy, so the buffer charges more slowly than the pump's
+heat alone would say. Heat the pump puts into the wood tank this way is kept apart
+from the fire's: the wood heat the savings book is only the fire's share of what
+the wood tank delivers. An install that leaves the answer unset, or says the
+tanks are separate, plans with no transfer between them; after a restart the
+fire's share starts again at all of the wood tank.
+
 If your hot water tank refills **through a coil immersed in the wood tank**,
 enable that option on the **Heating system and heat storage** page: refill water then enters
 preheated whenever the modelled wood tank is warm, each draw costs less
@@ -1030,6 +1061,12 @@ Recovery starts deliberately early: the ramp begins a full estimated recovery
 duration plus an hour's margin before the stated return, and the estimate is
 rounded up and capped at 24 hours. A wrong return time is a comfort failure you
 will notice; arriving to a house half a degree warm costs a little.
+
+On a day the holiday-profile calendar is on, the plan uses the holiday daytime
+and night comfort temperatures, the holiday day hours and the holiday hot-water
+windows in place of the everyday ones; a hot-water window set for that weekday
+still wins. A holiday temperature below your minimum lowers the planned floor to
+it that day, so it then acts as a setback; an active away setback still wins.
 
 A change of the away indicator, the away switch or the holiday calendar
 replans at once, not at the next optimization interval.

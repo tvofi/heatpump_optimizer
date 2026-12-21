@@ -96,7 +96,8 @@ CLOSURES_COMMENT = (
     "MEASURED, not written by hand. Regenerate with "
     "tests/derive_closures.sh; the post-merge gate on main re-records "
     "these and fails if this file misses anything a real run touched. "
-    "recorded.seconds for the two differential guards (tests/golden.py, "
+    "The recorded seconds (tests/closures_recorded/) for the two "
+    "differential guards (tests/golden.py, "
     "tests/env_drift.py) time the deliberately cheap stub invocation "
     "derive_closures.sh records with (golden.py --only "
     "__no_such_scenario__, env_drift.py --cache-key <ref> --all), not a "
@@ -129,6 +130,10 @@ NOT_A_TEST = {
     # and the seam scripts both read, imported and never run. Measured through
     # the closure of each script importing it.
     "plants.py",
+    # The process view's population (R11-OWNER-SETUP-PROCESS-VIEW): the
+    # install cells features_surface.py imports and card.mjs runs for JSON.
+    # Measured through the closure of each script reading it.
+    "plant_cells.py",
     # The case runner and recorder (R11-CI-CASE-SELECT): a gate file below,
     # never a test of its own; tests/entities.py runs its self-test.
     "case_select.py",
@@ -484,8 +489,17 @@ INERT = (
 # for every "is it a file" rule below while it exists. A changed row selects
 # exactly the scripts that read any row -- the same scoping a single-file
 # ledger had.
+#: Each script's recorded run ({seconds, rc}), one file per script under this
+#: directory beside the table, at `<script>.json` (R11-SHARED-LIST-FRAGMENTS
+#: K1). One shared `recorded` table in tests/closures.json put every branch
+#: that re-recorded any script on one block of one file; a file per script
+#: keeps two branches recording different scripts on different paths, the
+#: `UNIT_DIRS` ledger layout. `recorded_table` is the one reader and
+#: `write_recorded` the one writer.
+RECORDED_REL = "tests/closures_recorded/"
 UNIT_DIRS = (
     "tests/mutation_ledger/",
+    RECORDED_REL,
 )
 
 
@@ -1225,6 +1239,13 @@ def _is_archscore(rel: str) -> bool:
     return rel.startswith("tools/audit/archscore/") and not rel.endswith(".md")
 
 
+def _is_class_ratchet(rel: str) -> bool:
+    """The class ratchet's enumerators and their record (R11-CLASS-RATCHET): ``tests/class_ratchet.py``
+    runs every module under ``tools/audit/classes/`` and reads ``dev/audit/config/class_ratchet.json``,
+    so an edit to one selects it; stated as the directory's shape, as ``_is_archscore`` is."""
+    return rel.startswith("tools/audit/classes/") or rel == "dev/audit/config/class_ratchet.json"
+
+
 # The text tests/entities.py's N-move-stale-path arm reads for a citation of a
 # program a seat is told to run: a CARRY's JSON (a `remeasure` command), and live
 # POLICY text -- the corpus policy_lint.mjs's own POLICY_GLOBS names, which is
@@ -1264,7 +1285,7 @@ def _is_citation_source(rel: str) -> bool:
 
 def is_inert(rel: str) -> bool:
     if (is_handover(rel) or rel in INERT_EXCEPT or _is_header_corpus(rel)
-            or _is_archscore(rel) or _is_citation_source(rel)):
+            or _is_archscore(rel) or _is_class_ratchet(rel) or _is_citation_source(rel)):
         return False
     return any(rel == p or (p.endswith("/") and rel.startswith(p)) for p in INERT)
 
@@ -2046,7 +2067,101 @@ def prune(out: Path = CLOSURES) -> int:
 #: tools/merge/ledger_merge.py's SECONDS_BAND is the driver's twin.
 SECONDS_BAND = 2.0
 #: The tables whose keys and string lists the layout sorts.
-_LAYOUT_TABLES = ("closures", "inert_reads", "recorded")
+_LAYOUT_TABLES = ("closures", "inert_reads")
+_RECORDED_SUFFIX = ".json"
+
+
+def recorded_dir(table: Path | None = None) -> Path:
+    """The per-script recordings directory beside `table` (default CLOSURES)."""
+    return (CLOSURES if table is None else Path(table)).parent / Path(RECORDED_REL).name
+
+
+def recorded_text(entry: dict) -> str:
+    """One recording's committed text: the closures layout (indent 1, keys sorted)."""
+    return json.dumps(entry, indent=1, sort_keys=True) + "\n"
+
+
+def _recorded_from(names_and_texts) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for rel, text in names_and_texts:
+        if not rel.endswith(_RECORDED_SUFFIX):
+            continue
+        try:
+            entry = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(entry, dict):
+            out[rel[:-len(_RECORDED_SUFFIX)]] = entry
+    return dict(sorted(out.items()))
+
+
+def recorded_table(table: Path | None = None) -> dict[str, dict]:
+    """``{script: {"seconds", "rc"}}`` from the work tree's recordings beside
+    `table`; {} where there are none. An unreadable file is no recording."""
+    d = recorded_dir(table)
+    if not d.is_dir():
+        return {}
+    pairs = []
+    for p in d.rglob("*" + _RECORDED_SUFFIX):
+        try:
+            pairs.append((p.relative_to(d).as_posix(), p.read_text()))
+        except OSError:
+            continue
+    return _recorded_from(pairs)
+
+
+def recorded_table_at(ref: str, cwd: Path | None = None) -> dict[str, dict] | None:
+    """`recorded_table` as committed at `ref`; None where git cannot read it."""
+    cwd = ROOT if cwd is None else cwd
+    ls = subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, "--", RECORDED_REL],
+                        cwd=cwd, capture_output=True, text=True)
+    if ls.returncode != 0:
+        return None
+    pairs = []
+    for rel in ls.stdout.split("\n"):
+        if not rel:
+            continue
+        got = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=cwd,
+                             capture_output=True, text=True)
+        if got.returncode != 0:
+            return None
+        pairs.append((rel[len(RECORDED_REL):], got.stdout))
+    return _recorded_from(pairs)
+
+
+def write_recorded(table: Path, entries: dict, retire: bool = False) -> None:
+    """Write each ``{script: entry}`` to its own file beside `table`, leaving a
+    file whose text is unchanged untouched; with `retire`, delete the
+    recordings of every script `entries` does not name (a full fold)."""
+    d = recorded_dir(table)
+    for script, entry in entries.items():
+        f = d / (script + _RECORDED_SUFFIX)
+        text = recorded_text(entry)
+        if not f.is_file() or f.read_text() != text:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(text)
+    if retire:
+        for script in set(recorded_table(table)) - set(entries):
+            f = d / (script + _RECORDED_SUFFIX)
+            f.unlink()
+            for parent in f.parents:
+                if parent == d.parent or any(parent.iterdir()):
+                    break
+                parent.rmdir()
+
+
+def migrate_recorded(table: Path, payload: dict) -> int:
+    """Move a legacy `recorded` table out of `payload` into the per-script
+    files, in place. A script that already has a file keeps it -- the files
+    are newer than any table a stale branch merges back -- so only a script
+    with none takes the table's entry. Returns how many files it wrote."""
+    legacy = payload.pop("recorded", None)
+    if not isinstance(legacy, dict):
+        return 0
+    have = recorded_table(table)
+    fresh = {k: v for k, v in legacy.items() if k not in have and isinstance(v, dict)}
+    write_recorded(table, fresh)
+    return len(fresh)
 
 
 def stable_seconds(committed, measured):
@@ -2078,6 +2193,9 @@ def layout_errors(payload: dict, text: str | None = None) -> list[str]:
     different lines (R9-CI-2b: #2010's INERT list grew at its tail on both
     sides and conflicted on GitHub)."""
     errs = []
+    if "recorded" in payload:
+        errs.append(f"recorded: the timings live one file per script under {RECORDED_REL}, "
+                    "not in this table")
     for t in _LAYOUT_TABLES:
         table = payload.get(t, {})
         if list(table) != sorted(table):
@@ -2099,8 +2217,13 @@ def write_closures(out: Path, payload: dict) -> None:
 
 
 def canonical(out: Path = CLOSURES) -> int:
-    """Rewrite the committed table in the layout, changing no entry."""
-    write_closures(out, json.loads(out.read_text()))
+    """Rewrite the committed table in the layout, changing no entry; a legacy
+    `recorded` table moves to its per-script files (`migrate_recorded`)."""
+    payload = json.loads(out.read_text())
+    moved = migrate_recorded(out, payload)
+    write_closures(out, payload)
+    if moved:
+        print(f"closure: moved {moved} recording(s) to {recorded_dir(out)}")
     print(f"closure: {out} is in the layout")
     return 0
 
@@ -2216,7 +2339,9 @@ def merge(in_dir: Path, out: Path, allow_failures: bool = False,
         # otherwise survive every repair (#934).
         payload["_comment"] = CLOSURES_COMMENT
         closures = payload["closures"]
-        recorded = payload.setdefault("recorded", {})
+        migrate_recorded(out, payload)
+        recorded = recorded_table(out)
+        rewritten: dict = {}
         # Overlay the fresh records on the committed closures and apply the
         # same rules the full fold applies. Without this a single re-record
         # wrote the raw trace, and a rule-widened closure (env_drift.py,
@@ -2248,7 +2373,7 @@ def merge(in_dir: Path, out: Path, allow_failures: bool = False,
             old = set(closures.get(k, ()))
             closures[k] = _keep_committed_files(k, old, set(overlay[k]))
             if k in records:
-                recorded[k] = {
+                rewritten[k] = {
                     "seconds": stable_seconds(recorded.get(k, {}).get("seconds"),
                                               records[k].get("seconds", 0)),
                     "rc": records[k]["rc"],
@@ -2276,6 +2401,7 @@ def merge(in_dir: Path, out: Path, allow_failures: bool = False,
         payload["closures"] = closures
         _fold_inert_reads(payload.setdefault("inert_reads", {}), records)
         write_closures(out, payload)
+        write_recorded(out, rewritten)
         print(f"closure: updated {len(touched)} closure(s) in {out}")
         for k in sorted(touched):
             print(f"  {k:26s} {len(closures[k]):4d} files")
@@ -2292,7 +2418,8 @@ def merge(in_dir: Path, out: Path, allow_failures: bool = False,
         # every INERT open an earlier recording measured. Entries for scripts
         # this fold does not emit are retired, and drop here rather than
         # surviving every re-derivation.
-        prev_recorded = prev_payload.get("recorded", {})
+        migrate_recorded(out, prev_payload)
+        prev_recorded = recorded_table(out)
         prev_inert = {k: list(v) for k, v in
                       prev_payload.get("inert_reads", {}).items()
                       if k in records}
@@ -2307,15 +2434,15 @@ def merge(in_dir: Path, out: Path, allow_failures: bool = False,
         return 1
     payload = {
         "_comment": CLOSURES_COMMENT,
-        "recorded": {k: {"seconds": stable_seconds(
-                             prev_recorded.get(k, {}).get("seconds"), records[k]["seconds"]),
-                         "rc": records[k]["rc"]}
-                     for k in sorted(records)},
         "closures": closures,
         "inert_reads": prev_inert,
     }
     _fold_inert_reads(payload["inert_reads"], records)
     write_closures(out, payload)
+    write_recorded(out, {k: {"seconds": stable_seconds(
+                                 prev_recorded.get(k, {}).get("seconds"), records[k]["seconds"]),
+                             "rc": records[k]["rc"]}
+                         for k in sorted(records)}, retire=True)
     print(f"closure: wrote {out} ({len(closures)} scripts)")
     for k, v in closures.items():
         print(f"  {k:26s} {len(v):4d} files")
@@ -2803,11 +2930,12 @@ def apply_under_scoped_recordings(in_dir: Path, *, partial: bool = True) -> str:
     Returns one of: changed, skip-clean, skip-not-under-scoped,
     skip-classifier-disagrees, skip-failed-recording, skip-manual-repair-owed,
     skip-merge-failed, skip-still-fails, skip-unchanged. Restores the
-    previous closures.json text unless the status is changed.
+    previous closures.json text and recordings unless the status is changed.
     """
     in_dir = Path(in_dir)
     check_txt = in_dir / "check.txt"  # before `in_dir` may move to `kept`
     prev = CLOSURES.read_text() if CLOSURES.exists() else None
+    prev_recorded = recorded_table(CLOSURES)
 
     def _restore() -> None:
         if prev is None:
@@ -2815,6 +2943,7 @@ def apply_under_scoped_recordings(in_dir: Path, *, partial: bool = True) -> str:
                 CLOSURES.unlink()
         else:
             CLOSURES.write_text(prev)
+        write_recorded(CLOSURES, prev_recorded, retire=True)
 
     try:
         records = [json.loads(p.read_text()) for p in sorted(in_dir.glob("*.json"))]
@@ -2930,7 +3059,7 @@ def apply_under_scoped_recordings(in_dir: Path, *, partial: bool = True) -> str:
         _restore()
         return "skip-still-fails"
     new = CLOSURES.read_text() if CLOSURES.exists() else None
-    if new == prev:
+    if new == prev and recorded_table(CLOSURES) == prev_recorded:
         return "skip-unchanged"
     return "changed"
 
@@ -3998,9 +4127,7 @@ def _lane_plan_cmd(scripts: list[str], out_dir: Path,
     if not scripts:
         print("lane-plan: no scripts", file=sys.stderr)
         return 2
-    recorded = {}
-    if CLOSURES.exists():
-        recorded = json.loads(CLOSURES.read_text()).get("recorded", {})
+    recorded = recorded_table()
     try:
         lanes_out = lane_plan(scripts, recorded, lane_request(lanes))
     except ValueError as exc:
@@ -4166,11 +4293,11 @@ def selftest() -> int:
     failed = 0
     n = 0
 
-    # #934 (D3-INST): `recorded[*].seconds` for the two differential guards
+    # #934 (D3-INST): the recorded seconds for the two differential guards
     # time the cheap stub invocation derive_closures.sh records them with
     # (golden.py --only __no_such_scenario__, env_drift.py --cache-key <ref>
     # --all) -- the committed table said 0.5 s for a standalone golden.py
-    # run the judge measured at 160.9 s -- and closures.json is the only
+    # run the judge measured at 160.9 s -- and the recordings are the only
     # per-script timing table in the tree, so a reader sizing a gate run off
     # it is misled ~300x unless the file's own comment discloses the stub.
     # Both write paths are pinned: a partial merge that only preserved a
@@ -4252,7 +4379,6 @@ def selftest() -> int:
         out = td_path / "closures.json"
         out.write_text(json.dumps({
             "closures": {grower: grower_old, shrinker: shrinker_old},
-            "recorded": {},
         }))
         rec = td_path / "rec"
         _selftest_write_records(rec, {grower: grower_new, shrinker: shrinker_new})
@@ -4280,7 +4406,6 @@ def selftest() -> int:
         out = td_path / "closures.json"
         out.write_text(json.dumps({
             "closures": {grower: grower_old},
-            "recorded": {},
         }))
         rec = td_path / "rec"
         _selftest_write_records(rec, {grower: grower_new})
@@ -4300,7 +4425,6 @@ def selftest() -> int:
         out.write_text(json.dumps({
             "_comment": "MEASURED, not written by hand.",
             "closures": {grower: grower_old},
-            "recorded": {},
         }))
         rec = td_path / "rec"
         _selftest_write_records(rec, {grower: grower_new})
@@ -4432,7 +4556,6 @@ def selftest() -> int:
         out = td_path / "closures.json"
         out.write_text(json.dumps({
             "closures": {caller: [caller, phantom, kept_real]},
-            "recorded": {},
         }))
         rec = td_path / "rec"
         # Every other script records just itself, so the full fold's roster
@@ -4490,7 +4613,6 @@ def selftest() -> int:
         out = td_path / "closures.json"
         out.write_text(json.dumps({
             "closures": {caller: [caller, phantom, kept_real], "all-dead": [phantom]},
-            "recorded": {},
             "inert_reads": {caller: [phantom, kept_real], "only-dead": [phantom]},
         }))
         pruner = globals().get("prune")
@@ -4548,7 +4670,6 @@ def selftest() -> int:
         def fresh_table() -> None:
             out.write_text(json.dumps({
                 "closures": {grower: grower_old},
-                "recorded": {},
                 "inert_reads": {grower: ["LICENSE"]},
             }))
 
@@ -4679,6 +4800,8 @@ def selftest() -> int:
 
     print("\n=== a layout git merges without a driver (R9-CI-2b) ===")
     _selftest_layout(pin)
+    _selftest_recorded(pin)
+    _selftest_recorded_readers(pin)
 
     print("\n=== the batch proof's recordings fail closed (round-9 C2) ===")
     _selftest_proof(pin)
@@ -4950,7 +5073,7 @@ def _selftest_lane_plan(pin) -> None:
     # no --scripts-from under a stub planner that derives its roster the way
     # the real one does: from the tree, into scripts.txt.
     full_scripts = [s for s in test_scripts() if Path(s).name not in SLOW_GATED]
-    table = json.loads(CLOSURES.read_text()).get("recorded", {})
+    table = recorded_table()
 
     def _rec_secs(s: str) -> float:
         r = table.get(s)
@@ -5037,6 +5160,163 @@ def _selftest_lane_plan(pin) -> None:
             f"{res.stderr[-200:]}")
 
 
+def _selftest_recorded(pin) -> None:
+    """The per-script recordings (R11-SHARED-LIST-FRAGMENTS K1): the one writer
+    and the one reader agree, the legacy table migrates without loss, and a
+    ref read matches the work tree."""
+    with tempfile.TemporaryDirectory() as tds:
+        td = Path(tds)
+        out = td / "tests" / "closures.json"
+        out.parent.mkdir()
+        a, b = "tests/a.py", "tests/sub/b.mjs"
+        write_recorded(out, {a: {"seconds": 3.5, "rc": 0}, b: {"seconds": 70.0, "rc": 1}})
+        files = sorted(p.relative_to(td).as_posix() for p in td.rglob("*.json"))
+        pin("write_recorded writes one file per script at <dir>/<script>.json",
+            files == [f"{RECORDED_REL}{a}.json", f"{RECORDED_REL}{b}.json"], repr(files))
+        pin("recorded_table reads back what write_recorded wrote",
+            recorded_table(out) == {a: {"seconds": 3.5, "rc": 0}, b: {"seconds": 70.0, "rc": 1}},
+            repr(recorded_table(out)))
+        fa = recorded_dir(out) / (a + ".json")
+        pin("a recording's text is the closures layout",
+            fa.read_text() == '{\n "rc": 0,\n "seconds": 3.5\n}\n', repr(fa.read_text()))
+        os.utime(fa, (1, 1))
+        write_recorded(out, {a: {"rc": 0, "seconds": 3.5}})
+        pin("an unchanged recording is not rewritten", fa.stat().st_mtime == 1)
+        write_recorded(out, {a: {"seconds": 4.0, "rc": 0}}, retire=True)
+        pin("a full fold retires the recordings it does not name, and their empty directories",
+            recorded_table(out) == {a: {"seconds": 4.0, "rc": 0}}
+            and not (recorded_dir(out) / "tests/sub").exists(),
+            repr(sorted(p.name for p in td.rglob("*"))))
+        (recorded_dir(out) / "tests/c.py.json").write_text("{not json")
+        pin("an unreadable recording is no recording",
+            set(recorded_table(out)) == {a}, repr(recorded_table(out)))
+        (recorded_dir(out) / "tests/c.py.json").unlink()
+        # The migration: a script with a file keeps it, one without takes the
+        # legacy entry, and the table loses the key.
+        payload = {"closures": {}, "recorded": {a: {"seconds": 99.0, "rc": 0},
+                                                "tests/d.py": {"seconds": 2.0, "rc": 0}}}
+        moved = migrate_recorded(out, payload)
+        pin("migrate_recorded keeps an existing file, writes a missing one and drops the key",
+            moved == 1 and "recorded" not in payload
+            and recorded_table(out) == {a: {"seconds": 4.0, "rc": 0},
+                                        "tests/d.py": {"seconds": 2.0, "rc": 0}},
+            f"moved={moved} {recorded_table(out)!r}")
+        pin("migrate_recorded on a table with no legacy key writes nothing (null control)",
+            migrate_recorded(out, {"closures": {}}) == 0)
+        legacy = {"_comment": "c", "closures": {}, "inert_reads": {},
+                  "recorded": {"tests/e.py": {"seconds": 5.0, "rc": 0}}}
+        out.write_text(json.dumps(legacy))
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = canonical(out)
+        text = out.read_text()
+        pin("canonical moves a legacy table out and leaves the table in the layout",
+            rc == 0 and layout_errors(json.loads(text), text) == []
+            and recorded_table(out).get("tests/e.py") == {"seconds": 5.0, "rc": 0},
+            f"rc={rc} {text[:200]!r}")
+        pin("layout_errors refuses a legacy recorded table and passes it removed (null control)",
+            layout_errors(legacy) != [] and layout_errors(
+                {k: v for k, v in legacy.items() if k != "recorded"}) == [],
+            repr(layout_errors(legacy)))
+        # A full fold re-times what it recorded and retires the rest.
+        full = td / "full" / "closures.json"
+        full.parent.mkdir()
+        full.write_text(json.dumps({"closures": {"tests/layout.py": ["tests/layout.py"],
+                                                 "tests/gone.py": ["tests/gone.py"]}}))
+        write_recorded(full, {"tests/layout.py": {"seconds": 9.0, "rc": 0},
+                              "tests/gone.py": {"seconds": 1.0, "rc": 0}})
+        rec = td / "full-rec"
+        rec.mkdir()
+        expected = [s for s in test_scripts() if Path(s).name not in SLOW_GATED]
+        for i, s in enumerate(expected):
+            (rec / f"{i:04d}.json").write_text(json.dumps({
+                "script": s, "rc": 0, "seconds": 30.0 if s == "tests/layout.py" else 1.0,
+                "files": [s]}))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc = merge(rec, full, partial=False)
+        got = recorded_table(full)
+        pin("a full merge writes the recordings it took and retires every other",
+            rc == 0 and "tests/gone.py" not in got and set(got) == set(expected)
+            and got["tests/layout.py"] == {"seconds": 30.0, "rc": 0},
+            f"rc={rc} {len(got)} of {len(expected)} gone={got.get('tests/gone.py')}")
+        sys.path.insert(0, str(ROOT / "tests"))
+        from throwaway_git import throwaway_git_environ, throwaway_git_init  # noqa: PLC0415
+        env = throwaway_git_init(td, "-q")
+        for argv in (["add", "-A"], ["commit", "-qm", "r"]):
+            subprocess.run(["git", *argv], cwd=td, env=env, capture_output=True, check=True)
+        with throwaway_git_environ():
+            at = recorded_table_at("HEAD", cwd=td)
+            gone = recorded_table_at("no-such-ref", cwd=td)
+        pin("recorded_table_at reads the committed recordings the work tree holds",
+            at == recorded_table(out) and len(at) == 3, repr(at))
+        pin("recorded_table_at is None at a ref git cannot read", gone is None)
+    live = recorded_table()
+    pin("the tree's recordings are per-script files, each a script with seconds and rc",
+        bool(live) and all((ROOT / s).is_file() and set(e) == {"seconds", "rc"}
+                           for s, e in live.items()),
+        f"{len(live)} recording(s)")
+
+
+def _selftest_recorded_readers(pin) -> None:
+    """The two callers that take the recordings beside CLOSURES: the lane plan
+    balances on their seconds, and autofix counts a recordings-only re-timing
+    as a change to push (each with its null control)."""
+    global CLOSURES
+    orig = CLOSURES
+    four = ["tests/a.py", "tests/b.py", "tests/c.py", "tests/d.py"]
+    secs = {"tests/a.py": 100.0, "tests/b.py": 90.0, "tests/c.py": 20.0, "tests/d.py": 10.0}
+    with tempfile.TemporaryDirectory() as tds:
+        td = Path(tds)
+        CLOSURES = td / "tests" / "closures.json"
+        CLOSURES.parent.mkdir()
+        try:
+            write_recorded(CLOSURES, {s: {"seconds": v, "rc": 0} for s, v in secs.items()})
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                rc = _lane_plan_cmd(four, td / "lanes", 2)
+            totals = sorted(sum(secs[s] for s in p.read_text().split())
+                            for p in (td / "lanes").glob("lane.*"))
+            pin("lane-plan balances the recordings beside CLOSURES, and prints their seconds",
+                rc == 0 and totals == [110.0, 110.0] and "(110.0s recorded)" in buf.getvalue(),
+                f"rc={rc} {totals} {buf.getvalue()!r}")
+            pin("an empty table plans those four unbalanced (null control)",
+                sorted(sum(secs[s] for s in ln) for ln in lane_plan(four, {}, 2))
+                != [110.0, 110.0])
+            write_closures(CLOSURES, {"closures": {"tests/features.py": ["tests/features.py"]}})
+            write_recorded(CLOSURES, {"tests/features.py": {"seconds": 50.0, "rc": 0}}, retire=True)
+            real_check = globals()["check"]
+
+            def under_scoped_once(in_dir, partial=False, _n=[0]):
+                _n[0] += 1
+                if _n[0] % 2:
+                    print("UNDER-SCOPED: tests/features.py")
+                    return 1
+                return 0
+
+            def drive(tag: str, seconds: float) -> tuple[str, dict]:
+                rec = td / f"rec-{tag}"
+                rec.mkdir()
+                (rec / "features.json").write_text(json.dumps({
+                    "script": "tests/features.py", "rc": 0, "seconds": seconds,
+                    "files": ["tests/features.py"]}))
+                globals()["check"] = under_scoped_once
+                try:
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        status = apply_under_scoped_recordings(rec, partial=True)
+                finally:
+                    globals()["check"] = real_check
+                return status, recorded_table(CLOSURES)
+
+            drive("seed", 50.0)  # merge's own layout, so only the recording can move next
+            moved = drive("moved", 500.0)
+            pin("autofix pushes a re-timing that changes only a recording",
+                moved == ("changed", {"tests/features.py": {"seconds": 500.0, "rc": 0}}),
+                repr(moved))
+            same = drive("same", 500.0)
+            pin("and calls an identical one unchanged (null control)",
+                same[0] == "skip-unchanged", repr(same))
+        finally:
+            CLOSURES = orig
+
+
 def _selftest_layout(pin) -> None:
     """GitHub merges tests/closures.json with no driver, so the writer's layout
     is what decides whether two branches conflict (R9-CI-2b). Drives the real
@@ -5045,10 +5325,12 @@ def _selftest_layout(pin) -> None:
     script = "tests/layout.py"
 
     def table(seconds: float, files: list, inert: list) -> dict:
+        # `seconds` is the committed recording, written beside the table by
+        # `merged`; the table itself carries none (R11-SHARED-LIST-FRAGMENTS K1).
         return {"_comment": CLOSURES_COMMENT,
-                "recorded": {script: {"seconds": seconds, "rc": 0}},
                 "closures": {script: files},
-                "inert_reads": {script: inert} if inert else {}}
+                "inert_reads": {script: inert} if inert else {},
+                "_seconds": seconds}
 
     def record(td: Path, name: str, seconds: float, files: list,
                inert: list | None = None) -> Path:
@@ -5060,7 +5342,12 @@ def _selftest_layout(pin) -> None:
         return rec
 
     def merged(td: Path, base: dict, rec: Path, tag: str) -> Path:
-        out = td / f"{tag}.json"
+        (td / tag).mkdir()
+        out = td / tag / "closures.json"
+        base = dict(base)
+        seconds = base.pop("_seconds", None)
+        if seconds is not None:
+            write_recorded(out, {script: {"seconds": seconds, "rc": 0}})
         out.write_text(json.dumps(base, indent=1) + "\n")
         with contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
@@ -5073,17 +5360,17 @@ def _selftest_layout(pin) -> None:
         base = table(200.0, [script, "VERSION"], [])
         # Two branches re-record the same script, both inside the band.
         a = merged(td, base, record(td, "ra", 180.0, [script, "VERSION"]), "within-band")
-        got = json.loads(a.read_text())["recorded"][script]["seconds"]
+        got = recorded_table(a)[script]["seconds"]
         pin("a timing re-recorded within 2x keeps the committed seconds",
             got == 200.0, f"seconds={got}")
         b = merged(td, base, record(td, "rb", 450.0, [script, "VERSION"]), "outside-band")
-        got = json.loads(b.read_text())["recorded"][script]["seconds"]
+        got = recorded_table(b)[script]["seconds"]
         pin("a timing re-recorded outside 2x takes the new seconds",
             got == 450.0, f"seconds={got}")
         # The live #2010/#2053/#2054 shape: both sides re-time the script and
         # one also grows its closure. With the band, only the growth is a change.
         canon = td / "base.json"
-        write_closures(canon, base)
+        write_closures(canon, {k: v for k, v in base.items() if k != "_seconds"})
         o = merged(td, json.loads(canon.read_text()),
                    record(td, "ro", 180.0, [script, "VERSION"]), "ours")
         t = merged(td, json.loads(canon.read_text()),
@@ -5108,16 +5395,23 @@ def _selftest_layout(pin) -> None:
             layout_errors(json.loads(text)) == []
             and text == json.dumps(json.loads(text), indent=1, sort_keys=True) + "\n",
             text[:300])
-        pin("layout_errors names an unsorted list and unsorted keys",
-            layout_errors(legacy) == ["closures: keys out of order",
-                                      "inert_reads.tests/layout.py: entries out of order",
-                                      "recorded: keys out of order"],
+        pin("a merge moves a legacy recorded table to the per-script files",
+            "recorded" not in json.loads(text)
+            and recorded_table(out) == {"README.md": {"seconds": 1.0, "rc": 0},
+                                        script: {"seconds": 1.0, "rc": 0}},
+            repr(recorded_table(out)))
+        pin("layout_errors names a legacy recorded table, an unsorted list and unsorted keys",
+            layout_errors(legacy) == [f"recorded: the timings live one file per script under "
+                                      f"{RECORDED_REL}, not in this table",
+                                      "closures: keys out of order",
+                                      "inert_reads.tests/layout.py: entries out of order"],
             repr(layout_errors(legacy)))
         global CLOSURES
         orig, fake = CLOSURES, td / "committed.json"
         rec = record(td, "rc", 1.0, [script])
         for name, payload, want in (("a sorted table", table(1.0, [script], ["LICENSE", "VERSION"]), 0),
                                     ("an unsorted table", table(1.0, [script], ["VERSION", "LICENSE"]), 1)):
+            payload.pop("_seconds")
             fake.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")
             CLOSURES = fake
             buf = io.StringIO()
@@ -5133,15 +5427,15 @@ def _selftest_layout(pin) -> None:
         # the order of keys and lists: three texts a pre-R9-CI-2b writer or a
         # hand edit produces passed an order-only check (#2057 round 1).
         good = table(1.0, [script], ["LICENSE", "VERSION"])
+        good.pop("_seconds")
         canon_text = json.dumps(good, indent=1, sort_keys=True) + "\n"
-        rec_first = json.loads(canon_text)
-        rec_first["recorded"][script] = {"seconds": 1.0, "rc": 0}
+        legacy_rec = dict(good, recorded={script: {"rc": 0, "seconds": 1.0}})
         variants = (
             ("write_closures' own text (null control)", canon_text, 0),
-            ("a recorded entry as {seconds, rc}", json.dumps(rec_first, indent=1, sort_keys=False)
-             .replace('"_comment"', '"_comment"'), 1),
+            ("a legacy recorded table in its own layout",
+             json.dumps(legacy_rec, indent=1, sort_keys=True) + "\n", 1),
             ("top-level keys unsorted", json.dumps(
-                {k: good[k] for k in ("recorded", "closures", "inert_reads", "_comment")},
+                {k: good[k] for k in ("closures", "inert_reads", "_comment")},
                 indent=1) + "\n", 1),
             ("indent 2", json.dumps(good, indent=2, sort_keys=True) + "\n", 1),
         )
@@ -5219,7 +5513,6 @@ def _selftest_inert_sequence() -> tuple[int, str]:
         fake = td_path / "closures.json"
         fake.write_text(json.dumps({
             "closures": {grower: files},
-            "recorded": {},
             "inert_reads": {grower: ["LICENSE"]},
         }))
         darwin = td_path / "darwin"
@@ -5268,7 +5561,7 @@ def _selftest_inert_split(pin) -> None:
         pin("check passes once the closure lists it and inert_reads keeps only "
             "the INERT file (null control)",
             crc2 == 0, f"rc={crc2} log={log2[-300:]!r}")
-        write_closures(fake, {"closures": {caller: [caller]}, "recorded": {},
+        write_closures(fake, {"closures": {caller: [caller]},
                               "inert_reads": {}})
         with contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
@@ -5294,7 +5587,7 @@ def _selftest_phantom_check(fake: Path, closures: dict, rec: Path,
     global CLOSURES
     # Through the writer, so the table is in its layout and check() reaches
     # the phantom test rather than refusing the order (R9-CI-2b).
-    write_closures(fake, {"closures": closures, "recorded": {},
+    write_closures(fake, {"closures": closures,
                           "inert_reads": inert_reads or {}})
     orig = CLOSURES
     CLOSURES = fake
