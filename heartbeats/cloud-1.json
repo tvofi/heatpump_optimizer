@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T17:05:46Z",
+  "updated_at": "2026-12-21T17:09:35Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-learners-sysid",
       "role": "fixer",
       "started_at": "2026-12-21T15:24:47Z",
-      "last_activity_at": "2026-12-21T16:56:10Z",
+      "last_activity_at": "2026-12-21T17:06:11Z",
       "step": "working"
     },
     {
       "id": "r12-plan-html-fixes",
       "role": "fixer",
       "started_at": "2026-12-21T16:41:03Z",
-      "last_activity_at": "2026-12-21T16:56:10Z",
+      "last_activity_at": "2026-12-21T17:06:11Z",
       "step": "working"
     },
     {
       "id": "r12-seam-structure-counters",
       "role": "fixer",
       "started_at": "2026-12-21T16:56:10Z",
-      "last_activity_at": "2026-12-21T16:56:10Z",
-      "step": "reading ADR-R12-014 and baseline"
+      "last_activity_at": "2026-12-21T17:06:11Z",
+      "step": "working"
     }
   ],
-  "load_avg": "5.72",
-  "mem_free_mb": 13525,
+  "load_avg": "6.51",
+  "mem_free_mb": 12789,
   "note": "polling queue; 3 active, 1 unclaimed"
 }
