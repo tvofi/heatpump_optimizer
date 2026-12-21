@@ -1,8 +1,8 @@
 {
   "id": "prepr-r12-seam-solver-publish",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T19:13:17Z",
+  "updated_at": "2026-12-21T19:25:24Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "note": "done: prepr.sh rc=0, remote receipt published to refs/prepr-receipts/<sha>-full"
 }
