@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "ca811fc14b49f45aad2dd87c466ae2dd",
-  "updated_at": "2026-12-21T21:31:16Z",
-  "note": "dispatched design-reviewer subagent"
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-SEAM-inputs-freshness"
+  ],
+  "updated_at": "2026-12-21T21:36:36Z",
+  "note": "Design review: revise 0930470b11f40149d79fae8982c54c3409e5e822 class-open, architecture-unsound, harness"
 }
