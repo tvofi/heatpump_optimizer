@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "391979c913d32cff001a26c4a0d9c901",
-  "updated_at": "2026-12-21T19:11:38Z",
-  "note": "dispatched R2 reviewer for PR #4802 at b1eb64aed1c9"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4802-450d7676"
+  ],
+  "updated_at": "2026-12-21T19:51:13Z",
+  "note": "Fix review: merge b1eb64aed1c9 (commit cc08c0997c; finder-cut artifacts clean on 8178ae9f36; confirm run 50877219024 green before merge)"
 }
