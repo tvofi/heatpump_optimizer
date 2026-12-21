@@ -1,8 +1,11 @@
 {
   "id": "rev-4809-5d68aa9b",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T20:55:55Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T21:10:59Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4809-5d68aa9b",
+    "refs/heads/review/4809"
+  ],
+  "note": "Fix review: merge 5d68aa9b0770e0ed887327bdf2021ae85d2b1768 (all 4 R1 blockers resolved, 13/13 mutants killed, archscore dS +1.5548)"
 }
