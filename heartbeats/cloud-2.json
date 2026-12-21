@@ -1,26 +1,33 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:29:16Z",
+  "updated_at": "2026-12-21T19:31:51Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "rev-4808-399b9f36",
       "role": "reviewer",
       "started_at": "2026-12-21T19:10:13Z",
-      "last_activity_at": "2026-12-21T19:29:16Z",
+      "last_activity_at": "2026-12-21T19:31:51Z",
       "step": "subagent working"
     },
     {
       "id": "rev-4810-0fb23b74",
       "role": "reviewer",
       "started_at": "2026-12-21T19:28:34Z",
-      "last_activity_at": "2026-12-21T19:29:16Z",
+      "last_activity_at": "2026-12-21T19:31:51Z",
       "step": "subagent working"
+    },
+    {
+      "id": "rev-4803-39fcb5c3",
+      "role": "reviewer",
+      "started_at": "2026-12-21T19:31:51Z",
+      "last_activity_at": "2026-12-21T19:31:51Z",
+      "step": "subagent dispatched"
     }
   ],
-  "load_avg": "5.17",
-  "mem_free_mb": 13209,
-  "note": "completed rev-4807-b77631ce (blocked); 2/3 active subagents"
+  "load_avg": "8.68",
+  "mem_free_mb": 12688,
+  "note": "3/3 active subagents"
 }
