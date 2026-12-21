@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T20:17:46Z",
+  "updated_at": "2026-12-21T21:25:10Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-seam-solver-objective-fix"
-  ],
-  "load_avg": "0.07",
-  "mem_free_mb": 15278,
-  "note": "resumed r12-seam-solver-objective-fix (2 free slots)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "0.64",
+  "mem_free_mb": 15299,
+  "note": "r12-seam-solver-objective-fix blocked on #4658 (checkpointed); idle"
 }

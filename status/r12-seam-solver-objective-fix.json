@@ -1,8 +1,10 @@
 {
   "id": "r12-seam-solver-objective-fix",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T20:17:46Z",
-  "pushed_refs": [],
-  "note": "resumed by cloud-5 from existing worktree edits after quota reset"
+  "updated_at": "2026-12-21T21:25:10Z",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-seam-solver-objective"
+  ],
+  "note": "blocked: #4658 fails backtest (2/25) & features_plan (4); checkpointed at handoff-wip (707b8abf); needs designer/orchestrator decision"
 }
