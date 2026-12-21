@@ -1910,17 +1910,20 @@ def _stamp_emptied_side(
     A release stamp moves ``claims-for:`` and deletes every base claim line
     (``tools/release/stamp.py`` ``rewrite_claims``). Post-stamp merges may then
     add new claims for the new release. When exactly one side moved the stamp
-    off the base's and holds no base claim, the per-scenario rule decides. A
-    base line the branch left alone takes the deletion. A scenario the branch
-    added stays. A base line edited against the deletion, or a new scenario
-    changed differently on both sides, is refused. A stamped side retaining a
-    base claim, stamps moved apart, and a removed stamp keep the refusal.
+    off the base's and is empty, or the base held claims and none remains on
+    that side, the per-scenario rule decides. An empty base beside a non-empty
+    claim under a different stamp stays refused (indistinguishable from two
+    releases adding claims independently). A base line the branch left alone
+    takes the deletion. A scenario the branch added stays. A base line edited
+    against the deletion, or a new scenario changed differently on both sides,
+    is refused. A stamped side retaining a base claim, stamps moved apart, and
+    a removed stamp keep the refusal.
     """
     was, mine, main = (_parse_claims(text)[0] for text in (base, ours, theirs))
     if mine == was and main not in (was, None):
-        return base_map.keys().isdisjoint(their_map)
+        return not their_map or (bool(base_map) and base_map.keys().isdisjoint(their_map))
     if main == was and mine not in (was, None):
-        return base_map.keys().isdisjoint(our_map)
+        return not our_map or (bool(base_map) and base_map.keys().isdisjoint(our_map))
     return False
 
 

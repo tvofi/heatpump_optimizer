@@ -40882,6 +40882,8 @@ _EW_FILE = _mut_write(_MUT_DIR / "handlers.py", (
     "    except:\n"
     "        raise\n\n\n"
     "def g(xs):\n"
+    "    while xs:\n"
+    "        xs.pop()\n"
     "    while (step := xs.pop()):\n"
     "        pass\n"
     "    while (\n"
@@ -40914,7 +40916,7 @@ R.check(
         "    except () as err:",
         "    except ():",
     ]
-    and _EW_WHL == ["    while False:"]
+    and _EW_WHL == ["    while (False):", "    while False:"]
     and all(_ew_parses(m) for m in _EW_GOT)
     and not [m for m in _mut.candidates(_EW_FILE) if m["kind"] in ("EXCEPT_OFF", "WHILE_OFF")],
     f"exc={_EW_EXC} whl={_EW_WHL}",
