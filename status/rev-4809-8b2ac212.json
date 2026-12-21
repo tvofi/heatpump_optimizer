@@ -1,8 +1,10 @@
 {
   "id": "rev-4809-8b2ac212",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T22:13:04Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T22:19:09Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4809-8b2ac212"
+  ],
+  "note": "Fix review: blocked 8b2ac2127f1a441c00908070c3539cce4f75722e tests-red: price_model.py R10 N-log-flood barrier, tariff.py P2 peak_tie_rule owner, and features.py #216/#2233 fail (orphan 89d31e901ff15ad2dccc69ec6606339e0a6bb0cc)"
 }
