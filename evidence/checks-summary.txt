@@ -1,0 +1,105 @@
+# Live check-runs summary for PR #4798
+head: e28b419a26c03b56be5760ebfb3b7d077ec8671c
+base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+
+## owed-reds (python3 -I tools/audit/seat/merge_train.py owed-reds)
+arch-score / arch-score
+budget-raise-gate / budget-raise-gate
+codeql / Analyze (actions)
+codeql / Analyze (javascript-typescript)
+codeql / Analyze (python)
+gate
+governance / env-matrix
+governance / policy-docs
+governance / wave-script
+hassfest / hassfest
+pr-contract / pr-contract
+tests / arch-instrument
+tests / briefs
+tests / browser
+tests / closure-scope
+tests / closures
+tests / coverage
+tests / coverage-ratchet
+tests / fast (3.14)
+tests / mutation
+tests / typing
+validate / validate-hacs
+
+## check-runs at e28b419a26c03b56be5760ebfb3b7d077ec8671c (commits/e28b419a26c03b56be5760ebfb3b7d077ec8671c/check-runs)
+157015068009	completed	success	arch-score / arch-score	2026-12-21T18:35:35Z
+157047782736	completed	success	arch-score / arch-score	2026-12-21T18:35:45Z
+157015068121	completed	success	budget-raise-gate / budget-raise-gate	2026-12-21T18:34:08Z
+157047782864	completed	success	budget-raise-gate / budget-raise-gate	2026-12-21T18:34:31Z
+157014137549	completed	success	cancel-superseded	2026-12-21T18:31:35Z
+157047780562	completed	success	cancel-superseded	2026-12-21T18:31:57Z
+157015273270	completed	success	CodeQL	2026-12-21T18:32:59Z
+157047782149	completed	skipped	codeql	2026-12-21T19:22:53Z
+157015067877	completed	success	codeql / Analyze (actions)	2026-12-21T18:33:04Z
+157015067794	completed	success	codeql / Analyze (javascript-typescript)	2026-12-21T18:33:04Z
+157015067798	completed	success	codeql / Analyze (python)	2026-12-21T18:33:04Z
+157044679859	completed	success	gate	2026-12-21T19:20:00Z
+157047783014	completed	success	gate	2026-12-21T19:25:23Z
+157047782242	completed	skipped	governance	2026-12-21T19:22:53Z
+157015067825	completed	success	governance / env-matrix	2026-12-21T18:42:36Z
+157015067916	completed	success	governance / instrument-self-tests	2026-12-21T18:53:31Z
+157015067922	completed	success	governance / policy-docs	2026-12-21T18:35:37Z
+157015070587	completed	skipped	governance / record	2026-12-21T18:32:37Z
+157015067887	completed	success	governance / wave-script	2026-12-21T18:34:31Z
+157047782687	completed	skipped	hassfest	2026-12-21T19:22:53Z
+157015067802	completed	success	hassfest / hassfest	2026-12-21T18:32:49Z
+157015070512	completed	skipped	kernel-points	2026-12-21T18:32:37Z
+157047782334	completed	skipped	kernel-points	2026-12-21T19:22:53Z
+157047784518	completed	skipped	pr-contract	2026-12-21T19:22:53Z
+157042844080	completed	success	pr-contract / pr-contract	2026-12-21T19:18:04Z
+157014136818	completed	success	prelude	2026-12-21T18:32:37Z
+157047781274	completed	success	prelude	2026-12-21T18:32:39Z
+157045914362	completed	skipped	sweep-self	2026-12-21T19:20:00Z
+157049396070	completed	skipped	sweep-self	2026-12-21T19:25:24Z
+157047782397	completed	skipped	tests	2026-12-21T19:22:53Z
+157016164790	completed	success	tests / arch-instrument	2026-12-21T18:36:46Z
+157015067894	completed	success	tests / briefs	2026-12-21T18:35:07Z
+157016164795	completed	success	tests / browser	2026-12-21T18:34:29Z
+157042844354	completed	skipped	tests / ci-ratchet	2026-12-21T19:15:17Z
+157027257205	completed	skipped	tests / claims-autofix	2026-12-21T18:51:25Z
+157016164705	completed	success	tests / closures	2026-12-21T19:15:16Z
+157042844942	completed	skipped	tests / closures-autofix	2026-12-21T19:15:17Z
+157015067891	completed	success	tests / closure-scope	2026-12-21T18:34:18Z
+157016164829	completed	success	tests / coverage	2026-12-21T18:35:42Z
+157017102264	completed	success	tests / coverage-ratchet	2026-12-21T18:36:00Z
+157016164949	completed	success	tests / fast (3.14, 1/3)	2026-12-21T18:51:25Z
+157016164936	completed	success	tests / fast (3.14, 2/3)	2026-12-21T18:39:25Z
+157016164800	completed	success	tests / fast (3.14, 3/3)	2026-12-21T18:39:11Z
+157017102262	completed	success	tests / graders-head-copy	2026-12-21T18:37:22Z
+157027254554	completed	success	tests / lane-proofs	2026-12-21T18:51:36Z
+157015067871	completed	success	tests / mutation	2026-12-21T18:34:08Z
+157016057032	completed	skipped	tests / mutation-autofix	2026-12-21T18:34:08Z
+157016056570	completed	skipped	tests / mutation-pins	2026-12-21T18:34:08Z
+157016168207	completed	skipped	tests / nightly-ha	2026-12-21T18:34:18Z
+157015067930	completed	failure	tests / nightly-status	2026-12-21T18:33:02Z
+157016169346	completed	skipped	tests / replay	2026-12-21T18:34:18Z
+157016164938	completed	success	tests / typing	2026-12-21T18:34:30Z
+157047782043	completed	skipped	validate	2026-12-21T19:22:53Z
+157015067879	completed	success	validate / validate-hacs	2026-12-21T18:33:04Z
+
+## failures at earlier commit a39da34c3089531f57643fee4f87c5f1e17a8f8b
+156986200023	failure	gate
+156984562765	failure	pr-contract / pr-contract
+156950930741	failure	tests / nightly-status
+156950930535	failure	governance / wave-script
+
+wave-script failure line at a39da34c30 (job 156950930535):
+  FAIL ...and a contract without the detectable example is refused (negative control) the predicate cannot fail
+  FAIL (probe, expected) threw: deliberate
+
+## tests / mutation stdout (job 157015067871)
+MUTATION TABLE -- scope changed: no production code line added or modified against the base
+MUTATION TABLE PASSED (empty scope)
+
+## tests / nightly-status failure details (job 157015067930)
+NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+  dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'
+  failing jobs:
+    mutation-ledger-plan  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834898
+    mutation-nightly  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834921
+    nightly-ha (floor)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834904

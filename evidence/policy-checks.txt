@@ -1,0 +1,41 @@
+# Local policy and integrity checks
+head: e28b419a26c03b56be5760ebfb3b7d077ec8671c
+base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+
+## rules_sync.mjs --check
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+
+## check-wave-script.mjs summary
+  ok   and the recorded verdict says the plan is not approved
+  FAIL (probe, expected) threw: deliberate
+  ok   a throwing block is reported as a failure rather than ending the run
+
+302 passed, 0 failed
+
+## policy_lint.mjs --budgets (modified role files + aggregates)
+dev/governance/roles/fix-review.md               126  140     2651  2775   key tools/audit/briefs/fix-review.md
+dev/governance/roles/design-review.md             49   53      741   778 
+always-loaded: ~3610 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72105 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6268 tokens, cap 5852 +band 500 = 6352
+role record    ~7237 tokens, cap 7405 +band 500 = 7905
+role policy    ~9988 tokens, cap 9958 +band 500 = 10458
+
+## Base vs head bytes, lines, and Math.round(bytes/4)
+dev/governance/roles/design-review.md base: lines=52 bytes=3111 ~tok=778 | head: lines=49 bytes=2964 ~tok=741
+dev/governance/roles/fix-review.md base: lines=134 bytes=11099 ~tok=2775 | head: lines=126 bytes=10604 ~tok=2651
+
+## policy_lint.mjs --pr-body (with GH_TOKEN)
+  record   red-history           2 commit(s) between origin/main and this head, every failure conclusion across them: governance / wave-script, tests / nightly-status
+
+PR-BODY: 0 error(s) in /tmp/pr-4798-body.md
+
+## git merge-tree --write-tree origin/main HEAD
+3107e3761e7dcb65cbf4e7f16d485b085f14310b
+
+## role drift on origin/main since merge-base
+(empty = current)
+
+## protected files diff (8178ae9f363ace2c6a66a59ee2322d0c08012cb7...e28b419a26c03b56be5760ebfb3b7d077ec8671c)
+(empty = untouched)

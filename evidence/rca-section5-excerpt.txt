@@ -1,0 +1,13 @@
+# Excerpt from origin/main dev/audit/rca/r11-process-flow-shipped-defect.md (commit ea0227a431)
+# Note: file did not exist at PR merge-base 8178ae9f363ace2c6a66a59ee2322d0c08012cb7; landed on main in #4797.
+head reviewed: e28b419a26c03b56be5760ebfb3b7d077ec8671c
+
+2. **Governance/policy update (addresses Failure 2, state `(a)`; implemented in PR `#4798` / `a39da34c30`, pending owner review per `CLAUDE.md`):**
+   - Require visual inspection of rendered previews/Chromium screenshots (light and dark, desktop and mobile) against the approved mockup before `Design review: approve` (`dev/governance/roles/design-review.md` step 4) and `Fix review: merge` (`dev/governance/roles/fix-review.md` step 17) whenever a design or PR adds or reshapes a card view or SVG diagram.
+   - **Rung justification (`root-cause.md` §5):**
+     - *Delete:* not possible — the Process Flow schematic is a shipped user-facing setup view (marked BETA in PR `#4799` until overhauled).
+     - *Self-repair:* not possible — automated DOM/bounding-box checks cannot judge visual fidelity against a mockup or catch aesthetic/topological layout defects across arbitrary plant configurations.
+     - *Narrow:* applied — the requirement fires only on designs or PRs that add or reshape a card view or SVG diagram, adding zero steps or refusals to non-UI/SVG heads (`0` of the last 20 non-UI healthy heads affected).
+     - *New refusal (last rung):* justified after exhausting earlier rungs; the refusal in `design-review.md` / `fix-review.md` names the missing artifact (`light`/`dark`, `desktop`/`mobile` screenshots under `evidence/` compared against the approved mockup).
+
+## 6. Verification
