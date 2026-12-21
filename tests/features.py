@@ -10616,6 +10616,24 @@ R.check(
     ).dhw_holiday_windows
     == [(10.0, 12.0)],
 )
+# R12-SEAM-plant-shape (#4716, D3-k1-5): absent or empty holiday spec yields None so
+# windows_in_force inherits the everyday schedule instead of clearing it on holidays.
+from datetime import datetime as _hd_dt  # noqa: E402
+from heatpump_optimizer import dhw_schedule as _hd_sched  # noqa: E402
+_hd_day = _hd_dt(2026, 12, 25, 7, 0)
+_hd_plain = _hd_dt(2026, 12, 24, 7, 0)
+for _hd_label, _hd_cfg in (
+    ("absent", {}),
+    ("empty", {hp_const.CONF_HOLIDAY_DHW_WINDOWS: ""}),
+):
+    _hd_p = ThermalParameters.from_config({hp_const.CONF_DHW_ENABLED: True, **_hd_cfg})
+    R.check(
+        f"holiday DHW windows with key {_hd_label} default to None and keep everyday windows (#4716)",
+        _hd_p.dhw_holiday_windows is None
+        and _hd_sched.windows_in_force(_hd_p, None, _hd_day, {_hd_day.date()})
+        == _hd_sched.windows_in_force(_hd_p, None, _hd_plain, set()),
+        f"field={_hd_p.dhw_holiday_windows!r}",
+    )
 
 
 # ===========================================================================
@@ -95881,7 +95899,8 @@ _zg_rule_set = {
 R.check(
     "R11-LATE-P2-ZONE-GATE census precondition: the refused set is the "
     "presence rule's own output over the action's fields",
-    bool(_zg_rule_set) and _zg_rule_set == set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())),
+    bool(_zg_rule_set)
+    and _zg_rule_set == (set(getattr(_zg_tm, "TWO_ZONE_FIELDS", ())) & set(_zg_coord._THERMAL_PARAM_FIELDS)),
     f"rule={sorted(_zg_rule_set)} declared={sorted(getattr(_zg_tm, 'TWO_ZONE_FIELDS', ()))}",
 )
 R.check(
@@ -95889,6 +95908,55 @@ R.check(
     "on each of the four zone keys, and on no other action field",
     _zg_rule_set == set(_zg_values),
     f"rule={sorted(_zg_rule_set)} pinned={sorted(_zg_values)}",
+)
+# R12-SEAM-plant-shape (#4445): upper_floor_heat_loss and lower_floor_heat_loss
+# turn Automatic two-zone on, while explicit off stays single-zone.
+R.check(
+    "upper/lower floor heat loss keys turn auto two-zone on; off stays single-zone (#4445)",
+    _zg_tm.two_zone_from_config({hp_const.CONF_UPPER_FLOOR_HEAT_LOSS: 0.12})
+    and _zg_tm.two_zone_from_config({hp_const.CONF_LOWER_FLOOR_HEAT_LOSS: 0.11})
+    and not _zg_tm.two_zone_from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_OFF, hp_const.CONF_UPPER_FLOOR_HEAT_LOSS: 0.12})
+    and not _zg_tm.two_zone_from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_OFF, hp_const.CONF_LOWER_FLOOR_HEAT_LOSS: 0.11})
+    and not _zg_tm.two_zone_from_config({}),
+)
+# R12-SEAM-plant-shape (#4431): one-zone direct weather curve reads house_heat_loss_coefficient;
+# two-zone direct stays on the floors' heat losses.
+_fc_one_lo = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.15})).flow_target_for_indoor(21.0, -15.0)
+_fc_one_hi = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.6})).flow_target_for_indoor(21.0, -15.0)
+_fc_two_lo = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_ON, hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.15})).flow_target_for_indoor(21.0, -15.0)
+_fc_two_hi = _zg_tm.ThermalModel(_zg_tm.ThermalParameters.from_config({hp_const.CONF_TWO_ZONE_MODE: hp_const.TWO_ZONE_MODE_ON, hp_const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.6})).flow_target_for_indoor(21.0, -15.0)
+R.check(
+    "one-zone direct flow_target_for_indoor reads house_heat_loss_coefficient; two-zone uses zone sum (#4431)",
+    _fc_one_hi - _fc_one_lo > 10.0 and _fc_two_lo == _fc_two_hi,
+    f"one=({_fc_one_lo:.2f}, {_fc_one_hi:.2f}) two=({_fc_two_lo:.2f}, {_fc_two_hi:.2f})",
+)
+# R12-SEAM-plant-shape (#4671): an estimated thermal-power source does not earn measured_heat;
+# a metered heat source (including with estimated electrical power, a heat counter, or flow heat) does.
+from heatpump_optimizer.fabric_learning import HeatLossLearned as _hb_hll, reanchor_learned as _hb_reanchor  # noqa: E402
+_hb_base = {hp_const.CONF_POWER_ENTITY: "sensor.hp_power", hp_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_heat"}
+_hb_est = {**_hb_base, hp_const.CONF_THERMAL_POWER_SOURCE: "estimate"}
+_hb_auto = {**_hb_base, hp_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_estimated_heat"}
+_hb_pow_est = {**_hb_base, hp_const.CONF_POWER_SOURCE: "estimate"}
+_hb_cnt = {**_hb_est, hp_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hp_heat_kwh"}
+_hb_flow = {hp_const.CONF_POWER_ENTITY: "sensor.hp_power", hp_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
+            hp_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup", hp_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret"}
+_hb_est_basis = _zg_tm.heat_loss_basis(_hb_est, True)
+_hb_after = _hb_reanchor(_hb_hll(1.2, 500, 1.0, 0), (0.2, 0.0), "metered",
+                         {"house_heat_loss_anchor": 0.2, "lower_floor_loss_anchor": None,
+                          "house_heat_loss_basis": _hb_est_basis, "heat_loss_zone_entities": {}})
+R.check(
+    "estimated thermal source does not earn measured_heat or void metered evidence (#4671)",
+    _zg_tm.heat_loss_basis(_hb_base, True) == "measured_heat"
+    and _hb_est_basis == "metered"
+    and not _zg_tm.heat_loss_basis_voids("metered", _hb_est_basis)
+    and _hb_after is None
+    and _zg_tm.heat_loss_basis(_hb_auto, True) == "metered"
+    and _zg_tm.heat_loss_basis(_hb_pow_est, True) == "measured_heat"
+    and _zg_tm.heat_loss_basis(_hb_cnt, True) == "measured_heat"
+    and _zg_tm.heat_loss_basis(_hb_flow, True) == "measured_heat"
+    and not _zg_tm.probe_install(_hb_est).metered_heat_basis
+    and _zg_tm.probe_install(_hb_base).metered_heat_basis,
+    f"est={_hb_est_basis!r} auto={_zg_tm.heat_loss_basis(_hb_auto, True)!r}",
 )
 _zg_before = _pm_svc_one.runtime_data._thermal_params
 for _zg_field in sorted(_zg_values):

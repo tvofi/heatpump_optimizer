@@ -384,6 +384,7 @@ from .thermal_model import (
     TWO_ZONE_FIELDS,
     ThermalParameters,
     dhw_enabled_from_config,
+    dhw_windows_save_updates,
     partload_derate_limit,
     two_zone_from_config,
 )
@@ -2545,25 +2546,15 @@ def _omit_unstored_defaults(
     from the default is a deliberate answer, so a hot-water entry — and an
     edited page — behave exactly as before.
     """
-    no_dhw_entry = (
-        CONF_DHW_ENABLED not in current and not dhw_enabled_from_config(current)
-    )
-    cleaned: dict[str, Any] = {}
-    for key, value in user_input.items():
-        if (
-            no_dhw_entry
-            and key not in current
-            and key in _DHW_PRESENCE_PAIR_DEFAULTS
-            and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)
-        ):
-            continue
-        if (
-            key in current
-            or key not in _ABSENT_FALLBACKS
-            or not _same_setting(_ABSENT_FALLBACKS[key], value)
-        ):
-            cleaned[key] = value
-    return cleaned
+    no_dhw_entry = not dhw_enabled_from_config(current)
+    return {
+        key: value
+        for key, value in user_input.items()
+        if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
+                and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value))
+        and (key in current or key not in _ABSENT_FALLBACKS
+             or not _same_setting(_ABSENT_FALLBACKS[key], value))
+    }
 
 
 def _same_setting(stored: Any, posted: Any) -> bool:
@@ -4018,7 +4009,15 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         self._prefill_offer = None
         if matched_prefix is not None:
             saved[CONF_MODBUS_PREFILL_PREFIX] = matched_prefix
+        saved.update(dhw_windows_save_updates(saved, current, explicit=True))
         return await self._save_or_menu(saved)
+
+
+def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
+    """Warn on legionella ceiling and enable DHW when windows change (#4433)."""
+    _warn_legionella_ceiling(cleaned, merged, stored)
+    cleaned.update(dhw_windows_save_updates(_omit_unstored_defaults(cleaned, stored), stored))
+    return cleaned
 
 
 async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
@@ -4035,7 +4034,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "entities_pump": partial(_registry_save, check=_fault_text_errors),
     "rooms": partial(_registry_save, check=_room_list_errors),
     "comfort": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._comfort_errors),
-    "hot_water": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._hot_water_errors, finish=_warn_legionella_ceiling),
+    "hot_water": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._hot_water_errors, finish=_hot_water_finish),
     "hot_water_tank": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._disinfection_errors),
     "hot_water_pumps": _registry_save,
     "building": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._plumbing_errors, finish=HeatPumpOptimizerOptionsFlow._building_finish),

@@ -1072,6 +1072,23 @@ R.check(
     _InCap(writes=frozenset({"switch", "setpoint", "frequency"}), measured_power=False, frequency=False).can_duty_cycle()
     and not _InCap(writes=frozenset({"switch", "setpoint"}), measured_power=False, frequency=False).can_duty_cycle(),
 )
+# R12-SEAM-plant-shape (#4588): switch-only with no frequency cannot duty-cycle either;
+# adding a setpoint must not remove duty-cycling (monotone in write surfaces).
+from heatpump_optimizer.thermal_model import duty_cycle_realizable as _in_dcr, levels_clamped as _in_lc  # noqa: E402
+_in_sw_cfg = {_in_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+R.check(
+    "switch-only without frequency cannot duty-cycle; setpoint-only and no-write can (#4588)",
+    not _InCap(writes=frozenset({"switch"}), measured_power=False, frequency=False).can_duty_cycle()
+    and not _InCap(writes=frozenset({"switch", "setpoint"}), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset(), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset({"switch"}), measured_power=False, frequency=True).can_duty_cycle()
+    and not _InCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=True, on_off=True).can_duty_cycle()
+    and _in_lc(_in_sw_cfg)
+    and not _in_dcr(_in_sw_cfg)
+    and _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "modulating"})
+    and not _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "on_off"}),
+)
 _in_dhw_space = _in_c("0.0", _in.metered_run(True, _IN_DHW, False))
 _in_dhw_seen = _in_c("0.0", _in.metered_run(True, _IN_DHW, True), sees=True)
 R.check(
