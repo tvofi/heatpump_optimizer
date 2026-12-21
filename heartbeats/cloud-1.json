@@ -1,33 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:09:01Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T21:13:56Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T21:02:23Z",
-      "step": "working"
-    },
-    {
-      "id": "r12-process-flow-beta-badge-m1",
-      "role": "fixer",
-      "started_at": "2026-12-21T20:48:27Z",
-      "last_activity_at": "2026-12-21T21:02:23Z",
-      "step": "working"
+      "last_activity_at": "2026-12-21T21:13:49Z",
+      "step": "finishing archscore and push"
     },
     {
       "id": "prepr-r12-gov-record-contracts-v2",
       "role": "fixer",
       "started_at": "2026-12-21T20:52:25Z",
-      "last_activity_at": "2026-12-21T21:02:23Z",
-      "step": "working"
+      "last_activity_at": "2026-12-21T21:13:49Z",
+      "step": "running prepr.sh daemon"
     }
   ],
-  "load_avg": "10.95",
-  "mem_free_mb": 11374,
-  "note": "polling queue; 3 active, 0 unclaimed"
+  "load_avg": "4.70",
+  "mem_free_mb": 12938,
+  "note": "2 active subagent(s); last r12-process-flow-beta-badge-m1 -> done"
 }
