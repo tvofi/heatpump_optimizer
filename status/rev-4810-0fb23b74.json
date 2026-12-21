@@ -1,8 +1,11 @@
 {
   "id": "rev-4810-0fb23b74",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:28:21Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:50:40Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4810-0fb23b74",
+    "refs/heads/review/4810"
+  ],
+  "note": "Fix review: merge 0fb23b749921d5eaeb5a161235e48d43770d2905 (unreachable 7->0, name_kept 37->35, 10/10 mutants killed, env_drift clean)"
 }
