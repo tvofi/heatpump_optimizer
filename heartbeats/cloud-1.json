@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T19:56:54Z",
+  "updated_at": "2026-12-21T19:57:13Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-test-gates-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:16:51Z",
-      "last_activity_at": "2026-12-21T19:56:43Z",
+      "last_activity_at": "2026-12-21T19:57:06Z",
       "step": "working"
     },
     {
       "id": "rev-4812-1bd45d32",
       "role": "reviewer",
       "started_at": "2026-12-21T19:37:08Z",
-      "last_activity_at": "2026-12-21T19:56:43Z",
+      "last_activity_at": "2026-12-21T19:57:06Z",
       "step": "working"
     },
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
-      "started_at": "2026-12-21T19:56:46Z",
-      "last_activity_at": "2026-12-21T19:56:46Z",
-      "step": "claiming"
+      "started_at": "2026-12-21T19:57:06Z",
+      "last_activity_at": "2026-12-21T19:57:06Z",
+      "step": "dispatched"
     }
   ],
-  "load_avg": "4.58",
-  "mem_free_mb": 14253,
-  "note": "3 active subagent(s); claimed r12-eval-regret-installs-fix"
+  "load_avg": "4.90",
+  "mem_free_mb": 14375,
+  "note": "3 active subagent(s); last r12-eval-regret-installs-fix -> claimed"
 }
