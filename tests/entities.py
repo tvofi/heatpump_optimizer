@@ -20613,7 +20613,7 @@ def _nightly_a4_escapes(exc: BaseException) -> tuple[bool, list]:
             raise RuntimeError("recovery refresh failed")
 
     class _Hass:
-        async def async_block_till_done(self):
+        async def async_block_till_done(self, wait_background_tasks: bool = False):
             return None
 
     checks = _nightly.Checks()
@@ -22091,6 +22091,79 @@ class _A9Hass:
             if not t.done()
         ]:
             await asyncio.wait(pending)
+
+
+def _nightly_a4_trailing(stuck: bool) -> dict:
+    """``_async_check_a4``'s verdicts when each refresh leaves a trailing solve.
+
+    The coordinator's ``finally`` starts a refresh asked for mid-solve as a
+    background task; ``ForceOptimizationButton.available`` is false while the
+    solve gate reads solving. Here each refresh starts one bounded background
+    task that holds the button unavailable until it ends. ``stuck`` keeps the
+    button unavailable after the first refresh whatever the gate says: the
+    defect a4 exists to catch. The hass is ``_A9Hass``'s two task buckets.
+    """
+    state = {"solving": 0, "refreshes": 0}
+
+    async def _trailing_solve():
+        state["solving"] += 1
+        try:
+            await asyncio.sleep(0.02)
+        finally:
+            state["solving"] -= 1
+
+    def _records(hass, entry):
+        gone = state["solving"] or (stuck and state["refreshes"])
+        return [
+            {"entity_id": "sensor.a", "state": "1"},
+            {"entity_id": "button.heat_pump_optimizer_optimize_now",
+             "state": "unavailable" if gone else "unknown"},
+        ]
+
+    async def _drive():
+        hass = _A9Hass(lambda h: None)
+
+        class _Coordinator:
+            last_update_success = True
+
+            async def async_refresh(self):
+                state["refreshes"] += 1
+                hass.background(_trailing_solve())
+
+        checks = _nightly.Checks()
+        entry = _types.SimpleNamespace(runtime_data=_Coordinator(), entry_id="e")
+        await _nightly._async_check_a4(checks, hass, entry)
+        return checks.results
+
+    names = ("break_price_source", "end_price_curve", "_a4_records", "_a4_issue_raised")
+    saved = {n: getattr(_nightly, n) for n in names}
+    _nightly.break_price_source = _nightly.end_price_curve = lambda flag: None
+    _nightly._a4_records = _records
+    _nightly._a4_issue_raised = lambda hass, key: True
+    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
+    try:
+        return asyncio.run(_drive())
+    finally:
+        sys.stdout = _saved_stdout
+        for n, v in saved.items():
+            setattr(_nightly, n, v)
+
+
+# Nightly 50724985505 (floor): a4 read its bridged records while the trailing
+# refresh's solve still ran, so the self-gated optimize-now button read gone.
+# A4 reads once background work settles. A button stuck unavailable still reds.
+_a4_settled = _nightly_a4_trailing(stuck=False)
+_a4_stuck = _nightly_a4_trailing(stuck=True)
+R.check(
+    "the nightly a4 check reads after the trailing refresh's solve, and a stuck entity still reds",
+    _a4_settled.get("a4:bridged", [None])[0] is True
+    and _a4_settled.get("a4:recovered", [None])[0] is True
+    and _a4_stuck.get("a4:bridged", [None])[0] is False
+    and _a4_stuck.get("a4:recovered", [None])[0] is False,
+    f"settled={ {k: v[0] for k, v in _a4_settled.items()} } "
+    f"stuck={ {k: v[0] for k, v in _a4_stuck.items()} }: tests/nightly_ha.py "
+    "_async_check_a4 must settle background tasks before each _a4_records read",
+)
 
 
 def _a9_series(spawn, in_flight: int = 0) -> list:

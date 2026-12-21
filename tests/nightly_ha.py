@@ -1607,6 +1607,9 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
        a curve that ended before now, which the price pull accepts -- then
        break the source: the update fails (``a4:failed`` and the rest).
     Neither phase sets ``last_update_success`` or the coordinator's price cache.
+    Each read follows ``_async_settle``: a refresh asked for mid-solve runs as
+    a background task, whose solve gates the optimize-now button unavailable
+    until it ends (Nightly 50724985505).
     """
     coordinator = getattr(entry, "runtime_data", None)
     if coordinator is None:
@@ -1618,7 +1621,7 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
     try:
         try:
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
             check_a4_bridged(
                 checks,
                 getattr(coordinator, "last_update_success", False),
@@ -1634,11 +1637,11 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
             break_price_source(False)
             end_price_curve(True)
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
             before_failure = _a4_records(hass, entry)
             break_price_source(True)
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
             broken = _a4_records(hass, entry)
             check_a4_failed(checks, getattr(coordinator, "last_update_success", True))
             check_a4_unavailable(checks, broken)
@@ -1656,7 +1659,7 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
         # from the try, a cancellation included (PEP 765, D7-s3-51).
         try:
             await coordinator.async_refresh()
-            await hass.async_block_till_done()
+            await _async_settle(hass)
         except Exception:  # noqa: BLE001
             check_a4_recovered(checks, False, before, [])
             recovered = False

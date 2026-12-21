@@ -38,6 +38,35 @@ fi
 # the constraints file leaves unpinned; the image ships a matching pair.
 "$py" -c 'import inspect, aiodns, pycares, sys; sys.exit("ares_query_a_result" in inspect.getsource(aiodns) and not hasattr(pycares, "ares_query_a_result"))' \
   || uv pip install -q -p "$py" "pycares<5"
+# What the image ships and HA's runtime pip would add at boot, which env -i
+# leaves without the network settings: the requirements of every integration
+# homeassistant.bootstrap names, closed over dependencies and
+# after_dependencies, and of the totp and notify MFA modules.
+boot=$("$py" - <<'PY'
+import json, os
+import homeassistant
+import homeassistant.auth.mfa_modules.notify as notify
+import homeassistant.auth.mfa_modules.totp as totp
+import homeassistant.bootstrap as bootstrap
+
+todo = set().union(*(v for v in vars(bootstrap).values()
+                     if isinstance(v, (set, frozenset)) and all(isinstance(x, str) for x in v)))
+components = os.path.join(os.path.dirname(homeassistant.__file__), "components")
+seen, reqs = set(), set(totp.REQUIREMENTS) | set(notify.REQUIREMENTS)
+while todo:
+    domain = todo.pop()
+    seen.add(domain)
+    path = os.path.join(components, domain, "manifest.json")
+    if os.path.exists(path):
+        manifest = json.load(open(path))
+        reqs |= set(manifest.get("requirements", ()))
+        todo |= (set(manifest.get("dependencies", ())) | set(manifest.get("after_dependencies", ()))) - seen
+print("\n".join(sorted(reqs)))
+PY
+)
+constraints=$("$py" -c 'import homeassistant, os; print(os.path.join(os.path.dirname(homeassistant.__file__), "package_constraints.txt"))')
+# shellcheck disable=SC2086
+uv pip install -q -p "$py" -c "$constraints" $boot
 
 shim=$(mktemp -d)
 trap 'rm -rf "$shim"' EXIT
@@ -59,7 +88,17 @@ for h in ${hosts[@]+"${hosts[@]}"}; do echo "${h#*:} ${h%%:*}" >> "$etc_hosts"; 
 script="mount --bind '$etc_hosts' /etc/hosts;"
 for m in ${mounts[@]+"${mounts[@]}"}; do
   src=${m%%:*}; rest=${m#*:}; dst=${rest%%:*}
-  mkdir -p "$dst"; script+="mount --bind '$src' '$dst';"
+  if [ -d "$src" ] && [ -n "$(ls -A "$dst" 2>/dev/null)" ]; then
+    # A host directory already there (a venv under /opt/hpo, its interpreter)
+    # stays visible: a tmpfs takes its place, its entries and then the
+    # mount's are bound back in, the mount's winning a name both hold.
+    keep=$(mktemp -d)
+    script+="mount --bind '$dst' '$keep'; mount -t tmpfs tmpfs '$dst';"
+    script+=" for e in '$keep'/* '$src'/*; do t='$dst'/\${e##*/};"
+    script+=" if [ -d \"\$e\" ]; then mkdir -p \"\$t\"; else touch \"\$t\"; fi; mount --bind \"\$e\" \"\$t\"; done;"
+  else
+    mkdir -p "$dst"; script+="mount --bind '$src' '$dst';"
+  fi
 done
 script+=" exec env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" ${envs[*]} \"\$NIGHTLY_HA_LOCAL_PY\" \"\$@\""
 exec unshare -m --propagation private bash -c "$script" _ "$@"
