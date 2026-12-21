@@ -1,8 +1,10 @@
 {
   "id": "design-r12-seam-actuation-release-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:44:55Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T21:48:53Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-seam-actuation-release-r2"
+  ],
+  "note": "r2 design.md pushed (orphan b756ba1997a464453c698fc67f64013774be2ba7)"
 }

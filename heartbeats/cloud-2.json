@@ -2,7 +2,10 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": ["design-r12-seam-actuation-release-r2", "design-r12-seam-inputs-freshness-r2", "r12-seam-entity-metadata-fix"],
-  "updated_at": "2026-12-21T21:44:55Z"
+  "free_slots": 1,
+  "active_jobs": [
+    "design-r12-seam-inputs-freshness-r2",
+    "r12-seam-entity-metadata-fix"
+  ],
+  "updated_at": "2026-12-21T21:48:53Z"
 }
