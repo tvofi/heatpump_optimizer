@@ -1,0 +1,15 @@
+{
+  "id": "prepr-r12-eval-regret-installs",
+  "role": "fixer",
+  "model": "flash_lite",
+  "topic": "prepr-r12-eval-regret-installs",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/prepr-r12-eval-regret-installs.md",
+  "return_refs": [
+    "refs/heads/handoff/prepr-r12-eval-regret-installs",
+    "refs/heads/handoff-body/prepr-r12-eval-regret-installs"
+  ],
+  "created_at": "2026-12-21T21:39:33Z"
+}
