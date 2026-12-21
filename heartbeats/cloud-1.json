@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:41:41Z",
+  "updated_at": "2026-12-21T20:44:50Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "fixer",
       "started_at": "2026-12-21T20:41:30Z",
       "last_activity_at": "2026-12-21T20:41:30Z",
-      "step": "dispatched"
+      "step": "inspecting run 50815846485 failures"
     }
   ],
-  "load_avg": "3.07",
-  "mem_free_mb": 12817,
-  "note": "3 active subagent(s); last fix-4795-r2 -> claimed"
+  "load_avg": "4.64",
+  "mem_free_mb": 10908,
+  "note": "polling queue; 3 active, 0 unclaimed"
 }
