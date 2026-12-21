@@ -1,8 +1,9 @@
 {
   "id": "prepr-r12-seam-card-visual",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:33:31Z",
+  "updated_at": "2026-12-21T18:52:25Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "note": "failed+requeue; prepr.sh exited 1, no receipt ref pushed to origin"
 }
