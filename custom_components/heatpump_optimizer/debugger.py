@@ -476,7 +476,7 @@ def feed_health(
         "weather_stale_h_max": max(stale, default=None),
         "solve_failures_added": max(failures) - min(failures) if failures else 0,
         "row_gaps_h": spread([
-            (later - earlier).total_seconds() / 3600.0
+            utc_elapsed_seconds(later, earlier) / 3600.0
             for earlier, later in zip(stamps, stamps[1:])
         ]),
         "tibber_outage_cycles": outage_cycles,
@@ -814,7 +814,7 @@ class DebugCollector:
         """One minute of the trace: each mapped input's cell, and ``extra``'s."""
         if self._closed or self.final or self.started_at is None:
             return
-        if now - self.started_at >= COLLECT_SPAN:
+        if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():
             return
         minute = now.replace(second=0, microsecond=0)
         states = self._hass.states
@@ -852,15 +852,15 @@ class DebugCollector:
         if self.started_at is None:
             self.started_at = now
             self.mark("start", now)
-        if now - self.started_at >= COLLECT_SPAN:
+        if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():
             self.finalize(coordinator)
             return
         last = stored_instant(self.snapshots[-1]["t"]) if self.snapshots else None
-        if last is None or now - last >= SNAPSHOT_EVERY:
+        if last is None or utc_elapsed_seconds(now, last) >= SNAPSHOT_EVERY.total_seconds():
             self.snapshots.append({"t": now.isoformat(), "cycle": len(self.rows), "data": _dumps(data)})
         self.rows.append(cycle_row(coordinator, data, now, self._solve_wall_ms))
         self._solve_wall_ms = None
-        if self._saved_at is None or now - self._saved_at >= SAVE_EVERY:
+        if self._saved_at is None or utc_elapsed_seconds(now, self._saved_at) >= SAVE_EVERY.total_seconds():
             self._saved_at = now
             self._spawn(self.async_save())
 

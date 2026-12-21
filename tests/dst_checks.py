@@ -2658,4 +2658,310 @@ R.check(
     str(_dl_seen),
 )
 
+R.section("R12-SEAM-kernel-time: drift owns instants, DST arithmetic and overflow bounds")
+
+from unittest import mock as _kt_mock  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    accuracy as _kt_acc,
+    dhw_approach as _kt_app,
+    drift as _kt_drift,
+    draw_range as _kt_draw,
+    duty_switch as _kt_duty,
+    heat_curve as _kt_hc,
+    manual_plan as _kt_mp,
+    open_meteo as _kt_om,
+    plan_slots as _kt_slots,
+    price_tiles as _kt_tiles,
+    pump_arbiter as _kt_arb,
+    slab_seed as _kt_slab,
+    supply_hold as _kt_sup,
+    tariff as _kt_tariff,
+)
+from heatpump_optimizer.coordinator import (  # noqa: E402
+    _fabricated_forecast as _kt_fab,
+    _outage_reading as _kt_outage,
+    _stored_isoformat as _kt_stored_iso,
+)
+
+# 1. dhw_approach across spring gap and autumn fold (plus fold ordering of max(supply_at, tank_at)).
+_kt_sp_ep = _kt_app.Episode(
+    at=datetime(2026, 3, 29, 0, 50, tzinfo=timezone.utc).astimezone(STHLM),
+    from_stop=False, served=5.0,
+)
+_kt_sp_now = datetime(2026, 3, 29, 1, 5, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_au_ep = _kt_app.Episode(
+    at=datetime(2026, 10, 25, 0, 50, tzinfo=timezone.utc).astimezone(STHLM),
+    from_stop=False, served=5.0,
+)
+_kt_au_now = datetime(2026, 10, 25, 1, 5, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_au_stamp = _kt_app.source_stamp(
+    datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc).astimezone(STHLM), 60.0, True
+)
+# supply at 02:30+02 (00:30Z), tank at 02:15+01 (01:15Z): true later is tank (01:15Z), 25 min after 00:50Z.
+_kt_fold_now = datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_fold_min = _kt_app.passed_minutes(_kt_au_ep, _kt_fold_now, (50.0, 60.0, True), (45.0, 15.0, True))
+R.check(
+    "dhw_approach: passed_minutes and source_stamp use true elapsed time across DST",
+    _kt_app.passed_minutes(_kt_sp_ep, _kt_sp_now, (50.0, None, False), (45.0, None, False)) == 15.0
+    and _kt_app.passed_minutes(_kt_au_ep, _kt_au_now, (50.0, None, False), (45.0, None, False)) == 15.0
+    and _kt_au_stamp is not None
+    and _kt_drift.utc_elapsed_seconds(_kt_fold_now, _kt_au_stamp) == 3600.0
+    and _kt_fold_min == 25.0,
+    f"sp={_kt_app.passed_minutes(_kt_sp_ep, _kt_sp_now, (50.0, None, False), (45.0, None, False))} "
+    f"au={_kt_app.passed_minutes(_kt_au_ep, _kt_au_now, (50.0, None, False), (45.0, None, False))} "
+    f"stamp={_kt_au_stamp} fold={_kt_fold_min}",
+)
+
+# 2. pump_arbiter._leased across spring gap (70 min <= 90) and autumn fold (100 min > 90).
+_kt_lease_inp = SimpleNamespace(
+    state=SimpleNamespace(outdoor_temperature=5.0),
+    plan=None,
+)
+_kt_l_sp = _kt_arb.ArbiterState(dhw_since=datetime(2026, 3, 29, 0, 30, tzinfo=timezone.utc).astimezone(STHLM))
+_kt_l_sp_now = datetime(2026, 3, 29, 1, 40, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_l_au = _kt_arb.ArbiterState(dhw_since=datetime(2026, 10, 25, 0, 30, tzinfo=timezone.utc).astimezone(STHLM))
+_kt_l_au_now = datetime(2026, 10, 25, 2, 10, tzinfo=timezone.utc).astimezone(STHLM)
+with _kt_mock.patch.object(_kt_arb, "_below_plan", return_value=True):
+    _kt_l_sp_got = _kt_arb._leased(_kt_lease_inp, _kt_l_sp, "dhw", _kt_l_sp_now)
+    _kt_l_au_got = _kt_arb._leased(_kt_lease_inp, _kt_l_au, "dhw", _kt_l_au_now)
+R.check(
+    "pump_arbiter._leased: 90 min lease measures true elapsed minutes across DST",
+    _kt_l_sp_got == "dhw" and _kt_l_au_got is None,
+    f"sp={_kt_l_sp_got} au={_kt_l_au_got}",
+)
+
+# 3. price_tiles.take across spring DST: (STEADY_REFRESH_HOURS - 0.5) true hours stays throttled.
+_kt_rot = _kt_tiles.Rotation(
+    cursor=0,
+    steady_taken=datetime(2026, 3, 29, 0, 0, tzinfo=timezone.utc).astimezone(STHLM),
+)
+_kt_t_in = _kt_drift.utc_shift(_kt_rot.steady_taken, timedelta(hours=_kt_tiles.STEADY_REFRESH_HOURS - 0.5))
+_kt_t_got = _kt_tiles.take(_kt_rot, [("cap", {"power_cap_kw": 3.0})], _kt_t_in)
+R.check(
+    "price_tiles.take: steady tile clock uses true elapsed time across spring DST",
+    _kt_t_got is None,
+    f"got={_kt_t_got}",
+)
+
+# 4. draw_range._segment_row across spring DST: 2 true min after open is not settled.
+_kt_dr_t0 = datetime(2026, 3, 29, 0, 59, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_dr_passes = [
+    _kt_draw.PassRecord(
+        at=_kt_drift.utc_shift(_kt_dr_t0, timedelta(minutes=i)),
+        drawn_kw=1.5, outdoor_c=5.0, inlet_c=35.0, defrost=False,
+        written_c=40.0, gate_c=None, ceiling_c=50.0, floor_c=25.0,
+        level_kw=1.0, band_low_kw=0.5, band_high_kw=2.0, heat_ceiling_c=50.0,
+        origin="live", duty="space", mode="heating",
+    )
+    for i in range(4)
+]
+_kt_dr_row = _kt_draw._segment_row(_kt_dr_passes)
+R.check(
+    "draw_range._segment_row: settle gate counts true elapsed minutes across spring DST",
+    _kt_dr_row is None,
+    f"row={_kt_dr_row}",
+)
+
+# 5. plan_slots end timestamp across autumn fold.
+_kt_ps_last = datetime(2026, 10, 25, 0, 45, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_ps_out = _kt_slots.plan_slots([_kt_ps_last], [2.0], [1.0], 0.25)
+_kt_ps_end = datetime.fromisoformat(_kt_ps_out[0]["end"])
+R.check(
+    "plan_slots: final slot end advances in UTC across the autumn fold",
+    _kt_drift.utc_elapsed_seconds(_kt_ps_end, _kt_ps_last) == 900.0,
+    f"last={_kt_ps_last.isoformat()} end={_kt_ps_end.isoformat()}",
+)
+
+# 6. wood_fuel.simulate_wood_slots uses utc_step_starts across DST.
+_kt_wf_anchor = datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_wf_slot_start = _kt_drift.utc_shift(_kt_wf_anchor, timedelta(hours=2))
+_kt_wf_slot_end = _kt_drift.utc_shift(_kt_wf_anchor, timedelta(hours=3))
+_kt_wf_err, _kt_wf_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": _kt_wf_slot_start.isoformat(), "end": _kt_wf_slot_end.isoformat()}],
+     "wood_type": "birch", "wood_packing": "packed", "wood_price_sek_m3": 1000.0, "wood_furnace_efficiency": 75.0},
+    {}, 20, 0.25, _kt_wf_anchor,
+)
+_kt_wf_expected_on = [8, 9, 10, 11]
+R.check(
+    "wood_fuel.simulate_wood_slots: steps across autumn fold match UTC step grid",
+    _kt_wf_err is None and _kt_wf_kw is not None
+    and [i for i, v in enumerate(_kt_wf_kw) if v > 0.0] == _kt_wf_expected_on,
+    f"err={_kt_wf_err} on={[i for i, v in enumerate(_kt_wf_kw or []) if v > 0.0]}",
+)
+
+# 7. coordinator._fabricated_forecast steps in UTC across spring DST.
+_kt_ff_start = datetime(2026, 3, 29, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
+with _kt_mock.patch.object(dt_util, "now", return_value=_kt_ff_start):
+    _kt_ff_rows = _kt_fab(FakeState("sunny", attributes={"temperature": 5.0, "wind_speed": 2.0}))
+_kt_ff_times = [datetime.fromisoformat(r["datetime"]) for r in _kt_ff_rows]
+R.check(
+    "coordinator._fabricated_forecast: hourly rows walk in UTC across spring DST",
+    _kt_ff_times == _kt_drift.utc_step_starts(_kt_ff_start, 48, timedelta(hours=1)),
+    f"row2={_kt_ff_times[2].isoformat()}",
+)
+
+# 8. OverflowError bounds in drift, callers, and pump_arbiter._observed (#4497, #4703, #4712).
+_kt_edge_lo = "0001-01-01T00:00:00+05:00"
+_kt_edge_hi = "9999-12-31T23:00:00-05:00"
+_kt_mp_now = datetime(2026, 1, 15, 12, 0, tzinfo=STHLM)
+
+
+def _kt_try(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001
+        return exc
+
+
+_kt_mp_edge_exc = _kt_try(
+    _kt_mp.build_override,
+    dhw_slots=None, space_slots=None,
+    expires_at=datetime.fromisoformat(_kt_edge_hi), now=_kt_mp_now,
+)
+_kt_mp_from_edge = _kt_try(_kt_mp.ManualOverride.from_dict, {"expires_at": _kt_edge_lo})
+_kt_om_rows = _kt_try(
+    _kt_om._parse_block,
+    {"time": [_kt_edge_lo, "2026-06-15T10:00:00Z", "2026-06-15T11:00:00Z"],
+     "global_tilted_irradiance": [100.0, 200.0, 300.0]},
+    "global_tilted_irradiance", 1500.0,
+)
+_kt_night_inp = SimpleNamespace(
+    config={},
+    hass=FakeHass({"number.night_start": FakeState("inf")}),
+)
+_kt_acc_padded = _kt_acc._stored_promise({
+    "start": " 2026-03-15T00:05:00+00:00 ", "step_minutes": 15, "room": [20.0, 20.1], "cost": [0.0, 1.0],
+})
+_kt_acc_edge = _kt_try(_kt_acc._stored_promise, {
+    "start": _kt_edge_lo, "step_minutes": 15, "room": [20.0, 20.1], "cost": [0.0, 1.0],
+})
+_kt_cmp_ok = (
+    _kt_try(_kt_drift.stored_instant, _kt_edge_lo) is None
+    and _kt_try(_kt_drift.stored_instant, _kt_edge_hi) is None
+    and _kt_try(_kt_drift.stored_instant, "0001-01-01T00:00:00", STHLM) is None
+    and _kt_drift.stored_instant("0001-01-01T00:00:00+00:00") is not None
+    and _kt_drift.stored_instant("0001-01-01T00:00:00", None) is not None
+    and _kt_try(_kt_drift.comparable_ts, _kt_edge_lo, _kt_mp_now) is None
+    and _kt_try(_kt_drift.comparable_ts, "0001-01-01T00:00:00", _kt_mp_now, naive_zone=STHLM) is None
+    and _kt_try(_kt_drift.comparable_ts, "2026-01-01T06:00:00",
+                datetime(2026, 1, 1, 12, 0, tzinfo=STHLM), naive_zone=STHLM)
+    == datetime(2026, 1, 1, 6, 0, tzinfo=STHLM)
+    and _kt_drift.comparable_ts("2026-01-01T06:00:00", datetime(2026, 1, 1, 12, 0, tzinfo=STHLM))
+    == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+)
+R.check(
+    "drift.stored_instant and comparable_ts bound overflow edge instants and preserve naive_zone",
+    _kt_cmp_ok,
+    "stored_instant / comparable_ts edge check failed",
+)
+_kt_s_iso_edge = _kt_try(_kt_stored_iso, _kt_edge_lo, _kt_mp_now)
+_kt_s_iso_pad = _kt_stored_iso(" 2026-01-01T06:00:00+00:00 ", None)
+_kt_out_edge = _kt_try(_kt_outage, _kt_edge_lo, _kt_mp_now, False)
+_kt_slab_edge = _kt_try(
+    _kt_slab.kept, {"slab_c": 25.0, "at": _kt_edge_lo}, False, _kt_mp_now,
+    SimpleNamespace(room_temperature=21.0, lower_floor_temperature=19.0),
+    SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False),
+)
+_kt_wf_edge = _kt_try(_wood_fuel._as_dt, _kt_edge_lo, [_kt_mp_now])
+with _kt_mock.patch.object(_kt_arb, "_slot_entity", return_value="number.night_start"):
+    _kt_night_got = _kt_try(_kt_arb._observed, _kt_night_inp, "night_start_hour")
+R.check(
+    "external instant and number parsers reject unrepresentable edge values without OverflowError",
+    _kt_s_iso_edge is None
+    and _kt_s_iso_pad == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+    and _kt_out_edge is None
+    and _kt_slab_edge is None
+    and isinstance(_kt_mp_edge_exc, _kt_mp.ManualPlanError)
+    and _kt_mp_edge_exc.reason == "invalid_expires_at"
+    and isinstance(_kt_mp_from_edge, _kt_mp.ManualPlanError)
+    and _kt_wf_edge is None
+    and not isinstance(_kt_om_rows, Exception) and len(_kt_om_rows.times) == 2
+    and _kt_night_got is None
+    and _kt_acc_padded is not None and _kt_acc_edge is None,
+    f"iso={_kt_s_iso_edge!r} pad={_kt_s_iso_pad!r} outage={_kt_out_edge!r} slab={_kt_slab_edge!r} "
+    f"mp_edge={_kt_mp_edge_exc!r} mp_from={_kt_mp_from_edge!r} wf={_kt_wf_edge!r} "
+    f"om={_kt_om_rows!r} night={_kt_night_got!r} padded={_kt_acc_padded is not None} acc={_kt_acc_edge!r}",
+)
+
+# 9. Remaining P7 elapsed/shift sites across spring DST gap.
+_kt_p7_t0 = datetime(2026, 3, 29, 0, 50, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_p7_t20 = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=20))
+_kt_snaps_mod = __import__("heatpump_optimizer.snapshots", fromlist=["SnapshotRing", "SNAPSHOT_INTERVAL_DAYS"])
+_kt_snaps = _kt_snaps_mod.SnapshotRing(snapshots=[{"taken_at": _kt_p7_t0.isoformat()}])
+_kt_snap_due_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(days=_kt_snaps_mod.SNAPSHOT_INTERVAL_DAYS, minutes=-30))
+_kt_hc_age = _kt_hc._age_s({"written_at": _kt_p7_t0.isoformat()}, _kt_p7_t20)
+_kt_not_mod = __import__("heatpump_optimizer.notifier", fromlist=["floor_return_silence", "FLOOR_RETURN_SILENT_MINUTES"])
+_kt_not_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES - 30))
+_, _kt_not_alert = _kt_not_mod.floor_return_silence(
+    [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}], _kt_p7_t0, _kt_not_at,
+)
+_kt_fh = __import__("heatpump_optimizer.fault_hold", fromlist=["holding", "_latch", "FAULT_HOLD_AFTER"])
+_kt_fh_at = _kt_drift.utc_shift(_kt_p7_t0, _kt_fh.FAULT_HOLD_AFTER - timedelta(minutes=30))
+class _KtEntry:
+    entry_id = "kt_fh"
+
+
+_kt_fh_entry = _KtEntry()
+_kt_fh._latch(_kt_fh_entry).since = _kt_p7_t0
+_kt_fh_state = _kt_fh.holding(
+    _kt_fh_entry, FakeHass({"binary_sensor.f": FakeState("on")}),
+    {"heat_pump_fault_entity": "binary_sensor.f", "fault_hold": True},
+    off=False, now=_kt_fh_at,
+)
+_kt_dis_mod = __import__("heatpump_optimizer.disinfection", fromlist=["DHW_DISINFECTION_LOST_MINUTES"])
+_kt_dis_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_dis_mod.DHW_DISINFECTION_LOST_MINUTES - 30))
+_kt_dis_sw = DisinfectionSwitch({}, lambda *_a, **_k: None, lambda *_a: (None, "missing_entity"))
+_kt_dis_sw.owned = ["switch.dis"]
+_kt_dis_sw._unreadable_since = {"switch.dis": _kt_p7_t0}
+_kt_dis_sw._readings = {"switch.dis": (None, "missing_entity")}
+asyncio.run(_kt_dis_sw.release(_kt_dis_at))
+_kt_pt_obj = _kt_tariff.PeakTracker()
+_, _, _kt_pt_elapsed, _ = _kt_pt_obj.window_snapshot(
+    _kt_p7_t20, _kt_tariff.CapacityTariff(window_minutes=60),
+)
+_kt_dhw_wd = __import__("heatpump_optimizer.dhw_schedule", fromlist=["weekdays_before_steps"]).weekdays_before_steps(
+    {"Mo": [(6.0, 8.0)]}, None, [datetime(2026, 3, 29, 1, 0, tzinfo=timezone.utc).astimezone(STHLM)], 1.0,
+)
+_kt_sup_t = datetime(2026, 3, 29, 0, 58, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_sup_inp = SimpleNamespace(plan=None, config={})
+with _kt_mock.patch.object(_kt_sup, "step_supply", return_value=False):
+    _kt_sup_soon = _kt_sup._ends_soon(_kt_sup_inp, None, _kt_sup_t)
+_kt_dr_long = _kt_draw.MapRows()
+_kt_dr_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_draw.SEGMENT_MAX_MIN - 10))
+for _kt_t in (_kt_p7_t0, _kt_dr_at):
+    _kt_dr_long.take_pass(_kt_draw.PassRecord(
+        at=_kt_t, drawn_kw=1.5, outdoor_c=5.0, inlet_c=35.0, defrost=False,
+        written_c=40.0, gate_c=None, ceiling_c=50.0, floor_c=25.0,
+        level_kw=1.0, band_low_kw=0.5, band_high_kw=2.0, heat_ceiling_c=50.0,
+        origin="live", duty="space", mode="heating",
+    ))
+R.check(
+    "remaining P7 elapsed/shift sites measure true time across spring DST",
+    abs(_kt_hc_age - 1200.0) < 1e-6
+    and _kt_not_alert is None
+    and not _kt_fh_state
+    and "switch.dis" in _kt_dis_sw.owned
+    and abs(_kt_pt_elapsed - 10.0) < 1e-6
+    and _kt_sup_soon is True
+    and len(_kt_dr_long.open) == 2
+    and _kt_dhw_wd is not None and int(_kt_dhw_wd[0]) == 6
+    and _kt_snaps.due(_kt_snap_due_at) is False,
+    f"hc={_kt_hc_age} not={_kt_not_alert} fh={_kt_fh_state} dis={_kt_dis_sw.owned} "
+    f"pt={_kt_pt_elapsed} sup={_kt_sup_soon} dr={len(_kt_dr_long.open)} "
+    f"wd={_kt_dhw_wd} snap={_kt_snaps.due(_kt_snap_due_at)}",
+)
+
+# 10. Null controls: non-DST interval and in-range stamps behave normally.
+_kt_plain_ep = _kt_app.Episode(
+    at=datetime(2026, 10, 18, 0, 50, tzinfo=timezone.utc).astimezone(STHLM),
+    from_stop=False, served=5.0,
+)
+_kt_plain_now = datetime(2026, 10, 18, 1, 5, tzinfo=timezone.utc).astimezone(STHLM)
+R.check(
+    "null control: plain non-DST dhw_approach and in-range stored_instant agree",
+    _kt_app.passed_minutes(_kt_plain_ep, _kt_plain_now, (50.0, None, False), (45.0, None, False)) == 15.0
+    and _kt_drift.stored_instant("2026-10-18T02:00:00+02:00") == datetime(2026, 10, 18, 0, 0, tzinfo=timezone.utc),
+    "plain control failed",
+)
+
 sys.exit(R.close("DST / QUARTER-GRID CHECKS"))

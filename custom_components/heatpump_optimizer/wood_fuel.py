@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, tzinfo
 from typing import Any
 
 from . import heat_price
-from .drift import utc_elapsed_seconds, utc_instant
+from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift, utc_step_starts
 from .entry_config import EntryConfig
 from .const import (
     CONF_DHW_WOOD_COIL_ENABLED,
@@ -266,7 +266,7 @@ def lighting_window(
     Opens ``lead_minutes`` before the window and closes at its start; never
     opens before ``now``, so a window already open means "light now".
     """
-    return max(first_start - timedelta(minutes=lead_minutes), now), first_start
+    return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start
 
 
 def _scan_wood_night(
@@ -277,7 +277,7 @@ def _scan_wood_night(
     wood_sek: float,
     n: int,
 ) -> tuple[int | None, bool]:
-    horizon_end = timestamps[0] + timedelta(hours=48)
+    horizon_end = utc_shift(timestamps[0], timedelta(hours=48))
     best_i: int | None = None
     best_margin = 0.0
     expensive_next = False
@@ -342,23 +342,10 @@ def _iso(ts: object) -> str:
 
 
 def _as_dt(raw: object, stamps: Sequence[datetime]) -> datetime | None:
-    if raw is None:
-        return None
-    if isinstance(raw, datetime):
-        ts = raw
-    else:
-        try:
-            ts = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
-        except (TypeError, ValueError):
-            return None
     if not stamps:
-        return ts
+        return stored_instant(raw, naive_zone=None)
     ref = stamps[0]
-    if ts.tzinfo is None and ref.tzinfo is not None:
-        return ts.replace(tzinfo=ref.tzinfo)
-    if ts.tzinfo is not None and ref.tzinfo is None:
-        return ts.replace(tzinfo=None)
-    return ts
+    return comparable_ts(raw, ref, naive_zone=ref.tzinfo)
 
 
 def wood_slots_to_kw(
@@ -457,9 +444,7 @@ def simulate_wood_slots(
     if "wood_slots" not in overrides:
         return None, None, 0.0
     slots = overrides.get("wood_slots")
-    stamps = [
-        anchor + timedelta(hours=i * dt_hours) for i in range(n_steps)
-    ]
+    stamps = utc_step_starts(anchor, n_steps, timedelta(hours=dt_hours))
     err = _wood_slots_error(slots, stamps)
     if err:
         return err, None, 0.0
