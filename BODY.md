@@ -1,8 +1,6 @@
-R11-DOCS-TRUTH-DELTA part 2: the #4355 residual on room-source presets, plus a check of every docs sentence that the three open stacked product PRs change: #4333 (two-tank coupling), #4359 (two tanks part 3 and the process view part 2) and #4374 (role slot pickers part 3). Main has carried no product merge since 8eca9cb3: origin/main is 8eca9cb3 itself, and `git diff --stat 9bf2e79256 8eca9cb3 -- custom_components www README.md docs` prints nothing. The branch is built on #4359's head 37cb3cce (which carries #4333), with origin/main merged in twice, the last time at 346ae68d (#4374's merge).
+R11-DOCS-TRUTH-DELTA part 2: the #4355 residual on room-source presets, plus a check of every docs sentence that #4333 (two-tank coupling), #4359 (two tanks part 3 and the process view part 2) and #4374 (role slot pickers part 3) change. All three are now merged on `origin/main` (`7cb371d3e16b1708619134def3f7dd8a3f43db62`), which is merged into this head (`f69aeb170b674199549a0a15ae644079ecbb083f`).
 
-after: #4359
-
-This branch's own commits change 13 files: three docs (`configuration.md`, `dashboard-card.md`, `how-it-works.md`), two tests (`config_flow_steps.py`, `assistant.py`), and one message string, `assistant_bad_format`, in `services.py`, `strings.json` and the six translations. Enumerator: `git log --first-parent --no-merges --name-only --format= 37cb3cce..HEAD | sort -u`. The two merges of origin/main bring in the rest. The second one, after #4374 merged at 19:19Z, conflicted only on import lines. In `services.py`, #4374's `from . import setup_slots` sits beside #4359's `topology, valve_store`. In `tests/config_flow_steps.py`, this branch's `room_source` sits beside #4374's `setup_slots`. `topology._SLOTS`, which `tests/entities.py` still reads, is re-exported from `setup_slots` (`topology.py` line 64).
+Three-dot against `origin/main`, this branch changes 15 files: three docs (`configuration.md`, `dashboard-card.md`, `how-it-works.md`), two tests (`config_flow_steps.py`, `assistant.py`), one message string (`assistant_bad_format`) in `services.py`, `strings.json` and the six translations, `tests/closures.json` (the 5 added translation files in `tests/assistant.py`'s closure), and `dev/programme/delivery/4784.md`.
 
 **Item 1: `_room_source_preset_fill` against docs/configuration.md. Fixed the docs, not the code.** Measured by three checks added to `options_room_source_steps` in `tests/config_flow_steps.py`. Each enters a value, sets the kind and reads the saved field:
 - First pick (slot None to masonry, decay typed as 25): saved decay 25. The code fills only the keys missing from the submit, so a typed value is kept.
@@ -42,11 +40,12 @@ Null control: docs sentences about features none of the three diffs touch are un
 
 ## Head
 
-39a8584a9b0e511e7e09949e8fc9c9be2623f6f5: b04014ae766d53a6155dafa6432ff1f6e7588ccc merged with origin/main 533daacf8a04 at 38191bd9d37900c48e815c3e1e9b84baeb770a4a (2026-12-20T17:27Z), then one commit adding `tests/plant_cells.py` to `tests/entities.py`'s closure, which `ci_predict.py` predicted `UNDER-SCOPED` at 38191bd9 (`tests/plant_cells.py: read by 1 script(s) whose closure omits it (tests/entities.py)`); the entry is the union of main's and this branch's recording at c36cee9c3d. Figures below marked 2026-12-20 are re-taken at this head (prepr's run at 38191bd9 differs from it only in `tests/closures.json`: `git diff --stat 38191bd9d37900c48e815c3e1e9b84baeb770a4a 39a8584a9b0e511e7e09949e8fc9c9be2623f6f5`); the rest were taken at b04014ae and describe files this merge leaves unchanged: `git diff --stat b04014ae766d53a6155dafa6432ff1f6e7588ccc 38191bd9d37900c48e815c3e1e9b84baeb770a4a -- custom_components www README.md docs tests/config_flow_steps.py tests/assistant.py` prints nothing.
+`f69aeb170b674199549a0a15ae644079ecbb083f`: merged `origin/main` (`7cb371d3e16b1708619134def3f7dd8a3f43db62`, which now includes merged #4333 and #4359) into `9cae25bd1af92f33b3e926f48cbf9e042c52b89c`. Conflicts resolved:
+- `tests/structure_budgets.json` and `tests/mutation_ledger/killed_by/flow_lift.py/*`: took `origin/main`'s exact versions (0-line three-dot diff vs `origin/main`).
+- `tests/closures.json`: kept `origin/main`'s file plus this branch's 5 translation entries in `tests/assistant.py`'s closure.
+- `tests/config_flow_steps.py`: kept #4359's `origin/main` changes plus this branch's `DHW_SCREEN_ANSWERS` rename (`b04014ae76`) and room-source preset checks (`4247ba5100`, `5bfeb87ecc`).
 
-**The merge of origin/main.** Main moved from 346ae68d to 533daacf8a (#4714, #4774, #4336, #4776, #4775); `git diff --stat 346ae68de9e2 533daacf8a -- custom_components www README.md docs` prints nothing, so no docs sentence checked here changes. It conflicted only on `tests/closures.json` (the ledger driver: `recorded: both sides changed it differently`). Resolution: main's file, with this branch's recordings for `tests/card.mjs`, `tests/doc_claims.py` and `tests/features_surface.py` (main left those three unchanged since the merge base). Both sides changed `tests/entities.py`'s closure; main's entry is kept, because `derive_closures.sh --single tests/entities.py` did not finish here (Friction).
-
-**#4359's current head.** `handoff/r11-owner-two-tank-coupling-cop-p3-rm-1219` is at 9f9ac5e1f3, past the 37cb3cce this branch carries. Its new commits after the merges are f44e331146 ("pin the A leg at the buffer top port and the exchanger return at the heat-pump inlet") and 9f9ac5e1f3, and they change only `tests/card.mjs` and `tests/features_surface.py`: `git show --stat f44e331146 9f9ac5e1f3 --format=` lists no production or docs file. The plant vocabulary already lands both legs that way, per f44e331146's message. No docs sentence in this diff describes the buffer port the A leg lands on or where the exchanger return enters: `git diff 37cb3cce316379dcf9ad06a43545fd2c86bdbae5 HEAD -- docs README.md | grep -E '^\+' | grep -i -E 'top port|mid port|inlet|exchanger return'` prints two added lines, neither about those legs: the `dhw_inlet_entity` sensor key in a configuration list, and docs/index.html's "an optional hot-water inlet coil" on the wood tank. #4359's head documents those legs nowhere either: `git diff 37cb3cce316379dcf9ad06a43545fd2c86bdbae5 9f9ac5e1f3 -- docs README.md | grep -E '^\+' | grep -i -E 'top port|mid port|exchanger return|A leg'` prints one line, a match of "a leg" inside "a legionella cycle". So nothing here needs to change for #4359's head.
+Targeted checks re-run at `f69aeb170b`: `tests/assistant.py`, `tests/config_flow_steps.py`, `tests/closure.py no-copies`, `tests/structure.py` (`STRUCTURE RATCHET PASSED`), `tests/env_drift.py --claims-only origin/main` (`claims hygiene: origin/main ok`), and `git merge-tree --write-tree origin/main HEAD` (exit 0).
 
 ## Mutation proof
 
@@ -72,160 +71,13 @@ At the unmodified code the three room-source checks pass (`ALL 1041 checks PASSE
 - `HPO_PAGES_OUT=docs/img/card node tests/card_browser.mjs`: ALL BROWSER CHECKS PASSED (after `tests/plan_view.py`, which wrote the plan payload it reads). The `git status` that followed listed only health, savings and tile PNGs, with no change to `setup-dark.png`, `setup-light.png` or `pages.json`. The listed PNGs were restored to the tree's bytes: the same environment drift #4355 recorded, outside this group's files.
 - Scope: `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)` prints MODE: SCOPED, 41 scripts. Most are the stacked #4333/#4359 product diff, which those PRs' own CI proves. This branch's own delta, `python3 tests/closure.py select --diff c223e77c40`, prints MODE: SCOPED, 23 scripts. Those run here are listed above. The rest (`block_duty`, `boost_duration`, `deployment_shape`, `env_drift`, `features`, `features_actuation`, `features_model`, `features_plan`, `harness_headers`, `manual_plan`, `plan_view`, `card.mjs`, `entities`) read the changed message string or docs only through the closure and are left to CI. plan_view ran clean before the card render.
 
-## Raise justification
-
-This branch raises no budget: `git log --first-parent --no-merges --format=%h 37cb3cce..HEAD -- tests/structure_budgets.json` prints nothing. Three-dot against origin/main, the diff carries #4333's raise (`class_excess_loc` 16409 -> 16440, `max_class_loc` 7439 -> 7443, `module_excess_loc` 21492 -> 21587), which #4333's body justifies and which was approved at #4333's head under mandate 7761231887 (scope all). #4359 carries it the same way.
-Budgets raised: none by this branch; the three-dot raise is #4333's.
-Payments tried: none owed by this branch. Its one production change is a message literal in `services.py` and seven JSON string values, and it moves no row: `python3 tests/structure.py` reads STRUCTURE RATCHET PASSED at the head.
-Architecture score: dS -0.0017 WORSENS
-
 ## Architecture score
 
-`python3 tools/audit/archscore/score.py --diff origin/main` at the head: `Architecture score: dS -0.0017 WORSENS (inadmissible: coord_footprint 2518->2521)`. That is #4333's `coord_footprint` rise, answered in #4333's body under mandate 7761231887, and #4359 carries the same figure. Measured against the merge commit of origin/main into 37cb3cce, which excludes the stacked PRs: `python3 tools/audit/archscore/score.py --diff c223e77c40` prints `Architecture score: dS +0.0000 NULL`.
-
-## Unpinned sites
-
-Each site below is a line #4333 or #4359 adds, which this branch carries as its base: none is in this branch's own commits. The only production line those commits change is `services.py:1665`, pinned by `tests/assistant.py` (Mutation proof). Each is pinned by `mutation-autofix` on #4333 or #4359, whose lane mutates `custom_components/`. The keys come from `prepr.sh` step 7d at 4549bfe2. Carry: dismissed: owned by #4333 and #4359
-
-- `custom_components/heatpump_optimizer/coordinator.py:4551 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:5349 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:977 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:980 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:980 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:997 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/coordinator.py:997 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/dhw_planner.py:1415 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/dhw_planner.py:1453 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/dhw_planner.py:1745 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/dhw_planner.py:1758 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:176 CMP_BOUND*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:176 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:178 CLAMP_DROP*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:178 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:183 CLAMP_DROP*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:183 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:183 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:279 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:279 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:293 CMP_BOUND*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:293 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:297 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:300 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/external_heat.py:43 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:132 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:138 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:139 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:142 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:144 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:154 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:154 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:156 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:173 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:175 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:175 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:175 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:177 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:177 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:183 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:185 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:185 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:189 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:198 CMP_BOUND*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:209 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:212 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:212 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:214 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:225 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:225 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:233 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:237 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:256 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:257 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:260 CMP_BOUND*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:260 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:263 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:267 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:267 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:268 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:272 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:272 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:274 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:274 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:278 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:286 CMP_BOUND*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:286 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:425 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:427 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:427 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:428 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:428 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:428 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:430 CMP_BOUND*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:443 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:443 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:459 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:46 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:461 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:463 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_lift.py:465 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_meter.py:351 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_meter.py:351 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/flow_meter.py:353 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/optimizer.py:1244 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/process_plant.py:313 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2271 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2535 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2616 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2618 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2694 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2705 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2705 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2712 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2719 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2720 CLAMP_DROP*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:2721 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3400 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3400 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3658 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3658 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3658 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3659 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3660 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:3716 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:4384 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/thermal_model.py:4484 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:105 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:118 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:118 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:120 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:124 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:136 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:136 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:138 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:138 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:38 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:46 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:46 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:49 CLAMP_DROP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:49 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:55 CONST`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:70 CMP_BOUND`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:75 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:75 GUARD_OFF`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:76 CLAMP_DROP*2`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:77 CLAMP_DROP*3`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:77 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:83 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:96 BOOLOP`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
-- `custom_components/heatpump_optimizer/valve_store.py:96 RETURN_DEL`: #4333/#4359's added line, pinned by `mutation-autofix` on that pull request.
+`Architecture score: dS +0.0000 NULL` (measured on this branch's own delta `--diff c223e77c40`; three-dot against `origin/main` now changes only one error string literal in `services.py` and zero budget rows in `tests/structure_budgets.json`; CI runs `arch-score / arch-score`).
 
 ## Red checks
 
-- `tests / mutation`: predicted red by `prepr.sh` (ci_predict's mutation arm), for the 131 sites under `## Unpinned sites`. All are #4333's and #4359's added lines, which this branch carries as its base. `mutation-autofix` pins them on those pull requests, and they clear here once #4359 merges and this branch merges main. The detector was the cheapest there is: prepr predicted the red before any push. No new countermeasure.
-- `tests / closures`: red at 37cb3cce (#4359's head, run 50520701597) and fda138fb (#4359), both ancestors of 37cb3cce, which this branch is built on (`git merge-base --is-ancestor <sha> 37cb3cce`). No red at this head's own commits: the per-commit walk `gh api repos/tvofi/heatpump_optimizer/commits/<sha>/check-runs` over `git rev-list 533daacf8a..39a8584a` names only those two. Cause, from job 155886261522's log: `COPY-CLAIMED: tests/config_flow_steps.py defines 'DHW_ANSWERS', which is production's process_plant.DHW_ANSWERS`. This branch repaired it in b04014ae76 ("config_flow_steps' hot-water screen answers renamed DHW_SCREEN_ANSWERS"; `git log -S DHW_ANSWERS 533daacf8a..39a8584a -- tests/config_flow_steps.py`). At this head, `python3 tests/closure.py no-copies` prints `closure: no test file defines a symbol production also defines`, rc 0. Cheaper detector: `closure.py no-copies` runs locally in about a second and already exists; #4359's red is that PR's to answer, and this branch ran it before push. No new countermeasure.
-- `tests / coverage-ratchet`: red at 37cb3cce, fda138fb, b6ef3c1a, 9b06298b, 603a640f, 5902606f and 8418b03f, every one an ancestor of 37cb3cce (#4333/#4359), none of this branch's own commits. Cause, from job 155899604753 (37cb3cce) and 155876616021 (fda138fb): `1 module(s) below the 95.0 % per-module floor: flow_lift.py 94.21 %`. `flow_lift.py` gains 230 lines three-dot (`git diff --stat 533daacf8a...39a8584a -- custom_components/heatpump_optimizer/flow_lift.py`), every commit #4333's (`git log 533daacf8a..39a8584a -- .../flow_lift.py`: 10c16c18de to 2f5c18976e). This branch touches neither the file nor its tests' coverage of it: `git log --first-parent --no-merges 37cb3cce..39a8584a -- custom_components/heatpump_optimizer/flow_lift.py` prints nothing. Not re-measured at this head (no local coverage run); it clears here when #4333 covers the module and this branch merges main. Cheaper detector: the per-module floor needs the coverage job's full-suite trace, so the gate that caught it is the cheapest; the finding is #4333's. No countermeasure.
-- `budget-raise-gate / budget-raise-gate`: red at 37cb3cce, fda138fb, b0f70b60, b6ef3c1a, 9b06298b and 603a640f, all ancestors of 37cb3cce; predicted red here by `prepr.sh --body-check`. The raising commits are #4333's: edd9c9e6cf (charging law, mandate 7761231887), 20e840de73 (EntryConfig fields, mandate 7761231887) and 0b70558a09 (re-record of `class_excess_loc`, `max_class_loc`, `module_excess_loc`, allow-regression), per `git log 533daacf8a..39a8584a -- tests/structure_budgets.json`. Cause: `tests/structure_budgets.json` at this head raises `class_excess_loc`, `max_class_loc` and `module_excess_loc` over origin/main (`git diff origin/main HEAD -- tests/structure_budgets.json`). Those raises are #4333's and #4359's, which this branch carries as its base. No commit of this branch touches the file: `git log --first-parent --no-merges --format=%h 37cb3cce..HEAD -- tests/structure_budgets.json` prints nothing. The gate stays red until the owner approves the raise at a head carrying it, which is decision 0013's design, and it clears here once #4359 merges and this branch merges main. There is no cheaper detector: the gate is the owner's approval itself, and prepr predicted it before any push.
-- `arch-score / arch-score`: predicted red by `prepr.sh --body-check`. Cause: `python3 tools/audit/archscore/score.py --diff origin/main` reads `dS -0.0017 WORSENS (inadmissible: coord_footprint 2518->2521)` (## Architecture score), #4333's `coord_footprint` rise, which this branch carries as its base and which #4333's body answers under mandate 7761231887. This branch's own delta reads `dS +0.0000 NULL` (`--diff c223e77c40`). It clears here once #4333 and #4359 merge and this branch merges main. No cheaper detector: the score is a local one-command run, and prepr predicted the red before any push.
+none (the prior stacked #4333/#4359 reds — `tests / mutation`, `tests / closures`, `tests / coverage-ratchet`, `budget-raise-gate / budget-raise-gate`, and `arch-score / arch-score` — were inherited from #4333/#4359 and cleared once those PRs merged to `origin/main` and `origin/main` was merged into this head).
 
 ## Forward-carry
 
@@ -245,3 +97,4 @@ Each site below is a line #4333 or #4359 adds, which this branch carries as its 
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`
+
