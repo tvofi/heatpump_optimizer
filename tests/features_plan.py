@@ -8040,6 +8040,58 @@ R.check(
     f"dc_1zv={_rsp_dc_1zv:.6f} dc_2zv={_rsp_dc_2zv:.6f} dc_plain={_rsp_dc_plain:.6f} dc_1zu={_rsp_dc_1zu:.6f}",
 )
 
+# #4660: single-zone throttling combi store must not be double-counted as both buffer and DHW.
+_rsp_cb_hi = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0,
+)
+_rsp_cb_lo = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=35.0, dhw_temperature=35.0,
+)
+_rsp_cb_caps = {"buffer": 55.0, "dhw": 55.0}
+_rsp_cb_rows = []
+for _rsp_cb_mode in (_rsp_mv.MODE_MANUAL, _rsp_mv.MODE_SMART_READ, _rsp_mv.MODE_SMART_WRITE):
+    _rsp_cb_1z_p = _DspTP.from_config({
+        "mixing_valve_mode": _rsp_cb_mode, "buffer_tank_volume": 200.0,
+        "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    })
+    _rsp_cb_2z_p = _rsp_replace(_rsp_cb_1z_p, two_zone_enabled=True)
+    _rsp_cb_1z_opt = _DspOpt(_DspTM(_rsp_cb_1z_p), _rsp_cfg)
+    _rsp_cb_2z_opt = _DspOpt(_DspTM(_rsp_cb_2z_p), _rsp_cfg)
+    _rsp_cb_gap_1z = (
+        _rsp_cb_1z_opt._stored_thermal_energy(_rsp_cb_hi, include_dhw=True, caps=_rsp_cb_caps)
+        - _rsp_cb_1z_opt._stored_thermal_energy(_rsp_cb_lo, include_dhw=True, caps=_rsp_cb_caps)
+    )
+    _rsp_cb_gap_2z = (
+        _rsp_cb_2z_opt._stored_thermal_energy(_rsp_cb_hi, include_dhw=True, caps=_rsp_cb_caps)
+        - _rsp_cb_2z_opt._stored_thermal_energy(_rsp_cb_lo, include_dhw=True, caps=_rsp_cb_caps)
+    )
+    _rsp_cb_dc_1z = _rsp_cb_1z_opt._deferred_energy_cost(
+        _rsp_cb_hi, _rsp_cb_lo, _rsp_dc_px, _rsp_dc_out, include_dhw=True, caps=_rsp_cb_caps,
+    )
+    _rsp_cb_dc_2z = _rsp_cb_2z_opt._deferred_energy_cost(
+        _rsp_cb_hi, _rsp_cb_lo, _rsp_dc_px, _rsp_dc_out, include_dhw=True, caps=_rsp_cb_caps,
+    )
+    _rsp_cb_rows.append((
+        _rsp_cb_mode, _rsp_cb_1z_p.two_zone_enabled, _rsp_cb_2z_p.two_zone_enabled,
+        _rsp_cb_1z_p.dhw_store.combi, _rsp_cb_2z_p.dhw_store.combi,
+        _rsp_cb_gap_1z, _rsp_cb_gap_2z, 10.0 * _rsp_cb_1z_p.buffer_tank_thermal_mass,
+        _rsp_cb_dc_1z, _rsp_cb_dc_2z,
+    ))
+R.check(
+    "#4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count",
+    all(
+        tz1 is False and tz2 is True and c1 is True and c2 is True
+        and abs(g1 - g2) < 1e-9 and abs(g1 - want) < 1e-9 and abs(d1 - d2) < 1e-9
+        for _, tz1, tz2, c1, c2, g1, g2, want, d1, d2 in _rsp_cb_rows
+    ),
+    "; ".join(
+        f"{m}: tz={tz1}/{tz2} combi={c1}/{c2} gap={g1:.6f}/{g2:.6f} want={want:.6f} dc={d1:.6f}/{d2:.6f}"
+        for m, tz1, tz2, c1, c2, g1, g2, want, d1, d2 in _rsp_cb_rows
+    ),
+)
+
 # #4657: space-only predicted_cost uses received draw (matching DHW path), null without approach.
 _rsp_appr = _rsp_runs.Approach(
     np.array([4.0, 4.0, 4.0]), np.array([1.2, 0.8, 0.4]), 0.0, 5.0 / 60.0,

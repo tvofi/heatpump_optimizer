@@ -6403,7 +6403,7 @@ class HeatPumpOptimizer:
             tanks.append(("buffer", p.buffer_tank_thermal_mass, caps.get("buffer"),
                           baseline_end.buffer_tank_temperature,
                           optimized_end.buffer_tank_temperature))
-        if include_dhw and not (p.dhw_store.combi and p.two_zone_enabled):
+        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
             dhw_cap = caps.get("dhw")
             tanks.append(("dhw", p.dhw_store.capacity_kwh_per_c,
                           dhw_cap if dhw_cap is not None else p.dhw_setpoint,
@@ -6639,7 +6639,7 @@ class HeatPumpOptimizer:
             )
         if mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode):
             stored += p.buffer_tank_thermal_mass * _t(state.buffer_tank_temperature, "buffer")
-        if include_dhw and not (p.dhw_store.combi and p.two_zone_enabled):
+        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
             stored += p.dhw_store.capacity_kwh_per_c * _t(state.dhw_temperature, "dhw")
         return float(stored)
 
