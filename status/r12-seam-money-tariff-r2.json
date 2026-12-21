@@ -2,7 +2,7 @@
   "id": "r12-seam-money-tariff-r2",
   "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T20:14:32Z",
+  "updated_at": "2026-12-21T20:14:42Z",
   "requeue": true,
   "pushed_refs": [],
   "note": "subagent stopped due to quota exhaustion (resource_exhausted); requeueing"

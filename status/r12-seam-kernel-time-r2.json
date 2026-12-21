@@ -1,8 +1,9 @@
 {
   "id": "r12-seam-kernel-time-r2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T19:44:30Z",
+  "updated_at": "2026-12-21T20:14:42Z",
+  "requeue": true,
   "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "note": "subagent stopped due to quota exhaustion (resource_exhausted); requeueing"
 }
