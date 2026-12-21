@@ -1,17 +1,10 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T22:14:20Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T22:14:56Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "prepr-r12-gov-record-contracts-v2",
-      "role": "fixer",
-      "started_at": "2026-12-21T20:52:25Z",
-      "last_activity_at": "2026-12-21T21:20:16Z",
-      "step": "running prepr.sh daemon"
-    },
     {
       "id": "prepr-r12-seam-plant-shape",
       "role": "ci-runner",
@@ -27,7 +20,7 @@
       "step": "implementing R12-SEAM-actuation-release"
     }
   ],
-  "load_avg": "4.31",
-  "mem_free_mb": 14654,
-  "note": "polling queue; 3 active, 2 unclaimed"
+  "load_avg": "3.75",
+  "mem_free_mb": 14675,
+  "note": "2 active subagent(s); last prepr-r12-gov-record-contracts-v2 -> failed"
 }

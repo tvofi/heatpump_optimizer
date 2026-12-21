@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-1",
   "worker_conv": "d27590167755eea5f5e591d78f6e1a43",
-  "updated_at": "2026-12-21T20:52:31Z",
-  "note": "dispatched prepr.sh for r12-gov-record-contracts (91948937b7)"
+  "pushed_refs": [],
+  "updated_at": "2026-12-21T22:14:56Z",
+  "note": "rc=1 (4253s) no receipt pushed. REFUSE: (1) register check: fold_ledger UNRECORDED-BARRIER N-unbounded-retention; (2) self-test: 607 passed, 1 failed (inline_walk_line null control); (3) ci predict: 1 predicted red (fold_ledger.py check)."
 }
