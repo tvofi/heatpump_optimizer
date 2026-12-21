@@ -1,0 +1,48 @@
+================ HEAD 54b6a58aeb0d (rc=0) ================
+optimizer.__file__ = <overlay>
+combi mode=manual      pot=   0 tz=False combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=manual      pot=   0 tz=True  combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=manual      pot=  40 tz=False combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+combi mode=manual      pot=  40 tz=True  combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_read  pot=   0 tz=False combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_read  pot=   0 tz=True  combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_read  pot=  40 tz=False combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_read  pot=  40 tz=True  combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_write pot=   0 tz=False combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_write pot=   0 tz=True  combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_write pot=  40 tz=False combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_write pot=  40 tz=True  combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+r2_endstate_check tz=False dc_true=-1.168978 dc_false=-1.168978 diff=0.000000
+r2_endstate_check tz=True  dc_true=-1.168978 dc_false=-1.168978 diff=0.000000
+live_optimize tz=False predicted_cost=21.056493 buf_len=49
+live_optimize tz=True  predicted_cost=25.266146 buf_len=49
+null 35L_valved_combi_flag     tz=False combi=False bm=True  gap=2.726000 gap_no_dhw=0.406000 dhw_share=2.320000 want_dhw=2.320000 dc=0.739881
+null 200L_unvalved_combi_flag  tz=False combi=False bm=False gap=2.320000 gap_no_dhw=0.000000 dhw_share=2.320000 want_dhw=2.320000 dc=0.629686
+null 1z_valved_sep_dhw         tz=False combi=False bm=True  gap=4.640000 gap_no_dhw=2.320000 dhw_share=2.320000 want_dhw=2.320000 dc=1.259372
+null 2z_valved_sep_dhw         tz=True  combi=False bm=True  gap=4.640000 gap_no_dhw=2.320000 dhw_share=2.320000 want_dhw=2.320000 dc=1.259372
+null 2z_valved_wood_coil       tz=True  combi=True  bm=True  gap=2.668000 gap_no_dhw=2.668000 dhw_share=0.000000 want_dhw=2.668000 dc=0.724139
+
+================ R2   872e317d5620 (rc=0) ================
+optimizer.__file__ = <overlay>
+combi mode=manual      pot=   0 tz=False combi=True bm=True gap=4.640000 gap_no_dhw=2.320000 want=2.320000 dc=1.259372 dc_no_dhw=0.629686 iso_gap=2.320000 iso_dc=0.629686
+combi mode=manual      pot=   0 tz=True  combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=manual      pot=  40 tz=False combi=True bm=True gap=5.568000 gap_no_dhw=2.784000 want=2.784000 dc=1.511247 dc_no_dhw=0.755623 iso_gap=2.784000 iso_dc=0.755623
+combi mode=manual      pot=  40 tz=True  combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_read  pot=   0 tz=False combi=True bm=True gap=4.640000 gap_no_dhw=2.320000 want=2.320000 dc=1.259372 dc_no_dhw=0.629686 iso_gap=2.320000 iso_dc=0.629686
+combi mode=smart_read  pot=   0 tz=True  combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_read  pot=  40 tz=False combi=True bm=True gap=5.568000 gap_no_dhw=2.784000 want=2.784000 dc=1.511247 dc_no_dhw=0.755623 iso_gap=2.784000 iso_dc=0.755623
+combi mode=smart_read  pot=  40 tz=True  combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_write pot=   0 tz=False combi=True bm=True gap=4.640000 gap_no_dhw=2.320000 want=2.320000 dc=1.259372 dc_no_dhw=0.629686 iso_gap=2.320000 iso_dc=0.629686
+combi mode=smart_write pot=   0 tz=True  combi=True bm=True gap=2.320000 gap_no_dhw=2.320000 want=2.320000 dc=0.629686 dc_no_dhw=0.629686 iso_gap=0.000000 iso_dc=0.000000
+combi mode=smart_write pot=  40 tz=False combi=True bm=True gap=5.568000 gap_no_dhw=2.784000 want=2.784000 dc=1.511247 dc_no_dhw=0.755623 iso_gap=2.784000 iso_dc=0.755623
+combi mode=smart_write pot=  40 tz=True  combi=True bm=True gap=2.784000 gap_no_dhw=2.784000 want=2.784000 dc=0.755623 dc_no_dhw=0.755623 iso_gap=0.000000 iso_dc=0.000000
+r2_endstate_check tz=False dc_true=-0.865174 dc_false=-1.168978 diff=0.303804
+r2_endstate_check tz=True  dc_true=-1.168978 dc_false=-1.168978 diff=0.000000
+live_optimize tz=False predicted_cost=21.056493 buf_len=49
+live_optimize tz=True  predicted_cost=25.266146 buf_len=49
+null 35L_valved_combi_flag     tz=False combi=False bm=True  gap=2.726000 gap_no_dhw=0.406000 dhw_share=2.320000 want_dhw=2.320000 dc=0.739881
+null 200L_unvalved_combi_flag  tz=False combi=False bm=False gap=2.320000 gap_no_dhw=0.000000 dhw_share=2.320000 want_dhw=2.320000 dc=0.629686
+null 1z_valved_sep_dhw         tz=False combi=False bm=True  gap=4.640000 gap_no_dhw=2.320000 dhw_share=2.320000 want_dhw=2.320000 dc=1.259372
+null 2z_valved_sep_dhw         tz=True  combi=False bm=True  gap=4.640000 gap_no_dhw=2.320000 dhw_share=2.320000 want_dhw=2.320000 dc=1.259372
+null 2z_valved_wood_coil       tz=True  combi=True  bm=True  gap=2.668000 gap_no_dhw=2.668000 dhw_share=0.000000 want_dhw=2.668000 dc=0.724139
+

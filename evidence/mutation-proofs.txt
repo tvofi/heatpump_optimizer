@@ -1,0 +1,55 @@
+=== HEAD_unmodified | rc=0 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    ok   #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count
+  ALL 8 FEATURE CHECKS (PLAN SEAM) PASSED
+=== NULL_comment_6406 | rc=0 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    ok   #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count
+  ALL 8 FEATURE CHECKS (PLAN SEAM) PASSED
+=== MUT_revert_6406_only | rc=1 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    FAIL #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count  [manual: tz=False/True combi=True/True gap=2.668000/2.668000 want=2.668000 dc=1.802974/1.363478; smart_read: tz=False/True combi=True/True gap=2.668000/2.668000 want=2.668000 dc=1.802974/1.363478; smart_write: tz=False/True combi=True/True gap=2.668000/2.668000 want=2.668000 dc=1.802974/1.363478]
+  1 of 8 FEATURE CHECKS (PLAN SEAM) FAILED
+=== MUT_revert_6642_only | rc=1 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    FAIL #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count  [manual: tz=False/True combi=True/True gap=5.336000/2.668000 want=2.668000 dc=2.287461/1.363478; smart_read: tz=False/True combi=True/True gap=5.336000/2.668000 want=2.668000 dc=2.287461/1.363478; smart_write: tz=False/True combi=True/True gap=5.336000/2.668000 want=2.668000 dc=2.287461/1.363478]
+  1 of 8 FEATURE CHECKS (PLAN SEAM) FAILED
+=== MUT_revert_both_6406_6642 | rc=1 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    FAIL #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count  [manual: tz=False/True combi=True/True gap=5.336000/2.668000 want=2.668000 dc=2.726957/1.363478; smart_read: tz=False/True combi=True/True gap=5.336000/2.668000 want=2.668000 dc=2.726957/1.363478; smart_write: tz=False/True combi=True/True gap=5.336000/2.668000 want=2.668000 dc=2.726957/1.363478]
+  1 of 8 FEATURE CHECKS (PLAN SEAM) FAILED
+=== MUT_guard_off_6406 | rc=0 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    ok   #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count
+  ALL 8 FEATURE CHECKS (PLAN SEAM) PASSED
+=== MUT_guard_off_6642 | rc=0 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    ok   #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count
+  ALL 8 FEATURE CHECKS (PLAN SEAM) PASSED
+=== MUT_drop_not_6406 | rc=0 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    ok   #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count
+  ALL 8 FEATURE CHECKS (PLAN SEAM) PASSED
+=== MUT_drop_not_6642 | rc=1 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+    FAIL #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count  [manual: tz=False/True combi=True/True gap=5.336000/5.336000 want=2.668000 dc=2.287461/2.287461; smart_read: tz=False/True combi=True/True gap=5.336000/5.336000 want=2.668000 dc=2.287461/2.287461; smart_write: tz=False/True combi=True/True gap=5.336000/5.336000 want=2.668000 dc=2.287461/2.287461]
+  1 of 8 FEATURE CHECKS (PLAN SEAM) FAILED
+=== MUT_revert_6402 | rc=1 ===
+    ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+    FAIL #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero  [dc_1zv=0.803463 dc_2zv=1.185633 dc_plain=0.803463 dc_1zu=0.000000]
+    FAIL #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count  [manual: tz=False/True combi=True/True gap=2.668000/2.668000 want=2.668000 dc=0.923983/1.363478; smart_read: tz=False/True combi=True/True gap=2.668000/2.668000 want=2.668000 dc=0.923983/1.363478; smart_write: tz=False/True combi=True/True gap=2.668000/2.668000 want=2.668000 dc=0.923983/1.363478]
+  2 of 8 FEATURE CHECKS (PLAN SEAM) FAILED
+=== MUT_revert_6640 | rc=1 ===
+    FAIL #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled  [dv=0.0 want=2.3200000000000003 du=0.0 wdv_on=5.800000000000068 wdv_off=0.0]
+    FAIL #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero  [dc_1zv=0.382170 dc_2zv=1.185633 dc_plain=0.000000 dc_1zu=0.000000]
+    FAIL #4660: single-zone valved combi store matches two-zone stored gap and deferred cost without 2x double-count  [manual: tz=False/True combi=True/True gap=0.000000/2.668000 want=2.668000 dc=0.439496/1.363478; smart_read: tz=False/True combi=True/True gap=0.000000/2.668000 want=2.668000 dc=0.439496/1.363478; smart_write: tz=False/True combi=True/True gap=0.000000/2.668000 want=2.668000 dc=0.439496/1.363478]
+  3 of 8 FEATURE CHECKS (PLAN SEAM) FAILED

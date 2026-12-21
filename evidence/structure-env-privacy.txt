@@ -1,0 +1,85 @@
+comfort_terms_batch  3853-3854  ==  3855-3856  ==  3876-3877
+  custom_components/heatpump_optimizer/tariff.py:773 _smooth_topk_sum  802-803  ==  812-813
+  custom_components/heatpump_optimizer/tariff.py:817 _smooth_topk_sum_batch  860-861  ==  871-872
+  custom_components/heatpump_optimizer/thermal_model.py:4417 simulate_trajectory_batch  4608-4609  ==  4610-4611  ==  4652-4653  ==  4655-4656
+
+########## package from-imports nothing reads ##########
+
+########## coordinator private reach (outside its methods and helpers) ##########
+  coordinator_private_reach = 0 (reads + 3 x writes)
+
+########## coordinator attributes written outside its methods ##########
+  _last_diagnosis: coordinator:_store_diagnosis
+  _last_house_sample: coordinator:_closed_carrying_lower_zone
+  _last_interval_record: coordinator:_settle_interval_diag
+  _last_optimization: coordinator:_republish_handover_ages
+  _solve_failures: coordinator:_note_solve_failure
+  _thermal_params: coordinator:_publish_params
+  data: coordinator:_publish_uncycled
+  integration_version: __init__:async_setup_entry
+
+########## coordinator seam table (helpers charged: 41) ##########
+  internal call occurrences: 597, crossing a seam: 231 (ratio 0.3869, evidence only)
+  seam        units  attrs  xattr  xmeth    cut
+  dhw            16      3     27      6     33
+  learning       57     33     96     30    126
+  fetch          27      9     52     14     66
+  grid           24     23     76     24    100
+  views          19      3     81     10     91
+  seam_cut_total = 416
+
+########## RESULT lines ##########
+RESULT class_excess_loc=16434 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=132 count
+RESULT coordinator_multiassigned_attrs=99 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_methods=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=3 count
+RESULT functions_cc_over_15=25 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=10 count
+RESULT max_cc=44 count
+RESULT max_class_loc=7440 count
+RESULT max_method_loc=361 count
+RESULT methods_over_150=13 count
+RESULT methods_over_200=6 count
+RESULT module_excess_loc=21581 count
+RESULT name_kept_members=37 count
+RESULT seam_cut_total=416 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at 8178ae9f363a) ##########
+  ok   class_excess_loc 16434 <= 16434
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 132 <= 132
+  ok   coordinator_multiassigned_attrs 99 <= 99
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 10 <= 10
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7440 <= 7440
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 13 <= 13
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21581 <= 21581
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+structure rc=0
+claims hygiene: origin/main ok
+env_drift rc=0
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 396 line(s) added since 8178ae9f363a judged, 0 refused
+ref_privacy rc=0
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 8178ae9f363a
+tmp_paths rc=0

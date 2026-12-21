@@ -1,0 +1,14 @@
+HEAD 54b6a58aeb0d: _ct_p.two_zone=False _ct_p.mode=smart_write _ct_p.dhw_store.combi=True
+  terms (2z_combi, 1z_combi, 1z_off, 2z_off) = (0.0, 0.0, 12.759999999999991, 12.759999999999991)
+  lhs=0.0 rhs=8.052070399999995 abs(lhs-rhs)=8.052070399999995
+  features.py:12210 check PASS? False
+R2   872e317d5620: _ct_p.two_zone=False _ct_p.mode=smart_write _ct_p.dhw_store.combi=True
+  terms (2z_combi, 1z_combi, 1z_off, 2z_off) = (0.0, 34.7072, 12.759999999999991, 12.759999999999991)
+  lhs=8.0520704 rhs=8.052070399999995 abs(lhs-rhs)=5.329070518200751e-15
+  features.py:12210 check PASS? True
+BASE 8178ae9f363a: _ct_p.two_zone=False _ct_p.mode=smart_write _ct_p.dhw_store.combi=True
+  terms (2z_combi, 1z_combi, 1z_off, 2z_off) = (0.0, 34.7072, 12.759999999999991, 12.759999999999991)
+  lhs=8.0520704 rhs=8.052070399999995 abs(lhs-rhs)=5.329070518200751e-15
+  features.py:12210 check PASS? True
+features.py wc -l: 106226 (matches tests/features_frozen_budgets.json lines=106226; tree_refusals=[])
+origin of tests/features.py:12210-12218: 89ab7e7f48 tests: the combi store's arms and its three P2 censuses (R10-COMBI-TANK-STORE)
