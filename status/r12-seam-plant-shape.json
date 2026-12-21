@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-plant-shape",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T15:30:30Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T17:22:49Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-plant-shape",
+    "refs/heads/handoff-body/r12-seam-plant-shape"
+  ],
+  "note": "verified handoff/r12-seam-plant-shape (190e4f21) and handoff-body/r12-seam-plant-shape (62338a2f); 7/7 issues fixed, budgets down, archscore dS +0.0000 NULL"
 }
