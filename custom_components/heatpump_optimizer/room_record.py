@@ -9,7 +9,7 @@ makes no record, no store file and no row.
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -22,7 +22,7 @@ from .room_history import History, House, Period, identifiability_report, loaded
 from .rooms import RoomReading
 from .store import QuarantiningStore, save_held
 
-__all__ = ["House", "async_flush", "async_note_cycle", "record_of", "report_of"]
+__all__ = ["House", "async_flush", "async_note_and_refresh", "async_note_cycle", "async_refresh_report", "record_of", "report_of"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -88,6 +88,29 @@ async def async_note_cycle(coord: Any, now: datetime, readings: Sequence[RoomRea
         await _persist(rec)
 
 
+async def _refresh(rec: _Record, off_loop: Callable[..., Awaitable[dict[str, Any]]]) -> None:
+    key = (len(rec.history.times), rec.history.times[-1] if rec.history.times else 0)
+    if rec.cached is None or rec.cached[0] != key:
+        rec.cached = (key, await off_loop(identifiability_report, rec.history))
+
+
+async def async_refresh_report(
+    coord: Any, off_loop: Callable[..., Awaitable[dict[str, Any]]],
+) -> None:
+    """Recompute the cached identifiability report off the event loop when the ring changed (#4558)."""
+    if (rec := _RECORDS.get(coord)) is not None and rec.loaded:
+        await _refresh(rec, off_loop)
+
+
+async def async_note_and_refresh(
+    coord: Any, now: datetime, readings: Sequence[RoomReading], house: House,
+    off_loop: Callable[..., Awaitable[dict[str, Any]]],
+) -> None:
+    """Note one cycle of room history and refresh its report off the event loop (#4558)."""
+    await async_note_cycle(coord, now, readings, house)
+    await async_refresh_report(coord, off_loop)
+
+
 async def async_flush(coord: Any) -> None:
     """Save what the last save missed (unload, a Home Assistant stop included)."""
     rec = _RECORDS.get(coord)
@@ -96,11 +119,6 @@ async def async_flush(coord: Any) -> None:
 
 
 def report_of(coord: Any) -> dict[str, Any] | None:
-    """The report of ``coord``'s ring, recomputed only when the ring has grown."""
+    """The cached report of ``coord``'s ring; never computes on the event loop (#4558)."""
     rec = _RECORDS.get(coord)
-    if rec is None or not rec.loaded:
-        return None
-    key = (len(rec.history.times), rec.history.times[-1] if rec.history.times else 0)
-    if rec.cached is None or rec.cached[0] != key:
-        rec.cached = (key, identifiability_report(rec.history))
-    return rec.cached[1]
+    return rec.cached[1] if rec is not None and rec.loaded and rec.cached is not None else None
