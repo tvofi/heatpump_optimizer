@@ -4934,6 +4934,36 @@ R.check(
     f"wl=({_p3c_wl0}, {_p3c_wl1}) samples=({_p3c_wl_c[False]._flow_bias.samples}, {_p3c_wl_c[True]._flow_bias.samples})",
 )
 
+# #3764, R11-OWNER-TWO-TANK-COUPLING-COP: the coupling fold's measured heat is the closing
+# interval's, on its split, never the step the last solve cut (here a hot-water step).
+_sx_c = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
+_sx_c._flow_bias.last_supply_c, _sx_c._flow_bias.heat_output_kw = 38.0, 6.0
+_sx_c._current_action = {"power": 0.0, "dhw_power": 3.0, "dhw_heating": True}
+_sx_seen, _sx_real = [], _hy_cm.pump_heat_now_kw
+with mock.patch.object(_hy_cm, "pump_heat_now_kw", lambda m, kw, *a: _sx_seen.append(kw) or _sx_real(m, kw, *a)):
+    _p3c_fold(_sx_c, _HB_NEW, (3.0, 0.0))
+_sx_meter = _hy_cm.heat_energy.meter_of(_sx_c)
+R.check(
+    "_fold_flow_lift: the coupling fold reads the closing interval's measured heat on its split, not the current step's",
+    _sx_seen == [_sx_meter.interval_space_heat_kw(6.0, (3.0, 0.0))] == [6.0]
+    and _sx_meter.interval_space_heat_kw(6.0, _sx_c._commanded_split()) is None,
+    f"seen={_sx_seen} commanded={_sx_c._commanded_split()}",
+)
+
+# The curve sample's hot-water gate is strict: an interval at exactly the reference share folds.
+_sx_at = {}
+for _sx_d in (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, _hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE + 0.01):
+    _sx_k = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
+    _sx_k._flow_bias.last_supply_c = 38.0
+    _sx_sp = (3.0 * (1.0 - _sx_d), 3.0 * _sx_d)
+    _p3c_fold(_sx_k, _HB_NEW, _sx_sp)
+    _sx_at[_sx_d] = (_hy_cm.heat_energy.dhw_share(_hy_cm.heat_energy.meter_of(_sx_k).attribution(_sx_sp)), _sx_k._flow_bias.samples)
+R.check(
+    "_fold_flow_lift: a curve sample at exactly the reference hot-water share folds, one above it does not",
+    [v for v in _sx_at.values()] == [(_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, 1), (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE + 0.01, 0)],
+    f"{_sx_at}",
+)
+
 def _p3c_unit_edges() -> bool:
     """Exercise hybrid_source helper boundaries, guards, and extractors."""
     from types import SimpleNamespace as _NS
@@ -5286,6 +5316,14 @@ _tt_lo.observe(52.0, 46.0, returned=53.0)  # supply not above the return: droppe
 R.check("learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5",
         (_tt_fl.ChargeOffset(max_k=25.0).offset_k(10.0), len(_tt_lo.samples), _tt_lo.offset_k(10.0)) == (10.0, 6, 10.5),
         f"{_tt_lo.samples}")
+# The window is a day of 15-minute cycles, 96 samples.
+# Fed 96 at 1 K then 96 at 9 K, it keeps only the 9 K day.
+# A wider window keeps both days and reads 5 K (a mutation survivor of PR #4333).
+_tt_win = _tt_fl.ChargeOffset(max_k=25.0)
+for _tt_s in [47.0] * 96 + [55.0] * 96:
+    _tt_win.observe(_tt_s, 46.0)
+R.check("learner: the window keeps the last 96 samples, the older day dropped; null: one day alone reads its own median",
+        (len(_tt_win.samples), _tt_win.offset_k(10.0)) == (96, 9.0), f"{len(_tt_win.samples)} {_tt_win.offset_k(10.0)}")
 
 # (c) a jacket tank with a ceiling: the rise slows above ceiling - offset and stops at the ceiling.
 _tt_kw = dict(dhw_enabled=True, max_electrical_power=2.0, charge_offset_dhw_k=10.0)
@@ -5611,6 +5649,98 @@ R.check("CouplingShare.advance_wood: a rate within COUPLING_ANCHOR_MAX_H, None o
         and _cp_aw_none is None and _cp_aw._anchor is None,
         f"{_cp_aw_first} {_cp_aw_in} {_cp_aw_gap} {_cp_aw_edge} {_cp_aw_none}")
 
+# Each learner's refusal branch, driven: a refused input leaves its holder as it was, never a raise or a guess.
+def _cv_try(fn):
+    """fn()'s value, or the name of the exception it raised (a refusal that raises fails as a value)."""
+    try:
+        return fn()
+    except Exception as err:  # noqa: BLE001 -- the check reports the raise rather than dying on it
+        return type(err).__name__
+
+
+_cv_lo = _tt_fl.ChargeOffset(max_k=25.0)
+for _cv_pair in ((float("nan"), 46.0), (55.0, float("inf")), (None, 46.0), (55.0, None)):
+    _cv_try(lambda pair=_cv_pair: _cv_lo.observe(*pair))
+R.check("ChargeOffset.observe: a missing or non-finite supply or store is no sample",
+        _cv_lo.samples == [], f"{_cv_lo.samples}")
+_cv_rs = {repr(bad): (_tt_fl.ChargeOffset(max_k=25.0), _tt_fl.CouplingShare()) for bad in (None, 3.0, ["x"], [0.2, "y"])}
+for _cv_bad, (_cv_co, _cv_cs) in zip((None, 3.0, ["x"], [0.2, "y"]), _cv_rs.values(), strict=True):
+    _cv_rs[repr(_cv_bad)] = (_cv_try(lambda co=_cv_co, b=_cv_bad: co.restore(b)), _cv_co.samples,
+                             _cv_try(lambda cs=_cv_cs, b=_cv_bad: cs.restore(b)), _cv_cs.samples)
+R.check("ChargeOffset.restore and CouplingShare.restore: a non-iterable or non-numeric stored window loads nothing, "
+        "and does not raise",
+        all(v == (None, [], None, []) for v in _cv_rs.values())
+        and _tt_fl.FlowCurveBias.from_dict({"bias_k": 0.0, "samples": 0, "charge_space": 7, "coupling": ["z"]})
+        .charge_fields((5.0, 10.0)) == {"charge_offset_space_k": 5.0, "charge_offset_dhw_k": 10.0, "coupling_phi": None},
+        f"{_cv_rs}")
+# The learners' bounds, as values: a mutation-survivor set (PR #4333) that the checks above, all written against
+# the module's own constants, could not see.
+_cv_fb = _tt_fl.FlowCurveBias()
+for _cv_i in range(5):
+    _cv_fb.charge_space.observe(70.0, 50.0)
+    _cv_fb.charge_dhw.observe(85.0, 50.0)
+_cv_neg = _tt_fl.ChargeOffset(max_k=25.0)
+for _cv_i in range(5):
+    _cv_neg.observe(47.0, 50.0)
+R.check("ChargeOffset.offset_k: a learned space offset is held at 15 K and a hot-water one at 25 K (a 20 K and a "
+        "35 K median), and a supply under its store learns 0, never a negative offset",
+        _cv_fb.charge_fields((5.0, 10.0))["charge_offset_space_k"] == 15.0
+        and _cv_fb.charge_fields((5.0, 10.0))["charge_offset_dhw_k"] == 25.0 and _cv_neg.offset_k(5.0) == 0.0,
+        f"{_cv_fb.charge_fields((5.0, 10.0))} {_cv_neg.offset_k(5.0)}")
+_cv_band = _tt_fl.ChargeOffset(max_k=25.0)
+_cv_band.observe(58.0, 50.0, ceiling_c=60.0)
+_cv_band_in = _tt_fl.ChargeOffset(max_k=25.0)
+_cv_band_in.observe(57.9, 50.0, ceiling_c=60.0)
+R.check("ChargeOffset.observe: a supply exactly CHARGE_CEILING_BAND_K under the ceiling is held there, no sample; "
+        "null: 0.1 K further under is one",
+        _cv_band.samples == [] and len(_cv_band_in.samples) == 1, f"{_cv_band.samples} {_cv_band_in.samples}")
+_cv_aw = _tt_fl.CouplingShare()
+_cv_aw.advance_wood(0.0, 60.0)
+_cv_aw_same = _cv_try(lambda: _cv_aw.advance_wood(0.0, 61.0))
+_cv_aw.advance_wood(600.0, 61.0)
+_cv_aw_90 = _cv_aw.advance_wood(600.0 + 5400.0, 62.0)
+_cv_aw.advance_wood(7200.0, 62.0)
+_cv_aw_45 = _cv_aw.advance_wood(7200.0 + 2700.0, 63.0)
+R.check("CouplingShare.advance_wood: a second reading at the same instant is no rate (no division by a zero "
+        "interval), and a 90-minute gap anchors none; null: a 45-minute gap does",
+        _cv_aw_same is None and _cv_aw_90 is None and _cv_aw_45 == (0.75, 4.0 / 3.0),
+        f"{_cv_aw_same} {_cv_aw_90} {_cv_aw_45}")
+_cv_os = _tt_fl.CouplingShare()
+_cv_os_r = [_cv_try(lambda x=x: _cv_os.observe_share(x)) for x in (float("nan"), None, float("inf"))]
+_cv_os.observe_share(0.4)
+R.check("CouplingShare.observe_share: a missing or non-finite sample is none and does not raise; null: 0.4 is one",
+        _cv_os_r == [None, None, None] and _cv_os.samples == [0.4], f"{_cv_os_r} {_cv_os.samples}")
+_cv_ok = (_cp_p.wood_tank_thermal_mass, 2.0, 0.1, 0.0, 6.0, 5.0, 50.0, 40.0)
+_cv_phi = {name: _cv_try(lambda a=args: _tt_fl.coupling_phi_sample(*a)) for name, args in (
+    ("ok", _cv_ok), ("nan rate", _cv_ok[:1] + (float("nan"),) + _cv_ok[2:]),
+    ("inf store", (float("inf"),) + _cv_ok[1:]), ("outlet under wood", _cv_ok[:6] + (38.0, 40.0)),
+    ("outlet at wood", _cv_ok[:6] + (40.0, 40.0)), ("no pump heat", _cv_ok[:4] + (0.0,) + _cv_ok[5:]))}
+R.check("coupling_phi_sample: a non-finite input, an outlet not above the wood tank and no pump heat give None; "
+        "a sound interval its share",
+        _cv_phi["ok"] == (_cp_p.wood_tank_thermal_mass * 2.0 + 0.1) / (6.0 / 5.0 * 10.0)
+        and all(_cv_phi[k] is None for k in ("nan rate", "inf store", "outlet under wood", "outlet at wood",
+                                             "no pump heat")), f"{_cv_phi}")
+_cv_rate = (0.05, (_cp_o.wood_tank_temperature - 60.0) / 0.05)
+_cv_cs = {name: _cv_try(lambda p=p, s=s: _tt_fl.coupling_sample(p, _hm_tm.ThermalModel(p), s, 2.0, 6.0, _cv_rate))
+          for name, p, s in (("joined", _cp_p, _cp_s), ("separate", replace(_cp_p, tank_coupling="separate"), _cp_s),
+                             ("no wood reading", _cp_p, replace(_cp_s, wood_tank_temperature=None)))}
+R.check("coupling_sample: separate tanks or no wood-tank reading give None; joined tanks with a reading sample",
+        isinstance(_cv_cs["joined"], float) and np.isfinite(_cv_cs["joined"])
+        and _cv_cs["separate"] is None and _cv_cs["no wood reading"] is None, f"{_cv_cs}")
+_cv_fb = _tt_fl.FlowCurveBias()
+_cv_fold = _cv_try(lambda: _cv_fb.fold_charge(0.0, 0.25, 40.0, None, None))
+_cv_fb.observe(float("nan"), 40.0)
+_cv_fb.observe(45.0, float("inf"))
+R.check("fold_charge with no supply reading this cycle, and a non-finite bias pair, fold nothing",
+        (_cv_fold, _cv_fb.charge_space.samples, _cv_fb.samples, _cv_fb.bias_k) == (None, [], 0, 0.0),
+        f"{_cv_fold} {_cv_fb.charge_space.samples} {_cv_fb.samples} {_cv_fb.bias_k}")
+_cv_st = _tt_fl.FlowCurveBias()
+_cv_st.charge_space.samples = [4.5, 5.25]
+R.check("store: a sampled space offset is written under charge_space and reads back",
+        _cv_st.as_dict() == {"bias_k": 0.0, "samples": 0, "charge_space": [4.5, 5.25]}
+        and _tt_fl.FlowCurveBias.from_dict(_cv_st.as_dict()).charge_space.samples == [4.5, 5.25],
+        f"{_cv_st.as_dict()}")
+
 R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: D12 rows of the coupling (layout, plumbing, pump off, fire, batch twin)")
 
 
@@ -5725,6 +5855,83 @@ _hpo_spc = _hpo_hp.space_cops(_hpo_spm, _hpo_np.full(3, -3.0), [None] * 3, _hpo_
 R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
         _hpo_spc == [_hpo_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
         and _hpo_spc[1] < _hpo_spm.compute_cop(-3.0, flow_temp=40.0), f"{_hpo_spc}")
+R.check("marginal_cop: a building-mass store with a temperature, or the buffer with none, prices at the plain curve",
+        _hpo_spm.marginal_cop(-3.0, "slab", 45.0) == _hpo_spm.compute_cop(-3.0)
+        == _hpo_spm.marginal_cop(-3.0, "buffer", None) != _hpo_spm.marginal_cop(-3.0, "buffer", 45.0))
+
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the coupling and charge laws at their bounds")
+# The offset's floor is 0.5 K inclusive; the spread prior where none is learned is 5 K.
+_kb_q = _tc_vs.coupling_flux_kw(1.0, 45.0, 30.0, 0.5, 0.1, (100.0, 100.0), 1.0)
+_kb_p = _tc_vs.coupling_flux_kw(1.0, 45.0, 30.0, 0.0, 0.1, (100.0, 100.0), 1.0)
+R.check("charging offset: 0.5 K charges at store + 0.5 with that spread; under it the store and the 5 K prior",
+        (_tc_vs.charging_outlet_c(45.0, 0.5), _tc_vs.charging_outlet_c(45.0, 0.49)) == (45.5, 45.0)
+        and abs(_kb_q - 0.1 * 1.0 / 0.5 * 15.5) < 1e-12 and abs(_kb_p - 0.1 * 1.0 / 5.0 * 15.0) < 1e-12,
+        f"{_kb_q} {_kb_p}")
+# Scalar and batch paths of the coupling flux agree row by row, each bound binding on some row.
+_kb_rows = ((6.0, 45.0, 30.0, 1.0), (6.0, 45.0, 50.0, 1.0), (6.0, 96.0, 94.9, 1.0), (60.0, 45.0, 30.0, 0.05),
+            (0.5, 45.0, 30.0, 1.0))
+_kb_one = [_tc_vs.coupling_flux_kw(q, b, w, 0.0, 1.0, (0.2, 0.6), dt) for q, b, w, dt in _kb_rows]
+_kb_arr = [_tc_vs.coupling_flux_kw(_hpo_np.array([q]), _hpo_np.array([b]), _hpo_np.array([w]), 0.0, 1.0,
+                                   (0.2, 0.6), dt)[0] for q, b, w, dt in _kb_rows]
+_kb_mix = _tc_vs.coupling_flux_kw(_hpo_np.array([6.0, 0.5]), 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0)
+R.check("coupling flux: the batch rows equal the scalar step's builtin floats (none, room, equilibrium, flux bound); "
+        "an array of pump heat against one wood reading stays elementwise",
+        all(type(x) is float for x in _kb_one) and _kb_arr == _kb_one and _kb_one[1] == 0.0
+        and len(set(_kb_one)) == len(_kb_one) and list(_kb_mix) == [_kb_one[0], _kb_one[4]], f"{_kb_one} {_kb_arr}")
+R.check("wood_coupling_kw: a missing pump heat, buffer or wood reading gives None on a joined two-tank plant",
+        isinstance(_tc_vs.wood_coupling_kw(_cp_p, 6.0, 45.0, 30.0, 0.25), float)
+        and all(_tc_vs.wood_coupling_kw(_cp_p, *a, 0.25) is None
+                for a in ((None, 45.0, 30.0), (6.0, None, 30.0), (6.0, 45.0, None))))
+R.check("dhw_heat_cap_kw: an offset of 0.5 K tapers, no ceiling tapers nothing, a tank above the ceiling takes 0",
+        _tc_vs.dhw_heat_cap_kw(4.0, 50.0, 0.5, 55.0) == 40.0 and _tc_vs.dhw_heat_cap_kw(4.0, 50.0, 5.0, None) is None
+        and _tc_vs.dhw_heat_cap_kw(4.0, 60.0, 5.0, 55.0) == 0.0)
+# The persisted windows' inclusive bounds, and the share's [0, 1] on its own field.
+_kb_co = _tt_fl.ChargeOffset(10.0)
+_kb_co.restore([0.0, _tt_fl.FLOW_SUPPLY_MAX_C])
+_kb_cs = _tt_fl.CouplingShare()
+_kb_cs.restore([0.0, 1.0])
+R.check("restore keeps samples on the inclusive bounds; a share window above 1 reads its clip",
+        _kb_co.samples == [0.0, 75.0] and _kb_cs.samples == [0.0, 1.0]
+        and _tt_fl.CouplingShare(samples=[1.4] * 5).phi() == 1.0, f"{_kb_co.samples} {_kb_cs.samples}")
+
+
+def _kb_fold(share, limit, buffer_c, tank_c, supply=45.0):
+    """fold_charge at one supply: the (space, hot-water) samples it took."""
+    b = _tt_fl.FlowCurveBias()
+    b.observe_temps(supply)
+    b.fold_charge(share, limit, buffer_c, tank_c, None)
+    return b.charge_space.samples, b.charge_dhw.samples
+
+
+R.check("fold_charge: a share at the limit samples space, at 1 - limit hot water; a supply equal to the store none",
+        _kb_fold(0.25, 0.25, 40.0, None) == ([5.0], []) and _kb_fold(0.75, 0.25, None, 40.0) == ([], [5.0])
+        and _kb_fold(0.0, 0.25, 45.0, None) == ([], []) and _kb_fold(1.0, 0.25, None, 45.0) == ([], []))
+R.check("fold_coupling: a share at the limit is a space interval and samples", len(_tc_fold(False, share=0.2)) == 1)
+from copy import copy as _kb_copy  # noqa: E402
+_kb_cp = replace(_cp_p, charge_offset_space_k=0.5)
+_kb_m = _hm_tm.ThermalModel(_kb_cp)
+_kb_pr = _kb_copy(_kb_m)
+_kb_st = replace(_cp_s, wood_tank_temperature=40.0)
+_kb_pr.simulate_step(_kb_st, 2.0, _kb_st.outdoor_temperature, dt_hours=0.05, measured_heat_kw=6.0)
+_kb_smp = _tt_fl.coupling_sample(_kb_cp, _kb_m, _kb_st, 2.0, 6.0, _cv_rate)
+R.check("coupling_sample: an offset of exactly 0.5 K is the learned spread, not the prior",
+        isinstance(_kb_smp, float) and _kb_smp == _tt_fl.coupling_phi_sample(
+            _kb_cp.wood_tank_thermal_mass, _cv_rate[1], _kb_pr._step_wood_loss_kw, _kb_pr._step_wood_draw_kw, 6.0,
+            0.5, 45.5, 40.0), f"{_kb_smp}")
+# The hot-water taper and the pump's heat now.
+_kb_tp = _hm_tm.ThermalParameters(dhw_enabled=True, pump_max_outlet_c=55.0, charge_offset_dhw_k=5.0)
+_kb_tm = _hm_tm.ThermalModel(_kb_tp)
+_kb_cap = _hm_tm.dhw_cap_per_cop_kw(_kb_tp, 54.0)
+R.check("dhw_added_power_kw: asking past the taper buys the taper; a step already past it buys nothing",
+        _hm_tm.dhw_added_power_kw(_kb_tp, 54.0, 0.0, 100.0) == _hm_tm.dhw_added_power_kw(_kb_tp, 54.0, 0.0, _kb_cap)
+        > _hm_tm.dhw_added_power_kw(_kb_tp, 54.0, 0.0, 0.5 * _kb_cap)
+        and abs(_hm_tm.dhw_added_power_kw(_kb_tp, 54.0, _kb_tp.max_electrical_power, 1.0)) < 1e-9)
+R.check("pump_heat_now_kw: the meter's reading wins; neither reading is None",
+        _hm_tm.pump_heat_now_kw(_kb_tm, 7.0, 0.0, 2.0) == 7.0 and _hm_tm.pump_heat_now_kw(_kb_tm, None, 0.0, None) is None
+        and _hm_tm.pump_heat_now_kw(_kb_tm, None, 0.0, 2.0) != 7.0)
+R.check("simulate_dhw_step: a zero-length step under the outlet ceiling does not raise and leaves the tank",
+        _kb_tm.simulate_dhw_step(50.0, 2.0, 0.0, dt_hours=0.0, draw_power=0.0) == 50.0)
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

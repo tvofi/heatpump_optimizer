@@ -676,6 +676,59 @@ R.check(
     repr(_wp_fresh.as_dict()),
 )
 
+# The provenance arithmetic's own bounds, as values (mutation survivors of PR #4333 the detector runs above never reach).
+from heatpump_optimizer.external_heat import (  # noqa: E402
+    account_provenance as _wp_acc,
+    fire_share_of as _wp_fs,
+    pump_origin_after as _wp_poa,
+)
+
+_wp_after = {
+    "debit": _wp_poa(4.0, 10.0, 5.0, 0.0, 0.25), "cap": _wp_poa(4.0, None, 5.0, 8.0, 0.5),
+    "floor": _wp_poa(1.0, None, 5.0, -8.0, 0.5), "held": _wp_poa(1.0, float("inf"), float("inf"), 0.0, 0.25),
+}
+try:
+    _wp_after["zero basis"] = _wp_poa(1.0, 0.0, -1.0, 0.0, 0.25)
+except ZeroDivisionError as _wp_err:
+    _wp_after["zero basis"] = type(_wp_err).__name__
+R.check(
+    "wood provenance: pump_origin_after debits pro rata with the tank's own fall (4 of 10 kWh, the tank at 5: 2), holds "
+    "the result to [0, e], debits nothing for an energy that did not fall, and a zero previous energy is no debit basis",
+    _wp_after == {"debit": 2.0, "cap": 5.0, "floor": 0.0, "held": 1.0, "zero basis": -1.0}, repr(_wp_after),
+)
+R.check(
+    "wood provenance: fire_share_of is held to [0, 1] (a pump-origin figure above e or below 0); null: 1 of 4 kWh is 0.75",
+    (_wp_fs(6.0, 5.0), _wp_fs(-1.0, 5.0), _wp_fs(1.0, 4.0)) == (0.0, 1.0, 0.75),
+    repr((_wp_fs(6.0, 5.0), _wp_fs(-1.0, 5.0), _wp_fs(1.0, 4.0))),
+)
+try:
+    _wp_empty = (_wp_fs(0.0, 0.0), _wp_fs(0.0, -1.0), _wp_fs(0.0, 1e-9))
+except ZeroDivisionError as _wp_err:
+    _wp_empty = type(_wp_err).__name__
+R.check(
+    "wood provenance: fire_share_of reads an empty or negative tank as all fire (1.0), never a division by its zero "
+    "energy; null: a positive energy with no pump origin is 1.0 by the formula",
+    _wp_empty == (1.0, 1.0, 1.0), repr(_wp_empty),
+)
+
+
+def _wp_acc_at(prev_dt_h, prev_e):
+    """account_provenance's pump-origin kWh from 1 kWh at e = 20, the previous anchor ``prev_dt_h`` hours back."""
+    obs = ExternalHeatObservation(now=_WP_T0, outlet_temp=60.0, wood_top=70.0, wood_bottom=70.0, hp_tank_temp=45.0,
+                                  buffer_temp=80.0, plant=_WP_JOINED, pump_heat_kw=6.0)
+    return _wp_acc(20.0, 1.0, (_WP_T0 - timedelta(hours=prev_dt_h), prev_e), obs)[0]
+
+
+_wp_win = {"same instant": _wp_acc_at(0.0, 40.0), "half hour": _wp_acc_at(0.5, 20.0),
+           "the horizon": _wp_acc_at(1.0, 20.0), "past it": _wp_acc_at(2.0, 20.0)}
+R.check(
+    "wood provenance: account_provenance credits the coupling over an interval within one hour, the hour itself "
+    "inside; an anchor at the same instant or past the hour neither credits nor debits (the 1 kWh is kept)",
+    _wp_win["same instant"] == 1.0 and _wp_win["past it"] == 1.0
+    and 1.0 < _wp_win["half hour"] <= 20.0 and 1.0 < _wp_win["the horizon"] <= 20.0,
+    repr(_wp_win),
+)
+
 
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
