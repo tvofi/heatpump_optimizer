@@ -1,7 +1,11 @@
 {
   "id": "design-r12-review-readiness-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T23:13:16Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T23:19:33Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-design-review-readiness-r2"
+  ],
+  "commit": "5a2e8605d5cacb04498d7b9ebdf53d4e01a0f47f",
+  "note": "R2 design.md pushed (all 8 Round 1 revise points + carries dr-1..dr-6 resolved, 53/53 cited paths verified)"
 }
