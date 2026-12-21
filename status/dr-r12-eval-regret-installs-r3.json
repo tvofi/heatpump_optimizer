@@ -1,8 +1,10 @@
 {
   "id": "dr-r12-eval-regret-installs-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:51:35Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:55:22Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-EVAL-REGRET-INSTALLS"
+  ],
+  "note": "Design review: approve 5559d8414a1dbfa22a9c9ad547dd3c54d01bc6bc (fast-forward b7403f0a; _price_series 3-tuple compat & R2 notes verified)"
 }
