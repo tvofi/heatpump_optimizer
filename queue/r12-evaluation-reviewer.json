@@ -1,0 +1,14 @@
+{
+  "id": "r12-evaluation-reviewer",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "fix/r12-evaluation",
+  "pr": 4801,
+  "head": "7dc8f797e4e4d762d6ab10bac4451280bdf85331",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-evaluation-reviewer.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4801-*"
+  ],
+  "created_at": "2026-12-21T19:43:25Z"
+}
