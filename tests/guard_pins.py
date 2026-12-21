@@ -8012,6 +8012,48 @@ def _sidM_pins() -> dict[str, bool]:
     }
 
 
+# --- R11-HOTFIX-nightly-2survivors
+# The two mutation-nightly survivors (run 50715060230):
+# const.py:buffer_cooling_rate_bounds CLAMP_DROP 0ce0b9e4 and
+# power_guard.py:<module> CONST ea16c6a8.
+def _pin_nightly_0ce0b9e4() -> bool:
+    """buffer_cooling_rate_bounds keeps its capacity floor down to zero and negative volume."""
+    from heatpump_optimizer import const
+
+    bounds = [const.buffer_cooling_rate_bounds(v) for v in (300.0, 35.0, 1.0, 1e-3, 0.0, -5.0)]
+    return (
+        all(math.isfinite(lo) and math.isfinite(hi) and 0.0 < lo <= hi for lo, hi in bounds)
+        and all(a[0] <= b[0] and a[1] <= b[1] for a, b in zip(bounds, bounds[1:]))
+        and bounds[-1] == bounds[-2]
+    )
+
+
+def _pin_nightly_ea16c6a8() -> bool:
+    """GuardState.throttled holds below 10.0 s and admits from 10.0 s onward."""
+    from heatpump_optimizer.power_guard import GuardState
+
+    t0 = datetime(2026, 1, 15, 7, 3, tzinfo=UTC)
+    guard = GuardState()
+    guard.update(t0, "w1", 7.0, 6.0, 0.5, floor_hold=False)
+    return (
+        guard.throttled(t0 + timedelta(seconds=9.9))
+        and not guard.throttled(t0 + timedelta(seconds=10.0))
+        and not guard.throttled(t0 + timedelta(seconds=10.1))
+    )
+
+
+def _nightly_survivor_pins() -> dict[str, bool]:
+    return {
+        "0ce0b9e4 buffer_cooling_rate_bounds never falls down to non-positive volume": _money_safe(
+            _pin_nightly_0ce0b9e4
+        ),
+        "ea16c6a8 GuardState.throttled enforces 10.0 s minimum event spacing": _money_safe(
+            _pin_nightly_ea16c6a8
+        ),
+    }
+# <<< R11-HOTFIX-nightly-2survivors
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -8122,6 +8164,8 @@ def main() -> int:
         R.check(f"R11-MUTPIN-topology {name}", ok)
     for name, ok in _mpo_pins().items():
         R.check(f"R11-MUTPIN-optimizer {name}", ok)
+    for name, ok in _nightly_survivor_pins().items():
+        R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
     for name, ok in _cop_observed_refusal_pins().items():
         R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
     return R.close("GUARD PIN CHECKS")
