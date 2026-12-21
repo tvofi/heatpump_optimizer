@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T19:08:25Z",
-  "note": "claiming dr-r12-seam-test-gates-r2"
+  "worker_conv": "1f696ac929426c142594ddc198e88ab8",
+  "updated_at": "2026-12-21T19:08:45Z",
+  "note": "dispatched R2 design-reviewer for R12-SEAM-test-gates"
 }
