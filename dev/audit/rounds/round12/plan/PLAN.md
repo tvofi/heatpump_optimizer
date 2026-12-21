@@ -1620,3 +1620,7 @@ Command:
 ## Revision 8 (2026-12-21): Process Flow BETA & overhaul
 
 Owner ruling (2026-12-21): shipped Process Flow schematic view is marked **BETA** immediately; added `R12-OWNER-PROCESS-FLOW-OVERHAUL` (`ADR-R12-037`, design-first, `L`, `after: [R12-SEAM-card-visual, R12-SEAM-card-data]`; 130 -> 131 groups) and sequenced `R12-NZONE-CARD-DOCS` after it.
+
+## Revision 9 (2026-12-21): Process Flow RCA invariants
+
+Owner approved the `v11.0.0` Process Flow shipped-defect RCA (`dev/audit/rca/r11-process-flow-shipped-defect.md`). Folded into `R12-OWNER-PROCESS-FLOW-OVERHAUL`: (a) hydraulic-graph invariants in `tests/plant_cells.py` / `tests/features_surface.py` (zero disconnected active pumps such as `pump_dhw`, zero unintended degree-1 stubs, verified two-tank port wiring); (b) real-Chromium `.pv-svg` geometry gate in `tests/card_browser.mjs` (removing the `<svg>` skip for Process Flow at lines 419/804/1142, bounds/overlap/crossing checks + dark/light desktop/mobile PNG artifacts); (c) fail-on-`v11.0.0` / pass-on-overhaul detector demonstration (`defect-root-cause.md`). Companion policy PR updates `design-review.md` and `fix-review.md` for rendered screenshot verification (awaiting owner approval before merge).
