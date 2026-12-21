@@ -1,8 +1,11 @@
 {
   "id": "r12-process-flow-beta-badge",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T15:39:32Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T16:52:33Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-process-flow-beta-badge",
+    "refs/heads/handoff-body/r12-process-flow-beta-badge"
+  ],
+  "note": "verified handoff/r12-process-flow-beta-badge (caab8008) and handoff-body/r12-process-flow-beta-badge (26e5a313); structure=0 md_tables=0 archscore=0 ref_privacy=0"
 }
