@@ -1,0 +1,7 @@
+{
+  "state": "claimed",
+  "worker": "cloud-1",
+  "worker_conv": "988ce3e94c111a103da002e4cf0625bd",
+  "updated_at": "2026-12-21T12:07:35Z",
+  "note": "dispatched fixer for r11-hotfix-nightly-2survivors"
+}
