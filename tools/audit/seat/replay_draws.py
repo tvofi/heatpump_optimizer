@@ -8,7 +8,7 @@ One row per (job, fixture, arm) of every ``tests / replay`` job of ci.yml and
 the instrument the round-2 review found missing: a body figure over CI's
 draws is re-derived by running it, not by reading a body.
 
-    replay_draws.py fetch --cache DIR [--ci-runs N] [--nightly-runs N]
+    replay_draws.py fetch --cache DIR [--ci-runs N] [--nightly-runs N] [--event schedule]
     replay_draws.py parse --cache DIR --out FILE.tsv
     replay_draws.py window --cache DIR --runs N --until 2026-11-05T23:59:59Z
     replay_draws.py grade --job ID [--ruler MS] [--clean-from ARM]
@@ -85,7 +85,7 @@ def gh(path: str, tries: int = 5) -> str | None:
     return None
 
 
-def fetch(cache: Path, counts: dict[str, int]) -> int:
+def fetch(cache: Path, counts: dict[str, int], event: str | None = None) -> int:
     cache.mkdir(parents=True, exist_ok=True)
     (cache / "logs").mkdir(exist_ok=True)
     failed = 0
@@ -93,7 +93,7 @@ def fetch(cache: Path, counts: dict[str, int]) -> int:
     for key, n in counts.items():
         for page in range(1, (n + 99) // 100 + 1):
             body = gh(f"repos/{REPO}/actions/workflows/{WORKFLOWS[key]}/runs"
-                      f"?per_page=100&page={page}")
+                      f"?per_page=100&page={page}" + (f"&event={event}" if event else ""))
             if body is None:
                 failed += 1
                 continue
@@ -282,6 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--cache", type=Path, required=True)
     f.add_argument("--ci-runs", type=int, default=1200)
     f.add_argument("--nightly-runs", type=int, default=200)
+    f.add_argument("--event", help="only runs of this trigger, e.g. schedule: main's nightly")
     p = sub.add_parser("parse")
     p.add_argument("--cache", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
@@ -308,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "grade":
         return grade(args.job, args.ruler, args.clean_from)
     if args.cmd == "fetch":
-        return fetch(args.cache, {"ci": args.ci_runs, "nightly": args.nightly_runs})
+        return fetch(args.cache, {"ci": args.ci_runs, "nightly": args.nightly_runs}, args.event)
     if args.cmd == "parse":
         got = rows(args.cache)
         with args.out.open("w") as fh:
