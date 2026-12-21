@@ -1,8 +1,10 @@
 {
   "id": "rev-4798-4681df89",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:18:16Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T21:28:35Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4798-4681df89"
+  ],
+  "note": "Fix review: merge 4681df893e983a2cc17e80230ddbb544a946c029 (orphan 3090011f6c0cbb7b525cd35f79feb02c2c5cfede)"
 }
