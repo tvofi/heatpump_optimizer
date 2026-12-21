@@ -1,0 +1,49 @@
+PR: #4805 (fix/r12-seam-card-data)
+Head: c665e02aafdf2dd536d6f431110dd89b40d3f809
+Base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+Merge-tree: c996d55017248db5bd8539bd748fbc594a7ea5a4 (exit 0)
+Role-diff vs origin/main: empty
+VERSION / manifest.json / RELEASE_NOTES.md diff: empty
+Baseline heatpump-optimizer-card.js size: 1114050 bytes
+tests/card_drift.mjs without maxBuffer: rc=1, stderr: FAIL: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (8178ae9f363a) has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+Finder harness sha1:
+  de74d13867db88236007876e95ea6aac7b719aa8  N-step-grid/detect.py (refs/heads/r12pre/find/D14-k1)
+  aaeef731e31d6780806af267e2e3ae2e441e8a1f  harnesses/C/card_config.mjs (refs/heads/r12pre/find/D4-k2)
+  0daf68cb4797ae61571acf3ca2c3a4c0dad082a4  parts/E/h/valve_unit.mjs (refs/heads/r12pre/find/D6-k1)
+N-step-grid reintroduction mutant (wi-quiet-frac min="0.62"):
+  RESULT seams=171 instances=1
+doc_claims.py: ALL 476 checks PASSED
+md_tables.mjs: RESULT doc_files_checked=8 count; RESULT doc_swallowed_prose_lines=0 count; RESULT doc_orphaned_table_rows=0 count; RESULT doc_misrendered_lines=0 count
+Adversarial edge probes (on c665e02aafdf2dd536d6f431110dd89b40d3f809 blob):
+  parseConfig currency: accepts undefined, "sek"->"SEK", "  eur  "->"EUR", "sek\n"->"SEK", "EUR"->"EUR"; rejects "€", "kr", "$", "EU", "EURO", "E1R", "éur", "", "   ", null, false, true, 0, 5, [], ["EUR"], {}, {toString:()=>"EUR"}; frozen input unchanged ("eur").
+  isPlanEntityForKind: rejects non-sensor (light.plan_space_heating), rejects empty plan_kind (""), accepts custom solar sensor with plan_kind="solar", accepts unavailable sensor with plan_kind="space"; fallback when plan_kind absent accepts sensor.weather_home (with forecast list) and pre-plan_kind cross-kind sensor with forecast.
+  tempToCelsius: (68,"°F")->20, (68,"F")->20, (64.4,"°F")->18, (68.9,"°F")->20.5, (68.4,"°F")->20.2, (68.5,"°F")->20.3, (32,"°F")->0, (14,"°F")->-10, (293.15,"K")->20, (293.15,"°C")->293.15, (20,undefined)->20, (NaN,"°F")->NaN, (Infinity,"°F")->Infinity, (68,"℉")->68.
+  advisorRows: gap row unaffected (unit="SEK"); dhw °F 131 with rec=55 -> value=60, target=55; dhw K 328.15 -> value=60, target=55; valve no unit 20 -> target=20; valve empty state -> target=0 (pre-existing Number("")===0); valve ℉ 68 -> target=30.
+Live CI check-runs at verdict time (c665e02aafdf2dd536d6f431110dd89b40d3f809):
+  success: arch-score / arch-score (157029395775)
+  success: budget-raise-gate / budget-raise-gate (157029395553)
+  success: cancel-superseded (157028561987)
+  success: CodeQL (157029976451)
+  success: codeql / Analyze (actions) (157029395221)
+  success: codeql / Analyze (javascript-typescript) (157029395337)
+  success: codeql / Analyze (python) (157029395272)
+  success: governance / env-matrix (157029395755)
+  success: governance / policy-docs (157029395437)
+  success: governance / wave-script (157029395521)
+  success: hassfest / hassfest (157029394930)
+  success: prelude (157028561484)
+  success: tests / arch-instrument (157030434407)
+  success: tests / briefs (157029395549)
+  success: tests / browser (157030434428)
+  success: tests / closures (157030434578)
+  success: tests / closure-scope (157029395793)
+  success: tests / fast (3.14, 1/4) (157030434537)
+  success: tests / fast (3.14, 2/4) (157030434669)
+  success: tests / fast (3.14, 3/4) (157030434508)
+  success: tests / fast (3.14, 4/4) (157030434531)
+  success: tests / mutation (157029395428)
+  success: tests / typing (157030434376)
+  success: validate / validate-hacs (157029395193)
+  in_progress: tests / coverage (157030434440)
+  failure: tests / nightly-status (157029395281) -- last scheduled nightly.yml run 50704142578 (fd64c3bec283a15e07e40ca1995738d8a547979f, 2026-12-21T00:56:34Z) failed on main.
+  skipped: governance / instrument-self-tests, governance / record, kernel-points, tests / claims-autofix, tests / closures-autofix, tests / mutation-autofix, tests / mutation-pins, tests / nightly-ha, tests / replay

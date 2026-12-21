@@ -1,0 +1,12 @@
+=== CLEAN VERIFY ===
+  identical  history_no_power
+  identical  history_unavailable
+  identical  history_pending
+
+card_drift: identical in all 50 states
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+Architecture score: dS +0.0000 NULL

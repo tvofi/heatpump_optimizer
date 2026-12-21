@@ -1,0 +1,13 @@
+
+real	0m2.851s
+user	0m1.802s
+sys	0m0.126s
+  ok    #4528 valve advisor converts 293.15 K to 20 °C
+  ok    #4528 dhw advisor in °F (125.6 °F == 52 °C) produces no row
+  ok    #4528 dhw advisor in °F (131 °F -> 55 °C) interpolates and writes °C
+
+ALL CARD CHECKS PASSED
+
+real	9m41.541s
+user	6m2.248s
+sys	0m6.132s

@@ -1,0 +1,83 @@
+=== ref_privacy ===
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 228 line(s) added since 8178ae9f363a judged, 0 refused
+=== closure ===
+closure: no test file defines a symbol production also defines
+########## scoped gate ##########
+  MODE: SCOPED -- 10 script(s) run, 34 scoped out.
+  changed files (4), measured against the recorded closures in tests/closures.json:
+      custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+      docs/dashboard-card.md
+      tests/card.mjs
+      tests/card_drift.mjs
+
+      RUN   tests/arch_score_head.py
+      RUN   tests/deployment_shape.py
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
+      RUN   tests/features.py
+      RUN   tests/harness_headers.py
+      RUN   tests/md_tables.mjs
+      RUN   tests/plan_view.py
+      RUN   tests/card.mjs
+      RUN   tests/card_drift.mjs
+
+      SKIP  tests/arch_score.py  (closure: 166 files, no changed file is in its measured closure)
+      SKIP  tests/assistant.py  (closure: 157 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 52 files, no changed file is in its measured closure)
+      SKIP  tests/block_duty.py  (closure: 163 files, no changed file is in its measured closure)
+      SKIP  tests/boost_drift_replay.py  (closure: 137 files, no changed file is in its measured closure)
+      SKIP  tests/boost_duration.py  (closure: 153 files, no changed file is in its measured closure)
+      SKIP  tests/class_ratchet.py  (closure: 738 files, no changed file is in its measured closure)
+      SKIP  tests/config_flow_steps.py  (closure: 185 files, no changed file is in its measured closure)
+      SKIP  tests/cycle_lane.py  (closure: 136 files, no changed file is in its measured closure)
+      SKIP  tests/debug_collect.py  (closure: 147 files, no changed file is in its measured closure)
+      SKIP  tests/edge.py  (closure: 50 files, no changed file is in its measured closure)
+      SKIP  tests/env_drift.py  (closure: 248 files, no changed file is in its measured closure)
+      SKIP  tests/features_actuation.py  (closure: 163 files, no changed file is in its measured closure)
+      SKIP  tests/features_cycle.py  (closure: 134 files, no changed file is in its measured closure)
+      SKIP  tests/features_dhw.py  (closure: 131 files, no changed file is in its measured closure)
+      SKIP  tests/features_inputs.py  (closure: 152 files, no changed file is in its measured closure)
+      SKIP  tests/features_model.py  (closure: 172 files, no changed file is in its measured closure)
+      SKIP  tests/features_plan.py  (closure: 169 files, no changed file is in its measured closure)
+      SKIP  tests/features_surface.py  (closure: 180 files, no changed file is in its measured closure)
+      SKIP  tests/finite_boundary.py  (closure: 165 files, no changed file is in its measured closure)
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/golden.py  (closure: 250 files, no changed file is in its measured closure)
+      SKIP  tests/guard_pins.py  (closure: 139 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 40 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+      SKIP  tests/manual_plan.py  (closure: 159 files, no changed file is in its measured closure)
+      SKIP  tests/open_meteo.py  (closure: 5 files, no changed file is in its measured closure)
+      SKIP  tests/optimality.py  (closure: 54 files, no changed file is in its measured closure)
+      SKIP  tests/solar_alignment.py  (closure: 135 files, no changed file is in its measured closure)
+      SKIP  tests/stress.py  (closure: 62 files, no changed file is in its measured closure)
+      SKIP  tests/structure.py  (closure: 132 files, no changed file is in its measured closure)
+      SKIP  tests/typing_ruler.py  (closure: 132 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 50 files, no changed file is in its measured closure)
+      SKIP  tests/wood_advisor.py  (closure: 141 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+=== env_drift ===
+  ok    start_below_band is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  ok    summer_dhw_only is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  may-drift tariff_plus_two_zone: did not move here (#1207 keep-gate (2e-2 -> 2e-5),)
+  may-drift valve_storage: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to)
+  ok    valve_storage_flat_prices is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  ok    valve_storage_low_target is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  ok    valve_storage_small_tank is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  may-drift valve_storage_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  ok    wide_band is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  ok    winter_single_dhw is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  ok    winter_single_no_dhw is byte-identical to 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 here
+  may-drift winter_two_zone_dhw: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift winter_two_zone_no_dhw: did not move here (#1208 polish-every-candidate, owner)
+  may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes

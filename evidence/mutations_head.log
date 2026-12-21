@@ -1,0 +1,13 @@
+SURVIVED NULL rc=0 ok=34 tail=ALL CARD CHECKS PASSED
+KILLED revert_4556_step_any rc=1 fails=1 sample=FAIL  #4556 sp-setpoint accepts step='any' over 0..30 with stored 21.3
+KILLED revert_4426_currency_check rc=1 fails=12 sample=FAIL  #4426 setConfig rejects currency=5 quoting 'currency'
+KILLED revert_4426_normalize_upper rc=1 fails=1 sample=FAIL  #4426 setConfig accepts lowercase 'eur' and normalizes to 'EUR'
+KILLED revert_4418_plan_entity_guard rc=1 fails=5 sample=FAIL  #4418 wrong space_entity keeps all series and reports space_entity
+KILLED revert_4418_editor_include_entities rc=1 fails=3 sample=FAIL  #4418 editor space_entity narrows include_entities to matching plan_kind
+SURVIVED revert_4418_solar_warn_noplan rc=0 fails=0 sample=
+KILLED revert_4418_mismatch_alert_banner rc=1 fails=4 sample=FAIL  #4418 wrong space_entity keeps all series and reports space_entity
+KILLED revert_4528_advisor_unit_convert rc=1 fails=7 sample=FAIL  #4528 valve advisor converts 64.4 °F to 18 °C (diff 0.5 kept)
+KILLED revert_4528_kelvin rc=1 fails=1 sample=FAIL  #4528 valve advisor converts 293.15 K to 20 °C
+SURVIVED revert_4528_bare_F rc=0 fails=0 sample=
+SURVIVED revert_4418_non_sensor_guard rc=0 fails=0 sample=
+SURVIVED revert_4418_diag_wrong_entity_branch rc=0 fails=0 sample=
