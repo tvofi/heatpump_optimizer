@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:59:36Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T22:00:49Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-gov-record-contracts-v2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-21T21:41:43Z",
       "last_activity_at": "2026-12-21T21:42:05Z",
       "step": "running prepr.sh"
+    },
+    {
+      "id": "r12-seam-actuation-release-fix",
+      "role": "fixer",
+      "started_at": "2026-12-21T22:00:41Z",
+      "last_activity_at": "2026-12-21T22:00:41Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "3.40",
-  "mem_free_mb": 13782,
-  "note": "2 active subagent(s); last dr-r12-seam-inputs-freshness-r2 -> done"
+  "load_avg": "3.99",
+  "mem_free_mb": 13109,
+  "note": "3 active subagent(s); claimed r12-seam-actuation-release-fix"
 }
