@@ -1,0 +1,18 @@
+Commit range: 399b9f36002ab060fbc98b5850939b7602af87e9...63d094e35e89b26de498b77bd787c35f2e4a1e0b
+Non-ledger files changed:
+ custom_components/heatpump_optimizer/debugger.py  |  21 +--
+ custom_components/heatpump_optimizer/plan_step.py |  16 +-
+ custom_components/heatpump_optimizer/wood_fuel.py |  24 +--
+ tests/dst_checks.py                               | 174 +++++++++++++++++++++-
+ 4 files changed, 206 insertions(+), 29 deletions(-)
+
+Deleted stale mutation ledger pins (21 files):
+ debugger.py: 8
+ plan_step.py: 5
+ wood_fuel.py: 8
+
+Files from Round 1 NOT touched by Round 2:
+ custom_components/heatpump_optimizer/coordinator.py
+ custom_components/heatpump_optimizer/drift.py
+ custom_components/heatpump_optimizer/manual_plan.py
+ tests/features.py

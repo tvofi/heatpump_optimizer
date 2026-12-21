@@ -1,0 +1,45 @@
+HASTUB_TZ=Europe/Stockholm tests/dst_checks.py at 63d094e35e89b26de498b77bd787c35f2e4a1e0b:
+  ALL 159 DST / QUARTER-GRID CHECKS PASSED
+
+Round-1 class-open repros at 63d094e35e89b26de498b77bd787c35f2e4a1e0b (Europe/Stockholm):
+  1. wood_fuel.wood_slots_to_kw fold=1 02:15..02:45: err=None on_steps=[5, 6] step3=0.0 step5=114.0 step6=114.0
+     cross-fold 02:45+02..02:15+01: err=None on_steps=[3, 4]
+     same-wall 02:15+02..02:15+01: err=None on_steps=[1, 2, 3, 4]
+     reversed 02:00+01..02:45+02: err=invalid_wood_slots on_steps=[]
+  2. wood_fuel.detected_wood_slots:
+     au1: [{'start': '2026-10-25T02:00:00+01:00', 'end': '2026-10-25T02:45:00+01:00', 'source': 'detected'}]
+     au2: [{'start': '2026-10-25T02:30:00+02:00', 'end': '2026-10-25T02:00:00+01:00', 'source': 'detected'}]
+     sp:  [{'start': '2026-03-29T01:45:00+01:00', 'end': '2026-03-29T03:45:00+02:00', 'source': 'detected'}]
+  3. wood_fuel.cheaper_windows:
+     cw1: [['2026-10-25T02:45:00+02:00', '2026-10-25T02:45:00+01:00']]
+     cw2: [['2026-10-25T02:30:00+02:00', '2026-10-25T02:30:00+01:00']]
+     cw3: [['2026-03-29T01:45:00+01:00', '2026-03-29T03:45:00+02:00']]
+  4. plan_step.covering_index:
+     au 02:05+01 (None/15m): 1 / 1
+     sp 03:30+02 (None): None
+     ny 01:05-05 (None): 1
+     numeric [0,900]: 1 / None
+     empty []: None
+  5. debugger:
+     replay_window spring/autumn h: 168.0 / 168.0
+     fit_download spring h: [26.0, 24.0, 6.0]
+
+Targeted Round-2 mutation proofs (temp copy of custom_components/, HASTUB_TZ=Europe/Stockholm):
+  baseline(unmutated)      -> OK
+  wood_fuel.py:247         -> FAILS:cheaper_windows
+  wood_fuel.py:254         -> OK on cw1/cw2/cw3; direct 60m fold gap [02:00+02, 02:15+02, 02:15+01] [True,False,True]:
+                              fixed -> 2 windows; mutated wall-clock == -> merged 1 window (02:00+02..02:30+01)
+  wood_fuel.py:255+257     -> FAILS:cheaper_windows
+  wood_fuel.py:286         -> FAILS:_scan_wood_night
+  wood_fuel.py:381         -> FAILS:wood_slots_to_kw
+  wood_fuel.py:406         -> OK on fixed-offset ISO; ZoneInfo (fold=1 02:00, fold=0 02:45):
+                              wall-clock <= False, utc_instant <= True, _wood_slots_error -> invalid_wood_slots
+  wood_fuel.py:476         -> FAILS:detected_wood_slots
+  wood_fuel.py:497         -> FAILS:detected_wood_slots
+  plan_step.py:71          -> FAILS:covering_index
+  debugger.py:335          -> FAILS:debugger
+  debugger.py:337          -> FAILS:debugger
+  debugger.py:365          -> OK (trace_encode emits fixed-offset ISO; stored_instant returns fixed-offset tz)
+  debugger.py:377+378      -> OK (same fixed-offset ISO path)
+  debugger.py:584          -> FAILS:debugger
+  debugger.py:735          -> FAILS:debugger

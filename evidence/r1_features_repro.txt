@@ -1,0 +1,33 @@
+Prior CI run 50876510813 at 399b9f36002ab060fbc98b77bd787c35f2e4a1e0b:
+- job 157038821947 (tests / fast (3.14, 3/4)):
+  4 of 6488 FEATURE CHECKS FAILED:
+  1. a well-formed thermal-learning payload loads every key (null control)
+     [heavy datetime.datetime(2026, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc); expected naive]
+  2. a non-numeric snow accumulation is reset to zero, not left standing
+     [heavy datetime.datetime(2026, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc); expected naive]
+  3. an unparseable accumulator clock is cleared, not left standing
+     [heavy datetime.datetime(2026, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc); expected naive]
+  4. a slot's awareness is matched to the reference before anything compares them
+     [naive into naive identity check `is _g8_mp_naive_ref` failed]
+  Also failed in job 157038821947 (unrelated pre-existing instrument bug):
+  - node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+    reported "has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js".
+    Blob size at 8178ae9f363a is 1114050 bytes (> Node execFileSync 1 MiB default maxBuffer);
+    showAt at tests/card_drift.mjs:736 throws ENOBUFS and returns null. Verified ERR: ENOBUFS.
+
+Direct reproduction at 63d094e35e89b26de498b77bd787c35f2e4a1e0b:
+  REPRO coordinator._stored_isoformat('2026-01-02T03:04:05', None) = datetime.datetime(2026, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc) (expected naive datetime(2026, 1, 2, 3, 4, 5))
+  REPRO manual_plan._coerce_awareness(aware, aware) is ref_aware: True
+  REPRO manual_plan._coerce_awareness(naive, naive) is ref_naive: False (when.replace(tzinfo=None) allocates a new datetime in drift.py:153)
+  REPRO drift.stored_instant(ref_naive, naive_zone=None) is ref_naive: False
+
+- job 157038821887 (tests / replay):
+  FAIL synthetic-dhw-only.json: cycle_cost [1 offender(s): cpu_ratio 2.334 over its budget 2.206]
+  Initial: cpu_ratio 2.3658, loop_cpu_ratio 0.1589, ref_ms 26.40
+  Confirmation: cpu_ratio 2.3338, loop_cpu_ratio 0.1584, ref_ms 26.06 (class ref28)
+  1 of 225 replay checks FAILED.
+  install-away.json: passed (cpu_ratio 898.2291, loop_cpu_ratio 0.2186, ref_ms 26.47).
+
+- job 157037742351 (tests / mutation):
+  MUTATION TABLE REFUSED -- 655 unpinned site(s) against 594 at the ratchet base 8178ae9f363ace2c6a66a59ee2322d0c08012cb7, 64 of them added by this diff.
+  Round 2 PR body lists 90 added unpinned sites for mutation-autofix after deleting 21 stale pins.

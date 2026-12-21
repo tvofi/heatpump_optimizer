@@ -1,0 +1,14 @@
+Merge base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+Merge tree vs origin/main: exit 0 (d8685990866bed3362953ef505fcf10eb37a36d6)
+Protected files diff (VERSION, custom_components/heatpump_optimizer/manifest.json, RELEASE_NOTES.md, tests/golden/): empty
+dev/governance/roles/ diff since merge base: policy docs updated on main (added step 17 visual check for UI/SVG; not applicable, no UI/SVG diff)
+tests/structure.py: STRUCTURE RATCHET PASSED (all 21 metrics <= budgets, import_cycle_modules=0, seam_cut_total=412)
+GOLDEN_REF=8178ae9f363ace2c6a66a59ee2322d0c08012cb7 tests/env_drift.py --claims-only: claims hygiene: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 ok
+tools/audit/seat/ref_privacy.py --check --ref HEAD: 34 file(s) with a push site, 13 guarded, 581 line(s) added since 8178ae9f363a judged, 0 refused
+
+Live CI on 63d094e35e89b26de498b77bd787c35f2e4a1e0b (runs 50912759988, 50912761094):
+  budget-raise-gate: success
+  prelude: success (50912759988 and 50912761094)
+  cancel-superseded: success (50912759988)
+  arch-score, tests/mutation, tests/briefs, tests/closure-scope, tests/nightly-status,
+  governance/*, validate/*, hassfest/*, codeql/*: queued (fast/replay not yet dispatched)
