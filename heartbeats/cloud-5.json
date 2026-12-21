@@ -1,11 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T15:18:57Z",
+  "updated_at": "2026-12-21T15:19:59Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "0.03",
-  "mem_free_mb": 15308,
-  "note": "polling idle"
+  "free_slots": 1,
+  "active_jobs": [
+    "r12-startup-prs-ci",
+    "r12-nzone-physics-design"
+  ],
+  "load_avg": "0.20",
+  "mem_free_mb": 15181,
+  "note": "running 2 jobs (1 free slot)"
 }
