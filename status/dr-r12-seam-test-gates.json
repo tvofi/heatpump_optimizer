@@ -1,8 +1,10 @@
 {
   "id": "dr-r12-seam-test-gates",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:26:09Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T18:33:07Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-SEAM-test-gates"
+  ],
+  "note": "done; Design review: revise (5 revise points, verdict.md pushed c62882b8f4)"
 }
