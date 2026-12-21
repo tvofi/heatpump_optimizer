@@ -1,26 +1,19 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:40:17Z",
+  "updated_at": "2026-12-21T18:42:55Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    {
-      "id": "dr-r12-eval-regret-installs",
-      "role": "design-reviewer",
-      "started_at": "2026-12-21T18:36:41Z",
-      "last_activity_at": "2026-12-21T18:40:17Z",
-      "step": "subagent working"
-    },
     {
       "id": "r12-finder-cut-r2",
       "role": "fixer",
       "started_at": "2026-12-21T18:36:41Z",
-      "last_activity_at": "2026-12-21T18:40:17Z",
+      "last_activity_at": "2026-12-21T18:42:55Z",
       "step": "subagent working"
     }
   ],
-  "load_avg": "3.14",
-  "mem_free_mb": 14431,
-  "note": "completed rev-4799-95c60927 (blocked); 2/3 active subagents"
+  "load_avg": "3.26",
+  "mem_free_mb": 14661,
+  "note": "completed dr-r12-eval-regret-installs (revise); 1/3 active subagents"
 }

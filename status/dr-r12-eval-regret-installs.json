@@ -1,8 +1,10 @@
 {
   "id": "dr-r12-eval-regret-installs",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:36:22Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T18:42:55Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-EVAL-REGRET-INSTALLS"
+  ],
+  "note": "Design review: revise 8d3f0fbf3189e0a7ef7fd85ae2c0ed51d0d860c5 (4 blocking defects + 1 owner decision)"
 }
