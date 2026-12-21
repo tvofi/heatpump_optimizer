@@ -1,0 +1,37 @@
+Head: b77631ceebb10bcb2868d236038d2ad798e071ff
+
+#4661 2z unvalved buffer advance: 40.0 -> 39.955713361250886
+#4362 classify_space_steps:
+  flat_rain_1.4: preheat_weather=0
+  flat_rain_5.0: preheat_weather=0
+  flat_gale_15ms: preheat_weather=0
+  empty: preheat_weather=0
+  long_20_flat: preheat_weather=0
+  spike_in_long: preheat_weather=3 idx=[12, 13, 14]
+  short_flat_1.2: preheat_weather=0
+  short_1.5_1.5: preheat_weather=2 idx=[0, 1]
+  short_flat_1.18: preheat_weather=0
+  below_1_dip: preheat_weather=3 idx=[12, 13, 14]
+  wind_front_4h_then_calm_12h: preheat_weather=4 idx=[0, 1, 2, 3]
+  calm_12h_then_storm_4h: preheat_weather=3 idx=[12, 13, 14]
+#4441 quiet_windows:
+  combined fuse(3.0)+env([2]*4+[3]*4+[5]*8)+quiet_silent(15-17)+silent_mode(16-18,0.6):
+    caps=[2.0]*4+[3.0]*12
+    reasons=['idle_capacity']*4+['idle_fuse']*12
+  off_only: caps=None off_steps=[False]*4+[True]*4+[False]*8 cap_reasons=None
+  tie fuse=3.0 silent=3.0: {'idle_fuse'}
+  silent=3.0 < fuse=4.0 inside/outside: idle_fuse idle_silent_mode
+  CAPACITY_FLOOR_FRACTION=0.6 ceiling_kw(0.5, 5.0)=3.0
+  narrative templates OK: ['en', 'sv', 'de', 'fi', 'nb', 'da']
+#4771 enumerator check: tools/audit/classes/ has no n12_reason_misattribution enumerator.
+Local checks:
+  tests/structure.py: STRUCTURE RATCHET PASSED (class_excess_loc=16434, max_class_loc=7440, module_excess_loc=21581, recorded_at=8178ae9f363a)
+  tests/closure.py no-copies: passed
+  tools/policy/agreement_py.py --run: RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=53.6; AGREEMENT ok
+  tests/validate.py: NO ISSUES
+  tests/plan_view.py: plan reason codes, price provenance and slot energy OK
+  tools/audit/seat/ref_privacy.py --check: 0 refused
+  tools/audit/seat/tmp_paths.py --check: 0 refused, 0 stale allow entries
+  git merge-tree --write-tree origin/main HEAD: ececa8c00efca57805a11ae3754313ef417b89ac (rc=0, clean)
+  VERSION / manifest.json / RELEASE_NOTES.md diff: empty (VERSION=11.0.0)
+  dev/governance/roles/ diff (merge-base...origin/main): empty

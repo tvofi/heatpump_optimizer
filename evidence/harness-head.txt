@@ -1,0 +1,56 @@
+Head: b77631ceebb10bcb2868d236038d2ad798e071ff
+Harnesses from origin/r12pre/find/{D17-k1,D8-k1,D2-k3}
+
+=== #4441 silent_cap_reason.py (sha1 55a3f5ac6a8489e27dc085bf4a6a56516bee44a2) ===
+RESULT fuse_blamed=0 steps (of 192 published; main fuse unconfigured)
+RESULT null_no_silent=0 steps
+RESULT fuse_true=192 steps (real fuse guard, label correct)
+RESULT perturbation=none
+RESULT thread_factor=1.001
+RESULT load1=14.69
+RESULT swapins=0
+
+=== #4362 reason_flat_weather.py (sha1 3114bc8deca368ddb76e2170b3a38b407c1674c4) ===
+RESULT cells=16
+RESULT scale_flat_preheat=0
+RESULT scale_delta=0
+RESULT breeze_flat_preheat=0
+RESULT breeze_cells=12 breeze_range=0..0 breeze_drop_max=0
+RESULT breeze_by_wind=2.0:0,4.0:0,6.0:0
+RESULT null_calm_scale1=0
+RESULT thread_factor=1.00
+RESULT load1=12.16
+
+=== #4361 opstate.py (sha1 54794fc75e8c3e20adae188a232669518fc5d8ce) ===
+RESULT schedule_step_power_missing_dhw=0
+RESULT schedule_step_power_other=1
+  schedule_step_power_other	coord_minimal=1
+
+=== #4657 predicted_cost_approach.py (sha1 39fc894e6ca55535f621acda9ae0f4256402afd8) ===
+[winter_two_zone_no_dhw]
+CELL winter_two_zone_no_dhw: path=space predicted=60.21254909 E_ship=56.49160736 E_recv=60.21254909 resid_ship=3.721e+00 resid_recv=0.000e+00 recv_minus_ship=3.7209 (6.59%) entry_kwh_extra=2.3585
+RESULT space_ship_mismatch=1 space_recv_mismatch=0 space_cells=1
+[shoulder]
+CELL shoulder: path=dhw predicted=4.784063962 E_ship=4.470068386 E_recv=4.784063962 resid_ship=3.140e-01 resid_recv=0.000e+00 recv_minus_ship=0.3140 (7.02%) entry_kwh_extra=0.7850
+RESULT dhw_ship_mismatch=1 dhw_recv_mismatch=0 dhw_cells=1
+[winter_single_dhw]
+CELL winter_single_dhw: path=dhw predicted=33.41403215 E_ship=32.78403215 E_recv=33.41403215 resid_ship=6.300e-01 resid_recv=0.000e+00 recv_minus_ship=0.6300 (1.92%) entry_kwh_extra=0.6000
+RESULT dhw_ship_mismatch=1 dhw_recv_mismatch=0 dhw_cells=1
+
+=== #4661 m3save_unvalved_buffer.py --steps 12 (sha1 a6a4a88fa52e60cf0faa3641d9e05f81a995e075) ===
+RESULT resolved_layout=no_valve two_zone=True mode=none
+step 0 buffer_in=40.000 published_traj_len=97 buffer_part_step0=-0.0248 kWh_th
+RESULT steps=12 count
+RESULT booked_stored_kwh_th=-13.6028 kWh_th
+RESULT state_store_change_kwh_th=-13.6028 kWh_th
+RESULT gap_kwh_th=0.0000 kWh_th
+RESULT gap_sek=0.0000 SEK (at mean COP 2.340, mean price 1.659)
+RESULT buffer_part_sum_kwh_th=-0.2953 kWh_th
+RESULT buffer_in_first_last=[40.000,39.689] C
+RESULT wall_s=163.3 s thread_factor=1.000 load1=8.61 swapins=0
+
+=== #4660 m3save_month.py --held-first --variants above --only no_valve:manual --jobs 1 (sha1 c45eb740dfa1b1ed9b558378f372681ad98ea783) ===
+CHECK held_first step0 1.772066 vs solve 1.772066
+CELL {"layout": "no_valve", "mode": "manual", "month": "buffer_above_curve", "resolved_layout": "single_tank_valve", "two_zone": false, "throttled": "manual", "store_delta_kwh_th": -27.918073, "buffer_delta_c": -20.985082, "dhw_delta_kwh_th": -3.296953, "buffer_mass": 0.87, "baseline_sek": 1628.63, "actual_sek": 905.58, "savings_sek": 723.05, "old_basis": false, "below_floor": false, "fuel": 0, "identity_res": -0.0, "oracle_res": -0.001059, "actual_vs_bill": -0.000414, "store_gap_kwh_th": 0.0, "store_gap_sek": 0.0, "stored_kwh_th": -27.918073, "worker_thread_factor": 1.000037}
+RESULT buffer_above_curve_cells_with_store_gap=0 of 1
+RESULT wall_s=322.8 s thread_factor=1.000 load1=9.69 swapins=0

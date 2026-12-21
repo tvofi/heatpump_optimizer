@@ -1,0 +1,41 @@
+Head: b77631ceebb10bcb2868d236038d2ad798e071ff
+
+=== Part A: tests/features_plan.py R12-SEAM-solver-publish block ===
+BASELINE rc=0
+NULL_CONTROL rc=0 (comment-only prepend to optimizer.py)
+KILLED coordinator.py:3269 BOOLOP rc=1
+KILLED coordinator.py:3269 CMP_BOUND rc=1
+KILLED mixing_valve.py:81 RETURN_DEL rc=1
+KILLED optimizer.py:2505 CLAMP_DROP rc=1
+KILLED optimizer.py:2526 BOOLOP rc=1
+KILLED optimizer.py:2526 CMP_BOUND_lt rc=1
+KILLED optimizer.py:2526 CMP_BOUND_gt rc=1
+KILLED optimizer.py:2526 GUARD_OFF rc=1
+KILLED optimizer.py:6629 BOOLOP rc=1
+KILLED optimizer.py:6629 GUARD_OFF rc=1
+KILLED optimizer.py:6640 GUARD_OFF rc=1
+KILLED payload.py:156 GUARD_OFF rc=1
+KILLED payload.py:159 CMP_BOUND rc=1
+KILLED quiet_windows.py:472 GUARD_OFF rc=1
+KILLED quiet_windows.py:474 GUARD_OFF rc=1
+KILLED quiet_windows.py:477 CLAMP_DROP rc=1
+KILLED quiet_windows.py:477 CMP_BOUND rc=1
+KILLED quiet_windows.py:477 RETURN_DEL rc=1
+KILLED optimizer.py:5867 LINE_REVERT rc=1
+KILLED quiet_windows.py:569 LINE_REVERT rc=1
+KILLED coordinator.py:3269 STMT_DEL rc=1
+SUMMARY total=21 killed=21 survived=0
+
+=== Part B: tests/features.py #1736 blocks (tools/audit/seat/features_block.py) ===
+Block `def _r9egb1_caps_rig(` .. `# R9-EG-A2 (#1874):`:
+  BASELINE rc=0
+  NULL_CONTROL rc=0 (comment-only prepend to coordinator.py)
+  SURVIVED coordinator.py:6221 CLAMP_DROP rc=0
+  KILLED coordinator.py:6222 BOOLOP rc=1
+
+Block `_r9egb1_f = _solve_coord()` .. `_r9egb1_o = _solve_coord()` (tests/features.py:76378-76390):
+  BASELINE rc=0 (ALL 1 FEATURES BLOCK PASSED)
+  KILLED coordinator.py:6221 CLAMP_DROP rc=1
+  FAIL #1736 a house already over its fuse caps the pump at 0 kW, never below  [[-6.7]]
+
+Total diff-added unpinned mutants verified: 20 of 20 killed, 0 survived.

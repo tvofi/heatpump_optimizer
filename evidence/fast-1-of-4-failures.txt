@@ -1,0 +1,8 @@
+Check: tests / fast (3.14, 1/4) -> completed failure
+4 of 3240 ENTITY CHECKS FAILED
+>>> FAILED: python3 tests/case_select.py run tests/entities.py --sample
+
+1. FAIL tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is at or below the manifest's, and every seam script's spans are at home [lines: tests/features.py has 106229 lines, above the 106226 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate]
+2. FAIL null control (seam home): cascaded on the same `lines: 106229 > 106226` error
+3. FAIL null control (copy): cascaded on the same `lines: 106229 > 106226` error
+4. FAIL null control (copy, aliases): cascaded on the same `lines: 106229 > 106226` error

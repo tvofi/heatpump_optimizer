@@ -1,0 +1,23 @@
+Head: b77631ceebb10bcb2868d236038d2ad798e071ff
+Seam rule (#4660): grep -n 'buffer_tank_thermal_mass' custom_components/heatpump_optimizer/optimizer.py
+  4073:                    params.buffer_tank_thermal_mass,           (gated on params.buffer_is_store)
+  6403:            tanks.append(("buffer", p.buffer_tank_thermal_mass,  (gated on p.two_zone_enabled -- NOT updated or dispositioned)
+  6641:            stored += p.buffer_tank_thermal_mass * _t(...)       (updated to mixing_valve.buffer_modelled)
+
+Probe 1: ThermalParameters.from_config({"two_zone_enabled": False, "mixing_valve_mode": "manual", "dhw_enabled": False, "buffer_tank_volume": 200.0, "heat_pump_min_power": 1.0, "heat_pump_max_power": 4.0})
+  from_config -> two_zone=False mode=manual cop_flow_carnot=True buffer_is_store=True
+  (thermal_model.py:1095 sets cop_flow_carnot = mixing_valve.is_throttling(mixing_valve_mode))
+
+Probe 2: Direct _deferred_energy_cost on cop_flow_carnot=True, buffer_tank_volume=200.0, outdoor=0.0, prices=1.0, caps={"buffer": 55.0}, buf 45.0 vs 35.0:
+  p1v gap=2.3200 kWh_th cop_plain=2.8875 cop_buf=1.9568 dc_head=0.8035 dc_at_buf_cop=1.1856 diff=0.3822 SEK (47.6%)
+  p2v (two_zone_enabled=True, identical tank/mode) dc_2z=1.1856 (matches dc_at_buf_cop=1.1856)
+
+Probe 3: 12 h winter solve (out=-2.0 C, prices=[0.5]*12+[3.0]*12+[0.4]*12+[2.0]*12, initial buf=45.0 C):
+  base_end.buf=37.739 opt_end.buf=23.160 buf_cap=70.000
+  stored_gap=20.6326 kWh_th buf_gap=3.3824 kWh_th refill_price=0.4750
+  cop_plain=2.7125 cop_buf=1.5522
+  buf_share_head=0.5923 SEK (at plain COP 2.7125)
+  buf_share_fixed=1.0350 SEK (at buffer COP 1.5522)
+  dc_head=3.6131 SEK dc_fixed=4.0558 SEK delta=0.4427 SEK (+74.7% buffer share, +12.3% total)
+
+tests/golden.py coverage check: every scenario setting mixing_valve_mode in tests/golden.py (lines 497-625) has two_zone=True.
