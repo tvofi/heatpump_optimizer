@@ -1,11 +1,33 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T15:30:04Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T15:31:21Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "2.98",
-  "mem_free_mb": 15207,
-  "note": "polling queue; completed r12-baseline-archscore; 0 active subagents"
+  "free_slots": 0,
+  "active_jobs": [
+    {
+      "id": "r12-nzone-physics-desrev",
+      "role": "design-reviewer",
+      "started_at": "2026-12-21T15:31:21Z",
+      "last_activity_at": "2026-12-21T15:31:21Z",
+      "step": "subagent dispatched"
+    },
+    {
+      "id": "r12-seam-money-tariff",
+      "role": "fixer",
+      "started_at": "2026-12-21T15:31:21Z",
+      "last_activity_at": "2026-12-21T15:31:21Z",
+      "step": "subagent dispatched"
+    },
+    {
+      "id": "r12-seam-plant-shape",
+      "role": "fixer",
+      "started_at": "2026-12-21T15:31:21Z",
+      "last_activity_at": "2026-12-21T15:31:21Z",
+      "step": "subagent dispatched"
+    }
+  ],
+  "load_avg": "1.02",
+  "mem_free_mb": 15180,
+  "note": "3/3 active subagents"
 }
