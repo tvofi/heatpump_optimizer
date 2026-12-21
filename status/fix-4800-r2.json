@@ -1,8 +1,11 @@
 {
   "id": "fix-4800-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T20:41:25Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T20:46:29Z",
+  "pushed_refs": [
+    "refs/heads/handoff/selftest-absorb-r2",
+    "refs/heads/handoff-body/selftest-absorb-r2"
+  ],
+  "note": "verified handoff/selftest-absorb-r2 (3828ae96) and handoff-body/selftest-absorb-r2 (ddf28727); merged origin/main 954510d6, card_drift 50/50 ok"
 }
