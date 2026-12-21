@@ -1,0 +1,14 @@
+{
+  "id": "rev-4795-11d2ed29",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "Delta fix review PR #4795 R2",
+  "pr": 4795,
+  "head": "11d2ed29ee60a41afce94be7591fc02919d78924",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4795-11d2ed29.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4795-*"
+  ],
+  "created_at": "2026-12-21T21:34:43Z"
+}
