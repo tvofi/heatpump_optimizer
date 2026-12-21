@@ -1819,6 +1819,24 @@ async def test_ai_task_transport() -> None:
             err = e
         R.check(f"sources: action with {label} is assistant_one_source", err is not None and err.translation_key == "assistant_one_source")
     R.check("sources: refused action made no call", calls == [])
+    # The action refuses an empty call (above), so its bad-format error may not
+    # offer "leave it empty to go back"; the flow's error, where an empty
+    # submit does go back, keeps it, which shows each marker matches.
+    go_back = {"en": "leave it empty", "da": "lad feltet stå tomt", "de": "lassen Sie das Feld leer",
+               "fi": "jätä kenttä tyhjäksi", "nb": "la feltet stå tomt", "sv": "lämna fältet tomt"}
+    try:
+        await services.handle_suggest_settings(hass, SimpleNamespace(data={"entry_id": entry.entry_id, "answer": "bad json"}))
+        raised = ""
+    except ServiceValidationError as e:
+        raised = str(e.args[0]) if e.args else ""
+    tr_dir = pathlib.Path(services.__file__).parent / "translations"
+    texts = {lang: json.loads((tr_dir / f"{lang}.json").read_text(encoding="utf-8")) for lang in go_back}
+    R.check("sources: the action's bad-format error, raised and in every language, offers no empty-to-go-back path",
+            "hpo-suggest/1" in raised and go_back["en"] not in raised
+            and all(go_back[lang] not in t["exceptions"]["assistant_bad_format"]["message"] for lang, t in texts.items()),
+            raised)
+    R.check("sources: the flow's bad-format error keeps its go-back clause in every language (marker control)",
+            all(go_back[lang] in t["config"]["error"]["assistant_bad_format"] for lang, t in texts.items()))
     for label, val, exc, key in (("timeout", _sleepy, HomeAssistantError, "assistant_ai_task_failed"),
                                   ("provider error", _raise(HomeAssistantError("b")), HomeAssistantError, "assistant_ai_task_failed"),
                                   ("upstream validation", _raise(ServiceValidationError("n")), ServiceValidationError, "assistant_ai_task_unavailable")):

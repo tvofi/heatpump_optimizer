@@ -19,59 +19,11 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.22
+# claims-for: 11.0.0
 #
-# v10.4.22: masonry heater learns its surface coefficient and decay time. The stamp empties the list; the
+# v11.0.0: Audit round 11 closeout: two-tank coupling, role slot pickers, HACS review fixes and docs truth. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
-no_plan  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-no_plan_expanded  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-plan_inline  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-plan_inline_sv  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-plan_short_window  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-custom_title_currency  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-hidden_series  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-score_open  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-expanded_plan  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-what_if_off  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-expanded_zoomed  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-draft_dirty_menu_open  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-draft_mid_drag  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-whatif_edited  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-whatif_weekly  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-override_active  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-shared_steps  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-shared_steps_hover  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-tooltip_hover  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-coarse_pointer  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-reduced_motion  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_single_buffer  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_two_tank  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_coil  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-advisor_page  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-savings_page  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-savings_empty  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-health_page  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_not_published  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-advisor_empty  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-layout_editing_dragged  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-layout_editing_tidy  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-picker_open_filtered  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-wood_alert  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-wood_lane  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-wood_whatif  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-away_toggle  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-away_return  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-away_status  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_off  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_running  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_expiring  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_no_dhw  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_running_sv  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_panned  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_deep_panned  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_no_power  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_unavailable  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_pending  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
+#
 #
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
@@ -903,4 +855,64 @@ history_pending  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains 
 # _setupPageHtml with topology (picker_open_filtered, layout_editing_*, and the
 # three setup_* states); setup_not_published and every other state render
 # byte-identically to origin/main. ADD-ONLY inside .setup-page.
+
+# R12-SEAM-card-visual (#4414, #4415, #4419, #4420, #4421, #4427, #4429):
+# Every rendered card state carries :host tokens --hpo-wood and --hpo-text-xl,
+# .empty font-size var(--hpo-text-base, 14px), and .layout-pipe-paint / editing
+# .setup-pipe rules. Chart states also reflect VALUE_LABEL_CLEAR_EM 0.8 -> 1.25
+# and slot-editor lane token paints (--hpo-series-dhw_slots, --hpo-series-space_slots,
+# --hpo-wood). Setup states reflect SETUP_CHIP_H 30 -> 34 / SETUP_CHIP_LINE 12 -> 14
+# and page baseline yTop+25 -> yTop+27; layout editing states emit boxes in row-major
+# reading order with pipe paint/hit under boxes and pipe focus stops after each row.
+# Savings/assistant styles switch to --hpo-* tokens and font-family: inherit.
+# card_drift reports editor_schema identical.
+no_plan  # :host gains --hpo-wood and --hpo-text-xl; .empty uses --hpo-text-base; cardStyleBlock CSS rules
+no_plan_expanded  # :host gains --hpo-wood and --hpo-text-xl; .empty uses --hpo-text-base; cardStyleBlock CSS rules
+plan_inline  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+plan_inline_sv  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+plan_short_window  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+custom_title_currency  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+hidden_series  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+score_open  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+expanded_plan  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+what_if_off  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; cardStyleBlock CSS rules
+expanded_zoomed  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+draft_dirty_menu_open  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+draft_mid_drag  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+whatif_edited  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+whatif_weekly  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+override_active  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+shared_steps  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+shared_steps_hover  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+tooltip_hover  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+coarse_pointer  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+reduced_motion  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+setup_single_buffer  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
+setup_two_tank  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
+setup_coil  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
+advisor_page  # :host tokens; cardStyleBlock CSS rules
+savings_page  # :host tokens; RECEIPT_CSS --hpo-text-xl; SCENARIO_SAVINGS_CSS tokens
+savings_empty  # :host tokens; .empty uses --hpo-text-base; cardStyleBlock CSS rules
+health_page  # :host tokens; cardStyleBlock CSS rules
+setup_not_published  # :host tokens; .empty uses --hpo-text-base; cardStyleBlock CSS rules
+advisor_empty  # :host tokens; .empty uses --hpo-text-base; cardStyleBlock CSS rules
+layout_editing_dragged  # :host tokens; SETUP_CHIP_H/LINE 34/14; row-major Tab order & split paint/focus pipes; ASSISTANT_CSS tokens
+layout_editing_tidy  # :host tokens; SETUP_CHIP_H/LINE 34/14; row-major Tab order & split paint/focus pipes; ASSISTANT_CSS tokens
+picker_open_filtered  # :host tokens; SETUP_CHIP_H/LINE 34/14; ASSISTANT_CSS tokens
+wood_alert  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+wood_lane  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; wood lane --hpo-wood token
+wood_whatif  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; wood lane --hpo-wood token
+away_toggle  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+away_return  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+away_status  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+boost_off  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+boost_running  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+boost_expiring  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+boost_no_dhw  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+boost_running_sv  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+history_panned  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+history_deep_panned  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+history_no_power  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+history_unavailable  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
+history_pending  # :host tokens; VALUE_LABEL_CLEAR_EM 1.25; slot-editor lane token fills
 
