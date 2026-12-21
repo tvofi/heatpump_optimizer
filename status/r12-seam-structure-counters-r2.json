@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "9e19e14aaf557ea227c26bed34514ef5",
-  "updated_at": "2026-12-21T21:38:10Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-structure-counters-r2",
+    "refs/heads/handoff-body/r12-seam-structure-counters-r2"
+  ],
+  "updated_at": "2026-12-21T21:54:25Z",
+  "note": "Fixed counts.md rot fixture (22->999 budgets), policy_lint + mutants + structure.py passed, body c810bf8de8"
 }
