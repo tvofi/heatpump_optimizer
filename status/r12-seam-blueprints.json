@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-blueprints",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T16:52:58Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T18:28:54Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-blueprints",
+    "refs/heads/handoff-body/r12-seam-blueprints"
+  ],
+  "note": "verified handoff/r12-seam-blueprints (6826d781) and handoff-body/r12-seam-blueprints (323057d8); 4/4 issues fixed, M1-M13 killed"
 }
