@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T17:52:56Z",
+  "updated_at": "2026-12-21T17:57:24Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-test-barriers",
       "role": "fixer",
       "started_at": "2026-12-21T16:59:54Z",
-      "last_activity_at": "2026-12-21T17:52:56Z",
+      "last_activity_at": "2026-12-21T17:57:24Z",
       "step": "running"
     },
     {
       "id": "r12-rca-process-flow-shipped-defect-r2",
       "role": "fixer",
       "started_at": "2026-12-21T17:44:25Z",
-      "last_activity_at": "2026-12-21T17:52:56Z",
+      "last_activity_at": "2026-12-21T17:57:24Z",
       "step": "running"
     },
     {
       "id": "rev-4802-bc623841",
       "role": "reviewer",
       "started_at": "2026-12-21T17:52:40Z",
-      "last_activity_at": "2026-12-21T17:52:56Z",
+      "last_activity_at": "2026-12-21T17:57:24Z",
       "step": "running"
     }
   ],
-  "load_avg": "2.95",
-  "mem_free_mb": 12323,
+  "load_avg": "6.96",
+  "mem_free_mb": 11242,
   "note": "busy; 3/3 active subagents"
 }
