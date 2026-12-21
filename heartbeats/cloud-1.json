@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T17:28:44Z",
+  "updated_at": "2026-12-21T17:31:55Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "reviewer",
       "started_at": "2026-12-21T17:28:38Z",
       "last_activity_at": "2026-12-21T17:28:38Z",
-      "step": "dispatched"
+      "step": "reviewing PR #4797 RCA"
     }
   ],
-  "load_avg": "3.75",
-  "mem_free_mb": 14637,
-  "note": "3 active subagent(s); last rev-4797-ff8def40 -> claimed"
+  "load_avg": "4.80",
+  "mem_free_mb": 14372,
+  "note": "polling queue; 3 active, 2 unclaimed"
 }
