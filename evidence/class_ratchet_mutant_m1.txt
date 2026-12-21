@@ -5,17 +5,17 @@ ok   N-leaf-imports-solver: leaf_seams=0 at its recorded 0
 ok   N-mode-coupled-write: instances=0 at its recorded 0
 SEAM N-silent-zero A   custom_components/heatpump_optimizer/away.py:668 parse_return_time :: returns None on its guard and stored_instant(value, dt_util.DEFAULT_TIME_ZONE)
 SEAM N-silent-zero B   custom_components/heatpump_optimizer/button.py:267 DiagnoseIntervalButton.async_press :: await self.coordinator.async_diagnose_interval(..) result discarded; it can return non-None
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:994 _fold_flow_lift :: if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:2907 _hub :: if ctx is not None: <reject> -- None passes
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:2907 _hub.set :: if ctx is not None: <reject> -- None passes
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:5457 HeatPumpOptimizerCoordinator._fold_cop_evidence :: if read_scale is not None: <reject> -- None passes
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:8999 HeatPumpOptimizerCoordinator._track_curve_comfort :: if (self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT) or learner_room_unre
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:9192 HeatPumpOptimizerCoordinator._fold_internal_gains :: if self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY, evidence=room_sourc
-SEAM N-silent-zero D3  custom_components/heatpump_optimizer/coordinator.py:9402 HeatPumpOptimizerCoordinator._async_watch_learning_drift :: if not self._snapshots_loaded: return (silent)
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:10715 HeatPumpOptimizerCoordinator._record_quiet_comfort_period :: if self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY, evidence=learning_f
-SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:10787 HeatPumpOptimizerCoordinator._run_system_identification :: if why is not None: <reject> -- None passes
-SEAM N-silent-zero C1  custom_components/heatpump_optimizer/coordinator.py:3322 _apply_unsolved_payload :: "solve_time_ms": 0 beside a not-run status
-SEAM N-silent-zero C1  custom_components/heatpump_optimizer/coordinator.py:3333 _apply_unsolved_payload :: "pv_self_consumed_kwh": 0 beside a not-run status
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:995 _fold_flow_lift :: if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:2904 _hub :: if ctx is not None: <reject> -- None passes
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:2904 _hub.set :: if ctx is not None: <reject> -- None passes
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:5454 HeatPumpOptimizerCoordinator._fold_cop_evidence :: if read_scale is not None: <reject> -- None passes
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:8996 HeatPumpOptimizerCoordinator._track_curve_comfort :: if (self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT) or learner_room_unre
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:9189 HeatPumpOptimizerCoordinator._fold_internal_gains :: if self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY, evidence=room_sourc
+SEAM N-silent-zero D3  custom_components/heatpump_optimizer/coordinator.py:9399 HeatPumpOptimizerCoordinator._async_watch_learning_drift :: if not self._snapshots_loaded: return (silent)
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:10712 HeatPumpOptimizerCoordinator._record_quiet_comfort_period :: if self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY, evidence=learning_f
+SEAM N-silent-zero C2  custom_components/heatpump_optimizer/coordinator.py:10784 HeatPumpOptimizerCoordinator._run_system_identification :: if why is not None: <reject> -- None passes
+SEAM N-silent-zero C1  custom_components/heatpump_optimizer/coordinator.py:3319 _apply_unsolved_payload :: "solve_time_ms": 0 beside a not-run status
+SEAM N-silent-zero C1  custom_components/heatpump_optimizer/coordinator.py:3330 _apply_unsolved_payload :: "pv_self_consumed_kwh": 0 beside a not-run status
 SEAM N-silent-zero C2  custom_components/heatpump_optimizer/defrost.py:577 DefrostDerate.from_dict :: if factors is not None: <reject> -- None passes
 SEAM N-silent-zero C2  custom_components/heatpump_optimizer/disinfection.py:200 DisinfectionSwitch.release :: if flag is not None: <reject> -- None passes
 SEAM N-silent-zero C2  custom_components/heatpump_optimizer/early_cutoff.py:319 on_room_event :: if _exempt(inp, wiring.boosts, now) is not None: <reject> -- None passes
@@ -62,60 +62,60 @@ SEAM N-solve-recompute custom_components/heatpump_optimizer/boost.py:1025	set_bl
 SEAM N-solve-recompute custom_components/heatpump_optimizer/button.py:170	async_press	async_request_refresh
 SEAM N-solve-recompute custom_components/heatpump_optimizer/button.py:222	async_press	async_request_refresh
 SEAM N-solve-recompute custom_components/heatpump_optimizer/button.py:239	async_press	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:1538	async_adopt_heat_loss_refit	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:2398	_await_optimize	optimize_in_process
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:2418	_await_optimize	optimize_in_process
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:1535	async_adopt_heat_loss_refit	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:2395	_await_optimize	optimize_in_process
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:2415	_await_optimize	optimize_in_process
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:3707	__init__	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:3708	__init__	async_request_refresh
 SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:3710	__init__	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:3711	__init__	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:3713	__init__	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6074	async_apply_held	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6081	async_request_refresh	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6352	async_run_optimization	_await_optimize
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6435	async_run_optimization	async_run_optimization
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6452	async_set_mode	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6503	async_update_thermal_params	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:7017	_fetch_solar_forecast	async_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:8375	async_apply_manual_plan	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:8401	async_clear_manual_plan	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:9509	async_restore_learned_snapshot	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:9660	async_set_away	async_request_refresh
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:10948	async_simulate	_await_optimize
-SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:10954	async_simulate._held_solve	optimize_in_process
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6071	async_apply_held	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6078	async_request_refresh	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6349	async_run_optimization	_await_optimize
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6432	async_run_optimization	async_run_optimization
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6449	async_set_mode	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:6500	async_update_thermal_params	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:7014	_fetch_solar_forecast	async_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:8372	async_apply_manual_plan	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:8398	async_clear_manual_plan	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:9506	async_restore_learned_snapshot	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:9657	async_set_away	async_request_refresh
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:10945	async_simulate	_await_optimize
+SEAM N-solve-recompute custom_components/heatpump_optimizer/coordinator.py:10951	async_simulate._held_solve	optimize_in_process
 SEAM N-solve-recompute custom_components/heatpump_optimizer/entity.py:404	publish_then_refresh._refresh	async_request_refresh
 SEAM N-solve-recompute custom_components/heatpump_optimizer/services.py:1470	handle_reset_heat_loss	async_request_refresh
 SEAM N-solve-recompute custom_components/heatpump_optimizer/solve_gate.py:224	async_optimize_now	async_run_optimization
 SEAM N-solve-recompute custom_components/heatpump_optimizer/solve_gate.py:225	async_optimize_now	async_refresh
 ok   N-solve-recompute: seams=29 at its recorded 29
 SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:941	_fold_flow_lift	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1071	_observe_hybrid_interval	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1166	_closed_carrying_lower_zone	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1183	_propagated_slab	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1281	_async_learn_heat_span	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:3630	__init__	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:4240	arbiter_inputs	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:4621	_async_drive_pumps	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5248	_update_external_heat_detection	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5386	_fold_measured_cop	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5421	_fold_cop_evidence	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5609	_async_learn_buffer_cooling	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5694	_async_learn_house_heat_loss	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5843	_async_learn_lower_floor_loss	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:6246	_solve_record	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:6745	_update_current_state	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7517	async_publish_ecl110_command	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7531	async_publish_current_action	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7538	_cycle_on	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7544	_cut_action	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7588	_command_valve_target	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7639	_apply_action	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8025	_build_data_dict	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8457	_track_realised_peak	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8699	_power_headroom	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8848	_detect_immersion	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:9859	_record_accuracy	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:10505	_observe_frequency	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:10575	_command_frequency	step_keyed=0
-SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:10801	_run_system_identification	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1068	_observe_hybrid_interval	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1163	_closed_carrying_lower_zone	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1180	_propagated_slab	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:1278	_async_learn_heat_span	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:3627	__init__	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:4237	arbiter_inputs	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:4618	_async_drive_pumps	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5245	_update_external_heat_detection	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5383	_fold_measured_cop	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5418	_fold_cop_evidence	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5606	_async_learn_buffer_cooling	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5691	_async_learn_house_heat_loss	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:5840	_async_learn_lower_floor_loss	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:6243	_solve_record	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:6742	_update_current_state	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7514	async_publish_ecl110_command	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7528	async_publish_current_action	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7535	_cycle_on	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7541	_cut_action	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7585	_command_valve_target	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:7636	_apply_action	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8022	_build_data_dict	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8454	_track_realised_peak	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8696	_power_headroom	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:8845	_detect_immersion	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:9856	_record_accuracy	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:10502	_observe_frequency	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:10572	_command_frequency	step_keyed=0
+SEAM N-stale-step-actuation custom_components/heatpump_optimizer/coordinator.py:10798	_run_system_identification	step_keyed=0
 SEAM N-stale-step-actuation custom_components/heatpump_optimizer/legionella.py:384	async_track_cycle	step_keyed=0
 FAIL N-stale-step-actuation: seams=31 above its recorded 30 (#3764): a new seam of the class; close it, or name why it is not one
 SEAM N-staleness const.py CONF_SOLAR_RADIATION_ENTITY limit=90.0 quiet=inf
@@ -144,7 +144,7 @@ SEAM N-staleness const.py CONF_ROOM_SOURCE_B_SURFACE_ENTITY limit=60.0 quiet=unk
 SEAM N-staleness const.py CONF_ROOM_SOURCE_B_POWER_ENTITY limit=60.0 quiet=unknown
 SEAM N-staleness const.py MODE_LAST_GOOD_MAX_AGE_MINUTES limit=180.0 quiet=inf
 ok   N-staleness: flagged=25 at its recorded 25
-SEAM N-step-grid custom_components/heatpump_optimizer/coordinator.py _command_frequency | numeric async_call at :10605 with data not flowing from _on_step/quantise_setpoint_c
+SEAM N-step-grid custom_components/heatpump_optimizer/coordinator.py _command_frequency | numeric async_call at :10602 with data not flowing from _on_step/quantise_setpoint_c
 SEAM N-step-grid custom_components/heatpump_optimizer/inputs.py write_setpoint | numeric async_call at :844 with data not flowing from _on_step/quantise_setpoint_c
 SEAM N-step-grid custom_components/heatpump_optimizer/pump_arbiter.py _write | numeric async_call at :1647 with data not flowing from _on_step/quantise_setpoint_c
 ok   N-step-grid: seams_total=3 at its recorded 3
@@ -153,28 +153,28 @@ SEAM N-swallowed-failure custom_components/heatpump_optimizer/assistant_flow.py:
 SEAM N-swallowed-failure custom_components/heatpump_optimizer/config_flow.py:2464 broad _omit_unstored_computed level=10 carried=False awaits=False persist=False life=- local=contained-silent
 SEAM N-swallowed-failure custom_components/heatpump_optimizer/config_flow.py:440 broad validate_tibber_token level=0 carried=False awaits=True persist=False life=- local=contained-silent
 SEAM N-swallowed-failure custom_components/heatpump_optimizer/config_flow.py:703 broad _prefilled_values level=10 carried=False awaits=False persist=False life=- local=contained-silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10376 broad HeatPumpOptimizerCoordinator._capture_diagnosis_inputs level=10 carried=False awaits=False persist=False life=warn0/any0/fired5 local=silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10382 broad HeatPumpOptimizerCoordinator._capture_diagnosis_inputs level=10 carried=False awaits=False persist=False life=warn0/any0/fired5 local=silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10445 broad HeatPumpOptimizerCoordinator._maybe_refresh_price_tile level=10 carried=False awaits=True persist=False life=- local=contained-logged
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1100 broad _hybrid_replayed level=10 carried=False awaits=True persist=False life=- local=-
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1161 broad _replay_interval level=10 carried=False awaits=True persist=False life=warn0/any9/fired3 local=contained-logged
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1967 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=contained-silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1974 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=not-reached
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1980 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=contained-silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2117 broad _reap_killed level=0 carried=False awaits=False persist=False life=- local=-
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2234 narrow _await_off_loop level=10 carried=False awaits=True persist=False life=warn0/any16/fired8 local=contained-logged
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2293 broad _with_sensor_advisor level=10 carried=False awaits=True persist=False life=warn0/any10/fired5 local=contained-logged
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2787 broad CoordinatorDiagnostics.of level=10 carried=False awaits=False persist=False life=warn0/any0/fired4 local=silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:3158 broad _stored_fuse_advisor level=10 carried=False awaits=True persist=False life=- local=contained-silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:4274 broad HeatPumpOptimizerCoordinator._async_setup_ecl110_state_subscription level=10 carried=False awaits=True persist=False life=- local=not-reached
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:4644 broad HeatPumpOptimizerCoordinator._async_load_thermal_learning level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:5945 broad HeatPumpOptimizerCoordinator._check_pump_mode_expired level=10 carried=False awaits=False persist=False life=- local=not-reached
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:6804 narrow HeatPumpOptimizerCoordinator._fetch_tibber_prices level=0 carried=False awaits=True persist=False life=warn5/any61/fired5 local=escaped,phase-raised,flood
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:6806 broad HeatPumpOptimizerCoordinator._fetch_tibber_prices level=0 carried=False awaits=True persist=False life=warn5/any61/fired5 local=escaped,phase-raised,flood
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:8275 broad HeatPumpOptimizerCoordinator._async_load_manual_plan level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9009 broad HeatPumpOptimizerCoordinator._track_curve_comfort level=10 carried=False awaits=False persist=False life=- local=contained-silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9271 broad HeatPumpOptimizerCoordinator._raise_cop_issue level=10 carried=False awaits=False persist=False life=- local=contained-silent
-SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9830 broad HeatPumpOptimizerCoordinator._record_accuracy level=10 carried=False awaits=False persist=False life=warn0/any0/fired3 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10373 broad HeatPumpOptimizerCoordinator._capture_diagnosis_inputs level=10 carried=False awaits=False persist=False life=warn0/any0/fired5 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10379 broad HeatPumpOptimizerCoordinator._capture_diagnosis_inputs level=10 carried=False awaits=False persist=False life=warn0/any0/fired5 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10442 broad HeatPumpOptimizerCoordinator._maybe_refresh_price_tile level=10 carried=False awaits=True persist=False life=- local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1097 broad _hybrid_replayed level=10 carried=False awaits=True persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1158 broad _replay_interval level=10 carried=False awaits=True persist=False life=warn0/any9/fired3 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1964 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1971 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1977 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2114 broad _reap_killed level=0 carried=False awaits=False persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2231 narrow _await_off_loop level=10 carried=False awaits=True persist=False life=warn0/any16/fired8 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2290 broad _with_sensor_advisor level=10 carried=False awaits=True persist=False life=warn0/any10/fired5 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2784 broad CoordinatorDiagnostics.of level=10 carried=False awaits=False persist=False life=warn0/any0/fired4 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:3155 broad _stored_fuse_advisor level=10 carried=False awaits=True persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:4271 broad HeatPumpOptimizerCoordinator._async_setup_ecl110_state_subscription level=10 carried=False awaits=True persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:4641 broad HeatPumpOptimizerCoordinator._async_load_thermal_learning level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:5942 broad HeatPumpOptimizerCoordinator._check_pump_mode_expired level=10 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:6801 narrow HeatPumpOptimizerCoordinator._fetch_tibber_prices level=0 carried=False awaits=True persist=False life=warn5/any61/fired5 local=escaped,phase-raised,flood
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:6803 broad HeatPumpOptimizerCoordinator._fetch_tibber_prices level=0 carried=False awaits=True persist=False life=warn5/any61/fired5 local=escaped,phase-raised,flood
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:8272 broad HeatPumpOptimizerCoordinator._async_load_manual_plan level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9006 broad HeatPumpOptimizerCoordinator._track_curve_comfort level=10 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9268 broad HeatPumpOptimizerCoordinator._raise_cop_issue level=10 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9827 broad HeatPumpOptimizerCoordinator._record_accuracy level=10 carried=False awaits=False persist=False life=warn0/any0/fired3 local=silent
 SEAM N-swallowed-failure custom_components/heatpump_optimizer/debugger.py:545 narrow run_self_tests level=0 carried=False awaits=True persist=False life=- local=contained-silent
 SEAM N-swallowed-failure custom_components/heatpump_optimizer/dhw_learning.py:469 broad DhwProfileLearner.async_load_profile level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
 SEAM N-swallowed-failure custom_components/heatpump_optimizer/dhw_planner.py:1500 broad DhwPlanner._plan_dhw_min_cost level=10 carried=False awaits=False persist=False life=warn0/any18/fired9 local=contained-logged
@@ -207,14 +207,14 @@ SEAM N-swallowed-failure custom_components/heatpump_optimizer/whatif.py:233 broa
 ok   N-swallowed-failure: seams_not_carried_not_narrow_parse=56 at its recorded 56
 SEAM N-uncleared-issue $ISSUE_EXTERNAL_OFFER no_clear raises=['scenario_offer.py:271:async_maybe_offer_external_integration'] clears=[]
 SEAM N-uncleared-issue $issue_id persistent raises=['issues.py:61:set_issue', 'setpoint_check.py:78:report'] clears=['issues.py:49:set_issue', 'setpoint_check.py:73:report']
-SEAM N-uncleared-issue accuracy_drift persistent raises=['coordinator.py:9469:_async_watch_learning_drift'] clears=['coordinator.py:9448:_async_watch_learning_drift']
-SEAM N-uncleared-issue cop_degradation persistent raises=['coordinator.py:9290:_raise_cop_issue'] clears=['coordinator.py:9240:_observe_cop_health']
+SEAM N-uncleared-issue accuracy_drift persistent raises=['coordinator.py:9466:_async_watch_learning_drift'] clears=['coordinator.py:9445:_async_watch_learning_drift']
+SEAM N-uncleared-issue cop_degradation persistent raises=['coordinator.py:9287:_raise_cop_issue'] clears=['coordinator.py:9237:_observe_cop_health']
 SEAM N-uncleared-issue dhw_disinfection_switch_lost_{} persistent,no_clear raises=['legionella.py:533:_drive_switch'] clears=[]
 SEAM N-uncleared-issue dhw_legionella_unreachable persistent raises=['legionella.py:666:raise_unreachable_issue'] clears=['legionella.py:115:check', 'legionella.py:666:raise_unreachable_issue', 'legionella.py:676:clear_unreachable_issue']
 SEAM N-uncleared-issue dhw_legionella_unverified persistent raises=['legionella.py:684:raise_unverified_issue'] clears=['legionella.py:694:clear_unverified_issue']
-SEAM N-uncleared-issue freq_watchdog persistent,restart_gated raises=['coordinator.py:10560:_observe_frequency'] clears=['coordinator.py:10526:_observe_frequency!gated']
-SEAM N-uncleared-issue solve_failures persistent raises=['coordinator.py:680:_note_solve_failure'] clears=['coordinator.py:6379:async_run_optimization']
-SEAM N-uncleared-issue solve_worker_fallback persistent raises=['coordinator.py:2321:_note_worker_fallback'] clears=['coordinator.py:2347:_clear_worker_fallback']
+SEAM N-uncleared-issue freq_watchdog persistent,restart_gated raises=['coordinator.py:10557:_observe_frequency'] clears=['coordinator.py:10523:_observe_frequency!gated']
+SEAM N-uncleared-issue solve_failures persistent raises=['coordinator.py:680:_note_solve_failure'] clears=['coordinator.py:6376:async_run_optimization']
+SEAM N-uncleared-issue solve_worker_fallback persistent raises=['coordinator.py:2318:_note_worker_fallback'] clears=['coordinator.py:2344:_clear_worker_fallback']
 SEAM N-uncleared-issue store_version_{} no_clear raises=['store.py:1081:_surface_version'] clears=[]
 ok   N-uncleared-issue: seams=11 at its recorded 11
 SEAM P1 bool-number custom_components/heatpump_optimizer/assistant.py::_number_widget_spec
@@ -272,11 +272,11 @@ ok   P1: seams_flagged=51 at its recorded 51
 SEAM P11 assistant_flow.py::OptionsAssistantMixin.async_step_assistant write@490 record@498
 SEAM P11 assistant_flow.py::ConfigAssistantMixin.async_step_assistant_setup_ai_task write@674 record@680
 SEAM P11 circulation.py::command write@66 record@71
-SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._async_update_data write@5995 record@5998
-SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._update_current_state write@6663 record@6681
-SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._fetch_weather_forecast write@6881 record@6900
-SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator.async_publish_ecl110_command write@7522 record@7526
-SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._command_frequency write@10603 record@10612
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._async_update_data write@5992 record@5995
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._update_current_state write@6660 record@6678
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._fetch_weather_forecast write@6878 record@6897
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator.async_publish_ecl110_command write@7519 record@7523
+SEAM P11 coordinator.py::HeatPumpOptimizerCoordinator._command_frequency write@10600 record@10609
 SEAM P11 dhw_learning.py::UnflaggedCharge.step write@204 record@206
 SEAM P11 disinfection.py::DisinfectionSwitch.turn_on write@171 record@176
 SEAM P11 disinfection.py::DisinfectionSwitch.release write@203 record@215
@@ -293,17 +293,17 @@ SEAM P11 off_restore.py::async_restore write@385 record@388
 SEAM P11 pump_arbiter.py::_write write@1645 record@1653
 SEAM P11 settings_index.py::find_step.step write@313 record@316
 ok   P11: flagged=23 at its recorded 23
-SEAM P2 F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1973 _shutdown_process_pool -- wait() with no timeout
+SEAM P2 F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1970 _shutdown_process_pool -- wait() with no timeout
 SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/coordinator.py:710 _valve_write_problem -- value written as handed in; no entity range in the writer
 SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/heat_curve.py:427 _send -- value written as handed in; no entity range in the writer
 SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/pump_arbiter.py:1645 _write -- value written as handed in; no entity range in the writer
 SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/repairs.py:62 DhwSetpointRepairFlow.async_step_confirm -- value written as handed in; no entity range in the writer
 SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/boost.py:816 _restored_length -- refusal drops the whole row/record
-SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:3152 _stored_fuse_advisor -- refusal drops the whole row/record
+SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:3149 _stored_fuse_advisor -- refusal drops the whole row/record
 SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:206 _repair -- refusal drops the whole row/record
 SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:392 _blocks -- refusal drops the whole row/record
 SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/fault_log.py:180 loaded -- refusal drops the whole row/record
-SEAM P2 F08_seeded_zero custom_components/heatpump_optimizer/coordinator.py:9090 HeatPumpOptimizerCoordinator._fold_capacity_envelope -- count can stay 0 when stored
+SEAM P2 F08_seeded_zero custom_components/heatpump_optimizer/coordinator.py:9087 HeatPumpOptimizerCoordinator._fold_capacity_envelope -- count can stay 0 when stored
 SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:571 _space_target:571 -- returns `None` blind to the boost
 SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:593 _level_kw:593 -- returns `kw` blind to the boost
 SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:860 _flow_target:860 -- returns `_bounded(inp, "space_setpoint", hold, _gate_floor_c(inp.conf` blind to the boost
@@ -312,9 +312,9 @@ SEAM P2 F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:13
 SEAM P2 F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1061 _note_sent:1061 -- decides from the record against its own value (recorded[0], out)
 SEAM P2 F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1636 _write:1636 -- decides from the record against its own value (recorded[0], value)
 SEAM P2 F12_wood_valve custom_components/heatpump_optimizer/quick_setup.py:206 derive -- stores the wood furnace and its probes, no throttling valve
-SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:4401 HeatPumpOptimizerCoordinator._dhw_plan_fields -- time test over the flat union (`.dhw_demand_windows`)
-SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:5976 HeatPumpOptimizerCoordinator._dhw_in_demand_window -- time test over the flat union (`_dhw_effective_windows(`)
-SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:5982 HeatPumpOptimizerCoordinator._dhw_next_window_in_hours -- time test over the flat union (`_dhw_effective_windows(`)
+SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:4398 HeatPumpOptimizerCoordinator._dhw_plan_fields -- time test over the flat union (`.dhw_demand_windows`)
+SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:5973 HeatPumpOptimizerCoordinator._dhw_in_demand_window -- time test over the flat union (`_dhw_effective_windows(`)
+SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:5979 HeatPumpOptimizerCoordinator._dhw_next_window_in_hours -- time test over the flat union (`_dhw_effective_windows(`)
 SEAM P2 F14_flat_windows custom_components/heatpump_optimizer/dhw_learning.py:677 DhwProfileLearner.async_fold_draw_stats -- time test over the flat union (`.dhw_demand_windows`)
 SEAM P2 F15_twin_formula custom_components/heatpump_optimizer/thermal_model.py:3354 ThermalModel.flow_lift_factor~_batch_cop -- twins disagree: scalar None vs batch None
 SEAM P2 F15_twin_formula custom_components/heatpump_optimizer/mixing_valve.py:140 emitter_delivery~simulate_trajectory_batch -- twins disagree: scalar floored=True vs batch floored=False

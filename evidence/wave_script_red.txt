@@ -1,0 +1,15 @@
+ok   yield: a non-round row is dated by its own SHA's commit; one naming no commit, or a SHA the repository lacks, is undated, never dropped and never a refusal
+ok   yield outside a repository refuses
+ok   yield on a shallow clone refuses, never a date read off a truncated history
+UNRECORDED-BARRIER: N-finally-return has an rca in dev/audit/rca and no barrier or barrier_refusal, while tests/entities.py name it
+##[error]Process completed with exit code 1.
+Removing includeIf entries pointing to credentials config files
+/home/runner/work/_temp/git-credentials-4be1e9ae-fb9b-4f09-aa4f-ddc4ade55ce3.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4be1e9ae\-fb9b\-4f09\-aa4f\-ddc4ade55ce3\.config
+/home/runner/work/_temp/git-credentials-4be1e9ae-fb9b-4f09-aa4f-ddc4ade55ce3.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4be1e9ae\-fb9b\-4f09\-aa4f\-ddc4ade55ce3\.config
+/github/runner_temp/git-credentials-4be1e9ae-fb9b-4f09-aa4f-ddc4ade55ce3.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4be1e9ae\-fb9b\-4f09\-aa4f\-ddc4ade55ce3\.config
+/github/runner_temp/git-credentials-4be1e9ae-fb9b-4f09-aa4f-ddc4ade55ce3.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4be1e9ae\-fb9b\-4f09\-aa4f\-ddc4ade55ce3\.config
+Removing credentials config '/home/runner/work/_temp/git-credentials-4be1e9ae-fb9b-4f09-aa4f-ddc4ade55ce3.config'
