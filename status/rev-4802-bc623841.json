@@ -1,8 +1,10 @@
 {
   "id": "rev-4802-bc623841",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T17:52:26Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T18:04:57Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4802-bc623841"
+  ],
+  "note": "done; blocked on policy_lint [named-docs] for dev/audit/rounds/round12/finder-cut/README.md (VERDICT.md + evidence/ pushed)"
 }
