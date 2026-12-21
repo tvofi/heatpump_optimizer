@@ -24,21 +24,37 @@ def _name(f):
 
 
 def _const_map(trees):
-    m = {}
-    for t in trees.values():
+    by_mod, bare = {}, {}
+    ambig = set()
+    for p, t in trees.items():
+        mod = p.stem
         for n in t.body:
-            if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
-                for tg in n.targets:
-                    if isinstance(tg, ast.Name):
-                        m[tg.id] = n.value.value
-    return m
+            if not (isinstance(n, (ast.Assign, ast.AnnAssign)) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)):
+                continue
+            targets = n.targets if isinstance(n, ast.Assign) else [n.target]
+            for tg in targets:
+                if isinstance(tg, ast.Name):
+                    by_mod[(mod, tg.id)] = n.value.value
+                    if tg.id in bare and bare[tg.id] != n.value.value:
+                        ambig.add(tg.id)
+                    else:
+                        bare[tg.id] = n.value.value
+    for k in ambig:
+        bare.pop(k, None)
+    return by_mod, bare
 
 
-def _iid(node, consts):
+def _iid(node, consts, mod=None):
+    by_mod, bare = consts
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return node.value
     if isinstance(node, ast.Name):
-        return consts.get(node.id, "$" + node.id)
+        if mod is not None and (mod, node.id) in by_mod:
+            return by_mod[(mod, node.id)]
+        return bare.get(node.id, "$" + node.id)
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+        if (node.value.id, node.attr) in by_mod:
+            return by_mod[(node.value.id, node.attr)]
     if isinstance(node, ast.JoinedStr):
         return "".join(v.value if isinstance(v, ast.Constant) else "{}" for v in node.values)
     return "?" + ast.unparse(node)
@@ -137,7 +153,7 @@ def enumerate_pkg(pkg: Path):
                     idn = args[2] if len(args) > 2 else None
                 if idn is None or (p.name == "issues.py" and fname in ("create_issue", "clear_issue")):
                     continue
-                iid = _iid(idn, consts)
+                iid = _iid(idn, consts, p.stem)
                 e = issues.setdefault(iid, {"raises": [], "clears": [], "persistent": False})
                 site = f"{p.name}:{c.lineno}:{fname}"
                 if nm in RAISE:
@@ -147,7 +163,7 @@ def enumerate_pkg(pkg: Path):
                 else:
                     e["clears"].append({"site": site, "restart_gated": _restart_gated(func, c, globs)})
             elif nm == "set_issue" and len(c.args) >= 3:
-                iid = _iid(c.args[1], consts)
+                iid = _iid(c.args[1], consts, p.stem)
                 e = issues.setdefault(iid, {"raises": [], "clears": [], "persistent": False})
                 site = f"{p.name}:{c.lineno}:{fname}"
                 rv = c.args[2]

@@ -17,7 +17,7 @@ or a call named note_command / append / _record_write / _report_write.
 Writers are `services.async_call` and the package functions that call it directly or
 through up to two wrappers (write_setpoint -> write_setpoint_c -> _valve_write_problem).
 FLAG: the function's code (comments and docstring excluded) never tests the target's
-availability: no "unavailable" / STATE_UNAVAILABLE / `.available`, and no
+availability: no "unavailable" / STATE_UNAVAILABLE / `.available` / `delivers_to(`, and no
 `inputs.number_reading(...)` (None for a non-numeric state) with an `is None` test
 before the write.
 
@@ -35,7 +35,7 @@ import tempfile
 from pathlib import Path
 
 RECORD_CALLS = {"note_command", "append", "_record_write", "_report_write"}
-AVAIL = re.compile(r"unavailable|STATE_UNAVAILABLE|\.available\b")
+AVAIL = re.compile(r"unavailable|STATE_UNAVAILABLE|\.available\b|delivers_to\(")
 READER = re.compile(r"number_reading\(")  # inputs.number_reading: None for a non-numeric (unavailable) state
 
 

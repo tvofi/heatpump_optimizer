@@ -24,8 +24,8 @@ Command: PYTHONPATH=tests/hastub python3 <this> [--tree DIR] [--perturb|--pertur
   --controls      the class ratchet's null control and perturbation (ratchet.py)
   --perturb-write  inputs.write_setpoint's _on_step(...) replaced by float(value) in memory (one-line
                    re-introduction of the pre-#setpoint_step shape): write seams +1
-  --perturb-freq   coordinator._command_frequency's round(target, 1) wrapped in _on_step (the D16-s1-01 fix):
-                   write seams -1
+  --perturb-freq   coordinator._command_frequency's on_entity_grid(...) removed in memory (re-introduction
+                   of the D16-s1-01 shape): write seams +1
   --null           run surfaces C and D on a clean fixture (a snapped write, an on-grid card input): 0
 """
 import ast
@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STEP_GRID = os.path.join(TREE, "dev/audit/rounds/round11/D14/s1/step_grid.py")
 NULL = "--null" in argv
 
-SNAP = {"_on_step", "quantise_setpoint_c"}
+SNAP = {"_on_step", "quantise_setpoint_c", "on_entity_grid"}
 NUMERIC_SERVICES = {"set_value", "set_temperature"}
 
 
@@ -184,6 +184,26 @@ def write_seams(sources):
                 if isinstance(st, ast.Assign) and (_calls(st.value) & SNAP or _names(st.value) & tainted):
                     for t in st.targets:
                         tainted |= _names(t)
+            # Track lambda params forwarded from a call that also passes a tainted value
+            # (e.g. self._freq_watchdog.command(target, ..., lambda hz: async_call(..., {"value": hz}))).
+            lam_tainted = {}
+            for call in ast.walk(fn):
+                if not isinstance(call, ast.Call):
+                    continue
+                lams = [a for a in call.args if isinstance(a, ast.Lambda)]
+                if not lams:
+                    continue
+                arg_names = set()
+                for a in call.args:
+                    if not isinstance(a, ast.Lambda):
+                        arg_names |= _names(a)
+                if arg_names & tainted:
+                    for lam in lams:
+                        params = {a.arg for a in lam.args.args}
+                        if params:
+                            for sub in ast.walk(lam):
+                                if isinstance(sub, ast.Call):
+                                    lam_tainted[id(sub)] = lam_tainted.get(id(sub), set()) | params
             for n in ast.walk(fn):
                 if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "async_call"):
                     continue
@@ -204,7 +224,7 @@ def write_seams(sources):
                 data_names = set()
                 for a in n.args[2:3] + [k.value for k in n.keywords if k.arg != "blocking"]:
                     data_names |= _names(a)
-                snapped = bool(data_names & tainted) or bool(_calls(n) & SNAP)
+                snapped = bool(data_names & (tainted | lam_tainted.get(id(n), set()))) or bool(_calls(n) & SNAP)
                 sites.append((rel, fn.name, n.lineno, "snapped" if snapped else "UNSNAPPED"))
                 if not snapped:
                     seams.append({"surface": "D", "file": rel, "symbol": fn.name, "line": n.lineno,
@@ -226,20 +246,20 @@ def package_sources():
         if f.endswith(".py"):
             srcs[f"custom_components/heatpump_optimizer/{f}"] = open(os.path.join(PKG, f), encoding="utf-8").read()
     if "--perturb" in argv:
-        # One planted instance: a numeric set_value whose data does not flow from _on_step.
+        # One planted instance: a numeric set_value whose data does not flow from _on_step/on_entity_grid.
         srcs["custom_components/heatpump_optimizer/coordinator.py"] += (
             "\n\nasync def _planted_off_grid(hass, eid, value):\n"
             "    await hass.services.async_call('number', 'set_value', {'entity_id': eid, 'value': value})\n")
     if "--perturb-write" in argv:
         k = "custom_components/heatpump_optimizer/inputs.py"
-        old = '_on_step(float(value), setpoint_step(hass, entity_id), "nearest")'
+        old = "sent = on_entity_grid(hass, entity_id, value)"
         assert old in srcs[k]
-        srcs[k] = srcs[k].replace(old, "float(value)")
+        srcs[k] = srcs[k].replace(old, "sent = float(value)")
     if "--perturb-freq" in argv:
         k = "custom_components/heatpump_optimizer/coordinator.py"
-        old = '"value": round(target, 1)}'
+        old = "target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))"
         assert old in srcs[k]
-        srcs[k] = srcs[k].replace(old, '"value": _on_step(round(target, 1), 1.0, "nearest")}')
+        srcs[k] = srcs[k].replace(old, "target = float(np.clip(target, hz_min, hz_max))")
     return srcs
 
 
