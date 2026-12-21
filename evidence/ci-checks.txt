@@ -1,0 +1,31 @@
+PR #4812 head: OPEN 1bd45d322ca992a7b2f95e619bf98a77c66bb04d
+Snapshot check-runs:
+CodeQL: status=completed conclusion=success
+budget-raise-gate / budget-raise-gate: status=completed conclusion=success
+cancel-superseded: status=completed conclusion=success
+codeql / Analyze (actions): status=completed conclusion=success
+codeql / Analyze (javascript-typescript): status=completed conclusion=success
+codeql / Analyze (python): status=completed conclusion=success
+governance / env-matrix: status=in_progress conclusion=null
+governance / instrument-self-tests: status=in_progress conclusion=null
+governance / policy-docs: status=in_progress conclusion=null
+governance / record: status=completed conclusion=skipped
+governance / wave-script: status=queued conclusion=null
+hassfest / hassfest: status=completed conclusion=success
+kernel-points: status=completed conclusion=skipped
+prelude: status=completed conclusion=success
+tests / arch-instrument: status=queued conclusion=null
+tests / browser: status=queued conclusion=null
+tests / closure-scope: status=completed conclusion=success
+tests / closures: status=queued conclusion=null
+tests / coverage: status=queued conclusion=null
+tests / fast (3.14, 1/4..4/4): status=queued conclusion=null
+tests / mutation: status=completed conclusion=failure (job 157061837017)
+tests / mutation-pins (1..10): status=queued conclusion=null
+tests / nightly-ha: status=completed conclusion=skipped
+tests / replay: status=queued conclusion=null
+tests / typing: status=queued conclusion=null
+validate / validate-hacs: status=completed conclusion=success
+
+tests / mutation failure summary:
+MUTATION TABLE REFUSED -- 641 unpinned site(s) against 594 at the ratchet base ea0227a431f077e4ec6baeade483c6afde73757d, 47 of them added by this diff.

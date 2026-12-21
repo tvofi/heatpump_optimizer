@@ -1,0 +1,46 @@
+=== VERSION / manifest.json / RELEASE_NOTES.md ===
+VERSION=11.0.0 MANIFEST=11.0.0
+## v11.0.0
+git diff origin/main...HEAD -- VERSION custom_components/heatpump_optimizer/manifest.json RELEASE_NOTES.md -> empty
+
+=== tests/structure.py ===
+RESULT class_excess_loc=16394 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=132 count
+RESULT coordinator_multiassigned_attrs=99 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_methods=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=3 count
+RESULT functions_cc_over_15=25 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=10 count
+RESULT max_cc=44 count
+RESULT max_class_loc=7436 count
+RESULT max_method_loc=361 count
+RESULT methods_over_150=13 count
+RESULT methods_over_200=6 count
+RESULT module_excess_loc=21543 count
+RESULT name_kept_members=37 count
+RESULT seam_cut_total=416 count
+RESULT unloaded_package_imports=0 count
+STRUCTURE RATCHET PASSED
+
+=== tests/closure.py no-copies ===
+closure: no test file defines a symbol production also defines
+
+=== tests/finite_boundary.py ===
+RESULT store_version_unsurfaced=0 count
+ALL 138 FINITE BOUNDARY CHECKS PASSED
+
+=== tests/typing_ruler.py ===
+ALL 9 typing-ruler checks PASSED
+ALL 12 typing-ruler source checks PASSED
+
+=== tools/audit/archscore/score.py --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 ===
+Architecture score: dS +0.0006 IMPROVES
+  coord_footprint 2520 -> 2519  +0.0006
+
+=== git merge-tree --write-tree origin/main HEAD ===
+b290c5471b5442c02e4ee8bddd23112ed40f13a4 (CLEAN)

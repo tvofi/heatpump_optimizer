@@ -1,0 +1,6 @@
+uncorr_diurnal       scale=1.2507 (true 1.25) mean_g=0.4255 (true 0.4250)
+antiphase_diurnal    scale=1.1807 (true 1.25) mean_g=0.1450 (true 0.4250)
+zero_gains           scale=1.2500 (true 1.25) mean_g=0.0000 (true 0.0000)
+mild_dT              joint_returned=None
+cfg_gains_0          scale=1.2500 (true 1.25) mean_g=0.1000 (true 0.1000)
+diurnal_shape_keep   scale=1.2502 pr[3]=0.201 pr[19]=0.898

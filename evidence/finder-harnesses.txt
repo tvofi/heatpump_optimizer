@@ -1,0 +1,92 @@
+=== P10/detect.py ===
+RESULT kernels=15 functions=3733 roots=567 unreached=14
+RESULT seams=38 instances=0
+(room_history.py:275 lstsq in _fit guarded (worker); room_history.py:278 inv in _fit guarded (worker))
+
+=== N-restore-race/detect.py ===
+RESULT seams=82 instances=6
+Remaining 6 instances (documented non-applicable seams):
+- coordinator.py:10817 _adopt_system_identification (._house_heat_loss_samples)
+- coordinator.py:7355 _update_snow_memory (._last_heavy_snow)
+- coordinator.py:7352 _update_snow_memory (._snow_accum_cm)
+- coordinator.py:7353 _update_snow_memory (._snow_accum_last)
+- coordinator.py:8050 _build_data_dict (._energy_totals_since)
+- coordinator.py:8315 _manual_pins (._manual_override)
+
+=== replay_silent.py (finder, attached to heatpump_optimizer.coordinator with propagate=False) ===
+stderr showed WARNINGs from heatpump_optimizer.log_latch:
+  House scale learning simulation failed: injected programming error in simulate_step
+  Hybrid source learning simulation failed: injected programming error in simulate_step
+RESULT perturbed=0
+RESULT visible=0 count
+RESULT debug_records=6 count
+RESULT skipped=6 count
+RESULT null_control_skipped=0 count
+RESULT null_control_visible=0 count
+
+=== #4500 independent root-logger probe (heatpump_optimizer) ===
+recovered: (True, True)
+warns: 2 [('heatpump_optimizer.log_latch', 'House scale learning simulation failed: boom'), ('heatpump_optimizer.log_latch', 'Hybrid source learning simulation failed: boom')]
+infos: 2 [('heatpump_optimizer.log_latch', 'Resolved: replay failed:House scale'), ('heatpump_optimizer.log_latch', 'Resolved: replay failed:hybrid source')]
+debugs (latch): 4 ('Still: ...' lines)
+
+=== p5_told_cop.py ===
+--cop-ratio 1.0: nights=6 adopted=3 adopted_outside_bar=0 bar=0.1000
+  heavy_old two_zone=False admit=True scale=1.0028 weight=0.503
+  heavy_old two_zone=True  admit=True scale=0.9997 weight=0.598
+  typical_slab two_zone=True admit=True scale=0.9991 weight=0.380
+--cop-ratio 0.9: nights=6 adopted=3 adopted_outside_bar=3 bar=0.1000
+  heavy_old two_zone=False admit=True scale=1.1220 weight=0.039 OVER-BAR
+  heavy_old two_zone=True  admit=True scale=1.1075 weight=0.622 OVER-BAR
+  typical_slab two_zone=True admit=True scale=1.1047 weight=0.428 OVER-BAR
+--outdoor-bias 2.5: nights=6 adopted=3 adopted_outside_bar=3 bar=0.1000
+  heavy_old two_zone=False admit=True scale=1.1355 weight=0.501 OVER-BAR
+  heavy_old two_zone=True  admit=True scale=1.1340 weight=0.590 OVER-BAR
+  typical_slab two_zone=True admit=True scale=1.1335 weight=0.373 OVER-BAR
+
+=== m2_plant.py --cells null --truth-substeps 3 ===
+RESULT presets_with_zero_predictor_hold=3 of 3 (harness inline 1-step copy at m2_plant.py:194-198)
+RESULT armed_then_refused=0 cells ()
+RESULT light_new_cs1_ks1_prod_refused_prefit=1 admit=0
+RESULT typical_slab_cs1_ks1_prod_refused_prefit=1 admit=0
+RESULT heavy_old_cs1_ks1_prod_bias=0.00 pct admit=1 hw=5.2 pct weight=0.467
+RESULT prod_admitted_over_10pct=0 cells
+RESULT prod_admitted_bias_outside_own_interval=0 cells
+
+=== gains_attribution.py ===
+RESULT genuine_swing10_day10_gains_err=-0.023 kW scale_err=-0.28 pct
+RESULT genuine_swing10_day30_gains_err=+0.005 kW scale_err=+0.09 pct
+RESULT genuine_swing10_day60_gains_err=+0.004 kW scale_err=+0.09 pct
+RESULT genuine_swing10_day90_gains_err=+0.005 kW scale_err=+0.09 pct
+RESULT null_swing10_day10_gains_err=+0.008 kW scale_err=+0.14 pct
+RESULT null_swing10_day30_gains_err=+0.010 kW scale_err=+0.15 pct
+RESULT null_swing10_day60_gains_err=+0.006 kW scale_err=+0.12 pct
+RESULT null_swing10_day90_gains_err=+0.006 kW scale_err=+0.11 pct
+RESULT genuine_swing0_day10_gains_err=+0.015 kW scale_err=+0.38 pct
+RESULT genuine_swing0_day30_gains_err=+0.005 kW scale_err=+0.10 pct
+RESULT genuine_swing0_day60_gains_err=+0.004 kW scale_err=+0.06 pct
+RESULT genuine_swing0_day90_gains_err=+0.003 kW scale_err=+0.05 pct
+
+=== gains_clamp_noise.py ===
+RESULT none_gains_on_gains_err=+0.006 kW at_clamp=0 hours scale_err=+0.12 pct
+RESULT none_gains_off_gains_err=+0.000 kW at_clamp=0 hours scale_err=+0.09 pct
+RESULT white_0.02C_gains_on_gains_err=+0.017 kW at_clamp=0 hours scale_err=+0.30 pct
+RESULT white_0.02C_gains_off_gains_err=+0.000 kW at_clamp=0 hours scale_err=+0.03 pct
+RESULT white_0.05C_gains_on_gains_err=+0.070 kW at_clamp=0 hours scale_err=+1.20 pct
+RESULT white_0.05C_gains_off_gains_err=+0.000 kW at_clamp=0 hours scale_err=-0.58 pct
+RESULT quantised_0.1C_gains_on_gains_err=+0.017 kW at_clamp=0 hours scale_err=+0.31 pct
+RESULT quantised_0.1C_gains_off_gains_err=+0.000 kW at_clamp=0 hours scale_err=+0.46 pct
+
+=== coordinator_5430_GUARD_OFF.py (adapted to line 5442) ===
+RESULT orig.refusal='observed_cop'
+RESULT orig.cop_scale_after_10=1.000000
+RESULT orig.measured_cop_recorded=None
+RESULT orig.health_calls=0
+RESULT mutant.refusal=None
+RESULT mutant.cop_scale_after_10=0.737424
+RESULT mutant.measured_cop_recorded=0.0
+RESULT mutant.health_calls=10
+RESULT null.refusal='observed_cop'
+RESULT null.cop_scale_after_10=1.000000
+RESULT null.measured_cop_recorded=None
+RESULT null.health_calls=0

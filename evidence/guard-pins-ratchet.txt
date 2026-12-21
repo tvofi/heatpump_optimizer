@@ -1,0 +1,10 @@
+=== tests/guard_pins.py ===
+ALL 612 GUARD PIN CHECKS PASSED
+
+=== tests/class_ratchet.py ===
+RESULT classes=14 controls_run=11 void=2 failed=0
+
+=== R9-P5 independent check ===
+r9p5_told: ['cop', 'house_capacity', 'house_gains', 'house_slab_mass', 'house_slab_transfer', 'house_ua', 'outdoor_temp']
+4564 hw_unm=0.026585 hw_met=0.019227 ok=True
+R9-P5 cop/outdoor sweep over_bar: []

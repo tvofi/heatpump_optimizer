@@ -1,0 +1,20 @@
+=== features_block.py R12-SEAM-learners-sysid (baseline) ===
+ALL 5 FEATURES BLOCK PASSED
+
+=== mutant_run.py --copy-tree Spec 1 (R12-SEAM-learners-sysid block) ===
+SURVIVED NULL
+KILLED 4500_replay_silent
+KILLED 4554_refit_no_wait
+KILLED 4667_joint_sign_flip
+KILLED 4668_joint_short_memory
+KILLED 4699_held_eq_zero
+
+=== mutant_run.py --copy-tree Spec 2 (targeted #4360, #4558, #4564, #4666, #4699, #4717 checks) ===
+SURVIVED NULL
+KILLED 4360_empty_corr_raise
+KILLED 4558_report_of_sync
+KILLED 4564_cop_unpriced
+KILLED 4666_drift_ignored
+KILLED 4699_declared_hold_zero
+KILLED 4717_cop_obs_guard_off
+KILLED 4360_listener_outside_try

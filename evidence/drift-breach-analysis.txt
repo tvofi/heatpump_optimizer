@@ -1,0 +1,36 @@
+=== sysid_bias.py drifting grid (6 plants x 5 seeds x 8 levels = 240 fits) ===
+RESULT slab_drifting_-0.020 fits=30 admitted=0 outside_own_interval=0 outside_bar=0 worst_admitted_bias=+0.00pct worst_weighted_scale_err=0.00pct
+RESULT slab_drifting_-0.015 fits=30 admitted=0 outside_own_interval=0 outside_bar=0 worst_admitted_bias=+0.00pct worst_weighted_scale_err=0.00pct
+RESULT slab_drifting_-0.010 fits=30 admitted=0 outside_own_interval=0 outside_bar=0 worst_admitted_bias=+0.00pct worst_weighted_scale_err=0.00pct
+RESULT slab_drifting_-0.005 fits=30 admitted=10 outside_own_interval=1 outside_bar=1 worst_admitted_bias=+11.10pct worst_weighted_scale_err=2.18pct
+RESULT slab_drifting_+0.005 fits=30 admitted=11 outside_own_interval=0 outside_bar=0 worst_admitted_bias=-7.35pct worst_weighted_scale_err=1.23pct
+RESULT slab_drifting_+0.010 fits=30 admitted=0 outside_own_interval=0 outside_bar=0 worst_admitted_bias=+0.00pct worst_weighted_scale_err=0.00pct
+RESULT slab_drifting_+0.015 fits=30 admitted=0 outside_own_interval=0 outside_bar=0 worst_admitted_bias=+0.00pct worst_weighted_scale_err=0.00pct
+RESULT slab_drifting_+0.020 fits=30 admitted=0 outside_own_interval=0 outside_bar=0 worst_admitted_bias=+0.00pct worst_weighted_scale_err=0.00pct
+RESULT total_drifting_5seeds fits=240 admitted=21 outside_own_interval=1 outside_bar=1
+
+=== sysid_bias.py +-0.005 (10 seeds) ===
+BREACH lv=-0.005 s_true=0.8 cap=1.4 seed=1: bias=+11.10% (log +0.1053) hw=0.0898 noise_hw=0.0053 weight=0.058
+SUMMARY lv=-0.005 (10 seeds): admitted=24 outside_own_interval=1 outside_bar=1
+SUMMARY lv=+0.005 (10 seeds): admitted=25 outside_own_interval=0 outside_bar=0
+Direct F-stat on breach:
+bias=+11.10% c3=2.284961e-04 c4=1.242188e-04 F=21.83 (thr 49.0) d_hat=-0.00296 dlogUA=0.0617 noise_hw=0.0053 read_att=0.0053
+
+=== Independent ThermalParameters() drift + white noise sweep (8 x 3 x 10 = 240 fits) ===
+MISS drift=+0.010 sigma=0.005 seed=8: bias=-0.0986 hw=0.0951 noise_hw=0.0096 F=13.09 (thr 49.0) d_hat=+0.0052 dlogUA=0.0485 weight=0.002
+(All other 239 cells: miss=0, over_bar=0; drift=+0.005 sigma=0.005 admitted=2/10 miss=0 over_bar=0.)
+
+=== Independent ThermalParameters() single-seed noise/drift checks ===
+clean                        admit=True  bias=+0.0000 hw=0.0682 noise_hw=0.0000 miss=False over_bar=False
+drift +0.003                 admit=False bias=-0.0306 hw=0.1032 noise_hw=0.0319 miss=False over_bar=False
+drift +0.005                 admit=False bias=-0.0498 hw=0.1276 noise_hw=0.0530 miss=False over_bar=False
+drift -0.005                 admit=False bias=+0.0554 hw=0.1288 noise_hw=0.0628 miss=False over_bar=False
+drift +0.010                 admit=False bias=-0.0943 hw=0.1900 noise_hw=0.1036 miss=False over_bar=False
+drift -0.010                 admit=False bias=+0.1163 hw=0.2311 noise_hw=0.1669 miss=False over_bar=False
+drift +0.015                 admit=False bias=-0.1338 hw=0.2519 noise_hw=0.1495 miss=False over_bar=False
+drift -0.015                 admit=False bias=+0.1823 hw=0.4534 noise_hw=0.3932 miss=False over_bar=False
+drift -0.010 + white 0.02    admit=False bias=+0.0333 hw=inf noise_hw=0.3974 miss=False over_bar=False
+drift +0.015 + white 0.02    admit=False bias=-0.1097 hw=inf noise_hw=0.1218 miss=False over_bar=False
+drift +0.010 + white 0.01    admit=False bias=-0.1023 hw=0.1149 noise_hw=0.0193 miss=False over_bar=False
+drift -0.015 + white 0.02    admit=False bias=+0.1535 hw=inf noise_hw=0.6418 miss=False over_bar=False
+drift +0.020 + white 0.05    admit=False bias=-0.0158 hw=inf noise_hw=0.5149 miss=False over_bar=False

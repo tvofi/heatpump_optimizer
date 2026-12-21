@@ -1,0 +1,10 @@
+Total deleted ledger files (8178ae9f...HEAD): 9
+- tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.09dc1d37.json (old_present_in_HEAD=0)
+- tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.effea479.json (moved to _refresh)
+- tests/mutation_ledger/killed_by/room_record.py/report_of.RETURN_DEL.c85a7979.json (old_present_in_HEAD=0)
+- tests/mutation_ledger/killed_by/sysid.py/_declared_night_halfwidth.CMP_BOUND.950dc213.json (old_present_in_HEAD=0)
+- tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.08781ac2.json (moved to _held_equilibrium)
+- tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.d85c286a.json (moved to _held_equilibrium)
+- tests/mutation_ledger/killed_by/sysid.py/_slab_ua_told_halfwidth.CLAMP_DROP.3308b724.json (old_present_in_HEAD=0)
+- tests/mutation_ledger/survivor_triage/coordinator.py/_hybrid_replayed.RETURN_DEL.d7923b87~2.json (moved to log_latch.async_call_held)
+- tests/mutation_ledger/survivor_triage/coordinator.py/_replay_interval.RETURN_DEL.d7923b87.json (moved to log_latch.async_call_held)
