@@ -1,8 +1,10 @@
 {
   "id": "rev-4799-791146bd",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T20:17:35Z",
-  "pushed_refs": [],
-  "note": "reclaimed by cloud-2 after quota reset"
+  "updated_at": "2026-12-21T20:34:15Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4799-791146bd"
+  ],
+  "note": "Fix review: merge 791146bd7b0adbb04f240f85c8180b16cb113061 (card.mjs ok, 49/49 card_drift claimed, structure ok)"
 }
