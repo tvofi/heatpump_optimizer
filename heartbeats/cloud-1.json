@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T19:46:39Z",
+  "updated_at": "2026-12-21T19:50:32Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "rev-4802-b1eb64ae",
       "role": "reviewer",
       "started_at": "2026-12-21T19:11:31Z",
-      "last_activity_at": "2026-12-21T19:37:08Z",
+      "last_activity_at": "2026-12-21T19:47:10Z",
       "step": "working"
     },
     {
       "id": "r12-seam-test-gates-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:16:51Z",
-      "last_activity_at": "2026-12-21T19:37:08Z",
+      "last_activity_at": "2026-12-21T19:47:10Z",
       "step": "working"
     },
     {
       "id": "rev-4812-1bd45d32",
       "role": "reviewer",
       "started_at": "2026-12-21T19:37:08Z",
-      "last_activity_at": "2026-12-21T19:37:08Z",
-      "step": "reviewing PR #4812"
+      "last_activity_at": "2026-12-21T19:47:10Z",
+      "step": "working"
     }
   ],
-  "load_avg": "10.16",
-  "mem_free_mb": 12818,
-  "note": "polling queue; 3 active, 4 unclaimed"
+  "load_avg": "7.51",
+  "mem_free_mb": 13699,
+  "note": "polling queue; 3 active, 3 unclaimed"
 }
