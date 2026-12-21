@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "1002fc53a6f82b07f49f995de1bac376",
-  "updated_at": "2026-12-21T16:56:17Z",
-  "note": "dispatched fixer for r12-seam-structure-counters"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-structure-counters",
+    "refs/heads/handoff-body/r12-seam-structure-counters"
+  ],
+  "updated_at": "2026-12-21T19:28:51Z",
+  "note": "fixed all 17 structure.py findings across 8 issues; 102/102 counting rules hold; archscore dS +0.0000 NULL (34dbfaaa74, body f9927d2fe6)"
 }
