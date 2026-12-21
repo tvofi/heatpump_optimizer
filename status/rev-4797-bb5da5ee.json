@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "628f32762fc78b8d97032ca784278245",
-  "updated_at": "2026-12-21T18:39:41Z",
-  "note": "dispatched R2 reviewer for PR #4797 at bb5da5ee4cf9"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4797-63a3c864"
+  ],
+  "updated_at": "2026-12-21T19:02:26Z",
+  "note": "Fix review: merge bb5da5ee4cf9 (commit c3758a7c31; all 3 R1 blocks + 7 R1 notes resolved; wait for run 50871320184 gate green)"
 }
