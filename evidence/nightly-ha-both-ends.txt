@@ -1,0 +1,14 @@
+tests / nightly-ha (floor) success 0eb4f9e7f0625a79b487fedcb8e6626ef64b0c2e
+2026-12-21T01:42:48.5005572Z   ok   hb:menu_saves  [max gap 11.9 ms over 4606 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+tests / nightly-ha (stable) success 0eb4f9e7f0625a79b487fedcb8e6626ef64b0c2e
+2026-12-21T01:43:04.9309033Z   ok   hb:menu_saves  [max gap 189.4 ms over 3981 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+nightly-ha (floor) failure b792ae17528b0d5ab2951b888a1d89d43b34a293
+2026-12-20T00:50:08.8336240Z   FAIL hb:menu_saves  [max gap 0.4 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True); raised InvalidData: Schema validation failed @ data['next_step_id']]
+2026-12-20T00:50:08.8386629Z   FAIL hb:menu_saves  [max gap 0.4 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True); raised InvalidData: Schema validation failed @ data['next_step_id']]
+2026-12-20T00:50:08.8398043Z <<<nightly-ha-json>>>{"shape:package_at_config_path": [true, "/config/custom_components/heatpump_optimizer is not an integration"], "shape:no_tests_sibling": [true, "a tests/ sibling puts _worker_env on the branch no install takes"
+2026-12-20T00:50:08.9131504Z FAILED: 2 of 66 checks: ['hb:menu_saves', 'run:exit_status']
+nightly-ha (stable) failure b792ae17528b0d5ab2951b888a1d89d43b34a293
+2026-12-20T00:51:14.1720033Z   FAIL hb:menu_saves  [max gap 0.6 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True); raised InvalidData: Schema validation failed at 'next_step_id']
+2026-12-20T00:51:14.1822851Z   FAIL hb:menu_saves  [max gap 0.6 ms over 0 tick(s), bound 1000 ms; 0 dump(s); reloaded=False (want True); raised InvalidData: Schema validation failed at 'next_step_id']
+2026-12-20T00:51:14.1848356Z <<<nightly-ha-json>>>{"shape:package_at_config_path": [true, "/config/custom_components/heatpump_optimizer is not an integration"], "shape:no_tests_sibling": [true, "a tests/ sibling puts _worker_env on the branch no install takes"
+2026-12-20T00:51:14.2304234Z FAILED: 2 of 66 checks: ['hb:menu_saves', 'run:exit_status']
