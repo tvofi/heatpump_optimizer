@@ -1,0 +1,19 @@
+Price feed covers no step at now; planning on the last published prices
+
+=== Feature modules: the cycle seam ===
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+-- #4489: price reply covering no step at now fails instead of replacing held prices
+  ok   stale price reply is rejected, bridges when covered, and raises when uncovered (#4489)
+
+-- #4663: live peak guard, _power_headroom, and peak_threshold_kw respect today_peak
+  ok   live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)
+
+-- #4502: coordinator._fetch_tibber_prices forwards instance currency
+  ok   VND coordinator keeps unitless entity and Tibber prices above 1000 (#4502)
+
+ALL 6 FEATURE CHECKS (CYCLE SEAM) PASSED

@@ -1,0 +1,15 @@
+baseline slices: features_cycle=ok features_plan_r12=ok features_inputs_4502=ok
+4663-threshold-when: KILLED (rc=1) FAIL live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)  [d1=(4.5, {'available': True, 'limit_kw': 4.
+4663-coord-grid-view: KILLED (rc=1) FAIL live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)  [d1=(4.5, {'available': True, 'limit_kw': 6.
+4663-coord-live-guard: KILLED (rc=1) FAIL live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)  [d1=(6.0, {'available': True, 'limit_kw': 6.
+4663-coord-headroom: KILLED (rc=1) FAIL live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)  [d1=(6.0, {'available': True, 'limit_kw': 4.
+4665-dst-skip-split: KILLED (rc=1) FAIL FeeRule.coverage matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)  [got=(0.0, 0.5000000000000009, 0.0, 0.66666
+4665-dst-no-bsearch: KILLED (rc=1) FAIL FeeRule.coverage matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)  [got=(0.0, 0.5000000000000009, 0.0, 0.66666
+4502-bool-reject: KILLED (rc=1) FAIL _keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)  [bool=[{'total': True, 'starts_at': '2026-03-02T06:00:00+0
+4502-pull-entity-currency: KILLED (rc=1) FAIL _keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)  [bool=[{'total': 1.5, 'starts_at': '2026-03-02T08:00:00+00
+4502-pull-tibber-q-currency: KILLED (rc=1) IndexError: pop from empty list
+4502-pull-tibber-h-currency: KILLED (rc=1) FAIL _keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)  [bool=[{'total': 1.5, 'starts_at': '2026-03-02T08:00:00+00
+4502-coord-pull-currency: KILLED (rc=1) homeassistant.helpers.update_coordinator.UpdateFailed: Price entity published no today/tomorrow series
+4502-ss-check-currency: KILLED (rc=1) FAIL scenario_savings._resolve_entity_price keeps VND/kWh and unitless VND rows and drops 1e300 (#4502)  [vnd=(2500.0, 'ok') unitless=(None,
+4502-ss-adj-currency: KILLED (rc=1) FAIL scenario_savings._resolve_entity_price keeps VND/kWh and unitless VND rows and drops 1e300 (#4502)  [vnd=(None, 'entity_unavailable') u
+SUMMARY: killed=13/13

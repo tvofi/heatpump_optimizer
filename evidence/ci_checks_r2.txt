@@ -1,0 +1,60 @@
+=== live PR head ===
+head=5d68aa9b0770e0ed887327bdf2021ae85d2b1768 mergeable=UNKNOWN mergeStateStatus=UNKNOWN
+=== ls-remote ===
+5d68aa9b0770e0ed887327bdf2021ae85d2b1768	refs/heads/fix/r12-seam-money-tariff
+=== statusCheckRollup ===
+arch-score / arch-score	COMPLETED	SUCCESS
+arch-score / arch-score	COMPLETED	SUCCESS
+budget-raise-gate / budget-raise-gate	COMPLETED	SUCCESS
+budget-raise-gate / budget-raise-gate	COMPLETED	SUCCESS
+cancel-superseded	COMPLETED	SUCCESS
+cancel-superseded	COMPLETED	SUCCESS
+codeql / Analyze (actions)	COMPLETED	SUCCESS
+codeql / Analyze (javascript-typescript)	COMPLETED	SUCCESS
+codeql / Analyze (python)	COMPLETED	SUCCESS
+codeql	COMPLETED	SKIPPED
+CodeQL	COMPLETED	SUCCESS
+gate	IN_PROGRESS	
+governance	COMPLETED	SKIPPED
+governance / env-matrix	COMPLETED	SUCCESS
+governance / instrument-self-tests	IN_PROGRESS	
+governance / policy-docs	COMPLETED	SUCCESS
+governance / record	COMPLETED	SKIPPED
+governance / wave-script	COMPLETED	SUCCESS
+hassfest	COMPLETED	SKIPPED
+hassfest / hassfest	COMPLETED	SUCCESS
+kernel-points	COMPLETED	SKIPPED
+kernel-points	COMPLETED	SKIPPED
+pr-contract	COMPLETED	SKIPPED
+prelude	COMPLETED	SUCCESS
+prelude	COMPLETED	SUCCESS
+tests / arch-instrument	COMPLETED	SUCCESS
+tests / briefs	COMPLETED	SUCCESS
+tests / browser	IN_PROGRESS	
+tests / closure-scope	COMPLETED	SUCCESS
+tests / closures	IN_PROGRESS	
+tests	COMPLETED	SKIPPED
+tests / coverage	IN_PROGRESS	
+tests / fast (3.14, 1/4)	IN_PROGRESS	
+tests / fast (3.14, 2/4)	IN_PROGRESS	
+tests / fast (3.14, 3/4)	IN_PROGRESS	
+tests / fast (3.14, 4/4)	IN_PROGRESS	
+tests / mutation	COMPLETED	FAILURE
+tests / mutation-pins (10)	QUEUED	
+tests / mutation-pins (11)	QUEUED	
+tests / mutation-pins (12)	QUEUED	
+tests / mutation-pins (1)	IN_PROGRESS	
+tests / mutation-pins (2)	IN_PROGRESS	
+tests / mutation-pins (3)	IN_PROGRESS	
+tests / mutation-pins (4)	IN_PROGRESS	
+tests / mutation-pins (5)	QUEUED	
+tests / mutation-pins (6)	QUEUED	
+tests / mutation-pins (7)	QUEUED	
+tests / mutation-pins (8)	QUEUED	
+tests / mutation-pins (9)	QUEUED	
+tests / nightly-ha	COMPLETED	SKIPPED
+tests / nightly-status	COMPLETED	FAILURE
+tests / replay	IN_PROGRESS	
+tests / typing	IN_PROGRESS	
+validate	COMPLETED	SKIPPED
+validate / validate-hacs	COMPLETED	SUCCESS

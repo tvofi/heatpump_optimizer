@@ -1,0 +1,15 @@
+  ok   zero evidence: an unfired install folds no coefficient and plans on the preset
+  ok   store: learned coefficient and tau round-trip, out-of-range values drop, an unlearned slot writes the part-1 keys
+  ok   restart decays stored heat by exp(-age / learned tau)
+  ok   forecast: a learned 2 h tau ends the stored release at 6 h; with no learned tau the preset's 10 h runs on
+  ok   store: an unknown slot that has learned writes zero charge and keeps its learned fields; one that has not writes nothing
+  ok   coefficient folds only with one releasing slot whose zone the residual reads
+  ok   a negative-slope window folds the coefficient to 0.005 kW/K, a steep one to 2.0, never past either bound
+  ok   decay-time target clamped to 48 h on slow cooling and to 0.25 h on fast cooling; tau never leaves the range
+  ok   D12 matrix: 168 rows (kind x input x furnace x emitter x learned on/off) learn exactly where the coefficient or tau is identifiable, and entered rows equal part 1
+  ok   D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged
+
+-- #4502: scenario_savings._resolve_entity_price forwards feed_currency
+  ok   scenario_savings._resolve_entity_price keeps VND/kWh and unitless VND rows and drops 1e300 (#4502)
+
+ALL 167 FEATURE CHECKS (inputs) PASSED

@@ -1,0 +1,38 @@
+Dropped 11 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 2.5e+03)
+=== PROBE #4665: DST coverage vs exact 1-second/1-minute UTC Riemann sum ===
+  max_err=9.992e-16 failures=0 naive_0150_0310_0203=0.75
+  Havana SF day=Sun [Sat23:00, Sun02:00): got=0.500000 want=0.500000 err=0.000e+00
+  fold=1 [02:15 CET, 02:45 CET) 02:00-03:00: 1.0
+  mixed tzinfo FB [01:50 CEST, 02:10 UTC) 02:00-03:00: 0.461538 (want 0.857143)
+  2us across SF transition 03:00-04:00: 0.500000 (want 0.500000)
+  fixed offset +02 [01:50, 03:10) 02:00-03:00: 0.750000 (want 0.750000)
+
+=== PROBE #4665: Day-boundary on America/Havana / Santiago / Sao_Paulo / Asuncion ===
+  America/Havana [2026-03-07T23:30:00-05:00, 2026-03-08T01:30:00-04:00): got=0.000000 want=0.000000 err=0.000e+00
+  America/Havana [2026-10-31T23:30:00-04:00, 2026-11-01T01:30:00-05:00): got=0.666667 want=0.666667 err=0.000e+00
+  America/Santiago [2026-09-05T23:30:00-04:00, 2026-09-06T01:30:00-03:00): got=0.000000 want=0.000000 err=0.000e+00
+  America/Santiago [2026-04-04T23:30:00-03:00, 2026-04-05T01:30:00-04:00): got=0.333333 want=0.333333 err=0.000e+00
+
+=== PROBE #4502: _keep_plausible_rows, finite_float, apply_price_adjustments, scenario_savings ===
+  _keep_plausible_rows kept=[np.float64(2.5), 1000.0, -1000.0, 0]
+  finite_float(True)=None finite_float(False)=None
+  apply_price_adjustments([bool], 1.0, 0.0)=[{'total': 1.0, 'starts_at': '2026-03-02T06:00:00+00:00'}]
+  prices_from_tibber_payload bool=Tibber returned no usable price rows
+  prices_from_tibber_payload VND no cur=Tibber returned no usable price rows
+  prices_from_tibber_payload VND cur=VND=[{'total': 2500.0, 'starts_at': '2026-03-02T06:00:00+00:00', 'level': 'NORMAL'}]
+  ss VND->SEK factor=0.0004: (1.0, 'ok')
+  ss SEK on VND factor=1.0: (None, 'currency_mismatch')
+  ss bool row: (None, 'entity_unavailable')
+
+=== PROBE #4663: PeakTracker.threshold_kw edges ===
+  empty threshold_kw(ct)=inf with when=inf
+  1 peak (6.0 today): no_when=6.0 today=6.0 tomorrow=6.0
+  today=2.0 < base=4.0: no_when=4.0 today=4.0
+  today=2.0 peaks=[5.0, 4.5, 4.0, 2.0] peak_days=['2026-01-03', '2026-01-05', '2026-01-08', '2026-01-14']
+  today=6.0: no_when=4.5 today=6.0 tomorrow=4.5
+
+=== PROBE #4692: _logistic_weights scalar & array ===
+  scalar=[0.11920292 0.5        0.88079708] array=[0.11920292 0.5        0.88079708] equal=True type=<class 'numpy.ndarray'>
+
+ALL ADVERSARIAL PROBES PASSED

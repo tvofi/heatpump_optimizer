@@ -1,0 +1,33 @@
+
+=== Feature modules: the plan seam ===
+
+-- #4439: a newline or ';' between grid-fee rules always separates them
+  ok   a newline, CR or ';' between rules always separates them (#4439)
+  ok   decimal commas remain intact within each chunk (#4439 null control)
+
+-- #4725: grid_fee.min_component tie between fixed and rules keeps fixed
+  ok   min_component keeps source 'fixed' on an exact tie with a negative rule or entity (#4725)
+
+-- #4665: rules-mode fee windows integrate piecewise across off-grid edges
+  ok   off-grid rules-mode fee window matches exact time-mean over every 15-min step (#4665)
+  ok   interval_fee splits across midnight and wrapping windows cleanly (#4665)
+  ok   FeeRule.coverage matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)
+
+-- #4663: distinct_days prices today's windows against max(k-th, today's billed peak)
+  ok   today's already-billed peak shields today only, leaving tomorrow at k-th peak (#4663)
+  ok   distinct_days=False returns no today_peak override (#4663 null control)
+
+-- #4659 & #4692: continuous top-k blend across tie band with shared kernels
+  ok   plateau top-k blends continuously across _PEAK_TIE_BAND with scalar/batch parity (#4659)
+  ok   shared _logistic_weights and _rows_with_positive match expected values (#4692)
+
+-- #4502: external price rows are bounded by market plausibility, not finiteness only
+  ok   entity and Tibber ingress drop implausible prices, keep negative spot and VND (#4502)
+  ok   _keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)
+
+ALL 12 FEATURE CHECKS (PLAN SEAM) PASSED
+STDERR: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 0)
+rc=0
