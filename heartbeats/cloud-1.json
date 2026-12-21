@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T22:16:14Z",
+  "updated_at": "2026-12-21T22:16:33Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "r12-seam-dead-state-r3",
       "role": "fixer",
       "started_at": "2026-12-21T22:16:08Z",
-      "last_activity_at": "2026-12-21T22:16:08Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-21T22:16:28Z",
+      "step": "fixing D6 claims.py:623"
     }
   ],
-  "load_avg": "3.30",
-  "mem_free_mb": 14896,
-  "note": "3 active subagent(s); claimed r12-seam-dead-state-r3"
+  "load_avg": "3.01",
+  "mem_free_mb": 14691,
+  "note": "3 active subagent(s); last r12-seam-dead-state-r3 -> claimed"
 }
