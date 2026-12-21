@@ -1,8 +1,10 @@
 {
   "id": "design-r12-review-readiness",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T22:39:58Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T22:46:57Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-design-review-readiness"
+  ],
+  "note": "design.md pushed (orphan 4a03f40f0569dc33dd8c814ded44de4fc16c4a33)"
 }
