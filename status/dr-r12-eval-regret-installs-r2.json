@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T19:30:17Z",
-  "note": "claiming dr-r12-eval-regret-installs-r2"
+  "worker_conv": "c915044cf53c0fabe127d275e134bf98",
+  "updated_at": "2026-12-21T19:30:37Z",
+  "note": "dispatched R2 design-reviewer for R12-EVAL-REGRET-INSTALLS"
 }
