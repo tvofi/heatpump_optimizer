@@ -1,0 +1,15 @@
+{
+  "id": "r12-seam-card-visual",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-seam-card-visual",
+  "pr": null,
+  "head": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-seam-card-visual.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-seam-card-visual",
+    "refs/heads/handoff-body/r12-seam-card-visual"
+  ],
+  "created_at": "2026-12-21T16:43:06Z"
+}
