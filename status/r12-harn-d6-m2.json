@@ -1,8 +1,11 @@
 {
   "id": "r12-harn-d6-m2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T16:47:37Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T17:26:49Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-harn-d6-m2",
+    "refs/heads/handoff-body/r12-harn-d6-m2"
+  ],
+  "note": "done; 3 D6.M2 harnesses + closures.json inert_reads, self-tests & 6/6 mutants passed, archscore dS +0.0000"
 }
