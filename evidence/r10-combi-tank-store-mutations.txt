@@ -1,0 +1,13 @@
+Direct execution of tests/features.py:12199-12218 (R10-COMBI-TANK-STORE) against isolated overlay copies of custom_components/heatpump_optimizer at 1d6058bb6c9ef1da947af55e32ce4f80f909d79f (optimizer.__file__ verified inside each overlay; PYTHONDONTWRITEBYTECODE=1; python3 -B).
+
+Exact target line modified in optimizer.py:6642:
+        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
+
+Results:
+HEAD_unmodified: rc=0 PASS=True TERMS=(0.0, 0.0, 12.759999999999991, 12.759999999999991)
+R3_test_on_HEAD_opt: rc=1 PASS=False TERMS=(0.0, 0.0, 12.759999999999991, 12.759999999999991)
+NULL_comment_6642: rc=0 PASS=True TERMS=(0.0, 0.0, 12.759999999999991, 12.759999999999991)
+MUT_drop_not_6642: rc=1 PASS=False TERMS=(34.7072, 34.7072, 0.0, 0.0)
+MUT_revert_6642: rc=1 PASS=False TERMS=(0.0, 34.7072, 12.759999999999991, 12.759999999999991)
+MUT_guard_off_6642: rc=1 PASS=False TERMS=(0.0, 0.0, 0.0, 0.0)
+MUT_always_true_6642: rc=1 PASS=False TERMS=(34.7072, 34.7072, 12.759999999999991, 12.759999999999991)

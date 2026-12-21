@@ -1,0 +1,45 @@
+PR: #4807 (fix/r12-seam-solver-publish)
+Base (merge-base with origin/main 80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2): 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+R3 head: 54b6a58aeb0d824fe3180659b9ea6c2f4df5e9d0
+R4 head: 1d6058bb6c9ef1da947af55e32ce4f80f909d79f
+git merge-tree --write-tree 80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2 1d6058bb6c9ef1da947af55e32ce4f80f909d79f: b3cd5d7f148651a08aacbd82c44644ed3b36faf3 (rc=0)
+
+=== git log --stat 54b6a58aeb0d824fe3180659b9ea6c2f4df5e9d0..1d6058bb6c9ef1da947af55e32ce4f80f909d79f ===
+commit 1d6058bb6c9ef1da947af55e32ce4f80f909d79f
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 21 22:10:22 2026 +0000
+
+    test(solver): update single-zone valved combi DHW-term assertion
+    
+    Update R10-COMBI-TANK-STORE combi settlement check in tests/features.py:12210-12218 in place (keeping 106226 lines) so both two-zone and single-zone valved combi installs assert DHW term == 0.0 to match optimizer.py:6642, while preserving separate-tank assertions (_ct_terms_st[2] > 0.0 and _ct_terms_st[3] == _ct_terms_st[2]).
+
+ tests/features.py | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+=== git diff 54b6a58aeb0d824fe3180659b9ea6c2f4df5e9d0...1d6058bb6c9ef1da947af55e32ce4f80f909d79f ===
+diff --git a/tests/features.py b/tests/features.py
+index a21876677b..335232b4c3 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -12208,12 +12208,12 @@ _ct_terms_st = (
+     (_ct_stored(_ct_two), _ct_stored(_ct_p), _ct_stored(_ct_off), _ct_stored(_ct_two_off))
+     if _ct_two is not None else None)
+ R.check(
+-    "combi settlement: two-zone counts the store once, as the buffer; single-zone "
+-    "counts it as the DHW term at the store's capacity; off, the separate tank's",
+-    _ct_terms_st is not None and _ct_terms_st[0] == 0.0 and _ct_terms_st[2] > 0.0
+-    and _ct_terms_st[3] == _ct_terms_st[2]
+-    and abs(_ct_terms_st[1] * _ct_off.dhw_tank_thermal_mass
+-            - _ct_terms_st[2] * _ct_s.capacity_kwh_per_c) < 1e-12,
++    "combi settlement: two-zone and single-zone valved combi count the store once, "
++    "as the buffer (DHW term 0.0); off, the separate tank's",
++    _ct_terms_st is not None
++    and _ct_terms_st[0] == 0.0
++    and _ct_terms_st[1] == 0.0
++    and _ct_terms_st[2] > 0.0 and _ct_terms_st[3] == _ct_terms_st[2],
+     f"the DHW term (two-zone combi, combi, off, two-zone off): {_ct_terms_st}",
+ )
+ 
+
+=== VERSION / manifest.json / RELEASE_NOTES.md diff (merge-base...HEAD) ===
+(empty - untouched)

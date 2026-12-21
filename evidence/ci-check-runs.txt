@@ -1,0 +1,35 @@
+Snapshot at 2026-12-21T22:38:25Z for PR #4807 head 1d6058bb6c9ef1da947af55e32ce4f80f909d79f
+PR state: open, base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7, mergeable_state: blocked
+
+arch-score / arch-score	completed	success	2026-12-21T22:32:44Z	2026-12-21T22:35:09Z
+arch-score / arch-score	queued	null	2026-12-21T22:35:03Z	null
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-21T22:34:34Z	2026-12-21T22:35:43Z
+budget-raise-gate / budget-raise-gate	in_progress	null	2026-12-21T22:38:03Z	null
+cancel-superseded	completed	success	2026-12-21T22:28:36Z	2026-12-21T22:30:10Z
+cancel-superseded	completed	success	2026-12-21T22:30:49Z	2026-12-21T22:32:32Z
+codeql / Analyze (actions)	completed	success	2026-12-21T22:35:15Z	2026-12-21T22:36:02Z
+codeql / Analyze (javascript-typescript)	queued	null	2026-12-21T22:35:03Z	null
+codeql / Analyze (python)	queued	null	2026-12-21T22:35:03Z	null
+CodeQL	completed	neutral	2026-12-21T22:35:53Z	2026-12-21T22:35:55Z
+codeql	completed	skipped	2026-12-21T22:30:51Z	2026-12-21T22:30:50Z
+gate	queued	null	2026-12-21T22:35:43Z	null
+governance	completed	skipped	2026-12-21T22:30:50Z	2026-12-21T22:30:50Z
+governance / env-matrix	queued	null	2026-12-21T22:35:03Z	null
+governance / instrument-self-tests	in_progress	null	2026-12-21T22:37:05Z	null
+governance / policy-docs	in_progress	null	2026-12-21T22:38:44Z	null
+governance / record	completed	skipped	2026-12-21T22:35:03Z	2026-12-21T22:35:03Z
+governance / wave-script	completed	success	2026-12-21T22:36:42Z	2026-12-21T22:38:15Z
+hassfest	completed	skipped	2026-12-21T22:30:50Z	2026-12-21T22:30:50Z
+hassfest / hassfest	completed	success	2026-12-21T22:37:20Z	2026-12-21T22:37:46Z
+kernel-points	completed	skipped	2026-12-21T22:30:50Z	2026-12-21T22:30:50Z
+kernel-points	completed	skipped	2026-12-21T22:35:03Z	2026-12-21T22:35:03Z
+pr-contract	completed	skipped	2026-12-21T22:35:43Z	2026-12-21T22:35:43Z
+prelude	completed	success	2026-12-21T22:29:36Z	2026-12-21T22:30:50Z
+prelude	completed	success	2026-12-21T22:33:40Z	2026-12-21T22:35:03Z
+tests / briefs	queued	null	2026-12-21T22:35:03Z	null
+tests / closure-scope	queued	null	2026-12-21T22:35:03Z	null
+tests	completed	skipped	2026-12-21T22:30:51Z	2026-12-21T22:30:50Z
+tests / mutation	queued	null	2026-12-21T22:35:03Z	null
+tests / nightly-status	queued	null	2026-12-21T22:35:03Z	null
+validate	completed	skipped	2026-12-21T22:30:51Z	2026-12-21T22:30:50Z
+validate / validate-hacs	completed	success	2026-12-21T22:35:20Z	2026-12-21T22:35:56Z
