@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "36c05fbc74e8c5584c0ef8469a9fc778",
-  "updated_at": "2026-12-21T15:21:34Z",
-  "note": "dispatched fixer for r12-seam-kernel-time"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-kernel-time",
+    "refs/heads/handoff-body/r12-seam-kernel-time"
+  ],
+  "updated_at": "2026-12-21T16:20:50Z",
+  "note": "fixed #4497/#4569/#4703/#4711/#4712/#4767 (399b9f3600, body eac08b39af; archscore dS +0.0006 IMPROVES; P1 51->39; 4 structure metrics improved)"
 }
