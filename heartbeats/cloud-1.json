@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T15:24:56Z",
+  "updated_at": "2026-12-21T15:28:05Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "fixer",
       "started_at": "2026-12-21T15:24:47Z",
       "last_activity_at": "2026-12-21T15:24:47Z",
-      "step": "dispatched"
+      "step": "re-verifying issues at baseline"
     }
   ],
-  "load_avg": "2.50",
-  "mem_free_mb": 14715,
-  "note": "3 active subagent(s); last r12-seam-learners-sysid -> claimed"
+  "load_avg": "10.09",
+  "mem_free_mb": 14016,
+  "note": "polling queue; 3 active, 3 unclaimed"
 }
