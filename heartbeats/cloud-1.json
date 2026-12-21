@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:48:09Z",
+  "updated_at": "2026-12-21T20:48:34Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T20:47:57Z",
+      "last_activity_at": "2026-12-21T20:48:27Z",
       "step": "working"
     },
     {
       "id": "fix-4795-r2",
       "role": "fixer",
       "started_at": "2026-12-21T20:41:30Z",
-      "last_activity_at": "2026-12-21T20:47:57Z",
+      "last_activity_at": "2026-12-21T20:48:27Z",
       "step": "working"
     },
     {
       "id": "r12-process-flow-beta-badge-m1",
       "role": "fixer",
-      "started_at": "2026-12-21T20:48:00Z",
-      "last_activity_at": "2026-12-21T20:48:00Z",
-      "step": "claiming"
+      "started_at": "2026-12-21T20:48:27Z",
+      "last_activity_at": "2026-12-21T20:48:27Z",
+      "step": "dispatched"
     }
   ],
-  "load_avg": "6.53",
-  "mem_free_mb": 13589,
-  "note": "3 active subagent(s); claimed r12-process-flow-beta-badge-m1"
+  "load_avg": "5.94",
+  "mem_free_mb": 13081,
+  "note": "3 active subagent(s); last r12-process-flow-beta-badge-m1 -> claimed"
 }

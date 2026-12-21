@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T20:48:09Z",
-  "note": "claiming r12-process-flow-beta-badge-m1"
+  "worker_conv": "6a19d32243e351edde1eba41be5adc78",
+  "updated_at": "2026-12-21T20:48:34Z",
+  "note": "dispatched merge-conflict fixer for PR #4799"
 }
