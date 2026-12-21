@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T18:45:57Z",
+  "updated_at": "2026-12-21T18:49:03Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "verifying R1 blocks and notes"
     }
   ],
-  "load_avg": "7.42",
-  "mem_free_mb": 11799,
-  "note": "polling queue; 3 active, 4 unclaimed"
+  "load_avg": "9.73",
+  "mem_free_mb": 11084,
+  "note": "polling queue; 3 active, 5 unclaimed"
 }
