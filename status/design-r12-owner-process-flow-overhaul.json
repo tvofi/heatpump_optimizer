@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "dbcb6ea1d39d8b57424b90b1d9523bef",
-  "updated_at": "2026-12-21T23:15:25Z",
-  "note": "dispatched designer subagent"
+  "pushed_refs": [
+    "refs/heads/design/r12-owner-process-flow-overhaul"
+  ],
+  "updated_at": "2026-12-21T23:23:37Z",
+  "note": "Pushed orphan design.md (3242e17374, 274 lines) covering all 4 owner requirements, orthogonal router, Chromium matrix, and 4 decision:owner items"
 }
