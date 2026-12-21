@@ -411,6 +411,7 @@
    "s5": [
     {
      "files": [
+      "tools/audit/classes/**",
       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
       "tools/audit/seat/hooks/**"
      ],
@@ -453,7 +454,7 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,fi,fr}*"
+      "tests/{a,b,c,d,fi,fr,m,r}*"
      ],
      "steps": [
       "M1",
@@ -998,15 +999,6 @@
      "steps": [
       "M1"
      ]
-    },
-    {
-     "files": [
-      "tools/audit/**"
-     ],
-     "steps": [
-      "M4",
-      "M5"
-     ]
     }
    ],
    "s2": [
@@ -1018,20 +1010,13 @@
       "M2",
       "M3"
      ]
-    },
-    {
-     "files": [
-      "tools/{pr,ci,plan,policy,release}/**"
-     ],
-     "steps": [
-      "M4",
-      "M5"
-     ]
     }
    ],
    "s3": [
     {
-     "files": "rest",
+     "files": [
+      "**"
+     ],
      "steps": [
       "M4",
       "M5"
