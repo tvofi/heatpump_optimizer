@@ -1,8 +1,10 @@
 {
   "id": "r12-nzone-physics-design-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T16:08:07Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T16:13:45Z",
+  "pushed_refs": [
+    "refs/heads/design/R12-NZONE-PHYSICS"
+  ],
+  "note": "done: r2 design.md (bec77df6) resolves all 5 blocking defects and dr-1..dr-6"
 }
