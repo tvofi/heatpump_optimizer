@@ -3105,7 +3105,7 @@ R.check(
     and _ifc_dec["cols"]["price_known"] == [1, 0, 1, 1, 0]
     and _ifc_dec["cols"]["outdoor_temps"] == [-1.23, -1.23, 0.0, None, 2.5]
     and _ifc_dec["redacted"] == {}
-    and "grid_fee" not in _ifc_no_opt and "snowfall" not in _ifc_no_opt
+    and "grid_fee" not in _ifc_no_opt["cols"] and "snowfall" not in _ifc_no_opt["cols"]
     and "weather_stale_h" not in _ifc_no_opt and "weather_fabricated" not in _ifc_no_opt,
     str(_ifc_row),
 )
@@ -3122,6 +3122,7 @@ _ifc_one_step = {"prices": [1.0], "price_known": [1], "outdoor_temps": [0.0], "w
 R.check(
     "issued_forecasts rejects naive timestamps everywhere, treats REDACTED as counted gap in decode_row and drops it whole in repair_row, and rejects bad rows",
     _ifc_raises(lambda: _ifc.encode_row(_ifc_naive, 15, "tibber", _ifc_one_step, price_sources=_PS))
+    and _ifc_raises(lambda: _ifc.encode_row(T0, 15, "tibber", {**_ifc_one_step, "outdoor_temps": [0.0, 1.0]}, price_sources=_PS))
     and _ifc_raises(lambda: _ifc.decode_row(_ifc_naive_row, price_sources=_PS))
     and _ifc.repair_row(_ifc_naive_row, price_sources=_PS) is None
     and _ifc.repair_row({**_ifc_row, "t": None}, price_sources=_PS) is None
