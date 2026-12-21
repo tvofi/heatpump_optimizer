@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T15:21:17Z",
-  "note": "claiming r12-seam-kernel-time"
+  "worker_conv": "36c05fbc74e8c5584c0ef8469a9fc778",
+  "updated_at": "2026-12-21T15:21:34Z",
+  "note": "dispatched fixer for r12-seam-kernel-time"
 }
