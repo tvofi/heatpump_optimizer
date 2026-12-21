@@ -1,0 +1,15 @@
+{
+  "id": "fix-4800-r2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "handoff/selftest-absorb",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/fix-4800-r2.md",
+  "return_refs": [
+    "refs/heads/handoff/handoff/selftest-absorb",
+    "refs/heads/handoff-body/handoff/selftest-absorb"
+  ],
+  "created_at": "2026-12-21T20:40:49Z"
+}
