@@ -4,9 +4,10 @@
   "max_slots": 3,
   "free_slots": 1,
   "active_jobs": [
-    "r12-seam-solver-objective-r2","prepr-r12-eval-regret-installs"
+    "r12-seam-solver-objective-r2",
+    "prepr-r12-eval-regret-installs"
   ],
-  "updated_at": "2026-12-21T21:41:01Z",
-  "load_avg": "0.20",
-  "mem_free_mb": 15297
+  "updated_at": "2026-12-21T21:44:48Z",
+  "load_avg": "3.89",
+  "mem_free_mb": 14787
 }
