@@ -22,10 +22,15 @@
 # package that requires it, which is the set `pip check` lists on the
 # installed lock, each at its pin line's version: homeassistant
 # (homeassistant-stubs 2026.9.3 pins 2026.9.3); uv, astral, pyyaml, bcrypt,
-# cronsim, cryptography, httpx2, pyopenssl and truststore (homeassistant
-# 2026.12.2 pins each lower, the last six moved past it by Dependabot's pip
-# group); acme (hass-nabucasa pins 5.7.0 or lower) and python-dateutil
-# (botocore caps it below 3.0.0). Write an
+# cronsim, cryptography, httpx2, pyopenssl, truststore, python-slugify,
+# sqlalchemy and zeroconf (homeassistant 2026.12.3 pins each lower, the last
+# nine moved past it by Dependabot's pip group); acme (hass-nabucasa pins
+# 5.7.0 or lower); python-dateutil (botocore caps it below 3.0.0); numpy
+# (numpy-typing-compat 20261209.2.6 needs 2.6 or later); and
+# numpy-typing-compat (optype 0.19.0 caps it below 20260603), which
+# `pip check` does not list but the compile needs. Each of the seventeen was
+# measured needed on the homeassistant 2026.12.3 bump: the compile fails with
+# any one left out. Write an
 # override into <overrides> only, never into a comment here as `name==`:
 # Dependabot rewrites the version at every `name==` in this file, comments
 # included, and leaves the hash lines of a pin it matched twice at the old
@@ -1405,9 +1410,9 @@ hass-nabucasa==2.9.1 \
 home-assistant-bluetooth==2.0.0 \
     --hash=sha256:3febd16b194812b156024d9bc8ce8ec7622cdd8d159047cac504cc77ca034ea1 \
     --hash=sha256:8d7c2ac48c303adacad73cb6cdfe7710f2fccd2a367d4c3106acf301b0d22b91
-homeassistant==2026.12.2 \
-    --hash=sha256:9e313211eda7f6c51b82550d132a22556deb410db7cb9e5727a7362a28dfe517 \
-    --hash=sha256:ba1da4daddd82935861078a7dfd118e8e9565b0e0a38bc670c9aa559870ef6e6
+homeassistant==2026.12.3 \
+    --hash=sha256:4a2be11880af83af6b5aa4d05f11a5925c552f5f565e5c212b5cd8a1c502155d \
+    --hash=sha256:6c9b658bf847d2cc667052f1cb2009389d2e1892a47cacf60ff1653b06aec28a
 homeassistant-stubs==2026.9.3 \
     --hash=sha256:829563ada8b7f680a669b2cd9427c37af9d9d9acb9fada12741bb9edf9992576 \
     --hash=sha256:85e2446adbf15c102eb41bd5bbec9e1ca34f2febbd80be5f4fb3bcf82555fbdf
