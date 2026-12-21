@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:46:29Z",
+  "updated_at": "2026-12-21T20:46:38Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -20,7 +20,7 @@
       "step": "working"
     }
   ],
-  "load_avg": "6.17",
-  "mem_free_mb": 12421,
-  "note": "2 active subagent(s); last r12-seam-test-gates-fix -> done"
+  "load_avg": "6.16",
+  "mem_free_mb": 12247,
+  "note": "2 active subagent(s); last r12-seam-test-gates-fix-retry -> done"
 }
