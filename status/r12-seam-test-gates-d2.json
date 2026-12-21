@@ -1,8 +1,10 @@
 {
   "id": "r12-seam-test-gates-d2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:43:36Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T18:50:04Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-seam-test-gates"
+  ],
+  "note": "verified refs/heads/design/r12-seam-test-gates (fc1903ca, Round 2 addressed all 5 blocking points + dr-1..dr-8)"
 }
