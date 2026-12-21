@@ -12208,12 +12208,12 @@ _ct_terms_st = (
     (_ct_stored(_ct_two), _ct_stored(_ct_p), _ct_stored(_ct_off), _ct_stored(_ct_two_off))
     if _ct_two is not None else None)
 R.check(
-    "combi settlement: two-zone counts the store once, as the buffer; single-zone "
-    "counts it as the DHW term at the store's capacity; off, the separate tank's",
-    _ct_terms_st is not None and _ct_terms_st[0] == 0.0 and _ct_terms_st[2] > 0.0
-    and _ct_terms_st[3] == _ct_terms_st[2]
-    and abs(_ct_terms_st[1] * _ct_off.dhw_tank_thermal_mass
-            - _ct_terms_st[2] * _ct_s.capacity_kwh_per_c) < 1e-12,
+    "combi settlement: two-zone and single-zone valved combi count the store once, "
+    "as the buffer (DHW term 0.0); off, the separate tank's",
+    _ct_terms_st is not None
+    and _ct_terms_st[0] == 0.0
+    and _ct_terms_st[1] == 0.0
+    and _ct_terms_st[2] > 0.0 and _ct_terms_st[3] == _ct_terms_st[2],
     f"the DHW term (two-zone combi, combi, off, two-zone off): {_ct_terms_st}",
 )
 
