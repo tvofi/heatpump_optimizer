@@ -19,59 +19,11 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.4.22
+# claims-for: 11.0.0
 #
-# v10.4.22: masonry heater learns its surface coefficient and decay time. The stamp empties the list; the
+# v11.0.0: Audit round 11 closeout: two-tank coupling, role slot pickers, HACS review fixes and docs truth. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
-no_plan  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-no_plan_expanded  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-plan_inline  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-plan_inline_sv  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-plan_short_window  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-custom_title_currency  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-hidden_series  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-score_open  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-expanded_plan  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-what_if_off  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-expanded_zoomed  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-draft_dirty_menu_open  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-draft_mid_drag  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-whatif_edited  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-whatif_weekly  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-override_active  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-shared_steps  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-shared_steps_hover  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-tooltip_hover  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-coarse_pointer  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-reduced_motion  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_single_buffer  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_two_tank  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_coil  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-advisor_page  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-savings_page  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-savings_empty  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-health_page  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-setup_not_published  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-advisor_empty  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-layout_editing_dragged  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-layout_editing_tidy  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-picker_open_filtered  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-wood_alert  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-wood_lane  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-wood_whatif  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-away_toggle  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-away_return  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-away_status  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_off  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_running  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_expiring  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_no_dhw  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-boost_running_sv  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_panned  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_deep_panned  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_no_power  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_unavailable  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
-history_pending  # R11-OWNER-SETUP-PROCESS-VIEW P2: every state's <style> gains the process view's .pv-* rules; no other line of the state moves
+#
 #
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
