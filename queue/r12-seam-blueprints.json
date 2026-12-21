@@ -1,0 +1,15 @@
+{
+  "id": "r12-seam-blueprints",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-seam-blueprints",
+  "pr": null,
+  "head": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-seam-blueprints.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-seam-blueprints",
+    "refs/heads/handoff-body/r12-seam-blueprints"
+  ],
+  "created_at": "2026-12-21T16:43:36Z"
+}
