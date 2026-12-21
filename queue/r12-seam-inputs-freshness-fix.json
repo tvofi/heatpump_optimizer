@@ -1,0 +1,15 @@
+{
+  "id": "r12-seam-inputs-freshness-fix",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-seam-inputs-freshness",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-seam-inputs-freshness-fix.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-seam-inputs-freshness",
+    "refs/heads/handoff-body/r12-seam-inputs-freshness"
+  ],
+  "created_at": "2026-12-21T22:18:02Z"
+}
