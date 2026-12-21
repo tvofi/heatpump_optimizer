@@ -7904,5 +7904,171 @@ R.check(
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
 )
 
+# --- R12-SEAM-solver-publish: #4361, #4362, #4441, #4657, #4660, #4661 ---
+R.section("R12-SEAM-solver-publish: published plan agrees with what it solved")
+from dataclasses import replace as _rsp_replace  # noqa: E402
+from datetime import timezone as _rsp_tz  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    mixing_valve as _rsp_mv,
+    payload as _rsp_pay,
+    quiet_windows as _rsp_qw,
+    runs as _rsp_runs,
+)
+from heatpump_optimizer.coordinator import _apply_result_payload as _rsp_apply  # noqa: E402
+from heatpump_optimizer.optimizer import (  # noqa: E402
+    SolveLimits as _RspLimits,
+    classify_space_steps as _rsp_classify,
+)
+
+# #4661: unvalved two-zone publishes buffer_temp_trajectory (single-zone unvalved stays empty).
+_rsp_cfg = _DspCfg(horizon_hours=2.0, time_step_minutes=15.0)
+_rsp_2z_p = _DspTP(
+    two_zone_enabled=True, mixing_valve_mode=_rsp_mv.MODE_NONE, dhw_enabled=False,
+    buffer_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_2z_opt = _DspOpt(_DspTM(_rsp_2z_p), _rsp_cfg)
+_rsp_2z_st = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=40.0, outdoor_temperature=0.0,
+)
+_rsp_2z_res = _rsp_2z_opt.optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+_rsp_1z_p = _DspTP(
+    two_zone_enabled=False, mixing_valve_mode=_rsp_mv.MODE_NONE, dhw_enabled=False,
+    buffer_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_1z_res = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+R.check(
+    "#4661: unvalved two-zone publishes buffer_temp_trajectory; unvalved single-zone stays empty",
+    len(_rsp_2z_res.buffer_temp_trajectory) == 9
+    and abs(_rsp_2z_res.buffer_temp_trajectory[0] - 40.0) < 1e-9
+    and _rsp_1z_res.buffer_temp_trajectory == [],
+    f"2z_len={len(_rsp_2z_res.buffer_temp_trajectory)} 1z_len={len(_rsp_1z_res.buffer_temp_trajectory)}",
+)
+
+# #4660: single-zone valved _stored_thermal_energy includes buffer tank; unvalved ignores it.
+_rsp_1zv_p = _DspTP(
+    two_zone_enabled=False, mixing_valve_mode=_rsp_mv.MODE_MANUAL, dhw_enabled=False,
+    buffer_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0,
+)
+_rsp_1zv_opt = _DspOpt(_DspTM(_rsp_1zv_p), _rsp_cfg)
+_rsp_1zu_opt = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg)
+_rsp_st_hi = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=50.0)
+_rsp_st_lo = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0)
+_rsp_dv = _rsp_1zv_opt._stored_thermal_energy(_rsp_st_hi) - _rsp_1zv_opt._stored_thermal_energy(_rsp_st_lo)
+_rsp_du = _rsp_1zu_opt._stored_thermal_energy(_rsp_st_hi) - _rsp_1zu_opt._stored_thermal_energy(_rsp_st_lo)
+R.check(
+    "#4660: single-zone valved stored energy includes buffer; unvalved ignores it",
+    abs(_rsp_dv - 10.0 * _rsp_1zv_p.buffer_tank_thermal_mass) < 1e-9 and abs(_rsp_du) < 1e-9,
+    f"dv={_rsp_dv} want={10.0 * _rsp_1zv_p.buffer_tank_thermal_mass} du={_rsp_du}",
+)
+
+# #4657: space-only predicted_cost uses received draw (matching DHW path), null without approach.
+_rsp_appr = _rsp_runs.Approach(
+    np.array([4.0, 4.0, 4.0]), np.array([1.2, 0.8, 0.4]), 0.0, 5.0 / 60.0,
+)
+_rsp_px = np.array([1.0, 1.0, 2.0, 2.0, 0.5, 0.5, 1.5, 1.5])
+_rsp_sp_a = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=_rsp_px, outdoor_temps=np.zeros(8), start_time=_PVP_T0),
+    approach=_rsp_appr,
+))
+_rsp_recv_a = _rsp_runs.received(np.asarray(_rsp_sp_a.power_schedule, float), 0.0, _rsp_appr, dt=0.25, p_max=4.0)
+_rsp_e_recv = float(np.sum(_rsp_px * _rsp_recv_a * 0.25))
+_rsp_e_ship = float(np.sum(_rsp_px * np.asarray(_rsp_sp_a.power_schedule, float) * 0.25))
+_rsp_sp_n = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=_rsp_px, outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+_rsp_e_null = float(np.sum(_rsp_px * np.asarray(_rsp_sp_n.power_schedule, float) * 0.25))
+R.check(
+    "#4657: space-only predicted_cost equals received draw cost when approach is active, shipped when None",
+    abs(_rsp_sp_a.predicted_cost - _rsp_e_recv) < 1e-6
+    and abs(_rsp_e_recv - _rsp_e_ship) > 1e-4
+    and abs(_rsp_sp_n.predicted_cost - _rsp_e_null) < 1e-6,
+    f"pred={_rsp_sp_a.predicted_cost} recv={_rsp_e_recv} ship={_rsp_e_ship} null_err={_rsp_sp_n.predicted_cost - _rsp_e_null}",
+)
+
+# #4361: schedule row carries dhw_power (0.0 when absent).
+_rsp_d1 = {}
+_rsp_apply(_rsp_d1, _rsp_2z_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_dhw_res = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
+    initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
+))
+_rsp_dhw_res.power_schedule = [0.0] * 8
+_rsp_dhw_res.dhw_power_schedule = [4.0] + [0.0] * 7
+_rsp_d2 = {}
+_rsp_apply(_rsp_d2, _rsp_dhw_res, {}, {"space_plan": {}, "dhw_plan": {}})
+R.check(
+    "#4361: schedule row carries dhw_power matching dhw_power_schedule (0.0 when empty)",
+    _rsp_d2["schedule"][0].get("dhw_power") == 4.0
+    and _rsp_d2["schedule"][1].get("dhw_power") == 0.0
+    and _rsp_d1["schedule"][0].get("dhw_power") == 0.0,
+    f"d2[0]={_rsp_d2['schedule'][0].get('dhw_power')} d1[0]={_rsp_d1['schedule'][0].get('dhw_power')}",
+)
+
+# #4362: flat steady wind never triggers preheat_weather; storm spike does; short series keeps pin.
+_rsp_flat_why = _rsp_classify(
+    np.full(16, 2.0), np.full(16, 2.0), np.full(17, 21.0),
+    np.full(16, 18.0), np.full(16, 1.18), None, 16,
+)
+_rsp_spike_why = _rsp_classify(
+    np.full(16, 2.0), np.full(16, 2.0), np.full(17, 21.0),
+    np.full(16, 18.0), np.array([1.0] * 12 + [1.5] * 4), None, 16,
+)
+_rsp_short_why = _rsp_classify(
+    np.full(4, 2.0), np.full(4, 2.0), np.full(5, 21.0),
+    np.full(4, 18.0), np.array([1.5, 1.5]), None, 4,
+)
+R.check(
+    "#4362: flat high heat-loss factor never emits preheat_weather; spike and short series do",
+    "preheat_weather" not in _rsp_flat_why
+    and all(r == "preheat_weather" for r in _rsp_spike_why[12:15])
+    and "preheat_weather" not in _rsp_spike_why[:12]
+    and _rsp_short_why[:2] == ["preheat_weather", "preheat_weather"]
+    and "preheat_weather" not in _rsp_short_why[2:],
+    f"flat={set(_rsp_flat_why)} spike={_rsp_spike_why} short={_rsp_short_why}",
+)
+
+# #4441: cap provenance separates silent mode and capacity envelope from fuse guard.
+_rsp_oo_p = _DspTP(
+    dhw_enabled=False, min_electrical_power=4.0, max_electrical_power=5.0,
+)
+_rsp_oo_cfg = _DspCfg(horizon_hours=4.0, time_step_minutes=15.0, clamp_planned_levels=True)
+_rsp_scfg = {"silent_mode_windows": "15:00-19:00", "silent_mode_power_fraction": 0.6}
+_rsp_t15 = datetime(2026, 1, 15, 14, 0, tzinfo=_rsp_tz.utc)
+_rsp_q = _rsp_qw.compose_with_silent(None, _rsp_scfg, None, _rsp_t15, 16, 0.25, 5.0)
+_rsp_oo_res = _DspOpt(_DspTM(_rsp_oo_p), _rsp_oo_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=np.full(16, 1.0), outdoor_temps=np.zeros(16), start_time=_rsp_t15),
+    limits=_RspLimits(power_caps_extra=_rsp_q.caps, power_caps_reasons=_rsp_q.cap_reasons),
+))
+_rsp_fuse_q = _rsp_qw.compose_with_silent(np.full(16, 3.0), {}, None, _rsp_t15, 16, 0.25, 5.0)
+_rsp_fuse_res = _DspOpt(_DspTM(_rsp_oo_p), _rsp_oo_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=np.full(16, 1.0), outdoor_temps=np.zeros(16), start_time=_rsp_t15),
+    limits=_RspLimits(power_caps_extra=_rsp_fuse_q.caps, power_caps_reasons=_rsp_fuse_q.cap_reasons),
+))
+_rsp_env_c, _rsp_env_r = _rsp_qw.tighten_caps(None, None, np.full(16, 3.0), _rsp_pay.REASON_IDLE_CAPACITY)
+_rsp_env_res = _DspOpt(_DspTM(_rsp_oo_p), _rsp_oo_cfg).optimize(inputs=_rsp_replace(
+    solve_inputs(initial_state=_rsp_2z_st, prices=np.full(16, 1.0), outdoor_temps=np.zeros(16), start_time=_rsp_t15),
+    limits=_RspLimits(power_caps_extra=_rsp_env_c, power_caps_reasons=_rsp_env_r),
+))
+_rsp_tie_c, _rsp_tie_r = _rsp_qw.tighten_caps(
+    np.full(4, 3.0), np.full(4, _rsp_pay.REASON_IDLE_FUSE, dtype=object),
+    np.array([3.0, 2.5, 3.5, 2.9]), _rsp_pay.REASON_IDLE_SILENT_MODE,
+)
+R.check(
+    "#4441: silent-mode cap emits idle_silent_mode, capacity emits idle_capacity, fuse emits idle_fuse and wins ties",
+    all(r == _rsp_pay.REASON_IDLE_SILENT_MODE for r in _rsp_oo_res.space_reasons[4:])
+    and _rsp_pay.REASON_IDLE_FUSE not in _rsp_oo_res.space_reasons
+    and all(r == _rsp_pay.REASON_IDLE_CAPACITY for r in _rsp_env_res.space_reasons)
+    and all(r == _rsp_pay.REASON_IDLE_FUSE for r in _rsp_fuse_res.space_reasons)
+    and list(_rsp_tie_r) == [
+        _rsp_pay.REASON_IDLE_FUSE, _rsp_pay.REASON_IDLE_SILENT_MODE,
+        _rsp_pay.REASON_IDLE_FUSE, _rsp_pay.REASON_IDLE_SILENT_MODE,
+    ],
+    f"silent={set(_rsp_oo_res.space_reasons[4:])} env={set(_rsp_env_res.space_reasons)} fuse={set(_rsp_fuse_res.space_reasons)} tie={list(_rsp_tie_r)}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
