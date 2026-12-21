@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:46:38Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T20:48:09Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T20:46:20Z",
+      "last_activity_at": "2026-12-21T20:47:57Z",
       "step": "working"
     },
     {
       "id": "fix-4795-r2",
       "role": "fixer",
       "started_at": "2026-12-21T20:41:30Z",
-      "last_activity_at": "2026-12-21T20:46:20Z",
+      "last_activity_at": "2026-12-21T20:47:57Z",
       "step": "working"
+    },
+    {
+      "id": "r12-process-flow-beta-badge-m1",
+      "role": "fixer",
+      "started_at": "2026-12-21T20:48:00Z",
+      "last_activity_at": "2026-12-21T20:48:00Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "6.16",
-  "mem_free_mb": 12247,
-  "note": "2 active subagent(s); last r12-seam-test-gates-fix-retry -> done"
+  "load_avg": "6.53",
+  "mem_free_mb": 13589,
+  "note": "3 active subagent(s); claimed r12-process-flow-beta-badge-m1"
 }
