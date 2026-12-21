@@ -1,14 +1,15 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T20:18:27Z",
+  "updated_at": "2026-12-21T20:20:15Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-seam-learners-sysid-r2",
-    "r12-seam-solver-publish-r2-retry"
+    "r12-seam-solver-publish-r2-retry",
+    "rev-4798-e28b419a-retry"
   ],
-  "load_avg": "0.17",
-  "mem_free_mb": 15292,
-  "note": "running 2 fixer jobs"
+  "load_avg": "1.36",
+  "mem_free_mb": 15272,
+  "note": "full (3/3 active)"
 }
