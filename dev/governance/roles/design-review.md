@@ -17,10 +17,10 @@ Time box: 45 min of seat time for L, 75 min for XL.
    yourself. A site the note missed is `revise` (`class-open`), and so is a
    feature note missing `designer.md` step 5's setup matrix or a D12 row it
    touches.
-4. **Check the evidence plan**: the failing test can fail on today's code, the
-   harness named is the finder's, the null control would move under the
-   perturbation the finding names, and the goldens and claim files named are
-   the right ones.
+4. **Check the evidence plan**: failing test fails on today's code, harness is
+   the finder's, null control moves under the perturbation, goldens/claims match,
+   and new/reshaped card views or SVG diagrams include rendered previews (light/dark,
+   desktop/mobile) for every supported setup combination before `approve`.
 5. **Check consistency with `D7.md` and with sibling designs in flight**: read
    every open `design/*` ref whose hot files overlap, so two designs do
    not claim one seam.
@@ -34,18 +34,15 @@ Time box: 45 min of seat time for L, 75 min for XL.
 
 **You do not** write the design, review code, or re-scope the group.
 
-**Notes for the fixer are findings, not revise points.** An implementation
-hint, a test to add or an edge case goes in the note's "Notes for the fixer"
-section as a carried observation, `Carry: <group> (item <id>)`, or
-`Carry: dismissed: <reason of two or more words> (item <id>)`, colon required
-(`carry_audit.py`'s grammar); the fixer and fix review own it from there.
-`revise` is only for a defect steps 1-6 name (R10-SCORES: 8 → 4 → approve).
+**Notes for the fixer are findings, not revise points.** Hints, tests or edge
+cases go under "Notes for the fixer" as `Carry: <group> (item <id>)` or
+`Carry: dismissed: <reason> (item <id>)` (`carry_audit.py` grammar).
+`revise` covers only steps 1-6 (R10-SCORES: 8 → 4 → approve).
 
 **Decisions are routed, not revised.** A point only the orchestrator or owner
 can settle (scope, ordering, a product trade-off) is marked
 `decision: orchestrator` or `decision: owner`, goes to them in the first round,
-and is no revise point. One still open at `approve` is named on the verdict,
-and no fixer is dispatched before its ruling is quoted there.
+and is no revise point; if still open at `approve`, name it there before dispatch.
 
 **Three notes at most** (`fixer.md`). If the third still draws `revise`, the
 designer re-cuts to the minimal shape the fixer can start from, and the
