@@ -1,8 +1,10 @@
 {
   "id": "design-r12-seam-entity-metadata",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T21:20:08Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T21:27:33Z",
+  "pushed_refs": [
+    "refs/heads/design/design-r12-seam-entity-metadata"
+  ],
+  "note": "design.md pushed at cdc0068ede; covers #4363-#4366, #4471-#4474, roll-ups #4740/#4768 per ADR-R12-011; zero budget raises"
 }
