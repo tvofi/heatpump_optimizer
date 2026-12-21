@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:55:48Z",
+  "updated_at": "2026-12-21T21:56:09Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "dr-r12-seam-inputs-freshness-r2",
       "role": "design-reviewer",
       "started_at": "2026-12-21T21:55:33Z",
-      "last_activity_at": "2026-12-21T21:55:33Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-21T21:56:03Z",
+      "step": "reviewing design.md R2"
     }
   ],
-  "load_avg": "4.19",
-  "mem_free_mb": 14996,
-  "note": "3 active subagent(s); claimed dr-r12-seam-inputs-freshness-r2"
+  "load_avg": "3.37",
+  "mem_free_mb": 15024,
+  "note": "3 active subagent(s); last dr-r12-seam-inputs-freshness-r2 -> claimed"
 }
