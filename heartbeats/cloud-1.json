@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T11:48:23Z",
+  "updated_at": "2026-12-21T11:51:40Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -9,11 +9,11 @@
       "id": "ci-4784-dd71e4f8",
       "role": "ci-runner",
       "started_at": "2026-12-21T11:48:17Z",
-      "last_activity_at": "2026-12-21T11:48:17Z",
-      "step": "dispatched"
+      "last_activity_at": "2026-12-21T11:48:23Z",
+      "step": "running scoped CI checks"
     }
   ],
-  "load_avg": "0.35",
-  "mem_free_mb": 15292,
-  "note": "1 active subagent(s); last ci-4784-dd71e4f8 -> claimed"
+  "load_avg": "0.98",
+  "mem_free_mb": 14761,
+  "note": "polling queue; 1 active, 0 unclaimed"
 }
