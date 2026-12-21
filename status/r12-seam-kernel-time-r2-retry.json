@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-kernel-time-r2-retry",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T20:21:57Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T20:37:33Z",
+  "pushed_refs": [
+    "refs/heads/handoff/fix/r12-seam-kernel-time",
+    "refs/heads/handoff-body/fix/r12-seam-kernel-time"
+  ],
+  "note": "code 63d094e35e, body 1acee1c5b3; all 5 verdict repros fixed, 159/159 dst_checks, body_push.sh passed (0 predicted reds)"
 }
