@@ -670,6 +670,16 @@ _CERT_CELLS = (
     (False, "shoulder", "winter_cold"),        # stop-rule residue + missed basin
     (False, "winter_narrow", "shoulder"),      # missed basin
 )
+#: DHW-enabled certificate grid (R12 #4570, D14-k2-C2).
+_CERT_DHW_CELLS = (
+    (False, "winter_narrow", "shoulder"),
+    (False, "summer_negative", "shoulder"),
+    (False, "winter_typical", "winter_cold"),
+    (False, "shoulder", "winter_cold"),
+    (True, "winter_typical", "winter_cold"),
+    (True, "winter_moderate", "winter_cold"),
+    (True, "winter_extreme", "winter_cold"),
+)
 _CERT_LADDER = (0.7, 1.25, 1.5, 2.0, 2.5)   # energy fractions of the baseline
 #: Cell-specific ladders, added R7 D0-01 (#1447). The two-zone winter cell is
 #: the cell production's new 0.20x anchor is for, so its challenger carries
@@ -734,29 +744,36 @@ _CERT_CLAIMS = {
     "one|shoulder|winter_cold":
         "production stops at ftol=1e-6 short of its own fixed point; closing "
         "needs a tighter stop rule, refused on money (#1293).",
+    "dhw|one|summer_negative|shoulder":
+        "DHW-enabled optimum sits outside production's anchors; closing needs "
+        "the anchor ladder, refused on cost (#1294, #4570).",
+    "dhw|one|winter_narrow|shoulder":
+        "DHW-enabled space solve sits outside production's anchors; closing "
+        "needs the anchor ladder, refused on cost (#1294, #4570).",
 }
 
 
-def _cert_inputs(tz, pp, wp):
-    """Fresh space-only optimizer + inputs for one certificate cell."""
-    cfg = house(two_zone=tz)
+def _cert_inputs(tz, pp, wp, *, dhw=False):
+    """Fresh optimizer + inputs for one certificate cell."""
+    cfg = house(two_zone=tz, dhw=dhw)
     p = ThermalParameters.from_config(cfg)
-    p.dhw_enabled = False
+    p.dhw_enabled = dhw
     m = ThermalModel(p)
     o = HeatPumpOptimizer(m, OptimizationConfig(
         horizon_hours=24, time_step_minutes=15,
         target_temp=21.0, min_temp=17.0, max_temp=23.0))
     pr = prices(pp, _kb_start)
     ot, wi, ra, so = weather(wp, _kb_start)
+    extra = {"dhw_temperature": 50.0} if dhw else {}
     st = ThermalState(
         room_temperature=21.0, slab_temperature=22.0,
         outdoor_temperature=float(ot[0]), upper_floor_temperature=21.0,
-        lower_floor_temperature=21.0, buffer_tank_temperature=40.0)
+        lower_floor_temperature=21.0, buffer_tank_temperature=40.0, **extra)
     return o, m, pr, ot, wi, ra, so, st
 
 
 def _cert_capture(o, pr, ot, wi, ra, so, st):
-    """One production space-only solve; capture the seam and count restarts."""
+    """One production solve; capture the last multi-start seam and count restarts."""
     cap = {}
     n_restart = [0]
     real_ms = _kb_mod._multi_start_minimize
@@ -779,7 +796,9 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
                 cap["n_solved"] = len(out)
                 return out
             kw = dict(kw, move_starts=counted)
-        return real_ms(objective, candidates, bounds, *a, **kw)
+        res = real_ms(objective, candidates, bounds, *a, **kw)
+        cap["x"] = np.asarray(res.x, float).copy()
+        return res
 
     def rec_restart(*a, **kw):
         n_restart[0] += 1
@@ -814,9 +833,9 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
     return r, cap
 
 
-def _cert_gaps(r, cap, pr, ub, name):
+def _cert_gaps(r, cap, pr, ub, name, *, use_cap_x=False):
     """Re-polish and ladder gaps as fractions of the shipped objective."""
-    x = np.asarray(r.power_schedule, float)
+    x = cap["x"] if use_cap_x else np.asarray(r.power_schedule, float)
     obj = cap["objective"]
     args = cap["args"]
     bounds = cap["bounds"]
@@ -886,6 +905,36 @@ R.check("the grid holds both a clean (null) and a claimed (gapped) cell",
         _cert_clean >= 1 and _cert_claimed >= 1,
         f"clean {_cert_clean}, claimed {_cert_claimed} -- both arms must be "
         f"populated or the challenger is either always-silent or always-firing")
+
+R.section("DHW-enabled solve certificate (#4570, D14-k2-C2)")
+_cert_dhw_clean = 0
+_cert_dhw_claimed = 0
+for _tz, _pp, _wp in _CERT_DHW_CELLS:
+    _o, _m, _pr, _ot, _wi, _ra, _so, _st = _cert_inputs(_tz, _pp, _wp, dhw=True)
+    _r, _cap = _cert_capture(_o, _pr, _ot, _wi, _ra, _so, _st)
+    _name = f"dhw|{'two' if _tz else 'one'}|{_pp}|{_wp}"
+    _ub = np.array(_cap["bounds"], dtype=float)[:, 1]
+    _f0, _gp, _gl = _cert_gaps(_r, _cap, _pr, _ub, _name, use_cap_x=True)
+    _gap = max(_gp, _gl)
+    _claimed = _name in _CERT_CLAIMS
+    if _claimed:
+        _cert_dhw_claimed += 1
+    else:
+        _cert_dhw_clean += 1
+    print(f" cert {_name:32s} obj {_f0:9.6f}  re-polish {100*_gp:+.4f}%  "
+          f"ladder {100*_gl:+.4f}%  claimed={_claimed}")
+    _bar = _cert_bar(_name)
+    R.check(f"{_name}: no unclaimed gap above the bar (re-polish + ladder)",
+            _claimed or _gap <= _bar,
+            f"re-polish {100*_gp:.4f}%, ladder {100*_gl:.4f}%, bar "
+            f"{100*_bar:.4f}%")
+    R.check(f"{_name}: a recorded claim still has a gap (not stale)",
+            (not _claimed) or _gap > _bar,
+            f"claimed but gap {100*_gap:.4f}% is at or below the bar -- the "
+            f"claim closed and should be removed")
+R.check("the DHW grid holds both a clean (null) and a claimed (gapped) cell",
+        _cert_dhw_clean >= 1 and _cert_dhw_claimed >= 1,
+        f"clean {_cert_dhw_clean}, claimed {_cert_dhw_claimed}")
 
 # The warm-start path (#1295) hands a FIFTH candidate; before #1409 the fixed
 # refinement cut silently discarded it (R6 D0-02 measured 5 offered / 4
@@ -1005,7 +1054,8 @@ _SEED_CELLS = {
     # of SkylakeX, Haswell, Sandybridge and Nehalem.
     "away-setback": dict(_seed_golden.SCENARIOS["away_setback"]),
     "combi": dict(config_overrides={
-        "mixing_valve_mode": "smart_write", "buffer_tank_volume": 504.0,
+        "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve_write",
+        "buffer_tank_volume": 504.0,
         "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
     "priced-stops": dict(two_zone=True, opt_overrides={
         "cycling_cost": 0.5, "duty_switch_stop_probability": (0.3, 0.3),

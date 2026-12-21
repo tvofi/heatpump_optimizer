@@ -183,3 +183,16 @@ def why_now_at(result: OptimizationResult, i: int) -> WhyNow | None:
     ]
     rows.sort(key=lambda d: -abs(d["weight"]))
     return {"t": result.timestamps[i].isoformat(), "drivers": rows}
+
+
+def setback_mask(
+    config: OptimizationConfig, step_hours: np.ndarray, step_times: list[datetime] | None = None,
+) -> np.ndarray | None:
+    """Boolean mask of setback steps (outside day hours with night < day), or None if empty."""
+    times = list(step_times) if step_times is not None else []
+    mask = np.array([
+        not (p[2] <= hour < p[3]) and p[1] < p[0]
+        for i, hour in enumerate(step_hours)
+        for p in (config._comfort_pair(times[i] if i < len(times) else None),)
+    ], dtype=bool)
+    return mask if np.any(mask) else None

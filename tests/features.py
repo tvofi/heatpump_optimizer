@@ -13304,10 +13304,11 @@ R.section("The valve hold schedule (item 29)")
 # same objective.
 
 
-def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0):
+def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, valve_write_configured=True):
     p = ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, buffer_max_temp=70.0, cop_flow_carnot=True,
+        mixing_valve_mode=mode, valve_write_configured=valve_write_configured,
+        buffer_max_temp=70.0, cop_flow_carnot=True,
         upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
         upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
@@ -72237,11 +72238,13 @@ R.check(
 )
 _f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
 _f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
+_f21_u1 = _f21_penalties(False, 0.4)[0]
+_f21_u2 = _f21_penalties(True, 0.4)[0]
 R.check(
-    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
-    "single-zone overshoot -- only the floor's linear price changed",
-    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
-    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
+    "R9-F2.1 P3 / R12 #4450: ceiling overshoot is priced symmetrically with floor undershoot "
+    "(full L1 per zone, quadratic averaged across zones)",
+    _f21_o1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
+    f"over ({_f21_o1:.6f}, {_f21_o2:.6f}) vs under ({_f21_u1:.6f}, {_f21_u2:.6f})",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent
@@ -106222,5 +106225,206 @@ R.check(
     [_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)] == [0, 2**31, "refused", "refused"],
     str([_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)]),
 )
+
+# ===========================================================================
+# R12-SEAM-solver-objective (#4690, #4450, #4451, #4586, #4658)
+# ===========================================================================
+from heatpump_optimizer import optimizer as _r12so_om  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _R12soTP, ThermalModel as _R12soTM, ThermalState as _R12soTS  # noqa: E402
+
+R.section("R12-SEAM-solver-objective: grid draw, ceiling, setback, valve gate, refill price")
+
+# #4690: 5-tuple _shipped_and_received returns combined shipped and received grid draws
+_r12_sp = np.array([1.0, 2.0])
+_r12_dhw = np.array([0.5, 0.0])
+_r12_av = np.array([0.5, 1.0])
+_r12_opt_gd = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(min_electrical_power=0.5, max_electrical_power=5.0, dhw_enabled=True)), _r12so_om.OptimizationConfig())
+_r12_sr = _r12so_om._shipped_and_received(_r12_opt_gd, _r12_sp, _r12_dhw, _r12_av)
+_r12_sr0 = _r12so_om._shipped_and_received(_r12_opt_gd, _r12_sp, None, None)
+_r12_sr_ok = (
+    len(_r12_sr) == 5
+    and np.array_equal(_r12_sr[3], _r12_sp + _r12_dhw)
+    and np.array_equal(_r12_sr[4], _r12_sr[2] + _r12_dhw)
+    and _r12_sr0[3] is _r12_sp and _r12_sr0[4] is _r12_sp
+)
+R.check("R12 #4690: _shipped_and_received returns 5-tuple with combined and drawn", _r12_sr_ok, f"len={len(_r12_sr)}")
+
+# #4450: symmetric ceiling pricing (single-zone and two-zone linear + quadratic slopes match undershoot)
+_r12_ov_ok = True
+_r12_ov_msgs = []
+for _r12_two in (False, True):
+    _r12_o = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(two_zone_enabled=_r12_two)), _r12so_om.OptimizationConfig(comfort_weight=5.0))
+    _r12_h = 1e-6
+    _r12_lo, _r12_hi, _r12_tgt, _r12_band = np.full(4, 19.0), np.full(4, 23.0), np.full(4, 21.0), np.full(4, 2.0)
+    _r12_mid = np.full(5, 21.0)
+    _r12_under = np.full(5, 19.0 - _r12_h)
+    _r12_over = np.full(5, 23.0 + _r12_h)
+    _r12_pu = _r12_o._comfort_terms(_r12_under, _r12_under, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_po = _r12_o._comfort_terms(_r12_over, _r12_over, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_pob = float(_r12_o._comfort_terms_batch(_r12_over[None, :], _r12_over[None, :], _r12_mid[None, :], _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0][0])
+    _r12_p0 = _r12_o._comfort_terms(_r12_mid, _r12_mid, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_d = 0.4
+    _r12_cu = _r12_o._comfort_terms(np.full(5, 19.0 - _r12_d), np.full(5, 19.0 - _r12_d), _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    _r12_co = _r12_o._comfort_terms(np.full(5, 23.0 + _r12_d), np.full(5, 23.0 + _r12_d), _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[0]
+    if not (_r12_p0 == 0.0 and abs(_r12_po - _r12_pu) <= 1e-9 * _r12_pu and _r12_pob == _r12_po and abs(_r12_co - _r12_cu) <= 1e-9 * _r12_cu):
+        _r12_ov_ok = False
+        _r12_ov_msgs.append(f"two={_r12_two} pu={_r12_pu:.6g} po={_r12_po:.6g} cu={_r12_cu:.6g} co={_r12_co:.6g}")
+R.check("R12 #4450: ceiling overshoot matches floor undershoot in single-zone and two-zone (scalar & batch)", _r12_ov_ok, "; ".join(_r12_ov_msgs))
+
+# #4451: _build_setback_mask and one-sided pull in setback steps (single-zone, two-zone, weekday/weekend/holiday)
+_r12_sb_ok = False
+_r12_sb_msg = ""
+if hasattr(_r12so_om.HeatPumpOptimizer, "_build_setback_mask"):
+    from datetime import date as _r12_date
+    _r12_cfg_sb = _r12so_om.OptimizationConfig(
+        comfort_temp_day=21.0, comfort_temp_night=19.0, day_start_hour=7, day_end_hour=22,
+        comfort_temp_day_weekend=21.0, comfort_temp_night_weekend=21.0,
+        holiday_dates=frozenset({_r12_date(2026, 1, 16)}), holiday_comfort_day=18.0, holiday_comfort_night=18.0,
+    )
+    _r12_cfg_eq = _r12so_om.OptimizationConfig(comfort_temp_day=21.0, comfort_temp_night=21.0)
+    _r12_o_sb = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP()), _r12_cfg_sb)
+    _r12_o_eq = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP()), _r12_cfg_eq)
+    _r12_hrs = np.array([6.0, 12.0, 22.0, 12.0, 22.0, 22.0])
+    _r12_ts = [datetime(2026, 1, 15, 6), datetime(2026, 1, 15, 12), datetime(2026, 1, 15, 22),
+               datetime(2026, 1, 16, 12), datetime(2026, 1, 16, 22), datetime(2026, 1, 17, 22)]
+    _r12_m = _r12_o_sb._build_setback_mask(_r12_hrs, _r12_ts)
+    _r12_m_eq = _r12_o_eq._build_setback_mask(_r12_hrs, _r12_ts)
+    _r12_lo, _r12_hi, _r12_tgt, _r12_band = np.full(5, 17.0), np.full(5, 23.0), np.full(5, 19.0), np.full(5, 2.0)
+    _r12_warm = np.full(6, 20.5)
+    _r12_mid = np.full(6, 19.0)
+    _r12_mask_one = np.array([True, False, True, False, False])
+    _r12_p_all = _r12_o_sb._comfort_terms(_r12_warm, _r12_warm, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[1]
+    _r12_p_sb = _r12_o_sb._comfort_terms(_r12_warm, _r12_warm, _r12_mid, _r12_tgt, _r12_lo, _r12_hi, _r12_band, _r12_mask_one)[1]
+    _r12_p_sbb = float(_r12_o_sb._comfort_terms_batch(_r12_warm[None, :], _r12_warm[None, :], _r12_mid[None, :], _r12_tgt, _r12_lo, _r12_hi, _r12_band, _r12_mask_one)[1][0])
+    # _cost_terms_batch delegates to comfort_terms_batch callback
+    _r12_ct_mask = float(_r12_o_sb._cost_terms_batch(
+        {"room": _r12_warm[None, :], "upper": _r12_warm[None, :], "lower": _r12_mid[None, :], "source": np.zeros((1, 5))},
+        np.zeros((1, 5)), level_cost=np.zeros(1), energy_cost_of=lambda x: np.zeros(x.shape[0]),
+        terminal_cost_batch=lambda t: np.zeros(t["room"].shape[0]),
+        comfort_terms_batch=lambda t: _r12_o_sb._comfort_terms_batch(
+            t["room"], t["upper"], t["lower"], _r12_tgt, _r12_lo, _r12_hi, _r12_band, _r12_mask_one),
+    )[0])
+    _r12_ct_none = float(_r12_o_sb._cost_terms_batch(
+        {"room": _r12_warm[None, :], "upper": _r12_warm[None, :], "lower": _r12_mid[None, :], "source": np.zeros((1, 5))},
+        np.zeros((1, 5)), level_cost=np.zeros(1), energy_cost_of=lambda x: np.zeros(x.shape[0]),
+        terminal_cost_batch=lambda t: np.zeros(t["room"].shape[0]),
+        comfort_terms_batch=lambda t: _r12_o_sb._comfort_terms_batch(
+            t["room"], t["upper"], t["lower"], _r12_tgt, _r12_lo, _r12_hi, _r12_band),
+    )[0])
+    # Two-zone setback check
+    _r12_o_sb2z = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(two_zone_enabled=True)), _r12_cfg_sb)
+    _r12_2z_all = _r12_o_sb2z._comfort_terms(_r12_warm, _r12_warm, _r12_warm, _r12_tgt, _r12_lo, _r12_hi, _r12_band)[1]
+    _r12_2z_sb = _r12_o_sb2z._comfort_terms(_r12_warm, _r12_warm, _r12_warm, _r12_tgt, _r12_lo, _r12_hi, _r12_band, _r12_mask_one)[1]
+    # objective vs objective_batch bit-identity with setback_mask
+    _r12_o_sb2 = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP()), _r12_cfg_sb)
+    _r12_h_sb = _r12so_om._Horizon(
+        initial_state=_R12soTS(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0),
+        prices=np.full(5, 1.0), outdoor_temps=np.full(5, 0.0), wind_speeds=np.zeros(5),
+        precipitation=np.zeros(5), solar_radiation=np.zeros(5), start_time=datetime(2026, 1, 15, 21),
+        n_steps=5, dt=0.25, comfort_targets=np.full(5, 19.5), temp_min_bounds=np.full(5, 16.5),
+        temp_max_bounds=np.full(5, 23.0), step_hours=np.array([21.0, 21.25, 21.5, 21.75, 22.0]),
+        solar_gains=np.zeros(5), heat_loss_factors=np.ones(5), forecast={}, t_start=0.0,
+        setback_mask=np.array([False, False, False, False, True]),
+    )
+    _, _r12_obj_s, _r12_obj_b, _ = _r12_o_sb2._solve_objectives(_r12_h_sb)
+    _r12_u = np.array([1.0, 2.0, 3.0, 2.0, 1.0])
+    _r12_bit_ok = np.float64(_r12_obj_s(_r12_u)).tobytes() == np.float64(_r12_obj_b(_r12_u[None, :])[0]).tobytes()
+    _r12_sb_ok = (
+        _r12_m is not None and _r12_m.tolist() == [True, False, True, False, False, False]
+        and _r12_m_eq is None
+        and _r12_p_sb < _r12_p_all and abs(_r12_p_sb - 0.6 * _r12_p_all) < 1e-12
+        and abs(_r12_2z_sb - 0.6 * _r12_2z_all) < 1e-12
+        and _r12_p_sbb == _r12_p_sb
+        and _r12_ct_mask == _r12_p_sb and _r12_ct_none == _r12_p_all
+        and _r12_bit_ok
+    )
+    _r12_sb_msg = f"m={None if _r12_m is None else _r12_m.tolist()} eq={_r12_m_eq} p_sb={_r12_p_sb} p_all={_r12_p_all} ct={_r12_ct_mask}/{_r12_ct_none} bit={_r12_bit_ok}"
+else:
+    _r12_sb_msg = "_build_setback_mask missing"
+R.check("R12 #4451: setback mask is edge-aware across holiday/day/night, one-sided above target, forwarded, and bit-identical", _r12_sb_ok, _r12_sb_msg)
+
+# #4586: valve_write_configured gates smart_write hold candidate without rewriting mixing_valve_mode
+_r12_vw_ok = False
+_r12_vw_msg = ""
+if hasattr(_R12soTP(), "valve_write_configured"):
+    _r12_p_nowr = _R12soTP.from_config({"mixing_valve_mode": "smart_write"})
+    _r12_p_wr = _R12soTP.from_config({"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve"})
+    _r12_hold_nowr = _hold_plan("spread", valve_write_configured=False)[0]
+    _r12_vw_ok = (
+        _r12_p_nowr.mixing_valve_mode == "smart_write" and _r12_p_nowr.valve_write_configured is False
+        and _r12_p_wr.mixing_valve_mode == "smart_write" and _r12_p_wr.valve_write_configured is True
+        and not _r12_hold_nowr.valve_target_schedule
+    )
+    _r12_vw_msg = f"nowr={_r12_p_nowr.valve_write_configured} wr={_r12_p_wr.valve_write_configured} sched={len(_r12_hold_nowr.valve_target_schedule or [])}"
+else:
+    _r12_vw_msg = "valve_write_configured missing"
+R.check("R12 #4586: smart_write without write entity keeps mode and adopts no hold schedule", _r12_vw_ok, _r12_vw_msg)
+
+# #4658: deferral-aware refill price
+_r12_rp_ok = False
+_r12_rp_msg = ""
+from heatpump_optimizer import heat_price as _r12so_hp  # noqa: E402
+if hasattr(_r12so_hp, "effective_refill_price"):
+    _r12_erp = _r12so_hp.effective_refill_price
+    _r12_o_rp = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP(room_thermal_mass=3.6, slab_thermal_mass=18.0, heat_loss_coefficient=0.15)), _r12so_om.OptimizationConfig(horizon_hours=24, time_step_minutes=15, price_weight=1.3))
+    _r12_px = np.linspace(0.5, 2.5, 96)
+    _r12_ot = np.full(96, -12.0)
+    _r12_tc_none, _r12_tb_none = _r12_o_rp._terminal_cost(_r12_px, _r12_ot)
+    _r12_tc_fl, _r12_tb_fl = _r12_o_rp._terminal_cost(_r12_px, _r12_ot, tail_floor=16.5)
+    _r12_end_fl = np.full(96, 16.5)
+    _r12_end_hi = np.full(96, 20.5)
+    _r12_v_none = _r12_tc_none(_r12_end_fl, _r12_end_fl, _r12_end_fl, _r12_end_fl, None)
+    _r12_v_fl = _r12_tc_fl(_r12_end_fl, _r12_end_fl, _r12_end_fl, _r12_end_fl, None)
+    _r12_v_hi = _r12_tc_fl(_r12_end_hi, _r12_end_hi, _r12_end_hi, _r12_end_hi, None)
+    _r12_v_hi_none = _r12_tc_none(_r12_end_hi, _r12_end_hi, _r12_end_hi, _r12_end_hi, None)
+    _r12_b_fl = float(_r12_tb_fl({k: _r12_end_fl[None, :] for k in ("room", "slab", "upper", "lower", "buffer")})[0])
+    # _source_capped forwards plan_refill_price
+    _r12_sc = _r12so_om._source_capped(lambda vals, p=None: sum(vals) * (1.0 if p is None else p), 10.0, [2.0, 3.0], 3.0)
+    # _deferred_energy_cost tail_floor vs None, and recursive source_price forwarding
+    _r12_s_base = _R12soTS(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=-12.0, dhw_temperature=55.0)
+    _r12_s_end = _R12soTS(room_temperature=16.5, slab_temperature=20.0, outdoor_temperature=-12.0, dhw_temperature=45.0)
+    _r12_dc_none = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot)
+    _r12_dc_fl = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, tail_floor=16.5)
+    _r12_dc_sp = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, include_dhw=True, source_price=100.0, tail_floor=16.5)
+    _r12_dc_nosp = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, include_dhw=True, tail_floor=16.5)
+    # envelope_thermal_mass check vs room_thermal_mass alone
+    _r12_scale = _r12so_hp.refill_margin_scale_k(
+        _r12so_om._house_ua_kw_per_c(_r12_o_rp.model.params, _r12_o_rp.model.params.house_heat_loss_scale),
+        _r12_o_rp.model.params.envelope_thermal_mass, _r12so_om._REFILL_PRICE_QUANTILE, 96, 0.25, 16.5, _r12_ot)
+    _r12_scale_want = 28.5 * (1.0 - math.exp(-0.15 * 6.0 / 21.6))
+    # _settle_horizon passes tail_floor while _start_gap_cost passes None
+    _r12_seen_tf = []
+    _r12_orig_dec = _r12_o_rp._deferred_energy_cost
+    def _r12_spy_dec(*a, **k):
+        _r12_seen_tf.append(k.get("tail_floor"))
+        return _r12_orig_dec(*a, **k)
+    _r12_h_st = _r12so_om._Horizon(
+        initial_state=_r12_s_base, prices=_r12_px, outdoor_temps=_r12_ot, wind_speeds=np.zeros(96),
+        precipitation=np.zeros(96), solar_radiation=np.zeros(96), start_time=datetime(2026, 1, 15),
+        n_steps=96, dt=0.25, comfort_targets=np.full(96, 20.0), temp_min_bounds=np.full(96, 16.5),
+        temp_max_bounds=np.full(96, 23.0), step_hours=np.arange(96) * 0.25 % 24,
+        solar_gains=np.zeros(96), heat_loss_factors=np.ones(96), forecast={}, t_start=0.0,
+    )
+    _r12_o_rp._deferred_energy_cost = _r12_spy_dec
+    try:
+        _r12_o_rp._settle_horizon(_r12_h_st, _r12so_om.WeatherSeries.from_horizon(_r12_h_st), _r12_h_st.comfort_targets, _r12_s_base, _r12_s_end, 10.0)
+    finally:
+        _r12_o_rp._deferred_energy_cost = _r12_orig_dec
+    _r12_rp_ok = (
+        _r12_erp(1.0, 2.0, -0.1, 1.0) == 2.0
+        and _r12_erp(1.0, 2.0, 0.5, 1.0) == 1.5
+        and _r12_erp(1.0, 2.0, 1.0, 1.0) == 1.0
+        and _r12_erp(1.0, 2.0, 0.5, 0.0) == 1.0
+        and _r12_erp(1.5, 1.5, 0.0, 1.0) == 1.5
+        and abs(_r12_scale - _r12_scale_want) < 1e-12
+        and _r12_v_fl > _r12_v_none and _r12_v_hi == _r12_v_hi_none and _r12_b_fl == _r12_v_fl
+        and _r12_sc == 15.0
+        and _r12_dc_fl > _r12_dc_none and abs(_r12_dc_sp - _r12_dc_nosp) < 1e-12
+        and _r12_seen_tf == [16.5, None, None]
+    )
+    _r12_rp_msg = f"scale={_r12_scale:.4f}/{_r12_scale_want:.4f} v={_r12_v_fl:.4f}/{_r12_v_none:.4f} hi={_r12_v_hi:.4f}/{_r12_v_hi_none:.4f} sc={_r12_sc} dc={_r12_dc_fl:.4f}/{_r12_dc_none:.4f} sp={_r12_dc_sp:.4f}/{_r12_dc_nosp:.4f} tf={_r12_seen_tf}"
+else:
+    _r12_rp_msg = "_effective_refill_price missing"
+R.check("R12 #4658: deferral-aware refill price interpolates, uses envelope_thermal_mass, forwards tail_floor & plan_refill_price", _r12_rp_ok, _r12_rp_msg)
 
 sys.exit(R.close("FEATURE CHECKS"))

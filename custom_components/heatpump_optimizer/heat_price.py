@@ -134,3 +134,60 @@ def heat_prices(
         else:
             out.append(round(float(price) / cop, HEAT_PRICE_DECIMALS))
     return out
+
+
+def effective_refill_price(
+    p_deferred: float, p_immediate: float, margin_k: float, margin_scale_k: float,
+) -> float:
+    """Interpolate refill price from immediate (margin<=0) to deferred (margin>=scale)."""
+    if p_immediate == p_deferred or margin_scale_k <= 0.0 or margin_k >= margin_scale_k:
+        return p_deferred
+    if margin_k <= 0.0:
+        return p_immediate
+    return p_immediate + (p_deferred - p_immediate) * (margin_k / margin_scale_k)
+
+
+def refill_margin_scale_k(
+    u_eff: float, c_env: float, quantile: float, n_steps: int, dt_hours: float,
+    tail_floor: float, outdoor_temps: np.ndarray,
+) -> float:
+    """Temperature drop over the refill window used to blend immediate and deferred refill prices."""
+    refill_hours = quantile * n_steps * dt_hours
+    delta_t = max(0.0, tail_floor - float(np.mean(outdoor_temps)))
+    return delta_t * (1.0 - math.exp(-u_eff * refill_hours / c_env))
+
+
+def refill_price_fn(
+    u_eff: float, c_env: float, quantile: float, prices: np.ndarray, outdoor_temps: np.ndarray,
+    dt_hours: float, tail_floor: float | None, weight: float = 1.0,
+) -> Any:
+    """Per-plan refill price closure (p50 -> p25 by floor margin) when tail_floor can bind, else None."""
+    if tail_floor is None:
+        return None
+    p_deferred = float(np.percentile(prices, 100.0 * quantile))
+    p_immediate = float(np.percentile(prices, 50.0))
+    if p_immediate <= p_deferred:
+        return None
+    margin_scale_k = refill_margin_scale_k(u_eff, c_env, quantile, len(prices), dt_hours, tail_floor, outdoor_temps)
+    if margin_scale_k <= 0.0:
+        return None
+    return lambda room_end: effective_refill_price(
+        p_deferred, p_immediate, max(0.0, room_end - tail_floor), margin_scale_k
+    ) * weight
+
+
+def scalar_refill_price(
+    plan_price_fn: Any, fallback: float, two_zone: bool,
+    upper: float, lower: float, room: float,
+) -> float:
+    """Resolve one plan's refill price from ``plan_price_fn``, or ``fallback`` when absent."""
+    if plan_price_fn is None:
+        return fallback
+    return float(plan_price_fn(min(upper, lower) if two_zone else room))
+
+
+def batch_refill_ends(plan_price_fn: Any, traj: dict[str, np.ndarray], two_zone: bool) -> list[float] | None:
+    """Extract per-row end temperatures once for ``_terminal_cost_batch`` when ``plan_price_fn`` is set."""
+    if plan_price_fn is None:
+        return None
+    return (np.minimum(traj["upper"][:, -1], traj["lower"][:, -1]) if two_zone else traj["room"][:, -1]).tolist()

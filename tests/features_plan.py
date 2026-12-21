@@ -2854,7 +2854,7 @@ _SA_ROWS = [
     ("hot-water solve", _SA_TP(dhw_enabled=True, **_SA_MOD), {}),
     ("combi hot-water store", _SA_TP(
         dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0, buffer_tank_volume=504.0,
-        mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
+        mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
     ("buffer tank behind a valve", _SA_TP(buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {"out_c": 0.0}),
     ("two zones behind a mixing valve", _SA_TP(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {}),
@@ -3565,6 +3565,7 @@ def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
     """The scan's house at -2 degC: the optimizer and its published result."""
     params = _sco_om.ThermalParameters()
     params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
+    params.valve_write_configured = valve == "smart_write"
     params.min_electrical_power, params.max_electrical_power, params.dhw_enabled = 1.5, 5.5, True
     cfg = _sco_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
     cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, _SCO_OFF
@@ -3721,7 +3722,7 @@ def _sco_cb_branched(self, h, planner):
 
 _sco_cb_params = _sco_om.ThermalParameters(
     dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0,
-    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0,
+    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0,
     min_electrical_power=1.5, max_electrical_power=5.5)
 _sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
@@ -6694,7 +6695,7 @@ def _bp_solve(plant, priced=True):
 # the published plan is the one least under it. The fixture must separate the two (a precondition it
 # asserts); null: the price zeroed ships the hold candidate again.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
-             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
+             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
 _bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
 _bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
 _bp_least = min((short for _, short in _bp_c1), default=None)
@@ -6716,7 +6717,7 @@ for _bp_name, _bp_plant in (
     ("separate store, no buffer", {}),
     ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
     ("combi enabled, no buffer", {**_bp_combi, "buffer_tank_volume": 0.0}),
-    ("separate store, 750 l buffer, smart-write valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}),
+    ("separate store, 750 l buffer, smart-write valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}),
 ):
     _bp_rc1, _, _bp_r1 = _bp_solve(_bp_plant)
     _bp_rc0, _, _bp_r0 = _bp_solve(_bp_plant, priced=False)
@@ -6953,7 +6954,7 @@ R.check(
 # fixed target breached 0.11 K beyond it under Haswell and held under SkylakeX. So at -5 C, where both walks
 # hold, the fixed target's walk is charged one step 1 K beyond it. Priced, the dearer hold candidate that holds
 # ships; null: unpriced, the fixed target does.
-_bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}
+_bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
 _bp_h1 = _bp_rank(_bp_sw, -5.0, True, fixed_gap_k=1.0)[1]
 _bp_h0 = _bp_rank(_bp_sw, -5.0, True, priced=False, fixed_gap_k=1.0)[1]
 R.check(
@@ -7903,6 +7904,63 @@ R.check(
     f"nobuf={_pvp_nb_hi.pv_self_consumed_kwh}/{_pvp_nb_lo.pv_self_consumed_kwh} "
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
 )
+
+# ===========================================================================
+# R12-SEAM-solver-objective (#4590): per-descent rp_cache hit contract
+# ===========================================================================
+R.section("R12 #4590: per-descent rp_cache hits (6->4, 6->5, 6->6) and copy isolation")
+import inspect as _r12_insp  # noqa: E402
+_r12_rp_sig = _r12_insp.signature(_sco_om._relaxed_plans)
+if "rp_cache" in _r12_rp_sig.parameters:
+    _r12_opt_rp = _sco_om.HeatPumpOptimizer(
+        _sco_om.ThermalModel(_sco_om.ThermalParameters(dhw_enabled=True, min_electrical_power=1.5, max_electrical_power=5.5)),
+        _sco_om.OptimizationConfig(cycling_cost=2.0),
+    )
+    _r12_opt_rp.config.duty_switch_stop_probability = (0.5, 0.5)
+    _r12_opt_rp.config.duty_switch_off_seconds = (300.0, 300.0)
+    _r12_msm_cnt = [0]
+    _r12_real_msm = _sco_om._multi_start_minimize
+    def _r12_spy_msm(obj, starts, bounds, args=(), maxiter=300, batch_objective=None, **kw):
+        _r12_msm_cnt[0] += 1
+        x = np.asarray(starts[0], float).copy()
+        return SimpleNamespace(x=x, fun=float(len(args[0]) + np.sum(x)), success=True, nit=1, message="ok")
+    def _r12_mk_scope(tag_val):
+        b = [(0.0, 4.0)] * 4
+        return np.full(4, 4.0), (b, lambda x, d: float(np.sum(x)), lambda m, d: np.sum(m, axis=1), np.full(4, tag_val))
+    def _r12_run_case(mode):
+        _r12_msm_cnt[0] = 0
+        cache = {}
+        dhw1, dhw2 = np.full(4, 1.0), np.full(4, 1.5)
+        st1, st2 = [np.full(4, 2.0)], [np.full(4, 1.0)]
+        exo1, exo2 = np.zeros(4), np.ones(4)
+        sc1 = _r12_mk_scope(1.0)
+        rescope = lambda _s: (np.full(4, 4.0), sc1[1])
+        with _sa_mk.patch.object(_sco_om, "_multi_start_minimize", _r12_spy_msm):
+            # arm="both" (2 cold) + arm="both" (2 warm)
+            _, p_cold = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st1, dhw1, _sco_om._BOTH, cache, exo1)
+            _, p_warm = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._BOTH, cache, exo1)
+            p_warm[0][0] = 999.0  # mutate returned plan to verify copy isolation
+            if mode == "match":  # 6 -> 4
+                _, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._OPERAND, cache, exo1)
+                _, p_un = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._UNPRICED, cache, exo1)
+                copy_ok = p_op[0][0] != 999.0
+            elif mode == "split":  # 6 -> 5 (second warm call differs in starts)
+                _, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._OPERAND, cache, exo1)
+                _, p_un = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], [np.full(4, 0.5)], dhw1, _sco_om._UNPRICED, cache, exo1)
+                copy_ok = p_op[0][0] != 999.0
+            else:  # divergent dhw/exo -> 6 -> 6
+                _, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw2, _sco_om._OPERAND, cache, exo1)
+                _, p_un = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._UNPRICED, cache, exo2)
+                copy_ok = True
+        return _r12_msm_cnt[0], copy_ok
+    _r12_c4, _r12_i4 = _r12_run_case("match")
+    _r12_c5, _r12_i5 = _r12_run_case("split")
+    _r12_c6, _r12_i6 = _r12_run_case("diverge")
+    R.check("R12 #4590: _relaxed_plans rp_cache hits match 6->4, 6->5, 6->6 contract with copy isolation",
+            (_r12_c4, _r12_c5, _r12_c6) == (4, 5, 6) and _r12_i4 and _r12_i5 and _r12_i6,
+            f"counts=({_r12_c4},{_r12_c5},{_r12_c6}) iso=({_r12_i4},{_r12_i5},{_r12_i6})")
+else:
+    R.check("R12 #4590: _relaxed_plans accepts rp_cache and exo", False, f"sig={_r12_rp_sig}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
