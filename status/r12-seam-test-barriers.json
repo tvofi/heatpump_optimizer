@@ -1,8 +1,10 @@
 {
   "id": "r12-seam-test-barriers",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T16:59:39Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T18:05:35Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-test-barriers"
+  ],
+  "note": "code pushed (390acbc438); body_push.sh refused on missing v6.5.0 tag in agreement_py.py:238; BODY.md kept at refs/heads/handoff-wip/r12-seam-test-barriers-body (b4fa0dc087)"
 }
