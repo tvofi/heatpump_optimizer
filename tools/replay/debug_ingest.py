@@ -504,6 +504,9 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         "issued_forecasts: the oldest 1 of 1 rows",
     ]
     fc_cut_r = _quiet_ingest(fc_cut)
+    fc_cut_eq = copy.deepcopy(fc_cut)
+    fc_cut_eq["manifest"]["issued_forecasts"]["rows"] = 0
+    fc_cut_eq_r = _quiet_ingest(fc_cut_eq)
     fc_bad_order = copy.deepcopy(fc_cut)
     fc_bad_order["manifest"]["dropped"] = [
         "issued_forecasts: the oldest 1 of 1 rows",
@@ -582,10 +585,12 @@ def gate_checks() -> list[tuple[str, bool, str]]:
          and "issued-forecasts-decodes" in bad_naive_r.fails
          and "issued-forecasts-decodes" in bad_prior_r.fails
          and "issued-forecasts-manifest" in fc_cut_r.passed
+         and "issued-forecasts-manifest" in fc_cut_eq_r.passed
+         and "RESULT issued_forecasts_published_steps=1 unit=count" in buf.getvalue()
          and "issued-forecasts-dropped-order" in fc_cut_r.passed
          and "issued-forecasts-dropped-order" in fc_bad_order_r.fails,
          f"len={bad_len_r.fails} naive={bad_naive_r.fails} prior={bad_prior_r.fails} "
-         f"cut={fc_cut_r.fails} order={fc_bad_order_r.fails}"),
+         f"cut={fc_cut_r.fails} eq={fc_cut_eq_r.fails} order={fc_bad_order_r.fails}"),
         ("debug ingest: a trace column a redaction shortened fails trace-decodes",
          "trace-decodes" in cut.fails, ",".join(cut.fails)),
         ("debug ingest: a redacted cell decodes as a counted gap, and the next empty cell "
