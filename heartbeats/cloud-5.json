@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T23:33:55Z",
+  "updated_at": "2026-12-21T23:59:12Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-seam-modes"
-  ],
-  "load_avg": "5.81",
-  "mem_free_mb": 14314,
-  "note": "completed prepr-r12-seam-plant-laws; running r12-seam-modes (2 free slots)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "1.47",
+  "mem_free_mb": 15277,
+  "note": "completed r12-seam-modes; polling"
 }

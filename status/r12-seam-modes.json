@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-modes",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T22:51:57Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T23:59:12Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-modes",
+    "refs/heads/handoff-wip/r12-seam-modes-body"
+  ],
+  "note": "code done (3fee5a27, 6/6 issues, dS +0.1705); body at handoff-wip/r12-seam-modes-body (body_push hit missing v6.5.0 tag)"
 }
