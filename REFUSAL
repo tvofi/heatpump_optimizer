@@ -1,0 +1,81 @@
+PREDICT governance / wave-script AGREEMENT agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing (the base's copy, over tests/entities.py)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6799 GUARD_OFF: if not covers_now(payload, dt_util.now(), dt_util.as_local):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7096 RETURN_DEL: return known_prices_for(self._prices, step_starts, dt_util.a
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9052 GUARD_OFF: if not ctx._config.capacity_curve_enabled or self._measured_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:213 CMP_BOUND: if total_s <= 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:213 GUARD_OFF: if total_s <= 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:216 CMP_BOUND: while cur < stop:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:219 CLAMP_DROP: seg_end = min(stop, next_day.astimezone(timezone.utc) if awa
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:220 CMP_BOUND: if seg_end <= cur:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:220 GUARD_OFF: if seg_end <= cur:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:223 BOOLOP: if (self.months is None or local.month in self.months) and (
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:223 GUARD_OFF: if (self.months is None or local.month in self.months) and (
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:226 RETURN_DEL: return covered_s / total_s
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:233 GUARD_OFF: if not aware:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:236 CMP_BOUND: while cur < end:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:240 BOOLOP: if last > cur and last.astimezone(tz).utcoffset() != off:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:240 CMP_BOUND: if last > cur and last.astimezone(tz).utcoffset() != off:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:240 GUARD_OFF: if last > cur and last.astimezone(tz).utcoffset() != off:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:242 CMP_BOUND: while hi - lo > us:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:244 GUARD_OFF: if mid.astimezone(tz).utcoffset() == off:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:251 RETURN_DEL: return covered
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:258 GUARD_OFF: if hours is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:261 CLAMP_DROP: h1 = min(24.0, h0 + seg_s / 3600.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:264 CMP_BOUND: for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else (
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:265 CLAMP_DROP*3: hit_h += max(0.0, min(h1, s_hi) - max(h0, s_lo))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:266 CLAMP_DROP: return min(seg_s, hit_h * 3600.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:266 RETURN_DEL: return min(seg_s, hit_h * 3600.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:324 GUARD_OFF: if line:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:420 GUARD_OFF: if self.mode != MODE_RULES:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:422 GUARD_OFF: if not self.rules:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL: return self.fixed + sum(rule.rate * rule.coverage(start, end
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:61 CONST: MAX_ABS_PRICE_SEK_PER_KWH = 1000.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:66 RETURN_DEL: return MAX_ABS_PRICE_SEK_PER_KWH * money_scale(currency)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:795 GUARD_OFF: if isinstance(total, bool) or not isinstance(total, (int, fl
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:798 CMP_BOUND: if (mag := abs(float(total))) > bound:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:798 GUARD_OFF: if (mag := abs(float(total))) > bound:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:800 CLAMP_DROP: worst = max(worst, mag)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:803 GUARD_OFF: if dropped:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:808 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:828 GUARD_OFF: if idx is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:831 RETURN_DEL: return known
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:838 RETURN_DEL: return bool(known_prices_for(entries, [plan_step_start(now)]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:917 RETURN_DEL: return _keep_plausible_rows(out, price_bound(currency))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:952 GUARD_OFF: if not adjusted:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:954 RETURN_DEL: return adjusted
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:411 CMP_BOUND: base = float(self.peaks[-1] if len(self.peaks) < n else self
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:413 CLAMP_DROP: return max(base, today[1]) if today is not None else base
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:413 RETURN_DEL: return max(base, today[1]) if today is not None else base
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:417 GUARD_OFF: if not tariff.distinct_days:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:421 CMP_BOUND: return (when.toordinal(), float(best)) if best > 0.0 else No
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:421 RETURN_DEL: return (when.toordinal(), float(best)) if best > 0.0 else No
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:775 RETURN_DEL: return 1.0 / (1.0 + np.exp(-z))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:780 CMP_BOUND: return np.flatnonzero(np.any(matrix > 0, axis=1))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:780 RETURN_DEL: return np.flatnonzero(np.any(matrix > 0, axis=1))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:791 CLAMP_DROP: t = np.clip((_PEAK_TIE_BAND - gap) / half, 0.0, 1.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:792 RETURN_DEL: return t * t * (3.0 - 2.0 * t)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:921 GUARD_OFF: if not bill.distinct_days or bill.today_peak is None or bill
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:924 CMP_BOUND: if day_kw <= bill.threshold_kw or not np.isfinite(bill.thres
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:924 GUARD_OFF: if day_kw <= bill.threshold_kw or not np.isfinite(bill.thres
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:927 CMP_BOUND: if days.size < n_windows:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:927 GUARD_OFF: if days.size < n_windows:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:929 GUARD_OFF: if not np.any(days == day_ord):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:931 RETURN_DEL: return np.where(days == day_ord, float(day_kw), bill.thresho
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1027 CMP_BOUND: if x.shape[1] <= k:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1027 GUARD_OFF: if x.shape[1] <= k:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1031 CMP_BOUND: pure = gap <= 0.5 * _PEAK_TIE_BAND
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1032 CMP_BOUND: blend = (~pure) & (gap < _PEAK_TIE_BAND)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1034 GUARD_OFF: if need.size:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1051 CMP_BOUND: if s.size <= k:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1051 GUARD_OFF: if s.size <= k:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1054 CMP_BOUND: if not (gap < _PEAK_TIE_BAND):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1054 GUARD_OFF: if not (gap < _PEAK_TIE_BAND):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1057 CMP_BOUND: if gap <= 0.5 * _PEAK_TIE_BAND:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1057 GUARD_OFF: if gap <= 0.5 * _PEAK_TIE_BAND:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1060 RETURN_DEL: return (1.0 - w) * exact + w * smooth
+CI PREDICT: 74 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 8178ae9f363a -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
