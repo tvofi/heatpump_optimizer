@@ -16,6 +16,10 @@ from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
 import numpy as np
 
 from . import mixing_valve
+from .const import (
+    CONF_PUMP_INLET, CONF_TANK_COUPLING, PUMP_INLET_JOINING_PIPE, PUMP_INLETS, TANK_COUPLING_JOINED, TANK_COUPLINGS,
+    TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP,
+)
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -26,6 +30,112 @@ def buffer_capacity(p: ThermalParameters) -> float:
     c_buf = p.buffer_tank_thermal_mass
     return 0.04 if c_buf < 1e-6 else c_buf
 
+
+
+#: A charging offset below this, kelvin, prices the store itself: a learner
+#: with no evidence, or an install with no supply probe, reads 0 and every
+#: price is the one before the outlet law existed (R11-OWNER-TWO-TANK-COUPLING-COP).
+CHARGE_OFFSET_MIN_K = 0.5
+
+
+def charging_outlet_c(store_c: Any, offset_k: float, ceiling_c: float | None = None) -> Any:
+    """The pump's outlet while it charges a store at ``store_c``, degC:
+    the store plus the charging offset, never above the pump's maximum
+    outlet where one is configured. Elementwise, so the batch twin's rows
+    take the scalar step's own float."""
+    if not offset_k >= CHARGE_OFFSET_MIN_K:
+        return store_c
+    outlet = store_c + offset_k
+    return outlet if ceiling_c is None else np.minimum(outlet, ceiling_c)
+
+
+#: The pump's charging spread, kelvin, where no offset is learned: the
+#: coupling flux's divisor while the tanks are joined, never 0 (the space
+#: offset's documented prior, ``flow_lift.charge_offset_priors``).
+COUPLING_SPREAD_PRIOR_K = 5.0
+
+
+def coupling_flux_kw(
+    pump_heat_kw: Any, buf_c: Any, wood_c: Any, offset_k: float, phi: float,
+    capacities_kwh_k: tuple[float, float], dt_hours: float, ceiling_c: float | None = None,
+) -> Any:
+    """Heat the pump's flow carries from the buffer side into the wood tank
+    through the joining pipes, kW (R11-OWNER-TWO-TANK-COUPLING-COP).
+
+    ``phi`` of the pump's flow, ``pump_heat_kw / spread``, crosses at the
+    outlet's lead over the wood tank. It is never negative and never above
+    the wood tank's ceiling. In one step it never passes the two tanks'
+    equilibrium (``C_eq = C_buf C_w / (C_buf + C_w)``). Elementwise for the batch twin."""
+    c_buf, c_w = capacities_kwh_k
+    spread = offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K
+    lead = charging_outlet_c(buf_c, offset_k, ceiling_c) - wood_c
+    flux = phi * (pump_heat_kw / spread) * lead
+    bound = c_buf * c_w / (c_buf + c_w) * lead / dt_hours
+    room = (WOOD_TANK_MAX_TEMP - wood_c) * c_w / dt_hours
+    if np.ndim(flux) == 0 and np.ndim(wood_c) == 0:
+        return max(min(flux, bound, room), 0.0)
+    return np.maximum(np.minimum(np.minimum(flux, bound), room), 0.0)
+
+
+def coupling_phi(p: ThermalParameters, c_buf: float, c_w: float) -> float:
+    """The coupling's share: the learned one, else the wood tank's share of
+    the two tanks' capacity."""
+    return p.coupling_phi if p.coupling_phi is not None else c_w / (c_buf + c_w)
+
+
+#: The setup tab's two-tank plumbing answers: each option key apply_topology
+#: stores, with the values it accepts, for this one layout only.
+PLUMBING_LAYOUT = TOPOLOGY_TWO_TANK_4WAY
+PLUMBING_ANSWERS: dict[str, tuple[str, ...]] = {CONF_TANK_COUPLING: TANK_COUPLINGS, CONF_PUMP_INLET: PUMP_INLETS}
+
+
+def tanks_coupled(p: ThermalParameters) -> bool:
+    """The tanks joined top and bottom with the pump's inlet on the bottom
+    pipe, so its flow charges the wood tank too; any other answer, or none,
+    is separate tanks."""
+    return p.tank_coupling == TANK_COUPLING_JOINED and p.pump_inlet == PUMP_INLET_JOINING_PIPE
+
+
+def two_tank_coupling_kw(
+    p: ThermalParameters, pump_heat_kw: Any, buf_c: Any, wood_c: Any,
+    capacities_kwh_k: tuple[float, float], dt_hours: float,
+) -> Any | None:
+    """This step's coupling flux for the configured plumbing, kW; None for
+    separate tanks, so their rates keep the floats from before the term."""
+    if not tanks_coupled(p):
+        return None
+    return coupling_flux_kw(
+        pump_heat_kw, buf_c, wood_c, p.charge_offset_space_k, coupling_phi(p, *capacities_kwh_k),
+        capacities_kwh_k, dt_hours, p.pump_max_outlet_c)
+
+
+def wood_coupling_kw(
+    p: ThermalParameters | None, pump_heat_kw: float | None, buf_c: float | None, wood_c: float | None,
+    dt_hours: float,
+) -> float | None:
+    """The measured plant's coupling flux, kW, for the wood ledger: None
+    unless the two-tank model runs with joined tanks and every reading is known."""
+    if p is None or not (p.two_tank_modelled and tanks_coupled(p)):
+        return None
+    if pump_heat_kw is None or buf_c is None or wood_c is None:
+        return None
+    caps = (buffer_capacity(p), p.wood_tank_thermal_mass)
+    return float(coupling_flux_kw(
+        max(0.0, pump_heat_kw), buf_c, wood_c, p.charge_offset_space_k, coupling_phi(p, *caps), caps, dt_hours,
+        p.pump_max_outlet_c))
+
+
+def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float | None) -> Any | None:
+    """The most heat a hot-water charge puts into a tank at ``temp_c``, kW.
+
+    A heat exchanger of conductance ``full_kw / offset_k`` (the pump's full
+    heat across its charging offset) between the tank and an outlet held at
+    the ceiling: the charge slows above ``ceiling - offset`` and stops at the
+    ceiling. ``full_kw`` may be the heat per unit of COP, which the taper
+    scales alike. ``None`` with no ceiling or no offset: nothing tapers."""
+    if ceiling_c is None or not offset_k >= CHARGE_OFFSET_MIN_K:
+        return None
+    return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k, 0.0)
 
 
 def valve_ua(p: ThermalParameters) -> float:
