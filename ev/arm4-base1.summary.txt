@@ -1,0 +1,11 @@
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.heat_pump_optimizer_optimize_now']]
+  ok   a16:debug_capped  [bundle 9338618B against the 8388608B cap; the download 37758B]
+  ok   a16:debug_inline  [the download 8063637B against the 8388608B cap; 63396 row(s) inline]
+  ok   a4:buttons  [7 button(s) unavailable]
+  ok   a4:failed  [last_update_success=False]
+  ok   a4:no_stale  [52 pre-break value(s) gone]
+  ok   a4:recovered  [recovered 48 after last_update_success=True]
+  ok   a4:unavailable  [56 unavailable]
+  ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+EXIT 1
+FAILED: 4 of 66 checks: ['a4:bridged', 'hb:positive_control', 'run:exit_status', 'log:no_worker_exit']
