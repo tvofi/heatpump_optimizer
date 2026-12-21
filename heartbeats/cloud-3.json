@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T16:08:15Z",
+  "updated_at": "2026-12-21T16:12:42Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-entry-config",
       "role": "fixer",
       "started_at": "2026-12-21T15:21:08Z",
-      "last_activity_at": "2026-12-21T16:08:15Z",
+      "last_activity_at": "2026-12-21T16:12:42Z",
       "step": "running"
     },
     {
       "id": "r12-seam-dead-state",
       "role": "fixer",
       "started_at": "2026-12-21T15:21:53Z",
-      "last_activity_at": "2026-12-21T16:08:15Z",
+      "last_activity_at": "2026-12-21T16:12:42Z",
       "step": "running"
     },
     {
       "id": "r12-seam-inputs-guards",
       "role": "fixer",
       "started_at": "2026-12-21T15:23:48Z",
-      "last_activity_at": "2026-12-21T16:08:15Z",
+      "last_activity_at": "2026-12-21T16:12:42Z",
       "step": "running"
     }
   ],
-  "load_avg": "6.92",
-  "mem_free_mb": 11389,
+  "load_avg": "5.43",
+  "mem_free_mb": 12265,
   "note": "busy; 3/3 active subagents"
 }
