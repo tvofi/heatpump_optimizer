@@ -1,0 +1,35 @@
+FINDER_CUT_FILE_COUNT: 14
+FILES: CUT-dryrun-b29766d5.json INTAKE.json README.md REVERIFY.tsv SEATS-dryrun-b29766d5.tsv W-dryrun-b29766d5.txt cut.py cut_prompts.py glob_units.py intake_list.py prework-branches.txt resplit.py reverify_plan.py seats.py
+
+CUT_DRYRUN_B29766D5:
+- Re-run: python3 -I dev/audit/rounds/round12/finder-cut/cut.py --repo <wt> --base b29766d502e072e96fafb72f09778f3cc04d7bbe --out <out>
+- Result: changed=146 pulled_by_closures=31 widened=177 rc=1 (D6 OVER ['s1'])
+- diff -u CUT-dryrun-b29766d5.json <out>: 0 bytes (byte-identical)
+
+CUT_ON_8178AE9F36:
+- changed=401 pulled_by_closures=31 widened=432 rc=1 (D6 OVER ['s1', 's2', 's3'], expected before resplit lands)
+
+INTAKE_AND_REVERIFY:
+- INTAKE.json: findings=365 rollups=44 no_harness=0 has_DX0=False
+- REVERIFY.tsv: rows=409 findings=365 rollups=44 reverify_seats=21
+- reverify_plan.py repro vs REVERIFY.tsv: byte-identical
+- prework-branches.txt (34 entries) vs git ls-remote origin 'refs/heads/prework/r12/*': exact match
+- SEATS-dryrun-b29766d5.tsv: rows=64 (delta=50, whole=11 incl. 5 DX0, control=3)
+
+RESPLIT_ON_8178AE9F36:
+- D5 universe=1118 steps M1..M4: overlap=0 missing=0
+- D6 universe=430 steps M1..M3: overlap=0 missing=0
+- D11 universe=1768 steps M1..M5: overlap=0 missing=0 (s1=497, s2=177, s3=1094 for M4+M5)
+- check_scopes.match brace expansion verified; 129/129 package *.py covered
+- glob_units.py totals:
+  D5-s1=0 D5-s2=4256 D5-s3=3748 D5-s4=4225 D5-s5=3421 D5-s6=3825 D5-s7=4457 D5-s8=3186 D5-s9=4602 D5-s10=3698
+  D6-s1=4008 D6-s2=3804 D6-s3=3258 D6-s4=3734 D6-s5=3883 D6-s6=4081 D6-s7=3945 D6-s8=3871 D6-s9=3454 D6-s10=3251 D6-s11=4343
+- Note: D5-s9 (4602) exceeds ledger.max_units=4500 by 102 on 8178ae9f36 (risk documented in README.md lines 51-55)
+
+CROSS_CHECKS:
+- tools/audit/product_reads.py accepts generality and operation with --repo and --ledger
+- tools/audit/enumerate.py defines d12-cells --pairs and d16-writes --cells
+- corpus_excluded.json contains dev/audit/rounds/round12/finder-cut/README.md (dups=False; list already unsorted on main)
+- tests/closures.json inert_reads contains all 7 finder-cut *.py scripts under tests/class_ratchet.py and tests/harness_headers.py (0 in closures)
+- ref_privacy.refusal passed on all 14 files
+- No personal host paths, usernames, emails, UUIDs, owner-only DX0-* IDs, attribution trailers, or opinion text found

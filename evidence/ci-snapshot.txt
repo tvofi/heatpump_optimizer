@@ -1,0 +1,58 @@
+HEAD: b1eb64aed1c9e04e5d4f64077f828da668992393
+SNAPSHOT_UTC: 2026-12-21T19:49Z
+RUNS:
+- 50877219024 (CI code, pull_request): in_progress (tests / closures, tests / coverage)
+- 50877217813 (CI edit, pull_request): gate failed solely with "FAIL run(s) [50877219024] at this head are still being judged; their gate decides"
+- 50877214519 (Dependabot auto-merge, pull_request_target): startup_failure (pre-existing across PRs)
+
+CHECK_RUNS_AT_SNAPSHOT:
+completed	failure	gate
+completed	failure	tests / nightly-status
+completed	success	arch-score / arch-score (x2)
+completed	success	budget-raise-gate / budget-raise-gate (x2)
+completed	success	cancel-superseded (x2)
+completed	success	CodeQL
+completed	success	codeql / Analyze (actions)
+completed	success	codeql / Analyze (javascript-typescript)
+completed	success	codeql / Analyze (python)
+completed	success	governance / env-matrix
+completed	success	governance / instrument-self-tests
+completed	success	governance / policy-docs
+completed	success	governance / wave-script
+completed	success	hassfest / hassfest
+completed	success	prelude (x2)
+completed	success	tests / arch-instrument
+completed	success	tests / briefs
+completed	success	tests / browser
+completed	success	tests / closure-scope
+completed	success	tests / fast (3.14, 1/4)
+completed	success	tests / fast (3.14, 2/4)
+completed	success	tests / fast (3.14, 3/4)
+completed	success	tests / fast (3.14, 4/4)
+completed	success	tests / mutation
+completed	success	tests / typing
+completed	success	validate / validate-hacs
+in_progress	-	tests / closures
+in_progress	-	tests / coverage
+skipped: codeql, governance, governance / record, hassfest, kernel-points (x2), pr-contract, sweep-self, tests, tests / claims-autofix, tests / mutation-autofix, tests / mutation-pins, tests / nightly-ha, tests / replay, validate
+
+PRIOR_HEAD_BC6238413507_FAILURES:
+- gate
+- governance / env-matrix
+- governance / instrument-self-tests
+- governance / policy-docs
+- pr-contract / pr-contract
+- tests / closures
+- tests / closures-autofix
+- tests / nightly-status
+
+PRIOR_CLOSURES_LOG_156989547319:
+- INERT READS UNDER-APPROXIMATED
+- tests/class_ratchet.py: cut.py, glob_units.py, intake_list.py, resplit.py, reverify_plan.py, seats.py (6 of 7)
+- tests/harness_headers.py: cut.py, cut_prompts.py, glob_units.py, intake_list.py, resplit.py, reverify_plan.py, seats.py (7 of 7)
+
+NIGHTLY_MAIN_RUN_50715060230:
+- head_sha: 924c213a2d6e03600657d61062733cbbe2b3d385
+- created_at: 2026-12-21T02:33:15Z
+- conclusion: failure
+- failed jobs: mutation-ledger-plan, nightly-ha (floor), mutation-nightly

@@ -1,0 +1,28 @@
+PR: 4802 (fix/r12-finder-cut)
+HEAD: b1eb64aed1c9e04e5d4f64077f828da668992393
+MERGE_BASE: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+ORIGIN_MAIN_AT_REVIEW_START: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+ORIGIN_MAIN_AT_PUSH: ea0227a431f077e4ec6baeade483c6afde73757d
+ROLE_DIFF_VS_ORIGIN_MAIN: (empty)
+MERGE_TREE: 4d4dc7ee965c5e5160615d0f56dcabce99a25f7d (rc=0)
+RELEASE_FILES_DIFF: (empty)
+VERSION: 11.0.0
+MANIFEST_VERSION: 11.0.0
+RELEASE_NOTES_HEADING: ## v11.0.0
+DIFF_STAT: 17 files changed, 14003 insertions(+), 1 deletion(-)
+  14 files added under dev/audit/rounds/round12/finder-cut/
+  dev/governance/config/corpus_excluded.json (+1)
+  tests/closures.json (+14)
+  tests/closures_recorded/tests/class_ratchet.py.json (seconds: 58.5 -> 140.5)
+
+LOCAL_CHECKS:
+- python3 tests/structure.py -> STRUCTURE RATCHET PASSED (21 metrics at budget, 0 headroom)
+- python3 tests/closure.py no-copies -> closure: no test file defines a symbol production also defines
+- python3 -I tools/audit/seat/ref_privacy.py --check -> 34 file(s) with a push site, 13 guarded, 14003 line(s) added since 8178ae9f363a judged, 0 refused
+- python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/fix/r12-finder-cut --commits HEAD --over origin/main -> rc=0
+- python3 -I tools/audit/seat/tmp_paths.py --check -> 0 refused, 0 stale allow entries at HEAD, ledger lines added since 8178ae9f363a
+- node tools/policy/policy_lint.mjs -> TOTAL: 0 error(s) across 58 policy file(s); FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes
+- node tools/policy/policy_lint.mjs --pr-body <body.md> --head b1eb64aed1c9e04e5d4f64077f828da668992393 -> PR-BODY: 0 error(s) (red-history skipped: no token env)
+- python3 -m py_compile dev/audit/rounds/round12/finder-cut/*.py -> PY_COMPILE_OK
+- tests/entities.py (local): canceled after >8m (covered by CI tests / fast 1-4/4 all success)
+- tests/doc_claims.py (local): timed out after policy_lint.mjs completed
