@@ -1,11 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T18:20:09Z",
+  "updated_at": "2026-12-21T18:20:50Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "0.60",
-  "mem_free_mb": 15291,
-  "note": "completed r12-evaluation-r2; idle and polling"
+  "free_slots": 2,
+  "active_jobs": [
+    "r12-seam-money-scenario-hybrid"
+  ],
+  "load_avg": "0.42",
+  "mem_free_mb": 15283,
+  "note": "running r12-seam-money-scenario-hybrid (2 free slots)"
 }
