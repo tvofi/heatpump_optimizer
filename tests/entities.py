@@ -19399,28 +19399,62 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             stolen = _gate_lock.take("successor", lock_dir=d, wait=False).label == "successor"
         except BlockingIOError:
             stolen = False
-        wrapper = _subprocess.Popen([sys.executable, "-c",
-            "import signal, sys; import gate_lock as g\n"
-            "signal.signal(signal.SIGTERM, lambda n, f: sys.exit(143))\n"
-            "g.run_group(['bash', '-c', 'sleep 60 & echo $! > ' + sys.argv[1] + '; wait'])\n",
-            str(pidf)], env=env)
-        for _ in range(50):
-            if pidf.exists() and pidf.read_text().strip():
-                break
-            _time.sleep(0.1)
-        wrapper.send_signal(_sig.SIGTERM)
-        try:
-            wrapper.wait(timeout=30)
-        except _subprocess.TimeoutExpired:  # the holder never came down: that is the defect
-            wrapper.kill()
-            wrapper.wait()
-        _time.sleep(0.3)
-        try:
-            _os.kill(int(pidf.read_text()), 0)
-            orphan = _subprocess.run(["ps", "-o", "stat=", "-p", pidf.read_text().strip()],
-                                     capture_output=True, text=True).stdout.strip()[:1] not in ("", "Z")
-        except (ProcessLookupError, ValueError):
-            orphan = False
+        def group_survives(spawn_window: bool) -> bool:
+            """A SIGTERM to run_group's wrapper takes its gate's grandchild down.
+
+            `spawn_window` lands the signal deterministically INSIDE the spawn,
+            after the child exists and before Popen returns -- the window a load
+            hit by chance (r11 hotfix 0121: 4 of 25 loaded runs leaked) -- by
+            sending it from a Popen shim once the grandchild's pid is written.
+            Otherwise the test sends it once the pid is written, while the
+            wrapper waits. Death is polled to a deadline, never sampled after a
+            fixed sleep: a leaked group lives 60 s, a reaped one is gone."""
+            pidf = Path(td) / f"pid-{spawn_window}"
+            shim = ("import os, signal, subprocess, time\n"
+                    "real = subprocess.Popen\n"
+                    "def popen(*a, **k):\n"
+                    "    p = real(*a, **k)\n"
+                    "    while not (f.exists() and f.read_text().strip()):\n"
+                    "        time.sleep(0.01)\n"
+                    "    os.kill(os.getpid(), signal.SIGTERM)\n"
+                    "    return p\n"
+                    "g.subprocess.Popen = popen\n") if spawn_window else ""
+            wrapper = _subprocess.Popen([sys.executable, "-c",
+                "import signal, sys; from pathlib import Path; import gate_lock as g\n"
+                "f = Path(sys.argv[1])\n"
+                "signal.signal(signal.SIGTERM, lambda n, f: sys.exit(143))\n" + shim +
+                "g.run_group(['bash', '-c', 'sleep 60 & echo $! > ' + sys.argv[1] + '; wait'])\n",
+                str(pidf)], env=env)
+            deadline = _time.monotonic() + 60
+            while not (pidf.exists() and pidf.read_text().strip()) and _time.monotonic() < deadline:
+                _time.sleep(0.05)
+            if not spawn_window:
+                wrapper.send_signal(_sig.SIGTERM)
+            try:
+                wrapper.wait(timeout=60)
+            except _subprocess.TimeoutExpired:  # the holder never came down: that is the defect
+                wrapper.kill()
+                wrapper.wait()
+            try:
+                grandchild = int(pidf.read_text())
+            except (OSError, ValueError):
+                return True  # no pid to prove dead: never a pass
+            deadline = _time.monotonic() + 15
+            while True:
+                stat = _subprocess.run(["ps", "-o", "stat=", "-p", str(grandchild)],
+                                       capture_output=True, text=True).stdout.strip()[:1]
+                if stat in ("", "Z"):
+                    return False
+                if _time.monotonic() > deadline:
+                    try:
+                        _os.kill(grandchild, _sig.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    return True
+                _time.sleep(0.05)
+
+        orphan = group_survives(spawn_window=False)
+        spawn_orphan = group_survives(spawn_window=True)
         # #1089 round 1: SIGKILL of the holder ALONE while its gate lives.
         d, pidf = Path(td) / "orphan", Path(td) / "pids"
         holder = _subprocess.Popen([sys.executable, "-c",
@@ -19470,8 +19504,10 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             pass
         gate.wait()
         execd = "waiting for the lease" not in text and "##########" in text
-    ok = wins == [1] * 10 and stolen and not orphan and refused and after and execd
+    ok = (wins == [1] * 10 and stolen and not orphan and not spawn_orphan and refused and after
+          and execd)
     return ok, (f"winners={wins} crash_stolen={stolen} grandchild_alive={orphan} "
+                f"spawn_window_grandchild_alive={spawn_orphan} "
                 f"holder_only_kill_refused={refused} taken_after_gate_dead={after} run_sh_unleased={execd}")
 
 
