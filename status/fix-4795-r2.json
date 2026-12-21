@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "137e78bb937ed35f8b46e5a61b2c8b0b",
-  "updated_at": "2026-12-21T20:41:41Z",
-  "note": "dispatched R2 fixer for PR #4795 (run 50815846485)"
+  "pushed_refs": [
+    "refs/heads/handoff/r11-hotfix-nightly-2survivors-r2",
+    "refs/heads/handoff-body/r11-hotfix-nightly-2survivors-r2"
+  ],
+  "updated_at": "2026-12-21T20:50:37Z",
+  "note": "fixed all 3 run 50815846485 reds on PR #4795 (11d2ed29ee, body 9b2f22135f; dropped scratch path in 4795.md, merged 954510d617, updated ## Red checks)"
 }
