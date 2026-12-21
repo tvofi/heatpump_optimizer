@@ -2,12 +2,11 @@
   "worker": "cloud-3",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-seam-kernel-time-r2-retry",
-    "r12-policy-ui-screenshot-review-r3"
+    "r12-seam-kernel-time-r2-retry"
   ],
-  "updated_at": "2026-12-21T20:34:00Z",
-  "load_avg": "2.24",
-  "mem_free_mb": 15028
+  "updated_at": "2026-12-21T20:36:03Z",
+  "load_avg": "1.73",
+  "mem_free_mb": 14336
 }
