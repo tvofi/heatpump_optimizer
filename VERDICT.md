@@ -1,45 +1,40 @@
-Fix review: blocked b22b0a739556f4d0d85a56662601e3708ebcffcc carry-missing: own-group
+Fix review: merge 3d198e82409a4298ae50f4a0cec80006f777d780
 
-bus-nonce: ceaf665f0597455d724db2da2a0c6f46
+bus-nonce: e1b03be957403b6d38365bd0ca2f7c2e
 
 ## Block
 
-- The body's `## Group carries` line "P1's vocabulary lands the diverter's A leg at the buffer's top port, not a T on the mid-port pipe, and the exchanger return at the heat-pump inlet, not the bottom pipe's T, as the owner's reference plant has them; the view draws the vocabulary." ends `Carry: R11-OWNER-TWO-TANK-COUPLING-COP`. This PR is that group's P3. Under fixer.md ("A finding in your own group's seam is built in this PR, not carried. `Carry: <own group>` only names a pending owner or orchestrator ruling, or a split part the approved plan names") and fix-review.md step 10, an own-group carry that names neither exception blocks. The line names no ruling and no plan part. It has also not landed: the roster on handoff/audit-r11-roster at 063a032bcd66dea46183c82204cc1809ab8f2ee5, origin/main's roster and `dev/programme/carries/` hold no text about the A leg, the mid-port T or the exchanger return. The group is `in-review` (#4333 open), so it is not receivable either. Repair: either build it here (process_plant's two-tank vocabulary plus the view), or name the ruling or the approved plan's part that owns it and land it there.
+none
 
 ## Findings
 
-- Note: carry-missing: the body routes P2's Carry 2 / Carry 5 (ten `_FANOUT` roles, e8d8bad2 / 93ed3cfb) to R11-OWNER-ROLE-SLOT-PICKERS, whose `resume.stage` is `done` (#4347), so the destination cannot receive it. The item is still in R11-OWNER-SETUP-PROCESS-VIEW's own carry list (`carries-open`) at 063a032bcd. Re-route it to a live owner or a carry file. Carry: dismissed: settled with this PR's block; the fixer re-routes it in the same repair
-- Note: figure: the body says `git diff b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668 HEAD -- tests/structure_budgets.json` "prints nothing". At this head it prints `module_excess_loc` 21589 -> 21587 and `recorded_at`. That is main's movement through the merge, a decrease. Three-dot against the merge base, the raise (`class_excess_loc` 16409->16440, `max_class_loc` 7439->7443, `module_excess_loc` 21492->21587) is #4333's, as the body states. Carry: dismissed: paperwork, restate at the repaired head
+none
 
 ## Evidence
 
-- Round 1 (full review, no --reviewed-head). Head re-read at the end over REST: `b22b0a739556f4d0d85a56662601e3708ebcffcc`, unmoved.
-- Merge: `git merge-tree --write-tree origin/main b22b0a739556f4d0d85a56662601e3708ebcffcc` exit 0, no conflict (origin/main d178aa90ce).
-- Stack: #4333 is open, head 5bf3742a41. `review_carry.py b6ef3c1a 5bf3742a` prints FRESH-REVIEW: since b6ef3c1a, #4333 added test-only commits (killing checks, survivor triage, pins). The stack's own delta was measured against `git merge-tree --write-tree origin/main b6ef3c1a` = b7ea136dd7. Production in that delta: process_plant.py, services.py and services.yaml, strings and six translations, and the card JS.
-- Mutation proof (step 1), the reviewer's own hand mutants, each in a `git archive` copy (ev/py_mutant_driver.sh, ev/card_mutant_driver.sh; results in ev/mutants.txt):
-  - M0, inert whitespace in services.py:254: `ALL 841 FEATURE CHECKS (surface) PASSED` (null control).
-  - M1, process_plant.py:187 drops `not p.dhw_enabled or`: KILLED, `(g) the exchanger answer is refused on every tank but a separate one`.
-  - M2, services.py:1180 passes dhw=None instead of the write's `dhw`: KILLED, same check, 2 FAILED.
-  - M3, process_plant.py:201 `typical=separate`: KILLED, `(g) apply_topology stores the separate tank's exchanger answer`.
-  - M4, process_plant.py:193 `in DHW_EXCHANGERS` -> `is not None`: KILLED, `an unrecognised stored exchanger reads as the typical coil`.
-  - M5, services.py:254 drops `process_plant.DHW_ANSWERS` from the schema: KILLED, 4 FAILED.
-  - Card mutants, judged by `node tests/card.mjs` after `tests/plan_view.py`:
-    - J0, inert rename-spacing: `ALL CARD CHECKS PASSED` (null control).
-    - J1, plumbingHtml drops the `!isAdmin` gate: KILLED, `(e) plumbing editor: absent ... for a non-admin`. A first J1 run never applied because of a wrong line number; the driver now refuses an unapplied mutant, and the re-run is the result above.
-    - J2, plumbingDrawn ignores the exchanger draft: KILLED.
-    - J3, Save never clears the draft: KILLED.
-- Partial-write check: handle_apply_topology runs `_refuse_plumbing` in the validation loop, and every validation finishes before the write loop starts, so a refusal on any target writes nothing on any target.
-- Re-derived at the head (PYTHONPATH=tests/hastub):
-  - `tests/features_surface.py`: ALL 841 PASSED.
-  - `node tests/card.mjs`: ALL CARD CHECKS PASSED.
-  - `node tests/card_drift.mjs <merge-base>`: `49 state(s) moved and claimed, 1 identical`.
-  - `env_drift.py --claims-only <merge-base>`: `claims hygiene ... ok`.
-  - `tests/structure.py`: STRUCTURE RATCHET PASSED.
-  - `closure.py no-copies`: clean.
-  - `plant_cells.py` count: 954.
-  - `archscore score.py --diff b6ef3c1a`: `dS +0.0000 NULL`.
-- Not re-derived: golden.py drift runs, the vacuous probe, entities.py derive, prepr. These are CI's heavy runs or the body's earlier heads.
-- Step 5: VERSION, manifest.json and RELEASE_NOTES.md are untouched three-dot.
-- Step 4: claimed_drift.txt adds only #4333's config_flow line. card_claimed_drift.txt claims the 49 states card_drift moves.
-- Step 16: not reached. apply_topology is a config write, not an actuator write.
-- CI: `merge_train.py classify b22b0a739556f4d0d85a56662601e3708ebcffcc --pr 4359` printed WAIT (rc 3) from 14:55 to 15:15 UTC. Last line: `WAIT b22b0a739556f4d0d85a56662601e3708ebcffcc pending: gate red: none` (ev/classify.log). In the packet digest, these owed checks are red: tests / mutation, tests / coverage-ratchet and budget-raise-gate. The body answers all three as #4333's. The block does not rest on CI.
+- Round 3, a delta review (fix-review.md step 12) over the round-2 merge verdict `Fix review: merge 87b5ab3778df64dedc774634aa974986a3cbfd1a` (Block: none, Findings: none). `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` is empty. `review_carry.py` prints `FRESH-REVIEW` over 6 branch-only commits (`c6aa39125`, `037a117ad`, `abcddcff6`, `de5d1d029`, `b0906b327`, `3d198e824`).
+- Production delta: none. `process_plant.py`, `services.py`, `services.yaml`, and `www/heatpump-optimizer-card.js` are byte-identical between `87b5ab3778` and `3d198e8240`; `strings.json` and `translations/*.json` carry only `origin/main` edits (`{external_offer}` removal in `scenario_savings`). Because no `custom_components/` line changed on this branch, review scope does not widen past the delta.
+- Delta commits inspected:
+  - `c6aa39125` / `037a117ad` / `b0906b327`: merges #4333 (`0965c05c02`, now an ancestor of `origin/main`) and `origin/main` (`13ff53f9b9`). The 7 `tests/mutation_ledger/killed_by/flow_lift.py/` pins match `origin/main` (0-line three-dot diff).
+  - `abcddcff6`: drops `tests/mutation_ledger/killed_by/services.py/handle_apply_topology.{BOOLOP,GUARD_OFF}.422679de.json`, whose guard (`if plumbing and key != valve_store.PLUMBING_LAYOUT:`) moved into `_refuse_plumbing`, where all 3 sites are pinned (`640b7b03` BOOLOP/GUARD_OFF, `9205411f` GUARD_OFF). Confirmed in CI `tests / mutation` (job 156591734742): `594 unpinned site(s) of 10706 candidate sites ... the ledger agrees with the deterministic inventory`, `PIN RE-VERIFICATION: 2 reproduced, 0 not reproduced, 4 not re-verified`, `MUTATION TABLE PASSED`.
+  - `3d198e824` (`ci: re-record closures`, bot): adds `"tests/plant_cells.py"` to `closures["tests/class_ratchet.py"]` in `tests/closures.json` (required by `tests/class_ratchet.py`, newly merged from `origin/main`) and updates recorded runtimes in three `tests/closures_recorded/` JSON files (`rc: 0`). Earned, not gamed (step 14).
+- Hygiene and mergeability (steps 4, 5, 13): `VERSION`, `manifest.json`, `RELEASE_NOTES.md`, and `tests/golden/claimed_drift.txt` are untouched three-dot (0 paths). `tests/golden/card_claimed_drift.txt` carries `claims-for: 10.4.22` matching `VERSION`. `python3 tests/env_drift.py --claims-only origin/main` prints `claims hygiene: origin/main ok`. `git merge-tree --write-tree origin/main 3d198e82409a4298ae50f4a0cec80006f777d780` exits 0 (`LEDGER-MERGE: resolved tests/closures.json`).
+- Scoped local runs at `3d198e82409a4298ae50f4a0cec80006f777d780` (evidence in `evidence/delta_checks.txt`):
+  - `PYTHONPATH=tests/hastub python3 tests/features_surface.py`: `ALL 842 FEATURE CHECKS (surface) PASSED`.
+  - `PYTHONPATH=tests/hastub python3 tests/plant_cells.py`: 954 cells.
+  - `PYTHONPATH=tests/hastub python3 tests/plan_view.py`: `plan reason codes, price provenance and slot energy OK`.
+  - `node tests/card.mjs`: `ALL CARD CHECKS PASSED`.
+  - `node tests/card_drift.mjs origin/main`: `card_drift: 49 state(s) moved and claimed, 1 identical`.
+  - `PYTHONPATH=tests/hastub python3 tests/doc_claims.py`: `ALL 476 checks PASSED`.
+  - `PYTHONPATH=tests/hastub python3 tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines`.
+  - `PYTHONPATH=tests/hastub python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- Live head and CI (steps 11, 12): `gh pr view 4359` confirms head `3d198e82409a4298ae50f4a0cec80006f777d780` (`OPEN`). `merge_train.py classify 3d198e82409a4298ae50f4a0cec80006f777d780 --pr 4359` prints `GREEN 3d198e82409a4298ae50f4a0cec80006f777d780 pending: none red: none`. Every owed check (`gate`, `pr-contract`, `budget-raise-gate`, `arch-score`, `tests / mutation`, `tests / closures`, `tests / closure-scope`, `tests / coverage`, `tests / coverage-ratchet`, `tests / fast (3.14, 1..4/4)`, `tests / browser`, `tests / typing`, `tests / briefs`, `tests / arch-instrument`, `governance/*`, `codeql/*`, `hassfest`, `validate-hacs`) is `success`. Only non-owed `tests / nightly-status` (outside `merge_train.py owed-reds`) is `failure`.
+
+RESULT round=3
+RESULT head=3d198e82409a4298ae50f4a0cec80006f777d780
+RESULT production_delta_files=0
+RESULT features_surface_passed=842
+RESULT doc_claims_passed=476
+RESULT card_drift_moved_claimed=49
+RESULT card_drift_identical=1
+RESULT owed_reds=0
