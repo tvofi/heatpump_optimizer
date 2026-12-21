@@ -1,3 +1,0 @@
-    return _options_schema(fields) if include_after_save else vol.Schema(fields)
-                                      ^^^^^^^^^^^^^^^^^^
-NameError: name 'include_after_save' is not defined

@@ -1,3 +1,0 @@
-ALL 3135 ENTITY CHECKS PASSED
-rc=0
-617:  ok   every optional entity role is a setup slot or deliberately unpublished
