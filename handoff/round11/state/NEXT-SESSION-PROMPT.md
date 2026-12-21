@@ -14,9 +14,8 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-CLOSEOUT-CLEANUP (stage carries-open, branch `fix/r11-closeout-cleanup-p2-c43-1217`): `git fetch origin fix/r11-closeout-cleanup-p2-c43-1217 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-DOCS-TRUTH-DELTA (stage carries-open): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP, R11-DOCS-TRUTH-DELTA
+Ready next (after-edges satisfied; nothing open constrains them): R11-CLOSEOUT-CLEANUP
 
 ## Resume steps
 
