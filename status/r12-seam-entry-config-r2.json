@@ -1,7 +1,12 @@
 {
   "id": "r12-seam-entry-config-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T22:42:30Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T23:15:55Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-entry-config-r2",
+    "refs/heads/handoff-body/r12-seam-entry-config-r2"
+  ],
+  "commit": "d45e14d0c003691711b740fdef84410ed46d8def",
+  "note": "MUTANTS ok on d45e14d0c0 (refusal did not reproduce); all policy_lint/structure/env_drift/ref_privacy/body_push checks rc 0"
 }
