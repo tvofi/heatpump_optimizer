@@ -5604,7 +5604,7 @@ class HeatPumpOptimizer:
         tail_floor = float(temp_min_bounds[-1]) if len(temp_min_bounds) else None
         terminal_cost, terminal_cost_batch = self._terminal_cost(
             prices, outdoor_temps, h.solar_gains, h.humidity,
-            end_price(h.second_source, h.source_cost), h.room_heat_kw, tail_floor)
+            end_price(h.second_source, h.source_cost), h.room_heat_kw, tail_floor=tail_floor)
         fuel_cost_of = None if h.source_cost is None else partial(fuel_cost, h.source_cost, dt=dt)
         capacity, capacity_batch = self._grid_terms(h.n_steps, dt, h.start_time)
         energy_cost_of = self._energy_cost_fn(prices, dt)
