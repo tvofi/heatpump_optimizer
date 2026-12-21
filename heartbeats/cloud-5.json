@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T17:25:36Z",
+  "updated_at": "2026-12-21T17:37:14Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-seam-card-visual"
-  ],
-  "load_avg": "2.40",
-  "mem_free_mb": 14688,
-  "note": "completed r12-seam-card-data; running r12-seam-card-visual (2 free slots)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "1.96",
+  "mem_free_mb": 15293,
+  "note": "completed r12-seam-card-visual; idle and polling"
 }

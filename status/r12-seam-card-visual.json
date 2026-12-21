@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-card-visual",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T16:43:40Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T17:37:14Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-card-visual",
+    "refs/heads/handoff-body/r12-seam-card-visual"
+  ],
+  "note": "done: 7 issues + #4741 fixed; handoff (8e8b6c7a), body (8e8d319b); 16/16 mutants killed, dS +0.0000 NULL"
 }
