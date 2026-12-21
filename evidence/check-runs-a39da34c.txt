@@ -1,0 +1,10 @@
+# Failed check-runs on a39da34c3089531f57643fee4f87c5f1e17a8f8b
+failure	gate	156986200023
+failure	governance / wave-script	156950930535
+failure	pr-contract / pr-contract	156984562765
+failure	tests / nightly-status	156950930741
+
+# Run 50851739177 failed wave-script lines
+  FAIL ...and a contract without the detectable example is refused (negative control) the predicate cannot fail
+  301 passed, 1 failed
+  FAIL governance / wave-script: failure (this run)

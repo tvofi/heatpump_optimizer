@@ -1,0 +1,48 @@
+merge_base=8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+origin_main=6a1fe3af14d0c81c58bdd56efb20f7ace009b00e
+head=e28b419a26c03b56be5760ebfb3b7d077ec8671c
+origin_main_roles_diff_bytes=0
+version_manifest_notes_diff_bytes=0
+merge_tree=3107e3761e7dcb65cbf4e7f16d485b085f14310b
+merge_tree_rc=0
+
+# Required status checks (ruleset 23698884 main-protect-checks)
+gate
+
+# check-wave-script.mjs
+  ok   a root-cause-detectable verdict routes as itself, blocks, and dispatches the root-cause seat rather than a repair
+  ok   the stats histogram keys root-cause-detectable as its own row, the same class the wave routes
+  ok   the reviewer prompt defines root-cause-detectable as a red a cheaper detector could have shown before the handoff
+  ok   fix-review.md example parses: blocked <sha> root-cause-detectable: <check>
+  ok   fix-review.md teaches block class "root-cause-detectable", and VERDICT_CLASSES carries it
+  ok   fix-review.md teaches "root-cause-detectable", a class the wave routes to the root-cause seat
+302 passed, 0 failed
+
+# rules_sync.mjs --check
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+
+# policy_lint.mjs --budgets (edited files + aggregates)
+file                                           lines cap  ~tokens  cap always
+dev/governance/roles/fix-review.md               126  140     2651  2775   key tools/audit/briefs/fix-review.md
+dev/governance/roles/design-review.md             49   53      741   778 
+always-loaded: ~3610 tokens, cap 3349 +band 500 = 3849
+corpus:        ~72105 tokens, cap 72206 +band 500 = 72706
+role fixer     ~6268 tokens, cap 5852 +band 500 = 6352
+role record    ~7237 tokens, cap 7405 +band 500 = 7905
+role policy    ~9988 tokens, cap 9958 +band 500 = 10458
+
+# Token headroom estimate (ceil(chars/4)) for restoring dropped clauses
+dev/governance/roles/design-review.md chars=2960 est_tokens=740 cap=778 headroom=38
+dev/governance/roles/fix-review.md chars=10604 est_tokens=2651 cap=2775 headroom=124
+design-review line 45 restore delta_chars=45 est_delta_tokens=12
+fix-review step 6 restore delta_chars=220 est_delta_tokens=55
+
+# Grep for other copies of the dropped design-review dispatch gate
+(no matches)
+
+# Self-tests
+carry_audit self-test: 462 checks, 0 failed
+review_packet self-test: 147 checks, 0 failed
+review_strength self-test: 146 checks, 0 failed
+35 passed, 0 failed
