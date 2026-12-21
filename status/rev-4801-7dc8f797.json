@@ -1,8 +1,10 @@
 {
   "id": "rev-4801-7dc8f797",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:51:32Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:04:28Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4801-7dc8f797"
+  ],
+  "note": "Fix review: blocked 7dc8f797e4e4d762d6ab10bac4451280bdf85331 (all other R1 findings resolved; reviewer=null and review=null need independent evaluation-reviewer commit)"
 }
