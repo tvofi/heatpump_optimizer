@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T15:25:37Z",
+  "updated_at": "2026-12-21T16:07:40Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-class-r11-residue"
-  ],
-  "load_avg": "0.08",
-  "mem_free_mb": 15297,
-  "note": "running r12-class-r11-residue (2 free slots)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "1.70",
+  "mem_free_mb": 13583,
+  "note": "completed r12-class-r11-residue; idle and polling"
 }

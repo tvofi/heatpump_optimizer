@@ -1,8 +1,11 @@
 {
   "id": "r12-class-r11-residue",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T15:25:26Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T16:07:40Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-class-r11-residue",
+    "refs/heads/handoff-body/r12-class-r11-residue"
+  ],
+  "note": "done: 6 classes to 0, 4 documented; handoff/r12-class-r11-residue (248b7223), handoff-body (57663c5f)"
 }
