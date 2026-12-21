@@ -1,8 +1,10 @@
 {
   "id": "r12-evaluation-reviewer",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:43:57Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:51:03Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-evaluation-reviewed"
+  ],
+  "note": "Evaluation review: approve 7dc8f797e4e4d762d6ab10bac4451280bdf85331; pushed 7b0a96b1bd835763355d05ffdfee943d43ed9c95 (check_scopes 0 gap(s))"
 }
