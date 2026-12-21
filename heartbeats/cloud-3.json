@@ -1,10 +1,12 @@
 {
   "worker": "cloud-3",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "updated_at": "2026-12-21T22:30:38Z",
-  "load_avg": "0.00",
-  "mem_free_mb": 15297
+  "free_slots": 0,
+  "active_jobs": [
+    "r12-seam-cycle","r12-seam-learners-admission","r12-seam-learners-dhw"
+  ],
+  "updated_at": "2026-12-21T22:30:53Z",
+  "load_avg": "0.07",
+  "mem_free_mb": 15299
 }
