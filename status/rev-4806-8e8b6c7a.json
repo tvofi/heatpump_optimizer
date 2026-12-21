@@ -1,8 +1,11 @@
 {
   "id": "rev-4806-8e8b6c7a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:04:50Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:26:28Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4806-8e8b6c7a",
+    "refs/heads/review/4806"
+  ],
+  "note": "Fix review: merge 8e8b6c7a3add3a46ba4126616749050661aa0e40 (all D4-k1/k2/k3 harnesses 0, 20/20 mutants killed, 49 card_drift claimed, structure+archscore ok)"
 }
