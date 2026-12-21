@@ -1,6 +1,6 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T22:42:43Z",
+  "updated_at": "2026-12-21T22:54:12Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r12-seam-inputs-freshness-fix",
     "r12-seam-entry-config-r2"
   ],
-  "load_avg": "4.58",
-  "mem_free_mb": 14749,
+  "load_avg": "4.99",
+  "mem_free_mb": 14028,
   "note": "full (3/3 active)"
 }
