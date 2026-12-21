@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T17:16:46Z",
+  "updated_at": "2026-12-21T17:19:54Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "fixer",
       "started_at": "2026-12-21T17:16:40Z",
       "last_activity_at": "2026-12-21T17:16:40Z",
-      "step": "dispatched"
+      "step": "pinning 19 unpinned sites"
     }
   ],
-  "load_avg": "4.11",
-  "mem_free_mb": 12774,
-  "note": "3 active subagent(s); last r12-seam-solver-publish-pins -> claimed"
+  "load_avg": "6.78",
+  "mem_free_mb": 11922,
+  "note": "polling queue; 3 active, 2 unclaimed"
 }
