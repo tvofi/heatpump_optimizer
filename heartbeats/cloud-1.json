@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T14:03:42Z",
+  "updated_at": "2026-12-21T14:06:47Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -13,7 +13,7 @@
       "step": "reviewing delta and running checks"
     }
   ],
-  "load_avg": "1.01",
-  "mem_free_mb": 15019,
+  "load_avg": "0.85",
+  "mem_free_mb": 15305,
   "note": "polling queue; 1 active, 0 unclaimed"
 }
