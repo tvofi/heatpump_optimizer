@@ -42,7 +42,8 @@ cases go under "Notes for the fixer" as `Carry: <group> (item <id>)` or
 **Decisions are routed, not revised.** A point only the orchestrator or owner
 can settle (scope, ordering, a product trade-off) is marked
 `decision: orchestrator` or `decision: owner`, goes to them in the first round,
-and is no revise point; if still open at `approve`, name it there before dispatch.
+and is no revise point. One still open at `approve` is named on the verdict,
+and no fixer is dispatched before its ruling is quoted there.
 
 **Three notes at most** (`fixer.md`). If the third still draws `revise`, the
 designer re-cuts to the minimal shape the fixer can start from, and the
