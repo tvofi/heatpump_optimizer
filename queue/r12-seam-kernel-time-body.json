@@ -1,0 +1,15 @@
+{
+  "id": "r12-seam-kernel-time-body",
+  "role": "fixer",
+  "model": "flash_lite",
+  "topic": "r12-seam-kernel-time",
+  "pr": null,
+  "head": "399b9f36002ab060fbc98b5850939b7602af87e9",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-seam-kernel-time-body.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-seam-kernel-time",
+    "refs/heads/handoff-body/r12-seam-kernel-time"
+  ],
+  "created_at": "2026-12-21T17:19:44Z"
+}
