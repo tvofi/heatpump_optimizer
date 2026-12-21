@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "1322225c2369624c20c5d134e8dbcdb3",
-  "updated_at": "2026-12-21T11:48:23Z",
-  "note": "dispatched ci-runner for PR #4784 at dd71e4f8"
+  "pushed_refs": [
+    "refs/heads/probe/ci-4784-dd71e4f8"
+  ],
+  "updated_at": "2026-12-21T12:02:23Z",
+  "note": "PASS: 8/8 scoped checks passed at dd71e4f8 (receipt 8c23064333; archscore dS +0.0000 NULL)"
 }
