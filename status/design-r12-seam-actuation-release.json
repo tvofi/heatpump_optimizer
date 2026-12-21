@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T21:20:00Z",
-  "note": "claiming design-r12-seam-actuation-release"
+  "worker_conv": "77ed19719f99dafdcb8b106646708e5f",
+  "updated_at": "2026-12-21T21:20:26Z",
+  "note": "dispatched designer for R12-SEAM-actuation-release"
 }
