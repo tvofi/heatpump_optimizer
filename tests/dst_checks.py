@@ -2776,17 +2776,181 @@ R.check(
 _kt_wf_anchor = datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
 _kt_wf_slot_start = _kt_drift.utc_shift(_kt_wf_anchor, timedelta(hours=2))
 _kt_wf_slot_end = _kt_drift.utc_shift(_kt_wf_anchor, timedelta(hours=3))
+_kt_wf_cfg = {"wood_type": "birch", "wood_packing": "packed", "wood_price_sek_m3": 1000.0, "wood_furnace_efficiency": 75.0}
 _kt_wf_err, _kt_wf_kw, _ = _wood_fuel.simulate_wood_slots(
     {"wood_slots": [{"liters": 40.0, "start": _kt_wf_slot_start.isoformat(), "end": _kt_wf_slot_end.isoformat()}],
-     "wood_type": "birch", "wood_packing": "packed", "wood_price_sek_m3": 1000.0, "wood_furnace_efficiency": 75.0},
+     **_kt_wf_cfg},
     {}, 20, 0.25, _kt_wf_anchor,
 )
 _kt_wf_expected_on = [8, 9, 10, 11]
+# Autumn fold hour anchored at 00:00+02:00 (22:00Z): 02:15+01:00..02:45+01:00 = 01:15Z..01:45Z -> steps [13, 14].
+_kt_wf_fold_anchor = datetime(2026, 10, 25, 0, 0, tzinfo=STHLM)
+_kt_wf_fold_err, _kt_wf_fold_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": "2026-10-25T02:15:00+01:00", "end": "2026-10-25T02:45:00+01:00"}],
+     **_kt_wf_cfg},
+    {}, 16, 0.25, _kt_wf_fold_anchor,
+)
+_kt_wf_fold_on = [i for i, v in enumerate(_kt_wf_fold_kw or []) if v > 0.0]
+# Cross-fold ZoneInfo slot: 02:45+02:00 (fold=0) .. 02:15+01:00 (fold=1) = 30 true min -> steps [11, 12] from 22:00Z.
+_kt_wf_x_start = datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0)
+_kt_wf_x_end = datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1)
+_kt_wf_x_err, _kt_wf_x_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": _kt_wf_x_start, "end": _kt_wf_x_end}], **_kt_wf_cfg},
+    {}, 16, 0.25, _kt_wf_fold_anchor,
+)
+_kt_wf_x_on = [i for i, v in enumerate(_kt_wf_x_kw or []) if v > 0.0]
+# Spring gap: 00:00+01:00 anchor (23:00Z); 01:45+01:00..03:15+02:00 = 30 true min -> steps [7, 8].
+_kt_wf_sp_anchor = datetime(2026, 3, 29, 0, 0, tzinfo=STHLM)
+_kt_wf_sp_err, _kt_wf_sp_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": "2026-03-29T01:45:00+01:00", "end": "2026-03-29T03:15:00+02:00"}],
+     **_kt_wf_cfg},
+    {}, 12, 0.25, _kt_wf_sp_anchor,
+)
+_kt_wf_sp_on = [i for i, v in enumerate(_kt_wf_sp_kw or []) if v > 0.0]
 R.check(
-    "wood_fuel.simulate_wood_slots: steps across autumn fold match UTC step grid",
+    "wood_fuel.simulate_wood_slots: steps across autumn fold and spring gap match UTC step grid",
     _kt_wf_err is None and _kt_wf_kw is not None
-    and [i for i, v in enumerate(_kt_wf_kw) if v > 0.0] == _kt_wf_expected_on,
-    f"err={_kt_wf_err} on={[i for i, v in enumerate(_kt_wf_kw or []) if v > 0.0]}",
+    and [i for i, v in enumerate(_kt_wf_kw) if v > 0.0] == _kt_wf_expected_on
+    and _kt_wf_fold_err is None and _kt_wf_fold_on == [13, 14]
+    and _kt_wf_x_err is None and _kt_wf_x_on == [11, 12]
+    and _kt_wf_sp_err is None and _kt_wf_sp_on == [7, 8],
+    f"err={_kt_wf_err} post={ [i for i, v in enumerate(_kt_wf_kw or []) if v > 0.0] } "
+    f"fold=({_kt_wf_fold_err}, {_kt_wf_fold_on}) x=({_kt_wf_x_err}, {_kt_wf_x_on}) "
+    f"sp=({_kt_wf_sp_err}, {_kt_wf_sp_on})",
+)
+# Also anchor at 00:00Z (02:00+02:00) so the fold hour is steps [4, 5, 6, 7] and slot lands on [5, 6].
+_kt_wf_z_anchor = datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_wf_z_err, _kt_wf_z_kw, _ = _wood_fuel.simulate_wood_slots(
+    {"wood_slots": [{"liters": 40.0, "start": "2026-10-25T02:15:00+01:00", "end": "2026-10-25T02:45:00+01:00"}],
+     **_kt_wf_cfg},
+    {}, 12, 0.25, _kt_wf_z_anchor,
+)
+_kt_wf_z_on = [i for i, v in enumerate(_kt_wf_z_kw or []) if v > 0.0]
+R.check(
+    "wood_fuel.wood_slots_to_kw: autumn fold hour [4, 5, 6, 7] activates steps [5, 6] only",
+    _kt_wf_z_err is None and _kt_wf_z_on == [5, 6] and _kt_wf_z_kw[3] == 0.0,
+    f"err={_kt_wf_z_err} on={_kt_wf_z_on} kw={_kt_wf_z_kw}",
+)
+
+# 6b. wood_fuel.detected_wood_slots, cheaper_windows, and _scan_wood_night across DST.
+_kt_au_grid1 = _kt_drift.utc_step_starts(
+    datetime(2026, 10, 25, 0, 45, tzinfo=timezone.utc).astimezone(STHLM), 4, timedelta(minutes=15),
+)
+_kt_au_grid2 = _kt_drift.utc_step_starts(
+    datetime(2026, 10, 25, 0, 30, tzinfo=timezone.utc).astimezone(STHLM), 4, timedelta(minutes=15),
+)
+_kt_sp_grid = _kt_drift.utc_step_starts(
+    datetime(2026, 3, 29, 0, 45, tzinfo=timezone.utc).astimezone(STHLM), 4, timedelta(minutes=15),
+)
+_kt_det1 = _wood_fuel.detected_wood_slots(_kt_au_grid1, [0, 2, 2, 2])
+_kt_det2 = _wood_fuel.detected_wood_slots(_kt_au_grid2[:2], [2, 2])
+_kt_det3 = _wood_fuel.detected_wood_slots(_kt_sp_grid, [2, 2, 2, 2])
+R.check(
+    "wood_fuel.detected_wood_slots: true UTC step width across autumn fold and spring gap",
+    _kt_det1 == [{"start": "2026-10-25T02:00:00+01:00", "end": "2026-10-25T02:45:00+01:00", "source": "detected"}]
+    and _kt_det2 == [{"start": "2026-10-25T02:30:00+02:00", "end": "2026-10-25T02:00:00+01:00", "source": "detected"}]
+    and _kt_det3 == [{"start": "2026-03-29T01:45:00+01:00", "end": "2026-03-29T03:45:00+02:00", "source": "detected"}],
+    f"det1={_kt_det1} det2={_kt_det2} det3={_kt_det3}",
+)
+_kt_cw1 = _wood_fuel.cheaper_windows(_kt_au_grid1, [True] * 4, STHLM)
+_kt_cw2 = _wood_fuel.cheaper_windows(_kt_au_grid2, [True] * 4, STHLM)
+_kt_cw3 = _wood_fuel.cheaper_windows(_kt_sp_grid, [True] * 4, STHLM)
+R.check(
+    "wood_fuel.cheaper_windows: contiguous runs stay merged with true UTC endpoints across DST",
+    [(s.isoformat(), e.isoformat()) for s, e in _kt_cw1]
+    == [("2026-10-25T02:45:00+02:00", "2026-10-25T02:45:00+01:00")]
+    and [(s.isoformat(), e.isoformat()) for s, e in _kt_cw2]
+    == [("2026-10-25T02:30:00+02:00", "2026-10-25T02:30:00+01:00")]
+    and [(s.isoformat(), e.isoformat()) for s, e in _kt_cw3]
+    == [("2026-03-29T01:45:00+01:00", "2026-03-29T03:45:00+02:00")],
+    f"cw1={[(s.isoformat(), e.isoformat()) for s, e in _kt_cw1]} "
+    f"cw2={[(s.isoformat(), e.isoformat()) for s, e in _kt_cw2]} "
+    f"cw3={[(s.isoformat(), e.isoformat()) for s, e in _kt_cw3]}",
+)
+_kt_sn_now = datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1)
+_kt_sn_ts = [
+    datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0),
+    datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1),
+]
+_kt_sn_best, _ = _wood_fuel._scan_wood_night(_kt_sn_now, [10.0, 5.0], _kt_sn_ts, [2.0, 2.0], 1.0, 2)
+R.check(
+    "wood_fuel._scan_wood_night: autumn fold compares instants, skipping past fold=0 step",
+    _kt_sn_best == 1,
+    f"best={_kt_sn_best}",
+)
+
+# 6c. plan_step.covering_index compares and extends in UTC across DST (and keeps numeric inputs).
+from heatpump_optimizer import debugger as _kt_dbg, plan_step as _kt_ps  # noqa: E402
+_kt_ci_au = [
+    datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0),
+    datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1),
+]
+_kt_ci_sp = [
+    datetime(2026, 3, 29, 1, 45, tzinfo=STHLM),
+    datetime(2026, 3, 29, 3, 0, tzinfo=STHLM),
+]
+R.check(
+    "plan_step.covering_index: UTC bisect and span across autumn fold and spring gap",
+    _kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1), timedelta(minutes=15)) == 1
+    and _kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 20, tzinfo=STHLM, fold=1), timedelta(minutes=15)) is None
+    and _kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 50, tzinfo=STHLM, fold=0), timedelta(minutes=15)) == 0
+    and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 10, tzinfo=STHLM), timedelta(minutes=15)) == 1
+    and _kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15)) is None
+    and _kt_ps.covering_index([0.0, 900.0], 1799.0, 3600.0) == 1
+    and _kt_ps.covering_index([0.0, 900.0], 1800.0, 3600.0) is None,
+    f"au_in={_kt_ps.covering_index(_kt_ci_au, datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1), timedelta(minutes=15))} "
+    f"sp_out={_kt_ps.covering_index(_kt_ci_sp, datetime(2026, 3, 29, 3, 30, tzinfo=STHLM), timedelta(minutes=15))}",
+)
+
+# 6d. debugger.replay_window, fit_download, and trace gap math across DST.
+_kt_rw_sp_s = datetime(2026, 3, 28, 12, 0, tzinfo=STHLM)
+_kt_rw_sp_start, _kt_rw_sp_end = _kt_dbg.replay_window(_kt_rw_sp_s, datetime(2026, 4, 10, 12, 0, tzinfo=timezone.utc))
+_kt_rw_au_s = datetime(2026, 10, 24, 12, 0, tzinfo=STHLM)
+_kt_rw_au_start, _kt_rw_au_end = _kt_dbg.replay_window(_kt_rw_au_s, datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc))
+_kt_rw_fold_start, _kt_rw_fold_end = _kt_dbg.replay_window(
+    datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0),
+    datetime(2026, 10, 25, 2, 5, tzinfo=STHLM, fold=1),
+)
+_kt_fd_bundle = {"manifest": {"dropped": []}, "payload_snapshots": [], "trace": []}
+_kt_fd_sp_seen = []
+_kt_fd_sp_end = datetime(2026, 3, 29, 4, 0, tzinfo=STHLM)
+_kt_fd_sp_start = _kt_drift.utc_shift(_kt_fd_sp_end, -timedelta(hours=26))
+_kt_dbg.fit_download(
+    _kt_fd_bundle,
+    lambda since: (_kt_fd_sp_seen.append(_kt_drift.utc_elapsed_seconds(_kt_fd_sp_end, since) / 3600.0) or {"window": {"start": since.isoformat(), "end": _kt_fd_sp_end.isoformat()}}),
+    _kt_fd_sp_end, _kt_fd_sp_start, limit=10_000_000,
+)
+_kt_fd_au_seen = []
+_kt_fd_au_end = datetime(2026, 10, 25, 4, 0, tzinfo=STHLM)
+_kt_fd_au_start = _kt_drift.utc_shift(_kt_fd_au_end, -timedelta(hours=26))
+_kt_dbg.fit_download(
+    _kt_fd_bundle,
+    lambda since: (_kt_fd_au_seen.append(_kt_drift.utc_elapsed_seconds(_kt_fd_au_end, since) / 3600.0) or {"window": {"start": since.isoformat(), "end": _kt_fd_au_end.isoformat()}}),
+    _kt_fd_au_end, _kt_fd_au_start, limit=10_000_000,
+)
+_kt_tr_au = _kt_dbg.trace_open(datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0))
+_kt_dbg.trace_add(_kt_tr_au, datetime(2026, 10, 25, 2, 45, tzinfo=STHLM, fold=0), {"a": "1"})
+_kt_dbg.trace_add(_kt_tr_au, datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1), {"a": "2"})
+_kt_tr_sp = _kt_dbg.trace_open(datetime(2026, 3, 29, 1, 55, tzinfo=STHLM))
+_kt_dbg.trace_add(_kt_tr_sp, datetime(2026, 3, 29, 1, 55, tzinfo=STHLM), {"a": "1"})
+_kt_dbg.trace_add(_kt_tr_sp, datetime(2026, 3, 29, 3, 5, tzinfo=STHLM), {"a": "2"})
+_kt_tr_au_sum = _kt_dbg.trace_summary([_kt_dbg.trace_encode(_kt_tr_au)])
+_kt_tr_sp_sum = _kt_dbg.trace_summary([_kt_dbg.trace_encode(_kt_tr_sp)])
+R.check(
+    "debugger: replay_window, fit_download, and trace gap math use true UTC instants across DST",
+    _kt_drift.utc_elapsed_seconds(_kt_rw_sp_end, _kt_rw_sp_start) / 3600.0 == 168.0
+    and _kt_drift.utc_elapsed_seconds(_kt_rw_au_end, _kt_rw_au_start) / 3600.0 == 168.0
+    and _kt_drift.utc_elapsed_seconds(_kt_rw_fold_end, _kt_rw_fold_start) / 60.0 == 20.0
+    and _kt_fd_sp_seen == [26.0, 24.0, 6.0]
+    and _kt_fd_au_seen == [26.0, 24.0, 6.0]
+    and _kt_tr_au["gap"] == ["0", "14"] and _kt_tr_au_sum["missing_minutes"] == 14
+    and _kt_tr_sp["gap"] == ["0", "9"] and _kt_tr_sp_sum["missing_minutes"] == 9,
+    f"rw_sp={_kt_drift.utc_elapsed_seconds(_kt_rw_sp_end, _kt_rw_sp_start) / 3600.0} "
+    f"rw_au={_kt_drift.utc_elapsed_seconds(_kt_rw_au_end, _kt_rw_au_start) / 3600.0} "
+    f"rw_fold={_kt_drift.utc_elapsed_seconds(_kt_rw_fold_end, _kt_rw_fold_start) / 60.0} "
+    f"fd_sp={_kt_fd_sp_seen} fd_au={_kt_fd_au_seen} "
+    f"tr_au={(_kt_tr_au['gap'], _kt_tr_au_sum['missing_minutes'])} "
+    f"tr_sp={(_kt_tr_sp['gap'], _kt_tr_sp_sum['missing_minutes'])}",
 )
 
 # 7. coordinator._fabricated_forecast steps in UTC across spring DST.

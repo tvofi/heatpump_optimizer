@@ -69,7 +69,7 @@ from .accuracy import AccuracyTracker
 from .const import (
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
 )
-from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds
+from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
 from .store import (
     DOMAINS,
     QuarantiningStore,
@@ -332,9 +332,9 @@ def trace_add(block: dict[str, Any], minute: datetime, cells: Mapping[str, str])
     if minute.date() != block["start"].date():
         return False
     at = block["at"]
-    if at is not None and minute <= at:
+    if at is not None and utc_instant(minute) <= utc_instant(at):
         return True
-    block["gap"].append("0" if at is None else str(int((minute - at) / TRACE_EVERY) - 1 or ""))
+    block["gap"].append("0" if at is None else str(int(utc_elapsed_seconds(minute, at) / TRACE_EVERY.total_seconds()) - 1 or ""))
     cols, last = block["cols"], block["last"]
     for key in cols.keys() | cells.keys():
         if key not in cols:
@@ -362,7 +362,7 @@ def _block_span(block: dict[str, Any]) -> tuple[datetime, datetime, int] | None:
     if start is None:
         return None
     skipped = sum(int(cell) for cell in block["gap"].split(",") if cell.isdigit())
-    return start, start + TRACE_EVERY * (block["n"] - 1 + skipped), block["n"]
+    return start, utc_shift(start, TRACE_EVERY * (block["n"] - 1 + skipped)), block["n"]
 
 
 def trace_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
@@ -374,11 +374,12 @@ def trace_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
     if not spans:
         return {"first_minute": None, "minutes": 0, "missing_minutes": 0, "columns": [],
                 "arbiter": "absent: no minute was traced"}
-    first, last = min(f for f, _l, _n in spans), max(l for _f, l, _n in spans)
+    first = min((f for f, _l, _n in spans), key=utc_instant)
+    last = max((l for _f, l, _n in spans), key=utc_instant)
     arbiter = any(key.startswith(ARBITER_PREFIX) for key in keys)
     return {
         "first_minute": first.isoformat(), "minutes": minutes,
-        "missing_minutes": int((last - first) / TRACE_EVERY) + 1 - minutes, "columns": keys,
+        "missing_minutes": int(utc_elapsed_seconds(last, first) / TRACE_EVERY.total_seconds()) + 1 - minutes, "columns": keys,
         "arbiter": "present" if arbiter else _ARBITER_ABSENT,
     }
 
@@ -580,9 +581,9 @@ def capped(bundle: dict[str, Any], store_key: str, cap: int | None = None) -> di
 # -- the replay half (#2271): ``replay_doc``'s document from the recorder ------
 def replay_window(started_at: datetime | None, now: datetime) -> tuple[datetime, datetime]:
     """The collection's own window, at most ``REPLAY_SPAN`` long and ending by ``now``."""
-    end = now if started_at is None else min(now, started_at + COLLECT_SPAN)
-    start = end - REPLAY_SPAN
-    return (start if started_at is None else max(start, started_at)), end
+    end = now if started_at is None else min(now, utc_shift(started_at, COLLECT_SPAN), key=utc_instant)
+    start = utc_shift(end, -REPLAY_SPAN)
+    return (start if started_at is None else max(start, started_at, key=utc_instant)), end
 
 
 def _public(node: Any) -> Any:
@@ -731,7 +732,7 @@ def fit_download(bundle: dict[str, Any], build: Callable[[datetime], dict[str, A
     it is returned and ``capped`` makes it the summary.
     """
     docs = [] if build is None else [build(since) for since in dict.fromkeys(
-        max(start, end - span) for span in REPLAY_SPANS)]
+        max(start, utc_shift(end, -span), key=utc_instant) for span in REPLAY_SPANS)]
     limit = INLINE_CAP_BYTES if limit is None else limit
     attempts = list(_attempts(bundle, docs))
     return next((attempt for attempt in attempts if _fits(attempt, limit)), attempts[-1])

@@ -244,17 +244,17 @@ def cheaper_windows(
 
     today = day(timestamps[0])
     # One step's length, read off the plan's own grid.
-    step = timestamps[1] - timestamps[0]
+    step = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
     out: list[tuple[datetime, datetime]] = []
     for ts, cheap in zip(timestamps, cheaper, strict=False):
         if day(ts) != today:
             break
         if not cheap:
             continue
-        if out and out[-1][1] == ts:
-            out[-1] = (out[-1][0], ts + step)
+        if out and utc_instant(out[-1][1]) == utc_instant(ts):
+            out[-1] = (out[-1][0], utc_shift(ts, step))
         else:
-            out.append((ts, ts + step))
+            out.append((ts, utc_shift(ts, step)))
     return out
 
 
@@ -283,7 +283,7 @@ def _scan_wood_night(
     expensive_next = False
     for i in range(n):
         when = timestamps[i]
-        if when < now or when >= horizon_end:
+        if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):
             continue
         cop = finite_float(cops[i] if i < len(cops) else 0.0, 0.0)
         if cop <= 0.0:
@@ -367,14 +367,18 @@ def wood_slots_to_kw(
             continue
         start = _as_dt(slot.get("start") if isinstance(slot, dict) else None, timestamps)
         end = _as_dt(slot.get("end") if isinstance(slot, dict) else None, timestamps)
-        if liters <= 0.0 or start is None or end is None or end <= start:
+        if liters <= 0.0 or start is None or end is None:
+            continue
+        start_u, end_u = utc_instant(start), utc_instant(end)
+        if end_u <= start_u:
             continue
         hours = utc_elapsed_seconds(end, start) / 3600.0
         if hours <= 0.0:
             continue
         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
         for i, ts in enumerate(timestamps):
-            if ts < end and ts + step > start:
+            ts_u = utc_instant(ts)
+            if ts_u < end_u and ts_u + step > start_u:
                 out[i] += rate
     return out
 
@@ -399,7 +403,7 @@ def _wood_slots_error(slots: object, stamps: Sequence[datetime]) -> str | None:
             return INVALID_WOOD_SLOTS
         start = _as_dt(slot.get("start"), stamps)
         end = _as_dt(slot.get("end"), stamps)
-        if liters <= 0.0 or start is None or end is None or end <= start:
+        if liters <= 0.0 or start is None or end is None or utc_instant(end) <= utc_instant(start):
             return INVALID_WOOD_SLOTS
     return None
 
@@ -469,7 +473,7 @@ def detected_wood_slots(
     dt = None
     if len(timestamps) >= 2:
         try:
-            dt = timestamps[1] - timestamps[0]
+            dt = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
         except TypeError:
             dt = None
     out: list[WoodSlot] = []
@@ -490,7 +494,7 @@ def detected_wood_slots(
             run_start = None
     if run_start is not None:
         last = timestamps[n - 1]
-        end_ts = last + dt if dt is not None else last
+        end_ts = utc_shift(last, dt) if dt is not None else last
         out.append(
             {
                 "start": _iso(timestamps[run_start]),
