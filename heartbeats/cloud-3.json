@@ -1,19 +1,26 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T17:42:31Z",
+  "updated_at": "2026-12-21T17:44:45Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-seam-test-barriers",
       "role": "fixer",
       "started_at": "2026-12-21T16:59:54Z",
-      "last_activity_at": "2026-12-21T17:42:31Z",
+      "last_activity_at": "2026-12-21T17:44:45Z",
+      "step": "running"
+    },
+    {
+      "id": "r12-rca-process-flow-shipped-defect-r2",
+      "role": "fixer",
+      "started_at": "2026-12-21T17:44:25Z",
+      "last_activity_at": "2026-12-21T17:44:45Z",
       "step": "running"
     }
   ],
-  "load_avg": "2.08",
-  "mem_free_mb": 12938,
-  "note": "polling queue; 1/3 active subagent"
+  "load_avg": "2.07",
+  "mem_free_mb": 13483,
+  "note": "polling queue; 2/3 active subagents"
 }
