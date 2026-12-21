@@ -17,9 +17,9 @@ once the grandchild's pid is written (the base check's timing): per run the
 grandchild's ps state 5 s after the wrapper exits, and
   RESULT leaked=<k>/<N>      grandchildren still alive then: the group was never signalled
 
-Measured on a 4-CPU container, --load 32, --runs 30: at 924c213a2d the check
-read fails=7/30, every failure grandchild_alive=True, and --groups read
-leaked=4/25; at the fixed head fails=0/30.
+Measured on a 4-CPU container, --load 32: at 924c213a2d the check read
+fails=4/30 (--runs 30), every failure grandchild_alive=True, and --groups read
+leaked=5/25 (--runs 25); at the fixed head fails=0/30.
 
 Perturbation: the check at the fix's head run against 924c213a2d's
 tests/gate_lock.py (copy the head's tests/entities.py into a `git archive
