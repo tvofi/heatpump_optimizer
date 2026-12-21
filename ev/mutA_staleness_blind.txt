@@ -1,6 +1,0 @@
-ok   N-staleness: flagged=0 below its recorded 25: re-record count=0 in class_ratchet.json
-CONTROL N-staleness null --null: flagged=0 (want 0)
-CONTROL N-staleness perturb --perturb: flagged=0 (want 1)
-FAIL N-staleness: perturbation --perturb read 0, not 1 -- the harness does not move under its own perturbation (void, judge.md step 2)
-RESULT classes=1 controls_run=1 void=2 failed=1
-rcA=1
