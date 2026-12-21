@@ -1,7 +1,13 @@
 {
   "id": "dr-r12-seam-inputs-freshness-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T22:13:13Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T22:16:42Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-seam-inputs-freshness-r3",
+    "refs/heads/design-verdict/R12-SEAM-inputs-freshness-r3"
+  ],
+  "commit": "9f9b4b49a325e910e5ac7706df6a49ed5cf00c0c",
+  "verdict": "APPROVE",
+  "note": "Design review: approve 9cbd4e89a769b3372a76fdfe795c4b109c1220b2"
 }
