@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "224e9aa0a6cd66ea7e6336169f2b7b6f",
-  "updated_at": "2026-12-21T20:19:26Z",
-  "note": "duplicate of resumed r12-eval-regret-installs-fix on cloud-1"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-eval-regret-installs",
+    "refs/heads/handoff-body/r12-eval-regret-installs"
+  ],
+  "updated_at": "2026-12-21T21:15:55Z",
+  "note": "duplicate of completed r12-eval-regret-installs-fix (cd15c0da8c)"
 }

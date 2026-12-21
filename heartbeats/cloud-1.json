@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:15:51Z",
+  "updated_at": "2026-12-21T21:15:55Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -14,6 +14,6 @@
     }
   ],
   "load_avg": "4.09",
-  "mem_free_mb": 13281,
-  "note": "1 active subagent(s); last r12-eval-regret-installs-fix -> done"
+  "mem_free_mb": 13265,
+  "note": "1 active subagent(s); last r12-eval-regret-installs-fix-retry -> done"
 }
