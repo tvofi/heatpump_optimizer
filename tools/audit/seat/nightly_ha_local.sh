@@ -55,9 +55,9 @@ while [ $# -gt 0 ]; do case $1 in
 esac; done
 shift  # the image
 etc_hosts=$(mktemp); cp /etc/hosts "$etc_hosts"
-for h in "${hosts[@]}"; do echo "${h#*:} ${h%%:*}" >> "$etc_hosts"; done
+for h in ${hosts[@]+"${hosts[@]}"}; do echo "${h#*:} ${h%%:*}" >> "$etc_hosts"; done
 script="mount --bind '$etc_hosts' /etc/hosts;"
-for m in "${mounts[@]}"; do
+for m in ${mounts[@]+"${mounts[@]}"}; do
   src=${m%%:*}; rest=${m#*:}; dst=${rest%%:*}
   mkdir -p "$dst"; script+="mount --bind '$src' '$dst';"
 done
