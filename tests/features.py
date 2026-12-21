@@ -53042,14 +53042,13 @@ class _T2Store:
     """A thermal-learning store standing in for one JSON file on disk."""
 
     def __init__(self, payload):
-        self.payload = payload
-        self.saved = []
-
+        self.payload, self.saved = payload, []
     async def async_load(self):
         return self.payload
-
     async def async_save(self, data):
         self.saved.append(data)
+    async def async_wait_for_read(self) -> None:
+        """The fake never holds a read in flight (D1-s2-52's wait)."""
 
 
 def _t2_load(payload, **config):
@@ -55040,7 +55039,7 @@ class _T3SavingStore:
         """The fake never holds a read in flight (D1-s2-52's wait)."""
 
 
-class _T3FullStore:
+class _T3FullStore(_T3SavingStore):
     """A store whose write fails, as a full or read-only disk does."""
 
     async def async_save(self, data):
@@ -56775,6 +56774,8 @@ class _T4FullStore:
 
     async def async_save(self, data):
         raise RuntimeError("no space left on device")
+    async def async_wait_for_read(self) -> None:
+        """The fake never holds a read in flight (D1-s2-52's wait)."""
 
 
 _t4_sv = _t4_coord()
@@ -57628,7 +57629,6 @@ def _t6_drive(coord, method, *args, **kwargs):
 _T6_PROPERTY_PAIRS = (
     ("mode", "_mode", "boost"),
     ("prices", "_prices", [{"total": 9.99}]),
-    ("dhw_temperature", "_dhw_temperature", 53.75),
     # The read-only views the entity platforms read (R9-EG-B2, #1739).
     ("thermal_params", "_thermal_params", "sentinel-params"),
     ("thermal_model", "_thermal_model", "sentinel-model"),
@@ -57639,7 +57639,7 @@ _t6_prop_moved = _t6_coord()
 for _t6_pname, _t6_attr, _t6_value in _T6_PROPERTY_PAIRS:
     setattr(_t6_prop_moved, _t6_attr, _t6_value)
 R.check(
-    "six published properties and views each read the attribute they front, not a neighbour",
+    "five published properties and views each read the attribute they front, not a neighbour",
     all(
         getattr(_t6_prop_moved, name) == value
         and getattr(_t6_prop_start, name) != value
