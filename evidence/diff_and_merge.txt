@@ -1,0 +1,25 @@
+HEAD=ff8def40003501d925856f419514502306c5b891
+ORIGIN_MAIN=8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+MERGE_BASE=8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+=== diff --stat (three-dot) ===
+ dev/audit/rca/r11-process-flow-shipped-defect.md | 62 ++++++++++++++++++++++++
+ 1 file changed, 62 insertions(+)
+=== merge-tree ===
+3deeb502e7b9ac8bbd83f3cad2b889201d71eaac
+=== VERSION / manifest / RELEASE_NOTES diff ===
+(empty means untouched)
+=== roles diff vs origin/main ===
+(empty means current)
+=== VERSION file ===
+11.0.0
+=== tests/closure.py INERT ===
+   368	    # this claim, as it took tools/audit/round*/ out of the tools/audit/ one.
+   369	    "dev/archive/",
+   370	    "dev/audit/",
+   371	    ".claude/",
+   372	    # R9-RO-6: policy, PR, coverage and device instruments left the
+   373	    # INERT prefixes they were under. The directory stays unread except
+=== policy_lint --pr-body ===
+  skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+
+PR-BODY: 0 error(s) in pr_body.md

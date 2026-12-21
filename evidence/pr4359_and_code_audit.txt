@@ -1,0 +1,128 @@
+=== Referenced SHAs in git cat-file ===
+FOUND 8178ae9f363ace2c6a66a59ee2322d0c08012cb7: 8178ae9f36 v11.0.0: stamp Audit round 11 closeout: two-tank coupling, role slot pickers, HACS review fixes and docs truth
+NOT_LOCAL f60a68b943
+NOT_LOCAL 62e1ec565f
+FOUND d04a1285ea: d04a1285ea Merge pull request #4331 from tvofi/fix/r11-owner-setup-process-view-p1-mm-1217
+NOT_LOCAL 6c32610cd8
+FOUND 7cb371d3e1: 7cb371d3e1 Merge pull request #4359 from tvofi/fix/r11-owner-two-tank-coupling-cop-p3-rm-1219
+NOT_LOCAL 547adbd131
+NOT_LOCAL d43d40bf04
+FOUND b22b0a739556f4d0d85a56662601e3708ebcffcc: b22b0a7395 Merge remote-tracking branch 'origin/main' into fix/r11-owner-two-tank-coupling-cop-p3-rm-1219
+=== PR #4359 round-1 review comment (first 14 lines) ===
+Fix review: blocked b22b0a739556f4d0d85a56662601e3708ebcffcc carry-missing: own-group
+
+bus-nonce: ceaf665f0597455d724db2da2a0c6f46
+
+## Block
+
+- The body's `## Group carries` line "P1's vocabulary lands the diverter's A leg at the buffer's top port, not a T on the mid-port pipe, and the exchanger return at the heat-pump inlet, not the bottom pipe's T, as the owner's reference plant has them; the view draws the vocabulary." ends `Carry: R11-OWNER-TWO-TANK-COUPLING-COP`. This PR is that group's P3. Under fixer.md ("A finding in your own group's seam is built in this PR, not carried. `Carry: <own group>` only names a pending owner or orchestrator ruling, or a split part the approved plan names") and fix-review.md step 10, an own-group carry that names neither exception blocks. The line names no ruling and no plan part. It has also not landed: the roster on handoff/audit-r11-roster at 063a032bcd66dea46183c82204cc1809ab8f2ee5, origin/main's roster and `dev/programme/carries/` hold no text about the A leg, the mid-port T or the exchanger return. The group is `in-review` (#4333 open), so it is not receivable either. Repair: either build it here (process_plant's two-tank vocabulary plus the view), or name the ruling or the approved plan's part that owns it and land it there.
+
+## Findings
+
+- Note: carry-missing: the body routes P2's Carry 2 / Carry 5 (ten `_FANOUT` roles, e8d8bad2 / 93ed3cfb) to R11-OWNER-ROLE-SLOT-PICKERS, whose `resume.stage` is `done` (#4347), so the destination cannot receive it. The item is still in R11-OWNER-SETUP-PROCESS-VIEW's own carry list (`carries-open`) at 063a032bcd. Re-route it to a live owner or a carry file. Carry: dismissed: settled with this PR's block; the fixer re-routes it in the same repair
+- Note: figure: the body says `git diff b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668 HEAD -- tests/structure_budgets.json` "prints nothing". At this head it prints `module_excess_loc` 21589 -> 21587 and `recorded_at`. That is main's movement through the merge, a decrease. Three-dot against the merge base, the raise (`class_excess_loc` 16409->16440, `max_class_loc` 7439->7443, `module_excess_loc` 21492->21587) is #4333's, as the body states. Carry: dismissed: paperwork, restate at the repaired head
+
+## Evidence
+=== Commit f44e331146 header + tests/card.mjs diff ===
+commit f44e331146a7fe1e070e7eb88e68dc398a14232f
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 20 15:38:56 2026 +0000
+
+    two-tank P3: pin the A leg at the buffer top port and the exchanger return at the heat-pump inlet
+    
+    The plant vocabulary already lands both as the owner's reference plant has
+    them; no check pinned it. features_surface gains a census over every
+    plant_cells cell with a diverter, and card.mjs bullets 4 and 5 stop
+    accepting the buffer's mid port and an exchanger return through a T.
+
+ tests/card.mjs            |  8 ++++++--
+ tests/features_surface.py | 31 ++++++++++++++++++++++++++++++-
+ 2 files changed, 36 insertions(+), 3 deletions(-)
+commit f44e331146a7fe1e070e7eb88e68dc398a14232f
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 20 15:38:56 2026 +0000
+
+    two-tank P3: pin the A leg at the buffer top port and the exchanger return at the heat-pump inlet
+    
+    The plant vocabulary already lands both as the owner's reference plant has
+    them; no check pinned it. features_surface gains a census over every
+    plant_cells cell with a diverter, and card.mjs bullets 4 and 5 stop
+    accepting the buffer's mid port and an exchanger return through a T.
+
+diff --git a/tests/card.mjs b/tests/card.mjs
+index 5d0b2b1f48..ca26696029 100644
+--- a/tests/card.mjs
++++ b/tests/card.mjs
+@@ -16770,8 +16770,12 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
+     out[3] = !!seg((s) => s.from === "wood_tank.mid" && s.to === "mixing_valve.a") && !!seg((s) => s.from === "buffer_tank.mid" && s.to === "mixing_valve.b")
+       && !!seg((s) => lane(s.from) === "L" && s.to === "mixing_valve.c")
+       && ["upper_zone.in", "lower_zone.in"].every((z) => seg((s) => s.to === z && s.from === (zoneT || {}).id));
+-    out[4] = !!seg((s) => s.from === "diverter.a" && /^buffer_tank\.(top|mid)$/.test(s.to)) && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in");
+-    out[5] = !!seg((s) => s.to === "heat_pump.in" && lane(s.from) === "L");
++    // The A leg lands on the buffer's top port, not a T on the mid-port pipe; the exchanger
++    // return reaches the heat pump inlet, not the bottom pipe's T (P1's vocabulary, drawn as stored).
++    out[4] = !!seg((s) => s.from === "diverter.a" && s.to === "buffer_tank.top") && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in")
++      && !net.segments.some((s) => s.from === "diverter.a" && s.to !== "buffer_tank.top");
++    out[5] = !!seg((s) => s.to === "heat_pump.in" && lane(s.from) === "L")
++      && net.segments.filter((s) => s.from === "dhw_tank.coil_out").map((s) => s.to).join() === "heat_pump.in";
+     out[6] = ["upper_zone.out", "lower_zone.out"].every((z) => seg((s) => s.from === z && lane(s.to) === "L"));
+     out[7] = !!seg((s) => s.from === "cold" && s.to === "wood_tank.coil_in") && !!seg((s) => s.from === "wood_tank.coil_out" && s.to === "dhw_tank.cold_in")
+       && !!seg((s) => s.from === "dhw_tank.hot_out" && s.to === "taps");
+=== process_plant.py lines 202-205 ===
+   202	        wood_coil=p.dhw_coil_active,
+   203	    )
+   204	    b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
+   205	
+=== Python reproduction: pump_dhw degree 0 ===
+cell: two tank + tanks joined, inlet buffer_bottom, wood coil
+pump_dhw: [{'id': 'pump_dhw', 'kind': 'pump', 'ports': ['in', 'out'], 'role': 'dhw_circulation', 'host': 'dhw_tank'}]
+pipes touching pump_dhw: []
+diverter/coil pipes: [{'edge': ['heat_pump', 'buffer_tank'], 'side': 'supply', 'from_port': 'heat_pump.out', 'to_port': 'buffer_tank.top', 'via': ['diverter'], 'leg': 'a'}, {'edge': ['heat_pump', 'buffer_tank'], 'side': 'return', 'from_port': 'buffer_tank.bottom', 'to_port': 'heat_pump.in', 'via': [], 'leg': 'a'}, {'edge': ['wood_tank', 'dhw_tank'], 'side': 'potable', 'from_port': 'wood_tank.coil_out', 'to_port': 'dhw_tank.cold_in', 'via': []}, {'edge': ['heat_pump', 'dhw_tank'], 'side': 'supply', 'from_port': 'heat_pump.out', 'to_port': 'dhw_tank.coil_in', 'via': ['diverter'], 'leg': 'b'}, {'edge': ['heat_pump', 'dhw_tank'], 'side': 'return', 'from_port': 'dhw_tank.coil_out', 'to_port': 'heat_pump.in', 'via': [], 'leg': 'b'}]
+=== heatpump-optimizer-card.js key citations ===
+  8904	      .pv-halo { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.halo}; }
+  8905	      .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.pipe}; stroke-linejoin: round; }
+  8906	      .pv-pipe.est { stroke-dasharray: 12 6; }
+  8907	      .pv-pipe.still { opacity: 0.35; }
+  8908	      .pv-dots { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.dots}; stroke-dasharray: 0 16;
+  8909	        stroke-linecap: round; animation: pv-flow linear infinite; }
+ 17751	const PROCESS_STROKES = { pipe: 8, dots: 3, halo: 14, ring: 1.8, slab: 3.5, outline: 1.5, fine: 1 };
+ 17803	  dhw_circulation: { col: 6, band: "B", dx: 8, dy: 3, w: 3, h: 3, title: "below", ports: {} },
+ 17863	  for (const part of plant.parts) {
+ 17864	    const row = processPlace(part);
+ 17865	    if (!row || !row.loop || !parts.get(part.host)) continue;
+ 17866	    const pump = plant.parts.find((p) => p.kind === "pump" && p.host === part.id);
+ 17867	    const start = `${part.id}.${row.loop.from}`;
+ 17868	    if (pump) {
+ 17869	      add(start, `${pump.id}.in`, "supply");
+ 17870	      add(`${pump.id}.out`, `${part.host}.${row.loop.hostIn}`, "supply");
+ 17871	    } else add(start, `${part.host}.${row.loop.hostIn}`, "supply");
+ 17872	    add(`${part.host}.${row.loop.hostOut}`, `${part.id}.${row.loop.to}`, "return");
+ 17873	  }
+ 18194	function processGeometry(plant, net) {
+ 18245	  const take = (g) => g.x + (g.next++ % g.n) * u + u / 2;
+ 18246	  const lane = (name) => {
+ 18247	    const b = bands[name];
+ 18248	    return b.y + (b.next++ % b.n) * u + u / 2;
+ 18249	  };
+ 18262	    if (ref === "cold") return { x: gutters[0].x, y: wY, junction: true };
+ 18354	function processLabelBoxes(plant, boxes) {
+ 18507	  const jacket = p.exchanger === "jacket"
+ 18508	    ? `<path class="pv-shell" d="M${b.x - 3} ${b.y + b.h / 3} V${b.y + b.h - r} M${b.x + b.w + 3} ${b.y + b.h / 3} V${b.y + b.h - r}" />` : "";
+ 18509	  const coil = p.exchanger === "coil" || p.wood_coil || (p.kind === "wood_tank" && p.ports.includes("coil_in"))
+ 18510	    ? `<path class="pv-coil" d="M${b.x + b.w / 4} ${b.y + b.h * 0.9} l${b.w / 8} -6 l${b.w / 8} 6 l${b.w / 8} -6 l${b.w / 8} 6" />` : "";
+ 18591	    const cls = `pv-pipe${label === "measured" ? "" : " est"}${Math.abs(m) < 0.01 ? " still" : ""}`;
+ 18598	  const dots = Object.values(geom.junctions).map((j) => `<circle class="pv-junction" cx="${j.x}" cy="${j.y}" r="6" />`).join("");
+ 18629	  const cold = net.segments.some((s) => s.from === "cold")
+ 18630	    ? `<text class="pv-cap" x="${PROCESS_GRID.pad}" y="${geom.bands.W.y + geom.bands.W.h - PROCESS_GRID.inset}">${esc(L("process.cold_in"))}</text>` : "";
+=== tests/card.mjs processLabelBoxes usage ===
+ 16634	    const bad = [];
+ 16635	    for (const [id, pts] of Object.entries(g.paths)) {
+ 16636	      for (const l of g.labels) {
+ 16637	        if (pvSample(pts).some(([x, y]) => x > l.x - 2 && x < l.x + l.w + 2 && y > l.y - 2 && y < l.y + l.h + 2)) {
+ 16638	          bad.push(`label ${l.part}/${l.role} on ${id}`);
+ 16843	  {
+ 16844	    const names = ["processGeometry", "processLabelBoxes", "processSimplify", "processCrossings", "processCross"];
+ 16845	    const ids = new Set(pvCells.flatMap((c) => c.setup_topology.plant.parts.map((p) => p.id)));
+ 16846	    const bad = [];
+=== docs/img/card/card-plan-chart.png ===
+-rw-r--r-- 1 [redacted-name] [redacted-name] 153210 Dec 21 17:28 docs/img/card/card-plan-chart.png

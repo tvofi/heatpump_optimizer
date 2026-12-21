@@ -1,0 +1,145 @@
+=== Lines cited by RCA (419, 804, 1142) at ff8def40003501d925856f419514502306c5b891 ===
+--- tests/card_browser.mjs around line 419 ---
+  417:  * `scope`, its computed colour composited over and measured against the first
+  418:  * opaque background up its tree, crossing shadow hosts. SVG text is out (its
+  419:  * paint is `fill`, its surface a sibling shape). One copy, read by
+  420:  * `themeMismatch` and `themeLiveSwitch`. */
+  421: function hpoContrastKit() {
+--- tests/card_browser.mjs around line 804 ---
+  802:     const text = () => card.shadowRoot.querySelector(".empty").textContent;
+  803:     const first = text();
+  804:     card.hass = { states, language: "en", config: { state: "RUNNING" } };
+  805:     return [first, text()];
+  806:   });
+--- tests/card_browser.mjs around line 1142 ---
+  1140:       await ctx.close();
+  1141:     }
+  1142:   }
+  1143:   const pics = shots.filter((s) => !s.probe);
+  1144:   check("U5 page-screenshot mode takes the tile, all five pages and the idle-step hover in both themes",
+=== Actual SVG-skip lines across commits ===
+--- HEAD ---
+   438	      if (el.closest("svg") || (skipDialog && el.closest("dialog"))) continue;
+   847	        if (el.closest("svg") || el.matches("style, script, template")) continue;
+  1185	        if (c.tagName.toLowerCase() !== "svg") walk(c);
+--- 8178ae9f36 ---
+   438	      if (el.closest("svg") || (skipDialog && el.closest("dialog"))) continue;
+   847	        if (el.closest("svg") || el.matches("style, script, template")) continue;
+  1185	        if (c.tagName.toLowerCase() !== "svg") walk(c);
+--- 7cb371d3e1 ---
+   438	      if (el.closest("svg") || (skipDialog && el.closest("dialog"))) continue;
+   847	        if (el.closest("svg") || el.matches("style, script, template")) continue;
+  1185	        if (c.tagName.toLowerCase() !== "svg") walk(c);
+--- b1c07dc8f3 ---
+   433	      if (el.closest("svg") || (skipDialog && el.closest("dialog"))) continue;
+   842	        if (el.closest("svg") || el.matches("style, script, template")) continue;
+  1180	        if (c.tagName.toLowerCase() !== "svg") walk(c);
+=== Actual functions containing 438, 847, 1185 ===
+   415	/** The own-text contrast unit, run IN the page (serialized by
+   416	 * `contrastKitScript`): every element that owns a visible text node in
+   417	 * `scope`, its computed colour composited over and measured against the first
+   418	 * opaque background up its tree, crossing shadow hosts. SVG text is out (its
+   419	 * paint is `fill`, its surface a sibling shape). One copy, read by
+   420	 * `themeMismatch` and `themeLiveSwitch`. */
+   421	function hpoContrastKit() {
+   437	    for (const el of scope ? scope.querySelectorAll("*") : []) {
+   438	      if (el.closest("svg") || (skipDialog && el.closest("dialog"))) continue;
+   439	      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+   842	      const tabs = [...root.querySelectorAll("dialog[open] .dlg-tab[data-page]")].map((t) => t.dataset.page);
+   843	      const scope = root.querySelector("dialog[open]");
+   844	      let seen = 0;
+   845	      const boxless = [];
+   846	      for (const el of scope ? scope.querySelectorAll("*") : []) {
+   847	        if (el.closest("svg") || el.matches("style, script, template")) continue;
+   848	        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+   849	        seen++;
+   850	        const r = el.getBoundingClientRect();
+   851	        if (!el.getClientRects().length || r.width === 0 || r.height === 0) {
+   852	          boxless.push(`${view} ${el.tagName.toLowerCase()}${el.classList.length ? "." + [...el.classList].join(".") : ""}`);
+   853	        }
+   854	      }
+  1173	/** The visible element tree of the page a figure shows, as a digest: tag and
+  1174	 * sorted classes in document order, not descending into an svg, whose path
+  1175	 * count follows the plan rather than the page's shape. */
+  1176	async function pageStructure(page, view) {
+  1177	  const shape = await page.evaluate((tile) => {
+  1178	    const root = window.__card.shadowRoot;
+  1179	    const out = [];
+  1180	    const walk = (el) => {
+  1181	      for (const c of el.children) {
+  1182	        const cs = getComputedStyle(c);
+  1183	        if (cs.display === "none" || cs.visibility === "hidden" || c.tagName === "STYLE") continue;
+  1184	        out.push(c.tagName.toLowerCase() + [...c.classList].sort().map((k) => "." + k).join(""));
+  1185	        if (c.tagName.toLowerCase() !== "svg") walk(c);
+  1186	      }
+  1187	    };
+  1188	    walk(tile ? root : root.querySelector("dialog[open]"));
+  1189	    return out.join(" ");
+=== P9 grid includes process_owner and process_no_buffer ===
+   308	    ...[["process_owner", { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual",
+   309	      wood_furnace_enabled: true, wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true,
+   310	      tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true,
+   311	      // Running, burning and pumping, so every state colour of the view is drawn.
+   312	      heat_pump_switch_entity: "switch.pv_hp", heat_pump_power_entity: "sensor.pv_hp_power",
+   313	      external_heat_entity: "binary_sensor.pv_burning", space_circulation_pump_entity: "switch.pv_pump" }],
+   314	    ["process_no_buffer", { topology_layout: "no_valve", dhw_enabled: true }]].map(([name, cfg]) => S(name, {
+   315	      states: setupStates(processTopology(cfg), { "switch.pv_hp": { state: "on", attributes: {} },
+   316	        "sensor.pv_hp_power": { state: "2.0", attributes: { unit_of_measurement: "kW" } },
+   317	        "binary_sensor.pv_burning": { state: "on", attributes: {} }, "switch.pv_pump": { state: "on", attributes: {} } }),
+   318	      steps: [["cardClick"], ["page", "setup"], ["clickSel", '[data-setup-view="process"]']] })),
+=== P9 grid textRuns() inspects SVG <text> ===
+  1247	  const textRuns = () => {
+  1248	    const runs = [];
+  1249	    for (const el of allEls()) {
+  1250	      const isSvg = el instanceof SVGElement;
+  1251	      if (isSvg && el.tagName.toLowerCase() !== "text") continue;
+  1252	      if (!isSvg && ["STYLE", "SCRIPT", "TITLE", "OPTION"].includes(el.tagName)) continue;
+  1253	      if (!visible(el)) continue;
+  1254	      let txt, rect;
+  1255	      if (isSvg) {
+  1256	        txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+  1257	        rect = el.getBoundingClientRect();
+  1258	      } else {
+  1259	        const rs = [];
+  1260	        txt = "";
+=== P9 grid contrastOf() uses cs.fill for SVG text ===
+  1324	  const contrastOf = (run) => {
+  1325	    const cs = getComputedStyle(run.el);
+  1326	    const fg = parseColor(run.isSvg ? cs.fill : cs.color);
+  1327	    if (fg === null) return null;
+  1328	    if (fg === undefined) return { unknown: true };
+  1329	    const a = fg[3] * (run.isSvg ? parseFloat(cs.fillOpacity || "1") : 1) * effOpacity(run.el);
+  1330	    const bg = bgAt(run.el, (run.rect.left + run.rect.right) / 2, (run.rect.top + run.rect.bottom) / 2);
+  1331	    let px = parseFloat(cs.fontSize);
+  1332	    if (run.isSvg) { const m = run.el.getScreenCTM(); if (m) px *= Math.hypot(m.a, m.b); }
+  1333	    const large = px >= 24 || (parseInt(cs.fontWeight, 10) >= 700 && px >= 18.66);
+  1334	    return { ratio: ratio(over(fg, a, bg), bg), need: large ? 3 : 4.5 };
+=== P9 grid boxPairs overlap check ===
+  1361	    for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
+  1362	      const a = runs[i], b = runs[j];
+  1363	      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+  1364	      if (a.el.closest(".tooltip, .slot-menu, .setup-picker") || b.el.closest(".tooltip, .slot-menu, .setup-picker")) continue;
+  1365	      const ix = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+  1366	      const iy = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+  1367	      if (ix <= 0.5 || iy <= 0.5) continue;
+  1368	      if (a.txt === b.txt && Math.abs(a.rect.left - b.rect.left) < 0.6 && Math.abs(a.rect.top - b.rect.top) < 0.6) continue;
+  1369	      const u = { x: Math.min(a.rect.left, b.rect.left) - 1, y: Math.min(a.rect.top, b.rect.top) - 1 };
+  1370	      out.boxPairs.push({ a: i, b: j, at: `${desc(a.el)} "${a.txt.slice(0, 20)}"`, bt: `${desc(b.el)} "${b.txt.slice(0, 20)}"`,
+  1371	        clip: { x: u.x, y: u.y, width: Math.max(a.rect.right, b.rect.right) + 1 - u.x, height: Math.max(a.rect.bottom, b.rect.bottom) + 1 - u.y },
+  1372	        at0: { x: a.el.getBoundingClientRect().left, y: a.el.getBoundingClientRect().top },
+  1373	        bt0: { x: b.el.getBoundingClientRect().left, y: b.el.getBoundingClientRect().top } });
+  1374	    }
+=== Plan chart getBBox check ===
+  2181	    const sizes = labels.map((t) => {
+  2182	      const attr = Number(t.getAttribute("font-size"));
+  2183	      const bbox = t.getBBox ? t.getBBox() : { height: 0 };
+  2184	      return {
+  2185	        screenFontPx: attr * scale,
+  2186	        glyphScreenPx: bbox.height * scale,
+  2187	        text: (t.textContent || "").trim().slice(0, 12),
+  2188	      };
+  2189	    });
+=== .pv-canvas overflow-x: auto ===
+  8900	      .pv-canvas { overflow-x: auto; margin-top: var(--hpo-space-3, 12px); }
+  8901	      .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }
+  8902	      .pv-bg { fill: var(--hpo-surface); }
