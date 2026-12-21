@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T22:39:50Z",
+  "updated_at": "2026-12-21T22:40:50Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "prepr-r12-seam-structure-counters-r2",
-    "r12-seam-inputs-freshness-fix",
-    "prepr-r12-seam-money-scenario-hybrid-v3"
+    "r12-seam-inputs-freshness-fix"
   ],
-  "load_avg": "6.43",
-  "mem_free_mb": 13340,
-  "note": "full (3/3 active); prepr-money-hybrid-v3 passed policy_lint, running heavy gates"
+  "load_avg": "6.21",
+  "mem_free_mb": 13233,
+  "note": "completed prepr-r12-seam-money-scenario-hybrid-v3 (failed); 2/3 active"
 }
