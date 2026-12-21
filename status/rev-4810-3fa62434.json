@@ -1,7 +1,12 @@
 {
   "id": "rev-4810-3fa62434",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T23:17:35Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T23:27:06Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4810-3fa62434"
+  ],
+  "commit": "d389bb7f10a8e6b324ff89d3b3c11d76c599ab50",
+  "verdict": "MERGE",
+  "note": "Fix review: merge 3fa62434a29811741e37e495961045ca9c05f380"
 }
