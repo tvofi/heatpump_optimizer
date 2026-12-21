@@ -1,3 +1,0 @@
-
-ALL 768 FEATURE CHECKS (surface) PASSED
-rc=0

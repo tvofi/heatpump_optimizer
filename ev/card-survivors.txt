@@ -1,8 +1,0 @@
-## m7 card2
-
-ALL CARD CHECKS PASSED
-rc=0
-## m5 card2
-
-ALL CARD CHECKS PASSED
-rc=0

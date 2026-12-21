@@ -1,3 +1,0 @@
-wrote /tmp/plandata-7f8ca2ec4d7d.json
-plan reason codes, price provenance and slot energy OK
-rc=0
