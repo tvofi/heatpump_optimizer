@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:44:07Z",
+  "updated_at": "2026-12-21T18:49:29Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-finder-cut-r2",
       "role": "fixer",
       "started_at": "2026-12-21T18:36:41Z",
-      "last_activity_at": "2026-12-21T18:44:07Z",
+      "last_activity_at": "2026-12-21T18:49:29Z",
       "step": "subagent working"
-    },
-    {
-      "id": "r12-seam-solver-objective-d2",
-      "role": "designer",
-      "started_at": "2026-12-21T18:44:07Z",
-      "last_activity_at": "2026-12-21T18:44:07Z",
-      "step": "subagent dispatched"
     },
     {
       "id": "r12-seam-test-gates-d2",
       "role": "designer",
-      "started_at": "2026-12-21T18:44:07Z",
-      "last_activity_at": "2026-12-21T18:44:07Z",
-      "step": "subagent dispatched"
+      "started_at": "2026-12-21T18:43:55Z",
+      "last_activity_at": "2026-12-21T18:49:29Z",
+      "step": "subagent working"
     }
   ],
-  "load_avg": "3.69",
-  "mem_free_mb": 13957,
-  "note": "3/3 active subagents"
+  "load_avg": "4.37",
+  "mem_free_mb": 14397,
+  "note": "completed r12-seam-solver-objective-d2; 2/3 active subagents"
 }

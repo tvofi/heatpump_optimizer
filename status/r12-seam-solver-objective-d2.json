@@ -1,8 +1,10 @@
 {
   "id": "r12-seam-solver-objective-d2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:43:33Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T18:49:29Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-seam-solver-objective"
+  ],
+  "note": "verified refs/heads/design/r12-seam-solver-objective (a89032da, Round 2 addressed all 8 blocking points + dr-1..dr-7)"
 }
