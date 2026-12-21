@@ -1,0 +1,358 @@
+MUTATION ROUTING @2026-12-20: 432 open, 166 routed, 266 unrouted (90 past 3 d), 69 gap, 0 gap unowned, 0 gap past due
+  UNROUTED custom_components/heatpump_optimizer/__init__.py:_take_fresh_handover GUARD_OFF 4adf9e60 since 2026-12-12 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.power_ratio CMP_BOUND 98302b98 since 2026-12-16 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions GUARD_OFF 69506636 since 2026-12-17 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions GUARD_OFF 8e9c2585 since 2026-12-14 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.sigma CMP_BOUND 19359fcf since 2026-12-13 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.sigma CMP_BOUND bf74f254 since 2026-12-19 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.summary CMP_BOUND bda88ffb since 2026-12-20 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/away.py:<module> CONST 7356eb30 since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:<module> CONST b7423065 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:<module> GUARD_OFF e1433e05 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:_apply_return GUARD_OFF 11cbb614 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:_holiday_span CMP_BOUND db3d0dd6 since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:_migrate_helpers BOOLOP 0d336c3f since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:estimate_recovery_hours CLAMP_DROP ec18fd28 since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:estimate_recovery_hours CMP_BOUND 0f2ad31a since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:estimate_recovery_hours CMP_BOUND 2a14280f since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:estimate_recovery_hours GUARD_OFF 2a14280f since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:holiday_dates GUARD_OFF bb12be10 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:holiday_dates GUARD_OFF d21d8d20 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:interpret_presence RETURN_DEL 440ee7e3 since 2026-12-15 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:<module> CONST 29b10829 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:<module> CONST 47706434 since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:<module> CONST 7ed2c90b since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner._decay CMP_BOUND b34403f8 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner._maybe_adjust CLAMP_DROP 29f41d96 since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.effective_weight CLAMP_DROP 19b2a86b since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.record_quiet_period CMP_BOUND 941112a9 since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:OverrideEvent.evidence CLAMP_DROP e969ebf6 since 2026-12-15 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds CMP_BOUND b75bc590 since 2026-12-14 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/const.py:default_buffer_cooling_rate CMP_BOUND b75bc590 since 2026-12-18 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/defrost.py:DefrostWindow.peek GUARD_OFF 2e316dc7 since 2026-12-15 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/defrost.py:derate_from_duty CLAMP_DROP f390db79 since 2026-12-17 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_draws.py:DrawStats.from_dict CMP_BOUND ca86e393 since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_draws.py:window_label CMP_BOUND ba0b8fdb since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:<module> CONST 55e21b4f since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics CMP_BOUND 34516705 since 2026-12-15 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_usage CMP_BOUND ee04a852 since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.normalize_profile CMP_BOUND 2049cabe since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.normalize_profile CMP_BOUND 9bd7154c since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.pattern_for CMP_BOUND 991453fe since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.pattern_for CMP_BOUND 9d847e0f since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND 08ecedb1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND 551bc968 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND 7e6605bd since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND af3d7215 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn GUARD_OFF 7e6605bd since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn GUARD_OFF af3d7215 since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn GUARD_OFF ca0830c1 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.load GUARD_OFF 8cdfedb0 since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 0d9190a8 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run GUARD_OFF 0d9190a8 since 2026-12-18 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._clamp_dhw_to_capacity GUARD_OFF 0fbced3d since 2026-12-15 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 73e5e910 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND b8ab8111 since 2026-12-17 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP 29c2028d since 2026-12-20 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP a586f6d3 since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP b0bbb6d9 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_raise_fits CMP_BOUND 33694961 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CLAMP_DROP 152250ba since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._effective_dhw_windows GUARD_OFF d2584b72 since 2026-12-17 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 1c5dbe8e since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost GUARD_OFF 97b4d8d0 since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND aacbbc1b since 2026-12-18 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_parse_day_selector GUARD_OFF e216847f since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_segments GUARD_OFF 16ba2d46 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_split_wrapping CMP_BOUND 5b3b19fa since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:day_spec_problem RETURN_DEL da9e8e97 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:format_resolved_day_spec CMP_BOUND 34ae5413 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:hour_in_windows CMP_BOUND 72505790 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:hour_in_windows GUARD_OFF 72505790 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:overlap_fraction CLAMP_DROP 9848aed4 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:parse_weekly_windows GUARD_OFF 76104079 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:window_minutes CMP_BOUND a53122db since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.release BOOLOP d1b43c40 since 2026-12-15 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence CMP_BOUND 1dd1faa6 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._pump_idle GUARD_OFF 18317e77 since 2026-12-15 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._rate CMP_BOUND eadff52f since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement CMP_BOUND 66b67c4f since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement CMP_BOUND 82516875 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND cd6b280e since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat GUARD_OFF 0f2b21e6 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat GUARD_OFF cd6b280e since 2026-12-15 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.from_dict CMP_BOUND c4ec1c50 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe GUARD_OFF 336a6ca0 since 2026-12-12 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:<module> CONST 5157d913 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced CMP_BOUND 5214c1b1 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced GUARD_OFF 5214c1b1 since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.evidence_exhausted CMP_BOUND b3686b85 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CLAMP_DROP 7f627201 since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 092728a1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.note_report CMP_BOUND 64373850 since 2026-12-15 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule.fee_vector GUARD_OFF 0949ca40 since 2026-12-12 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/grid_fee.py:_parse_rule GUARD_OFF 38ab97ce since 2026-12-20 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/grid_fee.py:min_component CMP_BOUND f5134440 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:InputReader.read_bool RETURN_DEL 69557675#2 since 2026-12-17 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:InputReader.read_state GUARD_OFF 9ebc2cb3 since 2026-12-15 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:normalize_power_kw GUARD_OFF b46fca00 since 2026-12-19 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/ledger.py:freeze_month_report BOOLOP af69b2ca since 2026-12-19 -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CLAMP_DROP 93db1a1e since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CMP_BOUND 77e79704 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/modbus_prefill.py:_plant CMP_BOUND a78e5909 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.latest_before CMP_BOUND 0081425f since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.latest_before CMP_BOUND fd5650af since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND b0012fc0 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND e9d28106 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF 9e74df4f since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF 0b1721c6 since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF 2d9fc36f since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF f892c577 since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.matches CMP_BOUND 18544b1d since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.matches CMP_BOUND c48e60af since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:_parse_block GUARD_OFF 1a3dc2b0 since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:_parse_block GUARD_OFF 1c0c3c7b since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:_legionella_block CMP_BOUND 02e9b648 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/plan_slots.py:plan_slots.close CMP_BOUND 2f58e31c since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/plan_slots.py:plan_slots.close CMP_BOUND fa4c72ca since 2026-12-16 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/power_guard.py:GuardState.throttled CMP_BOUND 3e9cf388 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:<module> CONST edc9d212 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:_radiator_fraction GUARD_OFF 05e9fdd4 since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:derive GUARD_OFF b54c8a1f since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day CLAMP_DROP 820482c7 since 2026-12-14 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.quarter_factor CMP_BOUND 2c4b19d6 since 2026-12-14 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.quarter_factor GUARD_OFF 2c4b19d6 since 2026-12-17 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.sigma CMP_BOUND 718a13c2 since 2026-12-17 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.sigma GUARD_OFF 718a13c2 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:_entries_by_day GUARD_OFF 2967de67 since 2026-12-14 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND 4b53a999 since 2026-12-18 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND 4bf4af9b since 2026-12-15 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:prices_from_entity_state GUARD_OFF 4cd28db0 since 2026-12-14 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/pump_schedule.py:space_pump_should_run CMP_BOUND 4b98e8f8 since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pump_schedule.py:vvc_should_run CMP_BOUND f628dab1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pump_signals.py:PumpSignals.dhw RETURN_DEL 1f899669 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pump_signals.py:read GUARD_OFF 8ec63b0c since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pv.py:blended_block_prices CLAMP_DROP f9c2c53d since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pv.py:forecast_production_kw CMP_BOUND 6e3ed97d since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/repairs.py:ScenarioExternalOfferRepairFlow.async_step_confirm RETURN_DEL 658fb997 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/room_source.py:<module> CONST c5b8ba94 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/room_source.py:fold_coefficient BOOLOP 020120a9 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/room_source.py:fold_coefficient CMP_BOUND 1dea9e32 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/room_source.py:learned_spec GUARD_OFF 601300c6 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_build_hourly_maps BOOLOP dc3cd434 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_build_hourly_maps BOOLOP dcdae324 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_collect_stat_targets BOOLOP 345250ef since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_er_entity_by_suffix GUARD_OFF 38e1c978 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_er_entity_by_suffix RETURN_DEL da9e8e97 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_external_installed RETURN_DEL 59189a73 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_external_stat_id BOOLOP e869f489 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_extract_scenario_series BOOLOP 2c6f043f since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_extract_scenario_series GUARD_OFF 2c6f043f since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_extract_with_fallbacks GUARD_OFF c54ccfb9 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_is_excluded_er RETURN_DEL 23612123 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_meta_unit BOOLOP fb07cc93 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_meta_unit RETURN_DEL fb07cc93 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_scale_stat_value GUARD_OFF c0c37659 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:_scale_stat_value RETURN_DEL 1b2d5202 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:after_user_step GUARD_OFF 27e7dd60 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry GUARD_OFF f91fb590 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry RETURN_DEL 390e07c2#2 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry RETURN_DEL c08a50d6 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:async_maybe_offer_external_integration GUARD_OFF 0fe66a6c since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP caf95341 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state GUARD_OFF 73a571f7 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:run_options_scenario_step BOOLOP 75458de1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:validate_entity_selection CMP_BOUND 822b7bb3 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input BOOLOP d1a1b3eb since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_analytical_formula CMP_BOUND 67a26a4e since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_analytical_month CMP_BOUND 3d20675a since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_analytical_month GUARD_OFF 19306b6d since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_analytical_month RETURN_DEL 80a0007e since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals BOOLOP 1ee50093 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CLAMP_DROP 68665a5c since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CLAMP_DROP 8af99f39 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND 5f458ab6 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND 8ad95b7c since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month BOOLOP 8d2043c9 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CLAMP_DROP 8da85b94 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CMP_BOUND 0776fdde since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CMP_BOUND c3f1acac since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CMP_BOUND faf38947 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month GUARD_OFF c3f1acac since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_collect_covered_hours BOOLOP ec2eb6b1 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_collect_covered_hours GUARD_OFF ec2eb6b1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_entity_price_check CMP_BOUND 8f664987 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_entity_price_check GUARD_OFF cc87e130 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_hourly_entity_status CMP_BOUND 61e1f1a2 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_hourly_fee RETURN_DEL 7cc0be19 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_hourly_total_rate GUARD_OFF 9e94e633 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_merge_one_row CMP_BOUND e592ad1b since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_month_coverage BOOLOP bfc2d4a1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_month_coverage CMP_BOUND 40c89432 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_month_coverage CMP_BOUND bfc2d4a1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_pre_cutoff_context CLAMP_DROP 09208149 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_pre_cutoff_context CLAMP_DROP a596b03f since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_pre_cutoff_context CMP_BOUND 36ebd911 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_pre_cutoff_context CMP_BOUND e50e82a7 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_prepare_booking_month GUARD_OFF b44156b3 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_prepare_booking_month GUARD_OFF df608441 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_prepare_booking_month RETURN_DEL 355fcbc3 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_resolve_entity_price GUARD_OFF 04dbda7e since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_resolve_entity_price GUARD_OFF 6719dcd4 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_resolve_entity_price GUARD_OFF a58dbcf6 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_resolve_template_price BOOLOP 9651f341 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_resolve_template_price CMP_BOUND 9651f341 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_stamp_month_basis GUARD_OFF 0e8b0cac since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_dhw_weights CLAMP_DROP 3b2d0d04 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_dhw_weights CLAMP_DROP 51e798f7 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_weight CLAMP_DROP 35192fd4 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_weight CLAMP_DROP 4c6d2aa1 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_weight CLAMP_DROP 7db2e368 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:backfill_analytical GUARD_OFF 6344c2e1 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:backfill_from_hourly GUARD_OFF 189e441c since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:backfill_from_hourly GUARD_OFF 5e59a8d2 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:backfill_from_hourly GUARD_OFF c790dc5b since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:book_interval GUARD_OFF 01179e2d since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:book_interval GUARD_OFF a12a709e since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:book_interval GUARD_OFF c920c796 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:prepare_open_month BOOLOP a0dec44f since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:prepare_open_month GUARD_OFF df608441 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:scenario_label RETURN_DEL 8568b2d4 since 2026-12-18 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/scenario_savings.py:uniform_month_fee GUARD_OFF d8427e40 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:PeakTracker.threshold_kw CMP_BOUND ea09d31b since 2026-12-18 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_peak_excess GUARD_OFF eb0a46c5 since 2026-12-13 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CLAMP_DROP 7a6e15a0 since 2026-12-15 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CLAMP_DROP cdbfe159 since 2026-12-17 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 061a975f since 2026-12-13 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 882f6ce6 since 2026-12-20 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CLAMP_DROP c3f49ed0 since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 0dfd48b8 since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND b17b660c since 2026-12-19 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:metering_windows CMP_BOUND c58ef9ab since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF 7dc71536 since 2026-12-13 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:peak_cost_batch CMP_BOUND ff7eb12b since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:window_factors CMP_BOUND fcbb72fb since 2026-12-16 -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_two_zone CMP_BOUND 30a9fd3e since 2026-12-19 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours CMP_BOUND fd0497c0 since 2026-12-13 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours GUARD_OFF fd0497c0 since 2026-12-16 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.flow_lift_factor CMP_BOUND efbff1f2 since 2026-12-19 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step GUARD_OFF b84c2568 since 2026-12-12 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch BOOLOP afe9dcd9 since 2026-12-19 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch CMP_BOUND 81b4199d since 2026-12-19 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CMP_BOUND 04d3d99a since 2026-12-15 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:_holiday_dhw_windows GUARD_OFF 4893b0a8 since 2026-12-12 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 01f70545 since 2026-12-16 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP f37ca9ce since 2026-12-15 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:dew_point_for_pressure CLAMP_DROP 1aaf97b9 since 2026-12-13 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction GUARD_OFF 356d41c6 since 2026-12-12 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step CMP_BOUND e46c5e3e since 2026-12-13 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step GUARD_OFF b2765a37 since 2026-12-16 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 0a63a064 since 2026-12-12 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CMP_BOUND e547f6b8 since 2026-12-13 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:wood_share CMP_BOUND 5dfd3ad3 since 2026-12-18 -> R11-OWNER-TWO-TANK-COUPLING-COP
+  UNROUTED custom_components/heatpump_optimizer/wear.py:StartCounter.from_dict CMP_BOUND f420d422 since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_as_dt BOOLOP d40984cc since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_as_dt GUARD_OFF 4a0cbc3b since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_as_dt GUARD_OFF f7c55656 since 2026-12-13 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night BOOLOP e8dc0e61 since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND 6ecb5ca7 since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND e8dc0e61 since 2026-12-12 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_wood_override_fuel CMP_BOUND 18e3100d since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view CMP_BOUND 26c4d2aa since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view CMP_BOUND e5f58218 since 2026-12-20 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:night_advice CMP_BOUND 57fadad6 since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:wood_slots_to_kw CMP_BOUND 1fb25a2b since 2026-12-19 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:wood_slots_to_kw CMP_BOUND 44f7fe10 since 2026-12-17 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:wood_slots_to_kw GUARD_OFF 44f7fe10 since 2026-12-14 -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:wood_tank_soc_from_probes CMP_BOUND f62b66eb since 2026-12-12 -> debt:D3-s3
+    - custom_components/heatpump_optimizer/__init__.py:_take_fresh_handover GUARD_OFF 4adf9e60: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.power_ratio CMP_BOUND 98302b98: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions GUARD_OFF 8e9c2585: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.sigma CMP_BOUND 19359fcf: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/away.py:<module> CONST 7356eb30: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/away.py:estimate_recovery_hours CLAMP_DROP ec18fd28: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/away.py:holiday_dates GUARD_OFF bb12be10: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/away.py:interpret_presence RETURN_DEL 440ee7e3: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/comfort_learning.py:<module> CONST 47706434: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner._decay CMP_BOUND b34403f8: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner._maybe_adjust CLAMP_DROP 29f41d96: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.record_quiet_period CMP_BOUND 941112a9: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/comfort_learning.py:OverrideEvent.evidence CLAMP_DROP e969ebf6: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds CMP_BOUND b75bc590: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/defrost.py:DefrostWindow.peek GUARD_OFF 2e316dc7: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/dhw_draws.py:window_label CMP_BOUND ba0b8fdb: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/dhw_learning.py:<module> CONST 55e21b4f: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics CMP_BOUND 34516705: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.pattern_for CMP_BOUND 9d847e0f: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND 7e6605bd: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn GUARD_OFF 7e6605bd: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn GUARD_OFF af3d7215: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._clamp_dhw_to_capacity GUARD_OFF 0fbced3d: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP a586f6d3: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CLAMP_DROP 152250ba: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 1c5dbe8e: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost GUARD_OFF 97b4d8d0: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_parse_day_selector GUARD_OFF e216847f: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/dhw_schedule.py:format_resolved_day_spec CMP_BOUND 34ae5413: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/dhw_schedule.py:hour_in_windows GUARD_OFF 72505790: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/dhw_schedule.py:parse_weekly_windows GUARD_OFF 76104079: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/dhw_schedule.py:window_minutes CMP_BOUND a53122db: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.release BOOLOP d1b43c40: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._pump_idle GUARD_OFF 18317e77: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._rate CMP_BOUND eadff52f: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement CMP_BOUND 66b67c4f: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND cd6b280e: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat GUARD_OFF cd6b280e: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe GUARD_OFF 336a6ca0: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced GUARD_OFF 5214c1b1: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CLAMP_DROP 7f627201: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.note_report CMP_BOUND 64373850: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule.fee_vector GUARD_OFF 0949ca40: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/inputs.py:InputReader.read_state GUARD_OFF 9ebc2cb3: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF 9e74df4f: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF 0b1721c6: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.async_refresh GUARD_OFF f892c577: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.matches CMP_BOUND 18544b1d: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.matches CMP_BOUND c48e60af: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/open_meteo.py:_parse_block GUARD_OFF 1a3dc2b0: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/plan_slots.py:plan_slots.close CMP_BOUND fa4c72ca: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/power_guard.py:GuardState.throttled CMP_BOUND 3e9cf388: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/presets.py:_radiator_fraction GUARD_OFF 05e9fdd4: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day CLAMP_DROP 820482c7: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.quarter_factor CMP_BOUND 2c4b19d6: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/price_model.py:_entries_by_day GUARD_OFF 2967de67: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND 4bf4af9b: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/price_model.py:prices_from_entity_state GUARD_OFF 4cd28db0: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/pump_schedule.py:space_pump_should_run CMP_BOUND 4b98e8f8: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/pump_signals.py:PumpSignals.dhw RETURN_DEL 1f899669: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/pump_signals.py:read GUARD_OFF 8ec63b0c: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:_peak_excess GUARD_OFF eb0a46c5: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CLAMP_DROP 7a6e15a0: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 061a975f: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CLAMP_DROP c3f49ed0: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:metering_windows CMP_BOUND c58ef9ab: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF 7dc71536: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:peak_cost_batch CMP_BOUND ff7eb12b: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/tariff.py:window_factors CMP_BOUND fcbb72fb: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours CMP_BOUND fd0497c0: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.dhw_coast_hours GUARD_OFF fd0497c0: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step GUARD_OFF b84c2568: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CMP_BOUND 04d3d99a: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:_holiday_dhw_windows GUARD_OFF 4893b0a8: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 01f70545: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP f37ca9ce: unrouted since 2026-12-15, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:dew_point_for_pressure CLAMP_DROP 1aaf97b9: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction GUARD_OFF 356d41c6: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step CMP_BOUND e46c5e3e: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:learner_newton_step GUARD_OFF b2765a37: unrouted since 2026-12-16, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 0a63a064: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CMP_BOUND e547f6b8: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/wear.py:StartCounter.from_dict CMP_BOUND f420d422: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/wood_fuel.py:_as_dt BOOLOP d40984cc: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/wood_fuel.py:_as_dt GUARD_OFF f7c55656: unrouted since 2026-12-13, past 3 days
+    - custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND 6ecb5ca7: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND e8dc0e61: unrouted since 2026-12-12, past 3 days
+    - custom_components/heatpump_optimizer/wood_fuel.py:_wood_override_fuel CMP_BOUND 18e3100d: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/wood_fuel.py:wood_slots_to_kw GUARD_OFF 44f7fe10: unrouted since 2026-12-14, past 3 days
+    - custom_components/heatpump_optimizer/wood_fuel.py:wood_tank_soc_from_probes CMP_BOUND f62b66eb: unrouted since 2026-12-12, past 3 days
+base rc=1
