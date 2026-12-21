@@ -30,6 +30,7 @@ from . import const, mixing_valve
 from .flow_lift import read_water_temps
 from .heat_energy import DHW, SPACE, observed_duty
 from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, ThermalParameters, probe_install
+from .valve_store import charging_outlet_c
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -343,6 +344,15 @@ def space_reference_cop(
     return float(model.compute_cop_dhw(outdoor_c, supply_c))
 
 
+def dhw_reference_temp(params: Any, tank_c: float, observed: bool, supply_c: float | None) -> float:
+    """The water temperature a hot-water interval's evidence is judged at, degC:
+    the supply it ran at when observed (as :func:`space_reference_cop`), else the
+    outlet the plan priced the charge at (``valve_store.charging_outlet_c``)."""
+    if observed and supply_c is not None:
+        return supply_c
+    return float(charging_outlet_c(tank_c, params.charge_offset_dhw_k, params.pump_max_outlet_c))
+
+
 def observe_water(
     bias: Any, reader: Any, config: Any, running: bool | None = None, signals: Any = None,
     meter: Any = None, power_kw: float | None = None, cooling: bool = False,
@@ -362,7 +372,7 @@ def observe_water(
     run = metered_run(running, duty, probe_install(config).heat_sees_dhw)
     bias.observe_temps(
         temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run),
-        house_heat_kw=read_house_heat_kw(reader, config, cooling),
+        house_heat_kw=read_house_heat_kw(reader, config, cooling), returned=temps[1],
     )
     counter = meter is not None and meter.counter
     bias.observe_cop(read_cop(reader, config), meter.cycle_elec_kwh(power_kw) if counter else None,

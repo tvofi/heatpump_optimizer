@@ -4065,6 +4065,8 @@ def _p2_registry(sources):
                      "probe presence, not the hot-water fact",
                  "coordinator.py::HeatPumpOptimizerCoordinator._dhw_probe_temperature":
                      "probe presence",
+                 "coordinator.py::_fold_flow_lift":
+                     "probe presence, not the hot-water fact: the charging sample needs a tank reading",
                  "topology.py::rank_sensor_gaps": "probe presence",
                  "services.py::handle_set_thermal_params": "service data write",
                  "services.py::handle_apply_topology": "service data write",
@@ -19399,28 +19401,75 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             stolen = _gate_lock.take("successor", lock_dir=d, wait=False).label == "successor"
         except BlockingIOError:
             stolen = False
-        wrapper = _subprocess.Popen([sys.executable, "-c",
-            "import signal, sys; import gate_lock as g\n"
-            "signal.signal(signal.SIGTERM, lambda n, f: sys.exit(143))\n"
-            "g.run_group(['bash', '-c', 'sleep 60 & echo $! > ' + sys.argv[1] + '; wait'])\n",
-            str(pidf)], env=env)
-        for _ in range(50):
-            if pidf.exists() and pidf.read_text().strip():
-                break
-            _time.sleep(0.1)
-        wrapper.send_signal(_sig.SIGTERM)
+        def group_survives(spawn_window: bool) -> bool:
+            """A SIGTERM to run_group's wrapper takes its gate's grandchild down.
+
+            `spawn_window` lands the signal INSIDE the spawn on every run: a
+            Popen shim sends it once the grandchild's pid is written, after the
+            child exists and before Popen returns. Load reached that window by
+            chance (r11 hotfix 0121: 4 of 25 loaded runs leaked).
+            Otherwise the test sends it once the pid is written, while the
+            wrapper waits. Death is polled to a deadline, never sampled after a
+            fixed sleep. The grandchild sleeps past every deadline here, so it
+            is gone only because the group was signalled."""
+            pidf = Path(td) / f"pid-{spawn_window}"
+            shim = ("import os, signal, subprocess, time\n"
+                    "real = subprocess.Popen\n"
+                    "def popen(*a, **k):\n"
+                    "    p = real(*a, **k)\n"
+                    "    while not (f.exists() and f.read_text().strip()):\n"
+                    "        time.sleep(0.01)\n"
+                    "    os.kill(os.getpid(), signal.SIGTERM)\n"
+                    "    return p\n"
+                    "g.subprocess.Popen = popen\n") if spawn_window else ""
+            wrapper = _subprocess.Popen([sys.executable, "-c",
+                "import signal, sys; from pathlib import Path; import gate_lock as g\n"
+                "f = Path(sys.argv[1])\n"
+                "signal.signal(signal.SIGTERM, lambda n, f: sys.exit(143))\n" + shim +
+                "g.run_group(['bash', '-c', 'sleep 300 & echo $! > ' + sys.argv[1] + '; wait'])\n",
+                str(pidf)], env=env)
+            deadline = _time.monotonic() + 60
+            while not (pidf.exists() and pidf.read_text().strip()) and _time.monotonic() < deadline:
+                _time.sleep(0.05)
+            if not spawn_window:
+                wrapper.send_signal(_sig.SIGTERM)
+            try:
+                wrapper.wait(timeout=30)
+                hung = False
+            except _subprocess.TimeoutExpired:  # the holder never came down: that is the defect
+                wrapper.kill()
+                wrapper.wait()
+                hung = True
+            try:
+                grandchild = int(pidf.read_text())
+            except (OSError, ValueError):
+                return True  # no pid to prove dead: never a pass
+            deadline = _time.monotonic() + 15
+            while True:
+                stat = _subprocess.run(["ps", "-o", "stat=", "-p", str(grandchild)],
+                                       capture_output=True, text=True).stdout.strip()[:1]
+                if stat in ("", "Z"):
+                    return hung
+                if _time.monotonic() > deadline:
+                    try:
+                        _os.kill(grandchild, _sig.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    return True
+                _time.sleep(0.05)
+
+        orphan = group_survives(spawn_window=False)
+        spawn_orphan = group_survives(spawn_window=True)
+        # A spawn that raises puts back the handlers run_group held across it.
+        def sentinel(_n, _f) -> None:
+            return None
+        prior = _sig.signal(_sig.SIGTERM, sentinel)
         try:
-            wrapper.wait(timeout=30)
-        except _subprocess.TimeoutExpired:  # the holder never came down: that is the defect
-            wrapper.kill()
-            wrapper.wait()
-        _time.sleep(0.3)
-        try:
-            _os.kill(int(pidf.read_text()), 0)
-            orphan = _subprocess.run(["ps", "-o", "stat=", "-p", pidf.read_text().strip()],
-                                     capture_output=True, text=True).stdout.strip()[:1] not in ("", "Z")
-        except (ProcessLookupError, ValueError):
-            orphan = False
+            _gate_lock.run_group([str(Path(td) / "absent")])
+        except OSError:
+            pass
+        restored = _sig.getsignal(_sig.SIGTERM) is sentinel
+        _sig.signal(_sig.SIGTERM, prior)
         # #1089 round 1: SIGKILL of the holder ALONE while its gate lives.
         d, pidf = Path(td) / "orphan", Path(td) / "pids"
         holder = _subprocess.Popen([sys.executable, "-c",
@@ -19470,8 +19519,10 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             pass
         gate.wait()
         execd = "waiting for the lease" not in text and "##########" in text
-    ok = wins == [1] * 10 and stolen and not orphan and refused and after and execd
+    ok = (wins == [1] * 10 and stolen and not orphan and not spawn_orphan and restored and refused
+          and after and execd)
     return ok, (f"winners={wins} crash_stolen={stolen} grandchild_alive={orphan} "
+                f"spawn_window_grandchild_alive={spawn_orphan} failed_spawn_restores_handlers={restored} "
                 f"holder_only_kill_refused={refused} taken_after_gate_dead={after} run_sh_unleased={execd}")
 
 
@@ -20613,7 +20664,7 @@ def _nightly_a4_escapes(exc: BaseException) -> tuple[bool, list]:
             raise RuntimeError("recovery refresh failed")
 
     class _Hass:
-        async def async_block_till_done(self):
+        async def async_block_till_done(self, wait_background_tasks: bool = False):
             return None
 
     checks = _nightly.Checks()
@@ -20646,6 +20697,73 @@ for _a4_exc in (asyncio.CancelledError(), KeyboardInterrupt()):
         f"escaped={_a4_escaped} a4:recovered={_a4_recovered[0]!r}: "
         "tests/nightly_ha.py _async_check_a4 must not return inside finally",
     )
+
+
+def _nightly_a16_last_published() -> list[bool]:
+    """Drive the real ``_async_check_a16`` with a coordinator publish inside
+    its window; return the finalize-debug button's availability per write.
+
+    The debugger, diagnostics and download writer are stubbed: the lane
+    reaches them through the installed package. So is the platform lookup,
+    which ``tests/hastub`` does not carry. Only the nightly lane runs
+    ``_entry_entities`` against real Home Assistant.
+    """
+    collectors: dict = {}
+    coord = object()
+    published: list[bool] = []
+
+    class _Button:
+        def async_write_ha_state(self):
+            published.append(coord in collectors)
+
+    button = _Button()
+
+    class _Collector:
+        def __init__(self, hass, entry_id, spawn):
+            self.rows, self.started_at = [], None
+
+    async def _diagnostics(hass, entry):
+        if not published:
+            button.async_write_ha_state()  # the coordinator publish in the window
+        return {"debug": {}}
+
+    debugger = _types.SimpleNamespace(
+        _COLLECTORS=collectors, DebugCollector=_Collector, INLINE_CAP_BYTES=1 << 20,
+        DOWNLOAD_HEADROOM_BYTES=0, rest_bytes=lambda d: 0,
+        download_bytes=lambda d: 10 + 100 * len(d.get("cycle_rows", ())),
+    )
+    mods = {"debugger": debugger,
+            "diagnostics": _types.SimpleNamespace(async_get_config_entry_diagnostics=_diagnostics)}
+    entry = _types.SimpleNamespace(runtime_data=coord, entry_id="e")
+    names = ("_prod_mod", "ha_download_writer", "check_a16", "_entry_entities")
+    saved = {n: getattr(_nightly, n, None) for n in names}
+    _nightly._prod_mod = mods.__getitem__
+    _nightly.ha_download_writer = lambda hass, domain, entry_id: (None, "stub")
+    _nightly.check_a16 = lambda *args: None
+    _nightly._entry_entities = lambda hass, entry: [button]
+    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
+    try:
+        asyncio.run(_nightly._async_check_a16(_nightly.Checks(), None, entry))
+    finally:
+        sys.stdout = _saved_stdout
+        for n, v in saved.items():
+            setattr(_nightly, n, v)
+    return published
+
+
+# Nightly 50715060230 (floor): the a16 check registers a stand-in debug
+# collector. A coordinator publish inside its window put the finalize-debug
+# button out available, its option off. The check removed the stand-in and
+# wrote nothing. The a4 check then read the button as a published value it
+# lost (a4:bridged, a4:recovered). What a16 leaves published must be the
+# restored registry's availability.
+_a16_published = _nightly_a16_last_published()
+R.check(
+    "the nightly a16 check leaves no availability its stand-in collector lent",
+    _a16_published[:1] == [True] and _a16_published[-1] is False,
+    f"writes={_a16_published}: tests/nightly_ha.py _async_check_a16 must "
+    "republish the entry's entities once its stand-in collector is gone",
+)
 
 
 # The pin is a ratchet and BOTH directions fail. Growth is a new defect; decay
@@ -22024,6 +22142,81 @@ class _A9Hass:
             if not t.done()
         ]:
             await asyncio.wait(pending)
+
+
+def _nightly_a4_trailing(stuck: bool) -> dict:
+    """``_async_check_a4``'s verdicts when each refresh leaves a trailing solve.
+
+    The coordinator's ``finally`` starts a refresh asked for mid-solve as a
+    background task; ``ForceOptimizationButton.available`` is false while the
+    solve gate reads solving. Here each refresh starts one bounded background
+    task that holds the button unavailable until it ends. ``stuck`` keeps the
+    button unavailable after the first refresh whatever the gate says: the
+    defect a4 exists to catch. The hass is ``_A9Hass``'s two task buckets.
+    """
+    state = {"solving": 0, "refreshes": 0}
+
+    async def _trailing_solve():
+        state["solving"] += 1
+        try:
+            await asyncio.sleep(0.02)
+        finally:
+            state["solving"] -= 1
+
+    def _records(hass, entry):
+        gone = state["solving"] or (stuck and state["refreshes"])
+        return [
+            {"entity_id": "sensor.a", "state": "1"},
+            {"entity_id": "button.heat_pump_optimizer_optimize_now",
+             "state": "unavailable" if gone else "unknown"},
+        ]
+
+    async def _drive():
+        hass = _A9Hass(lambda h: None)
+
+        class _Coordinator:
+            last_update_success = True
+
+            async def async_refresh(self):
+                state["refreshes"] += 1
+                hass.background(_trailing_solve())
+
+        checks = _nightly.Checks()
+        entry = _types.SimpleNamespace(runtime_data=_Coordinator(), entry_id="e")
+        hass.background(_trailing_solve())
+        await asyncio.sleep(0)
+        await _nightly._async_check_a4(checks, hass, entry)
+        return checks.results
+
+    names = ("break_price_source", "end_price_curve", "_a4_records", "_a4_issue_raised")
+    saved = {n: getattr(_nightly, n) for n in names}
+    _nightly.break_price_source = _nightly.end_price_curve = lambda flag: None
+    _nightly._a4_records = _records
+    _nightly._a4_issue_raised = lambda hass, key: True
+    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
+    try:
+        return asyncio.run(_drive())
+    finally:
+        sys.stdout = _saved_stdout
+        for n, v in saved.items():
+            setattr(_nightly, n, v)
+
+
+# Nightly 50724985505 (floor): a4 read its bridged records while the trailing
+# refresh's solve still ran, so the self-gated optimize-now button read gone.
+# A4 reads once background work settles. A button stuck unavailable still reds.
+_a4_settled = _nightly_a4_trailing(stuck=False)
+_a4_stuck = _nightly_a4_trailing(stuck=True)
+R.check(
+    "the nightly a4 check reads after the trailing refresh's solve, and a stuck entity still reds",
+    _a4_settled.get("a4:bridged", [None])[0] is True
+    and _a4_settled.get("a4:recovered", [None])[0] is True
+    and _a4_stuck.get("a4:bridged", [None])[0] is False
+    and _a4_stuck.get("a4:recovered", [None])[0] is False,
+    f"settled={ {k: v[0] for k, v in _a4_settled.items()} } "
+    f"stuck={ {k: v[0] for k, v in _a4_stuck.items()} }: tests/nightly_ha.py "
+    "_async_check_a4 must settle background tasks before each _a4_records read",
+)
 
 
 def _a9_series(spawn, in_flight: int = 0) -> list:
@@ -26059,12 +26252,14 @@ R.check(
 # tests/entities.py is the third entry: countermeasure B's pin reads every
 # non-INERT .py under tests/ and tools/, so every such edit re-derives it.
 # tests/doc_claims.py is the fourth: its comment ratchet reads every tests/ script.
+# tests/class_ratchet.py is the fifth: its N-finally-return enumerator parses every
+# tracked .py, so a `return` under `finally` in the child moves a class count.
 _A_DRIVEN = _closure.affected(["tests/dst_checks.py"])
 R.check(
     "a change to a subprocess-driven script re-derives its driver and itself",
     _A_DRIVEN["case"] == "scoped"
-    and _A_DRIVEN["rederive"] == ["tests/doc_claims.py", "tests/entities.py", "tests/features.py",
-                                  "tests/dst_checks.py"],
+    and _A_DRIVEN["rederive"] == ["tests/class_ratchet.py", "tests/doc_claims.py", "tests/entities.py",
+                                  "tests/features.py", "tests/dst_checks.py"],
     f"case={_A_DRIVEN['case']} rederive={_A_DRIVEN['rederive']}",
 )
 # A tests/closures.json change runs the scripts whose entry moved, measured
@@ -50246,6 +50441,13 @@ _R11_CL_REGISTRY = {
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
     ('fabric_learning.py', 'learned_zone_temperature'): ('non_parameter', 'zone baseline temperature state selector; learns no parameter'),
     ('fault_log.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
+    ('flow_lift.py', 'ChargeOffset.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('flow_lift.py', 'FlowCurveBias.fold_charge'): ('guarded', ('dhw_share <= share_limit', 'supply > buffer_c', 'supply > tank_c'), 'features_model.py', 'fold_charge'),
+    ('flow_lift.py', 'CouplingShare.advance_wood'): ('guarded', ('COUPLING_ANCHOR_MAX_H',), 'features_model.py', 'advance_wood'),
+    ('flow_lift.py', 'CouplingShare.observe_share'): ('guarded', ('np.isfinite(sample)',), 'features_model.py', 'observe_share'),
+    ('flow_lift.py', 'CouplingShare.restore'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('flow_lift.py', 'FlowCurveBias.fold_coupling'): ('guarded', ('dhw_share > share_limit', 'detector.heating()'), 'features_model.py', 'fold_coupling'),
     ('flow_lift.py', 'FlowCurveBias.observe'): ('guarded', ('FLOW_SUPPLY_MAX_C', 'np.isfinite(measured_supply)'), 'features.py', 'FlowCurveBias'),
     ('flow_lift.py', 'FlowCurveBias.observe_cop'): ('guarded', ('elec_kwh',), 'features.py', 'observe_cop'),
     ('flow_lift.py', 'FlowCurveBias.observe_temps'): ('non_parameter', 'single-cycle supply/heat snapshot setter; bias learning is in FlowCurveBias.observe'),

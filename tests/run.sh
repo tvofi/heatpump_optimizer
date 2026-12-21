@@ -506,7 +506,7 @@ skip() {
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py) continue ;;  # shared plumbing, not tests
+    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py) continue ;;  # shared plumbing, not tests
     # The throwaway-repository helper (R9-RCA-stamp-race): a library; its
     # --check and --self-test run in governance's instrument-self-tests.
     throwaway_git.py) continue ;;
@@ -693,6 +693,11 @@ lane_units() {
   # tree and drives a non-finite leaf through each one -- the property check
   # that makes the fifth-seam escape of #1296/#1345 unreachable.
   run "$PYTHON" tests/finite_boundary.py
+  # The class ratchet (R11-CLASS-RATCHET): each audit class's seam count, as
+  # its enumerator under tools/audit/classes/ reads the tree, held at or below
+  # dev/audit/config/class_ratchet.json, with the cheap classes' null control
+  # and perturbation run beside it.
+  run "$PYTHON" tests/class_ratchet.py
   # R9-RO-1: the repository layout barrier, against the target tree in
   # tests/layout.json (report mode, exit 0, until R9-RO-9 enforces it). A pure
   # `git mv` is scoped only by its destination, so this cannot be scoped out.
@@ -886,7 +891,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.
