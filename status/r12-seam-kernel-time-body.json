@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-kernel-time-body",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T17:27:15Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T17:29:17Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-kernel-time",
+    "refs/heads/handoff-body/r12-seam-kernel-time"
+  ],
+  "note": "done; updated BODY.md ## Red checks to name mutation (929abfba9a)"
 }
