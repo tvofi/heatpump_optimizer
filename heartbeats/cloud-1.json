@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T23:08:22Z",
+  "updated_at": "2026-12-21T23:11:29Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "implementing R12-SEAM-services-repairs"
     }
   ],
-  "load_avg": "6.67",
-  "mem_free_mb": 13023,
+  "load_avg": "6.45",
+  "mem_free_mb": 12724,
   "note": "polling queue; 3 active, 0 unclaimed"
 }
