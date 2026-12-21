@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T11:54:44Z",
+  "updated_at": "2026-12-21T11:57:48Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -13,7 +13,7 @@
       "step": "running scoped CI checks"
     }
   ],
-  "load_avg": "1.05",
-  "mem_free_mb": 14753,
+  "load_avg": "1.00",
+  "mem_free_mb": 15071,
   "note": "polling queue; 1 active, 0 unclaimed"
 }
