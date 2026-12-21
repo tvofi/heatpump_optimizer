@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ingest and validate an ``hpo-debug/1`` or ``hpo-debug/2`` debugger bundle.
+"""Ingest and validate an ``hpo-debug/1``, ``hpo-debug/2`` or ``hpo-debug/3`` debugger bundle.
 
 Generalises the R9-DBG-0 smoke (``dbg_ingest_smoke.py`` at ``eae236d66``):
 schema and manifest, ``export.violations`` over the replay half with a
@@ -10,7 +10,9 @@ Version 2 adds the minute trace and the lifecycle rows (R10-DRAW-MAP-EVIDENCE
 part F): every trace block decodes to its own count, the manifest's minutes and
 missing minutes are re-derived, no trace key is spelled like an entity id, and
 a cell either diagnostics pass redacted is counted as a flagged gap. On a
-version 1 bundle each of those checks is unfinished, never passed. The last
+version 1 bundle each of those checks is unfinished, never passed. Version 3
+adds ``issued_forecasts``, decoded through the shared ``issued_forecasts``
+codec; on v1 and v2 bundles those checks are unfinished. The last
 sweep in the download's draw-range view is read with each level weighed by its
 steady minutes (``sweep_levels``); with no sweep on record it is unfinished.
 
@@ -39,13 +41,15 @@ for _p in (ROOT / "tests" / "hastub", ROOT / "tests", ROOT / "custom_components"
     if s not in sys.path:
         sys.path.insert(0, s)
 
-SCHEMAS = ("hpo-debug/1", "hpo-debug/2")
+SCHEMAS = ("hpo-debug/1", "hpo-debug/2", "hpo-debug/3")
 SCHEMA = SCHEMAS[-1]
 #: ``homeassistant.components.diagnostics.REDACTED``: what both passes write.
 REDACTED = "**REDACTED**"
 TRACE_GAP = "~"  # ``debugger.TRACE_GAP``
 TRACE_CHECKS = ("trace-present", "trace-decodes", "trace-manifest", "trace-keys",
                 "trace-arbiter", "lifecycle-rows")
+ISSUED_FORECAST_CHECKS = ("issued-forecasts-present", "issued-forecasts-decodes",
+                          "issued-forecasts-manifest", "issued-forecasts-dropped-order")
 PLANTED_SECRET = "sk-ant-api03-abcdefghijklmnop1234567890"
 
 
@@ -146,7 +150,7 @@ def decode_trace(blocks: list) -> dict:
 def trace_stage(bundle: dict, results: Results) -> None:
     """Stage 5: the trace and the lifecycle rows; unfinished on a version 1 bundle."""
     print("stage 5: the minute trace and the lifecycle rows")
-    if bundle.get("schema") != "hpo-debug/2":
+    if bundle.get("schema") not in ("hpo-debug/2", "hpo-debug/3"):
         for name in TRACE_CHECKS:
             results.unfinish(name, f"{bundle.get('schema')!r} carries no trace")
         return
@@ -214,8 +218,8 @@ def sweep_fit(points: list[tuple[float, float, float]]) -> tuple[float, float] |
 
 
 def sweep_stage(bundle: dict, results: Results) -> None:
-    """Stage 6: the last sweep's yield in the download's draw-range view."""
-    print("stage 6: the last sweep, each level weighed by its steady minutes")
+    """Stage 7: the last sweep's yield in the download's draw-range view."""
+    print("stage 7: the last sweep, each level weighed by its steady minutes")
     view = (bundle.get("diagnostics") or {}).get("draw_range")
     record = view.get("last_sweep") if isinstance(view, dict) else None
     if record is None:
@@ -328,8 +332,54 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     else:
         results.check("bias-rederived", False, "no accuracy samples to re-derive")
     trace_stage(bundle, results)
+    issued_forecasts_stage(bundle, results)
     sweep_stage(bundle, results)
     return results
+
+
+def issued_forecasts_stage(bundle: dict, results: Results) -> None:
+    """Stage 6: issued_forecasts; unfinished on v1 and v2 bundles."""
+    print("stage 6: issued forecasts")
+    if bundle.get("schema") != "hpo-debug/3":
+        for name in ISSUED_FORECAST_CHECKS:
+            results.unfinish(name, f"{bundle.get('schema')!r} carries no issued_forecasts")
+        return
+    from heatpump_optimizer import const, issued_forecasts
+    rows = bundle.get("issued_forecasts")
+    rows_ok = isinstance(rows, list)
+    results.check("issued-forecasts-present", rows_ok and bool(rows),
+                  f"{len(rows) if rows_ok else rows!r} rows")
+    broken: list[str] = []
+    published = 0
+    redacted_cells = 0
+    if rows_ok:
+        for index, row in enumerate(rows):
+            try:
+                decoded = issued_forecasts.decode_row(row, price_sources=const.PRICE_SOURCES)
+            except ValueError as err:
+                broken.append(f"row {index}: {err}")
+                continue
+            published += sum(1 for pk in decoded["cols"]["price_known"] if pk == 1)
+            redacted_cells += sum(decoded["redacted"].values())
+    print(f"RESULT issued_forecasts_rows={len(rows) if rows_ok else 0} unit=count")
+    print(f"RESULT issued_forecasts_published_steps={published} unit=count")
+    print(f"RESULT issued_forecasts_redacted_cells={redacted_cells} unit=count")
+    results.check("issued-forecasts-decodes", rows_ok and not broken, "; ".join(broken[:3]))
+    manifest = bundle.get("manifest") or {}
+    manifest_fc = manifest.get("issued_forecasts") or {}
+    dropped = manifest.get("dropped") or []
+    fc_drop = [i for i, d in enumerate(dropped) if isinstance(d, str) and d.startswith("issued_forecasts: ")]
+    tr_drop = [i for i, d in enumerate(dropped) if isinstance(d, str) and d.startswith("trace: ")]
+    if fc_drop:
+        manifest_ok = rows_ok and isinstance(manifest_fc.get("rows"), int) and len(rows) <= manifest_fc["rows"]
+    else:
+        manifest_ok = rows_ok and manifest_fc.get("rows") == len(rows)
+    results.check("issued-forecasts-manifest", manifest_ok,
+                  f"manifest={manifest_fc.get('rows')} rows={len(rows) if rows_ok else rows!r}")
+    order_ok = (not fc_drop) or (
+        not (bundle.get("trace") or []) and (not tr_drop or max(tr_drop) < min(fc_drop))
+    )
+    results.check("issued-forecasts-dropped-order", order_ok, f"dropped={dropped}")
 
 
 def _mini_bundle() -> dict:
@@ -341,13 +391,23 @@ def _mini_bundle() -> dict:
         "predicted_power_kw": 1.0, "actual_power_kw": 1.0,
         "outdoor_temp": -5.0,
     }
+    forecast = {
+        "t": "2026-01-15T12:00:00+00:00", "n": 2, "step_minutes": 15, "price_source": "tibber",
+        "cols": {"prices": "1.2500,~", "price_known": "1,0", "outdoor_temps": "-5.00,",
+                 "wind_speeds": "2.00,", "precipitation": "0.00,", "solar_radiation": "0.0,",
+                 "humidity": "80.0,"},
+    }
     return {
         "schema": SCHEMA,
         "manifest": {"cycles": 1, "integration_version": "gate", "days": 1,
-                     "trace": {"minutes": 3, "missing_minutes": 1, "arbiter": "absent: gate"}},
+                     "trace": {"minutes": 3, "missing_minutes": 1, "arbiter": "absent: gate"},
+                     "issued_forecasts": {"rows": 1, "first_t": forecast["t"],
+                                          "last_t": forecast["t"], "min_steps": 2, "max_steps": 2,
+                                          "columns": sorted(forecast["cols"])}},
         "replay": replay,
         "trace": [{"start": "2026-01-15T12:00:00+00:00", "n": 3, "gap": "0,,1",
                    "cols": {"indoor_temp_entity": "21.5,,21.75", "heat_pump_mode_entity": "heat,,~"}}],
+        "issued_forecasts": [forecast],
         "lifecycle": [{"t": "2026-01-15T12:00:00+00:00", "event": "start", "version": "gate"}],
         "cycle_rows": [{"t": sample["t"], "accuracy_sample": {
             k: sample[k] for k in sample if k != "t"}}],
@@ -425,6 +485,31 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     tampered = _quiet_ingest(_tail_repeat_bundle(tamper=True))
     disjoint = _quiet_ingest(_tail_repeat_bundle(disjoint=True))
     older = _quiet_ingest({**copy.deepcopy(bundle), "schema": "hpo-debug/1"})
+    older_v2 = _quiet_ingest({**copy.deepcopy(bundle), "schema": "hpo-debug/2"})
+    bad_len = copy.deepcopy(bundle)
+    bad_len["issued_forecasts"][0]["cols"]["wind_speeds"] = "1.0,2.0,3.0"
+    bad_len_r = _quiet_ingest(bad_len)
+    bad_naive = copy.deepcopy(bundle)
+    bad_naive["issued_forecasts"][0]["t"] = "2026-01-15T12:00:00"
+    bad_naive_r = _quiet_ingest(bad_naive)
+    bad_prior = copy.deepcopy(bundle)
+    bad_prior["issued_forecasts"][0]["cols"]["prices"] = "1.2500,9.9999"
+    bad_prior_r = _quiet_ingest(bad_prior)
+    fc_cut = copy.deepcopy(bundle)
+    fc_cut["trace"] = []
+    fc_cut["manifest"]["trace"] = {"minutes": 0, "missing_minutes": 0, "arbiter": "absent: gate"}
+    fc_cut["issued_forecasts"] = []
+    fc_cut["manifest"]["dropped"] = [
+        "trace: the oldest 1 of 1 blocks",
+        "issued_forecasts: the oldest 1 of 1 rows",
+    ]
+    fc_cut_r = _quiet_ingest(fc_cut)
+    fc_bad_order = copy.deepcopy(fc_cut)
+    fc_bad_order["manifest"]["dropped"] = [
+        "issued_forecasts: the oldest 1 of 1 rows",
+        "trace: the oldest 1 of 1 blocks",
+    ]
+    fc_bad_order_r = _quiet_ingest(fc_bad_order)
     split = copy.deepcopy(bundle)
     split["trace"][0]["cols"]["heat_pump_mode_entity"] = REDACTED + ",~"
     cut = _quiet_ingest(split)
@@ -483,10 +568,24 @@ def gate_checks() -> list[tuple[str, bool, str]]:
          "bias-rederived" in tampered.fails, ",".join(tampered.fails)),
         ("debug ingest: rows sharing no sample with the store fail bias-rederived (not vacuous)",
          "bias-rederived" in disjoint.fails, ",".join(disjoint.fails)),
-        ("debug ingest: an hpo-debug/1 bundle leaves every trace check unfinished, none passed",
-         set(TRACE_CHECKS) <= set(older.unfinished)
-         and not set(TRACE_CHECKS) & set(older.passed + older.fails),
+        ("debug ingest: an hpo-debug/1 bundle leaves trace and issued_forecasts checks unfinished, none passed",
+         set(TRACE_CHECKS) | set(ISSUED_FORECAST_CHECKS) <= set(older.unfinished)
+         and not (set(TRACE_CHECKS) | set(ISSUED_FORECAST_CHECKS)) & set(older.passed + older.fails),
          f"unfinished={older.unfinished} passed={older.passed}"),
+        ("debug ingest: an hpo-debug/2 bundle runs trace checks and leaves issued_forecasts unfinished",
+         set(ISSUED_FORECAST_CHECKS) <= set(older_v2.unfinished)
+         and not set(ISSUED_FORECAST_CHECKS) & set(older_v2.passed + older_v2.fails)
+         and "trace-present" in older_v2.passed,
+         f"unfinished={older_v2.unfinished} passed={older_v2.passed}"),
+        ("debug ingest: hpo-debug/3 refuses corrupted length, naive stamp, prior-step numeric price, and out-of-order drops; dropped-row cut relaxes exact count check",
+         "issued-forecasts-decodes" in bad_len_r.fails
+         and "issued-forecasts-decodes" in bad_naive_r.fails
+         and "issued-forecasts-decodes" in bad_prior_r.fails
+         and "issued-forecasts-manifest" in fc_cut_r.passed
+         and "issued-forecasts-dropped-order" in fc_cut_r.passed
+         and "issued-forecasts-dropped-order" in fc_bad_order_r.fails,
+         f"len={bad_len_r.fails} naive={bad_naive_r.fails} prior={bad_prior_r.fails} "
+         f"cut={fc_cut_r.fails} order={fc_bad_order_r.fails}"),
         ("debug ingest: a trace column a redaction shortened fails trace-decodes",
          "trace-decodes" in cut.fails, ",".join(cut.fails)),
         ("debug ingest: a redacted cell decodes as a counted gap, and the next empty cell "

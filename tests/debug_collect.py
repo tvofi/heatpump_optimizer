@@ -726,14 +726,14 @@ R.check(
 small = {"schema": debugger.BUNDLE_SCHEMA, "manifest": {"cycles": 1}, "cycle_rows": [_row()]}
 size = debugger.download_bytes(small) + debugger.DOWNLOAD_HEADROOM_BYTES
 inline = debugger.capped(small, "k", cap=size)
-summary = debugger.capped(small, "k", cap=size - 1)
+capped_summary = debugger.capped(small, "k", cap=size - 1)
 R.check(
     "a bundle at the cap is carried inline, and one byte over it is the summary",
     inline is small
-    and summary == {"schema": debugger.BUNDLE_SCHEMA, "manifest": {"cycles": 1},
+    and capped_summary == {"schema": debugger.BUNDLE_SCHEMA, "manifest": {"cycles": 1},
                     "inline": False, "bytes": size, "cap_bytes": size - 1,
                     "store_file": ".storage/k"},
-    str(summary),
+    str(capped_summary),
 )
 R.check(
     "the inline cap is the pre-study's 8 MB",
@@ -1770,6 +1770,12 @@ async def _planted_download(value_pass=True):
     collector.trace = [{"start": T0.isoformat(), "n": 1, "gap": "0",
                         "cols": {"heat_pump_mode_entity": _leak_text("trace")}}]
     collector.lifecycle = [{"t": T0.isoformat(), "event": "load", "version": _leak_text("life")}]
+    collector.issued_forecasts = [{
+        "t": T0.isoformat(), "n": 1, "step_minutes": 15, "price_source": "tibber",
+        "cols": {"prices": _leak_text("forecast"), "price_known": "1",
+                 "outdoor_temps": "0.00", "wind_speeds": "0.00",
+                 "precipitation": "0.00", "solar_radiation": "0.0", "humidity": "50.0"},
+    }]
     dt_util.freeze(T0 + timedelta(days=1))
     saved = _value_pass(value_pass)
     try:
@@ -3031,16 +3037,291 @@ R.check(
     and _decoded["cols"]["indoor_temp_entity"][0] == "59.33"
     and not _decoded["broken"]
     and export.violations({"states": _traced_states}) == []
-    and _clean_tr["debug"]["schema"] == "hpo-debug/2"
+    and _clean_tr["debug"]["schema"] == "hpo-debug/3"
     and _clean_tr["debug"]["manifest"]["trace"]["minutes"] == 4,
     f"leaks={_trace_leaks(_clean_tr)} decoded={_decoded['cols']} redacted={_decoded['redacted']} "
     f"broken={_decoded['broken']} violations={export.violations({'states': _traced_states})} "
     f"manifest={_clean_tr['debug']['manifest'].get('trace')}",
 )
 R.check(
-    "the manifest names each section's version, and the debug download is version 2",
+    "the manifest names each section's version, and the debug download is version 3",
     _clean_tr["debug"]["manifest"]["sections"] == debugger.SECTION_VERSIONS
-    and debugger.SECTION_VERSIONS["trace"] == 1 and debugger.SECTION_VERSIONS["cycle_rows"] == 2,
+    and debugger.SECTION_VERSIONS["trace"] == 1 and debugger.SECTION_VERSIONS["cycle_rows"] == 2
+    and debugger.SECTION_VERSIONS.get("issued_forecasts") == 1,
     str(_clean_tr["debug"]["manifest"].get("sections")),
 )
+
+# -- R12-EVAL-REGRET-INSTALLS: issued_forecasts codec, repair, drop order, hook --
+from heatpump_optimizer import const as _ifc_const, issued_forecasts as _ifc  # noqa: E402
+from heatpump_optimizer.coordinator import ForecastArrays as _IfcFA, HeatPumpOptimizerCoordinator as _IfcCoord  # noqa: E402
+import numpy as _ifc_np  # noqa: E402
+
+_PS = _ifc_const.PRICE_SOURCES
+
+
+def _ifc_raises(fn):
+    try:
+        fn()
+    except ValueError:
+        return True
+    return False
+
+
+_ifc_row = _ifc.encode_row(
+    T0, 15, "tibber",
+    {"prices": [1.23456, 2.0, float("nan"), 3.5, 4.0],
+     "price_known": [1, 0, 1, 1, 0],
+     "outdoor_temps": [-1.234, -1.234, 0.0, float("inf"), 2.5],
+     "wind_speeds": [1.5, 1.5, 1.5, 2.0, 2.0],
+     "precipitation": [0.0, 1.25, 1.25, 0.0, 0.0],
+     "solar_radiation": [0.0, 100.54, 100.54, 0.0, 0.0],
+     "humidity": [80.0, float("nan"), float("nan"), 75.5, 75.5],
+     "grid_fee": [0.25, 0.25, 0.30, 0.30, 0.30],
+     "snowfall": [0.0, 0.0, 0.5, 0.0, 0.0]},
+    price_sources=_PS,
+    weather_stale_h=0.0,
+    weather_fabricated=True,
+)
+_ifc_dec = _ifc.decode_row(_ifc_row, price_sources=_PS)
+_ifc_no_opt = _ifc.encode_row(
+    T0, 15, "entity",
+    {"prices": [1.0, 1.0], "price_known": [1, 1], "outdoor_temps": [0.0, 0.0],
+     "wind_speeds": [1.0, 1.0], "precipitation": [0.0, 0.0],
+     "solar_radiation": [0.0, 0.0], "humidity": [50.0, 50.0],
+     "grid_fee": [], "snowfall": [0.0, 0.0]},
+    price_sources=_PS, weather_stale_h=None, weather_fabricated=False,
+)
+R.check(
+    "issued_forecasts encode/decode round-trips 4-dec prices, masks prior steps to ~, encodes non-finite as ~, and keeps optional keys exact",
+    _ifc_row["cols"]["prices"] == "1.2346,~,,3.5000,~"
+    and _ifc_row["cols"]["price_known"] == "1,0,1,,0"
+    and _ifc_row["cols"]["outdoor_temps"] == "-1.23,,0.00,~,2.50"
+    and _ifc_row["cols"]["humidity"] == "80.0,~,,75.5,"
+    and _ifc_row["cols"]["grid_fee"] == "0.2500,,0.3000,,"
+    and _ifc_row["cols"]["snowfall"] == "0.00,,0.50,0.00,"
+    and _ifc_row["weather_stale_h"] == 0.0
+    and _ifc_row["weather_fabricated"] is True
+    and _ifc_dec["cols"]["prices"] == [1.2346, None, None, 3.5, None]
+    and _ifc_dec["cols"]["price_known"] == [1, 0, 1, 1, 0]
+    and _ifc_dec["cols"]["outdoor_temps"] == [-1.23, -1.23, 0.0, None, 2.5]
+    and _ifc_dec["redacted"] == {}
+    and "grid_fee" not in _ifc_no_opt and "snowfall" not in _ifc_no_opt
+    and "weather_stale_h" not in _ifc_no_opt and "weather_fabricated" not in _ifc_no_opt,
+    str(_ifc_row),
+)
+
+_ifc_naive = datetime(2026, 1, 12, 0, 0)
+_ifc_naive_row = {**_ifc_row, "t": _ifc_naive.isoformat()}
+_ifc_redacted_row = {**_ifc_row, "cols": {**_ifc_row["cols"], "outdoor_temps": f"1.00,{_ifc.REDACTED},,2.00,"}}
+_ifc_redacted_dec = _ifc.decode_row(_ifc_redacted_row, price_sources=_PS)
+_ifc_prior_num = {**_ifc_row, "cols": {**_ifc_row["cols"], "prices": "1.2346,9.9999,~,3.5000,~"}}
+_ifc_bad_len = {**_ifc_row, "cols": {**_ifc_row["cols"], "wind_speeds": "1.0,2.0"}}
+_ifc_bad_tok = {**_ifc_row, "cols": {**_ifc_row["cols"], "wind_speeds": "1.0,nan,1.0,1.0,1.0"}}
+_ifc_one_step = {"prices": [1.0], "price_known": [1], "outdoor_temps": [0.0], "wind_speeds": [0.0],
+                 "precipitation": [0.0], "solar_radiation": [0.0], "humidity": [50.0]}
+R.check(
+    "issued_forecasts rejects naive timestamps everywhere, treats REDACTED as counted gap in decode_row and drops it whole in repair_row, and rejects bad rows",
+    _ifc_raises(lambda: _ifc.encode_row(_ifc_naive, 15, "tibber", _ifc_one_step, price_sources=_PS))
+    and _ifc_raises(lambda: _ifc.decode_row(_ifc_naive_row, price_sources=_PS))
+    and _ifc.repair_row(_ifc_naive_row, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "t": None}, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "t": 123}, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "t": "not-a-date"}, price_sources=_PS) is None
+    and _ifc.repair_row(_ifc_row, price_sources=_PS) == _ifc_row
+    and _ifc.repair_row(_ifc_redacted_row, price_sources=_PS) is None
+    and _ifc_redacted_dec["cols"]["outdoor_temps"] == [1.0, None, None, 2.0, 2.0]
+    and _ifc_redacted_dec["redacted"] == {"outdoor_temps": 1}
+    and _ifc.repair_row(_ifc_prior_num, price_sources=_PS) is None
+    and _ifc_raises(lambda: _ifc.decode_row(_ifc_prior_num, price_sources=_PS))
+    and _ifc.repair_row(_ifc_bad_len, price_sources=_PS) is None
+    and _ifc.repair_row(_ifc_bad_tok, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "n": 0}, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "step_minutes": 61}, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "price_source": "other"}, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "extra": 1}, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "cols": {**_ifc_row["cols"], "bogus": "1,,,,"}}, price_sources=_PS) is None
+    and _ifc.repair_row({**_ifc_row, "cols": {k: v for k, v in _ifc_row["cols"].items() if k != "humidity"}}, price_sources=_PS) is None,
+    str(_ifc_redacted_dec),
+)
+
+_ifc_base3 = {"outdoor_temps": [0.0]*3, "wind_speeds": [0.0]*3, "precipitation": [0.0]*3, "solar_radiation": [0.0]*3, "humidity": [50.0]*3}
+_ifc_flat = _ifc.encode_row(T0, 15, "tibber", {"prices": [1.5, 1.5, 9.9], "price_known": [1, 1, 0], **_ifc_base3}, price_sources=_PS)
+_ifc_nonflat = _ifc.encode_row(T0, 15, "tibber", {"prices": [1.5, 2.25, 9.9], "price_known": [1, 1, 0], **_ifc_base3}, price_sources=_PS)
+R.check(
+    "issued_forecasts price_spread ignores prior steps, reads 0.0 on flat published prices, and moves above 0.0 when one published price changes",
+    _ifc.price_spread([_ifc_flat], price_sources=_PS) == 0.0
+    and _ifc.price_spread([_ifc_nonflat], price_sources=_PS) == 0.75
+    and _ifc.price_spread([], price_sources=_PS) is None,
+    str((_ifc.price_spread([_ifc_flat], price_sources=_PS), _ifc.price_spread([_ifc_nonflat], price_sources=_PS))),
+)
+
+# Ring reload, restart, closed/final guards, and collector_for miss null control
+async def _ifc_ring_check():
+    storage._DISK.clear()
+    with tempfile.TemporaryDirectory() as tmp:
+        hass = _disk_hass(tmp)
+        c1 = debugger.DebugCollector(hass, "ifc", lambda coro: coro.close())
+        c1.started_at = T0
+        c1.record_forecast(_ifc_row)
+        c1.record_forecast(_ifc_no_opt)
+        c1._closed = True
+        c1.record_forecast(_ifc_flat)  # blocked by closed guard
+        c1._closed = False
+        c1.final = True
+        c1.record_forecast(_ifc_flat)  # blocked by final guard
+        c1.final = False
+        await c1.async_save()
+        # inject one corrupt row alongside good ones to test per-row repair drop
+        key = f"{DOMAIN}_ifc_debug"
+        disk = json.loads(storage._DISK[key])
+        disk["issued_forecasts"].append(_ifc_naive_row)
+        storage._DISK[key] = json.dumps(disk)
+        c2 = debugger.DebugCollector(hass, "ifc", lambda coro: coro.close())
+        await c2.async_load()
+        n2 = len(c2.issued_forecasts)
+        bundle = await c2.async_bundle(_coord(integration_version="0.0.0"))
+        c2.restart()
+        # null control: un-registered coordinator gets no record
+        unreg = _coord()
+        debugger.record_issued_forecast(
+            unreg, T0, _IfcFA.empty(), price_source="tibber", step_minutes=15,
+        )
+        return len(c1.issued_forecasts), n2, bundle, len(c2.issued_forecasts)
+
+_ifc_n1, _ifc_n2, _ifc_b, _ifc_after_restart = asyncio.run(_ifc_ring_check())
+R.check(
+    "DebugCollector guards record_forecast when closed/final, persists/repairs issued_forecasts across reload, exposes them in hpo-debug/3 bundle, and clears on restart",
+    _ifc_n1 == 2 and _ifc_n2 == 2 and _ifc_after_restart == 0
+    and _ifc_b["schema"] == "hpo-debug/3"
+    and len(_ifc_b["issued_forecasts"]) == 2
+    and _ifc_b["manifest"]["issued_forecasts"]["rows"] == 2
+    and _ifc_b["manifest"]["issued_forecasts"]["min_steps"] == 2
+    and _ifc_b["manifest"]["issued_forecasts"]["max_steps"] == 5
+    and _ifc_b["manifest"]["issued_forecasts"]["price_spread"] == 2.5,
+    str((_ifc_n1, _ifc_n2, _ifc_after_restart, _ifc_b["manifest"].get("issued_forecasts"))),
+)
+
+# Synthetic 7-arg ForecastArrays (empty humidity/raw_precip/raw_solar/grid_fee/snowfall)
+async def _ifc_7arg():
+    c = _coord()
+    col = debugger.DebugCollector(FakeHass(), "s7", lambda coro: coro.close())
+    col.started_at = T0
+    debugger._COLLECTORS[c] = col
+    try:
+        hz = _IfcFA(
+            _ifc_np.array([1.0, 2.0]), _ifc_np.array([0.0, 1.0]), _ifc_np.array([2.0, 3.0]),
+            _ifc_np.array([5.0, 5.0]), _ifc_np.array([200.0, 200.0]),
+            _ifc_np.array([1, 0], dtype=bool), _ifc_np.array([0.0, 0.0]),
+        )
+        debugger.record_issued_forecast(c, T0, hz, price_source="tibber", step_minutes=15,
+                                        weather_stale_h=None, weather_fabricated=False)
+        return list(col.issued_forecasts)
+    finally:
+        debugger._COLLECTORS.pop(c, None)
+
+_ifc_s7 = asyncio.run(_ifc_7arg())
+R.check(
+    "record_issued_forecast on a 7-arg ForecastArrays encodes missing raw weather/humidity as ~ and never substitutes post-transform arrays",
+    len(_ifc_s7) == 1
+    and _ifc_s7[0]["cols"]["precipitation"] == "~,"
+    and _ifc_s7[0]["cols"]["solar_radiation"] == "~,"
+    and _ifc_s7[0]["cols"]["humidity"] == "~,"
+    and "grid_fee" not in _ifc_s7[0]["cols"]
+    and "snowfall" not in _ifc_s7[0]["cols"],
+    str(_ifc_s7),
+)
+
+# Two-stage _trace_cuts drop order with issued_forecasts
+_ifc_fc_rows = [
+    _ifc.encode_row(T0 + timedelta(hours=i), 15, "tibber",
+                    {"prices": [1.0 + i] * 2, "price_known": [1, 1], "outdoor_temps": [0.0] * 2,
+                     "wind_speeds": [0.0] * 2, "precipitation": [0.0] * 2,
+                     "solar_radiation": [0.0] * 2, "humidity": [50.0] * 2},
+                    price_sources=_PS)
+    for i in range(3)
+]
+def _ifc_fit_bundle(days=2, snaps=3, rows=None):
+    b = _fit_bundle(days=days, snaps=snaps)
+    b["issued_forecasts"] = list(_ifc_fc_rows if rows is None else rows)
+    b["manifest"]["issued_forecasts"] = _ifc.summary(b["issued_forecasts"])
+    return b
+
+_ifc_atts = list(debugger._attempts(_ifc_fit_bundle(days=2, snaps=3), [_doc_of(T0), _doc_of(T0 + timedelta(hours=18))]))
+_ifc_stage1_reset = [i for i, a in enumerate(_ifc_atts) if a["manifest"].get("replay") == debugger._OVER_CAP]
+_ifc_fc_dropped = [i for i, a in enumerate(_ifc_atts) if any(d.startswith("issued_forecasts: ") for d in a["manifest"]["dropped"])]
+_ifc_no_fc_atts = list(debugger._attempts(_fit_bundle(days=2, snaps=3), [_doc_of(T0)]))
+_ifc_stage0_fc_idx = [i for i in _ifc_fc_dropped if i < _ifc_stage1_reset[0]]
+_ifc_stage1_fc_idx = [i for i in _ifc_fc_dropped if i > _ifc_stage1_reset[0]]
+R.check(
+    "two-stage _trace_cuts drops all trace blocks before any issued_forecasts row in Stage 0 and Stage 1, resets both before Stage 1, keeps manifest summary pre-cut, and adds zero attempts when empty",
+    bool(_ifc_stage1_reset)
+    and len(_ifc_stage0_fc_idx) == 3
+    and len(_ifc_stage1_fc_idx) == 3
+    and _ifc_atts[_ifc_stage1_reset[0]]["trace"] and len(_ifc_atts[_ifc_stage1_reset[0]]["trace"]) == 2
+    and len(_ifc_atts[_ifc_stage1_reset[0]]["issued_forecasts"]) == 3
+    and all(
+        _ifc_atts[i]["trace"] == []
+        and _ifc_atts[i]["manifest"]["issued_forecasts"]["rows"] == 3
+        and max(j for j, d in enumerate(_ifc_atts[i]["manifest"]["dropped"]) if d.startswith("trace: "))
+        < min(j for j, d in enumerate(_ifc_atts[i]["manifest"]["dropped"]) if d.startswith("issued_forecasts: "))
+        for i in _ifc_fc_dropped
+    )
+    and _ifc_atts[-1]["trace"] == [] and _ifc_atts[-1]["issued_forecasts"] == []
+    and not any(any(d.startswith("issued_forecasts: ") for d in a["manifest"]["dropped"]) for a in _ifc_no_fc_atts),
+    str((_ifc_stage1_reset, _ifc_stage0_fc_idx, _ifc_stage1_fc_idx)),
+)
+
+# _price_series 4-tuple return & 3-tuple monkeypatch compatibility
+def _ifc_fee_check(mode, fixed=0.0):
+    data = {
+        _ifc_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _ifc_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _ifc_const.CONF_GRID_FEE_MODE: mode,
+        _ifc_const.CONF_GRID_FEE_FIXED: fixed,
+    }
+    if mode == "rules":
+        data[_ifc_const.CONF_GRID_FEE_RULES] = "00-24 = 0.25"
+    elif mode == "entity":
+        data[_ifc_const.CONF_GRID_FEE_ENTITY] = "sensor.grid_fee"
+    hass = FakeHass()
+    if mode == "entity":
+        hass.states.set("sensor.grid_fee", types.SimpleNamespace(state="0.40"))
+    c = _IfcCoord(hass, FakeEntry(data=data))
+    c._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(48)]
+    c._weather_forecast = [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": 0.0,
+                            "wind_speed": 1.0, "precipitation": 2.0, "humidity": 70.0} for h in range(48)]
+    fa = c._forecast_arrays(T0)
+    col = debugger.DebugCollector(FakeHass(), "fee", lambda coro: coro.close())
+    col.started_at = T0
+    debugger._COLLECTORS[c] = col
+    try:
+        debugger.record_issued_forecast(c, T0, fa, price_source="tibber", step_minutes=15)
+        return fa, col.issued_forecasts[0]
+    finally:
+        debugger._COLLECTORS.pop(c, None)
+
+_ifc_fa_none, _ifc_r_none = _ifc_fee_check("none")
+_ifc_fa_rules, _ifc_r_rules = _ifc_fee_check("rules")
+_ifc_fa_entity, _ifc_r_entity = _ifc_fee_check("entity")
+_ifc_c3 = _IfcCoord(FakeHass(), FakeEntry(data={_ifc_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+                                                _ifc_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor"}))
+_ifc_c3._price_series = lambda n, m, o: (_ifc_np.ones(n), _ifc_np.ones(n, dtype=bool), _ifc_np.zeros(n))
+_ifc_fa3 = _ifc_c3._forecast_arrays(T0)
+R.check(
+    "_forecast_arrays captures raw pre-transform weather and grid_fee on rules/entity, omits grid_fee on none, and accepts 3-tuple _price_series monkeypatches",
+    len(_ifc_fa_none.grid_fee) == 0 and "grid_fee" not in _ifc_r_none["cols"]
+    and len(_ifc_fa_rules.grid_fee) == len(_ifc_fa_rules.prices)
+    and abs(float(_ifc_fa_rules.grid_fee[0]) - 0.25) < 1e-9
+    and abs(float(_ifc_fa_rules.prices[0]) - 1.25) < 1e-9
+    and "grid_fee" in _ifc_r_rules["cols"]
+    and len(_ifc_fa_entity.grid_fee) == len(_ifc_fa_entity.prices)
+    and abs(float(_ifc_fa_entity.grid_fee[0]) - 0.40) < 1e-9
+    and abs(float(_ifc_fa_entity.prices[0]) - 1.40) < 1e-9
+    and _ifc.decode_row(_ifc_r_entity, price_sources=_PS)["cols"]["grid_fee"][0] == 0.4
+    and len(_ifc_fa3.grid_fee) == 0
+    and len(_ifc_fa_none.raw_precipitation) == len(_ifc_fa_none.prices)
+    and len(_ifc_fa_none.raw_solar_radiation) == len(_ifc_fa_none.prices),
+    str((_ifc_fa_none.grid_fee.shape, _ifc_fa_rules.grid_fee[:2].tolist(), _ifc_fa_entity.grid_fee[:2].tolist())),
+)
+
 sys.exit(R.close("DEBUG COLLECT CHECKS"))
