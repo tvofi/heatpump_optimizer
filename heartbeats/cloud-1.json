@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T22:01:08Z",
+  "updated_at": "2026-12-21T22:04:18Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "implementing R12-SEAM-actuation-release"
     }
   ],
-  "load_avg": "3.85",
-  "mem_free_mb": 12807,
-  "note": "3 active subagent(s); last r12-seam-actuation-release-fix -> claimed"
+  "load_avg": "4.25",
+  "mem_free_mb": 14693,
+  "note": "polling queue; 3 active, 3 unclaimed"
 }
