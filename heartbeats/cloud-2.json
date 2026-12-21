@@ -2,10 +2,9 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-seam-entity-metadata-fix",
-    "r12-seam-kernel-time-r3"
+    "r12-seam-entity-metadata-fix"
   ],
-  "updated_at": "2026-12-21T23:17:18Z"
+  "updated_at": "2026-12-21T23:19:51Z"
 }

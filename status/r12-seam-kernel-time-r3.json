@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-kernel-time-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T22:47:14Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T23:19:51Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-kernel-time-r3",
+    "refs/heads/handoff-body/r12-seam-kernel-time-r3"
+  ],
+  "note": "PR #4808 R3 fixed coordinator.py:464 naive_zone=None, drift.py:153 identity, plan_step.py covering_index 8.14x; handoff 20cea834fafcce6cf4778277e9774a741d521d65, body 24da02dcf56f52a4dba941c8949b9c629f9b32bb"
 }
