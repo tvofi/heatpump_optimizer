@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "11ee6b2d779d4f7bca9c80e22fc45f6c",
-  "updated_at": "2026-12-21T19:37:16Z",
-  "note": "dispatched independent reviewer for PR #4812 at 1bd45d322ca9"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4812-8e24f1b4"
+  ],
+  "updated_at": "2026-12-21T20:00:33Z",
+  "note": "Fix review: blocked 1bd45d322ca9 (commit 0d5a2dda6f; defect: #4666 SLAB_DRIFT_F_THRESHOLD=49.0 drops drift halfwidth under 0.002-0.005 C noise)"
 }
