@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T20:57:30Z",
+  "updated_at": "2026-12-21T21:03:45Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-seam-learners-sysid-r2",
     "r12-seam-plant-laws-retry",
     "prepr-r12-seam-money-scenario-hybrid-v2"
   ],
-  "load_avg": "3.87",
-  "mem_free_mb": 14687,
-  "note": "full (3/3 active)"
+  "load_avg": "2.52",
+  "mem_free_mb": 13507,
+  "note": "completed r12-seam-learners-sysid-r2; 2/3 active"
 }

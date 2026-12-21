@@ -1,7 +1,14 @@
 {
   "id": "r12-seam-learners-sysid-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T20:16:33Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T21:03:45Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-learners-sysid-r2",
+    "refs/heads/handoff/fix/r12-seam-learners-sysid",
+    "refs/heads/handoff-body/r12-seam-learners-sysid-r2",
+    "refs/heads/handoff-body/fix/r12-seam-learners-sysid"
+  ],
+  "commit": "ec1b3c414a08d8210c8459d05c950a89c9a7c1f1",
+  "note": "PR #4812 r2 fixed: replaced SLAB_DRIFT_F_THRESHOLD=49.0 with Bartlett AR(1) f_eff vs _PROFILE_CHI2_95; all harnesses/structure/guard_pins green"
 }
