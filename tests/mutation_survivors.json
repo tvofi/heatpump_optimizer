@@ -222,6 +222,12 @@
     "owner": "debt:D3-s3",
     "run": "47725304194"
   },
+  "custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF f7c55656": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "    if raw is None:",
+    "run": "50715060230",
+    "since": "2026-12-21"
+  },
   "custom_components/heatpump_optimizer/away.py:interpret_presence RETURN_DEL 440ee7e3": {
     "head": "39bab0c3f9a25772f310891ca7981566f1a5bd2c",
     "old": "            return None",
@@ -241,11 +247,23 @@
     "owner": "debt:D3-s3",
     "run": "47803733511"
   },
+  "custom_components/heatpump_optimizer/away.py:resolve GUARD_OFF d01e8e0a": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "                if return_time is not None:",
+    "run": "50715060230",
+    "since": "2026-12-21"
+  },
   "custom_components/heatpump_optimizer/away.py:resolve RETURN_DEL 874a6461": {
     "head": "3f27f27d600a4427b574d282377658979ecb700f",
     "old": "        return state",
     "owner": "debt:D3-s3",
     "run": "47590023953"
+  },
+  "custom_components/heatpump_optimizer/boost.py:restore CMP_BOUND 27302fcc": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "        if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):",
+    "run": "50715060230",
+    "since": "2026-12-21"
   },
   "custom_components/heatpump_optimizer/comfort_learning.py:<module> CONST 2158f928": {
     "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
@@ -1778,6 +1796,12 @@
     "run": "49944562266",
     "since": "2026-12-17"
   },
+  "custom_components/heatpump_optimizer/pv.py:forecast_production_kw GUARD_OFF 6e3ed97d": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "    if not config.enabled or config.peak_kw <= 0:",
+    "run": "50715060230",
+    "since": "2026-12-21"
+  },
   "custom_components/heatpump_optimizer/pv.py:summarize CMP_BOUND 032d7707": {
     "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
     "old": "        \"surplus_hours\": round(float(np.sum(surplus > 1e-6) * dt_hours), 2),",
@@ -2013,6 +2037,12 @@
     "run": "50365628459",
     "since": "2026-12-18"
   },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_apply_analytical_month CMP_BOUND 02f93786": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "    if settled_h <= 0 or coeffs is None:",
+    "run": "50715060230",
+    "since": "2026-12-21"
+  },
   "custom_components/heatpump_optimizer/scenario_savings.py:_apply_analytical_month CMP_BOUND 3d20675a": {
     "head": "c98544d0236123eb73d1920b19c518d5f5190dc8",
     "old": "        if src[\"kwh\"] > 0 or src_name != SAVINGS_COMFORT_LINE:",
@@ -2075,6 +2105,12 @@
     "owner": "debt:D3-s3",
     "run": "50438599146",
     "since": "2026-12-19"
+  },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month BOOLOP c3f1acac": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "    if month == open_m and settled_pre > 0:",
+    "run": "50715060230",
+    "since": "2026-12-21"
   },
   "custom_components/heatpump_optimizer/scenario_savings.py:_backfill_single_month CLAMP_DROP 8da85b94": {
     "head": "322be4598abd43baeaf6696ffa1e404165b09233",
@@ -2353,6 +2389,12 @@
     "owner": "debt:D3-s3",
     "run": "50412205667",
     "since": "2026-12-19"
+  },
+  "custom_components/heatpump_optimizer/scenario_savings.py:book_interval CMP_BOUND c920c796": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "    if comfort_kw is not None and comfort_kw > 0:",
+    "run": "50715060230",
+    "since": "2026-12-21"
   },
   "custom_components/heatpump_optimizer/scenario_savings.py:book_interval GUARD_OFF 01179e2d": {
     "head": "c98544d0236123eb73d1920b19c518d5f5190dc8",
@@ -2863,6 +2905,12 @@
     "old": "    if len(timestamps) >= 2:",
     "owner": "debt:D3-s3",
     "run": "47457229117"
+  },
+  "custom_components/heatpump_optimizer/wood_fuel.py:detected_wood_slots GUARD_OFF df0ba9d0": {
+    "head": "924c213a2d6e03600657d61062733cbbe2b3d385",
+    "old": "    if not timestamps:",
+    "run": "50715060230",
+    "since": "2026-12-21"
   },
   "custom_components/heatpump_optimizer/wood_fuel.py:night_advice CLAMP_DROP 22e27c2e": {
     "head": "bd8cfa6d12f76b68a77977f7e846d4b2bd8834d5",
