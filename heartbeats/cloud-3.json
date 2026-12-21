@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:57:51Z",
+  "updated_at": "2026-12-21T19:02:21Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-gov-policy-dedup",
       "role": "fixer",
       "started_at": "2026-12-21T18:17:43Z",
-      "last_activity_at": "2026-12-21T18:57:51Z",
+      "last_activity_at": "2026-12-21T19:02:21Z",
       "step": "running"
     },
     {
       "id": "r12-process-flow-beta-badge-r3",
       "role": "fixer",
       "started_at": "2026-12-21T18:51:19Z",
-      "last_activity_at": "2026-12-21T18:57:51Z",
+      "last_activity_at": "2026-12-21T19:02:21Z",
       "step": "running"
     },
     {
       "id": "r12-scopes-resplit-r2",
       "role": "fixer",
       "started_at": "2026-12-21T18:53:08Z",
-      "last_activity_at": "2026-12-21T18:57:51Z",
+      "last_activity_at": "2026-12-21T19:02:21Z",
       "step": "running"
     }
   ],
-  "load_avg": "4.50",
-  "mem_free_mb": 13716,
+  "load_avg": "8.61",
+  "mem_free_mb": 11358,
   "note": "busy; 3/3 active subagents"
 }
