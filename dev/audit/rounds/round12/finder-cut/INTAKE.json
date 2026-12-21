@@ -1295,8 +1295,8 @@
    "harness": [
     "python3 dev/audit/rounds/round12/D11/s2/accountability.py",
     "python3 dev/audit/rounds/round12/D11/s2/conformance.py",
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/admin_merge.py   (stubbed gh/git; arm 1)",
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/admin_merge.py ; enumerator: F=tools/audit/seat/agy_cloud_admin_merge.py; for n in $(grep -n 'raise SystemExit(' $F | awk -F: '$1<300{print $1}'); do python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/mutline.py $F $n 'raise SystemExit(' 'print(' -- python3 $F --self-test; done"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/out/C1/h/admin_merge.py   (stubbed gh/git; arm 1)",
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/out/C1/h/admin_merge.py ; enumerator: F=tools/audit/seat/agy_cloud_admin_merge.py; for n in $(grep -n 'raise SystemExit(' $F | awk -F: '$1<300{print $1}'); do python3 $SCRATCH/out/C1/mutline.py $F $n 'raise SystemExit(' 'print(' -- python3 $F --self-test; done"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k2",
@@ -1417,7 +1417,7 @@
     "D11-k3-26"
    ],
    "harness": [
-    "bash /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/D2/h/rca_shape_plant.sh <private worktree at 20d2f3a9>  (sweep: python3 -I /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/D2/h/rca_shape.py . ; register seams: python3 -I /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/D2/h/rca_register.py .)"
+    "bash $SCRATCH/out/D2/h/rca_shape_plant.sh <private worktree at 20d2f3a9>  (sweep: python3 -I $SCRATCH/out/D2/h/rca_shape.py . ; register seams: python3 -I $SCRATCH/out/D2/h/rca_register.py .)"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k3"
@@ -1583,7 +1583,7 @@
     "D11-k3-14"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/agy_roles.py ; enumerator: F=tools/audit/seat/agy_cloud_dispatch.py; for n in 139 148 154 163 172 174 183 194 206 303 374 455 482 486 512; do python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/mutline.py $F $n 'raise SystemExit(' 'print(' -- python3 $F --self-test; done"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/out/C1/h/agy_roles.py ; enumerator: F=tools/audit/seat/agy_cloud_dispatch.py; for n in 139 148 154 163 172 174 183 194 206 303 374 455 482 486 512; do python3 $SCRATCH/out/C1/mutline.py $F $n 'raise SystemExit(' 'print(' -- python3 $F --self-test; done"
    ],
    "harness_source": [
     "refs/heads/handoff-body/t",
@@ -1600,7 +1600,7 @@
     "D11-k3-13"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/probe_dispatch.py ; enumerator: F=tools/audit/seat/ci_probe.py; for n in $(grep -n 'raise Refuse(' $F | awk -F: '$1<400{print $1}'); do python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/mutline.py $F $n 'raise Refuse(' 'print(' -- python3 $F --self-test; done"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/out/C1/h/probe_dispatch.py ; enumerator: F=tools/audit/seat/ci_probe.py; for n in $(grep -n 'raise Refuse(' $F | awk -F: '$1<400{print $1}'); do python3 $SCRATCH/out/C1/mutline.py $F $n 'raise Refuse(' 'print(' -- python3 $F --self-test; done"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k3"
@@ -1615,7 +1615,7 @@
     "D11-k3-12"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/pause_unread.py"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/out/C1/h/pause_unread.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k3"
@@ -1630,7 +1630,7 @@
     "D11-k3-11"
    ],
    "harness": [
-    "bash /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/compact_missing.sh   (from tree root: state dir with no corpus.txt, skips set as the self-test sets them)"
+    "bash $SCRATCH/out/C1/h/compact_missing.sh   (from tree root: state dir with no corpus.txt, skips set as the self-test sets them)"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k3"
@@ -1645,7 +1645,7 @@
     "D11-k3-10"
    ],
    "harness": [
-    "bash /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/dispatch_unread.sh   (run from tree root: payload citing PROMPT.md at a commit the temp repo lacks, --mode subagent)"
+    "bash $SCRATCH/out/C1/h/dispatch_unread.sh   (run from tree root: payload citing PROMPT.md at a commit the temp repo lacks, --mode subagent)"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k3"
@@ -1660,7 +1660,7 @@
     "D11-k3-7"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/fold_refusals.py ; enumerator: for n in 448 451 457 466 468 471 473 489 501 504 534 545 548 564; do python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/mutline.py tools/audit/fold_ledger.py $n 'raise SystemExit(' 'print(' -- python3 tools/audit/fold_ledger.py --self-test; done"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/out/C1/h/fold_refusals.py ; enumerator: for n in 448 451 457 466 468 471 473 489 501 504 534 545 548 564; do python3 $SCRATCH/out/C1/mutline.py tools/audit/fold_ledger.py $n 'raise SystemExit(' 'print(' -- python3 tools/audit/fold_ledger.py --self-test; done"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k3"
@@ -1675,7 +1675,7 @@
     "D11-k3-6"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/gate_missing.py   (copy at scratchpad /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/C1/h/gate_missing.py; stubs vector_at so the head lacks hub_solve_writes)"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/out/C1/h/gate_missing.py   (copy at scratchpad $SCRATCH/out/C1/h/gate_missing.py; stubs vector_at so the head lacks hub_solve_writes)"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k3"
@@ -1690,7 +1690,7 @@
     "D11-k1-10"
    ],
    "harness": [
-    "bash /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G4_4.sh"
+    "bash $SCRATCH/harness/G4_4.sh"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k1"
@@ -1706,8 +1706,8 @@
     "D11-k1-9"
    ],
    "harness": [
-    "bash /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G4_2.sh",
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G4_3.py tools/pr/approve_held_runs.sh tools/pr/app_comment.sh"
+    "bash $SCRATCH/harness/G4_2.sh",
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/harness/G4_3.py tools/pr/approve_held_runs.sh tools/pr/app_comment.sh"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k1"
@@ -1722,7 +1722,7 @@
     "D11-k1-7"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G4_1b.py   (single site: bash /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G4_1.sh)"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/harness/G4_1b.py   (single site: bash $SCRATCH/harness/G4_1.sh)"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k1"
@@ -1737,7 +1737,7 @@
     "D11-k1-6"
    ],
    "harness": [
-    "for m in null mutant control; do MODE=$m bash /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G3_2.sh; done   # from a baseline tree root"
+    "for m in null mutant control; do MODE=$m bash $SCRATCH/harness/G3_2.sh; done   # from a baseline tree root"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k1"
@@ -1752,7 +1752,7 @@
     "D11-k1-5"
    ],
    "harness": [
-    "MODE=null bash /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G3_1.sh; MODE=mutant bash /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G3_1.sh   # from a baseline tree root; throwaway worktree, two plants committed locally, nothing pushed"
+    "MODE=null bash $SCRATCH/harness/G3_1.sh; MODE=mutant bash $SCRATCH/harness/G3_1.sh   # from a baseline tree root; throwaway worktree, two plants committed locally, nothing pushed"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D11-k1"
@@ -1785,7 +1785,7 @@
     "D11-k3-4"
    ],
    "harness": [
-    "node /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G2_2.mjs (class->mutant map); node /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G2_9.mjs (pin+check removal vs lane arm); node /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G2_1.mjs none checkCitations checkNoGh checkSunset (hand-emptied arms); bash /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G2_10.sh (full lane with one pin deleted) -- all from tree root",
+    "node $SCRATCH/harness/G2_2.mjs (class->mutant map); node $SCRATCH/harness/G2_9.mjs (pin+check removal vs lane arm); node $SCRATCH/harness/G2_1.mjs none checkCitations checkNoGh checkSunset (hand-emptied arms); bash $SCRATCH/harness/G2_10.sh (full lane with one pin deleted) -- all from tree root",
     "policy_lint.mjs --list",
     " is capped at 999./' dev/governance/roles/judge.md; node tools/policy/policy_lint.mjs; python3 -c \"s=open('tools/policy/policy_lint.mjs').read();o='  return [...checkCitations(rel, text), ...checkCounts(rel, text, derived), ...checkNoGh(rel, text)]\\n}\\n\\nfunction lintFileGuarded';assert s.count(o)==1;open('tools/policy/.policy_lint.hand-lintfile.mjs','w').write(s.replace(o,'  return [...checkCitations(rel, text)]\\n}\\n\\nfunction lintFileGuarded'))\"; node tools/policy/.policy_lint.hand-lintfile.mjs",
     " is capped at 999./' dev/governance/roles/judge.md; node tools/policy/policy_lint.mjs; python3 -c \"s=open('tools/policy/policy_lint.mjs').read();o='    if (!recorded.has(k)) {\\n      out.push(...group)\\n      continue\\n';assert s.count(o)==1;open('tools/policy/.policy_lint.hand-akb2.mjs','w').write(s.replace(o,'    if (!recorded.has(k)) {\\n      continue\\n'))\"; node tools/policy/.policy_lint.hand-akb2.mjs",
@@ -2080,8 +2080,8 @@
     "D11-k1-1"
    ],
    "harness": [
-    "python3 -I /tmp/claude-0/-home-user-heatpump-optimizer/9fd4bb38-7eb9-504e-a7eb-8762cd838be9/scratchpad/harness/G2_3.py   (from tree root; also a variant over every tracked file named in CLAUDE.md's 'Where the policy is' section gives one policy file unowned: dev/governance/roles/COMMON.md, the other unowned names being README.md, HANDOVER.md, RULINGS.md which CLAUDE.md itself excepts, and tests/entities.py, a tool)",
-    "python3 -I /tmp/claude-0/-home-user-heatpump-optimizer/82fad478-1fe8-55ca-a001-7563f177656e/scratchpad/out/AE/harness/policy_owner_gap.py [CODEOWNERS path]   # from the tree root",
+    "python3 -I $SCRATCH/harness/G2_3.py   (from tree root; also a variant over every tracked file named in CLAUDE.md's 'Where the policy is' section gives one policy file unowned: dev/governance/roles/COMMON.md, the other unowned names being README.md, HANDOVER.md, RULINGS.md which CLAUDE.md itself excepts, and tests/entities.py, a tool)",
+    "python3 -I $SCRATCH/out/AE/harness/policy_owner_gap.py [CODEOWNERS path]   # from the tree root",
     "bash $SCRATCH/harness/G1_1.sh   (run from the tree root with PYTHONPATH=tests/hastub and TMPDIR set; works on a throwaway clone; drives tools/policy/budget_raise_gate.py on two commits plus tests/structure.py and codeowners_gap.covered)"
    ],
    "harness_source": [
@@ -3074,7 +3074,7 @@
    "harness": [
     "git worktree add --detach $W 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 && git fetch origin refs/heads/r12pre/find/D6-k3 && mkdir -p $H && git archive FETCH_HEAD harnesses | tar -x -C $H && $H/harnesses/run_file.sh de.json $W",
     "git worktree add --detach $W 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 && git fetch origin refs/heads/r12pre/find/D6-k3 && mkdir -p $H && git archive FETCH_HEAD harnesses | tar -x -C $H && $H/harnesses/run_file.sh da.json $W",
-    "cd <worktree root> && python3 -I /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partG/harness/fi_window_examples.py translations/fi.json",
+    "cd <worktree root> && python3 -I $SCRATCH/partG/harness/fi_window_examples.py translations/fi.json",
     "bash $H/harnesses/nb01/h_dogn.sh  (run from <baseline root>; prints MISMATCH=1 when the nb text uses 'd\u00f8gn' where en says 'heating day')",
     "python3 $H/harnesses/sv01_h2.py"
    ],
@@ -3120,9 +3120,9 @@
     "D6-k1-22"
    ],
    "harness": [
-    "python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partF/h/plan_paths.py --list",
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partF/h/plan_select.py",
-    "python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partF/h/plan_count.py"
+    "python3 $SCRATCH/partF/h/plan_paths.py --list",
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partF/h/plan_select.py",
+    "python3 $SCRATCH/partF/h/plan_count.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3137,7 +3137,7 @@
     "D6-k1-19"
    ],
    "harness": [
-    "python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partF/h/contrib_body.py"
+    "python3 $SCRATCH/partF/h/contrib_body.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3152,7 +3152,7 @@
     "D6-k1-18"
    ],
    "harness": [
-    "cd <worktree root> && node /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partE/h/valve_unit.mjs"
+    "cd <worktree root> && node $SCRATCH/partE/h/valve_unit.mjs"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3168,8 +3168,8 @@
     "D6-k1-17"
    ],
    "harness": [
-    "cd <worktree root> && PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partE/h/heat_note.py 0.2",
-    "cd <worktree root> && PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partE/h/machine_grade.py"
+    "cd <worktree root> && PYTHONPATH=tests/hastub python3 $SCRATCH/partE/h/heat_note.py 0.2",
+    "cd <worktree root> && PYTHONPATH=tests/hastub python3 $SCRATCH/partE/h/machine_grade.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3184,7 +3184,7 @@
     "D6-k1-15"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partD/d6_how_doc.py   (from the worktree root; calls optimizer._space_only_starts/_dhw_space_starts on a 96-step horizon for one- and two-zone models, reads sysid.SWEEP_FRACTIONS and strings.json; prints RESULT checked=7 mismatches=N and NULL checked=3 mismatches=M)"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partD/d6_how_doc.py   (from the worktree root; calls optimizer._space_only_starts/_dhw_space_starts on a 96-step horizon for one- and two-zone models, reads sysid.SWEEP_FRACTIONS and strings.json; prints RESULT checked=7 mismatches=N and NULL checked=3 mismatches=M)"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3199,7 +3199,7 @@
     "D6-k1-14"
    ],
    "harness": [
-    "node /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partD/d6_card_doc.mjs   (from the worktree root; loads the card in tests/card_rig.mjs's DOM stub and calls chartFontUnits, ExpandedDialog.html, tilesHtml, L(); prints RESULT checked=5 mismatches=N and NULL checked=3 mismatches=M)"
+    "node $SCRATCH/partD/d6_card_doc.mjs   (from the worktree root; loads the card in tests/card_rig.mjs's DOM stub and calls chartFontUnits, ExpandedDialog.html, tilesHtml, L(); prints RESULT checked=5 mismatches=N and NULL checked=3 mismatches=M)"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3214,7 +3214,7 @@
     "D6-k1-13"
    ],
    "harness": [
-    "python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partC/h/rn_merges.py /home/user/heatpump_optimizer RELEASE_NOTES.md"
+    "python3 $SCRATCH/partC/h/rn_merges.py <repo> RELEASE_NOTES.md"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3231,9 +3231,9 @@
     "D6-k1-12"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partC/h/reconfigure_screens.py",
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partC/h/wood_quick.py",
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partC/h/prefill_fields.py"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partC/h/reconfigure_screens.py",
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partC/h/wood_quick.py",
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partC/h/prefill_fields.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3248,7 +3248,7 @@
     "D6-k1-9"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partC/h/hc_off.py"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partC/h/hc_off.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3266,10 +3266,10 @@
     "D6-k1-8"
    ],
    "harness": [
-    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partB/h/tables.py",
-    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partB/h/menu_shape.py",
-    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partB/h/comfort_refusals.py",
-    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partB/h/tables.py --domains"
+    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 $SCRATCH/partB/h/tables.py",
+    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 $SCRATCH/partB/h/menu_shape.py",
+    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 $SCRATCH/partB/h/comfort_refusals.py",
+    "cd /home/user/wt && PYTHONPATH=tests/hastub python3 $SCRATCH/partB/h/tables.py --domains"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3284,7 +3284,7 @@
     "D6-k1-2"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partA/harness/finish_menu_count.py"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partA/harness/finish_menu_count.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"
@@ -3300,8 +3300,8 @@
     "D6-k1-3"
    ],
    "harness": [
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partA/harness/sysid_slab_arm.py",
-    "PYTHONPATH=tests/hastub python3 /tmp/claude-0/-home-user-heatpump-optimizer/2be76d4a-e58a-52a2-a580-a97aadbf60df/scratchpad/partA/harness/no_indoor_seed.py"
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partA/harness/sysid_slab_arm.py",
+    "PYTHONPATH=tests/hastub python3 $SCRATCH/partA/harness/no_indoor_seed.py"
    ],
    "harness_source": [
     "refs/heads/r12pre/find/D6-k1"

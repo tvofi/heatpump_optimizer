@@ -57,7 +57,7 @@ decision.
 ## Runbook at the stamp (bash only; every command prints the figure it is checked by)
 
 ```bash
-export R12=/Users/timmalmstrom/hpo-orch/r10s6/r12 PROTO=/Users/timmalmstrom/hpo-orch/r10s6/r11/proto/finder-cloud
+export R12=<orch-state> PROTO=<orch-state>
 export CUTDIR=dev/audit/rounds/round12/finder-cut    # on handoff/r12-finder-cut
 # 0. after the round-11 stamp: re-measure the re-split at main and land it with the evaluation
 python3 -I $CUTDIR/resplit.py dev/audit/config/scopes.json /tmp/s.json && \
