@@ -390,42 +390,27 @@ class PeakTracker:
             )
         return statements
 
-    def threshold_kw(self, tariff: CapacityTariff) -> float:
+    def threshold_kw(self, tariff: CapacityTariff, when: datetime | None = None) -> float:
         """Above what level a new hour would raise the bill, in kW.
 
         Once the month has ``peaks_averaged`` peaks recorded, this is the
         lowest of them: anything under it displaces nothing and is free.
-        Under ``distinct_days`` a peak is a day's highest window (#1512), so
-        this is the k-th highest DAY. It is deliberately not raised to the
-        current day's own maximum, below which a window today is also free:
-        the plan this feeds runs past midnight, and tomorrow has no maximum.
+        Under ``distinct_days`` (#1512) it is the k-th highest DAY. With
+        ``when`` passed it is raised to that day's billed peak (#4663);
+        cross-midnight planners omit ``when`` and pass :meth:`today_peak`.
 
-        Before that there is no reference, and the honest answer is *not*
-        zero. Treating every kW as a brand-new peak makes the capacity term
-        dwarf the entire energy cost — measured at roughly nine times it for a
-        normal 6 kW day — so a fresh install, or the first days of any month,
-        would contort the plan to avoid a peak the house sets on any ordinary
-        day regardless.
-
-        So with too little history the threshold is the lowest peak actually
-        seen, and with none at all the term is disabled entirely by returning
-        infinity. The tariff starts biting once there is something real to
-        compare against, which is also when its answer starts being right.
-
-        That infinity is a *decision sentinel* for the solver, never a number
-        to publish. It is what this returns on the 1st of every month, for
-        every install with a capacity tariff, because the tracker starts each
-        month with no peaks. Two consumers have to know that: the entity
-        base maps non-finite to ``None`` at the publication boundary
-        (``entity._finite``), and ``_power_headroom`` reads it as "the bill is
-        set from zero", not as "draw what you like".
+        With fewer peaks than ``peaks_averaged`` it is the lowest peak seen;
+        with none it returns ``+inf`` rather than zero (treating every kW as
+        a new peak dwarfs energy cost ~9x on a 6 kW day). That ``+inf`` is a
+        solver sentinel, never a figure to publish: ``entity._finite`` maps
+        non-finite to ``None`` and ``_power_headroom`` treats it as 0 free kW.
         """
         if not self.peaks:
             return float("inf")
         n = max(1, tariff.peaks_averaged)
-        if len(self.peaks) < n:
-            return float(self.peaks[-1])
-        return float(self.peaks[n - 1])
+        base = float(self.peaks[-1] if len(self.peaks) < n else self.peaks[n - 1])
+        today = self.today_peak(tariff, when) if when is not None else None
+        return max(base, today[1]) if today is not None else base
 
     def today_peak(self, tariff: CapacityTariff, when: datetime) -> tuple[int, float] | None:
         """``(when.toordinal(), kw)`` when ``when`` already holds a billed peak under ``distinct_days`` (#4663)."""
@@ -778,7 +763,9 @@ _PEAK_TIE_BAND = 1e-3
 DESCENT_HINGE_KW = 0.002
 
 
-def _logistic_weights(x: np.ndarray, mid: Any, scale: Any) -> np.ndarray:
+def _logistic_weights(
+    x: np.ndarray, mid: float | np.ndarray, scale: float | np.ndarray
+) -> np.ndarray:
     """Soft top-k weight of each value at threshold ``mid`` (#4692).
 
     Shared by the scalar bisection and its batch twin: scalar passes floats,
@@ -1138,9 +1125,9 @@ def peak_cost(
     highest window's, before the top-k: k high windows on one morning are
     billed once, as the DSO bills them, not k times. ``window_days`` dates
     each window (``plan_window_days``); without it a plan is taken to start
-    at local midnight. A plan day that is today is still charged against the
-    month's threshold, not against today's recorded maximum -- the
-    conservative side again, and the tracker's threshold docstring says why.
+    at local midnight. When ``today_peak`` is supplied (#4663), that day's
+    windows are priced against ``max(threshold_kw, today_kw)`` while later
+    days stay at the month's k-th day peak.
 
     Only the excess above the threshold is charged: if the month already has a
     9 kW peak recorded, an 8 kW hour changes nothing and costs nothing.

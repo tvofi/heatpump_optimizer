@@ -8011,6 +8011,32 @@ R.check(
     ) == 0.35,
     f"fri_mid={_rmt_fri_mid}",
 )
+# DST transitions in Europe/Stockholm (#4665): exact UTC real-time coverage.
+_rmt_sf_s = datetime(2026, 3, 29, 0, 50, tzinfo=UTC).astimezone(_rmt_tz)  # 01:50 CET
+_rmt_sf_e = datetime(2026, 3, 29, 1, 10, tzinfo=UTC).astimezone(_rmt_tz)  # 03:10 CEST
+_rmt_fb_s = datetime(2026, 10, 25, 0, 50, tzinfo=UTC).astimezone(_rmt_tz)  # 02:50 CEST
+_rmt_fb_e = datetime(2026, 10, 25, 1, 5, tzinfo=UTC).astimezone(_rmt_tz)   # 02:05 CET
+_rmt_fb3_s = datetime(2026, 10, 24, 23, 50, tzinfo=UTC).astimezone(_rmt_tz)  # 01:50 CEST
+_rmt_fb3_e = datetime(2026, 10, 25, 2, 10, tzinfo=UTC).astimezone(_rmt_tz)   # 03:10 CET
+_rmt_r_0203 = _rmt_gf.FeeRule(rate=1.0, hours=((2.0, 3.0),))
+_rmt_r_0304 = _rmt_gf.FeeRule(rate=1.0, hours=((3.0, 4.0),))
+_rmt_r_0230_04 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 4.0),))
+_rmt_r_0230_0330 = _rmt_gf.FeeRule(rate=1.0, hours=((2.5, 3.5),))
+_rmt_dst_vals = (
+    _rmt_r_0304.coverage(_rmt_sf_s, _rmt_sf_e),
+    _rmt_r_0203.coverage(_rmt_sf_s, _rmt_sf_e),
+    _rmt_r_0230_04.coverage(_rmt_sf_s, _rmt_sf_e),
+    _rmt_r_0203.coverage(_rmt_fb_s, _rmt_fb_e),
+    _rmt_r_0230_0330.coverage(_rmt_fb_s, _rmt_fb_e),
+    _rmt_r_0203.coverage(_rmt_fb3_s, _rmt_fb3_e),
+    _rmt_r_0304.coverage(_rmt_fb3_s, _rmt_fb3_e),
+)
+_rmt_dst_want = (0.5, 0.0, 0.5, 1.0, 2.0 / 3.0, 120.0 / 140.0, 10.0 / 140.0)
+R.check(
+    "FeeRule.coverage matches exact UTC seconds across Europe/Stockholm DST transitions (#4665)",
+    all(abs(a - b) < 1e-12 for a, b in zip(_rmt_dst_vals, _rmt_dst_want)),
+    f"got={_rmt_dst_vals} want={_rmt_dst_want}",
+)
 
 R.section("#4663: distinct_days prices today's windows against max(k-th, today's billed peak)")
 _rmt_ct = _rmt_tf.CapacityTariff(
@@ -8114,6 +8140,59 @@ R.check(
     and isinstance(_rmt_all_bad, str)
     and isinstance(_rmt_vnd, list) and len(_rmt_vnd) == 1,
     f"e={_rmt_parsed_e!r} t={_rmt_parsed_t!r} all_bad={_rmt_all_bad!r} vnd={_rmt_vnd!r}",
+)
+import asyncio as _rmt_asyncio  # noqa: E402
+from types import SimpleNamespace as _RmtNS  # noqa: E402
+
+_rmt_bool_kept = _rmt_pm._keep_plausible_rows(
+    [
+        {"total": True, "starts_at": _rmt_t0.isoformat()},
+        {"total": False, "starts_at": (_rmt_t0 + timedelta(hours=1)).isoformat()},
+        {"total": 1.5, "starts_at": (_rmt_t0 + timedelta(hours=2)).isoformat()},
+    ],
+    1000.0,
+)
+class _RmtResp:
+    def __init__(self, status, body):
+        self.status, self._body = status, body
+    async def __aenter__(self):
+        return self
+    async def __aexit__(self, *_a):
+        return False
+    async def json(self):
+        return self._body
+class _RmtSess:
+    def __init__(self, replies):
+        self._replies = list(replies)
+    def post(self, *_a, **_kw):
+        return _RmtResp(*self._replies.pop(0))
+_rmt_vnd_payload = {
+    "data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 2500.0},
+        {"startsAt": (_rmt_t0 + timedelta(hours=1)).isoformat(), "total": 3000.0},
+    ]}}}]}}
+}
+_rmt_pull_tib_q = _rmt_asyncio.run(_rmt_pm.pull_prices(
+    _RmtSess([(200, _rmt_vnd_payload)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, currency="VND",
+))
+_rmt_pull_tib_h = _rmt_asyncio.run(_rmt_pm.pull_prices(
+    _RmtSess([(200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": []}}}]}}}), (200, _rmt_vnd_payload)]),
+    {_rmt_const.CONF_TIBBER_TOKEN: "tok"},
+    currency="VND",
+))
+_rmt_pull_ent = _rmt_asyncio.run(_rmt_pm.pull_prices(
+    None,
+    {_rmt_const.CONF_PRICE_SOURCE: _rmt_const.PRICE_SOURCE_ENTITY, _rmt_const.CONF_PRICE_ENTITY: "sensor.p"},
+    _RmtNS(state="2500", attributes={"raw_today": [{"start": _rmt_t0.isoformat(), "value": 2500.0}]}),
+    currency="VND",
+))
+R.check(
+    "_keep_plausible_rows rejects bool and pull_prices forwards currency (#4502)",
+    [r["total"] for r in _rmt_bool_kept] == [1.5]
+    and _rmt_pull_tib_q[0] == "ok" and [r["total"] for r in _rmt_pull_tib_q[1]] == [2500.0, 3000.0]
+    and _rmt_pull_tib_h[0] == "ok" and [r["total"] for r in _rmt_pull_tib_h[1]] == [2500.0, 3000.0]
+    and _rmt_pull_ent[0] == "ok" and [r["total"] for r in _rmt_pull_ent[1]] == [2500.0],
+    f"bool={_rmt_bool_kept!r} tib_q={_rmt_pull_tib_q!r} tib_h={_rmt_pull_tib_h!r} ent={_rmt_pull_ent!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

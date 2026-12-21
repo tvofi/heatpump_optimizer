@@ -6791,7 +6791,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 else async_get_clientsession(hass)
             )
             verdict, payload = await pull_prices(
-                session, cfg, _price_entity_state(hass, cfg)
+                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg))
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
@@ -7907,7 +7907,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "peak_tariff_enabled": tariff.enabled,
             "peak_tariff": tariff.billing_summary() if tariff.enabled else {},
             "billed_peak_kw": round(self._peak_tracker.billed_peak_kw(tariff), 2),
-            "peak_threshold_kw": round(self._peak_tracker.threshold_kw(tariff), 2),
+            "peak_threshold_kw": round(self._peak_tracker.threshold_kw(tariff, dt_util.now()), 2),
             "peak_month": self._peak_tracker.month,
             "pv_enabled": _ctx_of(self)._config.pv_enabled,
             "pv": self._pv_summary,
@@ -8577,7 +8577,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         candidates: list[tuple[float, float]] = []
         if tariff.enabled and factor > 0.0:
             candidates.append(
-                (projection * factor, self._peak_tracker.threshold_kw(tariff))
+                (projection * factor, self._peak_tracker.threshold_kw(tariff, now))
             )
         if fuse is not None:
             candidates.append((projection, fuse))
@@ -8645,7 +8645,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         fuse = self._fuse_kw()
         tariff = self._capacity_tariff()
         threshold = (
-            self._peak_tracker.threshold_kw(tariff)
+            self._peak_tracker.threshold_kw(tariff, dt_util.now())
             if tariff.enabled
             else float("inf")
         )

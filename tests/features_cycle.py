@@ -155,4 +155,137 @@ R.check(
     f"held={_held_489} after_stale={_after_stale_489} raised={_raised_489} issue={_issue_489}",
 )
 
+R.section("#4663: live peak guard, _power_headroom, and peak_threshold_kw respect today_peak")
+from types import SimpleNamespace as _NS_4663
+from unittest.mock import patch as _patch_4663
+from zoneinfo import ZoneInfo as _ZI_4663
+
+_tz_4663 = _ZI_4663("Europe/Stockholm")
+_today_4663 = _dt_489(2026, 1, 14, 0, 0, tzinfo=_tz_4663)
+_now_4663 = _today_4663.replace(hour=12, minute=10)
+_tmr_4663 = _dt_489(2026, 1, 15, 12, 10, tzinfo=_tz_4663)
+
+def _mk_coord_4663(distinct_days: bool, when: _dt_489):
+    h = FakeHass()
+    h.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=when))
+    c = _cm_489.HeatPumpOptimizerCoordinator(h, FakeEntry(data={
+        _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _const_489.CONF_PEAK_TARIFF_ENABLED: True,
+        _const_489.CONF_PEAK_TARIFF_PRICE: 60.0,
+        _const_489.CONF_PEAK_TARIFF_COUNT: 3,
+        _const_489.CONF_PEAK_TARIFF_WINDOW: 60,
+        _const_489.CONF_PEAK_TARIFF_DISTINCT_DAYS: distinct_days,
+        _const_489.CONF_PEAK_GUARD_MARGIN_KW: 0.0,
+        _const_489.CONF_ECL110_COMMAND_TOPIC: "test/displace",
+    }))
+    ct = c._capacity_tariff()
+    for d, kw in ((3, 5.0), (5, 4.5), (8, 4.0)):
+        t0 = _dt_489(2026, 1, d, 9, 0, tzinfo=_tz_4663)
+        for m in range(0, 61, 5):
+            c._peak_tracker.observe(t0 + _td_489(minutes=m), kw if m < 60 else 0.5, ct)
+    for m in range(0, 6 * 60, 5):
+        c._peak_tracker.observe(
+            _today_4663.replace(hour=6) + _td_489(minutes=m),
+            6.0 if m < 60 else 1.0,
+            ct,
+        )
+    c._measured_house_power = 5.0
+    c._ctx._current_state.room_temperature = 22.0
+    c._ctx._current_state.upper_floor_temperature = 22.0
+    c._spawn = lambda coro: coro.close()
+    return c
+
+def _feed_guard_4663(c, kw: str, start: _dt_489) -> bool:
+    for i in range(2):
+        ts = start + _td_489(seconds=15 * i)
+        _dtu_489.freeze(ts)
+        c._on_power_event(_NS_4663(data={"new_state": _FakeState_489(kw, unit="kW", last_updated=ts)}))
+    _dtu_489.freeze(start)
+    return c._peak_guard.suppressing
+
+_dtu_489.freeze(_now_4663)
+try:
+    _c_d1 = _mk_coord_4663(True, _now_4663)
+    _attr_d1 = _c_d1._grid_view()["peak_threshold_kw"]
+    _hr_d1 = _c_d1._power_headroom()
+    _sup_52_d1 = _feed_guard_4663(_c_d1, "5.2", _now_4663)
+
+    _c_d1_hi = _mk_coord_4663(True, _now_4663)
+    _sup_65_d1 = _feed_guard_4663(_c_d1_hi, "6.5", _now_4663)
+
+    # Null control 1: distinct_days=False stays at k-th peak (4.5 kW).
+    _c_d0 = _mk_coord_4663(False, _now_4663)
+    _attr_d0 = _c_d0._grid_view()["peak_threshold_kw"]
+    _hr_d0 = _c_d0._power_headroom()
+    _sup_52_d0 = _feed_guard_4663(_c_d0, "5.2", _now_4663)
+
+    # Null control 2: distinct_days=True on tomorrow (no peak yet) stays at 4.5 kW.
+    _dtu_489.freeze(_tmr_4663)
+    _c_tmr = _mk_coord_4663(True, _tmr_4663)
+    _attr_tmr = _c_tmr._grid_view()["peak_threshold_kw"]
+    _hr_tmr = _c_tmr._power_headroom()
+finally:
+    _dtu_489.freeze(None)
+R.check(
+    "live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)",
+    _attr_d1 == 6.0
+    and _hr_d1.get("limit_kw") == 6.0
+    and _hr_d1.get("headroom_kw") == 1.0
+    and not _sup_52_d1
+    and _sup_65_d1
+    and _attr_d0 == 4.5
+    and _hr_d0.get("limit_kw") == 4.5
+    and _sup_52_d0
+    and _attr_tmr == 4.5
+    and _hr_tmr.get("limit_kw") == 4.5,
+    f"d1=({_attr_d1}, {_hr_d1}, {_sup_52_d1}, {_sup_65_d1}) d0=({_attr_d0}, {_hr_d0}, {_sup_52_d0}) tmr=({_attr_tmr}, {_hr_tmr})",
+)
+
+R.section("#4502: coordinator._fetch_tibber_prices forwards instance currency")
+_h_vnd_e = FakeHass()
+_h_vnd_e.config.currency = "VND"
+_h_vnd_e.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=_now_489))
+_h_vnd_e.states.set("sensor.price", _FakeState_489("2500", last_updated=_now_489, attributes={
+    "raw_today": [{"start": (_day0_489 + _td_489(hours=h)).isoformat(), "value": 2500.0} for h in range(24)],
+}))
+_c_vnd_e = _cm_489.HeatPumpOptimizerCoordinator(_h_vnd_e, FakeEntry(data={
+    _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _const_489.CONF_PRICE_SOURCE: _const_489.PRICE_SOURCE_ENTITY,
+    _const_489.CONF_PRICE_ENTITY: "sensor.price",
+}))
+_h_vnd_t = FakeHass()
+_h_vnd_t.config.currency = "VND"
+_h_vnd_t.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=_now_489))
+_c_vnd_t = _cm_489.HeatPumpOptimizerCoordinator(_h_vnd_t, FakeEntry(data={
+    _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _const_489.CONF_TIBBER_TOKEN: "tok",
+}))
+class _VndResp_4502:
+    status = 200
+    async def __aenter__(self):
+        return self
+    async def __aexit__(self, *_a):
+        return False
+    async def json(self):
+        return {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+            {"startsAt": (_day0_489 + _td_489(hours=h)).isoformat(), "total": 2500.0 + h}
+            for h in range(24)
+        ]}}}]}}}
+class _VndSess_4502:
+    def post(self, *_a, **_kw):
+        return _VndResp_4502()
+_dtu_489.freeze(_now_489)
+try:
+    _asyncio.run(_c_vnd_e._fetch_tibber_prices())
+    with _patch_4663.object(_cm_489, "async_get_clientsession", return_value=_VndSess_4502()):
+        _asyncio.run(_c_vnd_t._fetch_tibber_prices())
+finally:
+    _dtu_489.freeze(None)
+R.check(
+    "VND coordinator keeps unitless entity and Tibber prices above 1000 (#4502)",
+    len(_c_vnd_e._prices) == 24 and _c_vnd_e._prices[0]["total"] == 2500.0
+    and len(_c_vnd_t._prices) == 24 and _c_vnd_t._prices[0]["total"] == 2500.0,
+    f"ent={len(_c_vnd_e._prices)} tib={len(_c_vnd_t._prices)}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

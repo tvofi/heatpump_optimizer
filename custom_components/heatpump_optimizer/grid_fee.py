@@ -221,19 +221,44 @@ class FeeRule:
                 break
             seg_s = (seg_end - cur).total_seconds()
             if (self.months is None or local.month in self.months) and (self.days is None or local.weekday() in self.days):
-                covered_s += _day_covered_seconds(self.hours, local, seg_end.astimezone(tz) if aware else seg_end, seg_s)
+                covered_s += _segment_covered_seconds(self.hours, cur, seg_end, tz, aware)
             cur = seg_end
         return covered_s / total_s
 
 
-def _day_covered_seconds(
-    hours: tuple[Window, ...] | None, local: datetime, end_local: datetime, seg_s: float
+def _segment_covered_seconds(
+    hours: tuple[Window, ...] | None, start: datetime, end: datetime, tz: Any, aware: bool
 ) -> float:
-    """Seconds of one calendar-day segment ``[local, end_local)`` inside ``hours``."""
+    """Seconds of single-day ``[start, end)`` inside ``hours``, splitting DST offset changes."""
+    if not aware:
+        return _day_covered_seconds(hours, start, (end - start).total_seconds())
+    covered, cur, us = 0.0, start, timedelta(microseconds=1)
+    while cur < end:
+        off = cur.astimezone(tz).utcoffset()
+        last = end - us
+        run_end = end
+        if last > cur and last.astimezone(tz).utcoffset() != off:
+            lo, hi = cur, last
+            while hi - lo > us:
+                mid = lo + (hi - lo) // 2
+                if mid.astimezone(tz).utcoffset() == off:
+                    lo = mid
+                else:
+                    hi = mid
+            run_end = hi
+        covered += _day_covered_seconds(hours, cur.astimezone(tz), (run_end - cur).total_seconds())
+        cur = run_end
+    return covered
+
+
+def _day_covered_seconds(
+    hours: tuple[Window, ...] | None, local: datetime, seg_s: float
+) -> float:
+    """Seconds of one constant-offset, single-day segment starting at ``local`` inside ``hours``."""
     if hours is None:
         return seg_s
     h0 = local.hour + local.minute / 60.0 + local.second / 3600.0 + local.microsecond / 3_600_000_000.0
-    h1 = 24.0 if end_local.date() != local.date() else min(24.0, h0 + seg_s / 3600.0)
+    h1 = min(24.0, h0 + seg_s / 3600.0)
     hit_h = 0.0
     for lo, hi in hours:
         for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else ((lo, hi),)):

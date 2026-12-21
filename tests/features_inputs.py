@@ -3735,4 +3735,52 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
+R.section("#4502: scenario_savings._resolve_entity_price forwards feed_currency")
+from heatpump_optimizer import scenario_savings as _ss_4502  # noqa: E402
+
+_ss4502_t0 = datetime(2026, 3, 2, 6, 0, tzinfo=UTC)
+_ss4502_cfg = _br_ec.EntryConfig.from_mapping({
+    "scenario_source": "external",
+    "scenario_currency_factor": 1.0,
+})
+_ss4502_vnd = _ss_4502._resolve_entity_price(
+    _ss4502_cfg,
+    "VND",
+    FakeState("2500", attributes={
+        "unit_of_measurement": "VND/kWh",
+        "raw_today": [{"start": _ss4502_t0.isoformat(), "value": 2500.0}],
+    }),
+    vat=1.0,
+    surcharge=0.0,
+    now=_ss4502_t0 + timedelta(minutes=5),
+)
+_ss4502_unitless = _ss_4502._resolve_entity_price(
+    _ss4502_cfg,
+    "VND",
+    FakeState("2500", attributes={
+        "raw_today": [{"start": _ss4502_t0.isoformat(), "value": 2500.0}],
+    }),
+    vat=1.0,
+    surcharge=0.0,
+    now=_ss4502_t0 + timedelta(minutes=5),
+)
+_ss4502_bad = _ss_4502._resolve_entity_price(
+    _ss4502_cfg,
+    "VND",
+    FakeState("1e300", attributes={
+        "unit_of_measurement": "VND/kWh",
+        "raw_today": [{"start": _ss4502_t0.isoformat(), "value": 1e300}],
+    }),
+    vat=1.0,
+    surcharge=0.0,
+    now=_ss4502_t0 + timedelta(minutes=5),
+)
+R.check(
+    "scenario_savings._resolve_entity_price keeps VND/kWh and unitless VND rows and drops 1e300 (#4502)",
+    _ss4502_vnd == (2500.0, "ok")
+    and _ss4502_unitless == (2500.0, "ok")
+    and _ss4502_bad == (None, "entity_unavailable"),
+    f"vnd={_ss4502_vnd!r} unitless={_ss4502_unitless!r} bad={_ss4502_bad!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

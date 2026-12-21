@@ -149,7 +149,7 @@ def _entity_price_check(
         return None, "entity_unavailable"
     if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and attrs.get("hypothetical") is False:
         return None, "entity_unavailable"
-    rows = prices_from_entity_attributes(dict(attrs), vat=1.0, surcharge=0.0)
+    rows = prices_from_entity_attributes(dict(attrs), vat=1.0, surcharge=0.0, currency=feed_currency)
     if isinstance(rows, PriceFailure) or not rows:
         return None, "entity_unavailable"
     ent_cur = declared_currency(unit_hint or attrs.get("unit_of_measurement"), attrs)
@@ -193,7 +193,7 @@ def _resolve_entity_price(
         return None, status
     factor = float(cfg.scenario_currency_factor)
     scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]
-    adjusted = apply_price_adjustments(scaled, vat, surcharge)
+    adjusted = apply_price_adjustments(scaled, vat, surcharge, currency=feed_currency)
     pairs = sorted(
         (
             (ts, float(r["total"]))

@@ -792,10 +792,12 @@ def _keep_plausible_rows(
     worst = 0.0
     for entry in rows:
         total = entry.get("total")
-        if not isinstance(total, (int, float)) or not np.isfinite(total) or abs(float(total)) > bound:
+        if isinstance(total, bool) or not isinstance(total, (int, float)) or not np.isfinite(total):
             dropped += 1
-            if isinstance(total, (int, float)) and np.isfinite(total):
-                worst = max(worst, abs(float(total)))
+            continue
+        if (mag := abs(float(total))) > bound:
+            dropped += 1
+            worst = max(worst, mag)
             continue
         out.append(entry)
     if dropped:
@@ -1000,7 +1002,7 @@ def price_feed(config: Mapping[str, Any]) -> str | None:
 
 
 async def pull_prices(
-    session: Any, config: Mapping[str, Any], entity_state: Any = None
+    session: Any, config: Mapping[str, Any], entity_state: Any = None, currency: Any = None
 ) -> tuple[str, Any]:
     """`('ok', rows)` / `('fail', failure)` / `('reauth', failure)`, a :class:`PriceFailure`."""
     if entity_priced(config):
@@ -1013,7 +1015,7 @@ async def pull_prices(
             )
         except (TypeError, ValueError):
             vat, extra = 1.0, 0.0
-        parsed = prices_from_entity_state(entity_state, vat, extra)
+        parsed = prices_from_entity_state(entity_state, vat, extra, currency)
         if isinstance(parsed, str):
             return "fail", parsed
         return "ok", parsed
@@ -1031,7 +1033,7 @@ async def pull_prices(
         )
     if status != 200:
         return "fail", PriceFailure(f"Tibber API error: {status}", HTTP_STATUS, status)
-    parsed = prices_from_tibber_payload(payload)
+    parsed = prices_from_tibber_payload(payload, currency)
     if isinstance(parsed, str):
         status, payload = await _tibber_post(
             session, token, tibber_query_body(TIBBER_PRICE_QUERY)
@@ -1045,7 +1047,7 @@ async def pull_prices(
         if status != 200:
             # The first query's reason stays the text; the class is the status.
             return "fail", PriceFailure(parsed, HTTP_STATUS, status)
-        parsed = prices_from_tibber_payload(payload)
+        parsed = prices_from_tibber_payload(payload, currency)
         if isinstance(parsed, str):
             return "fail", parsed
     return "ok", parsed
