@@ -110,7 +110,9 @@ def _profile(frame, event, _arg):
 def _inline_run(fn, a, _cancelled=None):
     """Run the worker call inline. In the memory pass the solves recorded by
     the counting pass are replayed instead: tracemalloc slows a solve ~13x
-    and the retained bytes concern the coordinator, not the solver."""
+    and the retained bytes concern the coordinator, not the solver. Bytes a
+    solve retains are therefore invisible here; ``stress.py``'s retention
+    arm (``retention_readings``) meters them in one long-lived process."""
     if _C["replay"] is not None:
         return copy.deepcopy(_C["replay"].pop(0))
     _C["in_solve"] = True
