@@ -1,8 +1,11 @@
 {
   "id": "r12-decouple-envmatrix-delivery",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T22:11:06Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T22:25:36Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-decouple-envmatrix-delivery",
+    "refs/heads/handoff-body/r12-decouple-envmatrix-delivery"
+  ],
+  "note": "decoupled env-matrix since-ref null control (--since origin/main); handoff 48dbeea2e4c8a5e557377a4bebe58c83151430ee, body 3867035ebb1397a1fcf463cd000b66eb5f01f4b0"
 }
