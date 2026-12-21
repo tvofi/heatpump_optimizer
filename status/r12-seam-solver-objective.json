@@ -1,8 +1,10 @@
 {
   "id": "r12-seam-solver-objective",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:16:33Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T18:27:21Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-seam-solver-objective"
+  ],
+  "note": "verified refs/heads/design/r12-seam-solver-objective (f8b185a6, orphan design.md only, 11 issues)"
 }
