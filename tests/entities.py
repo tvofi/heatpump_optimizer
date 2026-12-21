@@ -19402,10 +19402,10 @@ def _gl_lease_hardening() -> tuple[bool, str]:
         def group_survives(spawn_window: bool) -> bool:
             """A SIGTERM to run_group's wrapper takes its gate's grandchild down.
 
-            `spawn_window` lands the signal deterministically INSIDE the spawn,
-            after the child exists and before Popen returns -- the window a load
-            hit by chance (r11 hotfix 0121: 4 of 25 loaded runs leaked) -- by
-            sending it from a Popen shim once the grandchild's pid is written.
+            `spawn_window` lands the signal INSIDE the spawn on every run: a
+            Popen shim sends it once the grandchild's pid is written, after the
+            child exists and before Popen returns. Load reached that window by
+            chance (r11 hotfix 0121: 4 of 25 loaded runs leaked).
             Otherwise the test sends it once the pid is written, while the
             wrapper waits. Death is polled to a deadline, never sampled after a
             fixed sleep. The grandchild sleeps past every deadline here, so it
