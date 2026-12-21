@@ -1,0 +1,102 @@
+merge-base: 89df4c1b29d87e25e92ff3b0a435cff51c461535
+origin/main: 6edbafa14bafe817ca01cef3ec7721ef4769754f
+head: 447c6de807a0a5923ebafe282268633352e16041
+
+=== git diff --stat origin/main...HEAD ===
+ tools/ci/selftest_closures.json | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+=== git diff --name-status origin/main...HEAD ===
+M	tools/ci/selftest_closures.json
+
+=== git diff origin/main...HEAD ===
+diff --git a/tools/ci/selftest_closures.json b/tools/ci/selftest_closures.json
+index bfdbd6e550..a88b480ba5 100644
+--- a/tools/ci/selftest_closures.json
++++ b/tools/ci/selftest_closures.json
+@@ -186,6 +186,7 @@
+     "tools/audit/seat/heartbeat.sh",
+     "tools/audit/seat/hpo_exec.sh",
+     "tools/audit/seat/merge_pr.sh",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/open_pr.sh",
+     "tools/audit/seat/pr_args.sh",
+     "tools/audit/seat/r9_rc_bus_fetchhead.sh",
+@@ -319,6 +320,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+@@ -7750,6 +7752,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+@@ -8539,6 +8542,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+@@ -8889,6 +8893,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+@@ -9146,6 +9151,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+@@ -10655,6 +10661,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+@@ -13708,6 +13715,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+@@ -14675,6 +14683,7 @@
+     "tools/audit/seat/merge_train.py",
+     "tools/audit/seat/moved_paths.py",
+     "tools/audit/seat/mutant_run.py",
++    "tools/audit/seat/nightly_ha_local.sh",
+     "tools/audit/seat/offline_spy.py",
+     "tools/audit/seat/open_driver.py",
+     "tools/audit/seat/open_driver_selftest.py",
+
+=== git merge-tree --write-tree origin/main HEAD ===
+2efbdae4ffc7916e221d190d4f77ca393c4dd7c5
+exit: 0
+
+=== selftest_scope.py grows ===
+vs merge-base (89df4c1b29d87e25e92ff3b0a435cff51c461535): selftest_scope grows: 0 read(s) of the old table the new one drops (exit: 0)
+vs origin/main (6edbafa14bafe817ca01cef3ec7721ef4769754f): selftest_scope grows: 0 read(s) of the old table the new one drops (exit: 0)
+
+=== role contract delta on origin/main since merge-base ===
+ dev/governance/roles/design-review.md | 18 +++++------
+ dev/governance/roles/fix-review.md    | 58 +++++++++++++++++------------------
+ 2 files changed, 37 insertions(+), 39 deletions(-)
+origin/main tip 6edbafa14b (#4798) added fix-review.md step 17 (UI/SVG visual check) and updated the standing absorb bullet from steps 1 to 16 to steps 1 to 17.

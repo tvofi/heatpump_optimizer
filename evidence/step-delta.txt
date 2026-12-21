@@ -1,0 +1,11 @@
+top_keys_equal=True
+bare-array-expansion: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+beat-job-rows: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+hooks-setup: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+open-pr: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+outside-contract: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+owner-only-channel: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+pr-args: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+selftest-wiring: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+update-pr: added={'files': ['tools/audit/seat/nightly_ha_local.sh']} removed={} flags={}
+total_changed_steps=9
