@@ -19455,6 +19455,16 @@ def _gl_lease_hardening() -> tuple[bool, str]:
 
         orphan = group_survives(spawn_window=False)
         spawn_orphan = group_survives(spawn_window=True)
+        # A spawn that raises puts back the handlers run_group held across it.
+        def sentinel(_n, _f) -> None:
+            return None
+        prior = _sig.signal(_sig.SIGTERM, sentinel)
+        try:
+            _gate_lock.run_group([str(Path(td) / "absent")])
+        except OSError:
+            pass
+        restored = _sig.getsignal(_sig.SIGTERM) is sentinel
+        _sig.signal(_sig.SIGTERM, prior)
         # #1089 round 1: SIGKILL of the holder ALONE while its gate lives.
         d, pidf = Path(td) / "orphan", Path(td) / "pids"
         holder = _subprocess.Popen([sys.executable, "-c",
@@ -19504,10 +19514,10 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             pass
         gate.wait()
         execd = "waiting for the lease" not in text and "##########" in text
-    ok = (wins == [1] * 10 and stolen and not orphan and not spawn_orphan and refused and after
-          and execd)
+    ok = (wins == [1] * 10 and stolen and not orphan and not spawn_orphan and restored and refused
+          and after and execd)
     return ok, (f"winners={wins} crash_stolen={stolen} grandchild_alive={orphan} "
-                f"spawn_window_grandchild_alive={spawn_orphan} "
+                f"spawn_window_grandchild_alive={spawn_orphan} failed_spawn_restores_handlers={restored} "
                 f"holder_only_kill_refused={refused} taken_after_gate_dead={after} run_sh_unleased={execd}")
 
 
