@@ -1,26 +1,14 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T19:50:10Z",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
-    {
-      "id": "r12-seam-kernel-time-r2",
-      "role": "fixer",
-      "started_at": "2026-12-21T19:44:55Z",
-      "last_activity_at": "2026-12-21T19:50:10Z",
-      "step": "running"
-    },
-    {
-      "id": "r12-seam-money-tariff-r2",
-      "role": "fixer",
-      "started_at": "2026-12-21T19:48:08Z",
-      "last_activity_at": "2026-12-21T19:50:10Z",
-      "step": "running"
-    }
+    "r12-seam-kernel-time-r2",
+    "r12-seam-money-tariff-r2",
+    "r12-seam-solver-publish-r2"
   ],
-  "load_avg": "1.18",
-  "mem_free_mb": 15288,
-  "note": "polling queue; 2/3 active subagents"
+  "updated_at": "2026-12-21T19:50:59Z",
+  "load_avg": "1.82",
+  "mem_free_mb": 14927
 }
