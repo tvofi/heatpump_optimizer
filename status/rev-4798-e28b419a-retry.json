@@ -1,7 +1,12 @@
 {
   "id": "rev-4798-e28b419a-retry",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T20:20:02Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T20:25:21Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4798-dcea392d"
+  ],
+  "verdict": "FAIL",
+  "commit": "6a1b527719f4236eda87ec99e37bbba7a61b915f",
+  "note": "FAIL: blocked e28b419a26 other: unintended rule weakening in design-review.md:45 and fix-review.md step 6, missing refusal/class in step 17"
 }
