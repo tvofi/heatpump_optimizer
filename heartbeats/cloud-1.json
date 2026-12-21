@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:38:10Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T21:40:28Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "prepr-r12-gov-record-contracts-v2",
@@ -13,13 +13,6 @@
       "step": "running prepr.sh daemon"
     },
     {
-      "id": "r12-seam-solver-publish-r3",
-      "role": "fixer",
-      "started_at": "2026-12-21T21:20:16Z",
-      "last_activity_at": "2026-12-21T21:20:16Z",
-      "step": "fixing combi-store exclusion"
-    },
-    {
       "id": "r12-seam-structure-counters-r2",
       "role": "fixer",
       "started_at": "2026-12-21T21:37:45Z",
@@ -27,7 +20,7 @@
       "step": "fixing policy_lint counts rot fixture"
     }
   ],
-  "load_avg": "4.19",
-  "mem_free_mb": 14600,
-  "note": "3 active subagent(s); last r12-seam-structure-counters-r2 -> claimed"
+  "load_avg": "7.34",
+  "mem_free_mb": 14662,
+  "note": "2 active subagent(s); last r12-seam-solver-publish-r3 -> done"
 }

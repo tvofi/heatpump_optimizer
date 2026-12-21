@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "1c6e343e71539d39a1e9bf85ac9d9510",
-  "updated_at": "2026-12-21T21:20:23Z",
-  "note": "dispatched R3 fixer for PR #4807"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-solver-publish-r3",
+    "refs/heads/handoff-body/r12-seam-solver-publish-r3"
+  ],
+  "updated_at": "2026-12-21T21:40:28Z",
+  "note": "R3 combi-store exclusion fix + parity test (54b6a58aeb), 4/4 mutant proofs, body 17c11af7cb"
 }
