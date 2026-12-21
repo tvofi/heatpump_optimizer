@@ -1,7 +1,7 @@
 {
   "round": 12,
-  "as_of": "2026-12-20T20:00:00Z",
-  "note": "Pre-start: round 11 has not closed. Every forecast is replan.py's cap-3 projection of plan/r12 d2e2b85a78 (dev/audit/rounds/round12/plan/PROJECTION-draft.json), start 2026-12-21T00:00:00Z assumed until <BASE> is pinned. The model has no <BASE>, finder, verify or judge milestone, so those phases are bounded by the groups it does schedule. The post-judge re-plan (R12-P3-REPLAN) re-projects every later phase from the judge's real fold time.",
+  "as_of": "2026-12-21T13:30:00Z",
+  "note": "Pre-start: round 11 has not closed. Every forecast is replan.py's cap-3 projection of plan/r12 revision 7 (dev/audit/rounds/round12/plan/PROJECTION-draft.json: 130 groups including R12-LEDGERED-SURVIVORS and the 7 Stage A R12-NZONE-* groups), start 2026-12-21T00:00:00Z assumed until <BASE> is pinned. The model has no <BASE>, finder, verify or judge milestone, so those phases are bounded by the groups it does schedule. The post-judge re-plan (R12-P3-REPLAN) re-projects every later phase from the judge's real fold time.",
   "phases": [
     {
       "phase": "round-start",
@@ -80,7 +80,7 @@
         "start_to": "2026-12-24T14:32:00Z",
         "basis": "R12-P3-REPLAN projected 2026-12-23T16:56:00Z to 2026-12-24T14:32:00Z; re-projected at the judge's real fold time"
       },
-      "entry": "pre-finder draft approved at plan/r12 (revision 5)",
+      "entry": "pre-finder draft approved at plan/r12 (revision 7)",
       "exit": "R12-P3-REPLAN: every accepted new finding in a round-12 group, replan.py re-run at cap 3, plan review approve",
       "items": [
         {
@@ -96,7 +96,7 @@
       "forecast": {
         "start_from": "2026-12-21T00:00:00Z",
         "start_to": "2026-12-21T00:00:00Z",
-        "basis": "projection: the first groups start at 2026-12-21T00:00:00Z and the last finishes 2026-12-30T23:36:00Z; reserve groups 2026-12-24T14:32:00Z to 2026-12-28T18:23:00Z"
+        "basis": "projection: the first groups start at 2026-12-21T00:00:00Z and the last finishes 2027-01-02T18:58:00Z; Stage A (R12-NZONE-*) 2026-12-23T19:54:00Z to 2026-12-31T01:06:00Z; reserve groups 2026-12-24T14:32:00Z to 2026-12-29T02:25:00Z"
       },
       "exit": "every round-12 group merged (register closure rule, ADR-R12-031)"
     },
@@ -105,26 +105,26 @@
       "status": "not-started",
       "forecast": {
         "start_from": "2026-12-22T10:57:00Z",
-        "start_to": "2026-12-31T01:36:00Z",
-        "basis": "projection: 28 stamps, the first a patch at 2026-12-22T10:57:00Z, the last v12.0.0 at closure"
+        "start_to": "2027-01-02T20:58:00Z",
+        "basis": "projection: 30 stamps, the first a patch at 2026-12-22T10:57:00Z, the last v12.0.0 at closure"
       }
     },
     {
       "phase": "instrument-triage",
       "status": "not-started",
       "forecast": {
-        "start_from": "2026-12-30T01:36:00Z",
-        "start_to": "2026-12-31T01:36:00Z",
-        "basis": "playbook phase 12b opens about 24 h before closeout; projected closure 2026-12-31T01:36:00Z. R12-TRIAGE-FRICTION runs here by its dispatch rule"
+        "start_from": "2027-01-01T20:58:00Z",
+        "start_to": "2027-01-02T20:58:00Z",
+        "basis": "playbook phase 12b opens about 24 h before closeout; projected closure 2027-01-02T20:58:00Z. R12-TRIAGE-FRICTION runs here by its dispatch rule"
       }
     },
     {
       "phase": "closure",
       "status": "not-started",
       "forecast": {
-        "start_from": "2026-12-31T01:36:00Z",
-        "start_to": "2026-12-31T01:36:00Z",
-        "basis": "projection closure 2026-12-31T01:36:00Z (v12.0.0); the register closes only when every new finding's group has merged"
+        "start_from": "2027-01-02T20:58:00Z",
+        "start_to": "2027-01-02T20:58:00Z",
+        "basis": "projection closure 2027-01-02T20:58:00Z (v12.0.0); the register closes only when every new finding's group has merged"
       },
       "exit": "closeout: every issue recount.py counts as round 12's closed"
     }

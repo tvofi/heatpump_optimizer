@@ -10,3 +10,11 @@ Revision 5 (2026-12-20T19:40Z): objective-check still cannot run at this SHA, fo
 in-process plan_audit.check_block over PLAN.json (122 groups, 122 objective entries: rank 1 65,
 rank 2 57), REGISTER-r12pre.json, objective.json terms, PROJECTION-draft.json and the 17 cards
 read from EVALUATION.json at 15632f0f71 returned 0 refusals.
+
+Revision 7 (2026-12-21T13:26Z): objective-check still cannot run via CLI before round 11's closing
+stamp writes dev/audit/yardstick/round11/OBJECTIVE.json and the roster moves to
+dev/programme/rosters/wave-r12-groups.json. The in-process plan_audit.check_block over PLAN.json
+(130 groups, 130 objective entries: rank 1 65, rank 2 65; 42 rank-1-after-rank-2 edges backed by
+ADR-R12-032, ADR-R12-034 and ADR-R12-035 in PLAN.json moves; pinned roster blob
+20e2f9ee0b9d902366ca95f99d12e4e29d557e0a), REGISTER-r12pre.json, objective.json terms,
+PROJECTION-draft.json and the 17 accepted E12 cards returned 0 refusals.

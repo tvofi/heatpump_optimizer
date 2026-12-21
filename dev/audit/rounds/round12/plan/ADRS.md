@@ -1,4 +1,4 @@
-# Round 12 plan: architecture decision records (pre-finder draft, revision 5)
+# Round 12 plan: architecture decision records (pre-finder draft, revision 7)
 
 Every record has the same five fields: context, decision, alternatives, consequences, and
 the scenarios it serves (PLAN.md step 2, by scenario id). A record marked "approved shape"
@@ -590,3 +590,223 @@ withdrawn at the re-cut.
   - Round 12's closeout waits on the last finding group.
   - A late catch-up finding extends the round instead of leaving it.
 - Scenarios: S-D14-a, S-D13-a.
+
+## ADR-R12-032: Stage A indexed zone-group schema and Stage B per-room ID and actuation-slot stability (approved shape: R12-NZONE-SCHEMA, R12-NZONE-CONFIG-FLOW)
+
+- Context:
+  - Owner ruling (2026-12-21): Round 12 ships Stage A (`Zone groups`, `K=1..N` thermal zone
+    groups over rooms in `CONF_ROOM_TEMPERATURE_ENTITIES`, bounded by `ROOMS_MAX = 32`), and
+    every Stage A contract must be Stage-B-ready so Round 13 (`One zone per room`, active
+    per-room `climate` / valve / TRV control) extends Stage A without schema migration or
+    data loss.
+  - `entry_config.py` currently scatters inline two-zone checks and upper/lower option
+    keys across multiple readers.
+- Decision:
+  - Add a new pure zone-group schema module under `custom_components/heatpump_optimizer/`
+    (under 600 LOC, free of Home Assistant runtime state) defining `ZoneGroupSpec`:
+    - `group_id: str` (stable slug across reloads, options edits, and Round 13 splits);
+    - `rooms: tuple[str, ...]` referencing room entity ids from
+      `CONF_ROOM_TEMPERATURE_ENTITIES`, where **1 room = 1 group (`len(rooms) == 1`) requires
+      zero schema migration** in Round 13 Stage B;
+    - `thermal_mass_kwh_per_k`, `ua_share`, `emitter_share`, `emitter_kind` (`"direct"` |
+      `"slab"`), `slab_mass_kwh_per_k`, `slab_transfer_kw_per_k`, `solar_share`, `area_share`,
+      `sensor_entity: str | None`, and per-group comfort day/night bounds;
+    - `actuation_slot: ZoneActuationSlot | None = None`, a schema-reserved Stage B binding
+      record (`climate_entities`, `valve_entities`, `control_mode`, `min_flow_share`) kept
+      `None` / inactive in Stage A and omitted from Stage A wizard forms unless zero UX noise,
+      admitted and preserved losslessly by `EntryConfig` and `store.DOMAINS`.
+  - Provide lossless `K=1` (single-zone) and legacy ungrouped `K=2` (`upper` / `lower`)
+    adapters so unmigrated entries run identically without touching stored keys, and retire
+    inline two-zone checks in `entry_config.py`.
+  - `R12-NZONE-CONFIG-FLOW` adds the options-flow and wizard zone-group editor in
+    `config_flow.py` (keeping the 1-zone / 2-zone quick toggle seamless), extends
+    `hpo-suggest/1` in `assistant.py` and `assistant_flow.py`, updates `strings.json` and
+    all six `translations/*.json` locales, and re-records `tests/golden/config_flow.json`.
+- Alternatives:
+  - (a) Encode Stage A as fixed `zone_1..zone_4` option keys. Refused: capped below
+    `ROOMS_MAX = 32` and forces a breaking migration in Round 13 when `1 room = 1 group`.
+  - (b) Defer the Stage B actuation binding contract altogether until Round 13. Refused:
+    `store.DOMAINS` and `EntryConfig` versioning would need a second migration across
+    Round 12 installs.
+- Consequences:
+  - `R12-NZONE-SCHEMA` waits on `R12-SEAM-entry-config` and `R12-SEAM-store`; neither
+    `R12-NZONE-SCHEMA` nor `R12-NZONE-CONFIG-FLOW` touches `coordinator.py`.
+  - `dup_pairs` moves down or holds as inline two-zone checks leave `entry_config.py`.
+- Scenarios: S-D7-c, S-D12-a, S-D4-b, S-D10-b.
+
+## ADR-R12-033: unconditionally monotone K-state physics integrator and Stage-B-ready `[B, K, n]` solver boundary (R12-NZONE-PHYSICS umbrella Wave 1 design; R12-NZONE-SOLVER)
+
+- Context:
+  - `#4333` (`R11-OWNER-TWO-TANK-COUPLING-COP`) and `#4359` (`R11-OWNER-SETUP-PROCESS-VIEW`)
+    are merged on `origin/main` (`7cb371d3e1`).
+  - `_simulate_step_two_zone` in `thermal_model.py` uses explicit sub-stepping tailored to two
+    floor masses. At `K=4..32` (`ROOMS_MAX` in Round 13 Stage B), small single-room air/emitter
+    masses coupled through open doorways make explicit Euler stiff at 15-minute plan steps,
+    forcing small sub-steps that breach Raspberry-Pi-class solve budgets (`D9.md`).
+  - Black-box finite-difference L-BFGS-B over `K * n` per-room decision variables scales as
+    `O(K^2 * n)` forward rollouts per iteration, which cannot scale to Round 13 per-room
+    actuation on Raspberry-Pi-class hardware.
+- Decision:
+  - `R12-NZONE-PHYSICS` dispatches an **umbrella `designer.md` in Wave 1** fixing the shared
+    Stage A / Stage B multi-zone physics and solver interfaces before any `R12-NZONE-*`
+    L-group fixer runs.
+  - Add a pure zone-physics module (`<1,200 LOC`) implementing a generalized `[B, K, n+1]`
+    air and slab state-transition integrator using an **exact matrix-exponential or
+    unconditionally monotone implicit `2K x 2K` (or `K x K` air + slab Schur-complement)
+    linear transition step** over symmetric `[K, K]` inter-zone conductance coupling
+    (`inter_zone_transfer`), pre-factored per step size so batch rollouts stay vectorized
+    and unconditionally stable for `K=1..32`.
+  - Separate total compressor electrical power `P_elec[B, n]` cleanly from per-group heat
+    allocation `Q_group[B, K, n]`: in Stage A `Q_group` is determined by plant circuit shares
+    across generalized K-circuit `valve_store.py`, `topology.py`, `process_plant.py`, and
+    `presets.py`; in Round 13 Stage B `Q_group` becomes per-room valve/setpoint allocation
+    without changing compressor COP or electrical-draw laws.
+  - Replace `_simulate_step_two_zone`'s body in `thermal_model.py` while preserving **bitwise
+    parity** for `K=1` and legacy ungrouped `K=2` (null control: existing value-bearing golden
+    fixtures unchanged).
+  - `R12-NZONE-SOLVER` adds a pure zone-solver helper module extracting vectorized `[B, K, n]`
+    `_comfort_terms_batch`, `_terminal_cost`, `_stored_thermal_energy`, `_thermostat_demand`,
+    `_settlement_schedule`, and generalized K-group `OptimizationResult.zone_trajectories`,
+    unblocking `rooms.py` comfort-floor lift (`CONF_ROOM_LIFT_ENABLED`) on multi-zone houses
+    and preserving `ledger.py` `REFERENCE_BASIS` stability for legacy `K=1` / `K=2`.
+  - The `[B, K, n]` state/transition boundary exposes linear transition operators `(A_step,
+    B_step)` so Round 13 Stage B computes **analytic adjoint gradients** in `O(K * n)` or solves
+    a **convex QP/LP per-room heat-allocation subproblem** given total plant output, never
+    black-box `K * n` finite-difference L-BFGS-B.
+- Alternatives:
+  - (a) Adaptive explicit-Euler sub-stepping for `K` zones. Refused: stiff small-room modes in
+    Stage B force dozens of sub-steps per 15-minute slot and blow the `D9` RPi CPU budget.
+  - (b) Merge N-Zone physics and solver changes into `R12-SEAM-plant-laws` and
+    `R12-SEAM-solver-objective`. Refused: mixes defect fixes on intake findings with a new
+    `K`-zone generalization, obscures per-finding null controls, and creates XL PRs.
+- Consequences:
+  - `R12-NZONE-PHYSICS` waits on `R12-NZONE-SCHEMA`, `R12-SEAM-plant-shape`, and
+    `R12-SEAM-plant-laws`; `R12-NZONE-SOLVER` waits on `R12-NZONE-PHYSICS`,
+    `R12-SEAM-solver-objective`, `R12-SEAM-money-settlement`, and `R12-SEAM-modes`.
+  - Neither `R12-NZONE-PHYSICS` nor `R12-NZONE-SOLVER` touches `coordinator.py`.
+- Scenarios: S-D0-a, S-D2-a, S-D9-a, S-D12-a.
+
+## ADR-R12-034: topology-derived inter-zone coupling and live per-group identifiability evidence for Round 13 Stage B (R12-NZONE-LEARNER)
+
+- Context:
+  - Online fitting of `K(K-1)/2` inter-zone conductances alongside `K` envelope UA shares and
+    `K` solar apertures from passive indoor temperature trajectories is structurally
+    unidentifiable when zones track correlated comfort schedules.
+  - Round 13 Stage B (`One zone per room`) needs real-install evidence from Round 12 houses
+    showing which room groups are thermally separable and exciting independently.
+  - `_async_learn_lower_floor_loss` currently sits inside `coordinator.py`.
+- Decision:
+  - Add a pure zone-learning module (`<700 LOC`) fitting per-group UA ratios and thermal/solar
+    response from `room_history.py` ring history, gated on `identifiability_report` (pairwise
+    regressor collinearity `|r| < 0.9` and excitation `t >= 3.0`) and `learning_freeze`.
+  - Keep `inter_zone_transfer` strictly **topology-derived** from declared floor/doorway
+    adjacency and area shares — never fitted online in Stage A or Stage B.
+  - Generalize `fabric_learning.py` re-anchoring and `sysid.py` multi-zone refusal and arming
+    predicates to `K` groups.
+  - Retire `_async_learn_lower_floor_loss` out of `coordinator.py`, reducing `coordinator.py`
+    LOC and `coord_footprint`.
+  - Emit per-group identifiability, pairwise collinearity summary, excitation `t`-statistics,
+    and room call-share diagnostics through `diagnostics.py` (wired in
+    `R12-NZONE-CYCLE-SURFACE`) so Round 12 diagnostics bundles supply the empirical entry
+    evidence for Round 13 Stage B.
+- Alternatives:
+  - (a) Jointly fit `[K, K]` `inter_zone_transfer` online with ridge regularization. Refused:
+    collinear zone schedules bias cross-conductance against envelope UA (`N-confounded-learner`).
+  - (b) Keep `_async_learn_lower_floor_loss` in `coordinator.py` and add a `K`-zone branch
+    beside it. Refused: grows `coordinator.py` and creates two owners of zone UA learning.
+- Consequences:
+  - `R12-NZONE-LEARNER` waits on `R12-NZONE-SCHEMA`, `R12-SEAM-learners-sysid`, and
+    `R12-SEAM-learners-admission`.
+  - `R12-NZONE-LEARNER` is one of **only 2** `R12-NZONE-*` groups touching `coordinator.py`,
+    and is planned as an architectural move on `coord_footprint`.
+- Scenarios: S-D2-a, S-D7-a, S-D12-a.
+
+## ADR-R12-035: typed K-zone payload surface, single static HA device, and multi-climate-ready actuation seam (R12-NZONE-CYCLE-SURFACE)
+
+- Context:
+  - `coordinator.py`, `payload.py`, `early_cutoff.py`, `room_source.py`, `services.py`,
+    `diagnostics.py`, and `sensor.py` assume at most two named zones (`upper` / `lower`).
+  - `services.py` sits near the 50-symbol `.const` import threshold (`const_modules_over_50`
+    in `tests/structure_budgets.json`).
+  - Existing two-zone installs rely on `UpperFloorTempSensor` and `LowerFloorTempSensor`
+    `unique_id` stability and the single static service device contract (`README.md`,
+    "One service device, statically", lines 330-333 on `origin/main` `7cb371d3e1`).
+  - Round 13 Stage B will actuate multiple `climate` / valve entities with read-back, hold,
+    and unload-restore guarantees (`ADR-R12-008`), whereas Stage A writes only to the heat pump.
+- Decision:
+  - Wire `coordinator.py` via pure zone helpers so `coord_footprint` delta is `<= 0`.
+  - Declare typed `ZoneView` / `zones` slices in `payload.py` (`untyped_payload_keys`
+    non-worsening).
+  - Generalize `early_cutoff.py` (cut off / hold semantics evaluated across all active groups,
+    holding when any group is cold), `room_source.py` (K-group weights generalizing
+    `ROOM_SOURCE_ZONES`), `services.py` (routing validation through the zone-group module so
+    `services.py` adds zero `.const` imports past 50), and `diagnostics.py` (redacting
+    free-text group labels via `TO_REDACT` and emitting the per-group identifiability and
+    call-share report from `ADR-R12-034`).
+  - Preserve `UpperFloorTempSensor` and `LowerFloorTempSensor` `unique_id`s in `sensor.py` as
+    Zone 0 and Zone 1 aliases; register optional conditional per-group temperature sensors on
+    entry reload; attach every entity to the entry's **single static Home Assistant service
+    device** (never creating per-zone or per-room HA devices).
+  - Keep `pump_arbiter.py`, `off_restore.py`, and `early_cutoff.py` target descriptors
+    parameterized by actuation target id (with the heat pump as the sole active writer in
+    Stage A) so Round 13 Stage B plugs multi-`climate` write, read-back, hold, and restore
+    targets into the existing lifecycle without re-cutting the cycle surface.
+- Alternatives:
+  - (a) Create one Home Assistant device per zone group. Refused: violates the integration's
+    single static service device contract (`README.md`) and breaks dynamic reload semantics.
+  - (b) Import zone-group option constants directly into `services.py`. Refused: pushes
+    `services.py` past 50 `.const` imports and trips `const_modules_over_50`.
+- Consequences:
+  - `R12-NZONE-CYCLE-SURFACE` is the second of **only 2** `R12-NZONE-*` groups touching
+    `coordinator.py`, and is sequenced `after: ["R12-NZONE-LEARNER", ...]` so the two groups
+    never contend for a coordinator slot under `--coordinator-cap 3`.
+- Scenarios: S-D1-b, S-D8-b, S-D10-a, S-D16-b.
+
+## ADR-R12-036: zero-budget-raise pure-module Stage A architecture, coordinator-cap discipline, and Round 13 `R13-PER-ROOM-*` blueprint (approved shape: R12-NZONE-CARD-DOCS; Stage A cross-cutting fitness)
+
+- Context:
+  - Several `tests/structure_budgets.json` ratchets sit at zero headroom (`CLAUDE.md` rule 2),
+    `www/heatpump-optimizer-card.js` is bounded by `card_clone_copies` and `card_rule_copies`,
+    and `--coordinator-cap 3` governs round wall time whenever `coordinator.py` contention grows.
+  - Product text, reader docs, production comments, and product bug-class closures must run
+    once after Stage A behaviour settles (`ADR-R12-018`, `ADR-R12-029`).
+- Decision:
+  - All new Stage A domain logic lives in four focused pure modules (`<600 LOC` schema,
+    `<700 LOC` learner, `<1,200 LOC` physics, and pure solver helpers, `<2,000 LOC` net new
+    across pure helpers after retiring inline two-zone branches) so all 21
+    `tests/structure_budgets.json` metrics, `coord_footprint`, `const_modules_over_50`
+    (`services.py` `.const <= 50`), `card_clone_copies`, and `card_rule_copies` hold with
+    **zero budget raises**.
+  - **Only 2** of the 7 `R12-NZONE-*` groups (`R12-NZONE-LEARNER` and
+    `R12-NZONE-CYCLE-SURFACE`) touch `coordinator.py`, ordered sequentially by `after:` so peak
+    Stage A coordinator concurrency is 1 under `--coordinator-cap 3`.
+  - `R12-NZONE-CARD-DOCS` renders dynamic K-zone chart series, setup-tab process-topology
+    boxes/pipes, and per-group learner health rows in `www/heatpump-optimizer-card.js` across
+    all 6 languages, updates `ROADMAP.md`, `README.md`,
+    `docs/{architecture,configuration,dashboard-card,how-it-works,setup}.md`, and re-renders
+    `docs/img/card/`.
+  - `R12-TEXT-product-strings`, `R12-TEXT-docs-setup`, `R12-TEXT-docs-mechanics`,
+    `R12-TEXT-comments-production`, and `R12-CLASS-CLOSE-PRODUCT` wait on Stage A via `after:`.
+  - **Round 13 Stage B (`One zone per room`) 3-group extension blueprint** building directly on
+    Stage A without rewriting any Stage A module:
+    1. `R13-PER-ROOM-SOLVER-ALLOC`: activates per-room `Q_group[B, K, n]` decision allocation
+       using `ADR-R12-033`'s `(A_step, B_step)` analytic adjoint / convex QP-LP subproblem,
+       gated by `ADR-R12-034`'s live Round 12 identifiability evidence.
+    2. `R13-PER-ROOM-ACTUATION-CLIMATE`: activates `ADR-R12-032`'s `ZoneActuationSlot` and
+       `ADR-R12-035`'s parameterized arbiter/restore target descriptors to drive per-room
+       `climate` / valve setpoints with verified read-back and unload restore (`ADR-R12-008`).
+    3. `R13-PER-ROOM-FLOW-CARD`: exposes `ZoneActuationSlot` binding pickers in
+       `config_flow.py` and per-room valve/setpoint state on `ZoneView` in the dashboard card.
+- Alternatives:
+  - (a) Request `tests/structure_budgets.json` raises for `thermal_model.py`, `optimizer.py`,
+    and `coordinator.py` to fit K-zone code inline. Refused: pure domain modules pay down
+    monolith complexity and require zero budget raises (`CLAUDE.md` rule 2).
+  - (b) Let `R12-TEXT-*` run in parallel with `R12-NZONE-CARD-DOCS` and `R12-NZONE-CONFIG-FLOW`.
+    Refused: causes merge churn and stale claims in `strings.json`, `README.md`, and `docs/*`
+    (`ADR-R12-018`).
+- Consequences:
+  - The critical chain moves through Stage A (`R12-SEAM-kernel-time -> R12-SEAM-store ->
+    R12-NZONE-SCHEMA -> R12-NZONE-PHYSICS -> R12-NZONE-SOLVER -> R12-NZONE-CYCLE-SURFACE ->
+    R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV`, 306.98 h critical
+    path, 308.97 h cap-3 wall).
+- Scenarios: S-D4-a, S-D5-a, S-D7-a, S-D9-a.

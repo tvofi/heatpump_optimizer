@@ -1,6 +1,6 @@
 # Round 12 plan (P3): pre-finder draft
 
-Status: **pre-finder draft, revision 5**. It applies the owner's ruling of 2026-12-20 that the plan close every open issue not round 11's and every finding of the finder phase (section "Revision 5" at the end), on revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
+Status: **pre-finder draft, revision 7**. It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
 round 11 closes. Its inputs are the r12pre intake register, the prework branches, the round-11
 round-end triage and round 11's roster, which is read only. The plan is **re-cut after the baseline (the post-baseline revision)**
@@ -15,7 +15,7 @@ decision 0016 allows no round-12 roster before the round-11 stamp.
 Files in this directory:
 
 - `PLAN.md`: this file.
-- `ADRS.md`: ADR-R12-001 to 031, each with context, decision, alternatives, consequences and scenarios.
+- `ADRS.md`: ADR-R12-001 to 036, each with context, decision, alternatives, consequences and scenarios.
 - `DECISION-CARDS.md`: cards C1 to C3 and the owner's ruling on each.
 - `PLAN.json`: the plan as data, with its `objective` block.
 - `wave-r12-groups.draft.json`: the roster draft, with round 11's group keys.
@@ -46,11 +46,11 @@ Files in this directory:
 | prework branches: READY / BLOCKED / no PREWORK.md | 15 / 3 / 16 (34) | first line of `PREWORK.md` at each `origin/prework/r12/<n>` tip, read 2026-12-20 |
 | package modules assigned to a component | 129 of 129 | `ls custom_components/heatpump_optimizer/*.py` against the table in step 1 |
 | open issues / round 11's own / standing / round 12's | 449 / 3 / 1 / 445 | `gh issue list -R tvofi/heatpump_optimizer --state open --limit 2000 --json number,title,labels,milestone`, then `recount.py` (`COMPLETENESS.txt`) |
-| groups (122): S / M / L / XL | 24 / 56 / 39 / 3 | `wave-r12-groups.draft.json` |
-| groups listing `coordinator.py` after narrowing (was 26) | 18 | same file, `files`; the narrowing rule is in step 8 |
+| groups (130): S / M / L / XL | 24 / 59 / 44 / 3 | `wave-r12-groups.draft.json` |
+| groups listing `coordinator.py` after narrowing (was 26; 18 + 2 Stage A `R12-NZONE-*`) | 20 | same file, `files`; the narrowing rule is in step 8; only `R12-NZONE-LEARNER` and `R12-NZONE-CYCLE-SURFACE` touch `coordinator.py` among Stage A groups |
 | round 11's accepted findings / in fix groups / fix groups / open-to-merge minutes | 215 / 152 / 25 / 111970 | `dev/audit/rounds/round11/JUDGE.json` verdicts; `handoff/audit-r11-roster` `findings`; `gh pr view <pr> --json createdAt,mergedAt` (`COMPLETENESS.txt` 6) |
-| projected critical path / wall / closure, coordinator cap 3 | 136.06 h / 241.6 h / 2026-12-31T01:36Z | `python3 tools/plan/replan.py --repo . --roster-file <draft copied as wave-r12-groups.json> --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3` |
-| same roster, coordinator cap 2 | 136.06 h / 356.45 h / 2027-01-04T20:27Z | same command with `--coordinator-cap 2` |
+| projected critical path / wall / closure, coordinator cap 3 | 306.98 h / 308.97 h / 2027-01-02T20:58Z | `python3 -I tools/plan/replan.py --repo . --roster-file ../proj/wave-r12-groups.json --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap 3 --out dev/audit/rounds/round12/plan/PROJECTION-draft.json` |
+| same roster, coordinator cap 2 | 306.98 h / 379.6 h / 2027-01-05T19:36Z | same command with `--coordinator-cap 2 --out dev/audit/rounds/round12/plan/PROJECTION-cap2.json` |
 | round 11's projection A at its plan, for comparison | critical path 139.68 h, wall 190.78 h | `dev/audit/rounds/round11/PLAN/OBJECTIVE-CHECK.txt` on `plan/r11` |
 | structure budget metrics | 21 | the keys of `tests/structure_budgets.json` less `recorded_at` |
 
@@ -640,7 +640,7 @@ python3 tools/audit/archscore/score.py --diff <BASE> <group head>          # eac
 python3 tools/audit/seat/plan_audit.py end-to-end --fork <BASE> --head origin/main --target 22.7
 ```
 
-Findings come first. There are 25 moves from finding groups, each naming the scored metrics
+Findings come first. There are 25 moves from finding groups plus 3 Stage A moves (revision 7, ADR-R12-032, -034, -035), each naming the scored metrics
 its ADR should move:
 
 | group | ADR | metrics it should move | predicted dS |
@@ -670,6 +670,9 @@ its ADR should move:
 | R12-SEAM-config-validation | ADR-R12-010 | dup_pairs | pending-baseline |
 | R12-SEAM-entity-metadata | ADR-R12-011 | coord_footprint | pending-baseline |
 | R12-SEAM-services-repairs | ADR-R12-011 | dup_pairs, coord_footprint | pending-baseline |
+| R12-NZONE-SCHEMA | ADR-R12-032 | dup_pairs | pending-baseline |
+| R12-NZONE-LEARNER | ADR-R12-034 | coord_footprint | pending-baseline |
+| R12-NZONE-CYCLE-SURFACE | ADR-R12-035 | coord_footprint, untyped_payload_keys | pending-baseline |
 
 **Spread and concentration** (counts from `PLAN.json` `moves` against `weights.json`
 `classes`; `coord_footprint`, `dead_by_reachability` and `public_unused` are `floor_metrics`,
@@ -677,9 +680,9 @@ not a weighted class):
 
 | weighted class (weights.json) | metric | moves naming it |
 |---|---|---|
-| P2+P3 | dup_pairs | 18 of 25 |
+| P2+P3 | dup_pairs | 19 of 28 |
 | N-shared-config | shared_inplace_writes, hub_solve_writes | 1 (R12-SEAM-cycle) |
-| P6 | untyped_payload_keys | 1 (R12-SEAM-solver-publish, revision 1; ADR-R12-007) |
+| P6 | untyped_payload_keys | 2 (R12-SEAM-solver-publish, ADR-R12-007; R12-NZONE-CYCLE-SURFACE, ADR-R12-035) |
 | N-name-sort | family_splits | 0 (a non-worsening fitness on R12-SEAM-entity-metadata only) |
 
 By plan, the moves now reach three weighted classes. That is a plan, not a reading: the
@@ -730,23 +733,22 @@ The fork's holdouts (pending-baseline):
 
 ## Step 8. Roster
 
-The draft is `wave-r12-groups.draft.json`, 122 groups. Sizes: S 24, M 56, L 39, XL 3 (the
-three XL are reserve groups, revision 5). Size is set
+The draft is `wave-r12-groups.draft.json`, 130 groups (revision 7). Sizes: S 24, M 59, L 44, XL 3 (the
+three XL are reserve groups, revision 5; revision 6 added `R12-LEDGERED-SURVIVORS` (L); revision 7 added the 7 Stage A `R12-NZONE-*` groups, 3 M and 4 L). Size is set
 by issue count (3 or fewer S, 4 to 7 M, 8 to 12 L) and raised to L for a design group.
 Light text and self-test groups are held at L by kind (owner ruling 2026-11-13 on carries by
 kind).
 
-**Edges and depth.** The longest `after` chain is 3 groups. Examples:
-R12-SEAM-money-tariff -> R12-SEAM-money-settlement -> R12-TEXT-docs-setup, and
-R12-SEAM-entry-config -> R12-SEAM-config-flow-input -> R12-TEXT-product-strings.
+**Edges and depth.** The longest `after` chain is 9 groups (revision 7):
+`R12-SEAM-kernel-time -> R12-SEAM-store -> R12-NZONE-SCHEMA -> R12-NZONE-PHYSICS -> R12-NZONE-SOLVER -> R12-NZONE-CYCLE-SURFACE -> R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV`.
 
 **Projection** (replan.py at origin/main; durations blob `d6ece5958f`; start
-2026-12-21T00:00:00Z, assumed until `<BASE>` is known; 20 slots; coordinator cap 2):
+2026-12-21T00:00:00Z, assumed until `<BASE>` is known; 20 slots):
 
 | coordinator cap | groups | critical path | wall | closure | binding chain | file |
 |---|---|---|---|---|---|---|
-| 3 (owner ruling 2026-12-20) | 122 | 136.06 h | 241.6 h | 2026-12-31T01:36Z | R12-TEXT-comments-tooling -> R12-CLASS-CLOSE-GOV | `PROJECTION-draft.json` |
-| 2 (comparison) | 122 | 136.06 h | 356.45 h | 2027-01-04T20:27Z | same | `PROJECTION-cap2.json` |
+| 3 (owner ruling 2026-12-20) | 130 | 306.98 h | 308.97 h | 2027-01-02T20:58Z | R12-SEAM-kernel-time -> R12-SEAM-store -> R12-NZONE-SCHEMA -> R12-NZONE-PHYSICS -> R12-NZONE-SOLVER -> R12-NZONE-CYCLE-SURFACE -> R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV | `PROJECTION-draft.json` |
+| 2 (comparison) | 130 | 306.98 h | 379.6 h | 2027-01-05T19:36Z | same critical chain | `PROJECTION-cap2.json` |
 
 **The path to `<BASE>`.** `<BASE>` is outside replan.py's model, because the model has no
 milestone. Since the owner's ruling of 2026-12-20 ~10:20Z, E12-COVERAGE, E12-D12 and E12-D16
@@ -872,8 +874,11 @@ R12-SEAM-actuation-feedback's design note at `design/R12-SEAM-actuation-feedback
 
 ## Step 9. Risks
 
-1. **The coordinator cap binds the round** (step 8): 18 groups after narrowing, and a
-   241.6 h wall at cap 3 (356.45 h at cap 2; revision 5). Check: at the re-cut, count the groups whose designs name `coordinator.py`
+1. **The coordinator cap and the Stage A critical chain** (step 8): 20 groups list `coordinator.py`
+   after narrowing (18 prior + **only 2** Stage A groups, `R12-NZONE-LEARNER` and
+   `R12-NZONE-CYCLE-SURFACE`, which are sequenced by `after:` so they never contend under
+   `--coordinator-cap 3`). At cap 3 the wall is 308.97 h against a 306.98 h critical path
+   (379.6 h at cap 2; revision 7). Check: at the re-cut, count the groups whose designs name `coordinator.py`
    as an edited file, and re-project.
 2. **The register is stale by one round's tail.** The intake was judged at `20d2f3a9e5`.
    Round 11 is still merging (#4333 and the process-view and two-tank stack). Check: the
@@ -1570,3 +1575,43 @@ The path to `<BASE>` is unchanged.
 ## Revision 6 (2026-12-21): Ledgered mutation survivors
 
 - Owner ruling (2026-12-21): added `R12-LEDGERED-SURVIVORS` to `wave-r12-groups.draft.json` and `PLAN.json` to triage and fix every ledgered survivor in `tests/mutation_survivors.json` (live count derived at merge base; never hardcode a literal). Each entry receives either a behavioural test killing the mutant (`tests/mutation_ledger/killed_by/`) or, only when provably equivalent, a recorded equivalence proof (`tests/mutation_ledger/survivor_triage/` via `tests/mutation_table.py`). Never automated (`ci-autofix.md`); split into seam-owned sub-parts at `R12-P3-REPLAN` if needed.
+
+## Revision 7 (2026-12-21): Stage A (`Zone groups`) and Round 13 Stage B (`One zone per room`) readiness
+
+Owner ruling (2026-12-21): incorporate Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) in Round 12 while locking every Stage A schema, physics, solver, learner, and actuation/surface contract to be **Stage-B-ready for Round 13 (`One zone per room`)**, keeping `R12-LEDGERED-SURVIVORS` (Revision 6) verbatim intact. Note: `#4333` (`R11-OWNER-TWO-TANK-COUPLING-COP`) and `#4359` (`R11-OWNER-SETUP-PROCESS-VIEW`) are already merged on `origin/main` (`7cb371d3e1`).
+
+### Stage A groups added (`123 -> 130` groups)
+
+| group | size | lane | seam | touches `coordinator.py` | design / ADR | `after` edges | projected start -> finish (cap 3) |
+|---|---|---|---|---|---|---|---|
+| `R12-NZONE-SCHEMA` | M | CORE | input boundary | no | `ADR-R12-032` (approved shape) | `R12-SEAM-entry-config`, `R12-SEAM-store` | `2026-12-23T19:54Z` -> `2026-12-25T05:51Z` |
+| `R12-NZONE-LEARNER` | L | CORE | learners | **yes (1 of 2)** | `designer.md` owed (`ADR-R12-034`) | `R12-NZONE-SCHEMA`, `R12-SEAM-learners-sysid`, `R12-SEAM-learners-admission` | `2026-12-25T07:00Z` -> `2026-12-26T18:06Z` |
+| `R12-NZONE-PHYSICS` | L | CORE | plant model | no | **umbrella `designer.md` owed in Wave 1** (`ADR-R12-033`) | `R12-NZONE-SCHEMA`, `R12-SEAM-plant-shape`, `R12-SEAM-plant-laws` | `2026-12-25T05:51Z` -> `2026-12-26T16:57Z` |
+| `R12-NZONE-SOLVER` | L | CORE | solver | no | `designer.md` owed (`ADR-R12-033`) | `R12-NZONE-PHYSICS`, `R12-SEAM-solver-objective`, `R12-SEAM-money-settlement`, `R12-SEAM-modes` | `2026-12-26T16:57Z` -> `2026-12-28T04:03Z` |
+| `R12-NZONE-CYCLE-SURFACE` | L | CORE | cycle | **yes (2 of 2)** | `designer.md` owed (`ADR-R12-035`) | `R12-NZONE-SOLVER`, `R12-NZONE-LEARNER`, `R12-SEAM-solver-publish`, `R12-SEAM-inputs-freshness`, `R12-SEAM-cycle`, `R12-SEAM-entity-metadata`, `R12-SEAM-services-repairs` | `2026-12-28T04:03Z` -> `2026-12-29T15:09Z` |
+| `R12-NZONE-CONFIG-FLOW` | M | CORE | config surface | no | `ADR-R12-032` (approved shape) | `R12-NZONE-SCHEMA`, `R12-SEAM-config-flow-input`, `R12-SEAM-config-validation` | `2026-12-25T09:21Z` -> `2026-12-26T19:18Z` |
+| `R12-NZONE-CARD-DOCS` | M | DOCS | card | no | `ADR-R12-036` (approved shape) | `R12-NZONE-CYCLE-SURFACE`, `R12-NZONE-CONFIG-FLOW`, `R12-SEAM-card-data`, `R12-SEAM-card-visual` | `2026-12-29T15:09Z` -> `2026-12-31T01:06Z` |
+
+### Stage-B readiness contracts locked for Round 13 (`One zone per room`)
+
+1. **Schema & ID stability (`ADR-R12-032`)**: `ZoneGroupSpec` carries a stable `group_id`, `rooms: tuple[str, ...]` from `CONF_ROOM_TEMPERATURE_ENTITIES` (`1 room = 1 group` requires zero migration), per-group comfort bounds, and an inactive schema-reserved `actuation_slot` (`ZoneActuationSlot | None`) persisted losslessly through `EntryConfig` and `store.DOMAINS` (hidden from Stage A wizard forms unless zero UX noise).
+2. **Physics & solver scalability (`ADR-R12-033`)**: unconditionally monotone exact matrix-exponential or implicit `K x K` state-transition step over symmetric `[K, K]` `inter_zone_transfer` coupling, eliminating explicit-Euler stiffness at `K=4..32` (`ROOMS_MAX`) on Raspberry-Pi-class targets (`D9`); clean separation of total compressor electrical draw `P_elec[B, n]` from per-group thermal allocation `Q_group[B, K, n]`; `[B, K, n]` `(A_step, B_step)` boundary ready for Round 13 analytic adjoint gradients or a convex QP/LP per-room subproblem (never black-box `K*n` finite-difference L-BFGS-B); bitwise parity for `K=1` and legacy ungrouped `K=2`.
+3. **Learner & live identifiability evidence (`ADR-R12-034`)**: `inter_zone_transfer` remains strictly topology-derived (never online-fitted); per-group UA/solar learning gated on `identifiability_report` (`|r| < 0.9`, `t >= 3.0`) and `learning_freeze`; `_async_learn_lower_floor_loss` retired out of `coordinator.py`; per-group identifiability, collinearity, and call-share diagnostics emitted in `diagnostics.py` so Round 12 installs feed Round 13 Stage B's entry gate.
+4. **Actuation & surface seam readiness (`ADR-R12-035`)**: typed `ZoneView` / `zones` slice in `payload.py`; `UpperFloorTempSensor` / `LowerFloorTempSensor` `unique_id`s preserved as Zone 0/1 aliases; single static HA service device preserved (`README.md:330-333` on `origin/main` `7cb371d3e1`); `pump_arbiter.py`, `off_restore.py`, and `early_cutoff.py` target descriptors kept parameterized for Round 13 multi-`climate` write/read-back/hold/restore (`ADR-R12-008`) while Stage A writes exclusively to the heat pump.
+5. **Zero-budget-raise pure-module architecture (`ADR-R12-036`)**: four pure domain modules (`<2,000 LOC` net new across pure helpers after retiring inline two-zone branches) hold all 21 `tests/structure_budgets.json` metrics, `coord_footprint`, `services.py` `.const <= 50` (`const_modules_over_50`), `card_clone_copies`, and `card_rule_copies` with zero budget raises, enabling Round 13's 3-group Stage B blueprint (`R13-PER-ROOM-SOLVER-ALLOC`, `R13-PER-ROOM-ACTUATION-CLIMATE`, `R13-PER-ROOM-FLOW-CARD`) without rewriting Stage A.
+
+### Sequencing and coordinator-cap discipline
+
+- **No merge into intake physics/solver groups**: `R12-SEAM-plant-laws` and `R12-SEAM-solver-objective` stay separate prerequisite groups ahead of `R12-NZONE-PHYSICS` and `R12-NZONE-SOLVER`.
+- **Text-after-behaviour (`ADR-R12-018`)**: `R12-TEXT-product-strings`, `R12-TEXT-docs-setup`, and `R12-TEXT-comments-production` add `after: [..., "R12-NZONE-CONFIG-FLOW", "R12-NZONE-CARD-DOCS"]`; `R12-TEXT-docs-mechanics` adds `after: [..., "R12-NZONE-CARD-DOCS"]`; `R12-CLASS-CLOSE-PRODUCT` adds all 7 `R12-NZONE-*` groups to `after:`.
+- **Roadmap (`ROADMAP.md`)**: `ROADMAP.md` (INERT in `tests/closure.py`) is updated in Revision 7 to state the Stage A (`Zone groups`, Round 12, heat-pump-only writes + live identifiability diagnostics + Stage-B-ready contracts) and Stage B (`One zone per room`, Round 13, per-room `climate` / valve actuation and adjoint/QP allocation) phased rollout; when `R12-NZONE-CARD-DOCS` merges at the end of Stage A, it retires `Zone groups` from future work in `ROADMAP.md` leaving Stage B.
+- **Coordinator cap (`--coordinator-cap 3`)**: **only 2** of the 7 `R12-NZONE-*` groups (`R12-NZONE-LEARNER` and `R12-NZONE-CYCLE-SURFACE`) touch `coordinator.py`, and `R12-NZONE-CYCLE-SURFACE` waits on `R12-NZONE-LEARNER`, so Stage A adds zero concurrent coordinator contention. At cap 3, the 308.97 h wall equals the 306.98 h critical path plus the 2 h closure lead (no coordinator-cap stall on the critical chain).
+
+### Updated `replan.py` projections (`130` groups)
+
+Command:
+`python3 -I tools/plan/replan.py --repo . --roster-file ../proj/wave-r12-groups.json --durations tools/plan/durations.json --start 2026-12-21T00:00:00Z --coordinator-cap <3|2> --out dev/audit/rounds/round12/plan/PROJECTION-<draft|cap2>.json`
+
+- **Cap 3 (`PROJECTION-draft.json`)**: critical path **306.98 h**, wall **308.97 h**, closure **`2027-01-02T20:58:00Z`**, CI **13,725.0 min** over **92 batches**, **30 stamps**, critical chain `R12-SEAM-kernel-time -> R12-SEAM-store -> R12-NZONE-SCHEMA -> R12-NZONE-PHYSICS -> R12-NZONE-SOLVER -> R12-NZONE-CYCLE-SURFACE -> R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV` (depth 9).
+- **Cap 2 (`PROJECTION-cap2.json`)**: critical path **306.98 h**, wall **379.6 h**, closure **`2027-01-05T19:36:00Z`**, CI **13,725.0 min** over **92 batches**, **30 stamps**.
+- **Objective check (`OBJECTIVE-CHECK.txt`)**: in-process `plan_audit.check_block` over `PLAN.json` (130 groups, 130 objective entries: rank 1 65, rank 2 65; 42 rank-1-after-rank-2 edges backed by `ADR-R12-032`, `ADR-R12-034`, `ADR-R12-035`) returned **0 refusals**.

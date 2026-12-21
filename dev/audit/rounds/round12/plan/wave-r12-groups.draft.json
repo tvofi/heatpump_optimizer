@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Round-12 roster DRAFT (revision 5), pre-finder (plan/r12). Not a roster: decision 0016 forbids a round-12 roster under dev/programme/rosters/ before the round-11 stamp. Group keys follow dev/programme/rosters/wave-r11-groups.json on handoff/audit-r11-roster. Re-cut after the R12 judge register lands (finder delta since 20d2f3a9e5) and after round 11's closeout disposes its live groups."
+    "Round-12 roster DRAFT (revision 7), pre-finder (plan/r12). Not a roster: decision 0016 forbids a round-12 roster under dev/programme/rosters/ before the round-11 stamp. Group keys follow dev/programme/rosters/wave-r11-groups.json on handoff/audit-r11-roster. Re-cut after the R12 judge register lands (finder delta since 20d2f3a9e5) and after round 11's closeout disposes its live groups."
   ],
   "session": "r12",
   "repo": "tvofi/heatpump_optimizer",
@@ -3742,7 +3742,9 @@
         "R12-SEAM-config-validation",
         "R12-SEAM-services-repairs",
         "R12-SEAM-entity-metadata",
-        "R12-SEAM-card-data"
+        "R12-SEAM-card-data",
+        "R12-NZONE-CONFIG-FLOW",
+        "R12-NZONE-CARD-DOCS"
       ],
       "files": [
         "custom_components/heatpump_optimizer/translations/en.js",
@@ -3863,7 +3865,9 @@
       "after": [
         "R12-SEAM-config-flow-input",
         "R12-SEAM-config-validation",
-        "R12-SEAM-money-settlement"
+        "R12-SEAM-money-settlement",
+        "R12-NZONE-CONFIG-FLOW",
+        "R12-NZONE-CARD-DOCS"
       ],
       "files": [
         "README.md",
@@ -3980,7 +3984,8 @@
         "R12-SEAM-actuation-release",
         "R12-SEAM-money-tariff",
         "R12-SEAM-card-visual",
-        "R12-SEAM-blueprints"
+        "R12-SEAM-blueprints",
+        "R12-NZONE-CARD-DOCS"
       ],
       "files": [
         "docs/heat-curve.md",
@@ -4131,7 +4136,9 @@
       "reviewerModel": "opus",
       "after": [
         "R12-SEAM-money-tariff",
-        "R12-SEAM-card-visual"
+        "R12-SEAM-card-visual",
+        "R12-NZONE-CONFIG-FLOW",
+        "R12-NZONE-CARD-DOCS"
       ],
       "files": [
         "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
@@ -6354,7 +6361,7 @@
       "fixture": false,
       "owner_gate": null,
       "rca": [],
-      "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
+      "architect_note": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
       "effort": "medium",
       "model": {
         "fixer": "opus",
@@ -6367,6 +6374,13 @@
       "reviewerModel": "opus",
       "after": [
         "R12-GOV-policy-dedup",
+        "R12-NZONE-CARD-DOCS",
+        "R12-NZONE-CONFIG-FLOW",
+        "R12-NZONE-CYCLE-SURFACE",
+        "R12-NZONE-LEARNER",
+        "R12-NZONE-PHYSICS",
+        "R12-NZONE-SCHEMA",
+        "R12-NZONE-SOLVER",
         "R12-SEAM-actuation-lifecycle",
         "R12-SEAM-actuation-release",
         "R12-SEAM-actuation-step",
@@ -6396,7 +6410,7 @@
         "R12-SEAM-test-barriers"
       ],
       "files": [],
-      "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
+      "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
       "source": "owner-ruling",
       "gates_finders": false,
       "carry": [],
@@ -8390,6 +8404,442 @@
         "last_step": null,
         "next_step": "dispatch when its after edges have merged (revision 5)",
         "note": "revision 4: catch-up finder pass"
+      }
+    },
+    {
+      "group": "R12-NZONE-SCHEMA",
+      "lane": "CORE",
+      "kind": "feature",
+      "class": "production",
+      "severity": "medium",
+      "size": "M",
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "merged": {},
+      "classes": [],
+      "seam": "input boundary",
+      "hot_files": [
+        "entry_config.py",
+        "store.py",
+        "const.py"
+      ],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-group schema module under custom_components/heatpump_optimizer/ (under 600 LOC, free of Home Assistant runtime state) defining the indexed zone-group specification: stable group id, tuple of room entity ids from CONF_ROOM_TEMPERATURE_ENTITIES (bounded by ROOMS_MAX, where a one-room tuple requires zero schema migration in Round 13 Stage B), thermal mass, UA share, emitter share, emitter kind (direct or slab), slab mass and transfer, solar and floor-area shares, group temperature sensor entity, per-group comfort bounds, and an optional inactive Stage B actuation and thermostat binding slot. Provide lossless single-zone (K=1) and legacy two-zone (K=2) adapters, wire the EntryConfig parser in entry_config.py and the persisted domain schema in store.DOMAINS (store.py), and retire inline two-zone checks in entry_config.py (dup_pairs non-worsening; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": "opus",
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "after": [
+        "R12-SEAM-entry-config",
+        "R12-SEAM-store"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/entry_config.py",
+        "custom_components/heatpump_optimizer/store.py",
+        "custom_components/heatpump_optimizer/const.py",
+        "custom_components/heatpump_optimizer/rooms.py"
+      ],
+      "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-group schema module under custom_components/heatpump_optimizer/ (under 600 LOC, free of Home Assistant runtime state) defining the indexed zone-group specification: stable group id, tuple of room entity ids from CONF_ROOM_TEMPERATURE_ENTITIES (bounded by ROOMS_MAX, where a one-room tuple requires zero schema migration in Round 13 Stage B), thermal mass, UA share, emitter share, emitter kind (direct or slab), slab mass and transfer, solar and floor-area shares, group temperature sensor entity, per-group comfort bounds, and an optional inactive Stage B actuation and thermostat binding slot. Provide lossless single-zone (K=1) and legacy two-zone (K=2) adapters, wire the EntryConfig parser in entry_config.py and the persisted domain schema in store.DOMAINS (store.py), and retire inline two-zone checks in entry_config.py (dup_pairs non-worsening; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "wave": 12,
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "dispatch when its after edges have merged (revision 7)",
+        "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+      }
+    },
+    {
+      "group": "R12-NZONE-LEARNER",
+      "lane": "CORE",
+      "kind": "feature",
+      "class": "production",
+      "severity": "medium",
+      "size": "L",
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "merged": {},
+      "classes": [],
+      "seam": "learners",
+      "hot_files": [
+        "coordinator.py",
+        "fabric_learning.py",
+        "sysid.py",
+        "room_history.py"
+      ],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-learning module under custom_components/heatpump_optimizer/ (under 700 LOC) fitting per-group UA ratios and thermal and solar response from room_history.py ring history, gated on identifiability_report (pairwise collinearity |r| < 0.9 and excitation t >= 3.0) and learning_freeze (learning_freeze.py). Keep inter_zone_transfer strictly topology-derived from declared adjacency and area shares and never fitted online, preventing cross-conductance drift when Round 13 Stage B reaches per-room granularity. Generalize fabric_learning.py re-anchoring and sysid.py multi-zone refusal and arming predicates to K groups, and retire _async_learn_lower_floor_loss out of coordinator.py so coordinator.py LOC and coord_footprint move strictly down with zero tests/structure_budgets.json raises.",
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": "opus",
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "after": [
+        "R12-NZONE-SCHEMA",
+        "R12-SEAM-learners-sysid",
+        "R12-SEAM-learners-admission"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/fabric_learning.py",
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/room_history.py",
+        "custom_components/heatpump_optimizer/learning_freeze.py"
+      ],
+      "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-learning module under custom_components/heatpump_optimizer/ (under 700 LOC) fitting per-group UA ratios and thermal and solar response from room_history.py ring history, gated on identifiability_report (pairwise collinearity |r| < 0.9 and excitation t >= 3.0) and learning_freeze (learning_freeze.py). Keep inter_zone_transfer strictly topology-derived from declared adjacency and area shares and never fitted online, preventing cross-conductance drift when Round 13 Stage B reaches per-room granularity. Generalize fabric_learning.py re-anchoring and sysid.py multi-zone refusal and arming predicates to K groups, and retire _async_learn_lower_floor_loss out of coordinator.py so coordinator.py LOC and coord_footprint move strictly down with zero tests/structure_budgets.json raises.",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "wave": 12,
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "designer.md first (pipelined behind predecessors), then design review and fixer when after edges have merged (revision 7)",
+        "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+      }
+    },
+    {
+      "group": "R12-NZONE-PHYSICS",
+      "lane": "CORE",
+      "kind": "feature",
+      "class": "production",
+      "severity": "medium",
+      "size": "L",
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "merged": {},
+      "classes": [],
+      "seam": "plant model",
+      "hot_files": [
+        "thermal_model.py",
+        "valve_store.py",
+        "topology.py",
+        "process_plant.py",
+        "presets.py"
+      ],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone boundary; #4333 and #4359 are already merged on origin/main 7cb371d3e1). Add a new pure zone-physics module under custom_components/heatpump_optimizer/ (under 1,200 LOC) implementing a generalized [B, K, n+1] air and slab state-transition integrator using an unconditionally monotone exact matrix-exponential or implicit K-by-K linear transition step over symmetric [K, K] inter-zone conductance coupling (inter_zone_transfer), eliminating explicit-Euler stiffness at small room masses and K=4..32 (ROOMS_MAX) on Raspberry-Pi-class targets (D9.md). Keep total compressor electrical power cleanly separated from per-group heat allocation so Round 13 Stage B can attach per-room valves and setpoints without rewriting plant laws. Generalize K-circuit handling across valve_store.py, topology.py, process_plant.py, and presets.py, and replace the _simulate_step_two_zone body in thermal_model.py while keeping bitwise parity for K=1 and legacy ungrouped K=2 (null control: value-bearing golden fixtures under tests/golden/ unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": "opus",
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "after": [
+        "R12-NZONE-SCHEMA",
+        "R12-SEAM-plant-shape",
+        "R12-SEAM-plant-laws"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_model.py",
+        "custom_components/heatpump_optimizer/valve_store.py",
+        "custom_components/heatpump_optimizer/topology.py",
+        "custom_components/heatpump_optimizer/process_plant.py",
+        "custom_components/heatpump_optimizer/presets.py"
+      ],
+      "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone boundary; #4333 and #4359 are already merged on origin/main 7cb371d3e1). Add a new pure zone-physics module under custom_components/heatpump_optimizer/ (under 1,200 LOC) implementing a generalized [B, K, n+1] air and slab state-transition integrator using an unconditionally monotone exact matrix-exponential or implicit K-by-K linear transition step over symmetric [K, K] inter-zone conductance coupling (inter_zone_transfer), eliminating explicit-Euler stiffness at small room masses and K=4..32 (ROOMS_MAX) on Raspberry-Pi-class targets (D9.md). Keep total compressor electrical power cleanly separated from per-group heat allocation so Round 13 Stage B can attach per-room valves and setpoints without rewriting plant laws. Generalize K-circuit handling across valve_store.py, topology.py, process_plant.py, and presets.py, and replace the _simulate_step_two_zone body in thermal_model.py while keeping bitwise parity for K=1 and legacy ungrouped K=2 (null control: value-bearing golden fixtures under tests/golden/ unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "wave": 12,
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "umbrella designer.md in Wave 1, then design review and fixer when after edges have merged (revision 7)",
+        "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+      }
+    },
+    {
+      "group": "R12-NZONE-SOLVER",
+      "lane": "CORE",
+      "kind": "feature",
+      "class": "production",
+      "severity": "medium",
+      "size": "L",
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "merged": {},
+      "classes": [],
+      "seam": "solver",
+      "hot_files": [
+        "optimizer.py",
+        "rooms.py",
+        "ledger.py"
+      ],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-solver helper module under custom_components/heatpump_optimizer/ extracting vectorized [B, K, n] _comfort_terms_batch, _terminal_cost, _stored_thermal_energy, _thermostat_demand, _settlement_schedule, and generalized K-group zone_trajectories on OptimizationResult in optimizer.py, unblocking rooms.py comfort-floor lift (CONF_ROOM_LIFT_ENABLED) on multi-zone houses with per-group comfort targets and room-derived margins. Design the [B, K, n] state and derivative boundary cleanly for Round 13 Stage B analytic adjoint gradients or a convex QP/LP per-room heat-allocation subproblem, never black-box K*n finite-difference L-BFGS-B. Preserve ledger.py REFERENCE_BASIS stability and bitwise parity for legacy K=1 and K=2 (null control: golden fixtures unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": "opus",
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "after": [
+        "R12-NZONE-PHYSICS",
+        "R12-SEAM-solver-objective",
+        "R12-SEAM-money-settlement",
+        "R12-SEAM-modes"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/rooms.py",
+        "custom_components/heatpump_optimizer/ledger.py"
+      ],
+      "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-ready for Round 13 One zone per room). Add a new pure zone-solver helper module under custom_components/heatpump_optimizer/ extracting vectorized [B, K, n] _comfort_terms_batch, _terminal_cost, _stored_thermal_energy, _thermostat_demand, _settlement_schedule, and generalized K-group zone_trajectories on OptimizationResult in optimizer.py, unblocking rooms.py comfort-floor lift (CONF_ROOM_LIFT_ENABLED) on multi-zone houses with per-group comfort targets and room-derived margins. Design the [B, K, n] state and derivative boundary cleanly for Round 13 Stage B analytic adjoint gradients or a convex QP/LP per-room heat-allocation subproblem, never black-box K*n finite-difference L-BFGS-B. Preserve ledger.py REFERENCE_BASIS stability and bitwise parity for legacy K=1 and K=2 (null control: golden fixtures unchanged; zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "wave": 12,
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "designer.md first (pipelined behind R12-NZONE-PHYSICS umbrella design), then design review and fixer when after edges have merged (revision 7)",
+        "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+      }
+    },
+    {
+      "group": "R12-NZONE-CYCLE-SURFACE",
+      "lane": "CORE",
+      "kind": "feature",
+      "class": "production",
+      "severity": "medium",
+      "size": "L",
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "merged": {},
+      "classes": [],
+      "seam": "cycle",
+      "hot_files": [
+        "coordinator.py",
+        "payload.py",
+        "early_cutoff.py",
+        "room_source.py",
+        "services.py",
+        "diagnostics.py",
+        "sensor.py",
+        "pump_arbiter.py",
+        "off_restore.py"
+      ],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-035; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). Wire coordinator.py through pure zone helpers so coord_footprint does not rise; declare typed zones views in payload.py (untyped_payload_keys non-worsening); generalize early_cutoff.py (hold or cut off against any cold active group), room_source.py (K-group share weights generalizing ROOM_SOURCE_ZONES), services.py (delegating validation to the zone-group module so services.py .const imports do not cross const_modules_over_50), and diagnostics.py (add free-text group labels to TO_REDACT and emit per-group identifiability_report, pairwise collinearity, and call-share diagnostics so live Round 12 installs accumulate real-house evidence for Round 13 Stage B). Preserve UpperFloorTempSensor and LowerFloorTempSensor unique_id values in sensor.py as Zone 0 and Zone 1 aliases, support optional conditional per-group temperature sensors on entry reload, and preserve the single static Home Assistant service device rule (README.md 'One service device, statically'). Keep pump_arbiter.py, off_restore.py, and early_cutoff.py target interfaces cleanly parameterized for Round 13 multi-entity climate actuation while Stage A writes exclusively to the heat pump (zero tests/structure_budgets.json raises).",
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": "opus",
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "after": [
+        "R12-NZONE-SOLVER",
+        "R12-NZONE-LEARNER",
+        "R12-SEAM-solver-publish",
+        "R12-SEAM-inputs-freshness",
+        "R12-SEAM-cycle",
+        "R12-SEAM-entity-metadata",
+        "R12-SEAM-services-repairs"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/payload.py",
+        "custom_components/heatpump_optimizer/early_cutoff.py",
+        "custom_components/heatpump_optimizer/room_source.py",
+        "custom_components/heatpump_optimizer/services.py",
+        "custom_components/heatpump_optimizer/diagnostics.py",
+        "custom_components/heatpump_optimizer/sensor.py",
+        "custom_components/heatpump_optimizer/pump_arbiter.py",
+        "custom_components/heatpump_optimizer/off_restore.py"
+      ],
+      "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-035; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). Wire coordinator.py through pure zone helpers so coord_footprint does not rise; declare typed zones views in payload.py (untyped_payload_keys non-worsening); generalize early_cutoff.py (hold or cut off against any cold active group), room_source.py (K-group share weights generalizing ROOM_SOURCE_ZONES), services.py (delegating validation to the zone-group module so services.py .const imports do not cross const_modules_over_50), and diagnostics.py (add free-text group labels to TO_REDACT and emit per-group identifiability_report, pairwise collinearity, and call-share diagnostics so live Round 12 installs accumulate real-house evidence for Round 13 Stage B). Preserve UpperFloorTempSensor and LowerFloorTempSensor unique_id values in sensor.py as Zone 0 and Zone 1 aliases, support optional conditional per-group temperature sensors on entry reload, and preserve the single static Home Assistant service device rule (README.md 'One service device, statically'). Keep pump_arbiter.py, off_restore.py, and early_cutoff.py target interfaces cleanly parameterized for Round 13 multi-entity climate actuation while Stage A writes exclusively to the heat pump (zero tests/structure_budgets.json raises).",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "wave": 12,
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "designer.md first (pipelined behind predecessors), then design review and fixer when after edges have merged (revision 7)",
+        "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+      }
+    },
+    {
+      "group": "R12-NZONE-CONFIG-FLOW",
+      "lane": "CORE",
+      "kind": "feature",
+      "class": "production",
+      "severity": "medium",
+      "size": "M",
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "merged": {},
+      "classes": [],
+      "seam": "config surface",
+      "hot_files": [
+        "config_flow.py",
+        "assistant.py",
+        "assistant_flow.py",
+        "strings.json"
+      ],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). Add the options-flow and setup-wizard zone-group editor in config_flow.py (assigning rooms from CONF_ROOM_TEMPERATURE_ENTITIES to indexed zone groups with emitter kind and floor-area or heat-loss shares while keeping the single-zone and two-zone quick toggle seamless), extend the hpo-suggest/1 schema in assistant.py and assistant_flow.py, update strings.json and translations/da.json, translations/de.json, translations/en.json, translations/fi.json, translations/nb.json, and translations/sv.json, and re-record tests/golden/config_flow.json. Keep the Stage B actuation binding slot in ADR-R12-032 schema-reserved and hidden from the Stage A wizard forms unless zero UX noise, so Round 13 Stage B exposes per-room climate and valve bindings without migrating stored entries (zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": "opus",
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "after": [
+        "R12-NZONE-SCHEMA",
+        "R12-SEAM-config-flow-input",
+        "R12-SEAM-config-validation"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/assistant.py",
+        "custom_components/heatpump_optimizer/assistant_flow.py",
+        "custom_components/heatpump_optimizer/strings.json",
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/en.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json",
+        "tests/golden/config_flow.json"
+      ],
+      "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). Add the options-flow and setup-wizard zone-group editor in config_flow.py (assigning rooms from CONF_ROOM_TEMPERATURE_ENTITIES to indexed zone groups with emitter kind and floor-area or heat-loss shares while keeping the single-zone and two-zone quick toggle seamless), extend the hpo-suggest/1 schema in assistant.py and assistant_flow.py, update strings.json and translations/da.json, translations/de.json, translations/en.json, translations/fi.json, translations/nb.json, and translations/sv.json, and re-record tests/golden/config_flow.json. Keep the Stage B actuation binding slot in ADR-R12-032 schema-reserved and hidden from the Stage A wizard forms unless zero UX noise, so Round 13 Stage B exposes per-room climate and valve bindings without migrating stored entries (zero tests/structure_budgets.json raises). Do not touch coordinator.py.",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "wave": 12,
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "dispatch when its after edges have merged (revision 7)",
+        "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+      }
+    },
+    {
+      "group": "R12-NZONE-CARD-DOCS",
+      "lane": "DOCS",
+      "kind": "feature",
+      "class": "production",
+      "severity": "medium",
+      "size": "M",
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "merged": {},
+      "classes": [],
+      "seam": "card",
+      "hot_files": [
+        "www/heatpump-optimizer-card.js",
+        "ROADMAP.md",
+        "README.md",
+        "docs/architecture.md",
+        "docs/configuration.md",
+        "docs/dashboard-card.md",
+        "docs/how-it-works.md",
+        "docs/setup.md"
+      ],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-036 approved shape; Stage-B-ready for Round 13 One zone per room). Render dynamic K-zone temperature chart series, setup-tab process-topology zone boxes and pipes, and per-group learner health and identifiability rows in www/heatpump-optimizer-card.js across every card locale with zero card_clone_copies or card_rule_copies growth. Update ROADMAP.md (recording Stage A Zone groups in Round 12 and Stage B One zone per room in Round 13), README.md, docs/architecture.md, docs/configuration.md, docs/dashboard-card.md, docs/how-it-works.md, and docs/setup.md, and re-render affected card screenshots under docs/img/card/. Do not touch coordinator.py.",
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": "opus",
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "after": [
+        "R12-NZONE-CYCLE-SURFACE",
+        "R12-NZONE-CONFIG-FLOW",
+        "R12-SEAM-card-data",
+        "R12-SEAM-card-visual"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+        "ROADMAP.md",
+        "README.md",
+        "docs/architecture.md",
+        "docs/configuration.md",
+        "docs/dashboard-card.md",
+        "docs/how-it-works.md",
+        "docs/setup.md"
+      ],
+      "brief": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-036 approved shape; Stage-B-ready for Round 13 One zone per room). Render dynamic K-zone temperature chart series, setup-tab process-topology zone boxes and pipes, and per-group learner health and identifiability rows in www/heatpump-optimizer-card.js across every card locale with zero card_clone_copies or card_rule_copies growth. Update ROADMAP.md (recording Stage A Zone groups in Round 12 and Stage B One zone per room in Round 13), README.md, docs/architecture.md, docs/configuration.md, docs/dashboard-card.md, docs/how-it-works.md, and docs/setup.md, and re-render affected card screenshots under docs/img/card/. Do not touch coordinator.py.",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "wave": 12,
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "dispatch when its after edges have merged (revision 7)",
+        "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
       }
     }
   ]
