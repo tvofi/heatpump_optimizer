@@ -56,8 +56,14 @@ second) and refuses, printing one line each:
                       so the line names the file or the class and the
                       dimension, never the id; `fold` refuses the same round
                       before it writes;
-  UNKNOWN-RCA/DANGLING  a cited rca not in `_rca`, or an `in_tree_home` that is
-                      not an existing file under dev/audit/rca;
+  DANGLING            an `in_tree_home` that is not an existing file under
+                      dev/audit/rca (UNKNOWN-RCA: a cited rca not in `_rca`);
+  RCA-SHAPE           an `_rca` entry whose `process_state` names no (a)-(d)
+                      state (and `parts_missing` does not list `process_state`),
+                      whose `countermeasure` is empty (and `parts_missing` does
+                      not list `countermeasure` or `countermeasure_or_refusal`),
+                      or whose `in_tree_home` doc lacks that lettered state or
+                      lacks a cause/countermeasure mention;
   MISSING-PATH        a path-shaped token of a class's `barrier` or `detector`
                       that does not resolve at the root: a token is path-shaped
                       only when its first segment is a tracked top-level
@@ -132,6 +138,12 @@ RULES_DIR = "dev/governance/rules"
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
 LEADING_SHA = re.compile(r"^([0-9a-f]{7,40})\b")
 JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+STATE_RANGE = re.compile(r"\([a-d]\)\s*[-\u2013]\s*\([a-d]\)", re.I)
+STATE_LETTER = re.compile(r"(?:^|[\s:;,(*])\(([a-d])\)(?![\w])", re.I)
+DOC_STATE_LETTER = re.compile(
+    r"(?:^|[\s:;,(*])\(([a-d])\)(?![\w])|\bstate\s*[:=]?\s*\(?([a-d])\)?(?![\w])", re.I)
+CAUSE_WORD = re.compile(r"\bcause\b|root[- ]cause", re.I)
+CM_WORD = re.compile(r"countermeasure|no countermeasure|build[s]? nothing|refus|barrier", re.I)
 
 
 def classes(led):
@@ -314,6 +326,7 @@ def check(root, ledger_path=None, judge_files=None):
         h = e.get("in_tree_home")
         if h is not None and not _intree(root, h):
             bad.append(f"DANGLING: _rca[{r}].in_tree_home {h!r} is not a file under {RCA_DIR}")
+    bad += _rca_shape_violations(root, led)
     n = sum(derive(e)["total"] for e in classes(led).values())
     print(f"fold_ledger: {len(classes(led))} classes, {n} instances, {len(surv)} in-tree judge survivors "
           f"(rounds {sorted({r for r, _ in surv})}), {len(led.get('_rca', {}))} rca entries")
@@ -321,6 +334,44 @@ def check(root, ledger_path=None, judge_files=None):
         print(b)
     print(f"fold_ledger: {len(bad)} violation(s)")
     return 1 if bad else 0
+
+
+def _state_letters(text, pat):
+    cleaned = STATE_RANGE.sub("", str(text or ""))
+    out = set()
+    for m in pat.finditer(cleaned):
+        for grp in m.groups():
+            if grp:
+                out.add(grp.lower())
+    return out
+
+
+def _rca_shape_violations(root, led):
+    """RCA-SHAPE violations across `_rca` and each existing `in_tree_home` doc."""
+    bad = []
+    for r, e in sorted(led.get("_rca", {}).items()):
+        pm = e.get("parts_missing") or []
+        pm_set = set(pm) if isinstance(pm, list) else set()
+        letters = _state_letters(e.get("process_state"), STATE_LETTER)
+        if not letters and "process_state" not in pm_set:
+            bad.append(f"RCA-SHAPE: _rca[{r}].process_state names no (a)-(d) state "
+                       "and parts_missing does not list 'process_state'")
+        if not _has(e.get("countermeasure")) and not (pm_set & {"countermeasure", "countermeasure_or_refusal"}):
+            bad.append(f"RCA-SHAPE: _rca[{r}].countermeasure is empty "
+                       "and parts_missing does not list 'countermeasure' or 'countermeasure_or_refusal'")
+        h = e.get("in_tree_home")
+        if _intree(root, h):
+            text = open(os.path.join(root, h), encoding="utf-8", errors="replace").read()
+            if letters:
+                missing = sorted(letters - _state_letters(text, DOC_STATE_LETTER))
+                if missing:
+                    lbl = ", ".join(f"({c})" for c in missing)
+                    bad.append(f"RCA-SHAPE: _rca[{r}] names state(s) {lbl} absent from {h}")
+            if not CAUSE_WORD.search(text) and "cause" not in pm_set:
+                bad.append(f"RCA-SHAPE: _rca[{r}] doc {h} names no cause")
+            if not CM_WORD.search(text) and not (pm_set & {"countermeasure", "countermeasure_or_refusal"}):
+                bad.append(f"RCA-SHAPE: _rca[{r}] doc {h} names no countermeasure or refusal")
+    return bad
 
 
 def _tops(root):
@@ -586,7 +637,7 @@ def _plant(root, ledger, judge=None, sweep=None, docs=()):
     if sweep is not None:
         json.dump(sweep, open(os.path.join(root, "dev/audit/rounds/round2/sweep-P1.json"), "w"))
     for dname in docs:
-        open(os.path.join(root, RCA_DIR, dname), "w").write("# rca\n")
+        open(os.path.join(root, RCA_DIR, dname), "w").write("# rca\nCause: x.\nProcess state: (c).\nCountermeasure: refusal.\n")
 
 
 PLANT_SCHEMA = ('{"type": "object", "required": ["findings"], "properties": {"findings": {"type": "array", "items": {"$ref": "#/definitions/finding"}}},\n'
@@ -653,7 +704,9 @@ def self_test():
     expect("a status moved by a barrier PR leaves the carried trigger stale (DRIFT), and refresh clears it", "DRIFT: P1.trigger.barriered_any" in out and rc2 == 0)
     rc, out = run_check(_settle({"P1": _entry(["R2 D1-01", "R2 a", "R2 b"]), "_rca": {}}), J)
     expect("three instances in one round with no barrier and no rca is OWED", "OWED: P1" in out)
-    owed = _settle({"P1": _entry(["R2 D1-01", "R2 a", "R2 b"], rca=["X"]), "_rca": {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md"}}})
+    owed = _settle({"P1": _entry(["R2 D1-01", "R2 a", "R2 b"], rca=["X"]),
+                    "_rca": {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md",
+                                   "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}})
     rc, out = run_check(owed, J, docs=("X.md",))
     expect("an rca whose document is in the rca directory answers it", rc == 0)
     rc, out = run_check(owed, J)
@@ -676,7 +729,9 @@ def self_test():
     withreason = _settle({"P1": _entry([]), "_rca": {}, "_unclassified": [{"round": "R2", "finding_id": "D1-01", "reason": "fits no class"}]})
     rc, out = run_check(withreason, J)
     expect("null control: the same placement with a reason counts as placed", rc == 0)
-    outside = _settle({"P1": _entry(["R2 D1-01"], rca=["Z"]), "_rca": {"Z": {"level": "class", "in_tree_home": "tools/audit/elsewhere.md"}}})
+    outside = _settle({"P1": _entry(["R2 D1-01"], rca=["Z"]),
+                       "_rca": {"Z": {"level": "class", "in_tree_home": "tools/audit/elsewhere.md",
+                                      "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}})
     with tempfile.TemporaryDirectory() as t:
         _plant(t, outside, J)
         os.makedirs(os.path.join(t, "tools/audit"), exist_ok=True)
@@ -721,20 +776,22 @@ def self_test():
     rc, out = run_tree(gone, [("tests/gone.py", "#\n")])
     expect("a detector path is resolved the same way, its :line suffix dropped", "MISSING-PATH: P1.detector cites tests/here.mjs" in out)
     # UNRECORDED-BARRIER: an rca on record, a null barrier and a tests/ arm naming the class.
-    doc = {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md"}}
+    doc = {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md",
+                 "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}
+    doc_md = "# rca\nCause: x.\nProcess state: (c).\nCountermeasure: refusal.\n"
     arm = ("tests/entities.py", "R.check('N-log-flood barrier: every site latched', ok)\n")
     unrec = _settle({"N-log-flood": _entry(["R2 D1-01"], rca=["X"]), "N-order-coupling": _entry(["R2 a"]), "_rca": doc})
-    rc, out = run_tree(unrec, [arm, (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(unrec, [arm, (f"{RCA_DIR}/X.md", doc_md)])
     expect("a class whose rca is in the tree, with a null barrier while a tests/ arm names it, is UNRECORDED-BARRIER",
            "UNRECORDED-BARRIER: N-log-flood" in out and "N-order-coupling" not in out)
     named = _settle({"N-log-flood": _entry(["R2 D1-01"], rca=["X"], barrier="tests/entities.py 'N-log-flood barrier'"),
                      "N-order-coupling": _entry(["R2 a"]), "_rca": doc})
-    rc, out = run_tree(named, [arm, (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(named, [arm, (f"{RCA_DIR}/X.md", doc_md)])
     expect("null control: the arm named as its barrier passes, and a class with no rca and no arm stays unflagged", rc == 0)
     refused = _settle({"N-log-flood": _entry(["R2 D1-01"], rca=["X"], barrier_refusal="the arm pins instances only"), "_rca": doc})
-    rc, out = run_tree(refused, [arm, (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(refused, [arm, (f"{RCA_DIR}/X.md", doc_md)])
     expect("and a recorded barrier_refusal answers it", rc == 0)
-    rc, out = run_tree(unrec, [("tests/entities.py", "R.check('N-log-flooding is another word', ok)\n"), (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(unrec, [("tests/entities.py", "R.check('N-log-flooding is another word', ok)\n"), (f"{RCA_DIR}/X.md", doc_md)])
     expect("null control: a longer id containing the class id is not the class", "UNRECORDED-BARRIER" not in out)
 
     def run_fold(led, judge, sweep=None, rnd=2):
@@ -872,6 +929,41 @@ def self_test():
     rc2, out2, fid2, wrote2 = owned(True, "D15", mode="fold")
     expect("null control: a D15 record beside an owner-only dimension passes check, and fold writes it",
            rc == 0 and "0 violation" in out and rc2 == 0 and wrote2 and "OWNER-ONLY" not in out2)
+    # RCA-SHAPE (#4637): defect-root-cause.md owes cause, lettered state (a)-(d), and countermeasure/refusal.
+    ok_doc = "# rca\nCause: x.\nProcess state: (c).\nCountermeasure: refusal.\n"
+    def rca_case(entry, doc_text=ok_doc):
+        led = _settle({"P1": _entry(["R2 D1-01"], rca=["R1"]), "_rca": {"R1": entry}})
+        return run_tree(led, [(f"{RCA_DIR}/R1.md", doc_text)] if doc_text is not None else [])
+    ok_e = {"level": "class", "in_tree_home": f"{RCA_DIR}/R1.md", "process_state": "(c) followed",
+            "countermeasure": "built: check", "parts_missing": []}
+    rc, out = rca_case(ok_e)
+    expect("RCA-SHAPE null control: lettered process_state, countermeasure and matching doc pass",
+           rc == 0 and "RCA-SHAPE" not in out)
+    for label, bad_e in (
+            ("blank process_state", {**ok_e, "process_state": ""}),
+            ("unlettered process_state", {**ok_e, "process_state": "unlettered"}),
+            ("see-doc process_state", {**ok_e, "process_state": "see doc"}),
+            ("range (a)-(d) process_state", {**ok_e, "process_state": "(a)-(d)"}),
+            ("wrong key 'state' in parts_missing", {**ok_e, "process_state": "zzz", "parts_missing": ["state"]}),
+            ("missing countermeasure", {**ok_e, "countermeasure": None})):
+        rc, out = rca_case(bad_e)
+        expect(f"RCA-SHAPE refuses {label}", rc == 1 and "RCA-SHAPE: _rca[R1]" in out)
+    rc, out = rca_case({**ok_e, "process_state": None, "parts_missing": ["process_state"]})
+    expect("RCA-SHAPE null control: null process_state declared in parts_missing passes",
+           rc == 0 and "RCA-SHAPE" not in out)
+    rc, out = rca_case({**ok_e, "countermeasure": None, "parts_missing": ["countermeasure_or_refusal"]})
+    expect("RCA-SHAPE null control: null countermeasure declared in parts_missing passes",
+           rc == 0 and "RCA-SHAPE" not in out)
+    rc, out = rca_case({**ok_e, "process_state": "C-A (c): x; C-B (d): y"},
+                       "# rca\nCause: x.\nProcess state: (c) and (d).\nCountermeasure: built.\n")
+    expect("RCA-SHAPE null control: multi-cause lettered states matching doc pass",
+           rc == 0 and "RCA-SHAPE" not in out)
+    rc, out = rca_case(ok_e, "# rca\nCause: x.\nCountermeasure: refusal.\n")
+    expect("RCA-SHAPE refuses an in_tree_home doc stripped of the _rca entry's lettered state",
+           rc == 1 and "RCA-SHAPE: _rca[R1]" in out and "(c)" in out)
+    rc, out = rca_case({**ok_e, "process_state": None, "parts_missing": ["process_state"]}, "# rca\n")
+    expect("RCA-SHAPE refuses a truncated in_tree_home doc lacking cause/countermeasure",
+           rc == 1 and "RCA-SHAPE: _rca[R1]" in out)
     _self_test_yield(expect)
     return 1 if fails else 0
 
