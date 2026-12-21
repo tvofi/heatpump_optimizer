@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-card-data",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T16:43:38Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T17:25:36Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-card-data",
+    "refs/heads/handoff-body/r12-seam-card-data"
+  ],
+  "note": "done: 4/4 findings fixed (#4556, #4426, #4418, #4528); handoff (c665e02a), body (0ccb7e85)"
 }
