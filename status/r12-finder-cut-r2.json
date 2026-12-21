@@ -1,8 +1,11 @@
 {
   "id": "r12-finder-cut-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:36:26Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:03:01Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-finder-cut-r2",
+    "refs/heads/handoff-body/r12-finder-cut-r2"
+  ],
+  "note": "verified handoff/r12-finder-cut-r2 (b1eb64ae) and handoff-body/r12-finder-cut-r2 (614fe681); merged origin/main, fixed policy-docs/env-matrix/closures, ci_predict clean"
 }

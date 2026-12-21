@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:52:04Z",
+  "updated_at": "2026-12-21T19:03:01Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "r12-finder-cut-r2",
-      "role": "fixer",
-      "started_at": "2026-12-21T18:36:41Z",
-      "last_activity_at": "2026-12-21T18:52:04Z",
-      "step": "subagent working"
-    },
     {
       "id": "rev-4801-7dc8f797",
       "role": "reviewer",
-      "started_at": "2026-12-21T18:52:04Z",
-      "last_activity_at": "2026-12-21T18:52:04Z",
-      "step": "subagent dispatched"
+      "started_at": "2026-12-21T18:51:52Z",
+      "last_activity_at": "2026-12-21T19:03:01Z",
+      "step": "subagent working"
     },
     {
       "id": "rev-4804-a8dfb47a",
       "role": "reviewer",
-      "started_at": "2026-12-21T18:52:04Z",
-      "last_activity_at": "2026-12-21T18:52:04Z",
-      "step": "subagent dispatched"
+      "started_at": "2026-12-21T18:51:52Z",
+      "last_activity_at": "2026-12-21T19:03:01Z",
+      "step": "subagent working"
     }
   ],
-  "load_avg": "2.01",
-  "mem_free_mb": 14717,
-  "note": "3/3 active subagents"
+  "load_avg": "2.44",
+  "mem_free_mb": 14675,
+  "note": "completed r12-finder-cut-r2; 2/3 active subagents"
 }
