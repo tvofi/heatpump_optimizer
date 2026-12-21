@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T18:39:41Z",
+  "updated_at": "2026-12-21T18:42:50Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "reviewer",
       "started_at": "2026-12-21T18:39:34Z",
       "last_activity_at": "2026-12-21T18:39:34Z",
-      "step": "dispatched"
+      "step": "verifying R1 blocks and notes"
     }
   ],
-  "load_avg": "6.90",
-  "mem_free_mb": 12458,
-  "note": "3 active subagent(s); last rev-4797-bb5da5ee -> claimed"
+  "load_avg": "7.40",
+  "mem_free_mb": 11757,
+  "note": "polling queue; 3 active, 3 unclaimed"
 }
