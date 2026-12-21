@@ -1,0 +1,1 @@
+2127:  FAIL the nightly a16 check leaves no availability its stand-in collector lent  [writes=[True]: tests/nightly_ha.py _async_check_a16 must republish the entry's entities once its stand-in collector is gone]
