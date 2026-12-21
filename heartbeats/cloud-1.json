@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:17:55Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T20:21:01Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-seam-test-gates-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:16:51Z",
-      "last_activity_at": "2026-12-21T20:17:34Z",
+      "last_activity_at": "2026-12-21T20:20:51Z",
       "step": "resumed after quota"
     },
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T20:17:34Z",
+      "last_activity_at": "2026-12-21T20:20:51Z",
       "step": "resumed after quota"
+    },
+    {
+      "id": "rev-4799-791146bd-retry",
+      "role": "reviewer",
+      "started_at": "2026-12-21T20:20:55Z",
+      "last_activity_at": "2026-12-21T20:20:55Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "0.15",
-  "mem_free_mb": 14938,
-  "note": "2 active subagent(s); last r12-seam-test-gates-fix -> claimed"
+  "load_avg": "2.77",
+  "mem_free_mb": 14324,
+  "note": "3 active subagent(s); claimed rev-4799-791146bd-retry"
 }
