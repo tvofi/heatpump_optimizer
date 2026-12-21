@@ -1,0 +1,40 @@
+Base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+Harness sha1s:
+  energy_unit_overflow.py: d973abf2f7979a6665617cf66234410f49c302c8
+  wood_nonfinite.py: 0ce71a5996d90652ae2d9af1957556542e834581
+  d3s2_probe.py: 02b196873e677e06f021ca121470cc2d68840ef4
+  m7_prototype.py: 78b7a1a62d75123c2525a07e00f0266f7d204fc2
+  m7_p3_inputs_recorded_begin.patch: eff6d9a0ddbdb84183528dd893c948a189917ab6
+
+=== BASELINE #4501 ===
+  unit=MWh: measured_energy=inf
+  unit=kWh: measured_energy=1e+306
+RESULT nonfinite_published=1 fields
+RESULT control_nonfinite_published=0 fields
+RESULT perturbed=0
+=== BASELINE #4503 ===
+# plan present: True
+# perturb=False arm=null: ('finite', 0, {'simulated_cost': 42.5, 'cost_delta': 27.61, 'wood_sek': 40.0})
+# perturb=False arm=price_nan: ('nonfinite', 0, {'simulated_cost': nan, 'cost_delta': nan, 'wood_sek': nan})
+# perturb=False arm=price_inf: ('nonfinite', 0, {'simulated_cost': inf, 'cost_delta': inf, 'wood_sek': inf})
+# perturb=False arm=liters_nan: ('finite', 8, {'simulated_cost': 14.89, 'cost_delta': 0.0, 'wood_sek': 0.0})
+# perturb=False arm=start_floor: ('raised:OverflowError', 0, 'date value out of range')
+RESULT nonfinite_answers=2 arms
+RESULT raised=1 arms
+RESULT wood_nan_steps=8 steps
+RESULT null_arm_nonfinite=0 arms
+=== BASELINE #4720 ===
+RESULT setpoint_zero_step setpoint_step=1.0
+RESULT setpoint_zero_step on_entity_grid_21_3=21.0
+RESULT setpoint_zero_step exception=none
+RESULT setpoint_zero_step setpoint_step=0.0
+RESULT setpoint_zero_step on_entity_grid_21_3=None
+RESULT setpoint_zero_step exception=ZeroDivisionError
+=== BASELINE #4723 ===
+RESULT mode_state_text unconfigured_text_is_none=1
+RESULT mode_state_text ok=0
+RESULT mode_state_text unconfigured_text_is_none=0
+RESULT mode_state_text ok=0
+=== BASELINE #4691 ===
+RESULT m7_p3_inputs_recorded_begin.patch duplication_copies 9->8 literal_clone_copies 107->107 shape_copies 29->29 coord_footprint 2520->2520
+RESULT m7_p3_inputs_recorded_begin.patch (null) duplication_copies 9->9 literal_clone_copies 107->107 shape_copies 29->29 coord_footprint 2520->2520

@@ -1,0 +1,26 @@
+Head: 221809091e1037ea0ab4f58f7a372d3a6dd6fa21
+
+=== HEAD #4501 ===
+  unit=MWh: measured_energy=None
+  unit=kWh: measured_energy=1e+306
+RESULT nonfinite_published=0 fields
+RESULT control_nonfinite_published=0 fields
+RESULT perturbed=0
+=== HEAD #4503 ===
+# plan present: True
+# perturb=False arm=null: ('finite', 0, {'simulated_cost': 42.5, 'cost_delta': 27.61, 'wood_sek': 40.0})
+# perturb=False arm=price_nan: ('error:wood_fuel_not_ready', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+# perturb=False arm=price_inf: ('error:wood_fuel_not_ready', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+# perturb=False arm=liters_nan: ('error:invalid_wood_slots', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+# perturb=False arm=start_floor: ('error:invalid_wood_slots', 0, {'simulated_cost': None, 'cost_delta': None, 'wood_sek': None})
+RESULT nonfinite_answers=0 arms
+RESULT raised=0 arms
+RESULT wood_nan_steps=0 steps
+RESULT null_arm_nonfinite=0 arms
+=== HEAD #4720 (probe) ===
+RESULT setpoint_zero_step setpoint_step=1.0
+RESULT setpoint_zero_step on_entity_grid_21_3=21.0
+RESULT setpoint_zero_step exception=none
+=== HEAD #4723 (probe) ===
+RESULT mode_state_text unconfigured_text_is_none=1
+RESULT mode_state_text ok=0
