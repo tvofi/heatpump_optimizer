@@ -1,8 +1,10 @@
 {
   "id": "r12-startup-prs-ci",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T15:19:31Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T15:21:13Z",
+  "pushed_refs": [
+    "refs/heads/probe/ci-r12-startup-v11"
+  ],
+  "note": "PASS: 4 startup refs clean merge-tree vs v11.0.0; report at probe/ci-r12-startup-v11 (77713e36)"
 }
