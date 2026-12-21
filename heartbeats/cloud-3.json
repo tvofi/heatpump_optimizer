@@ -1,11 +1,10 @@
 {
   "worker": "cloud-3",
-  "state": "paused",
+  "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "updated_at": "2026-12-21T20:14:42Z",
-  "load_avg": "3.28",
-  "mem_free_mb": 14802,
-  "note": "subagents hit Individual quota reached (resource_exhausted)"
+  "updated_at": "2026-12-21T20:17:27Z",
+  "load_avg": "2.96",
+  "mem_free_mb": 14768
 }
