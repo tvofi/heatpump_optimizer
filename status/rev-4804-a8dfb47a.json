@@ -1,8 +1,11 @@
 {
   "id": "rev-4804-a8dfb47a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:51:35Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:07:53Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4804-a8dfb47a",
+    "refs/heads/review/4804"
+  ],
+  "note": "Fix review: merge a8dfb47a8f4b8d31e8c6867c93b0e8d5f1da70a0 (SVG overlaps 0, stamp cadence ok, zero stale v10 refs)"
 }
