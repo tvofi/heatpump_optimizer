@@ -4,9 +4,10 @@
   "max_slots": 3,
   "free_slots": 1,
   "active_jobs": [
-    "r12-seam-kernel-time-r2-retry","r12-seam-money-tariff-r2-retry"
+    "r12-seam-kernel-time-r2-retry",
+    "r12-seam-money-tariff-r2-retry"
   ],
-  "updated_at": "2026-12-21T20:21:57Z",
-  "load_avg": "2.57",
-  "mem_free_mb": 15128
+  "updated_at": "2026-12-21T20:25:49Z",
+  "load_avg": "4.40",
+  "mem_free_mb": 14921
 }
