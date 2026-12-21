@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "9ca7bfc2e910cfc7375157515f369281",
-  "updated_at": "2026-12-21T22:01:08Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-actuation-release",
+    "refs/heads/handoff-body/r12-seam-actuation-release"
+  ],
+  "updated_at": "2026-12-21T23:13:32Z",
+  "note": "Implemented R12-SEAM-actuation-release (5dc17b4524, body cac7f9d01b); 4 budgets lowered, 11 stale pins removed, 8 mutant_run PROOFs + 16 hand-mutated kills; archscore dS -0.0063 noted"
 }

@@ -1,21 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T23:11:29Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T23:13:32Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "prepr-r12-seam-plant-shape",
       "role": "ci-runner",
       "started_at": "2026-12-21T21:41:43Z",
-      "last_activity_at": "2026-12-21T22:52:25Z",
-      "step": "resuming after sandbox restart"
-    },
-    {
-      "id": "r12-seam-actuation-release-fix",
-      "role": "fixer",
-      "started_at": "2026-12-21T22:00:41Z",
       "last_activity_at": "2026-12-21T22:52:25Z",
       "step": "resuming after sandbox restart"
     },
@@ -27,7 +20,7 @@
       "step": "implementing R12-SEAM-services-repairs"
     }
   ],
-  "load_avg": "6.45",
-  "mem_free_mb": 12724,
-  "note": "polling queue; 3 active, 0 unclaimed"
+  "load_avg": "6.07",
+  "mem_free_mb": 13215,
+  "note": "2 active subagent(s); last r12-seam-actuation-release-fix -> done"
 }
