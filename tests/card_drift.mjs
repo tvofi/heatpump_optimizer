@@ -734,7 +734,7 @@ function rev(r) {
 function showAt(sha, file) {
   try {
     return execFileSync("git", ["show", `${sha}:${file}`],
-      { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+      { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
   } catch (e) {
     return null;
   }
