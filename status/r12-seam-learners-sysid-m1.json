@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-learners-sysid-m1",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T22:25:59Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T22:33:19Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-learners-sysid-m1",
+    "refs/heads/handoff-body/r12-seam-learners-sysid-m1"
+  ],
+  "note": "merged origin/main cleanly (tests/guard_pins.py both loops); handoff d92e4f110e6e0d98fd101496329ed59a9f035ed9, body 6f12f2ea1c2fe7fa865e92d74a85cc73a756e23a"
 }
