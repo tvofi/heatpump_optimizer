@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:21:01Z",
+  "updated_at": "2026-12-21T20:21:20Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-test-gates-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:16:51Z",
-      "last_activity_at": "2026-12-21T20:20:51Z",
+      "last_activity_at": "2026-12-21T20:21:14Z",
       "step": "resumed after quota"
     },
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T20:20:51Z",
+      "last_activity_at": "2026-12-21T20:21:14Z",
       "step": "resumed after quota"
     },
     {
       "id": "rev-4799-791146bd-retry",
       "role": "reviewer",
-      "started_at": "2026-12-21T20:20:55Z",
-      "last_activity_at": "2026-12-21T20:20:55Z",
-      "step": "claiming"
+      "started_at": "2026-12-21T20:21:14Z",
+      "last_activity_at": "2026-12-21T20:21:14Z",
+      "step": "dispatched"
     }
   ],
-  "load_avg": "2.77",
-  "mem_free_mb": 14324,
-  "note": "3 active subagent(s); claimed rev-4799-791146bd-retry"
+  "load_avg": "3.39",
+  "mem_free_mb": 13840,
+  "note": "3 active subagent(s); last rev-4799-791146bd-retry -> claimed"
 }
