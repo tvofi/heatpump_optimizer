@@ -1,26 +1,19 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:13:56Z",
+  "updated_at": "2026-12-21T21:15:51Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    {
-      "id": "r12-eval-regret-installs-fix",
-      "role": "fixer",
-      "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T21:13:49Z",
-      "step": "finishing archscore and push"
-    },
     {
       "id": "prepr-r12-gov-record-contracts-v2",
       "role": "fixer",
       "started_at": "2026-12-21T20:52:25Z",
-      "last_activity_at": "2026-12-21T21:13:49Z",
+      "last_activity_at": "2026-12-21T21:15:38Z",
       "step": "running prepr.sh daemon"
     }
   ],
-  "load_avg": "4.70",
-  "mem_free_mb": 12938,
-  "note": "2 active subagent(s); last r12-process-flow-beta-badge-m1 -> done"
+  "load_avg": "4.09",
+  "mem_free_mb": 13281,
+  "note": "1 active subagent(s); last r12-eval-regret-installs-fix -> done"
 }
