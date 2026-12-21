@@ -1,0 +1,45 @@
+Headless Chrome getBoundingClientRect() verification (Round 12 131-group roster c54792d325ed, Round 12 phases.json db0a77141256)
+
+BASE-1440 (8178ae9f36):
+  Swimlanes: texts=205 overlaps=31 clips=2 lanelabMax=268.5 minBarX=262.9 svgW=2585
+    clips: tick "Wed 03h" (dx1=2.9), stamplab "v12.0.0" (dx1=55.0)
+  round phases: texts=48 overlaps=34 clips=1 lanelabMax=401.3 svgW=1180
+    clips: tick "Wed 03h" (dx1=1.4)
+  Projected open issues: texts=36 overlaps=31 clips=0 svgW=1180
+
+BASE-375 (8178ae9f36):
+  Swimlanes: texts=205 overlaps=31 clips=2 lanelabMax=268.5 minBarX=262.9 svgW=2585
+  round phases: texts=48 overlaps=34 clips=0 lanelabMax=140.9 svgW=415
+  Projected open issues: texts=36 overlaps=31 clips=0 svgW=415
+
+HEAD-1440 (a8dfb47a8f):
+  Swimlanes: texts=189 overlaps=0 clips=0 maxLaneR=272.6 minBarX=302.5 svgW=2625
+  round phases: texts=32 overlaps=0 clips=0 lanelabMax=401.3 svgW=1180
+  Projected open issues: texts=19 overlaps=0 clips=0 svgW=1180
+
+HEAD-1280 (a8dfb47a8f):
+  Swimlanes: texts=189 overlaps=0 clips=0 maxLaneR=272.6 minBarX=302.5 svgW=2625
+  round phases: texts=32 overlaps=0 clips=0 lanelabMax=401.3 svgW=1180
+  Projected open issues: texts=19 overlaps=0 clips=0 svgW=1180
+
+HEAD-390 (a8dfb47a8f):
+  Swimlanes: texts=189 overlaps=0 clips=0 maxLaneR=272.6 minBarX=302.5 svgW=2625
+  round phases: texts=32 overlaps=0 clips=0 lanelabMax=140.9 svgW=415
+  Projected open issues: texts=19 overlaps=0 clips=0 svgW=415
+
+HEAD-375 (a8dfb47a8f):
+  Swimlanes: texts=189 overlaps=0 clips=0 maxLaneR=272.6 minBarX=302.5 svgW=2625
+  round phases: texts=32 overlaps=0 clips=0 lanelabMax=140.9 svgW=415
+  Projected open issues: texts=19 overlaps=0 clips=0 svgW=415
+
+CAP-1440 (a8dfb47a8f with synthetic Token capacity strip):
+  Token capacity: texts=5 overlaps=0 clips=0 lanelabMax=58.8 svgW=1180
+  Swimlanes: texts=190 overlaps=0 clips=0 maxLaneR=272.6 minBarX=302.5 svgW=2625
+  round phases: texts=32 overlaps=0 clips=0 lanelabMax=401.3 svgW=1180
+  Projected open issues: texts=19 overlaps=0 clips=0 svgW=1180
+
+CAP-375 (a8dfb47a8f with synthetic Token capacity strip):
+  Token capacity: texts=5 overlaps=0 clips=0 lanelabMax=20.7 svgW=415
+  Swimlanes: texts=190 overlaps=0 clips=0 maxLaneR=272.6 minBarX=302.5 svgW=2625
+  round phases: texts=32 overlaps=0 clips=0 lanelabMax=140.9 svgW=415
+  Projected open issues: texts=19 overlaps=0 clips=0 svgW=415

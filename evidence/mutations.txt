@@ -1,0 +1,22 @@
+Independent mutation proofs against `python3 -I tools/audit/seat/plan_page.py --self-test` (symlinked copy with copied tools/):
+
+CONTROL-unmutated                rc=0  169 checks, 0 failed
+plan_page-main-passes-round      rc=1  FAIL round mismatch: Round 12 page does not discover round11/phases.json or leak v10.0.0 (got: ['Round 11 phases', 'v10.0.0'])
+plan_phases-discover-round       rc=1  3 failed; FAIL phases: discovery scoped to round 12 finds none when only rounds 9-11 exist
+plan_page-stamp-right-flip       rc=1  2 failed; FAIL stamps close on the axis draw labels that never overlap (#4172) (clipped 1163.0..1201.4)
+plan_phases-tick-guard           rc=1  FAIL svg geometry: OVERLAP Swimlanes:tick:"Sat 00h" <-> "Sun 00h", round phases:tick:"Sat 00h" <-> "Sun 00h"
+plan_phases-two-row-header       rc=1  FAIL svg geometry: OVERLAP round phases:lanelab:"Verify, judge" <-> round phases:tick:"not started — no date"
+plan_phases-as-of-footer         rc=1  FAIL svg geometry: OVERLAP round phases:tick:"not started — no date" <-> round phases:tick:"as of"
+plan_page-capacity-exh-flip      rc=1  FAIL svg geometry: CLIP Token capacity:resetlab:"A at 100 %" box=(1162.7,-2.0,1224.7,10.0)
+plan_page-capacity-reset-flip    rc=1  FAIL svg geometry: CLIP Token capacity:resetlab:"A resets Sat 17 Jan 22:51" box=(1156.5,40.0,1311.5,52.0)
+
+Extra non-PR-listed mutations that survived `plan_page.py --self-test` (recorded as Notes):
+plan_phases-tick-step-12         rc=0  collision guard still skips overlapping 12h ticks
+plan_phases-forecast-flip        rc=0  two-row header cleared left gutter (disclosed in PR body)
+plan_page-issues-closelab-flip   rc=0  self-test closure is at right edge
+plan_page-axis-lw-120            rc=0  self-test 131-group roster uses CO/Core model only, and svg_geometry_issues checks text-vs-text only
+plan_page-barlab-pad-old         rc=0  svg_geometry_issues does not check barlab-vs-rect
+
+Built-in `python3 -I tools/plan/replan.py --self-test`:
+  feature-stamp, non-stamp-kind, round-close-version, round-close-check, round-close-last, round-close-stray-kind, stamp-credit-lane, stamp-credit-done: all rc=1 (killed)
+  self-test: 0 failed

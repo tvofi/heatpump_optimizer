@@ -1,0 +1,42 @@
+Independent adversarial checks at a8dfb47a8f4b8d31e8c6867c93b0e8d5f1da70a0:
+
+SVG offline geometry (`svg_geometry_issues`):
+  handoff PLAN.html (origin/handoff/audit-r12-plan): 54 issues
+  baseline 8178ae9f36 on r12_plan + r12_phases: 100 issues
+  head a8dfb47a8f on r12_plan + r12_phases: 0 issues
+  v10.* matches in regenerated r12_page.html: []
+  v10 word matches in regenerated r12_page.html: []
+  v10 matches in r12_phases.json: []
+  baseline discover(round11-only repo): dev/programme/round11/phases.json
+  stamp_label_layout right-edge stack (10 marks at 1160.0..1164.5, max_x=1178): 0 overlaps, 0 clips
+  stamp_label_layout mixed anchor (1120, 1135, 1140, 1145, max_x=1178): clean transition start->end, 0 overlaps
+  time_axis_ticks centered spans 1h, 10h, 48h, 200h, 380h, 1000h, 2500h: bad=[] for all
+  plan_phases.timeline axis=(now,end) & axis=None & as_of=end: []
+  capacity_strip 3 exhausting accounts + long name + 1h pause: []
+  issues_section n=0,1,86,500,1200 + early closure (+1h, +2h20m): []
+  swimlanes with pause band: []
+  swimlanes lanelab clearance vs min_bar_x=136.0: slots 73.5, Learners 42.0, Core model 21.0, Product UX 21.0, Replay 63.0, Instruments 10.5, Docs 84.0
+  swimlanes barlabs checked=125 overflows(6.4px/ch)=0 critmark_gap_lt_10=0
+
+replan.py cadence checks:
+  Case 1 (batch mixed A-fix1, B-feat, C-fix2, D-fix3, E-fix4): [(v11.1.0, minor, [A-fix1, B-feat]), (v11.1.1, patch, [C-fix2, D-fix3, E-fix4]), (v12.0.0, round-close, [])] check=[]
+  Case 2 (2 defect credit + feature): [(v11.1.0, minor, [CR1, CR2, FT1]), (v12.0.0, round-close, [])] check=[]
+  Case 3 (docs credit): [(v12.0.0, round-close, [FX1])] pst=0 check=[]
+  Case 4 (feature credit): [(v11.0.1, patch, [FX1, FX2, FX3]), (v12.0.0, round-close, [])] pst=0 check=[]
+  Case 5b (tools/foo.py feature, lane=Instruments): [(v12.0.0, round-close, [])] check=[]
+  Case 6 (start v11.2.3): [(v11.3.0, minor, [A-fix1, B-feat]), (v11.3.1, patch, [C-fix2, D-fix3, E-fix4]), (v12.0.0, round-close, [])] check=[]
+  Case 7 (legacy no-kind defect plan): check=[]
+  Case 8 (feature on round-close): refused by check_plan (unstamped feature)
+  Case 9 (patch carrying feature): refused by check_plan (disagrees with expected minor)
+  Case 10 (6 fixes same batch): serial 1h apart (17:55Z, 18:55Z, 19:55Z) check=[]
+  Case 11 (2 feat + 3 fix same batch): 2 minor + 1 patch serial 1h apart check=[]
+  Case 12 (3 fix then feat): [(v11.0.1, patch, [F1,F2,F3]), (v11.1.0, minor, [FT]), (v12.0.0, round-close, [])] check=[]
+  Case 13 (swapped carry order): refused by check_plan
+  Case 14 (stamp_every=1 and 5): check=[]
+
+Repo checks:
+  tests/structure.py: STRUCTURE RATCHET PASSED
+  tools/audit/seat/tmp_paths.py --check: 0 refused, 0 stale allow entries at HEAD
+  tests/closure.py select --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7: MODE: SCOPED -- 2 script(s) run, 42 scoped out (tests/class_ratchet.py, tests/entities.py)
+  tests/class_ratchet.py: RESULT classes=14 controls_run=11 void=2 failed=0
+  tests/entities.py: local run timed out (exit -1)
