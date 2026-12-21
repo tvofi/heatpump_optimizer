@@ -1,7 +1,8 @@
 {
   "id": "prepr-r12-seam-structure-counters-r2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T22:18:39Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T23:02:36Z",
+  "pushed_refs": [],
+  "note": "FAIL (exit 1): REFUSE policy_lint [0s] Node.js v22.23.5 (head babd894a7180bfca958b9c0283fa256c546baf0c)"
 }
