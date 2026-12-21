@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T17:09:00Z",
+  "updated_at": "2026-12-21T17:13:22Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-harn-d15-inputs",
       "role": "fixer",
       "started_at": "2026-12-21T16:44:29Z",
-      "last_activity_at": "2026-12-21T17:09:00Z",
+      "last_activity_at": "2026-12-21T17:13:22Z",
       "step": "running"
     },
     {
       "id": "r12-harn-d6-m2",
       "role": "fixer",
       "started_at": "2026-12-21T16:47:51Z",
-      "last_activity_at": "2026-12-21T17:09:00Z",
+      "last_activity_at": "2026-12-21T17:13:22Z",
       "step": "running"
     },
     {
       "id": "r12-seam-test-barriers",
       "role": "fixer",
       "started_at": "2026-12-21T16:59:54Z",
-      "last_activity_at": "2026-12-21T17:09:00Z",
+      "last_activity_at": "2026-12-21T17:13:22Z",
       "step": "running"
     }
   ],
-  "load_avg": "3.81",
-  "mem_free_mb": 14051,
+  "load_avg": "3.32",
+  "mem_free_mb": 14097,
   "note": "busy; 3/3 active subagents"
 }
