@@ -57,10 +57,18 @@ from datetime import datetime
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from .const import SIMULATE_MIN_INTERVAL_SECONDS
+import numpy as np
+
+from .const import (
+    MOLD_SURFACE_RH_LIMIT,
+    SIMULATE_MIN_INTERVAL_SECONDS,
+)
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
+from .draw_range import solve_approach
 from .drift import utc_elapsed_seconds
 from .plan_slots import plan_slots
+from .quiet_windows import state_snapshot
+from .thermal_model import mold_safe_room_floor
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -235,3 +243,101 @@ async def steady_pair(
         return None
     held.live_steady = (anchor, key, live)
     return live, sim
+
+
+def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, frsi: float) -> np.ndarray | None:
+    """Uncapped per-step room floor keeping every surface under mold RH (#54, #4479)."""
+    if rh is None or room is None or not np.isfinite(room):
+        return None
+    return np.array(
+        [mold_safe_room_floor(float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
+        dtype=float,
+    )
+
+
+def _array_key(arr: Any) -> tuple[tuple[int, ...], str, bytes] | None:
+    if arr is None:
+        return None
+    a = np.asarray(arr)
+    return (a.shape, str(a.dtype), a.tobytes())
+
+
+def _source_key(source: Mapping[str, Any] | None) -> tuple[Any, ...] | None:
+    if not source:
+        return None
+    sec = source.get("second_source")
+    return (
+        None if sec is None else (_array_key(sec.capacity_kw), sec.hold_temp_c, sec.design_spread_k),
+        _array_key(source.get("source_cost")),
+    )
+
+
+def _approach_key(approach: Any) -> tuple[Any, ...] | None:
+    if approach is None:
+        return None
+    return (_array_key(approach.entry), _array_key(approach.ramp), approach.age_h, approach.bin_h)
+
+
+@dataclass(frozen=True)
+class WhatIfSnapshot:
+    """Loop-side live inputs captured once per ``async_simulate`` call (#4479)."""
+
+    config_raw: dict[str, Any]
+    dt_hours: float
+    horizon_hours: float
+    optimizer_active: bool
+    quiet_states: dict[str, Any]
+    quiet_key: tuple[tuple[str, bool, Any, Any, Any, Any], ...]
+    quiet_config: tuple[Any, Any, Any, Any]
+    source: dict[str, Any] | None
+    solved_charge: bool
+    solved_running: bool
+    draw: Any
+    lift: Any
+    margins: Any
+    mold_floors: np.ndarray | None
+    space_blocked: bool
+    dhw_blocked: bool
+
+    def capped_mold_floors(self, target_cap: float) -> np.ndarray | None:
+        return None if self.mold_floors is None else np.asarray(np.minimum(self.mold_floors, float(target_cap)))
+
+    def steady_key(self, solve_at: datetime, state: Any, banded: bool, params: Any) -> tuple[Any, ...]:
+        """Cache key for ``steady_pair`` covering every live input the pair reads (#4479)."""
+        return (
+            solve_at,
+            state,
+            banded,
+            self.optimizer_active,
+            self.space_blocked,
+            self.dhw_blocked,
+            self.solved_charge,
+            self.solved_running,
+            self.lift,
+            _array_key(self.margins),
+            _array_key(self.mold_floors),
+            _source_key(self.source),
+            _approach_key(solve_approach(self.draw, params, solve_at.timestamp())),
+            self.quiet_key,
+            self.quiet_config,
+        )
+
+
+def build_snapshot(
+    config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any] | None,
+    source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
+    rh_room: tuple[float | None, float | None],
+    flags: tuple[bool, bool, bool, bool, bool],
+) -> WhatIfSnapshot:
+    """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479)."""
+    cfg = dict(config)
+    q_states, q_key = state_snapshot(cfg, get_state)
+    q_cfg = (config.quiet_silent_windows, config.quiet_off_windows, config.silent_mode_power_fraction, config.silent_mode_windows)
+    mf = mold_floors_for(outdoor, rh_room[0], rh_room[1], config.thermal_bridge_frsi) if config.mold_guard_enabled else None
+    optimizer_active, space_blocked, dhw_blocked, solved_charge, solved_running = flags
+    return WhatIfSnapshot(
+        cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, q_states, q_key, q_cfg,
+        source, solved_charge, solved_running, copy.deepcopy(draw), lift, margins, mf,
+        space_blocked, dhw_blocked,
+    )
+

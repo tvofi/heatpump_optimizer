@@ -600,6 +600,35 @@ def apply_config_keys(config: dict[str, Any], params: Mapping[str, Any]) -> None
         config[CONF_SILENT_MODE_FRACTION] = params[CONF_SILENT_MODE_FRACTION]
 
 
+def state_snapshot(
+    config: Mapping[str, Any], get_state: Callable[[str], Any] | None
+) -> tuple[dict[str, Any], tuple[tuple[str, bool, Any, Any, Any, Any], ...]]:
+    """Capture every entity state read by ``compose_with_silent`` and a comparable key (#4479)."""
+    if get_state is None:
+        return {}, ()
+    ids: set[str] = {
+        eid for key in (CONF_POWER_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR)
+        if isinstance(eid := config.get(key), str) and eid
+    }
+    prefix = package_prefix(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY))
+    if prefix:
+        ids.update(night_mode_write_ids(prefix).values())
+    states = {eid: get_state(eid) for eid in sorted(ids)}
+    key = tuple(
+        (
+            eid,
+            st is not None,
+            getattr(st, "state", None),
+            attrs.get("unit_of_measurement"),
+            attrs.get("min"),
+            attrs.get("max"),
+        )
+        for eid, st in states.items()
+        for attrs in (getattr(st, "attributes", None) or {},)
+    )
+    return states, key
+
+
 def _parse_spec_pair(
     silent_spec: str | None, off_spec: str | None
 ) -> tuple[

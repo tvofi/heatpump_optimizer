@@ -40148,10 +40148,13 @@ R.check(
 R.section("v5.3.0 review 2 — the what-if and the fuse advisor see the block")
 
 _wf_src = inspect.getsource(_Coord._whatif_solve)
+_wf_cap = inspect.getsource(inspect.getmodule(_Coord)._capture_whatif)
 R.check(
-    "the shadow solve inherits the block, like every other input it inherits",
-    "space_blocked=self._pump_signals.space_blocked" in _wf_src
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _wf_src,
+    "the shadow solve inherits the block from the call snapshot, like every other live input",
+    "space_blocked=snap.space_blocked" in _wf_src
+    and "dhw_blocked=snap.dhw_blocked" in _wf_src
+    and "coord._pump_signals.space_blocked" in _wf_cap
+    and "coord._pump_signals.dhw_blocked" in _wf_cap,
     "the what-if is DIFFERENCED against the live plan, so an input that "
     "shaped one and not the other turns the difference into a comparison of "
     "two different questions",
@@ -46574,12 +46577,15 @@ R.check(
     "async_run_optimization submits a picklable job, not a lambda",
     "_await_optimize" in _g3_run and "lambda:" not in _g3_run,
 )
+_g3_cap = inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
 R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
     and "lambda:" not in _g3_sim
-    and "space_blocked=self._pump_signals.space_blocked" in _g3_sim
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _g3_sim,
+    and "space_blocked=snap.space_blocked" in _g3_sim
+    and "dhw_blocked=snap.dhw_blocked" in _g3_sim
+    and "coord._pump_signals.space_blocked" in _g3_cap
+    and "coord._pump_signals.dhw_blocked" in _g3_cap,
 )
 R.check(
     "async_diagnose_interval submits diagnose_record, not a bound method",
@@ -100577,7 +100583,8 @@ import inspect as _hsr_inspect  # noqa: E402
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    "**duty_switch.solved_fields(snap, state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._capture_whatif)
     and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
     "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
     in _hsr_inspect.getsource(Coord._solve_record),
@@ -106223,4 +106230,329 @@ R.check(
     str([_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)]),
 )
 
+# R12-SEAM-cycle (#4454, #4479, #4548, #4565, #4687, #4688, #4696)
+R.section("R12-SEAM-cycle: cycle timing, snapshot isolation, and off-loop copies")
+import asyncio as _r12sc_aio  # noqa: E402
+import copy as _r12sc_copy  # noqa: E402
+import threading as _r12sc_thr  # noqa: E402
+from concurrent.futures import ThreadPoolExecutor as _r12sc_Pool  # noqa: E402
+from datetime import datetime as _r12sc_dt, timedelta as _r12sc_td  # noqa: E402
+from unittest import mock as _r12sc_mock  # noqa: E402
+from heatpump_optimizer import coordinator as _r12sc_cm  # noqa: E402
+from heatpump_optimizer import mixing_valve as _r12sc_mv  # noqa: E402
+from heatpump_optimizer import solve_gate as _r12sc_sg  # noqa: E402
+from heatpump_optimizer.optimizer import optimize_in_process as _r12sc_oip  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _r12sc_TM, ThermalParameters as _r12sc_TP, ThermalState as _r12sc_TS  # noqa: E402
+
+# 1) #4454: fewer than four published price steps must refuse with no_prices
+#    even though extend_price_series pads the horizon to n_steps.
+_r12sc_t0 = _r12sc_dt(2026, 12, 15, 12, 20, tzinfo=dt_util.DEFAULT_TIME_ZONE)
+_r12sc_saved_tz = dt_util.DEFAULT_TIME_ZONE
+dt_util.freeze(_r12sc_t0)
+try:
+    def _r12sc_price_rows(n_hours):
+        base = _r12sc_t0.replace(minute=0, second=0, microsecond=0)
+        return [{"starts_at": (base + _r12sc_td(hours=h)).isoformat(), "total": 0.5 + 0.1 * (h % 3)} for h in range(n_hours)]
+
+    _r12sc_c_p = _solve_coord()
+    _r12sc_c_p._prices = _r12sc_price_rows(1)  # at :20 -> 3 published quarters, 93 prior-filled
+    _r12sc_fa1 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
+    _r12sc_run1 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
+    _r12sc_c_p._optimization_result = _r12sc_oip(
+        _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
+            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).optimizer(),
+        _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
+            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).inputs,
+    )
+    _r12sc_cm.whatif.state_for(_r12sc_c_p).last_at = None
+    _r12sc_sim1 = _r12sc_aio.run(_r12sc_c_p.async_simulate({"target_temp": 20.5})).get("error")
+
+    _r12sc_c_p._prices = _r12sc_price_rows(2)  # at :20 -> 7 published quarters
+    _r12sc_fa2 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
+    _r12sc_run2 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
+    _r12sc_cm.whatif.state_for(_r12sc_c_p).last_at = None
+    _r12sc_sim2 = _r12sc_aio.run(_r12sc_c_p.async_simulate({"target_temp": 20.5})).get("error")
+finally:
+    dt_util.freeze(None)
+    dt_util.DEFAULT_TIME_ZONE = _r12sc_saved_tz
+
+R.check(
+    "fewer than four published price steps refuse with no_prices even when padded (#4454)",
+    len(_r12sc_fa1.prices) > 4 and int(np.sum(_r12sc_fa1.price_known)) == 3
+    and _r12sc_run1 == "no_prices" and _r12sc_sim1 == "no_prices"
+    and int(np.sum(_r12sc_fa2.price_known)) >= 4
+    and _r12sc_run2 != "no_prices" and _r12sc_sim2 != "no_prices",
+    f"fa1_len={len(_r12sc_fa1.prices)} fa1_known={int(np.sum(_r12sc_fa1.price_known))} "
+    f"run1={_r12sc_run1!r} sim1={_r12sc_sim1!r} fa2_known={int(np.sum(_r12sc_fa2.price_known))} "
+    f"run2={_r12sc_run2!r} sim2={_r12sc_sim2!r}",
+)
+
+# 2) #4479: what-if steady pair reads one snapshot per call and keys the cache on it.
+async def _r12sc_steady_case(mode):
+    _r12sc_tz = dt_util.DEFAULT_TIME_ZONE
+    dt_util.DEFAULT_TIME_ZONE = _r12sc_cm.dt_util.DEFAULT_TIME_ZONE
+    now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_r12sc_tz)
+    dt_util.freeze(now)
+    orig_proc, orig_oip = _r12sc_cm._await_process, _r12sc_cm.optimize_in_process
+    pool = _r12sc_Pool(max_workers=2)
+    try:
+        hass = _FakeHass()
+        hass.states.set("sensor.indoor", _FakeState("21.0"))
+        hass.states.set("sensor.outdoor", _FakeState("-5.0"))
+        hass.states.set("sensor.rh", _FakeState("50", last_updated=dt_util.utcnow()))
+        hass.async_add_executor_job = lambda fn, *a: _r12sc_aio.get_running_loop().run_in_executor(pool, fn, *a)
+        _seed_prices(hass)
+        entry = _FakeEntry(data={
+            **_LC_DATA,
+            "indoor_temp_entity": "sensor.indoor",
+            "outdoor_temp_entity": "sensor.outdoor",
+            "indoor_humidity_entity": "sensor.rh",
+            "mold_guard_enabled": True,
+        })
+        coord = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        coord._prices = [
+            {"starts_at": (now + _r12sc_td(hours=h)).isoformat(), "total": 0.5 + 0.2 * (h % 4)}
+            for h in range(24)
+        ]
+        coord._ctx.publish(coord, _r12sc_cm.replace(_r12sc_cm._ctx_of(coord)._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+        rec = coord._solve_record(_r12sc_cm.plan_step_start(now), coord._forecast_arrays(now))
+        coord._optimization_result = _r12sc_oip(rec.optimizer(), rec.inputs)
+
+        async def _no_worker(*_a, **_k):
+            raise _r12sc_cm.ProcessWorkerUnavailable("r12sc")
+
+        held_inputs = []
+        paused, resume = _r12sc_thr.Event(), _r12sc_thr.Event()
+
+        def _hooked(opt, inp):
+            if inp.held_start:
+                held_inputs.append(inp)
+                if len(held_inputs) == 1 and mode == "race":
+                    paused.set()
+                    resume.wait(30)
+            return _r12sc_oip(opt, inp)
+
+        _r12sc_cm._await_process = _no_worker
+        _r12sc_cm.optimize_in_process = _hooked
+        overrides = {"power_cap_kw": 1000.0}
+        if mode in ("seq", "seq_null"):
+            resume.set()
+            await coord.async_simulate(dict(overrides), limited=False, steady=True)
+            if mode == "seq":
+                hass.states.set("sensor.rh", _FakeState("68", last_updated=dt_util.utcnow()))
+            held_inputs.clear()
+        task = _r12sc_aio.ensure_future(coord.async_simulate(dict(overrides), limited=False, steady=True))
+        if mode == "race":
+            while not paused.is_set() and not task.done():
+                await _r12sc_aio.sleep(0.005)
+            hass.states.set("sensor.rh", _FakeState("68", last_updated=dt_util.utcnow()))
+            resume.set()
+        payload = await task
+        gap = 0.0
+        if len(held_inputs) >= 2:
+            a, b = held_inputs[0].limits.min_temp_floors, held_inputs[1].limits.min_temp_floors
+            gap = 0.0 if a is None and b is None else float(np.max(np.abs(np.asarray(a) - np.asarray(b))))
+        return len(held_inputs), gap, float(payload.get("monthly_steady_cost_delta") or 0.0)
+    finally:
+        _r12sc_cm._await_process, _r12sc_cm.optimize_in_process = orig_proc, orig_oip
+        pool.shutdown(wait=True)
+        dt_util.freeze(None)
+        dt_util.DEFAULT_TIME_ZONE = _r12sc_tz
+
+_r12sc_wi_race = _r12sc_aio.run(_r12sc_steady_case("race"))
+_r12sc_wi_seq = _r12sc_aio.run(_r12sc_steady_case("seq"))
+_r12sc_wi_null = _r12sc_aio.run(_r12sc_steady_case("seq_null"))
+R.check(
+    "what-if steady pair reads one snapshot during an in-call race and re-solves after a state change (#4479)",
+    _r12sc_wi_race[0] == 2 and _r12sc_wi_race[1] == 0.0 and _r12sc_wi_race[2] == 0.0
+    and _r12sc_wi_seq[0] == 2 and _r12sc_wi_seq[1] == 0.0 and _r12sc_wi_seq[2] == 0.0
+    and _r12sc_wi_null[0] == 1 and _r12sc_wi_null[2] == 0.0,
+    f"race={_r12sc_wi_race} seq={_r12sc_wi_seq} null={_r12sc_wi_null}",
+)
+
+# 3) #4548: a refresh request arriving during the disinfection-follower await
+#    in _async_update_data's finally must be absorbed and trigger a trailing refresh.
+async def _r12sc_follower_case(send_request):
+    hass = _FakeHass()
+    entry = _FakeEntry(data={**_LC_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"})
+    coord = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, entry)
+    entries = {"n": 0}
+    rec = {"flag_set": None, "absorbed": None}
+    spawned = []
+    orig_update = coord._async_update_data
+
+    async def _counted():
+        entries["n"] += 1
+        return await orig_update()
+
+    async def _fail_read():
+        raise RuntimeError("r12sc: stop before solve")
+
+    async def _fake_follow(_lock):
+        if send_request and entries["n"] == 1:
+            rec["flag_set"] = coord._refresh_task is not None
+            await coord.async_request_refresh()
+            rec["absorbed"] = _r12sc_sg.gate_for(coord).trailing
+
+    coord._async_update_data = _counted
+    coord._async_read_inputs = _fail_read
+    coord._legionella.follower.async_follow_missed = _fake_follow
+    coord.entry.async_create_background_task = lambda _h, coro, **_k: spawned.append(coro)
+    await coord.async_request_refresh()
+    while spawned:
+        await spawned.pop(0)
+    return entries["n"], rec
+
+_r12sc_fol_req = _r12sc_aio.run(_r12sc_follower_case(True))
+_r12sc_fol_null = _r12sc_aio.run(_r12sc_follower_case(False))
+R.check(
+    "refresh request during disinfection-follower await is absorbed as trailing (#4548)",
+    _r12sc_fol_req == (2, {"flag_set": True, "absorbed": True})
+    and _r12sc_fol_null[0] == 1,
+    f"req={_r12sc_fol_req} null={_r12sc_fol_null}",
+)
+
+# 4) #4565: off-loop replay, recovery, and sysid jobs never pass the live model/experiment.
+async def _r12sc_offloop_copies():
+    hass = _FakeHass()
+    hass.states.set("sensor.indoor", _FakeState("21.0"))
+    hass.states.set("sensor.outdoor", _FakeState("-5.0"))
+    cfg = {**_LC_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "mixing_valve_mode": _r12sc_mv.MODE_MANUAL}
+    coord = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, _FakeEntry(data=cfg))
+    seen = []
+    orig_proc = _r12sc_cm._await_process
+
+    async def _no_worker(*_a, **_k):
+        raise _r12sc_cm.ProcessWorkerUnavailable("r12sc")
+
+    async def _capture(fn, *args):
+        seen.append((fn.__name__, args))
+        return fn(*args)
+
+    _r12sc_cm._await_process = _no_worker
+    hass.async_add_executor_job = _capture
+    try:
+        st = _r12sc_TS(room_temperature=21.0, slab_temperature=26.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
+        now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=dt_util.DEFAULT_TIME_ZONE)
+        iv = _r12sc_cm.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
+        await _r12sc_cm._replay_interval(coord, st, 1.2, iv.start, 0.25, "test", None)
+        await _r12sc_cm._hybrid_replayed(coord, iv, object(), None)
+        est = _r12sc_cm._recovery_off_loop(hass, coord._thermal_model, st)
+        await est(21.0)
+        try:
+            await _r12sc_cm._sysid_step_off_loop(hass, coord._sysid, now=now)
+        except Exception:  # noqa: BLE001
+            pass
+    finally:
+        _r12sc_cm._await_process = orig_proc
+    return coord, seen
+
+_r12sc_ol_coord, _r12sc_ol_seen = _r12sc_aio.run(_r12sc_offloop_copies())
+_r12sc_ol_bad = [
+    name for name, args in _r12sc_ol_seen
+    if args and (args[0] is _r12sc_ol_coord._thermal_model or args[0] is _r12sc_ol_coord._sysid)
+]
+R.check(
+    "off-loop replay, recovery, and sysid jobs hand copies, never live coordinator objects (#4565)",
+    len(_r12sc_ol_seen) == 4 and _r12sc_ol_bad == [],
+    f"seen={[n for n, _ in _r12sc_ol_seen]} live_leaks={_r12sc_ol_bad}",
+)
+
+# 5) #4687: _known_prices_for reads ingress's 'total' key, never private _raw_value fallbacks.
+_r12sc_kp_coord = _solve_coord()
+_r12sc_kp_t0 = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=dt_util.DEFAULT_TIME_ZONE)
+_r12sc_kp_coord._prices = [
+    {"starts_at": _r12sc_kp_t0.isoformat(), "total": 1.25},
+    {"starts_at": (_r12sc_kp_t0 + _r12sc_td(hours=1)).isoformat(), "value": 9.99},
+    {"starts_at": (_r12sc_kp_t0 + _r12sc_td(hours=2)).isoformat(), "price": 8.88},
+]
+_r12sc_kp_got = _r12sc_kp_coord._known_prices_for([_r12sc_kp_t0, _r12sc_kp_t0 + _r12sc_td(hours=1)])
+R.check(
+    "_known_prices_for reads only ingress's 'total' key and drops _raw_value (#4687)",
+    _r12sc_kp_got == [1.25] and not hasattr(_r12sc_cm, "_raw_value"),
+    f"got={_r12sc_kp_got} has_raw_value={hasattr(_r12sc_cm, '_raw_value')}",
+)
+
+# 6) #4688: async_shutdown leaves tasks still running after the wait cap tracked
+#    until their own done callbacks remove them.
+async def _r12sc_shutdown_keeps_inflight():
+    c = _solve_coord()
+    c.hass.async_create_task = lambda coro, **_k: _r12sc_aio.get_running_loop().create_task(coro)
+    gate = _r12sc_aio.Event()
+
+    async def _slow():
+        await gate.wait()
+
+    task = c._spawn(_slow())
+    orig_wait = _r12sc_aio.wait
+
+    async def _fast_wait(tasks, timeout=None):
+        return await orig_wait(tasks, timeout=0.02)
+
+    with _r12sc_mock.patch.object(_r12sc_aio, "wait", _fast_wait):
+        await c.async_shutdown()
+    kept_while_running = task in c._background_tasks
+    gate.set()
+    await task
+    await _r12sc_aio.sleep(0)
+    dropped_when_done = task not in c._background_tasks
+    return kept_while_running, dropped_when_done
+
+_r12sc_sd_res = _r12sc_aio.run(_r12sc_shutdown_keeps_inflight())
+R.check(
+    "async_shutdown keeps in-flight background tasks tracked until their done callback runs (#4688)",
+    _r12sc_sd_res == (True, True),
+    f"kept_while_running, dropped_when_done = {_r12sc_sd_res}",
+)
+
+# 7) #4696: _update_current_state reads the context after each await, never republishing a replaced one.
+class _R12ScMsg:
+    def __init__(self, payload):
+        self.payload = payload
+
+def _r12sc_repub_case(event, seam):
+    hass = _FakeHass()
+    hass.states.set("sensor.indoor", _FakeState("21.4"))
+    hass.states.set("sensor.outdoor", _FakeState("-3.0"))
+    c = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, _FakeEntry(data={
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
+
+    async def _noop():
+        return None
+
+    c.async_request_refresh = _noop
+    calls = {"n": 0}
+    orig = getattr(c.slab_keep, seam)
+
+    async def _wrapped(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            if event == "params":
+                await c.async_update_thermal_params({"house_heat_loss_coefficient": 0.4242})
+            else:
+                c._async_handle_ecl110_state_message(_R12ScMsg('{"displace": 1.0, "effective_displace": 2.5}'))
+        return await orig(*a, **k)
+
+    setattr(c.slab_keep, seam, _wrapped)
+    if seam == "async_note_cycle":
+        c.slab_keep.saved_at = None
+    _r12sc_aio.run(c._update_current_state())
+    ctx = _r12sc_cm._ctx_of(c)
+    if event == "params":
+        return ctx._thermal_params.heat_loss_coefficient == 0.4242
+    return ctx._current_state.ecl110_effective_displace == 2.5
+
+_r12sc_rp = [
+    _r12sc_repub_case("params", "async_first_seed"),
+    _r12sc_repub_case("ecl110", "async_first_seed"),
+    _r12sc_repub_case("ecl110", "async_note_cycle"),
+]
+R.check(
+    "_update_current_state never republishes a replaced context or pre-await state (#4696)",
+    _r12sc_rp == [True, True, True],
+    f"outcomes={_r12sc_rp}",
+)
+
 sys.exit(R.close("FEATURE CHECKS"))
+
