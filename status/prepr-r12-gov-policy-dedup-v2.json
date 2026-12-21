@@ -1,8 +1,9 @@
 {
   "id": "prepr-r12-gov-policy-dedup-v2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T20:54:58Z",
+  "updated_at": "2026-12-21T20:59:56Z",
+  "requeue": true,
   "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "note": "prepr.sh terminated after hanging during policy test linting; no refs/prepr-receipts/6d3bbb1beb3bb2f91b1e75809bb9208bdd7536a7 on origin"
 }
