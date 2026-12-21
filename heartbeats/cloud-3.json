@@ -1,26 +1,33 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:37:10Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T18:38:09Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-gov-policy-dedup",
       "role": "fixer",
       "started_at": "2026-12-21T18:17:43Z",
-      "last_activity_at": "2026-12-21T18:37:10Z",
+      "last_activity_at": "2026-12-21T18:38:09Z",
       "step": "running"
     },
     {
       "id": "prepr-r12-seam-card-visual",
       "role": "fixer",
       "started_at": "2026-12-21T18:33:49Z",
-      "last_activity_at": "2026-12-21T18:37:10Z",
+      "last_activity_at": "2026-12-21T18:38:09Z",
+      "step": "running"
+    },
+    {
+      "id": "prepr-r12-seam-kernel-time",
+      "role": "fixer",
+      "started_at": "2026-12-21T18:37:55Z",
+      "last_activity_at": "2026-12-21T18:38:09Z",
       "step": "running"
     }
   ],
-  "load_avg": "5.07",
-  "mem_free_mb": 13885,
-  "note": "polling queue; 2/3 active subagents"
+  "load_avg": "4.11",
+  "mem_free_mb": 13804,
+  "note": "busy; 3/3 active subagents"
 }
