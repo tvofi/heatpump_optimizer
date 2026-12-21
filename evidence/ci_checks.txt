@@ -1,0 +1,52 @@
+PR: #4799
+Head: 34bc45271145ceb9359fa2927d7f5bd33b574cdb
+Main run: 50852917559
+Status at review time:
+completed failure tests / fast (3.14, 4/4)
+completed failure tests / nightly-status
+completed skipped governance / record
+completed skipped kernel-points
+completed skipped tests / mutation-autofix
+completed skipped tests / mutation-pins
+completed skipped tests / nightly-ha
+completed skipped tests / replay
+completed success arch-score / arch-score
+completed success budget-raise-gate / budget-raise-gate
+completed success cancel-superseded
+completed success codeql / Analyze (actions)
+completed success codeql / Analyze (javascript-typescript)
+completed success codeql / Analyze (python)
+completed success governance / env-matrix
+completed success governance / policy-docs
+completed success governance / wave-script
+completed success hassfest / hassfest
+completed success prelude
+completed success tests / arch-instrument
+completed success tests / briefs
+completed success tests / browser
+completed success tests / claims-autofix
+completed success tests / closure-scope
+completed success tests / fast (3.14, 1/4)
+completed success tests / fast (3.14, 2/4)
+completed success tests / fast (3.14, 3/4)
+completed success tests / mutation
+completed success tests / typing
+completed success validate / validate-hacs
+in_progress null governance / instrument-self-tests
+in_progress null tests / closures
+in_progress null tests / coverage
+
+fast (3.14, 4/4) job 156956120552 failures:
+2026-12-21T17:12:51.0244890Z   FAIL  process view control (4): the view's CSS paints only --hpo tokens, its type, strokes, dashes and motion are the card's
+2026-12-21T17:12:51.0245187Z         .pv-beta color: var(--hpo-warn, #8a5a00) | .pv-beta background: var(--hpo-warn-bg, #fbf1de)
+2026-12-21T17:12:51.0251152Z 1 CARD CHECK(S) FAILED
+2026-12-21T17:12:51.0251301Z >>> FAILED: node tests/card.mjs
+2026-12-21T17:12:51.0253398Z >>> ENDED BEFORE ITS SUMMARY: node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (exit 1; last line reached: FAIL: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (8178ae9f363a) has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js)
+2026-12-21T17:12:51.0745744Z 2 TEST SCRIPT(S) FAILED
+
+nightly-status job 156955267683 failure:
+2026-12-21T17:03:32.2197524Z NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+2026-12-21T17:03:32.2199102Z   dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'
+2026-12-21T17:03:32.2201558Z     mutation-ledger-plan  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834898
+2026-12-21T17:03:32.2202475Z     mutation-nightly  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834921
+2026-12-21T17:03:32.2203298Z     nightly-ha (floor)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834904

@@ -1,0 +1,19 @@
+merge-base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+origin/main: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+HEAD: 34bc45271145ceb9359fa2927d7f5bd33b574cdb
+merge-tree: 7d154199107a72835356eeb5426bedc2826bc516
+gov roles diff (merge-base...origin/main): 0 lines
+version files diff (merge-base...HEAD): 0 lines
+card_claimed_drift.txt diff (merge-base...HEAD): 0 lines
+
+three-dot stat:
+ README.md                                                 |  5 ++++-
+ .../heatpump_optimizer/www/heatpump-optimizer-card.js     | 15 ++++++++++++++-
+ dev/programme/delivery/4799.md                            |  1 +
+ docs/dashboard-card.md                                    |  5 +++++
+ tests/card.mjs                                            |  4 ++++
+ tests/doc_claims.py                                       |  2 ++
+ 6 files changed, 30 insertions(+), 2 deletions(-)
+
+doc_claims check README.md: count=1 lines=['1057: flows — it is scheduled for a visual and hydraulic redesign in Round 12']
+doc_claims check docs/dashboard-card.md: count=1 lines=['1019: is scheduled for a visual and hydraulic redesign in Round 12 covering mockup']

@@ -1,0 +1,14 @@
+Probe: tests/card_drift.mjs copy with maxBuffer: 16 * 1024 * 1024 in showAt()
+Comparison: origin/main (8178ae9f363ace2c6a66a59ee2322d0c08012cb7) vs HEAD (34bc45271145ceb9359fa2927d7f5bd33b574cdb)
+card size at origin/main: 1114050 bytes (exceeds Node default 1048576-byte maxBuffer)
+card size at HEAD: 1114704 bytes
+DRIFT states (unclaimed): 49
+identical states: 1 (editor_schema)
+Representative char-level diff (setup_single_buffer <style>):
+insert '-hpo-space-3, 12px); }\\n      .pv-canvas' -> '-hpo-space-3, 12px); }\\n      .pv-beta {\\n        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);\\n        border-radius: var(--hpo-radius-pill, 999px);\\n        font-size: var(--hpo-text-xs, 12px); font-weight: 600;\\n        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;\\n        color: var(--hpo-warn, #8a5a00); background: var(--hpo-warn-bg, #fbf1de);\\n      }\\n      .pv-canvas'
+
+Tail:
+
+card_drift: 49 problem(s). Unclaimed drift is a behaviour change the
+release has not owned up to; claim each moved state in tests/golden/card_claimed_drift.txt with a
+reason that describes THIS change, and delete claims that no longer move.

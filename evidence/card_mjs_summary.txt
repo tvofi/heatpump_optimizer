@@ -1,0 +1,32 @@
+1877:   ok    process view C1: every cell (954) in six languages has no label on a pipe, no part overlap, and draws exactly layout_edges
+1878:   ok    process view mass balance: every junction, tank and part sums to zero in every cell and run state
+1879:   ok    process view null control: a cell with no optional sensor has zero measured labels
+1880:   ok    process view controls: C1 finds a label shifted onto a pipe, the balance a dropped segment flow
+1881:   ok    process view C1's labels: every drawn title sits in a label box as wide as its text
+1882:   ok    process view symbols: every valve draws its 3- or 4-way, every pump its circle and triangle, every tank strata, the boiler its flue and window, the heat pump its grille, each emitter its own
+1883:   ok    process view (a): the owner's reference plant draws every hydraulics bullet (1-9)
+1884:   ok    process view (a) perturbations: inlet at the buffer bottom fails 5, separate tanks 1, no wood coil 7
+1885:   ok    process view (a) null control: the owner plant holds no entity id
+1886:   ok    process view (a) golden: the owner cell's view in both themes
+1887:   ok    process view (b2): the owner fixture's geometry equals its enumerated cell's, byte for byte
+1888:   ok    process view (b1) locality: over 1024 cell pairs one part apart, every other box is identical or shifted by exactly the collapsed columns' width
+1889:   ok    process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2
+1890:   FAIL  process view control (4): the view's CSS paints only --hpo tokens, its type, strokes, dashes and motion are the card's
+1892:   ok    process view control (4): every cell's SVG paints the ramp only as the ramp, has one background and no grid, every text is a translated string, nothing but the dots animates
+1893:   ok    process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface
+1894:   ok    process view KPI: COP now is omitted when Q is assumed, shown when Q is measured
+1895:   ok    process view KPI: Stored is omitted without the return probe, and sums the stores above it
+1896:   ok    process view KPI: a configured part whose probe is absent reads — and not configured, never a figure
+1897:   ok    process view KPI: Hot water carries the published set-point
+1898:   ok    process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common
+1899:   ok    process view switch: Setup is the default, and its page is the page without a plant plus the switch
+1900:   ok    process view switch: Process draws the KPI strip and the plant
+1901:   ok    process view switch: Process tab carries the BETA badge only when a plant is published
+1902:   ok    (e) plumbing editor: joining the tanks redraws the plant as the stored answer will, before the save
+1903:   ok    (e) plumbing editor: Save calls apply_topology with the stored layout and only the changed answer, then clears the edit
+1904:   ok    (e) plumbing editor: the separate tank's exchanger, answered jacket, draws the jacket and saves dhw_exchanger
+1905:   ok    (e) plumbing editor: moving the inlet to the joining pipe draws the inlet tee and saves pump_inlet
+1906:   ok    (e) plumbing editor census: over 954 cells, the answers offered are exactly the layout's and the tank's, and an unedited plant is drawn as published
+1907:   ok    (e) plumbing editor: an unanswered install shows separate tanks, the buffer-bottom inlet and the coil, each typical
+1908:   ok    (e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's
+1910: 1 CARD CHECK(S) FAILED

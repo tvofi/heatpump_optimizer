@@ -1,0 +1,8 @@
+HEAD control(4) bad: [".pv-beta color: var(--hpo-warn, #8a5a00)",".pv-beta background: var(--hpo-warn-bg, #fbf1de)"]
+FIX bare var(--hpo-warn)/var(--hpo-warn-bg) control(4) bad: []
+HEAD switch: {"switchCheckPass":true,"stripCheckPass":true,"setupHasBeta":false,"procHasBeta":true}
+MUTANT remove badge: {"switchCheckPass":false,"stripCheckPass":true,"setupHasBeta":false,"procHasBeta":false}
+MUTANT badge on BOTH tabs: {"switchCheckPass":true,"stripCheckPass":true,"setupHasBeta":true,"procHasBeta":true}
+MUTANT badge on setup ONLY: {"switchCheckPass":false,"stripCheckPass":true,"setupHasBeta":true,"procHasBeta":false}
+MUTANT empty process.beta (en): {"switchCheckPass":false,"stripCheckPass":true,"setupHasBeta":false,"procHasBeta":true}
+HEAD locales: [["en","BETA"],["sv","BETA"],["de","BETA"],["fi","BETA"],["nb","BETA"],["da","BETA"]]
