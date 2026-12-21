@@ -1,0 +1,26 @@
+ref=8c3f66df9c189cf2afea077d52b6abdaf4d5cb29 seats=74
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22788loc, s2:3f/22788loc, s3:3f/22788loc]
+ok D1 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D2 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D3 mode=cells seats=3 universe=213 [s1:12f/31942loc, s2:18f/18854loc, s3:183f/63123loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/24761loc, s2:18f/24761loc, s3:18f/24761loc]
+ok D5 mode=cells seats=10 universe=1099 [s1:17f/0loc/0u, s2:618f/0loc/4193u, s3:64f/46502loc/3709u, s4:66f/67417loc/4125u, s5:72f/0loc/3414u, s6:115f/0loc/3825u, s7:1f/0loc/4456u, s8:27f/0loc/3148u, s9:73f/0loc/4460u, s10:63f/0loc/3694u]
+ok D6 mode=files seats=11 universe=429 [s1:13f/0loc/3968u, s2:70f/0loc/3783u, s3:1f/0loc/3243u, s4:1f/20355loc/3617u, s5:165f/0loc/3877u, s6:96f/66703loc/4068u, s7:43f/0loc/3945u, s8:2f/0loc/3831u, s9:2f/0loc/3441u, s10:1f/0loc/3238u, s11:35f/26861loc/4331u]
+ok D7 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4970loc, s2:6f/4970loc, s3:6f/4970loc]
+ok D9 mode=cells seats=3 universe=130 [s1:130f/113919loc, s2:130f/113919loc, s3:130f/113919loc]
+ok D10 mode=cells seats=3 universe=151 [s1:151f/113919loc, s2:151f/113919loc, s3:151f/113919loc]
+ok D11 mode=cells seats=3 universe=1749 [s1:1749f/0loc, s2:1749f/0loc, s3:1092f/0loc]
+ok D12 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=129 [s1:129f/93564loc, s2:129f/93564loc, s3:129f/93564loc]
+ok D17 mode=cells seats=3 universe=136 [s1:136f/93564loc, s2:136f/93564loc, s3:136f/93564loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=22012 in_universe=2052 excluded=19960 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+FAIL start evaluation round=12: 2 gap(s), 0 card(s) beside the finders
+   dev/audit/yardstick/round11/OBJECTIVE.json is not in the tree: round 11's close wrote no record to evaluate
+   dev/audit/yardstick/round12/EVALUATION.json is not in the tree: the start evaluation has not run
+RC=1

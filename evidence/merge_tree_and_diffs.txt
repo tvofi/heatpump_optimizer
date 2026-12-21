@@ -1,0 +1,14 @@
+ls-remote:
+8178ae9f363ace2c6a66a59ee2322d0c08012cb7	refs/heads/main
+8c3f66df9c189cf2afea077d52b6abdaf4d5cb29	refs/pull/4803/head
+
+merge-tree rc=0 tree=152da4f3f12f6e2dcc5cc273e672b1dda83dfcff stderr=
+
+diff --stat b29766d502e072e96fafb72f09778f3cc04d7bbe...8c3f66df9c189cf2afea077d52b6abdaf4d5cb29:
+ dev/audit/config/scopes.json | 68 ++++++++++++++++++++++++++++++--------------
+ 1 file changed, 47 insertions(+), 21 deletions(-)
+
+untouched (VERSION, manifest.json, RELEASE_NOTES.md, tests/golden/, dev/governance/roles/): bytes=0
+origin/main roles diff since b29766d502e072e96fafb72f09778f3cc04d7bbe: bytes=0
+origin/main scopes.json diff since b29766d502e072e96fafb72f09778f3cc04d7bbe: bytes=0
+ref_privacy --check rc=0: ref_privacy --check at 8c3f66df9c189cf2afea077d52b6abdaf4d5cb29: 34 file(s) with a push site, 13 guarded, 15 line(s) added since b29766d502e0 judged, 0 refused

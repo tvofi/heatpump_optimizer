@@ -1,0 +1,12 @@
+D6 cc_py total=129 s6=95 s11=34 missed=[] overlap=[]
+null D11/D5/D6: True True True
+m1 dup tools/audit in D11-s2: False    owned twice ('tools/audit/archscore/ABOUT.md', 'M4', None) by ['s1', 's2']
+m2 empty D11-s3: False    unowned ('.agents/hooks.json', 'M4', None)
+m3 drop tools/pr in D5-s10 (absorbed by rest s9): True ok D5 mode=cells seats=10 universe=1099 [s1:17f/0loc/0u, s2:618f/0loc/0u, s3:64f/0loc/0u, s4:66f/0loc/0u, s5:72f/0loc/0u, s6:115f/0loc/0u, s7:1f/0loc/0u, s8:27f/0loc/0u, s9:94f/0loc/0u, s10:42f/0loc/0u]
+m4 drop tools/pr in D11-s2 (absorbed by rest s3): True ok D11 mode=cells seats=3 universe=1749 [s1:1749f/0loc, s2:1749f/0loc, s3:1115f/0loc]
+m5 dup tools/pr in D5-s5: False    owned twice ('tools/pr/app_approve.sh', 'M1', None) by ['s10', 's5']
+m6 drop q..z in D6-s11 (absorbed by rest s7): True ok D6 mode=files seats=11 universe=429 [s1:13f/0loc/0u, s2:70f/0loc/0u, s3:1f/0loc/0u, s4:1f/0loc/0u, s5:165f/0loc/0u, s6:96f/0loc/0u, s7:77f/0loc/0u, s8:2f/0loc/0u, s9:2f/0loc/0u, s10:1f/0loc/0u, s11:1f/0loc/0u]
+m7 dup RELEASE_NOTES in D6-s1: False    owned twice ('RELEASE_NOTES.md',) by ['s1', 's8']
+seat D11-s1: lines=2229 breakdown={'M1\t-': 1749, 'M4+M5\t-': 480}
+seat D11-s2: lines=1926 breakdown={'M2+M3\t-': 1749, 'M4+M5\t-': 177}
+seat D11-s3: lines=1092 breakdown={'M4+M5\t-': 1092}

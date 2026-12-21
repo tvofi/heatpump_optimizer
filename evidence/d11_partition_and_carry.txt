@@ -1,0 +1,41 @@
+D11 total universe files at HEAD: 1749
+D11-s1 steps=['M1'] files=['**'] count=1749
+D11-s1 steps=['M4', 'M5'] files=['tools/audit/**'] count=480
+D11-s2 steps=['M2', 'M3'] files=['**'] count=1749
+D11-s2 steps=['M4', 'M5'] files=['tools/{pr,ci,plan,policy,release}/**'] count=177
+D11-s3 steps=['M4', 'M5'] files=rest count=1092
+R11 D11-s3 D11.M4: universe=229 examined=66 not_reached=163
+R11 D11-s3 D11.M5: universe=229 examined=66 not_reached=163
+R11 D11-s3 M4 not_reached split: {'s1': 89, 's2': 43, 's3': 31, 'other': 0}
+inventory.py total=266 exact_in_D11_universe={'s1': 111, 's2': 56, 's3': 10} tracked_outside_D11_universe=39 non_path={'ruleset': 3, 'required-context': 1, 'gate-required': 21, 'policy_lint': 25}
+
+public_seats=69 boxGaps=[]
+carry D5-s1 steps=M1 total=2 {"M1":2}
+carry D5-s2 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s3 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s4 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s5 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s6 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s7 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s8 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s9 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D5-s10 steps=M1,M2,M3,M4 total=211 {"M1":2,"M3":6,"M4":203}
+carry D6-s1 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s2 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s3 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s4 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s5 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s6 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s7 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s8 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s9 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s10 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D6-s11 steps=M1,M2,M3 total=740 {"M1":276,"M2":464}
+carry D11-s1 steps=M1,M4,M5 total=328 {"M4":164,"M5":164}
+carry D11-s2 steps=M2,M3,M4,M5 total=328 {"M4":164,"M5":164}
+carry D11-s3 steps=M4,M5 total=328 {"M4":164,"M5":164}
+sim D11-s1 denominatorGaps=0 examined=178 not_reached=150
+sim D11-s2 denominatorGaps=0 examined=86 not_reached=242
+sim D11-s3 denominatorGaps=0 examined=62 not_reached=266
+sim ledgerRound D11.M4: carry_in=164 not_reached_out=164
+sim ledgerRound D11.M5: carry_in=164 not_reached_out=164
