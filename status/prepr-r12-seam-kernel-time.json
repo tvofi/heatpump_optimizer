@@ -1,8 +1,10 @@
 {
   "id": "prepr-r12-seam-kernel-time",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:37:40Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T18:50:12Z",
+  "pushed_refs": [
+    "refs/prepr-receipts/399b9f36002ab060fbc98b5850939b7602af87e9-full"
+  ],
+  "note": "done; prepr.sh exit 0, receipt refs/prepr-receipts/399b9f36002ab060fbc98b5850939b7602af87e9-full pushed"
 }
