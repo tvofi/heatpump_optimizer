@@ -1,0 +1,14 @@
+{
+  "id": "rev-4798-e28b419a-retry",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "fix/r12-policy-ui-screenshot-review",
+  "pr": 4798,
+  "head": "e28b419a26c03b56be5760ebfb3b7d077ec8671c",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4798-e28b419a-retry.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4798-*"
+  ],
+  "created_at": "2026-12-21T20:19:12Z"
+}
