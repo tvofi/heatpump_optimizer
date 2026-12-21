@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T19:30:37Z",
+  "updated_at": "2026-12-21T19:33:49Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "design-reviewer",
       "started_at": "2026-12-21T19:30:29Z",
       "last_activity_at": "2026-12-21T19:30:29Z",
-      "step": "dispatched"
+      "step": "reviewing R1 blocking points"
     }
   ],
-  "load_avg": "3.10",
-  "mem_free_mb": 14999,
-  "note": "3 active subagent(s); last dr-r12-eval-regret-installs-r2 -> claimed"
+  "load_avg": "3.24",
+  "mem_free_mb": 15005,
+  "note": "polling queue; 3 active, 1 unclaimed"
 }
