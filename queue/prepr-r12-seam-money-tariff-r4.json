@@ -1,0 +1,15 @@
+{
+  "id": "prepr-r12-seam-money-tariff-r4",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "prepr-r12-seam-money-tariff-r4",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/prepr-r12-seam-money-tariff-r4.md",
+  "return_refs": [
+    "refs/heads/handoff/prepr-r12-seam-money-tariff-r4",
+    "refs/heads/handoff-body/prepr-r12-seam-money-tariff-r4"
+  ],
+  "created_at": "2026-12-21T23:15:17Z"
+}
