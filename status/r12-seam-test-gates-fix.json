@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "e6ad19ac9be9acfc635935b3ba991676",
-  "updated_at": "2026-12-21T20:17:55Z",
-  "note": "resumed after quota restore"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-test-gates",
+    "refs/heads/handoff-body/r12-seam-test-gates"
+  ],
+  "updated_at": "2026-12-21T20:46:29Z",
+  "note": "implemented R12-SEAM-test-gates (47453d44af, body 1bf0e2f204; archscore dS +0.0000 NULL; 13/13 hand mutants killed)"
 }

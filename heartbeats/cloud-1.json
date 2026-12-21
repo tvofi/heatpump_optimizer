@@ -1,33 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:44:50Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T20:46:29Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "r12-seam-test-gates-fix",
-      "role": "fixer",
-      "started_at": "2026-12-21T19:16:51Z",
-      "last_activity_at": "2026-12-21T20:41:30Z",
-      "step": "resumed after quota"
-    },
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T20:41:30Z",
-      "step": "resumed after quota"
+      "last_activity_at": "2026-12-21T20:46:20Z",
+      "step": "working"
     },
     {
       "id": "fix-4795-r2",
       "role": "fixer",
       "started_at": "2026-12-21T20:41:30Z",
-      "last_activity_at": "2026-12-21T20:41:30Z",
-      "step": "inspecting run 50815846485 failures"
+      "last_activity_at": "2026-12-21T20:46:20Z",
+      "step": "working"
     }
   ],
-  "load_avg": "4.64",
-  "mem_free_mb": 10908,
-  "note": "polling queue; 3 active, 0 unclaimed"
+  "load_avg": "6.17",
+  "mem_free_mb": 12421,
+  "note": "2 active subagent(s); last r12-seam-test-gates-fix -> done"
 }
