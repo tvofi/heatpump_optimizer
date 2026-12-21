@@ -1,8 +1,10 @@
 {
   "id": "r12-eval-regret-installs-d2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T19:13:19Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T19:18:22Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-eval-regret-installs"
+  ],
+  "note": "done: r2 design.md (84396d83) resolves all 4 blocking defects and dr-1..dr-8"
 }
