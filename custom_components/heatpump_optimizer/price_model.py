@@ -46,11 +46,24 @@ from .const import (
     PRICE_SOURCE_ENTITY,
 )
 from .const import finite_float
+from .currency import declared_currency, money_scale
+from .drift import comparable_ts
 from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
 from .payload import PricePrior
+from .plan_step import covering_index, plan_step_start
 
 _LOGGER = logging.getLogger(__name__)
+
+#: Market plausibility bound per kWh in SEK-sized whole units (#4502).
+#: European day-ahead caps sit around 45-50 SEK/kWh; 1000 leaves >20x room
+#: for extreme spikes and VAT while rejecting unit/exponent faults (e.g. 1e300).
+MAX_ABS_PRICE_SEK_PER_KWH = 1000.0
+
+
+def price_bound(currency: Any = None) -> float:
+    """``MAX_ABS_PRICE_SEK_PER_KWH`` in ``currency``'s whole units (#4502)."""
+    return MAX_ABS_PRICE_SEK_PER_KWH * money_scale(currency)
 
 HOURS_PER_DAY = 24
 QUARTERS_PER_HOUR = 4
@@ -770,7 +783,62 @@ def tibber_query_body(query: str) -> str:
     )
 
 
-def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, Any]] | PriceFailure:
+def _keep_plausible_rows(
+    rows: list[dict[str, Any]], bound: float
+) -> list[dict[str, Any]]:
+    """Keep rows whose total is finite and within ``±bound`` per kWh (#4502)."""
+    out: list[dict[str, Any]] = []
+    dropped = 0
+    worst = 0.0
+    for entry in rows:
+        total = entry.get("total")
+        if not isinstance(total, (int, float)) or not np.isfinite(total) or abs(float(total)) > bound:
+            dropped += 1
+            if isinstance(total, (int, float)) and np.isfinite(total):
+                worst = max(worst, abs(float(total)))
+            continue
+        out.append(entry)
+    if dropped:
+        _LOGGER.warning(
+            "Dropped %d price row(s) exceeding %.0f per kWh (largest magnitude %.3g)",
+            dropped, bound, worst,
+        )
+    return out
+
+
+def known_prices_for(
+    entries: list[dict[str, Any]],
+    step_starts: list[datetime],
+    local_fn: Any = None,
+) -> list[float]:
+    """Published prices covering a leading run of ``step_starts`` (#2236, #4489)."""
+    parsed = sorted((
+        (ts, value)
+        for entry in entries
+        if step_starts
+        and (ts := comparable_ts(entry.get("starts_at"), step_starts[0], local_fn=local_fn)) is not None
+        and (value := _raw_value(entry)) is not None
+    ), key=lambda item: item[0])
+    starts = [ts for ts, _ in parsed]
+    known: list[float] = []
+    for step_start in step_starts:
+        idx = covering_index(starts, step_start, timedelta(hours=1))
+        if idx is None:
+            break
+        known.append(parsed[idx][1])
+    return known
+
+
+def covers_now(
+    entries: list[dict[str, Any]], now: datetime, local_fn: Any = None
+) -> bool:
+    """True when ``entries`` cover the plan step containing ``now`` (#4489)."""
+    return bool(known_prices_for(entries, [plan_step_start(now)], local_fn))
+
+
+def prices_from_tibber_payload(
+    data: dict[str, Any] | None, currency: Any = None
+) -> list[dict[str, Any]] | PriceFailure:
     """Tibber JSON to `{total, starts_at, level}` rows, or a failure reason."""
     if not isinstance(data, dict):
         return PriceFailure("Tibber API returned no data", NO_PRICES)
@@ -801,6 +869,7 @@ def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, An
             prices.append(
                 {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
             )
+    prices = _keep_plausible_rows(prices, price_bound(currency))
     # R10 D1-s3-01 (#2233): a subscription with no usable row is a failed
     # fetch, never an empty success -- an HTTP 200 with empty days used to
     # replace a good series.
@@ -830,7 +899,7 @@ def _raw_value(item: dict[str, Any]) -> float | None:
 
 
 def apply_price_adjustments(
-    entries: list[dict[str, Any]], vat: float, surcharge: float
+    entries: list[dict[str, Any]], vat: float, surcharge: float, currency: Any = None
 ) -> list[dict[str, Any]]:
     factor = float(vat) if np.isfinite(vat) else 1.0
     extra = float(surcharge) if np.isfinite(surcharge) else 0.0
@@ -843,13 +912,14 @@ def apply_price_adjustments(
         if not np.isfinite(total):
             continue
         out.append({**entry, "total": total})
-    return out
+    return _keep_plausible_rows(out, price_bound(currency))
 
 
 def prices_from_entity_attributes(
     attrs: dict[str, Any] | None,
     vat: float = 1.0,
     surcharge: float = 0.0,
+    currency: Any = None,
 ) -> list[dict[str, Any]] | PriceFailure:
     """Nord Pool / ENTSO-E-style `raw_today` / `raw_tomorrow` into price rows.
 
@@ -859,7 +929,8 @@ def prices_from_entity_attributes(
     """
     if not isinstance(attrs, dict) or not attrs:
         return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
-    scale = normalize_price_per_kwh(1.0, attrs.get("unit_of_measurement")) or 1.0
+    unit = attrs.get("unit_of_measurement")
+    scale = normalize_price_per_kwh(1.0, unit) or 1.0
     rows: list[dict[str, Any]] = []
     for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
         block = attrs.get(key)
@@ -875,15 +946,17 @@ def prices_from_entity_attributes(
             rows.append(
                 {"total": value * scale, "starts_at": start, "level": "NORMAL"}
             )
-    if not rows:
+    adjusted = apply_price_adjustments(rows, vat, surcharge, declared_currency(unit, attrs) or currency)
+    if not adjusted:
         return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
-    return apply_price_adjustments(rows, vat, surcharge)
+    return adjusted
 
 
 def prices_from_entity_state(
     state: Any,
     vat: float = 1.0,
     surcharge: float = 0.0,
+    currency: Any = None,
 ) -> list[dict[str, Any]] | PriceFailure:
     """Read one HA price sensor. Empty / missing is a failed fetch."""
     if state is None:
@@ -895,7 +968,7 @@ def prices_from_entity_state(
     ):
         return PriceFailure("Price entity is empty", ENTITY_EMPTY)
     return prices_from_entity_attributes(
-        attrs if isinstance(attrs, dict) else {}, vat, surcharge
+        attrs if isinstance(attrs, dict) else {}, vat, surcharge, currency
     )
 
 

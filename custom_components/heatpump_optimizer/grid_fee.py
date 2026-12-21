@@ -12,9 +12,9 @@ Rules are configured as comma- or newline-separated lines of the form::
     Nov-Mar Mon-Fri 06:00-22:00 = 0.25
     Jul = 0.10
 
-A comma between digits is a decimal separator (``0,25`` is ``0.25``, as a
-Swedish keyboard writes it). So it never splits a rule; every other
-comma, ``;`` and a newline separate rules from each other.
+A newline and ``;`` always separate rules. A comma between digits is a
+decimal separator (``0,25`` is ``0.25``, as a Swedish keyboard writes it),
+so it never splits a rule; every other comma separates rules.
 
 Each part before the ``=`` is optional and narrows when the rate applies.
 A part is a month or month range (wrapping allowed, ``Nov-Mar``), a weekday
@@ -36,7 +36,7 @@ import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import numpy as np
@@ -60,6 +60,7 @@ from .currency import money_scale
 from .dhw_schedule import (
     DHWWindowError, Window, cyclic_span, hour_in_windows, parse_windows,
 )
+from .plan_step import PLAN_STEP_MINUTES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -203,6 +204,42 @@ class FeeRule:
                 return False
         return True
 
+    def coverage(self, start: datetime, end: datetime) -> float:
+        """Fraction of ``[start, end)`` covered by this rule, exact at window edges (#4665)."""
+        aware, tz = start.tzinfo is not None, start.tzinfo
+        cur = start.astimezone(timezone.utc) if aware else start
+        stop = end.astimezone(timezone.utc) if aware else end
+        total_s = (stop - cur).total_seconds()
+        if total_s <= 0.0:
+            return 1.0 if self.applies(start) else 0.0
+        covered_s = 0.0
+        while cur < stop:
+            local = cur.astimezone(tz) if aware else cur
+            next_day = datetime(local.year, local.month, local.day, tzinfo=tz if aware else None) + timedelta(days=1)
+            seg_end = min(stop, next_day.astimezone(timezone.utc) if aware else next_day)
+            if seg_end <= cur:
+                break
+            seg_s = (seg_end - cur).total_seconds()
+            if (self.months is None or local.month in self.months) and (self.days is None or local.weekday() in self.days):
+                covered_s += _day_covered_seconds(self.hours, local, seg_end.astimezone(tz) if aware else seg_end, seg_s)
+            cur = seg_end
+        return covered_s / total_s
+
+
+def _day_covered_seconds(
+    hours: tuple[Window, ...] | None, local: datetime, end_local: datetime, seg_s: float
+) -> float:
+    """Seconds of one calendar-day segment ``[local, end_local)`` inside ``hours``."""
+    if hours is None:
+        return seg_s
+    h0 = local.hour + local.minute / 60.0 + local.second / 3600.0 + local.microsecond / 3_600_000_000.0
+    h1 = 24.0 if end_local.date() != local.date() else min(24.0, h0 + seg_s / 3600.0)
+    hit_h = 0.0
+    for lo, hi in hours:
+        for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else ((lo, hi),)):
+            hit_h += max(0.0, min(h1, s_hi) - max(h0, s_lo))
+    return min(seg_s, hit_h * 3600.0)
+
 
 def _parse_rule(line: str) -> FeeRule:
     body, sep, rate_token = line.rpartition("=")
@@ -248,18 +285,19 @@ def _parse_rule(line: str) -> FeeRule:
 def parse_rules(spec: str | None) -> list[FeeRule]:
     """Parse a whole rule specification. Empty input is an empty list.
 
-    A comma with a digit on both sides is a decimal comma — the rate form
-    ``_parse_rule`` already converts — and never a separator (#929); every
-    other comma, ``;`` and a newline separate rules from each other.
+    A newline, CR or ``;`` always separates rules. Within one chunk, a comma
+    with a digit on both sides is a decimal comma (#929); every other comma
+    separates rules. Running the decimal-comma split per chunk prevents a rate
+    ending in a digit from joining a next line starting with a time (#4439).
     """
     if not spec:
         return []
-    raw = str(spec).replace(";", ",").replace("\n", ",")
     rules = []
-    for line in re.split(r"(?<!\d),|,(?!\d)", raw):
-        line = line.strip()
-        if line:
-            rules.append(_parse_rule(line))
+    for chunk in re.split(r"[\r\n;]", str(spec)):
+        for line in re.split(r"(?<!\d),|,(?!\d)", chunk):
+            line = line.strip()
+            if line:
+                rules.append(_parse_rule(line))
     return rules
 
 
@@ -350,12 +388,23 @@ class GridFeeSchedule:
             )
         return 0.0
 
+    def interval_fee(
+        self, start: datetime, end: datetime, entity_value: float | None = None
+    ) -> float:
+        """Time-mean SEK/kWh fee over ``[start, end)`` (#4665)."""
+        if self.mode != MODE_RULES:
+            return self.current_fee(start, entity_value)
+        if not self.rules:
+            return self.fixed
+        return self.fixed + sum(rule.rate * rule.coverage(start, end) for rule in self.rules)
+
     def fee_vector(
         self,
         step_starts: list[datetime],
         entity_value: float | None = None,
+        step_minutes: float = PLAN_STEP_MINUTES,
     ) -> np.ndarray:
-        """SEK/kWh per step of a grid.
+        """SEK/kWh per step of a grid, piecewise time-mean over each step (#4665).
 
         In entity mode the current value is held flat across the horizon:
         an entity reports now, not tomorrow, and holding flat is honest
@@ -366,8 +415,18 @@ class GridFeeSchedule:
             return np.zeros(n, dtype=float)
         if self.mode == MODE_ENTITY:
             return np.full(n, self.current_fee(step_starts[0], entity_value))
+        step = timedelta(minutes=step_minutes)
         return np.asarray(
-            [self.current_fee(when) for when in step_starts], dtype=float
+            [
+                self.interval_fee(
+                    when,
+                    when + step
+                    if when.tzinfo is None
+                    else (when.astimezone(timezone.utc) + step).astimezone(when.tzinfo),
+                )
+                for when in step_starts
+            ],
+            dtype=float,
         )
 
 

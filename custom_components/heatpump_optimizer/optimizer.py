@@ -2971,6 +2971,8 @@ class OptimizationConfig:
     #: The averaged peaks fall on different days (#1512): a plan day
     #: contributes its highest window only.
     peak_distinct_days: bool = True
+    #: Today's already-billed (ordinal, kW) peak under distinct_days (#4663).
+    peak_today: tuple[int, float] | None = None
     #: Whole-house load excluding the heat pump, per step, in kW.
     baseline_load_kw: Any = None
 
@@ -4493,6 +4495,7 @@ class HeatPumpOptimizer:
             offset_steps=offset,
             window_factors=self._peak_window_factors(n_steps, dt, start_time, offset),
             **self._peak_day_kwargs(n_steps, dt, start_time, offset),
+            today_peak=cfg.peak_today,
         )
 
     def _peak_window_factors(

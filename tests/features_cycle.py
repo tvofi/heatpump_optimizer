@@ -101,4 +101,58 @@ for _ou_err, _ou_state in ((_OU_NotReady("not yet"), _OU_State.SETUP_RETRY),
         f"state {_ou_entry.state}",
     )
 
+R.section("#4489: price reply covering no step at now fails instead of replacing held prices")
+from datetime import datetime as _dt_489, timedelta as _td_489
+from homeassistant.util import dt as _dtu_489
+from harness import FakeState as _FakeState_489, UTC as _UTC_489
+from heatpump_optimizer import const as _const_489, coordinator as _cm_489
+
+_now_489 = _dt_489(2026, 12, 10, 12, 7, tzinfo=_UTC_489)
+_day0_489 = _now_489.replace(hour=0, minute=0, second=0, microsecond=0)
+_today_489 = [
+    {"start": (_day0_489 + _td_489(hours=h)).isoformat(), "value": 1.0 + 0.1 * h}
+    for h in range(24)
+]
+_stale_489 = [
+    {"start": (_day0_489 - _td_489(hours=26) + _td_489(hours=h)).isoformat(), "value": 2.0}
+    for h in range(24)
+]
+_h_489 = FakeHass()
+_h_489.states.set("sensor.indoor", _FakeState_489("21.0", last_updated=_now_489))
+_h_489.states.set("sensor.price", _FakeState_489("1.0", last_updated=_now_489, unit="SEK/kWh", attributes={
+    "raw_today": _today_489, "unit_of_measurement": "SEK/kWh"
+}))
+_c_489 = _cm_489.HeatPumpOptimizerCoordinator(_h_489, FakeEntry(data={
+    _const_489.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _const_489.CONF_PRICE_SOURCE: _const_489.PRICE_SOURCE_ENTITY,
+    _const_489.CONF_PRICE_ENTITY: "sensor.price",
+}))
+_dtu_489.freeze(_now_489)
+try:
+    _asyncio.run(_c_489._fetch_tibber_prices())
+    _held_489 = len(_c_489._prices)
+    _h_489.states.set("sensor.price", _FakeState_489("2.0", last_updated=_now_489, unit="SEK/kWh", attributes={
+        "raw_today": _stale_489, "unit_of_measurement": "SEK/kWh"
+    }))
+    _asyncio.run(_c_489._fetch_tibber_prices())
+    _after_stale_489 = (len(_c_489._prices), _c_489._tibber_outage_cycles,
+                        any(i[1] == "price_feed_stale" for i in _h_489.issues))
+    _dtu_489.freeze(_now_489 + _td_489(days=2))
+    _raised_489 = False
+    try:
+        _asyncio.run(_c_489._fetch_tibber_prices())
+    except _cm_489.UpdateFailed:
+        _raised_489 = True
+    _issue_489 = any(i[1] == "price_feed_stale" for i in _h_489.issues)
+finally:
+    _dtu_489.freeze(None)
+R.check(
+    "stale price reply is rejected, bridges when covered, and raises when uncovered (#4489)",
+    _held_489 == 24
+    and _after_stale_489 == (24, 1, True)
+    and _raised_489
+    and _issue_489,
+    f"held={_held_489} after_stale={_after_stale_489} raised={_raised_489} issue={_issue_489}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

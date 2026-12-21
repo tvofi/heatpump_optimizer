@@ -9213,7 +9213,11 @@ _np_coord = _NpCoord(
         }
     ),
 )
-asyncio.run(_np_coord._fetch_tibber_prices())
+dt_util.freeze(datetime(2026, 1, 14, 12, 0, tzinfo=UTC))
+try:
+    asyncio.run(_np_coord._fetch_tibber_prices())
+finally:
+    dt_util.freeze(None)
 R.check(
     "a 24+24 entity series becomes coordinator prices",
     len(_np_coord._prices) == 48

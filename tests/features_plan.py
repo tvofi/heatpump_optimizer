@@ -7904,5 +7904,218 @@ R.check(
     f"dhw_px={_pvp_dhw_prices_hi[0]}/{_pvp_dhw_prices_lo[0]}",
 )
 
+R.section("#4439: a newline or ';' between grid-fee rules always separates them")
+from heatpump_optimizer import const as _rmt_const  # noqa: E402
+from heatpump_optimizer import grid_fee as _rmt_gf  # noqa: E402
+from heatpump_optimizer import price_model as _rmt_pm  # noqa: E402
+from heatpump_optimizer import tariff as _rmt_tf  # noqa: E402
+from heatpump_optimizer import coordinator as _rmt_cm  # noqa: E402
+
+_rmt_pairs = (
+    ("= 0.07", "06:00-22:00 = 0.25", (0.07, 0.25)),
+    ("= 0,23", "07:00-20:00 = 0,10", (0.23, 0.10)),
+    ("Jan = 0.1", "06:00-22:00 = 0.2", (0.1, 0.2)),
+    ("Nov-Mar = 0.05", "06:00-09:00 = 0.4", (0.05, 0.4)),
+)
+_rmt_seps = ("\n", "\r\n", "\r", ";", "; ", "\n\n")
+_rmt_bad = []
+for _rmt_a, _rmt_b, _rmt_want in _rmt_pairs:
+    for _rmt_sep in _rmt_seps:
+        _rmt_spec = _rmt_a + _rmt_sep + _rmt_b
+        try:
+            _rmt_got = tuple(round(r.rate, 9) for r in _rmt_gf.parse_rules(_rmt_spec))
+        except _rmt_gf.GridFeeError as _rmt_err:
+            _rmt_got = repr(_rmt_err)
+        _rmt_problem = _rmt_gf.spec_problem(_rmt_spec)
+        _rmt_fee = _rmt_gf.GridFeeSchedule.from_config({
+            _rmt_const.CONF_GRID_FEE_MODE: _rmt_gf.MODE_RULES,
+            _rmt_const.CONF_GRID_FEE_RULES: _rmt_spec,
+            _rmt_const.CONF_GRID_FEE_FIXED: 0.0,
+        }).current_fee(datetime(2026, 1, 15, 7, 0))
+        if _rmt_got != _rmt_want or _rmt_problem is not None or abs(_rmt_fee - sum(_rmt_want)) > 1e-9:
+            _rmt_bad.append((_rmt_spec, _rmt_got, _rmt_problem, _rmt_fee))
+R.check(
+    "a newline, CR or ';' between rules always separates them (#4439)",
+    not _rmt_bad,
+    f"{len(_rmt_bad)}/{len(_rmt_pairs) * len(_rmt_seps)} misparsed: {_rmt_bad[:3]!r}",
+)
+# Decimal comma inside a chunk stays intact; comma followed by space still splits.
+_rmt_dec = _rmt_gf.parse_rules("= 0,25, 06:00-22:00 = 0,10")
+R.check(
+    "decimal commas remain intact within each chunk (#4439 null control)",
+    tuple(round(r.rate, 9) for r in _rmt_dec) == (0.25, 0.10),
+    repr(_rmt_dec),
+)
+
+R.section("#4725: grid_fee.min_component tie between fixed and rules keeps fixed")
+_rmt_tie_rules = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=-0.10, rules=_rmt_gf.parse_rules("= -0.10")
+)
+_rmt_tie_lower = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=-0.10, rules=_rmt_gf.parse_rules("= -0.11")
+)
+_rmt_tie_ent = _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_ENTITY, fixed=-0.10)
+R.check(
+    "min_component keeps source 'fixed' on an exact tie with a negative rule or entity (#4725)",
+    _rmt_gf.min_component(_rmt_tie_rules) == (-0.10, "fixed")
+    and _rmt_gf.min_component(_rmt_tie_ent, entity_value=-0.10) == (-0.10, "fixed")
+    and _rmt_gf.min_component(_rmt_tie_lower) == (-0.11, "rules"),
+    f"{_rmt_gf.min_component(_rmt_tie_rules)} {_rmt_gf.min_component(_rmt_tie_lower)}",
+)
+
+R.section("#4665: rules-mode fee windows integrate piecewise across off-grid edges")
+from zoneinfo import ZoneInfo as _RmtZI  # noqa: E402
+
+_rmt_tz = _RmtZI("Europe/Stockholm")
+_rmt_mon = datetime(2026, 1, 12, 0, 0, tzinfo=_rmt_tz)
+_rmt_off_sched = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=0.0, rules=_rmt_gf.parse_rules("Mon-Fri 06:10-21:50 = 0.30")
+)
+_rmt_steps = [
+    (_rmt_mon.astimezone(UTC) + timedelta(minutes=15 * i)).astimezone(_rmt_tz)
+    for i in range(7 * 96)
+]
+_rmt_vec = _rmt_off_sched.fee_vector(_rmt_steps)
+def _rmt_mean_fee(start):
+    vals = []
+    for m in range(15):
+        t = (start.astimezone(UTC) + timedelta(minutes=m)).astimezone(_rmt_tz)
+        h = t.hour + t.minute / 60.0
+        vals.append(0.30 if (t.weekday() < 5 and (6 + 10 / 60.0) <= h < (21 + 50 / 60.0)) else 0.0)
+    return float(np.mean(vals))
+_rmt_want_vec = np.array([_rmt_mean_fee(s) for s in _rmt_steps])
+R.check(
+    "off-grid rules-mode fee window matches exact time-mean over every 15-min step (#4665)",
+    float(np.max(np.abs(_rmt_vec - _rmt_want_vec))) < 1e-12
+    and abs(_rmt_vec[24] - 0.10) < 1e-12
+    and abs(_rmt_vec[87] - 0.10) < 1e-12
+    and abs(_rmt_vec[25] - 0.30) < 1e-12,
+    f"max_dev={float(np.max(np.abs(_rmt_vec - _rmt_want_vec))):.4f} s24={_rmt_vec[24]:.4f} s87={_rmt_vec[87]:.4f}",
+)
+# Midnight crossing on Friday->Saturday and wrapping night rule.
+_rmt_wrap = _rmt_gf.GridFeeSchedule(
+    mode=_rmt_gf.MODE_RULES, fixed=0.0, rules=_rmt_gf.parse_rules("Mon-Fri 22:10-05:50 = 0.30")
+)
+_rmt_fri_mid = _rmt_wrap.interval_fee(
+    datetime(2026, 1, 16, 23, 50, tzinfo=_rmt_tz),
+    datetime(2026, 1, 17, 0, 10, tzinfo=_rmt_tz),
+)
+R.check(
+    "interval_fee splits across midnight and wrapping windows cleanly (#4665)",
+    abs(_rmt_fri_mid - 0.15) < 1e-12
+    and _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_NONE, fixed=1.0).interval_fee(
+        _rmt_steps[0], _rmt_steps[1]
+    ) == 0.0
+    and _rmt_gf.GridFeeSchedule(mode=_rmt_gf.MODE_ENTITY, fixed=0.1).interval_fee(
+        _rmt_steps[0], _rmt_steps[1], entity_value=0.25
+    ) == 0.35,
+    f"fri_mid={_rmt_fri_mid}",
+)
+
+R.section("#4663: distinct_days prices today's windows against max(k-th, today's billed peak)")
+_rmt_ct = _rmt_tf.CapacityTariff(
+    enabled=True, price_per_kw=60.0, peaks_averaged=3, window_minutes=60, distinct_days=True
+)
+_rmt_tr = _rmt_tf.PeakTracker()
+for _rmt_d, _rmt_kw in ((3, 5.0), (5, 4.5), (8, 4.0)):
+    _rmt_t0 = datetime(2026, 1, _rmt_d, 9, 0, tzinfo=_rmt_tz)
+    for _rmt_m in range(0, 61, 5):
+        _rmt_tr.observe(_rmt_t0 + timedelta(minutes=_rmt_m), _rmt_kw if _rmt_m < 60 else 0.5, _rmt_ct)
+_rmt_today = datetime(2026, 1, 14, 0, 0, tzinfo=_rmt_tz)
+for _rmt_m in range(0, 6 * 60, 5):
+    _rmt_tr.observe(_rmt_today.replace(hour=6) + timedelta(minutes=_rmt_m), 6.0 if _rmt_m < 60 else 1.0, _rmt_ct)
+_rmt_start = _rmt_today.replace(hour=12)
+_rmt_pw_today = np.full(48, 6.0)
+_rmt_base = np.full(48, 1.0)
+_rmt_thr = _rmt_tr.threshold_kw(_rmt_ct)
+_rmt_tp = _rmt_tr.today_peak(_rmt_ct, _rmt_start)
+_rmt_fields = _rmt_cm._tariff_fields(_rmt_ct, _rmt_thr, _rmt_tp)
+_rmt_opt = _DspOpt(_DspTP(), _DspCfg(**_rmt_fields, baseline_load_kw=_rmt_base.tolist()))
+_rmt_bill = _rmt_opt._peak_billing(48, 0.25, _rmt_start)
+_rmt_cost_today = _rmt_tf.peak_cost(_rmt_pw_today, _rmt_base, _rmt_bill)
+# Tomorrow's 6 kW peak is NOT shielded by today's 6 kW peak.
+_rmt_pw_2d = np.concatenate([np.full(48, 4.5), np.full(48, 5.0)])
+_rmt_bill_2d = _rmt_opt._peak_billing(96, 0.25, _rmt_start)
+_rmt_cost_2d = _rmt_tf.peak_cost(_rmt_pw_2d, np.full(96, 1.0), _rmt_bill_2d)
+_rmt_batch = _rmt_tf.peak_cost_batch(
+    np.vstack([_rmt_pw_2d, np.zeros(96)]), np.full(96, 1.0), _rmt_bill_2d
+)
+_rmt_smooth = _rmt_tf.peak_cost_smooth(_rmt_pw_2d, np.full(96, 1.0), _rmt_bill_2d)
+R.check(
+    "today's already-billed peak shields today only, leaving tomorrow at k-th peak (#4663)",
+    abs(_rmt_thr - 4.5) < 1e-9
+    and abs(_rmt_cost_today - 20.0) < 1e-9
+    and abs(_rmt_cost_2d - 30.0) < 1e-9
+    and _rmt_batch[0] == _rmt_smooth,
+    f"thr={_rmt_thr} today={_rmt_cost_today} 2d={_rmt_cost_2d} batch={_rmt_batch[0]} smooth={_rmt_smooth}",
+)
+# Also verify distinct_days=False ignores today_peak (null control).
+_rmt_ct_nd = _rmt_tf.CapacityTariff(
+    enabled=True, price_per_kw=60.0, peaks_averaged=3, window_minutes=60, distinct_days=False
+)
+R.check(
+    "distinct_days=False returns no today_peak override (#4663 null control)",
+    _rmt_tr.today_peak(_rmt_ct_nd, _rmt_start) is None,
+    repr(_rmt_tr.today_peak(_rmt_ct_nd, _rmt_start)),
+)
+
+R.section("#4659 & #4692: continuous top-k blend across tie band with shared kernels")
+_rmt_xs = np.array([5.6375, 5.6375, 5.6375, 5.6375, 4.0, 3.0, 2.0, 1.0])
+_rmt_ts = np.linspace(-2e-3, 2e-3, 4001)
+_rmt_rows = np.tile(_rmt_xs, (_rmt_ts.size, 1))
+_rmt_rows[:, 3] += _rmt_ts
+_rmt_bv = _rmt_tf._plateau_aware_topk_sum_batch(_rmt_rows, 3)
+_rmt_sv = np.array([_rmt_tf._plateau_aware_topk_sum(r, 3) for r in _rmt_rows])
+_rmt_max_jump = float(np.max(np.abs(np.diff(_rmt_bv))))
+_rmt_nan_row = np.array([5.0, float("nan"), 4.0, 3.0])
+R.check(
+    "plateau top-k blends continuously across _PEAK_TIE_BAND with scalar/batch parity (#4659)",
+    _rmt_max_jump < 1e-3
+    and np.array_equal(_rmt_bv, _rmt_sv)
+    and np.isnan(_rmt_tf._plateau_aware_topk_sum(_rmt_nan_row, 2))
+    and np.isnan(_rmt_tf._plateau_aware_topk_sum_batch(_rmt_nan_row[None, :], 2)[0]),
+    f"max_jump={_rmt_max_jump:.6f} eq={np.array_equal(_rmt_bv, _rmt_sv)}",
+)
+# Shared kernels from #4692 exist and preserve smooth top-k parity.
+_rmt_lw = _rmt_tf._logistic_weights(np.array([1.0, 2.0, 3.0]), 2.0, 0.5)
+_rmt_rp = _rmt_tf._rows_with_positive(np.array([[0.0, -1.0], [0.0, 0.1], [0.0, 0.0]]))
+R.check(
+    "shared _logistic_weights and _rows_with_positive match expected values (#4692)",
+    abs(float(_rmt_lw[1]) - 0.5) < 1e-12
+    and list(_rmt_rp) == [1]
+    and _rmt_tf._smooth_topk_sum_batch(_rmt_xs[None, :], 3, 0.05)[0] == _rmt_tf._smooth_topk_sum(_rmt_xs, 3, 0.05),
+    f"lw={_rmt_lw} rp={_rmt_rp}",
+)
+
+R.section("#4502: external price rows are bounded by market plausibility, not finiteness only")
+_rmt_t0 = datetime(2026, 3, 2, 6, 0, tzinfo=UTC)
+_rmt_e_rows = [{"start": (_rmt_t0 + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(4)]
+_rmt_e_rows[1] = {"start": _rmt_e_rows[1]["start"], "value": 1e300}
+_rmt_e_rows[2] = {"start": _rmt_e_rows[2]["start"], "value": -5.0}
+_rmt_parsed_e = _rmt_pm.prices_from_entity_attributes({"raw_today": _rmt_e_rows}, vat=1.0, surcharge=0.0)
+_rmt_parsed_t = _rmt_pm.prices_from_tibber_payload({
+    "data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 1.2},
+        {"startsAt": (_rmt_t0 + timedelta(hours=1)).isoformat(), "total": 1e300},
+        {"startsAt": (_rmt_t0 + timedelta(hours=2)).isoformat(), "total": -1e5},
+    ]}}}]}}
+})
+_rmt_all_bad = _rmt_pm.prices_from_entity_attributes({"raw_today": [
+    {"start": _rmt_t0.isoformat(), "value": 1e300}
+]})
+_rmt_vnd = _rmt_pm.prices_from_entity_attributes(
+    {"unit_of_measurement": "VND/kWh", "raw_today": [{"start": _rmt_t0.isoformat(), "value": 3000.0}]},
+    vat=1.0, surcharge=0.0,
+)
+R.check(
+    "entity and Tibber ingress drop implausible prices, keep negative spot and VND (#4502)",
+    isinstance(_rmt_parsed_e, list) and [r["total"] for r in _rmt_parsed_e] == [0.5, -5.0, 0.5]
+    and isinstance(_rmt_parsed_t, list) and [r["total"] for r in _rmt_parsed_t] == [1.2]
+    and isinstance(_rmt_all_bad, str)
+    and isinstance(_rmt_vnd, list) and len(_rmt_vnd) == 1,
+    f"e={_rmt_parsed_e!r} t={_rmt_parsed_t!r} all_bad={_rmt_all_bad!r} vnd={_rmt_vnd!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
+
 

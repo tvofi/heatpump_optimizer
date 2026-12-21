@@ -3414,15 +3414,18 @@ def _lrn_pin_d915157f():
 
 
 def _lrn_pin_dff127b3():
-    """D3-wave-dff127b334682936: a 0 kW thermal figure leaves the capacity envelope empty; COP 2 at 4 kW folds 8 kW (null)."""
+    """D3-wave-dff127b334682936: a 0 kW thermal figure leaves the capacity envelope empty; COP 2 at 4 kW folds 8 kW (null),
+    held at the bucket's -12 C floor (#4653)."""
     def env(observed):
         c = _lrn_coord(_LRN_ROOMS, capacity_curve_enabled=True)
         c._current_state.outdoor_temperature = -10.0
         c._current_action = {"power": 5.0}
         c._measured_power = 4.0
         c._fold_capacity_envelope(observed, None)
-        return dict(c._capacity_envelope)
-    return env(0.0) == {} and env(2.0) == {-4: [8.0, 1]}
+        return dict(c._capacity_envelope), c._thermal_model
+    got, model = env(2.0)
+    held = 8.0 * (model.compute_cop(-12.0) / model.compute_cop(-10.0))
+    return env(0.0)[0] == {} and list(got) == [-4] and abs(got[-4][0] - held) < 1e-9 and got[-4][1] == 1
 
 
 # _fold_solar_aperture: (n, scale, mx, my) of the regression after the folds.

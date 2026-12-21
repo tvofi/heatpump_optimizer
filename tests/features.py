@@ -23743,8 +23743,8 @@ for _ in range(CAPACITY_MIN_SAMPLES + 2):
     _c17._fold_capacity_envelope(2.0)  # 8 kW thermal delivered
 _bucket = int(np.floor(-10.0 / 3.0))
 R.check(
-    "the envelope remembers the most heat the bucket has delivered",
-    abs(_c17._capacity_envelope[_bucket][0] - 8.0) < 1e-6
+    "the envelope remembers the most heat the bucket has delivered, held at its floor temperature",
+    abs(_c17._capacity_envelope[_bucket][0] - 8.0 * _c17._thermal_model.compute_cop(-12.0) / _c17._thermal_model.compute_cop(-10.0)) < 1e-6
     and _c17._capacity_envelope[_bucket][1] == CAPACITY_MIN_SAMPLES + 2,
 )
 _caps17 = _c17._capacity_caps(np.array([-10.0, -10.0, 15.0]))
@@ -64334,7 +64334,7 @@ _p8_live = _Coord(
         }
     ),
 )
-_asyncio.run(_p8_live._fetch_tibber_prices())
+_dtu_pf.freeze(datetime(2026, 11, 3, 12, 0, tzinfo=UTC)); _asyncio.run(_p8_live._fetch_tibber_prices()); _dtu_pf.freeze(None)
 _p8_raised = _p8_unit_issues(_p8_hass)
 R.check(
     "an unparseable price unit raises one repair notice naming the entity and unit",
@@ -64344,7 +64344,7 @@ R.check(
     f"got {_p8_raised!r}",
 )
 _p8_hass.states.set("sensor.nordpool", _p8_price_state("SEK/kWh", 1.0))
-_asyncio.run(_p8_live._fetch_tibber_prices())
+_dtu_pf.freeze(datetime(2026, 11, 3, 12, 0, tzinfo=UTC)); _asyncio.run(_p8_live._fetch_tibber_prices()); _dtu_pf.freeze(None)
 R.check(
     "and it clears once the unit is one the reader understands",
     _p8_unit_issues(_p8_hass) == [],
@@ -71460,7 +71460,7 @@ _p3_cc_caps = _p3_cc._capacity_caps(np.array([1.0, 1.0]), _p3_cc_hum)
 
 
 def _p3_cap_at(h):
-    cop = _p3_cc._thermal_model.compute_cop(1.0, humidity=h)
+    cop = _p3_cc._thermal_model.compute_cop(0.0, humidity=h)  # the bucket's floor (#4653)
     return float(np.clip(8.0 / cop, _P3_CAP_FLOOR * _p3_pmax, _p3_pmax))
 
 
@@ -85629,9 +85629,9 @@ async def _fd_fetch(coord, body):
 
 _fd_session_getter = _fd_cm.async_get_clientsession
 _fd_tib = _fd_coord()
-_fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
+_fd_dt.freeze(_fd_mid + timedelta(hours=1)); _fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
 _fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices),
-                _fd_tib._tibber_outage_cycles]
+                _fd_tib._tibber_outage_cycles]; _fd_dt.freeze(None)
 _fd_cm.async_get_clientsession = _fd_session_getter
 R.check(
     "#2233: an HTTP 200 with empty days fails the fetch and keeps the 96 held rows; "
@@ -87494,15 +87494,15 @@ def _tp_env(power, heat_kw, seed=None):
     return c._capacity_envelope.get(_tp_bucket)
 
 
+_tp_held = 6.5 * (lambda m: m.compute_cop(-12.0) / m.compute_cop(-10.0))(_t2_coord()._thermal_model)  # floor (#4653)
 R.check(
     "a measured partial-load heat seeds or raises its bucket, never counts and "
     "never lowers it (null control: the same interval unmetered is censored)",
-    _tp_env(2.0, 6.5) == [6.5, 0]
-    and _tp_env(2.0, 6.5, seed=[5.0, 7]) == [6.5, 7]
+    abs(_tp_env(2.0, 6.5)[0] - _tp_held) < 1e-9 and _tp_env(2.0, 6.5)[1] == 0 and 5.0 < _tp_held < 6.5
+    and [round(v, 9) for v in _tp_env(2.0, 6.5, seed=[5.0, 7])] == [round(_tp_held, 9), 7]
     and _tp_env(2.0, 3.0, seed=[5.0, 7]) == [5.0, 7]
     and _tp_env(2.0, None) is None,
-    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} "
-    f"{_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
+    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} {_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
 )
 _tp_edge = _tp_env(4.75, None, seed=[12.0, 3])
 R.check(
