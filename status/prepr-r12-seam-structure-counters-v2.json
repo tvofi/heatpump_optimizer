@@ -1,8 +1,8 @@
 {
   "id": "prepr-r12-seam-structure-counters-v2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T20:50:58Z",
+  "updated_at": "2026-12-21T21:08:38Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "note": "prepr.sh exit 1: REFUSE policy_lint [80s] FIXTURE VACUOUS: check 'counts' produced 12 error(s) on the rot fixtures, 13 required; no receipt ref pushed"
 }
