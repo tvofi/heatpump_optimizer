@@ -1,0 +1,38 @@
+=== .pv-beta declarations ===
+pv_beta_decls: 11
+  display: inline-block | tokens= | missing= | hasHex=false
+  margin-left: var(--hpo-space-1, 4px) | tokens=--hpo-space-1 | missing= | hasHex=false
+  padding: 0 var(--hpo-space-2, 8px) | tokens=--hpo-space-2 | missing= | hasHex=false
+  border-radius: var(--hpo-radius-pill, 999px) | tokens=--hpo-radius-pill | missing= | hasHex=false
+  font-size: var(--hpo-text-xs, 12px) | tokens=--hpo-text-xs | missing= | hasHex=false
+  font-weight: 600 | tokens= | missing= | hasHex=false
+  letter-spacing: 0.04em | tokens= | missing= | hasHex=false
+  line-height: 1.5 | tokens= | missing= | hasHex=false
+  vertical-align: middle | tokens= | missing= | hasHex=false
+  color: var(--hpo-warn) | tokens=--hpo-warn | missing= | hasHex=false
+  background: var(--hpo-warn-bg) | tokens=--hpo-warn-bg | missing= | hasHex=false
+
+=== Contrast (WCAG relative luminance) ===
+light warn (#8a5a00) on warn-bg (#fbf1de): 5.2888:1
+dark  warn (#e3b25a) on warn-bg (#352c1a): 7.0629:1
+light warn-bg (#fbf1de) on surface (#ffffff): 1.1207:1
+dark  warn-bg (#352c1a) on surface (#1c1c1c): 1.2388:1
+
+=== In-memory control (4) and switch mutants ===
+control4_clean_bad=[]
+control4_hex_fallback_bad=[".pv-beta color: var(--hpo-warn, #8a5a00)",".pv-beta background: var(--hpo-warn-bg, #fbf1de)"]
+control4_unknown_tok_bad=[".pv-beta color: var(--hpo-nope)"]
+control4_bg_named_bad=[]
+switch_clean_pass=true setup_btn_has_badge=false
+switch_no_badge_pass=false
+switch_setup_only_pass=false
+switch_both_tabs_pass=true
+switch_empty_en_pass=false
+
+=== STRINGS process.beta parity ===
+locale_da_process_beta="BETA"
+locale_de_process_beta="BETA"
+locale_en_process_beta="BETA"
+locale_fi_process_beta="BETA"
+locale_nb_process_beta="BETA"
+locale_sv_process_beta="BETA"

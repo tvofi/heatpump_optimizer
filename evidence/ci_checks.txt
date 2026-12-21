@@ -1,0 +1,53 @@
+=== PR #4799 live head check ===
+{"headRefOid":"791146bd7b0adbb04f240f85c8180b16cb113061","mergeStateStatus":"BLOCKED","mergeable":"MERGEABLE","state":"OPEN"}
+
+=== Run 50882869316 jobs snapshot ===
+arch-score / arch-score	completed	success	157063757405
+budget-raise-gate / budget-raise-gate	completed	success	157063757393
+cancel-superseded	completed	success	157058773531
+codeql / Analyze (actions)	completed	success	157063757404
+codeql / Analyze (javascript-typescript)	completed	success	157063757298
+codeql / Analyze (python)	completed	success	157063757382
+governance / env-matrix	completed	success	157063757377
+governance / instrument-self-tests	in_progress	null	157063757657
+governance / policy-docs	completed	success	157063757410
+governance / record	completed	skipped	157063759787
+governance / wave-script	completed	success	157063757505
+hassfest / hassfest	completed	success	157063757458
+kernel-points	completed	skipped	157063760409
+prelude	completed	success	157058773488
+tests / arch-instrument	completed	success	157068765647
+tests / briefs	completed	success	157063757462
+tests / browser	queued	null	157068765707
+tests / closure-scope	completed	success	157063757331
+tests / closures	in_progress	null	157068765719
+tests / coverage	in_progress	null	157068765626
+tests / fast (3.14, 1/4)	queued	null	157068766213
+tests / fast (3.14, 2/4)	queued	null	157068765845
+tests / fast (3.14, 3/4)	in_progress	null	157068765800
+tests / fast (3.14, 4/4)	queued	null	157068765849
+tests / mutation-autofix	completed	skipped	157077993380
+tests / mutation	completed	success	157063757250
+tests / mutation-pins	completed	skipped	157077991908
+tests / nightly-ha	completed	skipped	157068769654
+tests / nightly-status	completed	failure	157063757338
+tests / replay	completed	skipped	157068769843
+tests / typing	completed	success	157068765714
+validate / validate-hacs	completed	success	157063757313
+
+=== Run 50882869316 tests / mutation (157063757250) ===
+MUTATION TABLE -- scope changed: no production code line added or modified against the base
+  no production file in scope; nothing to mutate
+MUTATION TABLE PASSED (empty scope)
+
+=== Run 50882869316 tests / closure-scope (157063757331) ===
+REDERIVE  tests/card_drift.mjs  <- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js, tests/card.mjs, tests/card_drift.mjs, tests/golden/card_claimed_drift.txt
+
+=== Run 50882875090 gate (157076612814, KIND=edit) ===
+FAIL run(s) [50882869316] at this head are still being judged; their gate decides
+
+=== doc_claims STATELESS_EXEMPT needles ===
+readme_needle_matches=1
+dashboard_card_needle_matches=1
+local_full_doc_claims_py=timeout (rc=124 at 120s; prior run timed out at 600s; round 3 delta touches only tests/card_drift.mjs and tests/golden/card_claimed_drift.txt)
+local_full_entities_py=timeout (prior run timed out at 600s during gh HTTP 502 backoff)

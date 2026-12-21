@@ -1,0 +1,49 @@
+=== PR #4799 commits ===
+791146bd7b tests: claim 49 .pv-beta card_drift states and raise card_drift maxBuffer
+95c609277f card: use bare --hpo tokens on .pv-beta badge
+34bc452711 record: the delivery row for #4799
+caab800805 card: mark Process Flow schematic view as BETA
+
+=== Three-dot diff stat (merge-base...HEAD) ===
+ README.md                                          |  5 +-
+ .../www/heatpump-optimizer-card.js                 | 15 +++++-
+ dev/programme/delivery/4799.md                     |  1 +
+ docs/dashboard-card.md                             |  5 ++
+ tests/card.mjs                                     |  4 ++
+ tests/card_drift.mjs                               |  8 ++--
+ tests/doc_claims.py                                |  2 +
+ tests/golden/card_claimed_drift.txt                | 53 ++++++++++++++++++++++
+ 8 files changed, 88 insertions(+), 5 deletions(-)
+
+=== Delta from round 2 (95c60927..791146bd) ===
+ tests/card_drift.mjs                |  8 +++---
+ tests/golden/card_claimed_drift.txt | 53 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 58 insertions(+), 3 deletions(-)
+
+=== dev/governance/roles/ diff (merge-base...origin/main) ===
+(empty)
+
+=== origin/main movement since merge-base ===
+6a1fe3af14 plan: 3-fix/1-feature stamp cadence, zero SVG overlaps, round-scoped phases (#4804)
+ea0227a431 audit: record Process Flow v11.0.0 shipped-defect RCA (#4797)
+ dev/audit/rca/r11-process-flow-shipped-defect.md |  77 +++++++
+ tools/audit/seat/plan_page.py                    | 282 ++++++++++++++++++-----
+ tools/audit/seat/plan_phases.py                  | 134 ++++++++---
+ tools/plan/replan.py                             | 230 ++++++++++++++----
+ 4 files changed, 591 insertions(+), 132 deletions(-)
+
+=== merge-tree --write-tree origin/main HEAD ===
+128dbf415014c5b9edf8b15f611255012a2ac236
+merge-tree rc=0
+
+=== Version files three-dot diff ===
+VERSION=11.0.0
+manifest.json=11.0.0
+RELEASE_NOTES=## v11.0.0
+claims-for=# claims-for: 11.0.0
+
+=== git diff --check ===
+diff --check rc=0
+
+=== delivery/4799.md ===
+- [#4799](https://github.com/tvofi/heatpump_optimizer/pull/4799) — **open**, card: mark Process Flow schematic view BETA (R12-OWNER-PROCESS-FLOW-OVERHAUL)

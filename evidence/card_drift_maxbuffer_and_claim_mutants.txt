@@ -1,0 +1,20 @@
+=== env_drift.py --claims-only ===
+claims hygiene: origin/main ok
+exit=0
+
+=== MAX_BUFFER and showAt ENOBUFS probe ===
+card_size_head=1114686 card_size_origin_main=1114050 node_default_maxbuf=1048576
+mutant_default_1mib=KILLED code=ENOBUFS
+showAt_enobufs_rethrow_present=true
+showAt_missing_returns_null=true
+max_buffer_64mib_ok=true max_buffer_bytes=67108864
+
+=== judgeCardClaims ===
+judgeCardClaims: ours=true fails=0 excusing=49 notes=[]
+
+=== Claim-file formatting and in-memory mutants ===
+declared_version=11.0.0 claims_count=49
+active_lines=49 bad_format=0
+mutant_drop_no_plan: claims=48 unclaimed=["no_plan"] -> KILLED
+mutant_add_editor_schema: claims=50 stale=["editor_schema"] -> KILLED
+mutant_wrong_claims_for: declared=10.9.9 -> KILLED
