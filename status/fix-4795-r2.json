@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T20:41:17Z",
-  "note": "claiming fix-4795-r2"
+  "worker_conv": "137e78bb937ed35f8b46e5a61b2c8b0b",
+  "updated_at": "2026-12-21T20:41:41Z",
+  "note": "dispatched R2 fixer for PR #4795 (run 50815846485)"
 }

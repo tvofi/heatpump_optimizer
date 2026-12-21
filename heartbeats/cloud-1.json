@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:41:17Z",
+  "updated_at": "2026-12-21T20:41:41Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-test-gates-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:16:51Z",
-      "last_activity_at": "2026-12-21T20:41:07Z",
-      "step": "working"
+      "last_activity_at": "2026-12-21T20:41:30Z",
+      "step": "resumed after quota"
     },
     {
       "id": "r12-eval-regret-installs-fix",
       "role": "fixer",
       "started_at": "2026-12-21T19:57:06Z",
-      "last_activity_at": "2026-12-21T20:41:07Z",
-      "step": "working"
+      "last_activity_at": "2026-12-21T20:41:30Z",
+      "step": "resumed after quota"
     },
     {
       "id": "fix-4795-r2",
       "role": "fixer",
-      "started_at": "2026-12-21T20:41:10Z",
-      "last_activity_at": "2026-12-21T20:41:10Z",
-      "step": "claiming"
+      "started_at": "2026-12-21T20:41:30Z",
+      "last_activity_at": "2026-12-21T20:41:30Z",
+      "step": "dispatched"
     }
   ],
-  "load_avg": "2.93",
-  "mem_free_mb": 12900,
-  "note": "3 active subagent(s); claimed fix-4795-r2"
+  "load_avg": "3.07",
+  "mem_free_mb": 12817,
+  "note": "3 active subagent(s); last fix-4795-r2 -> claimed"
 }
