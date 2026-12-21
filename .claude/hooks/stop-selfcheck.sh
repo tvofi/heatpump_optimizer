@@ -54,7 +54,7 @@ if [ "${1:-}" = "--self-test" ]; then
   touches_policy 'AGENTS.md'                                   ; st $? 0 "an AGENTS.md turn runs it"
   touches_policy '.claude/rules/gate-scoping.md'               ; st $? 0 "a rule turn runs it"
   touches_policy '.cursor/rules/gate-scoping.mdc'              ; st $? 0 "a generated cursor rule turn runs it"
-  touches_policy 'tools/audit/README.md'                       ; st $? 0 "a tools/audit/ turn runs it"
+  touches_policy 'tools/audit/seat/INSTRUMENTS.md'             ; st $? 0 "a tools/audit/ turn runs it"
   touches_policy 'dev/audit/README.md'                         ; st $? 0 "a dev/audit/README.md turn runs it"
   touches_policy 'tests/README.md'                             ; st $? 0 "a tests/README.md turn runs it"
   touches_policy 'dev/governance/roles/fixer.md'               ; st $? 0 "a contract turn runs it"
