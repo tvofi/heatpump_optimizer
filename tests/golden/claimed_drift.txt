@@ -839,3 +839,13 @@
 # the hot-water circulation pump where hot water is drawn), on both plan
 # sensors' copies: two leaves per fixture, every other leaf byte-identical
 # (tests/golden.py, GOLDEN_MODE=drift against the merge base).
+
+# R12-SEAM-solver-publish (#4362, #4661): measured across all 50 scenarios in
+# tests/golden.py against 8178ae9f363ace2c6a66a59ee2322d0c08012cb7; 42/50 are
+# byte-identical. Six movers carry existing may-drift entries and move no
+# judged key: winter_two_zone_dhw, winter_two_zone_no_dhw,
+# tariff_plus_two_zone and everything_on (buffer_temp_trajectory len 0 -> 97,
+# #4661); precip_snow (17 space_reasons preheat_weather -> cheap_price, #4362);
+# shoulder_two_zone (both). The two non-may-drift movers (#4362):
+mild_windy_rain  # R12-SEAM-solver-publish (#4362): 18 space_reasons preheat_weather -> cheap_price under horizon-mean weather baseline
+cool_rainy_summer  # R12-SEAM-solver-publish (#4362): 3 space_reasons preheat_weather -> cheap_price under horizon-mean weather baseline

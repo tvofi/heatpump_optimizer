@@ -83,6 +83,7 @@ from .payload import (
     Pv,
     REASON_BOOST,
     REASON_COMFORT_MODE,
+    REASON_IDLE_CAPACITY,
     REASON_UNTAGGED,
     Scores,
     SolarForecastStep,
@@ -3263,6 +3264,7 @@ def _apply_result_payload(
                 {
                     "time": ts.isoformat(),
                     "power": p,
+                    "dhw_power": result.dhw_power_schedule[idx] if result.dhw_power_schedule and idx < len(result.dhw_power_schedule) else 0.0,
                     "setpoint": s,
                     "price": pr,
                     "room_temp": rt,
@@ -3284,11 +3286,7 @@ def _apply_result_payload(
                     result.room_temp_trajectory[1:],
                     upper_temps,
                     lower_temps,
-                    (
-                        result.solar_gain_trajectory
-                        if result.solar_gain_trajectory
-                        else [0.0] * len(result.timestamps)
-                    ),
+                    result.solar_gain_trajectory or [0.0] * n_steps,
                 ))
             ],
         }
@@ -6204,25 +6202,22 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         space_pins, dhw_pins = self._manual_pins(solve_now, n)
         # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
         # power at what the fuse leaves after the rest of the house.
-        caps = None
-        if ctx._config.fuse_guard_enabled:
-            fuse_kw = self._fuse_kw()
-            if fuse_kw is not None:
-                caps = np.clip(fuse_kw - self._baseline_house_load(n), 0.0, None)
-        # #17 (gated): the learned capacity envelope composes through the
-        # SAME channel as the fuse guard — elementwise minimum, never a
-        # second cap mechanism — judged on this solve's own model.
-        env_caps = self._capacity_caps(
-            horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
-            params.min_electrical_power if config.clamp_planned_levels else None,
+        caps, cap_reasons = quiet_windows.tighten_caps(
+            np.clip(fuse_kw - self._baseline_house_load(n), 0.0, None)
+            if ctx._config.fuse_guard_enabled and (fuse_kw := self._fuse_kw()) is not None else None,
+            None,
+            self._capacity_caps(
+                horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
+                params.min_electrical_power if config.clamp_planned_levels else None),
+            REASON_IDLE_CAPACITY,
         )
-        if env_caps is not None:
-            caps = env_caps if caps is None else np.minimum(caps, env_caps)
         source, reading = hybrid_source.forecast(
             ctx._config, hybrid_source.flags_of(self), entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
             n, cooling=bool(self._pump_signals.mode.cooling))
         hybrid_source.observe(self, reading=reading)
-        quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
+        quiet = quiet_windows.compose_with_silent(
+            caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
+            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons)
         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
@@ -6230,7 +6225,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source, room_heat_forecast),
             limits=SolveLimits(
-                space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps,
+                space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
                     rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_zone_enabled),
@@ -11015,7 +11010,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             approach=draw_range.solve_approach(self._accuracy.draw, scratch_params, solve_at.timestamp()),
             forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float), source=source),
             limits=SolveLimits(
-                power_caps_extra=_quiet.caps,
+                power_caps_extra=_quiet.caps, power_caps_reasons=_quiet.cap_reasons,
                 # T5: same floors as the live plan, same reasoning —
                 # except the mold cap follows the SIMULATED target, so
                 # a what-if dragging the target down sees the floor

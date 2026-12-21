@@ -4623,6 +4623,14 @@ _P2_CENSUSES = {
     "store_loader_keeps_writers": (
         "tests/finite_boundary.py",
         "the healthy rich seed round-trips unchanged through every loader and saver"),
+    # R12-SEAM-solver-publish (#4657, #4661): both solve paths book predicted_cost
+    # on received draw, and buffer trajectory publication matches stored energy.
+    "predicted_cost_received_draw": (
+        "tests/features_plan.py",
+        "#4657: space-only predicted_cost equals received draw cost when approach is active, shipped when None"),
+    "buffer_modelled_publish": (
+        "tests/features_plan.py",
+        "#4661: unvalved two-zone publishes buffer_temp_trajectory; unvalved single-zone stays empty"),
 }
 
 
