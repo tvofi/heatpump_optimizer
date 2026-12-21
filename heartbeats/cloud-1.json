@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T20:52:31Z",
+  "updated_at": "2026-12-21T20:55:44Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "fixer",
       "started_at": "2026-12-21T20:52:25Z",
       "last_activity_at": "2026-12-21T20:52:25Z",
-      "step": "dispatched"
+      "step": "running prepr.sh"
     }
   ],
-  "load_avg": "4.31",
-  "mem_free_mb": 12653,
-  "note": "3 active subagent(s); last prepr-r12-gov-record-contracts-v2 -> claimed"
+  "load_avg": "6.43",
+  "mem_free_mb": 13204,
+  "note": "polling queue; 3 active, 3 unclaimed"
 }
