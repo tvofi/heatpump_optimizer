@@ -129,29 +129,112 @@ _QUARANTINE_CLASSES = frozenset(
 )
 
 
-def _boundary_sites() -> tuple[list[str], list[str]]:
+def _boundary_sites(pkg: Path | None = None, root: Path | None = None) -> tuple[list[str], list[str]]:
     """Every ``QuarantiningStore(...)`` and raw ``Store(...)`` construction.
 
     The enumeration rule: walk the package's AST; a ``Call`` whose callee is the
     bare name ``QuarantiningStore`` or a subclass the store module defines is a
-    store-load boundary, and a ``Call``
-    whose callee is the bare name ``Store`` is a boundary that skipped the
-    choke point. ``Store[_T]`` in a base class or a type annotation is neither
-    (a ``Subscript``/base, not a ``Call``), so it never trips the raw check.
+    store-load boundary, and a ``Call`` whose callee resolves to
+    ``homeassistant.helpers.storage.Store`` — bare name, module attribute
+    (including import aliases and dotted imports), import alias of ``Store``, or
+    a local/imported (transitive) subclass outside ``_QUARANTINE_CLASSES`` — is
+    a boundary that skipped the choke point. ``Store[_T]`` in a type annotation
+    or base class is not a ``Call``, so it never trips the raw check.
     """
+    pkg = PKG if pkg is None else pkg
+    root = ROOT if root is None else root
+
+    def _base_name(node: ast.AST) -> str | None:
+        if isinstance(node, ast.Subscript):
+            node = node.value
+        return ast.unparse(node) if isinstance(node, (ast.Name, ast.Attribute)) else None
+
+    parsed: list[tuple[Path, ast.Module]] = []
+    file_info: dict[str, dict[str, object]] = {}
+    for path in sorted(pkg.rglob("*.py")):
+        tree = ast.parse(path.read_text(), filename=str(path))
+        parsed.append((path, tree))
+        stem = path.stem
+        store_mods: set[str] = set()
+        raw_names: set[str] = {"Store"}
+        classes: dict[str, list[str]] = {}
+        from_local: list[tuple[str, str, str]] = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == "homeassistant.helpers.storage":
+                        store_mods.add(alias.asname or alias.name)
+            elif isinstance(node, ast.ImportFrom):
+                if node.module == "homeassistant.helpers" and node.level == 0:
+                    for alias in node.names:
+                        if alias.name == "storage":
+                            store_mods.add(alias.asname or alias.name)
+                elif node.module == "homeassistant.helpers.storage" and node.level == 0:
+                    for alias in node.names:
+                        if alias.name == "Store":
+                            raw_names.add(alias.asname or alias.name)
+                elif node.level >= 1 and node.module:
+                    for alias in node.names:
+                        from_local.append((node.module, alias.name, alias.asname or alias.name))
+            elif isinstance(node, ast.ClassDef):
+                bases = [b for b in (_base_name(x) for x in node.bases) if b]
+                classes.setdefault(node.name, []).extend(bases)
+        raw_names -= _QUARANTINE_CLASSES
+        file_info[stem] = {
+            "store_mods": store_mods,
+            "raw_names": raw_names,
+            "classes": classes,
+            "from_local": from_local,
+        }
+
+    # Fixed-point over raw Store subclasses (local, transitive, or re-imported).
+    raw_classes: set[tuple[str, str]] = set()
+    changed = True
+    while changed:
+        changed = False
+        for stem, info in file_info.items():
+            store_mods = info["store_mods"]
+            raw_names = set(info["raw_names"])
+            for mod, orig, local in info["from_local"]:
+                if (mod, orig) in raw_classes:
+                    if local not in raw_names:
+                        info["raw_names"].add(local)
+                        raw_names.add(local)
+                        changed = True
+            for cls_name, bases in info["classes"].items():
+                if stem == "store" and cls_name in _QUARANTINE_CLASSES:
+                    continue
+                if (stem, cls_name) in raw_classes:
+                    continue
+                is_raw = False
+                for base in bases:
+                    if base in raw_names:
+                        is_raw = True
+                    elif base.endswith(".Store") and base[:-6] in store_mods:
+                        is_raw = True
+                if is_raw:
+                    raw_classes.add((stem, cls_name))
+                    info["raw_names"].add(cls_name)
+                    changed = True
+
     quarantined: list[str] = []
     raw: list[str] = []
-    for path in sorted(PKG.rglob("*.py")):
-        tree = ast.parse(path.read_text(), filename=str(path))
+    for path, tree in parsed:
+        info = file_info[path.stem]
+        store_mods = info["store_mods"]
+        raw_names = info["raw_names"]
+        rel = str(path.relative_to(root))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
             func = node.func
             if isinstance(func, ast.Name):
-                rel = str(path.relative_to(ROOT))
                 if func.id in _QUARANTINE_CLASSES:
                     quarantined.append(f"{rel}:{node.lineno}")
-                elif func.id == "Store":
+                elif func.id in raw_names:
+                    raw.append(f"{rel}:{node.lineno}")
+            elif isinstance(func, ast.Attribute) and func.attr == "Store":
+                if ast.unparse(func.value) in store_mods:
                     raw.append(f"{rel}:{node.lineno}")
     return quarantined, raw
 
@@ -166,6 +249,55 @@ R.check(
     "the boundary set is non-empty (a rename erasing it must fail)",
     len(_quarantined) > 0,
     "the AST walk found no QuarantiningStore(...) construction",
+)
+
+
+def _check_boundary_spellings() -> list[str]:
+    """Planted raw-Store spellings must all be listed; quarantine/annotation null controls must not."""
+    import tempfile
+
+    plants = {
+        "bare": "from homeassistant.helpers.storage import Store\nX = Store(None, 1, 'a')\n",
+        "attr": "from homeassistant.helpers import storage\nX = storage.Store(None, 1, 'a')\n",
+        "dotted": "import homeassistant.helpers.storage\nX = homeassistant.helpers.storage.Store(None, 1, 'a')\n",
+        "mod_alias": "import homeassistant.helpers.storage as st\nX = st.Store(None, 1, 'a')\n",
+        "sym_alias": "from homeassistant.helpers.storage import Store as _S\nX = _S(None, 1, 'a')\n",
+        "subclass": "from homeassistant.helpers.storage import Store as _B\nclass _Raw(_B):\n    pass\nX = _Raw(None, 1, 'a')\n",
+        "sub_trans": "from homeassistant.helpers.storage import Store as _B\nclass _R1(_B):\n    pass\nclass _R2(_R1):\n    pass\nX = _R2(None, 1, 'a')\n",
+        "sub_imp": "from .subclass import _Raw\nX = _Raw(None, 1, 'a')\n",
+    }
+    nulls = {
+        "store": "from homeassistant.helpers.storage import Store\nclass QuarantiningStore(Store):\n    pass\nX = QuarantiningStore(None, 1, 'a')\n",
+        "annot": "from typing import Generic, TypeVar\nfrom homeassistant.helpers.storage import Store\nT = TypeVar('T')\nclass _Typed:\n    s: Store[dict]\n",
+    }
+    bad: list[str] = []
+    with tempfile.TemporaryDirectory() as td:
+        tmp_root = Path(td)
+        tmp_pkg = tmp_root / "custom_components" / "heatpump_optimizer"
+        tmp_pkg.mkdir(parents=True)
+        for name, src in {**plants, **nulls}.items():
+            (tmp_pkg / f"{name}.py").write_text(src)
+        q, r = _boundary_sites(tmp_pkg, tmp_root)
+        raw_files = {item.split(":", 1)[0] for item in r}
+        quar_files = {item.split(":", 1)[0] for item in q}
+        for name in plants:
+            rel = f"custom_components/heatpump_optimizer/{name}.py"
+            if rel not in raw_files:
+                bad.append(f"missed:{name}")
+        for name in nulls:
+            rel = f"custom_components/heatpump_optimizer/{name}.py"
+            if rel in raw_files:
+                bad.append(f"false_pos:{name}")
+        if "custom_components/heatpump_optimizer/store.py" not in quar_files:
+            bad.append("missed_quarantined:store")
+    return bad
+
+
+_boundary_bad = _check_boundary_spellings()
+R.check(
+    "boundary Arm 1 refuses raw Store in bare, attribute, dotted, alias, and subclass spellings (null controls pass)",
+    not _boundary_bad,
+    f"bad={_boundary_bad}",
 )
 
 
