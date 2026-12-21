@@ -1,0 +1,22 @@
+=== 1. wood_fuel.py:377 wood_slots_to_kw (via simulate_wood_slots) ===
+slot=2026-10-25T02:15:00+01:00..2026-10-25T02:45:00+01:00 (01:15Z..01:45Z) err=None
+on_steps=[3] expected=[5, 6]
+step3_kw=114.00 step5_kw=0.00 step6_kw=0.00
+
+=== 2. wood_fuel.py:472,493 detected_wood_slots ===
+autumn [0,2,2,2]: [{'start': '2026-10-25T02:00:00+01:00', 'end': '2026-10-25T01:45:00+02:00', 'source': 'detected'}]
+autumn [2,2] ending 02:45+02: [{'start': '2026-10-25T02:30:00+02:00', 'end': '2026-10-25T03:00:00+01:00', 'source': 'detected'}]
+spring [2,2,2,2]: [{'start': '2026-03-29T01:45:00+01:00', 'end': '2026-03-29T04:45:00+02:00', 'source': 'detected'}]
+
+=== 3. wood_fuel.py:247,254,255,257 cheaper_windows ===
+autumn [02:45+02,02:00+01,02:15+01,02:30+01]: [('2026-10-25T02:45:00+02:00', '2026-10-25T01:15:00+02:00'), ('2026-10-25T02:15:00+01:00', '2026-10-25T01:30:00+02:00'), ('2026-10-25T02:30:00+01:00', '2026-10-25T01:45:00+02:00')]
+autumn [02:30+02,02:45+02,02:00+01,02:15+01]: [('2026-10-25T02:30:00+02:00', '2026-10-25T03:00:00+01:00'), ('2026-10-25T02:00:00+01:00', '2026-10-25T02:30:00+02:00')]
+
+=== 4. plan_step.py:69,77,78 covering_index ===
+autumn fold bisect (expected 1): None
+spring last_span=None (expected None): 1
+
+=== 5. debugger.py:583,584,734 replay_window & fit_download ===
+replay_window spring 7d true_h (expected 168.0): 167.0
+replay_window autumn 7d true_h (expected 168.0): 169.0
+fit_download spring true_h (expected [26.0, 24.0, 6.0]): [26.0, 23.0, 5.0]
