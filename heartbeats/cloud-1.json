@@ -1,33 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T19:08:45Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T19:09:41Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-seam-structure-counters",
       "role": "fixer",
       "started_at": "2026-12-21T16:56:10Z",
-      "last_activity_at": "2026-12-21T19:08:36Z",
-      "step": "working"
-    },
-    {
-      "id": "dr-r12-seam-solver-objective-r2",
-      "role": "design-reviewer",
-      "started_at": "2026-12-21T19:04:13Z",
-      "last_activity_at": "2026-12-21T19:08:36Z",
+      "last_activity_at": "2026-12-21T19:09:27Z",
       "step": "working"
     },
     {
       "id": "dr-r12-seam-test-gates-r2",
       "role": "design-reviewer",
       "started_at": "2026-12-21T19:08:36Z",
-      "last_activity_at": "2026-12-21T19:08:36Z",
-      "step": "dispatched"
+      "last_activity_at": "2026-12-21T19:09:27Z",
+      "step": "working"
     }
   ],
-  "load_avg": "6.05",
-  "mem_free_mb": 12488,
-  "note": "3 active subagent(s); last dr-r12-seam-test-gates-r2 -> claimed"
+  "load_avg": "5.76",
+  "mem_free_mb": 12568,
+  "note": "2 active subagent(s); last dr-r12-seam-solver-objective-r2 -> done"
 }
