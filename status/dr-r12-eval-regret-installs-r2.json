@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "c915044cf53c0fabe127d275e134bf98",
-  "updated_at": "2026-12-21T19:30:37Z",
-  "note": "dispatched R2 design-reviewer for R12-EVAL-REGRET-INSTALLS"
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-EVAL-REGRET-INSTALLS"
+  ],
+  "updated_at": "2026-12-21T19:35:25Z",
+  "note": "Design review: revise 84396d834b class-open (commit 86260e9411; 4 R1 points resolved; new _price_series 3->4 tuple breaks 3 monkeypatches)"
 }
