@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T20:52:08Z",
-  "note": "claiming prepr-r12-gov-record-contracts-v2"
+  "worker_conv": "d27590167755eea5f5e591d78f6e1a43",
+  "updated_at": "2026-12-21T20:52:31Z",
+  "note": "dispatched prepr.sh for r12-gov-record-contracts (91948937b7)"
 }
