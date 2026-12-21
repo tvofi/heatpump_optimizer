@@ -49,6 +49,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Setup",
     "process.mode_process": "Process",
+    "process.beta": "BETA",
     "process.aria": "Process view of the configured plant",
     "process.actuator": "M",
     "process.unknown": "unknown",
@@ -1150,6 +1151,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Inställning",
     "process.mode_process": "Process",
+    "process.beta": "BETA",
     "process.aria": "Processvy över den konfigurerade anläggningen",
     "process.actuator": "M",
     "process.unknown": "okänd",
@@ -2196,6 +2198,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Einrichtung",
     "process.mode_process": "Prozess",
+    "process.beta": "BETA",
     "process.aria": "Prozessansicht der konfigurierten Anlage",
     "process.actuator": "M",
     "process.unknown": "unbekannt",
@@ -3056,6 +3059,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Asetukset",
     "process.mode_process": "Prosessi",
+    "process.beta": "BETA",
     "process.aria": "Määritetyn laitoksen prosessinäkymä",
     "process.actuator": "M",
     "process.unknown": "tuntematon",
@@ -3907,6 +3911,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Oppsett",
     "process.mode_process": "Prosess",
+    "process.beta": "BETA",
     "process.aria": "Prosessvisning av det konfigurerte anlegget",
     "process.actuator": "M",
     "process.unknown": "ukjent",
@@ -4758,6 +4763,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Opsætning",
     "process.mode_process": "Proces",
+    "process.beta": "BETA",
     "process.aria": "Procesvisning af det konfigurerede anlæg",
     "process.actuator": "M",
     "process.unknown": "ukendt",
@@ -9061,6 +9067,13 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       /* The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW). */
       .tiles.pv-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
       .pv-switch { margin-bottom: var(--hpo-space-3, 12px); }
+      .pv-beta {
+        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);
+        border-radius: var(--hpo-radius-pill, 999px);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600;
+        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;
+        color: var(--hpo-warn); background: var(--hpo-warn-bg);
+      }
       .pv-canvas { overflow-x: auto; margin-top: var(--hpo-space-3, 12px); }
       .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }
       .pv-bg { fill: var(--hpo-surface); }
@@ -18994,7 +19007,7 @@ function processViewHtml(topo, states, opts = {}) {
 function processSwitchHtml(mode) {
   return `<div class="dlg-tabs pv-switch" role="tablist">${["setup", "process"].map((m) =>
     `<button class="dlg-tab${mode === m ? " active" : ""}" role="tab" aria-selected="${mode === m}" data-setup-view="${m}">`
-    + `${esc(L(`process.mode_${m}`))}</button>`).join("")}</div>`;
+    + `${esc(L(`process.mode_${m}`))}${m === "process" ? ` <span class="pv-beta">${esc(L("process.beta"))}</span>` : ""}</button>`).join("")}</div>`;
 }
 
 /** Wire the switch: a click picks the mode and re-renders. */
