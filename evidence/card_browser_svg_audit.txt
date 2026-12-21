@@ -1,0 +1,248 @@
+=== tests/card_browser.mjs ===
+--- lines 306,319 ---
+   306	    // The setup tab's Process mode (R11-OWNER-SETUP-PROCESS-VIEW): the owner's
+   307	    // reference cell and the no-buffer cell, drawn from describe_setup's plant.
+   308	    ...[["process_owner", { topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual",
+   309	      wood_furnace_enabled: true, wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true,
+   310	      tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true,
+   311	      // Running, burning and pumping, so every state colour of the view is drawn.
+   312	      heat_pump_switch_entity: "switch.pv_hp", heat_pump_power_entity: "sensor.pv_hp_power",
+   313	      external_heat_entity: "binary_sensor.pv_burning", space_circulation_pump_entity: "switch.pv_pump" }],
+   314	    ["process_no_buffer", { topology_layout: "no_valve", dhw_enabled: true }]].map(([name, cfg]) => S(name, {
+   315	      states: setupStates(processTopology(cfg), { "switch.pv_hp": { state: "on", attributes: {} },
+   316	        "sensor.pv_hp_power": { state: "2.0", attributes: { unit_of_measurement: "kW" } },
+   317	        "binary_sensor.pv_burning": { state: "on", attributes: {} }, "switch.pv_pump": { state: "on", attributes: {} } }),
+   318	      steps: [["cardClick"], ["page", "setup"], ["clickSel", '[data-setup-view="process"]']] })),
+   319	    S("advisor_page", { states: advisor(), steps: [["cardClick"], ["page", "advisor"]] }),
+--- lines 421,421 ---
+   421	function hpoContrastKit() {
+--- lines 436,440 ---
+   436	    let seen = 0;
+   437	    for (const el of scope ? scope.querySelectorAll("*") : []) {
+   438	      if (el.closest("svg") || (skipDialog && el.closest("dialog"))) continue;
+   439	      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+   440	      if (!own || !el.getClientRects().length) continue;
+--- lines 813,813 ---
+   813	async function blockerHide({ browser, check, plan }) {
+--- lines 845,849 ---
+   845	      const boxless = [];
+   846	      for (const el of scope ? scope.querySelectorAll("*") : []) {
+   847	        if (el.closest("svg") || el.matches("style, script, template")) continue;
+   848	        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+   849	        seen++;
+--- lines 1176,1176 ---
+  1176	async function pageStructure(page, view) {
+--- lines 1183,1187 ---
+  1183	        if (cs.display === "none" || cs.visibility === "hidden" || c.tagName === "STYLE") continue;
+  1184	        out.push(c.tagName.toLowerCase() + [...c.classList].sort().map((k) => "." + k).join(""));
+  1185	        if (c.tagName.toLowerCase() !== "svg") walk(c);
+  1186	      }
+  1187	    };
+--- lines 1247,1258 ---
+  1247	  const textRuns = () => {
+  1248	    const runs = [];
+  1249	    for (const el of allEls()) {
+  1250	      const isSvg = el instanceof SVGElement;
+  1251	      if (isSvg && el.tagName.toLowerCase() !== "text") continue;
+  1252	      if (!isSvg && ["STYLE", "SCRIPT", "TITLE", "OPTION"].includes(el.tagName)) continue;
+  1253	      if (!visible(el)) continue;
+  1254	      let txt, rect;
+  1255	      if (isSvg) {
+  1256	        txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+  1257	        rect = el.getBoundingClientRect();
+  1258	      } else {
+--- lines 1324,1328 ---
+  1324	  const contrastOf = (run) => {
+  1325	    const cs = getComputedStyle(run.el);
+  1326	    const fg = parseColor(run.isSvg ? cs.fill : cs.color);
+  1327	    if (fg === null) return null;
+  1328	    if (fg === undefined) return { unknown: true };
+--- lines 1361,1374 ---
+  1361	    for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
+  1362	      const a = runs[i], b = runs[j];
+  1363	      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+  1364	      if (a.el.closest(".tooltip, .slot-menu, .setup-picker") || b.el.closest(".tooltip, .slot-menu, .setup-picker")) continue;
+  1365	      const ix = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+  1366	      const iy = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+  1367	      if (ix <= 0.5 || iy <= 0.5) continue;
+  1368	      if (a.txt === b.txt && Math.abs(a.rect.left - b.rect.left) < 0.6 && Math.abs(a.rect.top - b.rect.top) < 0.6) continue;
+  1369	      const u = { x: Math.min(a.rect.left, b.rect.left) - 1, y: Math.min(a.rect.top, b.rect.top) - 1 };
+  1370	      out.boxPairs.push({ a: i, b: j, at: `${desc(a.el)} "${a.txt.slice(0, 20)}"`, bt: `${desc(b.el)} "${b.txt.slice(0, 20)}"`,
+  1371	        clip: { x: u.x, y: u.y, width: Math.max(a.rect.right, b.rect.right) + 1 - u.x, height: Math.max(a.rect.bottom, b.rect.bottom) + 1 - u.y },
+  1372	        at0: { x: a.el.getBoundingClientRect().left, y: a.el.getBoundingClientRect().top },
+  1373	        bt0: { x: b.el.getBoundingClientRect().left, y: b.el.getBoundingClientRect().top } });
+  1374	    }
+--- lines 1848,1859 ---
+  1848	        for (const p of m.boxPairs) {
+  1849	          const { clip, why } = await page.evaluate((q) => window.__p9.reveal(q), p);
+  1850	          if (!clip) { bad.threw.push(`${tag}: ${p.at} x ${p.bt} cannot be inked: ${why}`); continue; }
+  1851	          const shots = [];
+  1852	          for (const i of [p.a, p.b]) {
+  1853	            await page.evaluate((k) => window.__p9.inkMode(k), i);
+  1854	            shots.push("data:image/png;base64," + (await page.screenshot({ clip })).toString("base64"));
+  1855	          }
+  1856	          await page.evaluate(() => window.__p9.inkMode(null));
+  1857	          const shared = await page.evaluate(([a, b]) => window.__p9.inkShared(a, b), shots);
+  1858	          if (shared > 0) bad.overlap.push(`${tag}: ${p.at} x ${p.bt} ${shared} px of shared ink`);
+  1859	        }
+--- lines 2181,2187 ---
+  2181	    const sizes = labels.map((t) => {
+  2182	      const attr = Number(t.getAttribute("font-size"));
+  2183	      const bbox = t.getBBox ? t.getBBox() : { height: 0 };
+  2184	      return {
+  2185	        screenFontPx: attr * scale,
+  2186	        glyphScreenPx: bbox.height * scale,
+  2187	        text: (t.textContent || "").trim().slice(0, 12),
+=== custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js ===
+--- lines 8900,8908 ---
+  8900	      .pv-canvas { overflow-x: auto; margin-top: var(--hpo-space-3, 12px); }
+  8901	      .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }
+  8902	      .pv-bg { fill: var(--hpo-surface); }
+  8903	      .pv-house { fill: var(--hpo-surface-2); stroke: var(--hpo-divider); stroke-width: 1; }
+  8904	      .pv-halo { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.halo}; }
+  8905	      .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.pipe}; stroke-linejoin: round; }
+  8906	      .pv-pipe.est { stroke-dasharray: 12 6; }
+  8907	      .pv-pipe.still { opacity: 0.35; }
+  8908	      .pv-dots { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.dots}; stroke-dasharray: 0 16;
+--- lines 17751,17751 ---
+ 17751	const PROCESS_STROKES = { pipe: 8, dots: 3, halo: 14, ring: 1.8, slab: 3.5, outline: 1.5, fine: 1 };
+--- lines 17803,17803 ---
+ 17803	  dhw_circulation: { col: 6, band: "B", dx: 8, dy: 3, w: 3, h: 3, title: "below", ports: {} },
+--- lines 17906,17915 ---
+ 17906	  if (coupling.inlet !== "joining_pipe") return;
+ 17907	  const draw = segs.find((s) => s.from === bottoms[1] && s.side === "return");
+ 17908	  const toFirst = segs.find((s) => s.from === tee.id && s.to === bottoms[1]);
+ 17909	  if (!draw || !toFirst) return;
+ 17910	  const inlet = { id: "j_inlet", side: "return", lane: PROCESS_LANE.bottom };
+ 17911	  junctions.push(inlet);
+ 17912	  toFirst.to = inlet.id;
+ 17913	  draw.from = inlet.id;
+ 17914	  add(inlet.id, bottoms[1], "return");
+ 17915	}
+--- lines 18194,18196 ---
+ 18194	function processGeometry(plant, net) {
+ 18195	  const G = PROCESS_GRID;
+ 18196	  const u = G.slot;
+--- lines 18245,18257 ---
+ 18245	  const take = (g) => g.x + (g.next++ % g.n) * u + u / 2;
+ 18246	  const lane = (name) => {
+ 18247	    const b = bands[name];
+ 18248	    return b.y + (b.next++ % b.n) * u + u / 2;
+ 18249	  };
+ 18250	  const jpos = {};
+ 18251	  for (const j of net.junctions) {
+ 18252	    const touching = net.segments.filter((s) => s.from === j.id || s.to === j.id);
+ 18253	    const ref = touching.map((s) => (s.from === j.id ? s.to : s.from)).find((r) => portAt(r));
+ 18254	    const p = ref ? portAt(ref) : null;
+ 18255	    const g = j.lane === PROCESS_LANE.bottom && cols[G.coupling] ? cols[G.coupling].right : p && p.gutter ? p.gutter : gutters[0];
+ 18256	    jpos[j.id] = { x: take(g), y: lane(j.lane) };
+ 18257	  }
+--- lines 18260,18267 ---
+ 18260	  const endOf = (ref, seg) => {
+ 18261	    if (jpos[ref]) return { x: jpos[ref].x, y: jpos[ref].y, junction: true };
+ 18262	    if (ref === "cold") return { x: gutters[0].x, y: wY, junction: true };
+ 18263	    const p = portAt(ref);
+ 18264	    if (!p) return null;
+ 18265	    if (ref === seg.from && seg.to === "taps") return { ...p, rx: take(p.gutter || gutters[0]) };
+ 18266	    return { ...p, rx: p.gutter ? take(p.gutter) : p.x };
+ 18267	  };
+--- lines 18269,18294 ---
+ 18269	  for (const s of net.segments) {
+ 18270	    const P = endOf(s.from, s);
+ 18271	    if (!P) continue;
+ 18272	    if (s.to === "taps") {
+ 18273	      paths[s.id] = [[P.x, P.y], [P.rx, P.y]];
+ 18274	      ends.taps = { x: P.rx, y: P.y };
+ 18275	      continue;
+ 18276	    }
+ 18277	    const Q = endOf(s.to, s);
+ 18278	    if (!Q) continue;
+ 18279	    const pts = [[P.x, P.y]];
+ 18280	    const px = P.junction ? P.x : P.rx;
+ 18281	    const qx = Q.junction ? Q.x : Q.rx;
+ 18282	    if (!P.junction && !Q.junction && P.gutter && P.gutter === Q.gutter) {
+ 18283	      pts.push([px, P.y], [px, Q.y]);
+ 18284	    } else {
+ 18285	      const ly = P.junction ? P.y : Q.junction ? Q.y : lane(s.side === "coupling" ? PROCESS_LANE.coupling : PROCESS_LANE[s.side]);
+ 18286	      pts.push([px, P.y], [px, ly], [qx, ly], [qx, Q.y]);
+ 18287	    }
+ 18288	    pts.push([Q.x, Q.y]);
+ 18289	    paths[s.id] = processSimplify(pts);
+ 18290	  }
+ 18291	  const crossings = processCrossings(net, paths, jpos);
+ 18292	  return { width, height, bands, cols, boxes, junctions: jpos, paths, crossings, ends,
+ 18293	    labels: processLabelBoxes(plant, boxes) };
+ 18294	}
+--- lines 18354,18375 ---
+ 18354	function processLabelBoxes(plant, boxes) {
+ 18355	  const G = PROCESS_GRID;
+ 18356	  const out = [];
+ 18357	  plant.parts.forEach((part) => {
+ 18358	    const b = boxes[part.id];
+ 18359	    if (!b) return;
+ 18360	    const row = processPlace(part);
+ 18361	    const zones = plant.parts.filter((p) => p.kind === part.kind);
+ 18362	    if (row.valve) return;
+ 18363	    const chars = processTitle(part, zones.indexOf(part), plant).length;
+ 18364	    const below = row.title === "below";
+ 18365	    const tx = b.x + (below ? 0 : G.inset);
+ 18366	    const ty = below ? b.y + b.h + G.inset : b.y + G.inset;
+ 18367	    out.push({ part: part.id, role: "title", x: tx, y: ty, w: chars * G.charW, h: G.title });
+ 18368	    const words = (PROCESS_STATUS_WORDS[part.kind] || []).map((k) => L(k).length);
+ 18369	    if (words.length) out.push({ part: part.id, role: "status", x: tx, y: ty + G.title, w: Math.max(...words) * G.capW, h: G.reading });
+ 18370	    if (b.h >= G.title + G.reading + G.inset * 2) {
+ 18371	      out.push({ part: part.id, role: "reading", x: b.x + G.inset, y: b.y + b.h - G.inset - G.reading,
+ 18372	        w: b.w - G.inset * 2, h: G.reading });
+ 18373	    }
+ 18374	  });
+ 18375	  return out;
+--- lines 18591,18591 ---
+ 18591	    const cls = `pv-pipe${label === "measured" ? "" : " est"}${Math.abs(m) < 0.01 ? " still" : ""}`;
+--- lines 18598,18598 ---
+ 18598	  const dots = Object.values(geom.junctions).map((j) => `<circle class="pv-junction" cx="${j.x}" cy="${j.y}" r="6" />`).join("");
+--- lines 18623,18630 ---
+ 18623	    const caption = processCaption(p, plant);
+ 18624	    const cap = caption ? `<text class="pv-cap" x="${b.x + PROCESS_GRID.inset}" y="${b.y + b.h - PROCESS_GRID.inset - PROCESS_GRID.reading / 2}" dominant-baseline="central">${esc(caption)}</text>` : "";
+ 18625	    return `<g class="pv-part" data-part="${esc(p.id)}" data-kind="${esc(p.kind)}">${draw(b, p, st)}${title}${reading}${cap}</g>`;
+ 18626	  }).join("");
+ 18627	  const taps = geom.ends.taps
+ 18628	    ? `<text class="pv-cap" x="${geom.ends.taps.x + PROCESS_GRID.inset * 2}" y="${geom.ends.taps.y}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>` : "";
+ 18629	  const cold = net.segments.some((s) => s.from === "cold")
+ 18630	    ? `<text class="pv-cap" x="${PROCESS_GRID.pad}" y="${geom.bands.W.y + geom.bands.W.h - PROCESS_GRID.inset}">${esc(L("process.cold_in"))}</text>` : "";
+--- lines 18670,18671 ---
+ 18670	  if (part.kind === "dhw_tank" && part.exchanger) return L(part.exchanger === "jacket" ? "process.jacket" : "process.coil");
+ 18671	  return "";
+--- lines 18678,18679 ---
+ 18678	function processTilesHtml(plant, flows, read, opts = {}) {
+ 18679	  const has = (kind) => plant.parts.some((p) => p.kind === kind);
+=== tests/card.mjs ===
+--- lines 16633,16641 ---
+ 16633	  const pvC1 = (topo, net, g) => {
+ 16634	    const bad = [];
+ 16635	    for (const [id, pts] of Object.entries(g.paths)) {
+ 16636	      for (const l of g.labels) {
+ 16637	        if (pvSample(pts).some(([x, y]) => x > l.x - 2 && x < l.x + l.w + 2 && y > l.y - 2 && y < l.y + l.h + 2)) {
+ 16638	          bad.push(`label ${l.part}/${l.role} on ${id}`);
+ 16639	        }
+ 16640	      }
+ 16641	    }
+--- lines 16773,16779 ---
+ 16773	    // The A leg lands on the buffer's top port, not a T on the mid-port pipe; the exchanger
+ 16774	    // return reaches the heat pump inlet, not the bottom pipe's T (P1's vocabulary, drawn as stored).
+ 16775	    out[4] = !!seg((s) => s.from === "diverter.a" && s.to === "buffer_tank.top") && !!seg((s) => s.from === "diverter.b" && s.to === "dhw_tank.coil_in")
+ 16776	      && !net.segments.some((s) => s.from === "diverter.a" && s.to !== "buffer_tank.top");
+ 16777	    out[5] = !!seg((s) => s.to === "heat_pump.in" && lane(s.from) === "L")
+ 16778	      && net.segments.filter((s) => s.from === "dhw_tank.coil_out").map((s) => s.to).join() === "heat_pump.in";
+ 16779	    out[6] = ["upper_zone.out", "lower_zone.out"].every((z) => seg((s) => s.from === z && lane(s.to) === "L"));
+--- lines 16844,16854 ---
+ 16844	    const names = ["processGeometry", "processLabelBoxes", "processSimplify", "processCrossings", "processCross"];
+ 16845	    const ids = new Set(pvCells.flatMap((c) => c.setup_topology.plant.parts.map((p) => p.id)));
+ 16846	    const bad = [];
+ 16847	    for (const name of names) {
+ 16848	      const src = P(name).toString().replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+ 16849	      for (const m of src.matchAll(/(?<![\w.$])(\d+(?:\.\d+)?)(?![\w.])/g)) if (!["0", "1", "2", "0.5"].includes(m[1])) bad.push(`${name}: ${m[1]}`);
+ 16850	      if (/\blayout\b|_entity\b/.test(src)) bad.push(`${name}: layout or entity`);
+ 16851	      for (const m of src.matchAll(/"(\w+)"/g)) if (ids.has(m[1])) bad.push(`${name}: "${m[1]}"`);
+ 16852	    }
+ 16853	    check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
+ 16854	  }

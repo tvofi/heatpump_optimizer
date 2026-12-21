@@ -1,0 +1,74 @@
+=== process_plant.py:200-205 ===
+   200	        exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
+   201	        typical=separate and not answered,
+   202	        wood_coil=p.dhw_coil_active,
+   203	    )
+   204	    b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
+   205	
+=== tests/features_surface.py:6574-6598 ===
+  6574	def _pv_charge_legs(plant):
+  6575	    """Whether the diverter's legs meet the plant as the owner's reference plant has them.
+  6576	
+  6577	    The A leg's supply lands on the buffer's top port, or its supply port when the buffer is
+  6578	    absent, never on a T on the mid-port pipe. The exchanger's return reaches the heat pump
+  6579	    inlet, never the bottom pipe's T. None where the plant has no diverter."""
+  6580	    if not any(part["id"] == "diverter" for part in plant["parts"]):
+  6581	        return None
+  6582	    buffer = next(part for part in plant["parts"] if part["id"] == "buffer_tank")
+  6583	    top = "buffer_tank.top" if "top" in buffer["ports"] else "buffer_tank.supply"
+  6584	    legs = [(pipe["side"], pipe.get("leg"), pipe["from_port"], pipe["to_port"]) for pipe in plant["pipes"] if pipe.get("leg")]
+  6585	    return (("supply", "a", "heat_pump.out", top) in legs and ("return", "b", "dhw_tank.coil_out", "heat_pump.in") in legs
+  6586	            and len(legs) == 4)
+  6587	
+  6588	
+  6589	_pv_legs = {label: _pv_charge_legs(plant) for label, plant in _pv_plants.items()}
+  6590	_pv_legs_two_tank = [label for label, ok in _pv_legs.items()
+  6591	                     if ok is not None and _pv_plants[label]["templates"].get("coupling")]
+  6592	R.check(
+  6593	    "R11-OWNER-TWO-TANK-COUPLING-COP P3: the A leg lands on the buffer's top port and the exchanger return on "
+  6594	    f"the heat pump inlet, in every cell with a diverter ({sum(ok is not None for ok in _pv_legs.values())} cells, "
+  6595	    f"{len(_pv_legs_two_tank)} two-tank)",
+  6596	    all(ok is not False for ok in _pv_legs.values()) and len(_pv_legs_two_tank) > 0,
+  6597	    str([label for label, ok in _pv_legs.items() if ok is False][:3]),
+  6598	)
+=== commit ancestry / objects ===
+d04a1285eaabb7276e6d3df810da112d1b95ec78 312b6f720b28030db33081c2e17f271ad1d9e32b 5b052582e7333400288564c1a57ab4db5829c08a Merge pull request #4331 from tvofi/fix/r11-owner-setup-process-view-p1-mm-1217
+7cb371d3e16b1708619134def3f7dd8a3f43db62 ba2e1192d8a9f3e11d77959724cb377299a9bd0b 3d198e82409a4298ae50f4a0cec80006f777d780 Merge pull request #4359 from tvofi/fix/r11-owner-two-tank-coupling-cop-p3-rm-1219
+f44e331146a7fe1e070e7eb88e68dc398a14232f b22b0a739556f4d0d85a56662601e3708ebcffcc two-tank P3: pin the A leg at the buffer top port and the exchanger return at the heat-pump inlet
+--- f44e331146 full message and --stat ---
+commit f44e331146a7fe1e070e7eb88e68dc398a14232f
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 20 15:38:56 2026 +0000
+
+    two-tank P3: pin the A leg at the buffer top port and the exchanger return at the heat-pump inlet
+    
+    The plant vocabulary already lands both as the owner's reference plant has
+    them; no check pinned it. features_surface gains a census over every
+    plant_cells cell with a diverter, and card.mjs bullets 4 and 5 stop
+    accepting the buffer's mid port and an exchanger return through a T.
+
+ tests/card.mjs            |  8 ++++++--
+ tests/features_surface.py | 31 ++++++++++++++++++++++++++++++-
+ 2 files changed, 36 insertions(+), 3 deletions(-)
+--- b22b0a739556 object type ---
+commit
+--- historical refs check ---
+f60a68b943: fatal: Not a valid object name f60a68b943
+62e1ec565f: fatal: Not a valid object name 62e1ec565f
+6c32610cd8: fatal: Not a valid object name 6c32610cd8
+547adbd131: fatal: Not a valid object name 547adbd131
+d43d40bf04: fatal: Not a valid object name d43d40bf04
+=== PR #4359 comment 7889294683 (excerpt) ===
+2026-12-20T15:23:37Z hpo-approver[bot]
+Fix review: blocked b22b0a739556f4d0d85a56662601e3708ebcffcc carry-missing: own-group
+
+bus-nonce: ceaf665f0597455d724db2da2a0c6f46
+
+## Block
+
+- The body's `## Group carries` line "P1's vocabulary lands the diverter's A leg at the buffer's top port, not a T on the mid-port pipe, and the exchanger return at the heat-pump inlet, not the bottom pipe's T, as the owner's reference plant has them; the view draws the vocabulary." ends `Carry: R11-OWNER-TWO-TANK-COUPLING-COP`. This PR is that group's P3. Under fixer.md ("A finding in your own group's seam is built in this PR, not carried. `Carry: <own group>` only names a pending owner or orchestrator ruling, or a split part the approved plan names") and fix-review.md step 10, an own-group carry tha
+
+=== live topology.describe_setup + plant_cells counts ===
+buffer_bottom: pump_dhw_touching=[] legs=[('supply', 'a', 'heat_pump.out', 'buffer_tank.top'), ('return', 'a', 'buffer_tank.bottom', 'heat_pump.in'), ('supply', 'b', 'heat_pump.out', 'dhw_tank.coil_in'), ('return', 'b', 'dhw_tank.coil_out', 'heat_pump.in')]
+joining_pipe: pump_dhw_touching=[] legs=[('supply', 'a', 'heat_pump.out', 'buffer_tank.top'), ('return', 'a', 'buffer_tank.bottom', 'heat_pump.in'), ('supply', 'b', 'heat_pump.out', 'dhw_tank.coil_in'), ('return', 'b', 'dhw_tank.coil_out', 'heat_pump.in')]
+plant_cells: total=954 diverter=731 two_tank_diverter=82

@@ -1,0 +1,23 @@
+HEAD: bb5da5ee4cf913b8f3c039fc1d11ff7a5bd1c4f6
+ORIGIN_MAIN: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+MERGE_BASE: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+--- diff --stat (merge-base...HEAD) ---
+ dev/audit/rca/r11-process-flow-shipped-defect.md | 77 ++++++++++++++++++++++++
+ 1 file changed, 77 insertions(+)
+--- diff VERSION / manifest.json / RELEASE_NOTES.md ---
+--- diff dev/governance/roles/ vs origin/main ---
+--- merge-tree --write-tree origin/main HEAD ---
+tree: 2a8ae3a89fd2a78076a999b9e6b581b757baf032 (exit=0)
+--- tests/closure.py INERT entry ---
+    # this claim, as it took tools/audit/round*/ out of the tools/audit/ one.
+    "dev/archive/",
+    "dev/audit/",
+    ".claude/",
+    # R9-RO-6: policy, PR, coverage and device instruments left the
+    # INERT prefixes they were under. The directory stays unread except
+--- tests/structure.py tail ---
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED

@@ -1,0 +1,33 @@
+=== PR #4797 state & head ===
+{"baseRefOid":"8178ae9f363ace2c6a66a59ee2322d0c08012cb7","headRefOid":"bb5da5ee4cf913b8f3c039fc1d11ff7a5bd1c4f6","mergeStateStatus":"BLOCKED","mergeable":"MERGEABLE","state":"OPEN"}
+=== Run 50871320184 (pull_request) status ===
+{"conclusion":"","event":"pull_request","jobs":["prelude\tcompleted\tsuccess","cancel-superseded\tcompleted\tsuccess","arch-score / arch-score\tcompleted\tsuccess","budget-raise-gate / budget-raise-gate\tcompleted\tsuccess","governance / policy-docs\tcompleted\tsuccess","governance / instrument-self-tests\tin_progress\t","governance / env-matrix\tcompleted\tsuccess","tests / mutation\tcompleted\tsuccess","validate / validate-hacs\tcompleted\tsuccess","codeql / Analyze (python)\tcompleted\tsuccess","tests / closure-scope\tcompleted\tsuccess","governance / wave-script\tcompleted\tsuccess","hassfest / hassfest\tcompleted\tsuccess","codeql / Analyze (actions)\tcompleted\tsuccess","tests / nightly-status\tcompleted\tfailure","codeql / Analyze (javascript-typescript)\tcompleted\tsuccess","tests / briefs\tcompleted\tsuccess","governance / record\tcompleted\tskipped","kernel-points\tcompleted\tskipped","tests / closures\tin_progress\t","tests / typing\tcompleted\tsuccess","tests / coverage\tcompleted\tsuccess","tests / fast (3.14, 1/2)\tcompleted\tsuccess","tests / arch-instrument\tcompleted\tsuccess","tests / browser\tcompleted\tsuccess","tests / fast (3.14, 2/2)\tcompleted\tsuccess","tests / replay\tcompleted\tskipped","tests / nightly-ha\tcompleted\tskipped","tests / mutation-pins\tcompleted\tskipped","tests / mutation-autofix\tcompleted\tskipped","tests / coverage-ratchet\tcompleted\tsuccess","tests / graders-head-copy\tcompleted\tsuccess","tests / lane-proofs\tcompleted\tsuccess","tests / claims-autofix\tcompleted\tskipped"],"status":"in_progress"}
+=== Run 50871319560 (edited) gate failure reason ===
+FAIL run(s) [50871320184] at this head are still being judged; their gate decides
+=== owed-reds ===
+arch-score / arch-score
+budget-raise-gate / budget-raise-gate
+codeql / Analyze (actions)
+codeql / Analyze (javascript-typescript)
+codeql / Analyze (python)
+gate
+governance / env-matrix
+governance / policy-docs
+governance / wave-script
+hassfest / hassfest
+pr-contract / pr-contract
+tests / arch-instrument
+tests / briefs
+tests / browser
+tests / closure-scope
+tests / closures
+tests / coverage
+tests / coverage-ratchet
+tests / fast (3.14)
+tests / mutation
+tests / typing
+validate / validate-hacs
+=== policy_lint --pr-body ===
+  skip     red-history           `--head` is not a commit sha, so this run is not at a head the red history can be read for; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+
+PR-BODY: 0 error(s) in /tmp/pr4797_body_chk.md
