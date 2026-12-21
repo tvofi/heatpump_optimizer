@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T18:32:29Z",
+  "updated_at": "2026-12-21T18:36:09Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-structure-counters",
       "role": "fixer",
       "started_at": "2026-12-21T16:56:10Z",
-      "last_activity_at": "2026-12-21T18:22:36Z",
+      "last_activity_at": "2026-12-21T18:32:40Z",
       "step": "working"
     },
     {
       "id": "r12-gov-record-contracts",
       "role": "fixer",
       "started_at": "2026-12-21T18:17:56Z",
-      "last_activity_at": "2026-12-21T18:22:36Z",
+      "last_activity_at": "2026-12-21T18:32:40Z",
       "step": "working"
     },
     {
       "id": "prepr-r12-plan-html-fixes",
       "role": "fixer",
       "started_at": "2026-12-21T18:22:36Z",
-      "last_activity_at": "2026-12-21T18:22:36Z",
-      "step": "running prepr.sh"
+      "last_activity_at": "2026-12-21T18:32:40Z",
+      "step": "working"
     }
   ],
-  "load_avg": "13.46",
-  "mem_free_mb": 12277,
-  "note": "polling queue; 3 active, 4 unclaimed"
+  "load_avg": "8.24",
+  "mem_free_mb": 12556,
+  "note": "polling queue; 3 active, 5 unclaimed"
 }
