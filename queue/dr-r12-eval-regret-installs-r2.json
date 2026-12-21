@@ -1,0 +1,14 @@
+{
+  "id": "dr-r12-eval-regret-installs-r2",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "R12-EVAL-REGRET-INSTALLS",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/dr-r12-eval-regret-installs-r2.md",
+  "return_refs": [
+    "refs/heads/design-verdict/R12-EVAL-REGRET-INSTALLS"
+  ],
+  "created_at": "2026-12-21T19:19:58Z"
+}
