@@ -2,11 +2,10 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "dr-r12-seam-actuation-release",
     "dr-r12-seam-entity-metadata",
     "rev-4795-11d2ed29"
   ],
-  "updated_at": "2026-12-21T21:35:10Z"
+  "updated_at": "2026-12-21T21:36:02Z"
 }
