@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:37:52Z",
+  "updated_at": "2026-12-21T21:38:10Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "r12-seam-structure-counters-r2",
       "role": "fixer",
       "started_at": "2026-12-21T21:37:45Z",
-      "last_activity_at": "2026-12-21T21:37:45Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-21T21:38:04Z",
+      "step": "fixing policy_lint counts rot fixture"
     }
   ],
-  "load_avg": "4.16",
-  "mem_free_mb": 14661,
-  "note": "3 active subagent(s); claimed r12-seam-structure-counters-r2"
+  "load_avg": "4.19",
+  "mem_free_mb": 14600,
+  "note": "3 active subagent(s); last r12-seam-structure-counters-r2 -> claimed"
 }
