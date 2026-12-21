@@ -8908,7 +8908,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         border-radius: var(--hpo-radius-pill, 999px);
         font-size: var(--hpo-text-xs, 12px); font-weight: 600;
         letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;
-        color: var(--hpo-warn, #8a5a00); background: var(--hpo-warn-bg, #fbf1de);
+        color: var(--hpo-warn); background: var(--hpo-warn-bg);
       }
       .pv-canvas { overflow-x: auto; margin-top: var(--hpo-space-3, 12px); }
       .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }
