@@ -1,8 +1,10 @@
 {
   "id": "r12-eval-regret-installs-d3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T19:38:12Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T19:42:36Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-eval-regret-installs"
+  ],
+  "note": "done; Round 3 design.md pushed (5559d8414a), resolved _price_series 3-tuple compat & notes"
 }
