@@ -6699,7 +6699,7 @@ def _mpc_power_folds(spacing_s):
     c._peak_guard = SimpleNamespace(throttled=lambda now: False, update=lambda *a, **k: False, suppressing=False)
     c._peak_tracker = SimpleNamespace(
         observe=lambda now, kw, tariff, dt_hours=None: folds.append(dt_hours),
-        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff: 5.0)
+        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff, when=None: 5.0)
     try:
         dt_util.freeze(_MPC_T0)
         c._guard_last_fold = _MPC_T0 - timedelta(seconds=spacing_s)
