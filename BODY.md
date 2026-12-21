@@ -24,7 +24,7 @@ Closes #4361. Closes #4362. Closes #4441. Closes #4657. Closes #4660. Closes #46
 
 ## Head
 
-`42a50f566f0b2f21b8b3cd84698ba20478ea46ef` (base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`, `origin/main` at `v11.0.0`).
+`b77631ceebb10bcb2868d236038d2ad798e071ff` (base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`, `origin/main` at `v11.0.0`; Round 2 repair on top of `42a50f566f0b2f21b8b3cd84698ba20478ea46ef`).
 
 ## Mutation proof
 
@@ -41,6 +41,36 @@ Baseline failing-first run of the new `tests/features_plan.py` block (`R12-SEAM-
 - `PROOF custom_components/heatpump_optimizer/quiet_windows.py:569 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`
 
 Note: `quiet_windows.py:477 CMP_BOUND` pins the tie-break keeping `idle_fuse` over `idle_silent_mode` when caps are equal.
+
+Round 2 mutation triage at `b77631ceebb10bcb2868d236038d2ad798e071ff`:
+
+- Full `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --pin-killed` hit the 600s command limit (`tests/env_drift.py` baseline took 491s, and sandbox load pushed `tests/manual_plan.py` from 10s recorded to 75s, making full `tests/features_plan.py` and `tests/features.py` runs unfinishable here). No unverified `killed_by` ledger JSON was written.
+- Probed all 20 diff-added mutant sites (19 `ci_predict.py` lines; `optimizer.py:2526 CMP_BOUND*2` holds 2 mutants) in isolated temp copies with baseline and comment-only null control green:
+  - 11 of 20 were already killed by `tests/features_plan.py` (`R12-SEAM-solver-publish` block).
+  - 7 of 20 survived `tests/features_plan.py` (`coordinator.py:3269 BOOLOP`, `coordinator.py:3269 CMP_BOUND`, `optimizer.py:2526 CMP_BOUND` `> -> >=`, `optimizer.py:6629 BOOLOP`, `optimizer.py:6629 GUARD_OFF`, `payload.py:159 CMP_BOUND`, `quiet_windows.py:477 CLAMP_DROP`); added surgical assertions in `tests/features_plan.py`, after which 18 of 20 are killed by that block (4.2s baseline, null control green).
+  - 2 of 20 (`coordinator.py:6221 CLAMP_DROP`, `coordinator.py:6222 BOOLOP`) are killed by `tests/features.py` (`#1736` block via `tools/audit/seat/features_block.py`, plus a new `fuse=False, curve=False -> None` assertion); baseline and null control green. Total: 20 of 20 killed, 0 survivors.
+
+## Unpinned sites
+
+- `custom_components/heatpump_optimizer/coordinator.py:3269 BOOLOP`: killed by `tests/features_plan.py` (`#4361` shorter non-empty `dhw_power_schedule` raises `IndexError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/coordinator.py:3269 CMP_BOUND`: killed by `tests/features_plan.py` (`#4361` shorter non-empty `dhw_power_schedule` raises `IndexError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/coordinator.py:6221 CLAMP_DROP`: killed by `tests/features.py` (`#1736` over-fuse negative headroom clamp; `features_block.py` probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/coordinator.py:6222 BOOLOP`: killed by `tests/features.py` (`#1736` `UnboundLocalError` and new `fuse=False, curve=False` check; `features_block.py` probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/mixing_valve.py:81 RETURN_DEL`: killed by `tests/features_plan.py` (`#4661`/`#4660` block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/optimizer.py:2505 CLAMP_DROP`: killed by `tests/features_plan.py` (`#4362` short-series `IndexError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/optimizer.py:2526 BOOLOP`: killed by `tests/features_plan.py` (`#4362` short-series `IndexError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/optimizer.py:2526 CMP_BOUND*2`: both mutants killed by `tests/features_plan.py` (`< -> <=` raises `IndexError` on short series; `> -> >=` fails new exact `1.1 * hlf_ref` check; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/optimizer.py:2526 GUARD_OFF`: killed by `tests/features_plan.py` (`#4362` block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/optimizer.py:6629 BOOLOP`: killed by `tests/features_plan.py` (`#4660` new `wood_tank_configured=False` wood-temp delta check; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/optimizer.py:6629 GUARD_OFF`: killed by `tests/features_plan.py` (`#4660` new `wood_tank_configured=True` wood-temp delta check; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/optimizer.py:6640 GUARD_OFF`: killed by `tests/features_plan.py` (`#4660` block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/payload.py:156 GUARD_OFF`: killed by `tests/features_plan.py` (`#4441` `TypeError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/payload.py:159 CMP_BOUND`: killed by `tests/features_plan.py` (`#4441` new shorter `cap_reasons` check raises `IndexError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/quiet_windows.py:472 GUARD_OFF`: killed by `tests/features_plan.py` (`#4441` `TypeError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/quiet_windows.py:474 GUARD_OFF`: killed by `tests/features_plan.py` (`#4441` `TypeError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/quiet_windows.py:477 CLAMP_DROP`: killed by `tests/features_plan.py` (`#4441` new `_rsp_tie_c` minimum assertion; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/quiet_windows.py:477 CMP_BOUND`: killed by `tests/features_plan.py` (`#4441` tie-break assertion; block probe green on head and null control, pending CI `mutation-autofix` pin).
+- `custom_components/heatpump_optimizer/quiet_windows.py:477 RETURN_DEL`: killed by `tests/features_plan.py` (`#4441` `TypeError`; block probe green on head and null control, pending CI `mutation-autofix` pin).
 
 ## Null control
 
@@ -79,8 +109,8 @@ Each finding's harness was re-run from the baseline export (`8178ae9f363ace2c6a6
 ## Red checks
 
 - `node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7`: failed locally with `has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` even though `git show 8178ae9f363ace2c6a66a59ee2322d0c08012cb7:custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` returns 1,114,050 bytes (exceeds Node's default 1 MiB `execFileSync` buffer); CI runs this past handoff.
-- `tests/features_plan.py` full run, `tests/entities.py` full run, and `tests/golden.py` single-process `--all` were run selectively (block/parallel checks above) due to sandbox wall-clock limits; CI runs the full scoped suite (38 scripts).
-- `tests / mutation` at 42a50f566f0b: red by construction on the 19 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests/features_plan.py` full run, `tests/features.py` full run, `tests/entities.py` full run, and `tests/golden.py` single-process `--all` were run selectively (block/parallel checks above) due to sandbox wall-clock limits; CI runs the full scoped suite.
+- `tests / mutation` at b77631ceebb1: red by construction on the 19 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
 
