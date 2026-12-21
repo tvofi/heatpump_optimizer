@@ -24782,7 +24782,7 @@ _rs_root = str(_closure.ROOT)
     # INERT reads stay out of `inert_reads` so policy linters do not flood it.
     f'106 execve("/usr/bin/node", ["node", "x.mjs"], 0x7f /* 9 vars */) = 0\n'
     f'106 openat(AT_FDCWD, "tests/card.mjs", O_RDONLY) = 3<{_rs_root}/tests/card.mjs>\n'
-    f'106 openat(AT_FDCWD, "CLAUDE.md", O_RDONLY) = 3<{_rs_root}/CLAUDE.md>\n')
+    f'106 openat(AT_FDCWD, "dev/governance/rules/claim-files.md", O_RDONLY) = 3<{_rs_root}/dev/governance/rules/claim-files.md>\n')
 (_rs_dir / "r.json").write_text(json.dumps(
     {"files": ["tests/deployment_shape.py"], "how": "audithook+sys.modules"}))
 _RS_INERT = None
@@ -24815,7 +24815,7 @@ R.check(
     "the recorder files a traced Python child's INERT reads apart from the closure "
     "(R9-F10.9d): LICENSE is in inert_reads and in no file list",
     _RS_INERT == (["LICENSE"], ["LICENSE"]) and "LICENSE" not in _RS_GOT[1]
-    and "CLAUDE.md" not in _RS_INERT[0],
+    and "dev/governance/rules/claim-files.md" not in _RS_INERT[0],
     f"(inert seen, record's inert_reads) -> {_RS_INERT}; merge_fastpath.py reads these "
     "to tell a docs/delivery row from a doc harness_headers.py opens",
 )

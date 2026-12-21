@@ -2699,8 +2699,9 @@ root, out_path, specs_path = sys.argv[1:4]
 os.chdir(root)
 for part in ("custom_components", os.path.join("tests", "hastub"), "tests"):
     sys.path.insert(0, os.path.join(root, part))
-import inspect, stress
+import inspect, numpy as np, stress
 from heatpump_optimizer import optimizer as _opt
+from heatpump_optimizer.thermal_model import ThermalModel
 PACKAGE = os.path.dirname(os.path.abspath(_opt.__file__))
 ''' + textwrap.dedent(inspect.getsource(production_calls)) + '''
 rows = {}
@@ -2714,15 +2715,53 @@ for combo in specs:
         rows[label] = {"unbuildable": str(exc)}
         continue
     run, files = production_calls(lambda: stress.build_case(**combo), PACKAGE)
+    warm_model = ThermalModel(run["params"])
+    warm_opt = _opt.HeatPumpOptimizer(warm_model, run["config"])
+    warm_opt._prev_shipped_plan = np.asarray(
+        run["result"].power_schedule, dtype=float
+    ).copy()
+    warm_work = stress.SolverWork()
+
+    def _run_warm():
+        with warm_work:
+            return warm_opt.optimize(inputs=stress.solve_inputs(
+                initial_state=run["initial"],
+                prices=run["prices"],
+                outdoor_temps=run["outdoor"],
+                wind_speeds=run["wind"],
+                precipitation=run["rain"],
+                solar_radiation=run["solar"],
+                start_time=stress.START,
+                pv_surplus=run["surplus"],
+                space_pins=run["space_pins"],
+                power_caps_extra=run["power_caps_extra"],
+            ))
+
+    warm_result, warm_files = production_calls(_run_warm, PACKAGE)
     rows[label] = {
         "calls": files,
         "evals": int(run["solver_evals"]),
         "simulate": int(run.get("solver_simulate_steps") or 0),
         "objective": float(run["result"].objective_value),
+        "warm": {
+            "calls": warm_files,
+            "evals": int(warm_work.evaluations),
+            "simulate": int(warm_work.simulate_steps),
+            "objective": float(warm_result.objective_value),
+        },
     }
 with open(out_path, "w") as fh:
     json.dump(rows, fh, indent=1, sort_keys=True)
 '''
+
+
+def project_warm_calls(rows: dict[str, dict]) -> dict[str, dict]:
+    """Project warm captures per label, preserving ``unbuildable`` entries."""
+    return {
+        label: ({"unbuildable": r["unbuildable"]} if "unbuildable" in r
+                else r.get("warm", {}))
+        for label, r in rows.items()
+    }
 
 
 def calls_over_verdict(
@@ -3836,6 +3875,33 @@ if __name__ == "__main__":
         "capture that counted nothing is unmetered",
         (_cd["covered"], _cd["only_here"], _cd["unmetered"]) == (["a"], ["b"], ["c"]),
         repr(_cd),
+    )
+    _w_here = {
+        "a": {**_row, "warm": {**_row, "calls": {k: v * 2 for k, v in _files.items()}, "evals": 20}},
+        "b": {**_row, "warm": _row},
+        "c": {**_row},
+    }
+    _w_base = {
+        "a": {**_row, "warm": _row},
+        "b": {"unbuildable": "x"},
+        "c": {**_row, "warm": _row},
+    }
+    _wp_here, _wp_base = project_warm_calls(_w_here), project_warm_calls(_w_base)
+    _wcd = calls_drift(_wp_here, _wp_base)
+    _w_in = {lb: r["warm"] for lb, r in _w_here.items() if "warm" in r}
+    _wwd = work_drift_compare(
+        {lb: r["evals"] for lb, r in _w_in.items()},
+        {lb: r["simulate"] for lb, r in _w_in.items()},
+        {lb: r["objective"] for lb, r in _w_in.items()},
+        {},
+        _wp_base,
+    )
+    R.check(
+        "warm production calls: unbuildable routes to only_here and work_drift_compare catches 2x warm evals",
+        (_wcd["covered"], _wcd["only_here"], _wcd["unmetered"], _wcd["over"]) == (["a"], ["b"], ["c"], [])
+        and _wwd.only_here == ["b"]
+        and len(_wwd.over) == 1 and _wwd.over[0].startswith("a "),
+        f"cd={_wcd!r} wd_over={_wwd.over!r} wd_only={_wwd.only_here!r}",
     )
     _pop = calls_population(sweep_combinations(), load_budget_table())
     _fam = {case_key({**{k: v for k, v in c.items() if k != "label"}, "season": "x"})
@@ -5458,6 +5524,56 @@ if __name__ == "__main__":
                 f"of {len(_calls_pop)} families",
                 len(_cd["covered"]) >= _calls_floor,
                 f"{len(_cd['covered'])} covered; re-planned: {', '.join(_cd['replanned'])}",
+            )
+            # Warm-start captures (#4593): calls_drift divides out eval growth,
+            # so work_drift_compare judges warm evals/simulate separately.
+            _warm_here = project_warm_calls(_calls_here)
+            _warm_base = project_warm_calls(_calls_base)
+            _wcd = calls_drift(_warm_here, _warm_base)
+            print(
+                f"  warm production calls: {len(_wcd['covered'])} of "
+                f"{len(_calls_pop)} family members judged; re-planned: "
+                f"{_wcd['replanned']}; new on this branch: {_wcd['only_here']}"
+            )
+            R.check(
+                "the warm production-call meter counted every scenario on both trees",
+                not _wcd["unmetered"],
+                f"unmetered: {', '.join(_wcd['unmetered'])}",
+            )
+            R.check(
+                "no warm scenario's production calls grew past what its work counts vouch for",
+                not _wcd["over"],
+                "; ".join(_wcd["over"]),
+            )
+            R.check(
+                f"the warm production-call check covers at least {_calls_floor} "
+                f"of {len(_calls_pop)} families",
+                len(_wcd["covered"]) >= _calls_floor,
+                f"{len(_wcd['covered'])} covered; re-planned: {', '.join(_wcd['replanned'])}",
+            )
+            _warm_rows = {lb: r["warm"] for lb, r in _calls_here.items() if "warm" in r}
+            _wd_warm = work_drift_compare(
+                {lb: r["evals"] for lb, r in _warm_rows.items()},
+                {lb: r["simulate"] for lb, r in _warm_rows.items()},
+                {lb: r["objective"] for lb, r in _warm_rows.items()},
+                {},
+                _warm_base,
+            )
+            R.check(
+                "no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR",
+                not _wd_warm.over,
+                "; ".join(_wd_warm.over),
+            )
+            R.check(
+                "no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR",
+                not _wd_warm.sim_over,
+                "; ".join(_wd_warm.sim_over),
+            )
+            R.check(
+                f"the warm solver-work check covers at least {_calls_floor} "
+                f"of {len(_calls_pop)} families",
+                len(_wd_warm.covered) >= _calls_floor,
+                f"{len(_wd_warm.covered)} covered; re-planned: {', '.join(_wd_warm.replanned)}",
             )
         # Two different failures wear this check's name, and telling a
         # reader they made a behaviour change when the baseline simply
