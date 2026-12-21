@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-money-tariff",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T15:30:27Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T17:38:26Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-money-tariff",
+    "refs/heads/handoff-body/r12-seam-money-tariff"
+  ],
+  "note": "verified handoff/r12-seam-money-tariff (24dbb3de) and handoff-body/r12-seam-money-tariff (fdc83fc0); 9/9 issues fixed, archscore dS +1.5548 IMPROVES"
 }
