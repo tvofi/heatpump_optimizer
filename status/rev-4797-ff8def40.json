@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "9695f9e69c9a5c46178718c6a15fbd2e",
-  "updated_at": "2026-12-21T17:28:44Z",
-  "note": "dispatched reviewer for PR #4797 at ff8def4000"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4797-f5891e89"
+  ],
+  "updated_at": "2026-12-21T17:34:13Z",
+  "note": "Fix review: blocked ff8def4000 (commit 741b7fa587; 3 factual defects: card_browser.mjs SVG/lines, PR 4359 cause 4, RELEASE_NOTES count 25 vs 82)"
 }
