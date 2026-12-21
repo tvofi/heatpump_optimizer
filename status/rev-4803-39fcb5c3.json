@@ -1,8 +1,11 @@
 {
   "id": "rev-4803-39fcb5c3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:31:22Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:40:31Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4803-39fcb5c3",
+    "refs/heads/review/4803"
+  ],
+  "note": "Fix review: merge 39fcb5c356b038674db6a533084c12f5589d4b52 (D5-s9 4602->3798u, all shards under 4500, check_scopes rc=0)"
 }
