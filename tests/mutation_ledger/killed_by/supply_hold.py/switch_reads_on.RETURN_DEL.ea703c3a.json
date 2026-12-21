@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:switch_reads_on RETURN_DEL ea703c3a",
+  "killed_by": "tests/block_duty.py",
+  "old": "    return None if state is None or state in _UNREADABLE else state == \"on\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=5."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:kind_is_stored RETURN_DEL 77b39808",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return kind in ROOM_SOURCE_STORED_KINDS",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=6."
+}

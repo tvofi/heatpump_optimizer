@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND 3114b16b",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if pair_night_low or pair_night > maximum:",
+  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`if pair_night_low or pair_night >= maximum:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

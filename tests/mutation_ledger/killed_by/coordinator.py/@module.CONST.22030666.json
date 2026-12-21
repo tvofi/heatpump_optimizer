@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:<module> CONST 22030666",
+  "killed_by": "tests/guard_pins.py",
+  "old": "WORKER_FALLBACK_CAP = 3",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CONST (`WORKER_FALLBACK_CAP = 6`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave 676e8bfb416ff635)."
+}

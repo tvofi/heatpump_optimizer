@@ -1,0 +1,24 @@
+The architecture score: a Pareto gate and a weighted log-ratio over the score vector.
+
+The score is a review trigger that asks for a stated reason, never a target a
+seat is rewarded for moving. ``gate.py`` is the required check that reads it (R9-EG-A4), and a gain that appears only without the counters did not happen
+(``counters.py``).
+
+* Gate: a change is admissible only if no SCORE metric and no gate-only tripwire rises. Every
+  metric is a deterministic static count, so the tolerance is 0.
+* Score: S = sum_i w_i * log2((ref_i + 1) / (cur_i + 1)). Halving a metric is worth w_i whatever its
+  scale, and ``+1`` keeps a metric at its zero target finite. A change's delta-S is
+  S(cur) - S(base), and a tripwire has weight 0.
+* Weights: ``weights.json``, frozen -- its sha256 is in ``weights.sha256`` and ``tests/arch_score.py``
+  refuses a file that does not hash to it. A weight change is a policy change.
+  w = log2(1 + defect cost in hours) of the register class the metric guards, 1.0 for a metric that
+  guards none.
+* Verdict: IMPROVES if admissible and delta-S > 0; NULL if admissible and delta-S == 0; WORSENS
+  otherwise (a gate rise, or delta-S < 0).
+
+    python3 tools/audit/archscore/score.py --delta BASE.json HEAD.json
+    python3 tools/audit/archscore/score.py --diff BASE_REF [HEAD_REF]       default HEAD_REF: the tree
+
+A vector is ``vector.py``'s output. A metric missing (None) on either side is dropped from that
+comparison and listed.
+

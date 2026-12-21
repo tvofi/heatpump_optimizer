@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:learner_room_unread RETURN_DEL bc58b88f",
+  "killed_by": "tests/features_model.py",
+  "old": "    return None if rooms_whole else ROOMS_PARTIAL_FREEZE",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+}

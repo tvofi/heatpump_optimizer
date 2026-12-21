@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:PlanNarrativeSensor.native_value GUARD_OFF 24942fa2",
+  "killed_by": "tests/entities.py",
+  "old": "        if not isinstance(items, list):",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sensor): GUARD_OFF (`if False:`) fails the `mutpin:` check of tests/entities.py that drives this branch; NULL mutant survived."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:source_stamp RETURN_DEL 0e34b125",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return when - timedelta(minutes=age_minutes)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3."
+}

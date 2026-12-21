@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv.py:_forecast_summary CMP_BOUND 961870cb",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            \"sensor\" if steps == n_steps and n_steps > 0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`\"sensor\" if steps == n_steps and n_steps >= 0`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

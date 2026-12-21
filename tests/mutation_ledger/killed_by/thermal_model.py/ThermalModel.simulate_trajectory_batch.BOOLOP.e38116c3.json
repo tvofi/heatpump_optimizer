@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch BOOLOP e38116c3",
+  "killed_by": "tests/features_model.py",
+  "old": "            src_i = lift.at(i) if lift is not None and lifts else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`src_i = lift.at(i) if lift is not None or lifts else None`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

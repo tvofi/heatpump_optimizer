@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:heat_prices GUARD_OFF 590cbb01",
+  "killed_by": "tests/plan_view.py",
+  "old": "        if cooling or price is None or cop is None or not math.isfinite(cop) or cop <= 0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+}

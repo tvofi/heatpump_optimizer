@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:two_tank_active RETURN_DEL 37ed06a1",
+  "killed_by": "tests/features.py",
+  "old": "    return p.two_tank_modelled and state.wood_tank_temperature is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=14."
+}
