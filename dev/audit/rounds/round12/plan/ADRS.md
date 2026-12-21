@@ -811,3 +811,30 @@ withdrawn at the re-cut.
     R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV`, 306.98 h critical
     path, 308.97 h cap-3 wall).
 - Scenarios: S-D4-a, S-D5-a, S-D7-a, S-D9-a.
+
+## ADR-R12-037: Process Flow schematic overhaul — BETA label, mockup fidelity, clean P&ID pipework, closed-circuit invariants, and full telemetry density (R12-OWNER-PROCESS-FLOW-OVERHAUL)
+
+- Context:
+  - Owner review (2026-12-21) of the shipped Setup / Process Flow schematic view identified four
+    defects: (1) visual divergence from the chosen mockup, (2) chunky dashed rectangular loops and
+    unreadable crossings/collisions, (3) hydraulically invalid layout with dead-end stubs,
+    disconnected branches, and pipes extending past the canvas bounds, and (4) missing operational
+    telemetry density compared with the owner HA process flow tab.
+- Decision:
+  - Mark the shipped Process Flow schematic immediately as **BETA** in the card UI and docs
+    (`docs/dashboard-card.md`, `README.md`).
+  - Add design-first group `R12-OWNER-PROCESS-FLOW-OVERHAUL` (`size: L`, `lane: CORE`,
+    `after: [R12-SEAM-card-visual, R12-SEAM-card-data]`), and sequence `R12-NZONE-CARD-DOCS` after
+    it so Stage A K-zone card updates build on the overhauled schematic.
+  - Require smooth rounded P&ID SVG pipework with hop-over bridges and stroke/flow hierarchy,
+    strict closed-circuit routing within the SVG viewBox (enforced by automated hydraulic-graph and
+    bounds assertions in `tests/card_browser.mjs` across all supported topologies), and full
+    generalized telemetry density.
+  - Remove the `BETA` badge only after all four owner criteria and visual + invariant tests pass.
+- Alternatives:
+  - (a) Incremental CSS tweaks on the existing dashed-loop router. Refused: cannot fix invalid
+    hydraulic topology, dead-end stubs, or missing telemetry contracts.
+- Consequences:
+  - `R12-OWNER-PROCESS-FLOW-OVERHAUL` does not touch `coordinator.py` and runs design-first with
+    zero `structure_budgets.json` raises.
+- Scenarios: S-D4-a, S-D12-a.

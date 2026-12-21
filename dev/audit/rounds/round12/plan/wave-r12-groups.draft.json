@@ -8816,7 +8816,8 @@
         "R12-NZONE-CYCLE-SURFACE",
         "R12-NZONE-CONFIG-FLOW",
         "R12-SEAM-card-data",
-        "R12-SEAM-card-visual"
+        "R12-SEAM-card-visual",
+        "R12-OWNER-PROCESS-FLOW-OVERHAUL"
       ],
       "files": [
         "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
@@ -8840,6 +8841,55 @@
         "last_step": null,
         "next_step": "dispatch when its after edges have merged (revision 7)",
         "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+      }
+    },
+    {
+      "group": "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+      "lane": "CORE",
+      "kind": "feature",
+      "class": "feature",
+      "severity": "high",
+      "size": "L",
+      "wave": 12,
+      "issues": [],
+      "fixes": [],
+      "findings": [],
+      "after": [
+        "R12-SEAM-card-visual",
+        "R12-SEAM-card-data"
+      ],
+      "files": [
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+        "custom_components/heatpump_optimizer/process_worker.py",
+        "docs/dashboard-card.md",
+        "README.md",
+        "tests/card_browser.mjs"
+      ],
+      "hot_files": [],
+      "fixture": false,
+      "owner_gate": null,
+      "rca": [],
+      "effort": "high",
+      "model": {
+        "fixer": "opus",
+        "reviewer": "opus",
+        "rca": null,
+        "runner": "haiku",
+        "record": "sonnet"
+      },
+      "fixerModel": "opus",
+      "reviewerModel": "opus",
+      "source": "owner-ruling",
+      "gates_finders": false,
+      "carry": [],
+      "architect_note": "Owner order (2026-12-21): shipped Process Flow schematic is marked BETA first (r12-process-flow-beta-badge); this L design-first group (designer.md + design-review.md before fixer) overhauls it to match the accepted mockup across every supported topology. Consult the private out-of-tree mockup/reference notes during design only; copy no host path or install-specific value into the tree.",
+      "brief": "Owner order (2026-12-21), ADR-R12-037 (design-first: designer.md and design-review.md owed before fixer; shipped view marked BETA until this lands). Overhaul the Setup / Process Flow schematic view in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (and supporting payload fields in process_worker.py only where needed; zero coordinator.py edits and zero structure_budgets.json raises) to resolve four defects: (1) Mockup fidelity: match the chosen design mockup visual language and layout, verified by Playwright dark/light desktop/mobile screenshots in tests/card_browser.mjs. (2) Pipework visual redesign: replace chunky dashed rectangular loops and chaotic crossings with clean modern P&ID SVG pipework (smooth rounded elbows, refined stroke hierarchy and flow animation, minimal crossings with clean hop-overs/bridges, zero label/icon collisions). (3) Valid closed-circuit hydraulic layout plus automated invariant test: every pipe starts and ends at a valid component port inside the SVG viewBox with zero dangling dead-end stubs, zero pipes running off-canvas, and zero disconnected branches; add a hard automated hydraulic-graph and viewBox-bounds assertion in tests/card_browser.mjs covering every supported topology (no_valve, single_tank_valve, two_tank_4way, valve_upper_direct_slab, slab_shunt, 1/2/K zones, DHW tank/combi/coil/circulation, wood boiler, hybrid). (4) Full operational information density generalized across all supported setups: render supply/return temps, pump states, mixing/diverter valve positions, tank stratification temps, heat pump status/power/COP, wood boiler/external heat, DHW coil/circulation, and zone temperatures. Update docs/dashboard-card.md and README.md when shipped (removing BETA badge only once all four criteria and invariant tests pass).",
+      "resume": {
+        "stage": "not-started",
+        "branch": null,
+        "commit": null,
+        "last_step": null,
+        "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)"
       }
     }
   ]

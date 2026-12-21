@@ -1615,3 +1615,8 @@ Command:
 - **Cap 3 (`PROJECTION-draft.json`)**: critical path **306.98 h**, wall **308.97 h**, closure **`2027-01-02T20:58:00Z`**, CI **13,725.0 min** over **92 batches**, **30 stamps**, critical chain `R12-SEAM-kernel-time -> R12-SEAM-store -> R12-NZONE-SCHEMA -> R12-NZONE-PHYSICS -> R12-NZONE-SOLVER -> R12-NZONE-CYCLE-SURFACE -> R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV` (depth 9).
 - **Cap 2 (`PROJECTION-cap2.json`)**: critical path **306.98 h**, wall **379.6 h**, closure **`2027-01-05T19:36:00Z`**, CI **13,725.0 min** over **92 batches**, **30 stamps**.
 - **Objective check (`OBJECTIVE-CHECK.txt`)**: in-process `plan_audit.check_block` over `PLAN.json` (130 groups, 130 objective entries: rank 1 65, rank 2 65; 42 rank-1-after-rank-2 edges backed by `ADR-R12-032`, `ADR-R12-034`, `ADR-R12-035`) returned **0 refusals**.
+
+
+## Revision 8 (2026-12-21): Process Flow BETA & overhaul
+
+Owner ruling (2026-12-21): shipped Process Flow schematic view is marked **BETA** immediately; added `R12-OWNER-PROCESS-FLOW-OVERHAUL` (`ADR-R12-037`, design-first, `L`, `after: [R12-SEAM-card-visual, R12-SEAM-card-data]`; 130 -> 131 groups) and sequenced `R12-NZONE-CARD-DOCS` after it.
