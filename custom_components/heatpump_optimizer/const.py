@@ -12,8 +12,8 @@ DOMAIN: Final = "heatpump_optimizer"
 #: the away presence and holiday options hold them, and an input problem echoes
 #: them. Diagnostics redacts them (R9-UX-7, #1795), the replay half too (#2271).
 PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|device_tracker|calendar)\.[a-z0-9_]+")
-# The platforms that set entities up, mirrored from ``PLATFORM_LIST`` in
-# __init__.py. Diagnostics is not one: it is discovered from diagnostics.py.
+# Single platform list; ``__init__.py`` builds ``PLATFORM_LIST`` from it.
+# Diagnostics is discovered from ``diagnostics.py``, never listed here.
 PLATFORMS: Final = [
     "sensor", "binary_sensor", "button", "climate", "switch", "datetime",
 ]

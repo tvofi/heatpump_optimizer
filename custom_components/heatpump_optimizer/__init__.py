@@ -32,6 +32,7 @@ from .const import (
     CONFIG_ENTRY_MINOR_VERSION,
     CONFIG_ENTRY_VERSION,
     DOMAIN,
+    PLATFORMS,
 )
 from .entry_config import EntryConfig, number_repairs, placed, repaired_numbers
 
@@ -129,14 +130,7 @@ _LOGGER = logging.getLogger(__name__)
 # domain is refused with a repair issue rather than silently ignored.
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORM_LIST = [
-    Platform.SENSOR,
-    Platform.BINARY_SENSOR,
-    Platform.BUTTON,
-    Platform.CLIMATE,
-    Platform.SWITCH,
-    Platform.DATETIME,
-]
+PLATFORM_LIST = [Platform(p) for p in PLATFORMS]
 # Diagnostics is deliberately NOT here. Home Assistant has no
 # ``Platform.DIAGNOSTICS``: the diagnostics component discovers
 # ``diagnostics.py`` by name when the user asks for a download, and this list
