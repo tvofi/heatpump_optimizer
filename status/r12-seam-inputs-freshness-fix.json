@@ -1,7 +1,12 @@
 {
   "id": "r12-seam-inputs-freshness-fix",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T22:21:01Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T23:32:35Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-inputs-freshness",
+    "refs/heads/handoff-body/r12-seam-inputs-freshness"
+  ],
+  "commit": "691d0a8b3f907440b990d7d393ad0e6e7390b73d",
+  "note": "R12-SEAM-inputs-freshness complete (40 files, n_staleness 25->21, guard_pins 608/608, structure/doc_claims/finite_boundary/env_drift green); 1 orchestrator note: n_staleness_step_actuation.py simple-name collision"
 }
