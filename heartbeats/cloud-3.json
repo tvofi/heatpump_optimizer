@@ -1,13 +1,14 @@
 {
   "worker": "cloud-3",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-seam-solver-objective-r2",
-    "prepr-r12-eval-regret-installs"
+    "prepr-r12-eval-regret-installs",
+    "rev-4800-3828ae96"
   ],
-  "updated_at": "2026-12-21T21:44:48Z",
-  "load_avg": "3.89",
-  "mem_free_mb": 14787
+  "updated_at": "2026-12-21T21:45:00Z",
+  "load_avg": "3.82",
+  "mem_free_mb": 14897
 }
