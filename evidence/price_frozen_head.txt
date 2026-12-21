@@ -1,0 +1,13 @@
+Price entity is empty; planning on the last published prices
+Price entity is empty; planning on the last published prices
+RESULT frozen_bridged_issue_before=1 count
+RESULT frozen_raised=1 count
+RESULT frozen_issue_after=1 count
+RESULT frozen_covered_now=0 count
+RESULT empty_bridged_issue_before=1 count
+RESULT empty_raised=1 count
+RESULT empty_issue_after=1 count
+RESULT empty_covered_now=0 count
+RESULT thread_factor=1.000
+RESULT load1=5.06
+RESULT swapins=0

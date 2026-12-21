@@ -1,0 +1,17 @@
+# perturb=None tol_kw=0.01
+RESULT plan_cop_law_matches_simulate_step=30 of 30
+RESULT winter_cold.auto.direct.same.violations=0 points (of 15360; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.direct.same.min_ratio=1.0000 ratio
+RESULT winter_cold.auto.direct.same.caps_under_run_floor=0 steps
+RESULT winter_cold.auto.direct.shifted.violations=0 points (of 15360; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.direct.shifted.min_ratio=1.0000 ratio
+RESULT winter_cold.auto.direct.shifted.caps_under_run_floor=0 steps
+RESULT winter_cold.auto.valve.same.violations=0 points (of 76800; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.valve.same.min_ratio=1.0000 ratio
+RESULT winter_cold.auto.valve.same.caps_under_run_floor=0 steps
+RESULT winter_cold.auto.valve.shifted.violations=0 points (of 76800; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.valve.shifted.min_ratio=1.0000 ratio
+RESULT winter_cold.auto.valve.shifted.caps_under_run_floor=0 steps
+RESULT thread_factor=1.000
+RESULT load1=8.76
+RESULT swapins=0

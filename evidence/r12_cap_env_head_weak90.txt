@@ -1,0 +1,21 @@
+# perturb=weak90 tol_kw=0.01
+RESULT plan_cop_law_matches_simulate_step=30 of 30
+RESULT winter_cold.auto.direct.same.violations=9944 points (of 15360; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.direct.same.min_ratio=0.9000 ratio
+RESULT winter_cold.auto.direct.same.caps_under_run_floor=0 steps
+#   worst gap 1.312 kW at {'out': -8.0, 'hum': None, 'tank': None, 'ua': 0.6, 'partload': 0.0, 'pmin': 1.0, 'defrost': False, 'cap_kw': 5.4, 'plan_heat_kw': 11.812, 'demand_kw': 17.1, 'nameplate_heat_kw': 13.125, 'reason': 'comfort_floor'}
+RESULT winter_cold.auto.direct.shifted.violations=8096 points (of 15360; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.direct.shifted.min_ratio=0.9000 ratio
+RESULT winter_cold.auto.direct.shifted.caps_under_run_floor=0 steps
+#   worst gap 1.251 kW at {'out': -9.17, 'hum': None, 'tank': None, 'ua': 0.45, 'partload': 0.0, 'pmin': 1.0, 'defrost': False, 'cap_kw': 5.4, 'plan_heat_kw': 11.259, 'demand_kw': 13.277, 'nameplate_heat_kw': 12.51, 'reason': 'comfort_floor'}
+RESULT winter_cold.auto.valve.same.violations=54004 points (of 76800; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.valve.same.min_ratio=0.9000 ratio
+RESULT winter_cold.auto.valve.same.caps_under_run_floor=0 steps
+#   worst gap 1.312 kW at {'out': -8.0, 'hum': None, 'tank': 35.0, 'ua': 0.6, 'partload': 0.0, 'pmin': 1.0, 'defrost': False, 'cap_kw': 5.4, 'plan_heat_kw': 11.812, 'demand_kw': 17.1, 'nameplate_heat_kw': 13.125, 'reason': 'comfort_floor'}
+RESULT winter_cold.auto.valve.shifted.violations=42792 points (of 76800; clamp=False; capacity-coded=0)
+RESULT winter_cold.auto.valve.shifted.min_ratio=0.9000 ratio
+RESULT winter_cold.auto.valve.shifted.caps_under_run_floor=0 steps
+#   worst gap 1.251 kW at {'out': -9.17, 'hum': None, 'tank': 35.0, 'ua': 0.45, 'partload': 0.0, 'pmin': 1.0, 'defrost': False, 'cap_kw': 5.4, 'plan_heat_kw': 11.259, 'demand_kw': 13.277, 'nameplate_heat_kw': 12.51, 'reason': 'comfort_floor'}
+RESULT thread_factor=1.000
+RESULT load1=9.18
+RESULT swapins=0

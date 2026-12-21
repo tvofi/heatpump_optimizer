@@ -1,0 +1,24 @@
+  case '= 0.07\n06:00-22:00 = 0.25'                 errors=None fee_at_07=0.320 want=0.32
+  case '= 0.07;06:00-22:00 = 0.25'                  errors=None fee_at_07=0.320 want=0.32
+  case '= 0.23\n07:00-20:00 = 0.10'                 errors=None fee_at_07=0.330 want=0.33
+  case '= 0.23;07:00-20:00 = 0.10'                  errors=None fee_at_07=0.330 want=0.33
+  case 'Jan = 0.1\n06:00-22:00 = 0.2'               errors=None fee_at_07=0.300 want=0.3
+  case 'Jan = 0.1;06:00-22:00 = 0.2'                errors=None fee_at_07=0.300 want=0.3
+  case 'Nov-Mar = 0.05\n06:00-09:00 = 0.4'          errors=None fee_at_07=0.450 want=0.45
+  case 'Nov-Mar = 0.05;06:00-09:00 = 0.4'           errors=None fee_at_07=0.450 want=0.45
+  swap '06:00-22:00 = 0.25\n= 0.07'                 errors=None fee_at_07=0.320 want=0.32
+  swap '06:00-22:00 = 0.25;= 0.07'                  errors=None fee_at_07=0.320 want=0.32
+  swap '07:00-20:00 = 0.10\n= 0.23'                 errors=None fee_at_07=0.330 want=0.33
+  swap '07:00-20:00 = 0.10;= 0.23'                  errors=None fee_at_07=0.330 want=0.33
+  swap '06:00-22:00 = 0.2\nJan = 0.1'               errors=None fee_at_07=0.300 want=0.3
+  swap '06:00-22:00 = 0.2;Jan = 0.1'                errors=None fee_at_07=0.300 want=0.3
+  swap '06:00-09:00 = 0.4\nNov-Mar = 0.05'          errors=None fee_at_07=0.450 want=0.45
+  swap '06:00-09:00 = 0.4;Nov-Mar = 0.05'           errors=None fee_at_07=0.450 want=0.45
+RESULT refused=0/8 count
+RESULT misplanned=0/8 count
+RESULT null_refused=0/8 count
+RESULT null_misplanned=0/8 count
+RESULT perturbation=none
+RESULT thread_factor=1.000
+RESULT load1=9.41
+RESULT swapins=0

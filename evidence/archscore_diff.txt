@@ -1,0 +1,4 @@
+Architecture score: dS +1.5548 IMPROVES
+  duplication_copies 9 -> 8  +1.3570
+  coord_footprint 2520 -> 2511  +0.0052
+  private_cross_module 7 -> 6  +0.1926

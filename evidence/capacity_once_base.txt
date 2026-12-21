@@ -1,0 +1,53 @@
+RESULT perturb=None
+distinct_days=True today_peak=1.0kW price_shape=flat: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+distinct_days=True today_peak=1.0kW price_shape=shoulder: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+distinct_days=True today_peak=1.0kW price_shape=summer_negative: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+distinct_days=True today_peak=1.0kW price_shape=summer_typical: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+distinct_days=True today_peak=1.0kW price_shape=winter_extreme: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+distinct_days=True today_peak=1.0kW price_shape=winter_moderate: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+distinct_days=True today_peak=1.0kW price_shape=winter_narrow: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+distinct_days=True today_peak=1.0kW price_shape=winter_typical: threshold=4.00 peak_cost=60.000 SEK delta_bill=60.000 SEK ratio=1.0000
+RESULT distinct1_today1_ratio_range=[1.0000,1.0000] ratio
+RESULT distinct1_today1_cells_off_by_1e-9=0 of 8
+distinct_days=True today_peak=6.0kW price_shape=flat: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+distinct_days=True today_peak=6.0kW price_shape=shoulder: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+distinct_days=True today_peak=6.0kW price_shape=summer_negative: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+distinct_days=True today_peak=6.0kW price_shape=summer_typical: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+distinct_days=True today_peak=6.0kW price_shape=winter_extreme: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+distinct_days=True today_peak=6.0kW price_shape=winter_moderate: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+distinct_days=True today_peak=6.0kW price_shape=winter_narrow: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+distinct_days=True today_peak=6.0kW price_shape=winter_typical: threshold=4.50 peak_cost=50.000 SEK delta_bill=20.000 SEK ratio=2.5000
+RESULT distinct1_today6_ratio_range=[2.5000,2.5000] ratio
+RESULT distinct1_today6_cells_off_by_1e-9=8 of 8
+distinct_days=False today_peak=1.0kW price_shape=flat: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+distinct_days=False today_peak=1.0kW price_shape=shoulder: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+distinct_days=False today_peak=1.0kW price_shape=summer_negative: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+distinct_days=False today_peak=1.0kW price_shape=summer_typical: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+distinct_days=False today_peak=1.0kW price_shape=winter_extreme: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+distinct_days=False today_peak=1.0kW price_shape=winter_moderate: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+distinct_days=False today_peak=1.0kW price_shape=winter_narrow: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+distinct_days=False today_peak=1.0kW price_shape=winter_typical: threshold=4.00 peak_cost=120.000 SEK delta_bill=110.000 SEK ratio=1.0909
+RESULT distinct0_today1_ratio_range=[1.0909,1.0909] ratio
+RESULT distinct0_today1_cells_off_by_1e-9=8 of 8
+distinct_days=False today_peak=6.0kW price_shape=flat: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+distinct_days=False today_peak=6.0kW price_shape=shoulder: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+distinct_days=False today_peak=6.0kW price_shape=summer_negative: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+distinct_days=False today_peak=6.0kW price_shape=summer_typical: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+distinct_days=False today_peak=6.0kW price_shape=winter_extreme: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+distinct_days=False today_peak=6.0kW price_shape=winter_moderate: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+distinct_days=False today_peak=6.0kW price_shape=winter_narrow: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+distinct_days=False today_peak=6.0kW price_shape=winter_typical: threshold=4.50 peak_cost=100.000 SEK delta_bill=90.000 SEK ratio=1.1111
+RESULT distinct0_today6_ratio_range=[1.1111,1.1111] ratio
+RESULT distinct0_today6_cells_off_by_1e-9=8 of 8
+ledger price_shape=flat: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+ledger price_shape=shoulder: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+ledger price_shape=summer_negative: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+ledger price_shape=summer_typical: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+ledger price_shape=winter_extreme: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+ledger price_shape=winter_moderate: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+ledger price_shape=winter_narrow: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+ledger price_shape=winter_typical: settlements=144 max|capacity line - billed x price|=0.000e+00 SEK
+RESULT ledger_capacity_line_err=0.000e+00 SEK
+RESULT thread_factor=1.000
+RESULT load1=9.39
+RESULT swapins=0

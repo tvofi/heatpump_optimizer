@@ -1,0 +1,4 @@
+2026-12-21T19:36:02.8075284Z   [19:36:02] FAILED python3 tests/class_ratchet.py (77s)
+2026-12-21T19:36:07.1157543Z SEAM P1 bool-number custom_components/heatpump_optimizer/price_model.py::_keep_plausible_rows
+2026-12-21T19:36:07.1169463Z FAIL P1: seams_flagged=52 above its recorded 51 (#3757): a new seam of the class; close it, or name why it is not one
+2026-12-21T19:36:07.2176947Z 1 TEST SCRIPT(S) FAILED

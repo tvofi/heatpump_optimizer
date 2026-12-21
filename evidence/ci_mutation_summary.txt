@@ -1,0 +1,65 @@
+added_unpinned_count=64
+2026-12-21T19:22:35.2924804Z     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6799 GUARD_OFF: if not covers_now(payload, dt_util.now(), dt_util.as_local):
+2026-12-21T19:22:35.2926234Z     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:7096 RETURN_DEL: return known_prices_for(self._prices, step_starts, dt_util.as_local)
+2026-12-21T19:22:35.2927199Z     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9052 GUARD_OFF: if not ctx._config.capacity_curve_enabled or self._measured_power is Non
+2026-12-21T19:22:35.2928002Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:213 CMP_BOUND: if total_s <= 0.0:
+2026-12-21T19:22:35.2928692Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:213 GUARD_OFF: if total_s <= 0.0:
+2026-12-21T19:22:35.2929317Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:216 CMP_BOUND: while cur < stop:
+2026-12-21T19:22:35.2930680Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:219 CLAMP_DROP: seg_end = min(stop, next_day.astimezone(timezone.utc) if aware else next
+2026-12-21T19:22:35.2931844Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:220 CMP_BOUND: if seg_end <= cur:
+2026-12-21T19:22:35.2932709Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:220 GUARD_OFF: if seg_end <= cur:
+2026-12-21T19:22:35.2934240Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:223 BOOLOP: if (self.months is None or local.month in self.months) and (self.days is
+2026-12-21T19:22:35.2935519Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:223 GUARD_OFF: if (self.months is None or local.month in self.months) and (self.days is
+2026-12-21T19:22:35.2936638Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:226 RETURN_DEL: return covered_s / total_s
+2026-12-21T19:22:35.2937543Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:233 GUARD_OFF: if hours is None:
+2026-12-21T19:22:35.2938828Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:236 CLAMP_DROP: h1 = 24.0 if end_local.date() != local.date() else min(24.0, h0 + seg_s 
+2026-12-21T19:22:35.2940066Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:239 CMP_BOUND: for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else ((lo, hi),)):
+2026-12-21T19:22:35.2941234Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:240 CLAMP_DROP*3: hit_h += max(0.0, min(h1, s_hi) - max(h0, s_lo))
+2026-12-21T19:22:35.2942206Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:241 CLAMP_DROP: return min(seg_s, hit_h * 3600.0)
+2026-12-21T19:22:35.2943348Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:241 RETURN_DEL: return min(seg_s, hit_h * 3600.0)
+2026-12-21T19:22:35.2944240Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:299 GUARD_OFF: if line:
+2026-12-21T19:22:35.2945107Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:395 GUARD_OFF: if self.mode != MODE_RULES:
+2026-12-21T19:22:35.2946015Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:397 GUARD_OFF: if not self.rules:
+2026-12-21T19:22:35.2947099Z     ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:399 RETURN_DEL: return self.fixed + sum(rule.rate * rule.coverage(start, end) for rule i
+2026-12-21T19:22:35.2948248Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:61 CONST: MAX_ABS_PRICE_SEK_PER_KWH = 1000.0
+2026-12-21T19:22:35.2949335Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:66 RETURN_DEL: return MAX_ABS_PRICE_SEK_PER_KWH * money_scale(currency)
+2026-12-21T19:22:35.2950585Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:795 CMP_BOUND: if not isinstance(total, (int, float)) or not np.isfinite(total) or abs(
+2026-12-21T19:22:35.2951875Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:795 GUARD_OFF: if not isinstance(total, (int, float)) or not np.isfinite(total) or abs(
+2026-12-21T19:22:35.2953482Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:797 BOOLOP: if isinstance(total, (int, float)) and np.isfinite(total):
+2026-12-21T19:22:35.2954708Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:797 GUARD_OFF: if isinstance(total, (int, float)) and np.isfinite(total):
+2026-12-21T19:22:35.2955844Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:798 CLAMP_DROP: worst = max(worst, abs(float(total)))
+2026-12-21T19:22:35.2956785Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:801 GUARD_OFF: if dropped:
+2026-12-21T19:22:35.2957623Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:806 RETURN_DEL: return out
+2026-12-21T19:22:35.2958470Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:826 GUARD_OFF: if idx is None:
+2026-12-21T19:22:35.2959328Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:829 RETURN_DEL: return known
+2026-12-21T19:22:35.2960481Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:836 RETURN_DEL: return bool(known_prices_for(entries, [plan_step_start(now)], local_fn))
+2026-12-21T19:22:35.2961735Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:915 RETURN_DEL: return _keep_plausible_rows(out, price_bound(currency))
+2026-12-21T19:22:35.2963014Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:950 GUARD_OFF: if not adjusted:
+2026-12-21T19:22:35.2963947Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:952 RETURN_DEL: return adjusted
+2026-12-21T19:22:35.2964855Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:432 GUARD_OFF: if not tariff.distinct_days:
+2026-12-21T19:22:35.2965929Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:436 CMP_BOUND: return (when.toordinal(), float(best)) if best > 0.0 else None
+2026-12-21T19:22:35.2967128Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:436 RETURN_DEL: return (when.toordinal(), float(best)) if best > 0.0 else None
+2026-12-21T19:22:35.2968404Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:788 RETURN_DEL: return 1.0 / (1.0 + np.exp(-z))
+2026-12-21T19:22:35.2969395Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:793 CMP_BOUND: return np.flatnonzero(np.any(matrix > 0, axis=1))
+2026-12-21T19:22:35.2970410Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:793 RETURN_DEL: return np.flatnonzero(np.any(matrix > 0, axis=1))
+2026-12-21T19:22:35.2971466Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:804 CLAMP_DROP: t = np.clip((_PEAK_TIE_BAND - gap) / half, 0.0, 1.0)
+2026-12-21T19:22:35.2972465Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:805 RETURN_DEL: return t * t * (3.0 - 2.0 * t)
+2026-12-21T19:22:35.2973540Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:934 GUARD_OFF: if not bill.distinct_days or bill.today_peak is None or bill.window_days
+2026-12-21T19:22:35.2974645Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:937 CMP_BOUND: if day_kw <= bill.threshold_kw or not np.isfinite(bill.threshold_kw):
+2026-12-21T19:22:35.2975890Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:937 GUARD_OFF: if day_kw <= bill.threshold_kw or not np.isfinite(bill.threshold_kw):
+2026-12-21T19:22:35.2976973Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:940 CMP_BOUND: if days.size < n_windows:
+2026-12-21T19:22:35.2977893Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:940 GUARD_OFF: if days.size < n_windows:
+2026-12-21T19:22:35.2978764Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:942 GUARD_OFF: if not np.any(days == day_ord):
+2026-12-21T19:22:35.2979779Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:944 RETURN_DEL: return np.where(days == day_ord, float(day_kw), bill.threshold_kw)
+2026-12-21T19:22:35.2981242Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1040 CMP_BOUND: if x.shape[1] <= k:
+2026-12-21T19:22:35.2982522Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1040 GUARD_OFF: if x.shape[1] <= k:
+2026-12-21T19:22:35.2983578Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1044 CMP_BOUND: pure = gap <= 0.5 * _PEAK_TIE_BAND
+2026-12-21T19:22:35.2984531Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1045 CMP_BOUND: blend = (~pure) & (gap < _PEAK_TIE_BAND)
+2026-12-21T19:22:35.2985402Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1047 GUARD_OFF: if need.size:
+2026-12-21T19:22:35.2986171Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1064 CMP_BOUND: if s.size <= k:
+2026-12-21T19:22:35.2986917Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1064 GUARD_OFF: if s.size <= k:
+2026-12-21T19:22:35.2987701Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1067 CMP_BOUND: if not (gap < _PEAK_TIE_BAND):
+2026-12-21T19:22:35.2988598Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1067 GUARD_OFF: if not (gap < _PEAK_TIE_BAND):
+2026-12-21T19:22:35.2989716Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1070 CMP_BOUND: if gap <= 0.5 * _PEAK_TIE_BAND:
+2026-12-21T19:22:35.2990576Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1070 GUARD_OFF: if gap <= 0.5 * _PEAK_TIE_BAND:
+2026-12-21T19:22:35.2991747Z     ADDED UNPINNED custom_components/heatpump_optimizer/tariff.py:1073 RETURN_DEL: return (1.0 - w) * exact + w * smooth

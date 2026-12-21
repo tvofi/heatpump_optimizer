@@ -1,0 +1,6 @@
+RESULT orig.sign_issue_rate=-0.10 SEK/kWh
+RESULT orig.sign_issue_source=fixed
+RESULT mutant.sign_issue_rate=-0.10 SEK/kWh
+RESULT mutant.sign_issue_source=rules
+RESULT null.sign_issue_rate=-0.10 SEK/kWh
+RESULT null.sign_issue_source=fixed

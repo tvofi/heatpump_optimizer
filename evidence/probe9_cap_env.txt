@@ -1,0 +1,5 @@
+direct learn@hum=90 (ambient=50) out=-1.0 tank=55: heat=13.9591 cap=6.0000 plan_heat=13.9591 ratio=1.0000
+direct flow_curve_cop=True out=-6.1: heat=14.1225 cap=6.0000 plan_heat=14.1225 ratio=1.0000
+valve learn@hum=90 (ambient=50) out=-1.0 tank=55: heat=9.5561 cap=6.0000 plan_heat=9.5561 ratio=1.0000
+valve tank=None: env= {-3: [9.664134598905186, 1]}
+Done probe9

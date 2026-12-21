@@ -1,0 +1,8 @@
+  hostile=True: status=optimal plan price step 8=0.6 absurd={}
+  hostile=False: status=optimal plan price step 8=0.7 absurd={}
+RESULT absurd_published=0 fields
+RESULT control_absurd_published=0 fields
+RESULT perturbed=0
+RESULT thread_factor=1.000
+RESULT load1=5.76
+RESULT swapins=0

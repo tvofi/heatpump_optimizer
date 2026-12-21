@@ -1,0 +1,31 @@
+2026-12-21T19:27:27.9832737Z   STAND_DOWN: false
+2026-12-21T19:27:27.9832918Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T19:27:27.9833187Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig
+2026-12-21T19:27:27.9833466Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T19:27:27.9833704Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T19:27:27.9833941Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64
+2026-12-21T19:27:27.9834182Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib
+2026-12-21T19:27:27.9834394Z ##[endgroup]
+2026-12-21T19:27:41.4954388Z 
+2026-12-21T19:27:41.4955031Z === typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+2026-12-21T19:27:41.4955554Z   ok   every recorded typing count is a finite non-negative integer
+2026-12-21T19:27:41.4955941Z   ok   interpreter is at least Python 3.14.2
+2026-12-21T19:27:41.4956230Z   ok   mypy is pinned at 2.4.1
+2026-12-21T19:27:41.4956513Z   ok   homeassistant-stubs is pinned at 2026.9.3
+2026-12-21T19:27:41.4957192Z   ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.5, numpy==2.5.5, scipy-stubs==1.18.1.1, threadpoolctl==3.8.0, voluptuous==0.16.0]
+2026-12-21T19:27:41.4957635Z   ok   every third-party requirement is installed
+2026-12-21T19:27:41.4957843Z   ok   mypy exited 0 or 1 (clean, or errors found)
+2026-12-21T19:27:41.4958152Z   ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/
+2026-12-21T19:27:41.4958564Z 
+2026-12-21T19:27:41.4958767Z measurement written to <ci-workspace>
+2026-12-21T19:27:41.4958935Z 
+2026-12-21T19:27:41.4959031Z ########## errors by module (reported, not ratcheted) ##########
+2026-12-21T19:27:41.4959241Z   tariff.py                           1
+2026-12-21T19:27:41.4959450Z   FAIL errors did not grow  [recorded 0, measured 1 (+1)]
+2026-12-21T19:27:41.4959709Z   FAIL by_code[no-any-return] did not grow  [recorded 0, measured 1 (+1)]
+2026-12-21T19:27:41.4959937Z   ok   type_ignores did not grow
+2026-12-21T19:27:41.4960045Z 
+2026-12-21T19:27:41.4960116Z 2 of 10 typing-ruler checks FAILED
+2026-12-21T19:27:41.5070022Z ##[error]Process completed with exit code 1.
+2026-12-21T19:27:41.5129224Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-21T19:27:41.5129469Z with:

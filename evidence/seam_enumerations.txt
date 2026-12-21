@@ -1,0 +1,25 @@
+=== threshold_kw( in coordinator.py ===
+6153:        threshold = self._peak_tracker.threshold_kw(tariff)
+7910:            "peak_threshold_kw": round(self._peak_tracker.threshold_kw(tariff), 2),
+8580:                (projection * factor, self._peak_tracker.threshold_kw(tariff))
+8648:            self._peak_tracker.threshold_kw(tariff)
+=== pull_prices( in custom_components ===
+custom_components/heatpump_optimizer/coordinator.py:6793:            verdict, payload = await pull_prices(
+custom_components/heatpump_optimizer/price_model.py:1002:async def pull_prices(
+=== price parser / adjustment callers in custom_components ===
+custom_components/heatpump_optimizer/price_model.py:839:def prices_from_tibber_payload(
+custom_components/heatpump_optimizer/price_model.py:901:def apply_price_adjustments(
+custom_components/heatpump_optimizer/price_model.py:918:def prices_from_entity_attributes(
+custom_components/heatpump_optimizer/price_model.py:949:    adjusted = apply_price_adjustments(rows, vat, surcharge, declared_currency(unit, attrs) or currency)
+custom_components/heatpump_optimizer/price_model.py:955:def prices_from_entity_state(
+custom_components/heatpump_optimizer/price_model.py:970:    return prices_from_entity_attributes(
+custom_components/heatpump_optimizer/price_model.py:1016:        parsed = prices_from_entity_state(entity_state, vat, extra)
+custom_components/heatpump_optimizer/price_model.py:1034:    parsed = prices_from_tibber_payload(payload)
+custom_components/heatpump_optimizer/price_model.py:1048:        parsed = prices_from_tibber_payload(payload)
+custom_components/heatpump_optimizer/scenario_savings.py:152:    rows = prices_from_entity_attributes(dict(attrs), vat=1.0, surcharge=0.0)
+custom_components/heatpump_optimizer/scenario_savings.py:196:    adjusted = apply_price_adjustments(scaled, vat, surcharge)
+=== fee_vector( in custom_components ===
+custom_components/heatpump_optimizer/grid_fee.py:401:    def fee_vector(
+custom_components/heatpump_optimizer/coordinator.py:7400:        return schedule.fee_vector(step_starts, entity_value)
+=== merge-tree ===
+1f65e9d7c9cf99a41f3e2816c88c8a4ef8ae2046

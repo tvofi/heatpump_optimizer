@@ -1,0 +1,9 @@
+seam T: rows held=24 known_steps=0 solve rc='no_prices' outage_cycles=0
+seam E: rows held=24 known_steps=0 solve rc='no_prices' outage_cycles=0
+RESULT known_steps_before=192 steps
+RESULT known_steps=0 steps
+RESULT solves_skipped=2 solves
+RESULT outage_cycles=0 cycles
+RESULT thread_factor=1.000
+RESULT load1=5.06
+RESULT swapins=0

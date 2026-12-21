@@ -1,0 +1,1 @@
+RESULT m7_p4_tariff_kernels.patch duplication_copies 9->7 literal_clone_copies 107->107 shape_copies 29->29 coord_footprint 2520->2520

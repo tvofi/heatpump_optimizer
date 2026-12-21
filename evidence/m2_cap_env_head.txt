@@ -1,0 +1,15 @@
+# perturb=None tol_kw=0.01
+RESULT plan_cop_law_matches_simulate_step=30 of 30
+Traceback (most recent call last):
+  File "<finder_harnesses>/m2_capacity_envelope.py", line 292, in <module>
+    main()
+    ~~~~^^
+  File "<finder_harnesses>/m2_capacity_envelope.py", line 271, in main
+    r = run_cell(climate, mod, plant, learn)
+  File "<finder_harnesses>/m2_capacity_envelope.py", line 151, in run_cell
+    Coord._fold_capacity_envelope(s, heat / params.max_electrical_power, heat)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "custom_components/heatpump_optimizer/coordinator.py", line 9066, in _fold_capacity_envelope
+    float(state.outdoor_temperature), humidity=hum, flow_temp=state.buffer_tank_temperature)
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'buffer_tank_temperature'

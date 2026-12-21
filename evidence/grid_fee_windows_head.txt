@@ -1,0 +1,13 @@
+RESULT perturb=None
+cell grid_fee_mode=rules: steps=672 distinct_fees=[np.float64(0.02), np.float64(0.12), np.float64(0.32), np.float64(0.57)] mismatches=0
+RESULT rules_mismatches=0 count
+cell grid_fee_mode=entity: fee range=[0.2700,0.2700] mismatches=0
+RESULT entity_mismatches=0 count
+cell grid_fee_mode=none: max|fee|=0.000e+00 mismatches=0
+RESULT none_mismatches=0 count
+operating point rules2 (off-grid 06:10/21:50): steps_off=0 max_dev=0.0000 SEK/kWh week_energy_weighted_bias=+0.0000 SEK per kW constant
+RESULT rules2_offgrid_steps=0 count
+RESULT rules2_offgrid_max_dev=0.0000 SEK/kWh
+RESULT thread_factor=1.000
+RESULT load1=9.43
+RESULT swapins=0

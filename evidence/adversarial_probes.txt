@@ -1,0 +1,39 @@
+Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 3e+03)
+Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 3e+03)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 2.5e+03)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 2.5e+03)
+=== PROBE 1: grid_fee.FeeRule.coverage DST spring-forward (2026-03-29) ===
+spring-forward [01:50 CET, 03:10 CEST) rule 03:00-04:00: coverage=0.000000, exact=0.500000
+spring-forward [01:50 CET, 03:10 CEST) rule 02:00-03:00: coverage=0.500000, exact=0.000000
+=== PROBE 2: grid_fee.FeeRule.coverage DST fall-back (2026-10-25) ===
+fall-back [02:50 CEST, 02:05 CET) rule 02:00-03:00: coverage=0.666667, exact=1.000000
+fall-back2 [02:50 CET, 03:05 CET) rule 03:00-04:00: coverage=0.333333, exact=0.333333
+fall-back3 [01:50 CEST, 03:10 CET) rule 02:00-03:00 (120/140=0.8571): coverage=0.428571, exact=0.857143
+fall-back3 [01:50 CEST, 03:10 CET) rule 03:00-04:00 (10/140=0.0714): coverage=0.428571, exact=0.071429
+=== PROBE 3: grid_fee.FeeRule.coverage overlapping windows constructed directly ===
+direct overlapping ((6,12),(8,14)) on 09:00-10:00: coverage=1.000000
+parse_rules merges overlaps? ((6.0, 12.0),)
+=== PROBE 4: grid_fee.FeeRule.coverage midnight-crossing on non-DST day, multi-day ===
+Sat 00:00-00:15: 0.0 applies: False
+=== PROBE 5: price_model #4502 non-SEK currency via Tibber & scenario_savings ===
+pull_prices Tibber VND (2500, 3000): ('fail', 'Tibber returned no usable price rows')
+prices_from_tibber_payload(currency='VND'): [{'total': 2500.0, 'starts_at': '2026-01-15T12:00:00+07:00', 'level': 'NORMAL'}, {'total': 3000.0, 'starts_at': '2026-01-15T13:00:00+07:00', 'level': 'NORMAL'}]
+scenario_savings _resolve_entity_price VND: (None, 'entity_unavailable')
+pull_prices entity unitless (2500): ('fail', 'Price entity published no today/tomorrow series')
+=== PROBE 6: #4502 bool total or surcharge=1e300 ===
+bool total: [{'total': True, 'starts_at': '2026-01-15T12:00:00+00:00'}]
+=== PROBE 7: #4663 live guard / headroom vs solver threshold ===
+tracker.threshold_kw=4.5, tracker.today_peak=(739630, 6.0)
+today_peak local 2026-01-15 00:30 CET=None, UTC same instant=(739630, 6.0)
+=== PROBE 8: #4659 plateau topk jump when top-1 > top-2..top-4 tied (k=3) ===
+k=3 [10,5,5,5+t,2]: max_jump=1.000000e-06
+k=3 [5,5,5,5+t,2]: max_jump=7.500938e-06, parity=True
+eps=-1e-07: around 0.5e-3=14.9995718498, around 1.0e-3=15.0000000000
+eps=+0e+00: around 0.5e-3=14.9995723000, around 1.0e-3=15.0000000000
+eps=+1e-07: around 0.5e-3=14.9995727502, around 1.0e-3=14.9999999999
+NaN scalar: nan batch: nan
+NaN2 scalar: nan batch: nan
+=== PROBE 9: #4653 fold with cop_flow_carnot=True and humidity mismatch / defrost ===
+Traceback (most recent call last):
+  File "<stdin>", line 131, in <module>
+ModuleNotFoundError: No module named 'profiles'

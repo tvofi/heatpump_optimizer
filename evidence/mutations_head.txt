@@ -1,0 +1,31 @@
+=== BASELINE (unmutated) ===
+  [plan_slice_base] rc=0: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+  [model_slice_base] rc=0:   ok   evidence a fifth under nameplate caps the plan to exactly the heat it delivered |  | ALL 3 FEATURE CHECKS (MODEL SEAM) PASSED
+  [features_cycle_base] rc=0: Price feed covers no step at now; planning on the last published prices
+=== MUTANTS ===
+  [4439-parse-join] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4439-parse-join=KILLED
+  [4439-cr-sep] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4439-cr-sep=KILLED
+  [4725-min-component-tie] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4725-min-component-tie=KILLED
+  [4665-coverage-return] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4665-coverage-return=KILLED
+  [4663-window-thresholds] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4663-window-thresholds=KILLED
+  [4659-tie-blend] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4659-tie-blend=KILLED
+  [4692-logistic-weights] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4692-logistic-weights=KILLED
+  [4692-rows-with-positive] rc=1: Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4692-rows-with-positive=KILLED
+  [4502-plausible-rows] rc=1:  | 1 of 10 FEATURE CHECKS (PLAN SEAM) FAILED | Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4502-plausible-rows=KILLED
+  [4502-tibber-plausible] rc=1: 1 of 10 FEATURE CHECKS (PLAN SEAM) FAILED | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300) | Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+RESULT mutant.4502-tibber-plausible=KILLED
+  [4653-fold-normalize] rc=1:   FAIL evidence a fifth under nameplate caps the plan to exactly the heat it delivered  [plan heat at cap 4.8152 kW vs demonstrated 6.3598 kW, nameplate 7.950 kW] |  | 2 of 3 FEATURE CHECKS (MODEL SEAM) FAILED
+RESULT mutant.4653-fold-normalize=KILLED
+  [4653-cap-floor-cop] rc=1:   FAIL evidence a fifth under nameplate caps the plan to exactly the heat it delivered  [plan heat at cap 6.1054 kW vs demonstrated 6.3598 kW, nameplate 7.950 kW] |  | 3 of 3 FEATURE CHECKS (MODEL SEAM) FAILED
+RESULT mutant.4653-cap-floor-cop=KILLED
+  [4489-covers-now] rc=1: AttributeError: 'FakeHass' object has no attribute 'issues'
+RESULT mutant.4489-covers-now=KILLED

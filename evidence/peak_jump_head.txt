@@ -1,0 +1,16 @@
+CELL capacity_tariff_15min run=first maxJ=1.5761e-05 at_step=0 x=1.04773 n_steps_with_jump=0 gs=-1.0442e-02 gc=-1.0532e-02 spike_rel=2.805e+01
+CELL capacity_tariff_15min run=last maxJ=1.9006e-10 at_step=12 x=4.99995 n_steps_with_jump=0 gs=9.2908e+00 gc=-8.9038e-02 spike_rel=2.127e+01
+CELL capacity_tariff run=first maxJ=4.7223e-11 at_step=12 x=4.90311 n_steps_with_jump=0 gs=2.7937e+00 gc=-7.4131e-02 spike_rel=6.372e+00
+CELL capacity_tariff run=last maxJ=4.7137e-11 at_step=14 x=4.98544 n_steps_with_jump=0 gs=3.6916e+00 gc=-7.0534e-02 spike_rel=8.345e+00
+CELL tariff_plus_two_zone run=first maxJ=5.9103e-11 at_step=95 x=4.96560 n_steps_with_jump=0 gs=7.2486e-01 gc=-5.7737e-02 spike_rel=4.301e+00
+CELL tariff_plus_two_zone run=last maxJ=5.6673e-11 at_step=3 x=4.78392 n_steps_with_jump=0 gs=5.9185e+00 gc=5.9174e+00 spike_rel=1.866e-04
+CELL winter_single_no_dhw run=first maxJ=4.3130e-12 at_step=64 x=0.00020 n_steps_with_jump=0 gs=4.4433e-01 gc=4.4433e-01 spike_rel=2.135e-07
+CELL winter_single_no_dhw run=last maxJ=4.3130e-12 at_step=64 x=0.00020 n_steps_with_jump=0 gs=4.4433e-01 gc=4.4433e-01 spike_rel=2.135e-07
+RESULT maxJ[capacity_tariff_15min]=1.5761e-05 objective-units
+RESULT maxJ[capacity_tariff]=4.7223e-11 objective-units
+RESULT maxJ[tariff_plus_two_zone]=5.9103e-11 objective-units
+RESULT maxJ[winter_single_no_dhw]=4.3130e-12 objective-units
+RESULT perturbed=0
+RESULT thread_factor=1.000
+RESULT load1=5.77
+RESULT swapins=0

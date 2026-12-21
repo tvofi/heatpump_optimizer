@@ -1,0 +1,1 @@
+line 419 of custom_components/heatpump_optimizer/grid_fee.py is '        return np.asarray(', expected '            if rule.rate < lowest:'
