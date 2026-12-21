@@ -3421,4 +3421,323 @@ R.check(
     str(_rsp_got),
 )
 
+# D16-k3-2 (#4400): Home Assistant's entity services skip an unavailable entity
+# (``inputs.delivers_to``), so a restore or a release sent while its target reads
+# unavailable changes nothing. Neither may count as landed: the key stays armed,
+# latched, and the next cycle sends it. A target that is no entity (the ECL110
+# MQTT topic) has no state to read and lands on its own answer, as before.
+from heatpump_optimizer import heat_curve as _ud_hc  # noqa: E402
+from heatpump_optimizer import off_restore as _ud_or  # noqa: E402
+
+_UD_SENT: list = []
+
+
+async def _ud_send(_hass, entity_id, value):
+    _UD_SENT.append((entity_id, value))
+
+
+_ud_or.register_consumer("t4400_base", lambda _c: _ud_or.Restorer(
+    "number.ud_base", _ud_send, baseline_of=lambda h, e: float(h.states.get(e).state)), _ud_send)
+_ud_or.register_consumer("t4400_neutral", lambda _c: _ud_or.Restorer("switch.ud_neutral", _ud_send, neutral=1.0))
+
+
+async def _ud_restore(dropout: bool, keys=("t4400_base", "t4400_neutral")):
+    """Arm each key, the targets unavailable for one restore where ``dropout``, then back for a second."""
+    _UD_SENT.clear()
+    hass = FakeHass({"number.ud_base": FakeState("70"), "switch.ud_neutral": FakeState("on")})
+    entry = FakeEntry(entry_id=f"ud_{dropout}_{len(keys)}")
+    for key in keys:
+        await _ud_or.async_arm(hass, entry, {}, key)
+    hass.states.set("number.ud_base", FakeState("unavailable" if dropout else "45"))
+    hass.states.set("switch.ud_neutral", FakeState("unavailable" if dropout else "off"))
+    first = await _ud_or.async_restore(hass, entry, {}, "off")
+    armed_between, sent_between = _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
+    hass.states.set("number.ud_base", FakeState("45"))
+    hass.states.set("switch.ud_neutral", FakeState("off"))
+    second = await _ud_or.async_restore(hass, entry, {}, "off")
+    return first, armed_between, sent_between, second, _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
+
+
+_ud_drop = _asyncio.run(_ud_restore(True))
+_ud_null = _asyncio.run(_ud_restore(False))
+R.check(
+    "a restore to an unavailable entity is not landed: both keys stay armed and the next cycle sends "
+    "the baseline and the neutral (D16-k3-2); null: available, both land at once",
+    _ud_drop[0] == 0 and _ud_drop[1] == ["t4400_base", "t4400_neutral"] and _ud_drop[2] == []
+    and _ud_drop[3] == 2 and _ud_drop[4] == [] and sorted(_ud_drop[5]) == [("number.ud_base", 70.0),
+                                                                           ("switch.ud_neutral", 1.0)]
+    and _ud_null[0] == 2 and _ud_null[1] == [],
+    f"dropout={_ud_drop} null={_ud_null}",
+)
+
+
+async def _ud_topic():
+    """The ECL110 topic consumer, no entity behind its id: its neutral lands on the publish's answer."""
+    hass = FakeHass({})
+    entry = FakeEntry(entry_id="ud_topic")
+    cfg = SimpleNamespace(ecl110_displace_set_topic="ecl110/displace/set", ecl110_command_topic=None,
+                          ecl110_mqtt_qos=0, ecl110_mqtt_retain=False)
+    await _ud_or.async_arm(hass, entry, cfg, _ud_hc.MQTT_CONSUMER)
+    landed = await _ud_or.async_restore(hass, entry, cfg, "off")
+    return landed, _ud_or.diagnostics(entry)["armed"], [d.get("topic") for _dm, _s, d in hass.services.calls]
+
+
+_ud_t = _asyncio.run(_ud_topic())
+R.check("the ECL110 topic restore, no entity to read, lands on its publish as before",
+        _ud_t == (1, [], ["ecl110/displace/set"]), str(_ud_t))
+
+
+async def _ud_release(state: str):
+    """The arbiter's release write of the DHW set-point to a target reading ``state``; the step's write alike."""
+    coord = _PaCoord(_PA_TUYA)
+    coord.hass.states.set("number.dhw_set", FakeState(state, attributes={"min": 40, "max": 63}))
+    inp, now = coord.arbiter_inputs(), _PA_T0
+    released = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now, release=True)
+    stepped = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now)
+    return released, stepped
+
+
+_ud_rel = {s: _asyncio.run(_ud_release(s)) for s in ("unavailable", "53")}
+R.check(
+    "a release write to an unavailable entity stays owed (False); the step's own write to it is skipped as "
+    "before (True); null: available, the release lands",
+    _ud_rel["unavailable"] == (False, True) and _ud_rel["53"][0] is True, str(_ud_rel),
+)
+
+# D16-k3-5 (#4412): a disinfection switch release whose turn_off read back off
+# updates _readings and removes the switch from owned immediately, so a second
+# release before observe() sends no duplicate turn_off.
+import logging as _da_logging  # noqa: E402
+from datetime import datetime as _da_dt, timedelta as _da_td  # noqa: E402
+from heatpump_optimizer import disinfection as _da_dis  # noqa: E402
+from heatpump_optimizer.const import DHW_DISINFECTION_LOST_MINUTES as _DA_LOST_M  # noqa: E402
+
+
+def _da_log_capture(fn):
+    """Run ``fn``; return (result, [(levelno, text), ...]) for heatpump_optimizer."""
+    recs = []
+
+    class _Cap(_da_logging.Handler):
+        def emit(self, record):
+            recs.append((record.levelno, record.getMessage()))
+
+    log = _da_logging.getLogger("heatpump_optimizer")
+    cap, prev = _Cap(_da_logging.INFO), log.level
+    log.addHandler(cap)
+    log.setLevel(_da_logging.INFO)
+    try:
+        out = fn()
+    finally:
+        log.removeHandler(cap)
+        log.setLevel(prev)
+    return out, recs
+
+
+class _DaFakeSvc:
+    def __init__(self, state="off"):
+        self.state, self.calls, self.fail, self.stick = state, [], None, False
+
+    def read_state(self, _entity_id):
+        return self.state
+
+    async def __call__(self, domain, service, data=None, **_kw):
+        self.calls.append((domain, service, data.get("entity_id")))
+        if self.fail is not None:
+            raise self.fail
+        if not self.stick:
+            self.state = "on" if service == "turn_on" else "off"
+
+
+_da_t0 = _da_dt(2026, 12, 1, 12, 0, tzinfo=UTC)
+_da_svc = _DaFakeSvc("off")
+_da_sw = _da_dis.DisinfectionSwitch(
+    {"dhw_disinfection_switch_entity": "switch.dis", "dhw_disinfection_mode": "control"},
+    _da_svc, _da_svc.read_state,
+)
+_asyncio.run(_da_sw.turn_on(dhw_blocked=False))
+_da_sw._readings["switch.dis"] = (True, None)
+_asyncio.run(_da_sw.release(_da_t0))
+_da_owned_after = list(_da_sw.owned)
+_da_readings_after = _da_sw._readings.get("switch.dis")
+_asyncio.run(_da_sw.release(_da_t0 + _da_td(minutes=1)))
+_da_offs = [c for c in _da_svc.calls if c[1] == "turn_off"]
+_da_null_svc = _DaFakeSvc("off")
+_da_null_sw = _da_dis.DisinfectionSwitch(
+    {"dhw_disinfection_switch_entity": "switch.dis", "dhw_disinfection_mode": "control"},
+    _da_null_svc, _da_null_svc.read_state,
+)
+_asyncio.run(_da_null_sw.release(_da_t0))
+R.check(
+    "disinfection release reading back off updates _readings and drops owned immediately (no double turn_off); "
+    "null: unowned switch sends 0 writes (#4412)",
+    len(_da_offs) == 1 and _da_owned_after == [] and _da_readings_after == (False, None)
+    and _da_null_svc.calls == [],
+    f"offs={_da_offs} owned={_da_owned_after} readings={_da_readings_after} null={_da_null_svc.calls}",
+)
+
+
+# D1-k3-5 (#4499): actuator write errors log once per transition via log_held
+# and clear on success (plus dr-4 ERROR severity and dr-5 lost drop clear).
+async def _lf_mode_seq():
+    hass = FakeHass({"select.hp_mode": FakeState("DHW", attributes={"options": ["DHW", "Heating"]})})
+    real, state = hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("mode timeout")
+        return await real(domain, service, data, **kw)
+
+    hass.services.async_call = call
+    for _ in range(6):
+        await _ca_pm.write_mode(hass, "select.hp_mode", "heat")
+    state["fail"] = False
+    ok = await _ca_pm.write_mode(hass, "select.hp_mode", "heat")
+    state["fail"] = True
+    await _ca_pm.write_mode(hass, "select.hp_mode", "heat")
+    return ok
+
+
+_, _lf_mode_recs = _da_log_capture(lambda: _asyncio.run(_lf_mode_seq()))
+_lf_mode_warns = [t for lvl, t in _lf_mode_recs if lvl >= _da_logging.WARNING and "Writing" in t]
+_, _lf_mode_null = _da_log_capture(lambda: _asyncio.run(_ca_pm.write_mode(
+    FakeHass({"select.hp_mode": FakeState("DHW", attributes={"options": ["DHW", "Heating"]})}),
+    "select.hp_mode", "heat",
+)))
+R.check(
+    "pump_mode.write_mode logs once across 6 failures, clears on success, and warns again on recurrence; "
+    "null: accepting write logs 0 (#4499)",
+    len(_lf_mode_warns) == 2 and not [t for lvl, t in _lf_mode_null if lvl >= _da_logging.WARNING],
+    f"warns={_lf_mode_warns} null={_lf_mode_null}",
+)
+
+
+async def _lf_supply_seq():
+    hass = FakeHass({"switch.hp": FakeState("on")})
+    entry = FakeEntry(entry_id="lf_supply")
+    real, state = hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("supply down")
+        return await real(domain, service, data, **kw)
+
+    hass.services.async_call = call
+    for _ in range(6):
+        await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
+    state["fail"] = False
+    await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
+    state["fail"] = True
+    await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
+
+
+_, _lf_sup_recs = _da_log_capture(lambda: _asyncio.run(_lf_supply_seq()))
+_lf_sup_errs = [t for lvl, t in _lf_sup_recs if lvl == _da_logging.ERROR and "toggling heat pump switch" in t]
+_, _lf_sup_null = _da_log_capture(lambda: _asyncio.run(
+    _ca_pa.switch_supply(FakeHass({"switch.hp": FakeState("on")}), FakeEntry(entry_id="lf_sup_ok"),
+                         {}, "switch.hp", True, "step")
+))
+R.check(
+    "pump_arbiter.switch_supply logs ERROR once across 6 failures, clears on success, re-logs on recurrence (dr-4); "
+    "null: accepting write logs 0 (#4499)",
+    len(_lf_sup_errs) == 2 and not [t for lvl, t in _lf_sup_null if lvl >= _da_logging.WARNING],
+    f"errs={_lf_sup_errs} recs={_lf_sup_recs} null={_lf_sup_null}",
+)
+
+
+async def _lf_write_seq():
+    coord = _PaCoord(_PA_TUYA)
+    coord.hass.states.set("number.dhw_set", FakeState("50", attributes={"min": 40, "max": 63}))
+    real, state = coord.hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("dhw refused")
+        return await real(domain, service, data, **kw)
+
+    coord.hass.services.async_call = call
+    inp = coord.arbiter_inputs()
+    for _ in range(6):
+        await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, _PA_T0)
+    state["fail"] = False
+    await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, _PA_T0)
+    state["fail"] = True
+    await _ca_pa._write(coord, inp, "dhw_setpoint", 49.0, _PA_T0)
+
+
+_, _lf_wr_recs = _da_log_capture(lambda: _asyncio.run(_lf_write_seq()))
+_lf_wr_warns = [t for lvl, t in _lf_wr_recs if lvl >= _da_logging.WARNING and "Pump duty: writing" in t]
+R.check(
+    "pump_arbiter._write logs once across 6 failures, clears on success, re-warns on recurrence (#4499)",
+    len(_lf_wr_warns) == 2,
+    f"warns={_lf_wr_warns}",
+)
+
+
+async def _lf_mqtt_seq():
+    hass = FakeHass({})
+    real, state = hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("broker down")
+        return await real(domain, service, data, **kw)
+
+    hass.services.async_call = call
+    for _ in range(6):
+        await _ud_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {})
+    state["fail"] = False
+    await _ud_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {})
+    state["fail"] = True
+    await _ud_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {})
+
+
+_, _lf_mq_recs = _da_log_capture(lambda: _asyncio.run(_lf_mqtt_seq()))
+_lf_mq_errs = [t for lvl, t in _lf_mq_recs if lvl == _da_logging.ERROR and "ECL110" in t]
+_, _lf_mq_null = _da_log_capture(lambda: _asyncio.run(
+    _ud_hc.publish_ecl110_topics(FakeHass({}), "ecl/set", "ecl/cmd", 0, False, 1, {})
+))
+R.check(
+    "heat_curve.publish_ecl110_topics logs ERROR once per topic across 6 failures, clears on success, re-logs "
+    "on recurrence; null: accepting publish logs 0 (#4499)",
+    len(_lf_mq_errs) == 4 and not [t for lvl, t in _lf_mq_null if lvl >= _da_logging.WARNING],
+    f"errs={_lf_mq_errs} null={_lf_mq_null}",
+)
+
+
+async def _lf_dis_seq():
+    svc = _DaFakeSvc("off")
+    sw = _da_dis.DisinfectionSwitch(
+        {"dhw_disinfection_switch_entity": "switch.dl", "dhw_disinfection_mode": "control"},
+        svc, svc.read_state,
+    )
+    svc.fail = RuntimeError("switch offline")
+    for _ in range(6):
+        await sw._write("switch.dl", "turn_on")
+    svc.fail, svc.stick = None, True
+    for _ in range(6):
+        await sw._write("switch.dl", "turn_on")
+    svc.stick = False
+    await sw._write("switch.dl", "turn_on")
+    svc.fail = RuntimeError("switch offline")
+    await sw._write("switch.dl", "turn_off")
+    # dr-5: moving owned switch to lost clears its latch so a returning switch warns again.
+    sw.owned = ["switch.dl"]
+    sw._readings["switch.dl"] = (None, "missing_entity")
+    await sw.release(_da_t0)
+    await sw.release(_da_t0 + _da_td(minutes=_DA_LOST_M))
+    lost_ok = sw.lost == ["switch.dl"]
+    svc.state = "on"
+    await sw._write("switch.dl", "turn_off")
+    return lost_ok
+
+
+_lf_dis_lost, _lf_dis_recs = _da_log_capture(lambda: _asyncio.run(_lf_dis_seq()))
+_lf_dis_warns = [t for lvl, t in _lf_dis_recs if lvl >= _da_logging.WARNING and ("Could not" in t or "did not read back" in t)]
+R.check(
+    "DisinfectionSwitch._write logs once per transition (raise -> read-back -> success -> raise -> lost -> raise, dr-5) "
+    "(#4499)",
+    _lf_dis_lost and len(_lf_dis_warns) == 4,
+    f"lost={_lf_dis_lost} warns={_lf_dis_warns}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
