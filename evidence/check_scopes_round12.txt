@@ -1,0 +1,87 @@
+# Head 7dc8f797e4e4d762d6ab10bac4451280bdf85331
+=== check_scopes.py --round 12 ===
+ref=7dc8f797e4e4d762d6ab10bac4451280bdf85331 seats=74
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22882loc, s2:3f/22882loc, s3:3f/22882loc]
+ok D1 mode=cells seats=3 universe=129 [s1:129f/94083loc, s2:129f/94083loc, s3:129f/94083loc]
+ok D2 mode=cells seats=3 universe=129 [s1:129f/94083loc, s2:129f/94083loc, s3:129f/94083loc]
+ok D3 mode=cells seats=3 universe=215 [s1:12f/32244loc, s2:18f/18900loc, s3:185f/64819loc]
+ok D4 mode=cells seats=3 universe=18 [s1:18f/26288loc, s2:18f/26288loc, s3:18f/26288loc]
+FAIL D5 mode=cells seats=10 universe=1118 [s1:17f/0loc/0u, s2:458f/0loc/2323u, s3:64f/46811loc/3748u, s4:66f/69152loc/4225u, s5:94f/0loc/4562u, s6:115f/0loc/3825u, s7:1f/0loc/4457u, s8:189f/0loc/5119u, s9:89f/0loc/4602u, s10:42f/0loc/2557u]
+   over ledger.max_units 4500: s5 holds 4562 units
+   over ledger.max_units 4500: s8 holds 5119 units
+   over ledger.max_units 4500: s9 holds 4602 units
+FAIL D6 mode=files seats=11 universe=430 [s1:15f/0loc/4833u, s2:111f/0loc/5076u, s3:130f/94083loc/5204u, s4:1f/21880loc/3734u, s5:166f/0loc/3883u, s6:1f/0loc/3245u, s7:2f/0loc/2673u, s8:1f/0loc/3248u, s9:1f/0loc/3252u, s10:1f/0loc/3251u, s11:1f/0loc/3233u]
+   over ledger.max_units 4500: s1 holds 4833 units
+   over ledger.max_units 4500: s2 holds 5076 units
+   over ledger.max_units 4500: s3 holds 5204 units
+ok D7 mode=cells seats=3 universe=129 [s1:129f/94083loc, s2:129f/94083loc, s3:129f/94083loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4970loc, s2:6f/4970loc, s3:6f/4970loc]
+ok D9 mode=cells seats=3 universe=130 [s1:130f/115963loc, s2:130f/115963loc, s3:130f/115963loc]
+ok D10 mode=cells seats=3 universe=151 [s1:151f/115963loc, s2:151f/115963loc, s3:151f/115963loc]
+ok D11 mode=cells seats=3 universe=1768 [s1:1768f/0loc, s2:1768f/0loc, s3:1768f/0loc]
+ok D12 mode=cells seats=3 universe=129 [s1:129f/94083loc, s2:129f/94083loc, s3:129f/94083loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=129 [s1:129f/94083loc, s2:129f/94083loc, s3:129f/94083loc]
+ok D17 mode=cells seats=3 universe=136 [s1:136f/94083loc, s2:136f/94083loc, s3:136f/94083loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=22196 in_universe=2073 excluded=20123 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+   LEDGER unread: no token ledger (--tokens); an evaluator or reviewer seat of the graded round is not checked
+FAIL start evaluation round=12: 2 gap(s), 17 card(s) beside the finders
+   dev/audit/yardstick/round12/EVALUATION.json evaluator 'evaluatorr12draft1219opus55' and reviewer '' must be two seats, neither the orchestrator
+   dev/audit/yardstick/round12/EVALUATION.json review is not an approve verdict
+   PARALLEL E12-COVERAGE accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-D12 accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-D16 accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-CLOUD-TRANSCRIPTS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-CONVERGENCE-FIELDS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-COVERAGE-READ accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-DX0-READ accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-REGRET-INSTALLS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-RULE-YIELD accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-R-WORKFLOWS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-ROUND-METRICS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-T-band_closure_slip accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-T-band_lead_time accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-T-band_tokens_per_change accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-T-closure_slip_ceiling accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-TRIM-COVERAGE accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-TRIM-INTAKE-ATTRIBUTION accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+RC=1
+
+# Null control merge 9a013d0972 (origin/main 8178ae9f36 + 15632f0f71)
+=== CHECK 1: check_scopes at 9a013d0972 (null control) ===
+FAIL start evaluation round=12: 10 gap(s), 17 card(s) beside the finders
+   dev/audit/yardstick/round11/OBJECTIVE.json term operation builder unassigned: no group of the roster read here owns the ledger's re-cut; the last cut was R11-READS-RESIDUE is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round11/OBJECTIVE.json term unowned builder unassigned: no round-11 escapes ledger exists and no group of the roster read here owns one is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round11/OBJECTIVE.json term escapes builder unassigned: no group of the roster read here owns a round-11 escapes ledger is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round11/OBJECTIVE.json term injected builder unassigned: no group of the roster read here records a cause per fixing group is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round11/OBJECTIVE.json term product_green builder unassigned: `produce` aborts the whole pass on one run's failed job listing; no group of the roster read here owns that is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round11/OBJECTIVE.json term coverage builder unassigned: no group of the roster read here builds the read is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round11/OBJECTIVE.json term tokens_per_change builder R11-PRE-TOKEN-LEDGER is no group the roster at the ref can still hand a build, and no card
+   dev/audit/yardstick/round12/EVALUATION.json evaluator 'evaluatorr12draft1219opus55' and reviewer '' must be two seats, neither the orchestrator
+   dev/audit/yardstick/round12/EVALUATION.json review is not an approve verdict
+   dev/audit/yardstick/round12/EVALUATION.json has no keep/change/remove verdict for tools/audit/seat/instruments/nightly_ha_local.sh.md
+   PARALLEL E12-COVERAGE accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-D12 accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-D16 accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-CLOUD-TRANSCRIPTS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-CONVERGENCE-FIELDS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-COVERAGE-READ accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-DX0-READ accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-REGRET-INSTALLS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-N-RULE-YIELD accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+   PARALLEL E12-R-WORKFLOWS accepted, not merged, gates no finder: builds beside them; open at P3, it is the architect's input (--open-cards)
+
+# Pre-existing D5/D6 at origin/main 8178ae9f36
+=== CHECK 8: check_scopes.py at origin/main 8178ae9f36 (D5/D6 pre-existing?) ===
+FAIL D5 mode=cells seats=10 universe=1118 [s1:17f/0loc/0u, s2:458f/0loc/2323u, s3:64f/46811loc/3748u, s4:66f/69152loc/4225u, s5:94f/0loc/4562u, s6:115f/0loc/3825u, s7:1f/0loc/4457u, s8:189f/0loc/5119u, s9:89f/0loc/4602u, s10:42f/0loc/2557u]
+   over ledger.max_units 4500: s5 holds 4562 units
+   over ledger.max_units 4500: s8 holds 5119 units
+   over ledger.max_units 4500: s9 holds 4602 units
+FAIL D6 mode=files seats=11 universe=430 [s1:15f/0loc/4833u, s2:111f/0loc/5076u, s3:130f/94083loc/5204u, s4:1f/21880loc/3734u, s5:166f/0loc/3883u, s6:1f/0loc/3245u, s7:2f/0loc/2673u, s8:1f/0loc/3248u, s9:1f/0loc/3252u, s10:1f/0loc/3251u, s11:1f/0loc/3233u]
+   over ledger.max_units 4500: s1 holds 4833 units
+   over ledger.max_units 4500: s2 holds 5076 units
+   over ledger.max_units 4500: s3 holds 5204 units

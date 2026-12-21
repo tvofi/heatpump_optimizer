@@ -1,0 +1,34 @@
+=== objects_delta 20d2f3a9e5 -> 8178ae9f36 ===
+OBJECTS graded_sha=231 head_sha=232 evaluation=232 evaluation_equals_graded=False objective_json_unchanged=True
+ADDED tools/audit/seat/instruments/nightly_ha_local.sh.md
+REMOVED -
+CHANGED 6 .github/workflows/tests.yml dev/governance/dimensions/D3.md dev/governance/rules/gate-scoping.md tests/closure.py tests/mutation_table.py tools/policy/policy_lint.mjs
+=== objects_delta 8178ae9f36 -> 7dc8f797e4 ===
+OBJECTS graded_sha=232 head_sha=232 evaluation=232 evaluation_equals_graded=True objective_json_unchanged=True
+ADDED -
+REMOVED -
+CHANGED 0 -
+
+=== tally.py ===
+class	objects	keep	change	remove	NO-READ
+dimension	19	3	16	0	3
+role	18	17	1	0	17
+rule	12	12	0	0	12
+instrument	154	153	1	0	153
+gate	29	27	0	2	27
+TOTAL	232	keep=212	change=18	remove=2	NO-READ=212	unscored share 212/232 (0.91)
+TERMS	13	read=6	NO-READ=7
+CARDS	18	no-read or other=7	object=6	threshold=5	decided=18
+RC=0
+
+=== CHECK 5: mutation proof (drop nightly_ha_local.sh.md) ===
+tally rc= 1 out= class	objects	keep	change	remove	NO-READ
+dimension	19	3	16	0	3
+role	18	17	1	0	17
+rule	12	12	0	0	12
+instrument	154	152	1	0	152
+gate	29	27	0	2	27
+TOTAL	232	keep=211	change=18	remove=2	NO-READ=211	unscored share 211/232 (0.91)
+TERMS	13	read=6	NO-READ=7
+CARDS	18	no-read or other=7	object=6	threshold=5	decided=18
+REFUSED tools/audit/seat/instruments/nightly_ha_local.sh.md: no row err= 

@@ -1,0 +1,100 @@
+=== objects delta 15632f0f -> 7dc8f797 ===
+added: ['tools/audit/seat/instruments/nightly_ha_local.sh.md']
+removed: []
+changed: 6 ['.github/workflows/tests.yml', 'dev/governance/dimensions/D3.md', 'dev/governance/rules/gate-scoping.md', 'tests/closure.py', 'tests/mutation_table.py', 'tools/policy/policy_lint.mjs']
+changed_cards (finder_critical only; decision/ruling/gates_finders unchanged): ['E12-COVERAGE', 'E12-D12', 'E12-D16']
+repointed builders in dev/audit/yardstick/round11/OBJECTIVE.json:
+  operation: "unassigned: no group of the roster read here owns the ledger's re-cut; the last cut was R11-READS-RESIDUE" -> 'card:E12-D16' (in_cards=True)
+  unowned: 'unassigned: no round-11 escapes ledger exists and no group of the roster read here owns one' -> 'card:E12-N-CONVERGENCE-FIELDS' (in_cards=True)
+  escapes: 'unassigned: no group of the roster read here owns a round-11 escapes ledger' -> 'card:E12-N-CONVERGENCE-FIELDS' (in_cards=True)
+  injected: 'unassigned: no group of the roster read here records a cause per fixing group' -> 'card:E12-N-CONVERGENCE-FIELDS' (in_cards=True)
+  product_green: "unassigned: `produce` aborts the whole pass on one run's failed job listing; no group of the roster read here owns that" -> 'card:E12-ROUND-METRICS' (in_cards=True)
+  coverage: 'unassigned: no group of the roster read here builds the read' -> 'card:E12-N-COVERAGE-READ' (in_cards=True)
+  tokens_per_change: 'R11-PRE-TOKEN-LEDGER' -> 'card:E12-N-CLOUD-TRANSCRIPTS' (in_cards=True)
+
+=== instrument_cost.py, nightly_ha_local.sh log, dimension_read.py D3 ===
+=== instrument_cost.py ===
+tests/closure.py	tests/closure.py	5798	5368	36	7	0
+tests/mutation_table.py	tests/mutation_table.py	5071	4327	8	35	0
+tools/audit/seat/instruments/nightly_ha_local.sh.md	tools/audit/seat/nightly_ha_local.sh	119	0	1	0	0
+tools/policy/policy_lint.mjs	tools/policy/policy_lint.mjs	8387	8061	11	14	0
+=== nightly_ha_local.sh log ===
+3cffcd6fe6 Merge pull request #4791 from tvofi/fix/r11-hotfix-floor-debug-button-0121
+=== dimension_read.py D3 ===
+D3	1	1	0	0	1	1	5	5	{'None': 5}	D3.M1,D3.M2,D3.M3,D3.M4,D3.M5	5	2
+ROWS 164 WITH_EXAMINED_UNIVERSE 164 STATING_A_COUNT_IN_PROSE 48
+VERDICTS 220 DIMENSIONS_REPORTED 18
+
+=== machinery_ratchet, enumerate d16-writes, line/merge counts ===
+=== machinery_ratchet ===
+{"churn_per_kilo_product_lines": 14779, "exempted": ["2deba45f7cbc2e46d9eeb6573527972fff8f92dd"], "head": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7", "machinery": 404, "nonproduct_lines": 941506, "nonproduction_merges": 465, "product_lines": 63706, "production": 185, "record": 61, "window": 650}
+=== enumerate d16-writes ===
+47
+658
+=== D3.md, gate-scoping.md, tests.yml line/merge counts ===
+dev/governance/dimensions/D3.md: lines=46 start=46 merges=3
+dev/governance/rules/gate-scoping.md: lines=51 start=51 merges=3
+.github/workflows/tests.yml: lines=3373 start=3221 merges=19
+
+=== diffstat 6 changed objects 20d2f3a9e5..8178ae9f36 ===
+.github/workflows/tests.yml          |   2 +-
+ dev/governance/dimensions/D3.md      |   2 +-
+ dev/governance/rules/gate-scoping.md |   2 +-
+ tests/closure.py                     | 381 +++++++++++++++++++++++++++++++----
+ tests/mutation_table.py              |  14 +-
+ tools/policy/policy_lint.mjs         |   3 +-
+ 6 files changed, 350 insertions(+), 54 deletions(-)
+
+=== product_reads refusals ===
+operation rc=2:  REFUSE: dev/audit/rounds/round11/product-reads/operation.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed
+generality(D12/s1/ledger.tsv) rc=2:  REFUSE: dev/audit/rounds/round11/D12/s1/ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated
+
+=== coverage_read.py at 8178ae9f36 ===
+D0	least=0.988	steps=8	below_1: D0.M6 732/741 (2 rows); D0.M8 2400/2401	reported_twice: D0.M4,D0.M5,D0.M6
+D1	least=0.883	steps=6	below_1: D1.M5 227/257
+D2	least=0.655	steps=5	below_1: D2.M5 19/29
+D3	least=0.089	steps=5	below_1: D3.M2 23/258; D3.M5 28/29
+D4	least=0.933	steps=3	below_1: D4.M1 132/135; D4.M2 14/15
+D5	least=0.810	steps=4	below_1: D5.M4 21796/26909 (9 rows)	reported_twice: D5.M1,D5.M2,D5.M3,D5.M4
+D6	least=0.469	steps=3	below_1: D6.M1 20018/23677 (7 rows); D6.M2 9742/20782 (7 rows)	reported_twice: D6.M1,D6.M2,D6.M3
+D7	least=0.821	steps=8	below_1: D7.M7 78/95
+D8	least=0.992	steps=5	below_1: D8.M1 393/396
+D9	least=0.953	steps=2	below_1: D9.M1 183/192 (2 rows)	reported_twice: D9.M1
+D10	least=1.000	steps=3	below_1: -	reported_twice: D10.M1,D10.M2
+D11	least=0.288	steps=5	below_1: D11.M4 66/229; D11.M5 66/229
+D12	least=0.010	steps=6	below_1: D12.M1 199/19091; D12.M2 131/133; D12.M3 93/95; D12.M4 199/203; D12.M5 92/95
+D13	least=1.000	steps=6	below_1: -
+D14	least=0.721	steps=5	below_1: D14.M3 49/68 (3 rows); D14.M4 49/68 (3 rows)	reported_twice: D14.M1,D14.M2,D14.M3,D14.M4,D14.M5
+D15	least=0.000	steps=9	below_1: D15.M1 1/2; D15.M5 92/112; D15.M7 24/25; D15.M8 5/12; D15.M9 0/8
+D16	least=1.000	steps=6	below_1: -
+D17	least=0.997	steps=3	below_1: D17.M3 306/307 (3 rows)	reported_twice: D17.M1,D17.M2,D17.M3
+DX0	least=0.000	steps=4	below_1: DX0.M1 0/0 (no row); DX0.M2 0/0 (no row); DX0.M3 0/0 (no row); DX0.M4 0/0 (no row)
+DIMENSIONS 19 ROWS 164
+
+=== generality seed ledger, flow_metrics non-bus, untouched files, syntax ===
+surface blueprint blueprints/automation/notify_wood_cheaper_window.yaml	not run
+surface card custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js	not run
+script tests/config_flow_steps.py	checks=1041	configurations=1744	checks with no recorded configuration=10
+RESULT read=generality universe=27719 examined=3 levels=3 pairs=0 reached-only=3
+=== flow_metrics non-bus ===
+window 873.9 h
+  groups added 355 (0.41/h), closed 344 (0.39/h)
+  merges 650, records 54/650 (0.08)
+  first-pass yield 0/0 (-); merged with no bus verdict 596
+  main absorbs per fix branch: mean 3.71 max 55 over 596
+  merge-to-merge re-reviews of unchanged code 0; unresolved 0
+  hours with a merge 382/873 (0.44)
+=== VERSION/manifest/notes untouched ===
+EMPTY_ABOVE_OK
+=== tally.py syntax + eval scripts py_compile/bash -n ===
+SYNTAX_OK
+
+=== tail production merges b29766d5..8178ae9f36 ===
+b29766d5..v11 merges: 17 prod_merges: 4
+  prod: 4942e7ed60 in_baseline= False Merge pull request #4784
+  prod: 7cb371d3e1 in_baseline= False Merge pull request #4359
+  prod: 13ff53f9b9 in_baseline= False Merge pull request #4333
+  prod: 8fe4297eac in_baseline= False Merge pull request #4715
+
+=== ref_privacy.py --check ===
+ref_privacy --check at 7dc8f797e4e4d762d6ab10bac4451280bdf85331: 34 file(s) with a push site, 13 guarded, 1926 line(s) added since 8178ae9f363a judged, 0 refused 
