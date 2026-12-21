@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T17:23:00Z",
+  "updated_at": "2026-12-21T17:26:06Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "pinning 19 unpinned sites"
     }
   ],
-  "load_avg": "7.62",
-  "mem_free_mb": 12032,
-  "note": "polling queue; 3 active, 2 unclaimed"
+  "load_avg": "5.06",
+  "mem_free_mb": 13105,
+  "note": "polling queue; 3 active, 1 unclaimed"
 }
