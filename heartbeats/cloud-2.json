@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T17:23:41Z",
+  "updated_at": "2026-12-21T17:35:18Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-seam-money-tariff",
       "role": "fixer",
       "started_at": "2026-12-21T15:31:21Z",
-      "last_activity_at": "2026-12-21T17:23:41Z",
+      "last_activity_at": "2026-12-21T17:35:18Z",
       "step": "subagent working"
     },
     {
       "id": "r12-seam-blueprints",
       "role": "fixer",
       "started_at": "2026-12-21T16:53:12Z",
-      "last_activity_at": "2026-12-21T17:23:41Z",
+      "last_activity_at": "2026-12-21T17:35:18Z",
       "step": "subagent working"
-    },
-    {
-      "id": "rev-4799-34bc4527",
-      "role": "reviewer",
-      "started_at": "2026-12-21T17:23:41Z",
-      "last_activity_at": "2026-12-21T17:23:41Z",
-      "step": "subagent dispatched"
     }
   ],
-  "load_avg": "4.16",
-  "mem_free_mb": 13274,
-  "note": "3/3 active subagents"
+  "load_avg": "3.67",
+  "mem_free_mb": 12976,
+  "note": "completed rev-4799-34bc4527 (blocked); 2/3 active subagents"
 }

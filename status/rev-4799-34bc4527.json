@@ -1,8 +1,11 @@
 {
   "id": "rev-4799-34bc4527",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T17:23:16Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T17:35:18Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4799-34bc4527",
+    "refs/heads/review/4799"
+  ],
+  "note": "Fix review: blocked 34bc45271145ceb9359fa2927d7f5bd33b574cdb (.pv-beta hex fallbacks fail tests/card.mjs; 49 card_drift states unclaimed under raised maxBuffer)"
 }
