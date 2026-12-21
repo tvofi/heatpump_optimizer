@@ -1,0 +1,6 @@
+    ~~~~~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.qAFc8giC34/wt/base'
+RUN 2 True winners=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1] crash_stolen=True grandchild_alive=False spawn_window_grandchild_alive=False failed_spawn_restores_handlers=True holder_only_kill_refused=True taken_after_gate_dead=True run_sh_unleased=True
+RESULT fails=0/3
+RUN 2 False winners=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1] crash_stolen=True grandchild_alive=False spawn_window_grandchild_alive=True failed_spawn_restores_handlers=True holder_only_kill_refused=True taken_after_gate_dead=True run_sh_unleased=True
+RESULT fails=3/3
