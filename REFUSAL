@@ -1,0 +1,48 @@
+PREDICT governance / wave-script AGREEMENT agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing (the base's copy, over tests/entities.py)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:437 GUARD_OFF: if widen_by:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:439 CLAMP_DROP*2: config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:556 RETURN_DEL: return opt.get_comfort_temp(local.hour + local.minute / 60.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/away.py:558 RETURN_DEL: return _at
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:154 CMP_BOUND: if night > day:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:154 GUARD_OFF: if night > day:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:166 CMP_BOUND: if start >= end:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:166 GUARD_OFF: if start >= end:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:187 BOOLOP: if (floored and day < minimum) or day > maximum:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:187 CMP_BOUND*2: if (floored and day < minimum) or day > maximum:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:187 GUARD_OFF: if (floored and day < minimum) or day > maximum:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:197 CMP_BOUND*2: night_low = floored and night < minimum and minimum <= COMFO
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:198 CMP_BOUND: if night_low or night > maximum:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:198 GUARD_OFF: if night_low or night > maximum:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:208 RETURN_DEL: return found
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:267 GUARD_OFF: if any(key in candidate or key in current for key in (day_ke
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4203 BOOLOP: self._delivered_floor(now) if self._manual_override is not N
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4205 BOOLOP: bool(ctx._thermal_params.dhw_enabled and ctx._current_state.
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:4205 CMP_BOUND: bool(ctx._thermal_params.dhw_enabled and ctx._current_state.
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8346 BOOLOP: self._delivered_floor(now) if self._manual_override is not N
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8348 BOOLOP: bool(ctx._thermal_params.dhw_enabled and ctx._current_state.
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8348 CMP_BOUND: bool(ctx._thermal_params.dhw_enabled and ctx._current_state.
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:362 BOOLOP: if not a.get("heat_pump_on") and a.get("space_reason") == RE
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:362 GUARD_OFF: if not a.get("heat_pump_on") and a.get("space_reason") == RE
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:364 RETURN_DEL: return "space" if a.get("dhw_reason") == REASON_MANUAL else 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:377 GUARD_OFF: if mode not in (MODE_COMFORT, MODE_BOOST) or override is Non
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:384 CMP_BOUND: sr = sp == PIN_OFF and space_floor is not None and any(t < s
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:385 BOOLOP: dr = dp == PIN_OFF and bool(dhw_below_min)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:386 RETURN_DEL: return sp, dp, sr, dr
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:403 BOOLOP: if sp == PIN_OFF and not sr:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:403 GUARD_OFF: if sp == PIN_OFF and not sr:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:410 GUARD_OFF: if sp == PIN_ON:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:412 BOOLOP: if dp == PIN_OFF and not dr:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:412 GUARD_OFF: if dp == PIN_OFF and not dr:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:414 RETURN_DEL: return out
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:431 GUARD_OFF: if mode == MODE_OFF or override is None or override.is_expir
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/manual_plan.py:433 GUARD_OFF: if mode in (MODE_COMFORT, MODE_BOOST):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3083 CMP_BOUND*2: day = start <= hour < end
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3085 BOOLOP: if not day and self.unwidened_min_temp is not None:  # widen
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3085 GUARD_OFF: if not day and self.unwidened_min_temp is not None:  # widen
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3086 CLAMP_DROP*2: floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidene
+CI PREDICT: 41 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 80bd02f88e8a -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
