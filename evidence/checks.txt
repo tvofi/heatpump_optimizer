@@ -1,0 +1,26 @@
+=== prior CI failures on 35d80020869ff8543ff4c72ab2cec64ce7e6c795 ===
+tests / fast (3.14, 4/4) (run 50855768263, job 157007996161):
+  FAIL: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (8178ae9f363a) has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  1 TEST SCRIPT(S) FAILED (15 of 16 scripts passed)
+gate (run 50855768263, job 157007996518):
+  FAIL tests / fast (3.14, 4/4): failure (this run)
+gate (run 50867409290, job 157006599297):
+  FAIL tests / fast (3.14, 4/4): failure (run 50855768263)
+tests / nightly-status (run 50855768263, job 157008052433):
+  NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+  dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'
+
+=== local checks at 3828ae963541c866b3d569bc3bba47fbf9e77727 ===
+git cat-file -s 8178ae9f363ace2c6a66a59ee2322d0c08012cb7:custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js -> 1114050
+PYTHONPATH=tests/hastub python3 tests/plan_view.py -> exit 0
+node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 -> card_drift: 49 state(s) moved and claimed, 1 identical (exit 0)
+node tests/card_drift.mjs 954510d617df987f472eaa025d18f43b611bc9a9 -> card_drift: identical in all 50 states (exit 0)
+node tests/card_drift.mjs origin/main -> card_drift: identical in all 50 states (exit 0)
+python3 tests/structure.py -> STRUCTURE RATCHET PASSED (exit 0)
+python3 -I tests/env_drift.py --claims-only origin/main -> claims hygiene: origin/main ok (exit 0)
+python3 -I tools/ci/selftest_scope.py grows (vs 954510d617df) -> selftest_scope grows: 0 read(s) of the old table the new one drops (exit 0)
+python3 -I tools/ci/selftest_scope.py grows (vs origin/main 89df4c1b29d8) -> selftest_scope grows: 0 read(s) of the old table the new one drops (exit 0)
+python3 -I tools/ci/selftest_scope.py --self-test -> selftest_scope self-test: 185 checks, 0 failed (exit 0)
+python3 -I tools/audit/seat/selftest_absorb.py --self-test -> selftest_absorb self-test: 112 checks, 0 failed (exit 0)
+python3 -I tools/audit/seat/ref_privacy.py --check -> ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 9 line(s) added since 954510d617df judged, 0 refused (exit 0)
+ref_privacy.refusal(refs/heads/handoff/selftest-absorb, over=954510d617df987f472eaa025d18f43b611bc9a9) -> None

@@ -1,0 +1,59 @@
+=== parents of 3828ae963541c866b3d569bc3bba47fbf9e77727 ===
+3828ae963541c866b3d569bc3bba47fbf9e77727 35d80020869ff8543ff4c72ab2cec64ce7e6c795 954510d617df987f472eaa025d18f43b611bc9a9
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Committer: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Subject: Merge remote-tracking branch 'origin/main' into HEAD
+
+=== merge-base / origin/main ===
+origin/main: 89df4c1b29d87e25e92ff3b0a435cff51c461535
+merge-base(origin/main, 3828ae963541c866b3d569bc3bba47fbf9e77727): 954510d617df987f472eaa025d18f43b611bc9a9
+git merge-tree --write-tree origin/main 3828ae963541c866b3d569bc3bba47fbf9e77727: 7e15b73080525dd1ed551808f7077417e7c1a23e (exit 0)
+
+=== git diff --stat 35d80020869ff8543ff4c72ab2cec64ce7e6c795..3828ae963541c866b3d569bc3bba47fbf9e77727 ===
+ custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js | 230 ++++++++++++++---
+ dev/audit/rca/r11-process-flow-shipped-defect.md                    |  77 ++++++
+ tests/card.mjs                                                      | 268 +++++++++++++++++++-
+ tests/card_drift.mjs                                                |   3 +-
+ tests/golden/card_claimed_drift.txt                                 |  60 +++++
+ tools/audit/seat/plan_page.py                                       | 282 ++++++++++++++++-----
+ tools/audit/seat/plan_phases.py                                     | 134 +++++++---
+ tools/plan/replan.py                                                | 230 +++++++++++++----
+ 8 files changed, 1099 insertions(+), 185 deletions(-)
+
+=== tests/card_drift.mjs diff (35d8002086..3828ae96) ===
+diff --git a/tests/card_drift.mjs b/tests/card_drift.mjs
+index 4e815b995e..92b699d77f 100644
+--- a/tests/card_drift.mjs
++++ b/tests/card_drift.mjs
+@@ -733,8 +733,9 @@ function rev(r) {
+ // file, say); git's own complaint about that is expected and stays quiet.
+ function showAt(sha, file) {
+   try {
++    // heatpump-optimizer-card.js passed Node's 1 MiB execFileSync default at v11.0.0.
+     return execFileSync("git", ["show", `${sha}:${file}`],
+-      { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
++      { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+   } catch (e) {
+     return null;
+   }
+
+=== git diff --stat $(git merge-base origin/main HEAD)...HEAD ===
+ tools/ci/selftest_closures.json | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+=== step changes in tools/ci/selftest_closures.json ===
+  bare-array-expansion.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  beat-job-rows.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  hooks-setup.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  open-pr.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  outside-contract.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  owner-only-channel.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  pr-args.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  selftest-wiring.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+  update-pr.files: +['tools/audit/seat/nightly_ha_local.sh'] -[]
+
+=== protected files diff (origin/main...HEAD) ===
+VERSION, custom_components/heatpump_optimizer/manifest.json, RELEASE_NOTES.md, tests/golden/claimed_drift.txt, tests/golden/card_claimed_drift.txt: empty (0 changes)
+
+=== dev/governance/roles/ diff (merge-base...origin/main) ===
+empty (0 changes)
