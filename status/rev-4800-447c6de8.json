@@ -1,8 +1,10 @@
 {
   "id": "rev-4800-447c6de8",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T22:10:06Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T22:13:29Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4800-447c6de8"
+  ],
+  "note": "Fix review: merge 447c6de807a0a5923ebafe282268633352e16041 (verdict commit 647c5a042d; selftest_absorb.py verify passed)"
 }
