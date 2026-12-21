@@ -1,8 +1,10 @@
 {
   "id": "rev-4809-24dbb3de",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T19:25:47Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T19:41:36Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4809-24dbb3de"
+  ],
+  "note": "done; blocked (4 findings: #4663 class-open, #4665 DST bug, #4502 currency/bool, live CI failures)"
 }
