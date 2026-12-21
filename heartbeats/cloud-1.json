@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T19:16:59Z",
+  "updated_at": "2026-12-21T19:20:05Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -24,10 +24,10 @@
       "role": "fixer",
       "started_at": "2026-12-21T19:16:51Z",
       "last_activity_at": "2026-12-21T19:16:51Z",
-      "step": "dispatched"
+      "step": "reading approved design"
     }
   ],
-  "load_avg": "8.79",
-  "mem_free_mb": 11533,
-  "note": "3 active subagent(s); last r12-seam-test-gates-fix -> claimed"
+  "load_avg": "8.44",
+  "mem_free_mb": 12058,
+  "note": "polling queue; 3 active, 1 unclaimed"
 }
