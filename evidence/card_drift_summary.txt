@@ -1,0 +1,112 @@
+=== card_drift (origin/main) ===
+card_drift: origin/main = 6a1fe3af14d0, tree = 791146bd7b0a, 50 states
+  CLAIMED    no_plan -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    no_plan_expanded -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    plan_inline -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    plan_inline_sv -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    plan_short_window -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    custom_title_currency -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    hidden_series -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    score_open -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    expanded_plan -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    what_if_off -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    expanded_zoomed -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    draft_dirty_menu_open -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    draft_mid_drag -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    whatif_edited -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    whatif_weekly -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    override_active -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    shared_steps -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    shared_steps_hover -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    tooltip_hover -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    coarse_pointer -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    reduced_motion -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_single_buffer -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_two_tank -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_coil -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    advisor_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    savings_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    savings_empty -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    health_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_not_published -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    advisor_empty -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    layout_editing_dragged -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    layout_editing_tidy -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    picker_open_filtered -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    wood_alert -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    wood_lane -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    wood_whatif -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    away_toggle -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    away_return -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    away_status -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_off -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_running -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_expiring -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_no_dhw -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_running_sv -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  identical  editor_schema
+  CLAIMED    history_panned -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_deep_panned -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_no_power -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_unavailable -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_pending -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+card_drift: 49 state(s) moved and claimed, 1 identical
+byte_exact_proof: states=49, unique_deltas=2, all_removals_empty=True
+  delta_1: count=49 removed_len=0 added_len=392 content='beta {\\n        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);\\n        border-radius: var(--hpo-radius-pill, 999px);\\n        font-size: var(--hpo-text-xs, 12px); font-weight: 600;\\n        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;\\n        color: var(--hpo-warn); background: var(--hpo-warn-bg);\\n      }\\n      .pv-'
+  delta_2: count=49 removed_len=0 added_len=333 content='beta { display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-pill, 999px); font-size: var(--hpo-text-xs, 12px); font-weight: 600; letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle; color: var(--hpo-warn); background: var(--hpo-warn-bg); } .pv-'
+=== card_drift (merge-base) ===
+card_drift: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 = 8178ae9f363a, tree = 791146bd7b0a, 50 states
+  CLAIMED    no_plan -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    no_plan_expanded -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    plan_inline -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    plan_inline_sv -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    plan_short_window -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    custom_title_currency -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    hidden_series -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    score_open -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    expanded_plan -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    what_if_off -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    expanded_zoomed -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    draft_dirty_menu_open -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    draft_mid_drag -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    whatif_edited -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    whatif_weekly -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    override_active -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    shared_steps -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    shared_steps_hover -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    tooltip_hover -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    coarse_pointer -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    reduced_motion -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_single_buffer -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_two_tank -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_coil -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    advisor_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    savings_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    savings_empty -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    health_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    setup_not_published -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    advisor_empty -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    layout_editing_dragged -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    layout_editing_tidy -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    picker_open_filtered -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    wood_alert -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    wood_lane -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    wood_whatif -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    away_toggle -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    away_return -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    away_status -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_off -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_running -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_expiring -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_no_dhw -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    boost_running_sv -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  identical  editor_schema
+  CLAIMED    history_panned -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_deep_panned -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_no_power -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_unavailable -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+  CLAIMED    history_pending -- R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
+card_drift: 49 state(s) moved and claimed, 1 identical
+byte_exact_proof: states=49, unique_deltas=2, all_removals_empty=True
+  delta_1: count=49 removed_len=0 added_len=392 content='beta {\\n        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);\\n        border-radius: var(--hpo-radius-pill, 999px);\\n        font-size: var(--hpo-text-xs, 12px); font-weight: 600;\\n        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;\\n        color: var(--hpo-warn); background: var(--hpo-warn-bg);\\n      }\\n      .pv-'
+  delta_2: count=49 removed_len=0 added_len=333 content='beta { display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-pill, 999px); font-size: var(--hpo-text-xs, 12px); font-weight: 600; letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle; color: var(--hpo-warn); background: var(--hpo-warn-bg); } .pv-'

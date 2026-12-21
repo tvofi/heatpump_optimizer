@@ -1,0 +1,60 @@
+HEAD: 791146bd7b0adbb04f240f85c8180b16cb113061
+ORIGIN_MAIN: 6a1fe3af14d0c81c58bdd56efb20f7ace009b00e
+MERGE_BASE: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+=== LOG ===
+791146bd7b tests: claim 49 .pv-beta card_drift states and raise card_drift maxBuffer
+95c609277f card: use bare --hpo tokens on .pv-beta badge
+34bc452711 record: the delivery row for #4799
+caab800805 card: mark Process Flow schematic view as BETA
+=== DIFF STAT ===
+ README.md                                          |  5 +-
+ .../www/heatpump-optimizer-card.js                 | 15 +++++-
+ dev/programme/delivery/4799.md                     |  1 +
+ docs/dashboard-card.md                             |  5 ++
+ tests/card.mjs                                     |  4 ++
+ tests/card_drift.mjs                               |  8 ++--
+ tests/doc_claims.py                                |  2 +
+ tests/golden/card_claimed_drift.txt                | 53 ++++++++++++++++++++++
+ 8 files changed, 88 insertions(+), 5 deletions(-)
+=== VERSION / MANIFEST / RELEASE_NOTES / STRUCTURE_BUDGETS / ROLES ===
+diff_bytes=0
+roles_on_main_diff_bytes=0
+=== MERGE-TREE ===
+merge_tree=128dbf415014c5b9edf8b15f611255012a2ac236
+=== DELIVERY ROW ===
+- [#4799](https://github.com/tvofi/heatpump_optimizer/pull/4799) — **open**, card: mark Process Flow schematic view BETA (R12-OWNER-PROCESS-FLOW-OVERHAUL)
+=== DOC EXCERPTS ===
+-- README.md --
+diff --git a/README.md b/README.md
+index 131f4d734a..4d54b721ac 100644
+--- a/README.md
++++ b/README.md
+@@ -1053,7 +1053,10 @@ that pins your arrangement. Below that, a panel lets you move the heating day,
+ the hot-water windows and silent or off windows, price the change with **Simulate these slots**, and commit
+ it with **Save as my schedule**. A Setup tab draws your configured system with
+ live sensor readings in place, where clicking a sensor assigns or clears it, and
+-its Process switch draws the plant as a process mimic with live flows. A
++its Process switch (**BETA**) draws the plant as a process mimic with live
++flows — it is scheduled for a visual and hydraulic redesign in Round 12
++(mockup fidelity, pipework routing, closed-circuit hydraulics, and full
++telemetry density). A
+ Savings tab settles the months so far in one table, and an Advisor tab ranks the
+ temperature sensors you have not configured by how much they would tighten the
+ model — clicking a row opens the picker that assigns that sensor.
+-- docs/dashboard-card.md --
+diff --git a/docs/dashboard-card.md b/docs/dashboard-card.md
+index 8ddb9c7952..9cad9bba62 100644
+--- a/docs/dashboard-card.md
++++ b/docs/dashboard-card.md
+@@ -1015,6 +1015,11 @@ light and dark mode.
+ 
+ ### The process view
+ 
++**BETA:** The Process (Process Flow) schematic view is currently **BETA** and
++is scheduled for a visual and hydraulic redesign in Round 12 covering mockup
++fidelity, pipework routing, closed-circuit hydraulics, and full telemetry
++density.
++
+ A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
+ default and unchanged. **Process** draws the same configured plant as a
+ process mimic: tanks as domed vessels with temperature bands, the heat pump,

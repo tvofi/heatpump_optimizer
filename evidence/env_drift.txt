@@ -1,0 +1,5 @@
+claims hygiene: origin/main ok
+=== tests/golden/card_claimed_drift.txt audit ===
+22:# claims-for: 11.0.0
+VERSION=11.0.0
+active_claims=49 unique_names=49 editor_schema_present=False

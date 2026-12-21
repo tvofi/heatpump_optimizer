@@ -1,0 +1,26 @@
+=== .pv-beta CSS rule ===
+.pv-beta {
+        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);
+        border-radius: var(--hpo-radius-pill, 999px);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600;
+        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;
+        color: var(--hpo-warn); background: var(--hpo-warn-bg);
+      }
+=== Color literal scan across full .pv-* CSS block ===
+hex_rgb_hsl_matches: []
+=== var() calls in .pv-beta ===
+['var(--hpo-space-1, 4px)', 'var(--hpo-space-2, 8px)', 'var(--hpo-radius-pill, 999px)', 'var(--hpo-text-xs, 12px)', 'var(--hpo-warn)', 'var(--hpo-warn-bg)']
+=== Contrast ratios (CARD_TOKENS) ===
+light (--hpo-warn #8a5a00 on --hpo-warn-bg #fbf1de): 5.29:1
+dark  (--hpo-warn #e3b25a on --hpo-warn-bg #352c1a): 7.06:1
+=== Scale tokens emitted on :host (CARD_SCALE_TOKENS) ===
+  "--hpo-space-1": "4px"
+  "--hpo-space-2": "8px"
+  "--hpo-radius-pill": "999px"
+  "--hpo-text-xs": "12px"
+  "--hpo-warn": { light: "#8a5a00"
+  "--hpo-warn-bg": { light: "#fbf1de"
+=== STRINGS parity ===
+locales: da,de,en,fi,nb,sv
+total_unique_keys: 830 missing: 0
+process.beta: {"da":"BETA","de":"BETA","en":"BETA","fi":"BETA","nb":"BETA","sv":"BETA"}

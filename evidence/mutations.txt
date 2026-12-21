@@ -1,0 +1,19 @@
+1. .pv-beta hex fallback restoration (in-memory probe matching process view control (4) regex):
+   HEAD .pv-* hex/rgb/hsl violations: []
+   Mutated (color: var(--hpo-warn, #8a5a00); background: var(--hpo-warn-bg, #fbf1de);):
+     ['.pv-beta color: var(--hpo-warn, #8a5a00)', '.pv-beta background: var(--hpo-warn-bg, #fbf1de)']
+
+2. tests/card_drift.mjs maxBuffer (Node execFileSync on origin/main heatpump-optimizer-card.js):
+   origin/main card JS byte size: 1114050
+   HEAD card JS byte size: 1114686
+   maxBuffer=1048576 (1 MiB): threw ENOBUFS
+   maxBuffer=67108864 (64 MiB): succeeded (1114050 bytes)
+
+3. tests/golden/card_claimed_drift.txt drop no_plan:
+   exit code: 1
+   stdout match: DRIFT      no_plan (unclaimed)
+
+4. tests/golden/card_claimed_drift.txt append editor_schema:
+   exit code: 1
+   stdout match: STALE CLAIM editor_schema -- listed in tests/golden/card_claimed_drift.txt but this change does not move it
+   summary line: card_drift: 1 problem(s). Unclaimed drift is a behaviour change the

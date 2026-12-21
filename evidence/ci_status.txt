@@ -1,0 +1,16 @@
+STATE: OPEN  HEAD: 791146bd7b0adbb04f240f85c8180b16cb113061  BASE: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+Total checks: 46  SUCCESS: 22  SKIPPED: 14
+=== Non-SUCCESS/SKIPPED checks ===
+  COMPLETED   | FAILURE   | tests / nightly-status | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157063757338
+  QUEUED      |           | tests / fast (3.14, 1/4) | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157068766213
+  QUEUED      |           | tests / fast (3.14, 2/4) | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157068765845
+  IN_PROGRESS |           | tests / fast (3.14, 3/4) | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157068765800
+  QUEUED      |           | tests / fast (3.14, 4/4) | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157068765849
+  IN_PROGRESS |           | tests / browser | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157068765707
+  IN_PROGRESS |           | tests / coverage | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157068765626
+  IN_PROGRESS |           | tests / closures | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157068765719
+  IN_PROGRESS |           | governance / instrument-self-tests | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882869316/job/157063757657
+  COMPLETED   | FAILURE   | gate | https://github.com/tvofi/heatpump_optimizer/actions/runs/50882875090/job/157076612814
+=== Notes on completed failures ===
+  gate (run 50882875090, KIND: edit): 'FAIL run(s) [50882869316] at this head are still being judged; their gate decides'
+  tests / nightly-status (run 50882869316, job 157063757338): unrequired check, pre-existing main nightly status; annotation: 'Process completed with exit code 1.'; answered in PR body
