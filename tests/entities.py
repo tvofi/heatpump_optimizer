@@ -20700,11 +20700,12 @@ def _nightly_a16_last_published() -> list[bool]:
     return published
 
 
-# Nightly 50715060230 (floor): a16 registers a stand-in debug collector. A
-# coordinator publish inside its window put the finalize-debug button out
-# available, its option off. a16 removed the stand-in and wrote nothing. a4
-# then read the button as a published value it lost (a4:bridged,
-# a4:recovered). a16 must leave the restored registry's availability published.
+# Nightly 50715060230 (floor): the a16 check registers a stand-in debug
+# collector. A coordinator publish inside its window put the finalize-debug
+# button out available, its option off. The check removed the stand-in and
+# wrote nothing. The a4 check then read the button as a published value it
+# lost (a4:bridged, a4:recovered). What a16 leaves published must be the
+# restored registry's availability.
 _a16_published = _nightly_a16_last_published()
 R.check(
     "the nightly a16 check leaves no availability its stand-in collector lent",

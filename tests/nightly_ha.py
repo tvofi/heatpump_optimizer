@@ -1019,8 +1019,8 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
         if prior is not None:
             debugger._COLLECTORS[coord] = prior
         # A coordinator publish inside the window read the stand-in. The
-        # finalize-debug button went out available with the option off, and
-        # a4 took it for a published value it lost (Nightly 50715060230).
+        # finalize-debug button went out available with the option off. The
+        # a4 check took it for a published value it lost (Nightly 50715060230).
         for entity in _entry_entities(hass, entry):
             entity.async_write_ha_state()
     writer, name = ha_download_writer(hass, PACKAGE_NAME, entry.entry_id)
