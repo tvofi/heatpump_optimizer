@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T20:17:35Z",
+  "updated_at": "2026-12-21T20:23:50Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "rev-4798-e28b419a",
-      "role": "reviewer",
-      "started_at": "2026-12-21T20:17:35Z",
-      "last_activity_at": "2026-12-21T20:17:35Z",
-      "step": "reclaimed after quota reset"
-    },
     {
       "id": "rev-4799-791146bd",
       "role": "reviewer",
-      "started_at": "2026-12-21T20:17:35Z",
-      "last_activity_at": "2026-12-21T20:17:35Z",
-      "step": "reclaimed after quota reset"
+      "started_at": "2026-12-21T20:17:47Z",
+      "last_activity_at": "2026-12-21T20:23:50Z",
+      "step": "subagent working"
     },
     {
       "id": "rev-4811-22180909",
       "role": "reviewer",
-      "started_at": "2026-12-21T20:17:35Z",
-      "last_activity_at": "2026-12-21T20:17:35Z",
-      "step": "reclaimed after quota reset"
+      "started_at": "2026-12-21T20:17:47Z",
+      "last_activity_at": "2026-12-21T20:23:50Z",
+      "step": "subagent working"
     }
   ],
-  "load_avg": "0.16",
-  "mem_free_mb": 15207,
-  "note": "reclaimed 3 stalled jobs after quota reset"
+  "load_avg": "8.37",
+  "mem_free_mb": 11493,
+  "note": "completed rev-4798-e28b419a (blocked); 2/3 active subagents"
 }

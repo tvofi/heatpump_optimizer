@@ -1,8 +1,11 @@
 {
   "id": "rev-4798-e28b419a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T20:17:35Z",
-  "pushed_refs": [],
-  "note": "reclaimed by cloud-2 after quota reset"
+  "updated_at": "2026-12-21T20:23:50Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4798-e28b419a",
+    "refs/heads/review/4798"
+  ],
+  "note": "Fix review: blocked e28b419a26c03b56be5760ebfb3b7d077ec8671c (unintended rule weakening in design-review.md:45 and fix-review.md step 6)"
 }
