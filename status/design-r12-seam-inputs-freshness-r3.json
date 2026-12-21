@@ -1,8 +1,10 @@
 {
   "id": "design-r12-seam-inputs-freshness-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T22:02:49Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T22:06:38Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-seam-inputs-freshness-r3"
+  ],
+  "note": "r3 design.md pushed (orphan 9cbd4e89a769b3372a76fdfe795c4b109c1220b2)"
 }
