@@ -734,6 +734,7 @@ function rev(r) {
 // file, say); git's own complaint about that is expected and stays quiet.
 function showAt(sha, file) {
   try {
+    // heatpump-optimizer-card.js passed Node's 1 MiB execFileSync default at v11.0.0.
     return execFileSync("git", ["show", `${sha}:${file}`],
       { cwd: repo, encoding: "utf8", maxBuffer: MAX_BUFFER, stdio: ["ignore", "pipe", "ignore"] });
   } catch (e) {
