@@ -1,33 +1,26 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:26:42Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T18:29:35Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "r12-eval-regret-installs",
-      "role": "designer",
-      "started_at": "2026-12-21T18:16:45Z",
-      "last_activity_at": "2026-12-21T18:26:42Z",
-      "step": "running"
-    },
     {
       "id": "r12-gov-policy-dedup",
       "role": "fixer",
       "started_at": "2026-12-21T18:17:43Z",
-      "last_activity_at": "2026-12-21T18:26:42Z",
+      "last_activity_at": "2026-12-21T18:29:35Z",
       "step": "running"
     },
     {
       "id": "dr-r12-seam-test-gates",
       "role": "design-reviewer",
       "started_at": "2026-12-21T18:26:29Z",
-      "last_activity_at": "2026-12-21T18:26:42Z",
+      "last_activity_at": "2026-12-21T18:29:35Z",
       "step": "running"
     }
   ],
-  "load_avg": "8.69",
-  "mem_free_mb": 14062,
-  "note": "busy; 3/3 active subagents"
+  "load_avg": "8.63",
+  "mem_free_mb": 14275,
+  "note": "polling queue; 2/3 active subagents"
 }
