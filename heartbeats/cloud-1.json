@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T17:16:28Z",
+  "updated_at": "2026-12-21T17:16:46Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-plan-html-fixes",
       "role": "fixer",
       "started_at": "2026-12-21T16:41:03Z",
-      "last_activity_at": "2026-12-21T17:16:20Z",
+      "last_activity_at": "2026-12-21T17:16:40Z",
       "step": "working"
     },
     {
       "id": "r12-seam-structure-counters",
       "role": "fixer",
       "started_at": "2026-12-21T16:56:10Z",
-      "last_activity_at": "2026-12-21T17:16:20Z",
+      "last_activity_at": "2026-12-21T17:16:40Z",
       "step": "working"
     },
     {
       "id": "r12-seam-solver-publish-pins",
       "role": "fixer",
-      "started_at": "2026-12-21T17:16:25Z",
-      "last_activity_at": "2026-12-21T17:16:25Z",
-      "step": "claiming"
+      "started_at": "2026-12-21T17:16:40Z",
+      "last_activity_at": "2026-12-21T17:16:40Z",
+      "step": "dispatched"
     }
   ],
-  "load_avg": "4.10",
-  "mem_free_mb": 12737,
-  "note": "3 active subagent(s); claimed r12-seam-solver-publish-pins"
+  "load_avg": "4.11",
+  "mem_free_mb": 12774,
+  "note": "3 active subagent(s); last r12-seam-solver-publish-pins -> claimed"
 }
