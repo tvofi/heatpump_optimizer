@@ -1015,6 +1015,11 @@ light and dark mode.
 
 ### The process view
 
+**BETA:** The Process (Process Flow) schematic view is currently **BETA** and
+is scheduled for a visual and hydraulic redesign in Round 12 covering mockup
+fidelity, pipework routing, closed-circuit hydraulics, and full telemetry
+density.
+
 A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
 default and unchanged. **Process** draws the same configured plant as a
 process mimic: tanks as domed vessels with temperature bands, the heat pump,
