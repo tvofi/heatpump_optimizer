@@ -1,8 +1,11 @@
 {
   "id": "rev-4801-15632f0f",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T17:35:54Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T17:44:40Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4801-15632f0f",
+    "refs/heads/review/4801"
+  ],
+  "note": "Fix review: blocked 15632f0f71975a2fe9669d28093c2898ea54290e (draft EVALUATION.json, round11/OBJECTIVE.json absent, ungraded object added)"
 }
