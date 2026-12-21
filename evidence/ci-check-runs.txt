@@ -1,0 +1,42 @@
+Snapshot at 872e317d56205b34a7a5863fa8ef2a3a550db58f:
+arch-score / arch-score: status=completed conclusion=success
+arch-score / arch-score: status=in_progress conclusion=null
+budget-raise-gate / budget-raise-gate: status=completed conclusion=success
+budget-raise-gate / budget-raise-gate: status=completed conclusion=success
+cancel-superseded: status=completed conclusion=success
+cancel-superseded: status=completed conclusion=success
+codeql / Analyze (actions): status=completed conclusion=success
+codeql / Analyze (javascript-typescript): status=completed conclusion=success
+codeql / Analyze (python): status=completed conclusion=success
+codeql: status=completed conclusion=skipped
+CodeQL: status=completed conclusion=success
+governance / env-matrix: status=in_progress conclusion=null
+governance / instrument-self-tests: status=in_progress conclusion=null
+governance / policy-docs: status=in_progress conclusion=null
+governance / record: status=completed conclusion=skipped
+governance: status=completed conclusion=skipped
+governance / wave-script: status=completed conclusion=success
+hassfest / hassfest: status=completed conclusion=success
+hassfest: status=completed conclusion=skipped
+kernel-points: status=completed conclusion=skipped
+kernel-points: status=completed conclusion=skipped
+prelude: status=completed conclusion=success
+prelude: status=completed conclusion=success
+tests / arch-instrument: status=queued conclusion=null
+tests / briefs: status=queued conclusion=null
+tests / browser: status=queued conclusion=null
+tests / closure-scope: status=completed conclusion=success
+tests / closures: status=queued conclusion=null
+tests / coverage: status=queued conclusion=null
+tests / fast (3.14, 1/4): status=queued conclusion=null
+tests / fast (3.14, 2/4): status=queued conclusion=null
+tests / fast (3.14, 3/4): status=queued conclusion=null
+tests / fast (3.14, 4/4): status=queued conclusion=null
+tests / mutation: status=in_progress conclusion=null
+tests / nightly-ha: status=completed conclusion=skipped
+tests / nightly-status: status=completed conclusion=failure
+tests / replay: status=queued conclusion=null
+tests: status=completed conclusion=skipped
+tests / typing: status=queued conclusion=null
+validate: status=completed conclusion=skipped
+validate / validate-hacs: status=completed conclusion=success

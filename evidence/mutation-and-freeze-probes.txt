@@ -1,0 +1,27 @@
+Head: 872e317d56205b34a7a5863fa8ef2a3a550db58f
+Base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+
+1) R12-SEAM-solver-publish block (tests/features_plan.py):
+  ok   #4661: unvalved two-zone publishes buffer_temp_trajectory; unvalved single-zone stays empty
+  ok   #4660: single-zone valved stored energy includes buffer; unvalved ignores it; wood tank requires two_tank_modelled
+  ok   #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero
+  ok   #4657: space-only predicted_cost equals received draw cost when approach is active, shipped when None
+  ok   #4361: schedule row carries dhw_power matching dhw_power_schedule (0.0 when empty or past end)
+  ok   #4362: flat high heat-loss factor and exact 1.1x mean never emit preheat_weather; spike and short series do
+  ok   #4441: silent-mode cap emits idle_silent_mode, capacity emits idle_capacity, fuse emits idle_fuse and wins ties
+  ALL 7 FEATURE CHECKS (PLAN SEAM) PASSED
+
+2) Isolated probes on optimizer.py:6402 (custom_components copied, tests/features_plan.py copied):
+  null_control (comment): rc=0 -> ALL 7 FEATURE CHECKS (PLAN SEAM) PASSED
+  6402 GUARD_OFF: rc=1 -> FAIL #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero [dc_1zv=0.803463 dc_2zv=0.803463 dc_plain=0.803463 dc_1zu=0.000000]
+  6402 LINE_REVERT: rc=1 -> FAIL #4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero [dc_1zv=0.803463 dc_2zv=1.185633 dc_plain=0.803463 dc_1zu=0.000000]
+
+3) Stale pin removal check:
+  Deleted: tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._deferred_energy_cost.GUARD_OFF.4fc8a9b6.json ("old": "        if p.two_zone_enabled:")
+  Retained: tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._stored_thermal_energy.GUARD_OFF.4fc8a9b6.json (line 6621 still holds "        if p.two_zone_enabled:")
+
+4) tests/features.py freeze check:
+  wc -l tests/features.py: 106226
+  tests/features_frozen_budgets.json lines: 106226
+  features_freeze.tree_refusals(root): []
+  #1736 block: ALL 1 FEATURES BLOCK PASSED

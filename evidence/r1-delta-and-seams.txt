@@ -1,0 +1,31 @@
+Commits 8178ae9f363ace2c6a66a59ee2322d0c08012cb7..872e317d56205b34a7a5863fa8ef2a3a550db58f:
+  872e317d56 chore(mutation): remove stale _deferred_energy_cost pin for line 6402
+  fbcc23f575 fix(solver): gate _deferred_energy_cost buffer COP re-pricing and restore features.py freeze
+  b77631ceeb test(solver): kill surviving mutants on R12-SEAM-solver-publish diff
+  42a50f566f chore(structure): record lowered LOC budgets from R12-SEAM-solver-publish
+  9b02fb8330 fix(solver): align published plan outputs with solved arrays (R12-SEAM-solver-publish)
+
+R1 -> R2 delta files (b77631ceeb..872e317d56):
+  custom_components/heatpump_optimizer/optimizer.py (line 6402: p.two_zone_enabled -> mixing_valve.buffer_modelled)
+  tests/features.py (lines 76571-76582: 3 wrapped lines folded; net 0 lines vs base)
+  tests/features_plan.py (lines 7998-8041: 4-axis _deferred_energy_cost check)
+  tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._deferred_energy_cost.GUARD_OFF.4fc8a9b6.json (deleted)
+
+Cheap checks at 872e317d56205b34a7a5863fa8ef2a3a550db58f:
+  tests/structure.py: RC=0 (STRUCTURE RATCHET PASSED)
+  tests/closure.py no-copies: RC=0
+  tools/policy/agreement_py.py --run: RC=0 (RESULT divergent=0 unregistered=0 dead=0 refused=0)
+  tests/plan_view.py: RC=0 (plan reason codes, price provenance and slot energy OK)
+  tools/audit/seat/ref_privacy.py --check: 0 refused
+  tools/audit/seat/tmp_paths.py --check: 0 refused, 0 stale allow entries
+  tests/validate.py: timed out at 60s locally (hassfest and validate-hacs passed in CI)
+  VERSION: 11.0.0; claims-for: 11.0.0; VERSION/manifest.json/RELEASE_NOTES.md diff empty
+
+Seam sweeps:
+  optimizer.py two_zone_enabled near buffer/combi:
+    1342 (after is_throttling early return at 1338)
+    6406 (blocking: combi exclusion still gated on p.two_zone_enabled)
+    6642 (blocking: combi exclusion still gated on p.two_zone_enabled)
+  paid_cost_of(: optimizer.py:5866 (baseline_power), 5867 (heat_space), 6117 (baseline_power)
+  N12-reason-misattribution: classify_space_steps:2526 is sole preheat_weather branch; cap writers tagged via tighten_caps/mark_cap_reasons
+  claimed_drift.txt may-drift entries verified at base: winter_two_zone_no_dhw, shoulder_two_zone, everything_on, winter_two_zone_dhw, precip_snow, tariff_plus_two_zone

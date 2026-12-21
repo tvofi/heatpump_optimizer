@@ -1,0 +1,47 @@
+Base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+Head: 872e317d56205b34a7a5863fa8ef2a3a550db58f
+
+1) Baseline 8178ae9f36 (12h config, buf=dhw 55->45, caps={"buffer":60,"dhw":60}, include_dhw=True):
+  BASE 8178ae9f36 1z_valved_combi: stored_gap=2.6680 kWh_th, deferred_cost=1.465107 SEK
+  BASE 8178ae9f36 1z_valved_nocombi (buf 45->35, caps={"buffer":55}, include_dhw=False): stored_gap=0.0000, dc=0.000000
+
+2) Head 872e317d56 (12h config, buf=dhw 55->45, caps={"buffer":60,"dhw":60}, include_dhw=True):
+  1z_valved_combi: combi=True bm=True buf_m=0.2668 dhw_m=0.2668 buf+10=2.6680 dhw+10=2.6680 both+10=5.3360 dc=2.930214
+  2z_valved_combi: combi=True bm=True buf_m=0.2668 dhw_m=0.2668 buf+10=2.6680 dhw+10=0.0000 both+10=2.6680 dc=1.465107
+
+3) Head 872e317d56 topology/combi matrix (2h config, buf=dhw 45->35, caps={"buffer":55,"dhw":55}):
+  1z_unvalved_200L   bm=False store=False combi=False buf_m=0.2320 dhw_m=0.2320 gap10=0.0000 dc=0.000000
+  1z_valved_35L      bm=True  store=False combi=False buf_m=0.0406 dhw_m=0.2320 gap10=0.4060 dc=0.207486
+  1z_valved_200L     bm=True  store=True  combi=False buf_m=0.2320 dhw_m=0.2320 gap10=2.3200 dc=1.185633
+  2z_unvalved_200L   bm=True  store=False combi=False buf_m=0.2320 dhw_m=0.2320 gap10=2.3200 dc=0.803463
+  2z_valved_200L     bm=True  store=True  combi=False buf_m=0.2320 dhw_m=0.2320 gap10=2.3200 dc=1.185633
+  1z_valved_combi    bm=True  store=True  combi=True  buf_m=0.2668 dhw_m=0.2668 gap10=5.3360 dc=2.726957
+  2z_valved_combi    bm=True  store=True  combi=True  buf_m=0.2668 dhw_m=0.2668 gap10=2.6680 dc=1.363478
+  1z_valved_sep_dhw  bm=True  store=True  combi=False buf_m=0.2320 dhw_m=0.2320 gap10=4.6400 dc=2.371267
+
+4) Head 872e317d56 throttling modes & null controls (buf=dhw 55->45, caps={"buffer":60,"dhw":60}):
+  35L valved combi_tank_active: False dhw_store.combi: False
+  200L unvalved combi_tank_active: False dhw_store.combi: False
+  1z manual      combi: combi=True bm=True buf_m=0.2668 gap10=5.3360 (want 2.6680) dc=2.930214
+  1z smart_read  combi: combi=True bm=True buf_m=0.2668 gap10=5.3360 (want 2.6680) dc=2.930214
+  1z smart_write combi: combi=True bm=True buf_m=0.2668 gap10=5.3360 (want 2.6680) dc=2.930214
+  line 6406/6642 isolation (b.buf=o.buf=45, b.dhw=55, o.dhw=45): 1z=1.465107 vs 2z=0.000000
+
+5) Head 872e317d56 full optimize() trace (12h, out=-2.0 C, prices=[0.5]*12+[3.0]*12+[0.4]*12+[2.0]*12, s0 buf=dhw=45.0):
+  1z_valved_combi (combi=True, buffer_modelled=True):
+    b.buf=30.271 o.buf=46.414 b.dhw=55.000 o.dhw=46.414 dhw_cap=51.176 -> dc(inc_dhw=True)=-1.572690 vs dc(buf_only)=-1.876524 diff=+0.303833
+  2z_valved_combi (combi=True, buffer_modelled=True):
+    b.buf=24.052 o.buf=51.788 b.dhw=55.000 o.dhw=51.788 dhw_cap=51.176 -> dc(inc_dhw=True)=-2.606424 vs dc(buf_only)=-2.606424 diff=+0.000000
+
+6) Marginal COP parity in 1z_valved_combi (0 C):
+  cop plain: 2.8875
+  marginal_cop buffer (55 C): 1.9568
+  marginal_cop dhw (55 C): 1.9568
+  marginal_cop buffer (60 C): 1.8210
+  marginal_cop dhw (60 C): 1.8210
+
+7) Physics check for 1z valved 35L vs 1z unvalved 200L simulate_step:
+  1z_valved_35L simulate_step buffer: 45.0 -> 27.296891823413457
+  1z_unvalved_200L simulate_step buffer: 45.0 -> 45.0
+
+8) tests/golden.py: every scenario setting mixing_valve_mode (lines 501-625) has two_zone=True.
