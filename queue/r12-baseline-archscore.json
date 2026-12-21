@@ -1,0 +1,14 @@
+{
+  "id": "r12-baseline-archscore",
+  "role": "ci-runner",
+  "model": "flash_lite",
+  "topic": "r12-baseline-v11",
+  "pr": 0,
+  "head": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-baseline-archscore.md",
+  "return_refs": [
+    "refs/heads/probe/ci-0-8178ae9f"
+  ],
+  "created_at": "2026-12-21T15:18:50Z"
+}
