@@ -1,0 +1,35 @@
+[baseline]
+  a4_ok=True settled={bridged:True, recovered:True} stuck={bridged:False, recovered:False}
+  esc=(True, False, True, False) (expected (True, False, True, False))
+  a16_ok=True writes=[True, False]
+[m1_drop_before_settle]
+  a4_ok=False settled={bridged:True, recovered:True} stuck={bridged:True, recovered:True}
+  esc=(True, False, True, False) (expected (True, False, True, False))
+  a16_ok=True writes=[True, False]
+  => m1_drop_before_settle: KILLED
+[m2_revert_bridged_settle]
+  a4_ok=False settled={bridged:False, recovered:True} stuck={bridged:False, recovered:False}
+  esc=(True, False, True, False) (expected (True, False, True, False))
+  a16_ok=True writes=[True, False]
+  => m2_revert_bridged_settle: KILLED
+[m3_revert_recovery_settle]
+  a4_ok=False settled={bridged:True, recovered:False} stuck={bridged:False, recovered:False}
+  esc=(True, False, True, False) (expected (True, False, True, False))
+  a16_ok=True writes=[True, False]
+  => m3_revert_recovery_settle: KILLED
+[m4_revert_a16_republish]
+  a4_ok=True settled={bridged:True, recovered:True} stuck={bridged:False, recovered:False}
+  esc=(True, False, True, False) (expected (True, False, True, False))
+  a16_ok=False writes=[True]
+  => m4_revert_a16_republish: KILLED
+[diag_m5_revert_before_failure_settle]
+  a4_ok=True settled={bridged:True, recovered:True} stuck={bridged:False, recovered:False}
+  esc=(True, False, True, False) (expected (True, False, True, False))
+  a16_ok=True writes=[True, False]
+  => diag_m5_revert_before_failure_settle: a4_ok=True (not in PR's 4-mutant claim; phase 2 stub has no stuck/stale diff)
+[diag_m6_revert_broken_settle]
+  a4_ok=True settled={bridged:True, recovered:True} stuck={bridged:False, recovered:False}
+  esc=(True, False, True, False) (expected (True, False, True, False))
+  a16_ok=True writes=[True, False]
+  => diag_m6_revert_broken_settle: a4_ok=True (not in PR's 4-mutant claim; phase 2 stub has no stuck/stale diff)
+ALL 4 NAMED HAND MUTANTS KILLED

@@ -1,0 +1,60 @@
+2026-12-21T12:08:53.6604814Z shell: /usr/bin/bash -e {0}
+2026-12-21T12:08:53.6604981Z env:
+2026-12-21T12:08:53.6605149Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6605426Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-21T12:08:53.6605675Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6605932Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6606163Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6606392Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-21T12:08:53.6608232Z   GITHUB_TOKEN: ***
+2026-12-21T12:08:53.6608389Z   PINNED: 13ff53f9b99e993b94b80826e1ef7fcb774ca878
+2026-12-21T12:08:53.6608580Z ##[endgroup]
+2026-12-21T12:08:57.5910362Z NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+2026-12-21T12:08:57.5911037Z   dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'
+2026-12-21T12:08:57.5911551Z   https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230
+2026-12-21T12:08:57.5911923Z   failing jobs:
+2026-12-21T12:08:57.5912351Z     mutation-ledger-plan  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834898
+2026-12-21T12:08:57.5913021Z     mutation-nightly  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834921
+2026-12-21T12:08:57.5913698Z     nightly-ha (floor)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834904
+2026-12-21T12:08:57.5914062Z 
+2026-12-21T12:08:57.5914787Z This check is NOT one of the required contexts on `main-protect`; a red here does not block a merge. The nightly lanes can fail for reasons outside this repository (a registry outage, a Home Assistant release), which is why they are unrequired and why this must stay unrequired too.
+2026-12-21T12:08:57.5915622Z 
+2026-12-21T12:08:57.5915868Z A red here is owed a fix and a PROOF, not an explanation. Fix the lane, then verify it on the default branch:
+2026-12-21T12:08:57.5916284Z     gh workflow run nightly.yml --ref main
+2026-12-21T12:08:57.5916936Z and name that run id under `## Red checks` in your pull-request body. A concluded dispatch on the default branch is read as the nightly here, so the check goes green on the fix rather than on the next cron.
+2026-12-21T12:08:57.5918066Z If the cause is outside this repository, that is a legitimate answer and it is recorded the same way: name the cause and who owns it, in the body. What is refused is a red nobody answered.
+2026-12-21T12:08:57.6006599Z ##[error]Process completed with exit code 1.
+2026-12-21T12:08:57.6107534Z Post job cleanup.
+2026-12-21T12:08:57.6664809Z [command]/usr/bin/git version
+2026-12-21T12:08:57.6696346Z git version 2.56.1
+2026-12-21T12:08:57.6718590Z Temporarily overriding HOME='<runner-home>/work/_temp/f7650073-aa61-4856-a4c2-8c758d4e2319' before making global git config changes
+2026-12-21T12:08:57.6719357Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T12:08:57.6722191Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/heatpump_optimizer/heatpump_optimizer
+2026-12-21T12:08:57.6749802Z Removing SSH command configuration
+2026-12-21T12:08:57.6753617Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T12:08:57.6782713Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-21T12:08:57.7026982Z Removing HTTP extra header
+2026-12-21T12:08:57.7031487Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T12:08:57.7060564Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-21T12:08:57.7307959Z Removing includeIf entries pointing to credentials config files
+2026-12-21T12:08:57.7313028Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T12:08:57.7335780Z includeif.gitdir:<runner-home>/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-21T12:08:57.7336366Z includeif.gitdir:<runner-home>/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-21T12:08:57.7336658Z includeif.gitdir:/github/workspace/.git.path
+2026-12-21T12:08:57.7336869Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-21T12:08:57.7342485Z [command]/usr/bin/git config --local --get-all includeif.gitdir:<runner-home>/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-21T12:08:57.7363353Z <runner-home>/work/_temp/git-credentials-abf97b35-2d9a-40cc-9372-58eed366b92f.config
+2026-12-21T12:08:57.7371286Z [command]/usr/bin/git config --local --unset includeif.gitdir:<runner-home>/work/heatpump_optimizer/heatpump_optimizer/.git.path <runner-home>\/work\/_temp\/git\-credentials\-abf97b35\-2d9a\-40cc\-9372\-58eed366b92f\.config
+2026-12-21T12:08:57.7481350Z [command]/usr/bin/git config --local --get-all includeif.gitdir:<runner-home>/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-21T12:08:57.7501828Z <runner-home>/work/_temp/git-credentials-abf97b35-2d9a-40cc-9372-58eed366b92f.config
+2026-12-21T12:08:57.7508997Z [command]/usr/bin/git config --local --unset includeif.gitdir:<runner-home>/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path <runner-home>\/work\/_temp\/git\-credentials\-abf97b35\-2d9a\-40cc\-9372\-58eed366b92f\.config
+2026-12-21T12:08:57.7536096Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-21T12:08:57.7555082Z /github/runner_temp/git-credentials-abf97b35-2d9a-40cc-9372-58eed366b92f.config
+2026-12-21T12:08:57.7560914Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-abf97b35\-2d9a\-40cc\-9372\-58eed366b92f\.config
+2026-12-21T12:08:57.7587644Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-21T12:08:57.7605863Z /github/runner_temp/git-credentials-abf97b35-2d9a-40cc-9372-58eed366b92f.config
+2026-12-21T12:08:57.7611069Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-abf97b35\-2d9a\-40cc\-9372\-58eed366b92f\.config
+2026-12-21T12:08:57.7639001Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-21T12:08:57.7879384Z Removing credentials config '<runner-home>/work/_temp/git-credentials-abf97b35-2d9a-40cc-9372-58eed366b92f.config'
+2026-12-21T12:08:57.7989381Z Cleaning up orphan processes
+

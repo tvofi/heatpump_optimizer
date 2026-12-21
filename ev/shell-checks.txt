@@ -1,0 +1,6 @@
+--- bare_array.py --check ---
+RC=0
+--- shell_hazard.py --check --base 9e76da7718170151b632e81a333e2df8018225ed --head bace102c5857c8841b64008383a7a7a2da165f85 ---
+RC=0
+--- shell_hazard.py --check --base origin/main --head bace102c5857c8841b64008383a7a7a2da165f85 ---
+RC=0

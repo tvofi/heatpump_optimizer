@@ -1,0 +1,9 @@
+2026-12-21T12:12:28.2440703Z   ok   a16:debug_inline  [the download 8063757B against the 8388608B cap; 63397 row(s) inline]
+2026-12-21T12:12:28.2441172Z   ok   a16:debug_capped  [bundle 9338750B against the 8388608B cap; the download 37746B]
+2026-12-21T12:12:28.2447789Z   ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 52 entities available]
+2026-12-21T12:12:28.2448231Z   ok   a4:failed  [last_update_success=False]
+2026-12-21T12:12:28.2448540Z   ok   a4:unavailable  [56 unavailable]
+2026-12-21T12:12:28.2448832Z   ok   a4:buttons  [7 button(s) unavailable]
+2026-12-21T12:12:28.2449575Z   ok   a4:no_stale  [52 pre-break value(s) gone]
+2026-12-21T12:12:28.2449930Z   ok   a4:recovered  [recovered 52 after last_update_success=True]
+2026-12-21T12:12:28.2562993Z ALL 66 checks PASSED

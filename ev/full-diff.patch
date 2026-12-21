@@ -1,0 +1,413 @@
+diff --git a/dev/programme/delivery/4791.md b/dev/programme/delivery/4791.md
+new file mode 100644
+index 0000000000..37145cad95
+--- /dev/null
++++ b/dev/programme/delivery/4791.md
+@@ -0,0 +1 @@
++- [#4791](https://github.com/tvofi/heatpump_optimizer/pull/4791) — **open**, nightly_ha: a16 republishes every entity after restoring the registry (R11-HOTFIX-NIGHTLY)
+diff --git a/tests/entities.py b/tests/entities.py
+index a90330e4b2..d505170731 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -20613,7 +20613,7 @@ def _nightly_a4_escapes(exc: BaseException) -> tuple[bool, list]:
+             raise RuntimeError("recovery refresh failed")
+ 
+     class _Hass:
+-        async def async_block_till_done(self):
++        async def async_block_till_done(self, wait_background_tasks: bool = False):
+             return None
+ 
+     checks = _nightly.Checks()
+@@ -20648,6 +20648,73 @@ for _a4_exc in (asyncio.CancelledError(), KeyboardInterrupt()):
+     )
+ 
+ 
++def _nightly_a16_last_published() -> list[bool]:
++    """Drive the real ``_async_check_a16`` with a coordinator publish inside
++    its window; return the finalize-debug button's availability per write.
++
++    The debugger, diagnostics and download writer are stubbed: the lane
++    reaches them through the installed package. So is the platform lookup,
++    which ``tests/hastub`` does not carry. Only the nightly lane runs
++    ``_entry_entities`` against real Home Assistant.
++    """
++    collectors: dict = {}
++    coord = object()
++    published: list[bool] = []
++
++    class _Button:
++        def async_write_ha_state(self):
++            published.append(coord in collectors)
++
++    button = _Button()
++
++    class _Collector:
++        def __init__(self, hass, entry_id, spawn):
++            self.rows, self.started_at = [], None
++
++    async def _diagnostics(hass, entry):
++        if not published:
++            button.async_write_ha_state()  # the coordinator publish in the window
++        return {"debug": {}}
++
++    debugger = _types.SimpleNamespace(
++        _COLLECTORS=collectors, DebugCollector=_Collector, INLINE_CAP_BYTES=1 << 20,
++        DOWNLOAD_HEADROOM_BYTES=0, rest_bytes=lambda d: 0,
++        download_bytes=lambda d: 10 + 100 * len(d.get("cycle_rows", ())),
++    )
++    mods = {"debugger": debugger,
++            "diagnostics": _types.SimpleNamespace(async_get_config_entry_diagnostics=_diagnostics)}
++    entry = _types.SimpleNamespace(runtime_data=coord, entry_id="e")
++    names = ("_prod_mod", "ha_download_writer", "check_a16", "_entry_entities")
++    saved = {n: getattr(_nightly, n, None) for n in names}
++    _nightly._prod_mod = mods.__getitem__
++    _nightly.ha_download_writer = lambda hass, domain, entry_id: (None, "stub")
++    _nightly.check_a16 = lambda *args: None
++    _nightly._entry_entities = lambda hass, entry: [button]
++    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
++    try:
++        asyncio.run(_nightly._async_check_a16(_nightly.Checks(), None, entry))
++    finally:
++        sys.stdout = _saved_stdout
++        for n, v in saved.items():
++            setattr(_nightly, n, v)
++    return published
++
++
++# Nightly 50715060230 (floor): the a16 check registers a stand-in debug
++# collector. A coordinator publish inside its window put the finalize-debug
++# button out available, its option off. The check removed the stand-in and
++# wrote nothing. The a4 check then read the button as a published value it
++# lost (a4:bridged, a4:recovered). What a16 leaves published must be the
++# restored registry's availability.
++_a16_published = _nightly_a16_last_published()
++R.check(
++    "the nightly a16 check leaves no availability its stand-in collector lent",
++    _a16_published[:1] == [True] and _a16_published[-1] is False,
++    f"writes={_a16_published}: tests/nightly_ha.py _async_check_a16 must "
++    "republish the entry's entities once its stand-in collector is gone",
++)
++
++
+ # The pin is a ratchet and BOTH directions fail. Growth is a new defect; decay
+ # is a pin outliving the defect it was written for.
+ _nightly_new, _ = _nightly_scan(_NIGHTLY_CLEAN + "\n" + _NIGHTLY_REPORT_IMPORT)
+@@ -22026,6 +22093,81 @@ class _A9Hass:
+             await asyncio.wait(pending)
+ 
+ 
++def _nightly_a4_trailing(stuck: bool) -> dict:
++    """``_async_check_a4``'s verdicts when each refresh leaves a trailing solve.
++
++    The coordinator's ``finally`` starts a refresh asked for mid-solve as a
++    background task; ``ForceOptimizationButton.available`` is false while the
++    solve gate reads solving. Here each refresh starts one bounded background
++    task that holds the button unavailable until it ends. ``stuck`` keeps the
++    button unavailable after the first refresh whatever the gate says: the
++    defect a4 exists to catch. The hass is ``_A9Hass``'s two task buckets.
++    """
++    state = {"solving": 0, "refreshes": 0}
++
++    async def _trailing_solve():
++        state["solving"] += 1
++        try:
++            await asyncio.sleep(0.02)
++        finally:
++            state["solving"] -= 1
++
++    def _records(hass, entry):
++        gone = state["solving"] or (stuck and state["refreshes"])
++        return [
++            {"entity_id": "sensor.a", "state": "1"},
++            {"entity_id": "button.heat_pump_optimizer_optimize_now",
++             "state": "unavailable" if gone else "unknown"},
++        ]
++
++    async def _drive():
++        hass = _A9Hass(lambda h: None)
++
++        class _Coordinator:
++            last_update_success = True
++
++            async def async_refresh(self):
++                state["refreshes"] += 1
++                hass.background(_trailing_solve())
++
++        checks = _nightly.Checks()
++        entry = _types.SimpleNamespace(runtime_data=_Coordinator(), entry_id="e")
++        hass.background(_trailing_solve())
++        await asyncio.sleep(0)
++        await _nightly._async_check_a4(checks, hass, entry)
++        return checks.results
++
++    names = ("break_price_source", "end_price_curve", "_a4_records", "_a4_issue_raised")
++    saved = {n: getattr(_nightly, n) for n in names}
++    _nightly.break_price_source = _nightly.end_price_curve = lambda flag: None
++    _nightly._a4_records = _records
++    _nightly._a4_issue_raised = lambda hass, key: True
++    _saved_stdout, sys.stdout = sys.stdout, _io.StringIO()
++    try:
++        return asyncio.run(_drive())
++    finally:
++        sys.stdout = _saved_stdout
++        for n, v in saved.items():
++            setattr(_nightly, n, v)
++
++
++# Nightly 50724985505 (floor): a4 read its bridged records while the trailing
++# refresh's solve still ran, so the self-gated optimize-now button read gone.
++# A4 reads once background work settles. A button stuck unavailable still reds.
++_a4_settled = _nightly_a4_trailing(stuck=False)
++_a4_stuck = _nightly_a4_trailing(stuck=True)
++R.check(
++    "the nightly a4 check reads after the trailing refresh's solve, and a stuck entity still reds",
++    _a4_settled.get("a4:bridged", [None])[0] is True
++    and _a4_settled.get("a4:recovered", [None])[0] is True
++    and _a4_stuck.get("a4:bridged", [None])[0] is False
++    and _a4_stuck.get("a4:recovered", [None])[0] is False,
++    f"settled={ {k: v[0] for k, v in _a4_settled.items()} } "
++    f"stuck={ {k: v[0] for k, v in _a4_stuck.items()} }: tests/nightly_ha.py "
++    "_async_check_a4 must settle background tasks before each _a4_records read",
++)
++
++
+ def _a9_series(spawn, in_flight: int = 0) -> list:
+     """``a9:no_growth``'s result when each reload runs ``spawn``.
+ 
+diff --git a/tests/nightly_ha.py b/tests/nightly_ha.py
+index 85d3e9e0fc..63958bc473 100644
+--- a/tests/nightly_ha.py
++++ b/tests/nightly_ha.py
+@@ -1018,6 +1018,11 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
+         debugger._COLLECTORS.pop(coord, None)
+         if prior is not None:
+             debugger._COLLECTORS[coord] = prior
++        # A coordinator publish inside the window read the stand-in. The
++        # finalize-debug button went out available with the option off. The
++        # a4 check took it for a published value it lost (Nightly 50715060230).
++        for entity in _entry_entities(hass, entry):
++            entity.async_write_ha_state()
+     writer, name = ha_download_writer(hass, PACKAGE_NAME, entry.entry_id)
+     loop = asyncio.get_running_loop()
+ 
+@@ -1028,6 +1033,18 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
+     print(f"  a16: the download writer judged was {name}; {inline_rows} row(s) inline")
+ 
+ 
++def _entry_entities(hass, entry) -> list:
++    """The entry's entity objects, from every platform the package set up."""
++    from homeassistant.helpers import entity_platform
++
++    return [
++        entity
++        for platform in entity_platform.async_get_platforms(hass, PACKAGE_NAME)
++        if getattr(platform.config_entry, "entry_id", None) == entry.entry_id
++        for entity in platform.entities.values()
++    ]
++
++
+ def _prod_mod(name: str):
+     """The installed package, then the host ``heatpump_optimizer`` import.
+ 
+@@ -1590,18 +1607,22 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
+        a curve that ended before now, which the price pull accepts -- then
+        break the source: the update fails (``a4:failed`` and the rest).
+     Neither phase sets ``last_update_success`` or the coordinator's price cache.
++    Each read follows ``_async_settle``: a refresh asked for mid-solve runs as
++    a background task, whose solve gates the optimize-now button unavailable
++    until it ends (Nightly 50724985505).
+     """
+     coordinator = getattr(entry, "runtime_data", None)
+     if coordinator is None:
+         for name in A4_INSIDE:
+             checks.check(name, False, "no runtime_data")
+         return
++    await _async_settle(hass)
+     before = _a4_records(hass, entry)
+     break_price_source(True)
+     try:
+         try:
+             await coordinator.async_refresh()
+-            await hass.async_block_till_done()
++            await _async_settle(hass)
+             check_a4_bridged(
+                 checks,
+                 getattr(coordinator, "last_update_success", False),
+@@ -1617,11 +1638,11 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
+             break_price_source(False)
+             end_price_curve(True)
+             await coordinator.async_refresh()
+-            await hass.async_block_till_done()
++            await _async_settle(hass)
+             before_failure = _a4_records(hass, entry)
+             break_price_source(True)
+             await coordinator.async_refresh()
+-            await hass.async_block_till_done()
++            await _async_settle(hass)
+             broken = _a4_records(hass, entry)
+             check_a4_failed(checks, getattr(coordinator, "last_update_success", True))
+             check_a4_unavailable(checks, broken)
+@@ -1639,7 +1660,7 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
+         # from the try, a cancellation included (PEP 765, D7-s3-51).
+         try:
+             await coordinator.async_refresh()
+-            await hass.async_block_till_done()
++            await _async_settle(hass)
+         except Exception:  # noqa: BLE001
+             check_a4_recovered(checks, False, before, [])
+             recovered = False
+diff --git a/tools/audit/seat/INSTRUMENTS.md b/tools/audit/seat/INSTRUMENTS.md
+index f40b6f12ac..d3ef6c4c76 100644
+--- a/tools/audit/seat/INSTRUMENTS.md
++++ b/tools/audit/seat/INSTRUMENTS.md
+@@ -150,6 +150,7 @@ standing-seat liveness step keep the seats alive.
+ - [`survivor_list.py`](instruments/survivor_list.py.md) — refuses a `mutation-vacuous` verdict that omits a survivor its evidence's driver output reports; `bus.sh push-verdict` runs it
+ - [`bare_array.py`](instruments/bare_array.py.md) — refuses two macOS bash 3.2 failures in tracked `tools/**/*.sh`: a bare `"${name[@]}"` (empty under a caller's `set -u`) and a `case` pattern lacking its `(` in `$( )` (`--check`, `--self-test`)
+ - [`shell_hazard.py`](instruments/shell_hazard.py.md) — refuses a raw `wc -l` string compare, a padded-`wc` stub and an early-exit pipe under `pipefail` on lines a branch adds to `tools/**/*.sh` (`--check`, `--self-test`)
++- [`nightly_ha_local.sh`](instruments/nightly_ha_local.sh.md) — runs `tests/nightly_ha.py` at a named Home Assistant version with no Docker daemon: a `docker run` shim over a mount namespace and a venv
+ - [`tmp_paths.py`](instruments/tmp_paths.py.md) — refuses a tracked script, workflow or decision record that depends on a temp or machine path (`--check`, `--self-test`)
+ - [`update_pr.sh`](instruments/update_pr.sh.md) — brings an open PR branch to its head + a code SHA (merge) + origin/main (merge), adds the PR's own delivery row when the head lacks it (`delivery_row.sh`), prefixes ## Head with what happened, pushes as `hpo-author`
+ - [`wt_sync.sh`](instruments/wt_sync.sh.md) — snapshots every worktree whose state is not already on origin (unpushed commits, uncommitted or untracked files) to `origin/wip-sync/<slug>`
+diff --git a/tools/audit/seat/instruments/nightly_ha_local.sh.md b/tools/audit/seat/instruments/nightly_ha_local.sh.md
+new file mode 100644
+index 0000000000..d606cc6126
+--- /dev/null
++++ b/tools/audit/seat/instruments/nightly_ha_local.sh.md
+@@ -0,0 +1,12 @@
++# `nightly_ha_local.sh`
++
++- `nightly_ha_local.sh` — `<HA version> [nightly_ha.py arguments]`; runs
++  `tests/nightly_ha.py` where no Docker daemon can pull the Home Assistant
++  image: a `docker` shim replays `docker_command`'s argv (the `/config` and
++  `/opt/hpo` bind mounts, `--add-host`, `-e`) in a private mount namespace,
++  on a venv holding `homeassistant==<version>` under the wheel's own
++  `package_constraints.txt`. When: reproducing a `nightly-ha` arm (the floor
++  is `hacs.json`'s `homeassistant`) from a cloud seat. Refusal: not root.
++  Limit: not the image's interpreter, and no `--cap-add`, so
++  `hb:positive_control`'s sampler arm fails at every head here; read the
++  checks under test, not the exit status.
+diff --git a/tools/audit/seat/nightly_ha_local.sh b/tools/audit/seat/nightly_ha_local.sh
+new file mode 100755
+index 0000000000..fa38f52e14
+--- /dev/null
++++ b/tools/audit/seat/nightly_ha_local.sh
+@@ -0,0 +1,119 @@
++#!/bin/bash
++# usage: nightly_ha_local.sh <HA version> [tests/nightly_ha.py arguments]
++#
++# Runs tests/nightly_ha.py where no Docker daemon can pull the Home Assistant
++# image (a cloud seat: Docker Hub answers 429, ghcr's blob host is refused by
++# the proxy). A shim named `docker` takes the `docker run` argv nightly_ha.py
++# builds (docker_command) and runs its python3 entrypoint in a private mount
++# namespace instead: the same /config and /opt/hpo bind mounts, the
++# --add-host entries in a bind-mounted /etc/hosts, the -e variables over an
++# emptied environment (a container inherits none of the host's, and the
++# host's SSL_CERT_FILE would hide the CA the driver appends to certifi).
++# The interpreter is a venv holding homeassistant==<version> under the
++# wheel's own package_constraints.txt, plus the manifest's requirements.
++#
++# What it is not: the image. The interpreter is the host's python3.13, not
++# the image's, and --cap-add is dropped, so hb:positive_control's py-spy
++# sampler arm fails here at every head (no ptrace grant); read the a*/plan
++# checks, not the run's overall exit. Needs root (unshare -m, mount --bind).
++#
++# HPO_NIGHTLY_HA_VENV overrides the venv directory.
++set -euo pipefail
++[ $# -ge 1 ] || { sed -n '2p' "$0"; exit 2; }
++version=$1; shift
++[ "$(id -u)" = 0 ] || { echo "nightly_ha_local: REFUSE needs root for unshare -m" >&2; exit 2; }
++repo=$(git rev-parse --show-toplevel)
++venv=${HPO_NIGHTLY_HA_VENV:-$HOME/.cache/hpo/nightly-ha-$version}
++py=$venv/bin/python
++if ! "$py" -c 'import sys, homeassistant.const as c; sys.exit(c.__version__ != sys.argv[1])' "$version" 2>/dev/null; then
++  uv venv -q -p python3.13 "$venv"
++  uv pip install -q -p "$py" "homeassistant==$version"
++  constraints=$("$py" -c 'import homeassistant, os; print(os.path.join(os.path.dirname(homeassistant.__file__), "package_constraints.txt"))')
++  reqs=$(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))["requirements"]))' \
++    "$repo/custom_components/heatpump_optimizer/manifest.json")
++  # shellcheck disable=SC2086
++  uv pip install -q -p "$py" -c "$constraints" $reqs
++fi
++# aiodns releases that call pycares 4's query API break under pycares 5, which
++# the constraints file leaves unpinned; the image ships a matching pair.
++"$py" -c 'import inspect, aiodns, pycares, sys; sys.exit("ares_query_a_result" in inspect.getsource(aiodns) and not hasattr(pycares, "ares_query_a_result"))' \
++  || uv pip install -q -p "$py" "pycares<5"
++# What the image ships and HA's runtime pip would add at boot, which env -i
++# leaves without the network settings: the requirements of every integration
++# homeassistant.bootstrap names, closed over dependencies and
++# after_dependencies, and of the totp and notify MFA modules.
++boot=$("$py" - "$repo/custom_components/heatpump_optimizer/manifest.json" <<'PY'
++import importlib.metadata as md, json, os, re, sys
++import homeassistant
++import homeassistant.auth.mfa_modules.notify as notify
++import homeassistant.auth.mfa_modules.totp as totp
++import homeassistant.bootstrap as bootstrap
++
++own = json.load(open(sys.argv[1]))
++todo = set(own.get("dependencies", ())) | set(own.get("after_dependencies", ()))
++todo |= set().union(*(v for v in vars(bootstrap).values()
++                      if isinstance(v, (set, frozenset)) and all(isinstance(x, str) for x in v)))
++components = os.path.join(os.path.dirname(homeassistant.__file__), "components")
++seen, reqs = set(), set(totp.REQUIREMENTS) | set(notify.REQUIREMENTS)
++while todo:
++    domain = todo.pop()
++    seen.add(domain)
++    path = os.path.join(components, domain, "manifest.json")
++    if os.path.exists(path):
++        manifest = json.load(open(path))
++        reqs |= set(manifest.get("requirements", ()))
++        todo |= (set(manifest.get("dependencies", ())) | set(manifest.get("after_dependencies", ()))) - seen
++missing = []
++for req in sorted(reqs):
++    name = re.split(r"[<>=!~;\[\s]", req, 1)[0]
++    try:
++        md.version(name)
++    except md.PackageNotFoundError:
++        missing.append(req)
++print("\n".join(missing))
++PY
++)
++if [ -n "$boot" ]; then
++  constraints=$("$py" -c 'import homeassistant, os; print(os.path.join(os.path.dirname(homeassistant.__file__), "package_constraints.txt"))')
++  # shellcheck disable=SC2086
++  uv pip install -q -p "$py" -c "$constraints" $boot
++fi
++
++shim=$(mktemp -d)
++trap 'rm -rf "$shim"' EXIT
++cat > "$shim/docker" <<'SHIM'
++#!/bin/bash
++[ "$1" = run ] || { echo "nightly_ha_local shim: only 'docker run' is emulated" >&2; exit 2; }
++shift; mounts=(); envs=(); hosts=()
++while [ $# -gt 0 ]; do case $1 in
++  --rm) shift ;;
++  --add-host) hosts+=("$2"); shift 2 ;;
++  -e) envs+=("$2"); shift 2 ;;
++  -v) mounts+=("$2"); shift 2 ;;
++  --cap-add|--entrypoint) shift 2 ;;
++  *) break ;;
++esac; done
++shift  # the image
++etc_hosts=$(mktemp); cp /etc/hosts "$etc_hosts"
++for h in ${hosts[@]+"${hosts[@]}"}; do echo "${h#*:} ${h%%:*}" >> "$etc_hosts"; done
++script="mount --bind '$etc_hosts' /etc/hosts;"
++for m in ${mounts[@]+"${mounts[@]}"}; do
++  src=${m%%:*}; rest=${m#*:}; dst=${rest%%:*}
++  if [ -d "$src" ] && [ -n "$(ls -A "$dst" 2>/dev/null)" ]; then
++    # A host directory already there (a venv under /opt/hpo, its interpreter)
++    # stays visible: a tmpfs takes its place, its entries and then the
++    # mount's are bound back in, the mount's winning a name both hold.
++    keep=$(mktemp -d)
++    script+="mount --bind '$dst' '$keep'; mount -t tmpfs tmpfs '$dst';"
++    script+=" for e in '$keep'/* '$src'/*; do [ -e \"\$e\" ] || continue; t='$dst'/\${e##*/};"
++    script+=" if [ -d \"\$e\" ]; then mkdir -p \"\$t\"; else touch \"\$t\"; fi; mount --bind \"\$e\" \"\$t\"; done;"
++  else
++    mkdir -p "$dst"; script+="mount --bind '$src' '$dst';"
++  fi
++done
++script+=" exec env -i PATH=/usr/bin:/bin HOME=\"\$HOME\" ${envs[*]} \"\$NIGHTLY_HA_LOCAL_PY\" \"\$@\""
++exec unshare -m --propagation private bash -c "$script" _ "$@"
++SHIM
++chmod +x "$shim/docker"
++cd "$repo"
++NIGHTLY_HA_LOCAL_PY=$py PATH="$shim:$PATH" python3 tests/nightly_ha.py --image "local-$version" "$@"

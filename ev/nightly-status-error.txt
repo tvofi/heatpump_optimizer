@@ -1,0 +1,60 @@
+2026-12-21T12:08:45.2881334Z   fast_plan: {"n":4,"s":{"tests/arch_score.py":3,"tests/arch_score_head.py":3,"tests/assistant.py":2,"tests/backtest.py":4,"tests/block_duty.py":2,"tests/boost_drift_replay.py":4,"tests/boost_duration.py":2,"tests/card.mjs":4,"tests/card_drift.mjs":4,"tests/case_select.py":3,"tests/class_ratchet.py":2,"tests/closure.py":3,"tests/config_flow_steps.py":4,"tests/cycle_lane.py":2,"tests/debug_collect.py":3,"tests/deployment_shape.py":4,"tests/doc_claims.py":3,"tests/edge.py":3,"tests/entities.py":1,"tests/env_drift.py":4,"tests/features.py":3,"tests/features_actuation.py":4,"tests/features_cycle.py":2,"tests/features_dhw.py":3,"tests/features_inputs.py":3,"tests/features_model.py":2,"tests/features_plan.py":3,"tests/features_surface.py":3,"tests/finite_boundary.py":2,"tests/frontend.py":3,"tests/golden.py":3,"tests/guard_pins.py":3,"tests/ha_contract.py":2,"tests/harness_headers.py":4,"tests/layout.py":2,"tests/manual_plan.py":4,"tests/md_tables.mjs":4,"tests/open_meteo.py":2,"tests/optimality.py":4,"tests/plan_view.py":4,"tests/rolling.py":3,"tests/setup_qa_render.mjs":4,"tests/solar_alignment.py":4,"tests/stress.py":2,"tests/structure.py":4,"tests/typing_ruler.py":4,"tests/validate.py":3,"tests/wood_advisor.py":4}}
+2026-12-21T12:08:45.2885743Z ##[endgroup]
+2026-12-21T12:08:45.2886047Z Complete job name: tests / nightly-status
+2026-12-21T12:08:45.3502717Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-21T12:08:45.3503317Z with:
+2026-12-21T12:08:45.3503621Z   repository: tvofi/heatpump_optimizer
+2026-12-21T12:08:45.3506241Z   token: ***
+2026-12-21T12:08:45.3506520Z   ssh-strict: true
+2026-12-21T12:08:45.3506800Z   ssh-user: git
+2026-12-21T12:08:45.3507089Z   persist-credentials: true
+2026-12-21T12:08:45.3507547Z   clean: true
+2026-12-21T12:08:45.3507835Z   sparse-checkout-cone-mode: true
+2026-12-21T12:08:45.3508171Z   fetch-depth: 1
+2026-12-21T12:08:45.3508460Z   fetch-tags: false
+2026-12-21T12:08:45.3508765Z   show-progress: true
+2026-12-21T12:08:45.3509050Z   lfs: false
+2026-12-21T12:08:45.3509315Z   submodules: false
+2026-12-21T12:08:45.3509604Z   set-safe-directory: true
+--
+2026-12-21T12:08:53.6368691Z Successfully set up CPython (3.13.18)
+2026-12-21T12:08:53.6369278Z ##[endgroup]
+2026-12-21T12:08:53.6480001Z ##[group]Run set -euo pipefail
+2026-12-21T12:08:53.6480248Z set -euo pipefail
+2026-12-21T12:08:53.6480531Z git cat-file -e "$PINNED^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$PINNED"
+2026-12-21T12:08:53.6480818Z git checkout "$PINNED" -- \
+2026-12-21T12:08:53.6480983Z   'tests/nightly_status.py'
+2026-12-21T12:08:53.6481271Z test "$(git hash-object tests/nightly_status.py)" = "$(git rev-parse "$PINNED:tests/nightly_status.py")"
+2026-12-21T12:08:53.6481571Z python -I -S tests/nightly_status.py
+2026-12-21T12:08:53.6604814Z shell: /usr/bin/bash -e {0}
+2026-12-21T12:08:53.6604981Z env:
+2026-12-21T12:08:53.6605149Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6605426Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-21T12:08:53.6605675Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6605932Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6606163Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-21T12:08:53.6606392Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-21T12:08:53.6608232Z   GITHUB_TOKEN: ***
+2026-12-21T12:08:53.6608389Z   PINNED: 13ff53f9b99e993b94b80826e1ef7fcb774ca878
+2026-12-21T12:08:53.6608580Z ##[endgroup]
+2026-12-21T12:08:57.5910362Z NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+2026-12-21T12:08:57.5911037Z   dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'
+2026-12-21T12:08:57.5911551Z   https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230
+2026-12-21T12:08:57.5911923Z   failing jobs:
+2026-12-21T12:08:57.5912351Z     mutation-ledger-plan  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834898
+2026-12-21T12:08:57.5913021Z     mutation-nightly  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834921
+2026-12-21T12:08:57.5913698Z     nightly-ha (floor)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834904
+2026-12-21T12:08:57.5914062Z 
+2026-12-21T12:08:57.5914787Z This check is NOT one of the required contexts on `main-protect`; a red here does not block a merge. The nightly lanes can fail for reasons outside this repository (a registry outage, a Home Assistant release), which is why they are unrequired and why this must stay unrequired too.
+2026-12-21T12:08:57.5915622Z 
+2026-12-21T12:08:57.5915868Z A red here is owed a fix and a PROOF, not an explanation. Fix the lane, then verify it on the default branch:
+2026-12-21T12:08:57.5916284Z     gh workflow run nightly.yml --ref main
+2026-12-21T12:08:57.5916936Z and name that run id under `## Red checks` in your pull-request body. A concluded dispatch on the default branch is read as the nightly here, so the check goes green on the fix rather than on the next cron.
+2026-12-21T12:08:57.5918066Z If the cause is outside this repository, that is a legitimate answer and it is recorded the same way: name the cause and who owns it, in the body. What is refused is a red nobody answered.
+2026-12-21T12:08:57.6006599Z ##[error]Process completed with exit code 1.
+2026-12-21T12:08:57.6107534Z Post job cleanup.
+2026-12-21T12:08:57.6664809Z [command]/usr/bin/git version
+2026-12-21T12:08:57.6696346Z git version 2.56.1
+2026-12-21T12:08:57.6718590Z Temporarily overriding HOME='<runner-home>/work/_temp/f7650073-aa61-4856-a4c2-8c758d4e2319' before making global git config changes
+2026-12-21T12:08:57.6719357Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T12:08:57.6722191Z [command]/usr/bin/git config --global --add safe.directory <runner-home>/work/heatpump_optimizer/heatpump_optimizer
