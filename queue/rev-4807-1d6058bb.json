@@ -1,0 +1,14 @@
+{
+  "id": "rev-4807-1d6058bb",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r12-seam-solver-publish",
+  "pr": 4807,
+  "head": "1d6058bb6c9ef1da947af55e32ce4f80f909d79f",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4807-1d6058bb.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4807-*"
+  ],
+  "created_at": "2026-12-21T22:29:54Z"
+}
