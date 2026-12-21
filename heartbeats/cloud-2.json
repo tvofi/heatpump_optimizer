@@ -2,10 +2,11 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-seam-entity-metadata-fix",
-    "r12-seam-money-tariff-r4"
+    "r12-seam-money-tariff-r4",
+    "rev-4807-1d6058bb"
   ],
-  "updated_at": "2026-12-21T22:33:19Z"
+  "updated_at": "2026-12-21T22:33:44Z"
 }
