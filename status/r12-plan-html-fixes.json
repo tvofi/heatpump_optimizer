@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "1df8c61bb5a7eacbfcd6ae93c85791fa",
-  "updated_at": "2026-12-21T16:41:10Z",
-  "note": "dispatched fixer for r12-plan-html-fixes"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-plan-html-fixes",
+    "refs/heads/handoff-body/r12-plan-html-fixes"
+  ],
+  "updated_at": "2026-12-21T17:26:49Z",
+  "note": "fixed all 3 plan.html defects: 0 SVG overlaps/clips (desktop+mobile), 3-fix/1-feature stamp cadence, round_n filter removing v10.* leaks (a8dfb47a8f, body 1f4cbb8981)"
 }

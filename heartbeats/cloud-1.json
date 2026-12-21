@@ -1,33 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T17:26:06Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T17:26:49Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "r12-plan-html-fixes",
-      "role": "fixer",
-      "started_at": "2026-12-21T16:41:03Z",
-      "last_activity_at": "2026-12-21T17:16:40Z",
-      "step": "working"
-    },
     {
       "id": "r12-seam-structure-counters",
       "role": "fixer",
       "started_at": "2026-12-21T16:56:10Z",
-      "last_activity_at": "2026-12-21T17:16:40Z",
+      "last_activity_at": "2026-12-21T17:26:40Z",
       "step": "working"
     },
     {
       "id": "r12-seam-solver-publish-pins",
       "role": "fixer",
       "started_at": "2026-12-21T17:16:40Z",
-      "last_activity_at": "2026-12-21T17:16:40Z",
-      "step": "pinning 19 unpinned sites"
+      "last_activity_at": "2026-12-21T17:26:40Z",
+      "step": "working"
     }
   ],
-  "load_avg": "5.06",
-  "mem_free_mb": 13105,
-  "note": "polling queue; 3 active, 1 unclaimed"
+  "load_avg": "4.53",
+  "mem_free_mb": 14705,
+  "note": "2 active subagent(s); last r12-plan-html-fixes -> done"
 }
