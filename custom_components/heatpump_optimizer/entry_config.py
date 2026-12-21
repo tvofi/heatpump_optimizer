@@ -113,7 +113,10 @@ def _leg_minutes(value: Any, default: float) -> float:
 
 
 def _one_of(allowed: Container[str]) -> Parse:
-    return lambda value, default: value if value in allowed else default
+    def parse(value: Any, default: Any) -> Any:
+        return value if isinstance(value, str) and value in allowed else default
+    parse._is_choice = True  # type: ignore[attr-defined]
+    return parse
 
 
 def _key(default: Any, parse: Parse) -> Any:
@@ -316,7 +319,7 @@ class EntryConfig(Mapping[str, Any]):
     lower_floor_loss_ratio: float = _key(const.DEFAULT_LOWER_FLOOR_LOSS_RATIO, finite_float)
     lower_floor_thermal_mass: float = _key(const.DEFAULT_LOWER_FLOOR_THERMAL_MASS, finite_float)
     price_surcharge: float = _key(const.DEFAULT_PRICE_SURCHARGE, finite_float)
-    price_vat: float = _key(const.DEFAULT_PRICE_VAT, finite_float)
+    price_vat: float = _key(const.DEFAULT_PRICE_VAT, _nonzero_number)
     radiator_power_fraction: float = _key(const.DEFAULT_RADIATOR_POWER_FRACTION, finite_float)
     rain_heat_loss_multiplier: float = _key(const.DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, finite_float)
     slab_heat_transfer: float = _key(const.DEFAULT_SLAB_HEAT_TRANSFER, finite_float)
@@ -334,7 +337,7 @@ class EntryConfig(Mapping[str, Any]):
     hybrid_source_cost: float | None = _key(None, finite_float)
     hybrid_source_capacity_kw: float = _key(0.0, finite_float)
     hybrid_source_hold_temp: float = _key(0.0, finite_float)
-    hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, finite_float)
+    hybrid_source_design_spread: float = _key(const.DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K, _nonzero_number)
     room_source_a_surface_coeff: float | None = _key(None, finite_float)
     room_source_a_firing_kwh: float | None = _key(None, finite_float)
     room_source_a_burn_hours: float | None = _key(None, finite_float)
@@ -475,7 +478,19 @@ def number_repairs(stored: Mapping[str, Any]) -> dict[str, float | int | None]:
     }
 
 
-def repaired_numbers(stored: Mapping[str, Any], repairs: Mapping[str, float | int | None]) -> dict[str, Any]:
+def choice_repairs(stored: Mapping[str, Any]) -> dict[str, str | None]:
+    """Each choice key ``stored`` holds a non-string for: None drops None, else its default."""
+    return {
+        f.name: None if value is None else f.default
+        for f in fields(EntryConfig)
+        if f.metadata
+        and getattr(f.metadata["parse"], "_is_choice", False)
+        and f.name in stored
+        and not isinstance(value := stored[f.name], str)
+    }
+
+
+def repaired_numbers(stored: Mapping[str, Any], repairs: Mapping[str, float | int | str | None]) -> dict[str, Any]:
     """``stored`` with ``repairs`` applied: a number replaces its non-number, None drops the key."""
     return {
         key: repairs.get(key, value)
@@ -506,8 +521,15 @@ _WIRING: dict[str, str] = {
     const.CONF_UPPER_EMITTER: "emitter topology",
     const.CONF_LOWER_EMITTER: "emitter topology",
     const.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
+    const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
+    const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
+    const.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
     const.CONF_WOOD_FURNACE_ENABLED: "furnace topology, written as the settings in force derive it",
     const.CONF_DHW_WOOD_COIL_ENABLED: "tank plumbing: a coil the furnace heats",
+    const.CONF_ROOM_SOURCE_A_KIND: "what room source A's assigned entities are",
+    const.CONF_ROOM_SOURCE_A_ZONE: "which zone room source A heats",
+    const.CONF_ROOM_SOURCE_B_KIND: "what room source B's assigned entities are",
+    const.CONF_ROOM_SOURCE_B_ZONE: "which zone room source B heats",
     const.CONF_MIXING_VALVE_MODE: "valve topology",
     const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: "what the valve's write entity is",
     const.CONF_SPACE_SETPOINT_UNIT: "what the setpoint entity's number means",
@@ -540,9 +562,14 @@ Settings = tuple[Mapping[str, Any], Mapping[str, Any]]
 #: The keys ``entry.data`` stores: the first-screen answers no options page
 #: edits. Every other key is stored in ``entry.options``, so a key has one
 #: place and every writer agrees with the reader, ``{**data, **options}``
-#: (R11-SEAM-config). ``tests/config_flow_steps.py`` derives the set from the
-#: first screen and the options registry and fails when it moves.
-DATA_ONLY: frozenset[str] = frozenset({"name"})
+#: (R11-SEAM-config, #4505). ``tests/config_flow_steps.py`` derives the set from
+#: the first screen and the options registry and fails when it moves.
+DATA_ONLY: frozenset[str] = frozenset({
+    "name",
+    const.CONF_PRICE_SOURCE,
+    const.CONF_TIBBER_TOKEN,
+    const.CONF_WEATHER_ENTITY,
+})
 
 
 def placed(effective: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:

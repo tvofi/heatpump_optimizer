@@ -4707,6 +4707,18 @@ R.check(
     away_mode.interpret_presence("away", "sensor.presence_text") is True,
     "these used to invert: 'away' fell into the toggle-off list",
 )
+from heatpump_optimizer.inputs import parse_bool as _away_parse_bool  # noqa: E402
+_away_probes = ["on", "off", "ON", "Off", " on", "true", "false", "1", "0", "", "unknown", "unavailable", None]
+_away_diff = [
+    (p, away_mode.interpret_presence(p, "input_boolean.away"), None if p is None else _away_parse_bool(p))
+    for p in _away_probes
+    if away_mode.interpret_presence(p, "input_boolean.away") != (None if p is None else _away_parse_bool(p))
+]
+R.check(
+    "input_boolean away polarity agrees with inputs.parse_bool (#4704)",
+    not _away_diff,
+    str(_away_diff),
+)
 
 AWAY_CFG = away_mode.AwayConfig(
     presence_entity="input_boolean.holiday",
@@ -15137,6 +15149,9 @@ _FR_LISTED = {
     "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
     # #3616: an entity list, kept as wiring; its name ends in _entities, not _entity.
     "room_temperature_entities", "pv_forecast_entities",
+    # #4443: room-source kind/zone and combi tank layout/volume are plant wiring.
+    "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone",
+    "dhw_combi_tank_enabled", "dhw_combi_tank_type", "buffer_tank_volume",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -15277,6 +15292,35 @@ R.check(
     and _fr_s_new._thermal_params.dhw_enabled is _fr_s_old._thermal_params.dhw_enabled is True
     and _fr_wood(_fr_s_after) == _fr_wood(_fr_s_before["config"]),
     f"moved {_fr_kept_moved}, two-zone {_fr_s_new._thermal_params.two_zone_enabled}",
+)
+from heatpump_optimizer import mixing_valve as _fr_mv, room_source as _fr_rs  # noqa: E402
+_fr_cr_cfg = {
+    **_FR_DATA,
+    _fr_const.CONF_ROOM_SOURCE_A_KIND: "stove",
+    _fr_const.CONF_ROOM_SOURCE_A_ZONE: "upper",
+    _fr_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.stove_s",
+    _fr_const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove_f",
+    _fr_const.CONF_DHW_COMBI_TANK_ENABLED: True,
+    _fr_const.CONF_DHW_COMBI_TANK_TYPE: "internal_coil",
+    _fr_const.CONF_BUFFER_TANK_VOLUME: 300.0,
+    _fr_const.CONF_MIXING_VALVE_MODE: sorted(_fr_mv.THROTTLING_MODES)[0],
+}
+_fr_cr_before = _fr_rs.read_entity_keys(_fr_cr_cfg)
+_fr_cr_d, _fr_cr_o = _fr_ec.factory_settings(
+    {}, _fr_cr_cfg, two_zone=True, dhw=True, wood=False
+)
+_fr_cr_after_cfg = {**_fr_cr_d, **_fr_cr_o}
+_fr_cr_tp_a = ThermalParameters.from_config(_fr_cr_after_cfg)
+R.check(
+    "after a settings reset room-source kinds/zones and combi layout/volume stay active (#4443)",
+    _fr_rs.read_entity_keys(_fr_cr_after_cfg) == _fr_cr_before
+    and _fr_cr_after_cfg.get(_fr_const.CONF_ROOM_SOURCE_A_ZONE) == "upper"
+    and _fr_cr_after_cfg.get(_fr_const.CONF_DHW_COMBI_TANK_TYPE) == "internal_coil"
+    and _fr_cr_tp_a.dhw_combi_tank_enabled is True
+    and _fr_cr_tp_a.combi_tank_active is True,
+    f"keys={_fr_rs.read_entity_keys(_fr_cr_after_cfg)} before={_fr_cr_before} "
+    f"combi={_fr_cr_tp_a.dhw_combi_tank_enabled} active={_fr_cr_tp_a.combi_tank_active} "
+    f"vol={_fr_cr_tp_a.buffer_tank_volume}",
 )
 _fr_s_disk = _fr_disk("fr_settings")
 
@@ -59857,6 +59901,25 @@ R.check(
     "unmeasurable, and an efficiency outside 10-95 % is a typed-in number "
     "rather than a furnace. A single combined guard would let one missing "
     "input be masked by another that happens to be present",
+)
+from heatpump_optimizer.entry_config import EntryConfig as _G8EC  # noqa: E402
+_g8_wd_bad = []
+for _wp in (None, "", "abc", "12.5", float("nan"), float("inf"), True, 0, -3.0, 80.0):
+    _wc = dict(_G8_W_OK, **{_G8_W_EFF: _wp})
+    _wec = _G8EC.from_mapping(_wc)
+    _want = bool(_wec.wood_price_sek_m3 is not None and _wec.wood_price_sek_m3 > 0.0
+                 and 10.0 <= _wec.wood_furnace_efficiency <= 95.0)
+    _got = (
+        _g8_wf.wood_fuel_ready(_wc),
+        _g8_wf.build_wood_fuel_view(_wc, prices=[1.0], cops=[3.0], runs=[True], timestamps=[], forecast_kw=[])["sek_per_kwh"] is not None,
+        _g8_wf._wood_override_fuel({}, _wc) is not None,
+    )
+    if _got != (_want, _want, _want):
+        _g8_wd_bad.append((_wp, _want, _got))
+R.check(
+    "all three wood efficiency readers agree with EntryConfig (#4710)",
+    not _g8_wd_bad,
+    str(_g8_wd_bad),
 )
 
 

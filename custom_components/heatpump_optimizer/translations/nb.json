@@ -850,19 +850,13 @@
             "name": "Konto og vær",
             "data": {
               "price_entity": "Prissensor (Nord Pool eller lignende)",
-              "price_source": "Kilde for strømpris",
               "price_surcharge": "Tillegg per kWh",
-              "price_vat": "MVA-multiplikator",
-              "tibber_token": "Tibber API-token",
-              "weather_entity": "Værprognose"
+              "price_vat": "MVA-multiplikator"
             },
             "data_description": {
               "price_entity": "Kreves når priskilden er en entitet. Vanlige attributter er raw_today og raw_tomorrow.",
-              "price_source": "Tibber bruker API-tokenet ditt. Entitet leser en prissensor i Home Assistant, for eksempel Nord Pool.",
               "price_surcharge": "Legges til etter MVA, i samme valuta som prisene.",
-              "price_vat": "Brukes som verdi × MVA + tillegg. 1,0 lar sensorverdiene være uendret.",
-              "tibber_token": "Brukes til å lese timeprisene på strøm. Opprett et på developer.tibber.com. La det stå som det er med mindre det har endret seg. Trengs ikke når priskilden er en entitet.",
-              "weather_entity": "Hvor prognosen for utetemperatur, vind og regn kommer fra. Optimalisereren planlegger 24 timer frem i tid, så en prognose er påkrevd."
+              "price_vat": "Brukes som verdi × MVA + tillegg. 1,0 lar sensorverdiene være uendret."
             }
           },
           "indoor": {

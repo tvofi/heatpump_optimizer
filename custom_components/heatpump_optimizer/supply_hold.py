@@ -77,6 +77,7 @@ from . import boost, fault_hold, issues, off_restore, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .entry_config import EntryConfig
+from .inputs import parse_bool
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_switch)
@@ -85,8 +86,6 @@ from .runs import MIN_PAUSE, MIN_RUN
 #: The ``_learning_frozen`` reason for an interval in which a write was held.
 FREEZE_HELD = "supply_held"
 
-#: Switch states that say nothing about the pump.
-_UNREADABLE = (None, "unavailable", "unknown")
 #: Raised once per episode of the mode reading cooling while asked for heat;
 #: its text is the mode's own, keyed ``<id>_<ModeCapability.text_key>``.
 ISSUE_COOLING = "pump_mode_cooling"
@@ -151,7 +150,8 @@ def _held_for(inp: ArbiterInputs, value: bool, now: datetime) -> timedelta | Non
     """
     switch = supply_switch(inp)
     state = getattr(switch, "state", None)
-    if state in _UNREADABLE or (state != "off") is value:
+    parsed = None if state is None else parse_bool(state)
+    if parsed is None or parsed is value:
         return None
     return switch_age(switch, now)
 
@@ -159,7 +159,7 @@ def _held_for(inp: ArbiterInputs, value: bool, now: datetime) -> timedelta | Non
 def switch_reads_on(inp: ArbiterInputs) -> bool | None:
     """The supply switch's reading: on, off, or ``None`` unreadable or unconfigured."""
     state = getattr(supply_switch(inp), "state", None)
-    return None if state is None or state in _UNREADABLE else state == "on"
+    return None if state is None else parse_bool(state)
 
 
 def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None) -> bool | None:

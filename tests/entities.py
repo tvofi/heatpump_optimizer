@@ -10489,10 +10489,11 @@ R.check(
     "and the recursive walk still names every entities picker",
     {str(name) for name, _sel in _entities_nested}
     >= {
-        const.CONF_WEATHER_ENTITY,
+        const.CONF_PRICE_ENTITY,
         const.CONF_INDOOR_TEMP_ENTITY,
         const.CONF_HEAT_PUMP_SWITCH_ENTITY,
-    },
+    }
+    and const.CONF_WEATHER_ENTITY not in {str(name) for name, _sel in _entities_nested},
     sorted(str(name) for name, _sel in _entities_nested),
 )
 
@@ -17741,6 +17742,79 @@ R.check(
     f"record={_undo_rec} undone={_undone}",
 )
 
+# #4484 (D1-k2-5): non-string (list/dict) choice options survive migration and must not raise.
+_mig_choice_keys = [
+    f.name for f in _mig_fields(_MigEC)
+    if f.metadata and getattr(f.metadata["parse"], "_is_choice", False)
+]
+_mig_choice_entry = FakeEntry(data={}, options={"pump_duty_mode": ["x", 1], "scenario_source": {"d": 1}, "room_source_a_kind": "garbage"})
+_mig_choice_ok, _mig_choice_logs = _mig_warnings(_mig_choice_entry)
+_mig_choice_parsed = _MigEC.from_mapping({**_mig_choice_entry.data, **_mig_choice_entry.options})
+R.check(
+    "non-string choice options are repaired on migration and never raise TypeError on parse (#4484)",
+    _mig_choice_ok is True
+    and len(_mig_choice_logs) == 1
+    and _mig_choice_entry.options.get("pump_duty_mode") == const.DEFAULT_PUMP_DUTY_MODE
+    and _mig_choice_entry.options.get("scenario_source") == const.DEFAULT_SCENARIO_SOURCE
+    and _mig_choice_entry.options.get("room_source_a_kind") == "garbage"
+    and _mig_choice_parsed.room_source_a_kind == const.ROOM_SOURCE_KIND_NONE
+    and bool(_mig_choice_keys),
+    f"keys={_mig_choice_keys} opts={_mig_choice_entry.options} logs={[r.getMessage() for r in _mig_choice_logs]}",
+)
+
+# #4505 (D10-k1-8): required credentials/source/weather live in entry.data; 7.2 entries migrate them.
+_m72_cred = FakeEntry(
+    data={"name": "Main"},
+    options={
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER,
+        const.CONF_TIBBER_TOKEN: "tok-mig",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_TARGET_TEMP: 21.5,
+    },
+)
+_m72_cred.version = const.CONFIG_ENTRY_VERSION
+_m72_cred.minor_version = 2
+_m72_cred_ok = asyncio.run(integration.async_migrate_entry(_mig_hass, _m72_cred))
+R.check(
+    "a 7.2 entry migrates price_source, tibber_token and weather_entity into entry.data (#4505)",
+    _m72_cred_ok is True
+    and _m72_cred.minor_version == const.CONFIG_ENTRY_MINOR_VERSION
+    and _m72_cred.data == {
+        "name": "Main",
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER,
+        const.CONF_TIBBER_TOKEN: "tok-mig",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+    }
+    and _m72_cred.options == {const.CONF_TARGET_TEMP: 21.5},
+    f"minor={_m72_cred.minor_version} data={_m72_cred.data} options={_m72_cred.options}",
+)
+
+# #4710 (D7-k3-15): pull_prices reads price_vat and price_surcharge through EntryConfig.
+from heatpump_optimizer import price_model as _ec_pm  # noqa: E402
+_pm_seen = []
+_pm_orig = _ec_pm.prices_from_entity_state
+_ec_pm.prices_from_entity_state = lambda st, vat, extra: (_pm_seen.append((vat, extra)) or [])
+try:
+    for _pv in (0, 0.0, "", "abc", None, True, 1.25):
+        asyncio.run(_ec_pm.pull_prices(None, {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: "sensor.p",
+            const.CONF_PRICE_VAT: _pv,
+            const.CONF_PRICE_SURCHARGE: _pv,
+        }))
+finally:
+    _ec_pm.prices_from_entity_state = _pm_orig
+_pm_want = [
+    (_MigEC.from_mapping({const.CONF_PRICE_VAT: _pv, const.CONF_PRICE_SURCHARGE: _pv}).price_vat,
+     _MigEC.from_mapping({const.CONF_PRICE_VAT: _pv, const.CONF_PRICE_SURCHARGE: _pv}).price_surcharge)
+    for _pv in (0, 0.0, "", "abc", None, True, 1.25)
+]
+R.check(
+    "pull_prices agrees with EntryConfig on every price_vat and price_surcharge probe (#4710)",
+    _pm_seen == _pm_want and _pm_want[0][0] == 1.0,
+    f"seen={_pm_seen} want={_pm_want}",
+)
+
 
 # ===========================================================================
 # Service handlers, dispatched through the registry
@@ -21686,9 +21760,8 @@ R.check(
     _a5_comfort_err or "accepted",
 )
 _a5_entities_cur = {
-    const.CONF_PRICE_SOURCE: const.DEFAULT_PRICE_SOURCE,
-    const.CONF_TIBBER_TOKEN: "nightly-ha-local",
-    const.CONF_WEATHER_ENTITY: "weather.ci_weather",
+    const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+    const.CONF_PRICE_ENTITY: "sensor.ci_price",
 }
 _a5_entities_schema = config_flow._page_schema(
     "entities", _a5_entities_cur, FakeHass()
@@ -21700,11 +21773,12 @@ try:
 except Exception as _a5_entities_exc:  # noqa: BLE001 - the A5 failure is any raise
     _a5_entities_err = f"{type(_a5_entities_exc).__name__}: {_a5_entities_exc}"
 R.check(
-    "option_resubmit nests weather_entity under the credentials section",
+    "option_resubmit nests price_entity under the credentials section",
     isinstance(_a5_entities_posted.get("credentials"), dict)
-    and _a5_entities_posted["credentials"].get(const.CONF_WEATHER_ENTITY)
-    == "weather.ci_weather"
-    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted
+    and _a5_entities_posted["credentials"].get(const.CONF_PRICE_ENTITY)
+    == "sensor.ci_price"
+    and const.CONF_PRICE_ENTITY not in _a5_entities_posted
+    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["credentials"]
     and "indoor" in _a5_entities_posted
     and "plant" in _a5_entities_posted,
     f"posted={_a5_entities_posted!r}",

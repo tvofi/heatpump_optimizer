@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 from .accuracy import utc_elapsed_seconds
 from .drift import stored_instant
 from .entry_config import EntryConfig
+from .inputs import parse_bool
 from .const import finite_float
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
@@ -151,12 +152,6 @@ EntityReader = Callable[[str | None], tuple[str | None, dict[str, Any]]]
 RecoveryEstimate = Callable[[float], Awaitable[float]]
 
 
-# States that switch a toggle-style away entity OFF and ON respectively. Named
-# for the *toggle*, not the person: "on" for an ``input_boolean.away_mode``
-# means the house is empty.
-_TOGGLE_OFF_STATES = ("off", "false", "no")
-_TOGGLE_ON_STATES = ("on", "true", "yes")
-
 # Binary sensor device classes whose ON means "somebody is home" — the inverse
 # of a toggle. Motion is deliberately absent: a momentary motion sensor going
 # quiet is far too weak a signal to deep-setback a house on.
@@ -200,23 +195,16 @@ def interpret_presence(
         device_class = str((attributes or {}).get("device_class", "")).lower()
         if device_class in _PRESENCE_DEVICE_CLASSES:
             # Presence semantics: on = detected = home.
-            if value in _TOGGLE_ON_STATES:
-                return False
-            if value in _TOGGLE_OFF_STATES:
-                return True
-            return None
+            parsed = parse_bool(value, strict=True)
+            return None if parsed is None else not parsed
 
-    if value in _TOGGLE_ON_STATES:
-        # An input_boolean called "away mode" is on when away.
-        return True
-    if value in _TOGGLE_OFF_STATES:
-        return False
     # A textual sensor may speak the person vocabulary instead.
     if value in ("not_home", "away"):
         return True
     if value == "home":
         return False
-    return None
+    # An input_boolean called "away mode" is on when away.
+    return parse_bool(value, strict=True)
 
 
 def _away_of(entity_id: str, state: Any) -> bool:

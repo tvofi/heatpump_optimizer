@@ -273,6 +273,23 @@ def _heat_block_panel() -> None:
     cooling = arb.cooling_mode(inp) is not None
     check("precondition: the select reads cooling and the switch reads on",
           lambda: cooling and supply_hold.switch_reads_on(inp) is True)
+    from heatpump_optimizer.inputs import parse_bool as _bd_parse_bool  # noqa: PLC0415
+    _bd_probes = ["on", "off", "ON", "Off", " on", "true", "false", "1", "0", "", "unknown", "unavailable"]
+    def _bd_flags_agree():
+        for p in _bd_probes:
+            c_p = _panel_coord(config={"heat_pump_switch_entity": "switch.hp", "heat_pump_capacity_limited_entity": "switch.silent"},
+                               states={"switch.hp": FakeState(p), "switch.silent": FakeState(p)})
+            i_p = c_p.arbiter_inputs()
+            want = _bd_parse_bool(p)
+            if supply_hold.switch_reads_on(i_p) != want:
+                return False
+            if arb._observed(i_p, "silent") != want:
+                return False
+            if arb._pump_off(i_p, arb.state_for(c_p)) != (want is False):
+                return False
+        return True
+    check("supply_hold.switch_reads_on, pump_arbiter._observed[silent] and _pump_off agree with inputs.parse_bool (#4704)",
+          _bd_flags_agree)
     out = _link(cool, None)
     check("a full block over cooling writes the supply OFF, marks it and persists the mark",
           lambda: out is False and ch.cool_off is True and len(cool.persists) >= 1)

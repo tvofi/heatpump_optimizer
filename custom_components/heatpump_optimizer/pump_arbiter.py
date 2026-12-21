@@ -193,7 +193,7 @@ from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, read_dhw_running, read_setpoint, reads_back, setpoint_grid,
+    InputReader, SetpointGrid, delivers_to, parse_bool, read_dhw_running, read_setpoint, reads_back, setpoint_grid,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
@@ -1517,11 +1517,7 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
     if slot == "mode":
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
-        if raw == "on":
-            return True
-        if raw == "off":
-            return False
-        return None
+        return None if raw is None else parse_bool(raw)
     return read_setpoint(inp.hass, entity)
 
 
@@ -2232,7 +2228,8 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     never adopted as a person's edit: the space reading before the next
     write is forgotten here (:func:`_edited`).
     """
-    off = getattr(supply_switch(inp), "state", None) == "off"
+    state = getattr(supply_switch(inp), "state", None)
+    off = state is not None and parse_bool(state) is False
     held.space_before = None if off else held.space_before
     return off
 

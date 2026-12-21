@@ -1210,16 +1210,21 @@ def _quick_setup_schema(
     )
 
 
+_FIRST_SCREEN_WIDGETS: Final[dict[str, Any]] = {
+    CONF_PRICE_SOURCE: _select(list(PRICE_SOURCES), "price_source"),
+    CONF_TIBBER_TOKEN: selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+    CONF_WEATHER_ENTITY: _entity_of('weather'),
+}
+
+
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather — token only when the source is Tibber."""
     return {
         vol.Required(CONF_NAME, default="Heat Pump Optimizer"): str,
-        vol.Optional(
-            CONF_PRICE_SOURCE, default=DEFAULT_PRICE_SOURCE
-        ): _prefill_row(CONF_PRICE_SOURCE).widget,
-        vol.Optional(CONF_TIBBER_TOKEN, default=""): _prefill_row(CONF_TIBBER_TOKEN).widget,
+        vol.Optional(CONF_PRICE_SOURCE, default=DEFAULT_PRICE_SOURCE): _FIRST_SCREEN_WIDGETS[CONF_PRICE_SOURCE],
+        vol.Optional(CONF_TIBBER_TOKEN, default=""): _FIRST_SCREEN_WIDGETS[CONF_TIBBER_TOKEN],
         vol.Optional(CONF_PRICE_ENTITY): _prefill_row(CONF_PRICE_ENTITY).widget,
-        vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
+        vol.Required(CONF_WEATHER_ENTITY): _FIRST_SCREEN_WIDGETS[CONF_WEATHER_ENTITY],
     }
 
 
@@ -1583,12 +1588,9 @@ _WATER_LIMIT_C: Final = _number(FLOW_LIMIT_C_MIN, FLOW_HEAT_C_MAX, 0.5, '°C')
 #: Every field the options flow presents, in the order each page renders them.
 _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- entities
-    _F("entities", CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE, _select(list(PRICE_SOURCES), "price_source"), group="credentials"),
-    _F("entities", CONF_TIBBER_TOKEN, '', selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)), required=False, group="credentials"),
     _F("entities", CONF_PRICE_ENTITY, _STORED, _entity_of('sensor'), group="credentials"),
     _F("entities", CONF_PRICE_VAT, DEFAULT_PRICE_VAT, _number(0.0, 2.0, 0.01), group="credentials"),
     _F("entities", CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _number(0.0, 2.0, 0.01), group="credentials"),
-    _F("entities", CONF_WEATHER_ENTITY, '', _entity_of('weather'), required=True, group="credentials"),
     _F("entities", CONF_INDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_INDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
     _F("entities", CONF_OUTDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_OUTDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
     _F("entities", CONF_HEAT_PUMP_SWITCH_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SWITCH_ENTITY])), group="plant"),
@@ -2484,10 +2486,10 @@ def _omit_unstored_computed(
 #: derives this whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
-    CONF_WOOD_TYPE, CONF_WOOD_PACKING, CONF_WOOD_FURNACE_EFFICIENCY,
+    CONF_WOOD_TYPE, CONF_WOOD_PACKING,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
 })
 
@@ -3358,7 +3360,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=vol.Schema(
-                {vol.Required(CONF_TIBBER_TOKEN): _prefill_row(CONF_TIBBER_TOKEN).widget}
+                {vol.Required(CONF_TIBBER_TOKEN): _FIRST_SCREEN_WIDGETS[CONF_TIBBER_TOKEN]}
             ),
             errors=errors,
         )
@@ -3658,30 +3660,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async def _entities_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The price source must name its feed; a new Tibber token must work.
-
-        The source and its entity are judged over what would be stored: a
-        cleared price entity reaches here as ``None`` (``_clear_absent``), so
-        clearing it under an entity source is refused rather than saved as a
-        source with no feed -- the rule ``_disinfection_errors`` applies.
-        """
+        """An entity price source must still name its price sensor."""
         errors: dict[str, str] = {}
         view = {**current, **submit}
-        source = view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE)
-        if source == PRICE_SOURCE_ENTITY:
-            if not view.get(CONF_PRICE_ENTITY):
-                errors[CONF_PRICE_ENTITY] = "price_entity_required"
-            return errors
-        if not (submit.get(CONF_TIBBER_TOKEN) or current.get(CONF_TIBBER_TOKEN)):
-            errors[CONF_TIBBER_TOKEN] = "tibber_token_required"
-            return errors
-        submitted = submit.get(CONF_TIBBER_TOKEN)
-        if submitted and submitted != current.get(CONF_TIBBER_TOKEN):
-            verdict = await validate_tibber_token(self.hass, submitted)
-            if verdict == "invalid_auth":
-                errors[CONF_TIBBER_TOKEN] = "invalid_tibber_token"
-            elif verdict != "ok":
-                errors[CONF_TIBBER_TOKEN] = "cannot_connect"
+        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY and not view.get(CONF_PRICE_ENTITY):
+            errors[CONF_PRICE_ENTITY] = "price_entity_required"
         return errors
 
     # Solar, power and compressor frequency sensors.
