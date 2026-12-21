@@ -1,8 +1,10 @@
 {
   "id": "r12-seam-solver-objective-r2",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T21:41:01Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T22:21:11Z",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-seam-solver-objective-diag"
+  ],
+  "note": "diag pushed at 39b1168434: #4658 design.md item 5 conflicts with tests/backtest.py (2/25 failed, endogenous kink gradient on V=750); requires design revision"
 }

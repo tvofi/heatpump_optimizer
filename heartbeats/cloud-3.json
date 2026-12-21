@@ -2,11 +2,9 @@
   "worker": "cloud-3",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-seam-solver-objective-r2"
-  ],
-  "updated_at": "2026-12-21T22:18:06Z",
-  "load_avg": "1.23",
-  "mem_free_mb": 15181
+  "free_slots": 3,
+  "active_jobs": [],
+  "updated_at": "2026-12-21T22:21:11Z",
+  "load_avg": "0.27",
+  "mem_free_mb": 15288
 }
