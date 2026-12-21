@@ -1,19 +1,11 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T14:06:47Z",
+  "updated_at": "2026-12-21T14:08:30Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    {
-      "id": "rev-4784-dd71e4f8",
-      "role": "reviewer",
-      "started_at": "2026-12-21T13:52:32Z",
-      "last_activity_at": "2026-12-21T14:00:16Z",
-      "step": "reviewing delta and running checks"
-    }
-  ],
-  "load_avg": "0.85",
-  "mem_free_mb": 15305,
-  "note": "polling queue; 1 active, 0 unclaimed"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "0.21",
+  "mem_free_mb": 15300,
+  "note": "0 active subagent(s); last rev-4784-dd71e4f8 -> done"
 }

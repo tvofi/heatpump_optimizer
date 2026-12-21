@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "ed6e253a22202d082c1792f84ad69cef",
-  "updated_at": "2026-12-21T13:52:39Z",
-  "note": "dispatched reviewer for PR #4784 at dd71e4f8 (nonce 121fca21)"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4784-121fca21"
+  ],
+  "updated_at": "2026-12-21T14:08:30Z",
+  "note": "Fix review: merge dd71e4f8f8eb (commit e61d4f3055; 8/8 checks PASS; archscore dS +0.0000 NULL; clean conflict resolutions)"
 }
