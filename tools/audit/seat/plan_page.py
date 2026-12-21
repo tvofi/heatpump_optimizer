@@ -325,7 +325,28 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
 
 # ---------------------------------------------------------------------- svg
 
-STAMP_LABEL_PX_PER_CHAR = 6.2  # a 10px bold label's advance, as the pause label's
+STAMP_LABEL_PX_PER_CHAR = 6.4  # a 10px bold label's advance, as the pause label's
+
+
+def stamp_label_layout(marks: list, max_x: float | None = None) -> list:
+    """`[(tx, row, version, anchor, lx)]`: each stamp's label in the first row
+    free of intersecting label spans, flipping to `text-anchor="end"` near
+    `max_x` so no stamp label overlaps another or clips outside the SVG."""
+    placed: list[list[tuple[float, float]]] = []
+    out = []
+    for x, version in sorted(marks, key=lambda m: m[0]):
+        width = len(version) * STAMP_LABEL_PX_PER_CHAR + 4
+        if max_x is not None and x + 3 + width > max_x and x - 3 - width >= 0:
+            anchor, tx, span_l, span_r = "end", x - 3, x - 3 - width, x
+        else:
+            anchor, tx, span_l, span_r = "start", x + 3, x, x + 3 + width
+        row = next((i for i, ivs in enumerate(placed)
+                    if all(b <= span_l or span_r <= a for a, b in ivs)), len(placed))
+        if row == len(placed):
+            placed.append([])
+        placed[row].append((span_l, span_r))
+        out.append((tx, row, version, anchor, x))
+    return out
 
 
 def stamp_label_rows(marks: list) -> list:
@@ -333,16 +354,7 @@ def stamp_label_rows(marks: list) -> list:
     label ends left of it, so two stamps close on the axis never print one
     label over the other (#4172). Row 0 sits under the lanes; each next row 12px
     lower."""
-    ends: list = []
-    out = []
-    for x, version in sorted(marks, key=lambda m: m[0]):
-        width = 3 + len(version) * STAMP_LABEL_PX_PER_CHAR + 4
-        row = next((i for i, e in enumerate(ends) if e <= x), len(ends))
-        if row == len(ends):
-            ends.append(0.0)
-        ends[row] = x + width
-        out.append((x, row, version))
-    return out
+    return [(lx, row, version) for _, row, version, _, lx in stamp_label_layout(marks)]
 
 
 def time_axis(plan: dict) -> tuple[dt.datetime, dt.datetime]:
@@ -364,7 +376,7 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
     now, end = time_axis(plan)
     slots = plan["generated"]["caps"]["slots"]
     span_h = max(1.0, (end - now).total_seconds() / 3600)
-    W, LW, RH = 1180, 120, 24
+    W, LW, RH = 1180, plan_phases.AXIS_LW, 24
     # A phone never shrinks the lanes (tvofi 2026-12-07): the chart is drawn
     # at least its own width, so a lane is never under RH px, and at least
     # LANE_MIN_PX_PER_HOUR px per hour; a narrower screen scrolls the timeline.
@@ -404,7 +416,7 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
         x1 = min(W - 20, px(_t(pz["to"])))
         if x1 <= x0:
             continue
-        room = int((x1 - x0 - 8) / 6.2)
+        room = int((x1 - x0 - 8) / 6.4)
         why = f'paused: {pz["reason"]}' if pz.get("reason") else "paused"
         lab = why if room >= len(why) else (why[:room - 1] + "…" if room >= 6 else "")
         parts.append(f'<g class="pause"><title>{html.escape(why)}: {pz["from"]} to {pz["to"]}'
@@ -417,10 +429,10 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
     parts.append(f'<line x1="{LW}" y1="{oy(slots):.1f}" x2="{W - 20}" y2="{oy(slots):.1f}" '
                  f'class="slotcap"/><text x="10" y="46" class="lanelab">slots</text>'
                  f'<text x="10" y="62" class="tick">cap {slots}</text>')
-    for h in range(0, int(span_h) + 1, 12):
-        t = now + dt.timedelta(hours=h)
-        parts.append(f'<line x1="{px(t):.1f}" y1="{y}" x2="{px(t):.1f}" y2="__H__" class="grid"/>'
-                     f'<text x="{px(t):.1f}" y="14" class="tick">{t.strftime("%a %Hh")}</text>')
+    for t, gx, tx, anchor in plan_phases.time_axis_ticks(now, span_h * 3600, LW, W, right_pad=20):
+        a_attr = f' text-anchor="{anchor}"' if anchor != "start" else ""
+        parts.append(f'<line x1="{gx:.1f}" y1="{y}" x2="{gx:.1f}" y2="__H__" class="grid"/>'
+                     f'<text x="{tx:.1f}" y="14" class="tick"{a_attr}>{t.strftime("%a %Hh")}</text>')
     lane_idx = {}
     for li, lane in enumerate(lanes):
         lane_idx[lane] = li
@@ -436,7 +448,8 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                 name, w = short(r["g"]), max(x1 - x0, 4)
                 # A label stays inside its bar, cut to fit, or is not drawn:
                 # text outside a box reads as naming the next bar along.
-                room = int((w - (18 if r["crit"] else 8)) / 6.2)
+                pad_l = 14 if r["crit"] else 5
+                room = int((w - (pad_l + 4)) / 6.6)
                 txt = name if room >= len(name) else (name[:room - 1] + "…" if room >= 4 else "")
                 when = r["s"].strftime("%a %d %b %H:%M")
                 parts.append(
@@ -458,7 +471,7 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                 if r["crit"]:
                     parts.append(f'<text x="{x0 + 3:.1f}" y="{yy + 16}" class="critmark">◆</text>')
                 if txt:
-                    parts.append(f'<text x="{x0 + 13:.1f}" y="{yy + 16}" class="barlab">'
+                    parts.append(f'<text x="{x0 + pad_l:.1f}" y="{yy + 16}" class="barlab">'
                                  f'{html.escape(txt)}</text>')
                 parts.append("</g>")
         y += h + 4
@@ -474,16 +487,17 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
         if abs(bx - ax) < 2 and abs(by - ay) < 2:
             continue  # back to back: the bars already touch
         arrows.append(f'<path d="M{ax:.1f},{ay:.1f} L{bx:.1f},{by:.1f}" class="critline"/>')
-    marks = stamp_label_rows([(px(_t(s["at"])), s["version"]) for s in plan["stamps"]
-                             if px(_t(s["at"])) <= W - 10])
-    for x, row, version in marks:
-        parts.append(f'<line x1="{x:.1f}" y1="22" x2="{x:.1f}" y2="{y + 4 + row * 12}" '
+    marks = stamp_label_layout([(px(_t(s["at"])), s["version"]) for s in plan["stamps"]
+                                if px(_t(s["at"])) <= W - 10], max_x=W - 2)
+    for tx, row, version, anchor, lx in marks:
+        a_attr = f' text-anchor="{anchor}"' if anchor != "start" else ""
+        parts.append(f'<line x1="{lx:.1f}" y1="22" x2="{lx:.1f}" y2="{y + 4 + row * 12}" '
                      f'class="stampline"/>'
-                     f'<text x="{x + 3:.1f}" y="{y + 14 + row * 12}" class="stamplab">'
+                     f'<text x="{tx:.1f}" y="{y + 14 + row * 12}" class="stamplab"{a_attr}>'
                      f'{html.escape(version)}</text>')
     lanes_y = y
-    y += 12 * max([r for _, r, _ in marks], default=0)
-    svg = (f'<svg viewBox="0 0 {W} {y + 22}" width="{W}" class="lanes" '
+    y += 12 * max([r for _, r, _, _, _ in marks], default=0)
+    svg = (f'<svg viewBox="0 0 {W} {y + 24}" width="{W}" class="lanes" '
            f'style="min-width:{min_w}px" role="img" aria-label="Swimlanes">'
            + "".join(parts).replace("__H__", str(lanes_y)).replace("__PH__", str(lanes_y - 22))
            + "".join(arrows) + "</svg>")
@@ -567,7 +581,7 @@ def issues_section(roster: dict, plan: dict, snap: dict) -> str:
         pts += [(t, left), (t, left - 1)]
         left -= 1
     pts.append((end, left))
-    W, H, L, R, T, B = 1180, 260, 50, 20, 20, 30
+    W, H, L, R, T, B = 1180, 272, 50, 20, 26, 36
     span = (end - start).total_seconds() or 1
     ymax = max(total, 1)
 
@@ -583,18 +597,22 @@ def issues_section(roster: dict, plan: dict, snap: dict) -> str:
     for v in range(0, ymax + 1, step):
         parts.append(f'<line x1="{L}" y1="{py(v):.1f}" x2="{W - R}" y2="{py(v):.1f}" class="grid"/>'
                      f'<text x="{L - 8}" y="{py(v) + 4:.1f}" text-anchor="end" class="tick">{v}</text>')
-    span_h = (end - start).total_seconds() / 3600
-    for h in range(0, int(span_h) + 1, 12):
-        t = start + dt.timedelta(hours=h)
-        parts.append(f'<line x1="{px(t):.1f}" y1="{T}" x2="{px(t):.1f}" y2="{H - B}" class="grid"/>'
-                     f'<text x="{px(t):.1f}" y="{H - B + 16}" text-anchor="middle" class="tick">'
+    for t, gx, tx, anchor in plan_phases.time_axis_ticks(start, span, L, W, right_pad=R, centered=True):
+        parts.append(f'<line x1="{gx:.1f}" y1="{T}" x2="{gx:.1f}" y2="{H - B}" class="grid"/>'
+                     f'<text x="{tx:.1f}" y="{H - B + 20}" text-anchor="{anchor}" class="tick">'
                      f'{t.strftime("%a %Hh")}</text>')
-    parts.append(f'<line x1="{px(cl):.1f}" y1="{T}" x2="{px(cl):.1f}" y2="{H - B}" class="closeline"/>'
-                 f'<text x="{px(cl) - 4:.1f}" y="{T + 10}" text-anchor="end" class="closelab">'
-                 f'closure {cl.strftime("%d %b %H:%M")}</text>')
+    cl_txt = f'closure {cl.strftime("%d %b %H:%M")}'
+    cl_x = px(cl)
+    if cl_x - 4 - len(cl_txt) * 6.4 < L:
+        cl_tx, cl_anch = cl_x + 4, "start"
+    else:
+        cl_tx, cl_anch = cl_x - 4, "end"
+    parts.append(f'<line x1="{cl_x:.1f}" y1="{T}" x2="{cl_x:.1f}" y2="{H - B}" class="closeline"/>'
+                 f'<text x="{cl_tx:.1f}" y="{T + 12}" text-anchor="{cl_anch}" class="closelab">'
+                 f'{cl_txt}</text>')
     parts.append(f'<polygon points="{px(start):.1f},{py(0):.1f} {path} {px(end):.1f},{py(0):.1f}" '
                  f'class="issarea"/><polyline points="{path}" class="occ"/>'
-                 f'<text x="{px(start) + 6:.1f}" y="{py(total) - 6:.1f}" class="tick">'
+                 f'<text x="{px(start) + 6:.1f}" y="{py(total) - 8:.1f}" class="tick">'
                  f'{total} open now</text>')
     svg = (f'<svg viewBox="0 0 {W} {H}" width="{W}" role="img" '
            f'aria-label="Projected open issues">' + "".join(parts) + "</svg>")
@@ -805,7 +823,7 @@ def capacity_strip(plan: dict) -> str:
     e = html.escape
     now, end = time_axis(plan)
     span = max(60.0, (end - now).total_seconds())
-    W, LW = 1180, 120
+    W, LW = 1180, plan_phases.AXIS_LW
 
     def px(t: dt.datetime) -> float:
         return LW + max(0.0, min(1.0, (t - now).total_seconds() / span)) * (W - LW - 20)
@@ -816,36 +834,56 @@ def capacity_strip(plan: dict) -> str:
         if z <= a:
             continue
         acct = str(r.get("account") or "?")
+        rw = max(2.0, px(z) - px(a))
         parts.append(f'<g><title>account {e(acct)} runs {_when(iso_(a))} to '
                      f'{_when(iso_(z)) if r.get("to") else "open end"}</title>'
-                     f'<rect x="{px(a):.1f}" y="12" width="{max(2.0, px(z) - px(a)):.1f}" '
+                     f'<rect x="{px(a):.1f}" y="12" width="{rw:.1f}" '
                      f'height="22" rx="3" class="acct acct{e(acct[:1])}"/>'
                      + (f'<text x="{px(a) + 5:.1f}" y="27" class="accttxt">{e(acct)}</text>'
-                        if px(z) - px(a) > 16 else "") + '</g>')
+                        if rw >= len(acct) * 7.0 + 10 else "") + '</g>')
     for pz in cap["pauses"]:
         a, z = max(now, _t(pz["from"])), min(end, _t(pz["to"]))
         if z <= a:
             continue
+        pw = px(z) - px(a)
+        ptxt = f'paused {pz["hours"]:g} h'
         parts.append(f'<g><title>paused: {e(pz["reason"])}</title><rect x="{px(a):.1f}" y="12" '
-                     f'width="{px(z) - px(a):.1f}" height="22" rx="3" class="pauseband solid"/>'
-                     f'<text x="{px(a) + 5:.1f}" y="27" class="pausetxt">paused {pz["hours"]:g} h'
-                     f'</text></g>')
+                     f'width="{pw:.1f}" height="22" rx="3" class="pauseband solid"/>'
+                     + (f'<text x="{px(a) + 5:.1f}" y="27" class="pausetxt">{ptxt}</text>'
+                        if pw >= len(ptxt) * 6.4 + 10 else "") + '</g>')
     y = 50
     for acc in cap["accounts"]:
         if acc.get("resets_at"):
             t = _t(acc["resets_at"])
             if now <= t <= end:
-                parts.append(f'<line x1="{px(t):.1f}" y1="8" x2="{px(t):.1f}" y2="40" '
-                             f'class="resetline"/><text x="{px(t) + 3:.1f}" y="{y}" '
-                             f'class="resetlab">{e(str(acc["id"]))} resets {_when(acc["resets_at"])}'
-                             f'</text>')
+                rlab = f'{acc["id"]} resets {_when(acc["resets_at"])}'
+                rx = px(t)
+                ranch = ' text-anchor="end"' if rx + 3 + len(rlab) * 6.4 > W - 2 else ""
+                rtx = rx - 3 if ranch else rx + 3
+                parts.append(f'<line x1="{rx:.1f}" y1="8" x2="{rx:.1f}" y2="40" '
+                             f'class="resetline"/><text x="{rtx:.1f}" y="{y}" '
+                             f'class="resetlab"{ranch}>{e(rlab)}</text>')
                 y += 12
+    exh_placed: list[list[tuple[float, float]]] = []
     for i, at in cap.get("exhaustion", {}).items():
         t = _t(at)
         if now <= t <= end:
-            parts.append(f'<path d="M{px(t):.1f},8 l-4,-6 h8 z" class="exhmark"/>'
-                         f'<text x="{px(t) + 6:.1f}" y="8" class="resetlab">{e(i)} at 100 %</text>')
-    svg = (f'<svg viewBox="-0 -4 {W} {y + 4}" width="{W}" role="img" '
+            elab = f'{i} at 100 %'
+            ew = len(elab) * 6.4
+            ex = px(t)
+            if ex + 6 + ew > W - 2:
+                etx, eanch, el, er = ex - 6, ' text-anchor="end"', ex - 6 - ew, ex - 6
+            else:
+                etx, eanch, el, er = ex + 6, "", ex + 6, ex + 6 + ew
+            row = next((k for k, ivs in enumerate(exh_placed)
+                        if all(b <= el or er <= a for a, b in ivs)), len(exh_placed))
+            if row == len(exh_placed):
+                exh_placed.append([])
+            exh_placed[row].append((el, er))
+            parts.append(f'<path d="M{ex:.1f},8 l-4,-6 h8 z" class="exhmark"/>'
+                         f'<text x="{etx:.1f}" y="{8 - row * 12}" class="resetlab"{eanch}>{e(elab)}</text>')
+    vy = -6 - 12 * max(0, len(exh_placed) - 1)
+    svg = (f'<svg viewBox="0 {vy} {W} {y + 6 - vy}" width="{W}" role="img" '
            f'aria-label="Token capacity">' + "".join(parts) + "</svg>")
     burn = "; ".join(f"{e(i)} burns {v:g} % of its week per hour" for i, v in
                      cap.get("burn_pct_per_hour", {}).items())
@@ -1057,7 +1095,7 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
             f"pull-request slots frees. Coordinator cap {caps['coordinator_cap']}; "
             f"{inherited} inherited in-progress coordinator groups are recorded in "
             f"plan.json. The line above the lanes is how many groups are in flight at "
-            f"each hour, riding the cap. Stamps: one patch per {every} production groups, "
+            f"each hour, riding the cap. Stamps: one minor per production feature and one patch per {every} production fixes, "
             f"the round's major at closure. {summ.get('production_since_tag', 0)} production "
             f"groups already merged since the last tag count toward the next patch stamp"
             + (f"; {len(summ['post_closure'])} post-closure group(s) run after the "
@@ -1158,7 +1196,7 @@ def main(argv=None, fetch=fetch_github) -> int:
     snap = (json.loads(Path(a.github_snapshot).read_text(encoding="utf-8"))
             if a.github_snapshot else _fetch_or_offline(fetch, a.gh_repo))
     flow = None if a.no_flow else flow_metrics(a.repo, ref, path, roster, plan, a.train_log)
-    pf = a.phases or plan_phases.discover(a.repo)
+    pf = a.phases or plan_phases.discover(a.repo, round_n=plan["generated"].get("round"))
     phases = None
     if pf:
         doc, pbad = plan_phases.load(pf)
@@ -1173,6 +1211,61 @@ def main(argv=None, fetch=fetch_github) -> int:
 
 
 # ------------------------------------------------------------------ self-test
+
+_CLASS_METRICS = {
+    "tick": (6.2, 10.0),
+    "barlab": (6.4, 11.0),
+    "stamplab": (6.2, 10.5),
+    "lanelab": (10.5, 13.0),
+    "critmark": (6.5, 10.5),
+    "closelab": (6.2, 10.0),
+    "pauselab": (6.2, 10.0),
+    "pausetxt": (6.2, 10.0),
+    "accttxt": (6.8, 11.0),
+    "resetlab": (6.2, 10.0),
+}
+
+
+def svg_geometry_issues(page_html: str) -> list[str]:
+    """Check every `<svg>` in `page_html` for overlapping or clipped `<text>` boxes."""
+    issues: list[str] = []
+    for svg_m in re.finditer(r"<svg\b([^>]*)>(.*?)</svg>", page_html, re.S):
+        attrs, body = svg_m.group(1), svg_m.group(2)
+        vb_m = re.search(r'viewBox="([^"]+)"', attrs)
+        if not vb_m:
+            continue
+        vx, vy, vw, vh = (float(v) for v in vb_m.group(1).split())
+        la_m = re.search(r'aria-label="([^"]*)"', attrs)
+        label = la_m.group(1) if la_m else "svg"
+        boxes: list[tuple[float, float, float, float, str]] = []
+        for tm in re.finditer(r"<text\b([^>]*)>([^<]*)</text>", body):
+            ta, raw_txt = tm.group(1), html.unescape(tm.group(2)).strip()
+            if not raw_txt:
+                continue
+            xm = re.search(r'\bx="([-\d.]+)"', ta)
+            ym = re.search(r'\by="([-\d.]+)"', ta)
+            if not (xm and ym):
+                continue
+            x, y = float(xm.group(1)), float(ym.group(1))
+            cm = re.search(r'\bclass="([^"]*)"', ta)
+            cls = (cm.group(1).split()[0] if cm and cm.group(1).strip() else "tick")
+            am = re.search(r'\btext-anchor="([^"]*)"', ta)
+            anchor = am.group(1) if am else "start"
+            px_ch, h = _CLASS_METRICS.get(cls, (6.2, 10.0))
+            w = len(raw_txt) * px_ch
+            x0 = x - w if anchor == "end" else (x - w / 2 if anchor == "middle" else x)
+            x1 = x0 + w
+            y0, y1 = y - h, y + 2.0
+            tag = f'{label}:{cls}:"{raw_txt}"'
+            if x0 < vx - 0.5 or x1 > vx + vw + 0.5 or y0 < vy - 0.5 or y1 > vy + vh + 0.5:
+                issues.append(f"CLIP {tag} box=({x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}) vb=({vx},{vy},{vw},{vh})")
+            boxes.append((x0, y0, x1, y1, tag))
+        for i, (ax0, ay0, ax1, ay1, atag) in enumerate(boxes):
+            for bx0, by0, bx1, by1, btag in boxes[i + 1:]:
+                if ax0 < bx1 - 0.5 and bx0 < ax1 - 0.5 and ay0 < by1 - 0.5 and by0 < ay1 - 0.5:
+                    issues.append(f"OVERLAP {atag} <-> {btag}")
+    return issues
+
 
 def _self_test() -> int:
     """Every status class, the PR lookups, the struck chip, the summary strip,
@@ -1587,13 +1680,17 @@ def _self_test() -> int:
                                    .strftime("%Y-%m-%dT%H:%M:%SZ"))
                               for i in range(6)] + near["stamps"][-1:]
             nsvg, _ = swimlanes(near, build_rows(roster, near, snap))
-            labs = [(float(a), float(b), v) for a, b, v in re.findall(
-                r'<text x="([\d.]+)" y="([\d.]+)" class="stamplab">([^<]*)<', nsvg)]
-            boxes = [(a, b - 10, a + len(v) * STAMP_LABEL_PX_PER_CHAR, b) for a, b, v in labs]
+            labs = [(float(a), float(b), anch or "start", v) for a, b, anch, v in re.findall(
+                r'<text x="([\d.]+)" y="([\d.]+)" class="stamplab"(?: text-anchor="(end)")?>([^<]*)<', nsvg)]
+            boxes = [((a - len(v) * STAMP_LABEL_PX_PER_CHAR, b - 10, a, b) if anch == "end"
+                      else (a, b - 10, a + len(v) * STAMP_LABEL_PX_PER_CHAR, b))
+                     for a, b, anch, v in labs]
             clash = [(p_, q) for i, p_ in enumerate(boxes) for q in boxes[i + 1:]
                      if p_[0] < q[2] and q[0] < p_[2] and p_[1] < q[3] and q[1] < p_[3]]
+            clipped = [bx for bx in boxes if bx[0] < 0 or bx[2] > 1180]
             check("stamps close on the axis draw labels that never overlap (#4172)",
-                  len(labs) == len(near["stamps"]) and not clash, (labs, clash))
+                  len(labs) == len(near["stamps"]) and not clash and not clipped,
+                  (labs, clash, clipped))
             check("the closure stamp renders as the round's major, kind round-close",
                   '<td class="mono">v9.0.0</td>' in page
                   and f'<td class="mono">{replan.ROUND_CLOSE}</td></tr>' in page
@@ -1672,7 +1769,7 @@ def _self_test() -> int:
             check("swimlanes: drawn at least their own width and LANE_MIN_PX_PER_HOUR px per "
                   "hour, unshrunk on a narrow screen (the timeline scrolls)",
                   mw is not None and int(mw.group(2)) >= int(mw.group(1))
-                  and (int(mw.group(2)) * (int(mw.group(1)) - 140) / int(mw.group(1))
+                  and (int(mw.group(2)) * (int(mw.group(1)) - (plan_phases.AXIS_LW + 20)) / int(mw.group(1))
                        >= span_ * LANE_MIN_PX_PER_HOUR - 1)
                   and "svg.lanes{max-width:none" in page and page.count('class="lanes"') == 1,
                   mw.groups() if mw else page[:0])
@@ -1998,6 +2095,75 @@ def _self_test() -> int:
             (home / "phases.json").unlink()
             out.unlink()
 
+            # Round mismatch: a Round 12 plan rendered from a checkout carrying
+            # only round11/phases.json must not pull Round 11's phases (and v10.0.0).
+            r11d = repo / "dev" / "programme" / "round11"
+            r11d.mkdir(parents=True, exist_ok=True)
+            r11_ph = plan_phases.fixture()
+            r11_ph["round"] = 11
+            r11_ph["phases"][0]["entry"] = "round 10 closed by the v10.0.0 tag"
+            (r11d / "phases.json").write_text(json.dumps(r11_ph), encoding="utf-8")
+            r12_rpath = repo / roster_lib.ROSTERS_DIR / "wave-r12-groups.json"
+            r12_roster = {"groups": [
+                {**grp(f"R12-G{i:03d}", "CO"),
+                 "kind": "feature" if i % 15 == 0 else "defect",
+                 "size": "L" if i % 4 == 0 else "M",
+                 "after": [f"R12-G{i - 15:03d}"] if i >= 15 else []}
+                for i in range(131)]}
+            r12_rpath.write_text(json.dumps(r12_roster), encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "r12"], check=True)
+            r12_r, r12_ref, r12_blob = replan.load_roster(str(repo), "main",
+                                                          f"{roster_lib.ROSTERS_DIR}/wave-r12-groups.json")
+            r12_plan = replan.build_plan(r12_r, durations, dict(replan.DEFAULT_CAPS), start,
+                                         "v11.0.0", r12_ref, r12_blob, round_n=12)
+            r12_pf = Path(td) / "r12_plan.json"
+            r12_pf.write_text(json.dumps(r12_plan), encoding="utf-8")
+            r12_out = Path(td) / "r12_page.html"
+            main(["--plan", str(r12_pf), "--html", str(r12_out), "--repo", str(repo),
+                  "--roster-path", f"{roster_lib.ROSTERS_DIR}/wave-r12-groups.json",
+                  "--github-snapshot", str(snapf), "--no-flow"], fetch=fetch_refused)
+            r12_html = r12_out.read_text(encoding="utf-8")
+            check("round mismatch: Round 12 page does not discover round11/phases.json or leak v10.0.0",
+                  'id="phases"' not in r12_html and "v10.0.0" not in r12_html,
+                  re.findall(r"Round 11 phases|v10\.0\.0", r12_html))
+            # SVG geometry check: zero text overlaps and zero right/left/top/bottom
+            # clips across swimlanes, round phases (with long title + t0 forecast),
+            # issues chart, and capacity strip on a 131-group long-span plan.
+            r12_ph = {"round": 12, "as_of": r12_plan["generated"]["start"], "phases": [
+                {"phase": "round-start", "status": "not-started",
+                 "forecast": {"start_from": r12_plan["generated"]["start"],
+                              "start_to": iso_(_t(r12_plan["generated"]["start"]) + dt.timedelta(hours=12)),
+                              "basis": "projection"}},
+                {"phase": "plan", "status": "done"},
+                {"phase": "instrument-triage", "status": "not-started"}]}
+            r12_ax0, r12_ax1 = time_axis(r12_plan)
+            r12_cap = dict(r12_plan, capacity={
+                "measured_at": iso_(r12_ax0), "straddle_resume_minutes": 60,
+                "pauses": [{"from": iso_(r12_ax0 + (r12_ax1 - r12_ax0) * 0.4),
+                            "to": iso_(r12_ax0 + (r12_ax1 - r12_ax0) * 0.45),
+                            "reason": "A spent", "hours": 6.0}],
+                "paused_hours": 6.0, "deferred": [], "cut": {},
+                "runs": [{"from": iso_(r12_ax0), "to": iso_(r12_ax0 + (r12_ax1 - r12_ax0) * 0.4), "account": "A"},
+                         {"from": iso_(r12_ax0 + (r12_ax1 - r12_ax0) * 0.45), "to": None, "account": "B"}],
+                "accounts": [{"id": "A", "weekly_used_pct": 90,
+                              "resets_at": iso_(r12_ax1 - dt.timedelta(hours=2))}],
+                "burn_pct_per_hour": {"A": 2.0},
+                "exhaustion": {"A": iso_(r12_ax1 - dt.timedelta(hours=1))},
+                "closure_without_pauses": iso_(r12_ax1)})
+            r12_geo_html = render(r12_r, f"main:{roster_lib.ROSTERS_DIR}/wave-r12-groups.json",
+                                  r12_cap, snap, None, (r12_ph, [], "dev/programme/round12/phases.json"))
+            geo_bad = svg_geometry_issues(r12_geo_html)
+            check("svg geometry: 131-group Round 12 page has zero text overlaps and zero clips",
+                  not geo_bad, geo_bad[:8])
+            # Restore repo HEAD to the original round-9 roster for downstream refusal arms.
+            r12_rpath.unlink()
+            (r11d / "phases.json").unlink()
+            subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "restore"], check=True)
+            r12_out.unlink(missing_ok=True)
+            r12_pf.unlink(missing_ok=True)
+
             def no_gh_binary(_repo):
                 raise FileNotFoundError("gh")
             try:
@@ -2268,7 +2434,7 @@ svg.lanes{max-width:none;width:100%}
 
 <section>
   <h2>Waves</h2>
-  <p class="note">Waves overlap. A wave is the set of groups dispatched at one moment, and the next opens as soon as one of the {{slots}} pull-request slots frees; the cap still binds, no more than {{slots}} groups in flight. A patch stamp is cut once {{every}} production groups have landed. Every row is the plan model's output.</p>
+  <p class="note">Waves overlap. A wave is the set of groups dispatched at one moment, and the next opens as soon as one of the {{slots}} pull-request slots frees; the cap still binds, no more than {{slots}} groups in flight. A minor stamp is cut per production feature and a patch stamp once {{every}} production fixes have landed. Every row is the plan model's output.</p>
   <div class="scroll"><table>
     <thead><tr><th>wave</th><th>opens (UTC)</th><th>last merge (UTC)</th><th>groups</th><th>stamp it cuts</th></tr></thead>
     <tbody>{{waves}}</tbody>
@@ -2281,7 +2447,7 @@ svg.lanes{max-width:none;width:100%}
     <thead><tr><th>Version</th><th>Projected (UTC)</th><th>Carries</th><th>Kind</th></tr></thead>
     <tbody>{{stamps}}</tbody>
   </table></div>
-  <p class="note">Cadence: one patch stamp per {{every}} production groups merged, once main's Tests are green and the release notes name every merged PR. The round-close stamp closes the programme: round N's major, vN.0.0, the version <code>stamp.py --round-close N</code> assigns.</p>
+  <p class="note">Cadence: one minor stamp per production feature and one patch stamp per {{every}} production fixes merged, once main's Tests are green and the release notes name every merged PR. The round-close stamp closes the programme: round N's major, vN.0.0, the version <code>stamp.py --round-close N</code> assigns.</p>
 </section>
 
 <section>
