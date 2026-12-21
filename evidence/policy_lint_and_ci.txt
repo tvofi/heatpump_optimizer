@@ -1,0 +1,58 @@
+PR: #4802 head bc6238413507129291b04a1d12b4829d5c2e4ff5
+
+Local `node tools/policy/policy_lint.mjs`:
+  dev/audit/rounds/round12/finder-cut/README.md
+    ERROR   [named-docs] dev/audit/rounds/round12/finder-cut/README.md: is named by .claude/rules/ratchet-budgets.md but has no cap in dev/governance/config/policy_budgets.json
+  TOTAL: 1 error(s) across 58 policy file(s)
+  POLICY_LINT_RC=1
+
+Named trigger:
+  .claude/rules/ratchet-budgets.md:8: - "tools/audit/README.md"
+  .claude/rules/ratchet-budgets.md:9: - "dev/audit/README.md"
+  dev/governance/config/corpus_excluded.json:61: "dev/audit/rounds/round10/catchup/arch-s2/README.md"
+
+Live check-runs at bc6238413507129291b04a1d12b4829d5c2e4ff5:
+  CodeQL                                   completed success
+  arch-score / arch-score                  completed success
+  budget-raise-gate / budget-raise-gate    completed success
+  cancel-superseded                        completed success
+  codeql / Analyze (actions)               completed success
+  codeql / Analyze (javascript-typescript) completed success
+  codeql / Analyze (python)                completed success
+  governance / env-matrix                  completed failure (step: Require each declared environment shape to produce its declared outcome)
+  governance / instrument-self-tests       in_progress
+  governance / policy-docs                 completed failure (step: Lint the policy corpus)
+  governance / record                      completed skipped
+  governance / wave-script                 completed success
+  hassfest / hassfest                      completed success
+  kernel-points                            completed skipped
+  prelude                                  completed success
+  tests / arch-instrument                  completed success
+  tests / briefs                           completed success
+  tests / browser                          completed success
+  tests / claims-autofix                   completed skipped
+  tests / closure-scope                    completed success
+  tests / closures                         in_progress
+  tests / coverage                         completed success
+  tests / coverage-ratchet                 completed success
+  tests / fast (3.14, 1/2)                 completed success
+  tests / fast (3.14, 2/2)                 completed success
+  tests / graders-head-copy                completed success
+  tests / lane-proofs                      completed success
+  tests / mutation                         completed success
+  tests / mutation-autofix                 completed skipped
+  tests / mutation-pins                    completed skipped
+  tests / nightly-ha                       completed skipped
+  tests / nightly-status                   completed failure (step: Report the last scheduled run's conclusion)
+  tests / replay                           completed skipped
+  tests / typing                           completed success
+  validate / validate-hacs                 completed success
+
+Local governance checks:
+  rules_sync.mjs --check: ok (rc=0)
+  fragments_sync.mjs: ok (13 canonical fragments, 4 scripts, rc=0)
+  codeowners_gap.py --check: enforcement_surface_files=263 uncovered_files=0 (rc=0)
+  brief_lint.mjs: rc=0
+  policy_lint.mjs --pr-body: 0 error(s), red-history skipped without --head (rc=0)
+  figure_lint.mjs --pr-body: 0 resolved, 0 not verified, 0 refused (rc=0)
+  py_compile dev/audit/rounds/round12/finder-cut/*.py: ok (rc=0)

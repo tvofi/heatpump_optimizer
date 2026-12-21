@@ -1,0 +1,49 @@
+`cut.py --base b29766d502e072e96fafb72f09778f3cc04d7bbe --out <dir>/CUT.json`:
+  CUT-dryrun-b29766d5.json: byte-identical diff
+  W-dryrun-b29766d5.txt: byte-identical diff
+  changed=146 pulled_by_closures=31 widened=177 rc=1
+  D0   delta universe=3 in_scope=0 seats=0 []
+  D1   delta universe=129 in_scope=4 seats=3+3control [s1:4f/8c s2:4f/8c s3:4f/8c]
+  D2   delta universe=129 in_scope=4 seats=3 [s1:4f/4c s2:4f/4c s3:4f/12c]
+  D3   delta universe=213 in_scope=42 seats=2 [s2:2f/10c s3:40f/200c]
+  D4   delta universe=18 in_scope=1 seats=3 [s1:1f/1c s2:1f/1c s3:1f/1c]
+  D5   docs  universe=1099 in_scope=29 seats=10 [s1:11f/11c/0u s2:13f/41c/24u s3:1f/4c/272u s4:3f/12c/180u s5:2f/8c/223u s6:2f/8c/87u s7:1f/4c/4456u s8:3f/12c/864u s9:2f/8c/2288u s10:2f/8c/602u]
+  D6   docs  universe=429 in_scope=88 seats=5 [s1:13f/39c/4742u s2:34f/102c/1148u s3:4f/12c/966u s5:35f/105c/2431u s7:2f/6c/2673u] OVER ['s1']
+  D7   delta universe=129 in_scope=4 seats=3 [s1:4f/8c s2:4f/12c s3:4f/12c]
+  D8   delta universe=6 in_scope=0 seats=0 []
+  D9   delta universe=130 in_scope=4 seats=3 [s1:4f/16c s2:4f/8c s3:4f/24c]
+  D10  delta universe=151 in_scope=4 seats=3 [s1:4f/32c s2:4f/8c s3:4f/8c]
+  D11  whole universe=1749 in_scope=1749 seats=3 [s1:1749f/1749c s2:1749f/3498c s3:1749f/3498c]
+  D12  delta universe=129 in_scope=4 seats=3 [s1:4f/8c s2:4f/8c s3:4f/8c]
+  D13  whole universe=1 in_scope=1 seats=3 [s1:1f/2c s2:1f/2c s3:1f/2c]
+  D14  delta universe=1 in_scope=1 seats=3 [s1:1f/6c s2:1f/14c s3:1f/5c]
+  D15  delta universe=1 in_scope=1 seats=3 [s1:1f/4c s2:1f/2c s3:1f/3c]
+  D16  delta universe=129 in_scope=4 seats=3 [s1:4f/8c s2:4f/8c s3:4f/8c]
+  D17  delta universe=136 in_scope=4 seats=3 [s1:4f/24c s2:4f/24c s3:4f/36c]
+  DX0  whole universe=1 in_scope=1 seats=5 [s1:1f/2c s2:1f/2c s3:1f/4c s4:1f/4c s5:1f/8c]
+
+Seat count vs scopes.json at b29766d502:
+  total_non_dx0=69 fired_non_dx0=56 dropped=13 [D0-s1..s3, D3-s1, D6-s4, D6-s6, D6-s8..s11, D8-s1..s3]
+  dx0_seats=5 d1_control=3
+  D6-s8..s11 map to translations/{sv,da,fi,nb}.json in scopes.json (README lines 45-46 list 9 not-fired seats, omitting D6-s8..s11).
+
+closures.json keys not in tree: 0
+multi_axis dims: {}
+referenced commits present: 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674, 533daacf8a
+
+`resplit.py` coverage check:
+  b29766d502: D5 uni=1099 pairs=4396 lost=0 added=0 dups=0->0; D6 uni=429 pairs=1287 lost=0 added=0 dups=0->0; D11 uni=1749 pairs=8745 lost=0 added=0 dups=0->0
+  origin/main (8178ae9f36): D5 uni=1118 pairs=4472 lost=0 added=0 dups=0->0; D6 uni=430 pairs=1290 lost=0 added=0 dups=0->0; D11 uni=1768 pairs=8840 lost=0 added=0 dups=0->0
+
+`glob_units.py` totals after `resplit.py`:
+  b29766d502: D5-s1=0 D5-s2=4193 D5-s3=3709 D5-s4=4125 D5-s5=3414 D5-s6=3825 D5-s7=4456 D5-s8=3148 D5-s9=4460 D5-s10=3694
+              D6-s1=3968 D6-s2=3783 D6-s3=3243 D6-s4=3617 D6-s5=3877 D6-s6=4068 D6-s7=3945 D6-s8=3831 D6-s9=3441 D6-s10=3238 D6-s11=4331
+  origin/main: D5-s1=0 D5-s2=4256 D5-s3=3748 D5-s4=4225 D5-s5=3421 D5-s6=3825 D5-s7=4457 D5-s8=3186 D5-s9=4602 D5-s10=3698
+               D6-s1=4008 D6-s2=3804 D6-s3=3258 D6-s4=3734 D6-s5=3883 D6-s6=4081 D6-s7=3945 D6-s8=3871 D6-s9=3454 D6-s10=3251 D6-s11=4343
+  D5-s9 is `rest`; D5-s7 is `tests/features.py`; D5-s1 is `README.md, docs/**` (steps: M1 only).
+
+`cut_prompts.py` synthetic test:
+  NORMAL RC=0: BOX B1 --seats D1-s1,D11-s1,D12-s1,D14-s1,D16-s1,D5-s1; NOT-FIRED B1:D0-s1
+  Verified: D11-s1 byte-identical, D1-s1-twin untouched, D12/D16 carry ROUND-12 LEDGER, D14 carries no-file-axis W.txt note, D5 carries changed-set-C note.
+  MISSING ANCHOR RC=2: refused `YOUR CELLS.` count 0.
+  CLI checks: `product_reads.py` accepts `{operation,generality}`; `enumerate.py` accepts `d12-cells --pairs` and `d16-writes --cells`.

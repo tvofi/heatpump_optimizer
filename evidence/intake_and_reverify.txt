@@ -1,0 +1,30 @@
+Live GitHub `r12-intake` issues: 409 (open=409, closed=0)
+INTAKE.json: findings=365 rollups=44 total=409
+  in_gh_not_intake=[]
+  in_intake_not_gh=[]
+  closed_in_intake=0
+  sev_diff=0
+  empty_harness=[]
+  empty_finding_ids=[]
+  dup_issues_findings=[]
+  dup_issues_rollups=[]
+  overlap_findings_rollups=set()
+  rollups_with_non_intake_members=0
+  empty_rollups=[]
+  dims: D0=1 D1=28 D2=25 D3=14 D4=16 D5=30 D6=27 D7=41 D8=7 D9=5 D10=17 D11=52 D12=5 D13=11 D14=39 D16=15 D17=32
+  severity: low=225 medium=123 high=16 critical=1
+
+Re-derivation via `intake_list.py` + `bc6238413507` scrub rules:
+  findings diffs: 0 []
+  rollups diffs: 0 []
+
+Re-derivation of REVERIFY.tsv via `reverify_plan.py INTAKE.json prework-branches.txt`:
+  REVERIFY_EXACT_MATCH (byte-identical)
+  rows=409 (findings=365, rollups=44), bad_col_len=[]
+  seats=21 (max per seat=30)
+  prework-branches.txt vs `git ls-remote --heads origin 'prework/r12/*'`: PREWORK_EXACT_MATCH (34/34)
+
+harness_source audit:
+  findings without harness_source: 6 ([#4590, #4591, #4592, #4593, #4594, #4713] - issue bodies omit `refs/heads/` prefix)
+  distinct harness_source values: 47 (41 exist verbatim on origin)
+  6 non-ref values: refs/heads/handoff-body/t, refs/heads/handoff/t, refs/heads/r12pre/find/D13-k1:harness/, refs/heads/r12pre/find/D13-k2:harness/, refs/heads/r12pre/find/D13-k3:harness/, refs/heads/verdict/

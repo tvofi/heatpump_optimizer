@@ -1,0 +1,34 @@
+merge-base: b29766d502e072e96fafb72f09778f3cc04d7bbe
+head:       bc6238413507129291b04a1d12b4829d5c2e4ff5
+origin/main: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+merge-tree --write-tree origin/main HEAD: d9e6a84a97500db081315f68cfd8a44df953127f (rc=0)
+dev/governance/roles/ diff (merge-base...origin/main): empty
+PR author: app/hpo-author
+Commits in range (all authored/committed by tvofi <70032254+tvofi@users.noreply.github.com>):
+  bc62384135 audit(r12): scrub scratch-root and host paths in finder-cut artifacts
+  1653a5e63b finder cut: resplit.py spreads D11.M4/M5 over three seats
+  1ddb3cc11f finder cut: D12/D16 ledger format carried in the prompts (owner ruling 2026-12-20, cards non-gating)
+  22c7f7ddd8 round 12: finder cut under the 2026-12-19 trim ruling (cut, prompt cut, seat table, intake re-verify list; dry run at b29766d502)
+
+Changed files: 14 added under dev/audit/rounds/round12/finder-cut/ (13987 insertions, 0 deletions).
+VERSION, manifest.json, RELEASE_NOTES.md, custom_components/: empty diff.
+tests/closure.py:366 holds "dev/audit/" on INERT.
+
+ref_privacy.py results:
+  --check --ref 1653a5e63b: 34 files, 13 guarded, 13987 added lines, 71 refused (rc=1)
+  --check --ref bc6238413507129291b04a1d12b4829d5c2e4ff5: 34 files, 13 guarded, 13987 added lines, 0 refused (rc=0)
+  guard --ref refs/heads/fix/r12-finder-cut --commits bc6238413507 --over b29766d502: rc=0
+  --self-test: 145 checks, 0 failed (rc=0)
+tmp_paths.py --check: 0 refused, 0 stale allow entries at HEAD (rc=0)
+
+Exact scrub diff audit of bc6238413507:
+  3 files changed, 71 insertions(+), 71 deletions(-) (INTAKE.json: 41, REVERIFY.tsv: 29, README.md: 1)
+  minus=71 plus=71, 0 unexpected line transformations:
+    scratch-root paths -> $SCRATCH
+    cloud repo path -> <repo>
+    two macOS runbook exports -> <orch-state>
+
+Residual strings (all pass ref_privacy.py --check):
+  - public-account wt path (`cd <public-home>/wt`): INTAKE.json lines 3269-3272, 3910, 3925; REVERIFY.tsv lines 3, 4, 118
+  - bare word "scratchpad" (no path): INTAKE.json:1678; REVERIFY.tsv:238
+  - synthetic test literal STATE = "/private/tmp/audit-7/x" (issue #4598 command): INTAKE.json:2035; REVERIFY.tsv:216
