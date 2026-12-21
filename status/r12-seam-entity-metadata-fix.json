@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-entity-metadata-fix",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:44:55Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T23:55:10Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-entity-metadata",
+    "refs/heads/handoff-body/r12-seam-entity-metadata"
+  ],
+  "note": "R12-SEAM-entity-metadata complete (ADR-R12-011, 3250/3250 entities, state_reserved_word 27->0, shape_copies 29->27); handoff e844b1fd9dd53ed88d13459d0836dfd19eb892ce, body efa4e37d9c0c71d88e1f5657eda2cc3f6914a97b"
 }
