@@ -1,6 +1,6 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T15:39:55Z",
+  "updated_at": "2026-12-21T16:34:40Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,25 +9,25 @@
       "id": "r12-seam-money-tariff",
       "role": "fixer",
       "started_at": "2026-12-21T15:31:21Z",
-      "last_activity_at": "2026-12-21T15:39:55Z",
-      "step": "subagent working"
+      "last_activity_at": "2026-12-21T16:34:40Z",
+      "step": "subagent running checks (waiting_for_dependents)"
     },
     {
       "id": "r12-seam-plant-shape",
       "role": "fixer",
       "started_at": "2026-12-21T15:31:21Z",
-      "last_activity_at": "2026-12-21T15:39:55Z",
-      "step": "subagent working"
+      "last_activity_at": "2026-12-21T16:34:40Z",
+      "step": "subagent running checks (waiting_for_dependents)"
     },
     {
       "id": "r12-process-flow-beta-badge",
       "role": "fixer",
       "started_at": "2026-12-21T15:39:55Z",
-      "last_activity_at": "2026-12-21T15:39:55Z",
-      "step": "subagent dispatched"
+      "last_activity_at": "2026-12-21T16:34:40Z",
+      "step": "subagent running checks (waiting_for_dependents)"
     }
   ],
-  "load_avg": "1.85",
-  "mem_free_mb": 15305,
-  "note": "3/3 active subagents"
+  "load_avg": "6.77",
+  "mem_free_mb": 10400,
+  "note": "3/3 active subagents; completed r12-baseline-archscore and r12-nzone-physics-desrev"
 }
