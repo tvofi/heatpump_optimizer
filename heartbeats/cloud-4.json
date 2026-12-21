@@ -1,11 +1,13 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T20:15:02Z",
+  "updated_at": "2026-12-21T20:16:45Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
+  "free_slots": 2,
+  "active_jobs": [
+    "r12-seam-learners-sysid-r2"
+  ],
   "load_avg": "0.00",
   "mem_free_mb": 15363,
-  "note": "polling resumed"
+  "note": "running r12-seam-learners-sysid-r2"
 }
