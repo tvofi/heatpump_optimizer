@@ -1,26 +1,33 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:20:00Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T21:20:23Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-gov-record-contracts-v2",
       "role": "fixer",
       "started_at": "2026-12-21T20:52:25Z",
-      "last_activity_at": "2026-12-21T21:19:44Z",
+      "last_activity_at": "2026-12-21T21:20:16Z",
       "step": "running prepr.sh daemon"
+    },
+    {
+      "id": "r12-seam-solver-publish-r3",
+      "role": "fixer",
+      "started_at": "2026-12-21T21:20:16Z",
+      "last_activity_at": "2026-12-21T21:20:16Z",
+      "step": "dispatched"
     },
     {
       "id": "design-r12-seam-actuation-release",
       "role": "designer",
-      "started_at": "2026-12-21T21:19:48Z",
-      "last_activity_at": "2026-12-21T21:19:48Z",
-      "step": "claiming"
+      "started_at": "2026-12-21T21:20:16Z",
+      "last_activity_at": "2026-12-21T21:20:16Z",
+      "step": "dispatched"
     }
   ],
-  "load_avg": "2.01",
-  "mem_free_mb": 14954,
-  "note": "2 active subagent(s); claimed design-r12-seam-actuation-release"
+  "load_avg": "1.72",
+  "mem_free_mb": 14928,
+  "note": "3 active subagent(s); last r12-seam-solver-publish-r3 -> claimed"
 }

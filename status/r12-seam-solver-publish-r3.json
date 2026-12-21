@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T21:19:56Z",
-  "note": "claiming r12-seam-solver-publish-r3"
+  "worker_conv": "1c6e343e71539d39a1e9bf85ac9d9510",
+  "updated_at": "2026-12-21T21:20:23Z",
+  "note": "dispatched R3 fixer for PR #4807"
 }
