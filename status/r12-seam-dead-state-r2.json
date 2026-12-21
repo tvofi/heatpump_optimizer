@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-dead-state-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T20:25:42Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T21:17:25Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-dead-state-r2",
+    "refs/heads/handoff-body/r12-seam-dead-state-r2"
+  ],
+  "note": "verified handoff/r12-seam-dead-state-r2 (4c7418a5) and handoff-body/r12-seam-dead-state-r2 (1517e786); 6488/6488 features.py ok, freeze holds"
 }
