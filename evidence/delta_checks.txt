@@ -1,0 +1,53 @@
+head: 3d198e82409a4298ae50f4a0cec80006f777d780
+prev_reviewed_head: 87b5ab3778df64dedc774634aa974986a3cbfd1a
+merge_base: 13ff53f9b99e993b94b80826e1ef7fcb774ca878
+origin_main: ba2e1192d8a9f3e11d77959724cb377299a9bd0b
+
+First-parent commits 87b5ab37..3d198e82:
+- de5d1d029d Merge commit abcddcff622387ebb7329bc13851b124c9509601
+- b0906b327b Merge remote-tracking branch origin/main (13ff53f9b9, containing #4333 / 0965c05c02)
+- 3d198e8240 ci: re-record closures (github-actions[bot])
+
+Branch-only commits 87b5ab37..3d198e82 --not origin/main:
+- c6aa391253 Merge commit 0965c05c02965335802b5e583626ca040d144cc1 (#4333 final head)
+- 037a117adf Merge remote-tracking branch origin/main (93a8170c3d)
+- abcddcff62 tests: drop #4333 two handle_apply_topology 422679de pins this stack moved
+- de5d1d029d Merge commit abcddcff622387ebb7329bc13851b124c9509601
+- b0906b327b Merge remote-tracking branch origin/main (13ff53f9b9)
+- 3d198e8240 ci: re-record closures
+
+Production invariance (87b5ab37 -> 3d198e82):
+- custom_components/heatpump_optimizer/process_plant.py: 0 lines changed
+- custom_components/heatpump_optimizer/services.py: 0 lines changed
+- custom_components/heatpump_optimizer/services.yaml: 0 lines changed
+- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: 0 lines changed
+- strings.json & translations/*.json: only origin/main removal of {external_offer} in scenario_savings
+
+Mutation ledger 3-dot diff vs origin/main:
+- flow_lift.py/: 0 lines changed (all 7 #4333 pins matched origin/main)
+- process_plant.py/: 4 added pins (_add_dhw BOOLOP x2, dhw_answers_refused GUARD_OFF & RETURN_DEL)
+- services.py/: 3 pins on _refuse_plumbing (BOOLOP 640b7b03, GUARD_OFF 640b7b03, GUARD_OFF 9205411f); 2 moved handle_apply_topology 422679de pins dropped in abcddcff62
+
+Hygiene & mergeability:
+- dev/governance/roles/ diff vs origin/main: empty
+- VERSION / manifest.json / RELEASE_NOTES.md / tests/golden/claimed_drift.txt three-dot diff: 0 paths
+- tests/golden/card_claimed_drift.txt claims-for: 10.4.22 == VERSION 10.4.22
+- python3 tests/env_drift.py --claims-only origin/main: claims hygiene: origin/main ok
+- git merge-tree --write-tree origin/main 3d198e82409a4298ae50f4a0cec80006f777d780: rc=0 (LEDGER-MERGE: resolved tests/closures.json, tree f2b500da8f6d1203b065d4bcafc1b2d9e051e461)
+
+Scoped checks run locally at 3d198e82409a4298ae50f4a0cec80006f777d780:
+- PYTHONPATH=tests/hastub python3 tests/features_surface.py: ALL 842 FEATURE CHECKS (surface) PASSED
+- PYTHONPATH=tests/hastub python3 tests/plant_cells.py: 954 cells
+- PYTHONPATH=tests/hastub python3 tests/plan_view.py: plan reason codes, price provenance and slot energy OK
+- node tests/card.mjs: ALL CARD CHECKS PASSED
+- node tests/card_drift.mjs origin/main: card_drift: 49 state(s) moved and claimed, 1 identical
+- PYTHONPATH=tests/hastub python3 tests/doc_claims.py: ALL 476 checks PASSED
+- PYTHONPATH=tests/hastub python3 tests/closure.py no-copies: closure: no test file defines a symbol production also defines
+- PYTHONPATH=tests/hastub python3 tests/structure.py: STRUCTURE RATCHET PASSED
+
+Live PR & CI state at 3d198e82409a4298ae50f4a0cec80006f777d780:
+- gh pr view 4359: state=OPEN headRefOid=3d198e82409a4298ae50f4a0cec80006f777d780
+- merge_train.py classify 3d198e82409a4298ae50f4a0cec80006f777d780 --pr 4359: GREEN 3d198e82409a4298ae50f4a0cec80006f777d780 pending: none red: none
+- CI tests / mutation (job 156591734742): 594 unpinned site(s) of 10706 candidate sites, 594 at the ratchet base; the ledger agrees with the deterministic inventory; PIN RE-VERIFICATION: 2 reproduced, 0 not reproduced, 4 not re-verified; MUTATION TABLE PASSED
+- Required/owed checks (gate, pr-contract, budget-raise-gate, arch-score, tests/mutation, tests/closures, tests/closure-scope, tests/coverage, tests/coverage-ratchet, tests/fast 1..4/4, tests/browser, tests/typing, tests/briefs, tests/arch-instrument, governance/*, codeql/*, hassfest, validate-hacs): all success.
+- Non-owed check: tests / nightly-status failure (outside merge_train.py owed-reds).
