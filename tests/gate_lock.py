@@ -952,14 +952,54 @@ def flock_wrap(label: str, argv: list[str], *, lock_dir: Path = DEFAULT_LOCK_DIR
         return run_group(argv, fd=fd)
 
 
+# The signals whose handler (``__main__`` below) unwinds a wrapper by raising.
+_UNWINDING_SIGNALS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
+
+
+def _hold_signals(held: list[int]) -> dict[int, object]:
+    """Record, rather than act on, an unwinding signal until the gate's pid is bound.
+
+    A handler raising inside ``Popen`` -- after the fork, before ``proc`` is
+    bound -- leaves run_group no pid to signal, and the gate's group outlives
+    the lease (r11 hotfix 0121). Returns the handlers replaced; none off the
+    main thread, where Python delivers no handler and nothing is replaced, nor
+    for a signal whose handler Python did not install."""
+    previous: dict[int, object] = {}
+    for sig in _UNWINDING_SIGNALS:
+        handler = signal.getsignal(sig)
+        if handler is None:
+            continue
+        try:
+            signal.signal(sig, lambda n, _f: held.append(n))
+        except ValueError:  # not the main thread
+            return previous
+        previous[sig] = handler
+    return previous
+
+
+def _release_signals(previous: dict[int, object], held: list[int]) -> None:
+    """Restore the handlers ``_hold_signals`` replaced, then deliver each held signal."""
+    for sig, handler in previous.items():
+        signal.signal(sig, handler)
+    for sig in held:
+        signal.raise_signal(sig)
+
+
 def run_group(argv: list[str], env: dict[str, str] | None = None, fd: int | None = None) -> int:
     """Run ``argv`` as its own process group; on any exit, signal the group,
     so no child of the gate (stress.py) outlives the lease. The gate inherits the
     flock ``fd``: a SIGKILL of the holder alone leaves flock held until the whole
     gate is dead, so a successor never reads a live gate as an abandoned hold."""
     fds = () if fd is None else (fd,)
-    proc = subprocess.Popen(argv, env=env, start_new_session=True, pass_fds=fds)
+    held: list[int] = []
+    previous = _hold_signals(held)
     try:
+        proc = subprocess.Popen(argv, env=env, start_new_session=True, pass_fds=fds)
+    except BaseException:
+        _release_signals(previous, [])
+        raise
+    try:
+        _release_signals(previous, held)
         return proc.wait()
     finally:
         for sig in (signal.SIGTERM, signal.SIGKILL):

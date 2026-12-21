@@ -1239,6 +1239,13 @@ def _is_archscore(rel: str) -> bool:
     return rel.startswith("tools/audit/archscore/") and not rel.endswith(".md")
 
 
+def _is_class_ratchet(rel: str) -> bool:
+    """The class ratchet's enumerators and their record (R11-CLASS-RATCHET): ``tests/class_ratchet.py``
+    runs every module under ``tools/audit/classes/`` and reads ``dev/audit/config/class_ratchet.json``,
+    so an edit to one selects it; stated as the directory's shape, as ``_is_archscore`` is."""
+    return rel.startswith("tools/audit/classes/") or rel == "dev/audit/config/class_ratchet.json"
+
+
 # The text tests/entities.py's N-move-stale-path arm reads for a citation of a
 # program a seat is told to run: a CARRY's JSON (a `remeasure` command), and live
 # POLICY text -- the corpus policy_lint.mjs's own POLICY_GLOBS names, which is
@@ -1278,7 +1285,7 @@ def _is_citation_source(rel: str) -> bool:
 
 def is_inert(rel: str) -> bool:
     if (is_handover(rel) or rel in INERT_EXCEPT or _is_header_corpus(rel)
-            or _is_archscore(rel) or _is_citation_source(rel)):
+            or _is_archscore(rel) or _is_class_ratchet(rel) or _is_citation_source(rel)):
         return False
     return any(rel == p or (p.endswith("/") and rel.startswith(p)) for p in INERT)
 
