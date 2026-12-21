@@ -1,10 +1,9 @@
 {
   "id": "prepr-r12-seam-kernel-time",
-  "state": "done",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:50:12Z",
-  "pushed_refs": [
-    "refs/prepr-receipts/399b9f36002ab060fbc98b5850939b7602af87e9-full"
-  ],
-  "note": "done; prepr.sh exit 0, receipt refs/prepr-receipts/399b9f36002ab060fbc98b5850939b7602af87e9-full pushed"
+  "updated_at": "2026-12-21T18:50:36Z",
+  "pushed_refs": [],
+  "note": "failed+requeue; receipt ref absent on origin (subagent removed worktree before async prepr.sh finished)"
 }
