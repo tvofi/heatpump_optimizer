@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-1",
   "worker_conv": "e6ad19ac9be9acfc635935b3ba991676",
-  "updated_at": "2026-12-21T19:16:59Z",
-  "note": "dispatched fixer for r12-seam-test-gates per approved design fc1903ca90"
+  "pushed_refs": [],
+  "updated_at": "2026-12-21T20:14:25Z",
+  "note": "quota exhausted (resource_exhausted); requeue"
 }
