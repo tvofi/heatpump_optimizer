@@ -1,8 +1,10 @@
 {
   "id": "r12-nzone-physics-desrev",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T15:30:24Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T15:37:40Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-NZONE-PHYSICS"
+  ],
+  "note": "Design review: revise a9f6d19c91892fbe1c480b03d3a8e7d0ad9cb2d5 (5 blocking defects); verified refs/heads/design-verdict/R12-NZONE-PHYSICS"
 }
