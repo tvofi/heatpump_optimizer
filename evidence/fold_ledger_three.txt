@@ -1,0 +1,6 @@
+== /tmp/tmp.m8RCVxcR8Z/main 924c213a2d
+rc=0
+== /home/user/heatpump_optimizer 5bd8d39784
+rc=0
+== /tmp/tmp.m8RCVxcR8Z/wt cba6ea1507
+rc=0

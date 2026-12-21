@@ -1,4 +1,0 @@
-  ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
-  ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
-ALL 476 checks PASSED
-rc=0

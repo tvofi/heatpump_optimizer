@@ -1,0 +1,86 @@
+CodeQL	completed	success	2026-12-21T01:48:23Z	2026-12-21T01:48:25Z
+arch-score / arch-score	completed	success	2026-12-21T01:47:37Z	2026-12-21T01:50:21Z
+arch-score / arch-score	completed	success	2026-12-21T01:47:39Z	2026-12-21T01:49:58Z
+arch-score / arch-score	completed	success	2026-12-21T03:20:40Z	2026-12-21T03:23:43Z
+budget-raise-gate / budget-raise-gate	completed	failure	2026-12-21T01:47:36Z	2026-12-21T01:48:50Z
+budget-raise-gate / budget-raise-gate	completed	failure	2026-12-21T01:47:38Z	2026-12-21T01:48:46Z
+budget-raise-gate / budget-raise-gate	completed	failure	2026-12-21T03:20:37Z	2026-12-21T03:21:42Z
+cancel-superseded	completed	skipped	2026-12-21T03:19:17Z	2026-12-21T03:19:17Z
+cancel-superseded	completed	success	2026-12-21T01:46:18Z	2026-12-21T01:47:32Z
+cancel-superseded	completed	success	2026-12-21T01:46:19Z	2026-12-21T01:47:38Z
+codeql	completed	skipped	2026-12-21T01:47:32Z	2026-12-21T01:47:31Z
+codeql / Analyze (actions)	completed	success	2026-12-21T01:47:40Z	2026-12-21T01:48:31Z
+codeql / Analyze (actions)	completed	success	2026-12-21T03:20:37Z	2026-12-21T03:21:25Z
+codeql / Analyze (javascript-typescript)	completed	success	2026-12-21T01:47:37Z	2026-12-21T01:49:15Z
+codeql / Analyze (javascript-typescript)	completed	success	2026-12-21T03:20:37Z	2026-12-21T03:21:54Z
+codeql / Analyze (python)	completed	success	2026-12-21T01:47:37Z	2026-12-21T01:50:44Z
+codeql / Analyze (python)	completed	success	2026-12-21T03:20:39Z	2026-12-21T03:23:34Z
+gate	completed	failure	2026-12-21T01:50:04Z	2026-12-21T01:50:59Z
+gate	completed	failure	2026-12-21T03:17:16Z	2026-12-21T03:18:30Z
+governance	completed	skipped	2026-12-21T01:47:32Z	2026-12-21T01:47:31Z
+governance / env-matrix	completed	success	2026-12-21T01:47:37Z	2026-12-21T02:01:06Z
+governance / env-matrix	completed	success	2026-12-21T03:20:38Z	2026-12-21T03:33:51Z
+governance / instrument-self-tests	completed	success	2026-12-21T01:47:37Z	2026-12-21T02:28:58Z
+governance / instrument-self-tests	in_progress	null	2026-12-21T03:20:37Z	null
+governance / policy-docs	completed	success	2026-12-21T01:47:36Z	2026-12-21T01:54:51Z
+governance / policy-docs	completed	success	2026-12-21T03:20:38Z	2026-12-21T03:30:20Z
+governance / record	completed	skipped	2026-12-21T01:47:29Z	2026-12-21T01:47:29Z
+governance / record	completed	skipped	2026-12-21T03:20:31Z	2026-12-21T03:20:31Z
+governance / wave-script	completed	failure	2026-12-21T03:20:38Z	2026-12-21T03:22:28Z
+governance / wave-script	completed	success	2026-12-21T01:47:37Z	2026-12-21T01:49:09Z
+hassfest	completed	skipped	2026-12-21T01:47:32Z	2026-12-21T01:47:31Z
+hassfest / hassfest	completed	success	2026-12-21T01:47:35Z	2026-12-21T01:48:05Z
+hassfest / hassfest	completed	success	2026-12-21T03:20:38Z	2026-12-21T03:21:07Z
+kernel-points	completed	skipped	2026-12-21T01:47:29Z	2026-12-21T01:47:29Z
+kernel-points	completed	skipped	2026-12-21T01:47:32Z	2026-12-21T01:47:31Z
+kernel-points	completed	skipped	2026-12-21T03:20:31Z	2026-12-21T03:20:31Z
+pr-contract	completed	skipped	2026-12-21T01:49:58Z	2026-12-21T01:49:58Z
+pr-contract / pr-contract	completed	success	2026-12-21T03:14:10Z	2026-12-21T03:17:09Z
+prelude	completed	success	2026-12-21T01:46:20Z	2026-12-21T01:47:31Z
+prelude	completed	success	2026-12-21T01:46:25Z	2026-12-21T01:47:29Z
+prelude	completed	success	2026-12-21T03:19:23Z	2026-12-21T03:20:31Z
+sweep-self	completed	skipped	2026-12-21T01:50:59Z	2026-12-21T01:50:59Z
+sweep-self	completed	skipped	2026-12-21T03:18:31Z	2026-12-21T03:18:30Z
+tests	completed	skipped	2026-12-21T01:47:32Z	2026-12-21T01:47:31Z
+tests / arch-instrument	completed	success	2026-12-21T01:49:10Z	2026-12-21T01:51:35Z
+tests / arch-instrument	completed	success	2026-12-21T03:21:40Z	2026-12-21T03:25:32Z
+tests / briefs	completed	success	2026-12-21T01:47:37Z	2026-12-21T01:50:44Z
+tests / briefs	completed	success	2026-12-21T03:20:46Z	2026-12-21T03:22:54Z
+tests / browser	completed	success	2026-12-21T01:49:11Z	2026-12-21T01:55:14Z
+tests / browser	completed	success	2026-12-21T03:21:38Z	2026-12-21T03:27:04Z
+tests / ci-ratchet	completed	skipped	2026-12-21T02:43:41Z	2026-12-21T02:43:40Z
+tests / claims-autofix	completed	skipped	2026-12-21T02:09:27Z	2026-12-21T02:09:27Z
+tests / closure-scope	completed	success	2026-12-21T01:47:37Z	2026-12-21T01:49:04Z
+tests / closure-scope	completed	success	2026-12-21T03:20:37Z	2026-12-21T03:21:32Z
+tests / closures	completed	success	2026-12-21T01:49:10Z	2026-12-21T02:43:40Z
+tests / closures	in_progress	null	2026-12-21T03:21:38Z	null
+tests / closures-autofix	completed	skipped	2026-12-21T02:43:41Z	2026-12-21T02:43:40Z
+tests / coverage	completed	success	2026-12-21T01:49:11Z	2026-12-21T02:42:48Z
+tests / coverage	in_progress	null	2026-12-21T03:21:39Z	null
+tests / coverage-ratchet	completed	success	2026-12-21T02:42:55Z	2026-12-21T02:43:09Z
+tests / fast (3.14, 1/4)	completed	success	2026-12-21T01:49:23Z	2026-12-21T02:06:02Z
+tests / fast (3.14, 1/4)	in_progress	null	2026-12-21T03:21:39Z	null
+tests / fast (3.14, 2/4)	completed	success	2026-12-21T01:49:10Z	2026-12-21T02:06:15Z
+tests / fast (3.14, 2/4)	in_progress	null	2026-12-21T03:21:40Z	null
+tests / fast (3.14, 3/4)	completed	success	2026-12-21T01:49:11Z	2026-12-21T02:09:27Z
+tests / fast (3.14, 3/4)	in_progress	null	2026-12-21T03:21:42Z	null
+tests / fast (3.14, 4/4)	completed	success	2026-12-21T01:49:11Z	2026-12-21T02:03:41Z
+tests / fast (3.14, 4/4)	completed	success	2026-12-21T03:21:38Z	2026-12-21T03:36:23Z
+tests / graders-head-copy	completed	success	2026-12-21T02:42:56Z	2026-12-21T02:44:20Z
+tests / lane-proofs	completed	success	2026-12-21T02:42:56Z	2026-12-21T02:43:02Z
+tests / mutation	completed	success	2026-12-21T01:47:37Z	2026-12-21T03:14:04Z
+tests / mutation	in_progress	null	2026-12-21T03:20:39Z	null
+tests / mutation-autofix	completed	skipped	2026-12-21T03:14:04Z	2026-12-21T03:14:04Z
+tests / mutation-pins	completed	skipped	2026-12-21T03:14:04Z	2026-12-21T03:14:04Z
+tests / nightly-ha	completed	skipped	2026-12-21T03:21:32Z	2026-12-21T03:21:32Z
+tests / nightly-ha (floor)	completed	failure	2026-12-21T01:49:10Z	2026-12-21T01:51:44Z
+tests / nightly-ha (stable)	completed	failure	2026-12-21T01:49:10Z	2026-12-21T01:51:53Z
+tests / nightly-status	completed	failure	2026-12-21T01:47:36Z	2026-12-21T01:47:53Z
+tests / nightly-status	completed	skipped	2026-12-21T03:20:31Z	2026-12-21T03:20:31Z
+tests / replay	completed	skipped	2026-12-21T03:21:32Z	2026-12-21T03:21:32Z
+tests / replay	completed	success	2026-12-21T01:49:11Z	2026-12-21T02:28:32Z
+tests / typing	completed	success	2026-12-21T01:49:10Z	2026-12-21T01:50:34Z
+tests / typing	completed	success	2026-12-21T03:21:40Z	2026-12-21T03:23:24Z
+validate	completed	skipped	2026-12-21T01:47:32Z	2026-12-21T01:47:31Z
+validate / validate-hacs	completed	success	2026-12-21T01:47:35Z	2026-12-21T01:48:12Z
+validate / validate-hacs	completed	success	2026-12-21T03:20:38Z	2026-12-21T03:21:19Z
