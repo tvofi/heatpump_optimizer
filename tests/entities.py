@@ -19408,7 +19408,8 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             sending it from a Popen shim once the grandchild's pid is written.
             Otherwise the test sends it once the pid is written, while the
             wrapper waits. Death is polled to a deadline, never sampled after a
-            fixed sleep: a leaked group lives 60 s, a reaped one is gone."""
+            fixed sleep. The grandchild sleeps past every deadline here, so it
+            is gone only because the group was signalled."""
             pidf = Path(td) / f"pid-{spawn_window}"
             shim = ("import os, signal, subprocess, time\n"
                     "real = subprocess.Popen\n"
@@ -19423,7 +19424,7 @@ def _gl_lease_hardening() -> tuple[bool, str]:
                 "import signal, sys; from pathlib import Path; import gate_lock as g\n"
                 "f = Path(sys.argv[1])\n"
                 "signal.signal(signal.SIGTERM, lambda n, f: sys.exit(143))\n" + shim +
-                "g.run_group(['bash', '-c', 'sleep 60 & echo $! > ' + sys.argv[1] + '; wait'])\n",
+                "g.run_group(['bash', '-c', 'sleep 300 & echo $! > ' + sys.argv[1] + '; wait'])\n",
                 str(pidf)], env=env)
             deadline = _time.monotonic() + 60
             while not (pidf.exists() and pidf.read_text().strip()) and _time.monotonic() < deadline:
@@ -19431,10 +19432,12 @@ def _gl_lease_hardening() -> tuple[bool, str]:
             if not spawn_window:
                 wrapper.send_signal(_sig.SIGTERM)
             try:
-                wrapper.wait(timeout=60)
+                wrapper.wait(timeout=30)
+                hung = False
             except _subprocess.TimeoutExpired:  # the holder never came down: that is the defect
                 wrapper.kill()
                 wrapper.wait()
+                hung = True
             try:
                 grandchild = int(pidf.read_text())
             except (OSError, ValueError):
@@ -19444,7 +19447,7 @@ def _gl_lease_hardening() -> tuple[bool, str]:
                 stat = _subprocess.run(["ps", "-o", "stat=", "-p", str(grandchild)],
                                        capture_output=True, text=True).stdout.strip()[:1]
                 if stat in ("", "Z"):
-                    return False
+                    return hung
                 if _time.monotonic() > deadline:
                     try:
                         _os.kill(grandchild, _sig.SIGKILL)
