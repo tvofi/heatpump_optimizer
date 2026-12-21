@@ -4934,6 +4934,36 @@ R.check(
     f"wl=({_p3c_wl0}, {_p3c_wl1}) samples=({_p3c_wl_c[False]._flow_bias.samples}, {_p3c_wl_c[True]._flow_bias.samples})",
 )
 
+# #3764, R11-OWNER-TWO-TANK-COUPLING-COP: the coupling fold's measured heat is the closing
+# interval's, on its split, never the step the last solve cut (here a hot-water step).
+_sx_c = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
+_sx_c._flow_bias.last_supply_c, _sx_c._flow_bias.heat_output_kw = 38.0, 6.0
+_sx_c._current_action = {"power": 0.0, "dhw_power": 3.0, "dhw_heating": True}
+_sx_seen, _sx_real = [], _hy_cm.pump_heat_now_kw
+with mock.patch.object(_hy_cm, "pump_heat_now_kw", lambda m, kw, *a: _sx_seen.append(kw) or _sx_real(m, kw, *a)):
+    _p3c_fold(_sx_c, _HB_NEW, (3.0, 0.0))
+_sx_meter = _hy_cm.heat_energy.meter_of(_sx_c)
+R.check(
+    "_fold_flow_lift: the coupling fold reads the closing interval's measured heat on its split, not the current step's",
+    _sx_seen == [_sx_meter.interval_space_heat_kw(6.0, (3.0, 0.0))] == [6.0]
+    and _sx_meter.interval_space_heat_kw(6.0, _sx_c._commanded_split()) is None,
+    f"seen={_sx_seen} commanded={_sx_c._commanded_split()}",
+)
+
+# The curve sample's hot-water gate is strict: an interval at exactly the reference share folds.
+_sx_at = {}
+for _sx_d in (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, _hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE + 0.01):
+    _sx_k = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
+    _sx_k._flow_bias.last_supply_c = 38.0
+    _sx_sp = (3.0 * (1.0 - _sx_d), 3.0 * _sx_d)
+    _p3c_fold(_sx_k, _HB_NEW, _sx_sp)
+    _sx_at[_sx_d] = (_hy_cm.heat_energy.dhw_share(_hy_cm.heat_energy.meter_of(_sx_k).attribution(_sx_sp)), _sx_k._flow_bias.samples)
+R.check(
+    "_fold_flow_lift: a curve sample at exactly the reference hot-water share folds, one above it does not",
+    [v for v in _sx_at.values()] == [(_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, 1), (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE + 0.01, 0)],
+    f"{_sx_at}",
+)
+
 def _p3c_unit_edges() -> bool:
     """Exercise hybrid_source helper boundaries, guards, and extractors."""
     from types import SimpleNamespace as _NS
@@ -5286,8 +5316,9 @@ _tt_lo.observe(52.0, 46.0, returned=53.0)  # supply not above the return: droppe
 R.check("learner: the median of supply - tank, the ceiling band and a supply below its return dropped, prior below 5",
         (_tt_fl.ChargeOffset(max_k=25.0).offset_k(10.0), len(_tt_lo.samples), _tt_lo.offset_k(10.0)) == (10.0, 6, 10.5),
         f"{_tt_lo.samples}")
-# The window is a day of 15-minute cycles, 96 samples: 96 at 1 K then 96 at 9 K keep only the 9 K day
-# (a mutation survivor of PR #4333; a wider window keeps both days and reads 5 K).
+# The window is a day of 15-minute cycles, 96 samples.
+# Fed 96 at 1 K then 96 at 9 K, it keeps only the 9 K day.
+# A wider window keeps both days and reads 5 K (a mutation survivor of PR #4333).
 _tt_win = _tt_fl.ChargeOffset(max_k=25.0)
 for _tt_s in [47.0] * 96 + [55.0] * 96:
     _tt_win.observe(_tt_s, 46.0)
