@@ -1,0 +1,14 @@
+{
+  "id": "rev-4809-5d68aa9b",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "fix/r12-seam-money-tariff",
+  "pr": 4809,
+  "head": "5d68aa9b0770e0ed887327bdf2021ae85d2b1768",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4809-5d68aa9b.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4809-*"
+  ],
+  "created_at": "2026-12-21T20:54:02Z"
+}
