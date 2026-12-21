@@ -639,6 +639,10 @@ def run_self_test() -> int:
     check("inspect options.comfort exposes comfort_weight or temperature bounds",
           c.CONF_MIN_TEMP in keys and c.CONF_MAX_TEMP in keys, repr(sorted(keys)))
 
+    sec_keys = _doc_field_keys({"data": {"top": "a"}, "sections": {"grp": {"data": {"nested": "b"}}}})
+    check("_doc_field_keys includes top-level and section data keys",
+          sec_keys == {"top", "nested"}, repr(sorted(sec_keys)))
+
     print(f"r12_d6_flow_claims self-test: {checks} checks, {len(fails)} failed")
     return 1 if fails else 0
 
