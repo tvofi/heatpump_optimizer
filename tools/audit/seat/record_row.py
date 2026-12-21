@@ -633,7 +633,7 @@ RECORD_AUTHOR = "hpo-author[bot]"
 RECORD_AUTHOR_ID = 331381602
 RECORD_BRANCH = "record/autofix"
 #: The roster suffix `row_line` appends; everything before it is re-derived.
-GROUP_TAIL = re.compile(r" \([A-Z][A-Z0-9.-]*\)\.")
+GROUP_TAIL = re.compile(r" \([A-Z][A-Za-z0-9.-]*\)\.")
 
 
 def added_lines(patch: str) -> list[str] | None:

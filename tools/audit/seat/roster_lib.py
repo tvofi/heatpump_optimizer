@@ -301,7 +301,7 @@ def roster_path(repo: str = ".", ref: str | None = None,
                                  f"file at {ref or Path(repo).resolve()}")
         return override
     if ref:
-        r = _git(repo, "ls-tree", "--name-only", ref, ROSTERS_DIR + "/")
+        r = _git(repo, "ls-tree", "--full-tree", "--name-only", ref, ROSTERS_DIR + "/")
         if r.returncode:
             raise RosterNotFound(f"cannot list {ROSTERS_DIR}/ at {ref} in "
                                  f"{repo}: {(r.stderr or r.stdout).strip()[:200]}")
@@ -361,7 +361,7 @@ def git_in(repo: str):
 def round_ref(git) -> str | None:
     """`origin/handoff/audit-r<N>-roster`, N the newest round at `MAIN_REF`;
     None when no roster is readable there. Names the ref; never checks it."""
-    code, o = git(["ls-tree", "--name-only", MAIN_REF, ROSTERS_DIR + "/"])
+    code, o = git(["ls-tree", "--full-tree", "--name-only", MAIN_REF, ROSTERS_DIR + "/"])
     path = None if code else newest_roster(o.split())
     return None if path is None else "origin/" + round_branch(path)
 
