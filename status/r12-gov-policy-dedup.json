@@ -1,8 +1,11 @@
 {
   "id": "r12-gov-policy-dedup",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:17:24Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T19:04:04Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-gov-policy-dedup",
+    "refs/heads/handoff-body/r12-gov-policy-dedup"
+  ],
+  "note": "done; issues #4599-#4603/#4642/#4643 fixed, corpus_tokens 72206->71488, policy_lint/rules_sync/structure/doc_claims/body_push ok"
 }
