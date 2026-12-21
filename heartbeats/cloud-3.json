@@ -2,12 +2,11 @@
   "worker": "cloud-3",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-seam-solver-objective-r2",
-    "dr-r12-seam-actuation-release-r2"
+    "r12-seam-solver-objective-r2"
   ],
-  "updated_at": "2026-12-21T21:53:23Z",
-  "load_avg": "2.72",
-  "mem_free_mb": 14881
+  "updated_at": "2026-12-21T21:56:51Z",
+  "load_avg": "2.08",
+  "mem_free_mb": 15145
 }

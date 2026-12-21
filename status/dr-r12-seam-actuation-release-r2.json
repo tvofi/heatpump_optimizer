@@ -1,8 +1,10 @@
 {
   "id": "dr-r12-seam-actuation-release-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T21:53:23Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T21:56:51Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-seam-actuation-release-r2"
+  ],
+  "note": "Design review: approve b756ba1997a464453c698fc67f64013774be2ba7 (verdict commit 92691d53d1)"
 }
