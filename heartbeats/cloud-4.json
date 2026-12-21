@@ -1,14 +1,15 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T23:34:27Z",
+  "updated_at": "2026-12-21T23:36:14Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "prepr-r12-seam-actuation-release",
-    "prepr-r12-seam-kernel-time-r3"
+    "prepr-r12-seam-kernel-time-r3",
+    "prepr-r12-seam-entry-config-r2"
   ],
-  "load_avg": "2.94",
-  "mem_free_mb": 14740,
-  "note": "completed dr-r12-owner-process-flow-overhaul (revise); 2/3 active"
+  "load_avg": "4.19",
+  "mem_free_mb": 13951,
+  "note": "full (3/3 active)"
 }
