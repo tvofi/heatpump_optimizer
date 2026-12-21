@@ -1,7 +1,12 @@
 {
   "id": "r12-seam-money-tariff-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T21:21:49Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T22:03:39Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-money-tariff-r3",
+    "refs/heads/handoff-body/r12-seam-money-tariff-r3"
+  ],
+  "commit": "8b2ac2127f1a441c00908070c3539cce4f75722e",
+  "note": "PR #4809 r3 fixed: guard_pins.py 606/606 green (ff55e496 stub), 13 new mutation pins added, structure/closure/ci_predict green"
 }
