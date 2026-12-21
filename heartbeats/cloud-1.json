@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T23:32:01Z",
+  "updated_at": "2026-12-21T23:32:29Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "prepr-r12-seam-money-tariff-r4",
       "role": "ci-runner",
       "started_at": "2026-12-21T23:31:50Z",
-      "last_activity_at": "2026-12-21T23:31:50Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-21T23:32:23Z",
+      "step": "running prepr.sh"
     }
   ],
-  "load_avg": "6.60",
-  "mem_free_mb": 12235,
-  "note": "3 active subagent(s); claimed prepr-r12-seam-money-tariff-r4"
+  "load_avg": "6.58",
+  "mem_free_mb": 12662,
+  "note": "3 active subagent(s); last prepr-r12-seam-money-tariff-r4 -> claimed"
 }
