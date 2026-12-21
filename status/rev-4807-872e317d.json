@@ -1,8 +1,10 @@
 {
   "id": "rev-4807-872e317d",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:07:27Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T21:16:22Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4807-872e317d"
+  ],
+  "note": "Fix review: blocked 872e317d56205b34a7a5863fa8ef2a3a550db58f (regression: optimizer.py:6406,6642 single-zone valved combi double-counted)"
 }
