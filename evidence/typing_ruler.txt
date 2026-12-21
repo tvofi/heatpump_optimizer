@@ -1,0 +1,7 @@
+ok   the typing lock pins homeassistant 2026.12.3; the stable image runs 2026.12.3
+rc=0
+::error::the typing lock pins homeassistant 2026.12.3, behind the latest stable 2026.12.4: bump it in tests/requirements-typing.txt
+rc=1
+
+ALL 12 typing-ruler source checks PASSED
+rc=0

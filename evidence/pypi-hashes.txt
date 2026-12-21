@@ -1,0 +1,2 @@
+homeassistant-2026.12.3-py3-none-any.whl 6c9b658bf847d2cc667052f1cb2009389d2e1892a47cacf60ff1653b06aec28a
+homeassistant-2026.12.3.tar.gz 4a2be11880af83af6b5aa4d05f11a5925c552f5f565e5c212b5cd8a1c502155d
