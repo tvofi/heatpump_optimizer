@@ -1,0 +1,14 @@
+{
+  "id": "rev-4810-3fa62434",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r12-seam-dead-state",
+  "pr": 4810,
+  "head": "3fa62434a29811741e37e495961045ca9c05f380",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4810-3fa62434.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4810-*"
+  ],
+  "created_at": "2026-12-21T23:16:16Z"
+}
