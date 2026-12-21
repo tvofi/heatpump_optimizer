@@ -1,0 +1,12 @@
+Prior CI code run 50896678463 at 5d68aa9b0770e0ed887327bdf2021ae85d2b1768 (merge sha 569e39d03249d94f48babc582bcec95cc6ee4c4a):
+- tests / fast (3.14, 1/4) (job 157111052257) — 3 of 3240 ENTITY CHECKS FAILED:
+  - FAIL P2 owners: peak_tie_rule is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live  [SEAM ['tariff.py:790 in _tie_blend', 'tariff.py:791 in _tie_blend'] OWNER-MISSING [] STALE-DISPOSITION [] DEAD-RULE False (hits=6)]
+  - FAIL and each P2 fact fails on a new sibling outside its owner, and each refusal fires on its planted skip (null controls)  [peak_tie_rule present in every planted/unfenced/renamed set]
+  - FAIL R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held  [mismatch {('price_model.py', '_keep_plausible_rows'): (1, 0)}; read 81 sites]
+- tests / fast (3.14, 2/4) (job 157111052101) — 1 of 606 GUARD PIN CHECKS FAILED (resolved in round 3 8b2ac2127f):
+  - FAIL R11-MUTPIN-coordinator ff55e496 the power fold's spacing bounds
+- tests / fast (3.14, 3/4) (job 157111052455) — 2 of 6488 FEATURE CHECKS FAILED:
+  - FAIL recovery after five failures reports 'after 5 failed cycle(s)' once (#216)  [INFO records: []]
+  - FAIL #2233: an HTTP 200 with empty days fails the fetch and keeps the 96 held rows; the good fetch before it (null control) succeeds  [['ok', 96, 'ok', 96, 1]]
+- tests / mutation (job 157107163712): ADDED UNPINNED sites reported; round 3 pinned 13 sites killed by tests/features_cycle.py.
+- tests / nightly-status (job 157107163891): failure (inherited from origin/main).

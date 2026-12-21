@@ -1,0 +1,6 @@
+N-log-flood price_model.py::_keep_plausible_rows warnings: ["_LOGGER.warning('Dropped %d price row(s) exceeding %.0f per kWh (largest magnitude %.3g)', dropped, bound, worst)"]
+N-log-flood allowlist has _keep_plausible_rows: False
+peak_tie_rule _PEAK_TIE_BAND loads in tariff.py: [('_tie_blend', 790), ('_tie_blend', 791), ('_plateau_aware_topk_sum_batch', 1031), ('_plateau_aware_topk_sum_batch', 1032), ('_plateau_aware_topk_sum', 1054), ('_plateau_aware_topk_sum', 1057)]
+entities.py peak_tie_rule allows _tie_blend: False
+#2233 actual result (expected ['ok', 96, 'failed', 96, 1]): ['ok', 96, 'ok', 96, 1]
+#216 covers_now(_TIBBER_OK_PAIR, now=unfrozen): False now= 2026-12-21T22:18:04.356235+00:00

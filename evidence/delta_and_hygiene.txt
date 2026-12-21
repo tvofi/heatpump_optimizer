@@ -1,0 +1,61 @@
+=== DELTA ===
+ tests/guard_pins.py                                                 | 2 +-
+ ...ptimizerCoordinator._fetch_tibber_prices.GUARD_OFF.d0359f82.json | 6 ++++++
+ ...pOptimizerCoordinator._known_prices_for.RETURN_DEL.4056b906.json | 6 ++++++
+ .../price_model.py/_keep_plausible_rows.RETURN_DEL.a8227ccf.json    | 6 ++++++
+ .../price_model.py/apply_price_adjustments.RETURN_DEL.371fa519.json | 6 ++++++
+ .../killed_by/price_model.py/covers_now.RETURN_DEL.8169ecd8.json    | 6 ++++++
+ .../price_model.py/known_prices_for.GUARD_OFF.3ab83746.json         | 6 ++++++
+ .../price_model.py/known_prices_for.RETURN_DEL.bbf9f258.json        | 6 ++++++
+ .../killed_by/price_model.py/price_bound.RETURN_DEL.fc91ad91.json   | 6 ++++++
+ .../prices_from_entity_attributes.RETURN_DEL.e95c98a0.json          | 6 ++++++
+ .../tariff.py/PeakTracker.threshold_kw.CLAMP_DROP.2bb720d6.json     | 6 ++++++
+ .../tariff.py/PeakTracker.threshold_kw.RETURN_DEL.2bb720d6.json     | 6 ++++++
+ .../tariff.py/PeakTracker.today_peak.GUARD_OFF.0ed82dec.json        | 6 ++++++
+ .../tariff.py/PeakTracker.today_peak.RETURN_DEL.31f864ed.json       | 6 ++++++
+ 14 files changed, 79 insertions(+), 1 deletion(-)
+=== GUARD_PINS DIFF ===
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+index eeba375468..7b08b46ef1 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -6699,7 +6699,7 @@ def _mpc_power_folds(spacing_s):
+     c._peak_guard = SimpleNamespace(throttled=lambda now: False, update=lambda *a, **k: False, suppressing=False)
+     c._peak_tracker = SimpleNamespace(
+         observe=lambda now, kw, tariff, dt_hours=None: folds.append(dt_hours),
+-        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff: 5.0)
++        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff, when=None: 5.0)
+     try:
+         dt_util.freeze(_MPC_T0)
+         c._guard_last_fold = _MPC_T0 - timedelta(seconds=spacing_s)
+=== MERGE_BASE ===
+8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+=== MERGE_TREE ===
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/class_ratchet.py: merged as a set (1694 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1741 entries)
+  re-run the gate that owns this file before pushing
+799695fe82cd1dc68451f7f7f7350e097f80a464
+=== PROTECTED FILES ===
+VERSION: 11.0.0
+  "version": "11.0.0"
+## v11.0.0
+#   1. The `claims-for:` line below is machine-read and MUST equal the
+# `claims-for:` stamp below.
+# claims-for: 11.0.0
+three-dot protected diff lines: 0
+main card_claimed_drift delta since merge-base:  1 file changed, 60 insertions(+)
+=== ENV_DRIFT ===
+RECORD PR CLAIMS: tests/golden/card_claimed_drift.txt differs from the baseline's list, but this branch's three-dot cannot move a card state, so it cannot have written that list for this diff. It is about to add or DELETE a claim it did not write -- and a squash-merge applies that deletion to the baseline. Restore the file to the baseline's content.
+two_dot_rc=1
+claims hygiene: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 ok
+merge_base_rc=0
+=== REF_PRIVACY ===
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 1282 line(s) added since 8178ae9f363a judged, 0 refused
+rc=0
+=== ROLE DIFF ===
+ dev/governance/roles/design-review.md | 18 +++++------
+ dev/governance/roles/fix-review.md    | 58 +++++++++++++++++------------------
+ 2 files changed, 37 insertions(+), 39 deletions(-)
+=== CLOSURE NO-COPIES ===
+closure: no test file defines a symbol production also defines

@@ -1,0 +1,16 @@
+BASELINE rc=0
+KILLED   rc=1 custom_components/heatpump_optimizer/coordinator.py:6799 HeatPumpOptimizerCoordinator._fetch_tibber_prices GUARD_OFF d0359f82 | AttributeError: 'FakeHass' object has no attribute 'issues'
+KILLED   rc=1 custom_components/heatpump_optimizer/coordinator.py:7096 HeatPumpOptimizerCoordinator._known_prices_for RETURN_DEL 4056b906 | Traceback (most recent call last):
+KILLED   rc=1 custom_components/heatpump_optimizer/price_model.py:808 _keep_plausible_rows RETURN_DEL a8227ccf | Traceback (most recent call last):
+KILLED   rc=1 custom_components/heatpump_optimizer/price_model.py:917 apply_price_adjustments RETURN_DEL 371fa519 | Traceback (most recent call last):
+KILLED   rc=1 custom_components/heatpump_optimizer/price_model.py:838 covers_now RETURN_DEL 8169ecd8 | Traceback (most recent call last):
+KILLED   rc=1 custom_components/heatpump_optimizer/price_model.py:828 known_prices_for GUARD_OFF 3ab83746 | TypeError: list indices must be integers or slices, not NoneType
+KILLED   rc=1 custom_components/heatpump_optimizer/price_model.py:831 known_prices_for RETURN_DEL bbf9f258 | Traceback (most recent call last):
+KILLED   rc=1 custom_components/heatpump_optimizer/price_model.py:66 price_bound RETURN_DEL fc91ad91 | Traceback (most recent call last):
+KILLED   rc=1 custom_components/heatpump_optimizer/price_model.py:954 prices_from_entity_attributes RETURN_DEL e95c98a0 | Traceback (most recent call last):
+KILLED   rc=1 custom_components/heatpump_optimizer/tariff.py:413 PeakTracker.threshold_kw CLAMP_DROP 2bb720d6 | 1 of 6 FEATURE CHECKS (CYCLE SEAM) FAILED
+KILLED   rc=1 custom_components/heatpump_optimizer/tariff.py:413 PeakTracker.threshold_kw RETURN_DEL 2bb720d6 | TypeError: type NoneType doesn't define __round__ method
+KILLED   rc=1 custom_components/heatpump_optimizer/tariff.py:417 PeakTracker.today_peak GUARD_OFF 0ed82dec | 1 of 6 FEATURE CHECKS (CYCLE SEAM) FAILED
+KILLED   rc=1 custom_components/heatpump_optimizer/tariff.py:421 PeakTracker.today_peak RETURN_DEL 31f864ed | 1 of 6 FEATURE CHECKS (CYCLE SEAM) FAILED
+POST-VERIFY GIT STATUS: ''
+TOTAL KILLED: 13/13

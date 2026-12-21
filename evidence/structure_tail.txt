@@ -1,0 +1,30 @@
+RESULT seam_cut_total=416 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at 8178ae9f363a) ##########
+  ok   class_excess_loc 16407 <= 16407
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 132 <= 132
+  ok   coordinator_multiassigned_attrs 99 <= 99
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 8 <= 8
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7419 <= 7419
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 13 <= 13
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21566 <= 21566
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+=== ENV_DRIFT ===
+RECORD PR CLAIMS: tests/golden/card_claimed_drift.txt differs from the baseline's list, but this branch's three-dot cannot move a card state, so it cannot have written that list for this diff. It is about to add or DELETE a claim it did not write -- and a squash-merge applies that deletion to the baseline. Restore the file to the baseline's content.
