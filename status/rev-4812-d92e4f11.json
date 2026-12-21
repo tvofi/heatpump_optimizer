@@ -1,8 +1,10 @@
 {
   "id": "rev-4812-d92e4f11",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T22:51:54Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T22:59:10Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4812-d92e4f11"
+  ],
+  "note": "done: Fix review: merge d92e4f110e6e0d98fd101496329ed59a9f035ed9 (20673908)"
 }
