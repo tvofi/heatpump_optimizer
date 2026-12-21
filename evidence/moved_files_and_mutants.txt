@@ -1,0 +1,73 @@
+tools/audit/classes/** -> 15 files, 127 units:
+     2  tools/audit/classes/n_dropped_refresh.py
+    10  tools/audit/classes/n_finally_return.py
+     5  tools/audit/classes/n_leaf_imports_solver.py
+     3  tools/audit/classes/n_mode_coupled_write.py
+    11  tools/audit/classes/n_silent_zero.py
+     6  tools/audit/classes/n_solve_recompute.py
+     9  tools/audit/classes/n_stale_step_actuation.py
+     7  tools/audit/classes/n_staleness.py
+    10  tools/audit/classes/n_step_grid.py
+     5  tools/audit/classes/n_swallowed_failure.py
+    10  tools/audit/classes/n_uncleared_issue.py
+     6  tools/audit/classes/p11_write_record.py
+    11  tools/audit/classes/p1_nonfinite_input.py
+    27  tools/audit/classes/p2_fact_twice.py
+     5  tools/audit/classes/ratchet.py
+tests/{m,r}* -> 6 files, 677 units:
+    78  tests/manual_plan.py
+     2  tests/md_tables.mjs
+   240  tests/mutation_table.py
+   230  tests/replay.py
+    29  tests/rolling.py
+    98  tests/run.sh
+Total moved out of D5-s9: 804 units
+
+=== TARGETED MUTANTS ===
+[dup tools/audit/classes/** in D5-s6] ok=False
+  FAIL D5 mode=cells seats=10 universe=1118 [s1:17f/0loc/0u, s2:619f/0loc/0u, s3:64f/0loc/0u, s4:66f/0loc/0u, s5:88f/0loc/0u, s6:130f/0loc/0u, s7:1f/0loc/0u, s8:34f/0loc/0u, s9:68f/0loc/0u, s10:63f/0loc/0u]
+     owned twice ('tools/audit/classes/n_dropped_refresh.py', 'M1', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_dropped_refresh.py', 'M2', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_dropped_refresh.py', 'M3', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_dropped_refresh.py', 'M4', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_finally_return.py', 'M1', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_finally_return.py', 'M2', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_finally_return.py', 'M3', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_finally_return.py', 'M4', None) by ['s5', 's6']
+     owned twice ('tools/audit/classes/n_leaf_imports_solver.py', 'M1', None) by ['s5', 's6']
+[dup tests/{m,r}* in D5-s6] ok=False
+  FAIL D5 mode=cells seats=10 universe=1118 [s1:17f/0loc/0u, s2:619f/0loc/0u, s3:64f/0loc/0u, s4:66f/0loc/0u, s5:88f/0loc/0u, s6:121f/0loc/0u, s7:1f/0loc/0u, s8:34f/0loc/0u, s9:68f/0loc/0u, s10:63f/0loc/0u]
+     owned twice ('tests/manual_plan.py', 'M1', None) by ['s6', 's8']
+     owned twice ('tests/manual_plan.py', 'M2', None) by ['s6', 's8']
+     owned twice ('tests/manual_plan.py', 'M3', None) by ['s6', 's8']
+     owned twice ('tests/manual_plan.py', 'M4', None) by ['s6', 's8']
+     owned twice ('tests/md_tables.mjs', 'M1', None) by ['s6', 's8']
+     owned twice ('tests/md_tables.mjs', 'M2', None) by ['s6', 's8']
+     owned twice ('tests/md_tables.mjs', 'M3', None) by ['s6', 's8']
+     owned twice ('tests/md_tables.mjs', 'M4', None) by ['s6', 's8']
+     owned twice ('tests/mutation_table.py', 'M1', None) by ['s6', 's8']
+m3 delta s9 files: 15
+m4 delta s9 files: 21
+m4 == r1 D5?: True
+[dup tools/audit/** M4/M5 in D11-s2] ok=False
+  FAIL D11 mode=cells seats=3 universe=1768 [s1:1768f/0loc, s2:1768f/0loc, s3:1768f/0loc]
+     owned twice ('tools/audit/archscore/ABOUT.md', 'M4', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/ABOUT.md', 'M5', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/__init__.py', 'M4', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/__init__.py', 'M5', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/calibrate.py', 'M4', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/calibrate.py', 'M5', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/calibration/corpus.tsv', 'M4', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/calibration/corpus.tsv', 'M5', None) by ['s2', 's3']
+     owned twice ('tools/audit/archscore/calibration/corpus_vectors.json', 'M4', None) by ['s2', 's3']
+[empty D11-s3] ok=False
+  FAIL D11 mode=cells seats=3 universe=1768 [s1:1768f/0loc, s2:1768f/0loc, s3:0f/0loc]
+     unowned ('.agents/hooks.json', 'M4', None)
+     unowned ('.agents/hooks.json', 'M5', None)
+     unowned ('.agents/skills/policy-rules/SKILL.md', 'M4', None)
+     unowned ('.agents/skills/policy-rules/SKILL.md', 'M5', None)
+     unowned ('.agents/skills/steward/SKILL.md', 'M4', None)
+     unowned ('.agents/skills/steward/SKILL.md', 'M5', None)
+     unowned ('.claude/hooks/always-fails.sh', 'M4', None)
+     unowned ('.claude/hooks/always-fails.sh', 'M5', None)
+     unowned ('.claude/hooks/pre-bash.sh', 'M4', None)

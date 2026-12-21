@@ -1,0 +1,96 @@
+=== REFS AND MERGE TREE ===
+HEAD=39fcb5c356b038674db6a533084c12f5589d4b52
+ORIGIN_MAIN=ea0227a431f077e4ec6baeade483c6afde73757d
+MERGE_BASE=8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+MERGE_TREE=fdeb96df6e8eada12f8995284c3e4d28cfb4b12f
+=== ROLES DIFF ===
+=== PR DIFF STAT vs 8178ae9f ===
+ dev/audit/config/scopes.json | 47 +++++++++++++++++++++++++++-----------------
+ 1 file changed, 29 insertions(+), 18 deletions(-)
+=== DELTA 21c146ec..HEAD ===
+diff --git a/dev/audit/config/scopes.json b/dev/audit/config/scopes.json
+index 259fd37681..3be15a5449 100644
+--- a/dev/audit/config/scopes.json
++++ b/dev/audit/config/scopes.json
+@@ -411,6 +411,7 @@
+    "s5": [
+     {
+      "files": [
++      "tools/audit/classes/**",
+       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
+       "tools/audit/seat/hooks/**"
+      ],
+@@ -453,7 +454,7 @@
+    "s8": [
+     {
+      "files": [
+-      "tests/{a,b,c,d,fi,fr}*"
++      "tests/{a,b,c,d,fi,fr,m,r}*"
+      ],
+      "steps": [
+       "M1",
+@@ -998,15 +999,6 @@
+      "steps": [
+       "M1"
+      ]
+-    },
+-    {
+-     "files": [
+-      "tools/audit/**"
+-     ],
+-     "steps": [
+-      "M4",
+-      "M5"
+-     ]
+     }
+    ],
+    "s2": [
+@@ -1018,20 +1010,13 @@
+       "M2",
+       "M3"
+      ]
+-    },
+-    {
+-     "files": [
+-      "tools/{pr,ci,plan,policy,release}/**"
+-     ],
+-     "steps": [
+-      "M4",
+-      "M5"
+-     ]
+     }
+    ],
+    "s3": [
+     {
+-     "files": "rest",
++     "files": [
++      "**"
++     ],
+      "steps": [
+       "M4",
+       "M5"
+=== UNTOUCHED PATHS ===
+(empty above = untouched)
+=== LIVE MAIN +1 (#4797) ===
+ dev/audit/rca/r11-process-flow-shipped-defect.md | 77 ++++++++++++++++++++++++
+ 1 file changed, 77 insertions(+)
+=== INVARIANTS ===
+top_changed_vs_8178: ['D5', 'D6']
+top_changed_vs_r1: ['D11', 'D5']
+D11_eq_8178: True
+D5_meta_eq_8178: True
+D6_meta_eq_8178: True
+coverage_excluded_eq_8178: True
+D5_s7: [{'files': ['tests/features.py'], 'steps': ['M1', 'M2', 'M3', 'M4']}]
+D5_changed_vs_r1: ['s5', 's8']
+D6_changed_vs_r1: []
+D11_step_owners: {'M1': ['s1'], 'M2': ['s2'], 'M3': ['s2'], 'M4': ['s3'], 'M5': ['s3']}
+D6_py: total=129 s6=95 s11=34 missed=0 overlap=0
+D5_units_sum_39fcb5c3: 35418
+D5_units_sum_21c146ec: 35418
+D5_delta_s5_s8_s9: (127, 677, -804)
+=== PRIVACY AND CARRY AUDIT ===
+ref_privacy --check at 39fcb5c356b038674db6a533084c12f5589d4b52: 34 file(s) with a push site, 13 guarded, 14 line(s) added since 8178ae9f363a judged, 0 refused
+GUARD_RC=0
+CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
+CARRY_AUDIT_RC=0

@@ -1,0 +1,47 @@
+=== CHECK-RUNS AT HEAD 39fcb5c356b038674db6a533084c12f5589d4b52 ===
+cancel-superseded	queued	null	157052067929
+cancel-superseded	queued	null	157052074449
+prelude	queued	null	157052068574
+prelude	queued	null	157052075015
+=== CHECK-RUNS AT PRIOR HEAD 8c3f66df9c189cf2afea077d52b6abdaf4d5cb29 ===
+arch-score / arch-score	completed	success	157005568270
+budget-raise-gate / budget-raise-gate	completed	success	157005568546
+cancel-superseded	completed	success	157004722362
+codeql / Analyze (actions)	completed	success	157005568049
+codeql / Analyze (javascript-typescript)	completed	success	157005567947
+codeql / Analyze (python)	completed	success	157005568002
+CodeQL	completed	success	157005790924
+gate	completed	success	157039882927
+governance / env-matrix	completed	success	157005567999
+governance / instrument-self-tests	completed	success	157005568004
+governance / policy-docs	completed	success	157005568138
+governance / record	completed	skipped	157005571411
+governance / wave-script	completed	success	157005568290
+hassfest / hassfest	completed	success	157005568045
+kernel-points	completed	skipped	157005569828
+pr-contract / pr-contract	completed	success	157038537038
+prelude	completed	success	157004723385
+sweep-self	completed	skipped	157042142227
+tests / arch-instrument	completed	success	157006720552
+tests / briefs	completed	success	157005568425
+tests / browser	completed	success	157006720671
+tests / ci-ratchet	completed	skipped	157038538639
+tests / claims-autofix	completed	skipped	157019299572
+tests / closures-autofix	completed	skipped	157038537198
+tests / closures	completed	success	157006720854
+tests / closure-scope	completed	success	157005568306
+tests / coverage	completed	success	157006720974
+tests / coverage-ratchet	completed	success	157007646153
+tests / fast (3.14, 1/3)	completed	success	157006720820
+tests / fast (3.14, 2/3)	completed	success	157006720813
+tests / fast (3.14, 3/3)	completed	success	157006720847
+tests / graders-head-copy	completed	success	157007646195
+tests / lane-proofs	completed	success	157019296425
+tests / mutation-autofix	completed	skipped	157006784742
+tests / mutation	completed	success	157005568394
+tests / mutation-pins	completed	skipped	157006783766
+tests / nightly-ha	completed	skipped	157006724534
+tests / nightly-status	completed	failure	157005568376
+tests / replay	completed	skipped	157006723619
+tests / typing	completed	success	157006720770
+validate / validate-hacs	completed	success	157005568371

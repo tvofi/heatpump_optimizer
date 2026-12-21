@@ -1,0 +1,26 @@
+=== POLICY / WAVE SCRIPT ===
+-- Provenance and the fail-closed Reconcile gate
+  boxes  13 box(es), 69 seat(s), 28 compute-heavy
+  ok   every seat is on exactly one box, at most three compute-heavy per box, the Chromium seat alone
+302 passed, 0 failed
+=== STRUCTURE ===
+  ok   coordinator_multiassigned_attrs 99 <= 99
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 10 <= 10
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7443 <= 7443
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 13 <= 13
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21584 <= 21584
+  ok   name_kept_members 37 <= 37
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
