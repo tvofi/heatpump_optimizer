@@ -76571,12 +76571,9 @@ R.check(
     "caps through the same channel -- min(fuse, envelope), never the fuse "
     "caps alone with the envelope dropped",
     all(v is not None and len(v) == len(_r9egb1_cv["fuse only"])
-        and float(np.min(np.abs(v))) > 0.0
-        for v in _r9egb1_cv.values())
+        and float(np.min(np.abs(v))) > 0.0 for v in _r9egb1_cv.values())
     and _r9egb1_cv_off is None
-    and np.allclose(_r9egb1_cv["fuse+envelope"],
-                    np.minimum(_r9egb1_cv["fuse only"],
-                               _r9egb1_cv["envelope only"]))
+    and np.allclose(_r9egb1_cv["fuse+envelope"], np.minimum(_r9egb1_cv["fuse only"], _r9egb1_cv["envelope only"]))
     and not np.allclose(_r9egb1_cv["fuse+envelope"], _r9egb1_cv["fuse only"]),
     f"fuse+envelope {None if _r9egb1_cv['fuse+envelope'] is None else list(np.round(_r9egb1_cv['fuse+envelope'][:3], 3))}"
     f" vs fuse only {None if _r9egb1_cv['fuse only'] is None else list(np.round(_r9egb1_cv['fuse only'][:3], 3))}"

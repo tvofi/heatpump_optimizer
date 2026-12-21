@@ -7995,6 +7995,51 @@ R.check(
     f"dv={_rsp_dv} want={10.0 * _rsp_1zv_p.buffer_tank_thermal_mass} du={_rsp_du} wdv_on={_rsp_wdv_on} wdv_off={_rsp_wdv_off}",
 )
 
+# #4660: single-zone valved _deferred_energy_cost re-prices buffer share at buffer marginal COP.
+_rsp_dc_base_cfg = {
+    "mixing_valve_mode": _rsp_mv.MODE_MANUAL, "dhw_enabled": False,
+    "buffer_tank_volume": 200.0,
+}
+_rsp_1zv_dc_p = _DspTP.from_config(_rsp_dc_base_cfg)
+_rsp_2zv_dc_p = _rsp_replace(_rsp_1zv_dc_p, two_zone_enabled=True)
+_rsp_1zu_dc_p = _DspTP.from_config({**_rsp_dc_base_cfg, "mixing_valve_mode": _rsp_mv.MODE_NONE})
+_rsp_dc_plain_p = _rsp_replace(_rsp_1zv_dc_p, cop_flow_carnot=False)
+_rsp_dc_hi = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=45.0,
+)
+_rsp_dc_lo = _dsp_om.ThermalState(
+    room_temperature=21.0, slab_temperature=22.0, upper_floor_temperature=21.0,
+    lower_floor_temperature=21.0, buffer_tank_temperature=35.0,
+)
+_rsp_dc_px = np.full(8, 1.0)
+_rsp_dc_out = np.zeros(8)
+_rsp_dc_caps = {"buffer": 55.0}
+_rsp_dc_1zv = _DspOpt(_DspTM(_rsp_1zv_dc_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+_rsp_dc_2zv = _DspOpt(_DspTM(_rsp_2zv_dc_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+_rsp_dc_plain = _DspOpt(_DspTM(_rsp_dc_plain_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+_rsp_dc_1zu = _DspOpt(_DspTM(_rsp_1zu_dc_p), _rsp_cfg)._deferred_energy_cost(
+    _rsp_dc_hi, _rsp_dc_lo, _rsp_dc_px, _rsp_dc_out, caps=_rsp_dc_caps,
+)
+R.check(
+    "#4660: single-zone valved _deferred_energy_cost re-prices buffer at marginal COP; unvalved is zero",
+    _rsp_1zv_dc_p.two_zone_enabled is False
+    and _rsp_2zv_dc_p.two_zone_enabled is True
+    and _rsp_1zv_dc_p.buffer_tank_volume == 200.0
+    and _rsp_1zv_dc_p.cop_flow_carnot is True
+    and _rsp_1zu_dc_p.cop_flow_carnot is False
+    and abs(_rsp_dc_1zv - _rsp_dc_2zv) < 1e-9
+    and _rsp_dc_1zv > _rsp_dc_plain + 0.1
+    and abs(_rsp_dc_1zu) < 1e-9,
+    f"dc_1zv={_rsp_dc_1zv:.6f} dc_2zv={_rsp_dc_2zv:.6f} dc_plain={_rsp_dc_plain:.6f} dc_1zu={_rsp_dc_1zu:.6f}",
+)
+
 # #4657: space-only predicted_cost uses received draw (matching DHW path), null without approach.
 _rsp_appr = _rsp_runs.Approach(
     np.array([4.0, 4.0, 4.0]), np.array([1.2, 0.8, 0.4]), 0.0, 5.0 / 60.0,

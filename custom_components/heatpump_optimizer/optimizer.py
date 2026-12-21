@@ -6399,7 +6399,7 @@ class HeatPumpOptimizer:
         # (store, mass, COP-read temperature, reference end, plan end); a combi
         # store already counted as the buffer is not counted again as DHW.
         tanks: list[tuple[str, float, float | None, float, float]] = []
-        if p.two_zone_enabled:
+        if mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode):
             tanks.append(("buffer", p.buffer_tank_thermal_mass, caps.get("buffer"),
                           baseline_end.buffer_tank_temperature,
                           optimized_end.buffer_tank_temperature))
