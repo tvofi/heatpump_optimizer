@@ -26,6 +26,7 @@ import numpy as np
 
 from . import mixing_valve
 from .const import finite_float
+from .cop_law import derated_cop
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
@@ -80,39 +81,53 @@ def dhw_cops(
 
 
 def derated_cops(cops: list[float], partload: Sequence[float]) -> list[float]:
-    """``cops`` times each step's part-load factor; a step past ``partload``
-    (and every step, when it is empty) keeps its COP."""
-    return [c * f for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
+    """``cops`` times each step's part-load factor, floored at the resistive
+    bound 1.0 wherever ``cops[i] >= 1.0``; a step past ``partload`` (and every
+    step, when it is empty) keeps its COP."""
+    return [float(derated_cop(c, f)) for c, f in zip(cops, partload, strict=False)] + cops[len(partload):]
 
 
 def _heat_cops(
     cops: Sequence[float] | None, draws: Sequence[object] | None, thermal_params: Any, partload_at: Any,
+    other_draws: Sequence[object] | None = None,
 ) -> list[float]:
     out = list(cops or ())
     if partload_at is None:
         return out
-    return derated_cops(out, [float(partload_at(thermal_params, finite_float(p, 0.0))) for p in draws or ()])
+    other = list(other_draws or ())
+    levels = []
+    for i, p in enumerate(draws or ()):
+        own = finite_float(p, 0.0)
+        both = own + max(0.0, finite_float(other[i], 0.0)) if own > 0.0 and i < len(other) else own
+        levels.append(float(partload_at(thermal_params, both)))
+    return derated_cops(out, levels)
 
 
 def space_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
     """Per step, the space-heating COP the plan buys heat at: the solve's
-    ``space_cop`` times ``partload_at`` at the step's planned space draw,
-    ``power_schedule``. The hot-water draw is not added: the simulation
-    derates each at its own draw. ``partload_at`` is
+    ``space_cop`` times ``partload_at`` at the step's compressor level
+    (``power_schedule`` plus ``dhw_power_schedule`` on two-leg steps, where
+    both legs run at the combined level). ``partload_at`` is
     ``thermal_model.partload_factor``, passed in because ``thermal_model``
     imports ``wood_fuel``, which imports this module. The bare COP with no
     ``partload_at``; ``[]`` where the solve published no COP.
     """
-    return _heat_cops(result.space_cop, result.power_schedule, thermal_params, partload_at)
+    return _heat_cops(
+        result.space_cop, result.power_schedule, thermal_params, partload_at,
+        getattr(result, "dhw_power_schedule", None),
+    )
 
 
 def dhw_heat_cops(result: Any, thermal_params: Any, partload_at: Any) -> list[float]:
     """Per step, the hot-water COP the plan buys heat at: ``dhw_cop`` times
-    ``partload_at`` at the step's hot-water draw alone, ``dhw_power_schedule``,
-    as ``dhw_charges`` prices a level (``heat_per_cop_kw``). Otherwise as
-    ``space_heat_cops``.
+    ``partload_at`` at the step's compressor level (``dhw_power_schedule``
+    plus ``power_schedule`` on two-leg steps), floored at 1.0 wherever
+    ``dhw_cop >= 1.0``. Otherwise as ``space_heat_cops``.
     """
-    return _heat_cops(result.dhw_cop, getattr(result, "dhw_power_schedule", None), thermal_params, partload_at)
+    return _heat_cops(
+        result.dhw_cop, getattr(result, "dhw_power_schedule", None), thermal_params, partload_at,
+        getattr(result, "power_schedule", None),
+    )
 
 
 def heat_prices(

@@ -383,6 +383,7 @@ from .thermal_model import (
     plan_step_runs,
     planned_draw_runs,
     flow_setpoint_driven, probe_install,
+    delivered_heat_kw,
     partload_factor,
     power_for_heat_per_cop_kw,
     pump_heat_now_kw,
@@ -5149,7 +5150,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cop = self._thermal_model.compute_cop(
             ctx._current_state.outdoor_temperature
         )
-        thermal_kw = params.max_electrical_power * max(cop, 1.0)
+        thermal_kw = float(delivered_heat_kw(params, max(cop, 1.0), params.max_electrical_power))
         if tank == "dhw":
             capacity = params.dhw_store.capacity_kwh_per_c
         else:

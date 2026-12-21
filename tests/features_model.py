@@ -187,6 +187,7 @@ _cm_refusals = {
     "-50 2\n35 2 3\n55 1 2\n": "cop_map_outdoor_range",
     "-7 2\n35 2 3\n95 1 2\n": "cop_map_supply_range",
     "-7 2\n35 2 3\n55 0.5 2\n": "cop_map_cop_range",
+    "-7 2\n35 2 3\n55 1.6 9.1\n": "cop_map_above_carnot",
     "-7;2\n35;2,0;3,0\n55;1,5;2,2\n": None,
 }
 _cm_got = {t: _cm_law.map_errors(t, "heat_pump_cop_map").get("heat_pump_cop_map") for t in _cm_refusals}
@@ -1361,12 +1362,20 @@ def _tr_readers():
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     walk(child, scope + (child.name,))
                     continue
-                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp") \
-                        and isinstance(child.ctx, ast.Load):
+                if (isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp")
+                        and isinstance(child.ctx, ast.Load)) or _tr_loss_call(child):
                     found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
                 walk(child, scope)
         walk(tree, ())
-    return found
+    return found - {_TR_LOSS_LAW}
+
+
+# The buffer's standing-loss law reads the room for its callers: a call of it is a read.
+_TR_LOSS_LAW = ("valve_store", "buffer_loss_kw")
+
+
+def _tr_loss_call(node):
+    return isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == _TR_LOSS_LAW[1]
 
 
 def _tr_fixed_ambients():
@@ -1674,6 +1683,8 @@ _TR_DRIVERS = {
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
+    ("valve_store", "combi_floor_draw_kw"): (
+        lambda r: _tr_vs.combi_floor_draw_kw(_tr_combi[r], 45.0, 0.0, 100.0, 0.25), "more"),
     ("valve_store", "single_valve_rates"): (
         lambda r: _tr_vs.single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
                                             -5.0, 0.1, None, 0.25)[1], "less"),
@@ -1852,6 +1863,7 @@ _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("thermal_model", "combi_space_net_kw"),
+    ("valve_store", "combi_floor_draw_kw"),
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
     ("thermal_model", "ThermalModel._simulate_step_two_zone"),
@@ -1892,13 +1904,14 @@ for _tr_path in sorted(_TR_PKG.glob("*.py")):
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 _tr_bwalk(child, scope + (child.name,))
                 continue
-            if isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current"):
+            if (isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current")) \
+                    or _tr_loss_call(child):
                 _tr_buf_readers.add((_stem, ".".join(scope)))
             _tr_bwalk(child, scope)
     _tr_bwalk(ast.parse(_tr_path.read_text()), ())
-_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields")}
+_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields"), _TR_LOSS_LAW}
 R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
-        _tr_buf_readers | {("thermal_model", "combi_space_net_kw")} == _TR_FOLLOWS,
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw"), ("valve_store", "combi_floor_draw_kw")} == _TR_FOLLOWS,
         f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
 _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
               ({}, _TR_PLANTS["two zones, valve, combi"])]
@@ -4735,25 +4748,30 @@ R.check(
     repr(_p5_mx_bad),
 )
 
-# D12 DHW axis for P5: space heat is priced at the space draw alone, as the
-# solve's simulation derates it. Hot water drawing on a space-on step (1) or a
-# space-off step (2) moves neither the chart nor the sensor. Pinned by value from partload_factor at 1-5 kW: 4 kW is 0.85, 1.4 kW
-# is 0.98, 0 kW is 1. At derate 0 every row is the bare price (null control).
-_p5_dhw_want = {0.2: [0.173, 0.477, 0.118, 0.653], 0.0: [0.147, 0.468, 0.118, 0.653]}
+# D12 DHW axis for P5: space heat is priced at the step's compressor level
+# (space + dhw on two-leg steps, #4656). Hot water drawing on a space-on step
+# (1: 1.4 + 3.0 = 4.4 kW -> factor 0.83) lowers the space COP and raises the
+# price; a space-off step (2) moves neither the chart nor the sensor. At derate
+# 0 every row is the bare price (null control).
+_p5_dhw_want = {
+    (0.2, (0.0, 0.0, 0.0, 0.0)): [0.173, 0.477, 0.118, 0.653],
+    (0.2, (0.0, 3.0, 3.0, 0.0)): [0.173, 0.563, 0.118, 0.653],
+    (0.0, (0.0, 0.0, 0.0, 0.0)): [0.147, 0.468, 0.118, 0.653],
+    (0.0, (0.0, 3.0, 3.0, 0.0)): [0.147, 0.468, 0.118, 0.653],
+}
 _p5_dhw_bad = {}
-for _der, _want in _p5_dhw_want.items():
-    for _dhw in ([0.0, 0.0, 0.0, 0.0], [0.0, 3.0, 3.0, 0.0]):
-        _c = _hy_coord_of(**{**_p5_cfg, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der})
-        _c._optimization_result = replace(_p5_c._optimization_result, power_schedule=[4.0, 1.4, 0.0, 0.0],
-                                          dhw_power_schedule=_dhw)
-        _d = _c._build_data_dict()
-        _chart = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
-        _sensor = (_d.get("hybrid_source") or {}).get("pump_heat_cost")
-        if _chart != _want or _sensor != _want:
-            _p5_dhw_bad[(_der, tuple(_dhw))] = (_chart, _sensor)
+for (_der, _dhw), _want in _p5_dhw_want.items():
+    _c = _hy_coord_of(**{**_p5_cfg, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der})
+    _c._optimization_result = replace(_p5_c._optimization_result, power_schedule=[4.0, 1.4, 0.0, 0.0],
+                                      dhw_power_schedule=list(_dhw))
+    _d = _c._build_data_dict()
+    _chart = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
+    _sensor = (_d.get("hybrid_source") or {}).get("pump_heat_cost")
+    if _chart != _want or _sensor != _want:
+        _p5_dhw_bad[(_der, _dhw)] = (_chart, _sensor)
 R.check(
     "D12 P5 DHW axis: derate (0, 0.2) x hot-water draw (none, 3 kW on a space-on and a space-off step): "
-    "the chart's space heat price and the sensor's pump heat cost are derated at the space draw alone",
+    "the chart's space heat price and the sensor's pump heat cost derate two-leg steps at space + dhw",
     not _p5_dhw_bad,
     repr(_p5_dhw_bad),
 )
@@ -4793,12 +4811,12 @@ R.check(
     repr(_p6_flip),
 )
 
-# Carry 2. The chart's hot-water heat price is dhw_cop derated at the hot-water
-# draw alone, as dhw_charges prices a level. The fixture: dhw_cop 2.0 and 3 kW
-# of hot water on steps 1 and 2. The factor at 1-5 kW and derate 0.2 is 0.9
-# there and 1 on the undrawn steps. Pinned by value: 1.20 / 1.8 = 0.667 and
-# 0.30 / 1.8 = 0.167. At derate 0 every step is the bare price (null control).
-# A plan with no hot-water COP publishes none.
+# Carry 2, updated for #4656: the chart's hot-water heat price is dhw_cop
+# derated at the step's compressor level (space + dhw on two-leg steps).
+# On step 1 (space 1.4 + dhw 3.0 = 4.4 kW at 1-5 kW, derate 0.2): factor 0.83,
+# 1.20 / 1.66 = 0.723. On step 2 (space 0, dhw 3.0): factor 0.90, 0.30 / 1.8 =
+# 0.167. At derate 0 every step is the bare price (null control). A plan with
+# no hot-water COP publishes none.
 _p6_dhw = {
     _der: [r.get("heat_price") for r in ((_p6_data("manual", _der, [0.0, 3.0, 3.0, 0.0], False, [2.0] * 4)
                                           .get("dhw_plan") or {}).get("forecast") or [])]
@@ -4807,9 +4825,9 @@ _p6_dhw = {
 _p6_dhw_none = [r.get("heat_price") for r in ((_p6_data("manual", 0.2, [0.0] * 4, False).get("dhw_plan") or {})
                                               .get("forecast") or [])]
 R.check(
-    "the chart's hot-water heat price is dhw_cop derated at the hot-water draw alone: derate 0.2 "
-    "reads [0.2, 0.667, 0.167, 0.8], derate 0 the bare [0.2, 0.6, 0.15, 0.8], no dhw_cop none",
-    _p6_dhw == {0.2: [0.2, 0.667, 0.167, 0.8], 0.0: [0.2, 0.6, 0.15, 0.8]} and _p6_dhw_none == [None] * 4,
+    "the chart's hot-water heat price is dhw_cop derated at the combined leg level: derate 0.2 "
+    "reads [0.2, 0.723, 0.167, 0.8], derate 0 the bare [0.2, 0.6, 0.15, 0.8], no dhw_cop none",
+    _p6_dhw == {0.2: [0.2, 0.723, 0.167, 0.8], 0.0: [0.2, 0.6, 0.15, 0.8]} and _p6_dhw_none == [None] * 4,
     repr((_p6_dhw, _p6_dhw_none)),
 )
 
@@ -4817,8 +4835,9 @@ R.check(
 # (absent, present) x derate (0, 0.2). With wood the advisor's cheaper count is
 # the count of running steps whose chart heat price is above the wood price;
 # without wood it is never ready and counts nothing. The hot-water price is
-# dhw_cop over the hot-water draw's factor, None without a hot-water COP.
+# dhw_cop over the combined leg level's factor, None without a hot-water COP.
 _p6_bad = {}
+_p6_space = [4.0, 1.4, 0.0, 0.0]
 for _mode in ("manual", "smart_read", "smart_write", "none"):
     for _dhw in ((0.0,) * 4, (0.0, 3.0, 3.0, 0.0)):
         for _wood in (False, True):
@@ -4829,7 +4848,8 @@ for _mode in ("manual", "smart_read", "smart_write", "none"):
                 _hw = [r.get("heat_price") for r in (_d.get("dhw_plan") or {}).get("forecast") or []]
                 _wf = _d.get("wood_fuel") or {}
                 _want_n = sum(1 for i in (0, 1) if _wood and _sp[i] is not None and _sp[i] > 0.462)
-                _f = [1.0 - _der * 0.5 if x else 1.0 for x in _dhw]
+                _f = [1.0 - _der * ((min(x + _p6_space[i], 5.0) - 1.0) / 4.0) if x else 1.0
+                      for i, x in enumerate(_dhw)]
                 _want_hw = [round(p / (2.0 * f), 3) for p, f in zip(_p3c_res.prices, _f)] if _cop else [None] * 4
                 if (len(_sp) != 4 or _wf.get("ready") is not _wood or _wf.get("cheaper_hour_count") != _want_n
                         or _hw != _want_hw):
@@ -4851,7 +4871,7 @@ R.check(
 R.check(
     "D12 P6 matrix: valve mode (manual, smart_read, smart_write, none) x hot water x wood x derate: the wood "
     "advisor counts the running steps the chart prices above wood, and the hot-water price is dhw_cop at "
-    "the hot-water draw's factor",
+    "the combined leg level's factor",
     not _p6_bad,
     repr(_p6_bad),
 )
@@ -5933,5 +5953,195 @@ R.check("pump_heat_now_kw: the meter's reading wins; neither reading is None",
 R.check("simulate_dhw_step: a zero-length step under the outlet ceiling does not raise and leaves the tank",
         _kb_tm.simulate_dhw_step(50.0, 2.0, 0.0, dt_hours=0.0, draw_power=0.0) == 50.0)
 
+
+# ---------------------------------------------------------------------------
+# R12-SEAM-plant-laws: preset upper slab mass, energy conservation, bounds,
+# resistive floor after derate, combined leg level, shared laws and copies.
+# ---------------------------------------------------------------------------
+from heatpump_optimizer import (  # noqa: E402
+    battery as _pl_bat,
+    binary_sensor as _pl_bs,
+    button as _pl_btn,
+    coordinator as _pl_coord,
+    cop_law as _pl_cop,
+    entity as _pl_ent,
+    optimizer as _pl_opt,
+    presets as _pl_pre,
+    scenario_savings as _pl_sav,
+    sysid as _pl_sid,
+    valve_store as _pl_vs,
+)
+from datetime import datetime as _pl_dt, timezone as _pl_tz  # noqa: E402
+
+# #4729 (D3-k3-7): upper floor heating retains emitter slab mass in derive().
+for _le in (_pl_pre.EMITTER_FLOOR, _pl_pre.EMITTER_RADIATORS):
+    _up_fl = _pl_pre.derive(_pl_pre.BuildingPreset(two_zone=True, upper_emitter=_pl_pre.EMITTER_FLOOR, lower_emitter=_le))
+    _up_rd = _pl_pre.derive(_pl_pre.BuildingPreset(two_zone=True, upper_emitter=_pl_pre.EMITTER_RADIATORS, lower_emitter=_le))
+    R.check(
+        f"two-zone preset with upper_emitter=floor derives larger upper_floor_thermal_mass than radiators (lower={_le})",
+        _up_fl["upper_floor_thermal_mass"] > _up_rd["upper_floor_thermal_mass"]
+        and _up_fl["lower_floor_thermal_mass"] == _up_rd["lower_floor_thermal_mass"]
+        and _up_fl["upper_floor_area_ratio"] == _up_rd["upper_floor_area_ratio"],
+        repr((_up_fl["upper_floor_thermal_mass"], _up_rd["upper_floor_thermal_mass"])),
+    )
+
+# #4648 (D2-k1-2): apply_dhw_coil caps coil debit at wood tank heat above inlet
+# and leaves the excess on draw_kw so no heat is fabricated.
+_cl_p_small = _hm_tm.ThermalParameters.from_config({
+    "mixing_valve_mode": "manual", "wood_tank_top_entity": "sensor.w", "wood_tank_volume": 50.0,
+    "dhw_enabled": True, "dhw_inlet_temperature": 10.0, "dhw_setpoint": 55.0,
+})
+_cl_p_big = replace(_cl_p_small, wood_tank_volume=500.0)
+_cl_m_small, _cl_m_big = _hm_tm.ThermalModel(_cl_p_small), _hm_tm.ThermalModel(_cl_p_big)
+_cl_s_small = _hm_tm.ThermalState(room_temperature=21.0, wood_tank_temperature=30.0, dhw_temperature=50.0)
+_cl_s_big = replace(_cl_s_small)
+_cl_draw_in = 25.0
+_cl_red_s = _cl_m_small.apply_dhw_coil(_cl_s_small, _cl_draw_in, 50.0, 0.25)
+_cl_red_b = _cl_m_big.apply_dhw_coil(_cl_s_big, _cl_draw_in, 50.0, 0.25)
+_cl_wood_given = (30.0 - _cl_s_small.wood_tank_temperature) * _cl_p_small.wood_tank_thermal_mass
+_cl_dhw_saved = (_cl_draw_in - _cl_red_s) * _hm_tm.dhw_draw_scale(50.0, 10.0) * 0.25
+_cl_big_given = (30.0 - _cl_s_big.wood_tank_temperature) * _cl_p_big.wood_tank_thermal_mass
+_cl_big_saved = (_cl_draw_in - _cl_red_b) * _hm_tm.dhw_draw_scale(50.0, 10.0) * 0.25
+R.check(
+    "apply_dhw_coil caps debit at wood tank heat above inlet and conserves energy on small and large tanks",
+    _cl_s_small.wood_tank_temperature == 10.0
+    and abs(_cl_wood_given - _cl_dhw_saved) < 1e-12
+    and _cl_s_big.wood_tank_temperature > 10.0
+    and abs(_cl_big_given - _cl_big_saved) < 1e-12,
+    repr((_cl_s_small.wood_tank_temperature, _cl_wood_given, _cl_dhw_saved, _cl_s_big.wood_tank_temperature)),
+)
+
+# #4649 (D2-k1-3): combi store draw is bounded above min(inlet, ambient).
+_cb_p = _hm_tm.ThermalParameters.from_config({
+    "mixing_valve_mode": "manual", "buffer_tank_volume": 100.0, "buffer_max_temperature": 70.0,
+    "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    "dhw_inlet_temperature": 10.0, "tank_room_temperature": 15.0,
+})
+_cb_m = _hm_tm.ThermalModel(_cb_p)
+_cb_w = _hm_tm.WeatherSeries(outdoor_temps=np.full(16, 0.0))
+_cb_out = _cb_m.simulate_trajectory_with_dhw(
+    _hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=12.0, dhw_temperature=12.0),
+    np.zeros(16), np.zeros(16), _cb_w, dt_hours=0.25, dhw_draw_rates=np.full(16, 120.0),
+)
+_cb_out45 = _cb_m.simulate_trajectory_with_dhw(
+    _hm_tm.ThermalState(room_temperature=21.0, buffer_tank_temperature=45.0, dhw_temperature=45.0),
+    np.zeros(16), np.zeros(16), _cb_w, dt_hours=0.25, dhw_draw_rates=np.full(16, 60.0),
+)
+_cb_floor = min(_cb_p.dhw_inlet_reference, _cb_p.buffer_room_temp)
+_cb_exo_uncapped = _hm_tm.combi_dhw_net_kw(_cb_m, _cb_p.dhw_store, 12.0, 0.0, 120.0, 0.0)
+_cb_exo_capped = _hm_tm.combi_dhw_net_kw(_cb_m, _cb_p.dhw_store, 12.0, 0.0, 120.0, 0.0, dt_hours=0.25)
+R.check(
+    "combi store draw stays at or above min(inlet, ambient) under heavy draws including T0=45 sub-steps",
+    float(np.min(_cb_out[4])) >= _cb_floor - 1e-9
+    and float(np.min(_cb_out45[4])) >= _cb_floor - 1e-9
+    and _cb_exo_capped > _cb_exo_uncapped,
+    repr((float(np.min(_cb_out[4])), float(np.min(_cb_out45[4])), _cb_floor, _cb_exo_uncapped, _cb_exo_capped)),
+)
+
+# #4650 (D2-k1-4): unvalved direct plants respect flow_heat_c in scalar and batch steps.
+for _tz_on in (False, True):
+    _dc_p = _hm_tm.ThermalParameters.from_config({
+        "mixing_valve_mode": "none", "two_zone_enabled": _tz_on,
+        "heat_pump_max_power": 12.0, "flow_heat_c": 55.0,
+    })
+    _dc_m = _hm_tm.ThermalModel(_dc_p)
+    _dc_st = _hm_tm.ThermalState(
+        room_temperature=52.0, slab_temperature=54.5,
+        upper_floor_temperature=54.5, lower_floor_temperature=52.0, outdoor_temperature=25.0,
+    )
+    _dc_w = _hm_tm.WeatherSeries(outdoor_temps=np.full(8, 25.0))
+    _dc_sc = _dc_m.simulate_trajectory(_dc_st, np.full(8, 12.0), _dc_w, dt_hours=0.25)
+    _dc_ba = _dc_m.simulate_trajectory_batch(_dc_st, np.full((1, 8), 12.0), _dc_w, dt_hours=0.25)
+    _dc_cold = _hm_tm.ThermalState(
+        room_temperature=21.0, slab_temperature=24.0,
+        upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=0.0,
+    )
+    _dc_c1 = _dc_m.simulate_step(_dc_cold, 4.0, 0.0)
+    _dc_c2 = _hm_tm.ThermalModel(replace(_dc_p, flow_heat_c=70.0)).simulate_step(_dc_cold, 4.0, 0.0)
+    R.check(
+        f"unvalved direct plant caps slab and upper at flow_heat_c with batch parity and leaves cold steps alone (two_zone={_tz_on})",
+        float(np.max(_dc_sc[1])) <= 55.0 + 1e-9
+        and (not _tz_on or float(np.max(_dc_sc[2])) <= 55.0 + 1e-9)
+        and np.array_equal(_dc_sc[1], _dc_ba["slab"][0])
+        and _dc_c1.slab_temperature == _dc_c2.slab_temperature,
+        repr((float(np.max(_dc_sc[1])), float(np.max(_dc_sc[2])))),
+    )
+
+# #4651 (D2-k2-1), #4652 (D2-k2-2), and #4656 (D2-k2-6): resistive floor after derate, Carnot bound, combined leg level.
+_pf_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=5.0, cop_partload_derate=0.2)
+_pf_p0 = replace(_pf_p, cop_partload_derate=0.0)
+_pf_m = _hm_tm.ThermalModel(_pf_p)
+_pf_dhw = _hm_tm.dhw_charge_kw(_pf_m, 65.0, 5.0, -25.0)
+_pf_comb_res = _NS_P6(space_cop=[3.0], dhw_cop=[2.0], power_schedule=[1.4], dhw_power_schedule=[3.0])
+_pf_sp_cops = _hpr.space_heat_cops(_pf_comb_res, _pf_p, _hm_tm.partload_factor)
+_pf_dw_cops = _hpr.dhw_heat_cops(_pf_comb_res, _pf_p, _hm_tm.partload_factor)
+_pf_want_f = _hm_tm.partload_factor(_pf_p, 4.4)
+_pf_st0 = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=0.0, dhw_temperature=45.0)
+_pf_w1 = _hm_tm.WeatherSeries(outdoor_temps=np.array([0.0]))
+_pf_both = _pf_m.simulate_trajectory_with_dhw(_pf_st0, np.array([1.4]), np.array([3.0]), _pf_w1, dt_hours=0.25, dhw_draw_rates=np.array([0.0]))
+_pf_dhw_want = _pf_m.simulate_dhw_step(45.0, _hm_tm.dhw_charge_kw(_pf_m, 45.0, 3.0, 0.0, partload_power_kw=4.4), 0.0, 0.25, 0.0)
+_pf_dhw_solo = _pf_m.simulate_dhw_step(45.0, _hm_tm.dhw_charge_kw(_pf_m, 45.0, 3.0, 0.0), 0.0, 0.25, 0.0)
+_pf_carnot_eq = _pl_cop.carnot_cop(30.0, 30.0)
+R.check(
+    "part-load derate floors delivered COP at 1.0, derates two-leg steps at space+dhw, and bounds carnot_cop",
+    _hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0) == 5.0
+    and _hm_tm.delivered_heat_kw(_pf_p0, 1.05, 5.0) == 1.05 * 5.0
+    and _pl_cop.derated_cop(0.5, 0.8) == 0.4
+    and _pf_dhw >= 5.0
+    and _hpr.derated_cops([1.05], [0.8]) == [1.0]
+    and abs(_pf_sp_cops[0] - 3.0 * _pf_want_f) < 1e-12
+    and abs(_pf_dw_cops[0] - 2.0 * _pf_want_f) < 1e-12
+    and _pf_both[4][1] == _pf_dhw_want
+    and _pf_dhw_want < _pf_dhw_solo
+    and math.isinf(_pf_carnot_eq),
+    repr((_hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0), _pf_dhw, _pf_both[4][1], _pf_dhw_want, _pf_dhw_solo, _pf_carnot_eq)),
+)
+
+# #4693 (D7-k1-39): shared valve_store helpers match scalar step and batch twin.
+_vs_p = _hm_tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_area_ratio=0.35)
+R.check(
+    "valve_store.buffer_loss_kw and floor_weighted_room compute the shared laws",
+    _pl_vs.buffer_loss_kw(_vs_p, 50.0) == _vs_p.buffer_tank_heat_loss_coefficient * (50.0 - _vs_p.buffer_room_temp)
+    and _pl_vs.floor_weighted_room(22.0, 20.0, 0.35) == 22.0 * 0.35 + 20.0 * 0.65,
+)
+
+# #4706 (D7-k3-11): coordinator._max_pump_rise, scenario_savings._thermostat_weight,
+# and sysid.SystemIdentification.step agree with delivered_heat_kw / power_for_heat_kw.
+_s7_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0, cop_partload_derate=0.2)
+_s7_m = _hm_tm.ThermalModel(_s7_p)
+_s7_fk = _NS_P6(_thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
+_s7_rise = _pl_coord.HeatPumpOptimizerCoordinator._max_pump_rise(_s7_fk, "buffer")
+_s7_cop = max(_s7_m.compute_cop(-10.0), 1.0)
+_s7_rise_want = float(_hm_tm.delivered_heat_kw(_s7_p, _s7_cop, 4.0)) / _s7_p.buffer_tank_thermal_mass
+_s7_u = float(_s7_m.effective_heat_loss_coefficient(_s7_p.house_heat_loss_base))
+_s7_w = _pl_sav._thermostat_weight(_NS_P6(get_comfort_temp=lambda _h: 21.0), _s7_m, -10.0, _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc), _s7_u)
+_s7_dem = max(0.0, _s7_u * 31.0 - _s7_p.internal_gains)
+_s7_w_want = min(4.0, max(0.0, _hm_tm.power_for_heat_kw(_s7_p, max(float(_s7_m.compute_cop(-10.0)), 1e-3), _s7_dem)))
+_s7_sid = _pl_sid.SystemIdentification()
+_s7_now = _pl_dt(2026, 1, 5, 3, tzinfo=_pl_tz.utc)
+_s7_sid.phase, _s7_sid.phase_started, _s7_sid._baseline_temp = _pl_sid.PHASE_SETTLING, _s7_now, 21.0
+_s7_sid.step(_s7_now, 21.0, -10.0, None, np.zeros(8), 0, 4.0, cop=_s7_cop, plan_power_kw=3.0, house=_pl_sid.HousePlant.of_params(_s7_p))
+_s7_sid_want = float(_hm_tm.delivered_heat_kw(_s7_p, max(_s7_cop, 0.1), 3.0))
+R.check(
+    "coordinator._max_pump_rise, scenario_savings._thermostat_weight, and sysid.step share the part-load law",
+    abs(_s7_rise - _s7_rise_want) < 1e-12
+    and abs(_s7_w - _s7_w_want) < 1e-12
+    and abs(_s7_sid.samples[-1].power_kw - _s7_sid_want) < 1e-12,
+    repr((_s7_rise, _s7_rise_want, _s7_w, _s7_w_want, _s7_sid.samples[-1].power_kw, _s7_sid_want)),
+)
+
+# #4549 (D14-k1-5): one owner per whole-body copy.
+_sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
+_sc_vb = _pl_bat.VirtualBattery([_sc_c])
+R.check(
+    "battery._soc, KeyedEntityMixin, and optimizer._capped_value each own one shared rule",
+    _sc_c.soc == _pl_bat._soc(_sc_c.stored_kwh, _sc_c.usable_capacity_kwh) == 0.5
+    and _sc_vb.soc == 0.5
+    and _pl_bat._soc(1.0, 0.0) == 0.0
+    and issubclass(_pl_bs._OptimizerBinarySensorBase, _pl_ent.KeyedEntityMixin)
+    and issubclass(_pl_btn._OptimizerButtonBase, _pl_ent.KeyedEntityMixin)
+    and _pl_opt._capped_value(50.0, {"buffer": 45.0}, "buffer") == 45.0
+    and _pl_opt._capped_value(50.0, {}, "buffer") == 50.0,
+)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

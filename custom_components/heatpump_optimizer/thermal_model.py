@@ -45,10 +45,15 @@ from . import const
 from . import cop_law
 from . import mixing_valve
 from .valve_store import (
-    MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
-    source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
-    two_zone_uas, valve_flow_set,
-    valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
+    MeteredStep, SecondSource, SourceStep, buffer_capacity, buffer_loss_kw,
+    combi_floor_draw_kw, combi_space_step, declared_modulation as declared_modulation,
+    dhw_coil_debit, direct_cap_heat, direct_flow_ceiling, direct_two_zone_cap,
+    floor_weighted_room, flow_setpoint_for_level as flow_setpoint_for_level,
+    lift_delivery, metered_step, onto_band, project_space_against as project_space_against,
+    single_valve_rates, source_lifts, source_steps, source_track, two_tank_active,
+    two_zone_flow_set, two_zone_lift, two_zone_uas, upper_free_heat_kw, valve_flow_set,
+    valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw,
+    PLUMBING_ANSWERS,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -458,6 +463,8 @@ class ThermalParameters:
     charge_offset_dhw_k: float = 0.0
     #: The pump's maximum outlet temperature, °C, a machine rating; None: no ceiling.
     pump_max_outlet_c: float | None = None
+    #: The heating-flow ceiling (°C) from ``configured_flow_heat_c``, capping unvalved direct delivery.
+    flow_heat_c: float = const.DEFAULT_FLOW_HEAT_C
     #: Two-tank plumbing answers (``two_tank_4way``, R11-OWNER-TWO-TANK-COUPLING-COP), as
     #: apply_topology stored them: ``CONF_TANK_COUPLING`` and ``CONF_PUMP_INLET``; None: unanswered.
     tank_coupling: str | None = None
@@ -1136,6 +1143,7 @@ class ThermalParameters:
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = finite_float(config.get(const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP))
+        values["flow_heat_c"] = configured_flow_heat_c(config)
         values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
             bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
             bool(config.get(const.CONF_DHW_COMBI_TANK_ENABLED, False)), values["pump_max_outlet_c"])
@@ -1511,29 +1519,6 @@ def probe_install(config: Any) -> InstallCapability:
     )
 
 
-def declared_modulation(config: Any) -> bool | None:
-    """Whether the user declared the compressor modulating, ``None`` undeclared.
-
-    The one reader of ``compressor_modulation`` and of the legacy
-    ``clamp_planned_levels`` (#3289): ``on_off`` -> ``False``,
-    ``modulating`` -> ``True``. ``auto`` or absent reads the legacy key,
-    ``true`` clamping (on/off) and ``false`` opting out (modulating); any
-    other value of either is undeclared, and the probe decides.
-    """
-    cfg = config or {}
-    mode = cfg.get(
-        const.CONF_COMPRESSOR_MODULATION, const.DEFAULT_COMPRESSOR_MODULATION
-    )
-    legacy = cfg.get(const.CONF_CLAMP_PLANNED_LEVELS)
-    return (
-        False if mode == const.COMPRESSOR_MODULATION_ON_OFF
-        else True if mode == const.COMPRESSOR_MODULATION_MODULATING
-        else False if legacy is True
-        else True if legacy is False
-        else None
-    )
-
-
 def _estimated(source: Any, entity_id: Any) -> bool:
     """Whether ``entity_id`` is a vendor's estimate, by its ``source`` answer (``CONF_POWER_SOURCE``)."""
     if source == const.METER_SOURCE_ESTIMATE:
@@ -1750,58 +1735,7 @@ def project_planned_levels(power: Any, p_min: float, p_max: float) -> np.ndarray
     set is not the closed interval ``[p_min, p_max]``, which would force
     the pump on for the whole horizon.
     """
-    return _onto_band(np.asarray(power, dtype=float), float(p_min), float(p_max))
-
-
-def _onto_band(arr: np.ndarray, lo: Any, hi: Any) -> np.ndarray:
-    """``arr`` clipped to ``[0, hi]``, a value in ``(0, lo)`` raised to ``lo``.
-
-    ``lo`` and ``hi`` are floats or arrays broadcasting against ``arr``.
-    """
-    capped = np.where(np.greater(arr, hi), hi, arr)
-    nonneg = np.where(np.less(capped, 0.0), 0.0, capped)
-    return np.where(
-        np.logical_and(np.greater(nonneg, 0.0), np.less(nonneg, lo)),
-        lo,
-        nonneg,
-    )
-
-
-def project_space_against(
-    space: Any, dhw: Any, p_min: float, p_max: float
-) -> np.ndarray:
-    """Space heating onto what one on/off compressor leaves beside ``dhw``.
-
-    ``dhw`` is the DHW schedule already projected by
-    :func:`project_planned_levels`, an ``N`` vector; ``space`` is an ``N``
-    vector or a ``B x N`` matrix, broadcast row by row (#3289). One
-    compressor serves both channels, so per step space is clipped to
-    ``[0, p_max - dhw]`` and a value in ``(0, p_min - dhw)`` is raised to
-    that bound: the total lands in ``{0} ∪ [p_min, p_max]`` and DHW keeps
-    the level its planner booked. A negative bound needs no floor at 0: a
-    cap below 0 clips to 0, and a raise below 0 matches no running level.
-    With ``dhw`` zero this is :func:`project_planned_levels`. Design choice:
-    a shared scale on the total lost because it writes into the DHW plan the
-    space solve treats as fixed.
-    """
-    other = np.asarray(dhw, dtype=float)
-    return _onto_band(
-        np.asarray(space, dtype=float), float(p_min) - other, float(p_max) - other
-    )
-
-
-def _span_when(left: float | None, right: float | None, ready: bool) -> float:
-    """``left - right`` once both ends are floats, else ``0``."""
-    span = 0.0
-    if (
-        left is not None
-        and right is not None
-        and ready
-    ):
-        span = left - right
-    return (
-        span
-    )
+    return onto_band(np.asarray(power, dtype=float), float(p_min), float(p_max))
 
 
 #: The flow set-point's lift over the measured water the pump heats, at
@@ -1837,63 +1771,6 @@ def modulation_floor_flow_c(
         return None
     gate = finite_float(gate_c)
     return (inlet if gate is None or inlet > gate else gate) + float(lift_k)
-
-
-def flow_setpoint_for_level(
-    planned_kw: Any,
-    p_min: Any,
-    p_max: Any,
-    heat_c: float,
-    floor_c: float,
-) -> float:
-    """Heating flow for one planned level, °C.
-
-    Full modulation holds ``heat_c``, so full power still writes the
-    configured ceiling. A positive level below it slides toward
-    ``floor_c``, the set-point that commands the modulation floor
-    (:func:`modulation_floor_flow_c`), so the pump's own water thermostat
-    can realize a lower output; a fixed heating flow never cycles. A
-    non-positive level is not a partial — a boost over an idle plan still
-    holds ``heat_c``. A missing or fixed band keeps ``heat_c``, which is
-    the historical constant.
-    """
-    heat = float(heat_c)
-    planned = finite_float(planned_kw)
-    lo = finite_float(p_min)
-    hi = finite_float(p_max)
-    floor = finite_float(floor_c)
-    ready = all((
-        planned is not None, lo is not None, hi is not None,
-        floor is not None, math.isfinite(heat),
-    ))
-    band = _span_when(hi, lo, ready)
-    wide = all((
-        ready,
-        (planned or 0.0) > (
-            0.0
-        ),
-        band > (
-            0.1
-        ),
-    ))
-    raw = (
-        _span_when(planned, lo, wide) / band if wide else 0.0
-    )
-    frac = (
-        0.0 if raw < (
-            0.0
-        ) else 1.0 if raw > (
-            1.0
-        ) else raw
-    )
-    low = (
-        floor if floor is not None and floor < (
-            heat
-        ) else heat
-    )
-    return (
-        heat if not wide else low + frac * (heat - low)
-    )
 
 
 def configured_flow_heat_c(config: Any, default: float | None = None) -> float:
@@ -2249,31 +2126,49 @@ def dhw_mixed_litres(p: ThermalParameters, tank_c: float, mixed_c: float) -> flo
 def combi_dhw_net_kw(
     model: ThermalModel, store: DhwStore, temp: float, dhw_power_kw: float,
     draw_nominal_kw: float, outdoor_temp: float, humidity: float | None = None,
+    *, dt_hours: float | None = None, partload_power_kw: float | None = None,
 ) -> float:
     """The hot-water side's net flux into a combi store at ``temp``, kW: the
     pump's DHW charge at its COP less the draw debited at the tap
     (``store_step``'s two terms). What the space step sees as
-    ``buffer_exo_kw``."""
-    return (
-        dhw_charge_kw(model, temp, dhw_power_kw, outdoor_temp, humidity)
-        - draw_nominal_kw * dhw_draw_scale(store.tap_temp_for_store(temp), store.inlet_c)
+    ``buffer_exo_kw``.
+
+    When ``dt_hours`` is given, the draw debit is bounded by what the store
+    holds above ``min(store.inlet_c, store.ambient_c)`` plus this step's
+    charge less standing loss, matching ``store_step``'s cold-water floor
+    without fabricating heat (#4649).
+    """
+    charge = dhw_charge_kw(
+        model, temp, dhw_power_kw, outdoor_temp, humidity,
+        partload_power_kw=partload_power_kw,
     )
+    draw = draw_nominal_kw * dhw_draw_scale(store.tap_temp_for_store(temp), store.inlet_c)
+    return charge - combi_floor_draw_kw(store, temp, charge, draw, dt_hours)
 
 
 def dhw_charge_kw(
     model: ThermalModel, temp: float, dhw_power_kw: float, outdoor_temp: float,
-    humidity: float | None = None,
+    humidity: float | None = None, *, partload_power_kw: float | None = None,
 ) -> float:
     """The heat a DHW draw of ``dhw_power_kw`` puts into a store at ``temp``,
     at the DHW COP at the pump's outlet, bounded by the taper (:func:`dhw_heat_kw`):
-    the charge term of the separate tank and the combi store."""
+    the charge term of the separate tank and the combi store.
+
+    ``partload_power_kw`` is the compressor's combined draw on a two-leg step
+    (#4656); omitted, the DHW draw itself sets the part-load factor.
+    """
+    p = model.params
     cop = model.marginal_cop(outdoor_temp, "dhw", temp, humidity)
-    return float(dhw_heat_kw(model.params, cop, temp, heat_per_cop_kw(model.params, dhw_power_kw)))
+    if partload_power_kw is not None and dhw_power_kw > 0.0 and p.cop_partload_derate:
+        hpc: Any = dhw_power_kw * partload_factor(p, partload_power_kw)
+    else:
+        hpc = heat_per_cop_kw(p, dhw_power_kw)
+    return float(dhw_heat_kw(p, cop, temp, hpc, power_kw=dhw_power_kw))
 
 
 def combi_dhw_net_series(
     model: ThermalModel, temps: Any, dhw_power: Any, draw_rates: Any,
-    outdoor_temps: Any, humidity: Any = None,
+    outdoor_temps: Any, humidity: Any = None, *, dt_hours: float | None = None,
 ) -> np.ndarray:
     """``combi_dhw_net_kw`` per step along a DHW plan's own store trajectory
     ``temps`` (length n + 1): the series the space solve takes as
@@ -2282,7 +2177,8 @@ def combi_dhw_net_series(
     return np.array([
         combi_dhw_net_kw(
             model, store, float(temps[i]), float(dhw_power[i]), float(draw_rates[i]),
-            float(outdoor_temps[i]), None if humidity is None else float(humidity[i]))
+            float(outdoor_temps[i]), None if humidity is None else float(humidity[i]),
+            dt_hours=dt_hours)
         for i in range(len(dhw_power))
     ])
 
@@ -2697,11 +2593,23 @@ def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:
                            params.charge_offset_dhw_k, params.pump_max_outlet_c)
 
 
-def dhw_heat_kw(params: ThermalParameters, cop: Any, temp: Any, heat_per_cop: Any) -> Any:
+def dhw_heat_kw(
+    params: ThermalParameters, cop: Any, temp: Any, heat_per_cop: Any, *, power_kw: Any = None,
+) -> Any:
     """The forward hot-water charge law: the heat ``heat_per_cop`` puts into a
-    tank at ``temp`` at ``cop``, bounded by the taper; ``cop * heat_per_cop`` bit
-    for bit where nothing tapers."""
+    tank at ``temp`` at ``cop``, bounded by the taper and (when ``power_kw``
+    is passed with a part-load derate) floored at the resistive bound
+    ``power_kw`` wherever ``cop >= 1.0``; ``cop * heat_per_cop`` bit for bit
+    where nothing tapers and no derate applies."""
     cap = dhw_cap_per_cop_kw(params, temp)
+    if power_kw is not None and params.cop_partload_derate:
+        raw = cop * heat_per_cop
+        floored = (
+            np.where(np.asarray(cop) >= 1.0, np.maximum(raw, power_kw), raw)
+            if np.ndim(raw) > 0 or np.ndim(cop) > 0 or np.ndim(power_kw) > 0
+            else (max(raw, power_kw) if cop >= 1.0 else raw)
+        )
+        return floored if cap is None else np.minimum(floored, cop * cap)
     return cop * (heat_per_cop if cap is None else np.minimum(heat_per_cop, cap))
 
 
@@ -2721,14 +2629,47 @@ def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat
     return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop)
 
 
-def delivered_heat_kw(params: ThermalParameters, cop: Any, electrical_power: Any) -> Any:
+def delivered_heat_kw(
+    params: ThermalParameters, cop: Any, electrical_power: Any,
+    partload_power_kw: float | None = None, *, factor: Any = None,
+) -> Any:
     """Heat the pump delivers at ``cop`` and ``electrical_power``, space or hot
-    water: ``cop`` times :func:`heat_per_cop_kw`, the one association every
-    conversion uses, so the scalar step and the batch twin stay bitwise.
+    water: ``cop * partload_factor``, floored at the resistive bound 1.0
+    wherever ``cop >= 1.0``, times ``electrical_power``.
 
     Exactly ``cop * electrical_power`` while the derate is 0, so a plan with
     no part-load term is byte-identical to one priced before it."""
-    return cop * heat_per_cop_kw(params, electrical_power)
+    if params.cop_partload_derate:
+        pl = factor if factor is not None else partload_factor(
+            params, electrical_power if partload_power_kw is None else partload_power_kw,
+        )
+        return cop_law.derated_cop(cop, pl) * electrical_power
+    return cop * electrical_power
+
+
+def power_for_heat_kw(params: ThermalParameters, cop: float, heat_kw: float) -> float:
+    """Inverse of :func:`delivered_heat_kw` for scalar ``cop`` and ``heat_kw``."""
+    if not params.cop_partload_derate:
+        return float(heat_kw / cop)
+    power = float(power_for_heat_per_cop_kw(params, heat_kw / cop))
+    if cop >= 1.0 and cop * float(partload_factor(params, power)) < 1.0:
+        return float(heat_kw)
+    return power
+
+
+def _combined_partload_kw(params: ThermalParameters, sp_kw: float, dw_kw: float) -> float | None:
+    """Combined compressor draw on a two-leg step when part-load derating applies (#4656)."""
+    return sp_kw + dw_kw if params.cop_partload_derate and sp_kw > 0.0 and dw_kw > 0.0 else None
+
+
+def _step_pump_heat(
+    params: ThermalParameters, cop: float, electrical_power: float,
+    measured_heat_kw: float | None, partload_power_kw: float | None,
+) -> float:
+    """Measured pump heat if metered, else ``delivered_heat_kw``."""
+    return measured_heat_kw if measured_heat_kw is not None else float(
+        delivered_heat_kw(params, cop, electrical_power, partload_power_kw)
+    )
 
 
 def _copy_state_with(state: ThermalState, **changes: object) -> ThermalState:
@@ -3713,13 +3654,18 @@ class ThermalModel:
         draws = np.asarray(draw_rates, dtype=float)
         temp, p = float(temps[from_step]), self.params  # tank_law: no ceiling or offset, the law's float 2 calls cheaper
         store = p.dhw_store
-        tank_law = p.pump_max_outlet_c is None and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0
+        tank_law = (
+            p.pump_max_outlet_c is None
+            and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0
+            and not p.cop_partload_derate
+        )
         for i in range(from_step, heat_per_cop.size):
             h = None if humidity is None else humidity[i]
             temp = self.simulate_dhw_step(
                 dhw_temp=temp,
                 dhw_power_thermal=(self.compute_cop_dhw(outdoor[i], temp, humidity=h) * heat_per_cop[i] if tank_law
-                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, heat_per_cop[i])),
+                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, heat_per_cop[i],
+                                                    power_kw=float(dhw_power_schedule[i]))),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
@@ -3753,6 +3699,7 @@ class ThermalModel:
         _u_eff: float | None = None,
         _q_solar: float | None = None,
         room_heat_kw: tuple[float, float] | None = None,
+        partload_power_kw: float | None = None,
     ) -> ThermalState:
         """Simulate one step with the original single-zone model.
 
@@ -3778,17 +3725,18 @@ class ThermalModel:
         # the COP and costs the plan nothing. The pump's own term is measured
         # where a flow meter read it (#2016) and inferred from the draw and
         # this step's COP everywhere else.
-        pump_heat_kw = cop * heat_per_cop_kw(self.params, electrical_power) if measured_heat_kw is None else measured_heat_kw
-        thermal_power = pump_heat_kw + max(0.0, external_heat_kw)
+        pump_heat_kw = _step_pump_heat(p, cop, electrical_power, measured_heat_kw, partload_power_kw)
 
         u_eff = self.effective_heat_loss_coefficient(p.heat_loss_coefficient, wind_speed, precipitation) if _u_eff is None else _u_eff
         q_slab_to_room = p.slab_heat_transfer * (state.slab_temperature - state.room_temperature)
         q_loss = u_eff * (state.room_temperature - outdoor_temp)
-        # Attribute read on the default path: this runs thousands of times
-        # per solve, and the trajectory loops only pass an hour when a
-        # learned profile exists.
-        q_internal = self.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
         q_solar = self.compute_solar_gain(solar_radiation) if _q_solar is None else _q_solar
+
+        if not throttled and measured_heat_kw is None:
+            pump_heat_kw = direct_cap_heat(
+                pump_heat_kw, state.slab_temperature, direct_flow_ceiling(p),
+                p.emitter_design_delta_t_floored, p.slab_thermal_mass, q_slab_to_room, dt_hours)
+        thermal_power = pump_heat_kw + max(0.0, external_heat_kw)
 
         new_buf = state.buffer_tank_temperature
         if throttled:
@@ -3802,7 +3750,7 @@ class ThermalModel:
             self._step_buffer_refused = float(refused)
             self._step_source_kw = float(source_kw)
 
-        dT_room, dT_slab = self._single_zone_rates(q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_heat_kw)
+        dT_room, dT_slab = self._single_zone_rates(q_slab_to_room, q_loss, hour_of_day, q_solar, thermal_power, room_heat_kw)
 
         new_room = state.room_temperature + dT_room * dt_hours
         new_slab = state.slab_temperature + dT_slab * dt_hours
@@ -3845,6 +3793,7 @@ class ThermalModel:
         _loss: tuple[float, float] | None = None,
         source: SourceStep | None = None,
         room_heat_kw: tuple[float, float] | None = None,
+        partload_power_kw: float | None = None,
     ) -> ThermalState:
         """Simulate one step with the two-zone model including buffer tank.
 
@@ -3879,7 +3828,7 @@ class ThermalModel:
         # Total heat into the buffer. The pump's own term is measured where a
         # flow meter read it (#2016) and inferred from the draw and this
         # step's COP everywhere else.
-        pump_heat_kw = cop * heat_per_cop_kw(self.params, electrical_power) if measured_heat_kw is None else measured_heat_kw
+        pump_heat_kw = _step_pump_heat(p, cop, electrical_power, measured_heat_kw, partload_power_kw)
         thermal_power = pump_heat_kw + (0.0 if two_tank else ext)
         if throttled and buffer_exo_kw:
             thermal_power += buffer_exo_kw
@@ -3898,7 +3847,7 @@ class ThermalModel:
         rad_fraction = p.radiator_power_fraction
 
         # Buffer tank loss to the room it stands in
-        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.buffer_room_temp)
+        q_buf_loss = buffer_loss_kw(p, T_buf)
 
         # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
         src_rad = src_floor = 0.0
@@ -3915,12 +3864,14 @@ class ThermalModel:
                     flow_set, dt_hours, source, emitter_factor=self._emitter_factor)
             self._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
         else:
-            # No valve: whatever the pump makes reaches the emitters. These two
-            # sum to `thermal_power` identically, so the tank is a pass-through
-            # with a standing loss -- which is a fair model of this topology and
-            # remains the default.
+            # No valve: whatever the pump makes reaches the emitters, capped at
+            # the pump's heating-flow ceiling so neither emitter store passes it (#4650).
             q_rad_from_buf = rad_fraction * thermal_power
             q_floor_from_buf = (1.0 - rad_fraction) * thermal_power
+            if measured_heat_kw is None:
+                q_rad_from_buf, q_floor_from_buf, thermal_power = direct_two_zone_cap(
+                    p, (q_rad_from_buf, q_floor_from_buf, thermal_power), (T_upper, T_lower, T_slab), (u_upper, outdoor_temp),
+                    lambda: upper_free_heat_kw(self, solar_radiation, hour_of_day, area_ratio, room_heat_kw), dt_hours)
 
         new_wood = state.wood_tank_temperature
         # Reset before the wood block rather than beside the buffer's below:
@@ -3987,7 +3938,7 @@ class ThermalModel:
         new_buf = T_buf + dT_buf * dt_hours
 
         # Weighted average for legacy room_temperature field
-        avg_room = new_upper * area_ratio + new_lower * (1.0 - area_ratio)
+        avg_room = floor_weighted_room(new_upper, new_lower, area_ratio)
 
         # Same ``replace`` discipline as the single-zone step: fields not
         # overridden are carried, not reset.
@@ -4025,6 +3976,7 @@ class ThermalModel:
         source: SourceStep | None = None,
         house_heat_kw: float | None = None,
         room_heat_kw: tuple[float, float] | None = None,
+        partload_power_kw: float | None = None,
     ) -> ThermalState:
         """Simulate one time step (dispatches to single or two-zone).
 
@@ -4058,7 +4010,8 @@ class ThermalModel:
             return metered_step(self, house_heat_kw, dt_hours, partial(
                 self.simulate_step, state, electrical_power, outdoor_temp, wind_speed, precipitation,
                 solar_radiation, dt_hours, external_heat_kw, valve_target, humidity, hour_of_day,
-                measured_heat_kw, buffer_exo_kw, source, room_heat_kw=room_heat_kw))
+                measured_heat_kw, buffer_exo_kw, source, room_heat_kw=room_heat_kw,
+                partload_power_kw=partload_power_kw))
         # Only a throttled step books the buffer cap, so the scratch would
         # otherwise carry a stale value from an earlier step. The wood
         # ledger likewise: only the two-zone step can book it.
@@ -4084,6 +4037,7 @@ class ThermalModel:
                     state, electrical_power, outdoor_temp, wind_speed, precipitation, solar_radiation, dt_hours,
                     external_heat_kw, valve_target, humidity, hour_of_day, measured_heat_kw=measured_heat_kw,
                     buffer_exo_kw=buffer_exo_kw, _loss=(u_first, u_second), source=source, room_heat_kw=room_heat_kw,
+                    partload_power_kw=partload_power_kw,
                 )
             refused = wood_refused = source_kw = 0.0
             for _ in range(n_sub):
@@ -4092,6 +4046,7 @@ class ThermalModel:
                     dt_hours / n_sub, external_heat_kw, valve_target, humidity, hour_of_day,
                     measured_heat_kw=measured_heat_kw, buffer_exo_kw=buffer_exo_kw,
                     _loss=(u_first, u_second), source=source, room_heat_kw=room_heat_kw,
+                    partload_power_kw=partload_power_kw,
                 )
                 refused += self._step_buffer_refused
                 wood_refused += self._step_wood_refused
@@ -4106,6 +4061,7 @@ class ThermalModel:
                 state, electrical_power, outdoor_temp, wind_speed, precipitation, solar_radiation, dt_hours,
                 external_heat_kw, humidity, hour_of_day, measured_heat_kw=measured_heat_kw, valve_target=valve_target,
                 buffer_exo_kw=buffer_exo_kw, source=source, _u_eff=u_first, room_heat_kw=room_heat_kw,
+                partload_power_kw=partload_power_kw,
             )
         # Every sub-step below re-enters with the same outdoor, wind, rain,
         # solar and humidity, so the three per-call environment constants
@@ -4123,6 +4079,7 @@ class ThermalModel:
                 dt_hours / n_sub, external_heat_kw, humidity, hour_of_day, measured_heat_kw=measured_heat_kw,
                 valve_target=valve_target, buffer_exo_kw=buffer_exo_kw, source=source,
                 _cop=cop, _u_eff=u_first, _q_solar=q_solar, room_heat_kw=room_heat_kw,
+                partload_power_kw=partload_power_kw,
             )
             refused += self._step_buffer_refused
             source_kw += self._step_source_kw
@@ -4130,12 +4087,14 @@ class ThermalModel:
         return state
 
     def _single_zone_rates(
-        self, q_slab_to_room: Any, q_loss: Any, q_internal: Any, q_solar: Any,
+        self, q_slab_to_room: Any, q_loss: Any, hour_of_day: float | None, q_solar: Any,
         thermal_power: Any, room_kw: tuple[float, float] | None = None,
     ) -> tuple[Any, Any]:
         """dT/dt of the room and the slab in the single-zone model, K/h; one
-        expression for the scalar step and its batch twin."""
+        expression for the scalar step and its batch twin, internal gains read
+        from the hour here as in :meth:`_two_zone_rates`, by attribute on the hot default path."""
         p = self.params
+        q_internal = self.internal_gains_at(hour_of_day) if hour_of_day is not None else p.internal_gains
         q_room = q_slab_to_room - q_loss + q_internal + q_solar
         if room_kw is not None:
             q_room = q_room + (room_kw[0] + room_kw[1])
@@ -4448,7 +4407,8 @@ class ThermalModel:
         [B, n], the second source's kW (None without one).
         """
         p = self.params
-        heat_per_cop = heat_per_cop_kw(p, np.asarray(power_matrix, dtype=float))
+        power_arr = np.asarray(power_matrix, dtype=float)
+        pl_matrix = partload_factor(p, power_arr) if p.cop_partload_derate else None
         outdoor_temps = weather.outdoor_temps
         wind_speeds = weather.wind_speeds
         precipitation = weather.precipitation
@@ -4457,15 +4417,15 @@ class ThermalModel:
         external_heat_kw = weather.external_heat_kw
         buffer_exo = weather.buffer_exo_kw
         room_kw = weather.room_heat_kw
-        n_steps = heat_per_cop.shape[1]
+        n_steps = power_arr.shape[1]
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
 
-        room = np.zeros((heat_per_cop.shape[0], n_steps + 1))
+        room = np.zeros((power_arr.shape[0], n_steps + 1))
         slab = np.zeros_like(room)
         upper = np.zeros_like(room)
         lower = np.zeros_like(room)
         buf = np.zeros_like(room)
-        refused = np.zeros((heat_per_cop.shape[0], n_steps))
+        refused = np.zeros((power_arr.shape[0], n_steps))
         lift = weather.second_source
         source = None if lift is None else np.zeros_like(refused)
         wood = None
@@ -4488,10 +4448,11 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
+        direct_ceiling = direct_flow_ceiling(p)
+        design_dt = p.emitter_design_delta_t_floored
         # Two-zone valve geometry: uniform per batch.
         if p.two_zone_enabled and throttled:
             design_power = p.max_electrical_power * p.cop_nominal_floored
-            design_dt = p.emitter_design_delta_t_floored
             ua_rad = rad_fraction * design_power / design_dt
             ua_floor = (1.0 - rad_fraction) * design_power / design_dt
         # The single-zone valve's conductance, uniform per batch: every
@@ -4501,7 +4462,7 @@ class ThermalModel:
         # the conditional evaluates nothing on an unvalved batch.
         ua_valve = (
             p.max_electrical_power * p.cop_nominal_floored
-            / p.emitter_design_delta_t_floored
+            / design_dt
             if throttled and not p.two_zone_enabled
             else 0.0
         )
@@ -4525,7 +4486,8 @@ class ThermalModel:
             wind_i = float(wind_speeds[i])
             rain_i = float(precipitation[i])
             sol_i = float(solar_radiation[i])
-            heat_per_cop_i = heat_per_cop[:, i]
+            power_i = power_arr[:, i]
+            pl_i = None if pl_matrix is None else pl_matrix[:, i]
             ext_i = float(external_heat_kw[i]) if external_heat_kw is not None else 0.0
             ext = np.maximum(0.0, ext_i)
             exo_i = 0.0 if buffer_exo is None else float(buffer_exo[i])
@@ -4549,14 +4511,12 @@ class ThermalModel:
                 dt = dt_hours / n_sub
                 if p.two_zone_enabled:
                     u_upper, u_lower = u_first, u_second
-                    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
-                        T_buf - p.buffer_room_temp
-                    )
+                    q_buf_loss = buffer_loss_kw(p, T_buf)
                     # COP: only the flow-temp correction varies per element
-                    # (the scalar law is _batch_cop's); the draws' heat per
-                    # unit COP was taken once for the whole batch above.
-                    cop = self._batch_cop(out_i, hum_i, T_buf, throttled)
-                    thermal_power = cop * heat_per_cop_i + (0.0 if two_tank else ext)
+                    # (the scalar law is _batch_cop's); the draws' part-load
+                    # factor was taken once for the whole batch above.
+                    pump_heat_i = delivered_heat_kw(p, self._batch_cop(out_i, hum_i, T_buf, throttled), power_i, factor=pl_i)
+                    thermal_power = pump_heat_i + (0.0 if two_tank else ext)
                     if throttled and exo_i:
                         thermal_power = thermal_power + exo_i
                     if src_i is not None:
@@ -4570,12 +4530,14 @@ class ThermalModel:
                             q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor, C_buf, C_w),
                         )
                     else:
-                        q_rad = rad_fraction * thermal_power
-                        q_floor = (1.0 - rad_fraction) * thermal_power
+                        q_rad, q_floor, thermal_power = direct_two_zone_cap(
+                            p, (rad_fraction * thermal_power, (1.0 - rad_fraction) * thermal_power, thermal_power),
+                            (T_upper, T_lower, T_slab), (u_upper, out_i),
+                            lambda: upper_free_heat_kw(self, sol_i, hour_i, area_ratio, room_i), dt)
 
                     if two_tank and T_wood is not None:
                         # The scalar step's own expression (_two_tank_rates).
-                        q_x = two_tank_coupling_kw(p, cop * heat_per_cop_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
+                        q_x = two_tank_coupling_kw(p, pump_heat_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
                         dT_buf, dT_wood = _two_tank_rates(
                             thermal_power, q_rad, q_floor, q_buf_loss,
                             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
@@ -4604,15 +4566,8 @@ class ThermalModel:
                     T_lower = T_lower + dT_lower * dt
                     T_slab = T_slab + dT_slab * dt
                     T_buf = T_buf + dT_buf * dt
-                    avg_room = T_upper * area_ratio + T_lower * (1.0 - area_ratio)
-                    room[:, i + 1] = avg_room
-                    slab[:, i + 1] = T_slab
-                    upper[:, i + 1] = T_upper
-                    lower[:, i + 1] = T_lower
-                    buf[:, i + 1] = T_buf
-                    if wood is not None:
-                        wood[:, i + 1] = T_wood
-                    refused[:, i] = refused_acc / n_sub
+                    out_room = floor_weighted_room(T_upper, T_lower, area_ratio)
+                    out_upper, out_lower = T_upper, T_lower
                 else:
                     # Single-zone twin of _simulate_step_single. The room is
                     # its own state here (upper/lower are set to it by the
@@ -4621,8 +4576,12 @@ class ThermalModel:
                     # parity bug when the two differ in the initial state.
                     # T_room is seeded with the other states above the step
                     # loop and carried across sub-steps from there.
-                    cop = self._batch_cop(out_i, hum_i, T_buf, throttled)
-                    thermal_power = cop * heat_per_cop_i + ext
+                    pump_heat_i = delivered_heat_kw(p, self._batch_cop(out_i, hum_i, T_buf, throttled), power_i, factor=pl_i)
+                    q_slab_to_room = p.slab_heat_transfer * (T_slab - T_room)
+                    if not throttled:
+                        pump_heat_i = direct_cap_heat(
+                            pump_heat_i, T_slab, direct_ceiling, design_dt, p.slab_thermal_mass, q_slab_to_room, dt)
+                    thermal_power = pump_heat_i + ext
                     if throttled:
                         # The scalar step's own law, called: one copy of it
                         # beats the calls, and this family is re-planned by
@@ -4636,12 +4595,10 @@ class ThermalModel:
                         source_acc = source_acc + source_sub
                         thermal_power = q_slab
                         T_buf = T_buf + dT_sub * dt
-                    q_slab_to_room = p.slab_heat_transfer * (T_slab - T_room)
                     q_loss = u_first * (T_room - out_i)
-                    q_internal = self.internal_gains_at(hour_i) if hour_i is not None else p.internal_gains
                     q_solar = self.compute_solar_gain(sol_i)
                     dT_room, dT_slab = self._single_zone_rates(
-                        q_slab_to_room, q_loss, q_internal, q_solar, thermal_power, room_i,
+                        q_slab_to_room, q_loss, hour_i, q_solar, thermal_power, room_i,
                     )
                     # dt, not dt_hours: this is one sub-step of the
                     # stability subdivision, exactly as _simulate_step_single
@@ -4649,14 +4606,12 @@ class ThermalModel:
                     # length is the divergence the guard exists to prevent.
                     T_room = T_room + dT_room * dt
                     T_slab = T_slab + dT_slab * dt
-                    room[:, i + 1] = T_room
-                    slab[:, i + 1] = T_slab
-                    upper[:, i + 1] = T_room
-                    lower[:, i + 1] = T_room
-                    buf[:, i + 1] = T_buf
-                    refused[:, i] = refused_acc / n_sub
-                    if wood is not None and T_wood is not None:
-                        wood[:, i + 1] = T_wood
+                    out_room = out_upper = out_lower = T_room
+                room[:, i + 1], slab[:, i + 1] = out_room, T_slab
+                upper[:, i + 1], lower[:, i + 1] = out_upper, out_lower
+                buf[:, i + 1], refused[:, i] = T_buf, refused_acc / n_sub
+                if wood is not None and T_wood is not None:
+                    wood[:, i + 1] = T_wood
             if source is not None:
                 source[:, i] = source_acc / n_sub
 
@@ -4737,28 +4692,16 @@ class ThermalModel:
         store = combi_store_of(self.params)
 
         for i in range(n_steps):
-            exo_i = 0.0 if store is None else combi_dhw_net_kw(
-                self, store, state.buffer_tank_temperature, dhw_power_schedule[i],
-                float(dhw_draw_rates[i]), outdoor_temps[i], _step_humidity(humidity, i))
-            # Space heating simulation
-            state = self.simulate_step(
-                state=state,
-                electrical_power=space_power_schedule[i],
-                outdoor_temp=outdoor_temps[i],
-                wind_speed=wind_speeds[i],
-                precipitation=precipitation[i],
-                solar_radiation=solar_radiation[i],
-                dt_hours=dt_hours,
-                external_heat_kw=(
-                    float(external_heat_kw[i]) if external_heat_kw is not None else 0.0),
-                valve_target=float(valve_targets[i]) if valve_targets is not None else None,
-                humidity=_step_humidity(humidity, i),
-                hour_of_day=float(hours[i]) if gains_hours_matter else None,
-                buffer_exo_kw=exo_i,
-                source=lift[i],
-                room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
-            )
-            source_kw[i] = self._step_source_kw
+            sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
+            comb_i = _combined_partload_kw(self.params, sp_i, dw_i)
+            state, source_kw[i] = combi_space_step(
+                self, store, state,
+                (sp_i, dw_i, float(dhw_draw_rates[i]), float(external_heat_kw[i]) if external_heat_kw is not None else 0.0, comb_i),
+                (outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i],
+                 _step_humidity(humidity, i), float(hours[i]) if gains_hours_matter else None),
+                (dt_hours, float(valve_targets[i]) if valve_targets is not None else None,
+                 lift[i], None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1]))),
+                combi_dhw_net_kw)
 
             draw_i = float(dhw_draw_rates[i])
             if coil and state.wood_tank_temperature is not None:
@@ -4778,8 +4721,9 @@ class ThermalModel:
                 new_dhw = self.simulate_dhw_step(
                     dhw_temp=state.dhw_temperature,
                     dhw_power_thermal=dhw_charge_kw(
-                        self, state.dhw_temperature, dhw_power_schedule[i],
-                        outdoor_temps[i], _step_humidity(humidity, i)),
+                        self, state.dhw_temperature, dw_i,
+                        outdoor_temps[i], _step_humidity(humidity, i),
+                        partload_power_kw=comb_i),
                     hour_of_day=float(hours[i]),
                     dt_hours=dt_hours,
                     draw_power=draw_i,
@@ -4824,10 +4768,12 @@ class ThermalModel:
         reduced half, so the coil spares it that same share of the coil
         half. The wood tank gives up exactly that share -- debiting it the
         nominal coil heat deleted ``(1 - scale) * coil`` per step below the
-        mixed-use temperature (R9 D2-s1-02). The mains temperature is the
-        shared inlet reference, the number the draw was computed from, so
-        the coil's cold-side base and the wood tank's floor are one value.
-        Mutates ``state.wood_tank_temperature``.
+        mixed-use temperature (R9 D2-s1-02). When that share exceeds the heat
+        the wood tank holds above ``inlet``, the excess stays on ``draw_kw``
+        so the wood tank reaches ``inlet`` without fabricating heat (#4648).
+        The mains temperature is the shared inlet reference, the number the
+        draw was computed from, so the coil's cold-side base and the wood
+        tank's floor are one value. Mutates ``state.wood_tank_temperature``.
         """
         wood = state.wood_tank_temperature
         if wood is None:
@@ -4842,10 +4788,10 @@ class ThermalModel:
             # the space step before it are one iteration of one store's
             # dynamics, and the step already divides by
             # `p.wood_tank_thermal_mass` unguarded (D2-01).
-            q_coil *= dhw_draw_scale(dhw_temp, inlet)
-            state.wood_tank_temperature = max(
-                inlet, wood - q_coil * dt_hours / p.wood_tank_thermal_mass,
+            state.wood_tank_temperature, excess = dhw_coil_debit(
+                wood, inlet, p.wood_tank_thermal_mass, q_coil, dhw_draw_scale(dhw_temp, inlet), dt_hours,
             )
+            draw_kw += excess
         return draw_kw
 
     def update_slab_from_return_temp(

@@ -50,6 +50,7 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     ceiling_probe_install,
+    delivered_heat_kw,
     learner_room_unread,
     planned_draw_runs,
 )
@@ -368,6 +369,18 @@ class HousePlant:
     gains: float | None = None
     slab_mass: float | None = None
     slab_transfer: float | None = None
+    min_electrical_power: float = 0.0
+    max_electrical_power: float = 0.0
+    cop_partload_derate: float = 0.0
+
+    def delivered_heat(self, cop: float, electrical_power: float) -> float:
+        """Thermal kW delivered at ``cop`` and ``electrical_power`` under the part-load law."""
+        params = ThermalParameters(
+            min_electrical_power=self.min_electrical_power,
+            max_electrical_power=self.max_electrical_power,
+            cop_partload_derate=self.cop_partload_derate,
+        )
+        return float(delivered_heat_kw(params, cop, electrical_power))
 
     @classmethod
     def of_params(cls, p: ThermalParameters) -> "HousePlant":
@@ -390,6 +403,9 @@ class HousePlant:
             gains=p.internal_gains,
             slab_mass=p.slab_thermal_mass,
             slab_transfer=p.slab_heat_transfer,
+            min_electrical_power=p.min_electrical_power,
+            max_electrical_power=p.max_electrical_power,
+            cop_partload_derate=p.cop_partload_derate,
         )
 
 
@@ -2156,7 +2172,7 @@ class SystemIdentification:
         if self.phase == PHASE_SETTLING:
             # D2-08 / #325: the plan keeps running during settle; record what
             # was actually delivered, not zero, before the rows enter identify().
-            self.samples[-1].power_kw = max(plan_power_kw, 0.0) * thermal_cop
+            self.samples[-1].power_kw = house.delivered_heat(thermal_cop, max(plan_power_kw, 0.0))
             if self._over_excursion(room_temp):
                 self.abort("room temperature drifted beyond the allowed excursion")
                 return None
@@ -2171,7 +2187,7 @@ class SystemIdentification:
         if self.phase == PHASE_STEP:
             if not _sweep_level(self, now, elapsed, price, price_horizon):
                 return None
-            self.samples[-1].power_kw = self._step_power * thermal_cop
+            self.samples[-1].power_kw = house.delivered_heat(thermal_cop, self._step_power)
             if elapsed >= self._step_hours:
                 self._end_step(now)
             return self._step_power

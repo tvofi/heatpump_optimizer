@@ -10,15 +10,15 @@
  "functions_cc_over_15": 25,
  "functions_cc_over_25": 6,
  "import_cycle_modules": 0,
- "in_function_copies": 10,
+ "in_function_copies": 8,
  "max_cc": 44,
  "max_class_loc": 7443,
  "max_method_loc": 361,
  "methods_over_150": 13,
  "methods_over_200": 6,
- "module_excess_loc": 21584,
+ "module_excess_loc": 21545,
  "name_kept_members": 37,
- "recorded_at": "346ae68de9e2cdf7ddaffe199717bb5b7afb1b34",
+ "recorded_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
  "seam_cut_total": 416,
  "unloaded_package_imports": 0
 }

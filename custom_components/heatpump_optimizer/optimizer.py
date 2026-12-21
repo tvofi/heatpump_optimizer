@@ -2346,6 +2346,12 @@ def _price_ranked_start(
     return schedule
 
 
+def _capped_value(value: float, caps: Mapping[str, float], cap_key: str) -> float:
+    """``value`` capped at ``caps[cap_key]`` when that store carries a cap."""
+    cap = caps.get(cap_key)
+    return min(value, cap) if cap is not None else value
+
+
 def _savings_percentage(savings: float, baseline_cost: float) -> float:
     """Savings as a percentage of the baseline, clamped to a sensible range.
 
@@ -6387,10 +6393,6 @@ class HeatPumpOptimizer:
         p = self.model.params
         caps = caps or {}
 
-        def _capped(value: float, cap_key: str) -> float:
-            cap = caps.get(cap_key)
-            return min(value, cap) if cap is not None else value
-
         # (store, mass, COP-read temperature, reference end, plan end); a combi
         # store already counted as the buffer is not counted again as DHW.
         tanks: list[tuple[str, float, float | None, float, float]] = []
@@ -6408,7 +6410,7 @@ class HeatPumpOptimizer:
                 out_mean, store, store_temp=cop_temp, humidity=hum_mean,
             ), 1e-3)
             if cop_store != cop:
-                gap = mass * (_capped(ref_end, store) - _capped(plan_end, store))
+                gap = mass * (_capped_value(ref_end, caps, store) - _capped_value(plan_end, caps, store))
                 electrical += gap / cop_store - gap / cop
         cost = float(_bought_back(p, electrical, len(prices), self.config.dt_hours) * refill_price)
         if include_dhw and source_price is not None:
@@ -6609,19 +6611,15 @@ class HeatPumpOptimizer:
         p = self.model.params
         caps = caps or {}
 
-        def _t(value: float, cap_key: str) -> float:
-            cap = caps.get(cap_key)
-            return min(value, cap) if cap is not None else value
-
         if p.two_zone_enabled:
             stored = (
-                p.slab_thermal_mass * _t(state.slab_temperature, "slab")
+                p.slab_thermal_mass * _capped_value(state.slab_temperature, caps, "slab")
                 + p.upper_floor_thermal_mass
-                * _t(state.upper_floor_temperature, "room")
+                * _capped_value(state.upper_floor_temperature, caps, "room")
                 + p.lower_floor_thermal_mass
-                * _t(state.lower_floor_temperature, "room")
+                * _capped_value(state.lower_floor_temperature, caps, "room")
                 + p.buffer_tank_thermal_mass
-                * _t(state.buffer_tank_temperature, "buffer")
+                * _capped_value(state.buffer_tank_temperature, caps, "buffer")
             )
             if (
                 p.two_tank_modelled
@@ -6629,16 +6627,16 @@ class HeatPumpOptimizer:
             ):
                 # Symmetric with the buffer: heat still in the wood tank at
                 # the horizon end is heat the next window does not buy.
-                stored += p.wood_tank_thermal_mass * _t(
-                    state.wood_tank_temperature, "wood"
+                stored += p.wood_tank_thermal_mass * _capped_value(
+                    state.wood_tank_temperature, caps, "wood"
                 )
         else:
             stored = (
-                p.slab_thermal_mass * _t(state.slab_temperature, "slab")
-                + p.room_thermal_mass * _t(state.room_temperature, "room")
+                p.slab_thermal_mass * _capped_value(state.slab_temperature, caps, "slab")
+                + p.room_thermal_mass * _capped_value(state.room_temperature, caps, "room")
             )
         if include_dhw and not (p.dhw_store.combi and p.two_zone_enabled):
-            stored += p.dhw_store.capacity_kwh_per_c * _t(state.dhw_temperature, "dhw")
+            stored += p.dhw_store.capacity_kwh_per_c * _capped_value(state.dhw_temperature, caps, "dhw")
         return float(stored)
 
     def _replay_end_state(

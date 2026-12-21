@@ -6523,7 +6523,7 @@ def _pin_mpc_ac0a742d():
 
 def _mpc_rise(cop, tank, capacity=0.5):
     """_max_pump_rise for a 2 kW pump whose model COP reads ``cop``, into a ``tank`` of ``capacity`` kWh/K."""
-    params = SimpleNamespace(max_electrical_power=2.0, buffer_tank_thermal_mass=capacity,
+    params = SimpleNamespace(max_electrical_power=2.0, cop_partload_derate=0.0, buffer_tank_thermal_mass=capacity,
                              dhw_store=SimpleNamespace(capacity_kwh_per_c=capacity))
     host = SimpleNamespace(_thermal_params=params, _current_state=SimpleNamespace(outdoor_temperature=0.0),
                            _thermal_model=SimpleNamespace(compute_cop=lambda outdoor: cop))

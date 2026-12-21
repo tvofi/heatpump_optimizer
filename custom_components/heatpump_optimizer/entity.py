@@ -384,6 +384,21 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         return self.coordinator.data or Payload()
 
 
+class KeyedEntityMixin(HeatPumpOptimizerEntity):
+    """Shared initializer for platform bases keyed by entry, key and translation_key."""
+
+    def __init__(
+        self,
+        coordinator: HeatPumpOptimizerCoordinator,
+        entry: Any,
+        key: str,
+        translation_key: str,
+    ) -> None:
+        super().__init__(coordinator)
+        self._key = key
+        self._pin_identity(entry, key, translation_key)
+
+
 def publish_then_refresh(
     entity: Any, then: Callable[[], Awaitable[None]] | None = None
 ) -> None:
