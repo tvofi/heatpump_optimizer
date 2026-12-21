@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "failed",
+  "worker": "cloud-1",
   "worker_conv": "cloud-2-pending",
-  "note": "resumed on cloud-2 after quota stop",
-  "updated_at": "2026-12-15T13:11:11Z",
-  "worker": "cloud-2"
+  "pushed_refs": [],
+  "updated_at": "2026-12-21T10:38:11Z",
+  "note": "superseded (Dec-15 stale claim)"
 }
