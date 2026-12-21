@@ -1,8 +1,9 @@
 {
   "id": "prepr-r12-eval-regret-installs",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T21:41:01Z",
+  "updated_at": "2026-12-21T21:52:00Z",
+  "requeue": true,
   "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "note": "subagent went idle without pushing refs/prepr-receipts/cd15c0da8c* (verified empty via git ls-remote)"
 }
