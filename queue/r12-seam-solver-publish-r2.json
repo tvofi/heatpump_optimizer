@@ -1,0 +1,15 @@
+{
+  "id": "r12-seam-solver-publish-r2",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "fix/r12-seam-solver-publish",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-seam-solver-publish-r2.md",
+  "return_refs": [
+    "refs/heads/handoff/fix/r12-seam-solver-publish",
+    "refs/heads/handoff-body/fix/r12-seam-solver-publish"
+  ],
+  "created_at": "2026-12-21T19:43:10Z"
+}
