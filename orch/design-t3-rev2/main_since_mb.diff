@@ -1,0 +1,63 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 20844958e6..5a6641d839 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -430,22 +430,17 @@ def _dhw_build(
+ ) -> tuple[Any, np.ndarray]:
+     """One hot-water build, with what every pass of a solve hands the planner.
+ 
+-    The block honours an external ceiling through one scalar, the horizon's
+-    minimum -- the same conservative, never-over-the-line approximation the
+-    fuse guard's cap already makes. A quiet silent window's cap therefore
+-    bounds every block the same way (#1910); its OFF steps are per-step,
+-    through the forced-off door where the energy is re-bought elsewhere. The
+-    mode's block rides every build (#1747): a replan without it plans hot
+-    water the mode cannot make, and masks the breach.
++    The external ceiling goes per step (``dhw_charges.run_levels``): a
++    step it leaves no running level is off for hot water, through the same
++    forced-off door as a quiet window's OFF steps (#1910), and the rest bound
++    the block by their minimum. The mode's block rides every build (#1747): a
++    replan without it plans hot water the mode cannot make, and masks the
++    breach.
+     """
+     return planner._build_dhw_requirements(
+         h,
+         p_max=p_max,
+-        p_run_cap=(
+-            float(np.min(h.power_caps_extra))
+-            if h.power_caps_extra is not None
+-            else None
+-        ),
++        run_caps=h.power_caps_extra,
+         blocked=h.dhw_blocked,
+         off_steps=h.off_steps,
+         **extra,
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index a294dda89e..d76b750553 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16759,
++ "class_excess_loc": 16755,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -12,13 +12,13 @@
+  "import_cycle_modules": 0,
+  "in_function_copies": 10,
+  "max_cc": 44,
+- "max_class_loc": 7522,
++ "max_class_loc": 7521,
+  "max_method_loc": 361,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21597,
+- "name_kept_members": 38,
+- "recorded_at": "72445a43ec218bdd3660a3439ce779401a98119b",
++ "module_excess_loc": 21592,
++ "name_kept_members": 37,
++ "recorded_at": "e5dc864180498dc38d105172055287418fed6427",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }

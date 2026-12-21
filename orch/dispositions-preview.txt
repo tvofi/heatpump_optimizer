@@ -1,0 +1,503 @@
+2026-12-21T11:57:36Z DISPOSED DISPATCH planted-defect-audit -- historical Nov-Dec 2026 planted-defect-audit measurement window concluded (latest cut 12-07T01:03Z)
+2026-12-21T11:57:36Z DISPOSED STUCK r10-gh-read-residue-p3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED STUCK r11-pre-security-privacy -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED STUCK r11-seam-actuation-release -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused fix-codeql-perms -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-advisor-measures -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-arch-fabric-learner -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-d0-continuation -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-d3-judge-retake -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-late-p2-zone-gate -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-3849 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-honest-dhw-runs -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-honest-metered-floor -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-honest-starts-runs-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-rooms-3b -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-rooms-p1 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-rooms-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-start-approach -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-extheat-override -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-fault-hold -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-fault-text -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-features-split -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-flowcap -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-frost-hold -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-mode-legs -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-step-kick -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-pre-handoff-bookkeeping-p3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-pre-round-metrics-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-pre-security-privacy -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-pre-shared-files -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-prepr-step-timing -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-actuation-release -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-actuation-writes -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-card -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-comments-production -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-comments-tests -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-cycle-reporting -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-cycle-solve -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-entity-service -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-inputs-freshness -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-learners -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-store -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-seam-tests -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-valve-reference-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-cooling-autoreturn -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-cop-source -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-loop-policy -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-loop-policy-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-duty-ledger-kept -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-tick-owed -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-predict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-legal-packaging -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-predict-p1 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-toolchain -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-carry-relay-p12 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-hybrid-source -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-flow-meter-heat -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-ci-mutation-budget -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-mutation-survivor-routing -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-cop-source-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED STUCK r11-toolchain-freshness-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest beatd.py ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest bus.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest cloud_dispatch.py ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest cloud_relay.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest gh_calls.py ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest heartbeat.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest hooks_setup.py ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest offline_spy.py ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest open_pr.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest owner_only.py ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest pr_args.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest round_metrics.py ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest update_pr.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-hybrid-source-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-nightly-cold-rank-p1 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-mutation-table-baseline -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-dhw-restart-heating-cut -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-dhw-approach-learner -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED STUCK r11-d0-solver-basins-p2 -- handoff da351f7544 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED open-refused r11-d4-whatif-refused-text -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-d0-combi-dhw-breach-price -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-outside-hybrid-source-p3b -- handoff b0f762b8ad is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED open-refused r11-ai-setup-assistant -- handoff f853241fcd is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED STUCK r11-outside-hybrid-source-p3b -- handoff b0f762b8ad is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED scorecard -- transient HTTP 502 from 2026-12-14 run 50105858697; superseded by subsequent scorecard runs
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-ci-nightly-ha-typed-c0 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-d0-solver-basins-p2 -- handoff da351f7544 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-d12-clamped-floor-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-d12-twozone-learner-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-d12-wood-mix-probe-text-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-docs-heat-curve-evidence -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-dx0-mirror-current-body -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-hotfix-ci-predict-agreement-selftest -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-hotfix-cipredict-selftest -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-hotfix-codescan-carried-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-hotfix-selftest-scopes-pair -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold build-r11-ci-case-select -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-ci-nightly-ha-typed-c0 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-d12-clamped-floor-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-d12-tankless-dhw-params -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-d12-twozone-learner-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-d12-wood-mix-probe-text-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-docs-heat-curve-evidence -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-hotfix-ci-predict-agreement-selftest -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-hotfix-cipredict-selftest -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-hotfix-codescan-carried-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-hotfix-selftest-scopes-pair -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-outside-hybrid-source-p2-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-outside-hybrid-source-p3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-outside-hybrid-source-p4-r2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-recut-cop-ask-band -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-repair-3907 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-seam-service-error-keys -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr R11-ARBITER-PLANT-carries -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr allowlist-bankaifan -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-D3-rem -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-D3-top6 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-D3-u1a -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-D3-u1b -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-D3-u1c -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-D3-u1d -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-D3L2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-SW7-SW9 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-land-finder-boxes -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr audit-r11-reverify-D3 -- completed R11 audit/finder/verify artifact (round in closure); ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-3885-closeout-waste -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-3885-dup-dispatch -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-3885-main-cancel -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-3885-nonprod-scope -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-3885-scope-long-scripts -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-cards-a -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-cards-b -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr ci-pages-sigpipe -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr dep-pr-4140 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr dep-pr-4142 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr fix-codeql-perms -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr fix-replan-roster-ref -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr hotfix-brief-lint-maxbuffer -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr hotfix-main-fast314 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b01r -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b02 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b03 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b04a -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b04b -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b05a -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b05b -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b06a -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b06d -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b07a -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b07c -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b08a -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b08b -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b09 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b10 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b11 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b11a -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b11b -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b13 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b14 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b15 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b16 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b18 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr mutpin-b19 -- historical mutation-pinning batch from closed R11 phase; ref=on-origin
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr outside-4013-triage -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr outside-4167-triage -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr outside-4244-triage -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr outside-4244b-triage -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr outside-4244c-triage -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r10-draw-map-evidence -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r10-prepr-darwin-selftest-lane -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r10-selftest-scope-union-guard -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r10-start-counter-edges -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-advisor-bracket-day -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-advisor-measures -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-advisor-measures-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-arbiter-plant -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-arbiter-plant-pr -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-arch-cycle-surface -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-arch-fabric-learner -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-arch-objective -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-body-3938 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-d0-continuation -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-drawmap -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-fixer-contract -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-fixer-contract-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-loop-ledger -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-loop-policy -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-loop-policy-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-machinery-check -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-merge-train -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-merge-train-p2-r2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-predict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-predict-pr-r2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-predict-pr-r3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-relay-p12-r2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-room-lift -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-tick-owed -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-churn-guard-4127-repair2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-ci-mutation-budget-4138-budget -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-ci-mutation-budget-4138-red3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-ci-mutation-budget-pr-4138-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-ci-nightly-ha-typed-4250-repair -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4106 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4118 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4130b -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4136 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4136-b -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4143 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4146 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4148 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4149 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4153 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4156 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4161 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4166 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-conflict-4180 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d0-solver-basins-p2-4240-mergemain -- PR #4240 merged (3d7b9f6f88); handoff 3963d22195 superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-apply-schedule-dhw-p2-4194-block -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-apply-schedule-dhw-p2-4194-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-buffer-label-p2-4211-claims -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-buffer-label-p2-4211-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-buffer-label-p2-4211-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-card-chart-parts-4157-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-cause-language-policy-4222-langs -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-cause-language-policy-4222-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-cause-language-policy-4222-remerge2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-cause-language-policy-4222-repair -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-clamped-caps-4179-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-clamped-caps-4179-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-clamped-caps-4179-mergemain -- PR #4179 merged (2c6ade6f92); handoff b44971daef superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-clamped-caps-4179-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-claims -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-conflict2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-conflict3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-mergemain -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-mergemain2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-register -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-curve-learner-surface-4159-remerge2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-idle-floor-4195-block -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-idle-floor-4195-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-meter-standby-residual-4226-d12 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-meter-standby-residual-4226-entities -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-meter-standby-residual-4226-min0 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-meter-standby-residual-4226-narrow -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-meter-standby-residual-4226-remerge-id -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-no-indoor-house-4120-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-no-indoor-house-4120-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-no-indoor-learners-4136-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-no-indoor-learners-4136-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-no-indoor-lower-floor-4216-block -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-arch -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-claims -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-contract -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-d12 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-peaktext -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-remerge -- PR #4155 merged (d6c5338c25); handoff 52dd456a25 superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-remerge5 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-peak-guard-lever-4155-repin -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-tank-ambient-entity-4154-mergemain-b -- PR #4154 merged (8f9ebc5534); handoff 9ff12f4906 superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-twozone-no-lower-learner-4252-repair -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-wood-plant-4147-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d12-wood-plant-4147-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d17-lower-setpoint-max-4148-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d17-lower-setpoint-max-4148-prepr -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d17-lower-setpoint-max-4148-red2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d17-lower-setpoint-max-4148-structure -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d4-whatif-refused-text-4237-envmatrix -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d4-whatif-refused-text-4237-langs -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-d4-whatif-refused-text-4237-reds -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-docs-supported-installs-4132-repair2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-dx0-mirror-current-4193-mut -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-dx0-mirror-current-4193-mutvac2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-dx0-mirror-current-4193-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-dx0-mirror-current-4193-releases -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-hotfix-codescan-carried-4199-block -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-main-selftest-timeout-4203-vbus -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-main-selftest-timeout-race -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-main-selftest-timeout-race-vac -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-budget-4138-scopes -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-conflict2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-conflict3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-merge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-r3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-repair -- PR #4130 merged (a5dbe3d3a0); handoff 529eab515e superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-repair3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-repair4 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-survivor-routing-4130-repair5 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutation-table-baseline-4218-class -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-comfort-band-4231-contract -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-coordinator-4153-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-coordinator-4153-conflict3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-coordinator-4153-conflict4 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-coordinator-4153-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-coordinator-4153-selftest -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-coordinator-combine-4152 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-drift-4125-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-manual-plan-4162-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-manual-plan-4162-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-narrative-4161-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-optimizer-4189-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-repairs-4152-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-sensor-4149-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-sensor-4149-conflict2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-sensor-4149-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-silent-mode-4232-freeze -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-topology-4146-conflict2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-topology-4146-conflict3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-mutpin-topology-4146-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-cold-rank-p1-4208-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-cold-rank-p1-4208-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-cold-rank-p1-4208-remerge2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-slow-lane-4183-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-slow-lane-4183-fast3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-slow-lane-4183-mut -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-slow-lane-4183-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-nightly-slow-lane-4183-red4 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-card-4282-red -- PR #4282 merged (41015b806c); handoff c8c0edb01c superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-claims -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-contract -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-remerge5 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-remerge6 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-remerge6-ff -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-cop-source-p2-4175-repair -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-approach-learner-4224-ciproxyfail -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-approach-learner-4224-closures -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-approach-learner-4224-merge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-approach-learner-4224-mergemain -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-approach-learner-4224-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-approach-learner-4224-remerge2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-restart-heating-cut-4223-mutvac -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-restart-heating-cut-4223-remerge3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-dhw-restart-heating-cut-4223-remerge4 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-hybrid-source-4106-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-hybrid-source-p2-4202-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-hybrid-source-p2-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-hybrid-source-p2-red2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-hybrid-source-p3a-4249-repair2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-hybrid-source-p3b-4273-mergemain-b -- PR #4273 merged (902112c32f); handoff dd2154a6f2 superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-intake-4239-triage -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-runs-residue-c3-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-slab-state-kept-4251-repair -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-thermal-price-4201-claims-ent -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-thermal-price-4201-d12 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-outside-thermal-price-4201-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-flow-meter-heat-p2-4200-block -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-flow-meter-heat-p2-mutvac -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-languages-4192-block -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-languages-4192-cardkeys -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-languages-4192-cardkeys2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-languages-4192-ciproxyfail -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-languages-4192-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-languages-4192-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-languages-4192-vac2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-wood-cost-saving-4067-claims -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-wood-cost-saving-4067-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-owner-wood-cost-saving-4067-conflict2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-plan-capacity-pauses-4172-code -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-plan-capacity-pauses-4172-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-plan-capacity-pauses-4172-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-plan-page-mobile-pauses -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-plan-page-two-tab-4220-selftest -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-rca-class-open-axis-4255-grammar -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-rca-instrument-selftest-hermetic-caps-4212-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-record-beat-v10-2-5 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-recut-dhw-charge-heat-4173-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-recut-dhw-charge-heat-4173-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-reintake-card-slot-floor-4169-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-reintake-dhw-seeds-4174-d09 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-repair-4173 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-repair-4175 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-docs-4164-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-docs-4164-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-docs-4164-red2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-docs-4164-stress -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-docs-m5 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-mode-label-splice-4247-reds -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-product-text-4104-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-product-text-4104-red2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-product-text-4196-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-reason-text-splice-4219-remerge -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-reason-text-splice-4219-remerge4 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-reason-text-splice-4219-remerge5 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-store-cells-loaders-p2-4221-block -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-store-cells-loaders-p2-4221-freeze -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-seam-store-cells-loaders-p2-4221-pin -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-selftest-absorb-4234-closures -- PR #4234 merged (db2027b50f); handoff 9e752a42fd superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-selftest-absorb-4234-closures2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-toolchain-freshness-p2-4190-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr reintake-r11-v-D3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED probe-refused rev-4164-78d430d9 -- historical probe refusal on closed/merged PR #4164 (from 2026-12-14); superseded
+2026-12-21T11:57:36Z DISPOSED probe-refused rev-4173-e88b4637 -- historical probe refusal on closed/merged PR #4173 (from 2026-12-14); superseded
+2026-12-21T11:57:36Z DISPOSED probe-refused rev-4206-4f082c92 -- historical probe refusal on closed/merged PR #4206 (from 2026-12-14); superseded
+2026-12-21T11:57:36Z DISPOSED probe-refused rev-4206-82ad654d -- historical probe refusal on closed/merged PR #4206 (from 2026-12-14); superseded
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-merge-train-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-predict-p1 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-relay-p12 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-beat-record -- handoff ref absent from origin (pruned/merged/superseded)
+OWED-ACK 2026-12-21T11:57:36Z plan-beat ttl=2 concurrent state_docs writers race on handoff/audit-r11-plan; tracked as round-end proposal, plan page regenerates; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-predict-p2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-hotfix-nightly-1216 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-hotfix-nightly-1216 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED open-refused r11-ai-setup-assistant-p2 -- handoff 77cb0cf583 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED open-refused r11-owner-topology-role-slots -- handoff 292b600c24 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED STUCK r11-outside-wood-masonry-heater-p2 -- handoff 19644267e6 is ancestor of origin/main
+OWED-ACK 2026-12-21T11:57:36Z blocked-stop r11-closeout-cleanup-p2-1217 ttl=2 runs via closeout.py --apply after #4784 merges; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-hotfix-10416-plan-unavailable-1217 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED STUCK r11-owner-two-tank-coupling-cop-p2 -- handoff ba2494d8d8 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-hotfix-climate-restored-reading-1218 -- handoff ref absent from origin (pruned/merged/superseded)
+OWED-ACK 2026-12-21T11:57:36Z open-refused r11-docs-truth-delta ttl=1 active PR #4784 at dd71e4f8 (CI 50793546388 + cloud-1 + mint_loop); holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z BOTTLENECK ttl=2 round-11 closing phase (#4359 merged 7cb371d3e16b; only #4784 left on critical path); ci-red class tracked for R11 round-end triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z GANTT-SLIP ttl=2 R11-CLOSEOUT-CLEANUP awaits #4784 merge then closeout.py --apply; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE r11-d0-solver-basins-p2-4240-mergemain -- PR #4240 merged (3d7b9f6f88); handoff 3963d22195 superseded
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE r11-d12-clamped-caps-4179-mergemain -- PR #4179 merged (2c6ade6f92); handoff b44971daef superseded
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE r11-d12-peak-guard-lever-4155-remerge -- PR #4155 merged (d6c5338c25); handoff 52dd456a25 superseded
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE r11-d12-tank-ambient-entity-4154-mergemain-b -- PR #4154 merged (8f9ebc5534); handoff 9ff12f4906 superseded
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE r11-outside-cop-source-card-4282-red -- PR #4282 merged (41015b806c); handoff c8c0edb01c superseded
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE r11-outside-hybrid-source-p3b-4273-mergemain-b -- PR #4273 merged (902112c32f); handoff dd2154a6f2 superseded
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE r11-selftest-absorb-4234-closures -- PR #4234 merged (db2027b50f); handoff 9e752a42fd superseded
+2026-12-21T11:57:36Z DISPOSED STARVED r11-d0-solver-basins-p2-4240-mergemain -- PR #4240 merged (3d7b9f6f88); handoff 3963d22195 superseded
+2026-12-21T11:57:36Z DISPOSED STARVED r11-d12-clamped-caps-4179-mergemain -- PR #4179 merged (2c6ade6f92); handoff b44971daef superseded
+2026-12-21T11:57:36Z DISPOSED STARVED r11-d12-peak-guard-lever-4155-remerge -- PR #4155 merged (d6c5338c25); handoff 52dd456a25 superseded
+2026-12-21T11:57:36Z DISPOSED STARVED r11-d12-tank-ambient-entity-4154-mergemain-b -- PR #4154 merged (8f9ebc5534); handoff 9ff12f4906 superseded
+2026-12-21T11:57:36Z DISPOSED STARVED r11-outside-cop-source-card-4282-red -- PR #4282 merged (41015b806c); handoff c8c0edb01c superseded
+2026-12-21T11:57:36Z DISPOSED STARVED r11-outside-hybrid-source-p3b-4273-mergemain-b -- PR #4273 merged (902112c32f); handoff dd2154a6f2 superseded
+2026-12-21T11:57:36Z DISPOSED STARVED r11-selftest-absorb-4234-closures -- PR #4234 merged (db2027b50f); handoff 9e752a42fd superseded
+OWED-ACK 2026-12-21T11:57:36Z UNDISPATCHED R11-CLOSEOUT-CLEANUP ttl=2 runs via closeout.py --apply immediately after #4784 merges; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-options-flow-consolidation -- handoff b538fee29a is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-outside-hybrid-source-p2-conflict -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-outside-hybrid-source-p2-red -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-outside-hybrid-source-p2-red2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-outside-hybrid-source-p3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-outside-hybrid-source-p4-r2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-scenario-savings-slot-1217 -- handoff 2e459b6070 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-setup-process-view -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-setup-process-view-p1 -- handoff 76a8bde6c6 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-setup-process-view-p2 -- handoff 8d7ac4a001 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-two-tank-coupling-cop -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-two-tank-coupling-cop-p3 -- handoff cc2ccc3f4f is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-two-tank-coupling-cop-r2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-owner-two-tank-coupling-cop-r3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED blocked-stop r11-seam-service-error-keys -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff r11-d0-solver-basins-p2-4240-mergemain -- PR #4240 merged (3d7b9f6f88); handoff 3963d22195 superseded
+2026-12-21T11:57:36Z DISPOSED handoff r11-d12-clamped-caps-4179-mergemain -- PR #4179 merged (2c6ade6f92); handoff b44971daef superseded
+2026-12-21T11:57:36Z DISPOSED handoff r11-d12-peak-guard-lever-4155-remerge -- PR #4155 merged (d6c5338c25); handoff 52dd456a25 superseded
+2026-12-21T11:57:36Z DISPOSED handoff r11-d12-tank-ambient-entity-4154-mergemain-b -- PR #4154 merged (8f9ebc5534); handoff 9ff12f4906 superseded
+2026-12-21T11:57:36Z DISPOSED handoff r11-outside-cop-source-card-4282-red -- PR #4282 merged (41015b806c); handoff c8c0edb01c superseded
+2026-12-21T11:57:36Z DISPOSED handoff r11-outside-hybrid-source-p3b-4273-mergemain-b -- PR #4273 merged (902112c32f); handoff dd2154a6f2 superseded
+2026-12-21T11:57:36Z DISPOSED handoff r11-selftest-absorb-4234-closures -- PR #4234 merged (db2027b50f); handoff 9e752a42fd superseded
+OWED-ACK 2026-12-21T11:57:36Z carry-fold r11-closeout-cleanup-p2-1217 ttl=2 runs via closeout.py --apply after #4784 merges; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-hotfix-10416-plan-unavailable-1217 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-hotfix-climate-restored-reading-1218 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-options-flow-consolidation -- handoff b538fee29a is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-owner-setup-process-view -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-owner-setup-process-view-p1 -- handoff 76a8bde6c6 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-owner-setup-process-view-p2 -- handoff 8d7ac4a001 is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-owner-two-tank-coupling-cop -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-owner-two-tank-coupling-cop-p3 -- handoff cc2ccc3f4f is ancestor of origin/main
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-owner-two-tank-coupling-cop-r2 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED carry-fold r11-owner-two-tank-coupling-cop-r3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-fold-refusal -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED handoff-no-pr r11-carry-merge-train-p3 -- handoff ref absent from origin (pruned/merged/superseded)
+2026-12-21T11:57:36Z DISPOSED postmerge-owed 4099 -- postmerge.py 4099 confirmed 0718b3c629e8 already on #3394 (nothing posted); main green at ba2e1192d8
+OWED-ACK 2026-12-21T11:57:36Z UNDISPATCHED R11-POSTCLOSE-HANDOFF ttl=6 post-stamp R12 handoff group (ignored by closeout.py); opens after v11.0.0 stamp; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z handoff-no-pr r12-evaluation ttl=6 post-stamp owner order (Round 12 PRs open after v11.0.0 stamp under mandate 7761231887); holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z handoff-no-pr r12-finder-cut ttl=6 post-stamp owner order (Round 12 PRs open after v11.0.0 stamp under mandate 7761231887); holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z handoff-no-pr r12-prep-report ttl=6 post-stamp owner order (Round 12 PRs open after v11.0.0 stamp under mandate 7761231887); holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z handoff-no-pr r12-scopes-resplit ttl=6 post-stamp owner order (Round 12 PRs open after v11.0.0 stamp under mandate 7761231887); holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z blocked-stop r11-closeout-cleanup-state ttl=2 runs via closeout.py --apply after #4784 merges; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z code-owned #4779 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z code-owned #4781 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED seat-no-return fixer-r11-closeout-cleanup-state -- superseded 2026-12-20 dispatch; closeout runs directly via closeout.py --apply after #4784 merges
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest body_push.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z darwin-selftest cloud-setup.sh ttl=6 Darwin host self-test difference (Linux CI gate authoritative; main ba2e1192d8 green); queued for round-end proposal triage; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z red-unowned #4781 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED code-owned #4784 -- rebased onto 7cb371d3e16b at dd71e4f8 (MERGEABLE, 0 code-owned files, nightly-status answered in body, CI 50793546388 + cloud-1 ci-4784-dd71e4f8 running)
+OWED-ACK 2026-12-21T11:57:36Z blocked-stop r11-docs-truth-delta-p2-1219 ttl=1 active PR #4784 at dd71e4f8 (CI 50793546388 + cloud-1 + mint_loop); holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED NEEDS-TITLE dependabot-actions-4781 -- PR #4781 is already open at 7c37cd94 (dependabot); tracked under #4781 OWED-ACK
+2026-12-21T11:57:36Z DISPOSED STARVED dependabot-actions-4781 -- PR #4781 is already open at 7c37cd94 (dependabot); tracked under #4781 OWED-ACK
+OWED-ACK 2026-12-21T11:57:36Z BLOCKED-UNFIXED #4779 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z BLOCKED-UNFIXED #4780 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z fixer-round #4779 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z fixer-round #4780 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z PULSE ttl=2 3 blocked verdicts are #4779/#4780 (dependabot nightly-status dispatch 50715060230) and #4791 (fixer 93e81080 active); holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z red-unowned #4782 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+OWED-ACK 2026-12-21T11:57:36Z RED unanswered #4782 ttl=4 dependabot PR blocked solely by tests / nightly-status (dispatch 50715060230); held until nightly workflow_dispatch passes after #4791; holder=orchestrator
+2026-12-21T11:57:36Z DISPOSED DIRTY #4784 -- rebased onto 7cb371d3e16b at dd71e4f8 (MERGEABLE, 0 code-owned files, nightly-status answered in body, CI 50793546388 + cloud-1 ci-4784-dd71e4f8 running)
+2026-12-21T11:57:36Z DISPOSED NOT REVIEWABLE #4784 -- rebased onto 7cb371d3e16b at dd71e4f8 (MERGEABLE, 0 code-owned files, nightly-status answered in body, CI 50793546388 + cloud-1 ci-4784-dd71e4f8 running)
+2026-12-21T11:57:36Z DISPOSED RED unanswered #4784 -- rebased onto 7cb371d3e16b at dd71e4f8 (MERGEABLE, 0 code-owned files, nightly-status answered in body, CI 50793546388 + cloud-1 ci-4784-dd71e4f8 running)
+OWED-ACK 2026-12-21T11:57:36Z seat-no-return fixer-r11-hotfix-floor-debug-button-0121 ttl=1 non-gating PR #4791 round-2 fixer subagent 93e81080 finishing handoff push; holder=antigravity-fixer
+OWED-ACK 2026-12-21T11:57:36Z UNDISPATCHED R11-DOCS-TRUTH-DELTA ttl=1 active PR #4784 at dd71e4f8 (CI 50793546388 + cloud-1 ci-4784-dd71e4f8 + mint_loop running); holder=orchestrator
