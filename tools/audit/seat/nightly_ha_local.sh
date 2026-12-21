@@ -42,15 +42,17 @@ fi
 # leaves without the network settings: the requirements of every integration
 # homeassistant.bootstrap names, closed over dependencies and
 # after_dependencies, and of the totp and notify MFA modules.
-boot=$("$py" - <<'PY'
-import json, os
+boot=$("$py" - "$repo/custom_components/heatpump_optimizer/manifest.json" <<'PY'
+import importlib.metadata as md, json, os, re, sys
 import homeassistant
 import homeassistant.auth.mfa_modules.notify as notify
 import homeassistant.auth.mfa_modules.totp as totp
 import homeassistant.bootstrap as bootstrap
 
-todo = set().union(*(v for v in vars(bootstrap).values()
-                     if isinstance(v, (set, frozenset)) and all(isinstance(x, str) for x in v)))
+own = json.load(open(sys.argv[1]))
+todo = set(own.get("dependencies", ())) | set(own.get("after_dependencies", ()))
+todo |= set().union(*(v for v in vars(bootstrap).values()
+                      if isinstance(v, (set, frozenset)) and all(isinstance(x, str) for x in v)))
 components = os.path.join(os.path.dirname(homeassistant.__file__), "components")
 seen, reqs = set(), set(totp.REQUIREMENTS) | set(notify.REQUIREMENTS)
 while todo:
@@ -61,12 +63,21 @@ while todo:
         manifest = json.load(open(path))
         reqs |= set(manifest.get("requirements", ()))
         todo |= (set(manifest.get("dependencies", ())) | set(manifest.get("after_dependencies", ()))) - seen
-print("\n".join(sorted(reqs)))
+missing = []
+for req in sorted(reqs):
+    name = re.split(r"[<>=!~;\[\s]", req, 1)[0]
+    try:
+        md.version(name)
+    except md.PackageNotFoundError:
+        missing.append(req)
+print("\n".join(missing))
 PY
 )
-constraints=$("$py" -c 'import homeassistant, os; print(os.path.join(os.path.dirname(homeassistant.__file__), "package_constraints.txt"))')
-# shellcheck disable=SC2086
-uv pip install -q -p "$py" -c "$constraints" $boot
+if [ -n "$boot" ]; then
+  constraints=$("$py" -c 'import homeassistant, os; print(os.path.join(os.path.dirname(homeassistant.__file__), "package_constraints.txt"))')
+  # shellcheck disable=SC2086
+  uv pip install -q -p "$py" -c "$constraints" $boot
+fi
 
 shim=$(mktemp -d)
 trap 'rm -rf "$shim"' EXIT
@@ -94,7 +105,7 @@ for m in ${mounts[@]+"${mounts[@]}"}; do
     # mount's are bound back in, the mount's winning a name both hold.
     keep=$(mktemp -d)
     script+="mount --bind '$dst' '$keep'; mount -t tmpfs tmpfs '$dst';"
-    script+=" for e in '$keep'/* '$src'/*; do t='$dst'/\${e##*/};"
+    script+=" for e in '$keep'/* '$src'/*; do [ -e \"\$e\" ] || continue; t='$dst'/\${e##*/};"
     script+=" if [ -d \"\$e\" ]; then mkdir -p \"\$t\"; else touch \"\$t\"; fi; mount --bind \"\$e\" \"\$t\"; done;"
   else
     mkdir -p "$dst"; script+="mount --bind '$src' '$dst';"

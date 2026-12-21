@@ -1616,6 +1616,7 @@ async def _async_check_a4(checks: Checks, hass, entry) -> None:
         for name in A4_INSIDE:
             checks.check(name, False, "no runtime_data")
         return
+    await _async_settle(hass)
     before = _a4_records(hass, entry)
     break_price_source(True)
     try:

@@ -22132,6 +22132,8 @@ def _nightly_a4_trailing(stuck: bool) -> dict:
 
         checks = _nightly.Checks()
         entry = _types.SimpleNamespace(runtime_data=_Coordinator(), entry_id="e")
+        hass.background(_trailing_solve())
+        await asyncio.sleep(0)
         await _nightly._async_check_a4(checks, hass, entry)
         return checks.results
 
