@@ -1129,6 +1129,19 @@ const STRINGS = {
     "editor.show_scenario_savings": "Show scenario savings column",
     "editor.currency": "Currency",
     "editor.series": "Series shown by default",
+    "editor.solar_entity_help": "Plan sensor that publishes the solar irradiance forecast (W/m²).",
+    "editor.hours_help": "Horizon shown on the chart, from 1 to 168 h.",
+    "editor.currency_help": "Fallback currency code used only when the plan sensors publish none.",
+    "editor.price_help": "Electricity spot price series per kWh on the price panel.",
+    "editor.dhw_slots_help": "Planned domestic hot water (DHW) heating power in kW.",
+    "editor.actioned_help": "Band marking when the heat pump actually ran heating.",
+    "editor.outdoor_help": "Forecast and measured outdoor air temperature.",
+    "editor.dhw_temp_help": "Planned and measured domestic hot water (DHW) tank temperature.",
+    "editor.house_temp_help": "Planned and measured indoor room temperature.",
+    "editor.solar_help": "Forecast solar irradiance in W/m² on the price panel.",
+    "editor.heat_space_help": "Electricity price divided by planned space-heating COP (per kWh of heat).",
+    "editor.heat_dhw_help": "Electricity price divided by planned domestic hot water (DHW) COP (per kWh of heat).",
+    "editor.heat_source_help": "Fuel cost of the second heat source per kWh of heat delivered.",
   },
 
   sv: {
@@ -2160,6 +2173,19 @@ const STRINGS = {
     "editor.show_scenario_savings": "Visa kolumnen scenariobesparing",
     "editor.currency": "Valuta",
     "editor.series": "Serier som visas som standard",
+    "editor.solar_entity_help": "Plansensor som publicerar prognosen för solinstrålning (W/m²).",
+    "editor.hours_help": "Tidshorisont som visas i diagrammet, från 1 till 168 h.",
+    "editor.currency_help": "Reservvaluta som bara används om plansensorerna saknar egen valuta.",
+    "editor.price_help": "Elpris per kWh i prispanelen.",
+    "editor.dhw_slots_help": "Planerad effekt för varmvattenberedning (DHW) i kW.",
+    "editor.actioned_help": "Band som markerar när värmepumpen faktiskt körde värme.",
+    "editor.outdoor_help": "Prognostiserad och uppmätt utomhustemperatur.",
+    "editor.dhw_temp_help": "Planerad och uppmätt temperatur i varmvattenberedaren.",
+    "editor.house_temp_help": "Planerad och uppmätt inomhustemperatur.",
+    "editor.solar_help": "Prognostiserad solinstrålning i W/m² i prispanelen.",
+    "editor.heat_space_help": "Elpris delat med planerad COP för uppvärmning (per kWh värme).",
+    "editor.heat_dhw_help": "Elpris delat med planerad COP för varmvatten (per kWh värme).",
+    "editor.heat_source_help": "Bränslekostnad för den externa värmekällan per levererad kWh värme.",
   },
 
   de: {
@@ -3005,6 +3031,19 @@ const STRINGS = {
     "editor.show_scenario_savings": "Spalte Szenario-Einsparung anzeigen",
     "editor.currency": "Währung",
     "editor.series": "Standardmäßig angezeigte Serien",
+    "editor.solar_entity_help": "Plan-Sensor, der die Prognose der Sonneneinstrahlung (W/m²) veröffentlicht.",
+    "editor.hours_help": "Im Diagramm angezeigter Zeitraum, von 1 bis 168 h.",
+    "editor.currency_help": "Ausweichwährung, nur verwendet wenn die Plan-Sensoren keine veröffentlichen.",
+    "editor.price_help": "Strompreis pro kWh im Preisbereich.",
+    "editor.dhw_slots_help": "Geplante Leistung für die Warmwasserbereitung (DHW) in kW.",
+    "editor.actioned_help": "Band, das zeigt, wann die Wärmepumpe tatsächlich geheizt hat.",
+    "editor.outdoor_help": "Prognostizierte und gemessene Außentemperatur.",
+    "editor.dhw_temp_help": "Geplante und gemessene Temperatur im Warmwasserspeicher.",
+    "editor.house_temp_help": "Geplante und gemessene Raumtemperatur.",
+    "editor.solar_help": "Prognostizierte Sonneneinstrahlung in W/m² im Preisbereich.",
+    "editor.heat_space_help": "Strompreis geteilt durch den geplanten COP für Heizung (pro kWh Wärme).",
+    "editor.heat_dhw_help": "Strompreis geteilt durch den geplanten COP für Warmwasser (pro kWh Wärme).",
+    "editor.heat_source_help": "Brennstoffkosten der externen Wärmequelle pro gelieferter kWh Wärme.",
   },
 
   fi: {
@@ -3841,6 +3880,19 @@ const STRINGS = {
     "editor.show_scenario_savings": "Näytä skenaariosäästösarake",
     "editor.currency": "Valuta",
     "editor.series": "Oletuksena näytettävät sarjat",
+    "editor.solar_entity_help": "Suunnitelma-anturi, joka julkaisee auringon säteilyennusteen (W/m²).",
+    "editor.hours_help": "Kaaviossa näytettävä aikajakso, 1–168 h.",
+    "editor.currency_help": "Varavaluutta, jota käytetään vain jos suunnitelma-anturit eivät julkaise valuuttaa.",
+    "editor.price_help": "Sähkön hinta per kWh hintapaneelissa.",
+    "editor.dhw_slots_help": "Suunniteltu käyttöveden lämmitysteho (DHW) yksikössä kW.",
+    "editor.actioned_help": "Nauha, joka näyttää milloin lämpöpumppu todella lämmitti.",
+    "editor.outdoor_help": "Ennustettu ja mitattu ulkolämpötila.",
+    "editor.dhw_temp_help": "Suunniteltu ja mitattu käyttövesivaraajan lämpötila.",
+    "editor.house_temp_help": "Suunniteltu ja mitattu sisälämpötila.",
+    "editor.solar_help": "Ennustettu auringon säteily (W/m²) hintapaneelissa.",
+    "editor.heat_space_help": "Sähkön hinta jaettuna tilalämmityksen suunnitellulla COP-arvolla (per kWh lämpöä).",
+    "editor.heat_dhw_help": "Sähkön hinta jaettuna käyttöveden suunnitellulla COP-arvolla (per kWh lämpöä).",
+    "editor.heat_source_help": "Ulkoisen lämmönlähteen polttoainekustannus toimitettua lämmön kWh kohti.",
   },
 
   nb: {
@@ -4677,6 +4729,19 @@ const STRINGS = {
     "editor.show_scenario_savings": "Vis kolonnen for scenariobesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier som vises som standard",
+    "editor.solar_entity_help": "Plansensor som publiserer prognosen for solinnstråling (W/m²).",
+    "editor.hours_help": "Tidshorisont vist i diagrammet, fra 1 til 168 h.",
+    "editor.currency_help": "Reservevaluta som bare brukes når plansensorene ikke publiserer noen.",
+    "editor.price_help": "Strømpris per kWh i prispanelet.",
+    "editor.dhw_slots_help": "Planlagt effekt for varmtvannsproduksjon (DHW) i kW.",
+    "editor.actioned_help": "Bånd som markerer når varmepumpen faktisk kjørte varme.",
+    "editor.outdoor_help": "Prognostisert og målt utetemperatur.",
+    "editor.dhw_temp_help": "Planlagt og målt temperatur i varmtvannstanken.",
+    "editor.house_temp_help": "Planlagt og målt innetemperatur.",
+    "editor.solar_help": "Prognostisert solinnstråling i W/m² i prispanelet.",
+    "editor.heat_space_help": "Strømpris delt på planlagt COP for romoppvarming (per kWh varme).",
+    "editor.heat_dhw_help": "Strømpris delt på planlagt COP for varmtvann (per kWh varme).",
+    "editor.heat_source_help": "Brenselkostnad for den eksterne varmekilden per levert kWh varme.",
   },
 
   da: {
@@ -5513,6 +5578,19 @@ const STRINGS = {
     "editor.show_scenario_savings": "Vis kolonnen scenariebesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier, der vises som standard",
+    "editor.solar_entity_help": "Plansensor, der udgiver prognosen for solindstråling (W/m²).",
+    "editor.hours_help": "Tidshorisont vist i diagrammet, fra 1 til 168 h.",
+    "editor.currency_help": "Reservevaluta, der kun bruges, når plansensorerne ikke udgiver nogen.",
+    "editor.price_help": "Elpris pr. kWh i prispanelet.",
+    "editor.dhw_slots_help": "Planlagt effekt til opvarmning af brugsvand (DHW) i kW.",
+    "editor.actioned_help": "Bånd, der markerer, hvornår varmepumpen faktisk kørte varme.",
+    "editor.outdoor_help": "Prognosticeret og målt udetemperatur.",
+    "editor.dhw_temp_help": "Planlagt og målt temperatur i varmtvandsbeholderen.",
+    "editor.house_temp_help": "Planlagt og målt indendørstemperatur.",
+    "editor.solar_help": "Prognosticeret solindstråling i W/m² i prispanelet.",
+    "editor.heat_space_help": "Elpris divideret med planlagt COP for rumopvarmning (pr. kWh varme).",
+    "editor.heat_dhw_help": "Elpris divideret med planlagt COP for varmt brugsvand (pr. kWh varme).",
+    "editor.heat_source_help": "Brændselsomkostning for den eksterne varmekilde pr. leveret kWh varme.",
   },
 };
 
@@ -5988,7 +6066,7 @@ const GRID_OPACITY = 0.3;
 const LANE_H = 15;
 const LANE_GAP = 3;
 const LANE_BOTTOM_INSET = 3;
-const WOOD_LANE_COLOR = "#7a4510";
+const WOOD_LANE_COLOR = "var(--hpo-wood, #7a4510)";
 // R4-D4-01 (#935): the lane labels are authored at 0.8 em of the chart font
 // -- secondary text beside the axis -- but a ratio of the axis font rides the
 // axis floor down: wherever that floor bound, the labels rendered at 0.8 of
@@ -6361,8 +6439,8 @@ const SETUP_UNIT_DECIMALS = {
 // SETUP_CHIP_H is the button with a one-line page name; a name wider than the
 // button's inside ("Heating system and heat storage" is 164 units at 11 in a
 // 152-unit inside) wraps, and each further line adds SETUP_CHIP_LINE.
-const SETUP_CHIP_H = 30;
-const SETUP_CHIP_LINE = 12;
+const SETUP_CHIP_H = 34;
+const SETUP_CHIP_LINE = 14;
 const SETUP_CHIP_PAD = 8;
 // The type disc on a card's outer top corner (R10-CARD-VOICE, the owner's
 // prototype 1): its radius, and the glyph each place type draws in it, on a
@@ -7480,6 +7558,19 @@ const SlotModel = {
 /** A drawn edge's key, `from>to`: the diagram's data-edge, the rejected set's and the editor's. */
 const edgeKey = (e) => `${e[0]}>${e[1]}`;
 
+/** Boxes grouped into horizontal reading rows (40 viewBox units) and sorted left to right. */
+function readingOrderBoxes(boxes) {
+  const rows = [];
+  for (const b of [...boxes].sort((p, q) => p.y - q.y || p.x - q.x)) {
+    const cur = rows.at(-1);
+    if (cur && b.y < cur.top + 40) cur.items.push(b);
+    else rows.push({ top: b.y, items: [b] });
+  }
+  return rows.flatMap((r, ri) =>
+    r.items.sort((p, q) => p.x - q.x || p.y - q.y).map((b) => Object.assign(b, { _row: ri }))
+  );
+}
+
 function setupSvgHtml(topo, ctx) {
   let boxesOut = null;
   // The width this diagram is drawn at, in CSS px, through the ctx thunk;
@@ -7840,11 +7931,21 @@ function setupSvgHtml(topo, ctx) {
     // band overlaps it.
     // The twin follows the pipe's ornament, which editing hides.
     const hitW = unitsPerPx > 0 ? Math.max(3.5, _targetMinPx() * unitsPerPx) : 3.5;
-    const pipe = (d, deco) => `<path class="setup-pipe${extra}"${edgeAttr}
-      d="${d}" />` + deco + (editing && edge
-      ? `<path class="layout-pipe-hit" data-hit-edge="${edge}" d="${d}"
-      stroke-width="${r2(hitW)}" aria-hidden="true" />`
-      : "");
+    const pipe = (d, deco, topY, leftX) => {
+      const focusHtml = `<path class="setup-pipe${extra}"${edgeAttr}
+      d="${d}" />`;
+      if (editing && edge) {
+        // While editing, separate the painted pipe and pointer hit band (kept
+        // under all boxes) from the keyboard focus stop (emitted after its
+        // earlier endpoint's row so Tab order follows reading position).
+        const underHtml = `<path class="layout-pipe-paint${extra}" d="${d}" aria-hidden="true" />`
+          + deco
+          + `<path class="layout-pipe-hit" data-hit-edge="${edge}" d="${d}"
+      stroke-width="${r2(hitW)}" aria-hidden="true" />`;
+        return { underHtml, focusHtml, topY, leftX };
+      }
+      return focusHtml + deco;
+    };
     if (a.x === b.x) {
       const upper = a.y < b.y ? a : b;
       const lower = a.y < b.y ? b : a;
@@ -7853,14 +7954,16 @@ function setupSvgHtml(topo, ctx) {
       const yBot = lower.y + SETUP_INSET;
       return pipe(`M ${x} ${yTop}
         L ${x} ${yBot}`,
-        pipeDeco(x, yTop, x, yBot, true, a === upper ? 1 : -1, invalid));
+        pipeDeco(x, yTop, x, yBot, true, a === upper ? 1 : -1, invalid),
+        Math.min(yTop, yBot), x);
     }
     const f = anchor(a);
     const t = to(b);
     return pipe(`M ${f.x} ${f.y}
       C ${f.x + 40} ${f.y},
         ${t.x - 40} ${t.y}, ${t.x} ${t.y}`,
-      pipeDeco(f.x, f.y, t.x, t.y, false, t.x > f.x ? 1 : -1, invalid));
+      pipeDeco(f.x, f.y, t.x, t.y, false, t.x > f.x ? 1 : -1, invalid),
+      Math.min(f.y, t.y), Math.min(f.x, t.x));
   };
   const bufferBox = findPlace("buffer_tank");
   const houseBox = findPlace("upper_zone");
@@ -7895,7 +7998,27 @@ function setupSvgHtml(topo, ctx) {
     : Array.isArray(topo.edges)
       ? topo.edges
       : null;
-  const pipe = (a, b, edge, cls) => parts.push(line(a, b, edge, cls));
+  const emitBoxes = editing ? readingOrderBoxes(boxes) : boxes;
+  const boxRow = new Map(emitBoxes.map((b) => [b.place, b._row]));
+  const rowEnd = new Map();
+  for (const b of emitBoxes) rowEnd.set(b._row, b.place);
+  const pipesByBox = new Map();
+  const pipe = (a, b, edge, cls) => {
+    const res = line(a, b, edge, cls);
+    if (!res) return;
+    if (typeof res === "string") {
+      parts.push(res);
+      return;
+    }
+    parts.push(res.underHtml);
+    const ar = boxRow.get(a.place);
+    const br = boxRow.get(b.place);
+    const row = (ar !== undefined && br !== undefined) ? Math.min(ar, br) : (ar !== undefined ? ar : br);
+    const owner = rowEnd.get(row) || a.place;
+    const list = pipesByBox.get(owner) || [];
+    list.push(res);
+    pipesByBox.set(owner, list);
+  };
   if (drawnEdges) {
     const rejected = new Set(
       editing && Array.isArray(ctx.edit.invalid)
@@ -7990,12 +8113,12 @@ function setupSvgHtml(topo, ctx) {
       <text class="setup-chip-label" x="${x + SETUP_CHIP_PAD}"
         y="${r2(yTop + 13)}">${esc(L("setup.configure"))}</text>
       <text class="setup-chip-page" x="${x + SETUP_CHIP_PAD}"
-        y="${r2(yTop + 25)}">${pageLines.map((t, i) =>
-          `<tspan x="${x + SETUP_CHIP_PAD}" y="${r2(yTop + 25 + i * SETUP_CHIP_LINE)}">${esc(t)}</tspan>`
+        y="${r2(yTop + 27)}">${pageLines.map((t, i) =>
+          `<tspan x="${x + SETUP_CHIP_PAD}" y="${r2(yTop + 27 + i * SETUP_CHIP_LINE)}">${esc(t)}</tspan>`
         ).join("")}</text>`;
   };
 
-  for (const b of boxes) {
+  for (const b of emitBoxes) {
     const rows = [];
     // A text element per row, with one tspan per wrapped line: SVG text does
     // not wrap, so where a line ends is the drawing's to decide and
@@ -8175,6 +8298,11 @@ function setupSvgHtml(topo, ctx) {
           y="${b.y + 17}">${esc(b.title)}</text>
         ${rows.join("")}${ports}
       </g>`);
+    const attached = pipesByBox.get(b.place);
+    if (attached) {
+      attached.sort((p, q) => p.topY - q.topY || p.leftX - q.leftX);
+      for (const item of attached) parts.push(item.focusHtml);
+    }
   }
 
   // role="group", not "img": the assignment hit targets inside are
@@ -8239,6 +8367,7 @@ const CARD_TOKENS = {
 // as the series colours drawn on it, and one token per series from
 // SERIES_DEFS' light and dark colours.
 CARD_TOKENS["--hpo-plot"] = { light: "#ffffff", dark: "#1c1c1c" };
+CARD_TOKENS["--hpo-wood"] = { light: "#7a4510", dark: "#c08a50" };
 for (const d of SERIES_DEFS) {
   CARD_TOKENS[`--hpo-series-${d.key}`] = { light: d.color, dark: d.colorDark || d.color };
 }
@@ -8254,7 +8383,7 @@ const CARD_SCALE_TOKENS = {
   "--hpo-space-4": "16px", "--hpo-space-5": "24px",
   "--hpo-radius-s": "6px", "--hpo-radius-m": "12px", "--hpo-radius-pill": "999px",
   "--hpo-text-xs": "12px", "--hpo-text-sm": "13px", "--hpo-text-base": "14px",
-  "--hpo-text-md": "15px", "--hpo-text-lg": "18px",
+  "--hpo-text-md": "15px", "--hpo-text-lg": "18px", "--hpo-text-xl": "28px",
   "--hpo-type-scale": "1",
 };
 // The type and spacing steps the expanded dialog redefines on itself: each
@@ -8264,7 +8393,7 @@ const CARD_SCALE_TOKENS = {
 // the dialog's chrome grows with its chart as the em sizing it replaced did.
 const DIALOG_SCALED_TOKENS = ["--hpo-space-1", "--hpo-space-2", "--hpo-space-3",
   "--hpo-space-4", "--hpo-space-5", "--hpo-text-xs", "--hpo-text-sm",
-  "--hpo-text-base", "--hpo-text-md", "--hpo-text-lg"];
+  "--hpo-text-base", "--hpo-text-md", "--hpo-text-lg", "--hpo-text-xl"];
 
 /** The :host block declaring every token for one theme. */
 function tokenDeclarations(darkMode) {
@@ -8279,6 +8408,10 @@ function tokenDeclarations(darkMode) {
 }
 
 /** `css` with every colour token's fallback set to `darkMode`'s literal. */
+function isDarkMode(hass) {
+  return !!(hass && hass.themes && hass.themes.darkMode);
+}
+
 function themeFallbacks(css, darkMode) {
   if (!darkMode) return css;
   return css.replace(/var\((--hpo-[\w-]+), ([^)]+)\)/g, (m, name) =>
@@ -8736,6 +8869,7 @@ function cardStyleBlock(darkMode) {
       .empty {
         padding: var(--hpo-space-5, 24px) var(--hpo-space-3, 12px); text-align: center;
         color: var(--hpo-text-2, #727272); line-height: 1.5em;
+        font-size: var(--hpo-text-base, 14px);
         /* D4-04 (#259): the diagnostic names entity ids, and a 45-character
            monospace id is wider than a phone tile. Without this it painted
            up to 47 px outside the card box and gave the document 40 px of
@@ -9004,17 +9138,17 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         fill: none; stroke: var(--hpo-text-2, #727272);
         stroke-width: 1.5; opacity: 0.55; pointer-events: none;
       }
-      .setup-pipe {
+      .setup-pipe, .layout-pipe-paint {
         fill: none; stroke: var(--hpo-text-2, #727272);
         stroke-width: 1.5; opacity: 0.55;
       }
       /* The coil's pipe is the one pipe that is not heating water
          (R10-CARD-VOICE): the accent, and dashed in the muted ink while the
          coil is configured but not modelled. */
-      .setup-pipe.coil-pipe {
+      .setup-pipe.coil-pipe, .layout-pipe-paint.coil-pipe {
         stroke: var(--hpo-accent, #026aa8); stroke-width: 1.8; opacity: 0.85;
       }
-      .setup-pipe.coil-pipe.off {
+      .setup-pipe.coil-pipe.off, .layout-pipe-paint.coil-pipe.off {
         stroke: var(--hpo-text-2, #727272); stroke-dasharray: 3 3; opacity: 0.5;
       }
       /* The type disc on a card's corner: the page's own surface and border,
@@ -9135,7 +9269,14 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .layout-verdict.match { color: var(--hpo-text, #212121); }
       /* Editing widens the pipes: a 1.5-unit stroke is a hopeless click
          target, and clicking a pipe is how one is removed. */
-      .setup-svg.editing .setup-pipe { stroke-width: 3.5; cursor: pointer; }
+      .setup-svg.editing .layout-pipe-paint { stroke-width: 3.5; pointer-events: none; }
+      .setup-svg.editing .setup-pipe {
+        stroke: transparent; stroke-width: 3.5; pointer-events: none;
+      }
+      .setup-svg.editing .setup-pipe:focus-visible {
+        stroke: var(--hpo-primary, #03a9f4); opacity: 0.95;
+        outline: 2px solid var(--hpo-primary, #03a9f4); outline-offset: 2px;
+      }
       /* With stroke: none an unfilled rect catches no pointer, so the
          move cursor needs pointer-events back on the surface; hit rects
          painted later still win over their own rows, and drags themselves
@@ -9148,10 +9289,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .setup-svg.editing .setup-flow { display: none; }
       /* A drag on a touch screen must move the box, not scroll the page. */
       .setup-svg.editing { touch-action: none; }
-      .setup-pipe.layout-match {
+      .setup-pipe.layout-match, .layout-pipe-paint.layout-match {
         stroke: var(--hpo-primary, #03a9f4); opacity: 0.9;
       }
-      .setup-pipe.invalid {
+      .setup-pipe.invalid, .layout-pipe-paint.invalid {
         stroke: var(--hpo-crit, #b3261e); opacity: 0.95;
         stroke-dasharray: 6 4;
       }
@@ -12147,10 +12288,10 @@ function valueGrid(axis, plotL, plotR, scaleY, axisName) {
   return out.join("");
 }
 
-// The vertical room a value label's digits need, in em: the chart's sans
-// face sets digits about 0.72 em tall, so 0.8 em clears them by a hair
-// and keeps every label that never touched its neighbour (`valueAxis`).
-const VALUE_LABEL_CLEAR_EM = 0.8;
+// The vertical room a value label's text box needs, in em: a label's line
+// box runs about 1.17-1.20 em tall, so 1.25 em keeps adjacent tick labels
+// apart by box height as well as glyph ink (`valueAxis`).
+const VALUE_LABEL_CLEAR_EM = 1.25;
 
 function valueAxis(
   axis, xBase, plotT, plotB, plotH, side, inset, scaleY, axisName, unit,
@@ -13361,7 +13502,7 @@ class BoostStrip {
     if (running) this._startTick();
     else this._stopTick();
     const hass = this.host.hass;
-    const dark = !!(hass && hass.themes && hass.themes.darkMode);
+    const dark = isDarkMode(hass);
     return `${boostStyleBlock(dark)}<div class="boost-strip">${out.join("")}</div>`;
   }
 
@@ -14728,7 +14869,7 @@ const RECEIPT_CSS = `
   gap: var(--hpo-space-3, 12px) var(--hpo-space-5, 24px); margin: 0.5em 0 1em;
 }
 .receipt-sub, .replay-sub { color: var(--hpo-text-2, #727272); font-size: var(--hpo-text-sm, 13px); }
-.receipt-total { font-size: 2em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.receipt-total { font-size: var(--hpo-text-xl, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .receipt-h { margin: 0 0 6px; font-size: 1em; font-weight: 600; }
 .receipt-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) 7em auto;
@@ -14966,7 +15107,7 @@ const ASSISTANT_CSS = `
   padding: 8px 14px; border-radius: var(--hpo-radius-s, 6px);
   border: 1px solid var(--hpo-divider, #e0e0e0);
   background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
-  font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
+  font-family: inherit; font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
 }
 .setup-assistant .asst-btn:disabled {
   background: var(--hpo-surface, #ffffff); color: var(--hpo-text-2, #727272);
@@ -14980,7 +15121,7 @@ const ASSISTANT_CSS = `
 }
 .setup-assistant .asst-brief {
   max-height: 220px; overflow: auto; padding: 8px; white-space: pre-wrap;
-  word-break: break-word; font-size: 12px;
+  word-break: break-word; font-size: var(--hpo-text-xs, 12px);
   border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: var(--hpo-radius-s, 6px);
   background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
 }
@@ -15045,7 +15186,7 @@ function setupAssistantHtml(host) {
       </div>
       <p class="asst-note">${escL("setup.assistant_ai_task_disclaimer")}</p>`
     : "";
-  const dark = Boolean(host.hass && host.hass.themes && host.hass.themes.darkMode);
+  const dark = isDarkMode(host.hass);
   return `<style>${themeFallbacks(ASSISTANT_CSS, dark)}</style>
     <div class="setup-assistant">
       <h3 class="asst-head">${escL("setup.assistant_title")}</h3>
@@ -15180,10 +15321,10 @@ function openSetupSlot(host, key, ev) {
 
 const SCENARIO_SAVINGS_CSS = `
   .savings-scenario-toolbar { display:flex; justify-content:flex-end; margin:0 0 8px; }
-  .savings-scenario-chip { border:1px solid var(--divider-color, rgba(127,127,127,0.3)); border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:12px; padding:3px 10px; cursor:pointer; }
-  .savings-scenario-chip.active { background:var(--primary-color, #03a9f4); border-color:var(--primary-color, #03a9f4); color:#fff; }
-  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:rgba(255,152,0,0.12); color:inherit; font-size:12px; }
-  .savings-scenario-note { margin-top:8px; font-size:12px; opacity:0.8; }
+  .savings-scenario-chip { border:1px solid var(--hpo-divider, #e0e0e0); border-radius:var(--hpo-radius-pill, 999px); background:transparent; color:inherit; font:inherit; font-size:var(--hpo-text-xs, 12px); padding:3px 10px; cursor:pointer; }
+  .savings-scenario-chip.active { background:var(--hpo-accent, #026aa8); border-color:var(--hpo-accent, #026aa8); color:var(--hpo-plot, #ffffff); }
+  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:var(--hpo-radius-s, 6px); background:var(--hpo-warn-bg, #fbf1de); color:var(--hpo-ink, #212121); font-size:var(--hpo-text-xs, 12px); }
+  .savings-scenario-note { margin-top:8px; font-size:var(--hpo-text-xs, 12px); opacity:0.8; }
   .savings-other { opacity:0.8; }
 `;
 
@@ -15624,13 +15765,13 @@ class ManualPlan {
         channel: "dhw",
         label: L("slots.lane_dhw"),
         field: "dhw_power",
-        color: "#e0544e",
+        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "dhw_slots")),
       },
       {
         channel: "space",
         label: L("slots.lane_space"),
         field: "space_power",
-        color: "#4a90e2",
+        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "space_slots")),
       },
     ].filter((spec) => spec.channel !== "dhw" || !this.host.plan.hotWaterAbsent());
   }
@@ -20934,7 +21075,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       this.boostStrip.signature(),
       // A dark-mode toggle redraws the whatif result colours (D4-s1-01)
       // without any plan data changing.
-      !!(this._hass && this._hass.themes && this._hass.themes.darkMode),
+      isDarkMode(this._hass),
     ].join("|");
   }
 
@@ -21010,7 +21151,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // `prefers-color-scheme` media query, which would answer the OS
     // question instead and disagree with the card's actual (light or dark)
     // background on either mismatch.
-    const darkMode = !!(this._hass && this._hass.themes && this._hass.themes.darkMode);
+    const darkMode = isDarkMode(this._hass);
     const style = cardStyleBlock(darkMode);
 
     // Which page an expanded dialog opens on. Decided here, where `anyData`
@@ -21311,10 +21452,11 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const scenStatus = scenMeta && (scenMeta.status === "entity_unavailable" || scenMeta.status === "currency_mismatch")
       ? scenMeta.status
       : null;
+    const darkMode = isDarkMode(this._hass);
     if (!rows.length) {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
-      const emptyBanner = scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>${scenarioBannerHtml(scenStatus)}` : "";
+      const emptyBanner = scenStatus ? `<style>${themeFallbacks(SCENARIO_SAVINGS_CSS, darkMode)}</style>${scenarioBannerHtml(scenStatus)}` : "";
       return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, "savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
@@ -21332,7 +21474,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const hasScenarioRows = rows.some((r) => r && ("scenario_savings_sek" in r || "scenario_coverage" in r || "scenario_other_basis" in r));
     const hasScenario = hasScenarioRows || !!(scenMeta && scenMeta.status === "ok");
     const showScen = hasScenario && scenarioShown(this);
-    const scenStyle = hasScenario || scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>` : "";
+    const scenStyle = hasScenario || scenStatus ? `<style>${themeFallbacks(SCENARIO_SAVINGS_CSS, darkMode)}</style>` : "";
     const scenToolbar = hasScenario
       ? `<div class="savings-scenario-toolbar"><button type="button" class="savings-scenario-chip${showScen ? " active" : ""}" data-scenario-toggle="1" aria-pressed="${showScen}">${esc(L("savings.toggle_scenario"))}</button></div>`
       : "";
@@ -21440,7 +21582,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       const hass = this.hass || {};
       const drawn = { ...topo, plant: plumbingDrawn(topo.plant, this.setup.plumbingDraft) };
       return `<div class="setup-page process">${modeSwitch}${this.setup.plumbingHtml(topo)}${processViewHtml(drawn, hass.states, {
-        darkMode: !!(hass.themes && hass.themes.darkMode), reducedMotion: _reducedMotion(),
+        darkMode: isDarkMode(hass), reducedMotion: _reducedMotion(),
         dhwActive: this.plan.attr("dhw_heating_active", false), dhwSetpoint: this.plan.attr("dhw_setpoint", null),
       })}<div class="setup-result" role="status"></div></div>`;
     }
@@ -21864,6 +22006,10 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       // has an editor.* key.
       const def = SERIES_DEFS.find((d) => d.key === s.name);
       return def ? L(def.labelKey) : L(`editor.${s.name}`);
+    };
+    this._form.computeHelper = (s) => {
+      const k = `editor.${s.name}_help`;
+      return Object.prototype.hasOwnProperty.call(STRINGS.en, k) ? L(k) : undefined;
     };
   }
 

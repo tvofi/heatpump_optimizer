@@ -4093,7 +4093,7 @@ check("the hand-scheduled reason has a label",
         accents(voice.off).join() === "- off" &&
         accents(voice.none).length === 0 &&
         !edges(voice.off).includes("wood_tank>dhw_tank") &&
-        /\.setup-pipe\.coil-pipe \{[^}]*stroke: var\(--hpo-accent/.test(cardSrc),
+        /\.setup-pipe\.coil-pipe(?:\s*,\s*\.layout-pipe-paint\.coil-pipe)?\s*\{[^}]*stroke: var\(--hpo-accent/.test(cardSrc),
         ["active", "off", "none"].map((k) =>
           `${k}: [${accents(voice[k]).join(", ")}]`).join("; "));
       const coilWords = (page) => {
@@ -5343,7 +5343,7 @@ const restartStates = (patch = {}) => {
       const short = hits.filter((h) => h.px < floor - 0.01);
       check(`a pipe in the layout editor takes the pointer across ${floor} px at 375 px (${coarse ? "touch" : "mouse"}, D4-s1-01)`,
         pipes.length > 0 && hits.length === pipes.length &&
-          hits.map((h) => h.edge).join() === pipes.join() && short.length === 0,
+          [...hits].map((h) => h.edge).sort().join() === [...pipes].sort().join() && short.length === 0,
         `${pipes.length} pipes, ${hits.length} hit twins; under: ${short.map((h) => `${h.edge} ${h.px.toFixed(1)}`).join(", ")}`);
     }
     svgEl.getBoundingClientRect = () => ({ width: 0, height: 0, left: 0, top: 0 });
@@ -7614,14 +7614,18 @@ const slotHit = (card, key) => {
     drag: null, verdict: null };
   ed.layoutEditor.refresh();
   const canvas = ed.shadowRoot.querySelector(".setup-canvas");
-  const edited = pipesOf(ed, (canvas && canvas.innerHTML) || "");
-  const bad = edited.filter((p) => / invalid/.test(p.cls));
+  const editedHtml = (canvas && canvas.innerHTML) || "";
+  const painted = [...editedHtml.matchAll(
+    /<path class="layout-pipe-paint([^"]*)"[^>]*\/>([\s\S]*?)<path class="layout-pipe-hit" data-hit-edge="([^"]+)"/g
+  )].map((m) => ({ cls: m[1], deco: m[2], edge: m[3] }));
+  const bad = painted.filter((p) => / invalid/.test(p.cls));
+  const good = painted.find((p) => p.edge === "mixing_valve>lower_zone");
   check("an invalid pipe still carries dots but no chevron",
     bad.length === 1 && bad[0].edge === "heat_pump>buffer_tank" &&
-    bad[0].chevron === null &&
-    edited.some((p) => p.edge === "mixing_valve>lower_zone" && p.chevron),
-    `${bad.length} invalid pipes; chevrons ` +
-    bad.map((p) => JSON.stringify(p.chevron)).join(","));
+    (bad[0].deco.match(/class="setup-pipe-dot"/g) || []).length === 2 &&
+    !/class="setup-flow"/.test(bad[0].deco) &&
+    !!good && /class="setup-flow"/.test(good.deco),
+    `${bad.length} invalid pipes; deco ${bad.map((p) => p.deco.trim()).join(",")}`);
 
   // (4) Direction, stated the plain way: the apex is on the downstream side.
   for (const [name, p] of cases) {
@@ -12547,11 +12551,15 @@ const STOCK_THEMES = {
     const { c: lc } = await deep(realisticHistory(FROZEN, { power: false }), undefined, -20);
     lc._onCardClick({});
     const dump = collect(lc.shadowRoot).join("\n");
-    const rects = [...dump.matchAll(/class="slot-past"[^>]*x="([-\d.]+)"[^>]*width="([-\d.]+)"[^>]*fill="(#[0-9a-f]+)"/g)]
+    const rects = [...dump.matchAll(/class="slot-past"[^>]*x="([-\d.]+)"[^>]*width="([-\d.]+)"[^>]*fill="([^"]+)"/g)]
       .map((m) => ({ x2: Number(m[1]) + Number(m[2]), color: m[3] }));
+    const defs = vm.runInContext("SERIES_DEFS", ctx);
+    const sp = vm.runInContext("seriesPaint", ctx);
+    const dhwFill = sp(defs.find((d) => d.key === "dhw_slots"));
+    const spaceFill = sp(defs.find((d) => d.key === "space_slots"));
     const nowX = lc._plot.scaleX(FROZEN);
     check("the lanes draw the recorded runs, hot water red and heating blue, left of now",
-      rects.some((r) => r.color === "#e0544e") && rects.some((r) => r.color === "#4a90e2") &&
+      rects.some((r) => r.color === dhwFill) && rects.some((r) => r.color === spaceFill) &&
         rects.every((r) => r.x2 <= nowX + 0.5),
       `${rects.length} past slot(s), rightmost ${Math.max(...rects.map((r) => r.x2)).toFixed(1)} vs now ${nowX.toFixed(1)}`);
     const plainDump = collect(build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), {}).shadowRoot).join("\n");
@@ -17239,6 +17247,246 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       !!dhwRow && dhwRow.target === 55 && dhwRow.value > 0 && dhwRow.title.includes("60 → 55 °C"),
       JSON.stringify(dhwRow));
   }
+}
+
+// ---- R12-SEAM-card-visual (#4414, #4415, #4419, #4420, #4421, #4427, #4429) ----
+{
+  const tokens = vm.runInContext("CARD_TOKENS", ctx);
+  const scaleTokens = vm.runInContext("CARD_SCALE_TOKENS", ctx);
+  const scaledList = vm.runInContext("DIALOG_SCALED_TOKENS", ctx);
+  const woodColor = vm.runInContext("WOOD_LANE_COLOR", ctx);
+  const seriesDefs = vm.runInContext("SERIES_DEFS", ctx);
+  const seriesPaintFn = vm.runInContext("seriesPaint", ctx);
+  const themeFallbacksFn = vm.runInContext("themeFallbacks", ctx);
+  const scenCss = vm.runInContext("SCENARIO_SAVINGS_CSS", ctx);
+  const asstCss = vm.runInContext("ASSISTANT_CSS", ctx);
+  const receiptCss = vm.runInContext("RECEIPT_CSS", ctx);
+  const cardStyleFn = vm.runInContext("cardStyleBlock", ctx);
+  const valueClearEm = vm.runInContext("VALUE_LABEL_CLEAR_EM", ctx);
+  const chipH = vm.runInContext("SETUP_CHIP_H", ctx);
+  const chipLine = vm.runInContext("SETUP_CHIP_LINE", ctx);
+  const setupSvgHtmlFn = vm.runInContext("setupSvgHtml", ctx);
+  const ManualPlanCls = vm.runInContext("ManualPlan", ctx);
+  const stringsAll = vm.runInContext("STRINGS", ctx);
+  const EditorCls = ctx.customElements.get("heatpump-optimizer-card-editor");
+
+  // #4414: slot-editor lanes paint from CARD_TOKENS and clear 3:1 at 0.85 over --hpo-plot
+  const dummyEditor = new ManualPlanCls({ plan: { hotWaterAbsent: () => false } });
+  const specs = dummyEditor.laneSpecs();
+  const dhwDef = seriesDefs.find((d) => d.key === "dhw_slots");
+  const spaceDef = seriesDefs.find((d) => d.key === "space_slots");
+  check("R12 #4414: laneSpecs reuse seriesPaint tokens for dhw_slots and space_slots",
+    specs.length === 2
+    && specs.find((s) => s.channel === "dhw").color === seriesPaintFn(dhwDef)
+    && specs.find((s) => s.channel === "space").color === seriesPaintFn(spaceDef),
+    JSON.stringify(specs.map((s) => [s.channel, s.color])));
+  check("R12 #4414: WOOD_LANE_COLOR uses CARD_TOKENS --hpo-wood with light and dark entries",
+    !!tokens["--hpo-wood"] && /^#/.test(tokens["--hpo-wood"].light) && /^#/.test(tokens["--hpo-wood"].dark)
+    && woodColor === `var(--hpo-wood, ${tokens["--hpo-wood"].light})`,
+    `wood=${woodColor} token=${JSON.stringify(tokens["--hpo-wood"])}`);
+  const laneContrastBad = [];
+  for (const theme of ["light", "dark"]) {
+    const plot = sRGB(tokens["--hpo-plot"][theme]);
+    for (const [name, tok] of [
+      ["dhw_slots", tokens["--hpo-series-dhw_slots"]],
+      ["space_slots", tokens["--hpo-series-space_slots"]],
+      ["wood", tokens["--hpo-wood"]],
+    ]) {
+      const lit = tok && tok[theme];
+      if (!lit) { laneContrastBad.push(`${name}|${theme}:missing`); continue; }
+      const ratio = contrast(over(sRGB(lit), plot, 0.85), plot);
+      if (ratio < 3) laneContrastBad.push(`${name}|${theme}:${ratio.toFixed(2)}`);
+    }
+  }
+  check("R12 #4414: all lane slots at 0.85 opacity clear 3:1 against --hpo-plot in both themes",
+    laneContrastBad.length === 0, laneContrastBad.join(", "));
+
+  // #4415: SCENARIO_SAVINGS_CSS uses --hpo-* tokens with >= 4.5:1 active chip contrast
+  check("R12 #4415: SCENARIO_SAVINGS_CSS uses --hpo-* tokens without --primary-color, #fff or literal rgba banner",
+    !/--primary-color/.test(scenCss)
+    && !/#fff\b/i.test(scenCss)
+    && !/rgba\(255\s*,\s*152\s*,\s*0/.test(scenCss)
+    && /var\(--hpo-accent,/.test(scenCss)
+    && /var\(--hpo-plot,/.test(scenCss)
+    && /var\(--hpo-warn-bg,/.test(scenCss)
+    && /var\(--hpo-ink,/.test(scenCss),
+    scenCss.trim());
+  const chipContrastBad = [];
+  for (const theme of ["light", "dark"]) {
+    const themed = themeFallbacksFn(scenCss, theme === "dark");
+    const activeRule = (/\.savings-scenario-chip\.active\s*\{([^}]*)\}/.exec(themed) || [])[1] || "";
+    const fgM = /(?:^|[;\s])color\s*:\s*var\([^,]+,\s*(#[0-9a-f]{6})\)/i.exec(activeRule);
+    const bgM = /(?:^|[;\s])background\s*:\s*var\([^,]+,\s*(#[0-9a-f]{6})\)/i.exec(activeRule);
+    if (!fgM || !bgM) { chipContrastBad.push(`${theme}:missing-var`); continue; }
+    const r = contrast(sRGB(fgM[1]), sRGB(bgM[1]));
+    if (r < 4.5) chipContrastBad.push(`${theme}:${r.toFixed(2)}`);
+  }
+  check("R12 #4415: scenario active chip fallback pair clears 4.5:1 in both themes",
+    chipContrastBad.length === 0, chipContrastBad.join(", "));
+
+  // #4415: _savingsPageHtml passes SCENARIO_SAVINGS_CSS through themeFallbacks
+  const savCard = new Card();
+  savCard._hass = mkHass({
+    "sensor.heatpump_optimizer_plan": {
+      state: "ok", attributes: { forecast: [] },
+    },
+    "sensor.heatpump_optimizer_monthly_savings": {
+      state: "100",
+      attributes: {
+        unit_of_measurement: "SEK",
+        savings_months: [{ month: "2026-11", savings_sek: 100, scenario_savings_sek: 20 }],
+        scenario_savings: { status: "ok" },
+      },
+    },
+  });
+  savCard._hass.themes = { darkMode: true };
+  savCard.setConfig({ type: "custom:heatpump-optimizer-card" });
+  const savHtmlDark = savCard._savingsPageHtml();
+  savCard._hass.states["sensor.heatpump_optimizer_monthly_savings"].attributes = {
+    unit_of_measurement: "SEK",
+    savings_months: [],
+    scenario_savings: { status: "entity_unavailable" },
+  };
+  savCard.setConfig({ type: "custom:heatpump-optimizer-card" });
+  const savEmptyDark = savCard._savingsPageHtml();
+  check("R12 #4415: _savingsPageHtml themes SCENARIO_SAVINGS_CSS fallbacks for dark mode",
+    savHtmlDark.includes(tokens["--hpo-warn-bg"].dark)
+    && savHtmlDark.includes(tokens["--hpo-accent"].dark)
+    && savEmptyDark.includes(tokens["--hpo-warn-bg"].dark)
+    && savEmptyDark.includes(tokens["--hpo-accent"].dark),
+    `rows=${savHtmlDark.slice(0, 120)} empty=${savEmptyDark.slice(0, 120)}`);
+
+  // #4419: value-axis tick labels clear their text box height
+  check("R12 #4419: VALUE_LABEL_CLEAR_EM is at least 1.25 em",
+    valueClearEm >= 1.25, String(valueClearEm));
+
+  // #4420: setup Configure chip keeps both 11px lines and wrapped lines apart
+  check("R12 #4420: SETUP_CHIP_LINE >= 14 and SETUP_CHIP_H >= 34",
+    chipLine >= 14 && chipH >= 34, `SETUP_CHIP_H=${chipH} SETUP_CHIP_LINE=${chipLine}`);
+  const chipTopo = setupTopo();
+  const chipHtml = setupSvgHtmlFn(chipTopo, {
+    picking: false, unsetOpen: new Set(), editing: false,
+    slotLive: (s) => (s.entity ? "21.3 °C" : null), solarFallback: () => null,
+  }).html;
+  const lblY = Number((/class="setup-chip-label"[^>]*y="([\d.]+)"/.exec(chipHtml) || [])[1]);
+  const pgY = Number((/class="setup-chip-page"[^>]*y="([\d.]+)"/.exec(chipHtml) || [])[1]);
+  check("R12 #4420: rendered setup-chip-page clears setup-chip-label by at least 14 units and SETUP_CHIP_LINE",
+    Number.isFinite(lblY) && Number.isFinite(pgY) && (pgY - lblY) >= 14 && (pgY - lblY) >= chipLine,
+    `lblY=${lblY} pgY=${pgY} diff=${pgY - lblY} chipLine=${chipLine}`);
+
+  // #4421: layout editor Tab order follows drawn position while pipes stay painted under boxes
+  const editTopo = setupTopo();
+  const editRes = setupSvgHtmlFn(editTopo, {
+    picking: false,
+    unsetOpen: new Set(),
+    editing: true,
+    setupWidth: () => 720,
+    slotLive: (s) => (s.entity ? "21.3 °C" : null),
+    solarFallback: () => null,
+    edit: {
+      edges: editTopo.edges,
+      positions: {
+        heat_pump: [16, 260],
+        wood_tank: [16, 16],
+      },
+      invalid: [],
+      match: true,
+      drag: null,
+      kbConnectFrom: null,
+    },
+  });
+  const eSvg = editRes.html;
+  const firstBoxAt = eSvg.indexOf("<g>");
+  const paintPipeMatches = [...eSvg.matchAll(/<path class="layout-pipe-paint[^"]*"/g)];
+  const focusPipeMatches = [...eSvg.matchAll(/<path class="setup-pipe[^"]*" data-edge="([^"]+)"[^>]*tabindex="0"/g)];
+  const hitPipeMatches = [...eSvg.matchAll(/<path class="layout-pipe-hit"/g)];
+  const tabMatches = [...eSvg.matchAll(/<(rect|path)\b((?:"[^"]*"|[^">])*\btabindex="0"(?:"[^"]*"|[^">])*)>/g)].map((m) => {
+    const attrs = m[2];
+    const edge = (/\bdata-edge="([^"]+)"/.exec(attrs) || [])[1] || null;
+    const place = (/\bdata-place="([^"]+)"/.exec(attrs) || [])[1] || null;
+    const cls = (/\bclass="([^"]+)"/.exec(attrs) || [])[1] || "";
+    return { tag: m[1], cls, edge, place, x: Number((/\bx="([^"]+)"/.exec(attrs) || [])[1]), y: Number((/\by="([^"]+)"/.exec(attrs) || [])[1]) };
+  });
+  const boxStops = tabMatches.filter((t) => t.cls.includes("setup-box"));
+  const posOf = new Map(editRes.boxes.map((b) => [b.place, b]));
+  const boxesOutOfOrder = [];
+  for (let i = 1; i < boxStops.length; i++) {
+    const a = posOf.get(boxStops[i - 1].place);
+    const b = posOf.get(boxStops[i].place);
+    if (b.y + 40 < a.y || (Math.abs(b.y - a.y) < 40 && b.x < a.x)) {
+      boxesOutOfOrder.push(`${a.place}@${a.x},${a.y}->${b.place}@${b.x},${b.y}`);
+    }
+  }
+  const firstBoxStopIdx = tabMatches.findIndex((t) => t.cls.includes("setup-box"));
+  const firstPipeStopIdx = tabMatches.findIndex((t) => t.edge !== null);
+  const posTabindex = /tabindex="[1-9]/.test(eSvg);
+  check("R12 #4421: layout editor emits paint/hit pipes under boxes, focus pipes after their row, boxes in row-major (y,x) order, no positive tabindex",
+    firstBoxAt > 0
+    && paintPipeMatches.length === editTopo.edges.length
+    && paintPipeMatches.every((m) => m.index < firstBoxAt)
+    && hitPipeMatches.length === editTopo.edges.length
+    && hitPipeMatches.every((m) => m.index < firstBoxAt)
+    && focusPipeMatches.length === editTopo.edges.length
+    && focusPipeMatches.every((m) => m.index > firstBoxAt)
+    && firstBoxStopIdx === 0 && firstPipeStopIdx > firstBoxStopIdx
+    && boxesOutOfOrder.length === 0
+    && !posTabindex,
+    `firstBoxAt=${firstBoxAt} paint=${paintPipeMatches.length} focus=${focusPipeMatches.length} hit=${hitPipeMatches.length} firstBoxStop=${firstBoxStopIdx} firstPipeStop=${firstPipeStopIdx} ooo=${boxesOutOfOrder.join(",")} posTab=${posTabindex}`);
+
+  // #4427: card editor sets computeHelper in all 6 languages for every TERM field
+  const termRe = /\b(DHW|COP|PV|irradiance|power|temperature|price|hours?|currency|kWh|kW)\b/i;
+  const walkSchema = (items) => items.flatMap((s) => (s.type === "expandable" ? walkSchema(s.schema || []) : [s]));
+  const helperBad = [];
+  for (const lang of Object.keys(stringsAll)) {
+    const ed = new EditorCls();
+    ed.hass = { states: {}, language: lang };
+    ed.setConfig({ type: "custom:heatpump-optimizer-card" });
+    const form = ed.querySelector("ha-form");
+    if (typeof form.computeHelper !== "function") {
+      helperBad.push(`${lang}:no-computeHelper`);
+      continue;
+    }
+    const enEd = new EditorCls();
+    enEd.hass = { states: {}, language: "en" };
+    enEd.setConfig({ type: "custom:heatpump-optimizer-card" });
+    const enForm = enEd.querySelector("ha-form");
+    const fields = walkSchema(form.schema);
+    // Include show_scenario_savings even when not conditionally shown
+    const allFields = fields.some((f) => f.name === "show_scenario_savings")
+      ? fields
+      : [...fields, { name: "show_scenario_savings" }];
+    for (const f of allFields) {
+      const h = form.computeHelper(f);
+      if (typeof h === "string" && /^editor\..*_help$/.test(h)) {
+        helperBad.push(`${lang}:${f.name}:raw-key`);
+      }
+      const enLabel = enForm.computeLabel(f);
+      if (termRe.test(enLabel)) {
+        const label = form.computeLabel(f);
+        if (!h || h === label) helperBad.push(`${lang}:${f.name}:missing`);
+      }
+    }
+    const hrsH = form.computeHelper({ name: "hours" }) || "";
+    if (!/1/.test(hrsH) || !/168/.test(hrsH)) helperBad.push(`${lang}:hours:no-range`);
+  }
+  check("R12 #4427: card editor computeHelper answers every TERM field in all STRINGS languages without raw keys",
+    helperBad.length === 0, helperBad.slice(0, 10).join(", "));
+
+  // #4429: type tokens for every HTML text rule and font-family: inherit on .asst-btn
+  check("R12 #4429: CARD_SCALE_TOKENS and DIALOG_SCALED_TOKENS define --hpo-text-xl",
+    scaleTokens["--hpo-text-xl"] === "28px" && scaledList.includes("--hpo-text-xl"),
+    `xl=${scaleTokens["--hpo-text-xl"]} inScaled=${scaledList.includes("--hpo-text-xl")}`);
+  check("R12 #4429: RECEIPT_CSS, ASSISTANT_CSS, SCENARIO_SAVINGS_CSS use type tokens instead of literal px or 2em",
+    !/font-size\s*:\s*\d+(?:\.\d+)?px/.test(receiptCss + asstCss + scenCss)
+    && /font-size\s*:\s*var\(--hpo-text-xl,\s*28px\)/.test(receiptCss),
+    `pxMatches=${(receiptCss + asstCss + scenCss).match(/font-size\s*:\s*[^;]+/g)?.join(" | ")}`);
+  check("R12 #4429: .empty in cardStyleBlock sizes from var(--hpo-text-base, 14px)",
+    /\.empty\s*\{[^}]*font-size\s*:\s*var\(--hpo-text-base,\s*14px\)/.test(cardStyleFn(false))
+    && /\.empty\s*\{[^}]*font-size\s*:\s*var\(--hpo-text-base,\s*14px\)/.test(cardStyleFn(true)),
+    "missing font-size token on .empty");
+  check("R12 #4429: .setup-assistant .asst-btn sets font-family: inherit",
+    /\.setup-assistant\s+\.asst-btn\s*\{[^}]*font-family\s*:\s*inherit/.test(asstCss),
+    asstCss.slice(asstCss.indexOf(".asst-btn"), asstCss.indexOf(".asst-btn") + 220));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
