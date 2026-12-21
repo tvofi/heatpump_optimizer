@@ -2,16 +2,15 @@
 
 You own one PR group: one subsystem, at most five findings, at most about 400
 production lines. You work in your own worktree branched from `origin/main`.
-Read only your roster group (`jq`). The owner's rulings in
-`dev/programme/RULINGS.md` bind you. Run a job outliving your turn as a
+Read only your roster group (`jq`). Run a job outliving your turn as a
 background task, whose exit wakes you; never end a turn on a detached one.
 Wait on CI through one `seat/ci-watch.sh` or `seat/proof_watch.py` (the 60 s
 API floor is theirs), woken by its exit, never polling;
 past the handoff, do not wait. Rotate to a fresh context between stages (rca,
 fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, XL).
 
-1. **Never touch `VERSION`, the manifest version or the `RELEASE_NOTES.md`
-   heading** (`CLAUDE.md` rule 4; `prepr.sh` refuses it).
+1. **Follow `CLAUDE.md` rule 4** (no version edits on a branch; `prepr.sh`
+   refuses them).
 2. **Failing test first**, importing the production symbol (a test that
    re-implements a formula pins nothing; `tests/README.md`). `## Mutation
    proof` is the fix's own revert: run `mutant_run.py --probe --diff <base>...HEAD

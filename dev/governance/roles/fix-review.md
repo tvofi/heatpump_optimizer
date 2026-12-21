@@ -53,7 +53,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     exception is `blocked <sha> carry-missing: own-group`.
 11. **A red check owes an answer** (`defect-root-cause.md`'s second
     trigger, over its owed-reds set). Read the PR's own checks (`get_check_runs`
-    or the `check-runs` API), never a one-run-per-check listing. An unanswered owed red is a `Note:` line, never a block (C5):
+    or the `check-runs` API), never a one-run-per-check listing. An unanswered owed red is `Note:` (never a block, C5):
     root-cause-detectable where a cheaper detector could have shown
     the red before the handoff (name it), `root-cause-unrecorded` where that check
     is cheapest, `root-cause-unanswered` if you cannot tell. An old
