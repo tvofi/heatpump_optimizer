@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "24893639ea43a711b8f2f25245cfb39a",
-  "updated_at": "2026-12-21T15:24:56Z",
-  "note": "dispatched fixer for r12-seam-learners-sysid"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-learners-sysid",
+    "refs/heads/handoff-body/r12-seam-learners-sysid"
+  ],
+  "updated_at": "2026-12-21T17:15:03Z",
+  "note": "fixed #4360/#4500/#4554/#4558/#4564/#4666/#4667/#4668/#4699/#4717/#4752, refs #3767 (1bd45d322c, body b5f83d56b8; archscore dS +0.0006 IMPROVES; 12/12 mutants killed)"
 }
