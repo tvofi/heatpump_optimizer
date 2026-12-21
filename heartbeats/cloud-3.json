@@ -1,26 +1,33 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T19:04:04Z",
-  "state": "polling",
+  "updated_at": "2026-12-21T19:05:12Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-process-flow-beta-badge-r3",
       "role": "fixer",
       "started_at": "2026-12-21T18:51:19Z",
-      "last_activity_at": "2026-12-21T19:04:04Z",
+      "last_activity_at": "2026-12-21T19:05:12Z",
       "step": "running"
     },
     {
       "id": "r12-scopes-resplit-r2",
       "role": "fixer",
       "started_at": "2026-12-21T18:53:08Z",
-      "last_activity_at": "2026-12-21T19:04:04Z",
+      "last_activity_at": "2026-12-21T19:05:12Z",
+      "step": "running"
+    },
+    {
+      "id": "rev-4805-c665e02a",
+      "role": "reviewer",
+      "started_at": "2026-12-21T19:04:54Z",
+      "last_activity_at": "2026-12-21T19:05:12Z",
       "step": "running"
     }
   ],
-  "load_avg": "8.93",
-  "mem_free_mb": 11018,
-  "note": "polling queue; 2/3 active subagents"
+  "load_avg": "8.34",
+  "mem_free_mb": 11430,
+  "note": "busy; 3/3 active subagents"
 }
