@@ -1,0 +1,14 @@
+{
+  "id": "rev-4799-791146bd",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "fix/r12-process-flow-beta-badge",
+  "pr": 4799,
+  "head": "791146bd7b0adbb04f240f85c8180b16cb113061",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4799-791146bd.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4799-*"
+  ],
+  "created_at": "2026-12-21T19:42:10Z"
+}
