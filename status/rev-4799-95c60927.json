@@ -1,8 +1,10 @@
 {
   "id": "rev-4799-95c60927",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:27:43Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T18:40:17Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4799-95c60927"
+  ],
+  "note": "Fix review: blocked 95c609277fc6b021096b4bbd180ce3484c68826d (card-css resolved, card.mjs passes; 49 card_drift states unclaimed under raised maxBuffer)"
 }

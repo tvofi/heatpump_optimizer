@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:36:53Z",
+  "updated_at": "2026-12-21T18:40:17Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "rev-4799-95c60927",
-      "role": "reviewer",
-      "started_at": "2026-12-21T18:27:55Z",
-      "last_activity_at": "2026-12-21T18:36:53Z",
-      "step": "subagent working"
-    },
     {
       "id": "dr-r12-eval-regret-installs",
       "role": "design-reviewer",
-      "started_at": "2026-12-21T18:36:53Z",
-      "last_activity_at": "2026-12-21T18:36:53Z",
-      "step": "subagent dispatched"
+      "started_at": "2026-12-21T18:36:41Z",
+      "last_activity_at": "2026-12-21T18:40:17Z",
+      "step": "subagent working"
     },
     {
       "id": "r12-finder-cut-r2",
       "role": "fixer",
-      "started_at": "2026-12-21T18:36:53Z",
-      "last_activity_at": "2026-12-21T18:36:53Z",
-      "step": "subagent dispatched"
+      "started_at": "2026-12-21T18:36:41Z",
+      "last_activity_at": "2026-12-21T18:40:17Z",
+      "step": "subagent working"
     }
   ],
-  "load_avg": "2.20",
-  "mem_free_mb": 14898,
-  "note": "3/3 active subagents"
+  "load_avg": "3.14",
+  "mem_free_mb": 14431,
+  "note": "completed rev-4799-95c60927 (blocked); 2/3 active subagents"
 }
