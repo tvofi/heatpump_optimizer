@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "fb2e758b2db0d99754907e0b4b286614",
-  "updated_at": "2026-12-21T18:18:06Z",
-  "note": "dispatched fixer for r12-gov-record-contracts"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-gov-record-contracts",
+    "refs/heads/handoff-body/r12-gov-record-contracts"
+  ],
+  "updated_at": "2026-12-21T19:06:58Z",
+  "note": "fixed #4604/#4606/#4637/#4634, closed #4773 (91948937b7, body eb6443050b; fold_ledger 0 violations, selftest_absorb 117/117, orchestrator_tick 427/427)"
 }
