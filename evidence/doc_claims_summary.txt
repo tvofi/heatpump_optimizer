@@ -1,0 +1,33 @@
+-- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
+
+-- every mechanism number the prose states is the one production holds (I5, D5-s2-08)
+  ok   each of the 61 pairs is read from the text and states the production value
+  ok   null control: the four report-on-change probe ages planted back to one hour are four mismatches
+  ok   null control: the four report-on-change probe ages reworded are four unmatched pairs, not four skipped ones
+
+-- each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)
+  ok   the corpus is README.md and every docs/*.md (anchor)
+  ok   no paragraph, fenced block or document breaks the one-home rule
+  ok   null control: a setup.md paragraph repeated in README is a dup_paragraph finding
+  ok   null control: how-it-works.md's sequence diagram copied into README is a dup_fence finding
+  ok   null control: CONTRIBUTING.md's one inbound link removed is a orphan_doc finding
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+  ok   the null-control row: a plan is published on every install --installs prints
+  ok   the observable reads false when the solve raises (its null control)
+  ok   every options-field gate is a row's or a declared not-user-facing one
+  ok   a new gated field no row names is red (null control)
+  ok   every row's gate is still referenced in its owning module
+  ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 476 checks PASSED
+--- STATELESS_EXEMPT match counts ---
+README.md: 'visual and hydraulic redesign in Round 12' count=1
+docs/dashboard-card.md: 'visual and hydraulic redesign in Round 12' count=1

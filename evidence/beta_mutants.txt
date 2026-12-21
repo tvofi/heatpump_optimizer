@@ -1,0 +1,11 @@
+--- process view control (4) targeted CSS probes ---
+head_control4_bad=[]
+hex_fallback_bad=[".pv-beta color: var(--hpo-warn, #8a5a00)",".pv-beta background: var(--hpo-warn-bg, #fbf1de)"]
+unknown_color_token_bad=[".pv-beta color: var(--hpo-nope)"]
+background_literal_orange_bad=[]
+--- processSwitchHtml targeted probes ---
+head: check1=true checkBeta=true setupHasBadge=false
+remove_beta_span: check1=true checkBeta=false setupHasBadge=false
+beta_both_tabs: check1=true checkBeta=true setupHasBadge=true
+beta_setup_only: check1=true checkBeta=false setupHasBadge=true
+empty_en_beta: check1=true checkBeta=false setupHasBadge=false

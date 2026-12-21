@@ -1,0 +1,32 @@
+base=8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+head=95c609277fc6b021096b4bbd180ce3484c68826d
+round1_review_ref=94a0eef0a02e4bc79412e3f0d650150e47acd2c6
+round1_head=34bc45271145ceb9359fa2927d7f5bd33b574cdb
+merge_tree=c4b2e6ae9404fa4c8d5cd1ed729006c13d4e4d02
+governance_roles_diff=0 lines
+version=11.0.0
+manifest_version=11.0.0
+release_notes_heading=## v11.0.0
+card_claimed_drift_claims_for=# claims-for: 11.0.0
+--- changed files (three-dot) ---
+ README.md                                                 |  5 ++++-
+ .../heatpump_optimizer/www/heatpump-optimizer-card.js     | 15 ++++++++++++++-
+ dev/programme/delivery/4799.md                            |  1 +
+ docs/dashboard-card.md                                    |  5 +++++
+ tests/card.mjs                                            |  4 ++++
+ tests/doc_claims.py                                       |  2 ++
+ 6 files changed, 30 insertions(+), 2 deletions(-)
+--- delta from round 1 (34bc45271145..95c609277fc6) ---
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 748cfe8f1c..2a868021c5 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -8908,7 +8908,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
+         border-radius: var(--hpo-radius-pill, 999px);
+         font-size: var(--hpo-text-xs, 12px); font-weight: 600;
+         letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;
+-        color: var(--hpo-warn, #8a5a00); background: var(--hpo-warn-bg, #fbf1de);
++        color: var(--hpo-warn); background: var(--hpo-warn-bg);
+       }
+       .pv-canvas { overflow-x: auto; margin-top: var(--hpo-space-3, 12px); }
+       .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }

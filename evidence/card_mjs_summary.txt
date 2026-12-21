@@ -1,0 +1,46 @@
+  ok    process view C1: every cell (954) in six languages has no label on a pipe, no part overlap, and draws exactly layout_edges
+  ok    process view mass balance: every junction, tank and part sums to zero in every cell and run state
+  ok    process view null control: a cell with no optional sensor has zero measured labels
+  ok    process view controls: C1 finds a label shifted onto a pipe, the balance a dropped segment flow
+  ok    process view C1's labels: every drawn title sits in a label box as wide as its text
+  ok    process view symbols: every valve draws its 3- or 4-way, every pump its circle and triangle, every tank strata, the boiler its flue and window, the heat pump its grille, each emitter its own
+  ok    process view (a): the owner's reference plant draws every hydraulics bullet (1-9)
+  ok    process view (a) perturbations: inlet at the buffer bottom fails 5, separate tanks 1, no wood coil 7
+  ok    process view (a) null control: the owner plant holds no entity id
+  ok    process view (a) golden: the owner cell's view in both themes
+  ok    process view (b2): the owner fixture's geometry equals its enumerated cell's, byte for byte
+  ok    process view (b1) locality: over 1024 cell pairs one part apart, every other box is identical or shifted by exactly the collapsed columns' width
+  ok    process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2
+  ok    process view control (4): the view's CSS paints only --hpo tokens, its type, strokes, dashes and motion are the card's
+  ok    process view control (4): every cell's SVG paints the ramp only as the ramp, has one background and no grid, every text is a translated string, nothing but the dots animates
+  ok    process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface
+  ok    process view KPI: COP now is omitted when Q is assumed, shown when Q is measured
+  ok    process view KPI: Stored is omitted without the return probe, and sums the stores above it
+  ok    process view KPI: a configured part whose probe is absent reads — and not configured, never a figure
+  ok    process view KPI: Hot water carries the published set-point
+  ok    process view meter leg: on the A leg the meter reads the A leg (~0, measured) while charging, B is estimated; on the common leg it measures the common
+  ok    process view switch: Setup is the default, and its page is the page without a plant plus the switch
+  ok    process view switch: Process draws the KPI strip and the plant
+  ok    process view switch: Process tab carries the BETA badge only when a plant is published
+ALL CARD CHECKS PASSED
+--- CSS check ---
+      .tiles.pv-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+      .pv-switch { margin-bottom: var(--hpo-space-3, 12px); }
+      .pv-beta {
+        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);
+        border-radius: var(--hpo-radius-pill, 999px);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600;
+        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;
+        color: var(--hpo-warn); background: var(--hpo-warn-bg);
+      }
+--- Contrast ---
+light --hpo-warn (#8a5a00) on --hpo-warn-bg (#fbf1de): 5.29
+dark  --hpo-warn (#e3b25a) on --hpo-warn-bg (#352c1a): 7.06
+--- Locales ---
+52:    "process.beta": "BETA",
+1136:    "process.beta": "BETA",
+2165:    "process.beta": "BETA",
+3008:    "process.beta": "BETA",
+3842:    "process.beta": "BETA",
+4676:    "process.beta": "BETA",
+18773:    + `${esc(L(`process.mode_${m}`))}${m === "process" ? ` <span class="pv-beta">${esc(L("process.beta"))}</span>` : ""}</button>`).join("")}</div>`;

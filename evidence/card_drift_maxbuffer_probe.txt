@@ -1,0 +1,65 @@
+probe=maxBuffer_16MiB_in_memory
+base=origin/main (8178ae9f363ace2c6a66a59ee2322d0c08012cb7)
+head=95c609277fc6b021096b4bbd180ce3484c68826d
+drift_count=49
+identical_count=1
+  DRIFT      no_plan (unclaimed)
+  DRIFT      no_plan_expanded (unclaimed)
+  DRIFT      plan_inline (unclaimed)
+  DRIFT      plan_inline_sv (unclaimed)
+  DRIFT      plan_short_window (unclaimed)
+  DRIFT      custom_title_currency (unclaimed)
+  DRIFT      hidden_series (unclaimed)
+  DRIFT      score_open (unclaimed)
+  DRIFT      expanded_plan (unclaimed)
+  DRIFT      what_if_off (unclaimed)
+  DRIFT      expanded_zoomed (unclaimed)
+  DRIFT      draft_dirty_menu_open (unclaimed)
+  DRIFT      draft_mid_drag (unclaimed)
+  DRIFT      whatif_edited (unclaimed)
+  DRIFT      whatif_weekly (unclaimed)
+  DRIFT      override_active (unclaimed)
+  DRIFT      shared_steps (unclaimed)
+  DRIFT      shared_steps_hover (unclaimed)
+  DRIFT      tooltip_hover (unclaimed)
+  DRIFT      coarse_pointer (unclaimed)
+  DRIFT      reduced_motion (unclaimed)
+  DRIFT      setup_single_buffer (unclaimed)
+  DRIFT      setup_two_tank (unclaimed)
+  DRIFT      setup_coil (unclaimed)
+  DRIFT      advisor_page (unclaimed)
+  DRIFT      savings_page (unclaimed)
+  DRIFT      savings_empty (unclaimed)
+  DRIFT      health_page (unclaimed)
+  DRIFT      setup_not_published (unclaimed)
+  DRIFT      advisor_empty (unclaimed)
+  DRIFT      layout_editing_dragged (unclaimed)
+  DRIFT      layout_editing_tidy (unclaimed)
+  DRIFT      picker_open_filtered (unclaimed)
+  DRIFT      wood_alert (unclaimed)
+  DRIFT      wood_lane (unclaimed)
+  DRIFT      wood_whatif (unclaimed)
+  DRIFT      away_toggle (unclaimed)
+  DRIFT      away_return (unclaimed)
+  DRIFT      away_status (unclaimed)
+  DRIFT      boost_off (unclaimed)
+  DRIFT      boost_running (unclaimed)
+  DRIFT      boost_expiring (unclaimed)
+  DRIFT      boost_no_dhw (unclaimed)
+  DRIFT      boost_running_sv (unclaimed)
+  identical  editor_schema
+  DRIFT      history_panned (unclaimed)
+  DRIFT      history_deep_panned (unclaimed)
+  DRIFT      history_no_power (unclaimed)
+  DRIFT      history_unavailable (unclaimed)
+  DRIFT      history_pending (unclaimed)
+--- exact unique content delta across all 49 DRIFT states ---
+REMOVED=''
+INSERTED='beta { display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-pill, 999px); font-size: var(--hpo-text-xs, 12px); font-weight: 600; letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle; color: var(--hpo-warn); background: var(--hpo-warn-bg); } .pv-'
+REMOVED=''
+INSERTED='beta {\\n        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);\\n        border-radius: var(--hpo-radius-pill, 999px);\\n        font-size: var(--hpo-text-xs, 12px); font-weight: 600;\\n        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;\\n        color: var(--hpo-warn); background: var(--hpo-warn-bg);\\n      }\\n      .pv-'
+        
+
+card_drift: 49 problem(s). Unclaimed drift is a behaviour change the
+release has not owned up to; claim each moved state in tests/golden/card_claimed_drift.txt with a
+reason that describes THIS change, and delete claims that no longer move.

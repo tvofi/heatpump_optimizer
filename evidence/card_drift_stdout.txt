@@ -1,0 +1,1 @@
+FAIL: origin/main (8178ae9f363a) has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js

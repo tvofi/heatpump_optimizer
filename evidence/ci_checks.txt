@@ -1,0 +1,71 @@
+head=95c609277fc6b021096b4bbd180ce3484c68826d
+--- run 50868536233 ---
+157010243754	completed	success	arch-score / arch-score
+157010243776	completed	success	budget-raise-gate / budget-raise-gate
+157009229405	completed	success	cancel-superseded
+157010243632	completed	success	codeql / Analyze (actions)
+157010243539	completed	success	codeql / Analyze (javascript-typescript)
+157010243490	completed	success	codeql / Analyze (python)
+157010243548	completed	success	governance / env-matrix
+157010243514	in_progress	-	governance / instrument-self-tests
+157010243612	completed	success	governance / policy-docs
+157010246794	completed	skipped	governance / record
+157010243397	completed	success	governance / wave-script
+157010243812	completed	success	hassfest / hassfest
+157010244887	completed	skipped	kernel-points
+157009228800	completed	success	prelude
+157011281341	completed	success	tests / arch-instrument
+157010243398	completed	success	tests / briefs
+157011281093	completed	success	tests / browser
+157011281286	in_progress	-	tests / closures
+157010243495	completed	success	tests / closure-scope
+157011281204	in_progress	-	tests / coverage
+157011283147	in_progress	-	tests / fast (3.14, 1/4)
+157011281386	in_progress	-	tests / fast (3.14, 2/4)
+157011281514	completed	success	tests / fast (3.14, 3/4)
+157011281414	completed	failure	tests / fast (3.14, 4/4)
+157010243468	completed	success	tests / mutation
+157011284790	completed	skipped	tests / nightly-ha
+157010244426	completed	failure	tests / nightly-status
+157011283907	completed	skipped	tests / replay
+157011281247	completed	success	tests / typing
+157010243796	completed	success	validate / validate-hacs
+--- run 50868534455 ---
+157010160288	completed	success	arch-score / arch-score
+157010159969	completed	success	budget-raise-gate / budget-raise-gate
+157008990591	completed	success	cancel-superseded
+157010162727	completed	skipped	codeql
+157012043244	completed	failure	gate
+157010163505	completed	skipped	governance
+157010162799	completed	skipped	hassfest
+157010163027	completed	skipped	kernel-points
+157012044786	completed	skipped	pr-contract
+157008990070	completed	success	prelude
+157013076489	completed	skipped	sweep-self
+157010162949	completed	skipped	tests
+157010162674	completed	skipped	validate
+--- fast (3.14, 4/4) job 157011281414 excerpt ---
+2026-12-21T18:32:45.2334333Z   [18:32:45] FAILED node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (0s)
+2026-12-21T18:36:18.5140922Z   ok   card_drift.mjs's committed closure covers plan_view.py
+2026-12-21T18:36:18.5142198Z   ok   a full merge does not drop files from card_drift.mjs
+2026-12-21T18:36:18.5155697Z   ok   card_drift.mjs inherits plan_view.py's closure the way card.mjs does
+2026-12-21T18:36:18.7145921Z   ok    process view control (4): the view's CSS paints only --hpo tokens, its type, strokes, dashes and motion are the card's
+2026-12-21T18:36:18.7146678Z   ok    process view control (4): every cell's SVG paints the ramp only as the ramp, has one background and no grid, every text is a translated string, nothing but the dots animates
+2026-12-21T18:36:18.7146972Z   ok    process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface
+2026-12-21T18:36:18.7149092Z   ok    process view switch: Setup is the default, and its page is the page without a plant plus the switch
+2026-12-21T18:36:18.7149313Z   ok    process view switch: Process draws the KPI strip and the plant
+2026-12-21T18:36:18.7149612Z   ok    process view switch: Process tab carries the BETA badge only when a plant is published
+2026-12-21T18:36:18.7152430Z ALL CARD CHECKS PASSED
+2026-12-21T18:36:18.7153033Z ########## node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 ##########
+2026-12-21T18:36:18.7154574Z >>> ENDED BEFORE ITS SUMMARY: node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (exit 1; last line reached: FAIL: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (8178ae9f363a) has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js)
+2026-12-21T18:36:18.7190803Z        0s  node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+2026-12-21T18:36:18.7834024Z 1 TEST SCRIPT(S) FAILED
+--- nightly-status job 157010244426 excerpt ---
+2026-12-21T18:25:36.7773050Z NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+2026-12-21T18:25:36.7773916Z   dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'
+2026-12-21T18:25:36.7775792Z     mutation-ledger-plan  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834898
+2026-12-21T18:25:36.7776710Z     mutation-nightly  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834921
+2026-12-21T18:25:36.7777493Z     nightly-ha (floor)  failure  https://github.com/tvofi/heatpump_optimizer/actions/runs/50715060230/job/156494834904
+--- gate job 157012043244 excerpt ---
+gate	Judge this head	2026-12-21T18:29:33.4124763Z FAIL run(s) [50868536233] at this head are still being judged; their gate decides
+gate	Judge this head	2026-12-21T18:29:33.4257816Z ##[error]Process completed with exit code 1.
