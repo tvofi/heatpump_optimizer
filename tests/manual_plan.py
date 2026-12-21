@@ -2004,6 +2004,124 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
 
 
 
+def test_fixed_modes(R: Results) -> None:
+    """P2 census (#4452): every mode skipping the solve honours or hides manual pins."""
+    from dataclasses import replace as _replace
+    from heatpump_optimizer import pump_arbiter
+    from heatpump_optimizer.const import (
+        MODE_AUTO, MODE_BOOST, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, OPERATION_MODES,
+    )
+    R.section("Manual plan pins in fixed modes (#4452)")
+    R.check(
+        "fixed_mode_manual_pins census: every operation mode is classified solving or fixed",
+        set(OPERATION_MODES) == {MODE_AUTO, MODE_ECONOMY, MODE_COMFORT, MODE_BOOST, MODE_OFF},
+        f"{OPERATION_MODES!r}",
+    )
+    now = dt_util.now()
+    expires = now + timedelta(hours=4)
+
+    def _coord(mode, *, room=21.0, dhw=50.0, space_slots=None, dhw_slots=None, dhw_enabled=True):
+        c = _mk_coordinator()
+        c._mode = mode
+        c._opt_config.min_temp = 19.0
+        c._thermal_params = _replace(c._thermal_params, dhw_enabled=dhw_enabled, dhw_min_temp=42.0)
+        c._current_state = _replace(
+            c._current_state, room_temperature=room, dhw_temperature=dhw, outdoor_temperature=0.0,
+        )
+        c._manual_override = build_override(
+            space_slots=space_slots, dhw_slots=dhw_slots, expires_at=expires, now=now,
+        )
+        return c
+
+    # Comfort and boost: space pinned off above floor stops pump and reports no release.
+    off_above = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=21.0, space_slots=[])
+        c._manual_override.released_space = [{"step": 0, "reason": "safety"}]  # stale auto release
+        act = c._fixed_mode_action()
+        c._current_action = act
+        st = c._manual_plan_state()
+        duty = pump_arbiter._planned_duty(c, c.arbiter_inputs(), now)
+        off_above[mode] = (act["heat_pump_on"], act["power"], act["space_reason"], st, duty)
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost honour space pinned off above floor without stale release",
+        all(
+            on is False and pwr == 0.0 and rsn == REASON_MANUAL
+            and st is not None and st["active"] is True and st["released_space"] == []
+            and (m != MODE_BOOST or duty == "idle")
+            for m, (on, pwr, rsn, st, duty) in off_above.items()
+        ),
+        f"{off_above!r}",
+    )
+
+    # Comfort and boost: space pinned off below delivered floor releases step 0 for safety.
+    off_below = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=18.0, space_slots=[])
+        act = c._fixed_mode_action()
+        st = c._manual_plan_state()
+        off_below[mode] = (act["heat_pump_on"], act["power"] > 0.0, st)
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost release space pin-off below comfort floor",
+        all(
+            on is True and pos and st is not None
+            and st["released_space"] == [{"step": 0, "reason": "safety"}]
+            for on, pos, st in off_below.values()
+        ),
+        f"{off_below!r}",
+    )
+
+    # Comfort and boost: space pinned on marks REASON_MANUAL and stays running.
+    pinned_on = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=21.0, space_slots=[_slot(0, 1, base=now)])
+        act = c._fixed_mode_action()
+        pinned_on[mode] = (act["heat_pump_on"], act["space_reason"])
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost mark active space pin-on as manual_plan",
+        all(on is True and rsn == REASON_MANUAL for on, rsn in pinned_on.values()),
+        f"{pinned_on!r}",
+    )
+
+    # Boost: DHW pinned off above tank min runs space only; below tank min releases DHW.
+    b_dhw_ok = _coord(MODE_BOOST, room=21.0, dhw=50.0, dhw_slots=[])
+    b_dhw_ok._current_action = b_dhw_ok._fixed_mode_action()
+    b_dhw_ok_duty = pump_arbiter._planned_duty(b_dhw_ok, b_dhw_ok.arbiter_inputs(), now)
+    b_dhw_ok_st = b_dhw_ok._manual_plan_state()
+    b_dhw_cold = _coord(MODE_BOOST, room=21.0, dhw=38.0, dhw_slots=[])
+    b_dhw_cold._current_action = b_dhw_cold._fixed_mode_action()
+    b_dhw_cold_duty = pump_arbiter._planned_duty(b_dhw_cold, b_dhw_cold.arbiter_inputs(), now)
+    b_dhw_cold_st = b_dhw_cold._manual_plan_state()
+    R.check(
+        "fixed_mode_manual_pins: boost honours dhw pin-off above min and releases below min",
+        b_dhw_ok._current_action["heat_pump_on"] is True
+        and b_dhw_ok._current_action["dhw_reason"] == REASON_MANUAL
+        and b_dhw_ok_duty == "space" and b_dhw_ok_st is not None and b_dhw_ok_st["released_dhw"] == []
+        and b_dhw_cold_duty == "both" and b_dhw_cold_st is not None
+        and b_dhw_cold_st["released_dhw"] == [{"step": 0, "reason": "safety"}],
+        f"ok=({b_dhw_ok_duty}, {b_dhw_ok_st}) cold=({b_dhw_cold_duty}, {b_dhw_cold_st})",
+    )
+
+    # Off mode: never runs heat pump and hides manual_plan.
+    c_off = _coord(MODE_OFF, room=21.0, space_slots=[_slot(0, 1, base=now)])
+    off_act = c_off._fixed_mode_action()
+    R.check(
+        "fixed_mode_manual_pins: off mode stays off and reports no active manual_plan",
+        off_act["heat_pump_on"] is False and off_act["power"] == 0.0 and c_off._manual_plan_state() is None,
+        f"act={off_act!r} state={c_off._manual_plan_state()!r}",
+    )
+
+    # Auto mode null control: preserves solve-recorded releases.
+    c_auto = _coord(MODE_AUTO, room=21.0, space_slots=[])
+    c_auto._manual_override.released_space = [{"step": 0, "reason": "safety"}]
+    auto_st = c_auto._manual_plan_state()
+    R.check(
+        "fixed_mode_manual_pins: auto mode null control keeps solve-recorded releases",
+        auto_st is not None and auto_st["released_space"] == [{"step": 0, "reason": "safety"}],
+        f"auto_st={auto_st!r}",
+    )
+
+
 def main() -> int:
     _dt_stub.freeze(_TEST_CLOCK)
     try:
@@ -2033,6 +2151,7 @@ def _run() -> int:
     test_reload_handover_republish_ages(R)
     test_first_solve_marker(R)
     test_reads_publish_before_slow_solve(R)
+    test_fixed_modes(R)
     return R.close("manual plan checks")
 
 

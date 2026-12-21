@@ -25,13 +25,14 @@ Three things carry subtle intent and are worth stating once here:
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
 from .drift import utc_instant, utc_shift
-from .const import MANUAL_PLAN_WINDOW_HOURS
-from .payload import ReleasedStep
+from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
+from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
 
 # Pin encoding shared with the optimizer's bounds construction. The optimizer
 # reads a per-step float array as: NaN -> free to be chosen, 0 -> forced off,
@@ -353,3 +354,93 @@ def build_override(
         expires_at=expires_ref,
         created_at=now,
     )
+
+
+def boost_duty(action: Mapping[str, Any] | None) -> str:
+    """Duty served in MODE_BOOST after any manual plan pin-off (#4452)."""
+    a = action or {}
+    if not a.get("heat_pump_on") and a.get("space_reason") == REASON_MANUAL:
+        return "idle"
+    return "space" if a.get("dhw_reason") == REASON_MANUAL else "both"
+
+
+def _fixed_decision(
+    mode: str,
+    override: ManualOverride | None,
+    solve_now: datetime,
+    dt_hours: float,
+    space_floor: float | None,
+    zones: list[float] | tuple[float, ...],
+    dhw_below_min: bool,
+) -> tuple[float | None, float | None, bool, bool]:
+    """Step 0's ``(space_pin, dhw_pin, space_released, dhw_released)`` in comfort or boost."""
+    if mode not in (MODE_COMFORT, MODE_BOOST) or override is None or override.is_expired(solve_now):
+        return None, None, False, False
+    step_length = timedelta(hours=dt_hours)
+    space = override.channel_pins(CHANNEL_SPACE, [solve_now], step_length)
+    dhw = override.channel_pins(CHANNEL_DHW, [solve_now], step_length)
+    sp = None if space is None else space[0]
+    dp = None if dhw is None else dhw[0]
+    sr = sp == PIN_OFF and space_floor is not None and any(t < space_floor for t in zones)
+    dr = dp == PIN_OFF and bool(dhw_below_min)
+    return sp, dp, sr, dr
+
+
+def apply_fixed_pin(
+    row: dict[str, Any],
+    mode: str,
+    override: ManualOverride | None,
+    solve_now: datetime,
+    dt_hours: float,
+    displace_min: float,
+    space_floor: float | None,
+    zones: list[float] | tuple[float, ...],
+    dhw_below_min: bool,
+) -> dict[str, Any]:
+    """Apply step 0's manual pins to a comfort or boost fixed-mode action."""
+    sp, dp, sr, dr = _fixed_decision(mode, override, solve_now, dt_hours, space_floor, zones, dhw_below_min)
+    out = dict(row)
+    if sp == PIN_OFF and not sr:
+        out.update(
+            power_normalized=0.0, heat_pump_on=False,
+            displace_value=displace_min, space_reason=REASON_MANUAL,
+            dhw_reason=REASON_MANUAL,
+        )
+    else:
+        if sp == PIN_ON:
+            out["space_reason"] = REASON_MANUAL
+        if dp == PIN_OFF and not dr:
+            out["dhw_reason"] = REASON_MANUAL
+    return out
+
+
+def _released_step0(released: bool) -> list[ReleasedStep]:
+    return [{"step": 0, "reason": "safety"}] if released else []
+
+
+def published_state(
+    mode: str,
+    override: ManualOverride | None,
+    solve_now: datetime,
+    dt_hours: float,
+    space_floor: float | None,
+    zones: list[float] | tuple[float, ...],
+    dhw_below_min: bool,
+) -> ManualPlan | None:
+    """The override state exposed on plan sensors, or ``None`` when inactive or in off mode."""
+    if mode == MODE_OFF or override is None or override.is_expired(solve_now):
+        return None
+    if mode in (MODE_COMFORT, MODE_BOOST):
+        _sp, _dp, sr, dr = _fixed_decision(mode, override, solve_now, dt_hours, space_floor, zones, dhw_below_min)
+        released_space, released_dhw = _released_step0(sr), _released_step0(dr)
+    else:
+        released_space = list(override.released_space)
+        released_dhw = list(override.released_dhw)
+    return {
+        "active": True,
+        "expires_at": override.expires_at.isoformat(),
+        "space_slots": override.normalized_slots(CHANNEL_SPACE),
+        "dhw_slots": override.normalized_slots(CHANNEL_DHW),
+        "released_space": released_space,
+        "released_dhw": released_dhw,
+    }

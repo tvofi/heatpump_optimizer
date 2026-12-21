@@ -291,10 +291,8 @@ from . import solve_gate, whatif
 from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
-    CHANNEL_DHW,
-    CHANNEL_SPACE,
-    ManualOverride,
-    ManualPlanError,
+    CHANNEL_DHW, CHANNEL_SPACE, ManualOverride, ManualPlanError,
+    apply_fixed_pin, published_state as manual_published_state,
 )
 from .price_model import (
     PriceShapeLearner,
@@ -4199,6 +4197,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
         }[self._mode]
+        row = apply_fixed_pin(
+            row, self._mode, self._manual_override, plan_step_start(now := dt_util.now()),
+            ctx._opt_config.dt_hours, self._ecl110_displace_min,
+            self._delivered_floor(now) if self._manual_override is not None and self._mode in (MODE_COMFORT, MODE_BOOST) else None,
+            pump_schedule.zone_temps(ctx._current_state, ctx._thermal_params.two_zone_enabled),
+            bool(ctx._thermal_params.dhw_enabled and ctx._current_state.dhw_temperature < ctx._thermal_params.dhw_min_temp),
+        )
         p_max = self._thermal_model.params.max_electrical_power
         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
                                     "price": self._get_current_price()})
@@ -8334,27 +8339,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _manual_plan_state(self) -> ManualPlan | None:
-        """The override state the plan sensors expose, or ``None`` when inactive.
-
-        Expiry is judged at the snapped solve anchor, the same clock the
-        pins were built against: judged at raw ``now`` instead, an override
-        expiring mid-step read "inactive" here while the live plan still
-        forced the step the anchor pinned — the sensor contradicting the
-        actuation for up to a quarter hour.
-        """
-        override = self._manual_override
-        if override is None or override.is_expired(
-            plan_step_start(dt_util.now())
-        ):
-            return None
-        return {
-            "active": True,
-            "expires_at": override.expires_at.isoformat(),
-            "space_slots": override.normalized_slots(CHANNEL_SPACE),
-            "dhw_slots": override.normalized_slots(CHANNEL_DHW),
-            "released_space": list(override.released_space),
-            "released_dhw": list(override.released_dhw),
-        }
+        """The override state plan sensors expose, or ``None`` when inactive or in off mode."""
+        ctx, now = _ctx_of(self), dt_util.now()
+        return manual_published_state(
+            self._mode, self._manual_override, plan_step_start(now), ctx._opt_config.dt_hours,
+            self._delivered_floor(now) if self._manual_override is not None and self._mode in (MODE_COMFORT, MODE_BOOST) else None,
+            pump_schedule.zone_temps(ctx._current_state, ctx._thermal_params.two_zone_enabled),
+            bool(ctx._thermal_params.dhw_enabled and ctx._current_state.dhw_temperature < ctx._thermal_params.dhw_min_temp),
+        )
 
     async def async_apply_manual_plan(
         self, override: ManualOverride
@@ -9613,13 +9605,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         active, ret = self._expire_away_override(now)
         presence_raw, presence_attrs = self._entity_state(config.presence_entity)
         written = self._away_state
+        comfort_at = away_mode.comfort_lookup(ctx._opt_config, self.hass, ctx._config.holiday_calendar_entity, now)
         resolved = await away_mode.resolve(
             config,
             now=now,
             presence_raw=presence_raw,
             presence_attributes=presence_attrs,
             return_raw=None,
-            comfort_temp=ctx._opt_config.get_comfort_temp(now.hour + now.minute / 60.0),
+            comfort_temp=comfort_at(now),
+            comfort_at=comfort_at,
             estimate_recovery=_recovery_off_loop(
                 self.hass, self._thermal_model, ctx._current_state
             ),

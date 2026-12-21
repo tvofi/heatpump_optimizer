@@ -4634,6 +4634,10 @@ _P2_CENSUSES = {
     "store_loader_keeps_writers": (
         "tests/finite_boundary.py",
         "the healthy rich seed round-trips unchanged through every loader and saver"),
+    # R12-SEAM-modes (#4452): every mode skipping the solve honours or hides manual pins.
+    "fixed_mode_manual_pins": (
+        "tests/manual_plan.py",
+        "fixed_mode_manual_pins census: every operation mode is classified solving or fixed"),
 }
 
 

@@ -3505,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Apply Manual Plan",
-      "description": "Pin exactly when space heating and hot water run for the next 20 hours. Unlike apply_schedule, which only shifts the envelope the optimizer keeps re-deciding inside, this fixes the actual run slots until the override expires. Safety still wins: if the tank falls below its minimum, a legionella cycle is due, or the house drops below its comfort floor, the pinned-off slot is released and the system runs anyway.",
+      "description": "Pin exactly when space heating and hot water run for the next 20 hours. Unlike apply_schedule, which only shifts the envelope the optimizer keeps re-deciding inside, this fixes the actual run slots until the override expires. Safety still wins: if the tank falls below its minimum, a legionella cycle is due, or the house drops below its comfort floor, the pinned-off slot is released and the system runs anyway. In comfort and boost modes the pins still hold the pump off unless a safety floor releases the step; off leaves the optimizer disabled and reports no active override.",
       "fields": {
         "space_slots": {
           "name": "Space heating slots",

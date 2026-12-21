@@ -158,7 +158,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, pump_signals, quiet_windows
+from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -1381,7 +1381,7 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     it is ``both``: the heating flow, not the baseline's hold.
     """
     if inp.mode == MODE_BOOST:
-        return "both"
+        return manual_plan.boost_duty(inp.action)
     if inp.mode not in (MODE_AUTO, MODE_ECONOMY):
         return None
     experiment = _experiment_kw(inp)

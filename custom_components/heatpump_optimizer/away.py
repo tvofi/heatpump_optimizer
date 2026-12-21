@@ -419,20 +419,24 @@ def solve_bands(
 ) -> tuple[dict[str, float], dict[str, float]]:
     """The comfort fields one solve plans with, as values (#1736).
 
-    The configured ones, set back while away (never during recovery), then
-    the floor widened by each of ``widen_by`` in turn -- economy, an open
-    window -- and never below ``ECONOMY_ABSOLUTE_FLOOR``. Returned as the
-    configuration's fields and the thermal parameters'; nothing is written
-    into the objects they were read from, so nothing is unwound after the
-    solve and a write landing while it runs survives (#1517).
+    The configured ones, set back while away (never during recovery).
+    Each of ``widen_by`` -- economy, an open window -- then lowers the
+    floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
+    already under it (#4430). The pre-widening floor rides along as
+    ``unwidened_min_temp`` so ``get_temp_bounds`` stops widened night
+    floors at the absolute one. Returned as the configuration's fields and
+    the thermal parameters'; nothing is written into the objects they were
+    read from, so nothing is unwound after the solve and a write landing
+    while it runs survives (#1517).
     """
     config = _setback_fields(opt_config, state)
     dhw = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
     if _setback_target(state) is not None and state is not None:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {n: min(v, floor) for n, v in dhw.items()}
-    for by in widen_by:
-        config["min_temp"] = max(ECONOMY_ABSOLUTE_FLOOR, config["min_temp"] - by)
+    if widen_by:
+        floor = config["unwidened_min_temp"] = config["min_temp"]
+        config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
     return config, dhw
 
 
@@ -538,25 +542,43 @@ async def _migrate_helpers(
     return payload
 
 
+def comfort_lookup(
+    opt_config: OptimizationConfig,
+    hass: Any,
+    holiday_entity: str | None,
+    now: datetime,
+) -> Callable[[datetime], float]:
+    """Comfort target in force at an instant, including holiday overrides."""
+    opt = replace(opt_config, holiday_dates=holiday_dates(hass, holiday_entity, now))
+
+    def _at(when: datetime) -> float:
+        local = dt_util.as_local(when) if when.tzinfo is not None else when
+        return opt.get_comfort_temp(local.hour + local.minute / 60.0, when=local)
+
+    return _at
+
+
 async def _apply_return(
     state: AwayState,
     return_time: datetime | None,
     now: datetime,
     comfort_temp: float,
     estimate_recovery: RecoveryEstimate,
+    comfort_at: Callable[[datetime], float] | None = None,
 ) -> None:
     if return_time is None:
         return
     if return_time.tzinfo is None and now.tzinfo is not None:
         return_time = return_time.replace(tzinfo=now.tzinfo)
     state.return_time = return_time
+    target = comfort_temp if comfort_at is None else comfort_at(return_time)
     hours_left = utc_elapsed_seconds(return_time, now) / 3600.0
     state.hours_until_return = hours_left
-    recovery_hours = await estimate_recovery(comfort_temp)
+    recovery_hours = await estimate_recovery(target)
     state.recovery_hours = recovery_hours
     if hours_left <= recovery_hours + RECOVERY_MARGIN_HOURS:
         state.recovery_active = True
-        state.target_temperature = comfort_temp
+        state.target_temperature = target
 
 
 async def resolve(
@@ -570,6 +592,7 @@ async def resolve(
     estimate_recovery: RecoveryEstimate,
     override_active: bool = False,
     override_return_time: datetime | None = None,
+    comfort_at: Callable[[datetime], float] | None = None,
 ) -> AwayState:
     """Work out whether we are away, and whether recovery should start."""
     state = AwayState(
@@ -584,7 +607,7 @@ async def resolve(
         state.target_temperature = config.away_temperature
         state.dhw_min_temperature = config.away_dhw_min_temperature
         await _apply_return(
-            state, override_return_time, now, comfort_temp, estimate_recovery
+            state, override_return_time, now, comfort_temp, estimate_recovery, comfort_at
         )
         return state
 
@@ -611,7 +634,9 @@ async def resolve(
                     break
     if return_time is None:
         return_time = override_return_time
-    await _apply_return(state, return_time, now, comfort_temp, estimate_recovery)
+    await _apply_return(
+        state, return_time, now, comfort_temp, estimate_recovery, comfort_at
+    )
     return state
 
 
