@@ -1,0 +1,40 @@
+parents: b1546f3567d892bcc905499004a0111e6e8ad6de c665e02aafdf2dd536d6f431110dd89b40d3f809 954510d617df987f472eaa025d18f43b611bc9a9
+merge-base(old_h, main_m): 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+changed files (main_m..new_h):
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+docs/dashboard-card.md
+tests/card.mjs
+changed files (base..old_h):
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+docs/dashboard-card.md
+tests/card.mjs
+tests/card_drift.mjs
+
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:
+  4805 +/- lines identical: True (pre=177, post=177)
+  4806 +/- lines identical: True (pre=230, post=230)
+tests/card.mjs:
+  4805 +/- lines identical: True (pre=164, post=164)
+  4806 +/- lines identical: True (pre=268, post=268)
+docs/dashboard-card.md:
+  4805 +/- lines identical: True (pre=8, post=8)
+  4806 +/- lines identical: True (pre=0, post=0)
+
+tests/card_drift.mjs diff (old_h..new_h):
+diff --git a/tests/card_drift.mjs b/tests/card_drift.mjs
+index 42d0e0128d..92b699d77f 100644
+--- a/tests/card_drift.mjs
++++ b/tests/card_drift.mjs
+@@ -733,6 +733,7 @@ function rev(r) {
+ // file, say); git's own complaint about that is expected and stays quiet.
+ function showAt(sha, file) {
+   try {
++    // heatpump-optimizer-card.js passed Node's 1 MiB execFileSync default at v11.0.0.
+     return execFileSync("git", ["show", `${sha}:${file}`],
+       { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+   } catch (e) {
+
+VERSION / manifest.json / RELEASE_NOTES.md diff (main_m..new_h): ''
+dev/governance/roles/ diff vs origin/main: ''
+merge-tree origin/main HEAD: f2ced9a7448c7107f449fed777a7396bf59348b3
+ref_privacy --check --ref HEAD: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 227 line(s) added since 954510d617df judged, 0 refused

@@ -1,0 +1,40 @@
+commit b1546f3567d892bcc905499004a0111e6e8ad6de
+Merge: c665e02aaf 954510d617
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 21 20:54:20 2026 +0000
+
+    Merge origin/main (954510d617) into fix/r12-seam-card-data
+    
+    Resolved tests/card.mjs conflict by keeping both R12-SEAM-card-data and R12-SEAM-card-visual test blocks.
+
+diff --git a/tests/card.mjs b/tests/card.mjs
+remerge CONFLICT (content): Merge conflict in tests/card.mjs
+index 2b78d8e197..bdb3e8788f 100644
+--- a/tests/card.mjs
++++ b/tests/card.mjs
+@@ -17086,7 +17086,6 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
+   }
+ }
+ 
+-<<<<<<< c665e02aaf (card: align manual setpoint grid, validate currency, report wrong plan entities, convert advisor temperature units)
+ // --- R12-SEAM-card-data (#4556, #4426, #4418, #4528) ------------------------
+ {
+   // #4556 (N-step-grid): manual-setpoint input matches mixing_valve_target's
+@@ -17248,7 +17247,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
+       !!dhwRow && dhwRow.target === 55 && dhwRow.value > 0 && dhwRow.title.includes("60 → 55 °C"),
+       JSON.stringify(dhwRow));
+   }
+-=======
++}
++
+ // ---- R12-SEAM-card-visual (#4414, #4415, #4419, #4420, #4421, #4427, #4429) ----
+ {
+   const tokens = vm.runInContext("CARD_TOKENS", ctx);
+@@ -17487,7 +17487,6 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
+   check("R12 #4429: .setup-assistant .asst-btn sets font-family: inherit",
+     /\.setup-assistant\s+\.asst-btn\s*\{[^}]*font-family\s*:\s*inherit/.test(asstCss),
+     asstCss.slice(asstCss.indexOf(".asst-btn"), asstCss.indexOf(".asst-btn") + 220));
+->>>>>>> 954510d617 (Card: paint from tokens, separate labels, row-major Tab order, editor help (#4806))
+ }
+ 
+ console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

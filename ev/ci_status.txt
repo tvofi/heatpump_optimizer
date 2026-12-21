@@ -1,0 +1,34 @@
+headRefOid: b1546f3567d892bcc905499004a0111e6e8ad6de
+mergeable: MERGEABLE
+mergeStateStatus: BLOCKED
+total: 30 summary: {('COMPLETED', 'SUCCESS'): 4, ('QUEUED', ''): 14, ('COMPLETED', 'SKIPPED'): 9, ('IN_PROGRESS', ''): 2, ('COMPLETED', 'NEUTRAL'): 1}
+  [COMPLETED/SUCCESS] CI / prelude
+  [COMPLETED/SUCCESS] CI / prelude
+  [QUEUED/-] CI / cancel-superseded
+  [COMPLETED/SUCCESS] CI / cancel-superseded
+  [QUEUED/-] CI / tests / briefs
+  [COMPLETED/SKIPPED] CI / tests
+  [QUEUED/-] CI / tests / mutation
+  [QUEUED/-] CI / tests / nightly-status
+  [QUEUED/-] CI / tests / closure-scope
+  [QUEUED/-] CI / codeql / Analyze (actions)
+  [COMPLETED/SKIPPED] CI / codeql
+  [IN_PROGRESS/-] CI / codeql / Analyze (javascript-typescript)
+  [QUEUED/-] CI / codeql / Analyze (python)
+  [QUEUED/-] CI / governance / policy-docs
+  [COMPLETED/SKIPPED] CI / governance
+  [COMPLETED/SKIPPED] CI / governance / instrument-self-tests
+  [QUEUED/-] CI / governance / env-matrix
+  [QUEUED/-] CI / governance / wave-script
+  [COMPLETED/SKIPPED] CI / governance / record
+  [QUEUED/-] CI / hassfest / hassfest
+  [COMPLETED/SKIPPED] CI / hassfest
+  [COMPLETED/SKIPPED] CI / validate
+  [COMPLETED/SUCCESS] CI / validate / validate-hacs
+  [COMPLETED/SKIPPED] CI / kernel-points
+  [COMPLETED/SKIPPED] CI / kernel-points
+  [QUEUED/-] CI / arch-score / arch-score
+  [IN_PROGRESS/-] CI / arch-score / arch-score
+  [QUEUED/-] CI / budget-raise-gate / budget-raise-gate
+  [QUEUED/-] CI / budget-raise-gate / budget-raise-gate
+  [COMPLETED/NEUTRAL]  / CodeQL
