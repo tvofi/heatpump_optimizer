@@ -1,13 +1,14 @@
 {
   "worker": "cloud-3",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-seam-card-data-m1",
-    "prepr-r12-seam-structure-counters-v2"
+    "prepr-r12-seam-structure-counters-v2",
+    "prepr-r12-gov-policy-dedup-v2"
   ],
-  "updated_at": "2026-12-21T20:54:47Z",
-  "load_avg": "2.91",
-  "mem_free_mb": 14775
+  "updated_at": "2026-12-21T20:54:58Z",
+  "load_avg": "2.84",
+  "mem_free_mb": 14830
 }
