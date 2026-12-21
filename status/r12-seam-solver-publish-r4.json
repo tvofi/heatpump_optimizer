@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-solver-publish-r4",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T22:05:54Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T22:15:08Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-solver-publish-r4",
+    "refs/heads/handoff-body/r12-seam-solver-publish-r4"
+  ],
+  "note": "code 1d6058bb6c, body b1ec420419; R10-COMBI-TANK-STORE updated in place (106226/106226 lines), 4/4 mutants killed, body_push.sh passed"
 }
