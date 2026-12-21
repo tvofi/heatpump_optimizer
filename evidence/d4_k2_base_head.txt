@@ -1,0 +1,24 @@
+# D4-k2 C/card_config.mjs (origin/r12pre/find/D4-k2)
+# Base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+# Head: 8e8b6c7a3add3a46ba4126616749050661aa0e40
+
+BASE:
+DETAIL term_no_helper: solar_entity, hours, currency, price, dhw_slots, actioned, outdoor, dhw_temp, house_temp, solar, heat_space, heat_dhw, heat_source (13)
+RESULT editor_fields=23 count
+RESULT editor_fields_term=13 count
+RESULT editor_fields_term_no_helper=13 count
+RESULT editor_label_raw_keys=0 count
+RESULT editor_label_english_fallback=0 count
+RESULT editor_roundtrip_rejects=0 count
+RESULT editor_roundtrip_cases=13 count
+RESULT console_errors=0 count
+
+HEAD:
+RESULT editor_fields=23 count
+RESULT editor_fields_term=13 count
+RESULT editor_fields_term_no_helper=0 count
+RESULT editor_label_raw_keys=0 count
+RESULT editor_label_english_fallback=0 count
+RESULT editor_roundtrip_rejects=0 count
+RESULT editor_roundtrip_cases=13 count
+RESULT console_errors=0 count

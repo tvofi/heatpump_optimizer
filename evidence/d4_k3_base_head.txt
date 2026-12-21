@@ -1,0 +1,45 @@
+# D4-k3 m3_look.mjs (origin/r12pre/find/D4-k3)
+# Runner adaptation: replaced path.dirname(fileURLToPath(import.meta.url)) with __dirname
+# in sliced card_browser.mjs header so Round 11 processTopology resolves tests/.
+# Base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+# Head: 8e8b6c7a3add3a46ba4126616749050661aa0e40
+
+## #4414 (live_default,live_default_expanded,draft_menu_open,x_wood_lane_expanded; 16 cells)
+BASE:
+  RESULT series_split=4
+  LANE dhw_slots|dark|op0.85 min 3.59 (rgb(224, 84, 78) on #1c1c1c)
+  LANE dhw_slots|light|op0.85 min 3.12 (rgb(224, 84, 78) on #ffffff)
+  LANE space_slots|dark|op0.85 min 4.10 (rgb(74, 144, 226) on #1c1c1c)
+  LANE space_slots|light|op0.85 min 2.70 (rgb(74, 144, 226) on #ffffff)
+  LANE wood|dark|op0.85 min 1.91 (rgb(122, 69, 16) on #1c1c1c)
+  LANE wood|light|op0.85 min 5.38 (rgb(122, 69, 16) on #ffffff)
+  RESULT lane_marks_below_3=2 lane_groups=6
+HEAD:
+  RESULT series_split=0
+  LANE dhw_slots|dark|op0.85 min 4.16 (rgb(230, 103, 103) on #1c1c1c)
+  LANE dhw_slots|light|op0.85 min 3.72 (rgb(210, 64, 63) on #ffffff)
+  LANE space_slots|dark|op0.85 min 3.74 (rgb(57, 135, 229) on #1c1c1c)
+  LANE space_slots|light|op0.85 min 3.45 (rgb(42, 120, 214) on #ffffff)
+  LANE wood|dark|op0.85 min 4.47 (rgb(192, 138, 80) on #1c1c1c)
+  LANE wood|light|op0.85 min 5.38 (rgb(122, 69, 16) on #ffffff)
+  RESULT lane_marks_below_3=0 lane_groups=6
+
+## #4415 (x_savings_scenario; 375x812,1280x800; 4 cells)
+BASE: RESULT chip_active_cells=4 chip_active_below_4_5=4 chip_active_min_ratio=2.63
+HEAD: RESULT chip_active_cells=4 chip_active_below_4_5=0 chip_active_min_ratio=5.79
+  light: rgb(255, 255, 255) on rgb(2, 106, 168) ratio 5.79
+  dark: rgb(28, 28, 28) on rgb(79, 179, 240) ratio 7.34
+
+## #4429 D4-k3-3 (1920x1080,1280x800; 8 states; 32 cells)
+BASE: RESULT offscale_font_selectors=7 text_runs=856; banner rgba(255, 152, 0, 0.12)
+HEAD: RESULT offscale_font_selectors=0 text_runs=856; offtoken_text_selectors=0; page_errors=0; missed_cells=0
+  banner light: bg rgb(251, 241, 222) color rgb(33, 33, 33) (14.37:1)
+  banner dark: bg rgb(53, 44, 26) color rgb(225, 225, 225) (10.52:1)
+
+## #4429 D4-k3-4 (setup_two_tank,setup_assistant_brief; 8 cells)
+BASE: RESULT font_family_off_selectors=3
+HEAD: RESULT font_family_off_selectors=0
+
+## Null controls at HEAD
+live_default,status_idle,wood_alert (12 cells): series_split=0 lane_marks_below_3=0 offscale_font_selectors=0 font_family_off_selectors=0 offtoken_text_selectors=0
+savings_page,advisor_page,no_plan_expanded @ 1920x1080 (6 cells): series_split=0 lane_marks_below_3=0 offscale_font_selectors=0 font_family_off_selectors=0 offtoken_text_selectors=0 text_runs=120

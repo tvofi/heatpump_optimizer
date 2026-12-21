@@ -1,0 +1,28 @@
+# PR #4806 head 8e8b6c7a3add3a46ba4126616749050661aa0e40 (run 50874741449)
+success: arch-score / arch-score
+success: budget-raise-gate / budget-raise-gate
+success: cancel-superseded
+success: CodeQL
+success: codeql / Analyze (actions)
+success: codeql / Analyze (javascript-typescript)
+success: codeql / Analyze (python)
+success: governance / env-matrix
+success: governance / policy-docs
+success: governance / wave-script
+success: hassfest / hassfest
+success: prelude
+success: tests / arch-instrument
+success: tests / briefs
+success: tests / browser
+success: tests / closures
+success: tests / closure-scope
+success: tests / fast (3.14, 1/4)
+success: tests / fast (3.14, 2/4)
+success: tests / fast (3.14, 3/4)
+success: tests / fast (3.14, 4/4)
+success: tests / mutation
+success: tests / typing
+success: validate / validate-hacs
+skipped: governance / instrument-self-tests, governance / record, kernel-points, tests / claims-autofix, tests / closures-autofix, tests / mutation-autofix, tests / mutation-pins, tests / nightly-ha, tests / replay
+failure: tests / nightly-status (non-required main grader; exempt under defect-root-cause.md)
+in_progress: tests / coverage

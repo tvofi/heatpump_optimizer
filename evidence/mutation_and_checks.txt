@@ -1,0 +1,43 @@
+# Mutation proof (exact R12-SEAM-card-visual block from tests/card.mjs)
+BASE (8178ae9f363ace2c6a66a59ee2322d0c08012cb7): 0/15 ok, 15 FAIL
+HEAD (8e8b6c7a3add3a46ba4126616749050661aa0e40): 15/15 ok, 0 FAIL
+MUTANTS (20/20 KILLED):
+- KILLED: #4414 laneSpecs dhw literal
+- KILLED: #4414 laneSpecs space literal
+- KILLED: #4414 WOOD_LANE_COLOR literal
+- KILLED: #4414 dark --hpo-wood #7a4510 (wood|dark:1.91)
+- KILLED: #4415 active chip reverted
+- KILLED: #4415 banner reverted
+- KILLED: #4415 emptyBanner drop themeFallbacks
+- KILLED: #4415 scenStyle drop themeFallbacks
+- KILLED: #4419 VALUE_LABEL_CLEAR_EM 0.8
+- KILLED: #4420 SETUP_CHIP_LINE 12
+- KILLED: #4420 SETUP_CHIP_H 30
+- KILLED: #4420 chip page baseline yTop+25 (lblY=72 pgY=84 diff=12)
+- KILLED: #4421 emitBoxes reverted
+- KILLED: #4421 focusHtml emitted under boxes
+- KILLED: #4427 computeHelper detached
+- KILLED: #4427 en hours_help drop range
+- KILLED: #4429 --hpo-text-xl drop DIALOG_SCALED
+- KILLED: #4429 .receipt-total 2em
+- KILLED: #4429 .empty drop font-size
+- KILLED: #4429 .asst-btn drop font-family
+
+# Adversarial Chromium checks
+- Finnish wrapped setup.page_building (40 chars) at 1280x800: 1-line chipH=55.4 minGap=2.82 bottomMargin=7.41; 2-line chipH=78.3 minGap=2.82 bottomMargin=7.41
+- Real Tab onto .setup-pipe (wood_tank>mixing_valve): :focus-visible=true, stroke=rgb(3, 169, 244), outline="2px solid rgb(3, 169, 244)", pointer-events=none
+- Keyboard Delete removed wood_tank>mixing_valve (6 -> 5); click on .layout-pipe-hit removed heat_pump>buffer_tank (5 -> 4)
+- Custom dragged row (upper_zone at [504,52] beside [16,16]/[260,16]): outOfOrder=0
+
+# Repo & class sweep checks
+- card_drift.mjs origin/main: card_drift: 49 state(s) moved and claimed, 1 identical
+- card.js bytes: base 1114050, head 1124110 (exceeds Node 1 MiB default execFileSync maxBuffer)
+- claims-for: 11.0.0 == VERSION 11.0.0; 0 duplicate claim rows; VERSION/manifest.json/RELEASE_NOTES.md diff empty
+- merge-tree --write-tree origin/main HEAD: exit 0 (b8e54ef2bc23d4dfdb0e59b4aa86fb8e66da2075)
+- roles diff vs origin/main: empty
+- archscore --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7: Architecture score: dS +0.0000 NULL
+- structure.py: STRUCTURE RATCHET PASSED
+- retired hex literals (#e0544e|#4a90e2|"#7a4510"): base=3, head=1 (line 8352 CARD_TOKENS["--hpo-wood"])
+- HEALTH_CSS, RECEIPT_CSS, ASSISTANT_CSS, SCENARIO_SAVINGS_CSS non-token colors: 0 each
+- literal font-size rules: 7 SVG diagram rules (lines 9062,9064,9151,9155,9169,9187,9192) + 2 headings at 1em (14791,15020); 0 HTML px / off-scale em
+- valueAxis( call sites: 1; chip( call sites: 1; editor.*_help keys: 13/13 in all 6 languages (en,sv,de,fi,nb,da), empty symmetric diff

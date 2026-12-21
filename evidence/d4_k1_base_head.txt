@@ -1,0 +1,27 @@
+# D4-k1 m1_card.mjs (origin/r12pre/find/D4-k1)
+# Base: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+# Head: 8e8b6c7a3add3a46ba4126616749050661aa0e40
+
+## #4419 (en; 375x812,768x1024; light; default; --hover-max 0; 100 cells)
+BASE: RESULT universe_cells=100 examined=100 drive_errors=0 harness_errors=0 p1=238 cells_with_p1=41 outOfOrder=4 cells_with_outOfOrder=4 unreached=0 noRing=0 f1=8
+HEAD: RESULT universe_cells=100 examined=100 drive_errors=0 harness_errors=0 p1=0 cells_with_p1=0 outOfOrder=0 cells_with_outOfOrder=0 unreached=0 noRing=0 f1=8
+
+## #4420 (6 setup states; en,de; 375x812,768x1024,1280x800; light; default; 36 cells)
+BASE: RESULT universe_cells=36 examined=36 drive_errors=0 harness_errors=0 p1=12 cells_with_p1=12 outOfOrder=21 cells_with_outOfOrder=12 unreached=0 noRing=0 f1=20
+HEAD: RESULT universe_cells=36 examined=36 drive_errors=0 harness_errors=0 p1=0 cells_with_p1=0 outOfOrder=0 cells_with_outOfOrder=0 unreached=0 noRing=0 f1=17
+
+## #4421 (layout_editing_tidy,layout_editing_dragged; en,de; 375x812,768x1024,1280x800; light; default; 12 cells)
+BASE: RESULT universe_cells=12 examined=12 drive_errors=0 harness_errors=0 p1=4 cells_with_p1=4 outOfOrder=21 cells_with_outOfOrder=12 unreached=0 noRing=0 f1=20
+HEAD: RESULT universe_cells=12 examined=12 drive_errors=0 harness_errors=0 p1=0 cells_with_p1=0 outOfOrder=0 cells_with_outOfOrder=0 unreached=0 noRing=0 f1=17
+
+## Extended grid at HEAD (6 setup/edit states; da,de,en,fi,nb,sv; 375x812,768x1024,1280x800; light,dark; default; 216 cells)
+HEAD: RESULT universe_cells=216 examined=216 drive_errors=0 harness_errors=0
+RESULT p1=0 cells_with_p1=0
+RESULT p1o=0 cells_with_p1o=0
+RESULT p2=0 cells_with_p2=0
+RESULT f1=84 cells_with_f1=56
+RESULT unreached=0 cells_with_unreached=0
+RESULT noRing=0 cells_with_noRing=0
+RESULT outOfOrder=0 cells_with_outOfOrder=0
+RESULT p4=0 cells_with_p4=0
+RESULT hs=0 cells_with_hs=0
