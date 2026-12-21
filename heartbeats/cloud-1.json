@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T23:24:58Z",
+  "updated_at": "2026-12-21T23:25:23Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "dr-r12-design-review-readiness-r2",
       "role": "design-reviewer",
       "started_at": "2026-12-21T23:24:44Z",
-      "last_activity_at": "2026-12-21T23:24:44Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-21T23:25:16Z",
+      "step": "reviewing design.md R2"
     }
   ],
-  "load_avg": "7.73",
-  "mem_free_mb": 13007,
-  "note": "3 active subagent(s); claimed dr-r12-design-review-readiness-r2"
+  "load_avg": "7.79",
+  "mem_free_mb": 12933,
+  "note": "3 active subagent(s); last dr-r12-design-review-readiness-r2 -> claimed"
 }

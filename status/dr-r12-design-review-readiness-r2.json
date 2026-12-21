@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T23:24:58Z",
-  "note": "claimed by cloud-1"
+  "worker_conv": "4e866b4bc3376add18b46638f44695ed",
+  "updated_at": "2026-12-21T23:25:23Z",
+  "note": "dispatched design-reviewer R2 subagent"
 }
