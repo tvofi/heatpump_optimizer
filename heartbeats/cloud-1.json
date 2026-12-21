@@ -1,7 +1,7 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T22:31:23Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T22:52:39Z",
+  "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
@@ -9,25 +9,25 @@
       "id": "prepr-r12-seam-plant-shape",
       "role": "ci-runner",
       "started_at": "2026-12-21T21:41:43Z",
-      "last_activity_at": "2026-12-21T21:42:05Z",
-      "step": "running prepr.sh"
+      "last_activity_at": "2026-12-21T22:52:25Z",
+      "step": "resuming after sandbox restart"
     },
     {
       "id": "r12-seam-actuation-release-fix",
       "role": "fixer",
       "started_at": "2026-12-21T22:00:41Z",
-      "last_activity_at": "2026-12-21T22:01:02Z",
-      "step": "implementing R12-SEAM-actuation-release"
+      "last_activity_at": "2026-12-21T22:52:25Z",
+      "step": "resuming after sandbox restart"
     },
     {
       "id": "r12-seam-dead-state-r3",
       "role": "fixer",
       "started_at": "2026-12-21T22:16:08Z",
-      "last_activity_at": "2026-12-21T22:16:28Z",
-      "step": "fixing D6 claims.py:623"
+      "last_activity_at": "2026-12-21T22:52:25Z",
+      "step": "pushing local commit 3fa62434a2"
     }
   ],
-  "load_avg": "7.06",
-  "mem_free_mb": 13942,
-  "note": "polling queue; 3 active, 6 unclaimed"
+  "load_avg": "4.64",
+  "mem_free_mb": 12950,
+  "note": "polling queue"
 }
