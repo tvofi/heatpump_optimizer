@@ -1,8 +1,11 @@
 {
   "id": "rev-4805-b1546f35",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:20:57Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T21:29:55Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4805-b1546f35",
+    "refs/heads/review/4805"
+  ],
+  "note": "Fix review: merge b1546f3567d892bcc905499004a0111e6e8ad6de (orphan 01797a027a749fc4cd8304f259f8dd6434463e55)"
 }
