@@ -1,8 +1,10 @@
 {
   "id": "rev-4807-54b6a58a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:55:45Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T22:02:10Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4807-54b6a58a"
+  ],
+  "note": "Fix review: blocked 54b6a58aeb0d824fe3180659b9ea6c2f4df5e9d0 tests-red: tests/features.py:12210-12218 still asserts pre-fix single-zone combi counts in DHW term (orphan f6fc50712093d55e3e327ffc8d651164cec5c44a)"
 }
