@@ -1,0 +1,14 @@
+{
+  "id": "rev-4791-bace102c",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-hotfix-floor-debug-button-0121",
+  "pr": 4791,
+  "head": "bace102c5857c8841b64008383a7a7a2da165f85",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4791-bace102c.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4791-*"
+  ],
+  "created_at": "2026-12-21T13:53:24Z"
+}
