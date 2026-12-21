@@ -1,0 +1,14 @@
+{
+  "id": "rev-4800-447c6de8",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "Review re-cut PR #4800 (447c6de8)",
+  "pr": 4800,
+  "head": "447c6de807a0a5923ebafe282268633352e16041",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4800-447c6de8.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4800-*"
+  ],
+  "created_at": "2026-12-21T22:08:03Z"
+}
