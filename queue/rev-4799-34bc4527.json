@@ -1,0 +1,14 @@
+{
+  "id": "rev-4799-34bc4527",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-4799",
+  "pr": 4799,
+  "head": "34bc45271145ceb9359fa2927d7f5bd33b574cdb",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4799-34bc4527.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4799-*"
+  ],
+  "created_at": "2026-12-21T17:02:51Z"
+}
