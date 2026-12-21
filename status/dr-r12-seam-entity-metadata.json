@@ -1,8 +1,11 @@
 {
   "id": "dr-r12-seam-entity-metadata",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:30:14Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T21:36:58Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-SEAM-entity-metadata",
+    "refs/heads/design-verdict/dr-r12-seam-entity-metadata"
+  ],
+  "note": "Design review: approve cdc0068ede8bd0fb5e51b6218b7c3ba8314b1f29 (orphan 3cf8c66edb4eec02a73c02b5602124e3a5c044bf)"
 }
