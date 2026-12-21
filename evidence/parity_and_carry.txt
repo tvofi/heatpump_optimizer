@@ -1,0 +1,20 @@
+# Parity and D6 live-header scan at 3fa62434a29811741e37e495961045ca9c05f380
+MB _MENU_LABELS: {page.step: page.label for page in _OPTION_PAGES}
+HEAD _OPTION_PAGES len: 29 unique: 29 dups: 0
+HEAD _OPTION_PAGES steps: ['find_setting', 'setup_overview', 'quick_setup', 'modbus_prefill', 'assistant', 'all_settings', 'comfort', 'away', 'rooms', 'hot_water', 'hot_water_tank', 'hot_water_pumps', 'tuning', 'grid', 'grid_fees', 'grid_connection', 'solar_pv', 'scenario_savings', 'building', 'building_preset', 'heat_curve', 'thermal_model', 'thermal_model_zones', 'entities', 'entities_metering', 'entities_pump', 'learning', 'learning_features', 'factory_reset']
+D6_SCAN_CLEAN=True
+
+# features_freeze.py --check
+FEATURES FREEZE: HOLDS (0 refusal(s))
+
+# VERSION / manifest.json / RELEASE_NOTES.md
+VERSION=11.0.0
+manifest.version=11.0.0
+## v11.0.0
+
+# review_carry.py 3fa62434 -> 5c5391b4
+review_carry: 3fa62434a -> 5c5391b4f  main=refs/remotes/origin/main
+  branch-only commits: 1
+  why: 0 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  5c5391b4f  ci: merge main
+review_carry: CARRY

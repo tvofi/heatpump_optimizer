@@ -1,0 +1,68 @@
+# Round 3 commit
+commit 3fa62434a29811741e37e495961045ca9c05f380
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 21 22:23:33 2026 +0000
+
+    audit(d6): read option pages from _OPTION_PAGES instead of deleted _MENU_LABELS (#4674)
+
+diff --git a/dev/audit/rounds/round4/D6/claims.py b/dev/audit/rounds/round4/D6/claims.py
+index 525331e1b2..1b71545b9d 100644
+--- a/dev/audit/rounds/round4/D6/claims.py
++++ b/dev/audit/rounds/round4/D6/claims.py
+@@ -620,7 +620,7 @@ eq("C29", "docs/architecture.md:module map",
+    "carry the same count")
+ 
+ PAGES = {}
+-for _step in OPTIONS._MENU_LABELS:
++for _step in [p.step for p in config_flow._OPTION_PAGES]:
+     _h = getattr(OPTIONS, f"async_step_{_step}", None)
+     if _h is None:
+         continue
+
+# Merge-base with refs/remotes/origin/main (31b63d0796e6b83e789fcedcfc744ad2de0c8125)
+merge_base=80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2
+3fa62434a2 audit(d6): read option pages from _OPTION_PAGES instead of deleted _MENU_LABELS (#4674)
+06169bdc30 Merge remote-tracking branch 'origin/main' into HEAD
+4c7418a5b6 tests(features): drop deleted dhw_temperature pair and add async_wait_for_read stubs (#4674)
+0fb23b7499 Remove test-oracle and dead name-kept production symbols (#4674)
+
+# Diff stat (merge_base...HEAD)
+ custom_components/heatpump_optimizer/__init__.py   |  44 +----
+ custom_components/heatpump_optimizer/climate.py    |   1 -
+ .../heatpump_optimizer/config_flow.py              |  11 --
+ custom_components/heatpump_optimizer/const.py      |   5 -
+ .../heatpump_optimizer/coordinator.py              |   5 -
+ .../heatpump_optimizer/pump_signals.py             |   5 -
+ dev/audit/rounds/round4/D6/claims.py               |   2 +-
+ tests/assistant.py                                 |   6 +-
+ tests/config_flow_steps.py                         |  20 +-
+ tests/entities.py                                  | 202 ++++++++++++---------
+ tests/features.py                                  |  16 +-
+ tests/golden.py                                    |   7 +-
+ .../__getattr__.GUARD_OFF.9e40bac8.json            |   6 -
+ .../__getattr__.RETURN_DEL.d4c9e2a6.json           |   6 -
+ .../__init__.py/_lazy.RETURN_DEL.2594f5a5.json     |   6 -
+ ...inator.dhw_temperature.RETURN_DEL.8ac96605.json |   6 -
+ tests/nightly_ha.py                                |  32 +++-
+ tests/seam_map.json                                |   1 -
+ tests/structure_budgets.json                       |  10 +-
+ 19 files changed, 181 insertions(+), 210 deletions(-)
+
+# Role contract diff (merge_base...refs/remotes/origin/main -- dev/governance/roles/)
+
+# Untouched version and golden claim files (merge_base...HEAD)
+
+# Merge commit 06169bdc30 verification (4c7418a5 + 80bd02f8)
+tree_merged=09082336f6e37f7a20d88119e2d74c0c8ff5b07d
+tree_0616=09082336f6e37f7a20d88119e2d74c0c8ff5b07d
+status=CLEAN_MATCH
+
+# Live PR head 5c5391b4 verification (3fa62434 + 4072139c)
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16437 + both deltas = 16378
+  max_class_loc: 7443 + both deltas = 7431
+  module_excess_loc: 21584 + both deltas = 21522
+  re-run the gate that owns this file before pushing
+tree_merged=4ae84d758bab19d4b0a10d87f360584fa035909a
+tree_5c53=4ae84d758bab19d4b0a10d87f360584fa035909a
+status=CLEAN_MATCH

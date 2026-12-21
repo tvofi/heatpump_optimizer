@@ -1,0 +1,24 @@
+# Prior head 4c7418a5b6ef654ce57844de85cb0af535814604 check-run failures
+157161108620 gate: failure
+157157317436 tests / fast (3.14, 4/4): failure
+  - 12 of 112 HARNESS HEADER CHECKS FAILED (all dev/audit/rounds/round4/D6/claims.py line 623 AttributeError: _MENU_LABELS)
+  - fixed in 3fa62434a29811741e37e495961045ca9c05f380
+157157317542 tests / replay: failure
+  - 1 of 225 replay checks FAILED: synthetic-dhw-only.json: cycle_cost [1 offender(s): cpu_ratio 2.383 over its budget 2.274] (initial 2.390, re-measure 2.383)
+157155452447 governance / env-matrix: failure
+  - FAIL since-ref / a ref that DOES resolve over an empty window still measures, unmarked (no disposition for merged PR #4795 in dev/programme/plan-2026-09-open-issues.md or living handover)
+157155451899 tests / nightly-status: failure
+  - NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in dispatched run 50715060230 (2026-12-21T02:33:15+00:00, head 924c213)
+# Passed on 4c7418a5b6ef654ce57844de85cb0af535814604
+- tests / fast (3.14, 1/4, 2/4, 3/4): success
+- tests / coverage, tests / coverage-ratchet: success
+- tests / mutation, tests / lane-proofs, tests / closures, tests / closure-scope: success
+- tests / nightly-ha (stable), tests / nightly-ha (floor), tests / browser, tests / typing, tests / briefs, tests / arch-instrument, tests / claims-autofix, tests / graders-head-copy: success
+- hassfest / hassfest, validate / validate-hacs, arch-score / arch-score, budget-raise-gate / budget-raise-gate: success
+- governance / policy-docs, governance / wave-script, governance / instrument-self-tests: success
+- codeql (python, javascript-typescript, actions): success
+# Reviewed head 3fa62434a29811741e37e495961045ca9c05f380 check-runs
+- none (actions/runs returned Dependabot auto-merge startup_failure only; PR head moved to 5c5391b4f1ebef3ed64fb46101c59ab3c4c050fe)
+# Live PR head 5c5391b4f1ebef3ed64fb46101c59ab3c4c050fe check-runs at read time
+- prelude: queued
+- cancel-superseded: queued
