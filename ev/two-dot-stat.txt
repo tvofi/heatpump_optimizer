@@ -1,0 +1,16 @@
+ custom_components/heatpump_optimizer/services.py   |  2 +-
+ custom_components/heatpump_optimizer/strings.json  |  2 +-
+ .../heatpump_optimizer/translations/da.json        |  2 +-
+ .../heatpump_optimizer/translations/de.json        |  2 +-
+ .../heatpump_optimizer/translations/en.json        |  2 +-
+ .../heatpump_optimizer/translations/fi.json        |  2 +-
+ .../heatpump_optimizer/translations/nb.json        |  2 +-
+ .../heatpump_optimizer/translations/sv.json        |  2 +-
+ dev/programme/delivery/4784.md                     |  1 +
+ docs/configuration.md                              |  7 ++--
+ docs/dashboard-card.md                             | 17 +++++----
+ docs/how-it-works.md                               |  6 ++--
+ tests/assistant.py                                 | 18 ++++++++++
+ tests/closures.json                                |  5 +++
+ tests/config_flow_steps.py                         | 41 +++++++++++++++-------
+ 15 files changed, 77 insertions(+), 34 deletions(-)

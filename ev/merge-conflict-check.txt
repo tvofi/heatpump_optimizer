@@ -1,0 +1,33 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21494 + both deltas = 21587
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: refused tests/closures.json: recorded: both sides changed it differently
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: tests/closures.json: text merge (the merge base is not JSON)
+0a763a16e29cdffd1a257f7db914aad3d824d951
+100644 d7993ca77b60fe37fd9341370df18f1a493e6500 1	tests/config_flow_steps.py
+100644 37e07e83652640457441d57502f8a7d6906ca01c 2	tests/config_flow_steps.py
+100644 e850dd9153c01138a2fddc00030418176efee8e3 3	tests/config_flow_steps.py
+100644 9cc2c2f51408894ce8bd34da382005f1a335ea36 2	tests/mutation_ledger/killed_by/flow_lift.py/ChargeOffset.as_dict.RETURN_DEL.924ece17.json
+100644 809594a96282ca62b59bc680d3fa545f395dc853 3	tests/mutation_ledger/killed_by/flow_lift.py/ChargeOffset.as_dict.RETURN_DEL.924ece17.json
+100644 e644e88fbf7e46ccad8c1cf91701d127605c7775 2	tests/mutation_ledger/killed_by/flow_lift.py/CouplingShare.advance_wood.GUARD_OFF.4e0d9754.json
+100644 ea6943cf4aa62594435262b6eccd1464bc449402 3	tests/mutation_ledger/killed_by/flow_lift.py/CouplingShare.advance_wood.GUARD_OFF.4e0d9754.json
+100644 3dbb75870ddfd3d2ac11e4e0375dea3f3fbc3e25 2	tests/mutation_ledger/killed_by/flow_lift.py/coupling_sample.GUARD_OFF.3b4d6a66.json
+100644 3c01aa8af44427c543993f590f13d6514756ea70 3	tests/mutation_ledger/killed_by/flow_lift.py/coupling_sample.GUARD_OFF.3b4d6a66.json
+
+Auto-merging custom_components/heatpump_optimizer/services.py
+Auto-merging tests/closures.json
+Auto-merging tests/config_flow_steps.py
+CONFLICT (content): Merge conflict in tests/config_flow_steps.py
+Auto-merging tests/mutation_ledger/killed_by/flow_lift.py/ChargeOffset.as_dict.RETURN_DEL.924ece17.json
+CONFLICT (add/add): Merge conflict in tests/mutation_ledger/killed_by/flow_lift.py/ChargeOffset.as_dict.RETURN_DEL.924ece17.json
+Auto-merging tests/mutation_ledger/killed_by/flow_lift.py/CouplingShare.advance_wood.GUARD_OFF.4e0d9754.json
+CONFLICT (add/add): Merge conflict in tests/mutation_ledger/killed_by/flow_lift.py/CouplingShare.advance_wood.GUARD_OFF.4e0d9754.json
+Auto-merging tests/mutation_ledger/killed_by/flow_lift.py/coupling_sample.GUARD_OFF.3b4d6a66.json
+CONFLICT (add/add): Merge conflict in tests/mutation_ledger/killed_by/flow_lift.py/coupling_sample.GUARD_OFF.3b4d6a66.json
+rc=1

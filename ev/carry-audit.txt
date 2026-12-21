@@ -1,0 +1,9 @@
+NOTE body item 0f7d1509: dismissed:re-rendered byte-identical at this head
+NOTE body item 653b95a0: dismissed:built in this PR
+NOTE body item a63d97ac: dismissed:discharged in this PR
+NOTE body item edccc4d7: dismissed:#4374 merged with true docs
+NOTE body item 8d0ad196: dismissed:the train re-proves the head
+NOTE body item 808102b0: dismissed:closures-autofix covers the pull request
+NOTE body item aab5a8ea: dismissed:the train re-proves the head
+CARRY-AUDIT: 7 finding item(s): 7 routed, 0 unrouted, 0 bad destination(s)
+rc=0

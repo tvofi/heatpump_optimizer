@@ -1,0 +1,365 @@
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index eeb80ca3d7..80bb47f85c 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -1663,7 +1663,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
+         )
+     if parsed.error:
+         raise ServiceValidationError(
+-            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
++            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.",
+             translation_domain=DOMAIN,
+             translation_key="assistant_bad_format",
+         )
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index 2127e28f20..8838bfbd2a 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -694,7 +694,7 @@
+       "message": "Could not build the tuning brief for this configuration; verify stored values and try again."
+     },
+     "assistant_bad_format": {
+-      "message": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back."
++      "message": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again."
+     },
+     "assistant_too_many": {
+       "message": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again."
+diff --git a/custom_components/heatpump_optimizer/translations/da.json b/custom_components/heatpump_optimizer/translations/da.json
+index 593ffc3709..3fd701ceb3 100644
+--- a/custom_components/heatpump_optimizer/translations/da.json
++++ b/custom_components/heatpump_optimizer/translations/da.json
+@@ -694,7 +694,7 @@
+       "message": "Kunne ikke opbygge konfigurationsgrundlaget for denne opsætning; kontrollér gemte værdier og prøv igen."
+     },
+     "assistant_bad_format": {
+-      "message": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage."
++      "message": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen."
+     },
+     "assistant_too_many": {
+       "message": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen."
+diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+index 605e1c77bb..8927fd325f 100644
+--- a/custom_components/heatpump_optimizer/translations/de.json
++++ b/custom_components/heatpump_optimizer/translations/de.json
+@@ -694,7 +694,7 @@
+       "message": "Die Konfigurationszusammenfassung konnte nicht erstellt werden; prüfen Sie die gespeicherten Werte und versuchen Sie es erneut."
+     },
+     "assistant_bad_format": {
+-      "message": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen."
++      "message": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein."
+     },
+     "assistant_too_many": {
+       "message": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein."
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index 2127e28f20..8838bfbd2a 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -694,7 +694,7 @@
+       "message": "Could not build the tuning brief for this configuration; verify stored values and try again."
+     },
+     "assistant_bad_format": {
+-      "message": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back."
++      "message": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again."
+     },
+     "assistant_too_many": {
+       "message": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again."
+diff --git a/custom_components/heatpump_optimizer/translations/fi.json b/custom_components/heatpump_optimizer/translations/fi.json
+index 37d9512f3a..8ecd9d2fd1 100644
+--- a/custom_components/heatpump_optimizer/translations/fi.json
++++ b/custom_components/heatpump_optimizer/translations/fi.json
+@@ -694,7 +694,7 @@
+       "message": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen."
+     },
+     "assistant_bad_format": {
+-      "message": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi."
++      "message": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen."
+     },
+     "assistant_too_many": {
+       "message": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen."
+diff --git a/custom_components/heatpump_optimizer/translations/nb.json b/custom_components/heatpump_optimizer/translations/nb.json
+index 9cbbb0c0c1..05bfe9e738 100644
+--- a/custom_components/heatpump_optimizer/translations/nb.json
++++ b/custom_components/heatpump_optimizer/translations/nb.json
+@@ -694,7 +694,7 @@
+       "message": "Kunne ikke lage konfigurasjonssammendraget for gjeldende oppsett; kontroller lagrede verdier og prøv igjen."
+     },
+     "assistant_bad_format": {
+-      "message": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake."
++      "message": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt."
+     },
+     "assistant_too_many": {
+       "message": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt."
+diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+index 50b387efee..436abac44d 100644
+--- a/custom_components/heatpump_optimizer/translations/sv.json
++++ b/custom_components/heatpump_optimizer/translations/sv.json
+@@ -694,7 +694,7 @@
+       "message": "Kunde inte skapa inställningsunderlaget för denna konfiguration; kontrollera sparade värden och försök igen."
+     },
+     "assistant_bad_format": {
+-      "message": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka."
++      "message": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen."
+     },
+     "assistant_too_many": {
+       "message": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen."
+diff --git a/dev/programme/delivery/4784.md b/dev/programme/delivery/4784.md
+new file mode 100644
+index 0000000000..f2a84c8445
+--- /dev/null
++++ b/dev/programme/delivery/4784.md
+@@ -0,0 +1 @@
++- [#4784](https://github.com/tvofi/heatpump_optimizer/pull/4784) — **open**, docs: R11-DOCS-TRUTH-DELTA part 2, docs sentences of the stacked two-tank PRs and the #4355 residual (R11-DOCS-TRUTH-DELTA)
+diff --git a/docs/configuration.md b/docs/configuration.md
+index 0c85f2517d..b8179f5358 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -1309,7 +1309,7 @@ hold their values, so on a house the boiler heats most of the winter they
+ learn only in the hours the heat pump carries alone. Under cooling the source
+ is not planned.
+ 
+-**Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate firing heat and exponentially decay over time (pre-filled defaults: masonry `10 h` decay / `30 kWh` / `2 h` burn / `0.08 kW/°C`, stove `1.5 h` / `8 kWh` / `1.5 h`, fireplace `0.5 h` / `5 kWh` / `1.5 h`, other stored `4 h` / `15 kWh` / `1.5 h`), bounded to `80 %` of remaining stored heat and at most the shorter of `3` time constants or `24 h` (saved across restarts with decay). Instantaneous kinds (`air-to-air` factor `3.0` / `2.0 kW`, `electric-panel` or `other-instant` factor `1.0` / `1.0 kW`) project at most `1 h` ahead from the power meter or rated output. A room source never heats hot water, projects `0 kW` under cooling, and pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min` or an on/off flag stays on past `12 h`. While a healthy release runs, the house and lower-floor heat-loss learners and lead-time accuracy continue folding using the modelled room heat; occupancy internal-gains learning folds only while all releasing slots are power-metered; heat-curve bias learning and active system identification stand down and hold their last values until release ends, because neither model has a room-heat term. A stored source can learn two of its own numbers when you leave them empty: the surface heat-release coefficient, on a slot with a surface sensor and no firing sensor, from the part of the house's temperature error that rises and falls with the surface excess (about a week of daily firings settles it); and the decay time constant, on a slot with both a surface sensor and a firing sensor, from how fast the surface cools while the flag is off. With a firing sensor the coefficient is not learned: the firing energy then fixes how much heat the model releases, so the house's response says nothing about the coefficient. An entered value is always used as given, and the learned values are saved across restarts. Picking a kind stores its preset in each empty field; clear a field and save again to have it learned. Because the savings baseline excludes room-source heat (matching the wood furnace reference rule), the reported saving includes the heat-pump electricity displaced by the stove, fireplace or panel rather than isolating optimiser-only scheduling gains.
++**Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate firing heat and exponentially decay over time (pre-filled defaults: masonry `10 h` decay / `30 kWh` / `2 h` burn / `0.08 kW/°C`, stove `1.5 h` / `8 kWh` / `1.5 h`, fireplace `0.5 h` / `5 kWh` / `1.5 h`, other stored `4 h` / `15 kWh` / `1.5 h`), bounded to `80 %` of remaining stored heat and at most the shorter of `3` time constants or `24 h` (saved across restarts with decay). Instantaneous kinds (`air-to-air` factor `3.0` / `2.0 kW`, `electric-panel` or `other-instant` factor `1.0` / `1.0 kW`) project at most `1 h` ahead from the power meter or rated output. A room source never heats hot water, projects `0 kW` under cooling, and pauses learning as `room_source_unmodelled` if its numeric sensor goes stale past `60 min` or an on/off flag stays on past `12 h`. While a healthy release runs, the house and lower-floor heat-loss learners and lead-time accuracy continue folding using the modelled room heat; occupancy internal-gains learning folds only while all releasing slots are power-metered; heat-curve bias learning and active system identification stand down and hold their last values until release ends, because neither model has a room-heat term. A stored source can learn two of its own numbers when you leave them empty: the surface heat-release coefficient, on a slot with a surface sensor and no firing sensor, from the part of the house's temperature error that rises and falls with the surface excess (about a week of daily firings settles it); and the decay time constant, on a slot with both a surface sensor and a firing sensor, from how fast the surface cools while the flag is off. With a firing sensor the coefficient is not learned: the firing energy then fixes how much heat the model releases, so the house's response says nothing about the coefficient. An entered value is always used as given, and the learned values are saved across restarts. Picking a kind for a slot set to None stores its preset in each field you left empty, and keeps a value you typed in the same save. Changing the kind of a slot already in use writes the new kind's preset over all of its numbers, a value typed in that same save included, so enter your own numbers in a later save. Clear a field and save again to have it learned. Because the savings baseline excludes room-source heat (matching the wood furnace reference rule), the reported saving includes the heat-pump electricity displaced by the stove, fireplace or panel rather than isolating optimiser-only scheduling gains.
+ 
+ | Setting | Default | Range | What it does |
+ |---|---|---|---|
+@@ -1778,9 +1778,8 @@ separate.
+ On any layout with a separate hot-water tank (not a combi store), the setup tab
+ also asks how that tank is heated: `dhw_exchanger` is `coil` (a coil inside the
+ tank, the default) or `jacket` (a jacket around it). It is drawn on the Process
+-view and refused while hot water is off or is the combi store. The setup tab
+-shows each unanswered answer as its typical value and sends only the answers
+-you change, with **Save plumbing**.
++view and refused while hot water is off or is the combi store. The setup tab's Process view shows an administrator each unanswered answer as
++its typical value and sends only the answers you change, with **Save plumbing**.
+ 
+ ---
+ 
+diff --git a/docs/dashboard-card.md b/docs/dashboard-card.md
+index 79e8f5d396..8ddb9c7952 100644
+--- a/docs/dashboard-card.md
++++ b/docs/dashboard-card.md
+@@ -1022,21 +1022,24 @@ the wood boiler and its charging pump, the 3-way and 4-way valves and the
+ diverter as valve symbols, the pumps, and the house on the right with one
+ floor per zone and its radiators or underfloor loop. The drawing is derived
+ from your configuration, so it fits any supported installation: a missing
+-buffer is drawn as a header pair captioned "no buffer configured", two tanks
++buffer is drawn as one dashed header captioned "no buffer configured", two tanks
+ joined by a top and a bottom pipe are drawn joined only when you set that
+-plumbing, and anything you have not configured reads "typical plumbing (not
+-configured)".
++plumbing, and while any plumbing answer is unset and drawn in its typical
++form the legend adds "typical plumbing (not configured)".
+ 
+ Pipes are coloured by the temperature their sensor reads (grey without one).
+-A solid pipe is measured by a flow meter; a dashed pipe is estimated, from
+-the heat pump's thermal power, its electrical power and nominal COP, or by
+-balancing the flows at each junction. Moving dots show the flow direction and
++A solid pipe is measured by a flow meter; a dashed pipe is estimated: from the heat pump's thermal power, its electrical
++power and nominal COP, by balancing the flows at each junction, or, where
++nothing measures it, from a design flow, the radiators' share of the heat or
++the valve's mixing share. Moving dots show the flow direction and
+ speed and stop when nothing flows; with reduced motion turned on in your
+ system they stay still. A strip of figures above the plant shows outdoor
+ temperature, heat output, the COP right now (only where heat output is not a
+ guess), the heat stored above the house return, hot water with its set-point,
+ and indoor temperature. A sensor you have not assigned shows "—" and "not
+-configured", never a made-up value. On a phone the plant keeps its size and
++configured", never a made-up value; the stored-heat tile is left out without
++a house return sensor or a store with a volume, and the COP tile without an
++electrical power sensor. On a phone the plant keeps its size and
+ scrolls sideways.
+ 
+ Administrators also see an **AI setup assistant** section below the diagram:
+diff --git a/docs/how-it-works.md b/docs/how-it-works.md
+index 0f131d7cd4..a917874f42 100644
+--- a/docs/how-it-works.md
++++ b/docs/how-it-works.md
+@@ -1013,9 +1013,9 @@ tank while the pump runs: a share of the pump's flow, times how far the pump's
+ outlet is above the wood tank. That share is learned from the wood tank's own
+ rise on runs with no fire, once five such intervals are in (a buffer
+ temperature, a wood-tank probe and the pump's draw are needed); until then it
+-is the wood tank's share of the two tanks' volume. The transfer never pushes the
+-wood tank past the two tanks' common temperature in one step, and never above
+-95 °C; it conserves energy, so the buffer charges more slowly than the pump's
++is the wood tank's share of the two tanks' volume. In one step the transfer never pushes the wood tank past the temperature the
++two tanks would share were the buffer at the pump's outlet temperature, and
++never above 95 °C; it conserves energy, so the buffer charges more slowly than the pump's
+ heat alone would say. Heat the pump puts into the wood tank this way is kept apart
+ from the fire's: the wood heat the savings book is only the fire's share of what
+ the wood tank delivers. An install that leaves the answer unset, or says the
+diff --git a/tests/assistant.py b/tests/assistant.py
+index f7e9117fbe..2d4329a932 100644
+--- a/tests/assistant.py
++++ b/tests/assistant.py
+@@ -1819,6 +1819,24 @@ async def test_ai_task_transport() -> None:
+             err = e
+         R.check(f"sources: action with {label} is assistant_one_source", err is not None and err.translation_key == "assistant_one_source")
+     R.check("sources: refused action made no call", calls == [])
++    # The action refuses an empty call (above), so its bad-format error may not
++    # offer "leave it empty to go back"; the flow's error, where an empty
++    # submit does go back, keeps it, which shows each marker matches.
++    go_back = {"en": "leave it empty", "da": "lad feltet stå tomt", "de": "lassen Sie das Feld leer",
++               "fi": "jätä kenttä tyhjäksi", "nb": "la feltet stå tomt", "sv": "lämna fältet tomt"}
++    try:
++        await services.handle_suggest_settings(hass, SimpleNamespace(data={"entry_id": entry.entry_id, "answer": "bad json"}))
++        raised = ""
++    except ServiceValidationError as e:
++        raised = str(e.args[0]) if e.args else ""
++    tr_dir = pathlib.Path(services.__file__).parent / "translations"
++    texts = {lang: json.loads((tr_dir / f"{lang}.json").read_text(encoding="utf-8")) for lang in go_back}
++    R.check("sources: the action's bad-format error, raised and in every language, offers no empty-to-go-back path",
++            "hpo-suggest/1" in raised and go_back["en"] not in raised
++            and all(go_back[lang] not in t["exceptions"]["assistant_bad_format"]["message"] for lang, t in texts.items()),
++            raised)
++    R.check("sources: the flow's bad-format error keeps its go-back clause in every language (marker control)",
++            all(go_back[lang] in t["config"]["error"]["assistant_bad_format"] for lang, t in texts.items()))
+     for label, val, exc, key in (("timeout", _sleepy, HomeAssistantError, "assistant_ai_task_failed"),
+                                   ("provider error", _raise(HomeAssistantError("b")), HomeAssistantError, "assistant_ai_task_failed"),
+                                   ("upstream validation", _raise(ServiceValidationError("n")), ServiceValidationError, "assistant_ai_task_unavailable")):
+diff --git a/tests/closures.json b/tests/closures.json
+index c47581de5d..41b92c8958 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -463,7 +463,12 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
++   "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
++   "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+    "custom_components/heatpump_optimizer/whatif.py",
+diff --git a/tests/config_flow_steps.py b/tests/config_flow_steps.py
+index e850dd9153..37e07e8365 100644
+--- a/tests/config_flow_steps.py
++++ b/tests/config_flow_steps.py
+@@ -127,7 +127,7 @@ from golden import (  # noqa: E402
+     schema_fingerprint,
+ )
+ 
+-from heatpump_optimizer import config_flow, const, quick_setup, settings_index, setup_slots, topology  # noqa: E402
++from heatpump_optimizer import config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
+ from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
+ from heatpump_optimizer.freq_control import (  # noqa: E402
+     FREQ_MODE_CONTROL,
+@@ -206,7 +206,7 @@ ZONES_ANSWERS = {
+ # 52 °C charge limit is legitimate and must PROCEED, with the warning in
+ # the log -- that is a real branch of the dhw handler, counted in the
+ # ledger like the errors beside it.
+-DHW_FORM_ANSWERS = {
++DHW_SCREEN_ANSWERS = {
+     const.CONF_DHW_TANK_VOLUME: 200.0,
+     const.CONF_DHW_SETPOINT: 52.0,
+     const.CONF_DHW_MIN_TEMP: 42.0,
+@@ -221,7 +221,7 @@ DHW_FORM_ANSWERS = {
+ }
+ HOT_WATER_PAGE_ANSWERS = {
+     k: v
+-    for k, v in DHW_FORM_ANSWERS.items()
++    for k, v in DHW_SCREEN_ANSWERS.items()
+     if k
+     in (
+         const.CONF_DHW_SCHEDULE_ENABLED,
+@@ -236,7 +236,7 @@ HOT_WATER_PAGE_ANSWERS = {
+ }
+ HOT_WATER_TANK_ANSWERS = {
+     k: v
+-    for k, v in DHW_FORM_ANSWERS.items()
++    for k, v in DHW_SCREEN_ANSWERS.items()
+     if k
+     in (
+         const.CONF_DHW_TANK_VOLUME,
+@@ -1120,7 +1120,7 @@ async def walk_questionnaire():
+     seeded = lambda: fresh_flow(data={**FULL_FIRST_SCREEN, **TEMPERATURE_ANSWERS, **QUESTIONNAIRE_ANSWERS, **EXTRAS_ANSWERS, **derived_into(flow)})  # noqa: E731
+ 
+     bad_spec_flow = seeded()
+-    bad_spec = await submit(bad_spec_flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_WINDOWS: "garbage"})
++    bad_spec = await submit(bad_spec_flow, "dhw", {**DHW_SCREEN_ANSWERS, const.CONF_DHW_WINDOWS: "garbage"})
+     check(
+         "dhw",
+         "error",
+@@ -1130,10 +1130,10 @@ async def walk_questionnaire():
+         == "invalid_dhw_windows",
+         str(bad_spec.get("errors")),
+     )
+-    await recover(bad_spec_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
++    await recover(bad_spec_flow, "dhw", DHW_SCREEN_ANSWERS, DHW_FINISH)
+     too_short_flow = seeded()
+     too_short = await submit(
+-        too_short_flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_WINDOWS: "06:05-06:10"}
++        too_short_flow, "dhw", {**DHW_SCREEN_ANSWERS, const.CONF_DHW_WINDOWS: "06:05-06:10"}
+     )
+     check(
+         "dhw",
+@@ -1144,7 +1144,7 @@ async def walk_questionnaire():
+         == "dhw_window_too_short",
+         str(too_short.get("errors")),
+     )
+-    await recover(too_short_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
++    await recover(too_short_flow, "dhw", DHW_SCREEN_ANSWERS, DHW_FINISH)
+     too_close_flow = seeded()
+     too_close = await submit(
+         too_close_flow,
+@@ -1160,7 +1160,7 @@ async def walk_questionnaire():
+         == "dhw_min_too_close",
+         str(too_close.get("errors")),
+     )
+-    await recover(too_close_flow, "dhw", DHW_FORM_ANSWERS, DHW_FINISH)
++    await recover(too_close_flow, "dhw", DHW_SCREEN_ANSWERS, DHW_FINISH)
+ 
+     # The legionella pair is a WARNING: 60 over 52 proceeds, and says so.
+     warnings: list[str] = []
+@@ -1172,7 +1172,7 @@ async def walk_questionnaire():
+     logger = logging.getLogger("heatpump_optimizer.config_flow")
+     logger.addHandler(Capture())
+     try:
+-        result = await submit(flow, "dhw", DHW_FORM_ANSWERS)
++        result = await submit(flow, "dhw", DHW_SCREEN_ANSWERS)
+     finally:
+         logger.removeHandler(Capture())
+     check(
+@@ -1418,7 +1418,7 @@ async def walk_expert():
+         str(flow._data.get(const.CONF_UPPER_FLOOR_THERMAL_MASS)),
+     )
+ 
+-    result = await submit(flow, "dhw", {**DHW_FORM_ANSWERS, const.CONF_DHW_LEGIONELLA_ENABLED: False})
++    result = await submit(flow, "dhw", {**DHW_SCREEN_ANSWERS, const.CONF_DHW_LEGIONELLA_ENABLED: False})
+     check(
+         "dhw",
+         "happy",
+@@ -1704,7 +1704,7 @@ async def options_entry_data():
+         await submit(flow, "temperature", TEMPERATURE_ANSWERS)
+         await submit(flow, "building_describe", QUESTIONNAIRE_ANSWERS)
+         await submit(flow, "building_extras", EXTRAS_ANSWERS)
+-        await submit(flow, "dhw", DHW_FORM_ANSWERS)
++        await submit(flow, "dhw", DHW_SCREEN_ANSWERS)
+         result = await submit(flow, "weather_sensitivity", WEATHER_ANSWERS)
+         if result.get("type") != "create_entry":
+             result = await submit(flow, "setup_overview", {})
+@@ -10931,5 +10931,22 @@ async def options_room_source_steps():
+     check("opt_building", "happy", "an unchanged room-source kind keeps the decay the user edited, not the preset",
+           (res4.get("data") or {}).get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == 25.0, str(res4.get("data")))
+ 
++    # The kind's preset against a value typed in the same save, as
++    # docs/configuration.md's room-source paragraph states it. A first pick
++    # keeps the typed value. A change of an active slot's kind writes the new
++    # preset over every preset number, the typed one included.
++    stove = room_source.preset_defaults("stove")
++    flow5, _e5, _ = fresh_options()
++    res5 = await submit(flow5, "building", {**keep, const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 25.0, **SAVE_CLOSE})
++    check("opt_building", "happy", "a first pick of a room-source kind keeps a decay typed in the same save",
++          (res5.get("data") or {}).get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == 25.0, str(res5.get("data")))
++    flow6, _e6, _ = fresh_options(pre_options=keep)
++    res6 = await submit(flow6, "building", {**keep, const.CONF_ROOM_SOURCE_A_KIND: "stove",
++                                            const.CONF_ROOM_SOURCE_A_DECAY_HOURS: 25.0, **SAVE_CLOSE})
++    data6 = res6.get("data") or {}
++    check("opt_building", "happy", "changing an active room-source kind writes the new preset over a typed decay",
++          data6.get(const.CONF_ROOM_SOURCE_A_DECAY_HOURS) == stove["decay_hours"] != 25.0
++          and data6.get(const.CONF_ROOM_SOURCE_A_FIRING_KWH) == stove["firing_kwh"], str(data6))
++
+ 
+ sys.exit(asyncio.run(main()))
