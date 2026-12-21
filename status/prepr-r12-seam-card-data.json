@@ -1,8 +1,9 @@
 {
   "id": "prepr-r12-seam-card-data",
-  "state": "claimed",
+  "state": "failed",
+  "requeue": true,
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:29:15Z",
+  "updated_at": "2026-12-21T18:32:38Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "note": "subagent ran prepr.sh against main (4942e7ed) instead of handoff/r12-seam-card-data (c665e02a); requeue"
 }
