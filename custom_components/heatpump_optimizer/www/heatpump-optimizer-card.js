@@ -615,6 +615,8 @@ const STRINGS = {
     "why.because": "Because:",
     "why.sub_other": "the other channel has the capacity",
     "why.sub_fuse": "the fuse limit caps heating",
+    "why.sub_silent": "silent mode caps heating",
+    "why.sub_capacity": "the learned capacity limit caps heating",
     "why.sub_solar": "the plan is waiting for solar",
     "why.sub_dearer": "this hour is pricier than the hours the plan uses",
     "why.sub_coasting": "the temperature is above the floor, so the plan is coasting",
@@ -1679,6 +1681,8 @@ const STRINGS = {
     "why.because": "Därför att:",
     "why.sub_other": "den andra kanalen har kapaciteten",
     "why.sub_fuse": "säkringen begränsar värmen",
+    "why.sub_silent": "tyst läge begränsar värmen",
+    "why.sub_capacity": "den uppmätta kapacitetsgränsen begränsar värmen",
     "why.sub_solar": "planen väntar på sol",
     "why.sub_dearer": "denna timme är dyrare än de timmar planen använder",
     "why.sub_coasting": "temperaturen ligger över golvet, så planen går på sparad värme",
@@ -2683,6 +2687,8 @@ const STRINGS = {
     "why.because": "Weil:",
     "why.sub_other": "der andere Kanal die Kapazität hat",
     "why.sub_fuse": "die Sicherungsgrenze das Heizen begrenzt",
+    "why.sub_silent": "der Flüstermodus das Heizen begrenzt",
+    "why.sub_capacity": "die gelernte Leistungsgrenze das Heizen begrenzt",
     "why.sub_solar": "der Plan auf Solarstrom wartet",
     "why.sub_dearer": "diese Stunde teurer ist als die Stunden, die der Plan nutzt",
     "why.sub_coasting": "die Temperatur über der Untergrenze liegt und der Plan daher ausläuft",
@@ -3539,6 +3545,8 @@ const STRINGS = {
     "why.because": "Koska:",
     "why.sub_other": "toisella kanavalla on kapasiteettia",
     "why.sub_fuse": "sulakeraja rajoittaa lämmitystä",
+    "why.sub_silent": "äänetön tila rajoittaa lämmitystä",
+    "why.sub_capacity": "opittu kapasiteettiraja rajoittaa lämmitystä",
     "why.sub_solar": "suunnitelma odottaa aurinkoa",
     "why.sub_dearer": "tämä tunti on kalliimpi kuin suunnitelman käyttämät tunnit",
     "why.sub_coasting": "lämpötila on alarajan yläpuolella, joten suunnitelma liukuu",
@@ -4388,6 +4396,8 @@ const STRINGS = {
     "why.because": "Fordi:",
     "why.sub_other": "den andre kanalen har kapasiteten",
     "why.sub_fuse": "sikringsgrensen begrenser oppvarmingen",
+    "why.sub_silent": "stille modus begrenser oppvarmingen",
+    "why.sub_capacity": "lært kapasitetsgrense begrenser oppvarmingen",
     "why.sub_solar": "planen venter på sol",
     "why.sub_dearer": "denne timen er dyrere enn timene planen bruker",
     "why.sub_coasting": "temperaturen ligger over minimum, så planen går på lagret varme",
@@ -5237,6 +5247,8 @@ const STRINGS = {
     "why.because": "Fordi:",
     "why.sub_other": "den anden kanal har kapaciteten",
     "why.sub_fuse": "sikringsgrænsen begrænser opvarmningen",
+    "why.sub_silent": "lydsvag tilstand begrænser opvarmningen",
+    "why.sub_capacity": "lært effektgrænse begrænser opvarmningen",
     "why.sub_solar": "planen venter på solenergi",
     "why.sub_dearer": "denne time er dyrere end de timer, planen bruger",
     "why.sub_coasting": "temperaturen er over bunden, så planen ruller på restvarmen",
@@ -12696,16 +12708,18 @@ function tooltipHtml(rows, whyHtml) {
  * to" is exactly the wrong reading of a mode the unit itself enforces.
  */
 const IDLE_FAMILY = new Set([
-  "idle", "idle_other_channel", "idle_fuse", "idle_solar",
+  "idle", "idle_other_channel", "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_solar",
   "idle_dearer", "idle_coasting",
 ]);
 // Most telling first: fitWhy drops the last line, so this is what a small
 // card keeps.
 const IDLE_SUB_ORDER = [
-  "idle_fuse", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting",
+  "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting",
 ];
 const IDLE_SUB_LINE = {
   idle_fuse: "why.sub_fuse",
+  idle_silent_mode: "why.sub_silent",
+  idle_capacity: "why.sub_capacity",
   idle_other_channel: "why.sub_other",
   idle_solar: "why.sub_solar",
   idle_dearer: "why.sub_dearer",
