@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T17:02:39Z",
+  "updated_at": "2026-12-21T17:05:46Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "reading ADR-R12-014 and baseline"
     }
   ],
-  "load_avg": "5.59",
-  "mem_free_mb": 13775,
-  "note": "polling queue; 3 active, 0 unclaimed"
+  "load_avg": "5.72",
+  "mem_free_mb": 13525,
+  "note": "polling queue; 3 active, 1 unclaimed"
 }
