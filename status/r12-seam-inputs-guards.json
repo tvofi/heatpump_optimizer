@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-inputs-guards",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T15:23:33Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T16:47:15Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-inputs-guards",
+    "refs/heads/handoff-body/r12-seam-inputs-guards"
+  ],
+  "note": "done; issues #4501/#4503/#4691/#4720/#4723 fixed, archscore dS +1.3570, verified structure/closure/mutants/privacy"
 }
