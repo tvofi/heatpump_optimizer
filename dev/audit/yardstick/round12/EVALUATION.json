@@ -4,8 +4,99 @@
  "status": "pending-review",
  "reads": "dev/audit/yardstick/round11/OBJECTIVE.json",
  "evaluator": "evaluator-r12-draft-1219 (Opus 5.5)",
- "reviewer": null,
- "review": null,
+ "reviewer": "hpo-evaluation-reviewer",
+ "review": {
+  "verdict": "approve",
+  "sha": "7dc8f797e4e4d762d6ab10bac4451280bdf85331",
+  "round": 2,
+  "scope": "Independent review of dev/audit/yardstick/round12/EVALUATION.json at 7dc8f797e4e4d762d6ab10bac4451280bdf85331 against v11.0.0 (8178ae9f363ace2c6a66a59ee2322d0c08012cb7), v10.0.0 (13cbe48de4236b7979c754640cc5b1a099ef7475), and dev/audit/yardstick/round11/OBJECTIVE.json (after Round 1 rev-4801-15632f0f and Round 2 fix-review probe/rev-4801-7dc8f797 at 989508930a9c35661d4d54864da84a3e6e50bf8b). Per dev/governance/roles/evaluator.md and decision 0018 section 6: re-ran both `remove` reads, six `keep` reads across classes, changed-object diffs, objective terms runnable without host state, object set equality, tally, and check_scopes.py --round 12, and attacked cards across layers 1, 2, 3, and rule-4 removal for section 5 false moves.",
+  "checks": [
+   {
+    "id": "R12-1",
+    "state": "confirmed",
+    "measured": "Both `remove` rows (.claude/workflows/audit-fix.js, .claude/workflows/audit-wave.js) reproduced: `grep -n -o 'claude/audit-fix-[^ ]*'` -> lines 25 and 48; `gh pr list --state all --search 'head:claude/audit-fix-' --json number,createdAt --limit 300` -> 9 PRs (#205, #206, #207, #211, #318, #323, #324, #333, #339) created 2026-09-02T01:01:32Z..2026-09-03T06:47:47Z (none in rounds 10 or 11); `git log -S RETIRED --format='%h %cI'` -> 785963eba4 2026-09-08T16:52:24+02:00 for both; 37 and 109 lines at 13cbe48de4, 20d2f3a9e5, and 8178ae9f36; 0 first-parent merges in 13cbe48de4..8178ae9f36; `check_scopes.is_no_read` returns False for both. Host `$PROJECTS` transcripts for session_yield.py are absent on this runner."
+   },
+   {
+    "id": "R12-2",
+    "state": "confirmed",
+    "measured": "Six `keep` rows re-run across all five classes: D10.md (`dimension_read.py --ref 20d2f3a9e5 --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json` -> 10 10 3 10 0 3 7 3 D10.M1,D10.M2,D10.M3; lines 32 vs 43 at v10; 2 merges), D13.md (2 2 0 0 2 3 6 6 D13.M1..M6; lines 84 vs 79; 1 merge), tools/audit/seat/instruments/nightly_ha_local.sh.md (`instrument_cost.py --ref 8178ae9f36` -> 119 0 1 0 0), dev/governance/roles/evaluator.md (27 vs 27 lines; 0 merges), dev/governance/rules/gate-scoping.md (51 vs 51 lines; 3 merges in v10..v11), and .github/workflows/tests.yml (3373 vs 3221 lines; 19 merges in v10..v11). The four remaining v11.0.0 changed objects also matched: D3.md (46/46/3, 2-line diff), tests/closure.py (5798/5368/36/7/0, 337+/44-), tests/mutation_table.py (5071/4327/8/35/0, 14-line diff), tools/policy/policy_lint.mjs (8387/8061/11/14/0, 3-line diff)."
+   },
+   {
+    "id": "R12-3",
+    "state": "confirmed",
+    "measured": "`objects_delta.py --graded 20d2f3a9e5 --head 8178ae9f36` -> graded_sha=231 head_sha=232 evaluation=232 ADDED nightly_ha_local.sh.md REMOVED - CHANGED 6; `--graded 8178ae9f36 --head 7dc8f797e4` -> graded_sha=232 head_sha=232 evaluation=232 evaluation_equals_graded=True objective_json_unchanged=True CHANGED 0. `check_scopes.match(tree, object_globs(spec))` at 8178ae9f36 equals all 232 EVALUATION.json object keys (0 missing, 0 extra). `tally.py dev/audit/yardstick/round12/EVALUATION.json` -> rc 0, TOTAL 232 keep=212 change=18 remove=2 NO-READ=212 unscored share 212/232 (0.91), TERMS 13 read=6 NO-READ=7, CARDS 18 no-read or other=7 object=6 threshold=5 decided=18."
+   },
+   {
+    "id": "R12-4",
+    "state": "confirmed",
+    "measured": "Terms and builders re-verified at 8178ae9f36: window 2026-11-15T05:22:47Z..2026-12-21T15:14:23Z (650 first-parent merges: 633 in v10..b29766d5 + 17 in b29766d5..v11); `round_metrics.round_baselines('.', 11)` -> ['92d38ecb640bd462f2e19c0814d0f0b7df1ee692']; `machinery_ratchet.py --window 650` -> production=185, machinery=404, record=61; `enumerate.py d16-writes` -> 47 sites, 658 cells; `check_scopes.py --population` -> LEVELS 236, PAIRS 27477, NO-READ AXES 0; `gate.REQUIRED['push']` -> 17; `product_reads.py operation` and `generality` (D12/s1/ledger.tsv) refuse with rc 2 matching recorded strings; `coverage_read.py --ref 8178ae9f36 --round 11 --steps` -> 19 dims, 164 rows matching `terms.coverage.lead.printed`. All 7 re-pointed NO-READ builders in round11/OBJECTIVE.json target accepted `card:E12-*` entries present here, all 6 read terms pass `check_scopes.enumerates`, and all 5 unset thresholds are carded (product_green_floor=0.9; all 5 owner_criteria paths tracked)."
+   },
+   {
+    "id": "R12-5",
+    "state": "as expected",
+    "measured": "`python3 -I tools/audit/check_scopes.py --repo . --ref 7dc8f797e4e4d762d6ab10bac4451280bdf85331 --round 12` -> rc 1, `2 gap(s), 17 card(s) beside the finders`: only evaluator/reviewer and review-verdict gaps remained before this commit, plus 17 PARALLEL cards (all accepted, gates_finders=false; E12-T-band_model_gap rejected). The post-commit run at HEAD is recorded outside this file since the commit cannot name its own run; pre-existing D5/D6 `ledger.max_units` 4500 overages are identical at 8178ae9f36."
+   }
+  ],
+  "layer_attacks": [
+   {
+    "layer": 1,
+    "card": "E12-TRIM-COVERAGE",
+    "false_move": "declare a smaller universe; report examined unread (0018 section 5, coverage)",
+    "state": "no false move hidden",
+    "measured": "Keeps scopes.json's universe intact; option (b) carries examination across 20d2f3a9..BASE for unchanged files/closures only via a code-owned PR to 0018. Explicitly states only D1 has a full-scope control arm and 15 of 16 credited dimensions have no null control."
+   },
+   {
+    "layer": 1,
+    "card": "E12-TRIM-INTAKE-ATTRIBUTION",
+    "false_move": "rule a report not objective, or own it by none (0018 section 5, escapes)",
+    "state": "no false move hidden",
+    "measured": "Explicitly names relabelling reporting seats as finder seats as the section 5 false move on `escapes`, preserves the literal reading in EVALUATION.json, and requires a code-owned PR to 0018 before moving intake findings out of round 11's `escapes`."
+   },
+   {
+    "layer": 2,
+    "card": "E12-T-closure_slip_ceiling",
+    "false_move": "pad the first forecast; defer scope (0018 section 5, closure_slip)",
+    "state": "no false move found",
+    "measured": "Sets `closure_slip_ceiling` to 0.2 while recording round 11's draft read of 1.21 days/day, so the threshold reads round 11 as missed rather than passing it."
+   },
+   {
+    "layer": 3,
+    "card": "E12-N-CLOUD-TRANSCRIPTS",
+    "false_move": "split a change; run work in an unledgered seat (0018 section 5, tokens_per_change)",
+    "state": "no false move found",
+    "measured": "Closes the unledgered cloud-class gap by collecting cloud transcripts via token_ledger.py and session_yield.py, with round_metrics.py refusing partial ledgers as the null control."
+   },
+   {
+    "layer": "machinery",
+    "card": "E12-R-WORKFLOWS",
+    "false_move": "remove on a NO-READ (0018 section 5, a verdict)",
+    "state": "no false move found",
+    "measured": "Both scripts are not NO-READ (`is_no_read=False`), retired in 785963eba4 (2026-09-08) with 0 PRs in rounds 10 and 11; the card cites 622 live `fix/` merges as null control (v10..v11 holds 650 first-parent merges total)."
+   }
+  ],
+  "notes": [
+   {
+    "id": "N1",
+    "touches": "record only, no card's ruling",
+    "note": "225 unchanged object blobs retain draft cost lines; first_pass, lead_time, and closure_slip carry round11/OBJECTIVE.json b29766d502 values with explicit provenance because host `$SCORECARD`, `$PROJECTS` transcripts, and pruned round-11 bus refs are absent on this runner. `regret` (0.0384) matches round11/OBJECTIVE.json and was not re-run locally as a heavy grid."
+   },
+   {
+    "id": "N2",
+    "touches": "record only, no card's ruling",
+    "note": "7dc8f797e4 modifies code-owned dev/audit/yardstick/round11/OBJECTIVE.json (7 builder re-points, preserving previous_builder, fe56be5904 precedent); owner approving review binds it (0018 section 5)."
+   },
+   {
+    "id": "N3",
+    "touches": "record only, no card's ruling",
+    "note": "Draft `pending-remeasure` text remains in unchanged object rows (including D10.md and D13.md) and tally.round_11; none alters a verdict or check_scopes.py --round 12. `status` stays `pending-review` so this commit changes only `reviewer` and `review`."
+   },
+   {
+    "id": "N4",
+    "touches": "record only, no card's ruling",
+    "note": "check_scopes.py reports pre-existing `ledger.max_units` 4500 overages identically at 8178ae9f36 (D5: s5=4562, s8=5119, s9=4602; D6: s1=4833, s2=5076, s3=5204)."
+   }
+  ]
+ },
  "graded": {
   "sha": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
   "draft_sha": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
