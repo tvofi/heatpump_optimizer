@@ -839,3 +839,14 @@
 # the hot-water circulation pump where hot water is drawn), on both plan
 # sensors' copies: two leaves per fixture, every other leaf byte-identical
 # (tests/golden.py, GOLDEN_MODE=drift against the merge base).
+
+# R12-SEAM-entity-metadata (#4363, #4472): two string-state leaves move on all
+# six coordinator captures; every numeric and plan leaf is byte-identical.
+# Direction: sensors.heat_pump_action.native_value "unknown" -> null;
+# sensors.predictive_insight.native_value "no forecast" -> "no_forecast".
+coord_all_features  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+coord_dhw  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+coord_grid_fee  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+coord_minimal  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+coord_pv_forecast_sensor  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+coord_two_zone  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"

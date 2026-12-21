@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Määritä valinnainen skenaariosäästö"
         },
         "data_description": {
-          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien nimet käyttävät kiinteää laitenimeä Heat Pump Optimizer.",
+          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien näyttönimet käyttävät tämän kohteen otsikkoa (oletus Heat Pump Optimizer); käytä eri otsikoita useille kohteille (Home Assistant lisää _2 toisen kohteen entiteettitunnuksiin).",
           "price_source": "Tibber käyttää API-tunnustasi. Entiteetti lukee Home Assistantin hinta-anturia, kuten Nord Poolia.",
           "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut. Ei tarvita, kun hintalähteenä on entiteetti.",
           "price_entity": "Pakollinen, kun hintalähteenä on entiteetti. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
@@ -2776,7 +2776,7 @@
           "device-fault": "Laitevika",
           "frost-hold": "Pakkassuoja",
           "incomplete": "Epätäydellinen",
-          "unknown": "Tuntematon",
+          "unmeasured": "Mittaamaton",
           "baseline": "Perustaso"
         }
       },
@@ -2800,8 +2800,7 @@
           "normal": "Normaali teho",
           "off": "Pois",
           "pre_heat": "Suuri teho",
-          "system_identification": "Järjestelmän tunnistus",
-          "unknown": "Tuntematon"
+          "system_identification": "Järjestelmän tunnistus"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2846,7 @@
           "boost": "Tehostus",
           "comfort": "Mukavuus",
           "economy": "Säästö",
-          "off": "Pois",
-          "unknown": "Tuntematon"
+          "off": "Pois"
         }
       },
       "optimization_schedule": {
@@ -2904,7 +2902,13 @@
         "name": "Ennustetarkkuus"
       },
       "predictive_optimization_insight": {
-        "name": "Ennakoivan optimoinnin oivallus"
+        "name": "Ennakoivan optimoinnin oivallus",
+        "state": {
+          "no_forecast": "Ei ennustetta",
+          "normal": "Normaali",
+          "pre_heating": "Esilämmitys",
+          "solar_anticipation": "Aurinkoennakointi"
+        }
       },
       "recommended_power": {
         "name": "Suositeltu teho"
@@ -3002,7 +3006,7 @@
         "name": "Sisälämpötila (ennustettu)"
       },
       "hybrid_source": {
-        "name": "Toinen lämmönlähde",
+        "name": "Toinen lämmönlähde: tila",
         "state": {
           "active": "Aktiivinen",
           "standby": "Valmiustila",
@@ -3011,7 +3015,7 @@
           "manual": "Käsiohjaus",
           "cooling": "Jäähdytystila",
           "off": "Pois kaudeksi",
-          "unknown": "Saatavuus tuntematon",
+          "availability_unknown": "Saatavuus tuntematon",
           "stale": "Saatavuus vanhentunut",
           "refused": "Ei yhteensopiva kytkennän kanssa"
         },

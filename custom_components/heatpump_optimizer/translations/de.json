@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Optionale Szenario-Einsparung konfigurieren"
         },
         "data_description": {
-          "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsnamen verwenden den festen Gerätenamen Heat Pump Optimizer.",
+          "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsanzeigenamen verwenden den Titel dieses Eintrags (Standard Heat Pump Optimizer); verwenden Sie für mehrere Einträge unterschiedliche Titel (Home Assistant hängt _2 an die Entitäts-IDs eines zweiten Eintrags an).",
           "price_source": "Tibber verwendet dein API-Token. Entität liest einen Preissensor aus Home Assistant, z. B. Nord Pool.",
           "tibber_token": "Wird verwendet, um deine stündlichen Strompreise abzufragen. Erstelle eines unter developer.tibber.com. Unverändert lassen, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
           "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
@@ -2776,7 +2776,7 @@
           "device-fault": "Gerätestörung",
           "frost-hold": "Frostschutz",
           "incomplete": "Unvollständig",
-          "unknown": "Unbekannt",
+          "unmeasured": "Nicht gemessen",
           "baseline": "Grundbetrieb"
         }
       },
@@ -2800,8 +2800,7 @@
           "normal": "Normale Leistung",
           "off": "Aus",
           "pre_heat": "Hohe Leistung",
-          "system_identification": "Systemidentifikation",
-          "unknown": "Unbekannt"
+          "system_identification": "Systemidentifikation"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2846,7 @@
           "boost": "Schnellheizen",
           "comfort": "Komfort",
           "economy": "Sparbetrieb",
-          "off": "Aus",
-          "unknown": "Unbekannt"
+          "off": "Aus"
         }
       },
       "optimization_schedule": {
@@ -2904,7 +2902,13 @@
         "name": "Vorhersagegenauigkeit"
       },
       "predictive_optimization_insight": {
-        "name": "Einblick prädiktive Optimierung"
+        "name": "Einblick prädiktive Optimierung",
+        "state": {
+          "no_forecast": "Keine Prognose",
+          "normal": "Normalbetrieb",
+          "pre_heating": "Vorheizen",
+          "solar_anticipation": "Sonnenvorausschau"
+        }
       },
       "recommended_power": {
         "name": "Empfohlene Leistung"
@@ -3002,7 +3006,7 @@
         "name": "Innentemperatur (prognostiziert)"
       },
       "hybrid_source": {
-        "name": "Zweite Wärmequelle",
+        "name": "Zweite Wärmequelle: Status",
         "state": {
           "active": "Aktiv",
           "standby": "Bereitschaft",
@@ -3011,7 +3015,7 @@
           "manual": "Manuelle Steuerung",
           "cooling": "Kühlbetrieb",
           "off": "Für Saison aus",
-          "unknown": "Verfügbarkeit unbekannt",
+          "availability_unknown": "Verfügbarkeit unbekannt",
           "stale": "Verfügbarkeit veraltet",
           "refused": "Mit Anlagenlayout unvereinbar"
         },
