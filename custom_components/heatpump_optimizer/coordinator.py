@@ -995,7 +995,7 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
     if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
                               evidence=_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)) is not None:
         return
-    if share > coord._COP_CURVE_SHARE:
+    if heat_energy.dhw_share(a) > coord._COP_CURVE_SHARE:
         return
     curve = curve_supply_temp(coord._thermal_model, st.outdoor_temperature, coord.target_temperature)
     if curve is None:
