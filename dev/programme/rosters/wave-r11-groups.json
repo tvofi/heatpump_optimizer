@@ -21080,11 +21080,11 @@
    "carry": [],
    "brief": "Post-closure hand-off, an owner step with no fixer: it holds the open issues round 12 owns, so round 11's closeout (tools/audit/seat/closeout.py, through roster_lib.closeout_exempt) does not wait on them. (1) Every open issue labelled r12-intake: the round-12 pre-intake sweep filed them against baseline 20d2f3a9e5, and the owner ruled on 2026-12-19 that round 12 re-verifies each by its own harness at round 12's own baseline, then closes it with the number or plans its fix; round 11 does not act on them. (2) The governance-cron friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922 and #3961: entry P827 of the round-end triage file dev/programme/triage/r11-roundend.md keeps each open for round 12's round-end triage, which measures each key against the repair of pull request 4081 and closes or routes it with the figure. After the round-11 closing stamp, the round-12 orchestrator wires each issue into its own roster and sets this group done. An r12-intake issue filed after this group was cut is wired here before the closeout run.",
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "branch": null,
-    "commit": null,
-    "last_step": null,
-    "next_step": "after the round-11 closing stamp and closeout: the round-12 orchestrator wires each issue held here into the round-12 roster (r12-intake re-verified at round 12's baseline; the friction issues to round 12's round-end triage), then sets this group done",
+    "commit": "0185d03165",
+    "last_step": "handed off to live Round 12 roster on handoff/audit-r12-roster (0185d03165) after v11.0.0 stamp (8178ae9f36)",
+    "next_step": null,
     "note": "cut 2026-12-20 by the round-11 closeout seat on the orchestrator's brief, as the post-closure group roster_lib.post_closure_groups reads (kind owner-step, next_step after the closing stamp). owner 2026-12-20: residual class instances route to round 12, overriding carry 21 of R11-CLOSEOUT-CLEANUP: 28 audit class issues wired here (the 23 R11-CLASS-RATCHET #4518 leaves open, plus #3746, #3755, #3766, #3778, #3792)."
    }
   }
