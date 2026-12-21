@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T18:17:42Z",
-  "note": "claiming r12-gov-record-contracts"
+  "worker_conv": "fb2e758b2db0d99754907e0b4b286614",
+  "updated_at": "2026-12-21T18:18:06Z",
+  "note": "dispatched fixer for r12-gov-record-contracts"
 }
