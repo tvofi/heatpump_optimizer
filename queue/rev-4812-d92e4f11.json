@@ -1,0 +1,14 @@
+{
+  "id": "rev-4812-d92e4f11",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r12-seam-learners-sysid",
+  "pr": 4812,
+  "head": "d92e4f110e6e0d98fd101496329ed59a9f035ed9",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4812-d92e4f11.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4812-*"
+  ],
+  "created_at": "2026-12-21T22:45:47Z"
+}
