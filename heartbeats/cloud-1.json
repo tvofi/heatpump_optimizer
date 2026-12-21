@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:19:56Z",
+  "updated_at": "2026-12-21T21:20:00Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -13,14 +13,14 @@
       "step": "running prepr.sh daemon"
     },
     {
-      "id": "r12-seam-solver-publish-r3",
-      "role": "fixer",
+      "id": "design-r12-seam-actuation-release",
+      "role": "designer",
       "started_at": "2026-12-21T21:19:48Z",
       "last_activity_at": "2026-12-21T21:19:48Z",
       "step": "claiming"
     }
   ],
   "load_avg": "2.01",
-  "mem_free_mb": 15001,
-  "note": "2 active subagent(s); claimed r12-seam-solver-publish-r3"
+  "mem_free_mb": 14954,
+  "note": "2 active subagent(s); claimed design-r12-seam-actuation-release"
 }
