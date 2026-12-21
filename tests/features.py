@@ -106284,8 +106284,8 @@ if hasattr(_r12so_om.HeatPumpOptimizer, "_build_setback_mask"):
     _r12_cfg_eq = _r12so_om.OptimizationConfig(comfort_temp_day=21.0, comfort_temp_night=21.0)
     _r12_o_sb = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP()), _r12_cfg_sb)
     _r12_o_eq = _r12so_om.HeatPumpOptimizer(_R12soTM(_R12soTP()), _r12_cfg_eq)
-    _r12_hrs = np.array([6.0, 12.0, 22.0, 12.0, 22.0, 22.0])
-    _r12_ts = [datetime(2026, 1, 15, 6), datetime(2026, 1, 15, 12), datetime(2026, 1, 15, 22),
+    _r12_hrs = np.array([6.0, 7.0, 12.0, 22.0, 12.0, 22.0, 22.0])
+    _r12_ts = [datetime(2026, 1, 15, 6), datetime(2026, 1, 15, 7), datetime(2026, 1, 15, 12), datetime(2026, 1, 15, 22),
                datetime(2026, 1, 16, 12), datetime(2026, 1, 16, 22), datetime(2026, 1, 17, 22)]
     _r12_m = _r12_o_sb._build_setback_mask(_r12_hrs, _r12_ts)
     _r12_m_eq = _r12_o_eq._build_setback_mask(_r12_hrs, _r12_ts)
@@ -106330,7 +106330,7 @@ if hasattr(_r12so_om.HeatPumpOptimizer, "_build_setback_mask"):
     _r12_u = np.array([1.0, 2.0, 3.0, 2.0, 1.0])
     _r12_bit_ok = np.float64(_r12_obj_s(_r12_u)).tobytes() == np.float64(_r12_obj_b(_r12_u[None, :])[0]).tobytes()
     _r12_sb_ok = (
-        _r12_m is not None and _r12_m.tolist() == [True, False, True, False, False, False]
+        _r12_m is not None and _r12_m.tolist() == [True, False, False, True, False, False, False]
         and _r12_m_eq is None
         and _r12_p_sb < _r12_p_all and abs(_r12_p_sb - 0.6 * _r12_p_all) < 1e-12
         and abs(_r12_2z_sb - 0.6 * _r12_2z_all) < 1e-12
@@ -106387,6 +106387,9 @@ if hasattr(_r12so_hp, "effective_refill_price"):
     _r12_dc_fl = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, tail_floor=16.5)
     _r12_dc_sp = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, include_dhw=True, source_price=100.0, tail_floor=16.5)
     _r12_dc_nosp = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, include_dhw=True, tail_floor=16.5)
+    _r12_dc_bind = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, include_dhw=True, source_price=0.1, tail_floor=16.5)
+    _r12_dc_h_sp = _r12_o_rp._deferred_energy_cost(_r12_s_base, _r12_s_end, _r12_px, _r12_ot, source_price=0.1, tail_floor=16.5)
+    _r12_dc_bind_want = _r12_dc_nosp - _r12_dc_fl + _r12_dc_h_sp
     # envelope_thermal_mass check vs room_thermal_mass alone
     _r12_scale = _r12so_hp.refill_margin_scale_k(
         _r12so_om._house_ua_kw_per_c(_r12_o_rp.model.params, _r12_o_rp.model.params.house_heat_loss_scale),
@@ -106420,9 +106423,10 @@ if hasattr(_r12so_hp, "effective_refill_price"):
         and _r12_v_fl > _r12_v_none and _r12_v_hi == _r12_v_hi_none and _r12_b_fl == _r12_v_fl
         and _r12_sc == 15.0
         and _r12_dc_fl > _r12_dc_none and abs(_r12_dc_sp - _r12_dc_nosp) < 1e-12
+        and abs(_r12_dc_bind - _r12_dc_bind_want) < 1e-12
         and _r12_seen_tf == [16.5, None, None]
     )
-    _r12_rp_msg = f"scale={_r12_scale:.4f}/{_r12_scale_want:.4f} v={_r12_v_fl:.4f}/{_r12_v_none:.4f} hi={_r12_v_hi:.4f}/{_r12_v_hi_none:.4f} sc={_r12_sc} dc={_r12_dc_fl:.4f}/{_r12_dc_none:.4f} sp={_r12_dc_sp:.4f}/{_r12_dc_nosp:.4f} tf={_r12_seen_tf}"
+    _r12_rp_msg = f"scale={_r12_scale:.4f}/{_r12_scale_want:.4f} v={_r12_v_fl:.4f}/{_r12_v_none:.4f} hi={_r12_v_hi:.4f}/{_r12_v_hi_none:.4f} sc={_r12_sc} dc={_r12_dc_fl:.4f}/{_r12_dc_none:.4f} sp={_r12_dc_sp:.4f}/{_r12_dc_nosp:.4f} bind={_r12_dc_bind:.4f}/{_r12_dc_bind_want:.4f} tf={_r12_seen_tf}"
 else:
     _r12_rp_msg = "_effective_refill_price missing"
 R.check("R12 #4658: deferral-aware refill price interpolates, uses envelope_thermal_mass, forwards tail_floor & plan_refill_price", _r12_rp_ok, _r12_rp_msg)

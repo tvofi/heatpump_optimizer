@@ -7938,16 +7938,16 @@ if "rp_cache" in _r12_rp_sig.parameters:
         with _sa_mk.patch.object(_sco_om, "_multi_start_minimize", _r12_spy_msm):
             # arm="both" (2 cold) + arm="both" (2 warm)
             _, p_cold = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st1, dhw1, _sco_om._BOTH, cache, exo1)
-            _, p_warm = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._BOTH, cache, exo1)
+            r_warm, p_warm = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._BOTH, cache, exo1)
             p_warm[0][0] = 999.0  # mutate returned plan to verify copy isolation
             if mode == "match":  # 6 -> 4
-                _, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._OPERAND, cache, exo1)
+                r_op, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._OPERAND, cache, exo1)
                 _, p_un = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._UNPRICED, cache, exo1)
-                copy_ok = p_op[0][0] != 999.0
+                copy_ok = p_op[0][0] != 999.0 and r_op is r_warm
             elif mode == "split":  # 6 -> 5 (second warm call differs in starts)
-                _, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._OPERAND, cache, exo1)
+                r_op, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._OPERAND, cache, exo1)
                 _, p_un = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], [np.full(4, 0.5)], dhw1, _sco_om._UNPRICED, cache, exo1)
-                copy_ok = p_op[0][0] != 999.0
+                copy_ok = p_op[0][0] != 999.0 and r_op is r_warm
             else:  # divergent dhw/exo -> 6 -> 6
                 _, p_op = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw2, _sco_om._OPERAND, cache, exo1)
                 _, p_un = _sco_om._relaxed_plans(_r12_opt_rp, rescope, sc1[1], sc1[0], st2, dhw1, _sco_om._UNPRICED, cache, exo2)
@@ -7956,9 +7956,25 @@ if "rp_cache" in _r12_rp_sig.parameters:
     _r12_c4, _r12_i4 = _r12_run_case("match")
     _r12_c5, _r12_i5 = _r12_run_case("split")
     _r12_c6, _r12_i6 = _r12_run_case("diverge")
-    R.check("R12 #4590: _relaxed_plans rp_cache hits match 6->4, 6->5, 6->6 contract with copy isolation",
-            (_r12_c4, _r12_c5, _r12_c6) == (4, 5, 6) and _r12_i4 and _r12_i5 and _r12_i6,
-            f"counts=({_r12_c4},{_r12_c5},{_r12_c6}) iso=({_r12_i4},{_r12_i5},{_r12_i6})")
+    _r12_ss_seen = []
+    _r12_ss_h = _sco_om._Horizon(
+        initial_state=_sco_om.ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0),
+        prices=np.full(4, 1.0), outdoor_temps=np.zeros(4), wind_speeds=np.zeros(4),
+        precipitation=np.zeros(4), solar_radiation=np.zeros(4), start_time=datetime(2026, 1, 15),
+        n_steps=4, dt=0.25, comfort_targets=np.full(4, 20.0), temp_min_bounds=np.full(4, 17.0),
+        temp_max_bounds=np.full(4, 23.0), step_hours=np.arange(4) * 0.25,
+        solar_gains=np.zeros(4), heat_loss_factors=np.ones(4), forecast={}, t_start=0.0,
+        branch_descents=True, rp_cache={},
+    )
+    _r12_ss_exo = np.full(4, 0.25)
+    _r12_ss_obj = _sco_om.partial(lambda x, d, buffer_exo_kw=None: float(np.sum(x)), buffer_exo_kw=_r12_ss_exo)
+    _r12_ss_objb = _sco_om.partial(lambda m, d, buffer_exo_kw=None: np.sum(m, axis=1), buffer_exo_kw=_r12_ss_exo)
+    with _sa_mk.patch.object(_sco_om, "_relaxed_plans", lambda *a: (_r12_ss_seen.append(a[7:]), (SimpleNamespace(x=np.zeros(4), fun=0.0, success=True, nit=1, message="ok"), [np.zeros(4)]))):
+        _r12_opt_rp._solve_space(np.zeros(4), np.zeros(4), _r12_ss_h, 4.0, np.zeros(4), np.zeros(4), _r12_ss_obj, _r12_ss_objb)
+    _r12_ss_ok = len(_r12_ss_seen) == 1 and len(_r12_ss_seen[0]) == 2 and _r12_ss_seen[0][0] is _r12_ss_h.rp_cache and _r12_ss_seen[0][1] is _r12_ss_exo
+    R.check("R12 #4590: _relaxed_plans rp_cache hits match 6->4, 6->5, 6->6 contract with copy isolation and _solve_space forwards rp_cache/exo",
+            (_r12_c4, _r12_c5, _r12_c6) == (4, 5, 6) and _r12_i4 and _r12_i5 and _r12_i6 and _r12_ss_ok,
+            f"counts=({_r12_c4},{_r12_c5},{_r12_c6}) iso=({_r12_i4},{_r12_i5},{_r12_i6}) ss={_r12_ss_ok}")
 else:
     R.check("R12 #4590: _relaxed_plans accepts rp_cache and exo", False, f"sig={_r12_rp_sig}")
 

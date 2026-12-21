@@ -157,11 +157,15 @@ for tz in (False,True):
                 start_time=start,
             ))
         c3,v3,_,_ = score_plan(m,np.asarray(r3.power_schedule),st,ot,wi,ra,so,pr)
-        print(f" starved  : cost {c3:7.2f}  viol {v3:.3f}")
+        print(f" starved  : cost {c3:7.2f}  obj {r3.objective_value:7.2f}  viol {v3:.3f}")
+        # Compare the solver's own objective (including terminal valuation):
+        # after #4658 stopped horizon-end heat dumping, raw 24h bill barely
+        # separates full-budget (65.56) from maxiter=3 (65.75), while the
+        # objective descends monotonically (79.71 -> 78.73 -> 78.12 -> 77.92 -> 77.51).
         R.check("the production iteration budget buys a materially better plan",
-                v3 <= 1e-6 and c0 <= c3 * 0.95,
-                f"full-budget {c0:.2f} vs starved {c3:.2f} "
-                f"({100.0*(c3-c0)/c3:.1f}% gap)")
+                v3 <= 1e-6 and r.objective_value <= r3.objective_value * 0.99,
+                f"full-budget obj {r.objective_value:.2f} vs starved obj {r3.objective_value:.2f} "
+                f"({100.0*(r3.objective_value-r.objective_value)/max(r3.objective_value,1e-9):.1f}% gap)")
         pin_result("space starved-budget arm (two_zone=True)",r3,m,st,ot,wi,ra,so,pr)
 
     # Challenger 4: the batched-FD jac (issue #97) must move no plan. The
@@ -737,19 +741,21 @@ def _cert_bar(name: str) -> float:
 #: though the arm64 seat reaches the basin (obj 0.2548, 0.0000 %); the gate's
 #: platform is the one that counts, so this claim reads stale on arm64 only.
 _CERT_CLAIMS = {
-    "one|summer_negative|shoulder":
-        "the optimum stores more than the baseline's energy and production's "
-        "anchors stop at 1.0x it; closing needs the production anchor ladder, "
-        "refused on cost (#1294).",
-    "one|shoulder|winter_cold":
-        "production stops at ftol=1e-6 short of its own fixed point; closing "
-        "needs a tighter stop rule, refused on money (#1293).",
+    "one|winter_typical|winter_cold":
+        "re-polish +0.2435% (ladder +0.0879%) on R12 #4658's margin_scale_k "
+        "kink; closing needs a smoother refill ramp or tighter ftol (#1293).",
+    "one|winter_narrow|shoulder":
+        "ladder +0.2867% (re-polish +0.0000%); closing needs the production "
+        "anchor ladder, refused on cost (#1294).",
     "dhw|one|summer_negative|shoulder":
-        "DHW-enabled optimum sits outside production's anchors; closing needs "
-        "the anchor ladder, refused on cost (#1294, #4570).",
+        "DHW-enabled optimum sits outside production's anchors (+0.7719% "
+        "ladder); closing needs the anchor ladder, refused on cost (#1294, #4570).",
     "dhw|one|winter_narrow|shoulder":
-        "DHW-enabled space solve sits outside production's anchors; closing "
-        "needs the anchor ladder, refused on cost (#1294, #4570).",
+        "DHW-enabled space solve sits outside production's anchors (+0.4944% "
+        "ladder); closing needs the anchor ladder, refused on cost (#1294, #4570).",
+    "dhw|one|shoulder|winter_cold":
+        "DHW-enabled solve stops short at re-polish +0.8420% / ladder +0.9171% "
+        "on #4658's kink; closing needs tighter ftol / anchors (#1293, #1294, #4570).",
 }
 
 

@@ -839,3 +839,35 @@
 # the hot-water circulation pump where hot water is drawn), on both plan
 # sensors' copies: two leaves per fixture, every other leaf byte-identical
 # (tests/golden.py, GOLDEN_MODE=drift against the merge base).
+
+# R12-SEAM-solver-objective (#4450/#4451/#4658): symmetric ceiling L1+quad,
+# edge-aware one-sided night-setback pull, and deferral-aware refill price
+# (p50 -> p25 by floor margin). Measured via env_drift.py --all against
+# 8178ae9f363ace2c6a66a59ee2322d0c08012cb7; building_preset, negative_prices,
+# summer_dhw_only, wide_band, config_flow, and all 6 coord_* stay byte-identical.
+away_setback  # R12 #4451/#4658: deferred_energy_cost up (28.376857 -> 30.540083)
+capacity_curve  # R12 #4451/#4658: deferred_energy_cost up (22.547972 -> 33.899308)
+capacity_tariff  # R12 #4451/#4658: deferred_energy_cost up (19.329141 -> 27.016509)
+cool_rainy_summer  # R12 #4451: deferred_energy_cost up (1.661758 -> 1.679925)
+cop_scale_learned  # R12 #4451/#4658: deferred_energy_cost up (14.617687 -> 16.953519)
+dhw_cold_tank  # R12 #4451/#4658: deferred_energy_cost up (20.218892 -> 32.862424)
+dhw_large_tank  # R12 #4451/#4658: deferred_energy_cost up (20.463515 -> 32.235769)
+dhw_learned_windows  # R12 #4451/#4658: deferred_energy_cost up (20.585011 -> 30.720525)
+dhw_schedule_off  # R12 #4451/#4658: deferred_energy_cost up (20.708743 -> 30.886096)
+external_heat_active  # R12 #4451/#4658: deferred_energy_cost up (19.713776 -> 29.338391)
+extreme_prices  # R12 #4451/#4658: deferred_energy_cost up (17.895115 -> 32.17283)
+horizon_48h  # R12 #4451/#4658: deferred_energy_cost up (16.080207 -> 32.608414)
+horizon_6h  # R12 #4451/#4658: deferred_energy_cost up (1.830801 -> 3.709909)
+legionella_due  # R12 #4451/#4658: deferred_energy_cost up (20.267631 -> 31.217875)
+legionella_due_low_setpoint  # R12 #4451/#4658: deferred_energy_cost up (19.831223 -> 31.217875)
+legionella_off  # R12 #4451/#4658: deferred_energy_cost up (20.060698 -> 30.604817)
+mild_windy_rain  # R12 #4451: deferred_energy_cost up (5.623026 -> 6.588149)
+peak_masked  # R12 #4451/#4658: deferred_energy_cost up (20.270305 -> 30.604508)
+price_risk  # R12 #4451/#4658: deferred_energy_cost up (26.279923 -> 36.704739)
+start_above_band  # R12 #4451/#4658: deferred_energy_cost up (39.809943 -> 44.88313)
+start_below_band  # R12 #4451/#4658: deferred_energy_cost up (-26.388021 -> -13.579749)
+valve_storage_flat_prices  # R12 #4451: one-sided night setback pull shifts buffer/plan leaves (810 leaves)
+valve_storage_low_target  # R12 #4451/#4658: one-sided night setback pull and tail refill (641 leaves)
+valve_storage_small_tank  # R12 #4451/#4658: one-sided night setback pull and tail refill (841 leaves)
+winter_single_dhw  # R12 #4451/#4658: deferred_energy_cost up (20.27154 -> 30.604508)
+winter_single_no_dhw  # R12 #4451/#4658: deferred_energy_cost up (19.994409 -> 29.338391)
