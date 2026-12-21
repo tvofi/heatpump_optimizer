@@ -1,0 +1,14 @@
+{
+  "id": "r12-nzone-physics-desrev-r2",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "R12-NZONE-PHYSICS",
+  "pr": null,
+  "head": "bec77df6cb44d9af746b2c81748fa7a449d8167b",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-nzone-physics-desrev-r2.md",
+  "return_refs": [
+    "refs/heads/design-verdict/R12-NZONE-PHYSICS"
+  ],
+  "created_at": "2026-12-21T16:18:32Z"
+}
