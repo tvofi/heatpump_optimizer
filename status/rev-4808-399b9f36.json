@@ -1,8 +1,11 @@
 {
   "id": "rev-4808-399b9f36",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T19:09:56Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T19:39:32Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4808-399b9f36",
+    "refs/heads/review/4808"
+  ],
+  "note": "Fix review: blocked 399b9f36002ab060fbc98b5850939b7602af87e9 (class-open: wood_fuel.py, plan_step.py, debugger.py DST wall-clock arithmetic)"
 }
