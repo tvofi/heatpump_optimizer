@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T23:32:29Z",
+  "updated_at": "2026-12-21T23:35:39Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "running prepr.sh"
     }
   ],
-  "load_avg": "6.58",
-  "mem_free_mb": 12662,
-  "note": "3 active subagent(s); last prepr-r12-seam-money-tariff-r4 -> claimed"
+  "load_avg": "8.18",
+  "mem_free_mb": 12100,
+  "note": "polling queue; 3 active, 1 unclaimed"
 }
