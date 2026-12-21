@@ -1,7 +1,10 @@
 {
   "id": "prepr-r12-seam-test-gates-v2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T21:05:05Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T21:16:50Z",
+  "pushed_refs": [
+    "refs/prepr-receipts/47453d44af1d763318cc159c4e58ca650e404f0b"
+  ],
+  "note": "prepr receipt verified on origin"
 }
