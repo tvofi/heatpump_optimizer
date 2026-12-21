@@ -1,0 +1,7 @@
+{
+  "state": "claimed",
+  "worker": "cloud-1",
+  "worker_conv": "pending",
+  "updated_at": "2026-12-21T19:16:37Z",
+  "note": "claiming r12-seam-test-gates-fix"
+}
