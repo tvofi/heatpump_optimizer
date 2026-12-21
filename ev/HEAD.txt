@@ -1,7 +1,0 @@
-reviewed head: c65194d6981442fc7f5c2e44f7304b4e25b27543
-previous verdicted head: 8f60f0ab1b29b5ce271b5d4209116ce963479e7f
-delta: 2aa9ebf92a (merge origin/main 99d5cea938), 2e47a6ba93, e6953d4ca2, c65194d698 (merge of e6953d4ca2 into 8f60f0ab1b)
-PR head (gh api pulls/4328 .head.sha) at review: c65194d6981442fc7f5c2e44f7304b4e25b27543
-merge-tree --write-tree origin/main c65194d6: exit 0
-merge_train.py classify c65194d6 --pr 4328: GREEN c65194d6981442fc7f5c2e44f7304b4e25b27543 pending: none red: none (rc 0)
-ciproxy/4328-c65194d6 RESULT.md: VERDICT: PASS, target=c65194d6981442fc7f5c2e44f7304b4e25b27543, MODE: SCOPED -- 8 script(s) run, 34 scoped out
