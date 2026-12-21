@@ -1,8 +1,10 @@
 {
   "id": "design-r12-seam-inputs-freshness",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T21:20:08Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T21:27:48Z",
+  "pushed_refs": [
+    "refs/heads/design/design-r12-seam-inputs-freshness"
+  ],
+  "note": "design.md pushed at 0930470b11; covers all 13 issues and roll-ups #4764/#3774/#4754 per ADR-R12-002; zero budget raises"
 }

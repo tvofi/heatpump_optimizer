@@ -2,11 +2,9 @@
   "worker": "cloud-3",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "design-r12-seam-inputs-freshness"
-  ],
-  "updated_at": "2026-12-21T21:27:33Z",
-  "load_avg": "0.55",
-  "mem_free_mb": 15308
+  "free_slots": 3,
+  "active_jobs": [],
+  "updated_at": "2026-12-21T21:27:48Z",
+  "load_avg": "0.51",
+  "mem_free_mb": 15292
 }
