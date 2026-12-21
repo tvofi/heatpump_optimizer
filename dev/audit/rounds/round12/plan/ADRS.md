@@ -613,8 +613,8 @@ withdrawn at the re-cut.
       `sensor_entity: str | None`, and per-group comfort day/night bounds;
     - `actuation_slot: ZoneActuationSlot | None = None`, a schema-reserved Stage B binding
       record (`climate_entities`, `valve_entities`, `control_mode`, `min_flow_share`) kept
-      `None` / inactive in Stage A and omitted from Stage A wizard forms unless zero UX noise,
-      admitted and preserved losslessly by `EntryConfig` and `store.DOMAINS`.
+      `None` / inactive in Stage A and omitted from Stage A wizard and options forms (owner
+      ruling 2026-12-21), admitted and preserved losslessly by `EntryConfig` and `store.DOMAINS`.
   - Provide lossless `K=1` (single-zone) and legacy ungrouped `K=2` (`upper` / `lower`)
     adapters so unmigrated entries run identically without touching stored keys, and retire
     inline two-zone checks in `entry_config.py`.
@@ -745,7 +745,8 @@ withdrawn at the re-cut.
     call-share report from `ADR-R12-034`).
   - Preserve `UpperFloorTempSensor` and `LowerFloorTempSensor` `unique_id`s in `sensor.py` as
     Zone 0 and Zone 1 aliases; register optional conditional per-group temperature sensors on
-    entry reload; attach every entity to the entry's **single static Home Assistant service
+    entry reload (`entity_registry_enabled_default=True` for Stage A up to 4 groups,
+    `False` when `K > 4` / Stage B; owner ruling 2026-12-21); attach every entity to the entry's **single static Home Assistant service
     device** (never creating per-zone or per-room HA devices).
   - Keep `pump_arbiter.py`, `off_restore.py`, and `early_cutoff.py` target descriptors
     parameterized by actuation target id (with the heat pump as the sole active writer in
