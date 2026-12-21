@@ -4758,6 +4758,61 @@ R.check(
     repr(_p5_dhw_bad),
 )
 
+# R12-SEAM-money-scenario-hybrid (#4708, D7-k3-13): step_cheaper and cheaper_steps
+# compare the source cost against the same unrounded pump heat cost, so steps within
+# 0.0005 of a tie never contradict each other in one published payload.
+_r12_src = 0.1234
+_r12_hcs = [0.12335, 0.12345, 0.12349, 0.1236, 0.10, 0.15, 0.12341]
+_r12_res = replace(
+    _p3c_res,
+    prices=[h * 3.0 for h in _r12_hcs],
+    heat_pump_on_schedule=[True] * 7,
+    source_kw_schedule=[0.0] * 7,
+    power_schedule=[2.0] * 7,
+    space_cop=[3.0] * 7,
+    source_fuel_cost=None,
+)
+_r12_m = _hy._plan_metrics(_r12_src, _r12_res, _p3c_tm.ThermalParameters(), cooling=False, partload_at=None, dt_hours=0.25, avail_reason=None)
+_r12_disagree = [
+    i for i, (flag, lab) in enumerate(zip(_r12_m["cheaper_steps"], _r12_m["step_cheaper"], strict=True))
+    if bool(flag) != (lab == "source")
+]
+_r12_res_null = replace(_r12_res, prices=[h * 3.0 for h in (0.05, 0.08, 0.2, 0.3, 0.09, 0.15, 0.11)])
+_r12_mn = _hy._plan_metrics(_r12_src, _r12_res_null, _p3c_tm.ThermalParameters(), cooling=False, partload_at=None, dt_hours=0.25, avail_reason=None)
+_r12_null_disagree = sum(bool(f) != (lab == "source") for f, lab in zip(_r12_mn["cheaper_steps"], _r12_mn["step_cheaper"], strict=True))
+from heatpump_optimizer import wood_fuel as _r12_wf  # noqa: E402
+R.check(
+    "R12-HYB-CMP-1 (#4708): hybrid step_cheaper agrees with cheaper_steps near a tie, uses heat_price, and skips missing prices",
+    not _r12_disagree
+    and _r12_null_disagree == 0
+    and not hasattr(_hy, "_pump_heat_costs")
+    and _hpr.heat_prices([1.0, 1.0, 1.0, None], [float("inf"), float("nan"), 0.0, 3.0], 4, False) == [None, None, None, None]
+    and _r12_wf.cheaper_steps(-0.5, [None, float("nan")], [3.0, 3.0], [True, True]) == [False, False],
+    f"disagree={_r12_disagree} cheap={_r12_m['cheaper_steps']} labels={_r12_m['step_cheaper']}",
+)
+
+# R12-SEAM-money-scenario-hybrid (#4705, D7-k3-10): CONF_HYBRID_SOURCE_COST is coerced
+# by const.finite_float alone across setup_summary, cost_per_kwh, and _available_step.
+_r12_cost_bad = []
+for _probe in (0.25, 0, 3, "0.25", " 1.5 ", float("nan"), float("inf"), True, None, "abc", 10 ** 400):
+    _cfg_p = {_hb_c.CONF_HYBRID_SOURCE_COST: _probe}
+    _sum_p = _hy.setup_summary(_cfg_p, "x")["cost"]
+    try:
+        _cpk_p = _hy.cost_per_kwh(_cfg_p)
+    except Exception as _exc:  # noqa: BLE001 - capture OverflowError as disagreement
+        _cpk_p = f"RAISE:{type(_exc).__name__}"
+    if _cpk_p != _sum_p:
+        _r12_cost_bad.append((_probe, _sum_p, _cpk_p))
+_r12_step_str = _hy._available_step({_hb_c.CONF_HYBRID_SOURCE_CAPACITY_KW: "5.0", _hb_c.CONF_HYBRID_SOURCE_HOLD_TEMP: "45.0"})
+R.check(
+    "R12-HYB-COST-1 (#4705): hybrid_source.cost_per_kwh matches setup_summary on all 11 probes and deletes _finite",
+    not _r12_cost_bad
+    and not hasattr(_hy, "_finite")
+    and _r12_step_str.capacity_kw == 5.0
+    and _r12_step_str.hold_temp_c == 45.0,
+    f"bad={_r12_cost_bad!r} has_finite={hasattr(_hy, '_finite')} step={_r12_step_str!r}",
+)
+
 # R11-OUTSIDE-HYBRID-SOURCE-P6 (#4001, carry-4001.json carry 1): the wood advisor
 # prices pump heat at heat_price.space_heat_cops, the COP the chart and the hybrid
 # sensor read, not compute_cop(outdoor). Wood at 0.462/kWh (589.05 SEK/m3 mixed
@@ -4996,8 +5051,8 @@ def _p3c_unit_edges() -> bool:
     if ([_hs._step_label(a, b) for a, b in ((None, 0.2), (0.2, None), (0.1, 0.2), (0.2, 0.1), (0.2, 0.2))]
             != [None, None, "source", "pump", "equal"]):
         return False
-    if (_hs._pump_heat_costs([0.6], [3.0], True) != [None]
-            or _hs._pump_heat_costs([0.6, 0.9, 1.2], [3.0, 0.0], False) != [0.2, None, None]):
+    if (_hpr.heat_prices([0.6], [3.0], 1, True) != [None]
+            or _hpr.heat_prices([0.6, 0.9, 1.2], [3.0, 0.0], 3, False) != [0.2, None, None]):
         return False
     res_base = _NS(outdoor_temps=[2.0, -5.0], buffer_temp_trajectory=[35.0, 45.0], space_cop=[3.0, 2.0], prices=[0.6, 1.8],
                    heat_pump_on_schedule=[True, False], source_kw_schedule=[0.0, 4.0], power_schedule=[1.0, -1.0, 2.0])

@@ -196,17 +196,11 @@ def cheaper_steps(
 
     ``runs`` is the plan's own on schedule (``heat_pump_on_schedule``): a
     step it calls off buys no pump heat for wood to undercut (D8-s1-01).
-    A step with no usable COP is never cheaper.
+    A step with no usable price or COP is never cheaper.
     """
-    out: list[bool] = []
-    for price, cop, on in zip(prices, cops, runs, strict=False):
-        cop_f = finite_float(cop, 0.0)
-        out.append(
-            bool(on)
-            and cop_f > 0.0
-            and wood_sek < finite_float(price, 0.0) / cop_f
-        )
-    return out
+    n = min(len(prices), len(cops), len(runs))
+    raw = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
+    return [bool(runs[i]) and raw[i] is not None and wood_sek < raw[i] for i in range(n)]
 
 
 def cheaper_hour_count(
