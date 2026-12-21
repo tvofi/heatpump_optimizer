@@ -1,0 +1,11 @@
+{
+  "worker": "cloud-1b",
+  "updated_at": "2026-12-21T14:25:24Z",
+  "state": "polling",
+  "max_slots": 2,
+  "free_slots": 2,
+  "active_jobs": [],
+  "load_avg": "0.07",
+  "mem_free_mb": 15264,
+  "note": "startup complete; Round 12 parallel worker ready"
+}
