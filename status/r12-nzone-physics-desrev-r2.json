@@ -1,8 +1,10 @@
 {
   "id": "r12-nzone-physics-desrev-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T16:19:59Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T16:23:26Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/R12-NZONE-PHYSICS"
+  ],
+  "note": "done: Design review: approve bec77df6cb (orphan verdict.md at design-verdict/R12-NZONE-PHYSICS)"
 }
