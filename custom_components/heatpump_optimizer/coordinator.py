@@ -976,7 +976,8 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
     params, st, cfg = ctx._thermal_params, ctx._current_state, ctx._config
     if split[0] + split[1] < draw_range.power_floor_kw(coord._accuracy.draw, params) or _cop_fold_blocked(coord):
         return
-    a = heat_energy.meter_of(coord).attribution(split)
+    meter = heat_energy.meter_of(coord)
+    a = meter.attribution(split)
     if a.space + a.dhw <= 1e-6:
         return
     share = heat_energy.dhw_share(a)
@@ -984,7 +985,8 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
         share, coord._COP_CURVE_SHARE,
         st.buffer_tank_temperature if cfg.buffer_tank_temp_entity else None,
         st.dhw_temperature if cfg.dhw_temp_entity else None, params.pump_max_outlet_c)
-    measured = _interval_measured_heat_kw(coord)
+    # On the closing interval's split, not the step the last solve cut (#3764).
+    measured = meter.interval_space_heat_kw(coord._flow_bias.heat_output_kw, split)
     heat = pump_heat_now_kw(coord._thermal_model, measured, st.outdoor_temperature, coord._measured_power)
     coord._flow_bias.fold_coupling(share, coord._COP_CURVE_SHARE, (params, coord._thermal_model), st,
                                    coord._measured_power, heat, coord._external_heat.state)
