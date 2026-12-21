@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-21T16:55:58Z",
-  "note": "claiming r12-seam-structure-counters"
+  "worker_conv": "1002fc53a6f82b07f49f995de1bac376",
+  "updated_at": "2026-12-21T16:56:17Z",
+  "note": "dispatched fixer for r12-seam-structure-counters"
 }
