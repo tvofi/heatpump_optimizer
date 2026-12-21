@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio as _asyncio
 import logging as _dh_logging
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -24,9 +24,17 @@ from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 from heatpump_optimizer import disinfection as _dh_dis
 from heatpump_optimizer import legionella as _dh_leg_mod
 from heatpump_optimizer import pump_mode as _dh_pm
+from heatpump_optimizer import wood_fuel as _dh_wf
 from heatpump_optimizer.const import (
     CONF_DHW_DISINFECTION_MODE as _DH_MODE,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY as _DH_ENTITY,
+    CONF_EXTERNAL_HEAT_ENABLED as _DH_W_EXT,
+    CONF_WOOD_FURNACE_EFFICIENCY as _DH_W_EFF,
+    CONF_WOOD_FURNACE_ENABLED as _DH_W_ON,
+    CONF_WOOD_PACKING as _DH_W_PACK,
+    CONF_WOOD_PRICE_SEK_M3 as _DH_W_PRICE,
+    CONF_WOOD_TANK_TOP_ENTITY as _DH_W_TOP,
+    CONF_WOOD_TYPE as _DH_W_TYPE,
     DHW_LEGIONELLA_BOOST_MAX_HOURS,
 )
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _DhCoord
@@ -449,6 +457,101 @@ _dh_gd.last_cycle = _dh_t0
 R.check(
     "R11: a credit at the boost-start instant counts; one before it does not",
     _dh_gd._credited(_dh_t0) is True and _dh_gd._credited(_dh_t0 + timedelta(seconds=1)) is False,
+)
+
+R.section("#4503: wood override parsers refuse non-finite numbers, bools, huge ints, floor timestamps and overflowed products")
+_DH_W0 = datetime(2026, 1, 15, 18, 0, tzinfo=UTC)
+_DH_WSTAMPS = [_DH_W0 + timedelta(hours=i) for i in range(6)]
+_DH_W_OK = {
+    _DH_W_ON: True, _DH_W_TOP: "sensor.tank_top", _DH_W_EXT: True,
+    _DH_W_TYPE: "birch", _DH_W_PACK: "packed", _DH_W_PRICE: 1200.0,
+    _DH_W_EFF: 75.0,
+}
+_dh_w_s0, _dh_w_s1 = _DH_WSTAMPS[1].isoformat(), _DH_WSTAMPS[3].isoformat()
+_dh_w_s1s = (_DH_WSTAMPS[1] + timedelta(seconds=1)).isoformat()
+_dh_w_nf_err = {
+    f"liters={v!r}": _dh_wf._wood_slots_error(
+        [{"liters": v, "start": _dh_w_s0, "end": _dh_w_s1}], _DH_WSTAMPS
+    )
+    for v in (0.0, "nan", "inf", "-inf", float("nan"), float("inf"), True, 10 ** 400)
+}
+_dh_w_nf_err["zero_hours"] = _dh_wf._wood_slots_error(
+    [{"liters": 50.0, "start": _dh_w_s0, "end": _dh_w_s0}],
+    _DH_WSTAMPS,
+)
+_dh_w_nf_err["start_floor"] = _dh_wf._wood_slots_error(
+    [{"liters": 50.0, "start": "0001-01-01T00:00:00+05:00", "end": _dh_w_s1}],
+    _DH_WSTAMPS,
+)
+_dh_w_nf_ok = {
+    "half_liter": _dh_wf._wood_slots_error(
+        [{"liters": 0.5, "start": _dh_w_s0, "end": _dh_w_s1}], _DH_WSTAMPS
+    ),
+    "one_hour": _dh_wf._wood_slots_error(
+        [{"liters": 50.0, "start": _DH_WSTAMPS[1].isoformat(), "end": _DH_WSTAMPS[2].isoformat()}],
+        _DH_WSTAMPS,
+    ),
+}
+_dh_w_nf_kw = _dh_wf.wood_slots_to_kw(
+    [{"liters": v, "start": _dh_w_s0, "end": _dh_w_s1}
+     for v in ("nan", "inf", "-inf", True)]
+    + ["not_a_dict", {"liters": 50.0, "start": "0001-01-01T00:00:00+05:00", "end": _dh_w_s1}],
+    _DH_WSTAMPS, 1.0, "birch", "packed", 75.0,
+)
+_dh_w_nf_fuel = {
+    f"price={v!r}": _dh_wf._wood_override_fuel({_DH_W_PRICE: v}, dict(_DH_W_OK))
+    for v in ("nan", "inf", "-inf", 10 ** 400, True, None)
+}
+_dh_w_nf_fuel.update({
+    f"eff={v!r}": _dh_wf._wood_override_fuel({_DH_W_EFF: v}, dict(_DH_W_OK))
+    for v in ("nan", "inf", "-inf", 10 ** 400, True, None)
+})
+_dh_w_nf_fuel["cfg_no_price"] = _dh_wf._wood_override_fuel(
+    {}, {k: v for k, v in _DH_W_OK.items() if k != _DH_W_PRICE}
+)
+_dh_w_nf_fuel["cfg_no_eff"] = _dh_wf._wood_override_fuel(
+    {}, {k: v for k, v in _DH_W_OK.items() if k != _DH_W_EFF}
+)
+_dh_w_nf_sim = {
+    "price_nan": _dh_wf.simulate_wood_slots(
+        {_DH_W_PRICE: "nan", "wood_slots": [{"liters": 50, "start": _dh_w_s0, "end": _dh_w_s1}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+    "price_inf": _dh_wf.simulate_wood_slots(
+        {_DH_W_PRICE: "inf", "wood_slots": [{"liters": 50, "start": _dh_w_s0, "end": _dh_w_s1}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+    "eff_nan": _dh_wf.simulate_wood_slots(
+        {_DH_W_EFF: "nan", "wood_slots": [{"liters": 50, "start": _dh_w_s0, "end": _dh_w_s1}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+    "liters_nan": _dh_wf.simulate_wood_slots(
+        {"wood_slots": [{"liters": "nan", "start": _dh_w_s0, "end": _dh_w_s1}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+    "start_floor": _dh_wf.simulate_wood_slots(
+        {"wood_slots": [{"liters": 50, "start": "0001-01-01T00:00:00+05:00", "end": _dh_w_s1}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+    "sek_overflow": _dh_wf.simulate_wood_slots(
+        {_DH_W_PRICE: 1e308, "wood_slots": [{"liters": 50000, "start": _dh_w_s0, "end": _dh_w_s1}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+    # Finite wood_sek (1e304) with overflowing per-step rate so only the kw finiteness clause catches it.
+    "kw_overflow": _dh_wf.simulate_wood_slots(
+        {_DH_W_PRICE: 1.0, "wood_slots": [{"liters": 1e307, "start": _dh_w_s0, "end": _dh_w_s1s}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+    "null": _dh_wf.simulate_wood_slots(
+        {_DH_W_PRICE: 800.0, "wood_slots": [{"liters": 50, "start": _dh_w_s0, "end": _dh_w_s1}]},
+        dict(_DH_W_OK), len(_DH_WSTAMPS), 1.0, _DH_WSTAMPS[0]),
+}
+_dh_w_nf_want_kwh = _dh_wf.liters_to_kwh(50, "birch", "packed", 75.0)
+R.check(
+    "#4503: wood override parsers refuse non-finite numbers, bools, huge ints, floor timestamps and overflowed products",
+    all(v == "invalid_wood_slots" for v in _dh_w_nf_err.values())
+    and all(v is None for v in _dh_w_nf_ok.values())
+    and _dh_w_nf_kw == [0.0] * len(_DH_WSTAMPS)
+    and all(v is None for v in _dh_w_nf_fuel.values())
+    and all(_dh_w_nf_sim[k] == ("wood_fuel_not_ready", None, 0.0) for k in ("price_nan", "price_inf", "eff_nan"))
+    and all(_dh_w_nf_sim[k] == ("invalid_wood_slots", None, 0.0)
+            for k in ("liters_nan", "start_floor", "sek_overflow", "kw_overflow"))
+    and _dh_w_nf_sim["null"][0] is None and _dh_w_nf_sim["null"][2] == 40.0
+    and _dh_w_nf_sim["null"][1] is not None and abs(sum(_dh_w_nf_sim["null"][1]) - _dh_w_nf_want_kwh) < 1e-9,
+    f"err={_dh_w_nf_err!r} ok={_dh_w_nf_ok!r} kw={_dh_w_nf_kw!r} fuel={_dh_w_nf_fuel!r} sim={_dh_w_nf_sim!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
