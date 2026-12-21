@@ -198,7 +198,7 @@
     "base": "null"
    },
    "gate_self_test": true,
-   "count": 25
+   "count": 21
   },
   "N-step-grid": {
    "issue": 3783,
