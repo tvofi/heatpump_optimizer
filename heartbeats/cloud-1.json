@@ -1,19 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T13:52:39Z",
+  "updated_at": "2026-12-21T13:54:10Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "rev-4784-dd71e4f8",
       "role": "reviewer",
       "started_at": "2026-12-21T13:52:32Z",
-      "last_activity_at": "2026-12-21T13:52:32Z",
+      "last_activity_at": "2026-12-21T13:54:02Z",
+      "step": "reviewing delta and conflict resolutions"
+    },
+    {
+      "id": "rev-4791-bace102c",
+      "role": "reviewer",
+      "started_at": "2026-12-21T13:54:02Z",
+      "last_activity_at": "2026-12-21T13:54:02Z",
       "step": "dispatched"
     }
   ],
-  "load_avg": "0.28",
-  "mem_free_mb": 15307,
-  "note": "1 active subagent(s); last rev-4784-dd71e4f8 -> claimed"
+  "load_avg": "0.46",
+  "mem_free_mb": 15287,
+  "note": "2 active subagent(s); last rev-4791-bace102c -> claimed"
 }
