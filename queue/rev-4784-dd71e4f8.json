@@ -1,0 +1,14 @@
+{
+  "id": "rev-4784-dd71e4f8",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "r11-docs-truth-delta",
+  "pr": 4784,
+  "head": "dd71e4f8f8eba18753474269814b07e097e9d040",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4784-dd71e4f8.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4784-*"
+  ],
+  "created_at": "2026-12-21T13:52:01Z"
+}
