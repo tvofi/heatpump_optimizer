@@ -1,0 +1,11 @@
+  ok   a16:debug_capped  [bundle 9339883B against the 8388608B cap; the download 36553B]
+  ok   a16:debug_inline  [the download 8063697B against the 8388608B cap; 63406 row(s) inline]
+  ok   a4:bridged  [bridged: last_update_success=True, price_feed_stale raised, 51 entities available]
+  ok   a4:buttons  [7 button(s) unavailable]
+  ok   a4:failed  [last_update_success=False]
+  ok   a4:no_stale  [52 pre-break value(s) gone]
+  ok   a4:recovered  [recovered 51 after last_update_success=True]
+  ok   a4:unavailable  [56 unavailable]
+  ok   entry:loaded  [entry state is ConfigEntryState.LOADED (reason: None)]
+EXIT 1
+FAILED: 3 of 66 checks: ['hb:positive_control', 'run:exit_status', 'log:no_integration_traceback']

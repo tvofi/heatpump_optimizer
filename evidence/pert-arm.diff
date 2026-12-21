@@ -1,0 +1,12 @@
+diff --git a/tests/nightly_ha.py b/tests/nightly_ha.py
+index 6ee189153b..543ed0b8d7 100644
+--- a/tests/nightly_ha.py
++++ b/tests/nightly_ha.py
+@@ -1005,6 +1005,7 @@ async def _async_check_a16(checks: Checks, hass, entry) -> None:
+         # keys as the download measures them, the headroom and the empty bundle
+         # (its coordinator snapshot included), and a 512-row margin.
+         collector.rows = []
++        await coord.async_refresh()
+         empty = await diag.async_get_config_entry_diagnostics(hass, entry)
+         rest = debugger.rest_bytes({k: v for k, v in empty.items() if k != "debug"})
+         base = debugger.download_bytes(empty["debug"])
