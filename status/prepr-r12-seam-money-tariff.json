@@ -1,8 +1,8 @@
 {
   "id": "prepr-r12-seam-money-tariff",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T18:23:33Z",
+  "updated_at": "2026-12-21T18:34:33Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "note": "GATE_SCOPE=auto bash tools/pr/prepr.sh passed on 24dbb3def6b0cb43ef5f5fa99387f84e7e3a3bcf (all checks ok, no refusals; remote receipt ref not auto-pushed)"
 }
