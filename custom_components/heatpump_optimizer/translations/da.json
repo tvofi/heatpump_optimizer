@@ -694,7 +694,7 @@
       "message": "Kunne ikke opbygge konfigurationsgrundlaget for denne opsætning; kontrollér gemte værdier og prøv igen."
     },
     "assistant_bad_format": {
-      "message": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage."
+      "message": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen."
     },
     "assistant_too_many": {
       "message": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen."

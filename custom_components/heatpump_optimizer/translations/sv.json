@@ -694,7 +694,7 @@
       "message": "Kunde inte skapa inställningsunderlaget för denna konfiguration; kontrollera sparade värden och försök igen."
     },
     "assistant_bad_format": {
-      "message": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka."
+      "message": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen."
     },
     "assistant_too_many": {
       "message": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen."

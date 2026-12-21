@@ -1663,7 +1663,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
         )
     if parsed.error:
         raise ServiceValidationError(
-            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
+            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.",
             translation_domain=DOMAIN,
             translation_key="assistant_bad_format",
         )

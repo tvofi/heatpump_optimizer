@@ -694,7 +694,7 @@
       "message": "Tiivistelmää ei voitu muodostaa tälle kokoonpanolle; tarkista tallennetut arvot ja yritä uudelleen."
     },
     "assistant_bad_format": {
-      "message": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi."
+      "message": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen."
     },
     "assistant_too_many": {
       "message": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen."
