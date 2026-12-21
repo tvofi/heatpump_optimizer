@@ -4934,6 +4934,22 @@ R.check(
     f"wl=({_p3c_wl0}, {_p3c_wl1}) samples=({_p3c_wl_c[False]._flow_bias.samples}, {_p3c_wl_c[True]._flow_bias.samples})",
 )
 
+# #3764, R11-OWNER-TWO-TANK-COUPLING-COP: the coupling fold's measured heat is the closing
+# interval's, on its split, never the step the last solve cut (here a hot-water step).
+_sx_c = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
+_sx_c._flow_bias.last_supply_c, _sx_c._flow_bias.heat_output_kw = 38.0, 6.0
+_sx_c._current_action = {"power": 0.0, "dhw_power": 3.0, "dhw_heating": True}
+_sx_seen, _sx_real = [], _hy_cm.pump_heat_now_kw
+with mock.patch.object(_hy_cm, "pump_heat_now_kw", lambda m, kw, *a: _sx_seen.append(kw) or _sx_real(m, kw, *a)):
+    _p3c_fold(_sx_c, _HB_NEW, (3.0, 0.0))
+_sx_meter = _hy_cm.heat_energy.meter_of(_sx_c)
+R.check(
+    "_fold_flow_lift: the coupling fold reads the closing interval's measured heat on its split, not the current step's",
+    _sx_seen == [_sx_meter.interval_space_heat_kw(6.0, (3.0, 0.0))] == [6.0]
+    and _sx_meter.interval_space_heat_kw(6.0, _sx_c._commanded_split()) is None,
+    f"seen={_sx_seen} commanded={_sx_c._commanded_split()}",
+)
+
 def _p3c_unit_edges() -> bool:
     """Exercise hybrid_source helper boundaries, guards, and extractors."""
     from types import SimpleNamespace as _NS
