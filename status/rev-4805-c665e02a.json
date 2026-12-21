@@ -1,8 +1,10 @@
 {
   "id": "rev-4805-c665e02a",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T19:04:33Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T19:50:10Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4805-743e712b"
+  ],
+  "note": "done; Fix review: merge c665e02aafdf2dd536d6f431110dd89b40d3f809"
 }
