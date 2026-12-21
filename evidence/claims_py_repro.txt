@@ -1,0 +1,42 @@
+=== Direct reproduction at 4c7418a5b6ef654ce57844de85cb0af535814604 ===
+Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py
+Traceback (most recent call last):
+  File "<wt>/dev/audit/rounds/round4/D6/claims.py", line 623, in <module>
+    for _step in OPTIONS._MENU_LABELS:
+                 ^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'HeatPumpOptimizerOptionsFlow' has no attribute '_MENU_LABELS'
+exit=1
+
+=== live-header harnesses referencing any of the 10 deleted symbols ===
+dev/audit/rounds/round4/D6/claims.py:623:for _step in OPTIONS._MENU_LABELS:
+
+=== Other non-live-header Python files in dev/ referencing deleted symbols (excluding dev/archive/) ===
+dev/audit/rounds/round10/D8/s2/order.py:60:    for plat in const.PLATFORMS:
+dev/audit/rounds/round10/D12/s1/cells.py:37:    for step in Flow._MENU_LABELS:
+dev/audit/rounds/round10/D12/s1/cells.py:50:print(f"RESULT option_pages={len(Flow._MENU_LABELS)} pages")
+dev/audit/rounds/round10/D7/arch2-s5/wizard_widgets.py:112:    for menu, steps in (("init", F._TOP_MENU), ("advanced", F._ADVANCED_MENU)):
+dev/audit/rounds/round10/D7/arch2-s5/wizard_widgets.py:115:            if F._MENU_LABELS[st] != en["options"]["step"][menu]["menu_options"].get(st):
+dev/audit/rounds/round10/D7/arch2-s5/wizard_widgets.py:116:                bad.append(f"{menu}.{st}: code {F._MENU_LABELS[st]!r} vs en.json "
+dev/audit/rounds/round10/D4/s2/pages.py:24:    steps = list(flow._TOP_MENU) + list(flow._ADVANCED_MENU)
+dev/audit/rounds/round10/D4/s2/ranges.py:48:    for step in list(flow._TOP_MENU) + list(flow._ADVANCED_MENU):
+dev/audit/rounds/round3/D9/h2_payload_bytes.py:109:    for platform in const.PLATFORMS:
+dev/audit/rounds/round3/D9/h2_payload_bytes.py:185:    for platform in const.PLATFORMS:
+dev/audit/rounds/round9/D12/s3/usable.py:18:then every platform in const.PLATFORMS through its real async_setup_entry.
+dev/audit/rounds/round9/D12/s3/usable.py:357:    for platform in const.PLATFORMS:
+dev/audit/rounds/round4/D6/claims.py:623:for _step in OPTIONS._MENU_LABELS:
+dev/audit/rounds/round9/D10/s2/gold_platinum_rules.py:7:async_setup_entry of every platform in const.PLATFORMS adds for a coordinator
+dev/audit/rounds/round9/D10/s2/gold_platinum_rules.py:71:for plat in const.PLATFORMS:
+dev/audit/rounds/round9/D6/s2/flow_census.py:112:    for plat in const.PLATFORMS:
+dev/audit/rounds/round9/D6/s2/behaviour_claims.py:160:        for plat in const.PLATFORMS:
+dev/audit/rounds/round9/D4/s2/currency_units.py:95:for step in config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS:
+dev/audit/rounds/round9/D7/s3/reach.py:170:    # package-root lazy re-export (__init__.__getattr__ over _LAZY_ATTRS)
+dev/audit/rounds/round9/D4/s2/step_grid.py:124:for step in cf.HeatPumpOptimizerOptionsFlow._MENU_LABELS:
+dev/audit/rounds/round9/D4/s2/unit_typography.py:104:for s in cf.HeatPumpOptimizerOptionsFlow._MENU_LABELS:
+dev/audit/rounds/round9/D4/s2/flow_rubric.py:120:for s in ["init", "advanced"] + list(cf.HeatPumpOptimizerOptionsFlow._MENU_LABELS):
+dev/audit/rounds/round11/D14/s3/step_grid.py:85:        for step in Flow._MENU_LABELS:
+dev/audit/rounds/round11/D14/s3/p10_routes.py:269:        for step in Flow._MENU_LABELS:
+dev/audit/rounds/round11/D10/s2/_census.py:58:    for platform in const.PLATFORMS:
+dev/audit/rounds/round11/D5/s2/menu_order.py:34:    cls = next(getattr(cf, n) for n in dir(cf) if isinstance(getattr(cf, n), type) and hasattr(getattr(cf, n), "_TOP_MENU"))
+dev/audit/rounds/round11/D6/s1/claims.py:80:pages = list(O._TOP_MENU) + list(O._ADVANCED_MENU)
+dev/audit/rounds/round11/D6/s1/claims.py:83:row("options_pages", ok, f"menus list {len(pages)} pages ({len(O._TOP_MENU)} top + {len(O._ADVANCED_MENU)} advanced), {len(read_only)} read-only",
+dev/audit/rounds/round11/D4/s3/m3_flow_lang.py:41:    for step in cf.HeatPumpOptimizerOptionsFlow._MENU_LABELS:

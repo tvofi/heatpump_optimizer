@@ -1,0 +1,86 @@
+=== git diff --stat 8178ae9f363ace2c6a66a59ee2322d0c08012cb7...4c7418a5b6ef654ce57844de85cb0af535814604 ===
+ custom_components/heatpump_optimizer/__init__.py   |  44 +----
+ custom_components/heatpump_optimizer/climate.py    |   1 -
+ .../heatpump_optimizer/config_flow.py              |  11 --
+ custom_components/heatpump_optimizer/const.py      |   5 -
+ .../heatpump_optimizer/coordinator.py              |   5 -
+ .../heatpump_optimizer/pump_signals.py             |   5 -
+ tests/assistant.py                                 |   6 +-
+ tests/config_flow_steps.py                         |  20 +-
+ tests/entities.py                                  | 202 ++++++++++++---------
+ tests/features.py                                  |  16 +-
+ tests/golden.py                                    |   7 +-
+ .../__getattr__.GUARD_OFF.9e40bac8.json            |   6 -
+ .../__getattr__.RETURN_DEL.d4c9e2a6.json           |   6 -
+ .../__init__.py/_lazy.RETURN_DEL.2594f5a5.json     |   6 -
+ ...inator.dhw_temperature.RETURN_DEL.8ac96605.json |   6 -
+ tests/nightly_ha.py                                |  32 +++-
+ tests/seam_map.json                                |   1 -
+ tests/structure_budgets.json                       |  10 +-
+ 18 files changed, 180 insertions(+), 209 deletions(-)
+
+=== git diff 0fb23b749921d5eaeb5a161235e48d43770d2905...4c7418a5b6ef654ce57844de85cb0af535814604 ===
+diff --git a/tests/features.py b/tests/features.py
+index 46946da0dc..f4d2fa297d 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -53042,14 +53042,13 @@ class _T2Store:
+     """A thermal-learning store standing in for one JSON file on disk."""
+ 
+     def __init__(self, payload):
+-        self.payload = payload
+-        self.saved = []
+-
++        self.payload, self.saved = payload, []
+     async def async_load(self):
+         return self.payload
+-
+     async def async_save(self, data):
+         self.saved.append(data)
++    async def async_wait_for_read(self) -> None:
++        """The fake never holds a read in flight (D1-s2-52's wait)."""
+ 
+ 
+ def _t2_load(payload, **config):
+@@ -55040,7 +55039,7 @@ class _T3SavingStore:
+         """The fake never holds a read in flight (D1-s2-52's wait)."""
+ 
+ 
+-class _T3FullStore:
++class _T3FullStore(_T3SavingStore):
+     """A store whose write fails, as a full or read-only disk does."""
+ 
+     async def async_save(self, data):
+@@ -56775,6 +56774,8 @@ class _T4FullStore:
+ 
+     async def async_save(self, data):
+         raise RuntimeError("no space left on device")
++    async def async_wait_for_read(self) -> None:
++        """The fake never holds a read in flight (D1-s2-52's wait)."""
+ 
+ 
+ _t4_sv = _t4_coord()
+@@ -57628,7 +57629,6 @@ def _t6_drive(coord, method, *args, **kwargs):
+ _T6_PROPERTY_PAIRS = (
+     ("mode", "_mode", "boost"),
+     ("prices", "_prices", [{"total": 9.99}]),
+-    ("dhw_temperature", "_dhw_temperature", 53.75),
+     # The read-only views the entity platforms read (R9-EG-B2, #1739).
+     ("thermal_params", "_thermal_params", "sentinel-params"),
+     ("thermal_model", "_thermal_model", "sentinel-model"),
+@@ -57639,7 +57639,7 @@ _t6_prop_moved = _t6_coord()
+ for _t6_pname, _t6_attr, _t6_value in _T6_PROPERTY_PAIRS:
+     setattr(_t6_prop_moved, _t6_attr, _t6_value)
+ R.check(
+-    "six published properties and views each read the attribute they front, not a neighbour",
++    "five published properties and views each read the attribute they front, not a neighbour",
+     all(
+         getattr(_t6_prop_moved, name) == value
+         and getattr(_t6_prop_start, name) != value
+
+=== git merge-tree --write-tree origin/main 4c7418a5b6ef654ce57844de85cb0af535814604 ===
+7c91994140ff96c2a64499eedc5cb1d283a35159
+exit=0
+
+=== dev/governance/roles diff (merge-base...origin/main) ===
+(empty = current)

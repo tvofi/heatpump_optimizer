@@ -1,0 +1,106 @@
+=== tests/structure.py ===
+  ok   84 counting rules hold
+  ok   custom_components/heatpump_optimizer/const.py  CONF_BUFFER_TANK_LOSS
+  ok   custom_components/heatpump_optimizer/const.py  CONF_HOUSE_HEAT_LOSS_SCALE
+  ok   custom_components/heatpump_optimizer/const.py  CONF_LOWER_FLOOR_LOSS_RATIO
+  ok   custom_components/heatpump_optimizer/const.py  CONF_SOLAR_UPPER_FRACTION
+########## RESULT lines ##########
+RESULT class_excess_loc=16421 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=132 count
+RESULT coordinator_multiassigned_attrs=99 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_methods=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=3 count
+RESULT functions_cc_over_15=25 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=10 count
+RESULT max_cc=44 count
+RESULT max_class_loc=7438 count
+RESULT max_method_loc=361 count
+RESULT methods_over_150=13 count
+RESULT methods_over_200=6 count
+RESULT module_excess_loc=21563 count
+RESULT name_kept_members=35 count
+RESULT seam_cut_total=416 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+  ok   class_excess_loc 16421 <= 16421
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 132 <= 132
+  ok   coordinator_multiassigned_attrs 99 <= 99
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 10 <= 10
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7438 <= 7438
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 13 <= 13
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21563 <= 21563
+  ok   name_kept_members 35 <= 35
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+STRUCTURE RATCHET PASSED
+
+=== tests/env_drift.py --claims-only origin/main ===
+exit=1: RECORD PR CLAIMS: tests/golden/card_claimed_drift.txt differs from origin/main (because #4806 / 954510d617 merged onto origin/main after merge-base 8178ae9f363ace2c6a66a59ee2322d0c08012cb7, adding 60 lines to card_claimed_drift.txt).
+
+=== tests/env_drift.py --claims-only 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 ===
+claims hygiene: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 ok (exit=0)
+
+=== tests/closure.py no-copies ===
+closure: no test file defines a symbol production also defines (exit=0)
+
+=== dev/audit/harnesses/features_freeze.py --check ===
+FEATURES FREEZE: HOLDS (0 refusal(s)) (exit=0; 106226 lines in tests/features.py)
+
+=== tools/audit/seat/ref_privacy.py --check --ref HEAD ===
+ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 144 line(s) added since 8178ae9f363a judged, 0 refused (exit=0)
+
+=== Release and claim files (merge-base...HEAD) ===
+VERSION: 11.0.0 (untouched)
+custom_components/heatpump_optimizer/manifest.json: version 11.0.0 (untouched)
+RELEASE_NOTES.md: ## v11.0.0 (untouched)
+tests/golden/claimed_drift.txt: untouched
+tests/golden/card_claimed_drift.txt: untouched
+
+=== tests/features.py Round 2 classes and _T6_PROPERTY_PAIRS check ===
+_T2Store: payload/saved init, async_load, async_save, async_wait_for_read -> ok
+_T3FullStore(_T3SavingStore): inherits __init__, async_load, async_wait_for_read; overrides async_save raising RuntimeError('no space left on device') -> ok
+_T4FullStore: async_save raising RuntimeError('no space left on device'), async_wait_for_read -> ok
+_T6_PROPERTY_PAIRS: mode, prices, thermal_params, thermal_model, away_state (5 properties present on HeatPumpOptimizerCoordinator; dhw_temperature absent) -> ok
+
+=== tests/card_drift.mjs pre-existing check ===
+8178ae9f363ace2c6a66a59ee2322d0c08012cb7:custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js size = 1114050 bytes (> 1048576-byte default maxBuffer in showAt(); fixed on origin/main by #4806 / 954510d617)
+
+=== Live CI check-runs at 4c7418a5b6ef654ce57844de85cb0af535814604 (at verdict time) ===
+arch-score / arch-score	in_progress		157155451889
+budget-raise-gate / budget-raise-gate	in_progress		157155452364
+cancel-superseded	completed	success	157151832247
+cancel-superseded	queued		157151842148
+codeql / Analyze (actions)	completed	success	157155452135
+codeql / Analyze (javascript-typescript)	queued		157155452654
+codeql / Analyze (python)	queued		157155452225
+CodeQL	completed	neutral	157156143230
+governance / env-matrix	queued		157155452447
+governance / instrument-self-tests	queued		157155452329
+governance / policy-docs	queued		157155452460
+governance / record	completed	skipped	157155454788
+governance / wave-script	queued		157155452365
+hassfest / hassfest	queued		157155451949
+kernel-points	completed	skipped	157155455150
+prelude	completed	success	157151832771
+prelude	queued		157151841353
+tests / briefs	queued		157155452666
+tests / closure-scope	queued		157155452176
+tests / mutation	queued		157155452185
+tests / nightly-status	queued		157155451899
+validate / validate-hacs	queued		157155452171

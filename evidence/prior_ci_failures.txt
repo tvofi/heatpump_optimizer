@@ -1,0 +1,78 @@
+=== Run 50879441378 (head 0fb23b749921d5eaeb5a161235e48d43770d2905) failed jobs ===
+governance / env-matrix	157051107325	failure
+tests / nightly-status	157051107435	failure
+tests / replay	157060799537	failure
+tests / fast (3.14, 4/4)	157060799591	failure
+tests / fast (3.14, 3/4)	157060799638	failure
+tests / coverage-ratchet	157099260947	failure
+pr-contract / pr-contract	157109594939	failure
+gate	157113752964	failure
+
+=== tests / fast (3.14, 4/4) job 157060799591 ===
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:49.7151331Z   [20:28:49] FAILED python3 tests/harness_headers.py (175s)
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1976823Z   FAIL dev/audit/rounds/round4/D6/claims.py exits 0  [rc=1  cpu=1.4s stderr=last):
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1977709Z AttributeError: type object 'HeatPumpOptimizerOptionsFlow' has no attribute '_MENU_LABELS'
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1978289Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_extracted matches header  [header='125' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1978565Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_checked matches header  [header='125' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1978841Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1979115Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1979378Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_stale matches header  [header='0' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1979669Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_unverifiable matches header  [header='2' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1979987Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT config_defaults_compared matches header  [header='104' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1980294Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT config_ranges_compared matches header  [header='110' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1980655Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT arch_map_missing matches header  [header='0' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1980926Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT arch_map_phantom matches header  [header='0' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1981334Z   FAIL dev/audit/rounds/round4/D6/claims.py RESULT ha_importers_unnamed matches header  [header='0' printed=None]
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1996109Z 12 of 112 HARNESS HEADER CHECKS FAILED
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.1996251Z >>> FAILED: python3 tests/harness_headers.py
+tests / fast (3.14, 4/4)	UNKNOWN STEP	2026-12-21T20:28:50.2303979Z 1 TEST SCRIPT(S) FAILED
+
+=== tests / fast (3.14, 3/4) job 157060799638 ===
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:02:39.3784913Z   [20:02:39] FAILED node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (0s)
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:08:57.6676814Z   [20:08:57] FAILED python3 tests/case_select.py run tests/features.py --sample (625s)
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6013884Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6017895Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6022012Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6025971Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6029751Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6033742Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6037677Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6041810Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6046395Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6050232Z AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6061234Z AttributeError: '_T3FullStore' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6065430Z AttributeError: '_T4FullStore' object has no attribute 'async_wait_for_read'
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6092470Z AttributeError: 'HeatPumpOptimizerCoordinator' object has no attribute 'dhw_temperature'. Did you mean: 'target_temperature'?
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.6369872Z >>> FAILED: python3 tests/case_select.py run tests/features.py --sample
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.7389099Z >>> ENDED BEFORE ITS SUMMARY: node tests/card_drift.mjs 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (exit 1; last line reached: FAIL: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (8178ae9f363a) has no custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js)
+tests / fast (3.14, 3/4)	UNKNOWN STEP	2026-12-21T20:09:56.7398762Z 2 TEST SCRIPT(S) FAILED
+
+=== tests / coverage job 157060799490 ===
+tests / coverage	UNKNOWN STEP	2026-12-21T19:48:33.2345259Z       RUN   tests/features.py
+tests / coverage	UNKNOWN STEP	2026-12-21T20:17:37.9793773Z ran tests/features.py exit=1 wall=1744s
+
+=== tests / coverage-ratchet job 157099260947 ===
+tests / coverage-ratchet	UNKNOWN STEP	2026-12-21T20:47:13.4870623Z   ok   pragmas 10 <= 10
+tests / coverage-ratchet	UNKNOWN STEP	2026-12-21T20:47:13.4874211Z   ok   package coverage 97.82 % >= 96.0 % (34460/35227 statements, at or above the ceiling)
+tests / coverage-ratchet	UNKNOWN STEP	2026-12-21T20:47:13.4874738Z   ok   config_flow.py coverage 100.00 % >= 100.0 %
+tests / coverage-ratchet	UNKNOWN STEP	2026-12-21T20:47:13.4875137Z   FAIL every module >= 95.0 %  (15 below)
+tests / coverage-ratchet	UNKNOWN STEP	2026-12-21T20:47:13.4880892Z COVERAGE RATCHET BREACHED
+tests / coverage-ratchet	UNKNOWN STEP	2026-12-21T20:47:13.4882651Z   - 15 module(s) below the 95.0 % per-module floor: room_history.py 65.94 %, notifier.py 76.71 %, early_cutoff.py 85.28 %, disinfection.py 86.99 %, flow_limit.py 88.89 %, wood_fuel.py 89.21 %, comfort_floor.py 90.00 %, room_record.py 90.77 %, pump_arbiter.py 90.82 %, accuracy.py 91.39 %, duty_switch.py 92.74 %, duty_legs.py 93.57 %, away.py 94.04 %, process_worker.py 94.23 %, issues.py 94.44 %. The Silver rule asks above 95 % coverage for ALL integration modules; the package floor above is a ratio and cannot see one module fall. Cover the module, or remove a genuinely unreachable branch (#542) -- do not lower this record quietly.
+
+=== tests / replay job 157060799537 ===
+tests / replay	UNKNOWN STEP	2026-12-21T20:22:55.2077174Z   synthetic-dhw-only.json: CPU/loop ceiling spike (cpu_ratio 2.409 over its budget 2.274); confirming with 1x re-measure
+tests / replay	UNKNOWN STEP	2026-12-21T20:22:55.2090672Z   FAIL synthetic-dhw-only.json: cycle_cost  [1 offender(s): cpu_ratio 2.434 over its budget 2.274]
+tests / replay	UNKNOWN STEP	2026-12-21T20:22:55.2091244Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
+tests / replay	UNKNOWN STEP	2026-12-21T20:22:55.2092603Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
+tests / replay	UNKNOWN STEP	2026-12-21T20:22:55.2093141Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle loop
+tests / replay	UNKNOWN STEP	2026-12-21T20:22:55.2096075Z 1 of 225 replay checks FAILED
+
+=== pr-contract / pr-contract job 157109594939 ===
+pr-contract / pr-contract	UNKNOWN STEP	2026-12-21T21:04:17.8738314Z   ERROR   [pr-body] /tmp/pr-body.md: check `governance / env-matrix` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
+pr-contract / pr-contract	UNKNOWN STEP	2026-12-21T21:04:17.8741694Z   ERROR   [pr-body] /tmp/pr-body.md: check `tests / coverage-ratchet` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
+
+=== governance / env-matrix job 157051107325 ===
+governance / env-matrix	UNKNOWN STEP	2026-12-21T19:43:22.4494249Z   FAIL  since-ref / a ref that DOES resolve over an empty window still measures, unmarked  --  rc=1 (want 0) marker=false; 1 ERROR line(s), first: ERROR   [record] dev/programme/plan-2026-09-open-issues.md: no disposition in the plan of record or the living handover for merged pull request #4797 (audit: record Process Flow v11.0.0 shipped-defect RCA (#4797)). W
+
+=== tests / nightly-status job 157051107435 ===
+tests / nightly-status	UNKNOWN STEP	2026-12-21T19:36:48.9819372Z NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
