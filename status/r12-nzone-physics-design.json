@@ -1,8 +1,10 @@
 {
   "id": "r12-nzone-physics-design",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T15:19:34Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-21T15:25:08Z",
+  "pushed_refs": [
+    "refs/heads/design/R12-NZONE-PHYSICS"
+  ],
+  "note": "done: umbrella design.md (395 lines) pushed to refs/heads/design/R12-NZONE-PHYSICS (a9f6d19c)"
 }
