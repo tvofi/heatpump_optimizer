@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-inputs-guards-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T20:42:34Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T20:50:04Z",
+  "pushed_refs": [
+    "refs/heads/handoff/fix/r12-seam-inputs-guards",
+    "refs/heads/handoff-body/fix/r12-seam-inputs-guards"
+  ],
+  "note": "code 08460c22c9, body fadf569c23; fixed kw_overflow mutant (13/13 killed) and moved #4503 checks to tests/features_dhw.py so features_freeze holds; body_push.sh passed"
 }
