@@ -1,0 +1,20 @@
+6_FILES_IDENTICAL: True old: 123 new: 123
+Files compared: README.md, custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js, dev/programme/delivery/4799.md, docs/dashboard-card.md, tests/card.mjs, tests/doc_claims.py
+Ranges: 8178ae9f363ace2c6a66a59ee2322d0c08012cb7..791146bd7b0adbb04f240f85c8180b16cb113061 vs 954510d617df987f472eaa025d18f43b611bc9a9..d74b1e1e1da5724f28473d1318dcba434b02fa3c
+Card assertions (all OK):
+  --hpo-wood token
+  --hpo-text-xl token
+  VALUE_LABEL_CLEAR_EM 1.25
+  SETUP_CHIP_H 34
+  SETUP_CHIP_LINE 14
+  readingOrderBoxes
+  computeHelper
+  isDarkMode helper
+  .pv-beta CSS rule (bare tokens: color: var(--hpo-warn); background: var(--hpo-warn-bg);)
+  .pv-beta no hex
+  processSwitchHtml guard (m === "process")
+  process.beta count == 6
+  modeSwitch topo.plant guard
+VERSION: 11.0.0; manifest.json: 11.0.0; RELEASE_NOTES.md: ## v11.0.0 (untouched three-dot)
+tests/structure.py: STRUCTURE RATCHET PASSED (21/21 metrics within tests/structure_budgets.json, exit=0)
+git merge-tree --write-tree origin/main d74b1e1e1da5724f28473d1318dcba434b02fa3c: df1c56d0c9e2ded43df74ad304f22cb5eef4b177 (exit=0)

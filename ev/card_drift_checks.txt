@@ -1,0 +1,21 @@
+MAX_BUFFER expr: 64 << 20
+tests/card_drift.mjs lines:
+  722: const MAX_BUFFER = 64 << 20;
+  724: return execFileSync("git", a, { cwd: repo, encoding: "utf8", maxBuffer: MAX_BUFFER });
+  737: // heatpump-optimizer-card.js passed Node's 1 MiB execFileSync default at v11.0.0.
+  739: { cwd: repo, encoding: "utf8", maxBuffer: MAX_BUFFER, stdio: ["ignore", "pipe", "ignore"] });
+  741: if (e && e.code === "ENOBUFS") throw e;
+  888: execFileSync("diff", ["-u", fa, fb], { encoding: "utf8", maxBuffer: MAX_BUFFER });
+card bytes:
+  954510d617: 1124110
+  d74b1e1e1d: 1124746
+  791146bd7b: 1114686
+default 1MiB error code: ENOBUFS
+ENOBUFS rethrown: ENOBUFS missing returns: null
+card_drift origin/main (89df4c1b29d8): exit=0; 49 state(s) moved and claimed, 1 identical (editor_schema)
+card_drift 954510d617df987f472eaa025d18f43b611bc9a9: exit=0; 49 state(s) moved and claimed, 1 identical
+  claimed_states: 49 unique: 49
+  diff_pairs: 98
+  distinct_deltas: 2
+  delta 1: rem_len=0 ins_len=333 (normalized .pv-beta CSS rule)
+  delta 2: rem_len=0 ins_len=392 (escaped .pv-beta CSS rule)

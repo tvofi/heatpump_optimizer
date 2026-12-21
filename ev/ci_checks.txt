@@ -1,0 +1,9 @@
+PR #4799 snapshot:
+  headRefOid: d74b1e1e1da5724f28473d1318dcba434b02fa3c
+  baseRefOid: 954510d617df987f472eaa025d18f43b611bc9a9
+  state: OPEN
+  mergeable: MERGEABLE
+  mergeStateStatus: BLOCKED
+Checks:
+  run 50902457351: prelude IN_PROGRESS, cancel-superseded QUEUED
+  run 50902457847: prelude SUCCESS, cancel-superseded SUCCESS, arch-score / arch-score QUEUED, budget-raise-gate / budget-raise-gate QUEUED, tests/codeql/governance/hassfest/validate/kernel-points SKIPPED

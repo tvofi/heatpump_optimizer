@@ -1,0 +1,22 @@
+Active claim lines: 49
+Duplicate active claim names: {}
+claims-for line: 22: # claims-for: 11.0.0
+may-drift lines: 0
+list count: 50 claims count: 49 unique claims: 49
+in list not claimed: ['editor_schema']
+in claimed not list: []
+distinct reasons: ['# R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves']
+954510d617 base claim entries: 49 head claim entries: 49 overlap: 0
+4806 comment block identical: True lines: 10
+lines 1..78 identical to 791146bd7b: True
+lines 79..80 in head: ['#', '#'] (identical to 791146bd7b)
+env_drift.py --claims-only: claims hygiene: origin/main ok (exit=0)
+judgeCardClaims(HEAD vs origin/main): {"fails":0,"notes":[],"excusingCount":49}
+claimVersionError("11.0.0", "11.0.0"): null
+claimVersionError("9.9.9", "11.0.0"): truthy
+claimsAreThisBranchs(HEAD vs 954510d617): true
+drop no_plan excusing size: 48
+add editor_schema excusing size: 50
+STATELESS_EXEMPT needles:
+  README.md:1057: visual and hydraulic redesign in Round 12
+  docs/dashboard-card.md:1019: visual and hydraulic redesign in Round 12

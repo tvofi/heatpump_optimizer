@@ -1,0 +1,11 @@
+Command: PYTHONPATH=tests/hastub python3 tests/plan_view.py && node tests/card.mjs
+Exit: 0
+Result: ALL CARD CHECKS PASSED
+Key checks verified ok:
+  process view control (4): the view's CSS paints only --hpo tokens, its type, strokes, dashes and motion are the card's
+  process view control (4): every cell's SVG paints the ramp only as the ramp, has one background and no grid, every text is a translated string, nothing but the dots animates
+  process view control (4): 11 ramp samples per theme reach 3:1 against --hpo-surface
+  process view switch: Setup is the default, and its page is the page without a plant plus the switch
+  process view switch: Process draws the KPI strip and the plant
+  process view switch: Process tab carries the BETA badge only when a plant is published
+  R12 #4414 (3 checks), #4415 (3 checks), #4419 (1 check), #4420 (2 checks), #4421 (1 check), #4427 (1 check), #4429 (4 checks): all ok
