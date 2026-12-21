@@ -1,0 +1,14 @@
+{
+  "id": "dr-r12-owner-process-flow-overhaul",
+  "role": "design-reviewer",
+  "model": "pro",
+  "topic": "r12-owner-process-flow-overhaul",
+  "pr": null,
+  "head": "3242e17374a07c7a84779186862c7251a4a58a68",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/dr-r12-owner-process-flow-overhaul.md",
+  "return_refs": [
+    "refs/heads/design-verdict/r12-owner-process-flow-overhaul"
+  ],
+  "created_at": "2026-12-21T23:27:17Z"
+}
