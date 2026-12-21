@@ -1,0 +1,40 @@
+=== coverage_read.py --ref 20d2f3a9e5 --round 11 --steps ===
+D0	least=0.988	steps=8	below_1: D0.M6 732/741 (2 rows); D0.M8 2400/2401	reported_twice: D0.M4,D0.M5,D0.M6
+D1	least=0.883	steps=6	below_1: D1.M5 227/257
+D2	least=0.655	steps=5	below_1: D2.M5 19/29
+D3	least=0.089	steps=5	below_1: D3.M2 23/258; D3.M5 28/29
+D4	least=0.933	steps=3	below_1: D4.M1 132/135; D4.M2 14/15
+D5	least=0.810	steps=4	below_1: D5.M4 21796/26909 (9 rows)	reported_twice: D5.M1,D5.M2,D5.M3,D5.M4
+D6	least=0.469	steps=3	below_1: D6.M1 20018/23677 (7 rows); D6.M2 9742/20782 (7 rows)	reported_twice: D6.M1,D6.M2,D6.M3
+D7	least=0.821	steps=8	below_1: D7.M7 78/95
+D8	least=0.992	steps=5	below_1: D8.M1 393/396
+D9	least=0.953	steps=2	below_1: D9.M1 183/192 (2 rows)	reported_twice: D9.M1
+D10	least=1.000	steps=3	below_1: -	reported_twice: D10.M1,D10.M2
+D11	least=0.288	steps=5	below_1: D11.M4 66/229; D11.M5 66/229
+D12	least=0.010	steps=6	below_1: D12.M1 199/19091; D12.M2 131/133; D12.M3 93/95; D12.M4 199/203; D12.M5 92/95
+D13	least=1.000	steps=6	below_1: -
+D14	least=0.721	steps=5	below_1: D14.M3 49/68 (3 rows); D14.M4 49/68 (3 rows)	reported_twice: D14.M1,D14.M2,D14.M3,D14.M4,D14.M5
+D15	least=0.000	steps=9	below_1: D15.M1 1/2; D15.M5 92/112; D15.M7 24/25; D15.M8 5/12; D15.M9 0/8
+D16	least=1.000	steps=6	below_1: -
+D17	least=0.997	steps=3	below_1: D17.M3 306/307 (3 rows)	reported_twice: D17.M1,D17.M2,D17.M3
+DX0	least=0.000	steps=4	below_1: DX0.M1 0/0 (no row); DX0.M2 0/0 (no row); DX0.M3 0/0 (no row); DX0.M4 0/0 (no row)
+DIMENSIONS 19 ROWS 164
+=== tally.py ===
+class	objects	keep	change	remove	NO-READ
+dimension	19	3	16	0	3
+role	18	17	1	0	17
+rule	12	12	0	0	12
+instrument	153	152	1	0	152
+gate	29	27	0	2	27
+TOTAL	231	keep=211	change=18	remove=2	NO-READ=211	unscored share 211/231 (0.91)
+TERMS	13	read=0	NO-READ=6
+CARDS	18	no-read or other=7	object=6	threshold=5	decided=18
+=== dimension_read.py (D10, D12, D13, D15, D16, totals) ===
+dimension	judged	stand	bug	removed	stand_in_no_group	seats	coverage_rows	steps	depth	steps_not_deep	rows_with_examined_universe	rows_stating_a_count_in_prose
+D10	10	10	3	10	0	3	7	3	{'None': 7}	D10.M1,D10.M2,D10.M3	7	0
+D12	5	5	5	5	0	3	6	6	{'None': 6}	D12.M1,D12.M2,D12.M3,D12.M4,D12.M5,D12.M6	6	2
+D13	2	2	0	0	2	3	6	6	{'None': 6}	D13.M1,D13.M2,D13.M3,D13.M4,D13.M5,D13.M6	6	1
+D15	13	10	2	4	6	3	9	9	{'None': 9}	D15.M1,D15.M2,D15.M3,D15.M4,D15.M5,D15.M6,D15.M7,D15.M8,D15.M9	9	5
+D16	13	13	13	13	0	3	6	6	{'None': 6}	D16.M1,D16.M2,D16.M3,D16.M4,D16.M5,D16.M6	6	3
+ROWS 164 WITH_EXAMINED_UNIVERSE 164 STATING_A_COUNT_IN_PROSE 48
+VERDICTS 220 DIMENSIONS_REPORTED 18

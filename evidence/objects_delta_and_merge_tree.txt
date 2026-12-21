@@ -1,0 +1,13 @@
+=== graded 20d2f3a9e5 vs PR head 15632f0f71 ===
+OBJECTS graded_sha=231 head_sha=231 evaluation=231 evaluation_equals_graded=True objective_json_unchanged=True
+ADDED -
+REMOVED -
+CHANGED 0 -
+=== graded 20d2f3a9e5 vs origin/main 8178ae9f36 ===
+OBJECTS graded_sha=231 head_sha=232 evaluation=231 evaluation_equals_graded=True objective_json_unchanged=True
+ADDED tools/audit/seat/instruments/nightly_ha_local.sh.md
+REMOVED -
+CHANGED 6 .github/workflows/tests.yml dev/governance/dimensions/D3.md dev/governance/rules/gate-scoping.md tests/closure.py tests/mutation_table.py tools/policy/policy_lint.mjs
+=== merge-tree origin/main HEAD ===
+4709006e2a9be5c17b802c8e449866b938ba4d26
+rc=0

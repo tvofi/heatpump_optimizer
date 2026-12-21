@@ -1,0 +1,61 @@
+=== remove branch pattern ===
+.claude/workflows/audit-fix.js:25:claude/audit-fix-${group.toLowerCase()}
+.claude/workflows/audit-wave.js:48:claude/audit-fix-${group.toLowerCase()}
+=== remove gh pr list ===
+[{"createdAt":"2026-09-03T06:47:47Z","number":339},{"createdAt":"2026-09-03T01:32:58Z","number":333},{"createdAt":"2026-09-03T00:26:07Z","number":324},{"createdAt":"2026-09-03T00:16:38Z","number":323},{"createdAt":"2026-09-02T23:35:20Z","number":318},{"createdAt":"2026-09-02T16:19:47Z","number":211},{"createdAt":"2026-09-02T01:15:30Z","number":207},{"createdAt":"2026-09-02T01:07:30Z","number":206},{"createdAt":"2026-09-02T01:01:32Z","number":205}]
+=== remove retired commit ===
+785963eba4 2026-09-08T16:52:24+02:00
+=== remove wc -l at 20d2f3a9e5 ===
+audit-fix.js: 37
+audit-wave.js: 109
+=== remove git grep ===
+20d2f3a9e5:tests/case_closures.json:179:  ".claude/workflows/audit-fix.js",
+20d2f3a9e5:tests/case_closures.json:182:  ".claude/workflows/audit-wave.js",
+20d2f3a9e5:tests/closure.py:972:    ".claude/workflows/audit-fix.js",
+20d2f3a9e5:tests/closure.py:980:    ".claude/workflows/audit-wave.js",
+20d2f3a9e5:tests/closures.json:2396:   ".claude/workflows/audit-fix.js",
+20d2f3a9e5:tests/closures.json:2399:   ".claude/workflows/audit-wave.js",
+20d2f3a9e5:tools/ci/selftest_closures.json:9435:    ".claude/workflows/audit-fix.js",
+20d2f3a9e5:tools/ci/selftest_closures.json:9438:    ".claude/workflows/audit-wave.js",
+20d2f3a9e5:tools/ci/selftest_closures.json:13099:    ".claude/workflows/audit-fix.js",
+20d2f3a9e5:tools/ci/selftest_closures.json:13102:    ".claude/workflows/audit-wave.js",
+=== keep wc -l at 20d2f3a9e5 ===
+D10.md: 32
+D13.md: 84
+COMMON.md: 115
+=== E12-D12 / E12-D16 ===
+d12-cells --pairs: 27719
+d16-writes --cells: 658
+REFUSE: dev/audit/rounds/round11/D12/s1/ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated
+REFUSE: dev/audit/rounds/round11/product-reads/operation.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed
+=== E12-ROUND-METRICS baseline_sha ===
+files_with_baseline_sha: 385
+grep_backslash_s_gnu: 1154
+grep_posix_space: 1154
+=== INTAKE and CUT-dryrun ===
+INTAKE len: 365 severities: {'medium': 123, 'low': 225, 'high': 16, 'critical': 1}
+CUT-dryrun: D0=delta:0/3 D1=delta:4/129 D10=delta:4/151 D11=whole:1749/1749 D12=delta:4/129 D13=whole:1/1 D14=delta:1/1 D15=delta:1/1 D16=delta:4/129 D17=delta:4/136 D2=delta:4/129 D3=delta:42/213 D4=delta:1/18 D5=docs:29/1099 D6=docs:88/429 D7=delta:4/129 D8=delta:0/6 D9=delta:4/130 DX0=whole:1/1
+=== cards summary ===
+status: draft evaluator: evaluator-r12-draft-1219 (Opus 5.5) reviewer: None review: None
+graded.sha: 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674
+reads: dev/audit/yardstick/round11/OBJECTIVE.json
+terms_pending_remeasure: 13
+card E12-COVERAGE: decision=accepted gates_finders=False has_ruling=True
+card E12-D12: decision=accepted gates_finders=False has_ruling=True
+card E12-D16: decision=accepted gates_finders=False has_ruling=True
+card E12-N-CONVERGENCE-FIELDS: decision=accepted gates_finders=False has_ruling=True
+card E12-N-CLOUD-TRANSCRIPTS: decision=accepted gates_finders=False has_ruling=True
+card E12-ROUND-METRICS: decision=accepted gates_finders=False has_ruling=True
+card E12-R-WORKFLOWS: decision=accepted gates_finders=False has_ruling=True
+card E12-N-RULE-YIELD: decision=accepted gates_finders=False has_ruling=True
+card E12-N-COVERAGE-READ: decision=accepted gates_finders=False has_ruling=True
+card E12-N-REGRET-INSTALLS: decision=accepted gates_finders=False has_ruling=True
+card E12-N-DX0-READ: decision=accepted gates_finders=False has_ruling=True
+card E12-T-closure_slip_ceiling: decision=accepted gates_finders=False has_ruling=True
+card E12-T-band_lead_time: decision=accepted gates_finders=False has_ruling=True
+card E12-T-band_closure_slip: decision=accepted gates_finders=False has_ruling=True
+card E12-T-band_tokens_per_change: decision=accepted gates_finders=False has_ruling=True
+card E12-T-band_model_gap: decision=rejected gates_finders=None has_ruling=True
+card E12-TRIM-COVERAGE: decision=accepted gates_finders=False has_ruling=True
+card E12-TRIM-INTAKE-ATTRIBUTION: decision=accepted gates_finders=False has_ruling=True
+remove_with_no_read: []

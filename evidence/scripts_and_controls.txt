@@ -1,0 +1,4 @@
+syntax=ok
+NULL: D0	least=1.000	steps=1	below_1: - | DIMENSIONS 1 ROWS 1
+PERT_4_5: D0	least=0.800	steps=1	below_1: D0.M1 4/5 | DIMENSIONS 1 ROWS 1
+PERT_MISSING_M2: D0	least=0.000	steps=2	below_1: D0.M1 4/5; D0.M2 0/0 (no row) | DIMENSIONS 1 ROWS 1
