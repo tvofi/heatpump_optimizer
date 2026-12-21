@@ -1,8 +1,11 @@
 {
   "id": "r12-baseline-archscore",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T15:19:19Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T15:30:04Z",
+  "pushed_refs": [
+    "refs/heads/probe/ci-0-8178ae9f",
+    "refs/heads/handoff/r12-baseline-v11"
+  ],
+  "note": "verified refs/heads/probe/ci-0-8178ae9f (PASS) and refs/heads/handoff/r12-baseline-v11; vector.py=0 plan_audit.py=0 structure.py=0 score.py=2"
 }
