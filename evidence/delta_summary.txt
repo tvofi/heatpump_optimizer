@@ -1,0 +1,35 @@
+PR: #4795 (fix/r11-hotfix-nightly-2survivors)
+Reviewed head: 11d2ed29ee60a41afce94be7591fc02919d78924
+Previous head: 7375bf51f2188b8d3b26fcdcbd0382324f6134b8
+Merge parent (origin/main at merge): 954510d617df987f472eaa025d18f43b611bc9a9
+Current origin/main: 89df4c1b29d87e25e92ff3b0a435cff51c461535
+Merge-base(origin/main, HEAD): 954510d617df987f472eaa025d18f43b611bc9a9
+
+git merge-tree --write-tree 7375bf51f2 954510d617: cda7a9cb783d57b799689d282f20aee5241fd7f0
+git rev-parse 0585f9ed53^{tree}: cda7a9cb783d57b799689d282f20aee5241fd7f0
+Manual merge edits in 0585f9ed53: none (tree SHA matches merge-tree output identically)
+
+git show --stat 11d2ed29ee60a41afce94be7591fc02919d78924:
+  dev/programme/delivery/4795.md | 2 +- (drops trailing parenthesized host scratch path)
+
+Three-dot diff vs origin/main (git diff --stat $(git merge-base origin/main HEAD)...HEAD):
+  dev/programme/delivery/4795.md |  1 +
+  tests/guard_pins.py            | 44 ++++++++++++++++++++++++++++++++++++++++++
+  2 files changed, 45 insertions(+)
+
+git diff 7375bf51f2 11d2ed29ee60a41afce94be7591fc02919d78924 -- custom_components/heatpump_optimizer/const.py custom_components/heatpump_optimizer/power_guard.py tests/guard_pins.py:
+  empty (byte-identical)
+
+Three-dot diff vs origin/main on guarded/release/claim files:
+  custom_components/heatpump_optimizer/const.py: empty
+  custom_components/heatpump_optimizer/power_guard.py: empty
+  VERSION: empty (11.0.0)
+  custom_components/heatpump_optimizer/manifest.json: empty (11.0.0)
+  RELEASE_NOTES.md: empty
+  tests/golden/claimed_drift.txt: empty (claims-for: 11.0.0)
+  tests/golden/card_claimed_drift.txt: empty (claims-for: 11.0.0)
+  tests/closures.json: empty (both const.py and power_guard.py listed under closures["tests/guard_pins.py"])
+  tests/mutation_survivors.json: empty
+
+git merge-tree --write-tree origin/main HEAD: 37aa50b05a801f3c92e6505c9d893cc9532aa228 (exit 0)
+dev/governance/roles/ diff since merge-base: empty

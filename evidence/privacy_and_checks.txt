@@ -1,0 +1,25 @@
+ref_privacy checks at 11d2ed29ee60a41afce94be7591fc02919d78924:
+- python3 -I tools/audit/seat/ref_privacy.py --check --ref HEAD
+  ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 28 line(s) added since 954510d617df judged, 0 refused (rc=0)
+- python3 -I tools/audit/seat/ref_privacy.py body-lines dev/programme/delivery/4795.md -> rc=0
+- python3 -I tools/audit/seat/ref_privacy.py body-lines <3-dot diff vs origin/main> -> rc=0
+- python3 -I tools/audit/seat/ref_privacy.py guard --ref refs/heads/fix/r11-hotfix-nightly-2survivors --commits 11d2ed29ee60a41afce94be7591fc02919d78924 --over origin/main -C . -> rc=0
+- ref_privacy --self-test -> 145 checks, 0 failed (rc=0)
+
+delivery/4795.md content at 11d2ed29ee60a41afce94be7591fc02919d78924:
+- [#4795](https://github.com/tvofi/heatpump_optimizer/pull/4795) — **open**, tests: pin two mutation-nightly survivors (0ce0b9e4, ea16c6a8)
+
+Live PR #4795 state at review close (2026-12-21T21:39Z):
+- headRefOid: 11d2ed29ee60a41afce94be7591fc02919d78924
+- state: OPEN, mergeable: MERGEABLE, mergeStateStatus: BLOCKED
+- check-runs on 11d2ed29ee60a41afce94be7591fc02919d78924:
+  - cancel-superseded: completed/success (1), queued (1)
+  - prelude: queued (2)
+
+Previous head 7375bf51f2 non-success check-runs (answered in PR #4795 body ## Red checks):
+- gate: completed/failure
+- governance / instrument-self-tests: completed/failure
+- pr-contract / pr-contract: completed/failure
+- tests / coverage: completed/cancelled
+- tests / coverage-ratchet: completed/failure
+- tests / nightly-status: completed/failure

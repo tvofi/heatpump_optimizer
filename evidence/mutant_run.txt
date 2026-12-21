@@ -1,0 +1,22 @@
+Command: python3 tools/audit/seat/mutant_run.py --spec <spec> --cmd 'env PYTHONPATH=tests/hastub python3 tests/guard_pins.py'
+Head: 11d2ed29ee60a41afce94be7591fc02919d78924
+Exit code: 0
+Output:
+mutant_run: per-mutant timeout 64s = max(60, 3 x max(tests/guard_pins.py recorded 21s, this host's baseline 21.3s))
+SURVIVED NULL
+KILLED const.py:buffer_cooling_rate_bounds CLAMP_DROP 0ce0b9e4
+KILLED power_guard.py:<module> CONST ea16c6a8 (20.0)
+KILLED power_guard.py:<module> CONST ea16c6a8 (5.0)
+SURVIVED power_guard.py:<module> CONST ea16c6a8 (9.95)
+KILLED power_guard.py:<module> CONST ea16c6a8 (10.05)
+
+Baseline run:
+Command: env PYTHONPATH=tests/hastub python3 tests/guard_pins.py
+Exit code: 0
+Tail:
+  ok   R11-HOTFIX-nightly-2survivors 0ce0b9e4 buffer_cooling_rate_bounds never falls down to non-positive volume
+  ok   R11-HOTFIX-nightly-2survivors ea16c6a8 GuardState.throttled enforces 10.0 s minimum event spacing
+ALL 608 GUARD PIN CHECKS PASSED
+
+Note: CLAMP_DROP spec included 4 context lines in buffer_cooling_rate_bounds because the single assignment line also appears in default_buffer_cooling_rate.
+Note: 9.95 survived because _pin_nightly_ea16c6a8 checks 9.9 s (throttled), 10.0 s (admitted), and 10.1 s (admitted); nightly CONST mutations (20.0, 5.0) and 10.05 are killed.
