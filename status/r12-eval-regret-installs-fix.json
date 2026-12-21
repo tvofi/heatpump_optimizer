@@ -1,8 +1,7 @@
 {
-  "state": "failed",
+  "state": "claimed",
   "worker": "cloud-1",
   "worker_conv": "224e9aa0a6cd66ea7e6336169f2b7b6f",
-  "pushed_refs": [],
-  "updated_at": "2026-12-21T20:14:16Z",
-  "note": "quota exhausted (resource_exhausted); requeue"
+  "updated_at": "2026-12-21T20:17:42Z",
+  "note": "resumed after quota restore"
 }
