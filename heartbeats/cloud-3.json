@@ -1,33 +1,26 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:23:15Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T18:25:44Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-eval-regret-installs",
       "role": "designer",
       "started_at": "2026-12-21T18:16:45Z",
-      "last_activity_at": "2026-12-21T18:23:15Z",
+      "last_activity_at": "2026-12-21T18:25:44Z",
       "step": "running"
     },
     {
       "id": "r12-gov-policy-dedup",
       "role": "fixer",
       "started_at": "2026-12-21T18:17:43Z",
-      "last_activity_at": "2026-12-21T18:23:15Z",
-      "step": "running"
-    },
-    {
-      "id": "rev-4803-8c3f66df",
-      "role": "reviewer",
-      "started_at": "2026-12-21T18:18:32Z",
-      "last_activity_at": "2026-12-21T18:23:15Z",
+      "last_activity_at": "2026-12-21T18:25:44Z",
       "step": "running"
     }
   ],
-  "load_avg": "1.57",
-  "mem_free_mb": 15210,
-  "note": "busy; 3/3 active subagents"
+  "load_avg": "6.02",
+  "mem_free_mb": 14740,
+  "note": "polling queue; 2/3 active subagents"
 }

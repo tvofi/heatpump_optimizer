@@ -1,8 +1,10 @@
 {
   "id": "rev-4803-8c3f66df",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:18:11Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-21T18:25:44Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4803-7d7a98fb"
+  ],
+  "note": "done; blocked on ledger-over-cap (D5-s9 4602 > 4500 on origin/main 8178ae9f363a) + D11 seatCarry/ledgerRound defect"
 }
