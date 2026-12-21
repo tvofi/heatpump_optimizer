@@ -1,0 +1,14 @@
+{
+  "id": "rev-4809-8b2ac212",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "Delta fix review PR #4809 R3",
+  "pr": 4809,
+  "head": "8b2ac2127f1a441c00908070c3539cce4f75722e",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/rev-4809-8b2ac212.md",
+  "return_refs": [
+    "refs/heads/probe/rev-4809-*"
+  ],
+  "created_at": "2026-12-21T22:12:13Z"
+}
