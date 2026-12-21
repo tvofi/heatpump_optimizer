@@ -4358,11 +4358,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def prices(self) -> list[dict[str, Any]]:
         return self._prices
 
-    @property
-    def dhw_temperature(self) -> float | None:
-        """Current DHW temperature."""
-        return self._dhw_temperature
-
     def _model_corrections(self, now: datetime) -> dict[str, Any]:
         """The learned and measured corrections the model carries (#1736).
 

@@ -47341,7 +47341,7 @@ async def _g525_ticks(shutdown):
 # ``_integ`` reaches -- planting the child on the other one measures a
 # shutdown that has nothing to shut down, and reads as a pass.
 _g525_worker_mod = _g511_harness_coord
-assert _g525_worker_mod is _integ._lazy("coordinator")
+assert _g525_worker_mod is _g525_importlib.import_module(".coordinator", _integ.__package__)
 
 
 def _g525_measure(shutdown):
