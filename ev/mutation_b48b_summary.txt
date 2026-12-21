@@ -1,0 +1,6 @@
+ * [new tag]               archive/handoff-body/r10-prepr-unpinned-red -> archive/handoff-body/r10-prepr-unpinned-red
+ * [new tag]               archive/handoff/r10-prepr-unpinned-red -> archive/handoff/r10-prepr-unpinned-red
+  607 unpinned site(s) of 10701 candidate sites, 607 at the ratchet base 488b1e37c3fed5c07f7e40ee70c843d9d2dd4406; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 17 production file(s) whose code this diff adds or modifies
+  0 survivor(s) of 2 evaluated = 0.0%, cap 20.0%
+MUTATION TABLE PASSED (partial: 2 evaluated, 0 timed out, 8 not started for the budget, 0 exclusive tails cut)
