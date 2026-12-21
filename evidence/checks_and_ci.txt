@@ -1,0 +1,40 @@
+=== tests/config_flow_steps.py HEAD (tail) ===
+RESULT step_opt_modbus_prefill happy=24/24 error_branches=5/5
+RESULT step_opt_quick_setup happy=14/14 error_branches=0/0
+RESULT options_steps_covered=25/25 pages
+RESULT step_reconfigure happy=7/7 error_branches=3/3
+RESULT reauth_round_trips=1
+RESULT reconfigure_round_trips=1
+RESULT options_close_round_trips=1
+RESULT duplicate_aborts=1
+
+ALL 1041 checks PASSED
+=== tests/assistant.py HEAD (tail) ===
+  ok   setup: transport error shows on the entity field
+  ok   setup: non-dict data stays on the step with assistant_bad_format
+
+ALL 174 assistant checks PASSED
+ASSISTANT_RC=0
+=== golden.capture_config_flow() HEAD ===
+MATCH pages: 0
+=== _provoke_lazy_on_loop spy HEAD ===
+PROBE_CALLS: [('.coordinator', 'heatpump_optimizer', '<worktree>/custom_components/heatpump_optimizer/__init__.py')]
+PROBE_SPY_OK
+=== menu helpers HEAD ===
+=== ENTITIES _menu_nodes check ===
+option_pages count: 29 unique: 29
+top menu: ['menu_overview_setup', 'find_setting', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors', 'menu_learning_system']
+INIT_STEP == _INIT: True
+opt_entity_keys count: 68
+=== git merge-tree --write-tree origin/main HEAD ===
+origin/main=ea0227a431 (merge-base=8178ae9f363ace2c6a66a59ee2322d0c08012cb7)
+tree=8c33c23cc3550523549da9037d13cf9fd922c48c rc=0
+=== tests / mutation lane summary (run 50879441378 job 157051107608) ===
+MUTATION TABLE -- scope changed: 1 production file(s) whose code this diff adds or modifies
+no mutant is both generatable and drivable
+MUTATION TABLE PASSED (empty pool)
+=== governance / env-matrix failure (run 50879441378 job 157051107325) ===
+FAIL  since-ref / a ref that DOES resolve over an empty window still measures, unmarked  --  rc=1 (want 0) marker=false; 1 ERROR line(s), first: ERROR   [record] dev/programme/plan-2026-09-open-issues.md: no disposition in the plan of record or the living handover for merged pull request #4797 (audit: record Process Flow v11.0.0 shipped-defect RCA (#4797)).
+=== tests / nightly-status failure (run 50879441378 job 157051107435) ===
+NIGHTLY FAILED: mutation-ledger-plan, mutation-nightly, nightly-ha (floor) failed in the last verification dispatch.
+dispatched run 50715060230, 2026-12-21T02:33:15+00:00, head 924c213, run conclusion 'failure'

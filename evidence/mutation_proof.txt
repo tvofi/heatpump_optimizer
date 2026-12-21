@@ -1,0 +1,12 @@
+SURVIVED NULL
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 3.2s))
+KILLED restore_const_PLATFORMS
+KILLED restore_init_LAZY_ATTRS
+KILLED restore_init_lazy
+KILLED restore_init_getattr
+KILLED restore_config_flow_MENU_LABELS
+KILLED restore_config_flow_TOP_MENU
+KILLED restore_config_flow_OPTIONAL_ENTITY_KEYS
+KILLED restore_climate_backwards_compat
+KILLED restore_coordinator_dhw_temperature
+KILLED restore_pump_signals_dhw

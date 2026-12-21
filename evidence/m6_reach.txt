@@ -1,0 +1,61 @@
+=== M6_reach BASE ===
+  [a] top    const custom_components/heatpump_optimizer/__init__.py:77 __init__._LAZY_ATTRS  (structure.py: live)
+  [b] top    def   custom_components/heatpump_optimizer/__init__.py:89 __init__._lazy  (structure.py: live)
+  [a] member const custom_components/heatpump_optimizer/climate.py:99 climate.HeatPumpOptimizerClimate._enable_turn_on_off_backwards_compat  (structure.py: live)
+  [b] member const custom_components/heatpump_optimizer/config_flow.py:3396 config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS  (structure.py: live)
+  [b] member const custom_components/heatpump_optimizer/config_flow.py:3403 config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS  (structure.py: live)
+  [b] member const custom_components/heatpump_optimizer/config_flow.py:3397 config_flow.HeatPumpOptimizerOptionsFlow._TOP_MENU  (structure.py: live)
+  [b] top    const custom_components/heatpump_optimizer/const.py:17 const.PLATFORMS  (structure.py: live)
+unreachable modules: []
+import failures: []
+RESULT modules=129 count
+RESULT entry_modules=11 count
+RESULT universe_symbols=6465 count
+RESULT runtime_unreachable=135 count
+RESULT typing_only=128 count
+RESULT unreachable_total=7 count
+RESULT unreachable_top=3 count
+RESULT unreachable_members=4 count
+RESULT unreachable_a_nowhere=2 count
+RESULT unreachable_b_tests_tools_only=5 count
+RESULT unreachable_c_dynamic_candidates=0 count
+RESULT structure_py_calls_live=7 count
+RESULT structure_py_calls_dead=0 count
+RESULT unreachable_class_constants=4 count
+RESULT unreachable_ha_name_exempt_outside_entry=1 count
+RESULT name_kept_top_level=0 count
+RESULT unreachable_modules=0 count
+RESULT override_roots=70 count
+RESULT class_import_failures=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=9.44 load
+RESULT swapins=0 count
+=== M6_reach HEAD ===
+unreachable modules: []
+import failures: []
+RESULT modules=129 count
+RESULT entry_modules=11 count
+RESULT universe_symbols=6455 count
+RESULT runtime_unreachable=128 count
+RESULT typing_only=128 count
+RESULT unreachable_total=0 count
+RESULT unreachable_top=0 count
+RESULT unreachable_members=0 count
+RESULT unreachable_a_nowhere=0 count
+RESULT unreachable_b_tests_tools_only=0 count
+RESULT unreachable_c_dynamic_candidates=0 count
+RESULT structure_py_calls_live=0 count
+RESULT structure_py_calls_dead=0 count
+RESULT unreachable_class_constants=0 count
+RESULT unreachable_ha_name_exempt_outside_entry=0 count
+RESULT name_kept_top_level=0 count
+RESULT unreachable_modules=0 count
+RESULT override_roots=70 count
+RESULT class_import_failures=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=10.90 load
+RESULT swapins=0 count
+=== M6_reach HEAD NULL CONTROL (planted _rev4810_m6_dead in wear.py, reverted) ===
+  [a] top    def   custom_components/heatpump_optimizer/wear.py:245 wear._rev4810_m6_dead  (structure.py: dead)
+RESULT unreachable_total=1 count
+RESULT unreachable_top=1 count

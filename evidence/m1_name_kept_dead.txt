@@ -1,0 +1,59 @@
+=== m1_name_kept_dead.py BASE ===
+RESULT ast_loads_typed_to_owner[PumpSignals.dhw]=0
+RESULT ast_loads_typed_to_other_class[PumpSignals.dhw]=17
+RESULT ast_loads_untyped_pkg[PumpSignals.dhw]=3
+RESULT ast_loads_tests_any_receiver[PumpSignals.dhw]=57
+RESULT ast_loads_typed_to_owner[HeatPumpOptimizerCoordinator.dhw_temperature]=0
+RESULT ast_loads_typed_to_other_class[HeatPumpOptimizerCoordinator.dhw_temperature]=21
+RESULT ast_loads_untyped_pkg[HeatPumpOptimizerCoordinator.dhw_temperature]=8
+RESULT ast_loads_tests_any_receiver[HeatPumpOptimizerCoordinator.dhw_temperature]=11
+RESULT ast_loads_typed_to_owner[PumpSignals.space_heat]=0
+RESULT ast_loads_typed_to_other_class[PumpSignals.space_heat]=4
+RESULT ast_loads_untyped_pkg[PumpSignals.space_heat]=5
+RESULT ast_loads_tests_any_receiver[PumpSignals.space_heat]=6
+RESULT ast_loads_typed_to_owner[HeatPumpOptimizerCoordinator.target_temperature]=2
+RESULT ast_loads_typed_to_other_class[HeatPumpOptimizerCoordinator.target_temperature]=4
+RESULT ast_loads_untyped_pkg[HeatPumpOptimizerCoordinator.target_temperature]=2
+RESULT ast_loads_tests_any_receiver[HeatPumpOptimizerCoordinator.target_temperature]=15
+# lane tests/cycle_lane.py exit=0 last=['ALL 25 checks PASSED']
+RESULT reads[PumpSignals.dhw]=0 (dead)
+RESULT reads[HeatPumpOptimizerCoordinator.dhw_temperature]=0 (dead)
+RESULT reads[PumpSignals.space_heat]=50 (control)
+RESULT reads[HeatPumpOptimizerCoordinator.target_temperature]=100 (control)
+RESULT thread_factor=1.000
+RESULT load1=6.07
+RESULT swapins=0  (not read: counts are load-immune)
+=== m1_name_kept_dead.py BASE --no-ast --perturb ===
+# lane tests/cycle_lane.py exit=0 last=['ALL 25 checks PASSED']
+RESULT reads[PumpSignals.dhw]=50 (dead)
+RESULT reads[HeatPumpOptimizerCoordinator.dhw_temperature]=100 (dead)
+RESULT reads[PumpSignals.space_heat]=50 (control)
+RESULT reads[HeatPumpOptimizerCoordinator.target_temperature]=100 (control)
+RESULT thread_factor=0.999
+RESULT load1=5.24
+RESULT swapins=0  (not read: counts are load-immune)
+=== m1_name_kept_dead.py HEAD ===
+RESULT ast_loads_typed_to_owner[PumpSignals.dhw]=0
+RESULT ast_loads_typed_to_other_class[PumpSignals.dhw]=16
+RESULT ast_loads_untyped_pkg[PumpSignals.dhw]=3
+RESULT ast_loads_tests_any_receiver[PumpSignals.dhw]=57
+RESULT ast_loads_typed_to_owner[HeatPumpOptimizerCoordinator.dhw_temperature]=0
+RESULT ast_loads_typed_to_other_class[HeatPumpOptimizerCoordinator.dhw_temperature]=21
+RESULT ast_loads_untyped_pkg[HeatPumpOptimizerCoordinator.dhw_temperature]=8
+RESULT ast_loads_tests_any_receiver[HeatPumpOptimizerCoordinator.dhw_temperature]=11
+RESULT ast_loads_typed_to_owner[PumpSignals.space_heat]=0
+RESULT ast_loads_typed_to_other_class[PumpSignals.space_heat]=4
+RESULT ast_loads_untyped_pkg[PumpSignals.space_heat]=5
+RESULT ast_loads_tests_any_receiver[PumpSignals.space_heat]=6
+RESULT ast_loads_typed_to_owner[HeatPumpOptimizerCoordinator.target_temperature]=2
+RESULT ast_loads_typed_to_other_class[HeatPumpOptimizerCoordinator.target_temperature]=4
+RESULT ast_loads_untyped_pkg[HeatPumpOptimizerCoordinator.target_temperature]=2
+RESULT ast_loads_tests_any_receiver[HeatPumpOptimizerCoordinator.target_temperature]=15
+Traceback (most recent call last):
+  File "<scratch>/d7k1/harnesses/a1/m1_name_kept_dead.py", line 165, in <module>
+    sys.exit(main())
+  File "<scratch>/d7k1/harnesses/a1/m1_name_kept_dead.py", line 137, in main
+    install(a.perturb)
+  File "<scratch>/d7k1/harnesses/a1/m1_name_kept_dead.py", line 103, in install
+    orig = klass.__dict__[name]
+KeyError: 'dhw'

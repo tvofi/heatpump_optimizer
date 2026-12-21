@@ -1,0 +1,73 @@
+=== STRUCTURE HEAD ===
+[HEAD]   dhw            15      3     27      6     33
+[HEAD]   seam_cut_total = 416
+[HEAD] ########## RESULT lines ##########
+RESULT class_excess_loc=16421 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=132 count
+RESULT coordinator_multiassigned_attrs=99 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_methods=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=3 count
+RESULT functions_cc_over_15=25 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=10 count
+RESULT max_cc=44 count
+RESULT max_class_loc=7438 count
+RESULT max_method_loc=361 count
+RESULT methods_over_150=13 count
+RESULT methods_over_200=6 count
+RESULT module_excess_loc=21563 count
+RESULT name_kept_members=35 count
+RESULT seam_cut_total=416 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+########## ratchet vs structure_budgets.json (recorded_at 8178ae9f363a) ##########
+STRUCTURE RATCHET PASSED
+=== STRUCTURE BASE ===
+[BASE]   dhw            16      3     27      6     33
+[BASE]   seam_cut_total = 416
+[BASE] ########## RESULT lines ##########
+RESULT class_excess_loc=16437 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=132 count
+RESULT coordinator_multiassigned_attrs=99 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_methods=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=3 count
+RESULT functions_cc_over_15=25 count
+RESULT functions_cc_over_25=6 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=10 count
+RESULT max_cc=44 count
+RESULT max_class_loc=7443 count
+RESULT max_method_loc=361 count
+RESULT methods_over_150=13 count
+RESULT methods_over_200=6 count
+RESULT module_excess_loc=21584 count
+RESULT name_kept_members=37 count
+RESULT seam_cut_total=416 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+########## ratchet vs structure_budgets.json (recorded_at 346ae68de9e2) ##########
+STRUCTURE RATCHET PASSED
+=== task-60 (archscore, closure, ci_predict) ===
+=== ARCHSCORE ===
+Architecture score: dS +0.0000 NULL
+=== CLOSURE NO-COPIES ===
+closure: no test file defines a symbol production also defines
+=== CI PREDICT ===
+CI PREDICT: no closures, fast, governance or instrument red predicted against 8178ae9f363a (a data-file read is not seen)
+=== task-97 (env_drift.py --all 8178ae9f363ace2c6a66a59ee2322d0c08012cb7) ===
+DRIFT BASELINE CACHE HIT -- the baseline was REUSED, not recomputed
+  key       e8fc82371a1c157ad59e70ef184ce747841efa36a25399e05f9b16ea682460dd
+  ref       8178ae9f363ace2c6a66a59ee2322d0c08012cb7 -> 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+  captured  4 min ago
+  key covers:
+  captured 57 scenarios from branch
+  reused   57 scenarios for baseline from cache key e8fc82371a1c157a (see the banner above)
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 8178ae9f363ace2c6a66a59ee2322d0c08012cb7
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes

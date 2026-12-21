@@ -1,0 +1,37 @@
+=== M6_sentinel BASE (M6_drive.py) ===
+RESULT entities_added=84 count
+RESULT prod_reads_total=0 count
+RESULT test_reads_total=0 count
+=== M6_sentinel BASE --perturb (M6_drive.py) ===
+SENTINEL prod read climate._enable_turn_on_off_backwards_compat from <worktree>/custom_components/heatpump_optimizer/climate.py:2
+RESULT entities_added=84 count
+RESULT prod_reads[climate._enable_turn_on_off_backwards_compat]=1 count
+RESULT prod_reads_total=1 count
+RESULT test_reads_total=0 count
+=== M6_sentinel HEAD (M6_drive.py) ===
+AttributeError: module 'heatpump_optimizer' has no attribute '_lazy'
+=== M6_sentinel BASE (tests/config_flow_steps.py) ===
+RESULT options_close_round_trips=1
+RESULT duplicate_aborts=1
+
+ALL 1041 checks PASSED
+script tests/config_flow_steps.py exit=0
+RESULT prod_reads[__init__._lazy]=0 count
+RESULT test_reads[__init__._lazy]=0 count
+RESULT prod_reads[__init__.__getattr__/_LAZY_ATTRS]=0 count
+RESULT test_reads[__init__.__getattr__/_LAZY_ATTRS]=0 count
+RESULT prod_reads[const.PLATFORMS]=0 count
+RESULT test_reads[const.PLATFORMS]=0 count
+RESULT prod_reads[climate._enable_turn_on_off_backwards_compat]=0 count
+RESULT test_reads[climate._enable_turn_on_off_backwards_compat]=0 count
+RESULT prod_reads[config_flow.OptionsFlow._MENU_LABELS]=0 count
+RESULT test_reads[config_flow.OptionsFlow._MENU_LABELS]=4 count
+RESULT prod_reads[config_flow.OptionsFlow._TOP_MENU]=0 count
+RESULT test_reads[config_flow.OptionsFlow._TOP_MENU]=1 count
+RESULT prod_reads[config_flow.OptionsFlow._OPTIONAL_ENTITY_KEYS]=0 count
+RESULT test_reads[config_flow.OptionsFlow._OPTIONAL_ENTITY_KEYS]=2 count
+RESULT prod_reads_total=0 count
+RESULT test_reads_total=7 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=10.97 load
+RESULT swapins=0 count
