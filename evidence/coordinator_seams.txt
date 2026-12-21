@@ -1,0 +1,4 @@
+PASS #4554 async_adopt_heat_loss_refit awaited all 3 stores: ['s0', 's1', 's2']
+PASS #4360 async_run_optimization reason='solve_failed' solving=False
+PASS #4500 warns=2 debugs=4 infos=2 recovered=True
+PASS #4564 step told params: ['cop', 'outdoor_temp']

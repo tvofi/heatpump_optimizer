@@ -1,0 +1,108 @@
+diff --git a/tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.09dc1d37.json b/tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.09dc1d37.json
+deleted file mode 100644
+index 05327f2b91..0000000000
+--- a/tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.09dc1d37.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/room_record.py:report_of GUARD_OFF 09dc1d37",
+-  "killed_by": "tests/features.py",
+-  "old": "    if rec is None or not rec.loaded:",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+-}
+diff --git a/tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.effea479.json b/tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.effea479.json
+deleted file mode 100644
+index f9b59b68bd..0000000000
+--- a/tests/mutation_ledger/killed_by/room_record.py/report_of.GUARD_OFF.effea479.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/room_record.py:report_of GUARD_OFF effea479",
+-  "killed_by": "tests/features.py",
+-  "old": "    if rec.cached is None or rec.cached[0] != key:",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+-}
+diff --git a/tests/mutation_ledger/killed_by/room_record.py/report_of.RETURN_DEL.c85a7979.json b/tests/mutation_ledger/killed_by/room_record.py/report_of.RETURN_DEL.c85a7979.json
+deleted file mode 100644
+index 05e2b1ac9b..0000000000
+--- a/tests/mutation_ledger/killed_by/room_record.py/report_of.RETURN_DEL.c85a7979.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/room_record.py:report_of RETURN_DEL c85a7979",
+-  "killed_by": "tests/features.py",
+-  "old": "    return rec.cached[1]",
+-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+-}
+diff --git a/tests/mutation_ledger/killed_by/sysid.py/_declared_night_halfwidth.CMP_BOUND.950dc213.json b/tests/mutation_ledger/killed_by/sysid.py/_declared_night_halfwidth.CMP_BOUND.950dc213.json
+deleted file mode 100644
+index 935b37e9fa..0000000000
+--- a/tests/mutation_ledger/killed_by/sysid.py/_declared_night_halfwidth.CMP_BOUND.950dc213.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_declared_night_halfwidth CMP_BOUND 950dc213",
+-  "killed_by": "tests/guard_pins.py",
+-  "old": "    hold = (baseline - r0) / (r1 - r0) if abs(r1 - r0) > 1e-12 else 0.0",
+-  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`abs(r1 - r0) >= 1e-12`) fails the `R11-MUTPIN-sysid 950dc213` check of tests/guard_pins.py, which requires a 1e-12 K response of the first two _valve_drive probes (patched) to hold at 0 kW, the night equal to a flat response (the mutant divides by 1e-12); NULL mutant survived."
+-}
+diff --git a/tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.08781ac2.json b/tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.08781ac2.json
+deleted file mode 100644
+index fe931f7105..0000000000
+--- a/tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.08781ac2.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_state GUARD_OFF 08781ac2",
+-  "killed_by": "tests/features.py",
+-  "old": "    if not is_throttling(p.mixing_valve_mode):",
+-  "reason": "Recorded by `mutation_table.py --drain` against 9061fbd3d710d5894b7083d8a58b8203f9e7aa97: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=10."
+-}
+diff --git a/tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.d85c286a.json b/tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.d85c286a.json
+deleted file mode 100644
+index c59fa88d94..0000000000
+--- a/tests/mutation_ledger/killed_by/sysid.py/_held_state.GUARD_OFF.d85c286a.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_state GUARD_OFF d85c286a",
+-  "killed_by": "tests/features.py",
+-  "old": "    if not p.two_zone_enabled:",
+-  "reason": "Recorded by `mutation_table.py --pin-killed` against 5003d56f9d9f7617d5e4dc1372e49dbdbacd39bd: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+-}
+diff --git a/tests/mutation_ledger/killed_by/sysid.py/_slab_ua_told_halfwidth.CLAMP_DROP.3308b724.json b/tests/mutation_ledger/killed_by/sysid.py/_slab_ua_told_halfwidth.CLAMP_DROP.3308b724.json
+deleted file mode 100644
+index 3d15dbcedc..0000000000
+--- a/tests/mutation_ledger/killed_by/sysid.py/_slab_ua_told_halfwidth.CLAMP_DROP.3308b724.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_ua_told_halfwidth CLAMP_DROP 3308b724",
+-  "killed_by": "tests/features.py",
+-  "old": "            moved = max(moved, abs(float(x[0]) - float(x_hat[0])))",
+-  "reason": "Recorded by `mutation_table.py --pin-killed` against 0c9c40003fa6f8a268bb67295d3d8cfa7d430bf6: CLAMP_DROP (`moved = (moved)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+-}
+diff --git a/tests/mutation_ledger/survivor_triage/coordinator.py/_hybrid_replayed.RETURN_DEL.d7923b87~2.json b/tests/mutation_ledger/survivor_triage/coordinator.py/_hybrid_replayed.RETURN_DEL.d7923b87~2.json
+deleted file mode 100644
+index 3707f58ecd..0000000000
+--- a/tests/mutation_ledger/survivor_triage/coordinator.py/_hybrid_replayed.RETURN_DEL.d7923b87~2.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_hybrid_replayed RETURN_DEL d7923b87#2",
+-  "old": "        return None",
+-  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the statement ends _hybrid_replayed's `except Exception` arm, which is the last statement of the function, so deleting it lets the function fall off its own end and return None -- the same value on the same path (the signature's `| None`; settled_snapshot books `[None, cost]` either way). Measured by the R11-OUTSIDE-HYBRID-SOURCE-P4 round-4 delta review: the mutant SURVIVED the surface suite; the arm's own behaviour (a raised replay is unpriced hours, not zero) is pinned by the GUARD of the call above it, and no test can tell a returned None from a fallen-off one.",
+-  "verdict": "equivalent"
+-}
+diff --git a/tests/mutation_ledger/survivor_triage/coordinator.py/_replay_interval.RETURN_DEL.d7923b87.json b/tests/mutation_ledger/survivor_triage/coordinator.py/_replay_interval.RETURN_DEL.d7923b87.json
+deleted file mode 100644
+index e3cecd85e3..0000000000
+--- a/tests/mutation_ledger/survivor_triage/coordinator.py/_replay_interval.RETURN_DEL.d7923b87.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_replay_interval RETURN_DEL d7923b87",
+-  "old": "        return None",
+-  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the statement is the last one in _replay_interval's `except Exception` arm, so deleting it lets the function fall off its own end and return None -- the same value the arm returns, on every input. The debug line above it is reached either way, and both callers test the result against None (`if predicted_state is None: return`), so no caller can tell the two apart. Measured by dev/audit/harnesses/ux10_flow_into_model.py's m_except_return_del variant, which applies exactly that replacement to a copy of the tree and runs the R9-UX-10 block of tests/features.py in it: BLOCK m_except_return_del rc=0 failing_checks=0, against BLOCK head rc=0 failing_checks=0 and 1 to 6 failing checks in the eleven other variants -- among them m_guard_off_house and m_guard_off_lower, which drive this same except arm through features.py's own _t2_raise_model fixture and are killed by the check that the None it returns is honoured, so the arm is reached by the probe rather than skipped.",
+-  "verdict": "equivalent"
+-}

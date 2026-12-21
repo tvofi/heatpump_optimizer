@@ -1,0 +1,75 @@
+=== HEAD / BASE / MERGE-BASE ===
+d92e4f110e6e0d98fd101496329ed59a9f035ed9
+80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2
+80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2
+=== REMERGE DIFF ===
+commit d92e4f110e6e0d98fd101496329ed59a9f035ed9
+Merge: ec1b3c414a 80bd02f88e
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 21 22:26:52 2026 +0000
+
+    Merge origin/main (80bd02f88e) into r12-seam-learners-sysid
+    
+    Resolve tests/guard_pins.py main() conflict by keeping both origin/main's R11-HOTFIX-nightly-2survivors (#4795) and branch's R12-SEAM-learners-sysid (#4717) checks.
+
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+remerge CONFLICT (content): Merge conflict in tests/guard_pins.py
+index e2fcbf51b8..48590cd076 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -8164,13 +8164,10 @@ def main() -> int:
+         R.check(f"R11-MUTPIN-topology {name}", ok)
+     for name, ok in _mpo_pins().items():
+         R.check(f"R11-MUTPIN-optimizer {name}", ok)
+-<<<<<<< ec1b3c414a (fix(sysid): replace F=49 drift gate with AR(1)-adjusted 95% F check (#4666))
+-    for name, ok in _cop_observed_refusal_pins().items():
+-        R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
+-=======
+     for name, ok in _nightly_survivor_pins().items():
+         R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
+->>>>>>> 80bd02f88e (tests: pin two mutation-nightly survivors (0ce0b9e4, ea16c6a8) (#4795))
++    for name, ok in _cop_observed_refusal_pins().items():
++        R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
+     return R.close("GUARD PIN CHECKS")
+ 
+ 
+=== MERGE-TREE ===
+69463e60a9b3374e4ff0052be040268c28200086
+=== PROTECTED FILES DIFF (empty = untouched) ===
+=== STRUCTURE BUDGETS DIFF ===
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 2e67a529b8..fde7c1fd29 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16437,
++ "class_excess_loc": 16394,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 132,
+  "coordinator_multiassigned_attrs": 99,
+@@ -12,13 +12,13 @@
+  "import_cycle_modules": 0,
+  "in_function_copies": 10,
+  "max_cc": 44,
+- "max_class_loc": 7443,
++ "max_class_loc": 7436,
+  "max_method_loc": 361,
+  "methods_over_150": 13,
+  "methods_over_200": 6,
+- "module_excess_loc": 21584,
++ "module_excess_loc": 21543,
+  "name_kept_members": 37,
+- "recorded_at": "346ae68de9e2cdf7ddaffe199717bb5b7afb1b34",
++ "recorded_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+  "seam_cut_total": 416,
+  "unloaded_package_imports": 0
+ }
+=== ORIGIN/MAIN DELTA SINCE 8178ae9f36 ON PROD + BUDGETS (empty = unchanged) ===
+=== PR CHECK-RUNS ===
+cancel-superseded	queued	-
+prelude	queued	-
+prelude	queued	-
+cancel-superseded	queued	-
+=== PR HEAD RE-CHECK ===
+d92e4f110e6e0d98fd101496329ed59a9f035ed9	MERGEABLE	BLOCKED

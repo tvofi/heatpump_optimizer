@@ -1,0 +1,15 @@
+PASS #4360 _correlations({}) == (0, 0)
+PASS #4558 report_of returns None when uncached
+PASS #4500 async_call_held WARN=1 DEBUG=2 INFO=1
+PASS #4564 hw_unm=0.026585 > hw_met=0.019227 > 0; metered COP-invariant; outdoor_offset active
+PASS #4666 +0.015 drift admit=False noise_hw=0.1495 clean=0.0000
+PASS #4666 r2 admit=False hw=0.1515 noise_hw=0.0671 bias=+0.1053 F_naive=21.83 rho=0.004 f_eff=21.65
+MUTANT KILLED 4666_old_f49_threshold: dec.admit=True noise_hw=0.0053 (expected False)
+MUTANT KILLED 4666_drift_ignored: dec.admit=True noise_hw=0.0053 (expected False)
+PASS #4667 scale=1.2499 gains=0.8000; PASS #4554 reset isolated
+PASS #4668 scale=1.2651 gains=0.3605
+MUTANT KILLED 4667_sign_flip: scale=0.3772 gains=0.0000
+PASS #4699 q_hold=3.300000
+PASS two-zone _held_equilibrium q_hold=4.879630
+CHECK white_seed=17 unpatched: dec_w.admit=False dec_w0.admit=False noise_hw=0.1468 bias=+0.1594; patched+w0: dec_wp0.admit=True
+PASS #4717 (6 checks) & #4795 (2 checks)
