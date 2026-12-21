@@ -1,7 +1,12 @@
 {
   "id": "rev-4810-4c7418a5",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-21T22:05:04Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-21T22:11:38Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4810-4c7418a5"
+  ],
+  "commit": "9536de6d67d64cac18d7ec2d302a8eba85ff8595",
+  "verdict": "BLOCKED",
+  "note": "Fix review: blocked 4c7418a5b6ef654ce57844de85cb0af535814604 harness: dev/audit/rounds/round4/D6/claims.py:623 still reads deleted OPTIONS._MENU_LABELS, crashing tests/harness_headers.py (tests / fast (3.14, 4/4))"
 }
