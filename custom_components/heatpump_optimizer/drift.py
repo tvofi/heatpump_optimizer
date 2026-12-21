@@ -150,7 +150,11 @@ def stored_instant(
             return None
     else:
         return None
-    result = when if when.tzinfo is not None else when.replace(tzinfo=naive_zone)
+    result = (
+        when
+        if when.tzinfo is not None or naive_zone is None
+        else when.replace(tzinfo=naive_zone)
+    )
     try:
         utc_instant(result)
     except OverflowError:
