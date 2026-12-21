@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T21:59:16Z",
-  "state": "busy",
+  "updated_at": "2026-12-21T21:59:36Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "prepr-r12-gov-record-contracts-v2",
@@ -18,16 +18,9 @@
       "started_at": "2026-12-21T21:41:43Z",
       "last_activity_at": "2026-12-21T21:42:05Z",
       "step": "running prepr.sh"
-    },
-    {
-      "id": "dr-r12-seam-inputs-freshness-r2",
-      "role": "design-reviewer",
-      "started_at": "2026-12-21T21:55:33Z",
-      "last_activity_at": "2026-12-21T21:56:03Z",
-      "step": "reviewing design.md R2"
     }
   ],
-  "load_avg": "3.26",
-  "mem_free_mb": 14265,
-  "note": "polling queue; 3 active, 2 unclaimed"
+  "load_avg": "3.40",
+  "mem_free_mb": 13782,
+  "note": "2 active subagent(s); last dr-r12-seam-inputs-freshness-r2 -> done"
 }
