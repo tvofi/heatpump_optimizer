@@ -14818,14 +14818,14 @@ R.check(
 )
 
 
-# The receipt event leaves the package for the notifications blueprint, whose
-# Monthly receipt message states the same saving to the user, so it carries the
-# same statement, guarded by saving_includes_wood and saving_wood_cost ==
-# 'not_counted' (not saving_sek is not none, which ledger.py nulls under the
-# same unpriced flag; #4460) and worded as the card's savings.wood_note. The
-# source pin runs where CI's interpreter has no jinja2; the render block below
-# runs wherever jinja2 is installed. The guard is the null leg -- a house
-# without wood, or a priced wood month with saving_sek null, gets no statement.
+# The notifications blueprint states the receipt event's saving to the user.
+# Guard the wood-not-counted sentence on saving_includes_wood and
+# saving_wood_cost == 'not_counted' (#4460), not saving_sek is not none, which
+# ledger.py nulls under the same unpriced flag. The words match the card's
+# savings.wood_note. The source pin runs where CI's interpreter has no jinja2;
+# the render block below runs wherever jinja2 is installed. The guard is the
+# null leg -- a house without wood, or a priced wood month with saving_sek
+# null, gets no statement.
 class _SavBpLoader(yaml.SafeLoader):
     pass
 
