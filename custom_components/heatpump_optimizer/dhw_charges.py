@@ -20,7 +20,7 @@ import numpy as np
 
 from . import runs
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
-from .thermal_model import heat_per_cop_kw, power_for_heat_per_cop_kw
+from .thermal_model import dhw_heat_kw, dhw_power_kw, heat_per_cop_kw
 
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
@@ -174,7 +174,7 @@ class _StoreProgram:
 
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
-        heat = np.interp(temp, self.knots, self.cop[:, k]) * heat_per_cop_kw(self.params, level)
+        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), temp, heat_per_cop_kw(self.params, level))
         return heat * self.ctx.dt / self.ctx.c_dhw
 
     def _to_ceiling(self, k: int, temp: Any) -> tuple[Any, Any]:
@@ -184,8 +184,8 @@ class _StoreProgram:
         room = self.ceilings[k] - _STORE_MARGIN_K - self.ctx.coast(self.draws, k, temp)
         share = room / self._rise(k, temp, self.levels[-1])
         fills = (share > 0.0) & (share < 1.0)
-        return power_for_heat_per_cop_kw(
-            self.params, np.where(fills, share, 0.0) * heat_per_cop_kw(self.params, self.levels[-1])), fills
+        full = dhw_heat_kw(self.params, 1.0, temp, heat_per_cop_kw(self.params, self.levels[-1]))
+        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full), fills
 
     def _actions(self, k: int) -> tuple[list[runs.Action], list[runs.Action]]:
         """What step ``k`` may do in a run and in a pause. In a run: each

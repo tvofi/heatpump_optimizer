@@ -421,6 +421,8 @@ ROUND_RECORDS = frozenset({
     ("tools/merge/ledger_merge.py", "D6_REGISTER"),        # the same register, its merge arm
     ("tools/policy/agreement_py.py", "SEARCH"),            # round 4's and 6's D11 libraries
     ("tools/pr/gh_comment.py", "REAL_NEGATIVES"),          # bodies really posted, verbatim
+    ("tools/audit/classes/n_step_grid.py", "STEP_GRID"),   # the class's round-11 D14 harness
+    ("tools/audit/classes/n_swallowed_failure.py", "D1"),  # the class's round-11 D1 sweep
 })
 
 

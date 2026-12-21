@@ -80,6 +80,7 @@
     "dev/programme/rosters/*.json",
     "dev/programme/round9/**",
     "dev/programme/round10/**",
+    "dev/programme/round11/**",
     "dev/programme/round*/phases.json",
     "dev/programme/register/*.md",
     "dev/programme/triage/*.md"
@@ -116,6 +117,7 @@
     "tools/audit/{judge_batch.py,check_scopes.py,enumerate.py,product_reads.py,regret_oracle.py,text_ledger.py,carry_audit.py,prepare_baseline.sh,merge_throughput.py,machinery_ratchet.py,worktree_gc.sh,prose_counts_census.py,leak_detectors.py}",
     "tools/audit/seat/**",
     "tools/audit/archscore/**",
+    "tools/audit/classes/**",
     "tools/plan/**",
     "tools/coverage/**",
     "tools/devices/**",
@@ -954,6 +956,7 @@
   "dev/programme/rosters/",
   "dev/programme/round9/",
   "dev/programme/round10/",
+  "dev/programme/round11/",
   "RELEASE_NOTES.md",
   "tests/golden/",
   "tests/mutation_ledger/",

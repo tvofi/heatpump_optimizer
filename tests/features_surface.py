@@ -5315,6 +5315,35 @@ R.check(
     f"unconf={_rm_unconf_builds} saves=({_rm_throttled},{_rm_unthrottled},{_rm_empty_skip})",
 )
 
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP: the published heat price and the hybrid comparison at the charging outlet")
+import numpy as _tt_np  # noqa: E402
+from types import SimpleNamespace as _TtNs  # noqa: E402
+from heatpump_optimizer import dhw_planner as _tt_dp, heat_price as _tt_hp, hybrid_source as _tt_hs  # noqa: E402
+from heatpump_optimizer import optimizer as _tt_opt, thermal_model as _tt_tm  # noqa: E402
+
+
+def _tt_model(**over):
+    p = _tt_tm.ThermalParameters()
+    for k, v in over.items():
+        setattr(p, k, v)
+    return _tt_tm.ThermalModel(p)
+
+
+# (h) r2-n2: the published hot-water heat price follows the planner's profile, at tank + offset.
+_tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
+_tt_hpt = _tt_np.array([40.0, 45.0, 50.0, 55.0])
+_tt_hpc = _tt_hp.dhw_cops(_tt_dp.DhwPlanner(_tt_hpm, _tt_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
+                          _tt_np.full(4, -3.0), None, _tt_hpt, None)
+R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
+        _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
+        and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
+_tt_spm = _tt_model(cop_flow_carnot=True, charge_offset_space_k=6.0, mixing_valve_mode="manual")
+_tt_spc = _tt_hp.space_cops(_tt_spm, _tt_np.full(3, -3.0), [None] * 3, _tt_np.array([35.0, 40.0, 45.0]))
+R.check("heat price: the published space COP behind a throttling valve is the steps' marginal_cop('buffer', tank)",
+        _tt_spc == [_tt_spm.marginal_cop(-3.0, "buffer", t) for t in (35.0, 40.0, 45.0)]
+        and _tt_spc[1] < _tt_spm.compute_cop(-3.0, flow_temp=40.0), f"{_tt_spc}")
+
+
 R.section("R11-OWNER-SCENARIO-SAVINGS: counterfactual price resolution, D1/D2 accounting, and backfill")
 
 
@@ -5751,8 +5780,7 @@ def _r11_scen_surface_lifecycle() -> None:
         and _stored_offer_d.get("install_declined") is True
         and _stored_offer_d.get("connect_offered") is True
         and _stored_offer_d.get("connect_declined") is True
-        and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after
-        and "marketplace_repository" in _so.install_url_for(_hass_lc),
+        and (_c.DOMAIN, _so.ISSUE_EXTERNAL_OFFER) not in _issues_after,
         f"has_offer={_has_offer} offer={_stored_offer!r}",
     )
 
@@ -5887,13 +5915,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     )
 
     # -- scenario_offer.py discovery, filtering, validation, scaling --------
-    from urllib.parse import urlsplit as _so_urlsplit
     _h_so = FakeHass()
-    _h_so.config.components.add("hacs")
-    _url_hacs = _so.install_url_for(_h_so)
-    _h_so.config.components.discard("hacs")
-    _url_gh = _so.install_url_for(_h_so)
-    _url_gh_parts = _so_urlsplit(_url_gh)
 
     _nw_entry = FakeEntry(entry_id="nw_cfg")
     _nw_entry.domain = "nuclear_whatif"
@@ -5958,11 +5980,8 @@ def _r11_scen_coverage_and_mutants() -> None:
     )
 
     R.check(
-        "R11-SCEN-COV-2: install urls, candidate/excluded filtering, validation & startup cancel",
-        "hacs_repository" in _url_hacs
-        and _url_gh_parts.scheme == "https"
-        and _url_gh_parts.hostname == "github.com"
-        and _ext_by_entry is True
+        "R11-SCEN-COV-2: candidate/excluded filtering, validation & startup cancel",
+        _ext_by_entry is True
         and "sensor.nw_diag" in _excl_list
         and _cand_fb == ["sensor.nw_fallback"]
         and _cand_pref == ["sensor.nw_pref"]
@@ -5986,7 +6005,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         and _so._scale_stat_value(2.0, "°C", "°C") == 2.0
         and _so._scale_stat_value(2.0, "bar", "bar") == 2.0
         and _live_excl[0] is None and _live_excl[1] == "entity_unavailable",
-        f"url={_url_hacs!r} fb={_cand_fb!r} pref={_cand_pref!r} excl={_excl_list!r} sids={(_sid_custom, _sid_er, _sid_non_nw)!r} live={_live_excl!r}",
+        f"fb={_cand_fb!r} pref={_cand_pref!r} excl={_excl_list!r} sids={(_sid_custom, _sid_er, _sid_non_nw)!r} live={_live_excl!r}",
     )
 
     # -- Backfill executor abort, raw price stats, schedule_backfill & config/options acceptance --
@@ -6119,9 +6138,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _er_fl.add("sensor.nw_eur", unique_id="nw_eur", config_entry_id="nw", platform="nuclear_whatif")
     _h_fl.states.set("sensor.nw_eur", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True}))
 
-    _ph_on = _aio.run(_so.external_offer_placeholder(_h_fl, {_c.CONF_SCENARIO_SAVINGS_ENABLED: True}))
     _h_fl.config.components.add("nuclear_whatif")
-    _ph_inst = _aio.run(_so.external_offer_placeholder(_h_fl, {}))
     _err_excl_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_diag", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
     _err_mism_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_eur", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
     _sel_tpl_ent = _so.entity_selector(_h_fl, {_c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE})
@@ -6181,7 +6198,6 @@ def _r11_scen_coverage_and_mutants() -> None:
         and _res_abort == "ok"
         and _ss.SCENARIO_BASELINE_LINE not in _led_abort.months.get("2026-11", {}).get("lines", {})
         and _task_cleaned is True and _save_count == 1
-        and _ph_on == "" and _ph_inst == ""
         and _err_excl_sel == {_c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}
         and _err_mism_sel == {_c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_currency_mismatch"}
         and "integration" not in _sel_tpl_ent.config["filter"][0]
@@ -6395,14 +6411,23 @@ def _r11_scen_coverage_and_mutants() -> None:
 def _r11_scen_ext_placeholder_cov():
     import asyncio as _aio
     from homeassistant.helpers import storage as _ha_storage
+    from heatpump_optimizer import config_flow as _cf
     from heatpump_optimizer import repairs as _rep
-    from heatpump_optimizer import scenario_offer as _so
 
     _saved_disk = dict(_ha_storage._DISK)
     try:
         _ha_storage._DISK.clear()
         _h_clean = FakeHass()
-        _ph = _aio.run(_so.external_offer_placeholder(_h_clean, {}))
+        # hacs/default#14201: no config or options dialog promotes another project. The
+        # clean install (nothing declined, ha-nuclear-whatif not installed) is the one the
+        # pitch rendered for; each scenario_savings form there carries the currency alone.
+        _cf_clean = _cf.HeatPumpOptimizerConfigFlow()
+        _cf_clean.hass = _h_clean
+        _cf_clean._data = {"tibber_token": "t", "weather_entity": "weather.home"}
+        _of_clean = _cf.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="e_clean", data=dict(_cf_clean._data)))
+        _of_clean.hass = _h_clean
+        _ph = {name: dict(_aio.run(flow.async_step_scenario_savings(None)).get("description_placeholders") or {})
+               for name, flow in (("config", _cf_clean), ("options", _of_clean))}
         _h_clean.states.set("sensor.nw_scen", FakeState("1.0", attributes={"hypothetical": True, "unit_of_measurement": "SEK/kWh"}))
         _flow = _rep.ScenarioExternalOfferRepairFlow()
         _flow.hass = _h_clean
@@ -6413,10 +6438,19 @@ def _r11_scen_ext_placeholder_cov():
     finally:
         _ha_storage._DISK.clear()
         _ha_storage._DISK.update(_saved_disk)
+    _pkg = _fl_pathlib.Path(_cf.__file__).parent
+    _offer_text = [
+        f"{p.name}:{sect}" for p in [_pkg / "strings.json", *sorted((_pkg / "translations").glob("*.json"))]
+        for sect in ("config", "options")
+        if any(w in _fl_json.loads(p.read_text(encoding="utf-8"))[sect]["step"]["scenario_savings"]["description"]
+               for w in ("{external_offer}", "nuclear"))
+    ]
     R.check(
-        "R11-SCEN-COV-5: external_offer_placeholder, _apply_connect {}, and confirm create_entry",
-        bool(_ph)
-        and "github.com/tvofi/ha-nuclear-whatif" in _ph
+        "R11-SCEN-COV-5: the config and options scenario_savings forms carry no external offer "
+        "(text or placeholder, every strings file); the repair still connects ha-nuclear-whatif",
+        _ph == {"config": {"currency": _ph["config"].get("currency")}, "options": {"currency": _ph["options"].get("currency")}}
+        and all(_ph[k]["currency"] for k in _ph)
+        and not _offer_text
         and _form_res.get("type") == "form"
         and _conn_res == {}
         and _step_res.get("type") == "create_entry",
@@ -6433,77 +6467,15 @@ R.section("R11-OWNER-SETUP-PROCESS-VIEW P1: describe_setup's plant, the process 
 # The cells: the product of the plant axes' levels below, plus one toggle per
 # hosted-part axis on two bases. Each cell's plant must be complete and
 # distinct, and every pipe must implement a drawn edge.
-import itertools as _pv_it
 
 from heatpump_optimizer import const as _pv_c
 from heatpump_optimizer import process_plant as _pv_plant
 from heatpump_optimizer import room_source as _pv_room_source
 from heatpump_optimizer import topology as _pv_topo
 
-_PV_BUFFER = {
-    "absent": {},
-    "probe only": {_pv_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.b"},
-    "small": {_pv_c.CONF_BUFFER_TANK_VOLUME: 50.0},
-    "large": {_pv_c.CONF_BUFFER_TANK_VOLUME: 300.0},
-}
-_PV_DHW = {
-    "none": {},
-    "separate": {_pv_c.CONF_DHW_ENABLED: True},
-    "separate + wood coil": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_WOOD_COIL_ENABLED: True},
-    **{
-        f"combi {kind}": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
-                          _pv_c.CONF_DHW_COMBI_TANK_TYPE: kind}
-        for kind in (*_pv_c.COMBI_TANK_PRESETS, _pv_c.COMBI_TANK_CUSTOM)
-    },
-}
-_PV_TOGGLES = {
-    "hybrid": {_pv_c.CONF_HYBRID_SOURCE_ENABLED: True},
-    "pv": {_pv_c.CONF_PV_ENABLED: True},
-    "cooling": {_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: False},
-    "room heat": {_pv_c.CONF_EXTERNAL_HEAT_ENABLED: True, _pv_c.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.s",
-                  _pv_c.CONF_WOOD_FURNACE_ENABLED: False},
-    "masonry heater": {_pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m"},
-    "masonry heater, lower zone": {_pv_c.CONF_ROOM_SOURCE_A_KIND: "masonry", _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m",
-                                   _pv_c.CONF_ROOM_SOURCE_A_ZONE: "lower"},
-    "meter sees dhw": {_pv_c.CONF_HEAT_METER_SEES_DHW: True},
-    "rooms": {_pv_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
-}
+from plant_cells import TOGGLES as _PV_TOGGLES, installs as _pv_installs_of, cells as _pv_cells  # noqa: E402
 
-
-# Carry 0's population: every install the D12 enumerator generates.
-import subprocess as _pv_sp
-
-_pv_installs = _fl_json.loads(_pv_sp.run(
-    [sys.executable, "tools/audit/enumerate.py", "d12-installs", "--installs"],
-    capture_output=True, text=True, check=True,
-    cwd=_fl_pathlib.Path(__file__).resolve().parent.parent,
-).stdout)
-
-
-def _pv_cells():
-    for install in _pv_installs:
-        yield f"d12-installs {install['name']}", dict(install["config"])
-    for layout, zones, wood, dhw, buffer, valve in _pv_it.product(
-        [key for key, item in _pv_topo.LAYOUTS.items() if item.selectable],
-        (False, True), (False, True), _PV_DHW, _PV_BUFFER, (False, True),
-    ):
-        config = {_pv_c.CONF_TOPOLOGY_LAYOUT: layout, **_PV_BUFFER[buffer], **_PV_DHW[dhw]}
-        if zones:
-            config[_pv_c.CONF_TWO_ZONE_MODE] = "on"
-        if valve:
-            config[_pv_c.CONF_MIXING_VALVE_MODE] = "manual"
-        if wood:
-            config.update({_pv_c.CONF_WOOD_FURNACE_ENABLED: True, _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w"})
-        yield f"{layout}/zones={zones}/wood={wood}/dhw={dhw}/buffer={buffer}/valve={valve}", config
-    for base_label, base in (("minimal", {}), ("two tank", {
-        _pv_c.CONF_TOPOLOGY_LAYOUT: "two_tank_4way", _pv_c.CONF_TWO_ZONE_MODE: "on",
-        _pv_c.CONF_MIXING_VALVE_MODE: "manual", _pv_c.CONF_WOOD_FURNACE_ENABLED: True,
-        _pv_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.w", _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0,
-        _pv_c.CONF_DHW_ENABLED: True,
-    })):
-        yield base_label, dict(base)
-        for toggle, keys in _PV_TOGGLES.items():
-            yield f"{base_label} + {toggle}", {**base, **keys}
+_pv_installs = _pv_installs_of()
 
 
 def _pv_problems(config, setup):
@@ -6572,10 +6544,13 @@ def _pv_problems(config, setup):
 
 
 _pv_failures = {}
+_pv_plants = {}
 _pv_count = 0
 for _pv_label, _pv_config in _pv_cells():
     _pv_count += 1
-    _pv_bad = _pv_problems(_pv_config, _pv_topo.describe_setup(dict(_pv_config)))
+    _pv_setup = _pv_topo.describe_setup(dict(_pv_config))
+    _pv_plants[_pv_label] = _pv_setup["plant"]
+    _pv_bad = _pv_problems(_pv_config, _pv_setup)
     if _pv_bad:
         _pv_failures[_pv_label] = _pv_bad
 # The catalog also draws layouts no install can store (the slab shunt): the
@@ -6593,6 +6568,33 @@ R.check(
     f"R11-OWNER-SETUP-PROCESS-VIEW P1-a: every cell's plant is distinct and complete, each pipe a drawn edge ({_pv_count} cells)",
     not _pv_failures and _pv_count > 0 and len(_pv_installs) > 0,
     str(dict(list(_pv_failures.items())[:3])),
+)
+
+
+def _pv_charge_legs(plant):
+    """Whether the diverter's legs meet the plant as the owner's reference plant has them.
+
+    The A leg's supply lands on the buffer's top port, or its supply port when the buffer is
+    absent, never on a T on the mid-port pipe. The exchanger's return reaches the heat pump
+    inlet, never the bottom pipe's T. None where the plant has no diverter."""
+    if not any(part["id"] == "diverter" for part in plant["parts"]):
+        return None
+    buffer = next(part for part in plant["parts"] if part["id"] == "buffer_tank")
+    top = "buffer_tank.top" if "top" in buffer["ports"] else "buffer_tank.supply"
+    legs = [(pipe["side"], pipe.get("leg"), pipe["from_port"], pipe["to_port"]) for pipe in plant["pipes"] if pipe.get("leg")]
+    return (("supply", "a", "heat_pump.out", top) in legs and ("return", "b", "dhw_tank.coil_out", "heat_pump.in") in legs
+            and len(legs) == 4)
+
+
+_pv_legs = {label: _pv_charge_legs(plant) for label, plant in _pv_plants.items()}
+_pv_legs_two_tank = [label for label, ok in _pv_legs.items()
+                     if ok is not None and _pv_plants[label]["templates"].get("coupling")]
+R.check(
+    "R11-OWNER-TWO-TANK-COUPLING-COP P3: the A leg lands on the buffer's top port and the exchanger return on "
+    f"the heat pump inlet, in every cell with a diverter ({sum(ok is not None for ok in _pv_legs.values())} cells, "
+    f"{len(_pv_legs_two_tank)} two-tank)",
+    all(ok is not False for ok in _pv_legs.values()) and len(_pv_legs_two_tank) > 0,
+    str([label for label, ok in _pv_legs.items() if ok is False][:3]),
 )
 
 
@@ -6875,6 +6877,104 @@ R.check(
     },
     str(_pv_topo.describe_setup({})["plant"]["estimate"]),
 )
+
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P2: apply_topology stores the two-tank plumbing answers")
+from heatpump_optimizer import thermal_model as _tc_tm, valve_store as _tc_vs  # noqa: E402
+
+
+def _tc_apply(layout, extra, options=None):
+    """Run handle_apply_topology on one fake entry; return (written options, refusal or None)."""
+    import asyncio as _aio
+    from types import SimpleNamespace as _Ns
+    from heatpump_optimizer import services as _svc
+    from homeassistant.exceptions import ServiceValidationError as _SVE
+    entry = _Ns(entry_id="tc", data={"mixing_valve_mode": "manual", "two_zone_mode": "on",
+                                     "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
+                options=dict(options or {}))
+    written = []
+    hass = _Ns(config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
+    saved = _svc._loaded_entries
+    _svc._loaded_entries = lambda h, target_entry=None: [entry]
+    try:
+        _aio.run(_svc.handle_apply_topology(hass, _Ns(data={"layout": layout, **extra})))
+    except _SVE as err:
+        return written, err
+    finally:
+        _svc._loaded_entries = saved
+    return written, None
+
+
+_tc_w, _tc_err = _tc_apply("two_tank_4way", {"tank_coupling": "joined", "pump_inlet": "joining_pipe"})
+R.check("(g) apply_topology stores both answers in the entry options, and the model reads them back",
+        _tc_err is None and _tc_w and _tc_w[-1].get("tank_coupling") == "joined"
+        and _tc_w[-1].get("pump_inlet") == "joining_pipe"
+        and _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w[-1])), f"{_tc_w} {_tc_err!r}")
+_tc_w2, _tc_err2 = _tc_apply("single_tank_valve", {"tank_coupling": "joined"})
+R.check("(g) the plumbing answers are refused outside two_tank_4way, and nothing is written",
+        _tc_err2 is not None and getattr(_tc_err2, "translation_key", None) == "apply_topology_plumbing_layout"
+        and not _tc_w2, f"{_tc_w2} {_tc_err2!r}")
+_tc_w3, _tc_err3 = _tc_apply("two_tank_4way", {}, options={"topology_layout": "two_tank_4way"})
+R.check("(g) null control: a save naming no plumbing answer writes no plumbing key; the model reads separate tanks",
+        _tc_err3 is None and _tc_w3 and "tank_coupling" not in _tc_w3[-1] and "pump_inlet" not in _tc_w3[-1]
+        and not _tc_vs.tanks_coupled(_tc_tm.ThermalParameters.from_config(_tc_w3[-1])), f"{_tc_w3} {_tc_err3!r}")
+from heatpump_optimizer import topology as _tc_topo  # noqa: E402
+
+_TC_CFG = {"mixing_valve_mode": "manual", "two_zone_mode": "on", "wood_furnace_enabled": True,
+           "wood_tank_top_entity": "sensor.wt", "topology_layout": "two_tank_4way"}
+R.check("process view: the coupling template reads the stored answers; unanswered it is P1's typical separate tanks",
+        _tc_topo.describe_setup(_TC_CFG)["plant"]["templates"]["coupling"] == {"tanks": "separate", "typical": True}
+        and _tc_topo.describe_setup({**_TC_CFG, "tank_coupling": "joined", "pump_inlet": "joining_pipe"})["plant"][
+            "templates"]["coupling"] == {"tanks": "joined", "typical": False, "inlet": "joining_pipe"})
+_tc_half = _tc_tm.ThermalParameters.from_config({"tank_coupling": "joined", "pump_inlet": "buffer_bottom"})
+R.check("joined tanks with the inlet at the buffer's bottom: no coupling (the inlet gate)",
+        _tc_half.tank_coupling == "joined" and not _tc_vs.tanks_coupled(_tc_half), f"{_tc_half.pump_inlet}")
+
+R.section("R11-OWNER-TWO-TANK-COUPLING-COP P3: apply_topology stores the hot-water exchanger answer (carry 3)")
+from heatpump_optimizer import const as _hx_c, process_plant as _hx_pp  # noqa: E402
+
+_HX_SEP = {_hx_c.CONF_DHW_ENABLED: True}
+_HX_COMBI = {_hx_c.CONF_DHW_ENABLED: True, _hx_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+             _hx_c.CONF_BUFFER_TANK_VOLUME: 300.0}
+_HX_KEY = _hx_pp.CONF_DHW_EXCHANGER
+
+
+def _hx_part(config):
+    """The plant's hot-water tank part for one stored configuration, or None."""
+    parts = _tc_topo.describe_setup(config)["plant"]["parts"]
+    return next((x for x in parts if x["id"] == "dhw_tank"), None)
+
+
+_hx_w, _hx_err = _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_SEP)
+R.check("(g) apply_topology stores the separate tank's exchanger answer, and the plant draws it answered",
+        _hx_err is None and _hx_w and _hx_w[-1].get(_HX_KEY) == "jacket"
+        and _hx_part({**_TC_CFG, **_hx_w[-1]}) is not None
+        and _hx_part({**_TC_CFG, **_hx_w[-1]})["exchanger"] == "jacket"
+        and _hx_part({**_TC_CFG, **_hx_w[-1]})["typical"] is False, f"{_hx_w} {_hx_err!r}")
+_hx_w1, _hx_err1 = _tc_apply("single_tank_valve", {_HX_KEY: "coil"}, options=_HX_SEP)
+R.check("(g) the exchanger answer is the hot-water tank's, not the two-tank layout's: stored on single_tank_valve",
+        _hx_err1 is None and _hx_w1 and _hx_w1[-1].get(_HX_KEY) == "coil", f"{_hx_w1} {_hx_err1!r}")
+_hx_refusals = {
+    "combi store": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI),
+    "no hot-water tank": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}),
+    "the same call switches the tank off": _tc_apply("two_tank_4way", {"dhw": False, _HX_KEY: "coil"}, options=_HX_SEP),
+}
+R.check("(g) the exchanger answer is refused on every tank but a separate one, and nothing is written",
+        all(err is not None and getattr(err, "translation_key", None) == "apply_topology_exchanger_tank" and not w
+            for w, err in _hx_refusals.values()), f"{_hx_refusals}")
+_hx_w2, _hx_err2 = _tc_apply("two_tank_4way", {"dhw": True, _HX_KEY: "jacket"})
+R.check("(g) a call that switches the separate tank on may answer its exchanger in the same write",
+        _hx_err2 is None and _hx_w2 and _hx_w2[-1].get(_HX_KEY) == "jacket"
+        and _hx_w2[-1].get(_hx_c.CONF_DHW_ENABLED) is True, f"{_hx_w2} {_hx_err2!r}")
+_hx_w3, _hx_err3 = _tc_apply("two_tank_4way", {}, options=_HX_SEP)
+R.check("(g) null control: a save naming no exchanger writes no exchanger key; the plant reads the typical coil",
+        _hx_err3 is None and _hx_w3 and _HX_KEY not in _hx_w3[-1]
+        and {k: _hx_part({**_TC_CFG, **_hx_w3[-1]})[k] for k in ("exchanger", "typical")}
+        == {"exchanger": "coil", "typical": True}, f"{_hx_w3} {_hx_err3!r}")
+R.check("an unrecognised stored exchanger reads as the typical coil; a combi store draws none",
+        {k: _hx_part({**_TC_CFG, **_HX_SEP, _HX_KEY: "bogus"})[k] for k in ("exchanger", "typical")}
+        == {"exchanger": "coil", "typical": True}
+        and _hx_part({**_TC_CFG, **_HX_COMBI, _HX_KEY: "jacket"})["exchanger"] is None)
 
 
 R.section("R11-ROOM-SOURCE-ROLE-SLOTS: room-source roles as setup slots")

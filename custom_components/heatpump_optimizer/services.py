@@ -30,7 +30,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
-from . import assistant, assistant_flow
+from . import assistant, assistant_flow, process_plant
 from . import away as away_mode
 from . import boost
 from . import comfort_band
@@ -39,7 +39,7 @@ from . import mixing_valve
 from . import quiet_windows
 from . import settings_index
 from . import setup_slots
-from . import topology
+from . import topology, valve_store
 from .accuracy import REFIT_SETTLED_DAYS
 from .drift import utc_shift
 from .const import (
@@ -251,6 +251,8 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
 # table, because keying them off a label map is what made a dragged Outside
 # box unsaveable (#546). Free-form edges are never accepted anywhere, which
 # is the whole design.
+_PLUMBING_ANSWERS = {**valve_store.PLUMBING_ANSWERS, **process_plant.DHW_ANSWERS}
+_PLUMBING_FIELDS: dict[Any, Any] = {vol.Optional(k): vol.In(v) for k, v in _PLUMBING_ANSWERS.items()}
 SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
     {
         vol.Required("layout"): vol.In(
@@ -266,6 +268,7 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         vol.Optional("entry_id"): cv.string,
         vol.Optional("dhw"): cv.boolean,
         vol.Optional("wood"): cv.boolean,
+        **_PLUMBING_FIELDS,
     }
 )
 
@@ -1137,6 +1140,23 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
         result["manual_setpoint"] = float(setpoint)
     return result
 
+def _refuse_plumbing(layout: str, answers: Mapping[str, Any], config: Mapping[str, Any], dhw: bool | None) -> None:
+    """Refuse a plumbing answer the layout or the hot-water tank, as this write leaves them, has no pipe for."""
+    if answers.keys() & valve_store.PLUMBING_ANSWERS.keys() and layout != valve_store.PLUMBING_LAYOUT:
+        # The joining pipes exist only between the two tanks of two_tank_4way.
+        raise ServiceValidationError(
+            f"How the tanks are joined applies only to the "
+            f"{topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label} layout",
+            translation_domain=DOMAIN,
+            translation_key="apply_topology_plumbing_layout",
+            translation_placeholders={"layout": topology.LAYOUTS[valve_store.PLUMBING_LAYOUT].label},
+        )
+    if process_plant.dhw_answers_refused(answers, config, dhw):
+        raise ServiceValidationError(
+            "The hot-water exchanger applies only to a separate hot-water tank",
+            translation_domain=DOMAIN, translation_key="apply_topology_exchanger_tank")
+
+
 async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Store the layout the card's editor snapped to (v3.16.0).
 
@@ -1154,8 +1174,10 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     targets = _loaded_entries(hass, target_entry)
 
+    plumbing = {k: call.data[k] for k in _PLUMBING_ANSWERS if k in call.data}
     for entry in targets:
         merged = {**entry.data, **entry.options}
+        _refuse_plumbing(key, plumbing, merged, call.data.get("dhw"))
         p = ThermalParameters.from_config(merged)
         if not topology_layout_valid(
             key,
@@ -1176,7 +1198,7 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
             )
 
     for entry in targets:
-        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key}
+        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key, **plumbing}
         if positions is not None:
             options[CONF_TOPOLOGY_POSITIONS] = {
                 place: [float(x), float(y)]
@@ -1641,7 +1663,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
         )
     if parsed.error:
         raise ServiceValidationError(
-            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again, or leave it empty to go back.",
+            "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.",
             translation_domain=DOMAIN,
             translation_key="assistant_bad_format",
         )

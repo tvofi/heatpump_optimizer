@@ -624,6 +624,112 @@ R.check(
 )
 
 
+# Wood provenance: with the tanks joined the pump's flow charges the wood tank, so part of its energy is not the fire's.
+from heatpump_optimizer.thermal_model import ThermalParameters as _WpTP  # noqa: E402
+
+_WP_JOINED = _WpTP(mixing_valve_mode="manual", two_zone_enabled=True, wood_tank_configured=True,
+                   topology_layout_override="two_tank_4way", wood_tank_volume=1000.0,
+                   tank_coupling="joined", pump_inlet="joining_pipe")
+
+
+def _wp_prov(plant, heat=6.0):
+    """A fire that ends (entity) and fades while the wood tank cools 1 K per 6 min, the pump charging an
+    80 C buffer at ``heat`` kW: (active, displacement, booked kW, fire share, as_dict) per update."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0, decay_minutes=90.0))
+    out = []
+    for i in range(6):
+        top = 75.0 - i
+        out.append(det.update(ExternalHeatObservation(
+            now=_WP_T0 + timedelta(minutes=6 * i), override=(i == 0), outlet_temp=60.0, wood_top=top, wood_bottom=top,
+            hp_tank_temp=45.0, space_demand_kw=4.0, buffer_temp=80.0, plant=plant, pump_heat_kw=heat)))
+    return [(st.fading or st.active, st.displacement, st.free_heat_kw, st.fire_share, st.as_dict()) for st in out]
+
+
+_wp_p, _wp_p0 = _wp_prov(_WP_JOINED), _wp_prov(None)
+_wp_want = sum(d * 4.0 * f for _, d, _, f, _ in _wp_p)
+R.check(
+    "wood provenance (d): fading, joined, pump heat into the wood tank while it is debited: the booking is below the "
+    "f = 1 one and sums to the fire-origin share of the draws",
+    all(a for a, *_ in _wp_p) and all(p[2] <= q[2] + 1e-12 for p, q in zip(_wp_p, _wp_p0, strict=True))
+    and _wp_p[-1][3] < 1.0 and _wp_p[-1][2] < _wp_p0[-1][2]
+    and abs(sum(x[2] for x in _wp_p) - _wp_want) < 1e-6 and sum(x[2] for x in _wp_p) < sum(x[2] for x in _wp_p0),
+    repr([(x[2], x[3]) for x in _wp_p]),
+)
+R.check(
+    "wood provenance (d) perturbation: with no plant (separate tanks alike) the booking is today's f = 1, no provenance keys",
+    all(x[3] == 1.0 and x[2] == x[1] * 4.0 and "fire_share" not in x[4] and "pump_origin_kwh" not in x[4]
+        for x in _wp_p0) and "fire_share" in _wp_p[-1][4],
+    repr(_wp_p0[-1]),
+)
+_wp_sep = _wp_prov(_WpTP(mixing_valve_mode="manual", two_zone_enabled=True, wood_tank_configured=True,
+                          topology_layout_override="two_tank_4way", wood_tank_volume=1000.0,
+                          tank_coupling="separate", pump_inlet="joining_pipe"))
+R.check(
+    "wood provenance null control: separate tanks book exactly as with no plant (f = 1, identical dicts)",
+    [x[2:] for x in _wp_sep] == [x[2:] for x in _wp_p0], repr(_wp_sep[-1]),
+)
+_wp_fresh = ExternalHeatDetector(ExternalHeatConfig(enabled=True)).update(ExternalHeatObservation(
+    now=_WP_T0, override=True, outlet_temp=60.0, wood_top=75.0, hp_tank_temp=45.0, space_demand_kw=4.0))
+R.check(
+    "wood provenance (j): a freshly constructed detector (a restart) books at fire_share 1.0, no fire_share key",
+    _wp_fresh.fire_share == 1.0 and _wp_fresh.free_heat_kw == 2.0 and "fire_share" not in _wp_fresh.as_dict(),
+    repr(_wp_fresh.as_dict()),
+)
+
+# The provenance arithmetic's own bounds, as values (mutation survivors of PR #4333 the detector runs above never reach).
+from heatpump_optimizer.external_heat import (  # noqa: E402
+    account_provenance as _wp_acc,
+    fire_share_of as _wp_fs,
+    pump_origin_after as _wp_poa,
+)
+
+_wp_after = {
+    "debit": _wp_poa(4.0, 10.0, 5.0, 0.0, 0.25), "cap": _wp_poa(4.0, None, 5.0, 8.0, 0.5),
+    "floor": _wp_poa(1.0, None, 5.0, -8.0, 0.5), "held": _wp_poa(1.0, float("inf"), float("inf"), 0.0, 0.25),
+}
+try:
+    _wp_after["zero basis"] = _wp_poa(1.0, 0.0, -1.0, 0.0, 0.25)
+except ZeroDivisionError as _wp_err:
+    _wp_after["zero basis"] = type(_wp_err).__name__
+R.check(
+    "wood provenance: pump_origin_after debits pro rata with the tank's own fall (4 of 10 kWh, the tank at 5: 2), holds "
+    "the result to [0, e], debits nothing for an energy that did not fall, and a zero previous energy is no debit basis",
+    _wp_after == {"debit": 2.0, "cap": 5.0, "floor": 0.0, "held": 1.0, "zero basis": -1.0}, repr(_wp_after),
+)
+R.check(
+    "wood provenance: fire_share_of is held to [0, 1] (a pump-origin figure above e or below 0); null: 1 of 4 kWh is 0.75",
+    (_wp_fs(6.0, 5.0), _wp_fs(-1.0, 5.0), _wp_fs(1.0, 4.0)) == (0.0, 1.0, 0.75),
+    repr((_wp_fs(6.0, 5.0), _wp_fs(-1.0, 5.0), _wp_fs(1.0, 4.0))),
+)
+try:
+    _wp_empty = (_wp_fs(0.0, 0.0), _wp_fs(0.0, -1.0), _wp_fs(0.0, 1e-9))
+except ZeroDivisionError as _wp_err:
+    _wp_empty = type(_wp_err).__name__
+R.check(
+    "wood provenance: fire_share_of reads an empty or negative tank as all fire (1.0), never a division by its zero "
+    "energy; null: a positive energy with no pump origin is 1.0 by the formula",
+    _wp_empty == (1.0, 1.0, 1.0), repr(_wp_empty),
+)
+
+
+def _wp_acc_at(prev_dt_h, prev_e):
+    """account_provenance's pump-origin kWh from 1 kWh at e = 20, the previous anchor ``prev_dt_h`` hours back."""
+    obs = ExternalHeatObservation(now=_WP_T0, outlet_temp=60.0, wood_top=70.0, wood_bottom=70.0, hp_tank_temp=45.0,
+                                  buffer_temp=80.0, plant=_WP_JOINED, pump_heat_kw=6.0)
+    return _wp_acc(20.0, 1.0, (_WP_T0 - timedelta(hours=prev_dt_h), prev_e), obs)[0]
+
+
+_wp_win = {"same instant": _wp_acc_at(0.0, 40.0), "half hour": _wp_acc_at(0.5, 20.0),
+           "the horizon": _wp_acc_at(1.0, 20.0), "past it": _wp_acc_at(2.0, 20.0)}
+R.check(
+    "wood provenance: account_provenance credits the coupling over an interval within one hour, the hour itself "
+    "inside; an anchor at the same instant or past the hour neither credits nor debits (the 1 kWh is kept)",
+    _wp_win["same instant"] == 1.0 and _wp_win["past it"] == 1.0
+    and 1.0 < _wp_win["half hour"] <= 20.0 and 1.0 < _wp_win["the horizon"] <= 20.0,
+    repr(_wp_win),
+)
+
+
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
 
@@ -896,7 +1002,7 @@ from heatpump_optimizer.thermal_model import InstallCapability as _InCap  # noqa
 
 
 class _InBias:
-    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None):
+    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None, returned=None):
         self.seen = (supply, heat_output_kw)
 
     def observe_cop(self, cop, elec_kwh, turned=False):
@@ -926,6 +1032,25 @@ R.check(
     and _in_obs("0.0", True, _IN_HEAT, live=False) == ((45.0, 0.0), None)
     and _in_obs("0.3", None, _IN_HEAT) == ((45.0, _in_hi), None),
     f"{_in_obs('0.3', True, _IN_DHWM)}",
+)
+class _InRet(_InBias):
+    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None, returned=None):
+        self.seen = (supply, returned)
+
+
+def _in_ret(ret):
+    """The (supply, return) observe_water hands the flow-bias holder: the charging fold's return bound."""
+    r, cfg = _in_reader({}, "0.3", ret=ret)
+    bias = _InRet()
+    _in.observe_water(bias, r, cfg, True)
+    return bias.seen
+
+
+R.check(
+    "R11-OWNER-TWO-TANK-COUPLING-COP: observe_water hands the return probe to the flow-bias holder beside the "
+    "supply, the bound a space-charging sample is judged against; null: an unreadable return hands None",
+    _in_ret("46.0") == (45.0, 46.0) and _in_ret("unavailable") == (45.0, None),
+    f"{_in_ret('46.0')} {_in_ret('unavailable')}",
 )
 _in_role = {d: _in_obs("0.3", True, _IN_HEAT, duty=d) for d in ("dhw", "space", "idle", "defrost", None)}
 R.check(
