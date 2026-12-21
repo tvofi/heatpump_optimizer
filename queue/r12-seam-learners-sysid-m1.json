@@ -1,0 +1,15 @@
+{
+  "id": "r12-seam-learners-sysid-m1",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-seam-learners-sysid-m1",
+  "pr": 4812,
+  "head": "ec1b3c414a08d8210c8459d05c950a89c9a7c1f1",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-seam-learners-sysid-m1.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-seam-learners-sysid-m1",
+    "refs/heads/handoff-body/r12-seam-learners-sysid-m1"
+  ],
+  "created_at": "2026-12-21T22:22:40Z"
+}
