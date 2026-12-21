@@ -1,26 +1,19 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-21T13:57:21Z",
+  "updated_at": "2026-12-21T14:00:16Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
     {
       "id": "rev-4784-dd71e4f8",
       "role": "reviewer",
       "started_at": "2026-12-21T13:52:32Z",
-      "last_activity_at": "2026-12-21T13:54:10Z",
-      "step": "reviewing delta and conflict resolutions"
-    },
-    {
-      "id": "rev-4791-bace102c",
-      "role": "reviewer",
-      "started_at": "2026-12-21T13:54:02Z",
-      "last_activity_at": "2026-12-21T13:54:10Z",
-      "step": "reviewing delta and hand mutants"
+      "last_activity_at": "2026-12-21T14:00:05Z",
+      "step": "reviewing delta and running checks"
     }
   ],
-  "load_avg": "2.77",
-  "mem_free_mb": 14553,
-  "note": "polling queue; 2 active, 0 unclaimed"
+  "load_avg": "1.34",
+  "mem_free_mb": 14772,
+  "note": "1 active subagent(s); last rev-4791-bace102c -> done"
 }

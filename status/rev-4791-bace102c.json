@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "5941160df1d4bce7b52aa8e6d4ee63f2",
-  "updated_at": "2026-12-21T13:54:10Z",
-  "note": "dispatched reviewer for PR #4791 at bace102c (nonce bd57fce2)"
+  "pushed_refs": [
+    "refs/heads/probe/rev-4791-bd57fce2"
+  ],
+  "updated_at": "2026-12-21T14:00:16Z",
+  "note": "Fix review: merge bace102c5857 (commit 19529c6ec7; 4/4 hand mutants killed; nightly-ha floor/stable 66/66)"
 }
