@@ -1,8 +1,10 @@
 {
   "id": "rev-4808-63d094e3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T22:19:34Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-21T22:25:22Z",
+  "pushed_refs": [
+    "refs/heads/probe/rev-4808-63d094e3"
+  ],
+  "note": "Fix review: blocked 63d094e35e89b26de498b77bd787c35f2e4a1e0b test-failure: coordinator.py:464 _stored_isoformat and drift.py:153/manual_plan.py:86 break 4 tests/features.py checks (orphan 1f7d9b607e3128f2bff56d86db98f0f9dc900ae4)"
 }

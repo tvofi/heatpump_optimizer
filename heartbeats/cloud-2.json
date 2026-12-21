@@ -2,11 +2,10 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-seam-entity-metadata-fix",
-    "r12-decouple-envmatrix-delivery",
-    "rev-4808-63d094e3"
+    "r12-decouple-envmatrix-delivery"
   ],
-  "updated_at": "2026-12-21T22:19:34Z"
+  "updated_at": "2026-12-21T22:25:22Z"
 }
