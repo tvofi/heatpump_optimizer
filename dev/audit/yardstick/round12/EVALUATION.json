@@ -1,25 +1,26 @@
 {
- "_rule": "Round 12's start evaluation, decision 0018 section 6, in round 11's shape. DRAFT of 2026-12-19, written before round 11's objective record exists, under the owner's ruling quoted in `finder_gating`. Every figure that depends on round 11's remaining merges, on its window's close at the closeout stamp, or on dev/audit/yardstick/round11/OBJECTIVE.json carries `pending-remeasure` with its command; a `draft_read` is what that command printed at the graded sha, is no value, and is re-run, never carried, when the draft is finalised. Verdicts that rest on a pending figure say so in `pending_remeasure`. This seat writes no `decision`, `ruling` or `gates_finders` on any card (0018 section 5: the orchestrator transcribes the owner's ruling).",
+ "_rule": "Round 12's start evaluation, decision 0018 section 6, in round 11's shape. Finalised against round 11's closeout stamp v11.0.0 (8178ae9f363ace2c6a66a59ee2322d0c08012cb7, 2026-12-21T15:14:23Z) and dev/audit/yardstick/round11/OBJECTIVE.json (landed at PR #4775, c3e4829c60, reading through b29766d502; 7 unresolvable NO-READ builders re-pointed to the accepted card:E12-* entries here per fe56be5904 precedent). Status is pending-review: `reviewer` and `review` remain null for the independent reviewer seat to fill. Every term re-runnable in this checkout was remeasured at 8178ae9f363ace2c6a66a59ee2322d0c08012cb7; reads that require host-only state (`$SCORECARD`, `$PROJECTS` transcripts), fetched tags (`--no-tags`), or pruned round-11 verdict bus refs say so explicitly and cite dev/audit/yardstick/round11/OBJECTIVE.json at b29766d502 without presenting those earlier figures as fresh v11.0.0 measurements. Existing card `decision`, `ruling`, and `gates_finders` transcriptions are preserved unchanged.",
  "round": 12,
- "status": "draft",
+ "status": "pending-review",
  "reads": "dev/audit/yardstick/round11/OBJECTIVE.json",
  "evaluator": "evaluator-r12-draft-1219 (Opus 5.5)",
  "reviewer": null,
  "review": null,
  "graded": {
-  "sha": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
-  "window": "2026-11-15T05:22:47Z..pending-remeasure",
+  "sha": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+  "draft_sha": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
+  "window": "2026-11-15T05:22:47Z..2026-12-21T15:14:23Z",
   "window_from": "v10.0.0 (13cbe48de4, the round-10 closeout stamp)",
-  "window_to": "pending-remeasure: the round-11 closeout stamp (`stamp.py --round-close 11`)",
-  "draft_until": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 committed 2026-12-19T14:15:42Z",
-  "roster": "974f8079f78e16ccfe00fc41f7c6046c73381c0b:dev/programme/rosters/wave-r11-groups.json (the tip of handoff/audit-r11-roster when read); pending-remeasure at the close",
-  "record": "dev/audit/yardstick/round11/OBJECTIVE.json: absent on origin/main at the graded sha. A draft is on refs/heads/handoff-wip/r11-objective-draft-1219 (e0aa327a39, at origin/main 82fd691f54); it is read as a lead for which figures arrive at the close and never as the record",
-  "evidence": "dev/audit/rounds/round12/evaluation/ holds the scripts this evaluation adds: coverage_read.py (the coverage lead), objects_delta.py (the object re-check at a second sha) and finalise.sh (one command per pending_remeasure entry, run after the stamp); every other command is a tracked script of round 11's evaluation (dev/audit/rounds/round11/evaluation/) or of tools/. GitHub was not read; the CI run and job listings are the beat's cached ones. <scorecard> is the beat's state directory `scorecard/` (round_metrics.py produce's output), read in place and never written by this seat",
+  "window_to": "v11.0.0 (8178ae9f363ace2c6a66a59ee2322d0c08012cb7, the round-11 closeout stamp, committed 2026-12-21T15:14:23Z)",
+  "roster": "1b269844fb4304ed3f2f8827b9f00350018b263a:dev/programme/rosters/wave-r11-groups.json",
+  "record": "dev/audit/yardstick/round11/OBJECTIVE.json (on origin/main via PR #4775, c3e4829c60; window v10.0.0..b29766d502). Seven unresolvable NO-READ builders (6 `unassigned: ...` and done group `R11-PRE-TOKEN-LEDGER`) were re-pointed to accepted cards in this evaluation (`card:E12-D16`, `card:E12-N-CONVERGENCE-FIELDS`, `card:E12-ROUND-METRICS`, `card:E12-N-COVERAGE-READ`, `card:E12-N-CLOUD-TRANSCRIPTS`), following round 11's fe56be5904 precedent on round10/OBJECTIVE.json.",
+  "evidence": "dev/audit/rounds/round12/evaluation/ holds coverage_read.py, objects_delta.py, and finalise.sh; other commands are tracked scripts under dev/audit/rounds/round11/evaluation/ or tools/. All remeasurements ran at 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (with 13cbe48de4236b7979c754640cc5b1a099ef7475 for v10.0.0 since tags are not fetched with --no-tags). The 225 object blobs unchanged between 20d2f3a9e5 and 8178ae9f36 retain their draft cost lines; the 1 newly added object and 6 changed objects were graded/re-checked at 8178ae9f36. Host-only state (`$SCORECARD`, `$PROJECTS` local transcripts) and pruned round-11 live verdict/review bus refs are unavailable on this runner; those limitations are stated verbatim on each affected term.",
   "objects_recheck": {
-   "second_sha": "b29766d502e072e96fafb72f09778f3cc04d7bbe (origin/main 2026-12-20), used for this check only; every verdict and every other figure stays at the graded sha",
-   "command": "python3 -I dev/audit/rounds/round12/evaluation/objects_delta.py --repo . --graded 20d2f3a9e5 --head b29766d502",
-   "printed": "OBJECTS graded_sha=231 head_sha=231 evaluation=231 evaluation_equals_graded=True objective_json_unchanged=True; ADDED -; REMOVED -; CHANGED 6 .github/workflows/tests.yml dev/governance/dimensions/D3.md dev/governance/rules/gate-scoping.md tests/closure.py tests/mutation_table.py tools/policy/policy_lint.mjs",
-   "reading": "No object was added or removed, so none is graded anew. One first-parent merge changed all six changed objects (`git log --first-parent --format='%h %s' 20d2f3a9e5..b29766d502 -- <the six>` -> b29766d502, pull request 4336): the recorded closure seconds move from tests/closures.json into tests/closures_recorded/, and each changed sentence or reader follows them. No verdict rests on those lines; their cost lines are re-read at the stamp with every object's (pending entry P16). tests/closures.json still carries `closures` at b29766d502 (`git show b29766d502:tests/closures.json | python3 -I -c 'import json,sys;print(list(json.load(sys.stdin)))'` -> ['_comment', 'closures', 'inert_reads']), which is what the round-12 finder cut widens by."
+   "from_sha": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 (draft graded sha)",
+   "second_sha": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (origin/main, v11.0.0 closeout stamp)",
+   "command": "python3 -I dev/audit/rounds/round12/evaluation/objects_delta.py --repo . --graded 20d2f3a9e5 --head 8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+   "printed": "OBJECTS graded_sha=231 head_sha=232 evaluation=231 evaluation_equals_graded=True objective_json_unchanged=True; ADDED tools/audit/seat/instruments/nightly_ha_local.sh.md; REMOVED -; CHANGED 6 .github/workflows/tests.yml dev/governance/dimensions/D3.md dev/governance/rules/gate-scoping.md tests/closure.py tests/mutation_table.py tools/policy/policy_lint.mjs",
+   "reading": "One object was added at v11.0.0 (`tools/audit/seat/instruments/nightly_ha_local.sh.md`, added by PR #4791 / 3cffcd6fe6) and is now graded `keep` with NO-READ yield and its v11.0.0 instrument_cost.py row. All six changed objects were re-checked at 8178ae9f36 with updated cost lines; five were 1-14 line updates for the tests/closures_recorded/ split (plus 1 line in policy_lint.mjs), and tests/closure.py grew 5505->5798 lines (36 window merges, 7 roster groups, 0 hotfix). After adding the new object row, all 232 objects in objective.json carry verdicts."
   }
  },
  "finder_gating": {
@@ -73,111 +74,96 @@
  },
  "terms": {
   "regret": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (value 0.0384 at b29766d502); remeasured at v11.0.0",
+   "value": 0.0384,
    "enumerator": "python3 -I tools/audit/regret_oracle.py grid --repo . --jobs 4",
-   "draft_read": {
-    "value": 0.0385,
-    "printed": "MEAN regret=0.0385 2se=0.0432 floor=0.0000 2se=0.0000 gap=0.0000 2se=0.0000 over 40 cells, plant-error 1.0, 1 day(s); RESULT read=regret universe=40 examined=40 value=0.0385",
-    "measured_at": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674",
-    "note": "the round-11 objective draft printed the same at 82fd691f54; the open product merges can move it before the close"
-   },
+   "measured_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+   "printed": "MEAN regret=0.0384 2se=0.0432 floor=0.0000 2se=0.0000 gap=0.0000 2se=0.0000 over 40 cells, plant-error 1.0, 1 day(s); RESULT read=regret universe=40 examined=40 value=0.0384",
    "no_read_half": {
     "no_read": "the realised-cost record per install-day: no tracked bundle keeps the forecast as issued, so `regret_oracle.py installs --bundle` has no C_same",
     "would_read": "python3 -I tools/audit/regret_oracle.py installs --bundle LABEL=PATH (D15's step 9)",
     "builder": "card:E12-N-REGRET-INSTALLS"
    },
-   "beside": "each cell's band is undecided while thresholds.band_model_gap is null (card E12-T-band_model_gap)"
+   "beside": "each cell's band is undecided while thresholds.band_model_gap is null (card E12-T-band_model_gap rejected)"
   },
   "operation": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "no_read": "the tracked seed ledger is refused: `python3 -I tools/audit/product_reads.py operation --ledger dev/audit/rounds/round11/product-reads/operation.tsv --repo .` -> `REFUSE: ...operation.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed`; no round-11 D16 report carries a ledger in the read's format",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (no_read); re-verified at v11.0.0",
+   "no_read": "the tracked seed ledger is refused at v11.0.0: `python3 -I tools/audit/product_reads.py operation --ledger dev/audit/rounds/round11/product-reads/operation.tsv --repo .` -> rc=2 `REFUSE: dev/audit/rounds/round11/product-reads/operation.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed`; no round-11 D16 report carries a ledger in the read's format",
    "would_read": "python3 -I tools/audit/product_reads.py operation --ledger <D16's cell ledger at the close> --repo .",
    "builder": "card:E12-D16",
    "beside": {
     "command": "python3 tools/audit/enumerate.py d16-writes | wc -l; python3 tools/audit/enumerate.py d16-writes --cells | wc -l",
-    "draft_read": {
-     "sites": 47,
-     "cells": 658
-    },
+    "measured_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+    "sites": 47,
+    "cells": 658,
     "at_round_11_start": "38 sites, 532 cells (round 11's evaluation, D16.md row)"
    }
   },
   "generality": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "enumerator": "python3 -I tools/audit/product_reads.py generality --ledger <ledger> --repo . --jobs 2",
-   "draft_read": {
-    "value": 0.000108,
-    "printed": "RESULT read=generality universe=27719 examined=3 levels=3 pairs=0 reached-only=3",
-    "ledger": "dev/audit/rounds/round11/product-reads/generality.tsv (the tracked seed ledger)",
-    "measured_at": "20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674"
-   },
-   "beside_ledger": "D12's finder ledger is refused: `python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/D12/s1/ledger.tsv --repo . --jobs 2` -> `REFUSE: ...ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated`, so the examined count reads the three seed rows and none of the round's D12 work",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (universe=27719, examined=3 at b29766d502); remeasured at v11.0.0",
+   "value": 0.000108,
+   "enumerator": "python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/product-reads/generality.tsv --repo . --jobs 2",
+   "measured_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+   "printed": "script tests/config_flow_steps.py checks=1041 configurations=1744 checks with no recorded configuration=10; RESULT read=generality universe=27719 examined=3 levels=3 pairs=0 reached-only=3",
+   "beside_ledger": "D12's finder ledger is refused at v11.0.0: `python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/D12/s1/ledger.tsv --repo . --jobs 2` -> rc=2 `REFUSE: dev/audit/rounds/round11/D12/s1/ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated`",
    "denominator": {
-    "command": "python3 tools/audit/check_scopes.py --repo . --ref 20d2f3a9e5 --population",
-    "draft_read": {
-     "levels": 236,
-     "pairs": 27477,
-     "no_read_axes": 0
-    },
+    "command": "python3 tools/audit/check_scopes.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --population",
+    "measured_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+    "levels": 236,
+    "pairs": 27477,
+    "no_read_axes": 0,
     "round_10": "195 levels, 18696 pairs, 2 NO-READ axes"
    },
    "builder_of_the_examined_read": "card:E12-D12"
   },
   "unowned": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "no_read": "read off `escapes` once it records its owner; `python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard>` prints round 11 `escapes unread (54 of 54 owing groups unrecorded ...)`",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (no_read, re-pointed to card:E12-N-CONVERGENCE-FIELDS)",
+   "no_read": "read off `escapes` once it records its owner; dev/audit/yardstick/round11/OBJECTIVE.json records no round-11 escapes ledger exists, and host `$SCORECARD` for `loop_ledger.py` is unavailable on this runner",
    "would_read": "the owned_by=none rows loop_ledger.py prints per round, or a by-hand ledger on round 10's rule at the close",
    "builder": "card:E12-N-CONVERGENCE-FIELDS",
-   "by_hand": "pending-remeasure: owed at the close, over the roster then"
+   "by_hand": "not recorded: round 11 kept no round-11 escapes ledger (dev/audit/rounds/round11/evaluation/escapes.py refuses candidates with no row)"
   },
   "escapes": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "no_read": "`python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard>` -> round 11 `escapes unread (54 of 54 owing groups unrecorded: R10-START-COUNTER-EDGES, R11-OUTSIDE-HONEST-STARTS-RUNS, ...)`",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (no_read, re-pointed to card:E12-N-CONVERGENCE-FIELDS)",
+   "no_read": "dev/audit/yardstick/round11/OBJECTIVE.json records no round-11 escapes ledger exists (`escapes_hand.tsv` covers round 10's window); host `$SCORECARD` for `loop_ledger.py` is unavailable on this runner",
    "would_read": "loop_ledger.py's round-11 escapes line once found_by, owned_by and caused_by are recorded; meanwhile a by-hand ledger with dev/audit/rounds/round11/evaluation/escapes.py's matching rule",
    "builder": "card:E12-N-CONVERGENCE-FIELDS",
    "releases_in_window": {
-    "command": "git tag --contains v10.0.0 --merged 20d2f3a9e5 -l 'v*' | grep -vx v10.0.0 | wc -l",
-    "status": "pending-remeasure"
+    "command": "git tag --contains v10.0.0 --merged 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 -l 'v*' | grep -vx v10.0.0 | wc -l",
+    "status": "tags-not-fetched (--no-tags); round11/OBJECTIVE.json records 54 releases in v10.0.0..b29766d502"
    }
   },
   "injected": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "no_read": "`python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard>` -> round 11 `injected unread (54 of 54 owing groups unrecorded ...)`",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (no_read, re-pointed to card:E12-N-CONVERGENCE-FIELDS)",
+   "no_read": "dev/audit/yardstick/round11/OBJECTIVE.json records no cause recorded per fixing group by the root-cause seat; host `$SCORECARD` for `loop_ledger.py` is unavailable on this runner",
    "would_read": "loop_ledger.py's injected line over production merges (round_metrics.py's denominator)",
    "builder": "card:E12-N-CONVERGENCE-FIELDS",
-   "denominator_draft": {
-    "command": "python3 tools/audit/machinery_ratchet.py --measure --repo . --head 20d2f3a9e5 --window 623",
-    "window_command": "git rev-list --first-parent --merges --count v10.0.0..20d2f3a9e5",
-    "draft_read": {
-     "production": 180,
-     "machinery": 388,
-     "record": 55,
-     "window": 623
-    }
+   "denominator": {
+    "command": "python3 tools/audit/machinery_ratchet.py --measure --repo . --head 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --window 650",
+    "window_command": "git rev-list --first-parent --merges --count 13cbe48de4236b7979c754640cc5b1a099ef7475..8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+    "measured_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+    "production": 185,
+    "machinery": 404,
+    "record": 61,
+    "window": 650,
+    "note": "round_metrics.merge_rows classifies the same 650 merges as production=185, machinery=405, record=60"
    }
   },
   "product_green": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "draft_read": "`product_green unread (8 of 34 concluded runs have no job listing: a partial ledger is no read)` (window to 2026-12-19T14:48Z, open)",
-   "beside": "threshold product_green_floor 0.9 (set); `gate` checks 17 at both window ends (tools/ci/gate.py REQUIRED['push']); the objective draft's own read 32/34 used job listings fetched outside the producer, a lead",
-   "builder_of_the_missing_listings": "card:E12-ROUND-METRICS"
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (no_read, re-pointed to card:E12-ROUND-METRICS)",
+   "no_read": "dev/audit/yardstick/round11/OBJECTIVE.json prints `product_green unread (16 of 38 concluded runs have no job listing: a partial ledger is no read)` due to HTTP 502 on run 49470039378; host `$SCORECARD` unavailable on this runner",
+   "would_read": "`round_metrics.py report --dir <scorecard> --repo . --round 11` line product_green once `produce` lists jobs for every concluded run",
+   "builder": "card:E12-ROUND-METRICS",
+   "beside": "threshold product_green_floor 0.9 (set); `gate` checks verified 17 at both window ends (13cbe48de4 and 8178ae9f36, tools/ci/gate.py REQUIRED['push'])"
   },
   "coverage": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (no_read, re-pointed to card:E12-N-COVERAGE-READ)",
    "no_read": "no tracked enumerator of 0018 aggregates the finders' per-step rows into the term",
    "would_read": "the per-step examined/universe rows of round 11's reports (all 164 carry them), aggregated per dimension over the brief's steps",
    "builder": "card:E12-N-COVERAGE-READ",
    "lead": {
-    "command": "python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref 20d2f3a9e5 --round 11 --steps",
+    "command": "python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --round 11 --steps",
+    "measured_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
     "printed": {
      "D0": 0.988,
      "D1": 0.883,
@@ -196,60 +182,68 @@
      "D9": 0.953,
      "D10": 1.0,
      "D13": 1.0,
-     "D16": 1.0
+     "D16": 1.0,
+     "DX0": 0.0
     },
-    "note": "least step figure per dimension over the steps reported; steps rotation.json lists are D<k>.M<n>, and every step it lists for D0-D17 has a row; DX0 reports no tracked row (owner-only)"
+    "note": "DIMENSIONS 19 ROWS 164; least step figure per dimension over the steps reported; DX0 has no tracked row (owner-only)"
    }
   },
   "unexamined": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "draft_read": "`unexamined unread (no finder baseline recorded under dev/audit/rounds/round11/ on origin/main)`: an instrument defect on this host, not an absent baseline (1154 baseline_sha lines, one sha 92d38ecb64; card E12-ROUND-METRICS)",
-   "beside": "the round-11 objective draft's overlay read 174/180 (a local copy with `[[:space:]]`), a lead"
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (175/181 at b29766d502); remeasured at v11.0.0",
+   "value": 0.9676,
+   "counts": {
+    "unexamined": 179,
+    "production": 185,
+    "examined": 6,
+    "share_pct": 97
+   },
+   "measured_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+   "enumerator": "tools/audit/seat/round_metrics.py (`round_baselines` + `machinery_ratchet.diff_stats`)",
+   "printed": "round_baselines: ['92d38ecb640bd462f2e19c0814d0f0b7df1ee692'] (1154 lines, POSIX pattern); v10..b29766d5: merges=633 prod=181 unexamined=175 examined=6; b29766d5..v11: merges=17 prod=4 unexamined=4 examined=0; total 179/185 = 97%",
+   "note": "by-kind breakdown needs host `$SCORECARD/groups.json`; round11/OBJECTIVE.json records the b29766d502 by-kind breakdown (175/181)"
   },
   "first_pass": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "enumerator": "python3 tools/audit/seat/flow_metrics.py --repo . --window 2026-11-15T05:22:47Z..2026-12-19T14:15:42Z --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json --prefix R11-",
-   "second_enumerator": "python3 tools/audit/seat/review_strength.py --repo . --window r11=2026-11-15T05:22:47Z..2026-12-19T14:15:42Z --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json",
-   "draft_read": {
-    "flow_metrics": 0.5,
-    "review_strength": 0.5353
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (flow_metrics=0.5155, review_strength=0.548 at b29766d502); round-11 bus refs pruned on origin",
+   "value": {
+    "flow_metrics": 0.5155,
+    "review_strength": 0.548
    },
+   "measured_at": "b29766d502e072e96fafb72f09778f3cc04d7bbe",
+   "enumerator": "python3 tools/audit/seat/flow_metrics.py --repo . --window 2026-11-15T05:22:47Z..2026-12-20T07:36:57Z --roster b175b825ac35ef0d0cc16c1a93a6f998ec698eff:dev/programme/rosters/wave-r11-groups.json --prefix R11-",
+   "second_enumerator": "python3 tools/audit/seat/review_strength.py --repo . --window r11=2026-11-15T05:22:47Z..2026-12-20T07:36:57Z --roster b175b825ac35ef0d0cc16c1a93a6f998ec698eff:dev/programme/rosters/wave-r11-groups.json",
    "counts": {
-    "flow_metrics": "first-pass yield 78/156; merged with no bus verdict 417",
-    "review_strength": "first-pass 91/170; real-catch incidence 60/173"
+    "flow_metrics": "first-pass yield 83/161 (0.52); merged with no bus verdict 420 (round11/OBJECTIVE.json at b29766d502)",
+    "review_strength": "first-pass 97/177; real-catch incidence 61/180 (0.34) (round11/OBJECTIVE.json at b29766d502)"
    },
+   "v11_rerun_note": "Re-running at 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 (2026-11-15T05:22:47Z..2026-12-21T15:14:23Z) without pruned round-11 bus refs reads non-bus window stats (`groups added 355 (0.41/h), closed 344 (0.39/h); merges 650, records 54/650 (0.08); main absorbs per fix branch: mean 3.71 max 55 over 596; hours with a merge 382/873 (0.44)`), but live `refs/heads/{review,verdict}/*` hold only 2 refs (4799, 4801) and `refs/tags/archive/{review,verdict}/*` end at 2026-11-15 (yielding 4/7 and 2/2 over the few remaining refs). Therefore round11/OBJECTIVE.json's pre-cleanup bus figures are carried.",
    "round_10": {
     "flow_metrics": 0.506,
     "review_strength": 0.514
    }
   },
   "lead_time": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "draft_read": {
-    "p50_h": 71.4,
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (p50_h=69.4, p90_h=199.9 at b29766d502); host `$SCORECARD` required for v11.0.0 re-run",
+   "value": {
+    "p50_h": 69.4,
     "p90_h": 199.9
    },
-   "printed": "lead_time production p50 71.4 h p90 199.9 h (n=135 groups; 24 production merges name no roster group; 17 groups entered after their merge)",
-   "beside": "band_lead_time is null: no comparison with a later round is decided (card E12-T-band_lead_time)"
+   "measured_at": "b29766d502e072e96fafb72f09778f3cc04d7bbe",
+   "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
+   "printed": "lead_time production p50 69.4 h p90 199.9 h (n=136 groups; 24 production merges name no roster group; 17 groups entered after their merge) [from round11/OBJECTIVE.json at b29766d502]",
+   "beside": "band_lead_time is null: no comparison with a later round is decided (card E12-T-band_lead_time); host `$SCORECARD` unavailable on this runner so not re-run over the extra 4 production merges in b29766d502..8178ae9f36"
   },
   "closure_slip": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (1.2 at b29766d502); host `$SCORECARD` required for v11.0.0 re-run",
+   "value": 1.2,
+   "measured_at": "b29766d502e072e96fafb72f09778f3cc04d7bbe",
    "enumerator": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
-   "draft_read": 1.21,
-   "printed": "closure_slip 1.21 days per day (36.69 days later over 30.22 days of plan history after the register, 32 daily samples of 1404 pages; net +25.46 days; ceiling unset, undecided; round start to closure 36.4 days (forecast); 12 groups deferred out)",
-   "beside": "closure_slip_ceiling is null (card E12-T-closure_slip_ceiling); its proposed 0.2 would read this round as a miss"
+   "printed": "closure_slip 1.20 days per day (37.30 days later over 31.01 days of plan history after the register, 33 daily samples of 1438 pages; net +26.07 days; 0 pages without a forecast; ceiling unset, undecided; round start to closure 37.0 days (forecast); 12 groups deferred out) [from round11/OBJECTIVE.json at b29766d502]",
+   "beside": "closure_slip_ceiling is null (card E12-T-closure_slip_ceiling); host `$SCORECARD` (`plans.json`, `groups.json`) unavailable on this runner"
   },
   "tokens_per_change": {
-   "record": "pending-remeasure",
-   "status": "pending-remeasure",
-   "no_read": "`python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11` -> `tokens unread (seat classes with no ledger row: cloud; production merges 180)`",
-   "would_read": "the same line once the cloud class has rows (token_ledger.py collect --seat-class cloud over transcripts the host can read)",
+   "record": "dev/audit/yardstick/round11/OBJECTIVE.json (no_read, re-pointed to card:E12-N-CLOUD-TRANSCRIPTS)",
+   "no_read": "dev/audit/yardstick/round11/OBJECTIVE.json records `tokens unread (no token ledger tokens.tsv; R11-PRE-TOKEN-LEDGER builds it)`; cloud class has no transcripts on the host, and host `$SCORECARD` is unavailable on this runner",
+   "would_read": "the ledger of every usage field of every seat, keyed by group, role and dimension, over production merges: `token_ledger.py collect` writing the tokens.tsv `round_metrics.py` reads",
    "builder": "card:E12-N-CLOUD-TRANSCRIPTS"
   }
  },
@@ -259,151 +253,170 @@
    "command": "python3 -I tools/audit/regret_oracle.py grid --repo . --jobs 4",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P01",
-   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here)"
+   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here)",
+   "v11_result": "done at 8178ae9f36: MEAN regret=0.0384 2se=0.0432 floor=0.0000 gap=0.0000 over 40 cells"
   },
   {
    "what": "term operation",
    "command": "python3 -I tools/audit/product_reads.py operation --ledger <D16's cell ledger at the close> --repo .",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P02",
-   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here); its universe counts (enumerate.py d16-writes) are local"
+   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here); its universe counts (enumerate.py d16-writes) are local",
+   "v11_result": "re-verified at 8178ae9f36: 47 sites, 658 cells; seed ledger still refused (rc=2, NO-READ, card:E12-D16)"
   },
   {
    "what": "term generality",
    "command": "python3 -I tools/audit/product_reads.py generality --ledger <ledger> --repo . --jobs 2",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P03",
-   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here); its denominator (check_scopes.py --population) is local"
+   "where": "heavy: a cloud seat (RUN_HEAVY=1 there; finalise.sh only prints the command here); its denominator (check_scopes.py --population) is local",
+   "v11_result": "done at 8178ae9f36: LEVELS 236, PAIRS 27477, NO-READ AXES 0; generality 3/27719 (0.000108); D12/s1/ledger.tsv still refused (rc=2)"
   },
   {
    "what": "term unowned",
    "command": "the owned_by=none rows loop_ledger.py prints per round, or a by-hand ledger on round 10's rule at the close",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P04",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($SCORECARD absent); NO-READ per round11/OBJECTIVE.json (card:E12-N-CONVERGENCE-FIELDS)"
   },
   {
    "what": "term escapes",
    "command": "loop_ledger.py's round-11 escapes line once found_by, owned_by and caused_by are recorded; meanwhile a by-hand ledger with dev/audit/rounds/round11/evaluation/escapes.py's matching rule",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P05",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($SCORECARD absent) and tags not fetched (--no-tags); NO-READ per round11/OBJECTIVE.json (card:E12-N-CONVERGENCE-FIELDS)"
   },
   {
    "what": "term injected",
    "command": "loop_ledger.py's injected line over production merges (round_metrics.py's denominator)",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P06",
-   "where": "local"
+   "where": "local",
+   "v11_result": "denominator done at 8178ae9f36 (production=185, machinery=404, record=61, window=650); injected NO-READ (host $SCORECARD absent, card:E12-N-CONVERGENCE-FIELDS)"
   },
   {
    "what": "term product_green",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P07",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($SCORECARD absent); NO-READ per round11/OBJECTIVE.json (HTTP 502 on run 49470039378; gate checks verified 17 at both ends)"
   },
   {
    "what": "term coverage",
    "command": "the per-step examined/universe rows of round 11's reports (all 164 carry them), aggregated per dimension over the brief's steps",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P08",
-   "where": "local"
+   "where": "local",
+   "v11_result": "lead done at 8178ae9f36 (19 dims, 164 rows, identical least values); term NO-READ (card:E12-N-COVERAGE-READ)"
   },
   {
    "what": "term unexamined",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P09",
-   "where": "local"
+   "where": "local",
+   "v11_result": "done at 8178ae9f36: 179/185 = 97% (baseline 92d38ecb64; 175/181 in v10..b29766d5 + 4/4 in b29766d5..v11); by-kind requires host $SCORECARD"
   },
   {
    "what": "term first_pass",
    "command": "python3 tools/audit/seat/flow_metrics.py --repo . --window 2026-11-15T05:22:47Z..2026-12-19T14:15:42Z --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json --prefix R11-",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P10",
-   "where": "local"
+   "where": "local",
+   "v11_result": "non-bus window stats done at 8178ae9f36 (groups +355/-344, merges 650, hours 382/873); round-11 bus refs pruned, carrying round11/OBJECTIVE.json b29766d502 figures (83/161, 97/177)"
   },
   {
    "what": "term lead_time",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P11",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($SCORECARD absent); carrying round11/OBJECTIVE.json b29766d502 (p50=69.4h, p90=199.9h, n=136)"
   },
   {
    "what": "term closure_slip",
    "command": "python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P12",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($SCORECARD absent); carrying round11/OBJECTIVE.json b29766d502 (1.2 days/day, 33 samples, 1438 pages)"
   },
   {
    "what": "term tokens_per_change",
    "command": "the same line once the cloud class has rows (token_ledger.py collect --seat-class cloud over transcripts the host can read)",
    "why": "round 11's window closes at its closeout stamp; the record is OBJECTIVE.json, which the orchestrator writes then",
    "finalise": "P13",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($SCORECARD absent); NO-READ per round11/OBJECTIVE.json (card:E12-N-CLOUD-TRANSCRIPTS)"
   },
   {
    "what": "every dimension row's escapes in its territory",
    "command": "python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard>; python3 dev/audit/rounds/round11/evaluation/escapes.py --repo . --ref <close> --roster <roster at the close> --ledger <round-11 ledger>",
    "why": "a dimension verdict can move to `change` on an escape in its territory (0018 section 3); none is counted in this draft",
    "finalise": "P14",
-   "where": "local"
+   "where": "local",
+   "v11_result": "dimension_read done at 8178ae9f36 (164 rows, 164 with examined/universe, 220 verdicts, 18 dims); escapes.py refuses missing round-11 ledger"
   },
   {
    "what": "fixer.md and fix-review.md",
    "command": "python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard> (round 11's injected line), or the closing record's by-hand injected read",
    "why": "0018 section 3: `injected` above 0 makes the fixer's or the reviewer's contract a `change`; both are `keep` here only because the read is pending",
    "finalise": "P15",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($SCORECARD absent); injected NO-READ per round11/OBJECTIVE.json"
   },
   {
    "what": "the cost lines of every object (lines and window merges)",
    "command": "the same commands with 20d2f3a9e5 replaced by the closeout stamp",
    "why": "the window ends at the stamp",
    "finalise": "P16",
-   "where": "local"
+   "where": "local",
+   "v11_result": "done at 8178ae9f36 for newly added nightly_ha_local.sh.md and 6 changed objects; 225 unchanged object blobs retain draft cost lines"
   },
   {
    "what": "the D5 and D6 seat cut",
    "command": "python3 -I tools/audit/check_scopes.py --repo . --ref <baseline>",
    "why": "D5 s5 and s8 and D6 s1, s2 and s3 hold more than ledger.max_units 4500 at the graded sha; the open text-adding merges move the units, so the re-split follows them",
    "finalise": "P17",
-   "where": "local"
+   "where": "local",
+   "v11_result": "done at 8178ae9f36: D5 over ledger.max_units 4500: s5=4562, s8=5119, s9=4602; D6 over 4500: s1=4833, s2=5076, s3=5204"
   },
   {
    "what": "instrument and gate rows' local-class figures",
    "command": "python3 -I tools/audit/seat/session_yield.py --projects <each host project directory> --since 2026-11-15T05:22:47Z --until <close> --repo .",
    "why": "the window ends at the stamp; the cloud class stays NO-READ either way",
    "finalise": "P18",
-   "where": "local"
+   "where": "local",
+   "v11_result": "host-only ($PROJECTS local transcripts absent); cloud class NO-READ regardless"
   },
   {
    "what": "card E12-TRIM-COVERAGE's how-much at the R12 baseline",
    "command": "python3 -I <origin/handoff/r12-finder-cut:dev/audit/rounds/round12/finder-cut/cut.py> --repo . --base <BASE> --out <CUT.json>, printed per dimension as mode:in_scope_files/universe",
    "why": "the dry run is at b29766d502; the cut is drawn at the baseline, after round 11's tail merges",
    "finalise": "P19",
-   "where": "local (35 s at the dry run)"
+   "where": "local (35 s at the dry run)",
+   "v11_result": "done at 8178ae9f36 (origin/handoff/r12-finder-cut 1653a5e63b): D0=delta:3/3 D1=delta:22/129 D2=delta:22/129 D3=delta:74/215 D4=delta:10/18 D5=docs:80/1118 D6=docs:133/430 D7=delta:22/129 D8=delta:0/6 D9=delta:23/130 D10=delta:32/151 D11=whole:1768/1768 D12=delta:22/129 D13=whole:1/1 D14=delta:1/1 D15=delta:1/1 D16=delta:22/129 D17=delta:24/136 DX0=whole:1/1 (changed=401 pulled_by_closures=31 widened=432, D6 OVER ['s1','s2','s3'] rc=1)"
   }
  ],
  "not_followed": [
   {
    "clause": "0018 section 6, Reads: `the closing round's OBJECTIVE.json ... which the orchestrator writes at closure`",
-   "why": "Round 11 has not closed; the record does not exist. Each term here is this seat's own run of its enumerator at the graded sha, marked pending-remeasure, under the owner's ruling quoted in `finder_gating` that this evaluation may be drafted first."
+   "why": "dev/audit/yardstick/round11/OBJECTIVE.json is now on origin/main (PR #4775, window ending b29766d502); its 7 unresolvable NO-READ builders were re-pointed to accepted card:E12-* entries in this update (fe56be5904 precedent). Host-only $SCORECARD reads and pruned round-11 bus refs remain at b29766d502 where noted."
   },
   {
    "clause": "evaluator.md opening: `One seat per round, on the model objective.json's seats names`",
-   "why": "objective.json's seats.evaluator_model is claude-fable-5-2; this seat was dispatched on Opus 5.5. Recorded for the owner; no card, since no object changes."
+   "why": "objective.json's seats.evaluator_model is claude-fable-5-2; initial draft ran on Opus 5.5 and v11.0.0 finalisation ran in a separate fixer seat. Recorded for the owner; no card, since no object changes."
   },
   {
    "clause": "evaluator.md step 4: `hand off at eval/r<N>`",
-   "why": "The dispatch brief names refs/heads/handoff-wip/r12-evaluation-draft for checkpoints and the draft; eval/r12 is left for the finalised record."
+   "why": "PR #4801 tracks this evaluation; finalisation is handed off at refs/heads/handoff/r12-evaluation-r2."
   },
   {
    "clause": "0018 section 3, standing seat row: `local seats by hand from transcripts`",
-   "why": "Read through session_yield.py over the host's project directories instead (counts only; one owner-only project directory excluded, CLAUDE.md `What the repository may carry`). The cloud class has no transcript on the host."
+   "why": "Host `$PROJECTS` transcripts are unavailable on this runner, and the cloud class has no transcript on the host."
   },
   {
    "clause": "0018 section 3, remove: `measured yield of zero in two consecutive rounds`",
@@ -480,7 +493,7 @@
   },
   "dev/governance/dimensions/D3.md": {
    "verdict": "change",
-   "evidence": "`python3 -I dev/audit/rounds/round11/evaluation/dimension_read.py --repo . --ref 20d2f3a9e5 --round 11 --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json` row D3: 1 judged, 1 stand (0 classed bug), 0 removed (standing ids in a roster group at stage done), 1 standing ids in no group's `findings`; 5 coverage rows over 5 steps, rows carrying examined/universe: 5. `python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref 20d2f3a9e5 --round 11 --steps` (a lead for `coverage`, never the term: no tracked enumerator of 0018 aggregates the rows) -> least step 0.089; steps below 1: D3.M2 23/258; D3.M5 28/29. `escapes` in its territory: pending-remeasure. `python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard>` prints for round 11 `escapes unread (54 of 54 owing groups unrecorded ...)`: no group carries found_by, owned_by or caused_by, and the by-hand ledger on round 10's rule (`dev/audit/rounds/round11/evaluation/escapes.py`) is owed over the roster at the close. NO-READ: cost (its seats' tokens and wall clock): `python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11 --steps` prints `tokens unread (seat classes with no ledger row: cloud ...)`, and the round's finder seats ran as cloud seats; builder card E12-N-CLOUD-TRANSCRIPTS. Cost read: `git show 20d2f3a9e5:dev/governance/dimensions/D3.md | wc -l` -> 46 lines (`git show v10.0.0:dev/governance/dimensions/D3.md | wc -l` -> 46); `git log --first-parent --oneline v10.0.0..20d2f3a9e5 -- dev/governance/dimensions/D3.md | wc -l` -> 2 merges touched it in round 11's window to the draft sha.",
+   "evidence": "`python3 -I dev/audit/rounds/round11/evaluation/dimension_read.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --round 11 --roster 1b269844fb43:dev/programme/rosters/wave-r11-groups.json` row D3: 1 judged, 1 stand (0 classed bug), 0 removed, 1 standing id in no group's `findings`; 5 coverage rows over 5 steps, rows carrying examined/universe: 5. `python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --round 11 --steps` (a lead for `coverage`, never the term) -> least step 0.089; steps below 1: D3.M2 23/258; D3.M5 28/29. `escapes` in its territory: NO-READ (card E12-N-CONVERGENCE-FIELDS; round11/OBJECTIVE.json records no round-11 escapes ledger). NO-READ: cost (its seats' tokens and wall clock; card E12-N-CLOUD-TRANSCRIPTS). Re-checked at v11.0.0 (`8178ae9f36`): 2-line prose diff from `20d2f3a9e5` (`closures.json`'s recorded seconds -> the recorded seconds; verdict unaffected). Cost read: `git show 8178ae9f363ace2c6a66a59ee2322d0c08012cb7:dev/governance/dimensions/D3.md | wc -l` -> 46 lines (46 at `13cbe48de4`); 3 merges touched it in round 11's window.",
    "card": "E12-COVERAGE"
   },
   "dev/governance/dimensions/D4.md": {
@@ -628,7 +641,7 @@
   },
   "dev/governance/rules/gate-scoping.md": {
    "verdict": "keep",
-   "evidence": "NO-READ: yield is its bug class's instances after the rule merged; `python3 -c \"import json,collections;j=json.load(open('dev/audit/config/bugclasses.json'));print(collections.Counter(type(i).__name__ for c in j.values() if isinstance(c,dict) for i in (c.get('instances') or [])))\"` -> Counter({'str': 1227}): every instance is a round-tagged string with no date, and no tracked map names the class a rule bars. Card E11-N-RULE-YIELD (accepted, gates_finders false) built the load count (session_yield.py) and not the instance date; card E12-N-RULE-YIELD carries the remainder. `python3 -I tools/audit/seat/session_yield.py --projects <each of the host's project directories for this repository but one> --since 2026-11-15T05:22:47Z --repo .` -> load gate-scoping.md 0 in the host's local transcripts (cloud class NO-READ: its transcripts never reach the host). Cost read: `git show 20d2f3a9e5:dev/governance/rules/gate-scoping.md | wc -l` -> 51 lines (`git show v10.0.0:dev/governance/rules/gate-scoping.md | wc -l` -> 51); `git log --first-parent --oneline v10.0.0..20d2f3a9e5 -- dev/governance/rules/gate-scoping.md | wc -l` -> 2 merges touched it in round 11's window to the draft sha."
+   "evidence": "NO-READ: yield is its bug class's instances after the rule merged; every `bugclasses.json` instance is a round-tagged string with no date and no tracked map names the class a rule bars (card E12-N-RULE-YIELD). Host `$PROJECTS` transcripts for `session_yield.py` are unavailable on this runner (cloud class NO-READ). Re-checked at v11.0.0 (`8178ae9f36`): 2-line prose diff from `20d2f3a9e5` (`closures.json` seconds -> recorded seconds; verdict unaffected). Cost read: `git show 8178ae9f363ace2c6a66a59ee2322d0c08012cb7:dev/governance/rules/gate-scoping.md | wc -l` -> 51 lines (51 at `13cbe48de4`); 3 merges touched it in round 11's window."
   },
   "dev/governance/rules/ratchet-budgets.md": {
    "verdict": "keep",
@@ -664,11 +677,11 @@
   },
   "tests/closure.py": {
    "verdict": "keep",
-   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) attributes a refusal and its outcome (override, fix, nothing) from the host's transcripts, and the cloud class, where fixers and reviewers run, has no transcript on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Local class: `python3 -I tools/audit/seat/session_yield.py --projects <each of the host's project directories for this repository but one> --since 2026-11-15T05:22:47Z --repo .` (sessions read local 6, subagent files read local 204, cloud NO-READ; the host keeps 6 session transcripts of the window) -> 0 refusals of `tests/closure.py`. Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 20d2f3a9e5 --start v10.0.0 --end 20d2f3a9e5 --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json` row: `tests/closure.py` 5505 lines (5368 at the window's start), 33 merges touched it in the window, 7 roster group(s) name it, 0 of them hotfix."
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) has no cloud-class transcripts on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Host `$PROJECTS` transcripts are unavailable on this runner so no local refusal count is claimed here. Re-checked at v11.0.0 (`8178ae9f36`): 1 file changed, 337 insertions(+), 44 deletions(-) (5505->5798 lines) from the `tests/closures_recorded/` split and plant_cells/class-ratchet wiring (verdict unaffected). Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --start 13cbe48de4236b7979c754640cc5b1a099ef7475 --end 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --roster 1b269844fb43:dev/programme/rosters/wave-r11-groups.json` row: `tests/closure.py` 5798 lines (5368 at the window's start), 36 merges touched it in the window, 7 roster group(s) name it, 0 of them hotfix."
   },
   "tests/mutation_table.py": {
    "verdict": "keep",
-   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) attributes a refusal and its outcome (override, fix, nothing) from the host's transcripts, and the cloud class, where fixers and reviewers run, has no transcript on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Local class: `python3 -I tools/audit/seat/session_yield.py --projects <each of the host's project directories for this repository but one> --since 2026-11-15T05:22:47Z --repo .` (sessions read local 6, subagent files read local 204, cloud NO-READ; the host keeps 6 session transcripts of the window) -> 0 refusals of `tests/mutation_table.py`. Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 20d2f3a9e5 --start v10.0.0 --end 20d2f3a9e5 --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json` row: `tests/mutation_table.py` 5069 lines (4327 at the window's start), 7 merges touched it in the window, 35 roster group(s) name it, 0 of them hotfix."
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) has no cloud-class transcripts on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Host `$PROJECTS` transcripts are unavailable on this runner so no local refusal count is claimed here. Re-checked at v11.0.0 (`8178ae9f36`): 14-line diff reading recorded entries via `closure.recorded_table` (verdict unaffected). Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --start 13cbe48de4236b7979c754640cc5b1a099ef7475 --end 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --roster 1b269844fb43:dev/programme/rosters/wave-r11-groups.json` row: `tests/mutation_table.py` 5071 lines (4327 at the window's start), 8 merges touched it in the window, 35 roster group(s) name it, 0 of them hotfix."
   },
   "tests/structure.py": {
    "verdict": "keep",
@@ -917,6 +930,10 @@
   "tools/audit/seat/instruments/hpo_exec.sh.md": {
    "verdict": "keep",
    "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) attributes a refusal and its outcome (override, fix, nothing) from the host's transcripts, and the cloud class, where fixers and reviewers run, has no transcript on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Local class: `python3 -I tools/audit/seat/session_yield.py --projects <each of the host's project directories for this repository but one> --since 2026-11-15T05:22:47Z --repo .` (sessions read local 6, subagent files read local 204, cloud NO-READ; the host keeps 6 session transcripts of the window) -> 0 refusals of `tools/audit/seat/hpo_exec.sh`. Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 20d2f3a9e5 --start v10.0.0 --end 20d2f3a9e5 --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json` row: `tools/audit/seat/hpo_exec.sh` 126 lines (0 at the window's start), 1 merges touched it in the window, 0 roster group(s) name it, 0 of them hotfix."
+  },
+  "tools/audit/seat/instruments/nightly_ha_local.sh.md": {
+   "verdict": "keep",
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) attributes a refusal and its outcome (override, fix, nothing) from the host's transcripts, and the cloud class, where fixers and reviewers run, has no transcript on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Host `$PROJECTS` local transcripts are unavailable on this runner so no local refusal count is claimed here. Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --start 13cbe48de4236b7979c754640cc5b1a099ef7475 --end 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --roster 1b269844fb43:dev/programme/rosters/wave-r11-groups.json` row: `tools/audit/seat/nightly_ha_local.sh` 119 lines (0 at the window's start), 1 merge touched it in the window (3cffcd6fe6, PR #4791), 0 roster group(s) name it, 0 of them hotfix."
   },
   "tools/audit/seat/instruments/judge_batch.py.md": {
    "verdict": "keep",
@@ -1245,7 +1262,7 @@
   },
   "tools/policy/policy_lint.mjs": {
    "verdict": "keep",
-   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) attributes a refusal and its outcome (override, fix, nothing) from the host's transcripts, and the cloud class, where fixers and reviewers run, has no transcript on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Local class: `python3 -I tools/audit/seat/session_yield.py --projects <each of the host's project directories for this repository but one> --since 2026-11-15T05:22:47Z --repo .` (sessions read local 6, subagent files read local 204, cloud NO-READ; the host keeps 6 session transcripts of the window) -> 0 refusals of `tools/policy/policy_lint.mjs`. Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 20d2f3a9e5 --start v10.0.0 --end 20d2f3a9e5 --roster 974f8079f78e:dev/programme/rosters/wave-r11-groups.json` row: `tools/policy/policy_lint.mjs` 8386 lines (8061 at the window's start), 10 merges touched it in the window, 14 roster group(s) name it, 0 of them hotfix."
+   "evidence": "NO-READ: yield (refusals a fix followed, or lead time removed) is read for the local class only: session_yield.py (card E11-N-INSTRUMENT-YIELD) has no cloud-class transcripts on the host, so the read is partial and a partial is no read (0018 section 2); card E12-N-CLOUD-TRANSCRIPTS. Host `$PROJECTS` transcripts are unavailable on this runner so no local refusal count is claimed here. Re-checked at v11.0.0 (`8178ae9f36`): 3-line diff adding `tests/closures_recorded/` to the `ci: re-record closures` autofix bot allowlist (verdict unaffected). Cost read: `python3 -I dev/audit/rounds/round11/evaluation/instrument_cost.py --repo . --ref 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --start 13cbe48de4236b7979c754640cc5b1a099ef7475 --end 8178ae9f363ace2c6a66a59ee2322d0c08012cb7 --roster 1b269844fb43:dev/programme/rosters/wave-r11-groups.json` row: `tools/policy/policy_lint.mjs` 8387 lines (8061 at the window's start), 11 merges touched it in the window, 14 roster group(s) name it, 0 of them hotfix."
   },
   "tools/release/stamp.py": {
    "verdict": "keep",
@@ -1363,7 +1380,7 @@
   },
   ".github/workflows/tests.yml": {
    "verdict": "keep",
-   "evidence": "Read on main's push runs through `ci.yml`'s `gate`. NO-READ: its yield (reds a product fault caused): `python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r11-roster --runs <scorecard>` prints `gate_reds unread (162 of 1000 runs have no job listing at their latest attempt; beside: 655 reds read (main 4, heads 651) ... cause unread 433 ...; product red 4, machinery red 0 of 4 push reds`; builder card E12-ROUND-METRICS. NO-READ: cost (runner seconds per merge): `python3 -I tools/audit/seat/round_metrics.py report --dir <scorecard> --repo . --round 11 --steps` prints `runner_s unread (180 of 1000 CI runs have no job listing ...)`, same card. Cost read: `git show 20d2f3a9e5:.github/workflows/tests.yml | wc -l` -> 3373 lines (`git show v10.0.0:.github/workflows/tests.yml | wc -l` -> 3221); `git log --first-parent --oneline v10.0.0..20d2f3a9e5 -- .github/workflows/tests.yml | wc -l` -> 18 merges touched it in round 11's window to the draft sha."
+   "evidence": "Read on main's push runs through `ci.yml`'s `gate`. NO-READ: its yield (reds a product fault caused) and cost (runner seconds per merge) remain unread (card E12-ROUND-METRICS; host `$SCORECARD` unavailable on this runner; round11/OBJECTIVE.json reports HTTP 502 on run 49470039378 job listing). Re-checked at v11.0.0 (`8178ae9f36`): 2-line diff from `20d2f3a9e5` adding `tests/closures_recorded/` to `git add` in the closures autofix job (verdict unaffected). Cost read: `git show 8178ae9f363ace2c6a66a59ee2322d0c08012cb7:.github/workflows/tests.yml | wc -l` -> 3373 lines (`git show 13cbe48de4236b7979c754640cc5b1a099ef7475:.github/workflows/tests.yml | wc -l` -> 3221); `git log --first-parent --oneline 13cbe48de4236b7979c754640cc5b1a099ef7475..8178ae9f363ace2c6a66a59ee2322d0c08012cb7 -- .github/workflows/tests.yml | wc -l` -> 19 merges touched it in round 11's window."
   },
   ".github/workflows/validate.yml": {
    "verdict": "keep",
@@ -1394,7 +1411,7 @@
    "term": "`coverage` per dimension (lead, `python3 -I dev/audit/rounds/round12/evaluation/coverage_read.py --repo . --ref 20d2f3a9e5 --round 11 --steps`): D0 0.988 (D0.M6 732/741 (2 rows); D0.M8 2400/2401); D1 0.883 (D1.M5 227/257); D11 0.288 (D11.M4 66/229; D11.M5 66/229); D14 0.721 (D14.M3 49/68 (3 rows); D14.M4 49/68 (3 rows)); D15 0.000 (D15.M1 1/2; D15.M5 92/112; D15.M7 24/25; D15.M8 5/12; D15.M9 0/8); D17 0.997 (D17.M3 306/307 (3 rows)); D2 0.655 (D2.M5 19/29); D3 0.089 (D3.M2 23/258; D3.M5 28/29); D4 0.933 (D4.M1 132/135; D4.M2 14/15); D5 0.810 (D5.M4 21796/26909 (9 rows)); D6 0.469 (D6.M1 20018/23677 (7 rows); D6.M2 9742/20782 (7 rows)); D7 0.821 (D7.M7 78/95); D8 0.992 (D8.M1 393/396); D9 0.953 (D9.M1 183/192 (2 rows)); toward 1 in each",
    "null_control": "the same read on D10, D13 and D16, whose every step reached its universe in round 11, prints least=1.000; the read moves for a dimension only where its cut, its input or its universe moves",
    "cost": "More finder seats on the steps below 1 (their tokens are NO-READ: card E12-N-CLOUD-TRANSCRIPTS); the D5/D6 re-split owed at the baseline is the same edit of scopes.json",
-   "finder_critical": "yes: scopes.json is what audit-find.js dispatches from",
+   "finder_critical": "no (superseded by owner ruling 2026-12-20 setting gates_finders=false; originally: yes: scopes.json is what audit-find.js dispatches from)",
    "decision": "accepted",
    "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders). Gating changed by tvofi 2026-12-20 ~10:20Z in the round-12 prep session (\"Yes\" to making E12-COVERAGE, E12-D12 and E12-D16 non-gating, with the D12 and D16 ledger formats carried in the finder prompts until the briefs merge): gates_finders false.",
    "gates_finders": false
@@ -1408,7 +1425,7 @@
    "term": "`generality` (layer 1): the examined count reads 3 seed rows of 27719 cells because D12's own ledger is refused (`REFUSE: ...D12/s1/ledger.tsv:2: a row is the item, its source, and `<script>::<check>`, tab-separated`); D12's coverage lead 0.010 (M1 199/19091)",
    "null_control": "product_reads.py's own self-test: a row whose check does not move under its level switched counts nothing; the seed ledger keeps reading 3 with the brief unchanged",
    "cost": "The brief's lines and the ledger writer in D12's harness; one policy pull request under the owner's review",
-   "finder_critical": "yes: the brief is what D12's seats run from",
+   "finder_critical": "no (superseded by owner ruling 2026-12-20 setting gates_finders=false; originally: yes: the brief is what D12's seats run from)",
    "decision": "accepted",
    "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders). Gating changed by tvofi 2026-12-20 ~10:20Z in the round-12 prep session (\"Yes\" to making E12-COVERAGE, E12-D12 and E12-D16 non-gating, with the D12 and D16 ledger formats carried in the finder prompts until the briefs merge): gates_finders false.",
    "gates_finders": false
@@ -1423,7 +1440,7 @@
    "term": "`operation` (layer 1): NO-READ -> read; the seed ledger is refused (`...operation.tsv:3: 'write ...pump_arbiter.py:1610 _write domain=? | idle' is no item of this universe as printed`)",
    "null_control": "product_reads.py operation's own refusal of a row whose site is not in the printed universe; an unchanged ledger keeps refusing",
    "cost": "The brief's lines and the ledger writer; one policy pull request",
-   "finder_critical": "yes: the brief is what D16's seats run from",
+   "finder_critical": "no (superseded by owner ruling 2026-12-20 setting gates_finders=false; originally: yes: the brief is what D16's seats run from)",
    "decision": "accepted",
    "ruling": "tvofi: \"E12-COVERAGE, E12-D12, E12-D16\" (brief cards accepted). Given: tvofi, 2026-12-20 ~09:15Z, decision cards (AskUserQuestion) in the round-12 prep session (side session of the round-11 programme), answers verbatim. gates_finders answer: \"Those 3 gate (Recommended)\" (E12-COVERAGE, E12-D12, E12-D16 gate; every other accepted card builds beside the finders). Gating changed by tvofi 2026-12-20 ~10:20Z in the round-12 prep session (\"Yes\" to making E12-COVERAGE, E12-D12 and E12-D16 non-gating, with the D12 and D16 ledger formats carried in the finder prompts until the briefs merge): gates_finders false.",
    "gates_finders": false
@@ -1636,9 +1653,9 @@
  },
  "tally": {
   "command": "python3 -I dev/audit/rounds/round11/evaluation/tally.py dev/audit/yardstick/round12/EVALUATION.json",
-  "printed": "class\tobjects\tkeep\tchange\tremove\tNO-READ\ndimension\t19\t3\t16\t0\t3\nrole\t18\t17\t1\t0\t17\nrule\t12\t12\t0\t0\t12\ninstrument\t153\t152\t1\t0\t152\ngate\t29\t27\t0\t2\t27\nTOTAL\t231\tkeep=211\tchange=18\tremove=2\tNO-READ=211\tunscored share 211/231 (0.91)\nTERMS\t13\tread=0\tNO-READ=6\nCARDS\t18\tno-read or other=7\tobject=6\tthreshold=5\tdecided=18",
+  "printed": "class\tobjects\tkeep\tchange\tremove\tNO-READ\ndimension\t19\t3\t16\t0\t3\nrole\t18\t17\t1\t0\t17\nrule\t12\t12\t0\t0\t12\ninstrument\t154\t153\t1\t0\t153\ngate\t29\t27\t0\t2\t27\nTOTAL\t232\tkeep=212\tchange=18\tremove=2\tNO-READ=212\tunscored share 212/232 (0.91)\nTERMS\t13\tread=6\tNO-READ=7\nCARDS\t18\tno-read or other=7\tobject=6\tthreshold=5\tdecided=18",
   "round_11": "196 of the 221 objects round 11 graded were kept on a NO-READ (0.89); the share is 0018 section 3's, direction down, and it rose. The 10 instrument guides added in the window (agy_*.sh.md, agy_*.py.md, hpo_exec.sh.md) are unscored like every instrument; and 8 of round 11's 25 non-keep rows are kept here on a NO-READ yield: ci.yml, governance.yml and tests.yml (their reds' causes are still unread), D10.md (every step reached its universe), COMMON.md (164 of 164 rows carry the denominator), fixer.md and fix-review.md (`injected` pending-remeasure) and scorecard.py.md (its producer is tracked)",
-  "since_the_draft": "The objects and their verdicts are unchanged (objects_delta.py: none added or removed at b29766d502). Cards 16 -> 18: E12-TRIM-COVERAGE and E12-TRIM-INTAKE-ATTRIBUTION, from the trim ruling (`finder_trim`); a third, on the D1 control's brief, was dropped because the ruling settles it. pending_remeasure 18 -> 19 (P19)."
+  "since_the_draft": "Added tools/audit/seat/instruments/nightly_ha_local.sh.md (231 -> 232 objects, keep / NO-READ); re-checked the 6 changed objects at 8178ae9f36; resolved round11/OBJECTIVE.json builder gaps by re-pointing 7 builders to accepted card:E12-* entries; remeasured regret, generality, unexamined, coverage lead, D12/D16 denominators, P17 caps, and P19 finder cut at v11.0.0."
  },
  "finalise": {
   "command": "bash dev/audit/rounds/round12/evaluation/finalise.sh <closeout stamp sha> <path to dev/audit/yardstick/round11/OBJECTIVE.json> [Pnn ...]",
