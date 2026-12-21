@@ -274,18 +274,44 @@ class _VndResp_4502:
 class _VndSess_4502:
     def post(self, *_a, **_kw):
         return _VndResp_4502()
+import logging as _log_4502  # noqa: E402
+class _Cap_4502(_log_4502.Handler):
+    def __init__(self):
+        super().__init__(level=_log_4502.INFO)
+        self.records = []
+    def emit(self, record):
+        self.records.append((record.levelno, record.getMessage()))
+_cap_4502 = _Cap_4502()
+_lg_4502 = _log_4502.getLogger("heatpump_optimizer.log_latch")
+_prev_lvl_4502 = _lg_4502.level
+_lg_4502.addHandler(_cap_4502)
+_lg_4502.setLevel(_log_4502.INFO)
 _dtu_489.freeze(_now_489)
 try:
     _asyncio.run(_c_vnd_e._fetch_tibber_prices())
     with _patch_4663.object(_cm_489, "async_get_clientsession", return_value=_VndSess_4502()):
         _asyncio.run(_c_vnd_t._fetch_tibber_prices())
+    _clean_warns_4502 = [m for lvl, m in _cap_4502.records if lvl == _log_4502.WARNING]
+    _cap_4502.records.clear()
+    _pm_4502 = _cm_489.pull_prices.__globals__["_keep_plausible_rows"]
+    _bad_4502 = [{"total": 1e300, "starts_at": _day0_489.isoformat()}]
+    _good_4502 = [{"total": 1.5, "starts_at": _day0_489.isoformat()}]
+    _pm_4502(_bad_4502, 1000.0, owner=_c_vnd_t.entry)
+    _pm_4502(_bad_4502, 1000.0, owner=_c_vnd_t.entry)
+    _pm_4502(_good_4502, 1000.0, owner=_c_vnd_t.entry)
+    _pm_4502(_bad_4502, 1000.0, owner=_c_vnd_t.entry)
+    _latch_lvls_4502 = [lvl for lvl, _ in _cap_4502.records]
 finally:
+    _lg_4502.setLevel(_prev_lvl_4502)
+    _lg_4502.removeHandler(_cap_4502)
     _dtu_489.freeze(None)
 R.check(
-    "VND coordinator keeps unitless entity and Tibber prices above 1000 (#4502)",
+    "VND coordinator keeps unitless entity and Tibber prices above 1000 and latches dropped-row warnings (#4502)",
     len(_c_vnd_e._prices) == 24 and _c_vnd_e._prices[0]["total"] == 2500.0
-    and len(_c_vnd_t._prices) == 24 and _c_vnd_t._prices[0]["total"] == 2500.0,
-    f"ent={len(_c_vnd_e._prices)} tib={len(_c_vnd_t._prices)}",
+    and len(_c_vnd_t._prices) == 24 and _c_vnd_t._prices[0]["total"] == 2500.0
+    and not _clean_warns_4502
+    and _latch_lvls_4502 == [_log_4502.WARNING, _log_4502.INFO, _log_4502.WARNING],
+    f"ent={len(_c_vnd_e._prices)} tib={len(_c_vnd_t._prices)} clean_warns={_clean_warns_4502!r} lvls={_latch_lvls_4502!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

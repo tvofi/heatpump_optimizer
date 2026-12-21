@@ -31281,26 +31281,19 @@ def _error_count(records):
 # HTTP 500 for five polls: one ERROR (the latch's first-failure record),
 # five outage cycles, then a recovery that reports the true length.
 _c500 = _outage_cycle_coord()
-_c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
-R.check(
-    "five HTTP-500 polls log exactly one ERROR - the latch owns the transition (#216)",
-    _error_count(_c500_records) == 1,
-    f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}",
-)
-R.check(
-    "five HTTP-500 polls count five outage cycles, not ten (#216)",
-    _c500._tibber_outage_cycles == 5,
-    f"cycles: {_c500._tibber_outage_cycles}",
-)
-_c500_recovery = _asyncio.run(_drive_outage_polls(_c500, [_TIBBER_OK_PAIR]))
+_dtu_pf.freeze(datetime(2026, 9, 2, 0, 30, tzinfo=timezone.utc))
+try:
+    _c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
+    R.check("five HTTP-500 polls log exactly one ERROR - the latch owns the transition (#216)",
+            _error_count(_c500_records) == 1, f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}")
+    R.check("five HTTP-500 polls count five outage cycles, not ten (#216)",
+            _c500._tibber_outage_cycles == 5, f"cycles: {_c500._tibber_outage_cycles}")
+    _c500_recovery = _asyncio.run(_drive_outage_polls(_c500, [_TIBBER_OK_PAIR]))
+finally: _dtu_pf.freeze(None)
 _c500_infos = [m for lvl, m in _c500_recovery if lvl == _logging.INFO]
-R.check(
-    "recovery after five failures reports 'after 5 failed cycle(s)' once (#216)",
-    len(_c500_infos) == 1
-    and "recovered after 5 failed cycle(s)" in _c500_infos[0]
-    and _c500._tibber_outage_cycles == 0,
-    f"INFO records: {_c500_infos}",
-)
+R.check("recovery after five failures reports 'after 5 failed cycle(s)' once (#216)",
+        len(_c500_infos) == 1 and "recovered after 5 failed cycle(s)" in _c500_infos[0]
+        and _c500._tibber_outage_cycles == 0, f"INFO records: {_c500_infos}")
 
 # The first-refresh path has its own wrapper with the same re-log: a
 # zero-evidence install whose very first poll fails logs once, not twice.
@@ -85629,9 +85622,12 @@ async def _fd_fetch(coord, body):
 
 _fd_session_getter = _fd_cm.async_get_clientsession
 _fd_tib = _fd_coord()
-_fd_dt.freeze(_fd_mid + timedelta(hours=1)); _fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
-_fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices),
-                _fd_tib._tibber_outage_cycles]; _fd_dt.freeze(None)
+_fd_dt.freeze(_fd_mid + timedelta(hours=1))
+try:
+    _fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
+    _fd_dt.freeze(_fd_mid + timedelta(hours=26))  # past 96 rows' coverage so empty days cannot bridge
+    _fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices), _fd_tib._tibber_outage_cycles]
+finally: _fd_dt.freeze(None)
 _fd_cm.async_get_clientsession = _fd_session_getter
 R.check(
     "#2233: an HTTP 200 with empty days fails the fetch and keeps the 96 held rows; "

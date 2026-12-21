@@ -50,6 +50,7 @@ from .currency import declared_currency, money_scale
 from .drift import comparable_ts
 from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
+from .log_latch import log_held
 from .payload import PricePrior
 from .plan_step import covering_index, plan_step_start
 
@@ -784,7 +785,11 @@ def tibber_query_body(query: str) -> str:
 
 
 def _keep_plausible_rows(
-    rows: list[dict[str, Any]], bound: float
+    rows: list[dict[str, Any]],
+    bound: float,
+    *,
+    owner: Any = None,
+    latch_key: str = "implausible_price_rows",
 ) -> list[dict[str, Any]]:
     """Keep rows whose total is finite and within ``±bound`` per kWh (#4502)."""
     out: list[dict[str, Any]] = []
@@ -800,11 +805,13 @@ def _keep_plausible_rows(
             worst = max(worst, mag)
             continue
         out.append(entry)
-    if dropped:
-        _LOGGER.warning(
-            "Dropped %d price row(s) exceeding %.0f per kWh (largest magnitude %.3g)",
-            dropped, bound, worst,
-        )
+    log_held(
+        owner,
+        latch_key,
+        dropped > 0,
+        "Dropped %d price row(s) exceeding %.0f per kWh (largest magnitude %.3g)",
+        dropped, bound, worst,
+    )
     return out
 
 
@@ -839,7 +846,11 @@ def covers_now(
 
 
 def prices_from_tibber_payload(
-    data: dict[str, Any] | None, currency: Any = None
+    data: dict[str, Any] | None,
+    currency: Any = None,
+    *,
+    owner: Any = None,
+    latch_key: str = "implausible_price_rows",
 ) -> list[dict[str, Any]] | PriceFailure:
     """Tibber JSON to `{total, starts_at, level}` rows, or a failure reason."""
     if not isinstance(data, dict):
@@ -871,7 +882,9 @@ def prices_from_tibber_payload(
             prices.append(
                 {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
             )
-    prices = _keep_plausible_rows(prices, price_bound(currency))
+    prices = _keep_plausible_rows(
+        prices, price_bound(currency), owner=owner, latch_key=latch_key
+    )
     # R10 D1-s3-01 (#2233): a subscription with no usable row is a failed
     # fetch, never an empty success -- an HTTP 200 with empty days used to
     # replace a good series.
@@ -901,7 +914,12 @@ def _raw_value(item: dict[str, Any]) -> float | None:
 
 
 def apply_price_adjustments(
-    entries: list[dict[str, Any]], vat: float, surcharge: float, currency: Any = None
+    entries: list[dict[str, Any]],
+    vat: float,
+    surcharge: float,
+    currency: Any = None,
+    *,
+    owner: Any = None,
 ) -> list[dict[str, Any]]:
     factor = float(vat) if np.isfinite(vat) else 1.0
     extra = float(surcharge) if np.isfinite(surcharge) else 0.0
@@ -914,7 +932,7 @@ def apply_price_adjustments(
         if not np.isfinite(total):
             continue
         out.append({**entry, "total": total})
-    return _keep_plausible_rows(out, price_bound(currency))
+    return _keep_plausible_rows(out, price_bound(currency), owner=owner)
 
 
 def prices_from_entity_attributes(
@@ -922,6 +940,8 @@ def prices_from_entity_attributes(
     vat: float = 1.0,
     surcharge: float = 0.0,
     currency: Any = None,
+    *,
+    owner: Any = None,
 ) -> list[dict[str, Any]] | PriceFailure:
     """Nord Pool / ENTSO-E-style `raw_today` / `raw_tomorrow` into price rows.
 
@@ -948,7 +968,9 @@ def prices_from_entity_attributes(
             rows.append(
                 {"total": value * scale, "starts_at": start, "level": "NORMAL"}
             )
-    adjusted = apply_price_adjustments(rows, vat, surcharge, declared_currency(unit, attrs) or currency)
+    adjusted = apply_price_adjustments(
+        rows, vat, surcharge, declared_currency(unit, attrs) or currency, owner=owner
+    )
     if not adjusted:
         return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
     return adjusted
@@ -959,6 +981,8 @@ def prices_from_entity_state(
     vat: float = 1.0,
     surcharge: float = 0.0,
     currency: Any = None,
+    *,
+    owner: Any = None,
 ) -> list[dict[str, Any]] | PriceFailure:
     """Read one HA price sensor. Empty / missing is a failed fetch."""
     if state is None:
@@ -970,7 +994,7 @@ def prices_from_entity_state(
     ):
         return PriceFailure("Price entity is empty", ENTITY_EMPTY)
     return prices_from_entity_attributes(
-        attrs if isinstance(attrs, dict) else {}, vat, surcharge, currency
+        attrs if isinstance(attrs, dict) else {}, vat, surcharge, currency, owner=owner
     )
 
 
@@ -1002,7 +1026,12 @@ def price_feed(config: Mapping[str, Any]) -> str | None:
 
 
 async def pull_prices(
-    session: Any, config: Mapping[str, Any], entity_state: Any = None, currency: Any = None
+    session: Any,
+    config: Mapping[str, Any],
+    entity_state: Any = None,
+    currency: Any = None,
+    *,
+    owner: Any = None,
 ) -> tuple[str, Any]:
     """`('ok', rows)` / `('fail', failure)` / `('reauth', failure)`, a :class:`PriceFailure`."""
     if entity_priced(config):
@@ -1015,7 +1044,7 @@ async def pull_prices(
             )
         except (TypeError, ValueError):
             vat, extra = 1.0, 0.0
-        parsed = prices_from_entity_state(entity_state, vat, extra, currency)
+        parsed = prices_from_entity_state(entity_state, vat, extra, currency, owner=owner)
         if isinstance(parsed, str):
             return "fail", parsed
         return "ok", parsed
@@ -1033,7 +1062,9 @@ async def pull_prices(
         )
     if status != 200:
         return "fail", PriceFailure(f"Tibber API error: {status}", HTTP_STATUS, status)
-    parsed = prices_from_tibber_payload(payload, currency)
+    parsed = prices_from_tibber_payload(
+        payload, currency, owner=owner, latch_key="implausible_price_rows_quarter"
+    )
     if isinstance(parsed, str):
         status, payload = await _tibber_post(
             session, token, tibber_query_body(TIBBER_PRICE_QUERY)
@@ -1047,7 +1078,9 @@ async def pull_prices(
         if status != 200:
             # The first query's reason stays the text; the class is the status.
             return "fail", PriceFailure(parsed, HTTP_STATUS, status)
-        parsed = prices_from_tibber_payload(payload, currency)
+        parsed = prices_from_tibber_payload(payload, currency, owner=owner)
         if isinstance(parsed, str):
             return "fail", parsed
+    else:
+        log_held(owner, "implausible_price_rows", False)
     return "ok", parsed

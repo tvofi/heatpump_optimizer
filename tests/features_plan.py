@@ -8195,6 +8195,57 @@ R.check(
     f"bool={_rmt_bool_kept!r} tib_q={_rmt_pull_tib_q!r} tib_h={_rmt_pull_tib_h!r} ent={_rmt_pull_ent!r}",
 )
 
+import logging as _rmt_logging  # noqa: E402
+
+
+class _RmtOwner:
+    pass
+
+
+class _RmtCap(_rmt_logging.Handler):
+    def __init__(self):
+        super().__init__(level=_rmt_logging.INFO)
+        self.records = []
+
+    def emit(self, record):
+        self.records.append((record.levelno, record.getMessage()))
+
+
+_rmt_owner = _RmtOwner()
+_rmt_bad_rows = [{"total": 1e300, "starts_at": _rmt_t0.isoformat()}, {"total": 1.5, "starts_at": (_rmt_t0 + timedelta(hours=1)).isoformat()}]
+_rmt_good_rows = [{"total": 1.5, "starts_at": _rmt_t0.isoformat()}]
+_rmt_log = _rmt_logging.getLogger("heatpump_optimizer.log_latch")
+_rmt_cap = _RmtCap()
+_rmt_prev_lvl = _rmt_log.level
+_rmt_log.addHandler(_rmt_cap)
+_rmt_log.setLevel(_rmt_logging.INFO)
+try:
+    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm._keep_plausible_rows(_rmt_good_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_q_bad = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 1e300},
+    ]}}}]}}}
+    _rmt_h_ok = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
+        {"startsAt": _rmt_t0.isoformat(), "total": 1.5},
+    ]}}}]}}}
+    _rmt_qh_owner = _RmtOwner()
+    _rmt_qh_start = len(_rmt_cap.records)
+    _rmt_asyncio.run(_rmt_pm.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
+    _rmt_asyncio.run(_rmt_pm.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
+finally:
+    _rmt_log.setLevel(_rmt_prev_lvl)
+    _rmt_log.removeHandler(_rmt_cap)
+_rmt_direct_lvls = [lvl for lvl, _ in _rmt_cap.records[:_rmt_qh_start]]
+_rmt_qh_warns = [m for lvl, m in _rmt_cap.records[_rmt_qh_start:] if lvl == _rmt_logging.WARNING]
+R.check(
+    "_keep_plausible_rows latches repeated warnings through log_held and clears on recovery (#4502)",
+    _rmt_direct_lvls == [_rmt_logging.WARNING, _rmt_logging.INFO, _rmt_logging.WARNING]
+    and len(_rmt_qh_warns) == 1,
+    f"direct={_rmt_cap.records[:_rmt_qh_start]!r} qh_warns={_rmt_qh_warns!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
 

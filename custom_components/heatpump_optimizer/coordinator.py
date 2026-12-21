@@ -6791,7 +6791,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 else async_get_clientsession(hass)
             )
             verdict, payload = await pull_prices(
-                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg))
+                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg)), owner=self.entry
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
