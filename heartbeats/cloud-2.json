@@ -1,33 +1,26 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-21T21:13:18Z",
+  "updated_at": "2026-12-21T21:15:32Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-seam-dead-state-r2",
       "role": "fixer",
       "started_at": "2026-12-21T20:25:54Z",
-      "last_activity_at": "2026-12-21T21:13:18Z",
+      "last_activity_at": "2026-12-21T21:15:32Z",
       "step": "subagent working"
     },
     {
       "id": "rev-4807-872e317d",
       "role": "reviewer",
       "started_at": "2026-12-21T21:07:40Z",
-      "last_activity_at": "2026-12-21T21:13:18Z",
+      "last_activity_at": "2026-12-21T21:15:32Z",
       "step": "subagent working"
-    },
-    {
-      "id": "r12-evaluation-m1",
-      "role": "fixer",
-      "started_at": "2026-12-21T21:13:18Z",
-      "last_activity_at": "2026-12-21T21:13:18Z",
-      "step": "subagent dispatched"
     }
   ],
-  "load_avg": "3.80",
-  "mem_free_mb": 14427,
-  "note": "3/3 active subagents"
+  "load_avg": "3.03",
+  "mem_free_mb": 14939,
+  "note": "completed r12-evaluation-m1; 2/3 active subagents"
 }
