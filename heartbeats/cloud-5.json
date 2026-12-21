@@ -1,11 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-21T15:25:08Z",
+  "updated_at": "2026-12-21T15:25:37Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "0.02",
-  "mem_free_mb": 15303,
-  "note": "completed r12-nzone-physics-design; idle and polling"
+  "free_slots": 2,
+  "active_jobs": [
+    "r12-class-r11-residue"
+  ],
+  "load_avg": "0.08",
+  "mem_free_mb": 15297,
+  "note": "running r12-class-r11-residue (2 free slots)"
 }
