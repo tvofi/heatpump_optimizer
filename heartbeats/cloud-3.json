@@ -2,9 +2,9 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
-  "active_jobs": ["r12-eval-convergence-fields-r2", "r12-owner-mutant-router-r2"],
-  "updated_at": "2026-12-22T18:43:08Z",
-  "load_avg": 66.27,
-  "mem_free_mb": 7269
+  "free_slots": 0,
+  "active_jobs": ["r12-eval-convergence-fields-r2", "r12-owner-mutant-router-r2", "r12-owner-class-ratchet-packet-r3"],
+  "updated_at": "2026-12-22T18:44:34Z",
+  "load_avg": 62.56,
+  "mem_free_mb": 7096
 }
