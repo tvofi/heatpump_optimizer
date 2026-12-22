@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T10:41:01Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T10:42:23Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-seam-plant-shape",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-21T23:01:29Z",
       "last_activity_at": "2026-12-22T10:27:17Z",
       "step": "resuming"
+    },
+    {
+      "id": "prepr-r12-seam-entity-metadata",
+      "role": "ci-runner",
+      "started_at": "2026-12-22T10:42:13Z",
+      "last_activity_at": "2026-12-22T10:42:13Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "5.28",
-  "mem_free_mb": 12715,
-  "note": "2 active subagent(s); last prepr-r12-seam-money-tariff-r4 -> failed"
+  "load_avg": "3.85",
+  "mem_free_mb": 13928,
+  "note": "3 active subagent(s); claimed prepr-r12-seam-entity-metadata"
 }
