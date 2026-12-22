@@ -1,0 +1,23 @@
+{
+  "seat": "R12V-D0-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 1,
+    "FIXED": 0,
+    "HARNESS_BROKEN": 0
+  },
+  "results": [
+    {
+      "issue": 4713,
+      "dimension": "D0",
+      "severity": "low",
+      "finding_ids": "D0-k1-1,D0-k2-1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D0/s1/shipj.py optimizer.py/winter_moderate/twozone-dhw-24h optimizer.py/winter_extreme/twozone-dhw-24h optimizer.py/flat/twozone-dhw-24h coordinator.py/winter_moderate/coord_two_zone coordinator.py/flat/coord_two_zone ;; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D0/s2/mpc.py --days 1 --replan 8 winter_typical/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h",
+      "exit_code": 0,
+      "measurement": "s1 shipj.py baseline: winter_moderate/twozone-dhw-24h J=106.856303 bill=85.7678 room_min=17.000 dhw_breach=1202.4809 ncand=7 step0=1.4128; winter_extreme/twozone-dhw-24h J=131.359434 bill=114.5302 room_min=17.000 dhw_breach=3544.1542 ncand=7 step0=1.5237; flat/twozone-dhw-24h J=108.459112 bill=98.9236 room_min=17.000 dhw_breach=507.3877 ncand=7 step0=0.7678; coord_two_zone/winter_moderate J=71.945885 bill=57.9578 room_min=17.000 dhw_breach=0.0000 ncand=6 step0=5.0000; coord_two_zone/flat J=76.363639 bill=64.5571 room_min=17.000 dhw_breach=0.0000 ncand=6 step0=2.8251. s2 mpc.py baseline (--days 1 --replan 8, manual-valve-buffer/24h): realised_gap_pct=1.2529483469616072 prod.Jr_day1=84.9319314790138 seeds.Jr_day1=83.86777824750493 prod.energy_sek=58.589200898819016 seeds.energy_sek=52.66789154346222 realised_energy_gap_sek=5.921309355356797 deficit_delta=0.0 dhw_deficit_delta=0.0 starts_delta=1. s2 race.py one-shot baseline: gap_pct=0.7249674399609201 best=warm.",
+      "perturbation": "s1 startset.patch (headroom*0.75 in _dhw_space_starts, 0.75*b[1] in _space_only_starts, isolated worktree): winter_moderate/twozone-dhw-24h J=106.021341 bill=92.4041 ncand=8 step0=1.5237 (+0.781386% J); winter_extreme/twozone-dhw-24h J=130.876645 bill=114.6104 ncand=8 step0=1.5237 (+0.367533% J); flat/twozone-dhw-24h J=108.459112 (0.000000%); coord_two_zone/winter_moderate J=71.610675 bill=54.4555 ncand=7 step0=5.0000 (+0.465920% J); coord_two_zone/flat J=76.363639 (0.000000%). s2 mpc.py RACE_SEEDS_OFF=1: realised_gap_pct=0.0 (prod.Jr_day1=seeds.Jr_day1=84.9319314790138). s2 mpc.py --price flat: realised_gap_pct=0.3563155590088308 (prod.Jr_day1=105.51643256982032 seeds.Jr_day1=105.140461103263 prod.energy_sek=84.52149657723709 seeds.energy_sek=85.02068542506157 realised_energy_gap_sek=-0.4991888478244846 deficit_delta=-4.525696397195134e-06). s2 race.py controls: RACE_SEEDS_OFF=1 gap_pct=5.5681363847765974e-05 best=warm; --price flat gap_pct=0.001646118655006109 best=seeds; HPO_LADDER_ADD=0.8 gap_pct=0.00021323520361295502 best=seeds.",
+      "notes": "Harnesses extracted from r12pre/find/D0-k1 (c12ce5ac45c6a4c09a6e64a551ad604999b19bc0) and r12pre/find/D0-k2 (86c492e5df4a8241014c843136c68730434f3a42) because dev/audit/rounds/round12/D0/ is absent at baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce. All one-shot (shipj.py, race.py) and closed-loop (mpc.py) baseline, perturbation, and flat-null measurements reproduce issue #4713 verbatim (recorded at 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674). No diff between 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 and 3b7bae2f984dbdc4b29666e326816db30af4c2ce in _space_only_starts (:2251), _dhw_space_starts (:2297), _LOW_ENERGY_START_FRACTION (:1381), or _DEEP_LOW_ENERGY_START_FRACTION (:1411). mpc.py CPU times (1 BLAS thread): base=779.31s, RACE_SEEDS_OFF=1=610.02s, flat=847.08s."
+    }
+  ]
+}
