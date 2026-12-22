@@ -1,8 +1,12 @@
 {
   "id": "prepr-r12-gov-identity-exemption",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T16:46:41Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T17:03:07Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-gov-identity-exemption",
+    "refs/heads/handoff-body/prepr-r12-gov-identity-exemption",
+    "refs/prepr-receipts/822b1f6d18602aa2376bb7e04824e16d07b8e71e-code-c56b3d7f191657d7d1f16005db54274c76614feb"
+  ],
+  "note": "done: prepr.sh rc=0 on 2523c9d491"
 }

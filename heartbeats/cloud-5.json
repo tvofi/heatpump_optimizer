@@ -1,15 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T17:01:35Z",
+  "updated_at": "2026-12-22T17:03:07Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "prepr-r12-gov-identity-exemption",
     "prepr-r12-gov-supply-chain",
     "prepr-r12-ratchet-local-rows"
   ],
-  "load_avg": "19.55",
-  "mem_free_mb": 12765,
-  "note": "running 3/3 prepr jobs"
+  "load_avg": "18.34",
+  "mem_free_mb": 13687,
+  "note": "completed prepr-r12-gov-identity-exemption; running 2/3"
 }
