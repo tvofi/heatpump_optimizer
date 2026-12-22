@@ -1,19 +1,26 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T13:22:48Z",
+  "updated_at": "2026-12-22T13:22:59Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "r12-gov-merge-integrity",
       "role": "fixer",
       "started_at": "2026-12-22T13:22:06Z",
-      "last_activity_at": "2026-12-22T13:22:06Z",
+      "last_activity_at": "2026-12-22T13:22:48Z",
+      "step": "dispatching"
+    },
+    {
+      "id": "r12-gov-supply-chain",
+      "role": "fixer",
+      "started_at": "2026-12-22T13:22:51Z",
+      "last_activity_at": "2026-12-22T13:22:51Z",
       "step": "claiming"
     }
   ],
-  "load_avg": "0.11",
-  "mem_free_mb": 15228,
-  "note": "1 active subagent(s); claimed r12-gov-merge-integrity"
+  "load_avg": "0.10",
+  "mem_free_mb": 15233,
+  "note": "2 active subagent(s); claimed r12-gov-supply-chain"
 }
