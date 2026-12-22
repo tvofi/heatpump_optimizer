@@ -1,8 +1,11 @@
 {
   "id": "r12-instr-owed-lines-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T17:55:04Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T17:59:33Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-instr-owed-lines-r2",
+    "refs/heads/handoff-body/r12-instr-owed-lines-r2"
+  ],
+  "note": "done: prepr.sh rc=0; handoff 39b8771e, body ae6e8426"
 }
