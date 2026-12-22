@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "e4da8fb85b8595ef9283dd6f2c6bb42b",
-  "updated_at": "2026-12-22T17:04:40Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-instr-owed-lines",
+    "refs/heads/handoff-body/prepr-r12-instr-owed-lines"
+  ],
+  "updated_at": "2026-12-22T17:45:33Z",
+  "note": "rc=1 (1694s) RECEIPT.md pushed (55a29d7f6c, body c752c70971). REFUSE ci predict: SELFTEST SCOPE UNDER-SCOPED step post-merge-bookkeeping."
 }
