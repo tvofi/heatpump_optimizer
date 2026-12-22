@@ -247,6 +247,16 @@ ROLE_READ = {
 }
 
 
+#: Where cloud seats publish exit-only usage rows and yield count lines (R12-EVAL-CLOUD-TRANSCRIPTS).
+CLOUD_TELEMETRY_REF = token_ledger.CLOUD_TELEMETRY_REF
+TELEMETRY_LINE = (
+    f"At exit, after your return push, publish your own session's usage and yield counts only (no transcript "
+    f"content) to refs/heads/{CLOUD_TELEMETRY_REF} (permitted beside your return push): "
+    f"`python3 -I tools/audit/seat/token_ledger.py publish-cloud --session-id \"$CLAUDE_CODE_SESSION_ID\" "
+    f"--repo .`; if it fails, note the failure without blocking your return."
+)
+
+
 def _role_block(role: str) -> str:
     """The text every seat of `role` opens with, byte for byte, ending in SEAT_MARKER: it
     reads no seat input (no repo, PR, head, nonce, topic or brief), so two seats of one
@@ -268,7 +278,7 @@ def _role_block(role: str) -> str:
         lines += [KERNELS_LINE, FOREGROUND_LINE]
     if role in OWED_REDS_ROLES:
         lines.append(OWED_REDS_LINE)
-    lines += [f"Never work around a hook or a refusal; {STOP_CHANNEL}.", FRUGAL_LINE, SEAT_MARKER]
+    lines += [f"Never work around a hook or a refusal; {STOP_CHANNEL}.", TELEMETRY_LINE, FRUGAL_LINE, SEAT_MARKER]
     return "\n".join(lines) + "\n"
 
 
@@ -2213,6 +2223,14 @@ def self_test() -> int:
           "model, the dispatch name",
           all(token_ledger.parse_header(seat_text(t).splitlines()[0]) == {"group": "-", "role": r, "dimension": "-", "model": "m-1",
                                                                  "seat": f"{r}-t-1"} for r, t in prompts.items()))
+    check("every role's constant block instructs publishing usage and yield counts only at exit to cloud-telemetry (R12-EVAL-CLOUD-TRANSCRIPTS)",
+          CLOUD_TELEMETRY_REF == token_ledger.CLOUD_TELEMETRY_REF == "cloud-telemetry"
+          and all(sum(line == TELEMETRY_LINE for line in _role_block(r).splitlines()) == 1
+                  and "token_ledger.py publish-cloud" in TELEMETRY_LINE
+                  and '--session-id "$CLAUDE_CODE_SESSION_ID"' in TELEMETRY_LINE
+                  and f"refs/heads/{CLOUD_TELEMETRY_REF}" in TELEMETRY_LINE
+                  and "no transcript content" in TELEMETRY_LINE
+                  for r in ROLES))
     # R11-PROMPT-CACHE: two seats of one role share the event's bytes up to and including the
     # marker line and differ only after it, whatever the seat inputs; a role-constant edit
     # moves that prefix for every seat of its role and for no other role (the null control).
