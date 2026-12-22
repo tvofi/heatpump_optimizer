@@ -1,10 +1,10 @@
 {
   "worker": "cloud-3",
-  "state": "working",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": ["r12-owner-class-ratchet-packet"],
-  "updated_at": "2026-12-22T17:06:02Z",
-  "load_avg": 2.57,
-  "mem_free_mb": 14895
+  "free_slots": 3,
+  "active_jobs": [],
+  "updated_at": "2026-12-22T17:10:12Z",
+  "load_avg": 1.66,
+  "mem_free_mb": 14912
 }
