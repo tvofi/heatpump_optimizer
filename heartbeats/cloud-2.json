@@ -1,11 +1,12 @@
 {
   "worker": "cloud-2",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-harn-d14-gh",
-    "r12-objective-thresholds"
+    "r12-objective-thresholds",
+    "r12-eval-r-workflows"
   ],
-  "updated_at": "2026-12-22T15:41:16Z"
+  "updated_at": "2026-12-22T15:44:26Z"
 }
