@@ -1,0 +1,15 @@
+{
+  "id": "r12-eval-cloud-transcripts",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-eval-cloud-transcripts",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-eval-cloud-transcripts.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-eval-cloud-transcripts",
+    "refs/heads/handoff-body/r12-eval-cloud-transcripts"
+  ],
+  "created_at": "2026-12-22T14:28:16Z"
+}
