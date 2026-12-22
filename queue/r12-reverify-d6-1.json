@@ -1,0 +1,15 @@
+{
+  "id": "r12-reverify-d6-1",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "audit-r12-reverify-r12v-d6-1",
+  "pr": null,
+  "head": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-reverify-d6-1.md",
+  "return_refs": [
+    "refs/heads/handoff/audit-r12-reverify-r12v-d6-1",
+    "refs/heads/handoff-body/audit-r12-reverify-r12v-d6-1"
+  ],
+  "created_at": "2026-12-22T10:42:30Z"
+}

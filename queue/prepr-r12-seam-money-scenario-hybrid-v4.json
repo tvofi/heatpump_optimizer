@@ -1,0 +1,15 @@
+{
+  "id": "prepr-r12-seam-money-scenario-hybrid-v4",
+  "role": "fixer",
+  "model": "flash_lite",
+  "topic": "prepr-r12-seam-money-scenario-hybrid-v4",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/prepr-r12-seam-money-scenario-hybrid-v4.md",
+  "return_refs": [
+    "refs/heads/handoff/prepr-r12-seam-money-scenario-hybrid-v4",
+    "refs/heads/handoff-body/prepr-r12-seam-money-scenario-hybrid-v4"
+  ],
+  "created_at": "2026-12-22T10:42:30Z"
+}
