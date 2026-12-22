@@ -493,7 +493,7 @@ def _self_test() -> int:
           decide(uf, "review").answer == READY and decide(uf, "review").gating_set == "units"
           and decide(uf, "train").answer == NOT_READY and decide(uf, "train").gating_set == "ruleset")
     # parse_ci_receipt (pure, zero I/O, dr-11)
-    base_rcpt = f"PR: #42\nHead: {H}\nMain: {M}\nGate-Status: PASS\nGate-Checks: tests / fast (3.14)\n"
+    base_rcpt = f"PR: #42\nHead: {H}\nMain: {M}\nGate-Status: PASS\nGate-Checks: tests / fast\n"
     check("parse_ci_receipt: valid PASS, Selftest-Status FAIL ignored with Status FAIL, Status FAIL without Selftest-Status FAIL fails closed",
           parse_ci_receipt(base_rcpt, 42, H, main_on_origin=True).state == "pass"
           and parse_ci_receipt(base_rcpt + "Selftest-Status: FAIL\nStatus: FAIL\n", 42, H, main_on_origin=True).state == "pass"
@@ -501,7 +501,7 @@ def _self_test() -> int:
           and parse_ci_receipt(base_rcpt + "Status: FAIL\n", 42, H, main_on_origin=True).state == "fail"
           and parse_ci_receipt(base_rcpt + "PR: #42\n", 42, H, main_on_origin=True).state == "invalid")
     legacy_st = f"PR: #42\nHead: {H}\nMain: {M}\nStatus: PASS\nChecks: governance / instrument-self-tests, selftest\n"
-    legacy_ok = f"PR: #42\nHead: {H}\nMain: {M}\nStatus: PASS\nChecks: tests / fast (3.14)\n"
+    legacy_ok = f"PR: #42\nHead: {H}\nMain: {M}\nStatus: PASS\nChecks: tests / fast\n"
     new_st = f"PR: #42\nHead: {H}\nMain: {M}\nGate-Status: PASS\nGate-Checks: governance / instrument-self-tests, selftest\n"
     check("parse_ci_receipt: legacy and new-format non-gate-only detection",
           parse_ci_receipt(legacy_st, 42, H, main_on_origin=True).state == "non-gate-only"
@@ -519,7 +519,7 @@ def _self_test() -> int:
           and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 SKIPPED\n", 42, H, require_mutation=True, main_on_origin=True).state == "invalid"
           and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 PASS\n", 42, H, require_mutation=True, main_on_origin=True).state == "pass"
           and parse_ci_receipt(base_rcpt + "Mutation-Check: python3 -I tests/mutation_table.py --base abcdef1 PASS\n", 42, H, require_mutation=True, main_on_origin=True).state == "pass"
-          and parse_ci_receipt(base_rcpt.replace("tests / fast (3.14)", "tests / mutation"), 42, H, require_mutation=True, main_on_origin=True).state == "pass"
+          and parse_ci_receipt(base_rcpt.replace("tests / fast", "tests / mutation"), 42, H, require_mutation=True, main_on_origin=True).state == "pass"
           and parse_ci_receipt(base_rcpt, 42, H, pr_has_claims=True, receipt_main_version="1.0", live_main_version="1.0", main_on_origin=None).state == "invalid"
           and parse_ci_receipt(base_rcpt, 42, H, pr_has_claims=True, receipt_main_version="1.0", live_main_version="1.1", main_on_origin=True).state == "invalid"
           and parse_ci_receipt(base_rcpt, 42, H, pr_has_claims=True, receipt_main_version="1.0", live_main_version="1.0", main_on_origin=True).state == "pass"
