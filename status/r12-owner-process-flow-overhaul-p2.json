@@ -1,7 +1,12 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "07ecc37e8b0870992df5c25a2954818b",
-  "updated_at": "2026-12-22T17:54:56Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-process-flow-overhaul-p2",
+    "refs/heads/handoff-body/r12-owner-process-flow-overhaul-p2",
+    "refs/prepr-receipts/467900bcba6357eccc703369e037804bfe529216-code-2a7b786328a8d9ab2418703292b9108798f88aca"
+  ],
+  "updated_at": "2026-12-22T18:43:52Z",
+  "note": "PASS (e03490e3c4, body 655d71ca77, prepr receipt 2a7b786328): fixed D4-s3-03/s1-01/s3-01/s1-02/s3-02, 8/8 mutants killed, archscore NULL, 0 contrast failures"
 }
