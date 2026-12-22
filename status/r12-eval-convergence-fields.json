@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "53c63fadff65c3311d1c4efd8f0bd26f",
-  "updated_at": "2026-12-22T15:44:12Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-eval-convergence-fields",
+    "refs/heads/handoff-body/r12-eval-convergence-fields"
+  ],
+  "updated_at": "2026-12-22T17:02:03Z",
+  "note": "Implemented R12-EVAL-CONVERGENCE-FIELDS (12a5353ca4, body 0cadc445c4): loop_ledger 50/50 mutants, orchestrator.md 4243/4251 tokens, structure + archscore NULL + prepr body-check passed"
 }
