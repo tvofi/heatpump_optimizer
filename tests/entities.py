@@ -34952,7 +34952,7 @@ _PT_JOB_CANON = _yaml.safe_load(r'''
 needs: [coverage]
 if: ${{ !cancelled() && github.event_name == 'pull_request' }}
 runs-on: ubuntu-latest
-timeout-minutes: 10
+timeout-minutes: 20
 env:
   HPO_JOB_GRADES: nothing
 steps:

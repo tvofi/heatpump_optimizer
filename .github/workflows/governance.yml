@@ -68,10 +68,11 @@ permissions:
 jobs:
   policy-docs:
     runs-on: ubuntu-latest
-    # The field-coverage step alone runs about three minutes when a listed input
-    # changed (dev/audit/rca/R10-RCA-FAMILY-POLICY-DOCS-TIMEOUT.md); 5 was the
-    # budget of the linter this job started as.
-    timeout-minutes: 10
+    # The field-coverage step alone ran 370.6 s (6m 10.6s) on base (job
+    # 158028547696; 9m 47s total) when a listed input changed, past the 5-minute
+    # follow-up trigger in dev/audit/rca/R10-RCA-FAMILY-POLICY-DOCS-TIMEOUT.md
+    # (was 5 -> 10).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
