@@ -1,15 +1,14 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-22T11:32:02Z",
+  "updated_at": "2026-12-22T11:51:26Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r12-reverify-d12-1",
-    "r12-reverify-d13-1",
-    "r12-reverify-d14-1"
+    "r12-reverify-d13-1"
   ],
-  "load_avg": "7.18",
-  "mem_free_mb": 13785,
-  "note": "full (3/3 active)"
+  "load_avg": "12.35",
+  "mem_free_mb": 12815,
+  "note": "completed r12-reverify-d14-1; 2/3 active"
 }
