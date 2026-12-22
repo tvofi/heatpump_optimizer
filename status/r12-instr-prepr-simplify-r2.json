@@ -1,6 +1,11 @@
 {
   "job_id": "r12-instr-prepr-simplify-r2",
   "worker": "cloud-2",
-  "state": "claimed",
-  "updated_at": "2026-12-22T16:18:24Z"
+  "state": "done",
+  "updated_at": "2026-12-22T18:15:30Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-instr-prepr-simplify-r2",
+    "refs/heads/handoff-body/r12-instr-prepr-simplify-r2"
+  ],
+  "note": "R12-INSTR-PREPR-SIMPLIFY-R2 complete (PR #4825 round 2); handoff 73faa52c22e056fc760eb57e54f1bd80cafe22e3, body 7352531996afa378fa232ba9708a43d93c78cb7f"
 }
