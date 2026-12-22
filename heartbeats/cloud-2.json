@@ -2,10 +2,11 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-reverify-d0-1",
-    "r12-reverify-d9-1"
+    "r12-reverify-d9-1",
+    "r12-reverify-d17-2"
   ],
-  "updated_at": "2026-12-22T11:58:39Z"
+  "updated_at": "2026-12-22T11:59:13Z"
 }
