@@ -2,9 +2,9 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": ["r12-owner-generality-matrix", "r12-owner-mutant-router", "r12-owner-operation-symbols"],
-  "updated_at": "2026-12-22T18:12:38Z",
-  "load_avg": 3.83,
-  "mem_free_mb": 13882
+  "free_slots": 1,
+  "active_jobs": ["r12-owner-mutant-router", "r12-owner-operation-symbols"],
+  "updated_at": "2026-12-22T18:13:03Z",
+  "load_avg": 3.26,
+  "mem_free_mb": 13887
 }
