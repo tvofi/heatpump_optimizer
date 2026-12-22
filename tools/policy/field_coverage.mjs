@@ -173,7 +173,7 @@ const RULESET = {
     fs.writeFileSync(path.join(tmp, 'ruleset.json'), JSON.stringify(obj))
     fs.writeFileSync(path.join(tmp, 'gh'), GH_STUB, { mode: 0o755 })
     fs.writeFileSync(path.join(tmp, 'probe.mjs'), RULESET_PROBE)
-    const env = { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FC_RULESET: path.join(tmp, 'ruleset.json'), FC_FIXTURE: at('.claude/workflows/fixtures/required-contexts.json'), FC_RULE_ID: String(ruleId()) }
+    const env = { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FC_RULESET: path.join(tmp, 'ruleset.json'), FC_FIXTURE: at('tools/policy/fixtures/required-contexts.json'), FC_RULE_ID: String(ruleId()) }
     const { code, out } = await run('node', [path.join(tmp, 'probe.mjs')], { env })
     fs.rmSync(tmp, { recursive: true, force: true })
     if (code !== 0) return `error:probe exit ${code}: ${out.trim().split('\n').pop()}`
