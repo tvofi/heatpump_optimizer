@@ -1,0 +1,43 @@
+BETA badge, stylesheet paren balance, and contrast audit
+head: 6be2ddd27099f55991ac9bca86f9072b84f94926
+base: d7de0b05fb22349f9b7c58a4119450266cc92116
+locales (6): en, sv, de, fi, nb, da
+  beta line=52 locale=en => "process.beta": "BETA",
+  beta line=1176 locale=sv => "process.beta": "BETA",
+  beta line=2245 locale=de => "process.beta": "BETA",
+  beta line=3128 locale=fi => "process.beta": "BETA",
+  beta line=4002 locale=nb => "process.beta": "BETA",
+  beta line=4876 locale=da => "process.beta": "BETA",
+  beta line=20232 locale=da => + `${esc(L(`process.mode_${m}`))}${m === "process" ? ` <span class="pv-beta">${esc(L("process.beta"))}</span>` : ""}</button>`).join("")}</div>`;
+missingBeta: none
+paren-balance cardStyleBlock(light): OK
+paren-balance cardStyleBlock(dark): OK
+paren-balance boostStyleBlock(light): OK
+paren-balance boostStyleBlock(dark): OK
+paren-balance ASSISTANT_CSS(light): OK
+paren-balance ASSISTANT_CSS(dark): OK
+paren-balance SCENARIO_SAVINGS_CSS(light): OK
+paren-balance SCENARIO_SAVINGS_CSS(dark): OK
+totalUnbalanced: 0
+.pv-beta (light): display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-pill, 999px); font-size: var(--hpo-text-xs, 12px); font-weight: 600; letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle; color: var(--hpo-warn); background: var(--hpo-warn-bg);
+.pv-beta (dark):  display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-pill, 999px); font-size: var(--hpo-text-xs, 12px); font-weight: 600; letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle; color: var(--hpo-warn); background: var(--hpo-warn-bg);
+processSwitchHtml emits pv-beta: true
+  PASS pv-beta (--hpo-warn / --hpo-warn-bg)           light=5.29:1 dark=7.06:1 sameSource=true
+  PASS pv-title/hero (--hpo-ink / --hpo-plot)         light=16.10:1 dark=13.03:1 sameSource=true
+  PASS pv-cap/bal-pill (--hpo-ink-2 / --hpo-plot)     light=4.81:1 dark=6.13:1 sameSource=true
+  PASS pv-pill-set (--hpo-accent / --hpo-plot)        light=5.79:1 dark=7.34:1 sameSource=true
+  PASS pv-pill-measured (--hpo-ok / --hpo-ok-bg)      light=5.04:1 dark=4.83:1 sameSource=true
+  PASS pv-pill-assumed (--hpo-warn / --hpo-warn-bg)   light=5.29:1 dark=7.06:1 sameSource=true
+  PASS pv-tone-ok (--hpo-ok / --hpo-plot)             light=5.81:1 dark=5.88:1 sameSource=true
+  PASS pv-tone-warn (--hpo-warn / --hpo-plot)         light=5.93:1 dark=8.75:1 sameSource=true
+  PASS pv-tone-crit (--hpo-crit / --hpo-plot)         light=6.54:1 dark=7.13:1 sameSource=true
+  PASS boost-pill/act (--hpo-accent / --hpo-plot)     light=5.79:1 dark=7.34:1 sameSource=true
+  PASS boost-pill.busy (--hpo-plot / --hpo-accent)    light=5.79:1 dark=7.34:1 sameSource=true
+  PASS boost-row (--hpo-text / --hpo-surface)         light=16.10:1 dark=13.03:1 sameSource=true
+  PASS boost-note/line (--hpo-text-2 / --hpo-surface) light=4.81:1 dark=6.13:1 sameSource=true
+.model-bar (dark): flex: 0 0 5em; height: 6px; border-radius: 3px; background: var(--hpo-divider, #3a3a3a);
+.pv-svg base:    display: block; width: auto; height: auto; font-variant-numeric: tabular-nums;
+.pv-svg desktop: width: auto; height: auto; max-width: 100%; max-height: 430px; margin: 0 auto;
+.pv-svg mobile:  min-width: 840px; max-width: none;
+.pv-* --hpo-surface hits: 0
+boostStyleBlock --hpo-ink* hits: 0

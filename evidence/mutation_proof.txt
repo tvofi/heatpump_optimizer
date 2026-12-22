@@ -1,0 +1,25 @@
+Independent D4 mutation proof
+head: 6be2ddd27099f55991ac9bca86f9072b84f94926
+base: d7de0b05fb22349f9b7c58a4119450266cc92116
+KILLED | fails=4 | baseline (origin/main) [D4-s3-03,D4-s1-01/D4-s3-01,D4-s1-01/D4-s3-01,D4-s1-02/D4-s3-02]
+ALIVE  | fails=0 | control (PR head)
+KILLED | fails=1 | revert themeFallbacks (D4-s3-03) [D4-s3-03]
+KILLED | fails=1 | revert .pv-canvas (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-bg (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-bridge (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-dots (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-chevron (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-junction (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-sight-track (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-probe (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-actuator (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-pump (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-window (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-chip (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-bal-pill (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-pill-set (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .boost-row (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .boost-pill/.boost-act (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .boost-note/.boost-line (D4-s1-01) [D4-s1-01/D4-s3-01]
+KILLED | fails=1 | revert .pv-svg width (D4-s1-02) [D4-s1-02/D4-s3-02]
+SUMMARY: killed=19/19, alive=0, noop=0

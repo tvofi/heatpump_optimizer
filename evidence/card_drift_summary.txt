@@ -1,0 +1,53 @@
+head: 6be2ddd27099f55991ac9bca86f9072b84f94926
+base: d7de0b05fb22349f9b7c58a4119450266cc92116
+card_drift: origin/main = d7de0b05fb22, tree = 6be2ddd27099, 50 states
+  CLAIMED    no_plan -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    no_plan_expanded -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    plan_inline -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    plan_inline_sv -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    plan_short_window -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    custom_title_currency -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    hidden_series -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    score_open -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    expanded_plan -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    what_if_off -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    expanded_zoomed -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    draft_dirty_menu_open -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    draft_mid_drag -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    whatif_edited -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    whatif_weekly -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    override_active -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    shared_steps -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    shared_steps_hover -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    tooltip_hover -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    coarse_pointer -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    reduced_motion -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    setup_single_buffer -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    setup_two_tank -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    setup_coil -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    advisor_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    savings_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    savings_empty -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    health_page -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    setup_not_published -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    advisor_empty -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    layout_editing_dragged -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    layout_editing_tidy -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    picker_open_filtered -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    wood_alert -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    wood_lane -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    wood_whatif -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    away_toggle -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    away_return -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    away_status -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    boost_off -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    boost_running -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    boost_expiring -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    boost_no_dhw -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    boost_running_sv -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    history_panned -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    history_deep_panned -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    history_no_power -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    history_unavailable -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+  CLAIMED    history_pending -- R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+card_drift: 49 state(s) moved and claimed, 1 identical
