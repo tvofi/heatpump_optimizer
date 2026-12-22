@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:_wood_slots_error CMP_BOUND 67d1d123",
+  "killed_by": "tests/wood_advisor.py",
+  "old": "        if liters <= 0.0 or start is None or end is None or utc_instant(end) <= utc_instant(start):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if liters < 0.0 or start is None or end is None or utc_instant(end) <= utc_instant(start):`) took tests/wood_advisor.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

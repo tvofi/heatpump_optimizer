@@ -772,5 +772,16 @@ R.check(
     is None,
     "boundary refusal mismatch",
 )
+_wf_grid3 = [(_wf_t0.astimezone(_tz.utc) + _td(minutes=15 * i)).astimezone(_wf_tz) for i in range(3)]
+_wf_end3 = (_wf_t0.astimezone(_tz.utc) + _td(minutes=30)).astimezone(_wf_tz)
+_wf_mid = _wood_slots_to_kw(
+    [{"liters": 10.0, "start": _wf_grid3[1].isoformat(), "end": _wf_end3.isoformat()}],
+    _wf_grid3, 0.25, "birch", "packed", 75.0,
+)
+R.check(
+    "wood_slots_to_kw uses half-open step overlap [ts, ts + step) vs [start, end)",
+    _wf_mid[0] == 0.0 and _wf_mid[1] > 0.0 and _wf_mid[2] == 0.0,
+    f"mid={_wf_mid}",
+)
 
 sys.exit(R.close("wood-advisor checks"))
