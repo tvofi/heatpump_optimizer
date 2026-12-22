@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 1,
   "active_jobs": ["r12-owner-mutant-router-r2", "r12-owner-class-ratchet-packet-r3"],
-  "updated_at": "2026-12-22T18:56:13Z",
-  "load_avg": 38.98,
-  "mem_free_mb": 11865
+  "updated_at": "2026-12-22T18:57:07Z",
+  "load_avg": 39.61,
+  "mem_free_mb": 11567
 }
