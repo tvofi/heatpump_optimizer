@@ -1,6 +1,11 @@
 {
   "job_id": "r12-eval-d12",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T13:25:03Z"
+  "updated_at": "2026-12-22T15:07:36Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-eval-d12",
+    "refs/heads/handoff-body/r12-eval-d12"
+  ],
+  "note": "code 29fbd4b007 -> refs/heads/handoff/r12-eval-d12; body 46e704d093 -> refs/heads/handoff-body/r12-eval-d12; verify-return ok; prepr receipt published"
 }
