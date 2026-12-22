@@ -86,7 +86,7 @@ SHIM_MARKER = "# hpo-gh-shim"
 ORIGIN_HOST = "github.com"
 #: What tools/pr/app_mint.sh, app_comment.sh, app_approve.sh and bus.sh read from an identity directory.
 IDENTITY_FILES = ("hpo-author.pem", "hpo-author.appid.txt", "identity-approver.pem", "identity-approver.appid",
-                  "hpo-runs.pem", "hpo-runs.appid.txt", "github_known_hosts")
+                  "identity-ciproxy.pem", "hpo-runs.pem", "hpo-runs.appid.txt", "github_known_hosts")
 TOKEN_VAR = re.compile(r"(?:GH|GITHUB)_(?:[A-Z0-9]+_)*TOKEN|GH_ENTERPRISE_TOKEN|GITHUB_PAT|HPO_PUSH_URL")
 #: A name segment that says the variable holds a credential. TOKEN_VAR names GitHub's; this names the class,
 #: which a list of the tree's own push variables (PUSH_AUTH, tools/pr/merge_main_bot.py) only samples. A

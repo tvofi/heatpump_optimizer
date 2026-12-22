@@ -208,20 +208,44 @@ dispatch_binding() { # verdict-file pr head -> 0 when the nonce binds to (pr, he
 # and returns 3, the autofix HOLD's retry code; not ready (1) owes REPAIR-OWED rc 5, never a
 # `REFUSE:` a retry loop re-tries (CARRY 17 card 3), but a moved head refuses; unreadable refuses.
 review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns 3, 5 or 1
-  local cls rc cause reds inh inh_rc why
-  cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review 2>&1); rc=$?
-  cause=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: \([a-z-]*\) reds: .*/\1/p' | tail -n 1)
-  reds=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: [a-z-]* reds: //p' | tail -n 1)
-  # R11-CIRED-INHERITED: a pending head and a not-ready one are also asked whether the unit is
+  local cls rc parsed ok cause ci_source waits reds inh inh_rc why
+  cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review --json 2>&1); rc=$?
+  parsed=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if not isinstance(d,dict) or d.get("schema")!=1: raise ValueError
+ cause=str(d.get("cause") or "none")
+ src=str(d.get("ci_source") or "none")
+ waits=" ".join(str(x) for x in (d.get("waits") or []))
+ rs=d.get("reds") or {}
+ rtxt=" ".join(k+"="+str(v.get("class","?"))+"("+str(v.get("source","?"))+")" if isinstance(v,dict) else k+"="+str(v) for k,v in sorted(rs.items())) or "none"
+ print("1\n"+cause+"\n"+src+"\n"+waits+"\n"+rtxt)
+except Exception:
+ print("0\n\n\n\n")' 2>/dev/null)
+  { IFS= read -r ok; IFS= read -r cause; IFS= read -r ci_source; IFS= read -r waits; IFS= read -r reds; } <<<"$parsed"
+  if [ "$ok" != 1 ]; then
+    # Fallback for non-JSON human output or classifier crash.
+    cause=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: \([a-z-]*\) reds: .*/\1/p' | tail -n 1)
+    reds=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: [a-z-]* reds: //p' | tail -n 1)
+    waits=$(printf '%s\n' "$cls" | sed -n 's/^WAIT [0-9a-f]* pending: \(.*\) red: .*/\1/p' | tail -n 1)
+    ci_source=github
+  fi
+  # R11-CIRED-INHERITED: a pending head and a not-ready one (GitHub-sourced) are also asked whether the unit is
   # main's own red that the head's run MERGED (dev/audit/rca/inherited_red.py, against the merged
   # base, which classify's red-at-main's-tip class does not read; rc 0 CLEAR, 1 INHERITED, else
   # UNREAD, never CLEAR). HPO_BUS_INHERITED replaces the command (the self-tests' stub).
+  # Carry dr-10: skipped for claimnotes-conflict and ciproxy-only reds.
   inherited_read() { inh=$(${HPO_BUS_INHERITED:-python3 -I "$ROOT/dev/audit/rca/inherited_red.py" "$ROOT"} "$2" 2>&1); inh_rc=$?
                      inh=$(printf '%s\n' "$inh" | grep -v '^[[:space:]]*$' | tail -n 1); }
   case $rc in
     0) return 0 ;;
-    4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2; return 0 ;;
-    3) inherited_read "$1" "$2"
+    4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2
+       [ "$ok" = 1 ] && printf 'bus: APPROVAL-OWED %s (cause: %s)\n' "$2" "$cause" >&2 || :
+       return 0 ;;
+    3) if [ "$cause" = claimnotes-conflict ]; then
+         printf 'bus: PENDING %s waits on: claimnotes-conflict -- no reviewer is minted; dispatch again once resolved\n' "$2" >&2; return 3
+       fi
+       inherited_read "$1" "$2"
        if [ "$inh_rc" = 1 ] && case $inh in *"tip=green"*) true ;; *) false ;; esac; then
          # a re-run re-tests the merged base: the head waits for nothing, it owes a merge of origin/main
          printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable: its in-flight run merged a main that is red on %s (%s) and main'"'"'s tip is green -- do not re-run; merge origin/main into the head (tools/audit/seat/remerge_main.sh), then dispatch the new head; do not retry\n' \
@@ -229,19 +253,23 @@ review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns
        fi
        case $inh_rc in 0) why= ;; 1) why="; inherited from main ($inh): it holds until the unit concludes" ;; *) why="; inherited read unread ($inh)" ;; esac
        printf 'bus: PENDING %s waits on: %s -- no reviewer is minted; dispatch again once they conclude%s\n' "$2" \
-         "$(printf '%s\n' "$cls" | sed -n 's/^WAIT [0-9a-f]* pending: \(.*\) red: .*/\1/p' | tail -n 1)" "$why" >&2; return 3 ;;  # mut:mintguard
+         "${waits:-none}" "$why" >&2; return 3 ;;  # mut:mintguard
     1) if [ "$cause" = moved ]; then
          printf 'bus: REFUSE: dispatch: #%s'"'"'s head moved past %s (cause: moved); dispatch at its live head\n' "$1" "$2" >&2; return 1
        fi
-       inherited_read "$1" "$2"
-       case $inh_rc in
-         0) why= ;;
-         1) case $inh in
-              *"tip=green"*) why="; inherited from main ($inh): do not re-run, merge origin/main into the head (tools/audit/seat/remerge_main.sh) and dispatch the new head" ;;
-              *) why="; inherited from main ($inh): the head waits for main's fix at the red-at commit" ;;
-            esac ;;
-         *) why="; inherited read unread ($inh)" ;;
-       esac
+       if [ "$ci_source" = ciproxy ]; then
+         why=
+       else
+         inherited_read "$1" "$2"
+         case $inh_rc in
+           0) why= ;;
+           1) case $inh in
+                *"tip=green"*) why="; inherited from main ($inh): do not re-run, merge origin/main into the head (tools/audit/seat/remerge_main.sh) and dispatch the new head" ;;
+                *) why="; inherited from main ($inh): the head waits for main's fix at the red-at commit" ;;
+              esac ;;
+           *) why="; inherited read unread ($inh)" ;;
+         esac
+       fi
        printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable (cause: %s): %s%s -- back to its fixer for a repair; do not retry\n' \
          "$1" "$2" "${cause:-unread}" "${reds:-$(printf '%s\n' "$cls" | sed -n 's/^RED .* red: //p' | tail -n 1)}" "$why" >&2; return 5 ;;
     *) printf 'bus: REFUSE: dispatch: cannot classify #%s'"'"'s head %s, so no reviewer is dispatched (an unread head is never ready): %s\n' \
@@ -620,11 +648,22 @@ post_verdict() { # pr [expected sha] -> prints one BUS posted|refused|unsigned l
     "Fix review: merge "*)
       hsha=$(verdict_sha "$first") || hsha=
       if g=$(carry_head "$pr" "$hsha"); then at=$g; else g=$hsha; fi
-      cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict 2>&1); rc=$?
+      cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict --json 2>&1); rc=$?
       case $rc in
         0|3|4) ;;
-        1) printf 'BUS refused %s %s: a merge verdict at %s whose head%s is not ready: %s (card C8)\n' "$pr" "$c" "$hsha" \
-             "${at:+ $at, carried to,}" "$(printf '%s\n' "$cls" | sed -n 's/^RED [0-9a-f]* pending: .* red: \(.*\) stage: verdict [a-z-]* cause: \([a-z-]*\) reds: .*/\2, red: \1/p' | tail -n 1)"; return 1 ;;
+        1) local vwhy
+           vwhy=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if isinstance(d,dict) and d.get("schema")==1:
+  rs=d.get("reds") or {}
+  names=", ".join(k+("" if not isinstance(v,dict) or v.get("source","github")=="github" else " ("+str(v.get("source"))+")") for k,v in sorted(rs.items())) or "none"
+  print("OK:"+str(d.get("cause") or "red")+", red: "+names)
+except Exception: pass' 2>/dev/null || true)
+           if [[ $vwhy == OK:* ]]; then vwhy=${vwhy#OK:}
+           else vwhy=$(printf '%s\n' "$cls" | sed -n 's/^RED [0-9a-f]* pending: .* red: \(.*\) stage: verdict [a-z-]* cause: \([a-z-]*\) reds: .*/\2, red: \1/p' | tail -n 1); fi
+           printf 'BUS refused %s %s: a merge verdict at %s whose head%s is not ready: %s (card C8)\n' "$pr" "$c" "$hsha" \
+             "${at:+ $at, carried to,}" "$vwhy"; return 1 ;;
         *) printf 'BUS refused %s %s: cannot classify %s, so a merge verdict there is not posted (card C8): %s\n' "$pr" "$c" "$g" \
              "$(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)"; return 1 ;;
       esac ;;
@@ -721,11 +760,21 @@ last_merge_verdict() { # pr -> the sha of verdict/<pr>'s latest `Fix review: mer
 # cancelled CI, an unanswered red, the body or contract, a conflict or moved head, a carry, an ungated step.
 # root-cause-unanswered (it dispatches the root-cause seat), preflight-mismatch and every judgement class are absent.
 MECHANICAL_CLASSES=" ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract conflict head-moved carry-missing carry ungated introduced-red "
-mechanical_block() { # pr -> rc 0 when the latest blocked verdict on verdict/<pr> names a mechanical class; rc 1 otherwise or unreadable
-  local subj cls
+mechanical_block() { # pr -> rc 0 when the latest blocked verdict on verdict/<pr> names a mechanical class (incl. VERDICT_ALIASES); rc 1 otherwise or unreadable
+  local subj cls aliases_json mapped
   subj=$(verdict_log "$1") || return 1
   cls=$(printf '%s\n' "$subj" | sed -n "s/^verdict: #$1 Fix review: blocked [0-9a-f]\{7,40\} \([^ :]*\):.*\$/\1/p" | head -n 1)
-  [ -n "$cls" ] && case $MECHANICAL_CLASSES in *" $cls "*) return 0;; esac
+  [ -n "$cls" ] || return 1
+  aliases_json=$(${HPO_BUS_ALIASES_CMD:-node "$ROOT/tools/policy/policy_lint.mjs" --verdict-aliases} 2>/dev/null) || return 1
+  mapped=$(printf '%s' "$aliases_json" | python3 -I -c 'import json,sys
+cls=sys.argv[1]
+try:
+ d=json.loads(sys.stdin.read())
+ if not isinstance(d,dict): raise ValueError
+ print(d.get(cls,cls))
+except Exception:
+ sys.exit(1)' "$cls" 2>/dev/null) || return 1
+  case $MECHANICAL_CLASSES in *" $mapped "*) return 0;; esac
   return 1
 }
 # A second block on one unenumerated axis (fix-review.md step 6's `class-open: axis <set> unenumerated`) is the
@@ -845,6 +894,14 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
     git cat-file -e "$rh^{commit}" 2>/dev/null || git fetch -q "$REMOTE" "$rh" 2>/dev/null
     carry=$(python3 -I "$ROOT/tools/audit/seat/review_carry.py" "$rh" "$h" \
               --verdict-only 2>&1); rc=$?
+    # P837 carry-shadow: append shadow row when last_merge_verdict != h (no routing change).
+    mkdir -p "$S" 2>/dev/null || :
+    python3 -I -c 'import json,sys
+ts,pr,rh,h,ans,why=sys.argv[1:7]
+with open(sys.argv[7],"a",encoding="utf-8") as fh:
+ fh.write(json.dumps({"ts":ts,"pr":int(pr) if pr.isdigit() else pr,"reviewed_head":rh,"head":h,"answer":ans,"reason":why})+"\n")' \
+      "$(date -u +%FT%TZ)" "$pr" "$rh" "$h" "$( [ "$rc" = 0 ] && echo CARRY || { [ "$rc" = 1 ] && echo FRESH-REVIEW || echo UNDECIDABLE; } )" \
+      "$(printf '%s' "$carry" | tail -n 1)" "$S/carry-shadow.jsonl" 2>/dev/null || :
     if [ "$rc" = 2 ]; then
       die "dispatch: cannot read the range $rh..$h: ${carry#review_carry: CANNOT DECIDE: }"
     elif [ "$rc" = 0 ]; then
@@ -897,6 +954,14 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   if [ "$prc" = 0 ]; then
     pkline="review-packet: $(home_rel "$pk")"
   elif [ "$prc" = 1 ] && grep -q '^review_packet: REFUSE ' <<< "$pmsg"; then  # a here-string: a pipe's printf dies on grep's early exit and pipefail misreads the match
+    # P833: record MINT-REFUSED in $S/mint-events.jsonl and emit board line.
+    mkdir -p "$S" 2>/dev/null || :
+    python3 -I -c 'import json,sys
+ts,pr,h,why,p=sys.argv[1:6]
+with open(p,"a",encoding="utf-8") as fh:
+ fh.write(json.dumps({"ts":ts,"event":"MINT-REFUSED","pr":int(pr) if pr.isdigit() else pr,"head":h,"reason":why})+"\n")' \
+      "$(date -u +%FT%TZ)" "$pr" "$h" "$(printf '%s\n' "$pmsg" | grep '^review_packet: REFUSE ' | head -n 1)" "$S/mint-events.jsonl" 2>/dev/null || :
+    printf 'bus: MINT-REFUSED #%s %s: %s\n' "$pr" "${h:0:8}" "$(printf '%s\n' "$pmsg" | grep '^review_packet: REFUSE ' | head -n 1)" >&2
     printf '%s\n' "$pmsg" >&2
     die "dispatch: the review packet refused #$pr at $h (its lines above name each signal)"
   else
@@ -904,14 +969,22 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
     pkline="review-packet: unavailable -- ${pmsg:-the packet renderer exited $prc}"
     printf 'bus: %s\n' "$pkline" >&2
   fi
+  local mint_ev=MINTED
   if [ -n "$n" ]; then
     why=$(dispatch_binding <(printf 'bus-nonce: %s\n' "$n") "$pr" "$h") || die "dispatch: $why"
+    mint_ev=MINT-CONFIRMED
   else
     n=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
     [[ $n =~ ^[0-9a-f]{32}$ ]] || die "dispatch: could not mint a nonce"
   fi
   mkdir -p "$S" && printf '%s %s %s %s %s %s\n' "$pr" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
     || die "dispatch: cannot record in $S"
+  # P847: record MINTED / MINT-CONFIRMED for 5-min MINT-UNFIRED tracking.
+  python3 -I -c 'import json,sys
+ts,ev,pr,h,n,r,p=sys.argv[1:8]
+with open(p,"a",encoding="utf-8") as fh:
+ fh.write(json.dumps({"ts":ts,"event":ev,"pr":int(pr) if pr.isdigit() else pr,"head":h,"nonce":n,"reviewer":r})+"\n")' \
+    "$(date -u +%FT%TZ)" "$mint_ev" "$pr" "$h" "$n" "$r" "$S/mint-events.jsonl" 2>/dev/null || :
   [ -z "$p3" ] || printf '%s %s %s %s %s\n' "$(date -u +%FT%TZ)" "$pr" "$h" "$r" "$p3" >> "$S/past-three" \
     || die "dispatch: cannot log --past-three in $S"
   python3 -I "$ROOT/tools/audit/seat/ledger.py" ${HPO_BUS_LEDGER:+--log "$HPO_BUS_LEDGER"} \
@@ -1333,18 +1406,39 @@ P
   cat > "$W/classifier" <<'P'
 printf '%s|' "$@" >> "$BUS_TEST_CLASSIFIES"; echo >> "$BUS_TEST_CLASSIFIES"
 st=; [ "${7:-}" != --stage ] || st=$8
+want_json=; for a in "$@"; do [ "$a" = --json ] && want_json=1; done
 # BUS_CLASSIFY_RED_AT: RED at that one head, GREEN at every other (the automatic carry's arms).
 if [ -n "${BUS_CLASSIFY_RED_AT:-}" ]; then [ "$2" = "$BUS_CLASSIFY_RED_AT" ] && BUS_CLASSIFY_RC=1 || BUS_CLASSIFY_RC=0; fi
-case ${BUS_CLASSIFY_RC:-0} in
-  0) echo "GREEN $2 pending: none red: none stage: $st ready cause: none reds: none" ;;
-  1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then
-       echo "RED $2 pending: none red: none stage: $st not-ready cause: red-introduced reds: governance / instrument-self-tests=introduced"
-     else echo "RED $2 pending: none red: tests / fast gate stage: $st not-ready cause: ${BUS_CLASSIFY_CAUSE:-red-introduced} reds: tests / fast gate=${BUS_CLASSIFY_CLASS:-introduced}"; fi ;;
-  3) echo "WAIT $2 pending: tests / fast gate red: none stage: $st pending cause: checks reds: none" ;;
-  4) echo "APPROVAL-OWED $2 pending: none red: budget-raise-gate stage: $st ready cause: approval reds: budget-raise-gate=introduced" ;;
-  *) echo "REFUSE proof: could not read main-protect-checks's required contexts; no proof is judged against a guessed list" ;;
-esac
-exit "${BUS_CLASSIFY_RC:-0}"
+rc=${BUS_CLASSIFY_RC:-0}
+src=${BUS_CLASSIFY_SOURCE:-github}
+if [ -n "$want_json" ]; then
+  case $rc in
+    0) printf '{"schema":1,"word":"GREEN","answer":"ready","cause":"none","exit_code":0,"ci_source":"%s","waits":[],"reds":{}}\n' "$src" ;;
+    1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then
+         printf '{"schema":1,"word":"RED","answer":"not-ready","cause":"red-introduced","exit_code":1,"ci_source":"%s","waits":[],"reds":{"governance / instrument-self-tests":{"class":"introduced","source":"%s"}}}\n' "$src" "$src"
+       else
+         printf '{"schema":1,"word":"RED","answer":"not-ready","cause":"%s","exit_code":1,"ci_source":"%s","waits":[],"reds":{"tests / fast gate":{"class":"%s","source":"%s"}}}\n' "${BUS_CLASSIFY_CAUSE:-red-introduced}" "$src" "${BUS_CLASSIFY_CLASS:-introduced}" "$src"
+       fi ;;
+    3) if [ "${BUS_CLASSIFY_CAUSE:-checks}" = claimnotes-conflict ]; then
+         printf '{"schema":1,"word":"WAIT","answer":"pending","cause":"claimnotes-conflict","exit_code":3,"ci_source":"none","waits":[],"reds":{}}\n'
+       else
+         printf '{"schema":1,"word":"WAIT","answer":"pending","cause":"checks","exit_code":3,"ci_source":"none","waits":["tests / fast gate"],"reds":{}}\n'
+       fi ;;
+    4) printf '{"schema":1,"word":"APPROVAL-OWED","answer":"ready","cause":"approval","exit_code":4,"ci_source":"github","waits":[],"reds":{"budget-raise-gate":{"class":"introduced","source":"github"}}}\n' ;;
+    *) echo "REFUSE proof: could not read main-protect-checks's required contexts; no proof is judged against a guessed list" ;;
+  esac
+else
+  case $rc in
+    0) echo "GREEN $2 pending: none red: none stage: $st ready cause: none reds: none" ;;
+    1) if [ -n "${BUS_CLASSIFY_INTRO:-}" ]; then
+         echo "RED $2 pending: none red: none stage: $st not-ready cause: red-introduced reds: governance / instrument-self-tests=introduced"
+       else echo "RED $2 pending: none red: tests / fast gate stage: $st not-ready cause: ${BUS_CLASSIFY_CAUSE:-red-introduced} reds: tests / fast gate=${BUS_CLASSIFY_CLASS:-introduced}"; fi ;;
+    3) echo "WAIT $2 pending: tests / fast gate red: none stage: $st pending cause: checks reds: none" ;;
+    4) echo "APPROVAL-OWED $2 pending: none red: budget-raise-gate stage: $st ready cause: approval reds: budget-raise-gate=introduced" ;;
+    *) echo "REFUSE proof: could not read main-protect-checks's required contexts; no proof is judged against a guessed list" ;;
+  esac
+fi
+exit "$rc"
 P
   export BUS_TEST_CLASSIFIES=$W/classifies
   # The inherited-red reader stub (HPO_BUS_INHERITED; R11-CIRED-INHERITED): CLEAR unless BUS_INHERITED_RC says otherwise.
@@ -1589,7 +1683,7 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   git -C "$W/seat" push -q origin "$h2:refs/heads/handoff/ht9" "$h2:refs/heads/handoff-body/ht9"
   out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=$h1 BUS_CLASSIFY_RC=3 seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
   [ $rc = 3 ] && outhas -qF "bus: PENDING $h1 waits on: tests / fast gate" && ! outhas -q '^bus-nonce: ' \
-    && ! grep -q "^topic:ht9 " "$W/state/dispatched" && grep -qx "classify|$h1|--repo|o/r|--pr|58|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
+    && ! grep -q "^topic:ht9 " "$W/state/dispatched" && grep -qx "classify|$h1|--repo|o/r|--pr|58|--stage|review|--json|" <<< "$(tail -n 1 "$W/classifies")"
   expect "part B: dispatch-handoff with a pull request asks the review stage at its live head and mints nothing while it is pending" $?
   out=$(BUS_GH="bash $W/ghlive2" BUS_LIVE=nohead seat dispatch-handoff ht9 "$h2" cmsg_H9 --pr 58); rc=$?
   [ $rc != 0 ] && outhas -q "cannot read #58's live head" && ! grep -q "^topic:ht9 " "$W/state/dispatched"
@@ -1842,7 +1936,7 @@ B
   [ $rc != 0 ] && outhas -qF "a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
     && ! grep -q "^9 " "$W/state/posted" && [ "$(calls)" = "$c9" ] && ! grep -q "^BUS posted" <<<"$out" \
     && outhas -qx "BUS signed-not-posted 9 $(tip verdict/9) a merge verdict at $h1 whose head is not ready: red-introduced, red: tests / fast gate (card C8)" \
-    && grep -q "|--pr|9|--stage|verdict|\$" <<< "$(tail -n 1 "$W/classifies")"
+    && grep -q "|--pr|9|--stage|verdict|--json|\$" <<< "$(tail -n 1 "$W/classifies")"
   expect "card C8: a merge verdict at a head the verdict stage reads not ready is refused, recorded nowhere, posts nothing, asks stage verdict, and names its signed tip signed-not-posted (the arm below is its GREEN null control)" $?
   out=$(BUS_CLASSIFY_RC=2 run confirm 9 "$r9")
   outhas -q "^BUS refused 9 .*cannot classify" && ! grep -q "^9 " "$W/state/posted"
@@ -2502,7 +2596,7 @@ B
   n=$(grep -c . "$W/state/dispatched")
   out=$(BUS_CLASSIFY_RC=1 dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 5 ] && outhas -qF "is not reviewable (cause: red-introduced): tests / fast gate=introduced" && ! outhas -q "REFUSE" \
-    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && grep -qx "classify|$h1|--repo|o/r|--pr|7|--stage|review|" <<< "$(tail -n 1 "$W/classifies")"
+    && [ "$(grep -c . "$W/state/dispatched")" = "$n" ] && grep -qx "classify|$h1|--repo|o/r|--pr|7|--stage|review|--json|" <<< "$(tail -n 1 "$W/classifies")"
   expect "null control (part B): a required red the head introduced is not dispatched, owes its fixer a repair (rc 5, REPAIR-OWED, no REFUSE), records nothing, and the review stage was asked" $?
   out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_INTRO=1 dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 5 ] && outhas -qF "(cause: red-introduced): governance / instrument-self-tests=introduced" \
@@ -2558,6 +2652,27 @@ B
   out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_CAUSE=moved BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
   [ $rc = 1 ] && ! outhas -q 'inherited' && ! outhas -q REPAIR-OWED
   expect "R11: a moved head refuses before any inherited read" $?
+  # R12-DESIGN-REVIEW-READINESS: dr-10 skip inherited_read, P833 MINT-REFUSED, P837 carry-shadow, P847 MINTED, mechanical_block aliases
+  out=$(BUS_CLASSIFY_RC=3 BUS_CLASSIFY_CAUSE=claimnotes-conflict BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 3 ] && outhas -q 'claimnotes-conflict' && ! outhas -q 'inherited' && ! outhas -q 'REPAIR-OWED'
+  expect "dr-10: claimnotes-conflict skips inherited_read and returns rc 3" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_SOURCE=ciproxy BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -qF 'tests / fast gate=introduced(ciproxy)' && ! outhas -q 'inherited from main'
+  expect "dr-10: ci_source=ciproxy skips inherited_read and names source in REPAIR-OWED" $?
+  out=$(BUS_CLASSIFY_RC=1 BUS_CLASSIFY_SOURCE=both BUS_INHERITED_RC=1 BUS_INHERITED_TIP=green dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc = 5 ] && outhas -qF 'tests / fast gate=introduced(both)' && outhas -q 'inherited from main'
+  expect "dr-10: ci_source=both runs inherited_read and names source in REPAIR-OWED" $?
+  out=$(BUS_PACK_REFUSE=1 dhid 7 "$h1" cmsg_K); rc=$?
+  [ $rc != 0 ] && outhas -q '^bus: MINT-REFUSED #7 ' && grep -q '"event": "MINT-REFUSED"' "$W/state/mint-events.jsonl"
+  expect "P833: packet REFUSE logs MINT-REFUSED to mint-events.jsonl" $?
+  grep -q '"event": "MINTED"' "$W/state/mint-events.jsonl" && grep -q '"event": "MINT-CONFIRMED"' "$W/state/mint-events.jsonl"
+  expect "P847: dispatch logs MINTED and --nonce logs MINT-CONFIRMED to mint-events.jsonl" $?
+  [ -s "$W/state/carry-shadow.jsonl" ] && grep -q '"reviewed_head":' "$W/state/carry-shadow.jsonl"
+  expect "P837: dispatch with prior merge verdict != head appends carry-shadow.jsonl" $?
+  rp=$(blkc 1 "" 48 tests-red); git -C "$W/seat" push -qf origin "$rp:refs/heads/verdict/48"
+  (cd "$W/seat" && REMOTE=origin mechanical_block 48); expect "P838: mechanical_block folds tests-red -> ci-red via policy_lint --verdict-aliases" $?
+  (cd "$W/seat" && REMOTE=origin HPO_BUS_ALIASES_CMD=false mechanical_block 48); [ $? = 1 ]
+  expect "P838: mechanical_block fails closed (rc 1) when --verdict-aliases fails" $?
   out=$(dhid 7 "$h1" cmsg_P --harness a --harness-file b); rc=$?
   [ $rc != 0 ] && outhas -q "takes one path, once"; expect "dispatch takes one finder's harness, never two" $?
   out=$(python3 -I "$ROOT/tools/audit/seat/review_packet.py" --self-test 2>&1) \
@@ -2804,6 +2919,7 @@ case ${1:-} in
   adopt) shift; adopt "$@" ;;
   adopt-from-main) shift; adopt_from_main "$@" ;;
   post) shift; numeric "${1:-}" || die "post: give a pull-request number"; mkdir -p "$S"; post_verdict "$1" ;;
+  mint-check) shift; python3 -I -c 'import datetime,sys; sys.path.insert(0,sys.argv[1]); import orchestrator_tick as ot; als=ot.mint_unfired_alerts(sys.argv[2], datetime.datetime.now(datetime.timezone.utc)); print("\n".join(als)) if als else None; sys.exit(1 if als else 0)' "$ROOT/tools/audit/seat" "$S" ;;
   orphans) shift; orphans "$@" ;;
   --self-test) [ -n "${PR_BOUND:-}" ] || { . "$(dirname -- "$0")/pr_args.sh"; pr_bounded bus bash "$0" --self-test; }; self_test ;;
   *) sed -n '2,8p' "$0" >&2; exit 2 ;;

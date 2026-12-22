@@ -248,7 +248,7 @@ bot_author() { # subject -> the author email its writer commits as
 bot_paths() { # subject -> one pathspec per line, nothing for an unknown subject
   case "$1" in
     "ci: pin killed mutants") printf '%s\n' tests/mutation_budgets.json tests/mutation_ledger ;;
-    "ci: re-record closures") printf '%s\n' tests/closures.json ;;
+    "ci: re-record closures") printf '%s\n' tests/closures.json tests/closures_recorded ;;
     "ci: drop inherited claims"|"claims: drop the claims main already carries after the main merge")
       printf '%s\n' tests/golden/claimed_drift.txt tests/golden/card_claimed_drift.txt ;;
     # delivery_row.sh commit_row's subject, for an add and an edit alike: its
@@ -455,7 +455,13 @@ carry() {
           [ -z "$e" ] && continue
           if grep -qxF "$e" <<<"$bt"; then
             bots="$bots$e"$'\n'
+          elif [ "$subj" = "ci: re-record closures" ] && [ "$e" = "tests/closures_recorded" ]; then
+            # Re-record rewrites existing closure JSONs; end-state is checked against $lb below.
+            while IFS= read -r p; do
+              case "$p" in "$e"/*) bots="$bots$p"$'\n' ;; esac
+            done <<<"$bt"
           else
+            # mutation_ledger and all other directory entries stay strictly add-only.
             while IFS= read -r p; do
               case "$p" in "$e"/*) ;; *) continue ;; esac
               git cat-file -e "$v:$p" 2>/dev/null && continue
@@ -507,22 +513,55 @@ carry() {
   # budget is not that budget's writer.
   t=$(git merge-tree --write-tree --no-messages "$v" "$mh" 2>/dev/null | head -1)
   case $t in *[!0-9a-f]*) t="" ;; esac
-  while read -r p drv; do
-    [ -n "$p" ] || continue
-    [ -n "$t" ] && [ "$(git rev-parse -q --verify "$t:$p")" = "$(git rev-parse -q --verify "$h:$p")" ] && continue
-    driver_wrote "$main" "$h" "$v" "$mh" "$p" "$drv" && continue
-    if [ "$drv" = claimnotes ]; then
-      got=$(git show "$h:$p" 2>/dev/null | awk 'NF' | sort -u)
-      want=$({ git show "$v:$p" 2>/dev/null; git show "$mh:$p" 2>/dev/null; } | awk 'NF' | sort -u)
-      [ "$got" = "$want" ] && continue
-    fi
-    lb=""
-    while read -r c e; do
-      [ "$e" = "$p" ] || continue
-      git diff --quiet "$c^" "$c" -- ":(literal)$p" || { lb=$c; break; }
-    done <<<"$botc"
-    [ -n "$lb" ] && [ "$(git rev-parse -q --verify "$lb:$p")" = "$(git rev-parse -q --verify "$h:$p")" ] && continue
-    echo "$p at $h is not the reviewed head $v merged onto $mh, main's driver output on them, nor what a carried bot commit wrote"; return 1
+  local pat t_oid h_oid lb_oid prefix glob revs rev fp expanded
+  while read -r pat drv; do
+    [ -n "$pat" ] || continue
+    case "$pat" in
+      *[\*\?\[]*)
+        prefix=${pat%%[\*\?\[]*}; prefix=${prefix%/}
+        glob=${pat//\*\*/*}
+        revs="$h $v $mh $(git rev-list "$v..$h" --not "$main" 2>/dev/null)"
+        [ -n "$t" ] && revs="$t $revs"
+        expanded=$({
+          for rev in $revs; do
+            [ -n "$rev" ] || continue
+            if [ -n "$prefix" ]; then
+              git ls-tree -r --name-only "$rev" -- "$prefix" 2>/dev/null
+            else
+              git ls-tree -r --name-only "$rev" 2>/dev/null
+            fi
+          done
+        } | sort -u | while IFS= read -r fp; do
+          [ -n "$fp" ] || continue
+          case "$fp" in $glob) printf '%s\n' "$fp" ;; esac
+        done) ;;
+      *) expanded=$pat ;;
+    esac
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      if [ -n "$t" ]; then
+        t_oid=$(git rev-parse -q --verify "$t:$p" 2>/dev/null) || t_oid=""
+        h_oid=$(git rev-parse -q --verify "$h:$p" 2>/dev/null) || h_oid=""
+        [ -n "$t_oid" ] && [ -n "$h_oid" ] && [ "$t_oid" = "$h_oid" ] && continue
+      fi
+      driver_wrote "$main" "$h" "$v" "$mh" "$p" "$drv" && continue
+      if [ "$drv" = claimnotes ]; then
+        got=$(git show "$h:$p" 2>/dev/null | awk 'NF' | sort -u)
+        want=$({ git show "$v:$p" 2>/dev/null; git show "$mh:$p" 2>/dev/null; } | awk 'NF' | sort -u)
+        [ "$got" = "$want" ] && continue
+      fi
+      lb=""
+      while read -r c e; do
+        case "$p" in "$e"|"$e"/*) ;; *) continue ;; esac
+        git diff --quiet "$c^" "$c" -- ":(literal)$p" || { lb=$c; break; }
+      done <<<"$botc"
+      if [ -n "$lb" ]; then
+        lb_oid=$(git rev-parse -q --verify "$lb:$p" 2>/dev/null) || lb_oid=""
+        h_oid=$(git rev-parse -q --verify "$h:$p" 2>/dev/null) || h_oid=""
+        [ -n "$lb_oid" ] && [ -n "$h_oid" ] && [ "$lb_oid" = "$h_oid" ] && continue
+      fi
+      echo "$p at $h is not the reviewed head $v merged onto $mh, main's driver output on them, nor what a carried bot commit wrote"; return 1
+    done <<<"$expanded"
   done <<<"$(git show "$main:.gitattributes" 2>/dev/null \
     | awk '!/^#/ {for (i = 2; i <= NF; i++) if ($i ~ /^merge=/) {print $1, substr($i, 7); break}}')"
   local d=(git -c core.quotepath=off diff --binary --no-renames --no-color --no-ext-diff --no-textconv
@@ -2131,6 +2170,56 @@ forkpr "$H_CILED"; mkcase botfork open false "$H_CILED" "$CARRYF"
 run botfork o/r 7 "$H_CILED"; st $? 1 "REFUSE: the same head when it is only refs/pull/7/head (a fork's)"
 st "$(grep -c "no branch tip of origin" "$W/botfork/err")" 1 "saying why"
 st "$(calls botfork curl)" 0 "and nothing was minted or posted"
+
+# R12-DESIGN-REVIEW-READINESS: closures_recorded glob expansion, bot rewrite,
+# bare ci: refusal, and non-empty OID checks (dr-12).
+g checkout -q main
+printf 'tests/closures_recorded/** merge=ledgermerge\n' >> "$W/clone/.gitattributes"
+mkdir -p "$W/clone/tests/closures_recorded/tests"
+printf '{"files": ["a.py"]}\n' > "$W/clone/tests/closures_recorded/tests/golden.py.json"
+g add .gitattributes tests/closures_recorded/tests/golden.py.json
+g commit -qm "main: add closures_recorded driver"
+g push -q origin HEAD:refs/heads/main
+g checkout -q -b fix/closures main
+echo "c" > "$W/clone/cl_code.txt"; g add cl_code.txt; g commit -qm "fix: code"
+V_CL=$(g rev-parse HEAD)
+# 1. Genuine ci: re-record closures rewriting existing golden.py.json -> CARRY
+printf '{"files": ["a.py", "b.py"]}\n' > "$W/clone/tests/closures_recorded/tests/golden.py.json"
+g add tests/closures_recorded/tests/golden.py.json
+GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" \
+  GIT_COMMITTER_NAME="github-actions[bot]" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" \
+  g commit -qm "ci: re-record closures"
+H_CL_OK=$(g rev-parse HEAD)
+g push -qf origin "$H_CL_OK:refs/heads/carried-head"
+( cd "$W/clone" && bash "$SELF" --carry "$V_CL" "$H_CL_OK" origin/main ) > "$W/carry.out" 2>&1
+st $? 0 "CARRY: genuine ci: re-record closures rewriting tests/closures_recorded/tests/golden.py.json"
+# 2. Bare ci: rewriting tests/closures_recorded/tests/golden.py.json -> REFUSE
+g checkout -q --detach "$V_CL"
+printf '{"files": ["spoof.py"]}\n' > "$W/clone/tests/closures_recorded/tests/golden.py.json"
+g add tests/closures_recorded/tests/golden.py.json
+g commit -qm "ci: spoof"
+H_CL_BARE=$(g rev-parse HEAD)
+g push -qf origin "$H_CL_BARE:refs/heads/carried-head"
+( cd "$W/clone" && bash "$SELF" --carry "$V_CL" "$H_CL_BARE" origin/main ) > "$W/carry.out" 2>&1
+st $? 1 "NO CARRY: bare ci: rewriting tests/closures_recorded/tests/golden.py.json (dr-12)"
+# 3. Bare ci: deleting tests/closures_recorded/tests/golden.py.json -> REFUSE (no empty OID bypass)
+g checkout -q --detach "$V_CL"
+g rm -q tests/closures_recorded/tests/golden.py.json
+g commit -qm "ci: delete closure"
+H_CL_DEL=$(g rev-parse HEAD)
+g push -qf origin "$H_CL_DEL:refs/heads/carried-head"
+( cd "$W/clone" && bash "$SELF" --carry "$V_CL" "$H_CL_DEL" origin/main ) > "$W/carry.out" 2>&1
+st $? 1 "NO CARRY: bare ci: deleting tests/closures_recorded/tests/golden.py.json (dr-12 :512)"
+# 4. Genuine ci: re-record closures deleting golden.py.json -> REFUSE (no empty OID bypass at :524)
+g checkout -q --detach "$V_CL"
+g rm -q tests/closures_recorded/tests/golden.py.json
+GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" \
+  GIT_COMMITTER_NAME="github-actions[bot]" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" \
+  g commit -qm "ci: re-record closures"
+H_CL_BOTDEL=$(g rev-parse HEAD)
+g push -qf origin "$H_CL_BOTDEL:refs/heads/carried-head"
+( cd "$W/clone" && bash "$SELF" --carry "$V_CL" "$H_CL_BOTDEL" origin/main ) > "$W/carry.out" 2>&1
+st $? 1 "NO CARRY: missing/deleted path equality at :524 refuses (dr-12)"
 
 echo "app_approve self-test: $N checks, $FAILS failed"
 [ "$FAILS" -eq 0 ]
