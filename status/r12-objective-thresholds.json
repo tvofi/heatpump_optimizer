@@ -1,6 +1,11 @@
 {
   "job_id": "r12-objective-thresholds",
   "worker": "cloud-2",
-  "state": "claimed",
-  "updated_at": "2026-12-22T15:33:09Z"
+  "state": "done",
+  "updated_at": "2026-12-22T16:30:56Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-objective-thresholds",
+    "refs/heads/handoff-body/r12-objective-thresholds"
+  ],
+  "note": "R12-OBJECTIVE-THRESHOLDS complete; handoff 1b5f7b041518a02209b651ae805b4b95d662b7b5, body 47594e7180962a0129de3e14325ab2fabb075f20"
 }
