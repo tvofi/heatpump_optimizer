@@ -1,157 +1,153 @@
-Fixes the 9 pricing and tariff defects (10 findings) in `R12-SEAM-money-tariff` at base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`:
+Round 5 repair for PR #4809 (`fix/r12-seam-money-tariff`, group `R12-SEAM-money-tariff`), building on R4 head `eb0e37a0bf94e18d2268cc99d253b2efc9058a43` (descendant of PR #4809 R3 head `8b2ac2127f1a441c00908070c3539cce4f75722e`) and merging `origin/main` (`321b384aaaa8dd2936f530dabf43afe4ca633abe`) cleanly.
 
-- Closes #4653 (`D2-k2-3`): `coordinator.py::_fold_capacity_envelope` normalizes folded `thermal_kw` from the delivery COP (with `buffer_tank_temperature`) to the bucket-floor COP, and `_capacity_caps` divides by the bucket-floor COP without the redundant `1e-6` guard. Prework `prework/r12/4653` taken (no `STATUS` line; re-verified before use), including `dev/audit/harnesses/r12_capacity_envelope_roundtrip.py` and `dev/audit/harnesses/r12_capacity_envelope_solve.py` registered in `tests/closures.json` (with `tests/class_ratchet.py` inert reads added via `tools/pr/ci_predict.py --apply-inert`).
-- Closes #4663 (`D2-k3-7`): `PeakTracker.today_peak` supplies today's already-billed `(ordinal, kW)` peak through `_tariff_fields`, `OptimizationConfig.peak_today`, `PeakBilling.today_peak`, and `tariff.py::_window_thresholds` so `distinct_days=True` shields today's windows while leaving tomorrow at the k-th day peak and keeping `PeakTracker.threshold_kw` unchanged.
-- Closes #4659 (`D2-k3-3`): `tariff.py::_tie_blend` replaces the count-based exact/smooth top-k switch with a C^1 smoothstep blend across `[_PEAK_TIE_BAND / 2, _PEAK_TIE_BAND]` in both `_plateau_aware_topk_sum` and `_plateau_aware_topk_sum_batch` with scalar/batch parity and NaN preserved.
-- Closes #4692 (`D7-k1-38`): extracts shared `tariff.py::_logistic_weights` and `tariff.py::_rows_with_positive` used across `_smooth_topk_sum`, `_smooth_topk_sum_batch`, and `peak_cost_batch`.
-- Closes #4665 (`D2-k3-9`): adds `FeeRule.coverage` (with `_day_covered_seconds` helper) and `GridFeeSchedule.interval_fee`, and integrates `GridFeeSchedule.fee_vector` as the exact piecewise time-mean over each step. Downstream `R12-SEAM-money-settlement` can consume `GridFeeSchedule.interval_fee`.
-- Closes #4439 (`D17-k1-D1`): `grid_fee.py::parse_rules` splits on CR, LF, and `;` before applying the decimal-comma split per chunk. Prework `prework/r12/4439` taken (no `STATUS` line; re-verified before use) with CR separator added.
-- Closes #4725 (`D3-k1-4`): pins `grid_fee.min_component` tie-breaking between equal negative fixed and rule/entity rates (keeps source `'fixed'`) in `tests/features_plan.py`.
-- Closes #4489 (`D1-k2-10`, `D1-k3-3`): moves `known_prices_for` into `price_model.py`, adds `covers_now` (avoiding a duplicate `[plan_step_start(dt_util.now())]` literal spec with `_tibber_fetch_failed` while keeping `_tibber_fetch_failed`'s ledger pins intact), and refuses payloads covering no step at now via `_tibber_fetch_failed`. Freezes `dt_util` around legacy `_fetch_tibber_prices` calls in `tests/features.py` and `tests/entities.py`.
-- Closes #4502 (`D1-k3-11`): adds `MAX_ABS_PRICE_SEK_PER_KWH = 1000.0`, `price_bound`, and `_keep_plausible_rows` scaled by declared currency across `prices_from_tibber_payload`, `apply_price_adjustments`, `prices_from_entity_attributes`, and `prices_from_entity_state`.
+Closes #4653, Closes #4663, Closes #4659, Closes #4692, Closes #4665, Closes #4439, Closes #4725, Closes #4489, Closes #4502.
 
-Also removes 17 stale mutation ledger pins under `tests/mutation_ledger/` invalidated by the modified functions, adds the `#4489` test span to `tests/features_cycle.py` per `dev/audit/harnesses/features_freeze.py`, and records 4 improved `tests/structure_budgets.json` rows (`class_excess_loc` 16437->16422, `in_function_copies` 10->8, `max_class_loc` 7443->7419, `module_excess_loc` 21584->21566).
+Summary of Round 5 changes:
+- Merged `origin/main` (`321b384aaaa8dd2936f530dabf43afe4ca633abe`, `VERSION` `11.0.2`) into R4 `eb0e37a0bf94e18d2268cc99d253b2efc9058a43`, resolving both EOF append conflicts by keeping both sections intact in `tests/features_inputs.py` (`#4502` and `R12-SEAM-learners-sysid`) and `tests/features_plan.py` (`#4439`/`#4502` and `R12-SEAM-solver-publish`). Verified zero symbol overlaps between merged sections and zero conflict markers.
+- Ledger-merged `tests/structure_budgets.json` (`class_excess_loc=16345`, `max_class_loc=7404`, `module_excess_loc=21501`, `in_function_copies=8`) and `tests/closures.json` (`r12_capacity_envelope_roundtrip.py` and `r12_capacity_envelope_solve.py` kept in the inert-read sets).
+- Preserved all R4 fixes to R3's 4 blockers: `log_held` latching in `price_model.py::_keep_plausible_rows` (`owner=self.entry` in `coordinator._fetch_tibber_prices`), `tariff.py::_tie_blend` registered in `tests/entities.py` `peak_tie_rule` owners, `#216` clock freeze and `#2233` post-coverage clock advance in `tests/features.py`, and the two updated `price_model.py` mutant pins (`5aea2c2f`, `e1aa724c`).
+- Protected files (`VERSION`, `custom_components/heatpump_optimizer/manifest.json`, `RELEASE_NOTES.md`, `tests/golden/claimed_drift.txt`, `tests/golden/card_claimed_drift.txt`) have zero diff lines against `origin/main` (`321b384aaaa8`).
+
+## Re-cut
+
+Merges `origin/main` (`321b384aaaa8dd2936f530dabf43afe4ca633abe`) onto R4 `eb0e37a0bf94e18d2268cc99d253b2efc9058a43` to clear PR #4809's `DIRTY` state while carrying every R4 blocker fix; all figures below are re-measured at `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa`.
 
 ## Head
 
-24dbb3def6b0cb43ef5f5fa99387f84e7e3a3bcf
+`5a1cfc728d4642a886ebaa362dc0d7f19a9df6cc` adds one commit to `0b5224e6820b6ad7af51e613b21e6b2e94566a94`: `tests/features_frozen_budgets.json` `lines` re-recorded down from 106226 to 106221, the measured length of `tests/features.py` on this branch.
+
+`0b5224e6820b6ad7af51e613b21e6b2e94566a94` merges the authored code head `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa` and then merges origin/main `a8912b4682` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head, and then adds one commit containing only this PR's own row, `dev/programme/delivery/4809.md`.
+
+`26a9a56e593ff6209cfd5f3e48cdbf03c40a622b` merges the authored code head `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa` and then merges origin/main `a8912b4682` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head, and then adds one commit containing only this PR's own row, `dev/programme/delivery/4809.md`.
+
+cf147ef9345a048ed7c14a679e4fbbcdfbe377fa
 
 ## Mutation proof
 
-Tracked `mutant_run.py --probe` proofs against `8178ae9f363ace2c6a66a59ee2322d0c08012cb7...HEAD`:
-
-- `PROOF custom_components/heatpump_optimizer/coordinator.py:9096 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
-- `PROOF custom_components/heatpump_optimizer/coordinator.py:6799 GUARD_OFF: killed by tests/features_cycle.py, which the diff changed; green on the head and on an inert edit`
-
-Plan-seam mutations verified against the added `tests/features_plan.py` sections (lines 7907-end; full `tests/features_plan.py` execution deferred to CI under shared-VM CPU load 7-12 and 10-minute command timeout):
-
-- `KILLED #4439 (custom_components/heatpump_optimizer/grid_fee.py:300): rc=1` (`24/24 misparsed` and null control `[]`)
-- `KILLED #4439-sep (custom_components/heatpump_optimizer/grid_fee.py:296): rc=1` (`12/24 misparsed`, restores `replace(";", ",").replace("\n", ",")`)
-- `KILLED #4725 (custom_components/heatpump_optimizer/grid_fee.py:478): rc=1` (`<` -> `<=` returns `(-0.1, 'rules')`)
-- `KILLED #4665 (custom_components/heatpump_optimizer/grid_fee.py:226): rc=1` (`max_dev=0.3000`, `fri_mid=0.0`)
-- `KILLED #4663 (custom_components/heatpump_optimizer/tariff.py:1017): rc=1` (`thr=4.5 today=50.0 2d=50.0`, reverts `_window_thresholds` to `bill.threshold_kw`)
-- `KILLED #4659 (custom_components/heatpump_optimizer/tariff.py:1049): rc=1` (`max_jump=0.015898 eq=False`, drops `_tie_blend`)
-- `KILLED #4692 (custom_components/heatpump_optimizer/tariff.py:788): rc=1` (`max_jump=0.050740`, `lw=[0. 0. 0.]`)
-- `KILLED #4692-rows (custom_components/heatpump_optimizer/tariff.py:793): rc=1` (`rp=[0 1 2]`)
-- `KILLED #4502 (custom_components/heatpump_optimizer/price_model.py:915): rc=1` (keeps `1e+300` rows, `all_bad` returns list)
+Checks executed at `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa`:
+- Inherited R4 `--pin-killed` pins (verified present in tree vs `origin/main`): `tests/mutation_ledger/killed_by/price_model.py/apply_price_adjustments.RETURN_DEL.5aea2c2f.json` (replaces stale `371fa519`) and `tests/mutation_ledger/killed_by/price_model.py/_keep_plausible_rows.CMP_BOUND.e1aa724c.json`, plus the 13 `features_cycle.py` pins from R3 `8b2ac2127f`.
+- `PYTHONPATH=tests/hastub python3 tests/guard_pins.py`: `ALL 614 GUARD PIN CHECKS PASSED` (up from 606 after merging `origin/main`'s `#4717` checks).
+- `PYTHONPATH=tests/hastub python3 tests/features_cycle.py`: `ALL 6 FEATURE CHECKS (CYCLE SEAM) PASSED`.
+- `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`: `ALL 170 FEATURE CHECKS (inputs) PASSED` (both `#4502` and `R12-SEAM-learners-sysid`).
+- Exact `tests/entities.py` `P2 owners` block (`3783:4733`): `ALL 33 P2 owners PASSED` (including `peak_tie_rule`).
+- Exact `tests/entities.py` `R10/R11` barrier block (`47981:48683`): `ALL 3 R10/R11 PASSED` (`R10 N-no-expiry barrier`, `R10 N-log-flood barrier`, `R11 N-log-flood barrier reach`).
+- Exact `tests/features_plan.py` money-tariff block (`7907:8249`): `ALL 13 PLAN money-tariff PASSED` (`#4439`, `#4725`, `#4665`, `#4663`, `#4659`, `#4692`, `#4502`).
+- Exact `tests/features.py` `#216` block (`31171:31300`): `3/3` passed including `recovery after five failures reports 'after 5 failed cycle(s)' once (#216)` (`recovery: [(20, 'Tibber prices recovered after 5 failed cycle(s)'), (10, 'Fetched 1 price entries')]`, `cycles: 0`).
+- Exact `tests/features.py` `#2233` block (`85286:85305`, `85551:85640`): `3/3` passed including `#2233: an HTTP 200 with empty days fails the fetch and keeps the 96 held rows; the good fetch before it (null control) succeeds`.
 
 ## Null control
 
-All 10 findings reproduced at base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`:
-
-- `#4653` (`D2-k2-3`): `direct.same.violations=978` (of 15360, `min_ratio=0.9897`), `direct.shifted.violations=784` (`min_ratio=0.9721`), `valve.same.violations=44696` (of 76800, `min_ratio=0.7195`), `valve.shifted.violations=34962` (`min_ratio=0.7143`).
-- `#4663` (`D2-k3-7`): `distinct1_today6_ratio_range=[2.5000,2.5000]` (`8 of 8` off); null `distinct1_today1_ratio_range=[1.0000,1.0000]` (`0 of 8` off); `distinct0_today1=[1.0909,1.0909]` (`8 of 8`), `distinct0_today6=[1.1111,1.1111]` (`8 of 8`); `ledger_capacity_line_err=0.000e+00 SEK`.
-- `#4659` (`D2-k3-3`): `maxJ[capacity_tariff_15min]=2.7001e-01` (`n_steps_with_jump=2`, `at_step=15`, `x=5.63754`); controls `capacity_tariff=4.7351e-11`, `tariff_plus_two_zone=5.6772e-11`, `winter_single_no_dhw=4.3130e-12`.
-- `#4692` (`D7-k1-38`): `m7_p4_tariff_kernels.patch` `duplication_copies 9->7 literal_clone_copies 107->107 shape_copies 29->29 coord_footprint 2520->2520`.
-- `#4665` (`D2-k3-9`): `rules2_offgrid_steps=10`, `rules2_offgrid_max_dev=0.2000 SEK/kWh`, `week_energy_weighted_bias=+0.1250 SEK per kW constant`.
-- `#4439` (`D17-k1-D1`): `refused=8/8`, `misplanned=8/8`, `null_refused=0/8`, `null_misplanned=0/8`.
-- `#4725` (`D3-k1-4`): `orig.sign_issue_source=fixed`, `mutant.sign_issue_source=rules`, `null.sign_issue_source=fixed` (all `-0.10 SEK/kWh`).
-- `#4489` (`D1-k2-10`): `frozen_raised=0`, `frozen_issue_after=0`, `frozen_covered_now=0`; empty `1`/`1`/`0`.
-- `#4489` (`D1-k3-3`): `known_steps_before=192`, `known_steps=0`, `solves_skipped=2`, `outage_cycles=0`.
-- `#4502` (`D1-k3-11`): `absurd_published=1` (`baseline_cost=5.2313412439524836e+300`, step 8 `1e+300`), `control_absurd_published=0`.
+- `log_held` (`price_model.py::_keep_plausible_rows`): clean fetch (`dropped == 0`) emits 0 warnings; repeated bad rows emit `[WARNING, INFO, WARNING]` across bad, bad, clean, bad; repeated bad-quarter / good-hourly fallback emits `1` warning.
+- `peak_tie_rule`: `tests/entities.py` `P2 owners` confirmed the rule is live and all three `_PEAK_TIE_BAND` loaders (`tariff.py::_plateau_aware_topk_sum`, `tariff.py::_plateau_aware_topk_sum_batch`, `tariff.py::_tie_blend`) match the owner list; `tests/entities.py` `R10/R11` passed with `_keep_plausible_rows` having `0` unlatched warnings and `1` `log_held` call.
+- `#216`: five HTTP-500 polls log `1` `ERROR` and count `5` outage cycles; recovery at `2026-09-02T00:30:00Z` satisfies `covers_now` and logs `Tibber prices recovered after 5 failed cycle(s)` once.
+- `#2233`: good fetch at `_fd_mid + 1h` succeeds with `96` held rows; empty-days fetch at `_fd_mid + 26h` (past coverage window) fails, keeps `96` held rows, and increments `_tibber_outage_cycles` to `1`.
+- `#4439` / `#4725` / `#4665` / `#4663` / `#4502`: decimal commas stay intact within chunks (`#4439`), `distinct_days=False` returns no `today_peak` override (`#4663`), clean unitless VND rows stay intact while `1e300` is dropped (`#4502`).
+- `tests/class_ratchet.py`: `RESULT classes=14 controls_run=11 void=2 failed=0`.
 
 ## Figures
 
-- `python3 dev/audit/harnesses/r12_capacity_envelope_roundtrip.py --cell winter_cold:auto`: `0` violations and `min_ratio=1.0000` on `direct.same`, `direct.shifted`, `valve.same`, `valve.shifted` (`plan_cop_law_matches_simulate_step=30 of 30`).
-- `python3 dev/audit/harnesses/r12_capacity_envelope_solve.py --climate=winter_cold`: `winter_cold.valve.ua0.3.tlearn55.0.cap.below_floor=1.440` (`== nocap 1.440`, `== tankcop 1.440`, `cap_min=6.00 kW`); `tlearn45.0`: `1.638` across all 3; direct `ua0.3`: `2.466` (`cap == nocap`).
-- `#4663` companion (calling `PeakTracker.today_peak` and 3-arg `_tariff_fields`, because the unmodified finder script reads `threshold_kw` and 2-arg `_tariff_fields`): `distinct1_today1_ratio_range=[1.0000,1.0000] off=0/8`, `distinct1_today6_ratio_range=[1.0000,1.0000] off=0/8`, `distinct0_today1=[1.0909,1.0909] off=8/8`, `distinct0_today6=[1.1111,1.1111] off=8/8`.
-- `#4659` (`peak_jump.py`): `maxJ[capacity_tariff_15min]=1.5761e-05` (`n_steps_with_jump=0`); controls `capacity_tariff=4.7223e-11`, `tariff_plus_two_zone=5.9103e-11`, `winter_single_no_dhw=4.3130e-12`.
-- `#4665` (`grid_fee_windows.py`): `rules_mismatches=0`, `entity_mismatches=0`, `none_mismatches=0`, `rules2_offgrid_steps=0`, `rules2_offgrid_max_dev=0.0000 SEK/kWh`, `week_energy_weighted_bias=+0.0000`.
-- `#4439` (`fee_rules_line_join.py`): `refused=0/8`, `misplanned=0/8`, `null_refused=0/8`, `null_misplanned=0/8`.
-- `#4489` (`price_frozen.py`): `frozen_raised=1`, `frozen_issue_after=1`, `frozen_covered_now=0`; empty `1`/`1`/`0`.
-- `#4489` (`stale_price_replace.py`): `known_steps_before=192`, `known_steps=192`, `solves_skipped=0`, `outage_cycles=2`.
-- `#4502` (`price_magnitude_unbounded.py`): `absurd_published=0` (plan price step 8=`0.6`), `control_absurd_published=0`.
-- `python3 tests/features_model.py`: `ALL 326 FEATURE CHECKS (MODEL SEAM) PASSED`.
-- `python3 tests/features_cycle.py`: `ALL 4 FEATURE CHECKS (CYCLE SEAM) PASSED`.
-- `tests/features_plan.py` lines 7907-end (sliced run): `ALL 10 FEATURE CHECKS (PLAN SEAM) PASSED`.
-- `python3 tests/guard_pins.py`: `ALL 606 GUARD PIN CHECKS PASSED`.
-- `python3 tests/finite_boundary.py`: `ALL 138 FINITE BOUNDARY CHECKS PASSED`.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED` (`class_excess_loc=16345`, `duplication_copies=3`, `functions_cc_over_15=25`, `in_function_copies=8`, `max_class_loc=7404`, `module_excess_loc=21501`, `seam_cut_total=416`).
+- `python3 tools/audit/archscore/score.py --diff origin/main`: `Architecture score: dS +1.5548 IMPROVES` (`duplication_copies 9 -> 8`, `coord_footprint 2515 -> 2506`, `private_cross_module 7 -> 6`).
+- `python3 tests/env_drift.py --claims-only origin/main`: `claims hygiene: origin/main ok`.
+- `PYTHONPATH=tests/hastub python3 tests/guard_pins.py`: `ALL 614 GUARD PIN CHECKS PASSED`.
+- `PYTHONPATH=tests/hastub python3 tests/features_cycle.py`: `ALL 6 FEATURE CHECKS (CYCLE SEAM) PASSED`.
+- `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`: `ALL 170 FEATURE CHECKS (inputs) PASSED`.
 - `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`.
-- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED` (4 rows improved: `class_excess_loc` 16437->16422, `in_function_copies` 10->8, `max_class_loc` 7443->7419, `module_excess_loc` 21584->21566; `functions_cc_over_15` 25<=25).
-- `python3 tools/audit/archscore/score.py --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7`: `Architecture score: dS +1.5548 IMPROVES` (`duplication_copies 9 -> 8 +1.3570`, `coord_footprint 2520 -> 2511 +0.0052`, `private_cross_module 7 -> 6 +0.1926`; measured at `b4eaa3d5ac`, before collapsing one import line onto an existing line in `coordinator.py` with identical AST for `24dbb3def6`).
-- `python3 tools/pr/ci_predict.py --base 8178ae9f363ace2c6a66a59ee2322d0c08012cb7`: `CI PREDICT: no closures, fast, governance or instrument red predicted against 8178ae9f363a` (64 unpinned sites listed below).
-- Targeted base-vs-head `tests/golden.py` capture diff (9 scenarios): `capacity_curve`, `capacity_tariff`, `coord_all_features`, `coord_grid_fee`, `peak_masked`, `winter_single_no_dhw` UNCHANGED; `capacity_tariff_15min` (`predicted_cost` `37.691169 -> 29.53129`, `predicted_savings` `59.364979 -> 59.877217`), `tariff_plus_two_zone` (`predicted_cost` `85.562775 -> 82.273421`, `predicted_savings` `58.477771 -> 61.53633`), and `everything_on` (`predicted_cost` `60.14698 -> 60.831216`) moved on non-judged keys only; all 3 are existing `# may-drift:` entries in `tests/golden/claimed_drift.txt` (left byte-identical).
-
-## Unpinned sites
-
-- `custom_components/heatpump_optimizer/coordinator.py:6799 GUARD_OFF: if not covers_now(payload, dt_util.now(), dt_util.as_local):`
-- `custom_components/heatpump_optimizer/coordinator.py:7096 RETURN_DEL: return known_prices_for(self._prices, step_starts, dt_util.a`
-- `custom_components/heatpump_optimizer/coordinator.py:9052 GUARD_OFF: if not ctx._config.capacity_curve_enabled or self._measured_`
-- `custom_components/heatpump_optimizer/grid_fee.py:213 CMP_BOUND: if total_s <= 0.0:`
-- `custom_components/heatpump_optimizer/grid_fee.py:213 GUARD_OFF: if total_s <= 0.0:`
-- `custom_components/heatpump_optimizer/grid_fee.py:216 CMP_BOUND: while cur < stop:`
-- `custom_components/heatpump_optimizer/grid_fee.py:219 CLAMP_DROP: seg_end = min(stop, next_day.astimezone(timezone.utc) if awa`
-- `custom_components/heatpump_optimizer/grid_fee.py:220 CMP_BOUND: if seg_end <= cur:`
-- `custom_components/heatpump_optimizer/grid_fee.py:220 GUARD_OFF: if seg_end <= cur:`
-- `custom_components/heatpump_optimizer/grid_fee.py:223 BOOLOP: if (self.months is None or local.month in self.months) and (`
-- `custom_components/heatpump_optimizer/grid_fee.py:223 GUARD_OFF: if (self.months is None or local.month in self.months) and (`
-- `custom_components/heatpump_optimizer/grid_fee.py:226 RETURN_DEL: return covered_s / total_s`
-- `custom_components/heatpump_optimizer/grid_fee.py:233 GUARD_OFF: if hours is None:`
-- `custom_components/heatpump_optimizer/grid_fee.py:236 CLAMP_DROP: h1 = 24.0 if end_local.date() != local.date() else min(24.0,`
-- `custom_components/heatpump_optimizer/grid_fee.py:239 CMP_BOUND: for s_lo, s_hi in (((lo, 24.0), (0.0, hi)) if hi < lo else (`
-- `custom_components/heatpump_optimizer/grid_fee.py:240 CLAMP_DROP*3: hit_h += max(0.0, min(h1, s_hi) - max(h0, s_lo))`
-- `custom_components/heatpump_optimizer/grid_fee.py:241 CLAMP_DROP: return min(seg_s, hit_h * 3600.0)`
-- `custom_components/heatpump_optimizer/grid_fee.py:241 RETURN_DEL: return min(seg_s, hit_h * 3600.0)`
-- `custom_components/heatpump_optimizer/grid_fee.py:299 GUARD_OFF: if line:`
-- `custom_components/heatpump_optimizer/grid_fee.py:395 GUARD_OFF: if self.mode != MODE_RULES:`
-- `custom_components/heatpump_optimizer/grid_fee.py:397 GUARD_OFF: if not self.rules:`
-- `custom_components/heatpump_optimizer/grid_fee.py:399 RETURN_DEL: return self.fixed + sum(rule.rate * rule.coverage(start, end`
-- `custom_components/heatpump_optimizer/price_model.py:61 CONST: MAX_ABS_PRICE_SEK_PER_KWH = 1000.0`
-- `custom_components/heatpump_optimizer/price_model.py:66 RETURN_DEL: return MAX_ABS_PRICE_SEK_PER_KWH * money_scale(currency)`
-- `custom_components/heatpump_optimizer/price_model.py:795 CMP_BOUND: if not isinstance(total, (int, float)) or not np.isfinite(to`
-- `custom_components/heatpump_optimizer/price_model.py:795 GUARD_OFF: if not isinstance(total, (int, float)) or not np.isfinite(to`
-- `custom_components/heatpump_optimizer/price_model.py:797 BOOLOP: if isinstance(total, (int, float)) and np.isfinite(total):`
-- `custom_components/heatpump_optimizer/price_model.py:797 GUARD_OFF: if isinstance(total, (int, float)) and np.isfinite(total):`
-- `custom_components/heatpump_optimizer/price_model.py:798 CLAMP_DROP: worst = max(worst, abs(float(total)))`
-- `custom_components/heatpump_optimizer/price_model.py:801 GUARD_OFF: if dropped:`
-- `custom_components/heatpump_optimizer/price_model.py:806 RETURN_DEL: return out`
-- `custom_components/heatpump_optimizer/price_model.py:826 GUARD_OFF: if idx is None:`
-- `custom_components/heatpump_optimizer/price_model.py:829 RETURN_DEL: return known`
-- `custom_components/heatpump_optimizer/price_model.py:836 RETURN_DEL: return bool(known_prices_for(entries, [plan_step_start(now)]`
-- `custom_components/heatpump_optimizer/price_model.py:915 RETURN_DEL: return _keep_plausible_rows(out, price_bound(currency))`
-- `custom_components/heatpump_optimizer/price_model.py:950 GUARD_OFF: if not adjusted:`
-- `custom_components/heatpump_optimizer/price_model.py:952 RETURN_DEL: return adjusted`
-- `custom_components/heatpump_optimizer/tariff.py:432 GUARD_OFF: if not tariff.distinct_days:`
-- `custom_components/heatpump_optimizer/tariff.py:436 CMP_BOUND: return (when.toordinal(), float(best)) if best > 0.0 else No`
-- `custom_components/heatpump_optimizer/tariff.py:436 RETURN_DEL: return (when.toordinal(), float(best)) if best > 0.0 else No`
-- `custom_components/heatpump_optimizer/tariff.py:788 RETURN_DEL: return 1.0 / (1.0 + np.exp(-z))`
-- `custom_components/heatpump_optimizer/tariff.py:793 CMP_BOUND: return np.flatnonzero(np.any(matrix > 0, axis=1))`
-- `custom_components/heatpump_optimizer/tariff.py:793 RETURN_DEL: return np.flatnonzero(np.any(matrix > 0, axis=1))`
-- `custom_components/heatpump_optimizer/tariff.py:804 CLAMP_DROP: t = np.clip((_PEAK_TIE_BAND - gap) / half, 0.0, 1.0)`
-- `custom_components/heatpump_optimizer/tariff.py:805 RETURN_DEL: return t * t * (3.0 - 2.0 * t)`
-- `custom_components/heatpump_optimizer/tariff.py:934 GUARD_OFF: if not bill.distinct_days or bill.today_peak is None or bill`
-- `custom_components/heatpump_optimizer/tariff.py:937 CMP_BOUND: if day_kw <= bill.threshold_kw or not np.isfinite(bill.thres`
-- `custom_components/heatpump_optimizer/tariff.py:937 GUARD_OFF: if day_kw <= bill.threshold_kw or not np.isfinite(bill.thres`
-- `custom_components/heatpump_optimizer/tariff.py:940 CMP_BOUND: if days.size < n_windows:`
-- `custom_components/heatpump_optimizer/tariff.py:940 GUARD_OFF: if days.size < n_windows:`
-- `custom_components/heatpump_optimizer/tariff.py:942 GUARD_OFF: if not np.any(days == day_ord):`
-- `custom_components/heatpump_optimizer/tariff.py:944 RETURN_DEL: return np.where(days == day_ord, float(day_kw), bill.thresho`
-- `custom_components/heatpump_optimizer/tariff.py:1040 CMP_BOUND: if x.shape[1] <= k:`
-- `custom_components/heatpump_optimizer/tariff.py:1040 GUARD_OFF: if x.shape[1] <= k:`
-- `custom_components/heatpump_optimizer/tariff.py:1044 CMP_BOUND: pure = gap <= 0.5 * _PEAK_TIE_BAND`
-- `custom_components/heatpump_optimizer/tariff.py:1045 CMP_BOUND: blend = (~pure) & (gap < _PEAK_TIE_BAND)`
-- `custom_components/heatpump_optimizer/tariff.py:1047 GUARD_OFF: if need.size:`
-- `custom_components/heatpump_optimizer/tariff.py:1064 CMP_BOUND: if s.size <= k:`
-- `custom_components/heatpump_optimizer/tariff.py:1064 GUARD_OFF: if s.size <= k:`
-- `custom_components/heatpump_optimizer/tariff.py:1067 CMP_BOUND: if not (gap < _PEAK_TIE_BAND):`
-- `custom_components/heatpump_optimizer/tariff.py:1067 GUARD_OFF: if not (gap < _PEAK_TIE_BAND):`
-- `custom_components/heatpump_optimizer/tariff.py:1070 CMP_BOUND: if gap <= 0.5 * _PEAK_TIE_BAND:`
-- `custom_components/heatpump_optimizer/tariff.py:1070 GUARD_OFF: if gap <= 0.5 * _PEAK_TIE_BAND:`
-- `custom_components/heatpump_optimizer/tariff.py:1073 RETURN_DEL: return (1.0 - w) * exact + w * smooth`
+- `wc -l tests/features.py`: `106221` (`<= 106226` in `tests/features_frozen_budgets.json`).
+- `python3 tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines`.
+- `python3 tests/class_ratchet.py`: `RESULT classes=14 controls_run=11 void=2 failed=0`.
+- `python3 tools/audit/seat/ref_privacy.py --check --ref HEAD`: `ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 1384 line(s) added since 321b384aaaa8 judged, 0 refused`.
+- `python3 tools/pr/ci_predict.py --base origin/main`: `CI PREDICT: 60 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites`, `CI PREDICT: no closures, fast, governance or instrument red predicted against 321b384aaaa8 (a data-file read is not seen)`.
+- `python3 tests/closure.py select --diff 321b384aaaa8dd2936f530dabf43afe4ca633abe`: `MODE: SCOPED -- 38 script(s) run, 6 scoped out.` (50 changed files).
+- `git diff --name-only origin/main -- VERSION custom_components/heatpump_optimizer/manifest.json RELEASE_NOTES.md tests/golden/claimed_drift.txt tests/golden/card_claimed_drift.txt`: empty (0 protected files touched).
+- `PYTHONPATH=tests/hastub python3 tests/replay.py --one tests/replay/synthetic-dhw-only.json` (with `cProfile`): `_async_update_data` `30.2312 s` across 48 cycles; all added functions combined (`covers_now` `0.0265 s`, `_keep_plausible_rows` `0.0104 s`, `declared_currency` `0.0049 s`, `today_peak` `0.0012 s`, `price_bound` `0.0004 s`, `money_scale` `0.0002 s`) total `0.0436 s` (`0.14%`).
 
 ## Red checks
 
-- `tests / mutation` at 24dbb3def6b0: red by construction on the 64 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / fast (3.14, 2/4)` (`tests/entities.py`): run `51138788411` job `157930854677` at `0b5224e682` failed `null control (laundering)` (`1 of 3254 ENTITY CHECKS FAILED`). Cause: this branch shrank the frozen `tests/features.py` from 106225 to 106221 lines while `tests/features_frozen_budgets.json` kept `lines: 106226`; the check appends a two-line plant (106223) and expects the re-recorded manifest to read as a `lines` raise, which the slack hid. Fixed at `5a1cfc728d` by re-recording `lines` down to 106221; `budget_raise_gate.file_raises` on the planted re-record now reports `lines: 106221 -> 106223`. Cheaper detector: comparing `wc -l tests/features.py` against the manifest `lines` after any edit to the frozen script.
+- `tests / mutation` (run `51138788411`, job `157929599556`): refuses only unpinned sites (710 against 654 at ratchet base `d7de0b05fb`, 62 added by the diff); no survivor is listed. Per `ci-autofix.md` this is the `mutation-autofix` bot's repair on the PR branch, not duplicated here.
+- `tests / fast (3.14, 1/4)` (`tests/entities.py`): R3 `8b2ac2127f` failed `R10 N-log-flood barrier` (`price_model.py::_keep_plausible_rows`), `P2 owners: peak_tie_rule` (`tariff.py::_tie_blend`), and the cascading P2 null-control check. Both causes were fixed in R4 `eb0e37a0bf` and re-verified at `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa` (`ALL 33 P2 owners PASSED`, `ALL 3 R10/R11 PASSED`). Cheaper detector: running the AST-based P2 owner and R10/R11 barrier checks from `tests/entities.py` locally catches both without waiting on the full `fast 1/4` CI shard.
+- `tests / fast (3.14, 3/4)` (`tests/features.py`): R3 `8b2ac2127f` failed `#216` recovery (`covers_now` against unfrozen clock) and `#2233` empty days (double-freeze bridged the second fetch). Both were fixed in R4 `eb0e37a0bf` and re-verified at `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa` (`#216` 3/3 passed, `#2233` 3/3 passed, `features_freeze.py --check` `HOLDS`). Cheaper detector: running the extracted `#216`/`#2233` checks and `features_freeze.py --check` locally catches both in seconds.
+- `tests / mutation`: R3 `8b2ac2127f` refused 651 unpinned sites against 594 at ratchet base `80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2` (63 added by the diff). R4 replaced stale `371fa519` with `apply_price_adjustments.RETURN_DEL.5aea2c2f` and pinned `_keep_plausible_rows.CMP_BOUND.e1aa724c` via `tests/features_cycle.py`; at `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa`, `tools/pr/ci_predict.py --base origin/main` reports `60` added unpinned sites (listed below under `## Unpinned sites`). Cheaper detector: `tools/pr/ci_predict.py --base origin/main` enumerates every unpinned site before push.
+- `tests / mutation-autofix`: R3 run `50911436136` failed with `skip-measure-failed` because all 12 `tests / mutation-pins` shards ran against `8b2ac2127f`'s red `tests/entities.py` baseline (`peak_tie_rule` and `R10 N-log-flood barrier`). With R4's fixes merged into R5, `mutation-pins` receives a green baseline and can pin killed sites from the 60 listed under `## Unpinned sites`. Cheaper detector: verifying `tests/entities.py` `P2 owners` and `R10/R11` barriers before push avoids launching doomed pin shards.
+- `tests / replay`: R3 run `50911436136` failed `synthetic-dhw-only.json: cycle_cost` (`cpu_ratio 2.3292` confirm / `2.3666` initial vs `ref31` class budget `2.2742`, `ref_ms 30.71`/`31.21`). Comparator: PR #4817 run `51038984756` (without this PR) also ran on `ref31` (`ref_ms 31.00`) and measured `cpu_ratio 2.2607` (0.6% below `2.2742`). At `cf147ef9345a048ed7c14a679e4fbbcdfbe377fa`, `cProfile` over `tests/replay.py --one tests/replay/synthetic-dhw-only.json` attributes `0.0436 s` total (`0.14%` of `30.2312 s` in `_async_update_data`) to all new functions added by this PR, well below the `+3.0%` delta between `2.3292` and `2.2607`. No cheaper static detector exists for runner-class variance near the `ref31` ceiling (CI's replay lane already runs the 1x confirmation re-measure).
+- `tests / nightly-status`: non-required check inherited red from `main` (`mutation-ledger-plan`, `mutation-nightly`, `nightly-ha (floor)` in the last verification dispatch); outside this PR's diff; no cheaper PR-local detector exists because it reads the scheduled nightly dispatch status.
+- `tests / typing`: earlier PR #4809 commit `24dbb3def6` (run `50878425757`, job `157047928963`) failed `tests/typing_ruler.py --mypy` on `errors did not grow [recorded 0, measured 1 (+1)]` and `by_code[no-any-return] did not grow [recorded 0, measured 1 (+1)]`; fixed in R3 `8b2ac2127f` (where `tests / typing` passed green in run `50911436136`) and preserved in R5 `cf147ef934`. Cheaper detector: running `$HPO_TYPING_PYTHON tests/typing_ruler.py --mypy` locally (~14 s) catches mypy regressions before push.
+- `gate`: red on R3 because `tests / mutation`, `tests / mutation-autofix`, `tests / fast (3.14, 1/4)`, `tests / fast (3.14, 3/4)`, and `tests / replay` were red; each unit is answered above.
 
 ## Forward-carry
 
-none
+`none`
 
 ## Friction
 
-none
+`none`
+
+## Unpinned sites
+
+- `custom_components/heatpump_optimizer/coordinator.py:9032 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:213 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:213 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:216 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:219 CLAMP_DROP` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:220 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:220 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:223 BOOLOP` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:223 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:226 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:233 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:236 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:240 BOOLOP` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:240 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:240 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:242 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:244 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:251 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:258 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:261 CLAMP_DROP` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:264 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:265 CLAMP_DROP*3` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:266 CLAMP_DROP` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:266 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:324 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:420 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:422 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/price_model.py:62 CONST` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/price_model.py:800 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/price_model.py:803 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/price_model.py:803 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/price_model.py:805 CLAMP_DROP` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/price_model.py:974 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:411 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:421 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:775 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:780 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:780 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:791 CLAMP_DROP` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:792 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:921 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:924 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:924 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:927 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:927 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:929 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:931 RETURN_DEL` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1027 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1027 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1031 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1032 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1034 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1051 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1051 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1054 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1054 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1057 CMP_BOUND` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1057 GUARD_OFF` — pending CI mutation-autofix
+- `custom_components/heatpump_optimizer/tariff.py:1060 RETURN_DEL` — pending CI mutation-autofix
 
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
-Third-party: none
+Third-party: `none`
+
