@@ -2,9 +2,10 @@
   "worker": "cloud-2",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-owner-replay-flake"
+    "r12-owner-replay-flake",
+    "r12-nzone-physics-reconcile"
   ],
-  "updated_at": "2026-12-22T18:21:57Z"
+  "updated_at": "2026-12-22T18:23:44Z"
 }
