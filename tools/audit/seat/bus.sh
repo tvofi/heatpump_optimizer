@@ -720,7 +720,7 @@ last_merge_verdict() { # pr -> the sha of verdict/<pr>'s latest `Fix review: mer
 # and fixer.md's "Never for a mechanical-only gap" paragraph lists (the self-test reads both): a red, waiting, pending or
 # cancelled CI, an unanswered red, the body or contract, a conflict or moved head, a carry, an ungated step.
 # root-cause-unanswered (it dispatches the root-cause seat), preflight-mismatch and every judgement class are absent.
-MECHANICAL_CLASSES=" ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract conflict head-moved carry-missing carry ungated "
+MECHANICAL_CLASSES=" ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract conflict head-moved carry-missing carry ungated introduced-red "
 mechanical_block() { # pr -> rc 0 when the latest blocked verdict on verdict/<pr> names a mechanical class; rc 1 otherwise or unreadable
   local subj cls
   subj=$(verdict_log "$1") || return 1
