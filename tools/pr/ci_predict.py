@@ -1457,7 +1457,9 @@ _RATCHET_HELPER = "tools/audit/classes/ratchet.py"
 #   "pkg_py"    top-level custom_components/heatpump_optimizer/*.py
 #   "pkg_py_r"  recursive custom_components/heatpump_optimizer/**/*.py
 #   "any_py"    any tracked *.py (git ls-files -z "*.py")
-#   other       exact repo-relative path, or prefix ending in "/*" or "/**/*.py"
+#   other       exact repo-relative path, or prefix ending in "/*" or "/**/*.py";
+#               a "*" path segment matches any one segment, so a round directory
+#               is named "dev/audit/rounds/*/..." and no round is hardcoded
 CLASS_READS: dict[str, tuple[str, ...]] = {
     "N-dropped-refresh": ("pkg_py_r",),
     "N-finally-return": ("any_py",),
@@ -1468,9 +1470,9 @@ CLASS_READS: dict[str, tuple[str, ...]] = {
     "N-stale-step-actuation": ("pkg_py_r",),
     "N-staleness": ("pkg_py",),
     "N-step-grid": ("pkg_py", f"{_CLASS_PKG}/services.yaml",
-                    "dev/audit/rounds/round11/D14/s1/step_grid.py"),
+                    "dev/audit/rounds/*/D14/s1/step_grid.py"),
     "N-swallowed-failure": ("pkg_py", "tools/audit/enumerate.py",
-                            "dev/audit/rounds/round11/D1/s3/out/*"),
+                            "dev/audit/rounds/*/D1/s3/out/*"),
     "N-uncleared-issue": ("pkg_py_r",),
     "P1": ("pkg_py_r",),
     "P11": ("pkg_py",),
@@ -1479,6 +1481,12 @@ CLASS_READS: dict[str, tuple[str, ...]] = {
 
 
 def _scope_matches(path: str, spec: str) -> bool:
+    if "/*/" in spec:
+        head, _, tail = spec.partition("/*/")
+        if not path.startswith(head + "/"):
+            return False
+        seg, sep, rest = path[len(head) + 1:].partition("/")
+        return bool(seg and sep) and _scope_matches(f"{head}/{seg}/{rest}", f"{head}/{seg}/{tail}")
     if spec == "any_py":
         return path.endswith(".py")
     if spec == "pkg_py_r":
@@ -2158,6 +2166,11 @@ def class_ratchet_self_test(root: Path) -> int:
        == ["N-finally-return", "P11"])
     ck("select: touching ratchet.py selects every ratcheted class",
        class_ratchet_select(real_classes, {_RATCHET_HELPER}) == sorted(real_classes))
+    round_reads = sorted(str(q.relative_to(root)) for q in root.glob("dev/audit/rounds/*/D14/s1/step_grid.py"))
+    ck("select: a round-directory read selects its class with no round hardcoded",
+       bool(round_reads) and all(class_ratchet_select(real_classes, {r}) == ["N-finally-return", "N-step-grid"]
+                                 for r in round_reads)
+       and class_ratchet_select(real_classes, {"dev/audit/rounds/x/D14/s2/step_grid.py"}) == ["N-finally-return"])
     ck("select: an unknown class id fails closed on any non-empty diff",
        class_ratchet_select({"N-future-unknown": {"enumerator": "x.py"}}, {"docs/x.md"}) == ["N-future-unknown"])
 
