@@ -1,8 +1,12 @@
 {
   "id": "prepr-r12-instr-prepr-simplify-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T18:27:28Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T20:06:09Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-instr-prepr-simplify-r2",
+    "refs/heads/handoff-body/prepr-r12-instr-prepr-simplify-r2",
+    "refs/prepr-receipts/73faa52c22-manual-rc0"
+  ],
+  "note": "done: prepr.sh rc=0; receipt & handoff refs pushed (d83487be)"
 }
