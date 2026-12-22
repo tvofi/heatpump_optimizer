@@ -1,11 +1,12 @@
 {
   "worker": "cloud-2",
-  "state": "polling",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     "r12-archscore-counters",
-    "r12-instr-prepr-simplify"
+    "r12-instr-prepr-simplify",
+    "r12-eval-d16"
   ],
-  "updated_at": "2026-12-22T14:24:27Z"
+  "updated_at": "2026-12-22T14:29:07Z"
 }
