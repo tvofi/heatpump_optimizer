@@ -1,0 +1,143 @@
+{
+  "seat": "R12V-D13-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 11,
+    "FIXED": 0,
+    "HARNESS_BROKEN": 0
+  },
+  "results": [
+    {
+      "issue": 4507,
+      "dimension": "D13",
+      "severity": "medium",
+      "finding_ids": "D13-k1-1,D13-k1-5",
+      "status": "STILL_OPEN",
+      "command": "node tools/policy/policy_lint.mjs --stats --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 (offline window.json stub, mainRef=20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674)",
+      "exit_code": 0,
+      "measurement": "skip merge-enumeration (merge commit 62a4f29 names #4291 in its subject, but that pull request's merge commit differs from it, or /pulls/4291 could not be read); RESULT requests=84 header_merges=1 classified_merges=0 verdict_prs=0",
+      "perturbation": "subject-fallback: header_merges=571 classified_merges=0 verdict_prs=0; stamp-skip: requests=2379 header_merges=571 classified_merges=571 verdict_prs=477 (STATS COVERAGE: 477 of 571; 94 carried none)",
+      "notes": "tools/policy/policy_lint.mjs:2149-2151 still returns ok:false on unconfirmed subject-gap commit, and line 2120 fallback still matches MERGE_SUBJECT_RE only. Harness run with mainRef pinned to 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 to match window.json.gz; requests served via equivalent in-memory HTTP stub."
+    },
+    {
+      "issue": 4508,
+      "dimension": "D13",
+      "severity": "low",
+      "finding_ids": "D13-k1-2",
+      "status": "STILL_OPEN",
+      "command": "node tools/policy/policy_lint.mjs --stats --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 (perturb stamp-skip, --fail-once /pulls/4323, offline window.json stub)",
+      "exit_code": 0,
+      "measurement": "RESULT requests=760 failed_once=/repos/tvofi/heatpump_optimizer/pulls/4323 header_merges=571 classified_merges=0 verdict_prs=0",
+      "perturbation": "stamp-skip,retry with --fail-once /pulls/4323: requests=2380 header_merges=571 classified_merges=571 verdict_prs=477; null (stamp-skip,retry without failure): requests=2379 header_merges=571 classified_merges=571 verdict_prs=477",
+      "notes": "tools/policy/policy_lint.mjs:3441 ghGet still performs a single curl attempt with no retry on HTTP 5xx. Run with mainRef pinned to 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 to match window.json.gz; requests served via equivalent in-memory HTTP stub."
+    },
+    {
+      "issue": 4509,
+      "dimension": "D13",
+      "severity": "low",
+      "finding_ids": "D13-k1-3",
+      "status": "STILL_OPEN",
+      "command": "node tools/policy/policy_lint.mjs --stats --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 (perturb stamp-skip) + python3 harness/m1m2.py window.json",
+      "exit_code": 0,
+      "measurement": "STATS COVERAGE: 477 of 571 carried a parsable verdict; 94 carried none; review endpoint: 0; first-verdict yield 272/477 = 0.570; m1m2.py: no_verdict_with_embedded_verdict_line=15 prs=[4298,4319,4321,4325,4326,4328,4329,4334,4338,4340,4343,4345,4350,4352,4354]",
+      "perturbation": "stamp-skip,embedded: STATS COVERAGE: 492 of 571; 79 carried none; review endpoint: 33; first-verdict yield 287/492 = 0.583; one-round yield 237/492 = 0.482; null check: record 39 of 45 and ci 27 of 57 unchanged",
+      "notes": "tools/policy/policy_lint.mjs:3053-3063 still inspects first line only and drops embedded Fix review: lines silently without an outside-the-grammar entry; line 3157 STATS ENDPOINTS sentence unchanged. Run with mainRef pinned to 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674; equivalent in-memory HTTP stub."
+    },
+    {
+      "issue": 4510,
+      "dimension": "D13",
+      "severity": "low",
+      "finding_ids": "D13-k1-4",
+      "status": "STILL_OPEN",
+      "command": "node tools/policy/policy_lint.mjs --stats --since 92d38ecb640bd462f2e19c0814d0f0b7df1ee692 (perturb stamp-skip, offline window.json stub)",
+      "exit_code": 0,
+      "measurement": "RESULT untyped_class=(untyped) 19 of 386 group_class=none (classified_merges=571 verdict_prs=477)",
+      "perturbation": "stamp-skip,group-class: RESULT untyped_class=(untyped) 13 of 111 group_class=group 6 of 275; population held at 477 of 571",
+      "notes": "tools/policy/policy_lint.mjs:3125-3128 prClass still matches only conventional lowercase type: prefixes. Run with mainRef pinned to 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674; equivalent in-memory HTTP stub."
+    },
+    {
+      "issue": 4511,
+      "dimension": "D13",
+      "severity": "medium",
+      "finding_ids": "D13-k2-1",
+      "status": "STILL_OPEN",
+      "command": "node harness/m3_block_classes.mjs <k2_window.json> (window bd8cfa6d12f76b68a77977f7e846d4b2bd8834d5..20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674, 243 commits, 197 merges, api_failures=0)",
+      "exit_code": 0,
+      "measurement": "RESULT prs=197 verdicts=325 merge=176 blocked=149 outside_grammar=0 taught_classes=28 unbucketed_taught=introduced-red; RESULT untaught_verdicts=42 untaught_words=24 of_blocked=149; after VERDICT_ALIASES: 20 untaught verdicts across 14 words",
+      "perturbation": "--drop-taught introduced-red: untaught_verdicts=48 untaught_words=25; --wave teaching code-defect: untaught_verdicts=38 untaught_words=23; null --wave zz-unused-word: untaught_verdicts=42 untaught_words=24; --reshape 4067: merge=175 outside_grammar=1",
+      "notes": "Partially mitigated since 20d2f3a9 by commit 5b94bb85c6: introduced-red (6 verdicts) added to VERDICT_CLASSES/MECHANICAL_CLASSES, and VERDICT_ALIASES (13 entries folding 22 window verdicts across 10 words) added for parseVerdict and policy_lint.mjs:statsHistogram. Still open: 20 blocked verdicts across 14 words remain untaught after aliases (code-defect 4, seat-stopped 2, mutant-survives 2, bug 2, comment-displaced 1, budget-stale 1, golden-stale 1, defect 1, functionality-lost 1, frozen-growth 1, unguarded-failure 1, mutation-survivor 1, fix-incomplete 1, under-scoped 1), and tools/audit/seat/bus.sh:728 mechanical_block() still matches MECHANICAL_CLASSES verbatim without consulting VERDICT_ALIASES. Import path in extracted m3_block_classes.mjs redirected to baseline worktree policy_lint.mjs."
+    },
+    {
+      "issue": 4512,
+      "dimension": "D13",
+      "severity": "medium",
+      "finding_ids": "D13-k2-2",
+      "status": "STILL_OPEN",
+      "command": "node harness/m6_role_guard.mjs",
+      "exit_code": 0,
+      "measurement": "RESULT contracts=18 bare_resolved=11 suffixed_resolved=11 filed_under_missing_path=7 pr_body_accepts_suffixed=11",
+      "perturbation": "BRIEF_FILE=/^(tools\\/audit\\/briefs|dev\\/governance\\/roles)\\//: contracts=18 bare_resolved=0 suffixed_resolved=0 filed_under_missing_path=7 pr_body_accepts_suffixed=0; null BRIEF_FILE=/^(tools\\/audit\\/briefs|zz-none)\\//: contracts=18 bare_resolved=11 suffixed_resolved=11 filed_under_missing_path=7 pr_body_accepts_suffixed=11",
+      "notes": "tools/policy/policy_lint.mjs:2734 BRIEF_FILE still matches only /^tools\\/audit\\/briefs\\//; the 7 moved role contracts (COMMON, fix-review, fixer, judge, orchestrator, root-cause, verifier) key <name>.md to tools/audit/briefs/<name>.md (not in tree) and refuse suffixed ids while the other 11 resolve and are accepted."
+    },
+    {
+      "issue": 4513,
+      "dimension": "D13",
+      "severity": "medium",
+      "finding_ids": "D13-k3-1",
+      "status": "STILL_OPEN",
+      "command": "D13_CACHE=<cache> python3 harness/d13_dora.py --perturb=none (window 2026-12-12T14:15:42Z..2026-12-19T14:15:42Z, 116 merges, 606 push runs, api_failures=0)",
+      "exit_code": 0,
+      "measurement": "RESULT main_heads=151 RESULT cfr_any=0.026 RESULT cfr_tests=0.0 RESULT cfr_governance=0.0 (no CI red-episode / TTR line)",
+      "perturbation": "--perturb=workflow-key: RESULT cfr_tests=0.026 RESULT ttr_median_h_CI=20.48 h RESULT ttr_max_h_CI=20.48 h (CI red episodes=2 median=20.48 h max=20.48 h still_open=False); null: cfr_any=0.026 unchanged",
+      "notes": "dev/audit/rounds/round4/D11/dora_keys.py still keys push runs by sha-bearing run name."
+    },
+    {
+      "issue": 4514,
+      "dimension": "D13",
+      "severity": "low",
+      "finding_ids": "D13-k3-2",
+      "status": "STILL_OPEN",
+      "command": "D13_CACHE=<cache> python3 harness/d13_dora.py --perturb=record-fail vs --perturb=record-fail-bare",
+      "exit_code": 0,
+      "measurement": "record-fail: RESULT cfr_merge_keyed=0.181 RESULT cfr_merge_unexcluded=0.181 (exclusion inert); none: 0.172/0.172 (governance / record conclusions: success 96, cancelled 14, failure 0)",
+      "perturbation": "record-fail-bare: RESULT cfr_merge_keyed=0.172 RESULT cfr_merge_unexcluded=0.181 (exclusion fires only on bare name 'record')",
+      "notes": "dev/governance/config/cfr_exclusions.json excluded_jobs still holds bare 'record' while GitHub delivers 'governance / record' and dora_keys.py cfr_keyings subtracts exact strings."
+    },
+    {
+      "issue": 4515,
+      "dimension": "D13",
+      "severity": "medium",
+      "finding_ids": "D13-k3-3,D13-k3-4",
+      "status": "STILL_OPEN",
+      "command": "D13_CACHE=<cache> python3 harness/d13_dora.py --perturb=none",
+      "exit_code": 0,
+      "measurement": "RESULT d13_window_merges=116 RESULT cfr_merge_keyed=0.172 RESULT cfr_merge_unexcluded=0.172; merge_commit_gate_conclusions={success:23, cancelled:90, failure:3}; gate x fail split: cancelled&fail=False:76, cancelled&fail=True:14, success&fail=False:20, success&fail=True:3, failure&fail=True:3",
+      "perturbation": "--perturb=ci-only: cfr_merge_unexcluded=0.121 (14/116), cfr_merge_keyed=0.121, null cfr_head_keyed=0.681 unchanged; --perturb=measured-only: d13_window_merges=26 cfr_merge_keyed=0.231 cfr_head_keyed=0.731",
+      "notes": "dev/audit/rounds/round4/D11/dora_keys.py still collects every failing check run attached to the merge commit across all workflows and folds 76 cancelled-with-no-failure merges into the denominator of 116."
+    },
+    {
+      "issue": 4516,
+      "dimension": "D13",
+      "severity": "medium",
+      "finding_ids": "D13-k3-5",
+      "status": "STILL_OPEN",
+      "command": "D13_CACHE=<cache> python3 harness/d13_dora.py --perturb=drop-nightly-status; d13_nightly_status_blocks.py; d13_redchecks.py",
+      "exit_code": 0,
+      "measurement": "none: RESULT cfr_head_keyed=0.681 (tests / nightly-status 66/116=0.569); blocks: RESULT runs=115 failures=66 switches=1 (49 success then 66 failure from 2026-12-14T08:35:14Z); redchecks: RESULT merged_prs=116 bodies_answering_nightly_status=44 api_failures=0",
+      "perturbation": "--perturb=drop-nightly-status: cfr_head_keyed=0.293 (cfr_merge_keyed=0.172 unchanged); blocks --perturb=shuffle: switches=60; redchecks --perturb=respell: bodies_answering_nightly_status=43",
+      "notes": "cfr_exclusions.json _keying still forbids excluding nightly-status and dora_keys.py reports no separate diff-independent head rate."
+    },
+    {
+      "issue": 4517,
+      "dimension": "D13",
+      "severity": "medium",
+      "finding_ids": "D13-k3-6,D13-k3-7,D13-k3-8",
+      "status": "STILL_OPEN",
+      "command": "D13_CACHE=<cache> python3 harness/d13_govcost.py --perturb=none",
+      "exit_code": 0,
+      "measurement": "RESULT merges=115 governance_seconds_mean=3418 gate_seconds_mean=14804 governance_share=0.188 body_rounds_mean=3.07 body_rounds_median=3 body_rounds_max=6 (head pr-contract: skipped=245, success=98, failure=11, cancelled=3)",
+      "perturbation": "executed-rounds: body_rounds_mean=0.97 median=1 max=4 (dist {0:19,1:86,2:7,3:1,4:2}); merge-surface: governance_seconds_mean=6794 gate_seconds_mean=24754 governance_share=0.215 body_rounds_mean=4.07 max=7; twins: governance_seconds_mean=3699 gate_seconds_mean=14523 governance_share=0.203; twins-null: governance_share=0.222",
+      "notes": "tools/audit/round4/D11/governance_cost.py:62-64,81-87 unchanged: counts skipped pr-contract rows, reads PR head check runs only, and GOV omits sweep-self."
+    }
+  ]
+}
