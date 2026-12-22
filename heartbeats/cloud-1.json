@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T15:52:05Z",
+  "updated_at": "2026-12-22T15:55:10Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -20,7 +20,7 @@
       "step": "implementing r12-eval-convergence-fields"
     }
   ],
-  "load_avg": "3.19",
-  "mem_free_mb": 14820,
+  "load_avg": "3.57",
+  "mem_free_mb": 13230,
   "note": "polling queue; 2 active, 0 unclaimed"
 }
