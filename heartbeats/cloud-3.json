@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": ["r12-seam-learners-dhw"],
-  "updated_at": "2026-12-22T12:43:16Z",
-  "load_avg": 0.55,
-  "mem_free_mb": 14768
+  "updated_at": "2026-12-22T12:47:22Z",
+  "load_avg": 1.11,
+  "mem_free_mb": 15023
 }
