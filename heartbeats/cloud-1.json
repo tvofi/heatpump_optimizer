@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T11:04:51Z",
+  "updated_at": "2026-12-22T11:05:15Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "prepr-r12-seam-kernel-time-r3-v2",
       "role": "ci-runner",
       "started_at": "2026-12-22T11:04:43Z",
-      "last_activity_at": "2026-12-22T11:04:43Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-22T11:05:09Z",
+      "step": "running prepr.sh"
     }
   ],
-  "load_avg": "4.86",
-  "mem_free_mb": 11224,
-  "note": "3 active subagent(s); claimed prepr-r12-seam-kernel-time-r3-v2"
+  "load_avg": "5.18",
+  "mem_free_mb": 11237,
+  "note": "3 active subagent(s); last prepr-r12-seam-kernel-time-r3-v2 -> claimed"
 }
