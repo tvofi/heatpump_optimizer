@@ -1,8 +1,10 @@
 {
-  "id": "prepr-r12-owner-mutant-router",
-  "state": "claimed",
-  "worker": "cloud-5",
-  "updated_at": "2026-12-22T18:27:34Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "state": "done",
+  "worker_conv": "8144a285ddcbf8773e14c82c69c03825",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-owner-mutant-router",
+    "refs/heads/handoff-body/prepr-r12-owner-mutant-router"
+  ],
+  "updated_at": "2026-12-22T18:29:08Z",
+  "note": "prepr executed rc=1; pushed handoff and handoff-body"
 }
