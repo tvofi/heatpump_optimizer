@@ -221,7 +221,7 @@ try:
  src=str(d.get("ci_source") or "none")
  waits=" ".join(str(x) for x in (d.get("waits") or []))
  rs=d.get("reds") or {}
- rtxt=" ".join(k+"="+str(v.get("class","?"))+"("+str(v.get("source","?"))+")" if isinstance(v,dict) else k+"="+str(v) for k,v in sorted(rs.items())) or "none"
+ rtxt=" ".join(k+"="+str(v.get("class","?"))+("" if v.get("source","github")=="github" else "("+str(v.get("source","?"))+")") if isinstance(v,dict) else k+"="+str(v) for k,v in sorted(rs.items())) or "none"
  print("1\n"+cause+"\n"+src+"\n"+waits+"\n"+rtxt)
 except Exception:
  print("0\n\n\n\n")' 2>/dev/null)
