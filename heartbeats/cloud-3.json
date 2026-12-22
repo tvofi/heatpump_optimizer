@@ -2,9 +2,9 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": ["r12-eval-cloud-transcripts", "r12-harn-d2-m5", "r12-instr-d5-seat-contingent"],
-  "updated_at": "2026-12-22T15:38:12Z",
-  "load_avg": 7.46,
-  "mem_free_mb": 12181
+  "free_slots": 1,
+  "active_jobs": ["r12-harn-d2-m5", "r12-instr-d5-seat-contingent"],
+  "updated_at": "2026-12-22T15:40:09Z",
+  "load_avg": 5.24,
+  "mem_free_mb": 14428
 }

@@ -1,6 +1,11 @@
 {
   "job_id": "r12-eval-cloud-transcripts",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T14:32:04Z"
+  "updated_at": "2026-12-22T15:40:09Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-eval-cloud-transcripts",
+    "refs/heads/handoff-body/r12-eval-cloud-transcripts"
+  ],
+  "note": "code 346cf7c945 -> refs/heads/handoff/r12-eval-cloud-transcripts; body 3ce978f3c7 -> refs/heads/handoff-body/r12-eval-cloud-transcripts; verify-return ok"
 }
