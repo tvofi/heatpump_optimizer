@@ -147,6 +147,7 @@ RECORD_KEYS = {"sensor.heat_pump_optimizer_duty_step": "start"}
 #: when the real table is not importable (``tests/hastub`` has none).
 UNITS_FALLBACK = {
     "temperature": {"°C", "°F", "K"},
+    "temperature_delta": {"°C", "°F", "K"},
     "power": {"mW", "W", "kW", "MW", "GW", "TW", "BTU/h"},
     "energy": {"mWh", "Wh", "kWh", "MWh", "GWh", "TWh", "MJ", "GJ",
                "cal", "kcal", "Mcal", "Gcal"},
@@ -173,7 +174,7 @@ def units_table() -> dict:
 # --- the invariants, pure over records ----------------------------------------
 #
 # A record is one published entity at one cycle: entity_id, available, state,
-# attributes, device_class, unit, options. Each function returns offenders.
+# attributes, device_class, state_class, unit, options. Each returns offenders.
 
 
 def _nonfinite(node: object, path: str, out: list[str]) -> None:
@@ -209,12 +210,57 @@ def inv_unit(records: list[dict], table: dict) -> list[str]:
             if unit is not None and not (isinstance(unit, str) and len(unit) == 3):
                 out.append(f"{rec['entity_id']}: monetary unit {unit!r}")
             continue
-        if allowed is not None and rec.get("unit") not in allowed:
+        if allowed is None:
+            if not rec["entity_id"].startswith("binary_sensor."):
+                out.append(f"{rec['entity_id']}: device_class {dc!r} absent from units table")
+            continue
+        if rec.get("unit") not in allowed:
             out.append(f"{rec['entity_id']}: {dc} in {rec.get('unit')!r}")
         if str(dc) == "enum" and rec["state"] is not None:
             options = rec.get("options")
             if options is not None and rec["state"] not in options:
                 out.append(f"{rec['entity_id']}: state {rec['state']!r} not in its options")
+    return out
+
+
+def inv_state_class(records: list[dict], table: dict | None = None) -> list[str]:
+    """Check each sensor's (device_class, state_class) pair against HA's table."""
+    if table is None:
+        from homeassistant.components.sensor import DEVICE_CLASS_STATE_CLASSES
+
+        table = DEVICE_CLASS_STATE_CLASSES
+    out = []
+    for rec in records:
+        dc = rec.get("device_class")
+        sc = rec.get("state_class")
+        if (not rec["available"] or not rec["entity_id"].startswith("sensor.")
+                or not dc or not sc):
+            continue
+        allowed = table.get(dc)
+        if allowed is None:
+            allowed = table.get(str(dc))
+        if allowed is None:
+            continue
+        if str(sc) not in {str(item) for item in allowed}:
+            out.append(f"{rec['entity_id']}: {dc}+{sc}")
+    return out
+
+
+def total_increasing_offenders(
+    pub_series: dict[str, list[float | None]], total_increasing_ids: set[str]
+) -> list[str]:
+    """Flag TOTAL_INCREASING sensors that drop across cycles except reset to 0."""
+    out = []
+    for eid in sorted(total_increasing_ids):
+        prev: float | None = None
+        prev_i = -1
+        for i, val in enumerate(pub_series.get(f"{eid}.state") or ()):
+            if val is None:
+                continue
+            if prev is not None and val < prev and val != 0.0:
+                out.append(f"{eid}: fell {prev} -> {val} (cycles {prev_i} -> {i})")
+            prev = val
+            prev_i = i
     return out
 
 
@@ -1308,7 +1354,8 @@ def uncovered_files(traced: set[str]) -> list[str]:
 def controls() -> list[tuple[str, bool, str]]:
     def rec(**kw):
         base = {"entity_id": "sensor.x", "key": "x", "available": True, "state": None,
-                "attributes": {}, "device_class": None, "unit": None, "options": None}
+                "attributes": {}, "device_class": None, "state_class": None,
+                "unit": None, "options": None}
         base.update(kw)
         return base
 
@@ -1324,9 +1371,27 @@ def controls() -> list[tuple[str, bool, str]]:
          inv_finite([rec(state=1.0, attributes={"a": [1, 2]})]))
     pair("unit",
          inv_unit([rec(device_class="temperature", unit="kW", state=1.0),
-                   rec(device_class="enum", state="hot_water", options=["off"])], table),
+                   rec(device_class="enum", state="hot_water", options=["off"]),
+                   rec(device_class="temperature_delta", unit="W", state=1.0),
+                   rec(device_class="unknown_class", unit="°C", state=1.0)], table),
          inv_unit([rec(device_class="temperature", unit="°C", state=1.0),
-                   rec(device_class="enum", state="off", options=["off"])], table))
+                   rec(device_class="enum", state="off", options=["off"]),
+                   rec(device_class="temperature_delta", unit="°C", state=1.0),
+                   rec(entity_id="binary_sensor.heat", device_class="heat", unit=None, state=True)],
+                  table))
+    pair("state_class",
+         inv_state_class([rec(device_class="monetary", state_class="measurement", state=1.0)]),
+         inv_state_class([rec(device_class="monetary", state_class="total", state=1.0),
+                          rec(device_class="temperature", state_class=None, state=21.0)]))
+    pair("total_increasing",
+         total_increasing_offenders(
+             {"sensor.a.state": [0.83, 0.66], "sensor.b.state": [0.83, None, 0.66]},
+             {"sensor.a", "sensor.b"},
+         ),
+         total_increasing_offenders(
+             {"sensor.a.state": [0.83, 0.90], "sensor.b.state": [0.83, 0.0, 0.12]},
+             {"sensor.a", "sensor.b"},
+         ))
     pair("no_default",
          inv_no_default([rec(device_class="temperature", state=22.0)], defaults, [20.4]),
          inv_no_default([rec(device_class="temperature", state=21.0)], defaults, [21.0]))
@@ -3307,8 +3372,11 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
 
     table = units_table()
     defaults = thermal_defaults()
-    results: dict[str, list[str]] = {k: [] for k in
-                                     ("finite", "unit", "no_default", "agreement", "cycle")}
+    results: dict[str, list[str]] = {
+        k: [] for k in
+        ("finite", "unit", "state_class", "no_default", "agreement", "cycle")
+    }
+    total_increasing_ids: set[str] = set()
     pub_series: dict[str, list[float | None]] = {}
     record_keys: dict[str, list[object]] = {}
     inp_series: dict[str, list[float | None]] = {}
@@ -3411,11 +3479,14 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
             loop_ref_cpu.append(reference_loop())
         results["finite"] += inv_finite(records)
         results["unit"] += inv_unit(records, table)
+        results["state_class"] += inv_state_class(records)
         results["no_default"] += inv_no_default(records, defaults, readings, config)
         results["agreement"] += [f"{t.isoformat()} {o}" for o in
                                  inv_agreement(records, plan_draws(coord, data, t),
                                                plan_draw_kw(data, t))]
         for r in records:
+            if r["available"] and str(r.get("state_class") or "") == "total_increasing":
+                total_increasing_ids.add(r["entity_id"])
             if r["entity_id"] in RECORD_KEYS:
                 record_keys.setdefault(r["entity_id"], [None] * cycles).append(
                     (r["attributes"] or {}).get(RECORD_KEYS[r["entity_id"]]) if r["available"] else None)
@@ -3431,6 +3502,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     dt_util.freeze(None)
     ref_cpu += [reference_solve()[1] for _ in range(3)]
     loop_ref_cpu += [reference_loop() for _ in range(3)]
+    results["state_class"] += total_increasing_offenders(pub_series, total_increasing_ids)
     results["not_frozen"] = frozen_offenders(pub_series, inp_series, unturned(record_keys))
     results["away"] = away_offenders(
         away_seen, recorded_away, path.name in AWAY_COVERED
@@ -3540,6 +3612,8 @@ def sweep(entities: list, action: dict, errors: list[str], t: datetime) -> list[
                 "attributes": attrs,
                 "device_class": getattr(e, "device_class", None)
                 or getattr(e, "_attr_device_class", None),
+                "state_class": getattr(e, "state_class", None)
+                or getattr(e, "_attr_state_class", None),
                 "unit": unit,
                 "options": getattr(e, "options", None) or getattr(e, "_attr_options", None),
             })
