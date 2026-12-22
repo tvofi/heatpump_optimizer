@@ -1,15 +1,14 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T20:14:12Z",
-  "state": "busy",
+  "updated_at": "2026-12-22T20:14:20Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "prepr-r12-owner-operation-symbols",
     "prepr-r12-owner-physics-oracles",
     "prepr-r12-owner-ci-fastpath-v2"
   ],
-  "load_avg": "2.76",
-  "mem_free_mb": 14703,
-  "note": "polling queue; 3 active, 3 unclaimed"
+  "load_avg": "2.72",
+  "mem_free_mb": 14725,
+  "note": "2 active subagent(s); last prepr-r12-owner-operation-symbols -> done"
 }
