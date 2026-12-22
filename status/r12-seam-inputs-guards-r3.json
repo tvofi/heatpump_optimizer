@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "45876aa1cd3450bb1c500a91a05d3deb",
-  "updated_at": "2026-12-22T14:07:20Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-inputs-guards-r3",
+    "refs/heads/handoff-body/r12-seam-inputs-guards-r3"
+  ],
+  "updated_at": "2026-12-22T15:02:41Z",
+  "note": "Repaired PR #4811 (1bfc2ee6f6, body f2fe9d7f30): merged main, restored features.py freeze, 9/9 mutants pinned, archscore dS +1.3570 IMPROVES, ci_predict 0 unpinned"
 }
