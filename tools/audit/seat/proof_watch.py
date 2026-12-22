@@ -100,6 +100,20 @@ def verdict_allowlist(approve_script: Path) -> "tuple[set[str], int] | None":
     return set(authors.group(1).split()), int(vid.group(1))
 
 
+def newest_app_verdict(comments: list, allow: "tuple[set[str], int]") -> "dict | None":
+    """The approver App's NEWEST comment whose first line starts `Fix review:`
+    (any case), or None: app_approve.sh's own filter -- login in the allowlist,
+    user type `Bot` AND the allowlisted user id -- so an outsider's later line
+    neither approves nor displaces one. Newest by (created_at, id)."""
+    authors, vid = allow
+    vs = [c for c in comments
+          if (c.get("user") or {}).get("login") in authors
+          and (c.get("user") or {}).get("type") == "Bot"
+          and (c.get("user") or {}).get("id") == vid
+          and (c.get("body") or "").split("\n", 1)[0].strip().lower().startswith("fix review:")]
+    return max(vs, key=lambda c: (c.get("created_at") or "", c.get("id") or 0)) if vs else None
+
+
 #: The verdict grammar fix-review.md sends reviewers to: bus.sh's verdict_sha,
 #: whose two patterns are app_comment.sh's, character for character. The one
 #: Python reader: merge_train.py's queue and orchestrator_tick.py's verdict
@@ -285,20 +299,15 @@ class Watcher:
     def verdict_comment(self) -> tuple[int, str]:
         """(comment id, evidence directory) off the verdict the gate just
         accepted — the argv merge_pr.sh needs and the id the merge log owes."""
-        authors, vid = self._allowlist()
+        allow = self._allowlist()
         code, raw = self.run(["gh", "api", "--paginate",
                               f"repos/{self.repo}/issues/{self.pr}/comments?per_page=100"])
         if code:
             raise Abort(f"could not read the comments on #{self.pr}: {raw.strip()[-200:]}")
-        vs = [c for c in _json_docs(raw)
-              if (c.get("user") or {}).get("login") in authors
-              and (c.get("user") or {}).get("type") == "Bot"
-              and (c.get("user") or {}).get("id") == vid
-              and (c.get("body") or "").split("\n", 1)[0].strip().lower().startswith("fix review:")]
-        if not vs:
+        c = newest_app_verdict(_json_docs(raw), allow)
+        if c is None:
             raise Abort(f"no 'Fix review:' verdict from the approver App on #{self.pr}, "
                         f"though the gate passed; refusing the divergence")
-        c = sorted(vs, key=lambda c: (c.get("created_at") or "", c["id"]))[-1]
         return c["id"], self.evidence_dir(c.get("body") or "")
 
     def evidence_dir(self, body: str) -> str:

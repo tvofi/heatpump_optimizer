@@ -26,11 +26,26 @@ from typing import Callable
 DEFAULT_REPO = os.environ.get("HPO_CLOUD_REPO", "tvofi/heatpump_optimizer")
 DEFAULT_RULESET_ID = 23698884
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
-_pw_spec = importlib.util.spec_from_file_location("proof_watch", Path(__file__).resolve().parent / "proof_watch.py")
-_pw_mod = importlib.util.module_from_spec(_pw_spec)
-_pw_spec.loader.exec_module(_pw_mod)
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _load(name: str, path: Path):
+    """Import a sibling tool by path: the concept stays in its one owner, never copied."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_pw_mod = _load("proof_watch", ROOT / "tools" / "audit" / "seat" / "proof_watch.py")
 VERDICT_HEAD_RE = _pw_mod.VERDICT_MERGE
+# The code-owned reader (anchored CODEOWNERS lines, last match wins, refusing a glob) and the
+# owner's pinned identity (login, id, type) each have one owner; both are imported.
+_CODEOWNED = _load("dependabot_merge", ROOT / "tools" / "pr" / "dependabot_merge.py").owned
+_IS_OWNER = _load("budget_raise_gate", ROOT / "tools" / "policy" / "budget_raise_gate.py")._is_owner
 MUTABLE_RULESET_KEYS = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
+PAGE = 100
+FILES_API_CAP = 3000  # GitHub's pulls/<n>/files lists at most this many; a list that long is not known complete
 
 
 def utc_now() -> str:
@@ -65,8 +80,28 @@ def default_run(argv: list[str], cwd: Path | None = None, stdin: str | None = No
     return p.returncode, p.stdout, p.stderr
 
 
-def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = default_run) -> str:
-    """Verify origin refs/heads/verdict/<pr> carries a merge verdict valid for `head`."""
+def verify_app_verdict(repo_dir: Path, repo: str, pr: int, reviewed: str, run_fn: Callable = default_run) -> None:
+    """Refuse unless the approver App's NEWEST `Fix review:` comment on <pr> is
+    `Fix review: merge <reviewed>`. The verdict ref's commit metadata authenticates
+    nobody (#4596); the App's comment is the record of a seat other than the author.
+    Identity, filter and grammar are app_approve.sh's, read through proof_watch."""
+    allow = _pw_mod.verdict_allowlist(repo_dir / "tools" / "pr" / "app_approve.sh")
+    if allow is None:
+        raise SystemExit("agy_cloud_admin_merge: REFUSE could not read the approver App allowlist off tools/pr/app_approve.sh (fail closed)")
+    rc, raw, err = run_fn(["gh", "api", "--paginate", f"repos/{repo}/issues/{pr}/comments?per_page={PAGE}"])
+    if rc != 0:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read the comments on #{pr}: {err.strip()}")
+    c = _pw_mod.newest_app_verdict(_pw_mod._json_docs(raw), allow)
+    if c is None:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE no 'Fix review:' verdict on #{pr} from the approver App; the verdict ref alone authenticates nobody")
+    first = (c.get("body") or "").split("\n", 1)[0].strip()
+    if _pw_mod.parse_verdict(first) != ("merge", reviewed):
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE the approver App's newest verdict on #{pr} is {first[:120]!r}, not 'Fix review: merge {reviewed}'")
+
+
+def verify_verdict(repo_dir: Path, repo: str, pr: int, head: str, run_fn: Callable = default_run) -> str:
+    """Verify origin refs/heads/verdict/<pr> carries a merge verdict valid for `head`,
+    posted by the approver App at the same reviewed head."""
     ref = f"refs/heads/verdict/{pr}"
     rc, out, err = run_fn(["git", "-C", str(repo_dir), "ls-remote", "origin", ref])
     if rc != 0 or not out.strip():
@@ -83,6 +118,7 @@ def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = defaul
     if not m:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE verdict/PR does not record a merge verdict at a 40-hex head: {first!r}")
     reviewed = m.group(1).lower()
+    verify_app_verdict(repo_dir, repo, pr, reviewed, run_fn=run_fn)
     if reviewed == head:
         return reviewed
     rc_c, out_c, err_c = run_fn(
@@ -94,6 +130,57 @@ def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = defaul
             f"agy_cloud_admin_merge: REFUSE verdict head {reviewed[:8]} does not carry to {head[:8]}: {(out_c + err_c).strip()}"
         )
     return reviewed
+
+
+def _pages(repo: str, path: str, what: str, run_fn: Callable) -> list[dict]:
+    out: list[dict] = []
+    page = 1
+    while True:
+        rc, raw, err = run_fn(["gh", "api", f"repos/{repo}/{path}?per_page={PAGE}&page={page}"])
+        if rc != 0:
+            raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read {what}: {err.strip()}")
+        got = json.loads(raw)
+        out.extend(got)
+        if len(got) < PAGE:
+            return out
+        page += 1
+
+
+def check_reviews(repo: str, pr: int, head: str, repo_dir: Path, run_fn: Callable = default_run) -> dict:
+    """The ruleset's review rules, read from GitHub, because disabling the ruleset lifts them too
+    (D11-k2-7). Refuses unless some reviewer's latest decisive review is APPROVED at `head`, none
+    is CHANGES_REQUESTED, and -- when a changed path (or a rename's source) is code-owned at
+    origin/main -- an approval at `head` is by the owner's pinned identity. GitHub refuses an
+    author's approval of their own PR, so the author needs no exclusion here."""
+    latest: dict = {}
+    for r in _pages(repo, f"pulls/{pr}/reviews", f"reviews of #{pr}", run_fn):
+        if r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            u = r.get("user") or {}
+            latest[(u.get("login"), u.get("id"))] = r
+    changes = sorted(str(k[0]) for k, r in latest.items() if r.get("state") == "CHANGES_REQUESTED")
+    if changes:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has a latest review CHANGES_REQUESTED by {', '.join(changes)}")
+    at_head = [r for r in latest.values() if r.get("state") == "APPROVED" and (r.get("commit_id") or "").lower() == head]
+    if not at_head:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has no approving review at {head[:8]}")
+    files = _pages(repo, f"pulls/{pr}/files", f"files of #{pr}", run_fn)
+    if len(files) >= FILES_API_CAP:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not read files of #{pr}: {len(files)} is GitHub's cap, not a complete list")
+    paths = sorted({p for f in files for p in (f.get("filename"), f.get("previous_filename")) if p})
+    rc, co, err = run_fn(["git", "-C", str(repo_dir), "show", "origin/main:.github/CODEOWNERS"])
+    if rc != 0:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE unreadable origin/main:.github/CODEOWNERS ({err.strip()})")
+    try:
+        owned = _CODEOWNED(co, paths)
+    except ValueError as exc:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE CODEOWNERS unreadable by the code-owned reader: {exc}")
+    owner_ok = any(_IS_OWNER(r.get("user")) for r in at_head)
+    if owned and not owner_ok:
+        raise SystemExit(
+            f"agy_cloud_admin_merge: REFUSE PR #{pr} changes code-owned path(s) {', '.join(owned)} "
+            f"with no approval by the owner at {head[:8]}"
+        )
+    return {"approvals_at_head": sorted(str((r.get("user") or {}).get("login")) for r in at_head), "code_owned": owned}
 
 
 def ruleset_put_payload(rs: dict, enforcement: str) -> dict:
@@ -161,9 +248,10 @@ def run_admin_merge(
     if prd.get("mergeStateStatus") == "DIRTY":
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has mergeStateStatus=DIRTY (merge conflicts)")
 
-    # 2. Verify verdict & delegate CI readiness solely to merge_train.py BEFORE touching any ruleset
-    reviewed_head = verify_verdict(repo_dir, pr, head, run_fn=run_fn)
+    # 2. Verify verdict, App comment, CI readiness, and ruleset review rules BEFORE touching any ruleset
+    reviewed_head = verify_verdict(repo_dir, repo, pr, head, run_fn=run_fn)
     verdict = classify_ciproxy_merge(repo_dir, repo, pr, head, run_fn=run_fn)
+    reviews = check_reviews(repo, pr, head, repo_dir, run_fn=run_fn)
 
     # 3. Preflight on PR title
     title = prd.get("title") or ""
@@ -191,6 +279,8 @@ def run_admin_merge(
         "receipt_ref": verdict.get("receipt_ref"),
         "receipt_head": verdict.get("receipt_head"),
         "carried_from": verdict.get("carried_from"),
+        "approvals_at_head": reviews["approvals_at_head"],
+        "code_owned": reviews["code_owned"],
         "ruleset_id": ruleset_id,
         "orig_enforcement": orig_enforcement,
     }
@@ -323,7 +413,7 @@ def run_self_test() -> int:
 
     def _slice_page(items: list, cmd: str) -> list:
         m_pp = re.search(r"per_page=(\d+)", cmd)
-        m_pg = re.search(r"page=(\d+)", cmd)
+        m_pg = re.search(r"(?:^|[?&])page=(\d+)", cmd)
         pp = int(m_pp.group(1)) if m_pp else 100
         pg = int(m_pg.group(1)) if m_pg else 1
         return items[(pg - 1) * pp: pg * pp]
