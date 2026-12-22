@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "11.0.0";
+const CARD_VERSION = "11.0.2";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -49,6 +49,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Setup",
     "process.mode_process": "Process",
+    "process.beta": "BETA",
     "process.aria": "Process view of the configured plant",
     "process.actuator": "M",
     "process.unknown": "unknown",
@@ -615,6 +616,8 @@ const STRINGS = {
     "why.because": "Because:",
     "why.sub_other": "the other channel has the capacity",
     "why.sub_fuse": "the fuse limit caps heating",
+    "why.sub_silent": "silent mode caps heating",
+    "why.sub_capacity": "the learned capacity limit caps heating",
     "why.sub_solar": "the plan is waiting for solar",
     "why.sub_dearer": "this hour is pricier than the hours the plan uses",
     "why.sub_coasting": "the temperature is above the floor, so the plan is coasting",
@@ -975,6 +978,9 @@ const STRINGS = {
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' must be true or false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' must be true or false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' must be a 3-letter currency code (e.g. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (configured as <code>{key}</code>) is not a valid plan sensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (configured as <code>{key}</code>) is not a valid plan sensor; using <code>{found}</code> instead.",
 
     // headline stats row
     "headline.savings": "Projected savings",
@@ -1145,6 +1151,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Inställning",
     "process.mode_process": "Process",
+    "process.beta": "BETA",
     "process.aria": "Processvy över den konfigurerade anläggningen",
     "process.actuator": "M",
     "process.unknown": "okänd",
@@ -1676,6 +1683,8 @@ const STRINGS = {
     "why.because": "Därför att:",
     "why.sub_other": "den andra kanalen har kapaciteten",
     "why.sub_fuse": "säkringen begränsar värmen",
+    "why.sub_silent": "tyst läge begränsar värmen",
+    "why.sub_capacity": "den uppmätta kapacitetsgränsen begränsar värmen",
     "why.sub_solar": "planen väntar på sol",
     "why.sub_dearer": "denna timme är dyrare än de timmar planen använder",
     "why.sub_coasting": "temperaturen ligger över golvet, så planen går på sparad värme",
@@ -2033,6 +2042,9 @@ const STRINGS = {
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' måste vara true eller false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' måste vara true eller false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' måste vara en valutakod på 3 bokstäver (t.ex. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (angiven som <code>{key}</code>) är inte en giltig plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angiven som <code>{key}</code>) är inte en giltig plansensor; använder <code>{found}</code> istället.",
 
     "headline.savings": "Beräknad besparing",
     "headline.savings_title":
@@ -2186,6 +2198,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Einrichtung",
     "process.mode_process": "Prozess",
+    "process.beta": "BETA",
     "process.aria": "Prozessansicht der konfigurierten Anlage",
     "process.actuator": "M",
     "process.unknown": "unbekannt",
@@ -2677,6 +2690,8 @@ const STRINGS = {
     "why.because": "Weil:",
     "why.sub_other": "der andere Kanal die Kapazität hat",
     "why.sub_fuse": "die Sicherungsgrenze das Heizen begrenzt",
+    "why.sub_silent": "der Flüstermodus das Heizen begrenzt",
+    "why.sub_capacity": "die gelernte Leistungsgrenze das Heizen begrenzt",
     "why.sub_solar": "der Plan auf Solarstrom wartet",
     "why.sub_dearer": "diese Stunde teurer ist als die Stunden, die der Plan nutzt",
     "why.sub_coasting": "die Temperatur über der Untergrenze liegt und der Plan daher ausläuft",
@@ -2922,6 +2937,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' muss true oder false sein",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' muss true oder false sein",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' muss true oder false sein",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' muss ein 3-stelliger Währungscode sein (z. B. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (konfiguriert als <code>{key}</code>) ist kein gültiger Plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (konfiguriert als <code>{key}</code>) ist kein gültiger Plansensor; es wird stattdessen <code>{found}</code> verwendet.",
     "headline.savings": "Voraussichtliche Einsparung",
     "headline.savings_title": "Geschätzte Einsparung des aktuellen Plans gegenüber unoptimiertem Heizen.",
     "headline.savings_caveat": "ggü. unoptimiertem Heizen",
@@ -3041,6 +3059,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Asetukset",
     "process.mode_process": "Prosessi",
+    "process.beta": "BETA",
     "process.aria": "Määritetyn laitoksen prosessinäkymä",
     "process.actuator": "M",
     "process.unknown": "tuntematon",
@@ -3530,6 +3549,8 @@ const STRINGS = {
     "why.because": "Koska:",
     "why.sub_other": "toisella kanavalla on kapasiteettia",
     "why.sub_fuse": "sulakeraja rajoittaa lämmitystä",
+    "why.sub_silent": "äänetön tila rajoittaa lämmitystä",
+    "why.sub_capacity": "opittu kapasiteettiraja rajoittaa lämmitystä",
     "why.sub_solar": "suunnitelma odottaa aurinkoa",
     "why.sub_dearer": "tämä tunti on kalliimpi kuin suunnitelman käyttämät tunnit",
     "why.sub_coasting": "lämpötila on alarajan yläpuolella, joten suunnitelma liukuu",
@@ -3775,6 +3796,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' on oltava true tai false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' on oltava true tai false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' on oltava true tai false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' on oltava 3-kirjaiminen valuuttakoodi (esim. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole kelvollinen suunnitelmasensori.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole kelvollinen suunnitelmasensori; käytetään sen sijaan <code>{found}</code>.",
     "headline.savings": "Ennakoidut säästöt",
     "headline.savings_title": "Nykyisen suunnitelman arvioitu säästö optimoimattomaan lämmitykseen verrattuna.",
     "headline.savings_caveat": "optimoimattomaan lämmitykseen verrattuna",
@@ -3887,6 +3911,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Oppsett",
     "process.mode_process": "Prosess",
+    "process.beta": "BETA",
     "process.aria": "Prosessvisning av det konfigurerte anlegget",
     "process.actuator": "M",
     "process.unknown": "ukjent",
@@ -4376,6 +4401,8 @@ const STRINGS = {
     "why.because": "Fordi:",
     "why.sub_other": "den andre kanalen har kapasiteten",
     "why.sub_fuse": "sikringsgrensen begrenser oppvarmingen",
+    "why.sub_silent": "stille modus begrenser oppvarmingen",
+    "why.sub_capacity": "lært kapasitetsgrense begrenser oppvarmingen",
     "why.sub_solar": "planen venter på sol",
     "why.sub_dearer": "denne timen er dyrere enn timene planen bruker",
     "why.sub_coasting": "temperaturen ligger over minimum, så planen går på lagret varme",
@@ -4621,6 +4648,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' må være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' må være true eller false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' må være true eller false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' må være en valutakode på 3 bokstaver (f.eks. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (angitt som <code>{key}</code>) er ikke en gyldig plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angitt som <code>{key}</code>) er ikke en gyldig plansensor; bruker <code>{found}</code> i stedet.",
     "headline.savings": "Beregnet besparelse",
     "headline.savings_title": "Anslått besparelse for gjeldende plan sammenlignet med uoptimalisert oppvarming.",
     "headline.savings_caveat": "mot uoptimalisert oppvarming",
@@ -4733,6 +4763,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Opsætning",
     "process.mode_process": "Proces",
+    "process.beta": "BETA",
     "process.aria": "Procesvisning af det konfigurerede anlæg",
     "process.actuator": "M",
     "process.unknown": "ukendt",
@@ -5222,6 +5253,8 @@ const STRINGS = {
     "why.because": "Fordi:",
     "why.sub_other": "den anden kanal har kapaciteten",
     "why.sub_fuse": "sikringsgrænsen begrænser opvarmningen",
+    "why.sub_silent": "lydsvag tilstand begrænser opvarmningen",
+    "why.sub_capacity": "lært effektgrænse begrænser opvarmningen",
     "why.sub_solar": "planen venter på solenergi",
     "why.sub_dearer": "denne time er dyrere end de timer, planen bruger",
     "why.sub_coasting": "temperaturen er over bunden, så planen ruller på restvarmen",
@@ -5467,6 +5500,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' skal være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' skal være true eller false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' skal være true eller false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' skal være en valutakode på 3 bogstaver (f.eks. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (angivet som <code>{key}</code>) er ikke en gyldig plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angivet som <code>{key}</code>) er ikke en gyldig plansensor; bruger <code>{found}</code> i stedet.",
     "headline.savings": "Forventet besparelse",
     "headline.savings_title": "Estimeret besparelse ved den nuværende plan i forhold til uoptimeret opvarmning.",
     "headline.savings_caveat": "i forhold til uoptimeret opvarmning",
@@ -9031,6 +9067,13 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       /* The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW). */
       .tiles.pv-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
       .pv-switch { margin-bottom: var(--hpo-space-3, 12px); }
+      .pv-beta {
+        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);
+        border-radius: var(--hpo-radius-pill, 999px);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600;
+        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;
+        color: var(--hpo-warn); background: var(--hpo-warn-bg);
+      }
       .pv-canvas { overflow-x: auto; margin-top: var(--hpo-space-3, 12px); }
       .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }
       .pv-bg { fill: var(--hpo-surface); }
@@ -10118,6 +10161,40 @@ function armStartupTimer(card) {
   }
 }
 
+const PLAN_KIND_SUFFIXES = {
+  space: PLAN_ID_SUFFIXES.space,
+  dhw: PLAN_ID_SUFFIXES.dhw,
+  solar: ["solar_irradiance"],
+};
+
+const PLAN_KIND_LABELS = {
+  space: "errors.diag_space",
+  dhw: "errors.diag_dhw",
+  solar: "series.solar",
+};
+
+/** Sorted `sensor.*` entity ids, narrowed to `plan_kind === kind` when given. */
+function planEntityIds(states, kind) {
+  return Object.keys(states || {})
+    .sort()
+    .filter((id) => {
+      if (!id.startsWith("sensor.")) return false;
+      if (kind === undefined) return true;
+      return ((states[id] && states[id].attributes) || {}).plan_kind === kind;
+    });
+}
+
+/** True when `st` can serve as the plan sensor for `kind`. */
+function isPlanEntityForKind(kind, id, st) {
+  if (!st || !id.startsWith("sensor.")) return false;
+  const attrs = st.attributes || {};
+  if (attrs.plan_kind != null) return attrs.plan_kind === kind;
+  // Pre-`plan_kind` installs: accept the kind's suffix or a forecast attribute.
+  const suffixes = PLAN_KIND_SUFFIXES[kind] || [];
+  if (suffixes.some((s) => id.endsWith(s))) return true;
+  return Array.isArray(attrs.forecast) || typeof attrs.forecast === "string";
+}
+
 class PlanSource {
   constructor(host) {
     this.host = host;
@@ -10251,7 +10328,7 @@ class PlanSource {
   // otherwise fall back to discovering the sensor that advertises the matching
   // `plan_kind` attribute, and finally to a naming-convention match for
   // integration versions predating that attribute.
-  resolveEntity(kind) {
+  _resolve(kind) {
     const cfg = this.config;
     const configured =
       kind === "space"
@@ -10259,37 +10336,53 @@ class PlanSource {
         : kind === "dhw"
         ? cfg.dhw_entity
         : cfg.solar_entity;
-    if (!this.hass || !this.hass.states) return configured;
+    if (!this.hass || !this.hass.states) return { id: configured, mismatch: null };
     const states = this.hass.states;
-    if (states[configured]) return configured;
+    const cfgState = states[configured];
+    if (cfgState && isPlanEntityForKind(kind, configured, cfgState)) {
+      return { id: configured, mismatch: null };
+    }
+    const mismatch = cfgState ? { kind, configured, found: null } : null;
 
     if (!this.resolvedCache) this.resolvedCache = {};
     const cached = this.resolvedCache[kind];
-    if (cached && states[cached]) return cached;
-
-    const suffixes =
-      kind === "space" || kind === "dhw"
-        ? PLAN_ID_SUFFIXES[kind]
-        : ["solar_irradiance"];
-    let byMarker = null;
-    let bySuffix = null;
-    for (const id of Object.keys(states).sort()) {
-      if (!id.startsWith("sensor.")) continue;
-      const attrs = states[id].attributes || {};
-      if (attrs.plan_kind === kind) {
-        byMarker = id;
-        break;
-      }
-      if (bySuffix === null && suffixes.some((s) => id.endsWith(s))) {
-        bySuffix = id;
-      }
+    if (cached && isPlanEntityForKind(kind, cached, states[cached])) {
+      return { id: cached, mismatch: mismatch ? { ...mismatch, found: cached } : null };
     }
-    const found = byMarker || bySuffix;
+
+    const suffixes = PLAN_KIND_SUFFIXES[kind] || [];
+    const byMarker = planEntityIds(states, kind)[0] || null;
+    const found =
+      byMarker ||
+      planEntityIds(states).find((id) => suffixes.some((s) => id.endsWith(s))) ||
+      null;
     if (found) {
       this.resolvedCache[kind] = found;
-      return found;
+      return { id: found, mismatch: mismatch ? { ...mismatch, found } : null };
     }
-    return configured;
+    return { id: configured, mismatch };
+  }
+
+  resolveEntity(kind) {
+    return this._resolve(kind).id;
+  }
+
+  _mismatchText(kind) {
+    const { mismatch } = this._resolve(kind);
+    if (!mismatch) return "";
+    const label = L(PLAN_KIND_LABELS[kind]);
+    const params = { label, key: `${kind}_entity`, id: esc(mismatch.configured) };
+    return mismatch.found
+      ? L("errors.diag_wrong_entity_fallback", { ...params, found: esc(mismatch.found) })
+      : L("errors.diag_wrong_entity", params);
+  }
+
+  entityMismatchAlertsHtml(kinds = ["space", "dhw", "solar"]) {
+    return kinds
+      .map((kind) => this._mismatchText(kind))
+      .filter(Boolean)
+      .map((text) => `<div class="space-blocked-alert" role="status">${text}</div>`)
+      .join("");
   }
 
   stateOf(entityId) {
@@ -10466,23 +10559,26 @@ class PlanSource {
       return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
       ${this.diagnose("dhw")}`}</div>`;
     }
+    const solarWarn = this._mismatchText("solar");
     return `<div class="empty">${L("errors.no_plan_data")}<br>
       ${this.diagnose("space")}<br>
-      ${this.diagnose("dhw")}</div>`;
+      ${this.diagnose("dhw")}${solarWarn ? `<br>${solarWarn}` : ""}</div>`;
   }
 
   // Explain precisely why a plan is missing. "Waiting for an entity" is not
   // actionable when the real problem is that the entity is named something
   // else, so distinguish not-found from present-but-empty.
   diagnose(kind) {
-    const id = this.resolveEntity(kind);
-    const label = L(kind === "space" ? "errors.diag_space" : "errors.diag_dhw");
+    const { id, mismatch } = this._resolve(kind);
+    if (mismatch && !mismatch.found) return this._mismatchText(kind);
+    const prefix = mismatch ? `${this._mismatchText(kind)} ` : "";
+    const label = L(PLAN_KIND_LABELS[kind]);
     const st = this.stateOf(id);
     if (!st) {
-      return L("errors.diag_not_found", { label, id: esc(id), kind });
+      return prefix + L("errors.diag_not_found", { label, id: esc(id), kind });
     }
     if (st.state === "unavailable" || st.state === "unknown") {
-      return L("errors.diag_unavailable", {
+      return prefix + L("errors.diag_unavailable", {
         label,
         id: esc(id),
         state: esc(st.state),
@@ -10490,12 +10586,12 @@ class PlanSource {
     }
     const fc = this.forecast(id);
     if (!fc) {
-      return L("errors.diag_no_forecast", { label, id: esc(id) });
+      return prefix + L("errors.diag_no_forecast", { label, id: esc(id) });
     }
     if (!fc.length) {
-      return L("errors.diag_empty_forecast", { label, id: esc(id) });
+      return prefix + L("errors.diag_empty_forecast", { label, id: esc(id) });
     }
-    return L("errors.diag_out_of_window", {
+    return prefix + L("errors.diag_out_of_window", {
       label,
       id: esc(id),
       n: fc.length,
@@ -12625,16 +12721,18 @@ function tooltipHtml(rows, whyHtml) {
  * to" is exactly the wrong reading of a mode the unit itself enforces.
  */
 const IDLE_FAMILY = new Set([
-  "idle", "idle_other_channel", "idle_fuse", "idle_solar",
+  "idle", "idle_other_channel", "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_solar",
   "idle_dearer", "idle_coasting",
 ]);
 // Most telling first: fitWhy drops the last line, so this is what a small
 // card keeps.
 const IDLE_SUB_ORDER = [
-  "idle_fuse", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting",
+  "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting",
 ];
 const IDLE_SUB_LINE = {
   idle_fuse: "why.sub_fuse",
+  idle_silent_mode: "why.sub_silent",
+  idle_capacity: "why.sub_capacity",
   idle_other_channel: "why.sub_other",
   idle_solar: "why.sub_solar",
   idle_dearer: "why.sub_dearer",
@@ -14002,6 +14100,17 @@ function advisorSignature(plan) {
   return Object.values(ADVISOR_SUFFIXES).map((sfx) => stateSignature(plan.statEntity(sfx))).join("|");
 }
 
+/** Convert a numeric temperature reading to °C at 0.1 °C precision when its
+ * declared unit is °F or K; leave °C and non-temperature units unchanged. */
+function tempToCelsius(value, unit) {
+  if (!Number.isFinite(value)) return value;
+  if (unit === "°F" || unit === "F") {
+    return Math.round((((value - 32) * 5) / 9) * 10) / 10;
+  }
+  if (unit === "K") return Math.round((value - 273.15) * 10) / 10;
+  return value;
+}
+
 /** One advisor sensor as an inbox row, or null when it has nothing to say
  * (not installed, or already at its recommendation). `ready` rows carry the
  * monthly value (null when the advisor publishes no money) and one action. */
@@ -14018,7 +14127,7 @@ function advisorRow(plan, kind, build) {
       ? { kind, status: "waiting", reason: String(attrs.waiting_for) }
       : { kind, status: "error" };
   }
-  const row = build(Number(st.state), attrs);
+  const row = build(tempToCelsius(Number(st.state), attrs.unit_of_measurement), attrs);
   return row ? { kind, status: "ready", ...row } : null;
 }
 
@@ -18898,7 +19007,7 @@ function processViewHtml(topo, states, opts = {}) {
 function processSwitchHtml(mode) {
   return `<div class="dlg-tabs pv-switch" role="tablist">${["setup", "process"].map((m) =>
     `<button class="dlg-tab${mode === m ? " active" : ""}" role="tab" aria-selected="${mode === m}" data-setup-view="${m}">`
-    + `${esc(L(`process.mode_${m}`))}</button>`).join("")}</div>`;
+    + `${esc(L(`process.mode_${m}`))}${m === "process" ? ` <span class="pv-beta">${esc(L("process.beta"))}</span>` : ""}</button>`).join("")}</div>`;
 }
 
 /** Wire the switch: a click picks the mode and re-renders. */
@@ -19054,7 +19163,7 @@ class SetupPage {
     return `
         <label class="sp-note">${esc(L("setup.manual_setpoint"))}
           <input class="sp-filter sp-setpoint" type="number" min="0" max="30"
-            step="0.5"
+            step="any"
             value="${esc(String(
               slot.manual_setpoint == null ? 0 : slot.manual_setpoint
             ))}"
@@ -20621,6 +20730,15 @@ function parseConfig(config) {
   if (cfg.title !== undefined && typeof cfg.title !== "string") {
     throw new Error(L("errors.cfg_title"));
   }
+  if (cfg.currency !== undefined) {
+    if (
+      typeof cfg.currency !== "string" ||
+      !/^[A-Za-z]{3}$/.test(cfg.currency.trim())
+    ) {
+      throw new Error(L("errors.cfg_currency"));
+    }
+    cfg.currency = cfg.currency.trim().toUpperCase();
+  }
   if (cfg.series !== undefined) {
     if (typeof cfg.series !== "object" || cfg.series === null) {
       throw new Error(L("errors.cfg_series"));
@@ -21334,7 +21452,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
           L("plan.space_blocked")
         )}</div>`
       : "";
-    return `${this.plan.woodAlertHtml()}${spaceBlockedHtml}${this.histSource.noteHtml()}<div class="chartwrap${expanded ? " big" : ""}${pannable}"${ratio}>${chart}
+    return `${this.plan.entityMismatchAlertsHtml()}${this.plan.woodAlertHtml()}${spaceBlockedHtml}${this.histSource.noteHtml()}<div class="chartwrap${expanded ? " big" : ""}${pannable}"${ratio}>${chart}
       <div class="tooltip" hidden></div></div>`;
   }
 
@@ -21828,14 +21946,20 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
   _schema() {
     // The three data sources are sensors of this integration, so the picker
     // is filtered to exactly those rather than every sensor in the house.
-    const planEntity = {
-      entity: { integration: "heatpump_optimizer", domain: "sensor" },
+    const states = (this._hass && this._hass.states) || {};
+    const planEntity = (kind) => {
+      const ids = planEntityIds(states, kind);
+      return {
+        entity: ids.length
+          ? { integration: "heatpump_optimizer", domain: "sensor", include_entities: ids }
+          : { integration: "heatpump_optimizer", domain: "sensor" },
+      };
     };
     const fields = [
       { name: "title", selector: { text: {} } },
-      { name: "space_entity", selector: planEntity },
-      { name: "dhw_entity", selector: planEntity },
-      { name: "solar_entity", selector: planEntity },
+      { name: "space_entity", selector: planEntity("space") },
+      { name: "dhw_entity", selector: planEntity("dhw") },
+      { name: "solar_entity", selector: planEntity("solar") },
       {
         name: "hours",
         selector: {

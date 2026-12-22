@@ -270,7 +270,6 @@
   "coordinator.model_restart_advice": "views",
   "describe_setup": "core",
   "device_info": "core",
-  "dhw_temperature": "dhw",
   "diagnostics_state": "views",
   "effective_config": "core",
   "mode": "core",

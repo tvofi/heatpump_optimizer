@@ -291,7 +291,10 @@ def _scaled(column: Sequence[int | None]) -> np.ndarray:
 
 def _correlations(calls: Mapping[str, np.ndarray]) -> np.ndarray:
     """|r| of every pair of rooms' calling shares over the rows both hold, NaN
-    where fewer than three rows are common or a share does not move there."""
+    where fewer than three rows are common or a share does not move there; 0 x 0
+    with no room, which a reshape to ``(0, -1)`` cannot infer (#4360)."""
+    if not calls:
+        return np.empty((0, 0))
     held = np.array([~np.isnan(c) for c in calls.values()], dtype=float).reshape(len(calls), -1)
     x = np.nan_to_num(np.array(list(calls.values()), dtype=float).reshape(len(calls), -1))
     n = held @ held.T
