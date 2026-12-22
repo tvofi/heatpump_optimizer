@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_dhw_step CLAMP_DROP 7d89b2c7",
-  "killed_by": "tests/features_model.py",
-  "old": "            dhw_power_thermal = min(dhw_power_thermal, max(ceiling - dhw_temp, 0.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`dhw_power_thermal = min(dhw_power_thermal, (ceiling - dhw_temp)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}
