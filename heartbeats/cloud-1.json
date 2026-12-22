@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T18:00:55Z",
+  "updated_at": "2026-12-22T18:04:11Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -20,7 +20,7 @@
       "step": "implementing r12-owner-process-flow-overhaul-p2"
     }
   ],
-  "load_avg": "5.48",
-  "mem_free_mb": 12889,
-  "note": "2 active subagent(s); last prepr-r12-archscore-counters -> done"
+  "load_avg": "5.87",
+  "mem_free_mb": 13266,
+  "note": "polling queue; 2 active, 0 unclaimed"
 }
