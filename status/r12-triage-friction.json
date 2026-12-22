@@ -1,8 +1,11 @@
 {
   "id": "r12-triage-friction",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T15:42:17Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T16:33:14Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-triage-friction",
+    "refs/heads/handoff-body/r12-triage-friction"
+  ],
+  "note": "done: handoff 6d9c9e71, body f1080057; prepr rc=0, dS +0.0000 NULL, policy_lint 0 errors"
 }

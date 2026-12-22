@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T15:42:29Z",
+  "updated_at": "2026-12-22T16:33:14Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-triage-friction"
-  ],
-  "load_avg": "0.05",
-  "mem_free_mb": 15294,
-  "note": "running r12-triage-friction (2 free slots)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "0.54",
+  "mem_free_mb": 15287,
+  "note": "completed r12-triage-friction; polling"
 }
