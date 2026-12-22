@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": ["r12-eval-d12"],
-  "updated_at": "2026-12-22T14:27:37Z",
-  "load_avg": 1.61,
-  "mem_free_mb": 14194
+  "updated_at": "2026-12-22T14:31:45Z",
+  "load_avg": 1.02,
+  "mem_free_mb": 14836
 }
