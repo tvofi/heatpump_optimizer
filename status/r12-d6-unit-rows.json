@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "de1dd5ac76fa5c45cc78b1effb677608",
-  "updated_at": "2026-12-22T14:28:58Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-d6-unit-rows",
+    "refs/heads/handoff-body/r12-d6-unit-rows"
+  ],
+  "updated_at": "2026-12-22T15:38:34Z",
+  "note": "Updated D6.md (90b7607d2c, body fb94a62934); policy_lint budgets (486/487 tokens), rules_sync, text_ledger 19/19, entities 3254/3254, structure, ci_predict passed"
 }
