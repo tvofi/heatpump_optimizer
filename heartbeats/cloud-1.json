@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T20:11:08Z",
+  "updated_at": "2026-12-22T20:14:12Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "prepr-r12-owner-physics-oracles",
     "prepr-r12-owner-ci-fastpath-v2"
   ],
-  "load_avg": "8.24",
-  "mem_free_mb": 14853,
+  "load_avg": "2.76",
+  "mem_free_mb": 14703,
   "note": "polling queue; 3 active, 3 unclaimed"
 }
