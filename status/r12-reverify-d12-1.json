@@ -1,7 +1,12 @@
 {
   "id": "r12-reverify-d12-1",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-4",
-  "updated_at": "2026-12-22T11:31:36Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-22T11:58:31Z",
+  "pushed_refs": [
+    "refs/heads/handoff/audit-r12-reverify-r12v-d12-1",
+    "refs/heads/handoff-body/audit-r12-reverify-r12v-d12-1"
+  ],
+  "commit": "56bfa1c87c43f6887ac61062da8236adf04e62ce",
+  "note": "R12V-D12-1 done: STILL_OPEN=5 (#4585-#4589), FIXED=0, HARNESS_BROKEN=0"
 }
