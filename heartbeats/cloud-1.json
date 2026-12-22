@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T18:06:27Z",
+  "updated_at": "2026-12-22T18:06:46Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "r12-archscore-counters-r2",
       "role": "fixer",
       "started_at": "2026-12-22T18:06:16Z",
-      "last_activity_at": "2026-12-22T18:06:16Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-22T18:06:39Z",
+      "step": "fixing field coverage unread_private_globals"
     }
   ],
-  "load_avg": "4.29",
-  "mem_free_mb": 12501,
-  "note": "3 active subagent(s); claimed r12-archscore-counters-r2"
+  "load_avg": "4.42",
+  "mem_free_mb": 12292,
+  "note": "3 active subagent(s); last r12-archscore-counters-r2 -> claimed"
 }
