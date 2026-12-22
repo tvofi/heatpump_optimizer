@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "50bb00b2eb315616d6a35d5f8b01da42",
-  "updated_at": "2026-12-22T16:11:20Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-class-ratchet-gaps",
+    "refs/heads/handoff-body/r12-owner-class-ratchet-gaps"
+  ],
+  "updated_at": "2026-12-22T16:45:57Z",
+  "note": "Implemented r12-owner-class-ratchet-gaps (19eec901f6, body cc6980f26a): 17 classes, 14 controls, 1 void (P4); class_ratchet, structure, archscore NULL, fold_ledger, ci_predict passed"
 }
