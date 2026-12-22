@@ -1,6 +1,11 @@
 {
   "job_id": "r12-owner-replay-flake",
   "worker": "cloud-2",
-  "state": "claimed",
-  "updated_at": "2026-12-22T17:39:39Z"
+  "state": "done",
+  "updated_at": "2026-12-22T18:46:02Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-replay-flake",
+    "refs/heads/handoff-body/r12-owner-replay-flake"
+  ],
+  "note": "R12-OWNER-REPLAY-FLAKE complete (B5.2b); handoff c387adb5223721607763dd5d67d5fae6dd0834f1, body 97a64b1454d78552623462a982674c94d33a9ac9"
 }
