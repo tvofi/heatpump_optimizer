@@ -1,11 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T11:49:26Z",
+  "updated_at": "2026-12-22T11:49:41Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": "0.27",
-  "mem_free_mb": 15306,
+  "load_avg": "0.41",
+  "mem_free_mb": 15316,
   "note": "polling idle"
 }
