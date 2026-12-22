@@ -1,11 +1,13 @@
 {
   "worker": "cloud-4",
-  "updated_at": "2026-12-22T12:47:01Z",
+  "updated_at": "2026-12-22T12:51:20Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "19.63",
-  "mem_free_mb": 9120,
-  "note": "idle polling"
+  "free_slots": 2,
+  "active_jobs": [
+    "r12-reverify-d17-1"
+  ],
+  "load_avg": "21.77",
+  "mem_free_mb": 9059,
+  "note": "completed prepr-r12-seam-cycle (failed); 1/3 active"
 }
