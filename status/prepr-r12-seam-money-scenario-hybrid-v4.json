@@ -1,7 +1,8 @@
 {
   "id": "prepr-r12-seam-money-scenario-hybrid-v4",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-4",
-  "updated_at": "2026-12-22T12:00:49Z",
-  "note": "claimed by cloud-4"
+  "updated_at": "2026-12-22T12:28:34Z",
+  "pushed_refs": [],
+  "note": "subagent reported PASS but receipt ref missing on origin"
 }
