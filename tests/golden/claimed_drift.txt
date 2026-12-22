@@ -70,6 +70,8 @@
 # v11.0.2: Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (7 -> 6 parts)
+coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (11 -> 10 parts)
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -847,3 +849,13 @@
 # tariff_plus_two_zone and everything_on (buffer_temp_trajectory len 0 -> 97,
 # #4661); precip_snow (17 space_reasons preheat_weather -> cheap_price, #4362);
 # shoulder_two_zone (both). The two non-may-drift movers (#4362):
+
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3 conditional pump_dhw & recirc_in,
+# D-2 Option B two_tank_4way): measured against origin/main (e9a7a27fd7) on all
+# six coordinator captures via golden.capture_coordinator; exactly these two
+# move (both no_valve, dhw=True, vvc_pump_entity unset), DROP-ONLY removing the
+# unconfigured pump_dhw entry from setup_topology.plant.parts on both plan
+# sensors (coord_dhw len 7 -> 6, coord_all_features len 11 -> 10). The other
+# four coordinator captures (coord_grid_fee, coord_minimal,
+# coord_pv_forecast_sensor, coord_two_zone) have dhw=False and are byte-identical
+# (0 diffs). D-2 Option B is scoped to two_tank_4way and moves no coord_*.json.
