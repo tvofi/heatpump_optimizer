@@ -1,17 +1,10 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T14:25:27Z",
-  "state": "busy",
+  "updated_at": "2026-12-22T14:27:10Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "r12-gov-merge-integrity",
-      "role": "fixer",
-      "started_at": "2026-12-22T13:22:06Z",
-      "last_activity_at": "2026-12-22T13:23:10Z",
-      "step": "implementing r12-gov-merge-integrity"
-    },
     {
       "id": "r12-seam-inputs-guards-r3",
       "role": "fixer",
@@ -27,7 +20,7 @@
       "step": "running prepr.sh"
     }
   ],
-  "load_avg": "4.13",
-  "mem_free_mb": 14080,
-  "note": "polling queue; 3 active, 0 unclaimed"
+  "load_avg": "3.90",
+  "mem_free_mb": 14429,
+  "note": "2 active subagent(s); last r12-gov-merge-integrity -> done"
 }
