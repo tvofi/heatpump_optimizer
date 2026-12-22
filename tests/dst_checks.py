@@ -2873,10 +2873,25 @@ _kt_sn_ts = [
     datetime(2026, 10, 25, 2, 15, tzinfo=STHLM, fold=1),
 ]
 _kt_sn_best, _ = _wood_fuel._scan_wood_night(_kt_sn_now, [10.0, 5.0], _kt_sn_ts, [2.0, 2.0], 1.0, 2)
+_kt_sn_eq_now, _ = _wood_fuel._scan_wood_night(_kt_sn_ts[1], [10.0, 5.0], _kt_sn_ts, [2.0, 2.0], 1.0, 2)
+_kt_sn_h_end = _kt_drift.utc_shift(_kt_sn_ts[0], timedelta(hours=48))
+_kt_sn_eq_end, _ = _wood_fuel._scan_wood_night(_kt_sn_ts[0], [1.0, 20.0], [_kt_sn_ts[0], _kt_sn_h_end], [2.0, 2.0], 1.0, 2)
+_kt_we_eq = _wood_fuel._wood_slots_error(
+    [{"liters": 20.0, "start": "2026-10-25T02:30:00+02:00", "end": "2026-10-25T00:30:00+00:00"}],
+    _kt_au_grid1,
+)
+_kt_we_fold_rev = _wood_fuel._wood_slots_error(
+    [{"liters": 20.0, "start": "2026-10-25T02:15:00+01:00", "end": "2026-10-25T02:45:00+02:00"}],
+    _kt_au_grid1,
+)
 R.check(
     "wood_fuel._scan_wood_night: autumn fold compares instants, skipping past fold=0 step",
-    _kt_sn_best == 1,
-    f"best={_kt_sn_best}",
+    _kt_sn_best == 1
+    and _kt_sn_eq_now == 1
+    and _kt_sn_eq_end is None
+    and _kt_we_eq == _wood_fuel.INVALID_WOOD_SLOTS
+    and _kt_we_fold_rev == _wood_fuel.INVALID_WOOD_SLOTS,
+    f"best={_kt_sn_best} eq_now={_kt_sn_eq_now} eq_end={_kt_sn_eq_end} eq={_kt_we_eq} fold_rev={_kt_we_fold_rev}",
 )
 
 # 6c. plan_step.covering_index compares and extends in UTC across DST (and keeps numeric inputs).
@@ -2999,12 +3014,15 @@ _kt_acc_padded = _kt_acc._stored_promise({
 _kt_acc_edge = _kt_try(_kt_acc._stored_promise, {
     "start": _kt_edge_lo, "step_minutes": 15, "room": [20.0, 20.1], "cost": [0.0, 1.0],
 })
+_kt_naive_obj = datetime(2026, 1, 2, 3, 4, 5)
 _kt_cmp_ok = (
     _kt_try(_kt_drift.stored_instant, _kt_edge_lo) is None
     and _kt_try(_kt_drift.stored_instant, _kt_edge_hi) is None
     and _kt_try(_kt_drift.stored_instant, "0001-01-01T00:00:00", STHLM) is None
     and _kt_drift.stored_instant("0001-01-01T00:00:00+00:00") is not None
     and _kt_drift.stored_instant("0001-01-01T00:00:00", None) is not None
+    and _kt_drift.stored_instant(_kt_naive_obj, None) is _kt_naive_obj
+    and _kt_drift.comparable_ts(_kt_naive_obj, _kt_naive_obj) is _kt_naive_obj
     and _kt_try(_kt_drift.comparable_ts, _kt_edge_lo, _kt_mp_now) is None
     and _kt_try(_kt_drift.comparable_ts, "0001-01-01T00:00:00", _kt_mp_now, naive_zone=STHLM) is None
     and _kt_try(_kt_drift.comparable_ts, "2026-01-01T06:00:00",
@@ -3020,6 +3038,7 @@ R.check(
 )
 _kt_s_iso_edge = _kt_try(_kt_stored_iso, _kt_edge_lo, _kt_mp_now)
 _kt_s_iso_pad = _kt_stored_iso(" 2026-01-01T06:00:00+00:00 ", None)
+_kt_s_iso_naive = _kt_stored_iso("2026-01-02T03:04:05", None)
 _kt_out_edge = _kt_try(_kt_outage, _kt_edge_lo, _kt_mp_now, False)
 _kt_slab_edge = _kt_try(
     _kt_slab.kept, {"slab_c": 25.0, "at": _kt_edge_lo}, False, _kt_mp_now,
@@ -3033,6 +3052,8 @@ R.check(
     "external instant and number parsers reject unrepresentable edge values without OverflowError",
     _kt_s_iso_edge is None
     and _kt_s_iso_pad == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+    and _kt_s_iso_naive == _kt_naive_obj
+    and _kt_s_iso_naive.tzinfo is None
     and _kt_out_edge is None
     and _kt_slab_edge is None
     and isinstance(_kt_mp_edge_exc, _kt_mp.ManualPlanError)
@@ -3042,7 +3063,7 @@ R.check(
     and not isinstance(_kt_om_rows, Exception) and len(_kt_om_rows.times) == 2
     and _kt_night_got is None
     and _kt_acc_padded is not None and _kt_acc_edge is None,
-    f"iso={_kt_s_iso_edge!r} pad={_kt_s_iso_pad!r} outage={_kt_out_edge!r} slab={_kt_slab_edge!r} "
+    f"iso={_kt_s_iso_edge!r} pad={_kt_s_iso_pad!r} naive={_kt_s_iso_naive!r} outage={_kt_out_edge!r} slab={_kt_slab_edge!r} "
     f"mp_edge={_kt_mp_edge_exc!r} mp_from={_kt_mp_from_edge!r} wf={_kt_wf_edge!r} "
     f"om={_kt_om_rows!r} night={_kt_night_got!r} padded={_kt_acc_padded is not None} acc={_kt_acc_edge!r}",
 )

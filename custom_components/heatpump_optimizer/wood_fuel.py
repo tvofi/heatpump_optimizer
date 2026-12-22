@@ -369,12 +369,10 @@ def wood_slots_to_kw(
         end = _as_dt(slot.get("end") if isinstance(slot, dict) else None, timestamps)
         if liters <= 0.0 or start is None or end is None:
             continue
-        start_u, end_u = utc_instant(start), utc_instant(end)
-        if end_u <= start_u:
-            continue
         hours = utc_elapsed_seconds(end, start) / 3600.0
         if hours <= 0.0:
             continue
+        start_u, end_u = utc_instant(start), utc_instant(end)
         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
         for i, ts in enumerate(timestamps):
             ts_u = utc_instant(ts)
