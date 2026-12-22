@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T12:00:33Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T12:01:49Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-seam-kernel-time-r3-v2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T11:49:00Z",
       "last_activity_at": "2026-12-22T11:49:16Z",
       "step": "running D14-2 reverify harnesses"
+    },
+    {
+      "id": "r12-find-d14-s1",
+      "role": "fixer",
+      "started_at": "2026-12-22T12:01:42Z",
+      "last_activity_at": "2026-12-22T12:01:42Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "3.55",
-  "mem_free_mb": 14154,
-  "note": "2 active subagent(s); last prepr-r12-seam-entity-metadata -> done"
+  "load_avg": "2.47",
+  "mem_free_mb": 14328,
+  "note": "3 active subagent(s); claimed r12-find-d14-s1"
 }
