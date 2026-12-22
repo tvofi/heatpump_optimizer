@@ -1448,6 +1448,183 @@ def unpinned(base):
                              for k, s in keyed]
 
 
+# --- diff-scoped class ratchet (R12-OWNER-CLASS-RATCHET-PACKET) -------------
+CLASS_RATCHET_CONFIG = "dev/audit/config/class_ratchet.json"
+_CLASS_PKG = "custom_components/heatpump_optimizer"
+_RATCHET_HELPER = "tools/audit/classes/ratchet.py"
+
+# Declarative read scopes matching each enumerator in dev/audit/config/class_ratchet.json:
+#   "pkg_py"    top-level custom_components/heatpump_optimizer/*.py
+#   "pkg_py_r"  recursive custom_components/heatpump_optimizer/**/*.py
+#   "any_py"    any tracked *.py (git ls-files -z "*.py")
+#   other       exact repo-relative path, or prefix ending in "/*" or "/**/*.py";
+#               a "*" path segment matches any one segment, so a round directory
+#               is named "dev/audit/rounds/*/..." and no round is hardcoded
+CLASS_READS: dict[str, tuple[str, ...]] = {
+    "N-dropped-refresh": ("pkg_py_r",),
+    "N-finally-return": ("any_py",),
+    "N-leaf-imports-solver": ("pkg_py",),
+    "N-mode-coupled-write": ("pkg_py_r",),
+    "N-silent-zero": ("pkg_py_r", "tools/replay/**/*.py"),
+    "N-solve-recompute": ("pkg_py_r",),
+    "N-stale-step-actuation": ("pkg_py_r",),
+    "N-staleness": ("pkg_py",),
+    "N-step-grid": ("pkg_py", f"{_CLASS_PKG}/services.yaml",
+                    "dev/audit/rounds/*/D14/s1/step_grid.py"),
+    "N-swallowed-failure": ("pkg_py", "tools/audit/enumerate.py",
+                            "dev/audit/rounds/*/D1/s3/out/*"),
+    "N-uncleared-issue": ("pkg_py_r",),
+    "P1": ("pkg_py_r",),
+    "P11": ("pkg_py",),
+    "P2": ("pkg_py",),
+}
+
+
+def _scope_matches(path: str, spec: str) -> bool:
+    if "/*/" in spec:
+        head, _, tail = spec.partition("/*/")
+        if not path.startswith(head + "/"):
+            return False
+        seg, sep, rest = path[len(head) + 1:].partition("/")
+        return bool(seg and sep) and _scope_matches(f"{head}/{seg}/{rest}", f"{head}/{seg}/{tail}")
+    if spec == "any_py":
+        return path.endswith(".py")
+    if spec == "pkg_py_r":
+        return path.startswith(_CLASS_PKG + "/") and path.endswith(".py")
+    if spec == "pkg_py":
+        return (path.startswith(_CLASS_PKG + "/") and path.endswith(".py")
+                and "/" not in path[len(_CLASS_PKG) + 1:])
+    if spec.endswith("/**/*.py"):
+        return path.startswith(spec[:-len("**/*.py")]) and path.endswith(".py")
+    if spec.endswith("/*"):
+        return path.startswith(spec[:-1])
+    return path == spec
+
+
+def class_ratchet_select(classes: dict, changed: set[str]) -> list[str]:
+    """Sorted class IDs whose enumerator reads any path in `changed` (or is itself changed)."""
+    if not changed:
+        return []
+    selected: list[str] = []
+    ratchet_touched = _RATCHET_HELPER in changed
+    for cid in sorted(classes):
+        entry = classes[cid]
+        if ratchet_touched or entry.get("enumerator") in changed:
+            selected.append(cid)
+            continue
+        specs = CLASS_READS.get(cid)
+        if specs is None:
+            # Fail closed for a class added to class_ratchet.json without a CLASS_READS entry.
+            selected.append(cid)
+            continue
+        extra = (f"{_CLASS_PKG}/www/heatpump-optimizer-card.js",) if (
+            cid == "N-step-grid" and "--no-card" not in entry.get("args", ())) else ()
+        if any(_scope_matches(p, s) for p in changed for s in (*specs, *extra)):
+            selected.append(cid)
+    return selected
+
+
+def _load_ratchet_module(root: Path):
+    """Load tools/audit/classes/ratchet.py from `root`, else beside this tool."""
+    import importlib.util
+    cand = root / _RATCHET_HELPER
+    if not cand.is_file():
+        cand = Path(__file__).resolve().parents[2] / _RATCHET_HELPER
+    spec = importlib.util.spec_from_file_location("_hpo_class_ratchet_driver", cand)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load {cand}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _run_enumerator(root: Path, entry: dict, timeout_s: int) -> tuple[str, int]:
+    import os
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(
+        [str(root / "tests" / "hastub"), str(root / "custom_components")])}
+    for pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        env.setdefault(pin, "1")
+    try:
+        p = subprocess.run([sys.executable, str(root / entry["enumerator"]), *entry.get("args", [])],
+                           cwd=root, env=env, capture_output=True, text=True, timeout=timeout_s)
+        return p.stdout + p.stderr, p.returncode
+    except subprocess.TimeoutExpired:
+        return f"timed out after {timeout_s}s", -124
+
+
+def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
+    """Evaluate diff-selected class_ratchet enumerators in `root` deterministically."""
+    cfg_path = root / CLASS_RATCHET_CONFIG
+    if not cfg_path.is_file():
+        return {"selected": [], "refusals": [], "drops": [], "summary": []}
+    try:
+        classes = json.loads(cfg_path.read_text())["classes"]
+        if not isinstance(classes, dict):
+            raise TypeError("classes is not a mapping")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        msg = f"UNREADABLE {type(e).__name__}: {e}"
+        return {"selected": [], "refusals": [msg], "drops": [], "summary": [f"FAIL {msg}"]}
+    selected = class_ratchet_select(classes, changed)
+    if not selected:
+        return {"selected": [], "refusals": [], "drops": [], "summary": []}
+    ratchet = _load_ratchet_module(root)
+
+    def one(cid: str) -> tuple[str, int | None, int, int, str]:
+        entry = classes[cid]
+        if runner is not None:
+            out, rc = runner(root, cid, entry)
+        elif not (root / entry["enumerator"]).is_file():
+            return cid, None, 0, -1, f"enumerator {entry['enumerator']} is missing"
+        else:
+            out, rc = _run_enumerator(root, entry, ratchet.TIMEOUT_S)
+        got = ratchet.read_key(out, entry["key"])
+        seam_rx = entry.get("seam")
+        n_seams = len(re.findall(seam_rx, out, re.M)) if seam_rx else (got or 0)
+        return cid, got, n_seams, rc, out
+
+    from concurrent.futures import ThreadPoolExecutor
+    workers = max(1, min(4, len(selected)))
+    if workers == 1:
+        results = [one(selected[0])]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(one, selected))
+    refusals: list[str] = []
+    drops: list[str] = []
+    summary: list[str] = []
+    for cid, got, n_seams, rc, out in results:
+        entry = classes[cid]
+        key, rec, issue = entry["key"], entry["count"], entry.get("issue", 0)
+        if got is None:
+            why = out.strip() if rc == -1 else (
+                f"timed out" if rc == -124 else f"enumerator printed no {key}= line (silent enumerator, rc={rc})")
+            refusals.append(f"{cid}: {why}")
+            summary.append(f"SILENT {cid}: {why}")
+        elif got > rec:
+            refusals.append(f"{cid}: {key}={got} above recorded {rec} (#{issue}) -- "
+                            f"close the new seam, or name why it is not one")
+            summary.append(f"RISE {cid}: {key}={got} above recorded {rec} (+{got - rec}, #{issue})")
+        elif entry.get("seam") and n_seams != got:
+            refusals.append(f"{cid}: {n_seams} seam line(s) named for {key}={got}: "
+                            f"the seam regex and the count disagree")
+            summary.append(f"MISMATCH {cid}: {n_seams} seam line(s) for {key}={got}")
+        elif got < rec:
+            drops.append(f"{cid}: {key}={got} below recorded {rec}: re-record count={got} in {CLASS_RATCHET_CONFIG}")
+            summary.append(f"DROP {cid}: {key}={got} below recorded {rec} (-{rec - got}; re-record count={got})")
+        else:
+            summary.append(f"ok {cid}: {key}={got} (recorded {rec})")
+    return {"selected": selected, "refusals": refusals, "drops": drops, "summary": summary}
+
+
+def class_ratchet_preds(root: Path, changed: set[str], notes: list | None = None,
+                        runner=None) -> list[tuple[str, str]]:
+    """Diff-scoped class_ratchet arm: refuse rises/silent enumerators, note drops."""
+    res = eval_class_ratchet(root, changed, runner=runner)
+    if notes is not None:
+        notes += [f"CLASS RATCHET DROP {d}" for d in res["drops"]]
+    return [("fast", f"CLASS RATCHET {r}") for r in res["refusals"]]
+
+
 # The arms, in the order they run. `--only` selects one where a caller needs a
 # single question answered: `prepr.sh --fill-red` derives the `mutation` red
 # alone, and reaching it by running every other arm cost 6.5 s of CPU against
@@ -1455,7 +1632,7 @@ def unpinned(base):
 # review, 2026-10-26).
 ARMS = ("orphans", "layout", "privacy", "wiring", "mutants", "agreement", "graders", "no-recording",
         "under-scoped", "inert-siblings", "left-inert", "mutation", "self-test-reads",
-        "step-replay", "selftest-scope")
+        "step-replay", "selftest-scope", "class-ratchet")
 # The arms that run a gate's programs, minutes where they are keyed: run on
 # --record-self-tests (prepr 6d) or by name, never on a default call, so
 # body_push.sh's seconds-budget run leaves them to prepr (R10-RCA-PREPR-HEAD-GRADERS).
@@ -1500,7 +1677,8 @@ def predict(root: Path, base_ref: str, pairs: set | None = None,
     import closure
     names = git(root, "diff", "--name-only", "--no-renames", f"{base}...HEAD") or ""
     tracked = set((git(root, "ls-files") or "").split())
-    changed = {p for p in names.split() if p in tracked}
+    diff_all = set(names.split())
+    changed = {p for p in diff_all if p in tracked}
     table = json.loads((root / "tests" / "closures.json").read_text())
     closures, inert_reads = table["closures"], table.get("inert_reads", {})
     arms = (
@@ -1523,6 +1701,7 @@ def predict(root: Path, base_ref: str, pairs: set | None = None,
                                                     closure, scripts, notes=notes)),
         ("step-replay", lambda: step_replay_preds(root, base, changed, notes)),
         ("selftest-scope", lambda: selftest_scope_preds(root, base, notes)),
+        ("class-ratchet", lambda: class_ratchet_preds(root, diff_all, notes)),
     )
     preds = run_arms(arms, only, record)
     if body:
@@ -1610,6 +1789,9 @@ def repairs(root: Path, preds, scripts: set) -> list[str]:
         out.append("an UNCLASSIFIED file is classified in the diff (CLAUDE.md): one a test script reads joins "
                    "that script's closure through tests/derive_closures.sh --single <script>; one no script "
                    "reads goes on INERT in tests/closure.py")
+    if any(j == "fast" and l.startswith("CLASS RATCHET ") for j, l in preds):
+        out.append("a CLASS RATCHET refusal is repaired by closing the new seam (or verifying why "
+                   "the enumerator flagged it): `PYTHONPATH=tests/hastub python3 tests/class_ratchet.py <CLASS>`")
     return out
 
 
@@ -1945,6 +2127,192 @@ def recorded_repair_self_test() -> int:
     return (not ok) + (not nul)
 
 
+def class_ratchet_self_test(root: Path) -> int:
+    """Diff-scoped class-ratchet arm over a real throwaway git repo and real enumerators."""
+    import shutil
+    import tempfile
+    sys.path.insert(0, str(root / "tests"))
+    from throwaway_git import throwaway_git_init
+    bad = 0
+
+    def ck(label: str, ok: bool, detail: str = "") -> None:
+        nonlocal bad
+        print(f"  {'ok  ' if ok else 'FAIL'} class-ratchet: {label}{' -- ' + detail if not ok and detail else ''}")
+        bad += not ok
+
+    real_classes = json.loads((root / CLASS_RATCHET_CONFIG).read_text())["classes"]
+    missing = sorted(set(real_classes) - set(CLASS_READS))
+    ck("every class in class_ratchet.json has a CLASS_READS entry", not missing, str(missing))
+    ck("class-ratchet is in ARMS and not GATED_ARMS",
+       "class-ratchet" in ARMS and "class-ratchet" not in GATED_ARMS)
+    ck("select: empty and non-py docs diffs select no class",
+       class_ratchet_select(real_classes, set()) == []
+       and class_ratchet_select(real_classes, {"docs/guide.md"}) == [])
+    ck("select: www JS is skipped under --no-card and selected without it",
+       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}) == []
+       and "N-step-grid" in class_ratchet_select(
+           {"N-step-grid": {**real_classes["N-step-grid"], "args": []}},
+           {f"{_CLASS_PKG}/www/heatpump-optimizer-card.js"}))
+    ck("select: tools/other.py selects only N-finally-return",
+       class_ratchet_select(real_classes, {"tools/other.py"}) == ["N-finally-return"])
+    ck("select: tools/replay/export.py selects N-finally-return and N-silent-zero",
+       class_ratchet_select(real_classes, {"tools/replay/export.py"}) == ["N-finally-return", "N-silent-zero"])
+    ck("select: services.yaml selects only N-step-grid",
+       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/services.yaml"}) == ["N-step-grid"])
+    ck("select: top-level package .py selects every ratcheted class",
+       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/coordinator.py"}) == sorted(real_classes))
+    ck("select: touching an enumerator selects that class and N-finally-return",
+       class_ratchet_select(real_classes, {"tools/audit/classes/p11_write_record.py"})
+       == ["N-finally-return", "P11"])
+    ck("select: touching ratchet.py selects every ratcheted class",
+       class_ratchet_select(real_classes, {_RATCHET_HELPER}) == sorted(real_classes))
+    round_reads = sorted(str(q.relative_to(root)) for q in root.glob("dev/audit/rounds/*/D14/s1/step_grid.py"))
+    ck("select: a round-directory read selects its class with no round hardcoded",
+       bool(round_reads) and all(class_ratchet_select(real_classes, {r}) == ["N-finally-return", "N-step-grid"]
+                                 for r in round_reads)
+       and class_ratchet_select(real_classes, {"dev/audit/rounds/x/D14/s2/step_grid.py"}) == ["N-finally-return"])
+    ck("select: an unknown class id fails closed on any non-empty diff",
+       class_ratchet_select({"N-future-unknown": {"enumerator": "x.py"}}, {"docs/x.md"}) == ["N-future-unknown"])
+
+    clean_coord = (
+        "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n"
+        "    async def async_request_refresh(self):\n"
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n"
+        "        await super().async_request_refresh()\n\n"
+        "def _noop():\n"
+        "    try:\n"
+        "        pass\n"
+        "    finally:\n"
+        "        pass\n\n"
+        "async def set_mode(coordinator, mode):\n"
+        "    coordinator.mode = mode\n"
+        "    await coordinator.async_request_refresh()\n"
+    )
+    planted_coord = clean_coord.replace(
+        "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+        "            return\n",
+        "",
+    )
+    fixture_cfg = {
+        "classes": {
+            "N-dropped-refresh": real_classes["N-dropped-refresh"],
+            "N-finally-return": {**real_classes["N-finally-return"], "count": 0},
+        }
+    }
+    with tempfile.TemporaryDirectory(prefix="hpo-ci-predict-ratchet-") as td:
+        r = Path(td)
+        env = throwaway_git_init(r, "-q", "-b", "main")
+
+        def g(*a: str) -> str:
+            return subprocess.run(["git", *a], cwd=r, env=env, capture_output=True, text=True, check=True).stdout.strip()
+
+        for rel in ("tools/audit/classes/ratchet.py",
+                    "tools/audit/classes/n_dropped_refresh.py",
+                    "tools/audit/classes/n_finally_return.py"):
+            dst = r / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(root / rel, dst)
+        (r / "dev/audit/config").mkdir(parents=True)
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(fixture_cfg))
+        (r / "tests").mkdir()
+        (r / "tests/closure.py").write_text("")
+        (r / "tests/closures.json").write_text('{"closures": {}, "inert_reads": {}}')
+        (r / "docs").mkdir()
+        (r / "docs/note.md").write_text("base\n")
+        coord = r / _CLASS_PKG / "coordinator.py"
+        coord.parent.mkdir(parents=True)
+        # Null control 1 base carries a planted seam with count=0 so a non-matching diff
+        # would refuse if it failed to skip the enumerators.
+        coord.write_text(planted_coord)
+        g("add", "-A")
+        g("commit", "-qm", "base-with-seam")
+        b_seam = g("rev-parse", "HEAD")
+        (r / "docs/note.md").write_text("non-production edit\n")
+        g("commit", "-qam", "non-prod")
+        n1: list[str] = []
+        rc1, p1, _ = predict(r, b_seam, only="class-ratchet", notes=n1)
+        ck("null control 1 (non-production diff) skips enumerators even when tree holds a seam",
+           rc1 == 0 and p1 == [] and n1 == [], str((rc1, p1, n1)))
+
+        # Clean base for null control 2, positive +1 control, drop control, and deletion control.
+        g("checkout", "-q", "-B", "clean", b_seam)
+        coord.write_text(clean_coord)
+        g("commit", "-qam", "clean-base")
+        base = g("rev-parse", "HEAD")
+        coord.write_text(clean_coord + "# harmless comment\n")
+        g("commit", "-qam", "clean-prod")
+        n2: list[str] = []
+        rc2, p2, _ = predict(r, base, only="class-ratchet", notes=n2)
+        ck("null control 2 (clean production diff) runs selected classes and passes",
+           rc2 == 0 and p2 == [] and n2 == [], str((rc2, p2, n2)))
+
+        g("checkout", "-q", "-B", "pos", base)
+        coord.write_text(planted_coord)
+        g("commit", "-qam", "plant-seam")
+        n3: list[str] = []
+        rc3, p3, _ = predict(r, base, only="class-ratchet", notes=n3)
+        ck("positive control (planted +1 seam) predicts fast refusal",
+           rc3 == 1 and any(j == "fast" and l.startswith("CLASS RATCHET N-dropped-refresh: open=1 above recorded 0")
+                            for j, l in p3), str((rc3, p3, n3)))
+        ck("repairs() names tests/class_ratchet.py on a CLASS RATCHET prediction only",
+           any("tests/class_ratchet.py" in ln for ln in repairs(r, p3, set()))
+           and not any("tests/class_ratchet.py" in ln for ln in repairs(r, [], set())))
+
+        # Drop control: recorded count 1 while tree reads 0 -> advisory note, rc=0.
+        g("checkout", "-q", "-B", "drop", base)
+        drop_cfg = {"classes": {**fixture_cfg["classes"],
+                                "N-dropped-refresh": {**fixture_cfg["classes"]["N-dropped-refresh"], "count": 1}}}
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(drop_cfg))
+        coord.write_text(clean_coord + "# drop check\n")
+        g("commit", "-qam", "drop")
+        n4: list[str] = []
+        rc4, p4, _ = predict(r, base, only="class-ratchet", notes=n4)
+        ck("drop control emits advisory note and keeps rc=0",
+           rc4 == 0 and p4 == [] and any("CLASS RATCHET DROP N-dropped-refresh: open=0 below recorded 1" in x for x in n4),
+           str((rc4, p4, n4)))
+
+        # Pure deletion of a production file must still trigger selection in predict()
+        # (kills the mutant passing tracked-only `changed` instead of `diff_all`).
+        g("checkout", "-q", "-B", "del", base)
+        extra = r / _CLASS_PKG / "extra.py"
+        extra.write_text(
+            "class HeatPumpOptimizerCoordinator(DataUpdateCoordinator):\n"
+            "    async def async_request_refresh(self):\n"
+            "        if solve_gate.absorb_request(solve_gate.gate_for(self), self._refresh_task is not None):\n"
+            "            return\n"
+            "        await super().async_request_refresh()\n"
+        )
+        coord.write_text(
+            "def _noop():\n    try:\n        pass\n    finally:\n        pass\n\n"
+            "async def set_mode(coordinator, mode):\n"
+            "    coordinator.mode = mode\n"
+            "    await coordinator.async_request_refresh()\n"
+        )
+        g("add", "-A")
+        g("commit", "-qm", "override-in-extra")
+        base_del = g("rev-parse", "HEAD")
+        extra.unlink()
+        g("add", "-A")
+        g("commit", "-qm", "pure-del-extra")
+        rc_d, p_d, _ = predict(r, base_del, only="class-ratchet")
+        ck("pure deletion of a production file is selected by predict() (not dropped by tracked filter)",
+           rc_d == 1 and any(j == "fast" and "N-dropped-refresh: open=1 above recorded 0" in l for j, l in p_d),
+           str((rc_d, p_d)))
+
+        # Silent enumerator and unreadable config fail closed.
+        silent = class_ratchet_preds(r, {f"{_CLASS_PKG}/coordinator.py"},
+                                     runner=lambda _r, cid, _e: ("no key here\n", 0) if cid == "N-dropped-refresh" else ("RESULT seams=0\n", 0))
+        ck("silent enumerator predicts refusal",
+           any(j == "fast" and "N-dropped-refresh" in l and "silent enumerator" in l for j, l in silent),
+           str(silent))
+        (r / CLASS_RATCHET_CONFIG).write_text("{bad json")
+        unr = class_ratchet_preds(r, {f"{_CLASS_PKG}/coordinator.py"})
+        ck("unreadable class_ratchet.json predicts refusal",
+           len(unr) == 1 and "CLASS RATCHET UNREADABLE" in unr[0][1], str(unr))
+    return bad
+
+
 def self_test() -> int:
     """The carry arm over a plant and a null, through carry_audit's own audit."""
     import tempfile
@@ -1979,6 +2347,7 @@ def self_test() -> int:
     bad += stackbase_self_test(root)
     bad += import_arm_self_test()
     bad += recorded_repair_self_test()
+    bad += class_ratchet_self_test(root)
     gate = root / "tools" / "ci" / "gate.py"
     if gate.exists():
         sys.path.insert(0, str(root / "tools" / "ci"))

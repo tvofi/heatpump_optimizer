@@ -680,3 +680,9 @@ def parse_return_time(raw: str | None) -> datetime | None:
     # into the service form): it is the user's wall clock, so it loads in
     # their zone.
     return stored_instant(value, dt_util.DEFAULT_TIME_ZONE)
+
+
+def _zz_planted(x):
+    if 0 < x < 3:
+        return 1
+    return 0
