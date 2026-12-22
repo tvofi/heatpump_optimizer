@@ -1,0 +1,15 @@
+{
+  "id": "r12-owner-replay-flake",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-owner-replay-flake",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-owner-replay-flake.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-owner-replay-flake",
+    "refs/heads/handoff-body/r12-owner-replay-flake"
+  ],
+  "created_at": "2026-12-22T17:39:07Z"
+}
