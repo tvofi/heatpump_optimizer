@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T18:06:46Z",
+  "updated_at": "2026-12-22T18:10:01Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "fixing field coverage unread_private_globals"
     }
   ],
-  "load_avg": "4.42",
-  "mem_free_mb": 12292,
-  "note": "3 active subagent(s); last r12-archscore-counters-r2 -> claimed"
+  "load_avg": "4.69",
+  "mem_free_mb": 12894,
+  "note": "polling queue; 3 active, 0 unclaimed"
 }
