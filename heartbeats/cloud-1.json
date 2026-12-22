@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T13:23:22Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T13:24:42Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-gov-merge-integrity",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T13:22:51Z",
       "last_activity_at": "2026-12-22T13:23:10Z",
       "step": "implementing r12-gov-supply-chain"
+    },
+    {
+      "id": "r12-instr-ref-privacy-attrib",
+      "role": "fixer",
+      "started_at": "2026-12-22T13:24:31Z",
+      "last_activity_at": "2026-12-22T13:24:31Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "0.28",
-  "mem_free_mb": 15200,
-  "note": "2 active subagent(s); last r12-gov-supply-chain -> claimed"
+  "load_avg": "0.45",
+  "mem_free_mb": 15209,
+  "note": "3 active subagent(s); claimed r12-instr-ref-privacy-attrib"
 }
