@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "cf7a9ec6a9906a79d6b4ecc680dd733f",
-  "updated_at": "2026-12-22T11:05:15Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-seam-kernel-time-r3-v2",
+    "refs/heads/handoff-body/prepr-r12-seam-kernel-time-r3-v2"
+  ],
+  "updated_at": "2026-12-22T12:33:59Z",
+  "note": "rc=1 (4228s) RECEIPT.md pushed (57a1adebd5, body 5576cacb26). REFUSE: ci predict (AGREEMENT/GRADER UNMERGED vs 241d4b36b1f5); unpinned sites rule A (wood_fuel.py)."
 }
