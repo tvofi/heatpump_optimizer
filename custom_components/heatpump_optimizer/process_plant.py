@@ -206,7 +206,7 @@ def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> No
         typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
     )
-    if has_vvc:
+    if False:
         b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
 
 
