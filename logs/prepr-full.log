@@ -1,0 +1,86 @@
+  ok       receipt                RECEIPT: none: not-ancestor
+  ok       transport              [0s] no commit since the merge base writes under tools/audit/handoff/ handoff/
+  ok       gate priority          0 (env, .gate-priority, then the critical-path default)
+  ok       gate mode              [1s] MODE: SCOPED
+  ok       policy_lint            [113s]  FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/ 
+  ok       heavy slot             taken slot=0 label=prepr-1849955 expires_at=2026-12-22T11:15:11.454245+00:00
+  ok       mutants                [391s] MUTANTS ok: every check this clone could drive turns the acceptance red when it is emptied -- corpus [checkIndex, checkDuplicates, checkBudgets, coverageOverTree, namedDocsOverTree, citationPresenceOverTree, orphanCapsOverTree, requiredContextsOverTree, checkProvenance, rowFreezeOverPlan, ruleBindingOverTree]; record [record-known-bad, checkRecord, checkTableSplit, checkRender, enumSkipLine, badRefLine, checkCounts, CAP_RES, checkPrBody, figureBlockProblems, frictionEntries, frictionKey, recordClassPaths, sunsetMarkerLine]
+  ok       rules_sync             [0s] RULES-SYNC ok: every generated rule is the generated form of its source
+  ok       fragments              [1s] FRAGMENTS ok: 13 canonical fragment(s) [GH_READ, GH_WRITE, GH_MERGE, GATE, DOC, WT, WT_REVIEW, RANK, tierOk, MERGE, mergePrompt, waitMainPrompt, stampPrompt] match every copy across 4 script(s)
+  ok       hooks                  [15s] HOOKS ok: 4 wired hook(s) exist and pass their own --self-test
+  ok       codeowners_gap         [5s] RESULT uncovered_files=0 count 
+  ok       machinery ratchet      [58s]  ok nonproduction_merges 398 <= 454 + band 5; ok churn_per_kilo_product_lines 14661 <= 34898 + band 3636;
+  ok       brief_lint             [300s] REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin in place is untouched
+  ok       field coverage         [867s] FIELD COVERAGE ok
+  ok       agreement lane         [44s] AGREEMENT ok
+  ok       register check         [4s] fold_ledger: 0 violation(s)
+  ok       temp paths             [1s] tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since dab453011540
+  ok       ref privacy            [4s] ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 426 line(s) added since dab453011540 judged, 0 refused
+  ok       shell hazard           [0s] no shell hazard on an added tools/**/*.sh line
+  ok       inline walks           [2s] every inlined repo_root walk matches the canonical helper
+  ok       pinned graders         [1s] 
+  ok       self-test              [1952s] 608 passed, 0 failed
+  ok       wave-script            [1s] 304 passed, 0 failed
+  ok       no version edit        [0s] 
+  check    claim files            tests/golden/claimed_drift.txt  changed -- intended only if this branch claims drift
+  ok       claims hygiene         [0s] claims hygiene: dab453011540f69a8214ba14bd5273252dffb8fa ok
+  skip     closures               PREPR_SKIP_CLOSURES is set -- closures-autofix is the only check left
+           PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 241d4b36b1f5, and CI runs nothing on a conflict; merge the base first
+           PREDICT governance / wave-script GRADER UNMERGED: HEAD does not merge into 241d4b36b1f5, and CI runs nothing on a conflict; merge the base first
+           PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/duty_ledger.py:250 GUARD_OFF: if not isinstance(raw, dict) or raw.get("verdict") not in ST
+           PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/duty_ledger.py:253 GUARD_OFF: if start is None or start != plan_step_start(start):
+           PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/duty_ledger.py:256 RETURN_DEL: return {**raw, "verdict": VERDICT_ALIASES.get(verdict, verdi
+           PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/hybrid_source.py:557 GUARD_OFF: if not isinstance(block, Mapping) or not (status := block.ge
+           PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/hybrid_source.py:559 RETURN_DEL: return STATE_AVAILABILITY_UNKNOWN if status == REASON_UNKNOW
+           PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/sensor.py:1411 RETURN_DEL: return None
+  REFUSE   ci predict             [745s] CI PREDICT: 2 predicted red(s) on governance / wave-script against dab453011540 -- repair before the handoff; the lines above name each arm's repair
+  REFUSE   merged tree            [15s] HEAD and origin/main do not merge cleanly, so no merged tree exists to check -- merge origin/main
+  WARN     unpinned sites         6 site(s) the diff adds with no pin -- the body owes each a line under ## Unpinned sites (step 7d)
+  skip     diff mutants           MUTANT_CMD unset -- set it to the group's self-test or features_block.py call (fixer.md step 2)
+  ok       no-copies              [30s] closure: no test file defines a symbol production also defines
+  ok       layout guard           [4s] layout: GUARD: 0 refusal(s) against dab453011540
+  ok       throwaway git          [1s] throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+  ok       claims register        [8s] dev/audit/rounds/round4/D6/claims.py rewrites claims.json and claims.md byte-identical, its header RESULTs hold
+  ok       closes #4363 -- intended
+  ok       closes #4364 -- intended
+  ok       closes #4365 -- intended
+  ok       closes #4366 -- intended
+  ok       closes #4471 -- intended
+  ok       closes #4472 -- intended
+  ok       closes #4473 -- intended
+  ok       closes #4474 -- intended
+  ok       closes #4740 -- intended
+  ok       closes #4768 -- intended
+  check    quantifiers -- did you enumerate the SET, or sample it?
+             15:all
+             16:all
+             22:all
+             47:all
+             54:all
+             67:all
+             70:every
+             72:all
+  check    figures -- each is in ## Figures with its command, or is an instrument's own output and not restated
+             11 s
+             2256 r
+             21 o
+             222 t
+             199 f
+             23 u
+             161 m
+             476 c
+  check    policy corpus -- 1 file(s) origin/main moved since your merge base and this branch does not touch: the copy every seat here reads is not the current contract. Re-read them, or update the branch.
+             dev/governance/roles/fixer.md
+  clean    no refusal (the 'check' lines above are yours to answer)
+  ok       preflight              [0s] 
+  ok       pr-body                [6s] PR-BODY: 0 error(s) in /tmp/hpo-prepr-entity-metadata-dir/BODY.md -- no budget leaf raised over dab4530115...e844b1fd9d
+  ok       figures                [0s] FIGURES: 16 resolved, 1 not verified, 0 refused
+  ok       figure blocks          [0s] figure_block verify: 0 stored block marker(s) refused
+  ok       carry                  [11s] CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster 1b269844fb
+  info     carry targets          no roster group answers for branch 
+  ok       unpinned sites         [0s] `## Unpinned sites` disposes of all 6 site(s) step 6d listed
+  skip     push order             HEAD is detached, so no branch of this repository is the pull request's head
+  skip     ancestry reds          HEAD is detached or the branch unnamed, so no remote branch of this repository is the pull request's head
+  skip     receipt                rc=1, so none written
+
+PRE-PR: e844b1fd9dd53ed88d13459d0836dfd19eb892ce 00000000000000000000000110000000000 elapsed=4583s
