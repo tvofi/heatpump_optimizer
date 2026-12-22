@@ -5823,6 +5823,27 @@ function assertAcceptance(derived) {
     console.log('\nFIXTURE VACUOUS: ruleset objects fetched against a fixture recording none did not fire; deleting the record would blind every field again')
     return 1
   }
+  // Ruleset object set drift, both directions (#4612, D11-k1-2): a non-required-context
+  // ruleset added live or a recorded ruleset dropped live must fire by id.
+  pins += 3
+  const RS_EXTRA = { id: 2, target: 'tag', enforcement: 'active', rules: [{ type: 'deletion' }] }
+  const rsExtraLive = { ...RC_THREE, objects: { 1: RS, 2: RS_EXTRA } }
+  const rsUnrecorded = driveRC(rsExtraLive, rsFixture, [])
+  if (rsUnrecorded.found.length !== 1 || !rsUnrecorded.found[0].message.includes('ruleset `2`') || !rsUnrecorded.found[0].message.includes('ruleset_objects')) {
+    console.log(`\nFIXTURE VACUOUS: a live ruleset absent from ruleset_objects produced ${rsUnrecorded.found.length} finding(s), 1 required; a non-required-context ruleset could be added or weakened unseen`)
+    return 1
+  }
+  const rsExtraFixture = JSON.stringify({ contexts: RC_THREE.contexts, rulesets: [1], ruleset_objects: { 1: RS, 2: RS_EXTRA } })
+  const rsDeleted = driveRC(withObj(RS), rsExtraFixture, [])
+  if (rsDeleted.found.length !== 1 || !rsDeleted.found[0].message.includes('ruleset `2`') || !rsDeleted.found[0].message.includes('no longer returns it')) {
+    console.log(`\nFIXTURE VACUOUS: a ruleset recorded in ruleset_objects but absent live produced ${rsDeleted.found.length} finding(s), 1 required; deleting a ruleset would read as unchanged`)
+    return 1
+  }
+  const rsBothEqual = driveRC(rsExtraLive, rsExtraFixture, [])
+  if (rsBothEqual.found.length) {
+    console.log(`\nFIXTURE OVER-FIRES: matching multi-ruleset objects produced ${rsBothEqual.found.length} finding(s)`)
+    return 1
+  }
   // Silent on equality (over-fire control) and SKIPPING on a dead fetch, line
   // included -- the recorded failure mode, pinned so it cannot become a red.
   pins += 3
