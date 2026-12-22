@@ -1,0 +1,114 @@
+{
+  "dimension": "D15",
+  "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "report_path": "dev/audit/rounds/round12/D15/s2/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D15.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [
+        {"item": "C1", "state": "not_reached"},
+        {"item": "C2", "state": "not_reached"},
+        {"item": "C3", "state": "not_reached"},
+        {"item": "C4", "state": "not_reached"},
+        {"item": "C5", "state": "not_reached"},
+        {"item": "C6", "state": "not_reached"},
+        {"item": "C7", "state": "not_reached"},
+        {"item": "C8", "state": "not_reached"},
+        {"item": "C9", "state": "not_reached"},
+        {"item": "C10", "state": "not_reached"},
+        {"item": "C11", "state": "not_reached"},
+        {"item": "C12", "state": "not_reached"},
+        {"item": "C13", "state": "not_reached"},
+        {"item": "C14", "state": "not_reached"},
+        {"item": "C15", "state": "not_reached"},
+        {"item": "C16", "state": "not_reached"},
+        {"item": "C17", "state": "not_reached"},
+        {"item": "C18", "state": "not_reached"},
+        {"item": "C19", "state": "not_reached"},
+        {"item": "C20", "state": "not_reached"},
+        {"item": "C21", "state": "not_reached"}
+      ],
+      "evidence": "No real bundle was named. Rehearsed on the synthetic 7-day hpo-debug/2 bundle from tools/replay/dbg_bundle_gen.py --days 7 (336 cycles, 7 stores, 1681754 raw bytes, 140662 gz bytes, thread_factor=1.0). tools/replay/debug_replay.py --bundle gave cycles=336 finite=0 unit=0 no_default=0 agreement=41 cycle=0 smoke_verdict=pass; --trace matched identically (cycles=336 agreement=41 smoke_verdict=pass); --offender gave cycles=4 finite=0 unit=0 no_default=0 agreement=2 cycle=0 smoke_verdict=pass. Redispatched items C1..C21 require the real bundle and are answered not_reached."
+    },
+    {
+      "step": "D15.M6",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [],
+      "evidence": "No real bundle was named. Rehearsed on the synthetic 7-day bundle via tools/replay/debug_ingest.py (stages_ok=16/16, unfinished=2 [trace-arbiter, sweep-levels], store_window_samples=192, rows_distinct_samples=335, shared_samples=192, store_window_bias=0.065, rows_window_bias=0.065, live_deque_bias=0.025, accuracy_bias_delta=0.0, smoke_verdict=pass; --corrupt accuracy gave accuracy_samples_loaded=0, stages_ok=15/16, bias-rederived FAIL) and dev/audit/rounds/round12/D15/s2/m6_monitor_rehearsal.py (--perturb none, bias_shift, cusum_spike; thread_factor=1.0, swapins=0)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D15.M5",
+      "what": "No real diagnostics bundle was named; only the synthetic 7-day bundle was rehearsed. Remaining: real-bundle timeline replay and judges, redispatched cycles C1..C21 (2026-11-15T16:07:09.030391+00:00..2026-11-15T20:52:09.030391+00:00), 4-hour real zone arms, and real-bundle --null/--perturb fixed arms."
+    },
+    {
+      "step": "D15.M6",
+      "what": "No real diagnostics bundle was named; only the synthetic 7-day bundle was rehearsed. Remaining: real-bundle per-window bias and MAE re-derivation, Cusum replay with real solar_radiation and power regressors plus per-cycle observed_cop baseline history, and SnapshotRing.observe_bias against the real recorded accuracy_drift latch."
+    }
+  ],
+  "findings": [],
+  "non_findings": [
+    {
+      "claim": "Synthetic 7-day bundle generation builds an hpo-debug/2 bundle with 336 cycles and 7 stores",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/dbg_bundle_gen.py --days 7 --out $TMPB",
+      "value": "bundle_schema=hpo-debug/2 cycles=336 stores=7 raw_bytes=1681754 gz_bytes=140662 cycle_row_bytes=171853 mean_row_bytes=511 thread_factor=1.0"
+    },
+    {
+      "claim": "Synthetic 7-day timeline replay (replay half) passes smoke judges with 41 agreement offenders starting at documented OFFENDER_INSTANT 2026-01-15T23:00:00+00:00",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_replay.py --bundle $TMPB/bundle.json",
+      "value": "cycles=336 finite=0 unit=0 no_default=0 agreement=41 cycle=0 smoke_verdict=pass"
+    },
+    {
+      "claim": "Synthetic 7-day timeline replay (--trace) matches the replay half counts identically",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_replay.py --bundle $TMPB/bundle.json --trace",
+      "value": "cycles=336 finite=0 unit=0 no_default=0 agreement=41 cycle=0 smoke_verdict=pass"
+    },
+    {
+      "claim": "Synthetic 7-day offender window replay reproduces the documented agreement instant over 4 cycles",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_replay.py --bundle $TMPB/bundle.json --offender",
+      "value": "cycles=4 finite=0 unit=0 no_default=0 agreement=2 cycle=0 smoke_verdict=pass"
+    },
+    {
+      "claim": "Synthetic 7-day ingest validates schema, privacy gate, store sanitization, accuracy load, bias re-derivation, trace, and lifecycle",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle $TMPB/bundle.json",
+      "value": "stages_ok=16/16 unfinished=2 planted_leak_caused_violations=2 accuracy_samples_loaded=192 store_window_samples=192 rows_distinct_samples=335 shared_samples=192 store_window_bias=0.065 rows_window_bias=0.065 live_deque_bias=0.025 accuracy_bias_delta=0.0 trace_minutes=10080 trace_missing_minutes=0 trace_columns=7 trace_redacted_cells=0 smoke_verdict=pass"
+    },
+    {
+      "claim": "Synthetic 7-day ingest --corrupt accuracy refuses poisoned accuracy samples and fails bias-rederived (non-vacuous)",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle $TMPB/bundle.json --corrupt accuracy",
+      "value": "accuracy_samples_loaded=0 stages_ok=15/16 unfinished=2 smoke_verdict=fail"
+    },
+    {
+      "claim": "Synthetic 7-day monitor rehearsal matches shared store vs row bias and MAE exactly; live_deque_bias (0.025) matches rows_all_bias (0.025) over all 335 distinct samples while store holds the persisted newest 192 (0.065)",
+      "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round12/D15/s2/m6_monitor_rehearsal.py --bundle $TMPB/bundle.json --perturb none",
+      "value": "days_with_samples=8 store_vs_rows_bias_delta=0.0 store_vs_rows_mae_delta=0.0 store_window_bias=0.065 rows_all_bias=0.025 live_deque_bias=0.025 store_window_mae=0.227 rows_all_mae=0.223 live_deque_mae=0.223 ring_snapshots_recorded=0 ring_alarmed_recorded=False ring_alarmed_rerun=False vent_cusum_stat_recorded=0.0 vent_cusum_tripped_recorded=False vent_cusum_stat_rerun=0.0 vent_cusum_stat_peak=1.8 vent_cusum_tripped_rerun=False vent_cusum_tripped_any=True vent_cusum_transitions_rerun=12 cop_cusum_stat_recorded=0.0 cop_cusum_tripped_recorded=False cop_cusum_probe_stat=0.0 cop_cusum_probe_tripped=False max_rss_kb=64248 thread_factor=1.0 load1=3.57 swapins=0"
+    },
+    {
+      "claim": "Monitor rehearsal perturbation bias_shift (+1.0 C on predicted_temp) moves bias, MAE, and SnapshotRing.observe_bias alarm state upward",
+      "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round12/D15/s2/m6_monitor_rehearsal.py --bundle $TMPB/bundle.json --perturb bias_shift",
+      "value": "store_window_bias=1.065 rows_all_bias=1.025 store_window_mae=1.065 rows_all_mae=1.025 ring_bias_days_rerun=8 ring_alarmed_rerun=True ring_transitions_rerun=1 max_rss_kb=64224 thread_factor=1.0 load1=3.17 swapins=0"
+    },
+    {
+      "claim": "Monitor rehearsal perturbation cusum_spike (-1.0 C midpoint step on vent Cusum replay; shortfall=0.25 on COP health Cusum probe) moves both Cusum detectors",
+      "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round12/D15/s2/m6_monitor_rehearsal.py --bundle $TMPB/bundle.json --perturb cusum_spike",
+      "value": "vent_cusum_stat_peak=1.8 vent_cusum_transitions_rerun=8 cop_cusum_probe_stat=1.2 cop_cusum_probe_tripped=True cop_cusum_probe_transitions=1 max_rss_kb=64244 thread_factor=1.0 load1=3.57 swapins=0"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round12/D15/s2/m6_monitor_rehearsal.py"
+  ],
+  "leads": []
+}
