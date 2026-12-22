@@ -1,0 +1,48 @@
+{
+  "id": "D14-s2-01",
+  "scope": "D14-s2",
+  "step": "D14.M3",
+  "title": "I1 GUARD_OFF slices UTF-8 byte offsets on str, turning scenario_offer.py:342 into a SyntaxError false kill",
+  "severity": "medium",
+  "claim": "tests/mutation_table.py:_generate's GUARD_OFF operator slices a Python str with UTF-8 byte offset node.test.end_col_offset, so scenario_offer.py:342 ('    if dst == \"°C\":') emits '    if False' (missing ':'), which failing_count() counts as killed via SyntaxError traceback.",
+  "mechanism": "Line 299 of tests/mutation_table.py uses line[node.test.end_col_offset:] instead of line.encode()[node.test.end_col_offset:].decode(), unlike _bound_mutants (line 225) and CLAMP_DROP (line 282). Because '°' occupies 2 bytes in UTF-8, end_col_offset shifts past the colon on scenario_offer.py:342. When any test driver imports the mutated file, Python raises SyntaxError with 'Traceback' in stderr, and failing_count() line 2607 returns 0 + 1 = 1, so killed() reports a false-positive kill without ever exercising the guard.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+    "value": 1,
+    "unit": "mutants",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "contention-immune AST/syntax count; load1=4.48, thread_factor=1.000",
+    "tolerance": "exact",
+    "load1": 4.48,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/mutation_table.py:_generate",
+  "perturbation": {
+    "change": "Patch GUARD_OFF in memory to slice line.encode()[node.test.end_col_offset:].decode() (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "Count of GUARD_OFF mutants generated across custom_components/heatpump_optimizer/*.py whose mutated source raises SyntaxError in ast.parse().",
+  "phenomenon_property": "Every generated GUARD_OFF mutant replaces only the one-line if/elif test expression using UTF-8 byte offsets against the UTF-8-encoded line, preserving the colon and trailing tokens so no mutant fails ast.parse outside the replaced test.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+  "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py --null",
+    "value": 0,
+    "note": "ASCII guard ('if dst == \"kW\":' in scenario_offer.py:340 and synthetic fixture) produces valid 'if False:' with 0 SyntaxErrors."
+  },
+  "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py --null",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py --perturb"
+  ],
+  "proposed_fix_scope": "In tests/mutation_table.py:_generate, slice line.encode()[node.test.end_col_offset:].decode() (and reject/error on any unparsable generated mutant in tests/mutation_table.py's self-test); add a non-ASCII GUARD_OFF test in tests/entities.py.",
+  "files": [
+    "tests/mutation_table.py",
+    "custom_components/heatpump_optimizer/scenario_offer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "I1"
+}

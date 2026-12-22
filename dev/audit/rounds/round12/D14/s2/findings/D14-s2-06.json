@@ -1,0 +1,49 @@
+{
+  "id": "D14-s2-06",
+  "scope": "D14-s2",
+  "step": "D14.M3",
+  "title": "bugclasses.json says N-solve-recompute work-drift runs on PRs, but run.sh skips stress.py on pull_request",
+  "severity": "low",
+  "claim": "dev/audit/config/bugclasses.json states that tests/stress.py's work-drift barrier runs 'on every pull request whose closure reaches the solve', whereas .github/workflows/tests.yml passes HPO_CI_EVENT and tests/run.sh:827 skips tests/stress.py whenever HPO_CI_EVENT=pull_request.",
+  "mechanism": "PR #3885 moved tests/stress.py off pull_request runs onto push-to-main and nightly.yml, leaving only the static n_solve_recompute.py ratchet on the PR gate. bugclasses.json N-solve-recompute.barrier was extended with R11-CLASS-RATCHET text without correcting the stale sentence claiming the dynamic sys.monitoring work-drift channel runs on every pull request.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+    "value": 1,
+    "unit": "flag",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "contention-immune branch check; load1=4.18, thread_factor=1.000",
+    "tolerance": "exact",
+    "load1": 4.18,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/run.sh:HPO_CI_EVENT_guard",
+  "perturbation": {
+    "change": "Evaluate tests/run.sh's extracted guard with HPO_CI_EVENT=push instead of pull_request (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "1 when bugclasses.json N-solve-recompute.barrier claims tests/stress.py runs on every PR while tests/run.sh's executed HPO_CI_EVENT guard skips it on pull_request; 0 otherwise.",
+  "phenomenon_property": "Each barrier entry in dev/audit/config/bugclasses.json accurately states which CI events execute the barrier against pull requests versus push-to-main/nightly.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+  "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py --null",
+    "value": 0,
+    "note": "With HPO_CI_EVENT=push, tests/run.sh outputs RUN:tests/stress.py (stress_skipped_on_event=0, pr_stress_skip_mismatch=0)."
+  },
+  "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py --null",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py --perturb"
+  ],
+  "proposed_fix_scope": "Update N-solve-recompute.barrier in dev/audit/config/bugclasses.json to state that tests/stress.py runs on push-to-main and nightly (#3885), while the static class ratchet runs on pull requests.",
+  "files": [
+    "dev/audit/config/bugclasses.json",
+    "tests/run.sh",
+    ".github/workflows/tests.yml"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-solve-recompute"
+}

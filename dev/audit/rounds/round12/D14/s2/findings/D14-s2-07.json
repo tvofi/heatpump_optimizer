@@ -1,0 +1,48 @@
+{
+  "id": "D14-s2-07",
+  "scope": "D14-s2",
+  "step": "D14.M3",
+  "title": "ChargeOffset.observe accepts differences > FLOW_SUPPLY_MAX_C, wiping the 96-sample window on reload",
+  "severity": "medium",
+  "claim": "FlowCurveBias.fold_charge() and ChargeOffset.observe() accept readings inside const.WATER_RANGE_C (-20..100 degC) whose difference exceeds FLOW_SUPPLY_MAX_C (75.0 K), persisting a sample that ChargeOffset.restore() and store.py:_CHARGE_SAMPLE reject whole, wiping all valid prior samples on reload.",
+  "mechanism": "const.INPUT_PLAUSIBLE_RANGE_C places supply, buffer, and DHW probes in WATER_RANGE_C (-20..100 degC). Neither FlowCurveBias.fold_charge() (flow_lift.py:417-431) nor ChargeOffset.observe() (flow_lift.py:168-179) enforces 0.0 <= supply - store <= FLOW_SUPPLY_MAX_C (unlike FlowCurveBias.observe at line 390, which rejects measured_supply > FLOW_SUPPLY_MAX_C). When supply=90.0 and buffer_c=10.0, observe appends 80.0 to self.samples; on reload both store.DOMAINS['thermal_learning']['flow_bias/charge_space/#'] (Domain('real', 0.0, 75.0, whole=...)) and ChargeOffset.restore() reject the single out-of-domain entry and discard the entire window.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+    "value": 5,
+    "unit": "samples",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "contention-immune count; load1=4.18, thread_factor=1.005",
+    "tolerance": "exact",
+    "load1": 4.18,
+    "thread_factor": 1.005
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/flow_lift.py:ChargeOffset.observe",
+  "perturbation": {
+    "change": "Patch ChargeOffset.observe in memory to drop samples outside [0.0, FLOW_SUPPLY_MAX_C] (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "Count of valid prior ChargeOffset samples discarded by ChargeOffset.restore(bias.charge_space.as_dict()) after one fold_charge() call with WATER_RANGE_C readings yielding diff > FLOW_SUPPLY_MAX_C.",
+  "phenomenon_property": "Every sample admitted by ChargeOffset.observe() lies inside the domain accepted by ChargeOffset.restore() and store.py:_CHARGE_SAMPLE ([0.0, FLOW_SUPPLY_MAX_C]), so one extreme plausible reading never wipes prior learned history on reload.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+  "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py --null",
+    "value": 0,
+    "note": "With supply=80.0 and buffer_c=10.0 (diff=70.0 <= 75.0), all 6 samples survive reload and store_domain_rejects=0."
+  },
+  "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py --null",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py --perturb"
+  ],
+  "proposed_fix_scope": "Reject diff < 0.0 or diff > FLOW_SUPPLY_MAX_C in ChargeOffset.observe() in custom_components/heatpump_optimizer/flow_lift.py (matching ChargeOffset.restore() and store.py:_CHARGE_SAMPLE), and add a boundary test covering diff > FLOW_SUPPLY_MAX_C and diff < 0.",
+  "files": [
+    "custom_components/heatpump_optimizer/flow_lift.py",
+    "custom_components/heatpump_optimizer/store.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P1"
+}

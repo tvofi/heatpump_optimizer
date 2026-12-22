@@ -1,0 +1,806 @@
+{
+  "dimension": "D14",
+  "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "report_path": "dev/audit/rounds/round12/D14/s2/REPORT.md",
+  "exposure": "Exception per D14.md: read dev/audit/config/bugclasses.json, dev/audit/config/class_ratchet.json, dev/audit/config/scopes.json, dev/audit/config/finding.schema.json, dev/audit/rounds/round12/finder-cut/README.md, dev/audit/rounds/round12/finder-cut/cut.py, git diff 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674..3b7bae2f984dbdc4b29666e326816db30af4c2ce for files in W, git log -S for scenario_offer.py:342, and C1-C62 in the seat task. Did not read earlier-round REPORT.md files or other seats' reports; did not run gh.",
+  "coverage": [
+    {
+      "step": "D14.M1",
+      "enumerator": "jq -r 'to_entries[]|select(.key|startswith(\"_\")|not)|.key' dev/audit/config/bugclasses.json",
+      "universe": 86,
+      "examined": 86,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "ledger_audit.py verified all 86 entries: 36 open, 1 prototype-only, 5 detector, 44 barriered; enum_drift=0, count_errors=0, trigger_mismatch=0, missing_paths=0, barriered_detector_null=5, open_detector_set=3, class_ratchet=14 (2 void: N-unreleased-hold, P4)."
+    },
+    {
+      "step": "D14.M2",
+      "enumerator": "jq -r 'to_entries[]|select((.key|startswith(\"_\")|not) and (.value.status==\"detector\" or .value.status==\"barriered\"))|.key' dev/audit/config/bugclasses.json",
+      "universe": 49,
+      "examined": 49,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Classified all 49 detector/barriered classes by detector command, barrier location, CI wiring, and W membership. C1 (P8 open) and C2 (N-name-sort/N-reap-lock open; N-step-grid barriered and examined) remain not_reached for open classes belonging to D14-s1."
+    },
+    {
+      "step": "D14.M3",
+      "enumerator": "jq -r 'to_entries[]|select((.key|startswith(\"_\")|not) and (.value.status==\"detector\" or .value.status==\"barriered\"))|.key' dev/audit/config/bugclasses.json",
+      "universe": 49,
+      "examined": 34,
+      "not_reached": [
+        "I2",
+        "N-body-lint-bounce",
+        "N-confounded-learner",
+        "N-log-flood",
+        "N-move-stale-path",
+        "N-no-expiry",
+        "N-restart",
+        "N-shared-config",
+        "N-unload-return",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P9",
+        "R11-SELFTEST-LIVE-CAP-RACE"
+      ],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "not_reached"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "examined"
+        },
+        {
+          "item": "C15",
+          "state": "examined"
+        },
+        {
+          "item": "C16",
+          "state": "not_reached"
+        },
+        {
+          "item": "C17",
+          "state": "not_reached"
+        },
+        {
+          "item": "C18",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "examined"
+        },
+        {
+          "item": "C20",
+          "state": "not_reached"
+        },
+        {
+          "item": "C21",
+          "state": "not_reached"
+        },
+        {
+          "item": "C22",
+          "state": "not_reached"
+        },
+        {
+          "item": "C23",
+          "state": "not_reached"
+        },
+        {
+          "item": "C24",
+          "state": "not_reached"
+        },
+        {
+          "item": "C45",
+          "state": "not_reached"
+        },
+        {
+          "item": "C46",
+          "state": "not_reached"
+        },
+        {
+          "item": "C47",
+          "state": "not_reached"
+        },
+        {
+          "item": "C48",
+          "state": "not_reached"
+        },
+        {
+          "item": "C49",
+          "state": "not_reached"
+        },
+        {
+          "item": "C50",
+          "state": "not_reached"
+        },
+        {
+          "item": "C51",
+          "state": "not_reached"
+        },
+        {
+          "item": "C52",
+          "state": "not_reached"
+        },
+        {
+          "item": "C53",
+          "state": "not_reached"
+        },
+        {
+          "item": "C54",
+          "state": "not_reached"
+        },
+        {
+          "item": "C55",
+          "state": "not_reached"
+        },
+        {
+          "item": "C56",
+          "state": "not_reached"
+        },
+        {
+          "item": "C58",
+          "state": "not_reached"
+        },
+        {
+          "item": "C59",
+          "state": "not_reached"
+        },
+        {
+          "item": "C61",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Executed 34/49 detector/barriered classes: class_ratchet.py (14 classes, 11 controls, 0 failed, 228s provisional), n_finally_return.py --controls (0->2, 93s), n_leaf_imports_solver.py --controls (0->1, 63s), finite_boundary.py (138 passed, 334s), ha_contract.py (129+4 passed, 2s), dst_checks.py (142 passed, 198s), doc_claims.py (476 passed, 417s), structure.py (passed, 56s), delivery_status.py (39 rowed, 5 pending, 0 overdue, 3s), r10_rca_sav_estimate.py census (6/6 ok, 92s), agreement.mjs --self-test (233/233), livehead_cancels.py --selftest (ok), relay_handoff_lag.py --self-test (ok), plus 10 instrument self-tests (all rc=0), and all 7 finding harnesses (baseline, --null, --perturb). 15 classes not executed (timeouts under shared CPU load or unrun heavy suites)."
+    },
+    {
+      "step": "D14.M4",
+      "enumerator": "jq -r 'to_entries[]|select((.key|startswith(\"_\")|not) and (.value.status==\"detector\" or .value.status==\"barriered\"))|.key' dev/audit/config/bugclasses.json",
+      "universe": 49,
+      "examined": 34,
+      "not_reached": [
+        "I2",
+        "N-body-lint-bounce",
+        "N-confounded-learner",
+        "N-log-flood",
+        "N-move-stale-path",
+        "N-no-expiry",
+        "N-restart",
+        "N-shared-config",
+        "N-unload-return",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P9",
+        "R11-SELFTEST-LIVE-CAP-RACE"
+      ],
+      "redispatched": [
+        {
+          "item": "C25",
+          "state": "not_reached"
+        },
+        {
+          "item": "C26",
+          "state": "not_reached"
+        },
+        {
+          "item": "C27",
+          "state": "not_reached"
+        },
+        {
+          "item": "C28",
+          "state": "not_reached"
+        },
+        {
+          "item": "C29",
+          "state": "not_reached"
+        },
+        {
+          "item": "C30",
+          "state": "not_reached"
+        },
+        {
+          "item": "C31",
+          "state": "not_reached"
+        },
+        {
+          "item": "C32",
+          "state": "not_reached"
+        },
+        {
+          "item": "C33",
+          "state": "not_reached"
+        },
+        {
+          "item": "C34",
+          "state": "not_reached"
+        },
+        {
+          "item": "C35",
+          "state": "not_reached"
+        },
+        {
+          "item": "C36",
+          "state": "examined"
+        },
+        {
+          "item": "C37",
+          "state": "examined"
+        },
+        {
+          "item": "C38",
+          "state": "not_reached"
+        },
+        {
+          "item": "C39",
+          "state": "not_reached"
+        },
+        {
+          "item": "C40",
+          "state": "not_reached"
+        },
+        {
+          "item": "C41",
+          "state": "examined"
+        },
+        {
+          "item": "C42",
+          "state": "not_reached"
+        },
+        {
+          "item": "C43",
+          "state": "not_reached"
+        },
+        {
+          "item": "C44",
+          "state": "not_reached"
+        },
+        {
+          "item": "C57",
+          "state": "not_reached"
+        },
+        {
+          "item": "C60",
+          "state": "not_reached"
+        },
+        {
+          "item": "C62",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Evaluated all 34 executed classes against W (496 paths via cut.py from 20d2f3a9 to 3b7bae2f); returned 7 findings in W (D14-s2-01..07) covering I1, N-step-grid, P11, N-uncleared-issue, I3, N-solve-recompute, and P1. 15 classes not executed remained not_reached."
+    },
+    {
+      "step": "D14.M5",
+      "enumerator": "jq -r 'to_entries[]|select(.key|startswith(\"_\")|not)|.key' dev/audit/config/bugclasses.json",
+      "universe": 86,
+      "examined": 86,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "Mapped permanent CI/runner placement for all 49 detector/barriered classes across .github/workflows/*.yml, tests/run.sh, and tools/pr/prepr.sh, and verified 37 open/prototype-only classes carry no permanent barrier. Recorded provisional wall seconds for executed detectors; found class_ratchet.py --self-test unrun in CI (D14-s2-05)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D14.M2",
+      "what": "C1 (P8) and open portion of C2 (N-name-sort, N-reap-lock) belong to D14-s1's open/prototype-only axis; N-step-grid part of C2 was examined."
+    },
+    {
+      "step": "D14.M3",
+      "what": "15 detector/barriered classes not executed: I2 (closure.py check needs strace recording dir), N-body-lint-bounce (prepr.sh --self-test/entities.py), N-confounded-learner/N-log-flood/N-move-stale-path/N-no-expiry/N-unload-return (tests/entities.py unrun), N-restart/P3/P5 (tests/features.py unrun), N-shared-config (tests/arch_score_head.py timed out in batch after doc_claims/structure), P4 (tests/optimality.py unrun), P6 (tests/entities.py unrun), P9 (tests/card_browser.mjs unrun), R11-SELFTEST-LIVE-CAP-RACE (check_scopes.py --self-test timed out at 600s under shared CPU load). Also timed out/blocked sub-checks on examined classes: field_coverage.mjs and --only census (600s timeout), class_ratchet.py --self-test / p2_fact_twice.py --controls (600s timeout), agreement_py.py --run (requires tag v6.5.0 absent under --no-tags), livehead_cancels.py --fetch (GitHub API disallowed), tests/stress.py (not run on shared contended host), C22/C56 quiet-night fixture (>60 min gap), C59 remaining pre-fix re-finds, and C3-C6/C8-C13/C16-C17/C20-C21/C23-C24/C45-C48/C50-C55/C58/C61 open-axis items (D14-s1)."
+    },
+    {
+      "step": "D14.M4",
+      "what": "Same 15 unexecuted detector/barriered classes plus C60 (R11 q255/20 census candidates not re-read) and C62 (replay-based sweep of barriered/detector classes). Open/prototype-only C items belong to D14-s1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D14-s2-01",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "I1 GUARD_OFF slices UTF-8 byte offsets on str, turning scenario_offer.py:342 into a SyntaxError false kill",
+      "severity": "medium",
+      "claim": "tests/mutation_table.py:_generate's GUARD_OFF operator slices a Python str with UTF-8 byte offset node.test.end_col_offset, so scenario_offer.py:342 ('    if dst == \"\u00b0C\":') emits '    if False' (missing ':'), which failing_count() counts as killed via SyntaxError traceback.",
+      "mechanism": "Line 299 of tests/mutation_table.py uses line[node.test.end_col_offset:] instead of line.encode()[node.test.end_col_offset:].decode(), unlike _bound_mutants (line 225) and CLAMP_DROP (line 282). Because '\u00b0' occupies 2 bytes in UTF-8, end_col_offset shifts past the colon on scenario_offer.py:342. When any test driver imports the mutated file, Python raises SyntaxError with 'Traceback' in stderr, and failing_count() line 2607 returns 0 + 1 = 1, so killed() reports a false-positive kill without ever exercising the guard.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+        "value": 1,
+        "unit": "mutants",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune AST/syntax count; load1=4.48, thread_factor=1.000",
+        "tolerance": "exact",
+        "load1": 4.48,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/mutation_table.py:_generate",
+      "perturbation": {
+        "change": "Patch GUARD_OFF in memory to slice line.encode()[node.test.end_col_offset:].decode() (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of GUARD_OFF mutants generated across custom_components/heatpump_optimizer/*.py whose mutated source raises SyntaxError in ast.parse().",
+      "phenomenon_property": "Every generated GUARD_OFF mutant replaces only the one-line if/elif test expression using UTF-8 byte offsets against the UTF-8-encoded line, preserving the colon and trailing tokens so no mutant fails ast.parse outside the replaced test.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py --null",
+        "value": 0,
+        "note": "ASCII guard ('if dst == \"kW\":' in scenario_offer.py:340 and synthetic fixture) produces valid 'if False:' with 0 SyntaxErrors."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py --null",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py --perturb"
+      ],
+      "proposed_fix_scope": "In tests/mutation_table.py:_generate, slice line.encode()[node.test.end_col_offset:].decode() (and reject/error on any unparsable generated mutant in tests/mutation_table.py's self-test); add a non-ASCII GUARD_OFF test in tests/entities.py.",
+      "files": [
+        "tests/mutation_table.py",
+        "custom_components/heatpump_optimizer/scenario_offer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I1"
+    },
+    {
+      "id": "D14-s2-02",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "N-step-grid ratchet misses on_entity_grid, crashes on --perturb-write/--perturb-freq, swallows step_grid errors",
+      "severity": "medium",
+      "claim": "tools/audit/classes/n_step_grid.py omits canonical snapping owner on_entity_grid from SNAP (falsely flagging 2 of 3 recorded seams), fails with AssertionError on --perturb-write and --perturb-freq, drops duplicate-named methods in write_seams, and returns seams_selectors=0 with rc=0 when step_grid.py is missing.",
+      "mechanism": "SNAP only contains {'_on_step', 'quantise_setpoint_c'}, so inputs.py:844 write_setpoint (snapped by on_entity_grid at :843) and coordinator.py:10583 _command_frequency (snapped by on_entity_grid at :10572, then passed via lambda hz: to _freq_watchdog.command) are flagged UNSNAPPED. Both --perturb-write (line 236) and --perturb-freq (line 241) assert stale pre-refactor snippets and crash. selector_seams() (lines 54-55) ignores subprocess returncode/stderr, producing a silent zero when step_grid.py fails. write_seams() (line 180) keys funcs by bare name, overwriting earlier same-named methods (dup_method_dropped=1 on synthetic fixture).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+        "value": 2,
+        "unit": "sites",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune AST/subprocess count; load1=3.93, thread_factor=1.000",
+        "tolerance": "exact",
+        "load1": 3.93,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/classes/n_step_grid.py:write_seams",
+      "perturbation": {
+        "change": "Add 'on_entity_grid' to n_step_grid.SNAP in memory (--perturb); inputs.py:844 clears while coordinator.py:10583 remains flagged because target crosses a lambda hz: parameter",
+        "expected_direction": "down",
+        "observed_value": 1
+      },
+      "metric_definition": "Count of UNSNAPPED sites returned by n_step_grid.write_seams() whose enclosing function calls on_entity_grid().",
+      "phenomenon_property": "The N-step-grid ratchet enumerator recognizes canonical step-snapping helper on_entity_grid (including through callback lambdas), preserves distinct methods sharing a name within one file, fails closed on step_grid.py subprocess errors, and keeps --perturb-write/--perturb-freq anchored to live code.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py --null",
+        "value": 0,
+        "note": "Clean fixture calling _on_step() directly yields seams_writes=0 and false_unsnapped_writes=0."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py --null",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py --perturb"
+      ],
+      "proposed_fix_scope": "Update tools/audit/classes/n_step_grid.py: add on_entity_grid to SNAP, track closure-captured snapped variables into lambdas, check subprocess.run returncode in selector_seams(), key funcs by qualified AST node rather than bare name, re-anchor --perturb-write/--perturb-freq, and re-record class_ratchet.json if count drops.",
+      "files": [
+        "tools/audit/classes/n_step_grid.py",
+        "dev/audit/config/class_ratchet.json",
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-step-grid"
+    },
+    {
+      "id": "D14-s2-03",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "P11 write-record enumerator misses delivers_to() guard and accepts post-write 'unavailable' strings",
+      "severity": "medium",
+      "claim": "tools/audit/classes/p11_write_record.py:scan() misses the canonical availability guard delivers_to() (falsely flagging 3 guarded write-record seams) and searches the entire function body text for 'unavailable' (allowing an unguarded write with a post-write log literal to pass with flagged=0).",
+      "mechanism": "AVAIL (line 38) matches only unavailable|STATE_UNAVAILABLE|\\.available\\b, omitting delivers_to() (inputs.py:693). It therefore flags circulation.py::command (:61), coordinator.py::HeatPumpOptimizerCoordinator._command_frequency (:10563, commented '# D16-s1-05'), and pump_arbiter.py::_write (:1635), inflating class_ratchet.json from 20 to 23 (plus caller-guarded mixing_valve.py::ValveTarget.command). At line 118, AVAIL.search(seg) scans the whole unparsed body including code and string literals after the write call, so a synthetic unguarded write logging 'entity may be unavailable' after the write returns post_write_log_escape=1.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+        "value": 3,
+        "unit": "seams",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune AST count; load1=4.30, thread_factor=1.000",
+        "tolerance": "exact",
+        "load1": 4.3,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/classes/p11_write_record.py:scan",
+      "perturbation": {
+        "change": "Patch p11_write_record.AVAIL in memory to include \\bdelivers_to\\( (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of flagged=True seams returned by p11_write_record.scan() whose own AST calls delivers_to() before the first write call (total flagged drops 23 -> 20 on perturbation).",
+      "phenomenon_property": "The P11 write-record ratchet enumerator recognizes canonical availability guard delivers_to() and accepts only non-literal availability checks executed before the write call.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py --null",
+        "value": 0,
+        "note": "Clean fixture checking state.state == 'unavailable' before write returns seams=1, flagged=0, flagged_with_delivers_to=0."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py --null",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py --perturb"
+      ],
+      "proposed_fix_scope": "Update tools/audit/classes/p11_write_record.py to check pre-write AST guard expressions (excluding string literals) for delivers_to() and availability checks, add a post-write log-literal negative control, and re-record dev/audit/config/class_ratchet.json P11 count.",
+      "files": [
+        "tools/audit/classes/p11_write_record.py",
+        "dev/audit/config/class_ratchet.json",
+        "custom_components/heatpump_optimizer/circulation.py",
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P11"
+    },
+    {
+      "id": "D14-s2-04",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "N-uncleared-issue enumerator ignores AnnAssign constants and module.CONST refs, reporting cleared issue as no_clear",
+      "severity": "medium",
+      "claim": "tools/audit/classes/n_uncleared_issue.py ignores ast.AnnAssign string constants and module.ATTR references, failing to join scenario_offer.py:271's raise ($ISSUE_EXTERNAL_OFFER) with repairs.py:98,138's clears (scenario_offer.ISSUE_EXTERNAL_OFFER) and inflating class_ratchet.json from 10 to 11.",
+      "mechanism": "_const_map() (lines 26-34) scans only ast.Assign, missing ISSUE_EXTERNAL_OFFER: Final = 'scenario_external_offer' at scenario_offer.py:32. _iid() (lines 37-44) resolves only bare ast.Name, missing attribute references like scenario_offer.ISSUE_EXTERNAL_OFFER at repairs.py:98 (_apply_connect) and repairs.py:138 (async_step_confirm). Consequently enumerate_pkg() emits a phantom no_clear seam '$ISSUE_EXTERNAL_OFFER' instead of joining raise and clears under 'scenario_external_offer'.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+        "value": 1,
+        "unit": "seams",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune AST count; load1=4.24, thread_factor=1.000",
+        "tolerance": "exact",
+        "load1": 4.24,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/classes/n_uncleared_issue.py:enumerate_pkg",
+      "perturbation": {
+        "change": "Patch _const_map and _iid in memory to resolve ast.AnnAssign and ast.Attribute references (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of no_clear seams returned by n_uncleared_issue.enumerate_pkg() whose resolved string issue id has at least one clear site in custom_components/heatpump_optimizer/.",
+      "phenomenon_property": "Issue-id resolution in n_uncleared_issue.py maps annotated module constants (AnnAssign) and qualified attribute accesses (module.CONST) to the same canonical string id across raises and clears.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py --null",
+        "value": 0,
+        "note": "Clean fixture using plain ast.Assign and bare ast.Name yields seams=0 and phantom_no_clear_seams=0."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py --null",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py --perturb"
+      ],
+      "proposed_fix_scope": "Extend _const_map() and _iid() in tools/audit/classes/n_uncleared_issue.py to resolve ast.AnnAssign constants and module.ATTR references, add an AnnAssign+Attribute control, and lower N-uncleared-issue count in dev/audit/config/class_ratchet.json from 11 to 10.",
+      "files": [
+        "tools/audit/classes/n_uncleared_issue.py",
+        "dev/audit/config/class_ratchet.json",
+        "custom_components/heatpump_optimizer/scenario_offer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-uncleared-issue"
+    },
+    {
+      "id": "D14-s2-05",
+      "scope": "D14-s2",
+      "step": "D14.M5",
+      "title": "Three ratcheted classes set gate_self_test=false while no workflow or runner invokes class_ratchet.py --self-test",
+      "severity": "medium",
+      "claim": "dev/audit/config/class_ratchet.json marks N-finally-return, N-leaf-imports-solver, and P2 with gate_self_test=false so their controls are skipped by tests/run.sh:700, and no workflow under .github/workflows/, tests/run.sh, or tools/pr/*.sh invokes class_ratchet.py --self-test or their --controls.",
+      "mechanism": "class_ratchet.json states that gate_self_test=false leaves slow classes' controls to 'python3 tests/class_ratchet.py --self-test', and bugclasses.json asserts for all three classes that their null/perturbation controls 'run under --self-test'. However, tests/run.sh:700 runs bare 'tests/class_ratchet.py', and no CI workflow or PR runner invokes --self-test or --controls for those three enumerators, so a silent regression in any of those three detectors stays green in CI.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+        "value": 3,
+        "unit": "classes",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune config/workflow check; load1=4.18, thread_factor=1.000",
+        "tolerance": "exact",
+        "load1": 4.18,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/class_ratchet.py:main",
+      "perturbation": {
+        "change": "Append 'python3 tests/class_ratchet.py --self-test' to tests.yml text in memory (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of class_ratchet.json classes with gate_self_test=false whose controls no workflow, tests/run.sh, or tools/pr/*.sh invokes.",
+      "phenomenon_property": "Every class in dev/audit/config/class_ratchet.json has its null and perturbation controls executed by at least one scheduled or PR CI workflow.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py --null",
+        "value": 0,
+        "note": "The 11 gate_self_test=true classes are invoked by tests/run.sh:700 (unrun_control_classes=0)."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py --null",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py --perturb"
+      ],
+      "proposed_fix_scope": "Wire 'PYTHONPATH=tests/hastub python3 tests/class_ratchet.py --self-test' into .github/workflows/nightly.yml (or tests.yml push-to-main), or run N-finally-return/N-leaf-imports-solver/P2 --controls in governance.yml.",
+      "files": [
+        "dev/audit/config/class_ratchet.json",
+        "tests/class_ratchet.py",
+        "dev/audit/config/bugclasses.json",
+        "tests/run.sh"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I3"
+    },
+    {
+      "id": "D14-s2-06",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "bugclasses.json says N-solve-recompute work-drift runs on PRs, but run.sh skips stress.py on pull_request",
+      "severity": "low",
+      "claim": "dev/audit/config/bugclasses.json states that tests/stress.py's work-drift barrier runs 'on every pull request whose closure reaches the solve', whereas .github/workflows/tests.yml passes HPO_CI_EVENT and tests/run.sh:827 skips tests/stress.py whenever HPO_CI_EVENT=pull_request.",
+      "mechanism": "PR #3885 moved tests/stress.py off pull_request runs onto push-to-main and nightly.yml, leaving only the static n_solve_recompute.py ratchet on the PR gate. bugclasses.json N-solve-recompute.barrier was extended with R11-CLASS-RATCHET text without correcting the stale sentence claiming the dynamic sys.monitoring work-drift channel runs on every pull request.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+        "value": 1,
+        "unit": "flag",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune branch check; load1=4.18, thread_factor=1.000",
+        "tolerance": "exact",
+        "load1": 4.18,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests/run.sh:HPO_CI_EVENT_guard",
+      "perturbation": {
+        "change": "Evaluate tests/run.sh's extracted guard with HPO_CI_EVENT=push instead of pull_request (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 when bugclasses.json N-solve-recompute.barrier claims tests/stress.py runs on every PR while tests/run.sh's executed HPO_CI_EVENT guard skips it on pull_request; 0 otherwise.",
+      "phenomenon_property": "Each barrier entry in dev/audit/config/bugclasses.json accurately states which CI events execute the barrier against pull requests versus push-to-main/nightly.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py --null",
+        "value": 0,
+        "note": "With HPO_CI_EVENT=push, tests/run.sh outputs RUN:tests/stress.py (stress_skipped_on_event=0, pr_stress_skip_mismatch=0)."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py --null",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py --perturb"
+      ],
+      "proposed_fix_scope": "Update N-solve-recompute.barrier in dev/audit/config/bugclasses.json to state that tests/stress.py runs on push-to-main and nightly (#3885), while the static class ratchet runs on pull requests.",
+      "files": [
+        "dev/audit/config/bugclasses.json",
+        "tests/run.sh",
+        ".github/workflows/tests.yml"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-solve-recompute"
+    },
+    {
+      "id": "D14-s2-07",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "ChargeOffset.observe accepts differences > FLOW_SUPPLY_MAX_C, wiping the 96-sample window on reload",
+      "severity": "medium",
+      "claim": "FlowCurveBias.fold_charge() and ChargeOffset.observe() accept readings inside const.WATER_RANGE_C (-20..100 degC) whose difference exceeds FLOW_SUPPLY_MAX_C (75.0 K), persisting a sample that ChargeOffset.restore() and store.py:_CHARGE_SAMPLE reject whole, wiping all valid prior samples on reload.",
+      "mechanism": "const.INPUT_PLAUSIBLE_RANGE_C places supply, buffer, and DHW probes in WATER_RANGE_C (-20..100 degC). Neither FlowCurveBias.fold_charge() (flow_lift.py:417-431) nor ChargeOffset.observe() (flow_lift.py:168-179) enforces 0.0 <= supply - store <= FLOW_SUPPLY_MAX_C (unlike FlowCurveBias.observe at line 390, which rejects measured_supply > FLOW_SUPPLY_MAX_C). When supply=90.0 and buffer_c=10.0, observe appends 80.0 to self.samples; on reload both store.DOMAINS['thermal_learning']['flow_bias/charge_space/#'] (Domain('real', 0.0, 75.0, whole=...)) and ChargeOffset.restore() reject the single out-of-domain entry and discard the entire window.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+        "value": 5,
+        "unit": "samples",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune count; load1=4.18, thread_factor=1.005",
+        "tolerance": "exact",
+        "load1": 4.18,
+        "thread_factor": 1.005
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/flow_lift.py:ChargeOffset.observe",
+      "perturbation": {
+        "change": "Patch ChargeOffset.observe in memory to drop samples outside [0.0, FLOW_SUPPLY_MAX_C] (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of valid prior ChargeOffset samples discarded by ChargeOffset.restore(bias.charge_space.as_dict()) after one fold_charge() call with WATER_RANGE_C readings yielding diff > FLOW_SUPPLY_MAX_C.",
+      "phenomenon_property": "Every sample admitted by ChargeOffset.observe() lies inside the domain accepted by ChargeOffset.restore() and store.py:_CHARGE_SAMPLE ([0.0, FLOW_SUPPLY_MAX_C]), so one extreme plausible reading never wipes prior learned history on reload.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py --null",
+        "value": 0,
+        "note": "With supply=80.0 and buffer_c=10.0 (diff=70.0 <= 75.0), all 6 samples survive reload and store_domain_rejects=0."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py --null",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py --perturb"
+      ],
+      "proposed_fix_scope": "Reject diff < 0.0 or diff > FLOW_SUPPLY_MAX_C in ChargeOffset.observe() in custom_components/heatpump_optimizer/flow_lift.py (matching ChargeOffset.restore() and store.py:_CHARGE_SAMPLE), and add a boundary test covering diff > FLOW_SUPPLY_MAX_C and diff < 0.",
+      "files": [
+        "custom_components/heatpump_optimizer/flow_lift.py",
+        "custom_components/heatpump_optimizer/store.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P1"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "bugclasses.json schema enum sync, instance counts, rounds, triggers, and cited paths hold across all 86 entries.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ledger_audit.py",
+      "value": "total_classes=86 enum_drift=0 count_errors=0 trigger_mismatch=0 missing_paths=0"
+    },
+    {
+      "claim": "6 barriered classes with trigger.barriered_any=false match fold_ledger.py:178 (status=='barriered' and total>=1).",
+      "command": "rg -n 'barriered_any' tools/audit/fold_ledger.py",
+      "value": "trigger_mismatch=0 (all 6 have total=0)"
+    },
+    {
+      "claim": "N-swallowed-failure ratchet reads 54 below recorded 56 (re-record notice, exit 0) and all 4 helper skips are unique coordinator methods.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py",
+      "value": "54 <= 56 (RC=0); 4/4 unique methods"
+    },
+    {
+      "claim": "N-staleness flags 12 unknown QUIET keys (5 with limit=inf, 7 finite) by deliberate fail-closed design in n_staleness.py:15-16.",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 tools/audit/classes/n_staleness.py",
+      "value": "seams=43 flagged=25 (12 unknown, 13 finite < QUIET)"
+    },
+    {
+      "claim": "legionella.py:666 set_issue('dhw_legionella_unreachable', self.off_step.signature is None, ...) genuinely raises and clears.",
+      "command": "sed -n '655,680p' custom_components/heatpump_optimizer/legionella.py",
+      "value": "both branches reachable"
+    },
+    {
+      "claim": "livehead_cancels.py:127 uses time.mktime on UTC timestamps (outside the round-12 delta).",
+      "command": "python3 dev/audit/harnesses/livehead_cancels.py --selftest",
+      "value": "selftest ok (RC=0); outside the round-12 delta"
+    },
+    {
+      "claim": "valve_store.py:73 coupling_flux_kw divides by raw dt_hours (zero raises ZeroDivisionError) whereas _tank_bounded_draw uses max(dt_hours, 1e-6); dt_hours is always positive in simulate_step.",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 -c \"from heatpump_optimizer.valve_store import coupling_flux_kw; coupling_flux_kw(5,45,35,5,0.5,(0.2,0.5),0)\"",
+      "value": "ZeroDivisionError only at dt_hours=0 (no live caller passes 0)"
+    },
+    {
+      "claim": "tests/class_ratchet.py (gate mode) passes all 14 classes and 11 gate controls.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py",
+      "value": "RESULT classes=14 controls_run=11 void=2 failed=0 (WALL=228s provisional)"
+    },
+    {
+      "claim": "Non-gate controls for N-finally-return and N-leaf-imports-solver pass when run manually.",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py --controls && PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py --controls",
+      "value": "N-finally-return 0->2 failed=0 (93s provisional); N-leaf-imports-solver 0->1 failed=0 (63s provisional)"
+    },
+    {
+      "claim": "tests/finite_boundary.py (P1, N-future-instant) passes.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/finite_boundary.py",
+      "value": "ALL 138 FINITE BOUNDARY CHECKS PASSED (RC=0, WALL=334s provisional)"
+    },
+    {
+      "claim": "tests/ha_contract.py (P11) passes.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/ha_contract.py",
+      "value": "ALL 129 contracts PASSED, 4 convention checks PASSED (RC=0, WALL=2s provisional)"
+    },
+    {
+      "claim": "tests/dst_checks.py (P7) passes.",
+      "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/dst_checks.py",
+      "value": "ALL 142 DST / QUARTER-GRID CHECKS PASSED (RC=0, WALL=198s provisional)"
+    },
+    {
+      "claim": "tests/doc_claims.py (I5) passes.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/doc_claims.py",
+      "value": "ALL 476 checks PASSED (RC=0, WALL=417s provisional)"
+    },
+    {
+      "claim": "tests/structure.py (N-structure-blind) passes.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/structure.py",
+      "value": "STRUCTURE RATCHET PASSED (RC=0, WALL=56s provisional)"
+    },
+    {
+      "claim": "tests/delivery_status.py (R9-ROW-STALE) passes.",
+      "command": "python3 tests/delivery_status.py",
+      "value": "39 rowed, 5 pending, 0 overdue (RC=0, WALL=3s provisional)"
+    },
+    {
+      "claim": "r10_rca_sav_estimate.py census (N-unmetered-reference) passes.",
+      "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r10_rca_sav_estimate.py census",
+      "value": "6 of 6 cells ran, 0 out of band (RC=0, WALL=92s provisional)"
+    },
+    {
+      "claim": "Instrument self-tests for I4, N-host-platform-unrun, R10-TOPIC-FAMILY, N-silent-stop, N-vocabulary-drift, R11-SELFTEST-TABLE-ADDITIONS, N-provisional-gate-red-read-final, R10-SELFTEST-RED-INTRODUCED, R10-SELFTEST-TABLE-SHRINK, N-train-only-predicate, and N-relay-handoff-starvation all pass.",
+      "command": "agreement.mjs --self-test; shell_hazard.py --self-test; topic_grammar.py --self-test; pulse.py --self-test; roster_edit.py --self-test; roster_sync.py --self-test; selftest_absorb.py --self-test; merge_train.py --self-test; selftest_scope.py --self-test && static; budget_raise_gate.py --self-test; relay_handoff_lag.py --self-test",
+      "value": "agreement 233/233; shell_hazard ok (0s); topic_grammar ok (1s); pulse 70/70 (5s); roster_edit 327/327 (118s); roster_sync 98/98 (9s); selftest_absorb 112/112 (10s); merge_train 952/952 (229s); selftest_scope 185/185 (24s) + 134 gated 0 problem; budget_raise_gate 305/305 (11s); relay_handoff_lag ok (0s) -- all provisional walls"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round12/D14/s2/i1_guard_off_utf8.py",
+    "dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+    "dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+    "dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+    "dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+    "dev/audit/rounds/round12/D14/s2/solve_recompute_pr_gap.py",
+    "dev/audit/rounds/round12/D14/s2/charge_offset_domain_wipe.py",
+    "dev/audit/rounds/round12/D14/s2/ledger_audit.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D14-s1",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "P8,P10,N-name-sort,N-reap-lock,N-period-rollover,N-future-clamp,N-order-coupling,N-restore-race,N-dispatch-overreach,N-stamp-claim-conflict,N-postreview-merge-red,N-orphaned-handoff",
+      "what": "Open and prototype-only classes referenced by C1-C62 are outside D14-s2's M2-M4 axis; D14-s1 owns detector construction and sweeping."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/valve_store.py",
+      "symbol": "coupling_flux_kw",
+      "what": "Lines 73-74 divide by raw dt_hours whereas _tank_bounded_draw (:214) uses max(dt_hours, 1e-6); dt_hours is positive in simulate_step so not promoted to a finding."
+    }
+  ]
+}

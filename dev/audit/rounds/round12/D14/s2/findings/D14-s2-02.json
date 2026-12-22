@@ -1,0 +1,49 @@
+{
+  "id": "D14-s2-02",
+  "scope": "D14-s2",
+  "step": "D14.M3",
+  "title": "N-step-grid ratchet misses on_entity_grid, crashes on --perturb-write/--perturb-freq, swallows step_grid errors",
+  "severity": "medium",
+  "claim": "tools/audit/classes/n_step_grid.py omits canonical snapping owner on_entity_grid from SNAP (falsely flagging 2 of 3 recorded seams), fails with AssertionError on --perturb-write and --perturb-freq, drops duplicate-named methods in write_seams, and returns seams_selectors=0 with rc=0 when step_grid.py is missing.",
+  "mechanism": "SNAP only contains {'_on_step', 'quantise_setpoint_c'}, so inputs.py:844 write_setpoint (snapped by on_entity_grid at :843) and coordinator.py:10583 _command_frequency (snapped by on_entity_grid at :10572, then passed via lambda hz: to _freq_watchdog.command) are flagged UNSNAPPED. Both --perturb-write (line 236) and --perturb-freq (line 241) assert stale pre-refactor snippets and crash. selector_seams() (lines 54-55) ignores subprocess returncode/stderr, producing a silent zero when step_grid.py fails. write_seams() (line 180) keys funcs by bare name, overwriting earlier same-named methods (dup_method_dropped=1 on synthetic fixture).",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+    "value": 2,
+    "unit": "sites",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "contention-immune AST/subprocess count; load1=3.93, thread_factor=1.000",
+    "tolerance": "exact",
+    "load1": 3.93,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/classes/n_step_grid.py:write_seams",
+  "perturbation": {
+    "change": "Add 'on_entity_grid' to n_step_grid.SNAP in memory (--perturb); inputs.py:844 clears while coordinator.py:10583 remains flagged because target crosses a lambda hz: parameter",
+    "expected_direction": "down",
+    "observed_value": 1
+  },
+  "metric_definition": "Count of UNSNAPPED sites returned by n_step_grid.write_seams() whose enclosing function calls on_entity_grid().",
+  "phenomenon_property": "The N-step-grid ratchet enumerator recognizes canonical step-snapping helper on_entity_grid (including through callback lambdas), preserves distinct methods sharing a name within one file, fails closed on step_grid.py subprocess errors, and keeps --perturb-write/--perturb-freq anchored to live code.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+  "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py --null",
+    "value": 0,
+    "note": "Clean fixture calling _on_step() directly yields seams_writes=0 and false_unsnapped_writes=0."
+  },
+  "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py --null",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_step_grid_drift.py --perturb"
+  ],
+  "proposed_fix_scope": "Update tools/audit/classes/n_step_grid.py: add on_entity_grid to SNAP, track closure-captured snapped variables into lambdas, check subprocess.run returncode in selector_seams(), key funcs by qualified AST node rather than bare name, re-anchor --perturb-write/--perturb-freq, and re-record class_ratchet.json if count drops.",
+  "files": [
+    "tools/audit/classes/n_step_grid.py",
+    "dev/audit/config/class_ratchet.json",
+    "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-step-grid"
+}

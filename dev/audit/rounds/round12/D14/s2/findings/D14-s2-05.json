@@ -1,0 +1,50 @@
+{
+  "id": "D14-s2-05",
+  "scope": "D14-s2",
+  "step": "D14.M5",
+  "title": "Three ratcheted classes set gate_self_test=false while no workflow or runner invokes class_ratchet.py --self-test",
+  "severity": "medium",
+  "claim": "dev/audit/config/class_ratchet.json marks N-finally-return, N-leaf-imports-solver, and P2 with gate_self_test=false so their controls are skipped by tests/run.sh:700, and no workflow under .github/workflows/, tests/run.sh, or tools/pr/*.sh invokes class_ratchet.py --self-test or their --controls.",
+  "mechanism": "class_ratchet.json states that gate_self_test=false leaves slow classes' controls to 'python3 tests/class_ratchet.py --self-test', and bugclasses.json asserts for all three classes that their null/perturbation controls 'run under --self-test'. However, tests/run.sh:700 runs bare 'tests/class_ratchet.py', and no CI workflow or PR runner invokes --self-test or --controls for those three enumerators, so a silent regression in any of those three detectors stays green in CI.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+    "value": 3,
+    "unit": "classes",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "contention-immune config/workflow check; load1=4.18, thread_factor=1.000",
+    "tolerance": "exact",
+    "load1": 4.18,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/class_ratchet.py:main",
+  "perturbation": {
+    "change": "Append 'python3 tests/class_ratchet.py --self-test' to tests.yml text in memory (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "Count of class_ratchet.json classes with gate_self_test=false whose controls no workflow, tests/run.sh, or tools/pr/*.sh invokes.",
+  "phenomenon_property": "Every class in dev/audit/config/class_ratchet.json has its null and perturbation controls executed by at least one scheduled or PR CI workflow.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+  "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py --null",
+    "value": 0,
+    "note": "The 11 gate_self_test=true classes are invoked by tests/run.sh:700 (unrun_control_classes=0)."
+  },
+  "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py --null",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/ratchet_selftest_wiring.py --perturb"
+  ],
+  "proposed_fix_scope": "Wire 'PYTHONPATH=tests/hastub python3 tests/class_ratchet.py --self-test' into .github/workflows/nightly.yml (or tests.yml push-to-main), or run N-finally-return/N-leaf-imports-solver/P2 --controls in governance.yml.",
+  "files": [
+    "dev/audit/config/class_ratchet.json",
+    "tests/class_ratchet.py",
+    "dev/audit/config/bugclasses.json",
+    "tests/run.sh"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "I3"
+}

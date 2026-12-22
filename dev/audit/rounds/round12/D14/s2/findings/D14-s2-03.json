@@ -1,0 +1,50 @@
+{
+  "id": "D14-s2-03",
+  "scope": "D14-s2",
+  "step": "D14.M3",
+  "title": "P11 write-record enumerator misses delivers_to() guard and accepts post-write 'unavailable' strings",
+  "severity": "medium",
+  "claim": "tools/audit/classes/p11_write_record.py:scan() misses the canonical availability guard delivers_to() (falsely flagging 3 guarded write-record seams) and searches the entire function body text for 'unavailable' (allowing an unguarded write with a post-write log literal to pass with flagged=0).",
+  "mechanism": "AVAIL (line 38) matches only unavailable|STATE_UNAVAILABLE|\\.available\\b, omitting delivers_to() (inputs.py:693). It therefore flags circulation.py::command (:61), coordinator.py::HeatPumpOptimizerCoordinator._command_frequency (:10563, commented '# D16-s1-05'), and pump_arbiter.py::_write (:1635), inflating class_ratchet.json from 20 to 23 (plus caller-guarded mixing_valve.py::ValveTarget.command). At line 118, AVAIL.search(seg) scans the whole unparsed body including code and string literals after the write call, so a synthetic unguarded write logging 'entity may be unavailable' after the write returns post_write_log_escape=1.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+    "value": 3,
+    "unit": "seams",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "contention-immune AST count; load1=4.30, thread_factor=1.000",
+    "tolerance": "exact",
+    "load1": 4.3,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/classes/p11_write_record.py:scan",
+  "perturbation": {
+    "change": "Patch p11_write_record.AVAIL in memory to include \\bdelivers_to\\( (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "Count of flagged=True seams returned by p11_write_record.scan() whose own AST calls delivers_to() before the first write call (total flagged drops 23 -> 20 on perturbation).",
+  "phenomenon_property": "The P11 write-record ratchet enumerator recognizes canonical availability guard delivers_to() and accepts only non-literal availability checks executed before the write call.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+  "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py --null",
+    "value": 0,
+    "note": "Clean fixture checking state.state == 'unavailable' before write returns seams=1, flagged=0, flagged_with_delivers_to=0."
+  },
+  "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py --null",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/p11_write_record_audit.py --perturb"
+  ],
+  "proposed_fix_scope": "Update tools/audit/classes/p11_write_record.py to check pre-write AST guard expressions (excluding string literals) for delivers_to() and availability checks, add a post-write log-literal negative control, and re-record dev/audit/config/class_ratchet.json P11 count.",
+  "files": [
+    "tools/audit/classes/p11_write_record.py",
+    "dev/audit/config/class_ratchet.json",
+    "custom_components/heatpump_optimizer/circulation.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P11"
+}

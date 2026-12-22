@@ -1,0 +1,49 @@
+{
+  "id": "D14-s2-04",
+  "scope": "D14-s2",
+  "step": "D14.M3",
+  "title": "N-uncleared-issue enumerator ignores AnnAssign constants and module.CONST refs, reporting cleared issue as no_clear",
+  "severity": "medium",
+  "claim": "tools/audit/classes/n_uncleared_issue.py ignores ast.AnnAssign string constants and module.ATTR references, failing to join scenario_offer.py:271's raise ($ISSUE_EXTERNAL_OFFER) with repairs.py:98,138's clears (scenario_offer.ISSUE_EXTERNAL_OFFER) and inflating class_ratchet.json from 10 to 11.",
+  "mechanism": "_const_map() (lines 26-34) scans only ast.Assign, missing ISSUE_EXTERNAL_OFFER: Final = 'scenario_external_offer' at scenario_offer.py:32. _iid() (lines 37-44) resolves only bare ast.Name, missing attribute references like scenario_offer.ISSUE_EXTERNAL_OFFER at repairs.py:98 (_apply_connect) and repairs.py:138 (async_step_confirm). Consequently enumerate_pkg() emits a phantom no_clear seam '$ISSUE_EXTERNAL_OFFER' instead of joining raise and clears under 'scenario_external_offer'.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+    "value": 1,
+    "unit": "seams",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64, 4 vCPU",
+    "cpu_or_wall": "count",
+    "contention_note": "contention-immune AST count; load1=4.24, thread_factor=1.000",
+    "tolerance": "exact",
+    "load1": 4.24,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/classes/n_uncleared_issue.py:enumerate_pkg",
+  "perturbation": {
+    "change": "Patch _const_map and _iid in memory to resolve ast.AnnAssign and ast.Attribute references (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "Count of no_clear seams returned by n_uncleared_issue.enumerate_pkg() whose resolved string issue id has at least one clear site in custom_components/heatpump_optimizer/.",
+  "phenomenon_property": "Issue-id resolution in n_uncleared_issue.py maps annotated module constants (AnnAssign) and qualified attribute accesses (module.CONST) to the same canonical string id across raises and clears.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+  "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py --null",
+    "value": 0,
+    "note": "Clean fixture using plain ast.Assign and bare ast.Name yields seams=0 and phantom_no_clear_seams=0."
+  },
+  "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py --null",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s2/n_uncleared_issue_annassign.py --perturb"
+  ],
+  "proposed_fix_scope": "Extend _const_map() and _iid() in tools/audit/classes/n_uncleared_issue.py to resolve ast.AnnAssign constants and module.ATTR references, add an AnnAssign+Attribute control, and lower N-uncleared-issue count in dev/audit/config/class_ratchet.json from 11 to 10.",
+  "files": [
+    "tools/audit/classes/n_uncleared_issue.py",
+    "dev/audit/config/class_ratchet.json",
+    "custom_components/heatpump_optimizer/scenario_offer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-uncleared-issue"
+}
