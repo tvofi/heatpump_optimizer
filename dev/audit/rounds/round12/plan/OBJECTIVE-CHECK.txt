@@ -18,3 +18,79 @@ dev/programme/rosters/wave-r12-groups.json. The in-process plan_audit.check_bloc
 ADR-R12-032, ADR-R12-034 and ADR-R12-035 in PLAN.json moves; pinned roster blob
 20e2f9ee0b9d902366ca95f99d12e4e29d557e0a), REGISTER-r12pre.json, objective.json terms,
 PROJECTION-draft.json and the 17 accepted E12 cards returned 0 refusals.
+Revision 11 (2026-12-22): objective-check over a local commit of this directory on origin/main
+projection A: critical path 297.91 h, wall 408.5 h, closure 2027-01-09T00:30:00Z, lead time p50/p90 96.42/340.35 h
+floor cost (A less B): critical path 0.0 h, wall 0.0 h, dropped 22
+  rank-1 R12-0018-TRIM-DEFINITIONS finishes 22.63 h later than on the floor
+  rank-1 R12-ARCHSCORE-COUNTERS finishes 5.58 h later than on the floor
+  rank-1 R12-CLASS-CLOSE-GOV finishes 0.0 h later than on the floor
+  rank-1 R12-CLASS-CLOSE-PRODUCT finishes 0.0 h later than on the floor
+  rank-1 R12-CLASS-R11-RESIDUE finishes 23.22 h later than on the floor
+  rank-1 R12-EVAL-CLOUD-TRANSCRIPTS finishes 23.73 h later than on the floor
+  rank-1 R12-EVAL-CONVERGENCE-FIELDS finishes 29.32 h later than on the floor
+  rank-1 R12-EVAL-COVERAGE finishes 12.37 h later than on the floor
+  rank-1 R12-EVAL-COVERAGE-READ finishes 22.63 h later than on the floor
+  rank-1 R12-EVAL-D12 finishes 26.17 h later than on the floor
+  rank-1 R12-EVAL-D16 finishes 29.97 h later than on the floor
+  rank-1 R12-EVAL-DX0-READ finishes 25.72 h later than on the floor
+  rank-1 R12-EVAL-R-WORKFLOWS finishes 31.58 h later than on the floor
+  rank-1 R12-EVAL-REGRET-INSTALLS finishes 0.0 h later than on the floor
+  rank-1 R12-EVAL-ROUND-METRICS finishes 12.8 h later than on the floor
+  rank-1 R12-EVAL-RULE-YIELD finishes 11.65 h later than on the floor
+  rank-1 R12-GOV-ci-hazards finishes 16.83 h later than on the floor
+  rank-1 R12-GOV-identity-exemption finishes 22.98 h later than on the floor
+  rank-1 R12-GOV-merge-integrity finishes 19.75 h later than on the floor
+  rank-1 R12-GOV-metrics finishes 33.95 h later than on the floor
+  rank-1 R12-GOV-policy-dedup finishes 0.0 h later than on the floor
+  rank-1 R12-GOV-record-contracts finishes 0.0 h later than on the floor
+  rank-1 R12-GOV-scan-coverage finishes 34.52 h later than on the floor
+  rank-1 R12-GOV-selftest-policy finishes 4.88 h later than on the floor
+  rank-1 R12-GOV-selftest-seat finishes 1.98 h later than on the floor
+  rank-1 R12-INSTR-CLASS-BARRIERS finishes 0.0 h later than on the floor
+  rank-1 R12-MOVE-M1-INPUT-BOUNDARY finishes 0.0 h later than on the floor
+  rank-1 R12-MOVE-M2-SOLVE-PIPELINE finishes 0.0 h later than on the floor
+  rank-1 R12-MOVE-M3-DUPLICATION finishes 0.0 h later than on the floor
+  rank-1 R12-MOVE-M4-OPTIONS-SCHEMA finishes 0.0 h later than on the floor
+  rank-1 R12-OBJECTIVE-THRESHOLDS finishes 34.42 h later than on the floor
+  rank-1 R12-OWNER-PROCESS-FLOW-OVERHAUL finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-actuation-feedback finishes 0.15 h later than on the floor
+  rank-1 R12-SEAM-actuation-lifecycle finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-actuation-release finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-actuation-step finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-blueprints finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-card-visual-F finishes -5.9 h later than on the floor
+  rank-1 R12-SEAM-climate-state finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-config-flow-input finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-config-validation finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-cycle finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-cycle-lifecycle finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-entity-metadata finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-entry-config finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-inputs-freshness finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-inputs-guards finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-kernel-time finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-learners-admission finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-learners-dhw finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-learners-sysid-F finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-modes finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-money-scenario-hybrid finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-money-settlement finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-money-tariff finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-money-tariff-F finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-plant-laws finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-plant-shape finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-services-repairs finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-solver-dhw-legs finishes 0.27 h later than on the floor
+  rank-1 R12-SEAM-solver-objective finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-store finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-structure-counters finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-test-barriers finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-test-gates finishes 0.0 h later than on the floor
+  rank-1 R12-SEAM-test-gates-F finishes 0.0 h later than on the floor
+  rank-1 R12-TEXT-comments-production finishes 0.0 h later than on the floor
+  rank-1 R12-TEXT-comments-tooling finishes 0.0 h later than on the floor
+  rank-1 R12-TEXT-dev-docs finishes 2.27 h later than on the floor
+  rank-1 R12-TEXT-docs-mechanics finishes 0.0 h later than on the floor
+  rank-1 R12-TEXT-docs-setup finishes 0.0 h later than on the floor
+  rank-1 R12-TEXT-product-strings finishes 0.0 h later than on the floor
+OBJECTIVE PASS

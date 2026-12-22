@@ -1,6 +1,6 @@
 # Round 12 plan (P3): pre-finder draft
 
-Status: **pre-finder draft, revision 7**. It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
+Status: **post-baseline revision 11** (section "Revision 11" at the end; earlier text is revision 7 and before). It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
 round 11 closes. Its inputs are the r12pre intake register, the prework branches, the round-11
 round-end triage and round 11's roster, which is read only. The plan is **re-cut after the baseline (the post-baseline revision)**
@@ -1628,3 +1628,152 @@ Owner approved the `v11.0.0` Process Flow shipped-defect RCA (`dev/audit/rca/r11
 ## Revision 10 (2026-12-21): Exhaustive visual verification of all supported setup combinations
 
 Owner ruling (2026-12-21): for `R12-OWNER-PROCESS-FLOW-OVERHAUL`, every supported setup combination enumerated by `tests/plant_cells.py` / `enumerate.py d12-installs` must be (a) automatically verified in real Chromium (`tests/card_browser.mjs`) for closed-circuit hydraulics, `viewBox` bounds, zero text/rim/pipe overlaps, and minimal crossings, and (b) visually verified for correctness and neatness via rendered Chromium PNGs / contact-sheet galleries covering every distinct supported setup combination (light/dark, desktop/mobile), inspected in both `design-review` and `fix-review` (attached under `evidence/`) before `approve` / `merge`.
+
+## Revision 11 (2026-12-22): post-baseline replan over the round-12 register
+
+Inputs: the judge's round-12 register at baseline `3b7bae2f98` (161 survivors after 8 planted-defect hits are stripped: 1 critical, 28 high, 76 medium, 56 low; 144 bug, 17 hygiene; 46 classes), the live roster on `handoff/audit-r12-roster` at `cb35fa51d0` (131 groups), the owner's convergence mandate of 2026-12-22 (backbone M1, M2, M3, stretch M4; A6 hot-file serialization; no feature freeze; A3 excluded) and the approved designs nzone-physics-r2 `b41ce49608a7`, seam-actuation-release-r2 `b756ba1997a4`, seam-inputs-freshness-r3 `9cbd4e89a769`, seam-solver-objective `a89032dab0da`, seam-test-gates `fc1903ca90cc`, design-review-readiness-r3 `4f281710fdc6` and process-flow-overhaul-r3 `5c0b8f785f46`. Findings are cited by id, class and seam only; `REGISTER-r12.json` carries ids, severity, class and stop rule, no finding text.
+
+Files added: `REGISTER-r12.json` (intake verdicts followed by the 161 survivors, the `--register` input), `r11/wave-r12-groups.json` (the revision-11 roster, applied to the live roster by the orchestrator at P4 after plan review and owner approval), `PROJECTION.json` (written by `objective-check --write`), `PROJECTION-r11.json` (`replan.py`, coordinator cap 3).
+
+### Triage (step 3)
+
+Every one of the 161 survivors is **keep**, routed to the group owning its seam; none is deferred or refused. 36 `R12-RESERVE-*` placeholders are closed unused (`refuse` rows in `PLAN.json` triage: every survivor has a seam group). Groups already done (`R12-SEAM-card-visual`, `R12-SEAM-learners-sysid`, `R12-SEAM-dead-state`) or holding an open pull request (`R12-SEAM-inputs-guards` #4811, `R12-SEAM-kernel-time` #4808, `R12-SEAM-money-tariff` #4809, `R12-SEAM-test-gates` #4817) take no carry: their findings go to a follow-on group with an `after` edge, so no open diff changes under review. `R12-OWNER-PROCESS-FLOW-OVERHAUL` keeps the three D4 Process-view findings PR 2 already carries; the Process Flow PR 3 owner adjustments (tank size scaled by configured volume; an offline house circulation pump drawn always on; the BETA badge kept) ride the same group.
+
+Roster: 131 groups less 36 reserves plus 11 new = **106 groups** (101 open, 5 done); 21 existing groups take carries.
+
+| group | new/carry | seam | size | findings (round-12 register) |
+|---|---|---|---|---|
+| R12-EVAL-REGRET-INSTALLS | carry | entity and service surface | L | D0-s3-04 (m, N-inverted-aggregate) |
+| R12-EVAL-RULE-YIELD | carry | governance instruments | M | D14-s2-04 (l, N-vocabulary-drift) |
+| R12-GOV-supply-chain | carry | governance instruments | S | D10-s1-05 (l, I5), D10-s3-01 (l, I3) |
+| R12-INSTR-CLASS-BARRIERS | new | governance instruments | M | D14-s2-01 (h, N-silent-zero), D17-s1-06 (h, N-structure-blind), D14-s2-03 (m, N-move-stale-path), D16-s1-05 (m, I4), D1-s1-77 (l, N-instrument-locator), D14-s2-02 (l, I3) |
+| R12-MOVE-M1-INPUT-BOUNDARY | new | input boundary | L | D1-s2-10 (l, P1), D1-s2-79 (l, P7), D1-s3-05 (l, P1), D1-s3-08 (l, P1), D1-s3-77 (l, P1), D1-s3-83 (l, P1), D1-s3-84 (l, P1), D7-s3-05 (l, P2) |
+| R12-MOVE-M2-SOLVE-PIPELINE | new | cycle | XL | D16-s2-01 (h, N-stale-step-actuation), D3-s1-02 (h, I1), D9-s2-01 (l, N-unbounded-retention) |
+| R12-MOVE-M3-DUPLICATION | new | shared kernel | M | D7-s3-02 (m, P2), D7-s3-03 (m, P2), D7-s1-07 (l, N-duplicated-rule) |
+| R12-MOVE-M4-OPTIONS-SCHEMA | new | config surface | L | D4-s2-01 (h, N-missing-unit-scale), D17-s1-05 (m, P2), D4-s2-05 (l, N-copy-style) |
+| R12-OWNER-PROCESS-FLOW-OVERHAUL | carry | card | L | D4-s1-01 (h, P9), D4-s1-02 (h, P9), D4-s3-03 (m, P9) |
+| R12-SEAM-actuation-release | carry | actuation | L | D1-s3-73 (h, N-swallowed-failure), D16-s3-05 (h, N-unreleased-hold), D1-s2-08 (m, P1), D1-s3-78 (m, P1), D16-s3-03 (m, N-unreleased-hold), D16-s3-04 (l, N-unreleased-hold) |
+| R12-SEAM-actuation-step | carry | actuation | M | D12-s3-03 (m, P2), D16-s1-02 (m, P2), D1-s2-75 (l, N-record-before-send), D1-s3-09 (l, P1), D1-s3-80 (l, N-record-before-send), D16-s1-03 (l, P2), D16-s1-04 (l, N-record-before-send) |
+| R12-SEAM-card-visual-F | new | card | S | D4-s1-03 (m, P9), D4-s1-04 (l, P9), D4-s2-07 (l, P1), D4-s3-04 (l, P9) |
+| R12-SEAM-climate-state | new | entity and service surface | M | D8-s1-02 (h, P2), D17-s3-04 (m, P2), D8-s1-03 (m, P2), D8-s1-04 (m, P2), D8-s2-01 (m, N-name-sort), D10-s1-07 (l, N-entity-metadata), D8-s1-05 (l, P2), D8-s1-06 (l, P2) |
+| R12-SEAM-config-validation | carry | config surface | M | D17-s2-02 (h, P2), D10-s1-03 (m, P2), D17-s1-04 (m, P2), D4-s2-02 (m, P2), D4-s2-04 (m, N-copy-style), D12-s3-05 (l, P2) |
+| R12-SEAM-cycle | carry | cycle | M | D1-s1-02 (m, N-shared-config), D1-s1-01 (l, N-shared-config), D7-s2-07 (l, N-order-coupling) |
+| R12-SEAM-cycle-lifecycle | new | cycle | L | D1-s1-71 (c, N-untracked-task), D1-s1-03 (h, N-restore-race), D14-s1-01 (h, N-registry-leak), D1-s1-05 (m, N-untracked-task), D1-s1-06 (m, N-order-coupling), D1-s1-73 (m, N-shared-config), D1-s1-74 (m, P2), D1-s3-04 (m, P2), D1-s3-71 (m, N-reap-lock), D1-s3-76 (m, P2), D14-s3-03 (m, N-restore-race), D9-s2-02 (m, N-unbounded-retention), D1-s1-04 (l, N-order-coupling), D14-s1-02 (l, N-restore-race), D14-s1-03 (l, N-unbudgeted-background), D9-s2-03 (l, N-unbounded-retention) |
+| R12-SEAM-entry-config | carry | input boundary | M | D17-s3-01 (h, P2), D12-s2-02 (m, P2), D10-s1-01 (l, N-entry-data-placement), D10-s1-02 (l, N-entry-data-placement), D10-s1-04 (l, N-entry-data-placement) |
+| R12-SEAM-inputs-freshness | carry | input boundary | L | D1-s2-03 (m, P2), D1-s2-04 (m, N-no-expiry), D1-s2-77 (m, N-no-expiry), D1-s2-78 (m, P2), D1-s2-11 (l, P2) |
+| R12-SEAM-learners-admission | carry | learners | M | D2-s2-02 (h, N-confounded-learner), D7-s2-03 (h, N-confounded-learner), D14-s3-11 (m, N-partial-window-extrapolation), D17-s1-02 (m, N-confounded-learner), D2-s3-03 (m, P2), D2-s3-04 (m, P2), D7-s2-02 (m, N-confounded-learner), D7-s2-04 (m, N-confounded-learner), D7-s2-05 (m, N-confounded-learner) |
+| R12-SEAM-learners-sysid-F | new | learners | M | D2-s3-05 (m, N-confounded-learner), D3-s1-03 (m, P5), D7-s2-01 (l, P5) |
+| R12-SEAM-money-scenario-hybrid | carry | money | M | D17-s2-01 (h, P8), D1-s3-75 (m, P1), D12-s1-03 (m, N-missing-unit-scale), D7-s3-06 (l, N-structure-blind) |
+| R12-SEAM-money-tariff-F | new | money | M | D17-s1-01 (h, P2), D1-s3-06 (m, P1), D1-s3-74 (m, P1) |
+| R12-SEAM-plant-shape | carry | plant model | M | D2-s1-02 (h, P2), D2-s2-03 (h, P2), D2-s2-04 (h, P2), D2-s1-03 (m, N-wrong-law), D17-s1-03 (l, P2), D2-s1-04 (l, P2) |
+| R12-SEAM-services-repairs | carry | entity and service surface | M | D17-s3-02 (h, P2), D10-s2-02 (m, N-shared-config), D17-s3-03 (m, P2), D17-s3-05 (m, P2), D1-s3-79 (l, N-log-flood) |
+| R12-SEAM-solver-dhw-legs | carry | solver | M | D9-s1-01 (h, N-solve-recompute), D12-s3-04 (m, P3), D2-s2-05 (m, N-wrong-law), D9-s1-02 (l, N-solve-recompute) |
+| R12-SEAM-solver-objective | carry | solver | L | D0-s3-02 (m, P3), D7-s2-06 (m, N-order-coupling), D0-s1-02 (l, P4), D0-s1-03 (l, P4), D2-s3-06 (l, N-wrong-law) |
+| R12-SEAM-store | carry | persisted store | M | D1-s2-71 (h, N-future-instant), D1-s2-73 (h, P1), D1-s2-72 (m, N-future-instant), D1-s2-74 (m, N-restore-race), D7-s3-04 (m, P1) |
+| R12-SEAM-structure-counters | carry | test suite | L | D7-s1-02 (h, N-structure-blind), D7-s1-04 (m, N-structure-blind), D10-s3-02 (l, N-structure-blind), D7-s1-01 (l, N-structure-blind), D7-s1-03 (l, N-structure-blind), D7-s1-05 (l, N-structure-blind), D7-s1-06 (l, N-structure-blind) |
+| R12-SEAM-test-barriers | carry | test suite | L | D3-s1-01 (h, P1), D3-s3-02 (m, I1), D3-s3-03 (m, I1), D3-s3-04 (m, I1), D3-s3-05 (m, I1), D9-s3-03 (m, I1) |
+| R12-SEAM-test-gates-F | new | test suite | L | D3-s2-01 (h, I1), D3-s1-04 (m, I2), D3-s3-01 (m, I1), D9-s3-02 (m, I1), D9-s3-04 (m, I1), D9-s3-05 (m, I1), D9-s3-06 (m, I1), D9-s3-07 (m, I1), D9-s3-08 (m, I1) |
+| R12-TEXT-comments-production | carry | outside the package | M | D14-s1-05 (l, N-comment-style) |
+| R12-TEXT-product-strings | carry | entity and service surface | L | D4-s2-03 (m, I5), D4-s2-06 (m, P8), D10-s2-01 (l, N-untranslated-splice), D14-s1-04 (l, N-copy-style) |
+
+### Critical and high routing
+
+| finding | sev | class | group |
+|---|---|---|---|
+| D1-s1-71 | critical | N-untracked-task | R12-SEAM-cycle-lifecycle |
+| D1-s1-03 | high | N-restore-race | R12-SEAM-cycle-lifecycle |
+| D1-s2-71 | high | N-future-instant | R12-SEAM-store |
+| D1-s2-73 | high | P1 | R12-SEAM-store |
+| D1-s3-73 | high | N-swallowed-failure | R12-SEAM-actuation-release |
+| D14-s1-01 | high | N-registry-leak | R12-SEAM-cycle-lifecycle |
+| D14-s2-01 | high | N-silent-zero | R12-INSTR-CLASS-BARRIERS |
+| D16-s2-01 | high | N-stale-step-actuation | R12-MOVE-M2-SOLVE-PIPELINE |
+| D16-s3-05 | high | N-unreleased-hold | R12-SEAM-actuation-release |
+| D17-s1-01 | high | P2 | R12-SEAM-money-tariff-F |
+| D17-s1-06 | high | N-structure-blind | R12-INSTR-CLASS-BARRIERS |
+| D17-s2-01 | high | P8 | R12-SEAM-money-scenario-hybrid |
+| D17-s2-02 | high | P2 | R12-SEAM-config-validation |
+| D17-s3-01 | high | P2 | R12-SEAM-entry-config |
+| D17-s3-02 | high | P2 | R12-SEAM-services-repairs |
+| D2-s1-02 | high | P2 | R12-SEAM-plant-shape |
+| D2-s2-02 | high | N-confounded-learner | R12-SEAM-learners-admission |
+| D2-s2-03 | high | P2 | R12-SEAM-plant-shape |
+| D2-s2-04 | high | P2 | R12-SEAM-plant-shape |
+| D3-s1-01 | high | P1 | R12-SEAM-test-barriers |
+| D3-s1-02 | high | I1 | R12-MOVE-M2-SOLVE-PIPELINE |
+| D3-s2-01 | high | I1 | R12-SEAM-test-gates-F |
+| D4-s1-01 | high | P9 | R12-OWNER-PROCESS-FLOW-OVERHAUL |
+| D4-s1-02 | high | P9 | R12-OWNER-PROCESS-FLOW-OVERHAUL |
+| D4-s2-01 | high | N-missing-unit-scale | R12-MOVE-M4-OPTIONS-SCHEMA |
+| D7-s1-02 | high | N-structure-blind | R12-SEAM-structure-counters |
+| D7-s2-03 | high | N-confounded-learner | R12-SEAM-learners-admission |
+| D8-s1-02 | high | P2 | R12-SEAM-climate-state |
+| D9-s1-01 | high | N-solve-recompute | R12-SEAM-solver-dhw-legs |
+
+### New groups
+
+| group | seam | size | design | why a new group |
+|---|---|---|---|---|
+| R12-SEAM-cycle-lifecycle | cycle | L | owed (ADR-R12-038 fixes the ordering contract) | the critical finding and 15 lifecycle findings share one root no open group owns |
+| R12-INSTR-CLASS-BARRIERS | governance instruments | M | ADR-R12-039 is its shape | barrier group for the four owed classes |
+| R12-MOVE-M1-INPUT-BOUNDARY | input boundary | L | owed | backbone M1; predecessors hold open PRs |
+| R12-MOVE-M2-SOLVE-PIPELINE | cycle | XL | owed | backbone M2 |
+| R12-MOVE-M3-DUPLICATION | shared kernel | M | ADR-R12-042 is its shape | backbone M3 |
+| R12-MOVE-M4-OPTIONS-SCHEMA | config surface | L | owed | stretch M4; falls back to R12-SEAM-config-validation if cut |
+| R12-SEAM-climate-state | entity and service surface | M | none | 8 climate-entity findings, no group owns climate.py's published state |
+| R12-SEAM-card-visual-F | card | S | none | follow-on to a done group |
+| R12-SEAM-learners-sysid-F | learners | M | none | follow-on to a done group |
+| R12-SEAM-money-tariff-F | money | M | none | follow-on to an open PR |
+| R12-SEAM-test-gates-F | test suite | L | inside seam-test-gates `fc1903ca90cc` | follow-on to an open PR |
+
+Design-first (L/XL with no approved design): R12-SEAM-cycle-lifecycle, R12-MOVE-M1-INPUT-BOUNDARY, R12-MOVE-M2-SOLVE-PIPELINE, R12-MOVE-M4-OPTIONS-SCHEMA. Carries into groups with an approved design (`R12-SEAM-solver-objective`, `R12-SEAM-actuation-release`, `R12-SEAM-inputs-freshness`) owe a design addendum reviewed by `design-review.md` before the fixer, where a carried finding falls outside the approved note.
+
+### Barriers and why-missed notes
+
+Owed barriers (no barrier, no RCA), all in `R12-INSTR-CLASS-BARRIERS`, landing before its member groups so each member merge ratchets the held count down: N-order-coupling (4: D1-s1-04, D1-s1-06, D7-s2-06, D7-s2-07), N-restore-race (4: D1-s1-03, D1-s2-74, D14-s1-02, D14-s3-03), N-record-before-send (3: D1-s2-75, D1-s3-80, D16-s1-04; the class enters `bugclasses.json` in this group, so the objective block keys only the three classes `bugclasses.json` holds at main), N-unbudgeted-background (1: D14-s1-03). The group first makes every enumerator fail closed (D14-s2-01, D14-s2-03, D1-s1-77, D14-s2-02), since a barrier on an enumerator that reads 0 on a failed import holds nothing.
+
+Why-missed, barriered classes with new instances (each recorded on the member group's carry; the class sweep is the fitness function):
+
+- **P2 (37)**: the barrier enumerates guard predicates repeated in a module; the round-12 instances are cross-module (config flow against services, thermal model against coordinator) and topology-conditional (no-DHW, single-zone), which the per-module sweep does not read. Countermeasure in plan: M3 owns the cross-module copies; R12-SEAM-climate-state and R12-SEAM-plant-shape carry the topology-conditional ones with `tests/plant_cells.py` cells.
+- **P1 (16)**: the barrier is per-site finite guards; each new reader re-implemented it. Countermeasure: M1, one codec per raw shape.
+- **I1 (14)**: the mutation gate credits pins its scripts never run (typing ruler, cycle lane) and the stress lane gates only the kernel. Carried to R12-SEAM-test-gates-F and R12-SEAM-test-barriers.
+- **N-structure-blind (9)**: counters in `tests/structure.py` and `tools/audit/archscore/metrics/` miss spellings (alias, callback, reflective). Carried to R12-SEAM-structure-counters; no scorer weight or calibration is edited (step 6).
+
+### Hot-file order (A6, step 8)
+
+Serialized, one active fixer per file, queue order main-red, critical path and critical/high, production, machinery:
+
+- `coordinator.py` (21 open holders): R12-SEAM-cycle-lifecycle (critical) > R12-SEAM-actuation-release > R12-SEAM-actuation-step > R12-SEAM-learners-admission > R12-SEAM-entry-config > R12-SEAM-money-tariff (open PR) > R12-SEAM-plant-laws > R12-SEAM-money-settlement > R12-SEAM-cycle > R12-SEAM-modes > R12-SEAM-inputs-freshness > R12-MOVE-M2-SOLVE-PIPELINE > R12-NZONE-LEARNER > R12-SEAM-entity-metadata > R12-SEAM-services-repairs > R12-SEAM-actuation-lifecycle > R12-MOVE-M3-DUPLICATION > R12-NZONE-CYCLE-SURFACE > R12-SEAM-learners-dhw > R12-TEXT-comments-tooling > R12-TEXT-comments-production. The projection starts R12-SEAM-cycle-lifecycle after the barrier group and its design; the order above is the dispatch order, and the orchestrator records a deviation if the projection's start order is taken instead.
+- `tests/entities.py` (9): R12-SEAM-test-barriers > R12-SEAM-test-gates (open PR) > R12-SEAM-learners-admission > R12-SEAM-config-flow-input > R12-ARCHSCORE-COUNTERS > R12-SEAM-modes > R12-SEAM-entity-metadata > R12-SEAM-learners-dhw > R12-TEXT-comments-tooling; the owner-ci-fastpath and shard-entities tracks take their mandate slots between merges.
+- `tests/structure_budgets.json`: no open group lists it; a group that must re-record it takes the A6 lock.
+- `bus.sh` (5): R12-DESIGN-REVIEW-READINESS > R12-GOV-metrics > R12-GOV-selftest-seat > R12-GOV-ci-hazards > R12-INSTR-OWED-LINES.
+
+Edges added: R12-NZONE-CYCLE-SURFACE after R12-SEAM-actuation-release (approved nzone-physics-r2) and after R12-MOVE-M2-SOLVE-PIPELINE; R12-SEAM-actuation-step after R12-INSTR-CLASS-BARRIERS; each new group's edges are in the table above and in the roster.
+
+### Critical path and time (step 8)
+
+`replan.py --coordinator-cap 3 --start 2026-12-23T00:00:00Z` (`PROJECTION-r11.json`): critical path **297.91 h**, wall **313.47 h**, closure **2027-01-05T01:28Z**, 81 batches, 20 stamps; chain R12-SEAM-kernel-time > R12-SEAM-store > R12-NZONE-SCHEMA > R12-NZONE-PHYSICS > R12-NZONE-SOLVER > R12-NZONE-CYCLE-SURFACE > R12-NZONE-CARD-DOCS > R12-TEXT-product-strings > R12-CLASS-CLOSE-GOV (depth 9, unchanged from revision 7), binding link R12-SEAM-entity-metadata into R12-NZONE-CYCLE-SURFACE, slack 13.55 h. The objective check's projection A, at its own pinned caps, reads critical path 297.91 h, wall 408.5 h, closure 2027-01-09T00:30Z, floor cost 0.0 h. Against revision 7's 306.98 h the path is 9 h shorter; the round's wall grows with 55 more findings routed.
+
+### The programme target (step 6) — does not fit; options
+
+Fork vector at `3b7bae2f98` (`vector.py`): `duplication_copies` 9, `shared_inplace_writes` 1, `coord_footprint` 2515, `coordinator_multiassigned_attrs` 99, `params_over_10` 8, `private_cross_module` 7, `literal_clone_copies` 107, `card_clone_copies` 100; `hub_solve_writes`, `untyped_payload_keys`, `coordinator_private_reach`, `family_splits` read 0. Summed weight 44.18.
+
+Predicted end-to-end (frozen weights, `score.delta`): M3 `duplication_copies` 9 to 2 (+15.51), R12-SEAM-cycle-lifecycle plus R12-SEAM-cycle `shared_inplace_writes` 1 to 0 (+5.44), M2 `coord_footprint` 2515 to 1900 (+0.40) and `coordinator_multiassigned_attrs` 99 to 70 (+0.49), M1/M2 `params_over_10` 8 to 5 (+0.59), M1 `private_cross_module` 7 to 4 (+0.68), M3/M4 `literal_clone_copies` 107 to 85 (+0.33): **dS +23.44, admissible**. It **fails the spread rule**: `duplication_copies` supplies 66% (cap 40%). Without M3 the plan reads +7.93. The heavy-weight metrics that would spread the gain (`hub_solve_writes`, `untyped_payload_keys`, `family_splits`) already read 0, so no honest move raises their share; the floor-weight metrics move by fractions of a point.
+
+Options for the owner (the plan shrinks neither the findings nor the target): (a) accept +23.44 with the spread condition recorded as unmet at this fork; (b) pull M5 (`card.js` split, `card_clone_copies` 100, `card_rule_copies` 67) from the round-13 staging into round 12, which adds floor-weight terms (about +1 to +2) but cannot bring `duplication_copies` under 40% on its own; (c) record that the spread rule cannot be met at a fork where four of five class-weighted metrics read 0, as a round-end proposal (proposal-triage.md), never a scorer edit. Holdouts (step 7) are the first five fitness functions per move: structure budgets, gate-only tripwires, the behaviour inventory, mutation kill rate, change coupling.
+
+### Risks (step 9)
+
+- R12-MOVE-M2-SOLVE-PIPELINE is XL on the most contended file; a redesign there delays R12-NZONE-CYCLE-SURFACE (critical chain). Check: design review before any coordinator holder after R12-SEAM-inputs-freshness.
+- Score reading better than code: M3 is where dS concentrates; `fix-review.md` step 14 reviews each `duplication_copies` drop for a deleted rule or a rename. Check: the sweep of each moved fact's readers.
+- Approved designs carrying new findings (solver-objective, actuation-release, inputs-freshness) may need addenda; a missing addendum is a design-review refusal, not a fixer judgement.
+
+### Objective check (step 10)
+
+`plan_audit.py objective-check --ref <plan on main> --plan dev/audit/rounds/round12/plan/PLAN.json --register dev/audit/rounds/round12/plan/REGISTER-r12.json`, run on a local commit of this directory over origin/main (round-11 `OBJECTIVE.json` and round-12 `EVALUATION.json` are now on main): **OBJECTIVE PASS**, 101 planned groups ranked, rank-1 groups waiting on rank-2 `R12-NZONE-CONFIG-FLOW` and `R12-NZONE-SCHEMA` backed by ADR-R12-043. Output in `OBJECTIVE-CHECK.txt`.
+
+### Open questions for the owner
+
+1. The target's spread rule cannot hold at this fork (option a, b or c above).
+2. Stretch M4: keep as a group (current plan) or fold its three findings into R12-SEAM-config-validation now.
+3. N-record-before-send enters `bugclasses.json` in R12-INSTR-CLASS-BARRIERS; confirm the barrier group is the place for that class definition rather than a governance PR.

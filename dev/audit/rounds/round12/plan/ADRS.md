@@ -838,3 +838,51 @@ withdrawn at the re-cut.
   - `R12-OWNER-PROCESS-FLOW-OVERHAUL` does not touch `coordinator.py` and runs design-first with
     zero `structure_budgets.json` raises.
 - Scenarios: S-D4-a, S-D12-a.
+
+## ADR-R12-038: one tracked task registry and an ordered unload in the cycle (R12-SEAM-cycle-lifecycle)
+
+- Context: the round-12 register's one critical finding (D1-s1-71) and 15 more at the cycle seam share one root: entry-scoped work is spawned on `hass` directly or through per-call helpers, so unload cannot cancel or await it; stores flush before shutdown (D1-s1-06); loads bypass the store's in-flight barrier (D14-s3-03, D14-s1-02); unload clears process-global keys of other entries (D1-s1-73, D9-s2-02, D9-s2-03). Classes: N-untracked-task, N-restore-race, N-order-coupling, N-registry-leak, N-reap-lock, N-unbudgeted-background.
+- Decision: the coordinator owns one task registry per entry; every entry-scoped spawn goes through it; unload runs cancel, await, then flush, then release of this entry's keys only. The designer (designer.md) cuts the module boundary; this ADR fixes the ordering contract.
+- Alternatives: per-call-site fixes (refused: the class re-enters at the next spawn, as N-untracked-task did after round 11); moving lifecycle into `__init__.py` (refused: the coordinator already owns `_background_tasks`, a second owner is a two-owner seam).
+- Consequences: `coordinator.py` is touched first in the A6 order; `shared_inplace_writes` 1 to 0 is predicted through D7-s2-07 carried by R12-SEAM-cycle in the same order.
+- Scenarios: robustness (unload under a slow load; reload while a solve runs), maintainability (a new background job cannot be spawned untracked: the N-untracked-task enumerator refuses it).
+
+## ADR-R12-039: barrier before ratchet for the four owed classes (R12-INSTR-CLASS-BARRIERS)
+
+- Context: N-order-coupling (4), N-restore-race (4), N-record-before-send (3) and N-unbudgeted-background (1) recur with no barrier; the enumerators that would hold them read 0 and exit 0 on a failed import (D14-s2-01) and drift onto stale helper names (D14-s2-03).
+- Decision: first make every class enumerator fail closed with a known-bad control; then land one enumerator per owed class, its count recorded in `class_ratchet.json` at the baseline, so each member group's merge ratchets it down. The barrier is the countermeasure `defect-root-cause.md` takes for these classes; no separate RCA is owed.
+- Alternatives: an RCA per class (refused by the mandate: no barrier, no RCA); fixing members first (refused: nothing would stop the next instance).
+- Consequences: R12-SEAM-cycle-lifecycle and R12-SEAM-actuation-step wait on this group.
+- Scenarios: governance (a class with a barrier cannot grow silently), test-suite (an enumerator that cannot run fails the gate).
+
+## ADR-R12-040: PureInputBoundary with typed unit and finite codecs (R12-MOVE-M1-INPUT-BOUNDARY, backbone M1)
+
+- Context: P1 carries 16 round-12 instances across the input boundary, the store and the plant; each guard is local, so each new reader re-implements bool rejection, finiteness and overflow handling.
+- Decision: one boundary module decodes every raw value through a codec returning a finite typed value or a refusal; readers take decoded values only. Designer cuts the codec set; the fixer migrates the carried sites.
+- Alternatives: one more guard per site (the status quo that produced 16 instances); a validation decorator (refused: hides the refusal path from the coverage the mutation gate reads).
+- Consequences: waits on the open inputs-guards and kernel-time pull requests; predicted dS from `duplication_copies` and `literal_clone_copies` only, since `untyped_payload_keys` reads 0 at the fork.
+- Scenarios: robustness (a corrupt stored string never becomes True or NaN), generality (a new unit enters through one codec).
+
+## ADR-R12-041: SolvePipeline and HubWriteBuffer out of coordinator.py (R12-MOVE-M2-SOLVE-PIPELINE, backbone M2)
+
+- Context: post-solve awaits cross a step boundary without re-cutting the action (D16-s2-01); the fuse guard in the record path has no test (D3-s1-02); the data dict duplicates the horizon across four keys (D9-s2-01). `coord_footprint` reads 2515 and `coordinator_multiassigned_attrs` 99 at the fork.
+- Decision: one SolvePipeline object owns cut, solve, record and publish for a step; one HubWriteBuffer is the only writer of hub state after a solve. XL, designer owed.
+- Alternatives: splitting coordinator.py by line count (refused: moving a count is metric-gamed by architect-planner.md step 6).
+- Consequences: the last coordinator.py holder before R12-NZONE-CYCLE-SURFACE; it must keep the approved actuation-release and inputs-freshness contracts.
+- Scenarios: actuation correctness (a write never uses a stale step), maintainability (a new published field is written once).
+
+## ADR-R12-042: one table per fact across modules (R12-MOVE-M3-DUPLICATION, backbone M3)
+
+- Context: services.py duplicates config_flow option ranges, 30 of 43 pairs disagreeing (D7-s3-03); thermal_model and the coordinator compute divergent combi predicates (D7-s3-02); the D7 finder measured W-scoped prototypes P1, P3, P4, P5 admissible and P2 inadmissible (D7-s1-07). `duplication_copies` reads 9 at the fork.
+- Decision: one owner per fact (option range table, combi predicate, the four prototype rules); readers import it. P2 is not planned.
+- Alternatives: aligning the copies' values (refused: the copies drift again).
+- Consequences: this move supplies most of the round's predicted dS (see the revision 11 target section).
+- Scenarios: maintainability (one edit per rule), correctness (services and flows refuse the same values).
+
+## ADR-R12-043: declarative options_schema (R12-MOVE-M4-OPTIONS-SCHEMA, stretch M4)
+
+- Context: four monetary options omit the currency scale (D4-s2-01); 15 clearable optional fields cannot be cleared (D17-s1-05); the flow groups related fields apart (D4-s2-05).
+- Decision: each option declares unit, clearability and section once; the flow renders from the declaration. It waits on R12-NZONE-CONFIG-FLOW and R12-NZONE-SCHEMA (rank 2) so the zone options enter the schema once; this ADR backs those rank-1-after-rank-2 edges.
+- Alternatives: per-field fixes (the fallback if the stretch is cut: the three findings move to R12-SEAM-config-validation, never deferred).
+- Consequences: config_flow.py is touched after R12-SEAM-config-validation and M3.
+- Scenarios: UI/UX (money fields render in the configured currency), generality (a new option is one declaration).
