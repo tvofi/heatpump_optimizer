@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T11:47:48Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T11:49:06Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-seam-entity-metadata",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T11:04:43Z",
       "last_activity_at": "2026-12-22T11:05:09Z",
       "step": "running prepr.sh"
+    },
+    {
+      "id": "r12-reverify-d14-2",
+      "role": "fixer",
+      "started_at": "2026-12-22T11:49:00Z",
+      "last_activity_at": "2026-12-22T11:49:00Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "3.54",
-  "mem_free_mb": 14307,
-  "note": "2 active subagent(s); last r12-seam-services-repairs -> done"
+  "load_avg": "3.52",
+  "mem_free_mb": 14160,
+  "note": "3 active subagent(s); claimed r12-reverify-d14-2"
 }
