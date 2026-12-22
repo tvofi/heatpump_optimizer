@@ -19,12 +19,10 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.1
+# claims-for: 11.0.2
 #
-# v11.0.1: Process Flow BETA badge & Round 12 seam fixes. The stamp empties the list; the
+# v11.0.2: Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
-#
-#
 #
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price

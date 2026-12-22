@@ -1,3 +1,19 @@
+## v11.0.2
+
+**Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1 (5 merges since v11.0.1).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### CI, governance, and tooling
+
+- #4801 Finalised Round 12 start evaluation (`EVALUATION.json`) at `v11.0.0`.
+- #4816 Recorded autofix delivery rows for recent merges.
+- #4819 Restored `tests / fast (3/4, 4/4)` checks after #4807 and #4812.
+- #4820 Restored `tests / fast (1/4)` `features.py` freeze and registered #4812 fabric folds in the R11 barrier.
+- #4822 Landed `R12-DESIGN-REVIEW-READINESS` PR 1 (`introduced-red`, `VERDICT_ALIASES`, `--verdict-aliases`, `--extra-ref`, and 2026-12-22 rulings).
+
+- Delivery record: the rows the stamp flushed before tagging (#4823).
+
 ## v11.0.1
 
 **Process Flow BETA badge & Round 12 seam fixes (15 merges since v11.0.0).**
