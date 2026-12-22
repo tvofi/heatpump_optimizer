@@ -1,11 +1,19 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T13:19:57Z",
+  "updated_at": "2026-12-22T13:22:48Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "0.02",
-  "mem_free_mb": 15226,
-  "note": "polling queue; 0 active, 0 unclaimed"
+  "free_slots": 2,
+  "active_jobs": [
+    {
+      "id": "r12-gov-merge-integrity",
+      "role": "fixer",
+      "started_at": "2026-12-22T13:22:06Z",
+      "last_activity_at": "2026-12-22T13:22:06Z",
+      "step": "claiming"
+    }
+  ],
+  "load_avg": "0.11",
+  "mem_free_mb": 15228,
+  "note": "1 active subagent(s); claimed r12-gov-merge-integrity"
 }
