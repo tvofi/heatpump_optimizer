@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T19:57:22Z",
+  "updated_at": "2026-12-22T20:00:31Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "running prepr.sh"
     }
   ],
-  "load_avg": "6.59",
-  "mem_free_mb": 14354,
-  "note": "3 active subagent(s); last prepr-r12-owner-ci-fastpath-v2 -> claimed"
+  "load_avg": "10.12",
+  "mem_free_mb": 13852,
+  "note": "polling queue; 3 active, 4 unclaimed"
 }
