@@ -1,7 +1,12 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "0cc787ce8e85641f1f8802d0848020d0",
-  "updated_at": "2026-12-22T18:26:05Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [
+    "refs/prepr-receipts/26aa2cdd7fcfdd6d2d843313ad2de287e2d6497a-code-e0f3aff66f8fb415bd70408463aba2d51d15d625",
+    "refs/heads/handoff/prepr-r12-instr-owed-lines-r2",
+    "refs/heads/handoff-body/prepr-r12-instr-owed-lines-r2"
+  ],
+  "updated_at": "2026-12-22T19:14:46Z",
+  "note": "PASS (rc=0, 2797s) receipt pushed: refs/prepr-receipts/26aa2cdd7fcfdd6d2d843313ad2de287e2d6497a-code-e0f3aff66f8fb415bd70408463aba2d51d15d625"
 }
