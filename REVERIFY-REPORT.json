@@ -1,0 +1,71 @@
+{
+  "seat": "R12V-D9-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 5,
+    "FIXED": 0,
+    "HARNESS_BROKEN": 0
+  },
+  "results": [
+    {
+      "issue": 4590,
+      "dimension": "D9",
+      "severity": "medium",
+      "finding_ids": "D9-k1-1",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 $H_K1/h_duty_b1.py [--perturb drop_unpriced] [--mode clamp]",
+      "exit_code": 0,
+      "measurement": "base: duty_on msm_entries=6 in 9/10 cells (p6.shoulder=2), solve_cpu_s=13.4628-31.8523 s, ref_solves=153.133-362.305 (median 295.923, b1_budget_ref_solves=136.494, cells_over_b1=10); duty_off msm_entries=1-2, solve_cpu_s=0.262655-6.79859 s, ref_solves=2.98758-77.3307 (median 61.9858); duty_on_over_off_median=4.77405 (ref_ms=87.9158, after=76.3477, thread_factor=1.00002, load1=3.25146, swapins=0). clamp: duty_on msm_entries=6 in 7/10 cells (p6.shoulder/p6.flat/p3.shoulder=2), duty_off=1-2, duty_on_over_off_median=3.04363, cells_over_b1=9 (ref_ms=80.8775, after=95.0462, thread_factor=1.00004, load1=2.18213, swapins=0).",
+      "perturbation": "--perturb drop_unpriced: duty_on msm_entries 6->4 in all 9 six-msm cells and 2->1 in p6.shoulder; duty_on solve_cpu_s decreased in 10/10 cells (p6.winter_typical 26.6587->18.869 s, p3.shoulder 17.1549->10.7076 s, p3.flat 27.8583->27.2658 s), duty_on_over_off_median=3.52081, cells_over_b1=8; duty_off msm_entries unchanged (1-2; p3.flat 0.262655->0.263209 s). (ref_ms=77.0231, after=76.1913, thread_factor=1.00001, load1=2.03369, swapins=0).",
+      "notes": "Harness extracted from r12pre/find/D9-k1:harness/. msm_entries are exact; CPU, ref_solves, and B1 crossings are provisional timing on a shared 4-vCPU host (reference_solve ~76-95 ms vs judge 24.9 ms). optimizer.py still has _relaxed_plans, _commit_runs, CLAMPED_DEFAULT_START_PRICE=0.1, start_price, and arm_through."
+    },
+    {
+      "issue": 4591,
+      "dimension": "D9",
+      "severity": "medium",
+      "finding_ids": "D9-k3-1",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 $H_K3/lane.py {clean,leak:8192,leak:32768}",
+      "exit_code": 0,
+      "measurement": "clean: retained_b_per_cycle=2704/2218/2837/2477/2349 (limit 16384), lane_fails 0. leak:8192: retained_b_per_cycle=11082/11146/10951/10642/10707 (limit 16384), lane_fails 0.",
+      "perturbation": "leak:32768 positive control: retained_b_per_cycle=34945/34898/35536/35259/35545 (limit 16384), lane_fails 5 (red=['retained_b_per_cycle'] on all 5 labels).",
+      "notes": "Harness extracted from r12pre/find/D9-k3:harnesses/. tests/cycle_lane.py is unchanged since 20d2f3a9e5: WARMUP, MEASURED = 1, 4 (line 73), RETAIN_FLOOR_B = 16384 (line 86), lim = max(lim, RETAIN_FLOOR_B) (line 257). Bytes are contention-immune."
+    },
+    {
+      "issue": 4592,
+      "dimension": "D9",
+      "severity": "low",
+      "finding_ids": "D9-k3-2",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 $H_K3/lane.py {clean,outside2x:const.finite_float,outside2x:coordinator._comparable_ts} ; python3 $H_K3/loopfuncs.py",
+      "exit_code": 0,
+      "measurement": "clean: loop_calls=2881/2893/3043/2892/3043, lane_fails 0 (winter/1z/space pkg_calls=86024, coordinator.py=28806, const.py=8655). loopfuncs.py census: total_pkg_calls_outside_solve 220115 coordinator.py 73454 share 0.334 (thermal_model.py 24152, const.py 21655, drift.py 19301, entry_config.py 16071, inputs.py 13900).",
+      "perturbation": "outside2x:const.finite_float: loop_calls=2881/2893/3043/2892/3043 (bit-identical to clean on 5/5 labels), lane_fails 0 (winter/1z/space pkg_calls=94679, const.py=17310 doubled from 8655). outside2x:coordinator._comparable_ts: loop_calls=3517/3529/3727/3528/3727, lane_fails 2 (red=['loop_calls'] on winter/2z/dhw and winter/cycle; winter/1z/space pkg_calls=98744, coordinator.py=35166).",
+      "notes": "Harness extracted from r12pre/find/D9-k3:harnesses/. loopfuncs.py JSON output path redirected to a temp file. tests/cycle_lane.py is unchanged since 20d2f3a9e5: _profile counts call events only when co_filename ends with coordinator.py (lines 104-106). Call counts are contention-immune."
+    },
+    {
+      "issue": 4593,
+      "dimension": "D9",
+      "severity": "low",
+      "finding_ids": "D9-k3-4",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 $H_K3/warm.py",
+      "exit_code": 0,
+      "measurement": "base (20/20 calls_population): warm/cold evals ratio min=0.9548 median=1.0645 max=1.2010 (leave-one-out drop max: median=1.0645 max=1.1656), pooled evals=14952/14184=1.0541, simulate=62437083/60958107=1.0243, warm_more_evals_cells=19/20, warm_more_simulate_cells=16/20.",
+      "perturbation": "null_control(identity wrapper): cold evals=1.0000 simulate=1.0000 bit_identical_cold_counts_and_plans=True; warm pooled evals=1.0000 simulate=1.0000 warm_cells_moved=0/20. perturbation(warm candidate x2): cold evals=1.0000 simulate=1.0000 bit_identical_cold_counts_and_plans=True; warm pooled evals=1.0741 simulate=1.0000 warm_cells_moved=20/20 per-cell evals min=1.0392 max=1.1674 simulate min=1.0000 max=1.0001.",
+      "notes": "Harness extracted from r12pre/find/D9-k3:harnesses/. Executed as three per-arm runs (base, null, pert) running the exact warm.py functions and comparison code to stay within the 10-minute command timeout under shared-host load; counts are deterministic. tests/stress.py is unchanged since 20d2f3a9e5 and has 0 occurrences of _prev_shipped_plan."
+    },
+    {
+      "issue": 4594,
+      "dimension": "D9",
+      "severity": "medium",
+      "finding_ids": "D9-k3-5",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 $H_K3/mem/retain.py",
+      "exit_code": 0,
+      "measurement": "slope (summer/1z/space, 200+10 warm-up, 240 measured): bare slope=421.1 slope_late=47.7 slope_all=123.7 (growth=40893); null slope=358.0 slope_late=77.5 slope_all=128.7 (growth=39386, optimize=450, msm=450, late 3.89 MiB/yr); leak(2048B) slope=2478.3 slope_late=2122.3 slope_all=2192.2 (growth=535265, optimize=450, msm=450, late 106.38 MiB/yr); delta leak-null: first-60 +2120.3 B/solve, late-60 +2044.8 B/solve. probe (record rss_attrib 0.5 / traced 0.86 / rss_peak 76.3 MiB; thresholds >0.750 / >1.290 MiB): gate traced=[1.1,1.1,1.1] pass/pass/pass; null traced=[1.11,1.11,1.1] pass/pass/pass optimize=[1,1,1]; leak2k traced=[1.11,1.11,1.11] pass/pass/pass optimize=[1,1,1] (delta vs null 0.003 MiB); probe_min_detectable_leak_per_solve=188744 B (948x B4, 9.2 GiB/yr). cycle_lane (winter/1z/space, record 2636, limit 16384): null=1793 ok (5/0 optimize), leak=2787 ok (5/0).",
+      "perturbation": "pos1m(1 MiB/solve) probe: traced=[2.11,2.11,2.11] MiB, rss_attrib=[1.1,1.2,1.3] MiB, verdicts=['rss_attrib+traced','rss_attrib+traced','rss_attrib+traced'], optimize=[1,1,1], delta vs null 1.003 MiB. cycle_lane noreplay: null_noreplay=109268 FAIL (5 traced optimize), leak_noreplay=111191 FAIL (5 traced optimize, delta +1923 B).",
+      "notes": "Harness extracted from r12pre/find/D9-k3:harnesses/mem/retain.py. Run via retain.py's own --slope and --cycle flags plus a probe runner importing retain.py's constants and HOOK to stay within the 10-minute command timeout under shared-host load. prework/r12/4594 was consulted strictly as a lead; tests/stress.py and tests/cycle_lane.py are unchanged since 20d2f3a9e5 and contain no multi-solve retention arm."
+    }
+  ]
+}
