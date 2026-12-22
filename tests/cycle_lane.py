@@ -106,10 +106,48 @@ def _sleep(s):
     _real_sleep(s)
 
 
+_PKG_PREFIX = os.path.dirname(os.path.abspath(cm.__file__)).replace("\\", "/").rstrip("/") + "/"
+
+
 def _profile(frame, event, _arg):
     if (event == "call" and not _C["in_solve"]
-            and "/heatpump_optimizer/" in frame.f_code.co_filename.replace("\\", "/")):
+            and frame.f_code.co_filename.replace("\\", "/").startswith(_PKG_PREFIX)):
         _C["calls"] += 1
+
+
+def check_profile_filter() -> None:
+    """Regression check (#4592): exclude checkout paths named heatpump_optimizer."""
+    saved_calls, saved_in_solve = _C["calls"], _C["in_solve"]
+
+    class _Code:
+        def __init__(self, filename: str):
+            self.co_filename = filename
+
+    class _Frame:
+        def __init__(self, filename: str):
+            self.f_code = _Code(filename)
+
+    pkg_dir = os.path.dirname(os.path.abspath(cm.__file__))
+    repo_root = os.path.dirname(os.path.dirname(pkg_dir))
+    cases = (
+        ("/ci/work/heatpump_optimizer/heatpump_optimizer/tests/hastub/homeassistant/util/dt.py", False, 0),
+        (os.path.join(repo_root, "tests", "hastub", "homeassistant", "util", "dt.py"), False, 0),
+        (os.path.join(pkg_dir + "_other", "coordinator.py"), False, 0),
+        (os.path.join(pkg_dir, "coordinator.py"), False, 1),
+        (os.path.join(pkg_dir, "sub", "helper.py"), False, 1),
+        (os.path.join(pkg_dir, "coordinator.py").replace("/", "\\"), False, 1),
+        (os.path.join(pkg_dir, "coordinator.py"), True, 0),
+    )
+    try:
+        for filename, in_solve, want in cases:
+            _C["calls"], _C["in_solve"] = 0, in_solve
+            _profile(_Frame(filename), "call", None)
+            if _C["calls"] != want:
+                raise AssertionError(
+                    f"_profile({filename!r}, in_solve={in_solve}) counted {_C['calls']}, want {want}"
+                )
+    finally:
+        _C["calls"], _C["in_solve"] = saved_calls, saved_in_solve
 
 
 def _inline_run(fn, a, _cancelled=None):
@@ -275,6 +313,7 @@ def limit_and_ok(ch: str, v, rec):
 
 
 def run(arm_name: str, record: bool) -> tuple[int, int, list]:
+    check_profile_filter()
     floor_cap = RETAIN_FLOOR_MAX_B4_FACTOR * stress.RETAIN_BUDGET_B_PER_SOLVE
     if RETAIN_FLOOR_B > floor_cap:
         raise RuntimeError(
