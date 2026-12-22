@@ -1,11 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T17:59:59Z",
+  "updated_at": "2026-12-22T18:00:46Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "2.07",
-  "mem_free_mb": 15268,
-  "note": "completed r12-nzone-physics; polling"
+  "free_slots": 1,
+  "active_jobs": [
+    "r12-owner-class-ratchet-gaps-r2",
+    "r12-owner-class-ratchet-packet-r2"
+  ],
+  "load_avg": "0.90",
+  "mem_free_mb": 15278,
+  "note": "running 2/3 jobs (1 free slot)"
 }
