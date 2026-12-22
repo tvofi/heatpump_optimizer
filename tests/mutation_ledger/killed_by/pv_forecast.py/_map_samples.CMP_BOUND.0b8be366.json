@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:_map_samples CMP_BOUND 0b8be366",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if float(ts[-1]) <= h_start:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if float(ts[-1]) < h_start:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}
