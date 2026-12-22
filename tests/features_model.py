@@ -6225,4 +6225,98 @@ R.check(
     f"q_hold={_r12_qh}",
 )
 
+R.section("#4669 D2-k3-13: ChargeSettle anchors on the charge end and stays open through a late dip")
+from heatpump_optimizer import dhw_learning as _cs_dhwl  # noqa: E402
+from homeassistant.util import dt as _cs_dt  # noqa: E402
+
+
+def _cs_late_dip(cadence_min, dip_k, slot_min=15, delta_min=20, combi="external_station"):
+    """No-draw morning with a charge-start dip starting ``delta_min`` after a ``slot_min`` slot."""
+    c = _t2_coord(dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.tank",
+                  dhw_combi_tank_enabled=True, dhw_combi_tank_type=combi)
+    dl = c._dhw_learner
+    standby = dl.standby.at(50.0)
+    t0 = datetime(2026, 1, 14, 0, 0, tzinfo=UTC)
+    slot_start = t0 + timedelta(hours=6.5)
+    slot_end = slot_start + timedelta(minutes=slot_min)
+    start = slot_start + timedelta(minutes=delta_min)
+
+    def reading(t):
+        h = (t - t0).total_seconds() / 3600.0
+        if t < start:
+            return 50.0 - standby * h
+        m = (t - start).total_seconds() / 60.0
+        at_start = 50.0 - standby * (start - t0).total_seconds() / 3600.0
+        if m <= 7.0:
+            return at_start - dip_k * m / 7.0
+        v = at_start - dip_k + 12.0 * (m - 7.0) / 60.0
+        if v < 55.0:
+            return v
+        t55 = start + timedelta(minutes=7.0 + (55.0 - at_start + dip_k) / 12.0 * 60.0)
+        return 55.0 - dl.standby.at(55.0) * (t - t55).total_seconds() / 3600.0
+
+    flag = {"on": False}
+    dl._heating_active = lambda: flag["on"]
+    t = t0
+    end = t0 + timedelta(hours=12)
+    try:
+        while t <= end:
+            flag["on"] = slot_start <= t < slot_end
+            _cs_dt.freeze(t)
+            _nl_aio.run(dl.async_learn_dynamics(float(reading(t))))
+            t += timedelta(minutes=cadence_min)
+    finally:
+        _cs_dt.freeze(None)
+    cap = c._thermal_params.dhw_store.capacity_kwh_per_c
+    ds = dl.draw_stats
+    booked = float(sum(sum(v) for v in ds.reservoirs.values()) + ds._open_kwh)
+    return booked, cap * dip_k
+
+
+_cs_runs = {
+    (cad, dip, delta): _cs_late_dip(cad, dip, 15, delta)
+    for cad in (5, 10, 30)
+    for dip in (3.0, 5.0)
+    for delta in (0, 14, 20, 25)
+}
+_cs_bad = {k: (round(b, 3), round(d, 3)) for k, (b, d) in _cs_runs.items() if b > 0.05 * d}
+R.check(
+    "a no-draw day books <= 5% of a late charge-start dip across 5/10/30 min cadences (late 20/25 min "
+    "after a 15 min slot), while on-time controls (0/14 min) stay <= 5%",
+    not _cs_bad,
+    f"cells over 5%: {_cs_bad}",
+)
+# Real-draw positive control: an unflagged 5 K drop that stays down books the draw.
+_cs_pos_c = _t2_coord(dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.tank")
+_cs_pos_c._dhw_learner._heating_active = lambda: False
+_cs_pos_t = datetime(2026, 1, 14, 7, 0, tzinfo=UTC)
+try:
+    for _i, _temp in enumerate((50.0, 45.0, 45.0)):
+        _cs_dt.freeze(_cs_pos_t + timedelta(minutes=10 * _i))
+        _nl_aio.run(_cs_pos_c._dhw_learner.async_learn_dynamics(_temp))
+finally:
+    _cs_dt.freeze(None)
+_cs_pos_kwh = float(_cs_pos_c._dhw_learner.draw_stats._open_kwh)
+R.check(
+    "positive control: an unflagged 5 K drop at 07:00 still books > 0.8 kWh",
+    _cs_pos_kwh > 0.8,
+    f"booked={_cs_pos_kwh:.3f}",
+)
+# Bound check: a continuing beyond-standby fall past the grace cap (2 * DHW_CHARGE_SETTLE_HOURS) closes.
+_cs_s = _cs_dhwl.ChargeSettle()
+_cs_t0 = datetime(2026, 1, 14, 6, 30, tzinfo=UTC)
+_cs_s.classify(_cs_t0, True, False)
+_cs_s.advance(True, False, [50.0, 0.0, 0.25, 6, False])
+_cs_s.classify(_cs_t0 + timedelta(minutes=15), False, True)  # anchors on charge end 06:45
+_cs_in_win = _cs_s.classify(_cs_t0 + timedelta(minutes=30), False, False, falling=True)
+_cs_in_grace = _cs_s.classify(_cs_t0 + timedelta(minutes=35), False, False, falling=True)
+_cs_past_grace = _cs_s.classify(_cs_t0 + timedelta(minutes=46), False, False, falling=True)
+R.check(
+    "ChargeSettle anchors at the charge end (06:45), keeps a falling dip open at +20 min (<= 2x settle), "
+    "and closes past +30 min (grace cap)",
+    _cs_s.last_heated_time == _cs_t0 + timedelta(minutes=15)
+    and _cs_in_win == (False, True) and _cs_in_grace == (False, True) and _cs_past_grace == (False, False),
+    f"last={_cs_s.last_heated_time} in={_cs_in_win} grace={_cs_in_grace} past={_cs_past_grace}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
