@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T14:07:44Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T14:09:00Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-gov-merge-integrity",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T14:06:39Z",
       "last_activity_at": "2026-12-22T14:07:04Z",
       "step": "implementing r12-seam-inputs-guards-r3"
+    },
+    {
+      "id": "prepr-r12-seam-blueprints",
+      "role": "ci-runner",
+      "started_at": "2026-12-22T14:08:49Z",
+      "last_activity_at": "2026-12-22T14:08:49Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "2.79",
-  "mem_free_mb": 14997,
-  "note": "2 active subagent(s); last r12-gov-supply-chain -> done"
+  "load_avg": "3.81",
+  "mem_free_mb": 14561,
+  "note": "3 active subagent(s); claimed prepr-r12-seam-blueprints"
 }
