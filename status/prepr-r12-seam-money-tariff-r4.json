@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-1",
   "worker_conv": "97687baaae2972f589f40d075b4fca8c",
-  "updated_at": "2026-12-21T23:32:29Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [],
+  "updated_at": "2026-12-22T10:41:01Z",
+  "note": "rc=1 no receipt pushed. REFUSE: (1) ci predict: 2 predicted red(s) on governance/wave-script (AGREEMENT/GRADER UNMERGED vs 31b63d0796e6); (2) merged tree: HEAD and origin/main conflict in tests/features_inputs.py and tests/features_plan.py."
 }
