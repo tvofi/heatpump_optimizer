@@ -1,0 +1,15 @@
+{
+  "id": "r12-gov-merge-integrity",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-gov-merge-integrity",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-gov-merge-integrity.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-gov-merge-integrity",
+    "refs/heads/handoff-body/r12-gov-merge-integrity"
+  ],
+  "created_at": "2026-12-22T13:21:46Z"
+}
