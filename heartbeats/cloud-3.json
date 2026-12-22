@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": ["r12-owner-generality-matrix", "r12-owner-mutant-router", "r12-owner-operation-symbols"],
-  "updated_at": "2026-12-22T18:04:19Z",
-  "load_avg": 5.02,
-  "mem_free_mb": 12145
+  "updated_at": "2026-12-22T18:08:31Z",
+  "load_avg": 6.29,
+  "mem_free_mb": 13117
 }
