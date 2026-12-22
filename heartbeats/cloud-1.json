@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T19:22:36Z",
+  "updated_at": "2026-12-22T19:25:41Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "running prepr.sh"
     }
   ],
-  "load_avg": "6.37",
-  "mem_free_mb": 12675,
+  "load_avg": "6.57",
+  "mem_free_mb": 13237,
   "note": "polling queue; 3 active, 4 unclaimed"
 }
