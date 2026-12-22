@@ -81,7 +81,8 @@ def _is_non_dt_anno(node: ast.expr | None) -> bool:
         return False
     # Check token boundaries so "update" does not match "date".
     import re
-    tokens = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text))
+    pat = "[" + "A-Za-z_" + "][" + "A-Za-z0-9_" + "]*"
+    tokens = set(re.findall(pat, text))
     return bool(tokens & set(NON_DT_ANNO_TOKENS))
 
 
