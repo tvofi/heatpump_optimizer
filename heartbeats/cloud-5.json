@@ -1,11 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T17:46:49Z",
+  "updated_at": "2026-12-22T17:51:31Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": "13.76",
-  "mem_free_mb": 14971,
-  "note": "completed prepr-r12-owner-class-ratchet-packet; polling"
+  "load_avg": "0.52",
+  "mem_free_mb": 15290,
+  "note": "polling idle"
 }
