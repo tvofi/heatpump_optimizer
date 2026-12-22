@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T17:01:26Z",
+  "updated_at": "2026-12-22T17:01:39Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "prepr-r12-owner-class-ratchet-gaps",
       "role": "ci-runner",
       "started_at": "2026-12-22T17:01:16Z",
-      "last_activity_at": "2026-12-22T17:01:16Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-22T17:01:33Z",
+      "step": "running prepr.sh"
     }
   ],
-  "load_avg": "3.27",
-  "mem_free_mb": 14975,
-  "note": "3 active subagent(s); claimed prepr-r12-owner-class-ratchet-gaps"
+  "load_avg": "2.92",
+  "mem_free_mb": 14973,
+  "note": "3 active subagent(s); last prepr-r12-owner-class-ratchet-gaps -> claimed"
 }
