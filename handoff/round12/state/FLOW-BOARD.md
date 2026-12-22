@@ -11,7 +11,7 @@ Sources: tree `origin/main`, roster `origin/handoff/audit-r12-roster`, bus `orig
 | main moves: group-carrying / record / roster-edit / fly-in | 0 / 1 / 0 / 0 | 5 / 4 / 0 / 8 |
 | first-pass fix-review yield | 0/0 (-) | 0/0 (-) |
 | blocked-class mix | none | none |
-| lead time per size (h, n/p50/max) | none | L n=2 p50=2.43 max=6.21; M n=2 p50=5.89 max=6.95; S n=1 p50=8.12 max=8.12 |
+| lead time per size (h, n/p50/max) | none | L n=2 p50=2.43 max=6.21; M n=2 p50=5.58 max=5.89; S n=1 p50=8.12 max=8.12 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
