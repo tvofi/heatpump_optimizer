@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T18:24:28Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T18:25:46Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-owner-process-flow-overhaul-p2",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T18:06:16Z",
       "last_activity_at": "2026-12-22T18:07:46Z",
       "step": "fixing field coverage unread_private_globals"
+    },
+    {
+      "id": "prepr-r12-instr-owed-lines-r2",
+      "role": "ci-runner",
+      "started_at": "2026-12-22T18:25:39Z",
+      "last_activity_at": "2026-12-22T18:25:39Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "4.26",
-  "mem_free_mb": 13099,
-  "note": "2 active subagent(s); last r12-owner-physics-oracles -> done"
+  "load_avg": "2.79",
+  "mem_free_mb": 14756,
+  "note": "3 active subagent(s); claimed prepr-r12-instr-owed-lines-r2"
 }
