@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T13:24:58Z",
+  "updated_at": "2026-12-22T13:28:19Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "implementing r12-instr-ref-privacy-attrib"
     }
   ],
-  "load_avg": "0.35",
-  "mem_free_mb": 15218,
-  "note": "3 active subagent(s); last r12-instr-ref-privacy-attrib -> claimed"
+  "load_avg": "0.33",
+  "mem_free_mb": 15047,
+  "note": "polling queue; 3 active, 2 unclaimed"
 }
