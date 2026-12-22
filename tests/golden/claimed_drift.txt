@@ -65,11 +65,13 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.1
+# claims-for: 11.0.2
 #
-# v11.0.1: Process Flow BETA badge & Round 12 seam fixes. The stamp empties the list; the
+# v11.0.2: Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (7 -> 6 parts)
+coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (11 -> 10 parts)
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -857,5 +859,3 @@
 # four coordinator captures (coord_grid_fee, coord_minimal,
 # coord_pv_forecast_sensor, coord_two_zone) have dhw=False and are byte-identical
 # (0 diffs). D-2 Option B is scoped to two_tank_4way and moves no coord_*.json.
-coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (7 -> 6 parts)
-coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (11 -> 10 parts)
