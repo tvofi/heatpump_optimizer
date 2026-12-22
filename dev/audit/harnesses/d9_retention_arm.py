@@ -44,9 +44,9 @@ SCENARIO = "summer/1z/space"
 ARMS = (("null", 0), ("leak2k", 2048), ("pos1m", 1024 * 1024))
 
 HOOK = r'''
-import atexit, json, os
+import atexit, json, os, sys
 _leak = int(os.environ.get("HPO_4594_LEAK_BYTES", "0"))
-if "--memory-retain" in os.sys.argv:
+if "--memory-retain" in sys.argv:
     from heatpump_optimizer import optimizer as _om
     _held = []
     _orig = _om.HeatPumpOptimizer.optimize

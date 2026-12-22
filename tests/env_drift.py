@@ -2063,7 +2063,9 @@ def merge_claim_file(base: str, ours: str, theirs: str) -> str | None:
     is no rule that says which claim describes which diff, and this returns
     None so git keeps the markers and a human decides. It refuses as well
     when both sides changed claims under different ``claims-for:`` stamps,
-    unless the side that moved the stamp holds no claim (a release stamp).
+    unless the side that moved the stamp holds no claim or the base held claims
+    and none remains on that side (a release stamp, optionally followed by
+    post-stamp claims; ``_stamp_emptied_side``).
     The stamp and the ``may-drift`` lines merge by the same rule, per
     fixture (``merge_marker_decision``), and the union's copy of them is cut
     to that decision, since an overlapping hunk's union keeps both sides.
