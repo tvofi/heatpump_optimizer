@@ -139,6 +139,9 @@ _DHW_SETPOINT_C = _float_range(30, 75)
 # The coarse range matches the options flow; apply_schedule checks the real
 # ceiling, which depends on the entry's own ``dhw_setpoint``, per entry.
 _DHW_MIN_TEMP_C = _float_range(35, 55)
+_DAY_START_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=23))
+_DAY_END_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=24))
+_UNIT_FRACTION = _float_range(0.0, 1.0)
 
 # What-if simulator (item 21). Every field is optional: the card sends only the
 # one the user is dragging, and anything absent keeps its configured value.
@@ -153,12 +156,8 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
         ),
         vol.Optional("comfort_weight"): _float_range(*option_range(CONF_COMFORT_WEIGHT)),
         # The heating schedule: which hours get the day comfort temperature.
-        vol.Optional("day_start_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=23)
-        ),
-        vol.Optional("day_end_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=24)
-        ),
+        vol.Optional("day_start_hour"): _DAY_START_HOUR,
+        vol.Optional("day_end_hour"): _DAY_END_HOUR,
         vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
         vol.Optional("dhw_min_temperature"): _DHW_MIN_TEMP_C,
         # An empty string is meaningful here: it simulates having no demand
@@ -170,9 +169,7 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
         # rows), and the fraction a silent row keeps.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
+        vol.Optional("silent_mode_power_fraction"): _UNIT_FRACTION,
         vol.Optional("wood_slots"): [dict],
         vol.Optional("wood_type"): vol.In(WOOD_TYPES),
         vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),
@@ -237,9 +234,7 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
         vol.Optional("entry_id"): cv.string,
         # Indoor °C the valve holds when no target entity is assigned.
         # Same range as the config-flow field. Ignored on any other slot.
-        vol.Optional("manual_setpoint"): vol.All(
-            vol.Coerce(float), vol.Range(min=0, max=30)
-        ),
+        vol.Optional("manual_setpoint"): _float_range(0, 30),
     }
 )
 
@@ -279,12 +274,8 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
 # rejected before it can touch stored configuration.
 SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
     {
-        vol.Optional("day_start_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=23)
-        ),
-        vol.Optional("day_end_hour"): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=24)
-        ),
+        vol.Optional("day_start_hour"): _DAY_START_HOUR,
+        vol.Optional("day_end_hour"): _DAY_END_HOUR,
         # An empty string is meaningful: it means "no guaranteed hot water
         # windows at all", so it must not be filtered out as a blank.
         vol.Optional("dhw_windows"): cv.string,
@@ -293,9 +284,7 @@ SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
         # removes the rows.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
+        vol.Optional("silent_mode_power_fraction"): _UNIT_FRACTION,
         vol.Optional("comfort_temp_day"): _COMFORT_TEMP_C,
         # The inbox Apply and the what-if save. Both are options keys, so a
         # reload keeps them; set_thermal_parameters writes the same keys but
@@ -585,25 +574,17 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
         vol.Optional("house_heat_loss_coefficient"): _positive(10),
         vol.Optional("slab_thermal_mass"): _positive(200),
         vol.Optional("slab_heat_transfer"): _positive(50),
-        vol.Optional("heat_pump_cop_nominal"): vol.All(
-            vol.Coerce(float), vol.Range(min=1.0, max=8.0)
-        ),
+        vol.Optional("heat_pump_cop_nominal"): _float_range(1.0, 8.0),
         vol.Optional("upper_floor_thermal_mass"): _positive(200),
         vol.Optional("lower_floor_thermal_mass"): _positive(200),
         vol.Optional("inter_zone_heat_transfer"): _positive(50),
-        vol.Optional("radiator_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
+        vol.Optional("radiator_power_fraction"): _UNIT_FRACTION,
         vol.Optional("window_area"): _positive(500),
-        vol.Optional("solar_heat_gain_coefficient"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
+        vol.Optional("solar_heat_gain_coefficient"): _UNIT_FRACTION,
         # DHW parameters
         vol.Optional("dhw_tank_volume"): _positive(2000),
         vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
-        vol.Optional("dhw_min_temperature"): vol.All(
-            vol.Coerce(float), vol.Range(min=10, max=70)
-        ),
+        vol.Optional("dhw_min_temperature"): _float_range(10, 70),
         vol.Optional("dhw_daily_consumption"): _positive(2000),
         vol.Optional("dhw_cooling_rate"): _positive(5),
         vol.Optional("buffer_cooling_rate"): _positive(50),
@@ -613,36 +594,22 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
         # here so an automation can schedule them without the card.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
-        vol.Optional("dhw_idle_min_temperature"): vol.All(
-            vol.Coerce(float), vol.Range(min=5, max=60)
-        ),
+        vol.Optional("silent_mode_power_fraction"): _UNIT_FRACTION,
+        vol.Optional("dhw_idle_min_temperature"): _float_range(5, 60),
         vol.Optional("dhw_legionella_enabled"): cv.boolean,
         # Tops out at the 70 °C hard maximum every cycle is capped to
         # (`ThermalParameters.dhw_hard_max_temp`), as the config flow does.
-        vol.Optional("dhw_legionella_temperature"): vol.All(
-            vol.Coerce(float), vol.Range(min=55, max=70)
-        ),
+        vol.Optional("dhw_legionella_temperature"): _float_range(55, 70),
         vol.Optional("dhw_legionella_interval_days"): _positive(60),
         # Weather sensitivity parameters
-        vol.Optional("wind_sensitivity_factor"): vol.All(
-            vol.Coerce(float), vol.Range(min=0.0, max=1.0)
-        ),
-        vol.Optional("rain_heat_loss_multiplier"): vol.All(
-            vol.Coerce(float), vol.Range(min=1.0, max=2.0)
-        ),
+        vol.Optional("wind_sensitivity_factor"): _UNIT_FRACTION,
+        vol.Optional("rain_heat_loss_multiplier"): _float_range(1.0, 2.0),
         # ECL110 dynamics and displace limits. The coordinator has handled the
         # two limit keys since the mirrors were added, but the schema never
         # admitted them, so the handling was unreachable from the service.
         vol.Optional("ecl110_pid_time_constant_hours"): _positive(24),
-        vol.Optional("ecl110_displace_min"): vol.All(
-            vol.Coerce(float), vol.Range(min=-30, max=0)
-        ),
-        vol.Optional("ecl110_displace_max"): vol.All(
-            vol.Coerce(float), vol.Range(min=0, max=30)
-        ),
+        vol.Optional("ecl110_displace_min"): _float_range(-30, 0),
+        vol.Optional("ecl110_displace_max"): _float_range(0, 30),
         vol.Optional("entry_id"): cv.string,
     }
 )
@@ -1175,8 +1142,16 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
     targets = _loaded_entries(hass, target_entry)
 
     plumbing = {k: call.data[k] for k in _PLUMBING_ANSWERS if k in call.data}
+    toggles = {
+        opt: bool(call.data[field])
+        for field, opt in (
+            ("dhw", CONF_DHW_ENABLED),
+            ("wood", CONF_WOOD_FURNACE_ENABLED),
+        )
+        if field in call.data
+    }
     for entry in targets:
-        merged = {**entry.data, **entry.options}
+        merged = {**entry.data, **entry.options, **toggles}
         _refuse_plumbing(key, plumbing, merged, call.data.get("dhw"))
         p = ThermalParameters.from_config(merged)
         if not topology_layout_valid(
@@ -1198,20 +1173,16 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
             )
 
     for entry in targets:
-        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key, **plumbing}
+        options = {**dict(entry.options), CONF_TOPOLOGY_LAYOUT: key, **plumbing, **toggles}
         if positions is not None:
             options[CONF_TOPOLOGY_POSITIONS] = {
                 place: [float(x), float(y)]
                 for place, (x, y) in positions.items()
             }
-        if "dhw" in call.data:
-            options[CONF_DHW_ENABLED] = bool(call.data["dhw"])
-            if call.data["dhw"] and options.get(CONF_DHW_TANK_VOLUME) is None:
-                merged = {**entry.data, **options}
-                if merged.get(CONF_DHW_TANK_VOLUME) is None:
-                    options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME
-        if "wood" in call.data:
-            options[CONF_WOOD_FURNACE_ENABLED] = bool(call.data["wood"])
+        if toggles.get(CONF_DHW_ENABLED) and options.get(CONF_DHW_TANK_VOLUME) is None:
+            merged = {**entry.data, **options}
+            if merged.get(CONF_DHW_TANK_VOLUME) is None:
+                options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME
         hass.config_entries.async_update_entry(entry, options=options)
 
     _LOGGER.info(
@@ -1549,7 +1520,7 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
     """Attribute the last settled interval's residual (T6 #52)."""
     target_entry = dict(call.data).get("entry_id")
     reports: dict[str, Any] = {}
-    failed: dict[str, str] = {}
+    failed: dict[str, ProcessWorkerUnavailable] = {}
     for entry_id, coord in _manual_targets(hass, target_entry):
         # The button's snapshot path; a bound method on the executor read
         # live coordinator state off the loop (#1529).
@@ -1559,18 +1530,18 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
             # A worker that timed out or could not run the job: the service
             # call failed, so it says so in the shape the other services use,
             # not as the worker's own RuntimeError.
-            failed[entry_id] = str(err)
+            failed[entry_id] = err
     if failed:
         entry_ids = ", ".join(failed)
         error = next(iter(failed.values()))
-        # The worker's own text is for the log, not the user's language.
-        _LOGGER.warning("The interval diagnosis could not run for %s: %s", entry_ids, error)
+        # The worker's own text is for the debug log, not the user's language (#3798, #4467).
+        _LOGGER.debug("The interval diagnosis could not run for %s: %s", entry_ids, error)
         raise HomeAssistantError(
             f"The interval diagnosis could not run for {entry_ids}",
             translation_domain=DOMAIN,
             translation_key="diagnose_interval_failed",
             translation_placeholders={"entry_ids": entry_ids},
-        )
+        ) from error
     return {"diagnosis": reports}
 
 

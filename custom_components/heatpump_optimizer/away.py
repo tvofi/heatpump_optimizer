@@ -38,6 +38,7 @@ from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
 
 if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
     from .optimizer import OptimizationConfig
 
 from .const import (
@@ -250,7 +251,7 @@ def watch_away_inputs(
 
 
 def _watch(
-    hass: Any, entry: Any, entity_id: str, read: Callable[[str, Any], object],
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, entity_id: str, read: Callable[[str, Any], object],
     refresh: Callable[[], Awaitable[None]],
 ) -> Callable[[], None]:
     @callback

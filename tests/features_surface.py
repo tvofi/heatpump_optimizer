@@ -843,7 +843,7 @@ def _cr_retry_run():
     global _cr_up
     _cr_update_run()
     first = _cr_up
-    _cr_aio.run(first.async_shutdown())  # a failed setup shuts its coordinator down, forgetting hass's latches
+    _cr_aio.run(first.async_shutdown())
     _cr_up = Coord(first.hass, first.entry)
     for _name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast",
                   "_async_learn_price_shape"):
@@ -870,18 +870,55 @@ def _cr_recover_run():
 
 _cr_rec_log = _cr_logged(_cr_recover_run)
 R.check(
-    "D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup "
-    "retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and "
-    "every retry), each a translated UpdateFailed; the "
-    "refresh that succeeds logs Resolved, and the recurrence is an ERROR again (null control: "
-    "the transition is still reported)",
+    "D1-s3-06 / #4468: an unexpected failure logs its traceback at DEBUG and emits no WARNING/ERROR "
+    "before raising translated UpdateFailed (Home Assistant logs the failure once and recovery once)",
     _cr_up_outcomes[:4] == ["update_failed"] * 4
-    and _cr_up_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 1
-    and len(_cr_up_log.above_debug()) == 1
+    and len(_cr_up_log.above_debug()) == 0
+    and _cr_up_log.count("DEBUG", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 4
     and isinstance(_cr_up_outcomes[4], dict) and _cr_up_outcomes[4].get("recovered") is True
-    and _cr_rec_log.count("INFO", "Resolved: update failed") == 1
-    and _cr_rec_log.count("ERROR", "Error updating Heat Pump Optimizer: sensor bus down") == 1,
+    and len(_cr_rec_log.above_debug()) == 0
+    and _cr_rec_log.count("DEBUG", "Error updating Heat Pump Optimizer: sensor bus down", traced=True) == 3,
     f"outcomes={_cr_up_outcomes} first={_cr_up_log.rows} recover={_cr_rec_log.rows}",
+)
+# Through DataUpdateCoordinator.async_refresh(), loss logs 1 ERROR, recovery logs 1 INFO, recurrence 1 ERROR.
+_cr_r_coord = _cr_coord()
+for _cr_name in ("_fetch_tibber_prices", "_fetch_weather_forecast", "_fetch_solar_forecast",
+                 "_async_learn_price_shape"):
+    setattr(_cr_r_coord, _cr_name, _cr_noop)
+_cr_r_coord._skip_solve_once = True
+_cr_r_coord._update_current_state = _cr_broken
+_cr_r_ha_recs = []
+
+
+class _CrHaLog(_cr_logging.Handler):
+    def emit(self, record):
+        if record.levelno >= _cr_logging.INFO:
+            _cr_r_ha_recs.append((record.levelname, record.name, record.getMessage()))
+
+
+_cr_ha_h = _CrHaLog()
+_cr_r_lvl = _cr_r_coord.logger.level
+_cr_r_coord.logger.addHandler(_cr_ha_h)
+_cr_r_coord.logger.setLevel(_cr_logging.INFO)
+try:
+    _cr_aio.run(_cr_r_coord.async_refresh())
+    _cr_aio.run(_cr_r_coord.async_refresh())
+    _cr_r_loss = list(_cr_r_ha_recs)
+    _cr_r_ha_recs.clear()
+    _cr_r_coord._update_current_state = _cr_noop
+    _cr_r_coord._build_data_dict = lambda: {"recovered": True}
+    _cr_r_coord._skip_solve_once = True
+    _cr_aio.run(_cr_r_coord.async_refresh())
+    _cr_r_back = list(_cr_r_ha_recs)
+finally:
+    _cr_r_coord.logger.removeHandler(_cr_ha_h)
+    _cr_r_coord.logger.setLevel(_cr_r_lvl)
+R.check(
+    "#4468: through DataUpdateCoordinator.async_refresh(), two failed cycles emit 1 ERROR and "
+    "recovery emits 1 INFO (no duplicate integration ERROR/INFO)",
+    len(_cr_r_loss) == 1 and _cr_r_loss[0][0] == "ERROR"
+    and len(_cr_r_back) == 1 and _cr_r_back[0][0] == "INFO",
+    f"loss={_cr_r_loss} back={_cr_r_back}",
 )
 
 # -- D1-s3-07: a broad handler that swallows leaves a record ------------------
@@ -3937,6 +3974,19 @@ async def _tk_worker_down():
 
 _tk_coord = _tk_entry.runtime_data
 _tk_coord.async_diagnose_interval = _tk_worker_down
+_tk_dg_logs = []
+
+
+class _TkDgCap(_cr_logging.Handler):
+    def emit(self, record):
+        _tk_dg_logs.append((record.levelname, record.getMessage()))
+
+
+_tk_dg_cap = _TkDgCap()
+_tk_dg_logger = _cr_logging.getLogger("heatpump_optimizer")
+_tk_dg_lvl = _tk_dg_logger.level
+_tk_dg_logger.addHandler(_tk_dg_cap)
+_tk_dg_logger.setLevel(_cr_logging.DEBUG)
 try:
     _fl_aio.run(_tk_hass.services.async_call(
         "heatpump_optimizer", "diagnose_interval", {}, blocking=True, return_response=True))
@@ -3945,6 +3995,8 @@ except Exception as _tk_err:  # noqa: BLE001 - the refusal IS the measurement
     _tk_action = _tk_err
 finally:
     del _tk_coord.async_diagnose_interval
+    _tk_dg_logger.removeHandler(_tk_dg_cap)
+    _tk_dg_logger.setLevel(_tk_dg_lvl)
 R.check(
     "the diagnose_interval action refuses a worker failure as diagnose_interval_failed "
     "with no worker text in its placeholders or its English fallback (#3798)",
@@ -3954,6 +4006,90 @@ R.check(
     and "tk-planted" not in str(_tk_action),
     f"raised {type(_tk_action).__name__}: key={getattr(_tk_action, 'translation_key', None)!r} "
     f"placeholders={getattr(_tk_action, 'translation_placeholders', None)!r} str={str(_tk_action)!r}",
+)
+R.check(
+    "#4467: handle_diagnose_interval raises without logging WARNING/ERROR first "
+    "(cause chained, worker text kept at DEBUG)",
+    isinstance(_tk_action, _AdHomeAssistantError)
+    and isinstance(_tk_action.__cause__, _TkWorkerDown)
+    and not [r for r in _tk_dg_logs if r[0] in ("WARNING", "ERROR", "CRITICAL")]
+    and any(r[0] == "DEBUG" and "tk-planted" in r[1] for r in _tk_dg_logs),
+    f"logs={_tk_dg_logs!r} cause={getattr(_tk_action, '__cause__', None)!r}",
+)
+
+# -- #4453: apply_topology validates layout after its own dhw/wood toggles -----
+_t4453_base = {
+    **_FL_LC_DATA,
+    "two_zone_mode": "on",
+    "lower_floor_temp_entity": "sensor.lower",
+    "mixing_valve_mode": "manual",
+    "wood_tank_top_entity": "sensor.wood_top",
+}
+_t4453_cases = [
+    (False, {"layout": "two_tank_4way", "wood": True}, True),
+    (True, {"layout": "valve_upper_direct_slab", "wood": False}, True),
+    (True, {"layout": "two_tank_4way", "wood": False}, False),
+    (False, {"layout": "two_tank_4way"}, False),  # null control: wood omitted stays off
+]
+_t4453_got = []
+_t4453_saved_le = _cr_svc._loaded_entries
+try:
+    for _t_wood, _t_call, _t_want in _t4453_cases:
+        _t_entry = _CrEntry(data={**_t4453_base, "wood_furnace_enabled": _t_wood}, options={})
+        _t_written = []
+        _t_hass = _CrNS(config_entries=_CrNS(
+            async_update_entry=lambda entry, options, _w=_t_written: _w.append(dict(options))))
+        _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_t_entry: [_e]
+        try:
+            _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
+            _t_ok = True
+        except _CrSVE as _t_err:
+            _t_ok = False if _t_err.translation_key == "apply_topology_unsupported" else "wrong_key"
+        _t4453_got.append((_t_wood, _t_call, _t_ok))
+finally:
+    _cr_svc._loaded_entries = _t4453_saved_le
+R.check(
+    "#4453: apply_topology validates layout against data | options | this call's toggles "
+    "(and refuses when wood stays off)",
+    _t4453_got == [(w, c, want) for w, c, want in _t4453_cases],
+    f"got={_t4453_got!r}",
+)
+
+# -- #4694: services.py uses _float_range and shared hour/fraction validators --
+_s4694_tree = _cr_ast.parse((_CR_PKG / "services.py").read_text(encoding="utf-8"))
+_s4694_inline = [
+    n.lineno
+    for n in _cr_ast.walk(_s4694_tree)
+    if isinstance(n, _cr_ast.Call)
+    and isinstance(n.func, _cr_ast.Attribute)
+    and n.func.attr == "All"
+    and any(
+        isinstance(a, _cr_ast.Call)
+        and isinstance(a.func, _cr_ast.Attribute)
+        and a.func.attr == "Coerce"
+        and any(isinstance(ca, _cr_ast.Name) and ca.id == "float" for ca in a.args)
+        for a in n.args
+    )
+    and any(
+        isinstance(a, _cr_ast.Call)
+        and isinstance(a.func, _cr_ast.Attribute)
+        and a.func.attr == "Range"
+        for a in n.args
+    )
+]
+# Only the single definition inside _float_range may spell vol.All(vol.Coerce(float), vol.Range(...)).
+_s4694_sim = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_SIMULATE_PLAN.schema.items()}
+_s4694_sch = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE.schema.items()}
+_s4694_th = {k.schema: v for k, v in _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema.items()}
+R.check(
+    "#4694: services.py defines vol.All(vol.Coerce(float), vol.Range(...)) once in _float_range "
+    "and shares one validator per hour and silent-fraction setting across schemas",
+    len(_s4694_inline) == 1
+    and _s4694_sim["day_start_hour"] is _s4694_sch["day_start_hour"]
+    and _s4694_sim["day_end_hour"] is _s4694_sch["day_end_hour"]
+    and _s4694_sim["silent_mode_power_fraction"] is _s4694_sch["silent_mode_power_fraction"]
+    and _s4694_sim["silent_mode_power_fraction"] is _s4694_th["silent_mode_power_fraction"],
+    f"inline={_s4694_inline}",
 )
 
 import json as _tk_json  # noqa: E402

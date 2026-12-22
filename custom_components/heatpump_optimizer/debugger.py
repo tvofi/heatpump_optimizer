@@ -53,7 +53,7 @@ from collections.abc import Callable, Coroutine, Iterator, Mapping
 from datetime import date, datetime, timedelta
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.components.recorder import get_instance
@@ -70,6 +70,9 @@ from .const import (
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
 )
 from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 from .store import (
     DOMAINS,
     QuarantiningStore,
@@ -149,8 +152,19 @@ def _wire(value: Any) -> Any:
     return str(value)
 
 
+def _finite(value: Any) -> Any:
+    """Replace non-finite floats with None recursively so JSON stays strict (#4466)."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, Mapping):
+        return {k: _finite(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_finite(v) for v in value]
+    return value
+
+
 def _dumps(value: Any) -> str:
-    return json.dumps(value, default=_wire)
+    return json.dumps(_finite(value), default=_wire, allow_nan=False)
 
 
 def cycle_row(
@@ -245,7 +259,7 @@ def _read_stores(folder: Path, keys: list[str]) -> dict[str, tuple[Any, Any]]:
 
 def _parsed(text: str) -> Any:
     try:
-        return json.loads(text)
+        return _finite(json.loads(text))
     except ValueError:
         return None
 
@@ -804,7 +818,7 @@ class DebugCollector:
         self.lifecycle = [*self.lifecycle, {k: v for k, v in row.items() if v is not None}
                           ][-LIFECYCLE_ROWS:]
 
-    def begin(self, entry: Any, version: str | None) -> None:
+    def begin(self, entry: HeatPumpOptimizerConfigEntry, version: str | None) -> None:
         """At setup: the release, the columns the entry maps, and the load row."""
         self.version = version
         self.columns = trace_columns({**entry.data, **entry.options})
@@ -975,7 +989,7 @@ class DebugCollector:
         return bundle
 
     async def _async_history(
-        self, entry: Any, start: datetime, end: datetime
+        self, entry: HeatPumpOptimizerConfigEntry, start: datetime, end: datetime
     ) -> tuple[Callable[[datetime], dict[str, Any]] | None, str | None]:
         """The replay half's builder over the recorder's history, or why there is none."""
         if "recorder" not in self._hass.config.components:
@@ -1006,7 +1020,7 @@ def collector_for(coordinator: Any) -> DebugCollector | None:
     return _COLLECTORS.get(coordinator)
 
 
-async def async_setup_debugger(hass: HomeAssistant, entry: Any, coordinator: Any) -> None:
+async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, coordinator: Any) -> None:
     """Start the entry's collection when its option is on; delete it when off."""
     if not entry.options.get(CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT):
         await _store(hass, entry.entry_id).async_remove()
@@ -1039,7 +1053,7 @@ async def async_unload_debugger(coordinator: Any) -> None:
         await collector.async_close()
 
 
-def async_command(hass: HomeAssistant, entry: Any, action: str) -> dict[str, Any]:
+def async_command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, action: str) -> dict[str, Any]:
     """The ``debug_collect`` action for one entry: its status after ``action``."""
     collector = collector_for(entry.runtime_data)
     if collector is None and action == "start":
