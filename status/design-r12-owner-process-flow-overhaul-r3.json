@@ -1,8 +1,10 @@
 {
   "id": "design-r12-owner-process-flow-overhaul-r3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-22T00:11:58Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-22T00:21:54Z",
+  "pushed_refs": [
+    "refs/heads/design/r12-owner-process-flow-overhaul-r3"
+  ],
+  "note": "r3 design.md pushed (orphan 5c0b8f785f46952912908ba78c2cb9784db3110d)"
 }
