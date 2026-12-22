@@ -1,6 +1,10 @@
 {
   "job_id": "r12-instr-d5-seat-contingent",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T15:25:55Z"
+  "updated_at": "2026-12-22T15:40:55Z",
+  "pushed_refs": [
+    "refs/heads/handoff-body/r12-instr-d5-seat-contingent"
+  ],
+  "note": "closed as not needed at a8912b4682 (no D5/D6 seat > 4500 units; D5-s7=4460, D5-s9=3815, D6-s11=4345); result body 4b227acddd -> refs/heads/handoff-body/r12-instr-d5-seat-contingent; no code ref by design"
 }
