@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 1,
   "active_jobs": ["r12-eval-cloud-transcripts", "r12-eval-dx0-read"],
-  "updated_at": "2026-12-22T15:09:05Z",
-  "load_avg": 5.68,
-  "mem_free_mb": 13746
+  "updated_at": "2026-12-22T15:13:14Z",
+  "load_avg": 3.18,
+  "mem_free_mb": 13543
 }
