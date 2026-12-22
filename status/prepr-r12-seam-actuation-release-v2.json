@@ -1,8 +1,12 @@
 {
   "id": "prepr-r12-seam-actuation-release-v2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T11:51:16Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T12:06:01Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-seam-actuation-release-v2",
+    "refs/heads/handoff-body/prepr-r12-seam-actuation-release-v2",
+    "refs/prepr-receipts/5dc17b452496859193a7abd94a53919f4c7574ec-full"
+  ],
+  "note": "done: prepr.sh rc=1 on 5dc17b4524, receipt & RECEIPT.md pushed"
 }
