@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T14:09:00Z",
+  "updated_at": "2026-12-22T14:09:13Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "prepr-r12-seam-blueprints",
       "role": "ci-runner",
       "started_at": "2026-12-22T14:08:49Z",
-      "last_activity_at": "2026-12-22T14:08:49Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-22T14:09:07Z",
+      "step": "running prepr.sh"
     }
   ],
-  "load_avg": "3.81",
-  "mem_free_mb": 14561,
-  "note": "3 active subagent(s); claimed prepr-r12-seam-blueprints"
+  "load_avg": "4.60",
+  "mem_free_mb": 14840,
+  "note": "3 active subagent(s); last prepr-r12-seam-blueprints -> claimed"
 }
