@@ -1,8 +1,11 @@
 {
   "id": "r12-owner-class-ratchet-packet-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T18:00:32Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T18:07:21Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-class-ratchet-packet-r2",
+    "refs/heads/handoff-body/r12-owner-class-ratchet-packet-r2"
+  ],
+  "note": "done: handoff and verification refs pushed and confirmed"
 }
