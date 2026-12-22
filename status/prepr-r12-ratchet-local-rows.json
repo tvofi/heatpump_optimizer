@@ -1,8 +1,11 @@
 {
   "id": "prepr-r12-ratchet-local-rows",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T16:46:46Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T17:36:30Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-ratchet-local-rows",
+    "refs/heads/handoff-body/prepr-r12-ratchet-local-rows"
+  ],
+  "note": "done: prepr.sh rc=0 on e27aa2181a; RECEIPT.md & BODY.md pushed (519fbade)"
 }
