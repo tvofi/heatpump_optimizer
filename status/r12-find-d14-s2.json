@@ -1,8 +1,11 @@
 {
   "id": "r12-find-d14-s2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T12:06:31Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T12:36:45Z",
+  "pushed_refs": [
+    "refs/heads/handoff/audit-r12-find-d14-s2",
+    "refs/heads/handoff-body/audit-r12-find-d14-s2"
+  ],
+  "note": "done: 7 findings (6 med, 1 low), 17 non_findings, 2 leads; handoff a6dd5f4c, body ec9c8fda"
 }
