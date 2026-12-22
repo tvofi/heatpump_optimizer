@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 1,
   "active_jobs": ["r12-eval-convergence-fields-r2", "r12-owner-mutant-router-r2"],
-  "updated_at": "2026-12-22T18:41:54Z",
-  "load_avg": 63.73,
-  "mem_free_mb": 7945
+  "updated_at": "2026-12-22T18:43:08Z",
+  "load_avg": 66.27,
+  "mem_free_mb": 7269
 }
