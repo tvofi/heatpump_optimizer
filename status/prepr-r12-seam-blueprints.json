@@ -1,7 +1,12 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "1974a134d663d24a6d256580e470bca5",
-  "updated_at": "2026-12-22T14:09:13Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [
+    "refs/prepr-receipts/55df47d80ae1b0a23eda43d7f42cdfb91c95b15b-code-fa251e6fa4d598bf0b31a06ac23185395162652a",
+    "refs/heads/handoff/prepr-r12-seam-blueprints",
+    "refs/heads/handoff-body/prepr-r12-seam-blueprints"
+  ],
+  "updated_at": "2026-12-22T15:48:52Z",
+  "note": "PASS (rc=0, 4373s) receipt pushed: refs/prepr-receipts/55df47d80ae1b0a23eda43d7f42cdfb91c95b15b-code-fa251e6fa4d598bf0b31a06ac23185395162652a"
 }
