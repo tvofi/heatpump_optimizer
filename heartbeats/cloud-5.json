@@ -1,11 +1,15 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T11:49:41Z",
+  "updated_at": "2026-12-22T11:51:33Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "0.41",
-  "mem_free_mb": 15316,
-  "note": "polling idle"
+  "free_slots": 0,
+  "active_jobs": [
+    "prepr-r12-seam-services-repairs",
+    "prepr-r12-seam-learners-admission",
+    "prepr-r12-seam-actuation-release-v2"
+  ],
+  "load_avg": "0.26",
+  "mem_free_mb": 15279,
+  "note": "running 3/3 prepr jobs"
 }
