@@ -1032,20 +1032,23 @@ joined by a top and a bottom pipe are drawn joined only when you set that
 plumbing, and while any plumbing answer is unset and drawn in its typical
 form the legend adds "typical plumbing (not configured)".
 
-Pipes are coloured by the temperature their sensor reads (grey without one).
-A solid pipe is measured by a flow meter; a dashed pipe is estimated: from the heat pump's thermal power, its electrical
-power and nominal COP, by balancing the flows at each junction, or, where
-nothing measures it, from a design flow, the radiators' share of the heat or
-the valve's mixing share. Moving dots show the flow direction and
-speed and stop when nothing flows; with reduced motion turned on in your
-system they stay still. A strip of figures above the plant shows outdoor
-temperature, heat output, the COP right now (only where heat output is not a
-guess), the heat stored above the house return, hot water with its set-point,
-and indoor temperature. A sensor you have not assigned shows "—" and "not
-configured", never a made-up value; the stored-heat tile is left out without
-a house return sensor or a store with a volume, and the COP tile without an
-electrical power sensor. On a phone the plant keeps its size and
-scrolls sideways.
+Pipes are drawn as thin solid cased lines coloured by the temperature their
+sensor reads (neutral grey without one), with rounded elbows, tee dots at
+connecting junctions, and localized bridge cutouts at non-connecting crossings.
+Subtle animated dashes and static chevron arrowheads show flow direction and
+speed and stop when nothing flows; with reduced motion turned on in your system
+the dashes stay still. A strip of figures above the plant shows outdoor
+temperature, heat output, the COP right now (from a direct COP sensor when
+assigned, or calculated where heat output is not assumed), the heat stored
+above the house return, hot water with its set-point, and indoor temperature.
+A temperature ramp bar and compact mass-balance readout strip below the diagram
+show the flow provenance (`measured`, `set`, `assumed`, or `calculated`) and
+confirm tee conservation. A sensor you have not assigned shows "—" and "not
+configured", never a made-up value; the stored-heat tile is left out without a
+house return sensor or a store with a volume, and the COP tile without a COP
+or electrical power sensor. On desktop the diagram scales cleanly to fit the
+dialog; on tablet and phone viewports it keeps a legible minimum width and
+scrolls sideways with a scroll hint.
 
 Administrators also see an **AI setup assistant** section below the diagram:
 **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`),

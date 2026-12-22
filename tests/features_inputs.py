@@ -3877,4 +3877,201 @@ R.check(
     f"unavail={_ig_m_unavail.text!r} ok={_ig_m_ok.text!r} nonrec={_ig_nonrec.health.readings!r}",
 )
 
+# #4503: what-if wood override parsers refuse non-finite numbers, bools,
+# datetime floor overflows and overflowed cost/power products.
+from heatpump_optimizer import wood_fuel as _ig_wf  # noqa: E402
+_IG_W_OK = {
+    _in_const.CONF_WOOD_FURNACE_ENABLED: True,
+    _in_const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.tank_top",
+    _in_const.CONF_EXTERNAL_HEAT_ENABLED: True,
+    _in_const.CONF_WOOD_TYPE: "birch",
+    _in_const.CONF_WOOD_PACKING: "packed",
+    _in_const.CONF_WOOD_PRICE_SEK_M3: 1200.0,
+    _in_const.CONF_WOOD_FURNACE_EFFICIENCY: 75.0,
+}
+_IG_WSTAMPS = [datetime(2026, 1, 15, 18, 0, tzinfo=timezone.utc) + timedelta(hours=i) for i in range(6)]
+_ig_s0, _ig_s1 = _IG_WSTAMPS[1].isoformat(), _IG_WSTAMPS[3].isoformat()
+_ig_nf_err = {
+    f"liters={v!r}": _ig_wf._wood_slots_error(
+        [{"liters": v, "start": _ig_s0, "end": _ig_s1}], _IG_WSTAMPS
+    )
+    for v in (0.0, "nan", "inf", "-inf", float("nan"), float("inf"), True, 10 ** 400)
+}
+_ig_nf_err["zero_hours"] = _ig_wf._wood_slots_error(
+    [{"liters": 50.0, "start": _ig_s0, "end": _ig_s0}], _IG_WSTAMPS
+)
+_ig_nf_err["start_floor"] = _ig_wf._wood_slots_error(
+    [{"liters": 50.0, "start": "0001-01-01T00:00:00+05:00", "end": _ig_s1}], _IG_WSTAMPS
+)
+_ig_nf_ok = {
+    "half_liter": _ig_wf._wood_slots_error(
+        [{"liters": 0.5, "start": _ig_s0, "end": _ig_s1}], _IG_WSTAMPS
+    ),
+    "one_hour": _ig_wf._wood_slots_error(
+        [{"liters": 50.0, "start": _IG_WSTAMPS[1].isoformat(), "end": _IG_WSTAMPS[2].isoformat()}],
+        _IG_WSTAMPS,
+    ),
+}
+_ig_nf_kw = _ig_wf.wood_slots_to_kw(
+    [{"liters": v, "start": _ig_s0, "end": _ig_s1}
+     for v in ("nan", "inf", "-inf", True)]
+    + ["not_a_dict", {"liters": 50.0, "start": "0001-01-01T00:00:00+05:00", "end": _ig_s1}],
+    _IG_WSTAMPS, 1.0, "birch", "packed", 75.0,
+)
+_ig_nf_fuel = {
+    f"price={v!r}": _ig_wf._wood_override_fuel({_in_const.CONF_WOOD_PRICE_SEK_M3: v}, dict(_IG_W_OK))
+    for v in ("nan", "inf", "-inf", 10 ** 400, True, None)
+}
+_ig_nf_fuel.update({
+    f"eff={v!r}": _ig_wf._wood_override_fuel({_in_const.CONF_WOOD_FURNACE_EFFICIENCY: v}, dict(_IG_W_OK))
+    for v in ("nan", "inf", "-inf", 10 ** 400, True, None)
+})
+_ig_nf_fuel["cfg_no_price"] = _ig_wf._wood_override_fuel(
+    {}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_PRICE_SEK_M3}
+)
+_ig_nf_fuel["cfg_no_eff"] = _ig_wf._wood_override_fuel(
+    {}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_FURNACE_EFFICIENCY}
+)
+_ig_nf_sim = {
+    "price_nan": _ig_wf.simulate_wood_slots(
+        {_in_const.CONF_WOOD_PRICE_SEK_M3: "nan", "wood_slots": [{"liters": 50, "start": _ig_s0, "end": _ig_s1}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+    "price_inf": _ig_wf.simulate_wood_slots(
+        {_in_const.CONF_WOOD_PRICE_SEK_M3: "inf", "wood_slots": [{"liters": 50, "start": _ig_s0, "end": _ig_s1}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+    "eff_nan": _ig_wf.simulate_wood_slots(
+        {_in_const.CONF_WOOD_FURNACE_EFFICIENCY: "nan", "wood_slots": [{"liters": 50, "start": _ig_s0, "end": _ig_s1}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+    "liters_nan": _ig_wf.simulate_wood_slots(
+        {"wood_slots": [{"liters": "nan", "start": _ig_s0, "end": _ig_s1}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+    "start_floor": _ig_wf.simulate_wood_slots(
+        {"wood_slots": [{"liters": 50, "start": "0001-01-01T00:00:00+05:00", "end": _ig_s1}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+    "sek_overflow": _ig_wf.simulate_wood_slots(
+        {_in_const.CONF_WOOD_PRICE_SEK_M3: 1e308, "wood_slots": [{"liters": 50000, "start": _ig_s0, "end": _ig_s1}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+    "kw_overflow": _ig_wf.simulate_wood_slots(
+        {_in_const.CONF_WOOD_PRICE_SEK_M3: 1.0,
+         "wood_slots": [{"liters": 1e307, "start": _ig_s0, "end": (_IG_WSTAMPS[1] + timedelta(seconds=1)).isoformat()}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+    "null": _ig_wf.simulate_wood_slots(
+        {_in_const.CONF_WOOD_PRICE_SEK_M3: 800.0, "wood_slots": [{"liters": 50, "start": _ig_s0, "end": _ig_s1}]},
+        dict(_IG_W_OK), len(_IG_WSTAMPS), 1.0, _IG_WSTAMPS[0]),
+}
+_ig_nf_want_kwh = _ig_wf.liters_to_kwh(50, "birch", "packed", 75.0)
+R.check(
+    "#4503: wood override parsers refuse non-finite numbers, bools, huge ints, floor timestamps and overflowed products",
+    all(v == "invalid_wood_slots" for v in _ig_nf_err.values())
+    and all(v is None for v in _ig_nf_ok.values())
+    and _ig_nf_kw == [0.0] * len(_IG_WSTAMPS)
+    and all(v is None for v in _ig_nf_fuel.values())
+    and all(_ig_nf_sim[k] == ("wood_fuel_not_ready", None, 0.0) for k in ("price_nan", "price_inf", "eff_nan"))
+    and all(_ig_nf_sim[k] == ("invalid_wood_slots", None, 0.0)
+            for k in ("liters_nan", "start_floor", "sek_overflow", "kw_overflow"))
+    and _ig_nf_sim["null"][0] is None and _ig_nf_sim["null"][2] == 40.0
+    and _ig_nf_sim["null"][1] is not None and abs(sum(_ig_nf_sim["null"][1]) - _ig_nf_want_kwh) < 1e-9,
+    f"err={_ig_nf_err!r} ok={_ig_nf_ok!r} kw={_ig_nf_kw!r} fuel={_ig_nf_fuel!r} sim={_ig_nf_sim!r}",
+)
+
+R.section("R12-SEAM-learners-sysid: room history report caching and zero rooms (#4360, #4558)")
+import asyncio as _r12rh_aio  # noqa: E402
+import json as _r12rh_json  # noqa: E402
+from datetime import datetime as _r12rh_dt, timedelta as _r12rh_td, timezone as _r12rh_tz  # noqa: E402
+from unittest import mock as _r12rh_mock  # noqa: E402
+from homeassistant.helpers import storage as _r12rh_storage  # noqa: E402
+from heatpump_optimizer import room_history as _r12rh  # noqa: E402
+from heatpump_optimizer import room_record as _r12rr  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _R12RhReading  # noqa: E402
+
+_R12RH_T0 = _r12rh_dt(2026, 1, 5, tzinfo=_r12rh_tz.utc)
+_R12RH_M0 = int(_R12RH_T0.timestamp()) // 60
+
+
+class _R12RhOwner:
+    def __init__(self, entry_id):
+        self.hass = FakeHass({})
+        self.entry = type("E", (), {"entry_id": entry_id})()
+
+
+async def _r12rh_off_loop(history):
+    return _r12rr.identifiability_report(history)
+
+
+def _r12rh_house():
+    return _r12rh.House(-2.0, 30.0, 2.0, True)
+
+
+def _r12rh_seed_doc():
+    history, period = _r12rh.History(), None
+    for m in range(0, 181, 10):
+        period, _ = _r12rh.note(
+            history, period, _R12RH_M0 + m,
+            [_R12RhReading("climate.a", 20.0, 21.0, m % 20 == 0, "heat"),
+             _R12RhReading("climate.b", 19.0, 20.0, True, "heat")],
+            _r12rh_house(),
+        )
+    return _r12rh.stored(history)
+
+
+_r12rh_doc = _r12rh_seed_doc()
+_r12rh_bad = {
+    **_r12rh_doc,
+    "rooms": {
+        **_r12rh_doc["rooms"],
+        "climate.a": {**_r12rh_doc["rooms"]["climate.a"], "t": "9999," + _r12rh_doc["rooms"]["climate.a"]["t"].split(",", 1)[1]},
+    },
+}
+
+
+def _r12rh_zero_room_report(owner, raw=None):
+    """report_of after one cycle on a loaded record that holds no room ring yet."""
+    if raw is not None:
+        _r12rh_storage._DISK[f"heatpump_optimizer_{owner.entry.entry_id}_room_history"] = _r12rh_json.dumps(raw)
+
+    async def _run():
+        await _r12rr.async_note_cycle(owner, _R12RH_T0 + _r12rh_td(minutes=30 * 2000), [_R12RhReading("sensor.a", 20.0)], _r12rh_house())
+        await _r12rr.async_refresh_report(owner, _r12rh_off_loop)
+
+    _r12rh_aio.run(_run())
+    try:
+        rep = _r12rr.report_of(owner)
+    except Exception as err:  # noqa: BLE001 - the defect raised here (#4360)
+        return f"raised {type(err).__name__}: {err}"
+    return rep and (rep["rooms"], _r12rh.separable_count({"rooms": {}}))
+
+
+# #4360: a fresh record (no row closed yet) and a stored ring whose every room loaded() drops
+# both hold zero rooms; the report reads no room, never a reshape error. Null control: the
+# same stored ring healthy loads its rooms.
+_r12rh_zero_fresh = _r12rh_zero_room_report(_R12RhOwner("r12rh_zero_fresh"))
+_r12rh_zero_dropped = _r12rh_zero_room_report(_R12RhOwner("r12rh_zero_dropped"), _r12rh_bad | {"rooms": {"climate.a": _r12rh_bad["rooms"]["climate.a"]}})
+_r12rh_zero_null = _r12rh_zero_room_report(_R12RhOwner("r12rh_zero_null"), _r12rh_doc)
+R.check(
+    "#4360: report_of on a loaded record holding zero rooms (a fresh install's first cycle; a stored "
+    "ring whose every room is dropped on load) reports no room, never raises; null control, the healthy "
+    "stored ring reports its rooms",
+    _r12rh_zero_fresh == ({}, 0) and _r12rh_zero_dropped == ({}, 0)
+    and isinstance(_r12rh_zero_null, tuple) and set(_r12rh_zero_null[0]) == {"climate.a", "climate.b"},
+    f"fresh {_r12rh_zero_fresh}; dropped {_r12rh_zero_dropped}; healthy {_r12rh_zero_null}",
+)
+try:
+    _r12rh_zero_r = _r12rh._correlations({}).shape
+except Exception as _r12rh_err:  # noqa: BLE001 - the defect raised here (#4360)
+    _r12rh_zero_r = f"raised {type(_r12rh_err).__name__}"
+R.check("#4360: the pairwise correlation matrix of zero rooms is 0 x 0", _r12rh_zero_r == (0, 0), f"{_r12rh_zero_r}")
+# #4558: report_of reads the cached report only and never calls identifiability_report on the loop.
+_r12rh_noc_owner = _R12RhOwner("r12rh_noc")
+_r12rh_aio.run(_r12rr.async_note_cycle(_r12rh_noc_owner, _R12RH_T0, [_R12RhReading("sensor.a", 20.0)], _r12rh_house()))
+with _r12rh_mock.patch.object(_r12rr, "identifiability_report", side_effect=AssertionError("must not run on loop")):
+    _r12rh_noc_before = _r12rr.report_of(_r12rh_noc_owner)
+_r12rh_aio.run(_r12rr.async_refresh_report(_r12rh_noc_owner, _r12rh_off_loop))
+with _r12rh_mock.patch.object(_r12rr, "identifiability_report", side_effect=AssertionError("must not run on loop")):
+    _r12rh_noc_after = _r12rr.report_of(_r12rh_noc_owner)
+R.check(
+    "#4558: report_of never calls identifiability_report synchronously (None until async_refresh_report runs, cached dict after)",
+    _r12rh_noc_before is None and isinstance(_r12rh_noc_after, dict),
+    f"before={_r12rh_noc_before!r} after={type(_r12rh_noc_after).__name__}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
