@@ -1,0 +1,35 @@
+PR: #4836
+head: dd8d2a0d344cc47aacb67460e769218cd5138d3e
+merge-base: 8f5c0ca133fec21f4f7ea459807e50837826e8f3
+origin/main: c6dc0116eab50cd39e96cf3ff0bc601df9ee8d00
+merge-tree: 1027c87f85d7e284c44f45376d17615be7cdee1c (rc=0)
+live checks at dd8d2a0d344cc47aacb67460e769218cd5138d3e: 67 total (41 success, 26 skipped, 0 non-ok)
+loop_ledger.py --self-test: rc=0, 0 failed, 50 mutants killed (including 8 new MUTANTS rows)
+direct mutant reverts (isolated copies, full sys.path):
+  delete_require_recorded_exit: rc=1 FAIL CLI --require-recorded
+  delete_unrecorded_filter: rc=1 FAIL unrecorded/refix/close_refusal/CLI
+  delete_empty_rosters_guard: rc=1 FAIL close_refusal empty roster list / CLI
+  delete_round_filter: rc=1 FAIL close_refusal round filter / CLI
+  delete_missing_round_guard: rc=1 FAIL close_refusal missing --round / CLI
+  restrict_cross_round_names: rc=1 FAIL close_refusal cross-round cause names
+adversarial checks: 13/13 passed
+  clean --require-recorded: rc=0 (no REFUSED)
+  missing --dir --require-recorded: rc=2 (REFUSED no wave-r<N>-groups.json roster)
+  --round -1 --require-recorded: rc=2 (--round must be >= 1)
+  carried group r9 bad -> r12 ok: r12=0, r9=2, all=2
+  missing cross-round ref: rc=2 (R10-X unrecorded: caused_by)
+  ten unrecorded groups: rc=2, 10 untruncated REFUSED lines
+  --dir dev/programme/rosters --require-recorded --round 11: rc=2, 29 REFUSED lines
+  --roster-ref HEAD --require-recorded --round 11: rc=2, 29 REFUSED lines
+  --dir dev/programme/rosters (report-only): rc=0, 0 REFUSED lines
+  wave-r9-groups.json rca: 88 bool, 48 list; wave-r10: 0 bool, 545 list; wave-r11: 0 bool, 157 list
+policy & hygiene:
+  rules_sync.mjs --check: rc=0
+  policy_lint.mjs: rc=0 (0 error(s) across 58 policy file(s))
+  policy_lint.mjs --budgets: rc=0 (orchestrator.md 291/295 lines, 4243/4251 tokens; corpus 72261, cap 72706)
+  postmerge.py --self-test --no-mutants: rc=0 (55 checks, 0 failed)
+  tmp_paths.py --check: rc=0 (0 refused, 0 stale allow entries)
+  ref_privacy.py --check: rc=0 (0 refused)
+  tests/structure.py: rc=0 (STRUCTURE RATCHET PASSED)
+  tests/entities.py (local): skipped (ModuleNotFoundError: No module named homeassistant; CI green)
+  VERSION/manifest/RELEASE_NOTES/claim files/budgets: untouched
