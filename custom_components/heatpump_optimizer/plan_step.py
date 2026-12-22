@@ -68,22 +68,23 @@ def covering_index(
     on any ordered stamps whose difference adds back to a stamp: datetimes
     with timedelta spans, or epoch seconds.
     """
-    if isinstance(now, datetime):
-        keys: Sequence[Any] = [utc_instant(s) for s in starts]
+    is_dt = isinstance(now, datetime)
+    if is_dt:
         point: Any = utc_instant(now)
+        i = bisect_right(starts, point, key=utc_instant) - 1
     else:
-        keys = starts
         point = now
-    i = bisect_right(keys, point) - 1
+        i = bisect_right(starts, point) - 1
     if i < 0:
         return None
-    if i + 1 < len(keys):
+    if i + 1 < len(starts):
         return i
+    last_k = utc_instant(starts[i]) if is_dt else starts[i]
     if last_span is not None:
         span = last_span
     else:
-        span = keys[i] - keys[i - 1] if i > 0 else lone_span
-    return i if point < keys[i] + span else None
+        span = (last_k - (utc_instant(starts[i - 1]) if is_dt else starts[i - 1])) if i > 0 else lone_span
+    return i if point < last_k + span else None
 
 
 def plan_step_index(result: Any, now: datetime) -> int | None:
