@@ -19,63 +19,11 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.0
+# claims-for: 11.0.1
 #
-# v11.0.0: Audit round 11 closeout: two-tank coupling, role slot pickers, HACS review fixes and docs truth. The stamp empties the list; the
+# v11.0.1: Process Flow BETA badge & Round 12 seam fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): every state rendering the card
-# stylesheet gains the `.pv-beta` rule inside `<style>`; no markup outside
-# `<style>` moves (`editor_schema` renders no card stylesheet and stays identical).
-no_plan  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-no_plan_expanded  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-plan_inline  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-plan_inline_sv  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-plan_short_window  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-custom_title_currency  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-hidden_series  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-score_open  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-expanded_plan  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-what_if_off  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-expanded_zoomed  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-draft_dirty_menu_open  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-draft_mid_drag  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-whatif_edited  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-whatif_weekly  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-override_active  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-shared_steps  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-shared_steps_hover  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-tooltip_hover  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-coarse_pointer  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-reduced_motion  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-setup_single_buffer  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-setup_two_tank  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-setup_coil  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-advisor_page  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-savings_page  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-savings_empty  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-health_page  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-setup_not_published  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-advisor_empty  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-layout_editing_dragged  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-layout_editing_tidy  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-picker_open_filtered  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-wood_alert  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-wood_lane  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-wood_whatif  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-away_toggle  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-away_return  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-away_status  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-boost_off  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-boost_running  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-boost_expiring  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-boost_no_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-boost_running_sv  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-history_panned  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-history_deep_panned  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-history_no_power  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-history_unavailable  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
-history_pending  # R12-OWNER-PROCESS-FLOW-OVERHAUL (#4799): cardStyleBlock gains .pv-beta; no markup outside <style> moves
 #
 #
 

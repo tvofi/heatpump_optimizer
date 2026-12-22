@@ -1,3 +1,30 @@
+## v11.0.1
+
+**Process Flow BETA badge & Round 12 seam fixes (15 merges since v11.0.0).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4799 Mark the Process Flow schematic view as BETA pending the Round 12 hydraulic and visual overhaul.
+- #4806 Card visual seam: paint from integration tokens, separate labels, row-major Tab order, and editor help.
+- #4805 Card data seam: align manual setpoint grid, validate currency, report wrong plan entities, and convert advisor temperature units.
+- #4807 Solver publish seam: align published plan outputs with solved arrays and fix single-zone valved combi DHW accounting.
+- #4810 Dead-state seam: remove unreachable dead state and keep `claims.py` aligned with `_OPTION_PAGES`.
+- #4812 Learners/sysid seam fixes across admission, drift, and held-state learning.
+
+### CI, governance, and tooling
+
+- #4795 Pinned two mutation-nightly survivors (`0ce0b9e4`, `ea16c6a8`).
+- #4797 Recorded Process Flow v11.0.0 shipped-defect RCA.
+- #4798 Required rendered screenshot review across supported setup combinations on new or reshaped card/SVG views.
+- #4800 Absorbed measured instrument self-test reads from `main`.
+- #4802 Scrubbed scratch-root and host paths in Round 12 finder-cut artifacts.
+- #4803 Spread D11.M4/M5 scopes over all three D11 seats by tool family.
+- #4804 Updated plan HTML rendering for 3-fix/1-feature stamp cadence, zero SVG overlaps, and round-scoped phases.
+- #4813 Autofix delivery rows for #4796, #4797, #4802, #4804, and #4806.
+- #4815 Autofix delivery rows for #4799, #4805, #4807, and #4812.
+
 ## v11.0.0
 
 **Round 11 closeout stamp: 30 merges since v10.4.22 (major version per audit-round numbering).**
