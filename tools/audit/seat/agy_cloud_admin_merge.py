@@ -276,6 +276,9 @@ def run_self_test() -> int:
 
     print("=== agy_cloud_admin_merge.py --self-test ===")
     head = "a" * 40
+    owner = {"login": "tvofi", "id": 70032254, "type": "User"}
+    approver = {"login": "hpo-approver[bot]", "id": 330097732, "type": "Bot"}
+    human = {"login": "outsider", "id": 2, "type": "User"}
     rs_obj = {
         "id": 23698884,
         "name": "main-protect-checks",
@@ -285,53 +288,120 @@ def run_self_test() -> int:
         "rules": [],
         "bypass_actors": [],
     }
+    good_json = {
+        "schema": 1, "pr": 4271, "asked": head, "live": head, "stage": "merge",
+        "word": "GREEN", "answer": "ready", "cause": "none", "exit_code": 0,
+        "ci_source": "ciproxy", "receipt_ref": f"refs/heads/probe/ci-4271-{head[:8]}",
+        "receipt_head": head, "carried_from": None, "waits": [], "reds": {},
+        "gating_set": "ruleset", "notes": [],
+    }
+    carried_json = {
+        **good_json, "receipt_ref": "refs/heads/probe/ci-4271-cccccccc",
+        "receipt_head": "c" * 40, "carried_from": "c" * 40,
+    }
+    approve_sh = 'VERDICT_AUTHORS="hpo-approver[bot]"\nVERDICT_AUTHOR_ID=330097732\n'
+
+    def app_comment(first: str, at: str = "2026-12-01T00:00:00Z", cid: int = 10, user: dict | None = None) -> dict:
+        return {"id": cid, "created_at": at, "user": dict(user or approver), "body": f"{first}\n\nbody"}
+
+    def world(**over) -> dict:
+        w = {
+            "state": "OPEN", "headRefOid": head, "isDraft": True, "merge_state": "BLOCKED",
+            "has_verdict": True,
+            "verdict_text": f"Fix review: merge {head}\nbus-nonce: {'f' * 32}\n",
+            "comments": [app_comment(f"Fix review: merge {head}")],
+            "classify_rc": 0, "classify_json": good_json, "classify_raw": None,
+            "reviews": [{"user": approver, "state": "APPROVED", "commit_id": head}],
+            "files": [{"filename": "tools/audit/seat/example.py"}],
+            "codeowners": "/CLAUDE.md @tvofi\n/dev/governance/roles/ @tvofi\n/dev/governance/roles/COMMON.md\n",
+            "carry_rc": 0,
+            "fail": set(), "fail_merge": False, "fail_preflight": False,
+            "calls": [], "ruleset_puts": [], "merges": 0,
+        }
+        w.update(over)
+        return w
+
+    def _slice_page(items: list, cmd: str) -> list:
+        m_pp = re.search(r"per_page=(\d+)", cmd)
+        m_pg = re.search(r"page=(\d+)", cmd)
+        pp = int(m_pp.group(1)) if m_pp else 100
+        pg = int(m_pg.group(1)) if m_pg else 1
+        return items[(pg - 1) * pp: pg * pp]
 
     def make_runner(state: dict):
         def runner(argv: list[str], cwd=None, stdin=None):
             state["calls"].append((argv, stdin))
             cmd = " ".join(argv)
+            fail = state["fail"]
             if argv[:3] == ["gh", "pr", "view"]:
-                if "statusCheckRollup" in " ".join(argv):
+                if "statusCheckRollup" in cmd:
                     return 1, "", "statusCheckRollup must not be requested"
+                if "pr_view" in fail:
+                    return 1, "", "simulated gh failure"
                 return 0, json.dumps({
                     "number": 4271,
                     "title": "Fix ai setup assistant",
                     "body": "",
-                    "headRefOid": head,
-                    "state": "OPEN",
-                    "isDraft": True,
-                    "mergeStateStatus": state.get("merge_state", "BLOCKED"),
+                    "headRefOid": state["headRefOid"],
+                    "state": state["state"],
+                    "isDraft": state["isDraft"],
+                    "mergeStateStatus": state["merge_state"],
                 }), ""
             if "ls-remote" in argv and "refs/heads/verdict/4271" in argv:
                 return (0, f"{'b'*40}\trefs/heads/verdict/4271\n", "") if state["has_verdict"] else (0, "", "")
             if "fetch" in argv:
+                if "fetch_verdict" in fail and "refs/heads/verdict/4271" in argv:
+                    return 1, "", "simulated fetch failure"
                 return 0, "", ""
             if "show" in argv and any(":VERDICT.md" in a for a in argv):
-                return 0, state.get("verdict_text", f"Fix review: merge {head}\nbus-nonce: {'f' * 32}\n"), ""
+                return (1, "", "no such path") if "show_verdict" in fail else (0, state["verdict_text"], "")
+            if "show" in argv and any(a.endswith(":.github/CODEOWNERS") for a in argv):
+                return (1, "", "no such path") if "codeowners" in fail else (0, state["codeowners"], "")
+            if any("review_carry.py" in a for a in argv):
+                return (state["carry_rc"], "carry", "") if state["carry_rc"] == 0 else (state["carry_rc"], "", "no carry")
+            if argv[:2] == ["gh", "api"] and "issues/4271/comments" in cmd:
+                state["comments_read"] = argv[-1]
+                if "comments" in fail:
+                    return 1, "", "HTTP 502"
+                return 0, json.dumps(state["comments"]), ""
             if any("merge_train.py" in a for a in argv):
                 state["classify_argv"] = argv
-                return state.get("classify_rc", 0), json.dumps(state["classify_json"]), ""
+                raw = state["classify_raw"] if state["classify_raw"] is not None else json.dumps(state["classify_json"])
+                return state["classify_rc"], raw, ""
             if any("preflight.sh" in a for a in argv):
-                if state.get("fail_preflight"):
+                if state["fail_preflight"]:
                     return 1, "REFUSE bad title\n", ""
                 return 0, "  clean    no refusal\n", ""
+            if argv[:2] == ["gh", "api"] and "/pulls/4271/reviews" in cmd:
+                if "reviews" in fail:
+                    return 1, "", "simulated reviews failure"
+                return 0, json.dumps(_slice_page(state["reviews"], cmd)), ""
+            if argv[:2] == ["gh", "api"] and "/pulls/4271/files" in cmd:
+                if "files" in fail:
+                    return 1, "", "simulated files failure"
+                return 0, json.dumps(_slice_page(state["files"], cmd)), ""
             if argv[:4] == ["gh", "api", "-X", "PUT"]:
                 body = json.loads(stdin)
+                if "ruleset_put" in fail and body["enforcement"] == "disabled":
+                    return 1, "", "simulated PUT failure"
                 state["ruleset_puts"].append(body["enforcement"])
                 rs_obj["enforcement"] = body["enforcement"]
                 return 0, json.dumps(rs_obj), ""
             if argv[:2] == ["gh", "api"] and "rulesets/23698884" in cmd:
-                return 0, json.dumps(rs_obj), ""
+                return (1, "", "simulated 403") if "ruleset_read" in fail else (0, json.dumps(rs_obj), "")
             if argv[:3] == ["gh", "pr", "ready"]:
                 return 0, "", ""
             if argv[:3] == ["gh", "pr", "merge"]:
-                return (1, "", "simulated merge fail") if state["fail_merge"] else (0, "merged", "")
+                if state["fail_merge"]:
+                    return 1, "", "simulated merge fail"
+                state["merges"] += 1
+                return 0, "merged", ""
             if any("postmerge.py" in a for a in argv):
                 return 0, "postmerge: ok", ""
             return 1, "", f"unexpected cmd: {argv}"
         return runner
 
-    saved_state = os.environ.pop("HPO_STATE_DIR", None)
+    saved_env = {k: os.environ.pop(k, None) for k in ("HPO_STATE_DIR", "HPO_REPO_DIR", "HPO_REPO")}
     try:
         refused_missing_state = False
         try:
@@ -339,15 +409,24 @@ def run_self_test() -> int:
         except SystemExit as e:
             refused_missing_state = "HPO_STATE_DIR" in str(e)
         chk("require_state_dir refuses fail-closed when unset", refused_missing_state)
+        with tempfile.TemporaryDirectory() as td0:
+            refused_repo = False
+            try:
+                resolve_repo_dir(None, Path(td0))
+            except SystemExit as e:
+                refused_repo = "REFUSE --repo-dir omitted" in str(e)
+            chk("resolve_repo_dir refuses fail-closed with no repo source", refused_repo)
     finally:
-        if saved_state is not None:
-            os.environ["HPO_STATE_DIR"] = saved_state
+        for k, v in saved_env.items():
+            if v is not None:
+                os.environ[k] = v
 
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         repo_dir = tmp / "repo"
         (repo_dir / "tools" / "pr").mkdir(parents=True)
         (repo_dir / "tools" / "audit" / "seat").mkdir(parents=True)
+        (repo_dir / "tools" / "pr" / "app_approve.sh").write_text(approve_sh, encoding="utf-8")
         state_dir = tmp / "state"
         state_dir.mkdir(parents=True)
         (state_dir / "seat-ledger.md").write_text("", encoding="utf-8")
@@ -356,42 +435,34 @@ def run_self_test() -> int:
         chk("legacy receipt helpers deleted (dr-9)",
             not any(hasattr(sys.modules[__name__], nm) for nm in ("AGGREGATE_CHECKS", "parse_ci_receipt", "verify_receipt", "check_gh_ci_coverage")))
 
-        good_json = {
-            "schema": 1, "pr": 4271, "asked": head, "live": head, "stage": "merge",
-            "word": "GREEN", "answer": "ready", "cause": "none", "exit_code": 0,
-            "ci_source": "ciproxy", "receipt_ref": f"refs/heads/probe/ci-4271-{head[:8]}",
-            "receipt_head": head, "carried_from": None, "waits": [], "reds": {},
-            "gating_set": "ruleset", "notes": [],
-        }
-        carried_json = {
-            **good_json, "receipt_ref": "refs/heads/probe/ci-4271-cccccccc",
-            "receipt_head": "c" * 40, "carried_from": "c" * 40,
-        }
-
-        # 1. Fail-closed on classify non-zero (missing/unsigned/invalid/P843/P844) -> never touches ruleset PUT
-        for label, crc, cjson in (
-            ("missing/pending", 3, {**good_json, "word": "WAIT", "answer": "pending", "cause": "checks", "exit_code": 3, "ci_source": "none", "receipt_ref": None}),
-            ("invalid/unsigned/P843/P844", 1, {**good_json, "word": "RED", "answer": "not-ready", "cause": "red-introduced", "exit_code": 1, "ci_source": "ciproxy"}),
-            ("github-only refuses unnecessary toggle", 0, {**good_json, "ci_source": "github", "receipt_ref": None, "receipt_head": None}),
-            ("both refuses unnecessary toggle", 0, {**good_json, "ci_source": "both"}),
-        ):
-            st1 = {"has_verdict": True, "classify_rc": crc, "classify_json": cjson, "fail_merge": False, "calls": [], "ruleset_puts": []}
+        def drive(w: dict, head_arg: str = head, repo_arg: str = DEFAULT_REPO) -> "tuple[dict | None, str | None]":
+            rs_obj["enforcement"] = "active"
             try:
-                run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st1))
-                chk(f"refuse classify ({label}) without touching ruleset", False)
+                summ = run_admin_merge(repo_arg, 4271, head_arg, 23698884, [], repo_dir, state_dir, run_fn=make_runner(w))
+                return summ, None
             except SystemExit as e:
-                extra = "merge_pr.sh" in str(e) if cjson.get("ci_source") in ("github", "both") else True
-                chk(f"refuse classify ({label}) without touching ruleset", extra and st1["ruleset_puts"] == [])
+                return None, str(e)
 
-        # 1b. Fail-closed on DIRTY mergeStateStatus
-        st_dirty = {"has_verdict": True, "merge_state": "DIRTY", "classify_rc": 0, "classify_json": good_json, "fail_merge": False, "calls": [], "ruleset_puts": []}
-        try:
-            run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_dirty))
-            chk("refuse DIRTY without touching ruleset", False)
-        except SystemExit as e:
-            chk("refuse DIRTY without touching ruleset", "DIRTY" in str(e) and st_dirty["ruleset_puts"] == [])
+        def refuses(label: str, w: dict, needle: str, head_arg: str = head, repo_arg: str = DEFAULT_REPO) -> None:
+            _, out = drive(w, head_arg, repo_arg)
+            chk(f"refuse {label} without disabling the ruleset or merging",
+                out is not None and needle in out and "disabled" not in w["ruleset_puts"] and w["merges"] == 0,
+                f"(out={out!r} puts={w['ruleset_puts']} merges={w['merges']})")
 
-        # 1c. Fail-closed on non-merge / quoted-merge / legacy Merge review verdicts -> never touches rulesets PUT
+        # One arm per refusal before the ruleset is disabled (D11-k3-8: each line's own control).
+        refuses("--head not 40-hex", world(), "--head must be 40", head_arg="A" * 39)
+        refuses("gh pr view failure", world(fail={"pr_view"}), "gh pr view #4271 failed")
+        refuses("PR not OPEN", world(state="CLOSED"), "not OPEN")
+        refuses("live head differs from --head", world(headRefOid="d" * 40), "live PR #4271 head")
+        refuses("DIRTY merge state", world(merge_state="DIRTY"), "mergeStateStatus=DIRTY")
+        refuses("missing verdict ref", world(has_verdict=False), "missing verdict ref")
+        refuses("unfetchable verdict ref", world(fail={"fetch_verdict"}), "could not fetch refs/heads/verdict/")
+        refuses("unreadable VERDICT.md", world(fail={"show_verdict"}), ":VERDICT.md")
+        refuses("verdict carry failure", world(verdict_text=f"Fix review: merge {'e' * 40}\n",
+                                                comments=[app_comment(f"Fix review: merge {'e' * 40}")],
+                                                carry_rc=1), "does not carry")
+
+        # 1c. Fail-closed on non-merge / quoted-merge / legacy Merge review verdicts
         bad_verdicts = [
             ("blocked quoting merge on line 2", f"Fix review: blocked {head} harness: quoted\nFix review: merge {head}\n"),
             ("Merge review: blocked", f"Merge review: blocked {head}\n"),
@@ -399,47 +470,113 @@ def run_self_test() -> int:
             ("Fix review: blocked single-line", f"Fix review: blocked {head} harness: bad\n"),
             ("leading blank line before merge", f"\nFix review: merge {head}\n"),
             ("trailing token after 40-hex head", f"Fix review: merge {head} extra\n"),
-            ("unverified different head", f"Fix review: merge {'e' * 40}\n"),
         ]
         for label, vtext in bad_verdicts:
-            st_bv = {"has_verdict": True, "verdict_text": vtext, "classify_rc": 0, "classify_json": good_json, "fail_merge": False, "calls": [], "ruleset_puts": []}
-            try:
-                run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_bv))
-                chk(f"refuse verdict ({label}) without touching ruleset", False)
-            except SystemExit:
-                chk(f"refuse verdict ({label}) without touching ruleset", st_bv["ruleset_puts"] == [])
+            refuses(f"verdict ({label})", world(verdict_text=vtext), "REFUSE")
 
-        # 2. Fail-closed on preflight rejection before ruleset PUT
-        st_pf = {"has_verdict": True, "classify_rc": 0, "classify_json": good_json, "fail_merge": False, "fail_preflight": True, "calls": [], "ruleset_puts": []}
-        try:
-            run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_pf))
-            chk("refuse preflight rejection without touching ruleset", False)
-        except SystemExit as e:
-            chk("refuse preflight rejection without touching ruleset", "preflight.sh" in str(e) and st_pf["ruleset_puts"] == [])
+        # #4596: verdict ref alone authenticates nobody; require approver App's newest Fix review: comment.
+        refuses("ref-only verdict with no App comment", world(comments=[]), "no 'Fix review:' verdict")
+        refuses("impostor login with wrong user id",
+                world(comments=[app_comment(f"Fix review: merge {head}", user={**approver, "id": 1})]), "no 'Fix review:' verdict")
+        refuses("impostor login with User type",
+                world(comments=[app_comment(f"Fix review: merge {head}", user={**approver, "type": "User"})]), "no 'Fix review:' verdict")
+        refuses("App verdict is for a different head",
+                world(comments=[app_comment(f"Fix review: merge {'e' * 40}")]), "not 'Fix review: merge")
+        refuses("App's newer verdict blocks the merge",
+                world(comments=[app_comment(f"Fix review: merge {head}", cid=1),
+                                app_comment(f"Fix review: blocked {head} harness: bad", at="2026-12-02T00:00:00Z", cid=2)]),
+                "not 'Fix review: merge")
+        refuses("unreadable comments", world(fail={"comments"}), "could not read the comments", repo_arg="o/r")
+        st_fc = world(fail={"comments"})
+        drive(st_fc, repo_arg="o/r")
+        chk("comments read off the named repository's pull request",
+            st_fc.get("comments_read") == "repos/o/r/issues/4271/comments?per_page=100",
+            str(st_fc.get("comments_read")))
+        (repo_dir / "tools" / "pr" / "app_approve.sh").write_text("# no allowlist\n", encoding="utf-8")
+        refuses("unreadable approver allowlist", world(), "allowlist")
+        (repo_dir / "tools" / "pr" / "app_approve.sh").write_text(approve_sh, encoding="utf-8")
 
-        # 3. Happy path (including carried ancestor PASS): disable -> merge -> restore active -> ledger + postmerge
-        rs_obj["enforcement"] = "active"
-        st3 = {"has_verdict": True, "classify_rc": 0, "classify_json": carried_json, "fail_merge": False, "calls": [], "ruleset_puts": []}
-        summ = run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st3))
+        # 1. Fail-closed on classify non-zero / malformed / non-ciproxy
+        refuses("unreadable classify JSON", world(classify_raw="not-json"), "unreadable classify JSON")
+        refuses("unexpected classify schema", world(classify_json={"schema": 2}), "unexpected classify JSON schema")
+        for label, crc, cjson in (
+            ("missing/pending", 3, {**good_json, "word": "WAIT", "answer": "pending", "cause": "checks", "exit_code": 3, "ci_source": "none", "receipt_ref": None}),
+            ("invalid/unsigned/P843/P844", 1, {**good_json, "word": "RED", "answer": "not-ready", "cause": "red-introduced", "exit_code": 1, "ci_source": "ciproxy"}),
+            ("github-only refuses unnecessary toggle", 0, {**good_json, "ci_source": "github", "receipt_ref": None, "receipt_head": None}),
+            ("both refuses unnecessary toggle", 0, {**good_json, "ci_source": "both"}),
+        ):
+            needle = "merge_pr.sh" if cjson.get("ci_source") in ("github", "both") else "classify rejected"
+            refuses(f"classify ({label})", world(classify_rc=crc, classify_json=cjson), needle)
+
+        # D11-k2-7 / #4645: the toggle stands in for the required check only, never the review rules.
+        refuses("no approving review at all", world(reviews=[]), "no approving review")
+        refuses("approval only at an older commit",
+                world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": "e" * 40}]), "no approving review")
+        refuses("a reviewer's latest review requests changes",
+                world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
+                               {"user": owner, "state": "CHANGES_REQUESTED", "commit_id": head}]), "CHANGES_REQUESTED by tvofi")
+        refuses("approval superseded by the same reviewer's change request",
+                world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
+                               {"user": approver, "state": "CHANGES_REQUESTED", "commit_id": head}]), "CHANGES_REQUESTED")
+        refuses("unreadable reviews", world(fail={"reviews"}), "could not read reviews")
+        refuses("code-owned path without the owner's approval at the head",
+                world(files=[{"filename": "CLAUDE.md"}]), "code-owned")
+        refuses("code-owned rename source without the owner's approval",
+                world(files=[{"filename": "docs/x.md", "previous_filename": "dev/governance/roles/fixer.md"}]), "code-owned")
+        refuses("code-owned path with the owner's approval only at an older commit",
+                world(files=[{"filename": "CLAUDE.md"}],
+                      reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
+                               {"user": owner, "state": "APPROVED", "commit_id": "e" * 40}]), "code-owned")
+        refuses("code-owned path approved by an impostor login",
+                world(files=[{"filename": "CLAUDE.md"}],
+                      reviews=[{"user": {"login": "tvofi", "id": 5, "type": "User"}, "state": "APPROVED", "commit_id": head}]),
+                "code-owned")
+        refuses("unreadable PR files", world(fail={"files"}), "could not read files")
+        refuses("PR files at GitHub's 3000 cap",
+                world(files=[{"filename": f"f{i}.py"} for i in range(3000)]), "cap")
+        refuses("unreadable CODEOWNERS", world(fail={"codeowners"}), "CODEOWNERS")
+        refuses("CODEOWNERS pattern the reader cannot judge", world(codeowners="*.md @tvofi\n"), "CODEOWNERS")
+
+        refuses("preflight rejection", world(fail_preflight=True), "preflight.sh")
+        refuses("ruleset read failure", world(fail={"ruleset_read"}), "could not read ruleset")
+        refuses("ruleset disable failure", world(fail={"ruleset_put"}), "disabling ruleset")
+
+        # 3. Happy paths (including carried ancestor PASS, multi-page reviews, owner approval, COMMENTED after APPROVED)
+        st3 = world(classify_json=carried_json,
+                    comments=[app_comment(f"Fix review: blocked {head} harness: x", cid=1),
+                              app_comment(f"Fix review: merge {head}", at="2026-12-02T00:00:00Z", cid=2),
+                              app_comment(f"Fix review: blocked {head} x: y", at="2026-12-03T00:00:00Z", cid=3, user=human)])
+        summ, err3 = drive(st3)
         argv3 = st3.get("classify_argv") or []
+        chk("happy path returns (later human blocked comment ignored)", err3 is None and summ is not None, str(err3))
         chk("routes exclusively through classify --stage merge --ciproxy-lane --json",
             "--stage" in argv3 and "merge" in argv3 and "--ciproxy-lane" in argv3 and "--json" in argv3)
         chk("summary carries ci_source/receipt_ref/receipt_head/carried_from without legacy keys (dr-9)",
-            summ.get("ci_source") == "ciproxy" and summ.get("carried_from") == "c" * 40
+            summ is not None and summ.get("ci_source") == "ciproxy" and summ.get("carried_from") == "c" * 40
             and "receipt_checks" not in summ and "github_non_green_covered" not in summ)
         chk("happy path toggles disabled then active", st3["ruleset_puts"] == ["disabled", "active"] and rs_obj["enforcement"] == "active")
+        chk("happy path merges once", st3["merges"] == 1)
         chk("happy path logs MERGED to seat-ledger with receipt_ref",
             "via=agy-cloud-admin-merge" in (state_dir / "seat-ledger.md").read_text()
             and "refs/heads/probe/ci-4271-cccccccc" in (state_dir / "seat-ledger.md").read_text())
 
+        st_co = world(files=[{"filename": "CLAUDE.md"}, {"filename": "dev/governance/roles/COMMON.md"}],
+                      reviews=[{"user": owner, "state": "APPROVED", "commit_id": head}])
+        chk("code-owned path with the owner's approval at the head merges", drive(st_co)[1] is None and st_co["merges"] == 1)
+        st_free = world(files=[{"filename": "dev/governance/roles/COMMON.md"}])
+        chk("an owner-less CODEOWNERS line needs no owner approval", drive(st_free)[1] is None and st_free["merges"] == 1)
+        st_cmt = world(reviews=[{"user": approver, "state": "APPROVED", "commit_id": head},
+                                {"user": approver, "state": "COMMENTED", "commit_id": head}])
+        chk("a later COMMENTED review leaves an approval standing", drive(st_cmt)[1] is None and st_cmt["merges"] == 1)
+        st_pg = world(reviews=[{"user": human, "state": "COMMENTED", "commit_id": head}] * 100
+                      + [{"user": approver, "state": "APPROVED", "commit_id": head}])
+        chk("multi-page reviews read past page 1", drive(st_pg)[1] is None and st_pg["merges"] == 1)
+
         # 4. Merge failure path: finally STILL restores active
-        rs_obj["enforcement"] = "active"
-        st4 = {"has_verdict": True, "classify_rc": 0, "classify_json": good_json, "fail_merge": True, "calls": [], "ruleset_puts": []}
-        try:
-            run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st4))
-            chk("merge failure raises SystemExit", False)
-        except SystemExit:
-            chk("merge failure still restores ruleset active", st4["ruleset_puts"] == ["disabled", "active"] and rs_obj["enforcement"] == "active")
+        st4 = world(fail_merge=True)
+        _, out4 = drive(st4)
+        chk("merge failure still restores ruleset active",
+            out4 is not None and st4["ruleset_puts"] == ["disabled", "active"] and rs_obj["enforcement"] == "active")
 
     print(f"agy_cloud_admin_merge self-test: {passed + failures} checks, {failures} failed")
     return 1 if failures else 0
