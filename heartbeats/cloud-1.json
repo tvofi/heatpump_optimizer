@@ -1,11 +1,11 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T12:33:59Z",
+  "updated_at": "2026-12-22T12:37:10Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": "0.68",
-  "mem_free_mb": 15226,
-  "note": "0 active subagent(s); last prepr-r12-seam-kernel-time-r3-v2 -> done"
+  "load_avg": "0.31",
+  "mem_free_mb": 15225,
+  "note": "polling queue; 0 active, 0 unclaimed"
 }
