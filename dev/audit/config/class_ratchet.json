@@ -1,6 +1,6 @@
 {
  "_rule": "One-sided count ratchet per audit class (round-11 closeout, R11-CLASS-RATCHET). tests/class_ratchet.py runs each enumerator at the tree and refuses a count above `count`; a count below it asks for a re-record (lower `count` to the new reading in the same pull request), never a refusal. tools/audit/classes/ratchet.py reads this file: `args` is the tree run, `key` the `key=N` the count is read from, `seam` the regex whose group 1 names a residual seam, `null` the known-clean run (reads 0), `perturb` one planted instance (reads the `base` run plus one, or the literal `expect` where the enumerator checks its own plants). `gate_self_test` false leaves a slow class's controls to `python3 tests/class_ratchet.py --self-test`. `void` lists the classes whose harness does not move under its own perturbation (judge.md step 2): no count is held for them.",
- "measured_at": "99eb4ec1c3",
+ "measured_at": "c6dc0116ea",
  "classes": {
   "N-dropped-refresh": {
    "issue": 3768,
@@ -81,6 +81,66 @@
    },
    "gate_self_test": true,
    "count": 0
+  },
+  "N-order-coupling": {
+   "issue": 0,
+   "enumerator": "tools/audit/classes/n_order_coupling.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 5
+  },
+  "N-record-before-send": {
+   "issue": 0,
+   "enumerator": "tools/audit/classes/n_record_before_send.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 3
+  },
+  "N-restore-race": {
+   "issue": 0,
+   "enumerator": "tools/audit/classes/n_restore_race.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 17
   },
   "N-silent-zero": {
    "issue": 3758,
@@ -198,7 +258,7 @@
     "base": "null"
    },
    "gate_self_test": true,
-   "count": 25
+   "count": 18
   },
   "N-step-grid": {
    "issue": 3783,
@@ -222,7 +282,7 @@
     "base": "tree"
    },
    "gate_self_test": true,
-   "count": 3
+   "count": 1
   },
   "N-swallowed-failure": {
    "issue": 3784,
@@ -242,7 +302,27 @@
     "base": "tree"
    },
    "gate_self_test": true,
-   "count": 56
+   "count": 54
+  },
+  "N-unbudgeted-background": {
+   "issue": 0,
+   "enumerator": "tools/audit/classes/n_unbudgeted_background.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 1
   },
   "N-uncleared-issue": {
    "issue": 3796,
@@ -262,7 +342,7 @@
     "base": "tree"
    },
    "gate_self_test": true,
-   "count": 11
+   "count": 10
   },
   "P1": {
    "issue": 3757,
@@ -347,7 +427,7 @@
     "base": "null"
    },
    "gate_self_test": true,
-   "count": 23
+   "count": 2
   },
   "P2": {
    "issue": 3744,

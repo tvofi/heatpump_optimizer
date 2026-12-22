@@ -61,7 +61,9 @@ def read_key(text: str, key: str) -> int | None:
 
 
 def count(entry: dict) -> tuple[int | None, list[str], str]:
-    out, _rc = run(entry, entry.get("args", []))
+    out, rc = run(entry, entry.get("args", []))
+    if rc != 0:
+        return None, [], f"EXIT {rc}\n{out}"
     seams = [m.group(1).strip() for m in re.finditer(entry["seam"], out, re.M)]
     return read_key(out, entry["key"]), seams, out
 
@@ -73,13 +75,15 @@ def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> t
     entry = entry or load()[cid]
     bad, lines = [], []
     null = entry["null"]
-    out, _ = run(entry, null["args"])
+    out, rc = run(entry, null["args"])
     got_null = read_key(out, null.get("key", entry["key"]))
-    lines.append(f"CONTROL {cid} null {' '.join(null['args'])}: {null.get('key', entry['key'])}={got_null} (want 0)")
-    if got_null != 0:
+    lines.append(f"CONTROL {cid} null {' '.join(null['args'])}: {null.get('key', entry['key'])}={got_null} rc={rc} (want 0)")
+    if rc != 0:
+        bad.append(f"{cid}: null control exited {rc}")
+    elif got_null != 0:
         bad.append(f"{cid}: null control read {got_null}, not 0")
     for pert in entry["perturb"] if isinstance(entry["perturb"], list) else [entry["perturb"]]:
-        out, _ = run(entry, pert["args"])
+        out, rc = run(entry, pert["args"])
         key = pert.get("key", entry["key"])
         got = read_key(out, key)
         if "expect" in pert:
@@ -91,8 +95,10 @@ def self_test(cid: str, entry: dict | None = None, tree: int | None = None) -> t
                 tree = count(entry)[0] if tree is None else tree
                 base = tree
             want = None if base is None else base + 1
-        lines.append(f"CONTROL {cid} perturb {' '.join(pert['args'])}: {key}={got} (want {want})")
-        if got is None or got != want:
+        lines.append(f"CONTROL {cid} perturb {' '.join(pert['args'])}: {key}={got} rc={rc} (want {want})")
+        if rc != 0:
+            bad.append(f"{cid}: perturbation {' '.join(pert['args'])} exited {rc}")
+        elif got is None or got != want:
             bad.append(f"{cid}: perturbation {' '.join(pert['args'])} read {got}, not {want} -- the harness "
                        "does not move under its own perturbation (void, judge.md step 2)")
     return lines, bad
@@ -111,12 +117,18 @@ def main(argv: list[str]) -> int:
             print("FAIL", b)
         print(f"RESULT controls_classes={len(ids)} failed={len(bad)}")
         return 1 if bad else 0
+    failed = 0
     for cid in ids:
-        n, seams, _ = count(classes[cid])
+        n, seams, out = count(classes[cid])
+        if n is None:
+            print(f"FAIL {cid}: enumerator failed or emitted no {classes[cid]['key']}= line")
+            print(out.strip()[:400], file=sys.stderr)
+            failed += 1
+            continue
         for s in seams:
             print(f"SEAM {cid} {s}")
         print(f"RESULT {cid} {classes[cid]['key']}={n} recorded={classes[cid]['count']}")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

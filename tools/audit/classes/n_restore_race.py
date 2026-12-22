@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Class-ratchet enumerator for N-restore-race.
+
+Detects four static restore-race shapes in custom_components/heatpump_optimizer:
+  - per-call-store: helper function constructs and returns a fresh
+    QuarantiningStore(...) per call instead of reusing an instance/cached store,
+    bypassing its per-instance _reading/_readers barrier.
+  - load-no-release-guard: _async_load_* awaits async_load/load_mapping and
+    then mutates state or calls back without checking _entry_released.
+  - load-then-cleanup-save: awaits <store>.async_load() and later awaits
+    <store>.async_save(...) in the same function without an enclosing async with lock.
+  - unlocked-load-assign: async_note_* awaits _load/load_mapping and assigns
+    state without an enclosing async with lock.
+
+Usage:
+  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_restore_race.py [--pkg DIR] [--null | --perturb | --controls]
+"""
+from __future__ import annotations
+
+import ast
+import sys
+import tempfile
+from pathlib import Path
+
+
+def _call_name(node: ast.Call) -> str:
+    f = node.func
+    return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
+
+
+def _has_lock(fn: ast.AST) -> bool:
+    return any(isinstance(n, ast.AsyncWith) for n in ast.walk(fn))
+
+
+def _store_target(call: ast.Call) -> str | None:
+    if isinstance(call.func, ast.Attribute):
+        return ast.unparse(call.func.value)
+    return None
+
+
+def scan_file(rel: str, tree: ast.AST) -> list[str]:
+    seams: list[str] = []
+    funcs: list[tuple[str, ast.FunctionDef | ast.AsyncFunctionDef]] = []
+    for item in getattr(tree, "body", []):
+        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            funcs.append((item.name, item))
+        elif isinstance(item, ast.ClassDef):
+            for m in item.body:
+                if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    funcs.append((f"{item.name}.{m.name}", m))
+
+    for q, fn in funcs:
+        # 1) per-call-store: returns a fresh QuarantiningStore(...) without caching
+        has_cache_lookup = any(
+            isinstance(n, ast.Subscript) or (isinstance(n, ast.Call) and _call_name(n) in ("get", "setdefault"))
+            for n in ast.walk(fn)
+        )
+        for n in ast.walk(fn):
+            if (isinstance(n, ast.Return) and isinstance(n.value, ast.Call)
+                    and _call_name(n.value) == "QuarantiningStore"):
+                seams.append(f"{rel}:{n.lineno} {q} per-call-store QuarantiningStore")
+                break
+        else:
+            if not has_cache_lookup:
+                for n in ast.walk(fn):
+                    if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and _call_name(n.value) == "QuarantiningStore":
+                        if not any(isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"
+                                   for t in n.targets):
+                            seams.append(f"{rel}:{n.lineno} {q} per-call-store QuarantiningStore")
+                            break
+
+        if not isinstance(fn, ast.AsyncFunctionDef):
+            continue
+
+        # Collect awaits of async_load / load_mapping / _load
+        load_awaits: list[tuple[int, str | None]] = []
+        save_awaits: list[tuple[int, str | None]] = []
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Await) and isinstance(n.value, ast.Call):
+                nm = _call_name(n.value)
+                if nm in ("async_load", "load_mapping", "_load"):
+                    load_awaits.append((n.lineno, _store_target(n.value)))
+                elif nm == "async_save":
+                    save_awaits.append((n.lineno, _store_target(n.value)))
+
+        if not load_awaits:
+            continue
+        first_load = min(ln for ln, _ in load_awaits)
+        locked = _has_lock(fn)
+
+        # 2) load-then-cleanup-save on same store without lock
+        for l_ln, l_tgt in load_awaits:
+            for s_ln, s_tgt in save_awaits:
+                if s_ln > l_ln and l_tgt is not None and l_tgt == s_tgt and not locked:
+                    seams.append(f"{rel}:{s_ln} {q} load-then-cleanup-save {s_tgt}.async_save")
+                    break
+            else:
+                continue
+            break
+
+        # 3) _async_load_* without _entry_released guard after await
+        if fn.name.startswith("_async_load_"):
+            has_released_guard = any(
+                isinstance(n, ast.Attribute) and n.attr == "_entry_released" and n.lineno > first_load
+                for n in ast.walk(fn)
+            )
+            has_post_effect = any(
+                (isinstance(n, ast.Assign) and n.lineno > first_load and any(
+                    isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"
+                    for t in n.targets
+                ))
+                or (isinstance(n, ast.Call) and n.lineno > first_load and _call_name(n) == "on_ledger_loaded")
+                for n in ast.walk(fn)
+            )
+            if has_post_effect and not has_released_guard:
+                seams.append(f"{rel}:{first_load} {q} load-no-release-guard")
+
+        # 4) unlocked-load-assign in async_note_*
+        if fn.name.startswith("async_note_") and not locked:
+            def _assigns_attr(n: ast.AST) -> bool:
+                if not (isinstance(n, ast.Assign) and n.lineno > first_load):
+                    return False
+                for t in n.targets:
+                    if any(isinstance(sub, ast.Attribute) for sub in ast.walk(t)):
+                        return True
+                return False
+            if any(_assigns_attr(n) for n in ast.walk(fn)):
+                seams.append(f"{rel}:{first_load} {q} unlocked-load-assign")
+
+    return seams
+
+
+def scan(pkg: Path) -> list[str]:
+    if not pkg.is_dir():
+        raise SystemExit(f"missing package directory: {pkg}")
+    files = sorted(pkg.glob("*.py"))
+    if not files:
+        raise SystemExit(f"empty package directory: {pkg}")
+    seams: list[str] = []
+    for p in files:
+        tree = ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+        seams += scan_file(p.name, tree)
+    return sorted(seams)
+
+
+CLEAN = '''
+_CACHE = {}
+def _store(coord):
+    s = _CACHE.get(coord)
+    if s is None:
+        s = QuarantiningStore(coord.hass, 1, "k")
+        _CACHE[coord] = s
+    return s
+
+class Coord:
+    async def _async_load_thing(self):
+        raw = await self._store.async_load()
+        if self._entry_released:
+            return
+        self._thing = raw
+'''
+PLANT = '''
+def _bad_store(coord):
+    return QuarantiningStore(coord.hass, 1, "k2")
+'''
+
+
+def main(argv: list[str]) -> int:
+    if "--controls" in argv:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ratchet
+        return ratchet.main(["--controls", "N-restore-race"])
+    if "--null" in argv or "--perturb" in argv:
+        d = Path(tempfile.mkdtemp(prefix="restore-race-"))
+        (d / "m.py").write_text(CLEAN + (PLANT if "--perturb" in argv else ""), encoding="utf-8")
+        pkg = d
+    else:
+        pkg = Path(argv[argv.index("--pkg") + 1]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")
+    seams = scan(pkg)
+    for s in seams:
+        print(f"SEAM {s}")
+    print(f"RESULT seams={len(seams)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

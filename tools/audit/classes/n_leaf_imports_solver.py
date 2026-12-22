@@ -140,6 +140,10 @@ def main():
     print(f"RESULT thread_factor={pc / tc if tc else 1.0:.3f}")
     print(f"RESULT load1={os.getloadavg()[0]:.2f}")
     print("RESULT swapins=0")
+    if errors:
+        print(f"FAIL import_errors={len(errors)}: {' '.join(errors)}", file=sys.stderr)
+        raise SystemExit(1)
+    return 0
 
 
 if __name__ == "__main__":
@@ -147,4 +151,4 @@ if __name__ == "__main__":
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
         import ratchet
         sys.exit(ratchet.main(["--controls", "N-leaf-imports-solver"]))
-    main()
+    sys.exit(main())
