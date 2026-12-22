@@ -37,8 +37,9 @@ UNREAD_HEAD = frozenset({"cancelled"})
 SELFTEST_ONLY_NAMES = frozenset({"governance / instrument-self-tests", "selftest"})
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 RECEIPT_LINE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9 _-]*):\s*(.+?)\s*$")
-#: P843 mutation proof requires an explicit case-sensitive PASS token (carry dr-11).
-MUTATION_PASS_RE = re.compile(r"\bmutation_table\.py\s+--base\s+[0-9a-f]{7,40}\s+PASS\b")
+#: P843 mutation proof requires an explicit anchored case-sensitive PASS token (carry dr-11).
+MUTATION_PASS_RE = re.compile(r"^(?:python3?(?:\s+-I)?\s+)?(?:tests/)?mutation_table\.py\s+--base\s+[0-9a-f]{7,40}\s+PASS$")
+UNCONFIRMED_MAIN_REASON = "Main SHA origin ancestry is unconfirmed"
 
 #: (condition, {stage: (answer, cause)}). The cause of a pending answer is what
 #: it waits on: "checks" (the pending names), "approval", or "claimnotes-conflict"
@@ -101,6 +102,11 @@ def parse_ci_receipt(
     """
     kv: dict[str, str] = {}
     for line in (text or "").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("## "):
+            if kv:
+                break
+            continue
         m = RECEIPT_LINE_RE.match(line)
         if not m:
             continue
@@ -135,11 +141,6 @@ def parse_ci_receipt(
     if not has_new:
         gate_status = (kv.get("status") or "").upper()
         gate_checks = _split_checks(kv.get("checks") or "")
-        if gate_checks and all(c in SELFTEST_ONLY_NAMES for c in gate_checks):
-            return ReceiptResult(state="non-gate-only", pr=pr, head=head_val,
-                                 main_sha=main_sha, gate_checks=gate_checks,
-                                 golden_ref=golden_ref,
-                                 reason="legacy Checks lists self-test-only entries")
     else:
         gate_status = (kv.get("gate-status") or "").upper()
         gate_checks = _split_checks(kv.get("gate-checks") or "")
@@ -152,6 +153,11 @@ def parse_ci_receipt(
                     failed_checks=_split_checks(kv.get("failed-checks") or ""),
                     reason="Status: FAIL contradicts Gate-Status: PASS without Selftest-Status: FAIL",
                 )
+    if gate_checks and all(c in SELFTEST_ONLY_NAMES for c in gate_checks):
+        return ReceiptResult(state="non-gate-only", pr=pr, head=head_val,
+                             main_sha=main_sha, gate_checks=gate_checks,
+                             golden_ref=golden_ref,
+                             reason="Checks lists self-test-only entries")
     if gate_status not in ("PASS", "FAIL"):
         return ReceiptResult(state="invalid", pr=pr, head=head_val, main_sha=main_sha,
                              golden_ref=golden_ref,
@@ -162,23 +168,23 @@ def parse_ci_receipt(
                              reason="Gate-Checks header is empty")
     failed_checks = _split_checks(kv.get("failed-checks") or "")
     mut_raw = kv.get("mutation-check") or ""
-    mutation_covered = ("tests / mutation" in gate_checks) or bool(MUTATION_PASS_RE.search(mut_raw))
+    mutation_covered = ("tests / mutation" in gate_checks) or bool(MUTATION_PASS_RE.match(mut_raw))
     state = "pass" if gate_status == "PASS" else "fail"
     reason = ""
     if state == "pass":
-        if main_on_origin is False:
+        if failed_checks:
             state = "invalid"
-            reason = "Main SHA is not an ancestor of origin/main"
+            reason = f"Gate-Status: PASS contradicts non-empty Failed-Checks ({', '.join(failed_checks)})"
+        elif main_on_origin is not True:
+            state = "invalid"
+            reason = "Main SHA is not an ancestor of origin/main" if main_on_origin is False else UNCONFIRMED_MAIN_REASON
         elif require_mutation and not mutation_covered:
             state = "invalid"
             reason = "custom_components touched without tests / mutation or mutation_table.py --base <sha> PASS"
         elif pr_has_claims:
             rmv = (receipt_main_version or "").strip()
             lmv = (live_main_version or "").strip()
-            if main_on_origin is not True:
-                state = "invalid"
-                reason = "PR carries claims and Main SHA origin ancestry is unconfirmed"
-            elif not rmv or not lmv or rmv != lmv:
+            if not rmv or not lmv or rmv != lmv:
                 state = "invalid"
                 reason = f"PR carries claims and VERSION changed or unreadable ({rmv!r} vs {lmv!r})"
     return ReceiptResult(
@@ -489,24 +495,31 @@ def _self_test() -> int:
     # parse_ci_receipt (pure, zero I/O, dr-11)
     base_rcpt = f"PR: #42\nHead: {H}\nMain: {M}\nGate-Status: PASS\nGate-Checks: tests / fast (3.14)\n"
     check("parse_ci_receipt: valid PASS, Selftest-Status FAIL ignored with Status FAIL, Status FAIL without Selftest-Status FAIL fails closed",
-          parse_ci_receipt(base_rcpt, 42, H).state == "pass"
-          and parse_ci_receipt(base_rcpt + "Selftest-Status: FAIL\nStatus: FAIL\n", 42, H).state == "pass"
-          and parse_ci_receipt(base_rcpt + "Status: FAIL\n", 42, H).state == "fail"
-          and parse_ci_receipt(base_rcpt + "PR: #42\n", 42, H).state == "invalid")
+          parse_ci_receipt(base_rcpt, 42, H, main_on_origin=True).state == "pass"
+          and parse_ci_receipt(base_rcpt + "Selftest-Status: FAIL\nStatus: FAIL\n", 42, H, main_on_origin=True).state == "pass"
+          and parse_ci_receipt(base_rcpt + "\n## Output\nStatus: PASS\nStatus: FAIL\n", 42, H, main_on_origin=True).state == "pass"
+          and parse_ci_receipt(base_rcpt + "Status: FAIL\n", 42, H, main_on_origin=True).state == "fail"
+          and parse_ci_receipt(base_rcpt + "PR: #42\n", 42, H, main_on_origin=True).state == "invalid")
     legacy_st = f"PR: #42\nHead: {H}\nMain: {M}\nStatus: PASS\nChecks: governance / instrument-self-tests, selftest\n"
     legacy_ok = f"PR: #42\nHead: {H}\nMain: {M}\nStatus: PASS\nChecks: tests / fast (3.14)\n"
-    check("parse_ci_receipt: legacy fallback and non-gate-only detection",
-          parse_ci_receipt(legacy_st, 42, H).state == "non-gate-only"
-          and parse_ci_receipt(legacy_ok, 42, H).state == "pass")
-    check("dr-11 parse_ci_receipt: main_on_origin=False/None(claims), Mutation-Check requires case-sensitive PASS; never downgrades fail",
+    new_st = f"PR: #42\nHead: {H}\nMain: {M}\nGate-Status: PASS\nGate-Checks: governance / instrument-self-tests, selftest\n"
+    check("parse_ci_receipt: legacy and new-format non-gate-only detection",
+          parse_ci_receipt(legacy_st, 42, H, main_on_origin=True).state == "non-gate-only"
+          and parse_ci_receipt(new_st, 42, H, main_on_origin=True).state == "non-gate-only"
+          and parse_ci_receipt(legacy_ok, 42, H, main_on_origin=True).state == "pass")
+    check("dr-11 parse_ci_receipt: main_on_origin=False/None, Failed-Checks on PASS, anchored Mutation-Check PASS; never downgrades fail",
           parse_ci_receipt(base_rcpt, 42, H, main_on_origin=False).state == "invalid"
-          and parse_ci_receipt(base_rcpt, 42, H, require_mutation=True).state == "invalid"
-          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1\n", 42, H, require_mutation=True).state == "invalid"
-          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 pass\n", 42, H, require_mutation=True).state == "invalid"
-          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 FAIL\n", 42, H, require_mutation=True).state == "invalid"
-          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 SKIPPED\n", 42, H, require_mutation=True).state == "invalid"
-          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 PASS\n", 42, H, require_mutation=True).state == "pass"
-          and parse_ci_receipt(base_rcpt.replace("tests / fast (3.14)", "tests / mutation"), 42, H, require_mutation=True).state == "pass"
+          and parse_ci_receipt(base_rcpt, 42, H, main_on_origin=None).state == "invalid"
+          and parse_ci_receipt(base_rcpt + "Failed-Checks: tests / fast\n", 42, H, main_on_origin=True).state == "invalid"
+          and parse_ci_receipt(base_rcpt, 42, H, require_mutation=True, main_on_origin=True).state == "invalid"
+          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1\n", 42, H, require_mutation=True, main_on_origin=True).state == "invalid"
+          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 pass\n", 42, H, require_mutation=True, main_on_origin=True).state == "invalid"
+          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 FAIL\n", 42, H, require_mutation=True, main_on_origin=True).state == "invalid"
+          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 FAIL; note: expected mutation_table.py --base abcdef1 PASS\n", 42, H, require_mutation=True, main_on_origin=True).state == "invalid"
+          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 SKIPPED\n", 42, H, require_mutation=True, main_on_origin=True).state == "invalid"
+          and parse_ci_receipt(base_rcpt + "Mutation-Check: mutation_table.py --base abcdef1 PASS\n", 42, H, require_mutation=True, main_on_origin=True).state == "pass"
+          and parse_ci_receipt(base_rcpt + "Mutation-Check: python3 -I tests/mutation_table.py --base abcdef1 PASS\n", 42, H, require_mutation=True, main_on_origin=True).state == "pass"
+          and parse_ci_receipt(base_rcpt.replace("tests / fast (3.14)", "tests / mutation"), 42, H, require_mutation=True, main_on_origin=True).state == "pass"
           and parse_ci_receipt(base_rcpt, 42, H, pr_has_claims=True, receipt_main_version="1.0", live_main_version="1.0", main_on_origin=None).state == "invalid"
           and parse_ci_receipt(base_rcpt, 42, H, pr_has_claims=True, receipt_main_version="1.0", live_main_version="1.1", main_on_origin=True).state == "invalid"
           and parse_ci_receipt(base_rcpt, 42, H, pr_has_claims=True, receipt_main_version="1.0", live_main_version="1.0", main_on_origin=True).state == "pass"

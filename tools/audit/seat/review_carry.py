@@ -204,12 +204,18 @@ def _read_version(repo, rev):
 
 def _ciproxy_extra(repo, reviewed, new, main, commits, receipt_main):
     """-> None if ciproxy PASS survives extra preconditions, else FRESH reason."""
+    files_new = _three_dot_files(repo, main, new)
+    files_anc = _three_dot_files(repo, main, reviewed)
+    if files_new is None or files_anc is None:
+        return "ciproxy: could not read three-dot files for extra checks"
     if any(subj == "ci: re-record closures" for _, subj in commits):
-        files = _three_dot_files(repo, main, new)
-        if files is None:
-            return "ciproxy: could not read three-dot files across ci: re-record closures"
-        p_anc = _closure_plan_at(repo, reviewed, files)
-        p_head = _closure_plan_at(repo, new, files)
+        files_eval = (
+            [f for f in files_new if f != "tests/closures.json"]
+            if "tests/closures.json" not in files_anc
+            else files_new
+        )
+        p_anc = _closure_plan_at(repo, reviewed, files_eval)
+        p_head = _closure_plan_at(repo, new, files_eval)
         if p_anc is None or p_head is None:
             return "ciproxy: could not evaluate closure selection across ci: re-record closures"
         if p_head.get("mode") == "full" and p_anc.get("mode") != "full":
@@ -217,10 +223,6 @@ def _ciproxy_extra(repo, reviewed, new, main, commits, receipt_main):
         added = sorted(set(p_head["run"]) - set(p_anc["run"]))
         if added:
             return "ciproxy: closure scope expanded after ci: re-record closures (%s)" % ", ".join(added[:5])
-    files_new = _three_dot_files(repo, main, new)
-    files_anc = _three_dot_files(repo, main, reviewed)
-    if files_new is None or files_anc is None:
-        return "ciproxy: could not inspect three-dot files for claim-file VERSION check"
     if set(CLAIM_FILES) & (set(files_new) | set(files_anc)):
         v_src = receipt_main or reviewed
         v_rec = _read_version(repo, v_src)
@@ -710,8 +712,8 @@ def self_test():
             "import json, sys\nfrom pathlib import Path\n"
             "c = json.loads(Path('tests/closures.json').read_text())['closures']\n"
             "fs = sys.argv[sys.argv.index('--files')+1:]\n"
-            "run = sorted(k for k, v in c.items() if set(v) & set(fs))\n"
-            "mode = 'full' if any(f == 'force_full' for f in fs) or 'FULL' in c else 'scoped'\n"
+            "mode = 'full' if any(f in ('force_full', 'tests/closures.json') for f in fs) or 'FULL' in c else 'scoped'\n"
+            "run = sorted(c) if mode == 'full' else sorted(k for k, v in c.items() if set(v) & set(fs))\n"
             "print(json.dumps({'mode': mode, 'run': run}))\n"
         )
     with open(os.path.join(seat, "tests", "golden", "claimed_drift.txt"), "w", encoding="utf-8") as fh:
@@ -749,6 +751,49 @@ def self_test():
           answer(cp_anc, cp_v2, main=main_v2, mode="ciproxy", receipt_main=main_cp)[0], FRESH)
     check("ciproxy: P844 matching receipt_main VERSION carries",
           answer(cp_anc, cp_v2, main=main_v2, mode="ciproxy", receipt_main=main_v2)[0], CARRY)
+    # R2 regression: real tests/closure.py + tests/closures.json (no stub)
+    real_tests = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tests")
+    real_cl_py = os.path.join(real_tests, "closure.py")
+    real_cl_json = os.path.join(real_tests, "closures.json")
+    if os.path.isfile(real_cl_py) and os.path.isfile(real_cl_json):
+        _t(seat, "checkout", "-q", "-b", "main-real-cl", main1)
+        real_data = json.load(open(real_cl_json, encoding="utf-8"))
+        os.makedirs(os.path.join(seat, "tests"), exist_ok=True)
+        for s_rel in real_data["closures"]:
+            s_path = os.path.join(seat, s_rel)
+            os.makedirs(os.path.dirname(s_path), exist_ok=True)
+            open(s_path, "a", encoding="utf-8").close()
+        with open(os.path.join(seat, "tests", "closure.py"), "w", encoding="utf-8") as fh:
+            fh.write(open(real_cl_py, encoding="utf-8").read())
+        with open(os.path.join(seat, "tests", "closures.json"), "w", encoding="utf-8") as fh:
+            json.dump(real_data, fh, indent=1, sort_keys=True)
+        with open(os.path.join(seat, ".gitattributes"), "w", encoding="utf-8") as fh:
+            fh.write("tests/closures.json merge=ledgermerge\ntests/closures_recorded/** merge=ledgermerge\n")
+        target_f = "tools/audit/seat/head_ready.py"
+        os.makedirs(os.path.join(seat, os.path.dirname(target_f)), exist_ok=True)
+        with open(os.path.join(seat, target_f), "w", encoding="utf-8") as fh:
+            fh.write("# base\n")
+        _t(seat, "add", ".gitattributes", "tests", target_f)
+        main_rcl = _commit(seat, "main: real closures")
+        _t(seat, "checkout", "-q", "-b", "fix/rcl", main_rcl)
+        with open(os.path.join(seat, target_f), "w", encoding="utf-8") as fh:
+            fh.write("# changed\n")
+        _t(seat, "add", target_f)
+        rcl_anc = _commit(seat, "fix: head_ready change")
+        same_data = json.loads(json.dumps(real_data))
+        same_data["closures"]["tests/doc_claims.py"].append("unrelated_non_pr_file.txt")
+        rcl_same = bot_commit(rcl_anc, "tests/closures.json", json.dumps(same_data, indent=1, sort_keys=True),
+                              "ci: re-record closures")
+        exp_data = json.loads(json.dumps(real_data))
+        for k in ("tests/doc_claims.py", "tests/golden.py"):
+            if target_f not in exp_data["closures"][k]:
+                exp_data["closures"][k].append(target_f)
+        rcl_exp = bot_commit(rcl_anc, "tests/closures.json", json.dumps(exp_data, indent=1, sort_keys=True),
+                             "ci: re-record closures")
+        check("ciproxy real tests/closure.py: unchanged scope carries across ci: re-record closures",
+              answer(rcl_anc, rcl_same, main=main_rcl, mode="ciproxy")[0], CARRY)
+        check("ciproxy real tests/closure.py: expanded scope returns FRESH-REVIEW across ci: re-record closures",
+              answer(rcl_anc, rcl_exp, main=main_rcl, mode="ciproxy")[0], FRESH)
 
     print("review_carry self-test: %d checks, %d failed" % (checks, failures))
     return 0 if failures == 0 else 1
