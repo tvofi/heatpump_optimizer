@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T18:07:21Z",
+  "updated_at": "2026-12-22T18:10:55Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "r12-owner-class-ratchet-gaps-r2"
-  ],
-  "load_avg": "18.16",
-  "mem_free_mb": 14595,
-  "note": "completed r12-owner-class-ratchet-packet-r2; running r12-owner-class-ratchet-gaps-r2"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "6.43",
+  "mem_free_mb": 15075,
+  "note": "completed r12-owner-class-ratchet-gaps-r2; polling"
 }
