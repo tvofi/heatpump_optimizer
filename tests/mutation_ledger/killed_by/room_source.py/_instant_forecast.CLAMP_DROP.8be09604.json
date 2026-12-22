@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_instant_forecast CLAMP_DROP 8be09604",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        lambda t0, _t1: p_val * min(1.0, (FORECAST_INSTANT_HOURS - t0) / dt_hours),",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`lambda t0, _t1: p_val * (1.0),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}
