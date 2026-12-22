@@ -1,8 +1,10 @@
 {
   "id": "prepr-r12-eval-convergence-fields-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T20:06:35Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T20:18:18Z",
+  "pushed_refs": [
+    "refs/prepr-receipts/b451cc757fcd4a4ae719df7470f1784ad332009c-code-01d9b9b7ead676aa8c2ab2b34eceea7686038564"
+  ],
+  "note": "done: prepr.sh rc=0; receipt pushed and verified"
 }
