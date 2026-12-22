@@ -681,7 +681,7 @@ job_run() { # <job dir> <slot lock|-> <body-only flag> <command...>: one update,
       printf '2\n' > "$jd/status.tmp" && mv -f "$jd/status.tmp" "$jd/status"; return 2
     fi
     echo "cloud_relay: full prepr opt-in: $PREPR_FULL" > "$jd/update.out"
-    HPO_UPDATE_BODY_ONLY=$bo PREPR_FULL="$PREPR_FULL" pr_own_group "$@" >> "$jd/update.out" 2>&1 & l=$!
+    HPO_UPDATE_BODY_ONLY=$bo PREPR_FULL="$PREPR_FULL" pr_own_group env -u PREPR_SKIP_CODE -u PREPR_SKIP_CLOSURES "$@" >> "$jd/update.out" 2>&1 & l=$!
   elif { [ -n "${PREPR_SKIP_CODE+x}" ] && [ -z "$PREPR_SKIP_CODE" ]; } \
     || { [ -n "${PREPR_SKIP_CLOSURES+x}" ] && [ -z "$PREPR_SKIP_CLOSURES" ]; }; then
     echo "cloud_relay: REFUSE: a full prepr run requires PREPR_FULL='<reason>'" > "$jd/update.out"
@@ -2729,11 +2729,13 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   unset HPO_RELAY_FOLD HPO_RELAY_BODYPUSH; cd "$t/w" || exit 1
   # P806: job_run defaults to scoped prepr unless PREPR_FULL='<reason>' is set, and refuses blank opt-in or empty skip.
   printf '#!/bin/sh\nprintf "CODE=%%s CL=%%s FULL=%%s\\n" "${PREPR_SKIP_CODE-unset}" "${PREPR_SKIP_CLOSURES-unset}" "${PREPR_FULL-unset}"\n' > "$t/envstub"; chmod +x "$t/envstub"
-  mkdir -p "$t/jd1" "$t/jd2" "$t/jd3" "$t/jd4"
+  mkdir -p "$t/jd1" "$t/jd2" "$t/jd3" "$t/jd4" "$t/jd5"
   ( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; job_run "$t/jd1" - - "$t/envstub" )
   chk "job_run defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 when PREPR_FULL is unset" 0 test "$(cat "$t/jd1/update.out")" = "CODE=1 CL=1 FULL=unset"
-  ( unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; PREPR_FULL="release check"; job_run "$t/jd2" - - "$t/envstub" )
+  ( PREPR_FULL="release check"; job_run "$t/jd2" - - "$t/envstub" )
   chk "job_run passes PREPR_FULL='<reason>' without injecting skips" 0 grep -qxF "CODE=unset CL=unset FULL=release check" "$t/jd2/update.out"
+  ( export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_FULL="release check"; job_run "$t/jd5" - - "$t/envstub" )
+  chk "job_run clears inherited PREPR_SKIP_CODE/PREPR_SKIP_CLOSURES under PREPR_FULL" 0 grep -qxF "CODE=unset CL=unset FULL=release check" "$t/jd5/update.out"
   ( PREPR_FULL="  "; job_run "$t/jd3" - - "$t/envstub" )
   chk "job_run refuses blank PREPR_FULL (status 2)" 0 test "$(cat "$t/jd3/status")" = 2
   ( unset PREPR_FULL; PREPR_SKIP_CODE=""; job_run "$t/jd4" - - "$t/envstub" )
