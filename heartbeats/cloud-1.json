@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T12:01:49Z",
+  "updated_at": "2026-12-22T12:02:02Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "r12-find-d14-s1",
       "role": "fixer",
       "started_at": "2026-12-22T12:01:42Z",
-      "last_activity_at": "2026-12-22T12:01:42Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-22T12:01:56Z",
+      "step": "running D14-s1 finder"
     }
   ],
-  "load_avg": "2.47",
-  "mem_free_mb": 14328,
-  "note": "3 active subagent(s); claimed r12-find-d14-s1"
+  "load_avg": "2.59",
+  "mem_free_mb": 14493,
+  "note": "3 active subagent(s); last r12-find-d14-s1 -> claimed"
 }

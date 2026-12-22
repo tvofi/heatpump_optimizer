@@ -1,7 +1,7 @@
 {
   "state": "claimed",
   "worker": "cloud-1",
-  "worker_conv": "pending",
-  "updated_at": "2026-12-22T12:01:49Z",
-  "note": "claimed by cloud-1"
+  "worker_conv": "57d7818f1d52ddcb3a68c88ec565ac23",
+  "updated_at": "2026-12-22T12:02:02Z",
+  "note": "dispatched finder subagent"
 }
