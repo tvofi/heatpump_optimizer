@@ -1,8 +1,12 @@
 {
   "id": "prepr-r12-seam-learners-admission",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T11:51:13Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T12:01:23Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-seam-learners-admission",
+    "refs/heads/handoff-body/prepr-r12-seam-learners-admission",
+    "refs/prepr-receipts/9b0415ef22dea79a96ee16299b0aa1fbc05cd18d-code+closures"
+  ],
+  "note": "done: prepr.sh rc=1 on 9b0415ef22, receipt & RECEIPT.md pushed"
 }
