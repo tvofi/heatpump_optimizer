@@ -1,6 +1,6 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T16:52:46Z",
+  "updated_at": "2026-12-22T17:01:35Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "prepr-r12-gov-supply-chain",
     "prepr-r12-ratchet-local-rows"
   ],
-  "load_avg": "17.25",
-  "mem_free_mb": 12926,
+  "load_avg": "19.55",
+  "mem_free_mb": 12765,
   "note": "running 3/3 prepr jobs"
 }
