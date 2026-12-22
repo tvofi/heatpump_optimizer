@@ -436,7 +436,8 @@
     "D1-s2-73",
     "D1-s2-72",
     "D1-s2-74",
-    "D7-s3-04"
+    "D7-s3-04",
+    "D5-s3-09"
    ],
    "merged": {
     "4482": "4481"
@@ -460,7 +461,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-71, D1-s2-73, D1-s2-72, D1-s2-74, D7-s3-04 from the round-12 register at this seam.",
+   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-71, D1-s2-73, D1-s2-72, D1-s2-74, D7-s3-04 from the round-12 register at this seam. Also carries D5-s3-09 (flow_lift.py restore slice-before-validate) alongside D7-s3-04.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -472,7 +473,8 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-kernel-time"
+    "R12-SEAM-kernel-time",
+    "R12-INSTR-CLASS-BARRIERS"
    ],
    "files": [
     "custom_components/heatpump_optimizer/price_tiles.py",
@@ -1359,7 +1361,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/strings.js",
@@ -2116,7 +2120,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/valve_store.py",
@@ -3922,7 +3928,8 @@
     "D4-s2-03",
     "D4-s2-06",
     "D10-s2-01",
-    "D14-s1-04"
+    "D14-s1-04",
+    "D5-s2-04"
    ],
    "merged": {},
    "classes": [
@@ -4052,7 +4059,10 @@
     "D6-k2-13",
     "D5-k1-5",
     "D6-k1-19",
-    "D10-k2-9"
+    "D10-k2-9",
+    "D5-s1-03",
+    "D5-s1-04",
+    "D5-s1-07"
    ],
    "merged": {
     "4520": "4367"
@@ -4171,7 +4181,12 @@
     "D5-k2-44",
     "D6-k2-1",
     "D6-k2-10",
-    "D6-k2-8"
+    "D6-k2-8",
+    "D5-s1-01",
+    "D5-s1-02",
+    "D5-s1-05",
+    "D5-s1-06",
+    "D5-s1-08"
    ],
    "merged": {},
    "classes": [
@@ -4329,7 +4344,18 @@
     "D5-k3-35",
     "D5-k3-36",
     "D5-k3-16",
-    "D14-s1-05"
+    "D14-s1-05",
+    "D5-s2-02",
+    "D5-s2-06",
+    "D5-s2-07",
+    "D5-s2-08",
+    "D5-s2-10",
+    "D5-s2-11",
+    "D5-s2-12",
+    "D5-s3-03",
+    "D5-s3-05",
+    "D5-s3-07",
+    "D5-s3-10"
    ],
    "merged": {
     "4388": "4387"
@@ -7767,7 +7793,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Backbone M1: a PureInputBoundary with typed unit and finite codecs: every raw value (entity state, JSON payload, stored option, ISO instant) is decoded once by a codec that returns a finite typed value or a refusal, so the P1 class has one owner. Carries the round's P1/P7 guard findings whose predecessor groups already have open pull requests. Predicted metric: untyped_payload_keys and dup_pairs down. Design owed (L), after the inputs-guards and kernel-time PRs merge.",
+   "architect_note": "Backbone M1: a PureInputBoundary with typed unit and finite codecs: every raw value (entity state, JSON payload, stored option, ISO instant) is decoded once by a codec that returns a finite typed value or a refusal, so the P1 class has one owner. Carries the round's P1/P7 guard findings whose predecessor groups already have open pull requests. Predicted scored metrics: private_cross_module (7 to 4) and params_over_10 share (8 to 6); untyped_payload_keys already reads 0 at fork 3b7bae2f98. Design owed (L), after the inputs-guards and kernel-time PRs merge.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -7839,7 +7865,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Backbone M2: SolvePipeline (cut, solve, record, publish as one object per step) and HubWriteBuffer (the only path writing hub state after a solve) move out of coordinator.py, so the post-solve step boundary is re-cut in one place and the published dict is built once. Carries the stale-step actuation, fuse-guard coverage and data-dict retention findings. Predicted metrics: hub_solve_writes, coord_footprint, coordinator_private_reach down. XL, design owed; last coordinator.py holder in the A6 order before R12-NZONE-CYCLE-SURFACE.",
+   "architect_note": "Backbone M2: SolvePipeline (cut, solve, record, publish as one object per step) and HubWriteBuffer (the only path writing hub state after a solve) move out of coordinator.py, so the post-solve step boundary is re-cut in one place and the published dict is built once. Carries the stale-step actuation, fuse-guard coverage and data-dict retention findings. Predicted scored metrics: coord_footprint (2515 to 1900), coordinator_multiassigned_attrs (99 to 70), and params_over_10 share (6 to 5); hub_solve_writes and coordinator_private_reach already read 0 at fork 3b7bae2f98. XL, design owed; last coordinator.py holder in the A6 order before R12-NZONE-CYCLE-SURFACE.",
    "effort": "medium",
    "model": {
     "fixer": "opus",

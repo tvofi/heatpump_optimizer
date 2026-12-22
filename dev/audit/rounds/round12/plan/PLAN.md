@@ -1743,7 +1743,7 @@ Why-missed, barriered classes with new instances (each recorded on the member gr
 
 Serialized, one active fixer per file, queue order main-red, critical path and critical/high, production, machinery:
 
-- `coordinator.py` (21 open holders): R12-SEAM-cycle-lifecycle (critical) > R12-SEAM-actuation-release > R12-SEAM-actuation-step > R12-SEAM-learners-admission > R12-SEAM-entry-config > R12-SEAM-money-tariff (open PR) > R12-SEAM-plant-laws > R12-SEAM-money-settlement > R12-SEAM-cycle > R12-SEAM-modes > R12-SEAM-inputs-freshness > R12-MOVE-M2-SOLVE-PIPELINE > R12-NZONE-LEARNER > R12-SEAM-entity-metadata > R12-SEAM-services-repairs > R12-SEAM-actuation-lifecycle > R12-MOVE-M3-DUPLICATION > R12-NZONE-CYCLE-SURFACE > R12-SEAM-learners-dhw > R12-TEXT-comments-tooling > R12-TEXT-comments-production. The projection starts R12-SEAM-cycle-lifecycle after the barrier group and its design; the order above is the dispatch order, and the orchestrator records a deviation if the projection's start order is taken instead.
+- `coordinator.py` (20 open holders): R12-SEAM-cycle-lifecycle (critical) > R12-SEAM-actuation-release > R12-SEAM-actuation-step > R12-SEAM-learners-admission > R12-SEAM-entry-config > R12-SEAM-money-tariff (open PR) > R12-SEAM-plant-laws > R12-SEAM-money-settlement > R12-SEAM-cycle > R12-SEAM-modes > R12-SEAM-inputs-freshness > R12-MOVE-M2-SOLVE-PIPELINE > R12-NZONE-LEARNER > R12-SEAM-entity-metadata > R12-SEAM-services-repairs > R12-SEAM-actuation-lifecycle > R12-MOVE-M3-DUPLICATION > R12-NZONE-CYCLE-SURFACE > R12-SEAM-learners-dhw > R12-TEXT-comments-production. (`R12-TEXT-comments-tooling` lists `tests/entities.py` only in `hot_files`, so it is excluded; `R12-MOVE-M3-DUPLICATION` precedes `R12-NZONE-CYCLE-SURFACE` under the A6 lock without an explicit `after` edge.) The projection starts R12-SEAM-cycle-lifecycle after the barrier group and its design; the order above is the dispatch order, and the orchestrator records a deviation if the projection's start order is taken instead.
 - `tests/entities.py` (9): R12-SEAM-test-barriers > R12-SEAM-test-gates (open PR) > R12-SEAM-learners-admission > R12-SEAM-config-flow-input > R12-ARCHSCORE-COUNTERS > R12-SEAM-modes > R12-SEAM-entity-metadata > R12-SEAM-learners-dhw > R12-TEXT-comments-tooling; the owner-ci-fastpath and shard-entities tracks take their mandate slots between merges.
 - `tests/structure_budgets.json`: no open group lists it; a group that must re-record it takes the A6 lock.
 - `bus.sh` (5): R12-DESIGN-REVIEW-READINESS > R12-GOV-metrics > R12-GOV-selftest-seat > R12-GOV-ci-hazards > R12-INSTR-OWED-LINES.
@@ -1756,11 +1756,11 @@ Edges added: R12-NZONE-CYCLE-SURFACE after R12-SEAM-actuation-release (approved 
 
 ### The programme target (step 6) — does not fit; options
 
-Fork vector at `3b7bae2f98` (`vector.py`): `duplication_copies` 9, `shared_inplace_writes` 1, `coord_footprint` 2515, `coordinator_multiassigned_attrs` 99, `params_over_10` 8, `private_cross_module` 7, `literal_clone_copies` 107, `card_clone_copies` 100; `hub_solve_writes`, `untyped_payload_keys`, `coordinator_private_reach`, `family_splits` read 0. Summed weight 44.18.
+Fork vector at `3b7bae2f98` (`vector.py`, all 17 `SCORE_METRICS`): `duplication_copies` 9, `shared_inplace_writes` 1, `coord_footprint` 2515, `coordinator_multiassigned_attrs` 99, `params_over_10` 8, `private_cross_module` 7, `literal_clone_copies` 107, `card_clone_copies` 100; `hub_solve_writes`, `untyped_payload_keys`, `coordinator_private_reach`, `family_splits` read 0; plus the 5 floor-weight metrics (weight 1.0 each) `card_dead_definitions`, `dead_members`, `import_cycle_modules`, `layer_violations`, `public_unused`. Summed weight 44.18 (44.1841 across all 17 metrics).
 
 Predicted end-to-end (frozen weights, `score.delta`): M3 `duplication_copies` 9 to 2 (+15.51), R12-SEAM-cycle-lifecycle plus R12-SEAM-cycle `shared_inplace_writes` 1 to 0 (+5.44), M2 `coord_footprint` 2515 to 1900 (+0.40) and `coordinator_multiassigned_attrs` 99 to 70 (+0.49), M1/M2 `params_over_10` 8 to 5 (+0.59), M1 `private_cross_module` 7 to 4 (+0.68), M3/M4 `literal_clone_copies` 107 to 85 (+0.33): **dS +23.44, admissible**. It **fails the spread rule**: `duplication_copies` supplies 66% (cap 40%). Without M3 the plan reads +7.93. The heavy-weight metrics that would spread the gain (`hub_solve_writes`, `untyped_payload_keys`, `family_splits`) already read 0, so no honest move raises their share; the floor-weight metrics move by fractions of a point.
 
-Options for the owner (the plan shrinks neither the findings nor the target): (a) accept +23.44 with the spread condition recorded as unmet at this fork; (b) pull M5 (`card.js` split, `card_clone_copies` 100, `card_rule_copies` 67) from the round-13 staging into round 12, which adds floor-weight terms (about +1 to +2) but cannot bring `duplication_copies` under 40% on its own; (c) record that the spread rule cannot be met at a fork where four of five class-weighted metrics read 0, as a round-end proposal (proposal-triage.md), never a scorer edit. Holdouts (step 7) are the first five fitness functions per move: structure budgets, gate-only tripwires, the behaviour inventory, mutation kill rate, change coupling.
+Options for the owner (the plan shrinks neither the findings nor the target): (a) accept +23.44 with the spread condition recorded as unmet at this fork; (b) pull M5 (`card.js` split, `card_clone_copies` 100, `card_rule_copies` 67) from the round-13 staging into round 12 (`score.term(1.0, 100, 60) = +0.73`, `100->50 = +0.99`, `100->20 = +2.27`, `100->0 = +6.66`), which cannot bring `duplication_copies` under 40% even at `100->0` (`15.51 / 30.10 = 51.5%`); (c) record that the spread rule cannot be met at a fork where four of five class-weighted metrics read 0, as a round-end proposal (proposal-triage.md), never a scorer edit. Holdouts (step 7) are the first five fitness functions per move: structure budgets, gate-only tripwires, the behaviour inventory, mutation kill rate, change coupling.
 
 ### Risks (step 9)
 
@@ -1783,4 +1783,66 @@ Options for the owner (the plan shrinks neither the findings nor the target): (a
 1. Target spread rule: option (c). A round-end proposal (`proposal-triage.md`) to re-weight the scored metrics; the plan keeps dS +23.44 with the spread condition recorded as unmet, edits no weight; M5 is ruled in item 4.
 2. R12-MOVE-M4-OPTIONS-SCHEMA stays its own group.
 3. N-record-before-send's `bugclasses.json` entry lands in R12-INSTR-CLASS-BARRIERS, beside its enumerator and `class_ratchet.json` row: one pull request carries the definition and its enforcement, under the owner's code-owner review it needs either way.
-4. M5 (`card.js` repeated blocks and rules, ADR-R12-044) moves into round 12 as R12-MOVE-M5-CARD-SPLIT (owner ruling: only if it brings convergence sooner). Projection with and without it (`replan.py`, cap 3, start 2026-12-23): round closure 2027-01-05T01:28Z in both, critical path 297.91 h in both; M5 finishes about 2026-12-26 instead of in round 13. Group count 107 (102 open). Predicted dS +24.17, spread still unmet.
+4. M5 (`card.js` repeated blocks and rules, ADR-R12-044) moves into round 12 as R12-MOVE-M5-CARD-SPLIT (owner ruling: only if it brings convergence sooner). Projection with and without it (`replan.py`, cap 3, start 2026-12-23): round closure 2027-01-05T01:28Z in both, critical path 297.91 h in both (before Revision 12's barrier edge on `R12-SEAM-store`, which raises it to 308.1 h); M5 finishes about 2026-12-26 instead of in round 13. Group count 107 (102 open). Predicted dS +24.17, spread still unmet.
+
+## Revision 12 (2026-12-22): plan-review revise fixes (B1–B4, N1–N6) and D5 delta-judge fold-in
+
+Addresses the plan review of Revision 11 (`f42221d6886d0c22e47adfa42a37e936d600b0aa`) on top of the owner rulings and M5 commit (`9eac5ad3edc4777ff9e4fe418cc660524ebaad47`). All owner rulings recorded above are preserved unchanged (Q1 option (c), Q2 keep M4, Q3 `N-record-before-send` in `R12-INSTR-CLASS-BARRIERS`, M5 pulled into Round 12 as `R12-MOVE-M5-CARD-SPLIT` / `ADR-R12-044`).
+
+### B1 — Barrier ordering and `objective.groups`
+
+Added `after: "R12-INSTR-CLASS-BARRIERS"` (in both `r11/wave-r12-groups.json` and `PLAN.json["groups"]`) and the owed class in `PLAN.json["objective"]["groups"][g]["classes"]` for:
+
+- `R12-SEAM-store`: `N-restore-race` (`D1-s2-74`, medium)
+- `R12-SEAM-solver-objective`: `N-order-coupling` (`D7-s2-06`, medium)
+- `R12-SEAM-cycle`: `N-order-coupling` (`D7-s2-07`, low)
+
+`ADR-R12-039` is updated to list all five member groups waiting on `R12-INSTR-CLASS-BARRIERS`. `replan.py` and `objective-check` confirm 0 cycles.
+
+### B2 — Briefs on all 12 new groups
+
+All 12 new groups (the 11 Revision 11 groups plus `R12-MOVE-M5-CARD-SPLIT`, populated in `9eac5ad3ed`) carry non-empty `brief` strings in `r11/wave-r12-groups.json`. `brief_lint.mjs` reports 0 shape errors on the 12 new groups (only pre-existing baseline-skew errors remain; see check summary).
+
+### B3 — Reconciliation of `PLAN.json["moves"]`, `ADRS.md`, and `PLAN.md`
+
+Every entry in `PLAN.json["moves"]` now carries a numeric `dS` (no stale `null` or `"pending-baseline"` prose), zero-at-fork metrics (`untyped_payload_keys`, `hub_solve_writes`, `coordinator_private_reach`, `family_splits`) are marked `"0-at-fork"` instead of claiming drops, and `PLAN.json["moves"]`, `ADR-R12-038`, `ADR-R12-040`, `ADR-R12-041`, `ADR-R12-044`, and `PLAN.md` agree verbatim (including `architect_note` text on M1 and M2):
+
+| group | ADR | active scored terms at fork `3b7bae2f98` | predicted `dS` |
+|---|---|---|---|
+| `R12-MOVE-M1-INPUT-BOUNDARY` | `ADR-R12-040` | `private_cross_module` 7→4 (+0.68), `params_over_10` 8→6 (+0.36, joint with M2) | **+1.04** |
+| `R12-MOVE-M2-SOLVE-PIPELINE` | `ADR-R12-041` | `coord_footprint` 2515→1900 (+0.40), `coordinator_multiassigned_attrs` 99→70 (+0.49), `params_over_10` 6→5 (+0.22, joint with M1) | **+1.12** |
+| `R12-MOVE-M3-DUPLICATION` | `ADR-R12-042` | `duplication_copies` 9→2 (+15.51), `literal_clone_copies` 107→95 (+0.17, joint with M4) | **+15.68** |
+| `R12-MOVE-M4-OPTIONS-SCHEMA` | `ADR-R12-043` | `literal_clone_copies` 95→85 (+0.16, joint with M3) | **+0.16** |
+| `R12-MOVE-M5-CARD-SPLIT` | `ADR-R12-044` | `card_clone_copies` 100→60 (+0.73; `card_rule_copies` unweighted) | **+0.73** |
+| `R12-SEAM-cycle` | `ADR-R12-007` / `ADR-R12-038` | `shared_inplace_writes` 1→0 (+5.44, `D7-s2-07`) | **+5.44** |
+| `R12-SEAM-cycle-lifecycle` | `ADR-R12-038` | ordering/lifecycle fix (no separate `dS`; `shared_inplace_writes` attributed to `R12-SEAM-cycle`) | **0.00** |
+| **Total (sum of 34 moves)** | — | admissible; fails 40% spread rule (`duplication_copies` 15.51 / 24.17 = 64.2%; option (c) ruled) | **+24.17** |
+
+### B4 — D5 delta-judge fold-in (23 unique survivors: 21 live, 2 baseline-only)
+
+Verified directly against `origin/main` at `c902924d13` (`v11.0.4`) and `962631f3ec` (`#4833`):
+
+- **`D5-s3-04`** (critical, `N-missing-unit-scale`, `const.py:234` `FLOW_UNIT_TO_KG_S['m³/h']`): **baseline-only** plant (`origin/main` already has `WATER_KG_PER_L * 1000.0 / 3600.0`). Disposed as `baseline-only` (no critical code-fix group); any still-live adjacent comment edits ride `R12-TEXT-comments-production`.
+- **`D5-s3-06`** (high, `N-wrong-law`, `dhw_charges.py:67` `SHORTFALL_K` check): **baseline-only** plant (`origin/main` already has `< held - SHORTFALL_K`). Disposed as `baseline-only` (no high code-fix group).
+- **`D5-s3-09`** (low, `P1`, `flow_lift.py:195,283` `ChargeOffset.restore`, `CouplingShare.restore`): **live on `origin/main`** (slices `[-CHARGE_OFFSET_WINDOW:]` before validating finiteness/bounds and leaves stale `self.samples` on refusal). Routed to **`R12-SEAM-store`** alongside `D7-s3-04` (`CL-16`).
+- **20 D5 `hygiene` survivors** routed to existing groups:
+  - `R12-TEXT-docs-setup` (3): `D5-s1-03`, `D5-s1-04`, `D5-s1-07`
+  - `R12-TEXT-docs-mechanics` (5): `D5-s1-01`, `D5-s1-02`, `D5-s1-05`, `D5-s1-06`, `D5-s1-08`
+  - `R12-TEXT-comments-production` (11): `D5-s2-02`, `D5-s2-06`, `D5-s2-07`, `D5-s2-08`, `D5-s2-10`, `D5-s2-11`, `D5-s2-12`, `D5-s3-03`, `D5-s3-05`, `D5-s3-07`, `D5-s3-10` (+ still-live comment edits from `D5-s3-04`)
+  - `R12-TEXT-product-strings` (1): `D5-s2-04`
+
+`REGISTER-r12.json` now holds **886** id-only entries (702 pre + 161 R12 + 23 D5: 21 live, 2 `baseline-only`). `D5-s2-09` (refuted under whitespace-delimited C5 word count), `D5-s2-01/03/05` (intra-D5 duplicates), and `D5-s3-01/02/08` (cross-dimension duplicates) are excluded.
+
+### Non-blocking cleanups (N1–N6) and `origin/main` status
+
+- **N1**: `coordinator.py` open holders corrected to **20** (dropped `R12-TEXT-comments-tooling`, which lists `tests/entities.py` only in `hot_files`).
+- **N2**: M5 option (b) `card_clone_copies` figures corrected to `score.term(1.0, 100, 0) = +6.66` (`100->20 = +2.27`, `100->50 = +0.99`, `100->60 = +0.73`); even `100->0` leaves `duplication_copies` at `51.5% > 40%`.
+- **N3**: Fork vector now prints all 17 `SCORE_METRICS` including the 5 floor-weight metrics (total weight **44.18**).
+- **N4**: Recent `origin/main` merges recorded: `#4828` merged at `8f5c0ca133` (`v11.0.4`, `c902924d13`; PR 2 of `R12-OWNER-PROCESS-FLOW-OVERHAUL` CSS/contrast fixes; PR 3 remains), `#4829` merged at `1370c1d8bc` (`R12-INSTR-OWED-LINES`), and `#4833` merged at `962631f3ec` (`fix/r12-owner-replay-flake`).
+- **N5**: Negative floor-cost delay in `PROJECTION.json` (`-5.9 h` on `R12-SEAM-money-tariff-F` in Revision 12, shifted from `R12-SEAM-card-visual-F` in Revision 11) is a slot-contention shift between A and B; `floor_cost.critical_path_hours` is `0.0 h` and `floor_cost.wall_hours` is `0.0 h`.
+- **N6**: `R12-MOVE-M3-DUPLICATION` precedes `R12-NZONE-CYCLE-SURFACE` in the A6 `coordinator.py` list without an explicit `after` edge; safe under the A6 lock.
+
+### Refreshed projections and objective check (Revision 12)
+
+- **`replan.py` (`PROJECTION-r11.json`, cap 3, start `2026-12-23T00:00:00Z`)**: closure **`2027-01-05T01:28:00Z`** (unchanged), wall **`313.47 h`** (unchanged), CI **`12037.5 min`**, **86** batches, **21** stamps, critical path **`308.1 h`** (+10.19 h from Revision 11's `297.91 h` after adding `R12-INSTR-CLASS-BARRIERS` ahead of `R12-SEAM-store`), slack **`3.37 h`**, binding chain `R12-SEAM-entity-metadata -> R12-NZONE-CYCLE-SURFACE -> R12-NZONE-CARD-DOCS -> R12-TEXT-product-strings -> R12-CLASS-CLOSE-GOV`.
+- **`plan_audit.py objective-check --write` (`PROJECTION.json`, `OBJECTIVE-CHECK.txt`, tested on a local commit over `origin/main @ 962631f3ec`)**: **`OBJECTIVE PASS`**, projection A critical path **308.1 h**, wall **408.5 h**, closure **`2027-01-09T00:30:00Z`**, lead time p50/p90 **102.7/340.35 h**, floor cost **0.0 h** (dropped 22).

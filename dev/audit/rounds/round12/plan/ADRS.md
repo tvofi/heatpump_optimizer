@@ -844,7 +844,7 @@ withdrawn at the re-cut.
 - Context: the round-12 register's one critical finding (D1-s1-71) and 15 more at the cycle seam share one root: entry-scoped work is spawned on `hass` directly or through per-call helpers, so unload cannot cancel or await it; stores flush before shutdown (D1-s1-06); loads bypass the store's in-flight barrier (D14-s3-03, D14-s1-02); unload clears process-global keys of other entries (D1-s1-73, D9-s2-02, D9-s2-03). Classes: N-untracked-task, N-restore-race, N-order-coupling, N-registry-leak, N-reap-lock, N-unbudgeted-background.
 - Decision: the coordinator owns one task registry per entry; every entry-scoped spawn goes through it; unload runs cancel, await, then flush, then release of this entry's keys only. The designer (designer.md) cuts the module boundary; this ADR fixes the ordering contract.
 - Alternatives: per-call-site fixes (refused: the class re-enters at the next spawn, as N-untracked-task did after round 11); moving lifecycle into `__init__.py` (refused: the coordinator already owns `_background_tasks`, a second owner is a two-owner seam).
-- Consequences: `coordinator.py` is touched first in the A6 order; `shared_inplace_writes` 1 to 0 is predicted through D7-s2-07 carried by R12-SEAM-cycle in the same order.
+- Consequences: `coordinator.py` is touched first in the A6 order; this group claims no separate dS. The `shared_inplace_writes` 1 to 0 (+5.44) prediction is attributed to `D7-s2-07` in `R12-SEAM-cycle` (consistent with `PLAN.json["moves"]`).
 - Scenarios: robustness (unload under a slow load; reload while a solve runs), maintainability (a new background job cannot be spawned untracked: the N-untracked-task enumerator refuses it).
 
 ## ADR-R12-039: barrier before ratchet for the four owed classes (R12-INSTR-CLASS-BARRIERS)
@@ -852,7 +852,7 @@ withdrawn at the re-cut.
 - Context: N-order-coupling (4), N-restore-race (4), N-record-before-send (3) and N-unbudgeted-background (1) recur with no barrier; the enumerators that would hold them read 0 and exit 0 on a failed import (D14-s2-01) and drift onto stale helper names (D14-s2-03).
 - Decision: first make every class enumerator fail closed with a known-bad control; then land one enumerator per owed class, its count recorded in `class_ratchet.json` at the baseline, so each member group's merge ratchets it down. The barrier is the countermeasure `defect-root-cause.md` takes for these classes; no separate RCA is owed.
 - Alternatives: an RCA per class (refused by the mandate: no barrier, no RCA); fixing members first (refused: nothing would stop the next instance).
-- Consequences: R12-SEAM-cycle-lifecycle and R12-SEAM-actuation-step wait on this group.
+- Consequences: R12-SEAM-cycle-lifecycle, R12-SEAM-actuation-step, R12-SEAM-store (`D1-s2-74`, `N-restore-race`), R12-SEAM-solver-objective (`D7-s2-06`, `N-order-coupling`), and R12-SEAM-cycle (`D7-s2-07`, `N-order-coupling`) all wait on this group, and each carries its owed class in `PLAN.json["objective"]["groups"][g]["classes"]`.
 - Scenarios: governance (a class with a barrier cannot grow silently), test-suite (an enumerator that cannot run fails the gate).
 
 ## ADR-R12-040: PureInputBoundary with typed unit and finite codecs (R12-MOVE-M1-INPUT-BOUNDARY, backbone M1)
@@ -860,7 +860,7 @@ withdrawn at the re-cut.
 - Context: P1 carries 16 round-12 instances across the input boundary, the store and the plant; each guard is local, so each new reader re-implements bool rejection, finiteness and overflow handling.
 - Decision: one boundary module decodes every raw value through a codec returning a finite typed value or a refusal; readers take decoded values only. Designer cuts the codec set; the fixer migrates the carried sites.
 - Alternatives: one more guard per site (the status quo that produced 16 instances); a validation decorator (refused: hides the refusal path from the coverage the mutation gate reads).
-- Consequences: waits on the open inputs-guards and kernel-time pull requests; predicted dS from `duplication_copies` and `literal_clone_copies` only, since `untyped_payload_keys` reads 0 at the fork.
+- Consequences: waits on the open inputs-guards and kernel-time pull requests; predicted dS **+1.04** from `private_cross_module` 7 to 4 (+0.68) and the joint `params_over_10` share 8 to 6 (+0.36; M2 takes 6 to 5 for +0.22). `untyped_payload_keys` already reads 0 at fork `3b7bae2f98`, so no drop is claimed on it. `duplication_copies` and `literal_clone_copies` belong to M3/M4, not M1.
 - Scenarios: robustness (a corrupt stored string never becomes True or NaN), generality (a new unit enters through one codec).
 
 ## ADR-R12-041: SolvePipeline and HubWriteBuffer out of coordinator.py (R12-MOVE-M2-SOLVE-PIPELINE, backbone M2)
@@ -868,7 +868,7 @@ withdrawn at the re-cut.
 - Context: post-solve awaits cross a step boundary without re-cutting the action (D16-s2-01); the fuse guard in the record path has no test (D3-s1-02); the data dict duplicates the horizon across four keys (D9-s2-01). `coord_footprint` reads 2515 and `coordinator_multiassigned_attrs` 99 at the fork.
 - Decision: one SolvePipeline object owns cut, solve, record and publish for a step; one HubWriteBuffer is the only writer of hub state after a solve. XL, designer owed.
 - Alternatives: splitting coordinator.py by line count (refused: moving a count is metric-gamed by architect-planner.md step 6).
-- Consequences: the last coordinator.py holder before R12-NZONE-CYCLE-SURFACE; it must keep the approved actuation-release and inputs-freshness contracts.
+- Consequences: the last coordinator.py holder before R12-NZONE-CYCLE-SURFACE; it must keep the approved actuation-release and inputs-freshness contracts. Predicted dS **+1.12** from `coord_footprint` 2515 to 1900 (+0.40), `coordinator_multiassigned_attrs` 99 to 70 (+0.49), and the joint `params_over_10` share 6 to 5 (+0.22; M1 takes 8 to 6 for +0.36). `hub_solve_writes` and `coordinator_private_reach` already read 0 at fork `3b7bae2f98`, so no drop is claimed on them.
 - Scenarios: actuation correctness (a write never uses a stale step), maintainability (a new published field is written once).
 
 ## ADR-R12-042: one table per fact across modules (R12-MOVE-M3-DUPLICATION, backbone M3)
@@ -892,5 +892,5 @@ withdrawn at the re-cut.
 - Context: the card reads 100 repeated code blocks (`card_clone_copies`) and 67 repeated rules (`card_rule_copies`) at the fork; each repeat is a place a fix lands once and is missed elsewhere, the pattern the round-12 card findings show.
 - Decision: each repeated block and rule gets one owner the card imports; the module layout is the designer's. Owner ruling 2026-12-22 pulls it into round 12 because the projection finishes it about ten days sooner with the round closure unchanged.
 - Alternatives: keep it in round 13 (later by about ten days, same work); a line-count split (refused: moves no repeat, metric-gamed by step 6).
-- Consequences: card.js order is R12-OWNER-PROCESS-FLOW-OVERHAUL > R12-SEAM-card-visual-F > R12-MOVE-M5-CARD-SPLIT > R12-NZONE-CARD-DOCS; this ADR backs the rank-1 R12-NZONE-CARD-DOCS waiting on this rank-2 group. Predicted dS about +0.7; it does not change the spread outcome.
+- Consequences: card.js order is R12-OWNER-PROCESS-FLOW-OVERHAUL > R12-SEAM-card-visual-F > R12-MOVE-M5-CARD-SPLIT > R12-NZONE-CARD-DOCS; this ADR backs the rank-1 R12-NZONE-CARD-DOCS waiting on this rank-2 group. Predicted dS **+0.73** from `card_clone_copies` 100 to 60 at weight 1.0 (`card_rule_copies` is unweighted); even `card_clone_copies` 100 to 0 yields +6.66 and leaves `duplication_copies` at 15.51 / 30.10 = 51.5% (> 40%), so the spread outcome is unchanged.
 - Scenarios: maintainability (a card fix lands once), UI/UX (theme and token rules hold in every view).

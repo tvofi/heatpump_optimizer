@@ -1,6 +1,6 @@
 {
  "round": 12,
- "status": "post-baseline revision 11: the round-12 register (161 survivors) routed; awaiting plan review",
+ "status": "post-baseline revision 12 (plan review revise fixes + M5 + D5 delta-judge fold-in)",
  "decision_cards": "DECISION-CARDS.md (the eight deferrals)",
  "hot_files_narrowed": {
   "R12-SEAM-kernel-time": [
@@ -8020,6 +8020,305 @@
    "into": null,
    "round": 12,
    "reason": "unused reserve placeholder: revision 11 routes every register survivor to a seam group"
+  },
+  {
+   "ids": [
+    "D5-s1-01"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-mechanics",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s1-02"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-mechanics",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s1-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-setup",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s1-04"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-setup",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s1-05"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-mechanics",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s1-06"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-mechanics",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s1-07"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-setup",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s1-08"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-move-stale-path",
+   "verdict": "keep",
+   "into": "R12-TEXT-docs-mechanics",
+   "round": 12,
+   "reason": "owning seam: reader docs",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-02"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-04"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-copy-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-product-strings",
+   "round": 12,
+   "reason": "owning seam: entity and service surface",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-06"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-07"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-08"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-10"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-11"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s2-12"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-comment-style",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s3-03"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-move-stale-path",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s3-05"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s3-07"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s3-09"
+   ],
+   "dimension": "D5",
+   "severity": "low",
+   "class": "P1",
+   "verdict": "keep",
+   "into": "R12-SEAM-store",
+   "round": 12,
+   "reason": "owning seam: persisted store",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s3-10"
+   ],
+   "dimension": "D5",
+   "severity": "medium",
+   "class": "N-duplicated-rule",
+   "verdict": "keep",
+   "into": "R12-TEXT-comments-production",
+   "round": 12,
+   "reason": "owning seam: outside the package",
+   "condition": "round-12 D5 delta-judge survivor (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s3-04"
+   ],
+   "dimension": "D5",
+   "severity": "critical",
+   "class": "N-missing-unit-scale",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "baseline-only plant at 3b7bae2f98 (const.py FLOW_UNIT_TO_KG_S['m³/h']); origin/main already has WATER_KG_PER_L * 1000.0 / 3600.0; any still-live adjacent comment edits ride R12-TEXT-comments-production",
+   "condition": "baseline-only plant verified absent on origin/main @ c902924d13 and 962631f3ec (revision 12)"
+  },
+  {
+   "ids": [
+    "D5-s3-06"
+   ],
+   "dimension": "D5",
+   "severity": "high",
+   "class": "N-wrong-law",
+   "verdict": "refuse",
+   "into": null,
+   "round": 12,
+   "reason": "baseline-only plant at 3b7bae2f98 (dhw_charges.py SHORTFALL_K check); origin/main already has < held - SHORTFALL_K",
+   "condition": "baseline-only plant verified absent on origin/main @ c902924d13 and 962631f3ec (revision 12)"
   }
  ],
  "rollups": [
@@ -8989,7 +9288,8 @@
     "D1-s2-73",
     "D1-s2-72",
     "D1-s2-74",
-    "D7-s3-04"
+    "D7-s3-04",
+    "D5-s3-09"
    ],
    "issues": [
     4480,
@@ -9015,9 +9315,10 @@
     "tests/finite_boundary.py"
    ],
    "after": [
-    "R12-SEAM-kernel-time"
+    "R12-SEAM-kernel-time",
+    "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-71, D1-s2-73, D1-s2-72, D1-s2-74, D7-s3-04 from the round-12 register at this seam.",
+   "architect_note": "A load admits a record whole or refuses it loudly: an indexed key missing raises no setup failure, ahead-of-clock instants (ISO and epoch, 4482 merged into 4481) are bounded at load, scrubbed leaves and unreadable grids log once, and a loader read failure never saves its default over the record. Prework: prework/r12/4496 READY is the start; prework/r12/4480 (no STATUS line) is re-verified before use. 6 issues (1 merged in), 6 finding ids, size M; class tags N-future-instant, N-swallowed-failure, N12-default-overwrites-store, P1. Plan: ADR-R12-003 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4757 (R12-N-future-instant), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s2-71, D1-s2-73, D1-s2-72, D1-s2-74, D7-s3-04 from the round-12 register at this seam. Also carries D5-s3-09 (flow_lift.py restore slice-before-validate) alongside D7-s3-04.",
    "adr": "ADR-R12-003",
    "design_owed": false,
    "prework": {
@@ -9389,7 +9690,9 @@
     "docs/configuration.md",
     "thermal_model.py"
    ],
-   "after": [],
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
    "architect_note": "The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal credit at the horizon's own refill price, combined grid draw spelled once, the priced duty switch not multiplying multi-starts, a valve hold with no write entity not planned, and the solve certificate run on DHW-enabled cells. 8 issues (0 merged in), 9 finding ids, size L; class tags N-duplicated-rule, N-solve-recompute, N12-feature-ungated, N12-objective-shape, P4. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4770 (R12-N12-objective-shape), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4766, #3785 (R12-P4), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D0-s3-02, D7-s2-06, D0-s1-02, D0-s1-03, D2-s3-06 from the round-12 register at this seam.",
    "adr": null,
    "design_owed": true,
@@ -9719,7 +10022,9 @@
     "thermal_model.py",
     "docs/configuration.md"
    ],
-   "after": [],
+   "after": [
+    "R12-INSTR-CLASS-BARRIERS"
+   ],
    "architect_note": "The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after the await, shutdown leaves the done callbacks' set alone, prices come through price_model's public reader, a refresh during the disinfection follower is queued, and the fewer-than-four-price-steps refusal is reachable or removed. 7 issues (0 merged in), 7 finding ids, size M; class tags N-dropped-refresh, N-restore-race, N-shared-config, N12-guard-wrong-quantity. Plan: ADR-R12-007 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4761 (R12-N-shared-config), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 11 (post-baseline): carries D1-s1-02, D1-s1-01, D7-s2-07 from the round-12 register at this seam.",
    "adr": "ADR-R12-007",
    "design_owed": false,
@@ -10518,7 +10823,8 @@
     "D4-s2-03",
     "D4-s2-06",
     "D10-s2-01",
-    "D14-s1-04"
+    "D14-s1-04",
+    "D5-s2-04"
    ],
    "issues": [
     4531,
@@ -10589,7 +10895,10 @@
     "D6-k2-13",
     "D5-k1-5",
     "D6-k1-19",
-    "D10-k2-9"
+    "D10-k2-9",
+    "D5-s1-03",
+    "D5-s1-04",
+    "D5-s1-07"
    ],
    "issues": [
     4376,
@@ -10657,7 +10966,12 @@
     "D5-k2-44",
     "D6-k2-1",
     "D6-k2-10",
-    "D6-k2-8"
+    "D6-k2-8",
+    "D5-s1-01",
+    "D5-s1-02",
+    "D5-s1-05",
+    "D5-s1-06",
+    "D5-s1-08"
    ],
    "issues": [
     4369,
@@ -10773,7 +11087,18 @@
     "D5-k3-35",
     "D5-k3-36",
     "D5-k3-16",
-    "D14-s1-05"
+    "D14-s1-05",
+    "D5-s2-02",
+    "D5-s2-06",
+    "D5-s2-07",
+    "D5-s2-08",
+    "D5-s2-10",
+    "D5-s2-11",
+    "D5-s2-12",
+    "D5-s3-03",
+    "D5-s3-05",
+    "D5-s3-07",
+    "D5-s3-10"
    ],
    "issues": [
     4387,
@@ -12326,7 +12651,7 @@
     "R12-SEAM-inputs-guards",
     "R12-SEAM-kernel-time"
    ],
-   "architect_note": "Backbone M1: a PureInputBoundary with typed unit and finite codecs: every raw value (entity state, JSON payload, stored option, ISO instant) is decoded once by a codec that returns a finite typed value or a refusal, so the P1 class has one owner. Carries the round's P1/P7 guard findings whose predecessor groups already have open pull requests. Predicted metric: untyped_payload_keys and dup_pairs down. Design owed (L), after the inputs-guards and kernel-time PRs merge.",
+   "architect_note": "Backbone M1: a PureInputBoundary with typed unit and finite codecs: every raw value (entity state, JSON payload, stored option, ISO instant) is decoded once by a codec that returns a finite typed value or a refusal, so the P1 class has one owner. Carries the round's P1/P7 guard findings whose predecessor groups already have open pull requests. Predicted scored metrics: private_cross_module (7 to 4) and params_over_10 share (8 to 6); untyped_payload_keys already reads 0 at fork 3b7bae2f98. Design owed (L), after the inputs-guards and kernel-time PRs merge.",
    "adr": "ADR-R12-040",
    "design_owed": true,
    "prework": {}
@@ -12355,7 +12680,7 @@
     "R12-SEAM-actuation-step",
     "R12-SEAM-solver-publish"
    ],
-   "architect_note": "Backbone M2: SolvePipeline (cut, solve, record, publish as one object per step) and HubWriteBuffer (the only path writing hub state after a solve) move out of coordinator.py, so the post-solve step boundary is re-cut in one place and the published dict is built once. Carries the stale-step actuation, fuse-guard coverage and data-dict retention findings. Predicted metrics: hub_solve_writes, coord_footprint, coordinator_private_reach down. XL, design owed; last coordinator.py holder in the A6 order before R12-NZONE-CYCLE-SURFACE.",
+   "architect_note": "Backbone M2: SolvePipeline (cut, solve, record, publish as one object per step) and HubWriteBuffer (the only path writing hub state after a solve) move out of coordinator.py, so the post-solve step boundary is re-cut in one place and the published dict is built once. Carries the stale-step actuation, fuse-guard coverage and data-dict retention findings. Predicted scored metrics: coord_footprint (2515 to 1900), coordinator_multiassigned_attrs (99 to 70), and params_over_10 share (6 to 5); hub_solve_writes and coordinator_private_reach already read 0 at fork 3b7bae2f98. XL, design owed; last coordinator.py holder in the A6 order before R12-NZONE-CYCLE-SURFACE.",
    "adr": "ADR-R12-041",
    "design_owed": true,
    "prework": {}
@@ -12541,365 +12866,367 @@
    "group": "R12-SEAM-kernel-time",
    "adr": "ADR-R12-001",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-dead-state",
    "adr": "ADR-R12-009",
    "metrics": {
-    "dead_by_reachability": "pending-baseline",
-    "public_unused": "pending-baseline"
+    "dead_by_reachability": "guard",
+    "public_unused": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-inputs-freshness",
    "adr": "ADR-R12-002",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-inputs-guards",
    "adr": "ADR-R12-002",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-entry-config",
    "adr": "ADR-R12-002",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-plant-laws",
    "adr": "design owed",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-plant-shape",
    "adr": "ADR-R12-004",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-learners-sysid",
    "adr": "design owed",
    "metrics": {
-    "coord_footprint": "pending-baseline"
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-learners-admission",
    "adr": "ADR-R12-005",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-learners-dhw",
    "adr": "ADR-R12-005",
    "metrics": {
-    "coord_footprint": "pending-baseline"
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-money-tariff",
    "adr": "design owed",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-money-settlement",
    "adr": "ADR-R12-006",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-money-scenario-hybrid",
    "adr": "ADR-R12-006",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-solver-objective",
    "adr": "design owed",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-solver-publish",
    "adr": "ADR-R12-007",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline",
-    "untyped_payload_keys": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard",
+    "untyped_payload_keys": "0-at-fork"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-solver-dhw-legs",
    "adr": "ADR-R12-007",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-modes",
    "adr": "ADR-R12-007",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-actuation-release",
    "adr": "ADR-R12-008",
    "metrics": {
-    "coord_footprint": "pending-baseline"
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-actuation-lifecycle",
    "adr": "ADR-R12-008",
    "metrics": {
-    "coord_footprint": "pending-baseline"
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-actuation-step",
    "adr": "ADR-R12-008",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-cycle",
    "adr": "ADR-R12-007",
    "metrics": {
-    "shared_inplace_writes": "pending-baseline",
-    "hub_solve_writes": "pending-baseline"
+    "shared_inplace_writes": "down (1->0, D7-s2-07)",
+    "hub_solve_writes": "0-at-fork"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 5.44,
+   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: shared_inplace_writes 1->0 (+5.44, D7-s2-07, matching ADR-R12-038); hub_solve_writes reads 0 at fork",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-config-flow-input",
    "adr": "ADR-R12-010",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-config-validation",
    "adr": "ADR-R12-010",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-entity-metadata",
    "adr": "ADR-R12-011",
    "metrics": {
-    "coord_footprint": "pending-baseline"
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-SEAM-services-repairs",
    "adr": "ADR-R12-011",
    "metrics": {
-    "dup_pairs": "pending-baseline",
-    "coord_footprint": "pending-baseline"
+    "dup_pairs": "guard",
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-NZONE-SCHEMA",
    "adr": "ADR-R12-032",
    "metrics": {
-    "dup_pairs": "pending-baseline"
+    "dup_pairs": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-NZONE-LEARNER",
    "adr": "ADR-R12-034",
    "metrics": {
-    "coord_footprint": "pending-baseline"
+    "coord_footprint": "guard"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-NZONE-CYCLE-SURFACE",
    "adr": "ADR-R12-035",
    "metrics": {
-    "coord_footprint": "pending-baseline",
-    "untyped_payload_keys": "pending-baseline"
+    "coord_footprint": "guard",
+    "untyped_payload_keys": "0-at-fork"
    },
-   "dS": null,
-   "dS_status": "pending-baseline",
+   "dS": 0.0,
+   "dS_status": "unallocated; measured at merge alongside the M1-M5 and R12-SEAM-cycle predictions",
    "command": "python3 tools/audit/archscore/score.py --diff <BASE> <group head>  # run by the fixer at its head; the plan's prediction is re-cut at the baseline"
   },
   {
    "group": "R12-MOVE-M1-INPUT-BOUNDARY",
    "adr": "ADR-R12-040",
    "metrics": {
-    "untyped_payload_keys": "down",
-    "dup_pairs": "down"
+    "private_cross_module": "down (7->4)",
+    "params_over_10": "down (8->6, joint with M2)",
+    "untyped_payload_keys": "0-at-fork",
+    "dup_pairs": "down (non-scored)"
    },
-   "dS": null,
-   "dS_status": "predicted after the fork vector at the R12 baseline is recorded (vector.py)",
+   "dS": 1.04,
+   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: private_cross_module 7->4 (+0.68) + params_over_10 8->6 (+0.36) = +1.04; untyped_payload_keys reads 0 at fork",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
    "group": "R12-MOVE-M2-SOLVE-PIPELINE",
    "adr": "ADR-R12-041",
    "metrics": {
-    "hub_solve_writes": "down",
-    "coord_footprint": "down",
-    "coordinator_private_reach": "down"
+    "coord_footprint": "down (2515->1900)",
+    "coordinator_multiassigned_attrs": "down (99->70)",
+    "params_over_10": "down (6->5, joint with M1)",
+    "hub_solve_writes": "0-at-fork",
+    "coordinator_private_reach": "0-at-fork"
    },
-   "dS": null,
-   "dS_status": "as M1",
+   "dS": 1.12,
+   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: coord_footprint 2515->1900 (+0.40) + coordinator_multiassigned_attrs 99->70 (+0.49) + params_over_10 6->5 (+0.22) = +1.12; hub_solve_writes and coordinator_private_reach read 0 at fork",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
    "group": "R12-MOVE-M3-DUPLICATION",
    "adr": "ADR-R12-042",
    "metrics": {
-    "duplication_copies": "down",
-    "dup_pairs": "down",
-    "literal_clones": "down"
+    "duplication_copies": "down (9->2)",
+    "literal_clone_copies": "down (107->95, joint with M4)",
+    "dup_pairs": "down (non-scored)"
    },
-   "dS": null,
-   "dS_status": "as M1; the D7 finder's W-scoped prototypes P1, P3, P4, P5 are its prediction",
+   "dS": 15.68,
+   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: duplication_copies 9->2 (+15.51) + literal_clone_copies 107->95 (+0.17) = +15.68; D7 finder W-scoped prototypes P1, P3, P4, P5",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
    "group": "R12-MOVE-M4-OPTIONS-SCHEMA",
    "adr": "ADR-R12-043",
    "metrics": {
-    "dup_pairs": "down",
-    "literal_clones": "down"
+    "literal_clone_copies": "down (95->85, joint with M3)",
+    "dup_pairs": "down (non-scored)"
    },
-   "dS": null,
-   "dS_status": "stretch; as M1",
+   "dS": 0.16,
+   "dS_status": "stretch; predicted from fork 3b7bae2f98 at frozen weights: literal_clone_copies 95->85 (+0.16)",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
    "group": "R12-SEAM-cycle-lifecycle",
    "adr": "ADR-R12-038",
-   "metrics": {
-    "shared_inplace_writes": "down"
-   },
-   "dS": null,
-   "dS_status": "as M1",
+   "metrics": {},
+   "dS": 0.0,
+   "dS_status": "ordering/lifecycle fix (no separate dS claimed); shared_inplace_writes 1->0 (+5.44) is attributed to R12-SEAM-cycle (D7-s2-07) per ADR-R12-038",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   },
   {
    "group": "R12-MOVE-M5-CARD-SPLIT",
    "adr": "ADR-R12-044",
    "metrics": {
-    "card_clone_copies": "down",
-    "card_rule_copies": "down"
+    "card_clone_copies": "down (100->60)",
+    "card_rule_copies": "down (unweighted)"
    },
    "dS": 0.73,
-   "dS_status": "predicted: card_clone_copies 100 to 60 at weight 1.0 (card_rule_copies is unweighted)",
+   "dS_status": "predicted from fork 3b7bae2f98 at frozen weights: card_clone_copies 100->60 (+0.73; card_rule_copies is unweighted; 100->0 would be +6.66 and still leave duplication_copies at 51.5% > 40%)",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   }
  ],
  "projected_dS": 24.17,
- "projected_dS_status": "predicted from the fork vector at 3b7bae2f98 with score.delta at frozen weights; admissible; fails the spread rule (duplication_copies 66%); see PLAN.md revision 11",
+ "projected_dS_status": "predicted from the fork vector at 3b7bae2f98 with score.delta at frozen weights (sum of moves = +24.17); admissible; fails the 40% spread rule (duplication_copies +15.51 = 64.2% of +24.17); owner ruled option (c) on 2026-12-22; see PLAN.md revision 12",
  "critical_chain": [
   "R12-SEAM-kernel-time",
   "R12-SEAM-store",
@@ -12923,7 +13250,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "a18b68eaa78efac8b69aab12472ede2211d9e1ff",
+   "roster_blob": "ad5438b7944c60bf0e48f6db0f36363375320a11",
    "start": "2026-12-23T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -13072,10 +13399,12 @@
      "D1-s2-73",
      "D1-s2-72",
      "D1-s2-74",
-     "D7-s3-04"
+     "D7-s3-04",
+     "D5-s3-09"
     ],
     "classes": [
      "N-future-instant",
+     "N-restore-race",
      "N-swallowed-failure",
      "P1"
     ],
@@ -13250,6 +13579,7 @@
     ],
     "classes": [
      "N-duplicated-rule",
+     "N-order-coupling",
      "N-solve-recompute",
      "P4"
     ],
@@ -13388,6 +13718,7 @@
     ],
     "classes": [
      "N-dropped-refresh",
+     "N-order-coupling",
      "N-restore-race",
      "N-shared-config"
     ],
@@ -13771,7 +14102,8 @@
      "D4-s2-03",
      "D4-s2-06",
      "D10-s2-01",
-     "D14-s1-04"
+     "D14-s1-04",
+     "D5-s2-04"
     ],
     "classes": [
      "I5",
@@ -13802,7 +14134,10 @@
      "D6-k2-13",
      "D5-k1-5",
      "D6-k1-19",
-     "D10-k2-9"
+     "D10-k2-9",
+     "D5-s1-03",
+     "D5-s1-04",
+     "D5-s1-07"
     ],
     "classes": [
      "I5"
@@ -13825,7 +14160,12 @@
      "D5-k2-44",
      "D6-k2-1",
      "D6-k2-10",
-     "D6-k2-8"
+     "D6-k2-8",
+     "D5-s1-01",
+     "D5-s1-02",
+     "D5-s1-05",
+     "D5-s1-06",
+     "D5-s1-08"
     ],
     "classes": [
      "I5",
@@ -13901,7 +14241,18 @@
      "D5-k3-35",
      "D5-k3-36",
      "D5-k3-16",
-     "D14-s1-05"
+     "D14-s1-05",
+     "D5-s2-02",
+     "D5-s2-06",
+     "D5-s2-07",
+     "D5-s2-08",
+     "D5-s2-10",
+     "D5-s2-11",
+     "D5-s2-12",
+     "D5-s3-03",
+     "D5-s3-05",
+     "D5-s3-07",
+     "D5-s3-10"
     ],
     "classes": [
      "I5",
@@ -14815,10 +15166,7 @@
   ],
   "dispositions": {}
  },
- "revision": {
-  "n": 11,
-  "note": "post-baseline revision: the 161-survivor round-12 register routed by owning seam (144 bug, 17 hygiene); 11 new groups; 36 reserves closed unused; owed class barriers in R12-INSTR-CLASS-BARRIERS; backbone M1, M2, M3 and stretch M4; A6 hot-file order; no feature freeze"
- },
+ "revision": 12,
  "finder_phase": {
   "replan_group": "R12-P3-REPLAN",
   "reserve": {
