@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T17:14:05Z",
+  "updated_at": "2026-12-22T17:17:46Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "prepr-r12-instr-owed-lines",
       "role": "ci-runner",
       "started_at": "2026-12-22T17:04:13Z",
-      "last_activity_at": "2026-12-22T17:04:33Z",
+      "last_activity_at": "2026-12-22T17:05:58Z",
       "step": "running prepr.sh"
     }
   ],
-  "load_avg": "5.43",
-  "mem_free_mb": 14366,
+  "load_avg": "8.09",
+  "mem_free_mb": 12044,
   "note": "polling queue; 3 active, 2 unclaimed"
 }
