@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T16:56:25Z",
+  "updated_at": "2026-12-22T16:56:48Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "prepr-r12-harn-d14-gh",
       "role": "ci-runner",
       "started_at": "2026-12-22T16:56:14Z",
-      "last_activity_at": "2026-12-22T16:56:14Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-22T16:56:37Z",
+      "step": "running prepr.sh"
     }
   ],
-  "load_avg": "3.06",
-  "mem_free_mb": 14898,
-  "note": "3 active subagent(s); claimed prepr-r12-harn-d14-gh"
+  "load_avg": "3.39",
+  "mem_free_mb": 14902,
+  "note": "3 active subagent(s); last prepr-r12-harn-d14-gh -> claimed"
 }
