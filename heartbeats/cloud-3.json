@@ -2,9 +2,9 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
-  "active_jobs": ["r12-ci-stress-scope", "r12-eval-d12"],
-  "updated_at": "2026-12-22T14:06:48Z",
-  "load_avg": 5.49,
-  "mem_free_mb": 11323
+  "free_slots": 2,
+  "active_jobs": ["r12-eval-d12"],
+  "updated_at": "2026-12-22T14:08:13Z",
+  "load_avg": 3.43,
+  "mem_free_mb": 14811
 }

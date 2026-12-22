@@ -1,6 +1,11 @@
 {
   "job_id": "r12-ci-stress-scope",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T13:25:00Z"
+  "updated_at": "2026-12-22T14:08:13Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-ci-stress-scope",
+    "refs/heads/handoff-body/r12-ci-stress-scope"
+  ],
+  "note": "code 6f8b22c581 -> refs/heads/handoff/r12-ci-stress-scope; body 7f55f5e6c2 -> refs/heads/handoff-body/r12-ci-stress-scope; verify-return ok; 4 budget raises in stress_budgets.json noted in BODY.md"
 }
