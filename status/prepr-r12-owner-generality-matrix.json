@@ -1,8 +1,10 @@
 {
   "id": "prepr-r12-owner-generality-matrix",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T18:27:31Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T18:38:54Z",
+  "pushed_refs": [
+    "refs/prepr-receipts/4e4a389707f0196f1eeb701447167bcadab217ef-prepr-r12-owner-generality-matrix"
+  ],
+  "note": "done: prepr.sh rc=0 on 4e4a389707; receipt pushed"
 }
