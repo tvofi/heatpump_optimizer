@@ -1,0 +1,15 @@
+{
+  "id": "r12-owner-generality-matrix",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "r12-owner-generality-matrix",
+  "pr": null,
+  "head": null,
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r12-owner-generality-matrix.md",
+  "return_refs": [
+    "refs/heads/handoff/r12-owner-generality-matrix",
+    "refs/heads/handoff-body/r12-owner-generality-matrix"
+  ],
+  "created_at": "2026-12-22T17:39:24Z"
+}
