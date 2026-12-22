@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T15:38:34Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T15:43:55Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-seam-blueprints",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T15:03:51Z",
       "last_activity_at": "2026-12-22T15:04:08Z",
       "step": "implementing r12-seam-kernel-time-r5"
+    },
+    {
+      "id": "r12-eval-convergence-fields",
+      "role": "fixer",
+      "started_at": "2026-12-22T15:43:48Z",
+      "last_activity_at": "2026-12-22T15:43:48Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "5.82",
-  "mem_free_mb": 12867,
-  "note": "2 active subagent(s); last r12-d6-unit-rows -> done"
+  "load_avg": "3.30",
+  "mem_free_mb": 14565,
+  "note": "3 active subagent(s); claimed r12-eval-convergence-fields"
 }
