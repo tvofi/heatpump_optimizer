@@ -46,21 +46,24 @@
   grep -qF "requires PREPR_FULL='<reason>'" "$_st/e2" || { echo "FAIL update_pr: empty PREPR_SKIP_CLOSURES wrong msg: $(cat "$_st/e2")" >&2; exit 1; }
   printf '#!/bin/bash\nprintf "CODE=%%s CL=%%s FULL=%%s\\n" "${PREPR_SKIP_CODE-unset}" "${PREPR_SKIP_CLOSURES-unset}" "${PREPR_FULL-unset}"\n' > "$_st/push.sh"; chmod +x "$_st/push.sh"
   _blk=$(sed -n '/^# upd_push_def$/,/^# upd_push_end$/p' "$0")
-  _got=$( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; _push="$_st/push.sh"; PR_NAME=update_pr; eval "$_blk"; upd_push )
+  _got=$( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; PR_NAME=update_pr; eval "$_blk"; upd_push bash "$_st/push.sh" )
   [ "$_got" = "CODE=1 CL=1 FULL=unset" ] || { echo "FAIL update_pr: scoped default got '$_got'" >&2; exit 1; }
-  _got=$( unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; PREPR_FULL="check reason"; _push="$_st/push.sh"; PR_NAME=update_pr; eval "$_blk"; upd_push 2>/dev/null )
+  _got=$( PREPR_FULL="check reason"; PR_NAME=update_pr; eval "$_blk"; upd_push bash "$_st/push.sh" 2>/dev/null )
   [ "$_got" = "CODE=unset CL=unset FULL=check reason" ] || { echo "FAIL update_pr: PREPR_FULL opt-in got '$_got'" >&2; exit 1; }
+  _got=$( export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_FULL="release check"; PR_NAME=update_pr; eval "$_blk"; upd_push bash "$_st/push.sh" 2>/dev/null )
+  [ "$_got" = "CODE=unset CL=unset FULL=release check" ] || { echo "FAIL update_pr: PREPR_FULL did not clear inherited skips got '$_got'" >&2; exit 1; }
   # P811: verify update_pr.sh's merge lines pass --no-ff so a fast-forward of a non-tvofi commit stays authored by tvofi.
   _nff=$(grep -cE 'merge_or_conflict \. .* --no-ff ' "$0")
   [ "$_nff" = 2 ] || { echo "FAIL update_pr: expected 2 --no-ff merge_or_conflict calls, got $_nff" >&2; exit 1; }
   . "$(dirname -- "$0")/../../../tests/throwaway_git.sh"; throwaway_git_env
   throwaway_git_init "$_st/r" -q -b main
-  ( cd "$_st/r" && echo a > a && git add a && git -c user.name=tvofi -c user.email=t@t commit -qm base \
+  ( unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
+    cd "$_st/r" && echo a > a && git add a && git -c user.name=tvofi -c user.email=t@t commit -qm base \
     && git checkout -q -b handoff/t && echo b > b && git add b && git -c user.name=hpo-fixer -c user.email=f@f commit -qm ff \
     && git checkout -q main && git -c user.name=tvofi -c user.email=t@t merge --no-ff --no-edit -q handoff/t ) || { echo "FAIL update_pr: --no-ff merge failed" >&2; exit 1; }
   [ "$(git -C "$_st/r" log -1 --format=%an)" = tvofi ] || { echo "FAIL update_pr: --no-ff merge author not tvofi" >&2; exit 1; }
   [ "$(git -C "$_st/r" rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')" = 3 ] || { echo "FAIL update_pr: --no-ff did not create 2-parent merge" >&2; exit 1; }
-  rm -rf "$_st"; echo "update_pr: scoped-default and --no-ff self-test ok (7 checks)"; exit $r; }
+  rm -rf "$_st"; echo "update_pr: scoped-default and --no-ff self-test ok (8 checks)"; exit $r; }
 PR_NAME=update_pr; pr_trap; unset GIT_AUTHOR_NAME; export PATH=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/venv-ci/bin:$PATH
 SEAT=$(cd "$(dirname -- "$0")" && pwd); PRT=$(cd "$(dirname -- "$0")/../../pr" && pwd)  # head_note.py: each ## Head note goes under the heading, not a quote of it
 pr_need_args 3 $# "update_pr.sh <fix/ branch (a handoff/ branch is not accepted)> <code-sha|-> <body-file> [issues...]"  # mut:updusage
@@ -188,14 +191,14 @@ RO=""; [ "$(git rev-parse "$H^@")" != "$LIVE" ] || RO=--row-only  # mut:rowonly
 # upd_push_def
 if [ -n "${PREPR_FULL+x}" ]; then
   echo "$PR_NAME: full prepr opt-in: $PREPR_FULL" >&2
-  upd_push() { PREPR_FULL="$PREPR_FULL" PYTHONPATH=tests/hastub bash "$_push" "$@"; }
+  upd_push() { env -u PREPR_SKIP_CODE -u PREPR_SKIP_CLOSURES PREPR_FULL="$PREPR_FULL" PYTHONPATH=tests/hastub "$@"; }
 else
-  upd_push() { PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" PYTHONPATH=tests/hastub bash "$_push" "$@"; }
+  upd_push() { env PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" PYTHONPATH=tests/hastub "$@"; }
 fi
 # upd_push_end
 # Asynchronous, so a stop signal interrupts the `wait` and the EXIT trap reaps
 # the tree (pr_args.sh's why).
-{ pr_push_hold; upd_push $RO $R $WT $BR $B $ISS > $WT.log 2>&1 & } 9>>"$PR_PUSH_LOCK"
+{ pr_push_hold; upd_push bash "$_push" $RO $R $WT $BR $B $ISS > $WT.log 2>&1 & } 9>>"$PR_PUSH_LOCK"
 pr_wait $! $WT.log
 grep -h '^app_push: \(ROW-ONLY\|REUSE\):' $WT.log || :
 echo "HEAD=$H"

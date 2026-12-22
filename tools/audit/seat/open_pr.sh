@@ -34,11 +34,13 @@
   grep -qF "requires PREPR_FULL='<reason>'" "$_st/e2" || { echo "FAIL open_pr: empty PREPR_SKIP_CODE wrong msg: $(cat "$_st/e2")" >&2; exit 1; }
   printf '#!/bin/bash\nprintf "CODE=%%s CL=%%s FULL=%%s\\n" "${PREPR_SKIP_CODE-unset}" "${PREPR_SKIP_CLOSURES-unset}" "${PREPR_FULL-unset}"\n' > "$_st/push.sh"; chmod +x "$_st/push.sh"
   _blk=$(sed -n '/^# op_push_def$/,/^# op_push_end$/p' "$0")
-  _got=$( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; _push="$_st/push.sh"; PR_NAME=open_pr; eval "$_blk"; op_push )
+  _got=$( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; PR_NAME=open_pr; eval "$_blk"; op_push bash "$_st/push.sh" )
   [ "$_got" = "CODE=1 CL=1 FULL=unset" ] || { echo "FAIL open_pr: scoped default got '$_got'" >&2; exit 1; }
-  _got=$( unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; PREPR_FULL="check reason"; _push="$_st/push.sh"; PR_NAME=open_pr; eval "$_blk"; op_push 2>/dev/null )
+  _got=$( PREPR_FULL="check reason"; PR_NAME=open_pr; eval "$_blk"; op_push bash "$_st/push.sh" 2>/dev/null )
   [ "$_got" = "CODE=unset CL=unset FULL=check reason" ] || { echo "FAIL open_pr: PREPR_FULL opt-in got '$_got'" >&2; exit 1; }
-  rm -rf "$_st"; echo "open_pr: scoped-default self-test ok (4 checks)"; exit $r; }
+  _got=$( export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_FULL="release check"; PR_NAME=open_pr; eval "$_blk"; op_push bash "$_st/push.sh" 2>/dev/null )
+  [ "$_got" = "CODE=unset CL=unset FULL=release check" ] || { echo "FAIL open_pr: PREPR_FULL did not clear inherited skips got '$_got'" >&2; exit 1; }
+  rm -rf "$_st"; echo "open_pr: scoped-default self-test ok (5 checks)"; exit $r; }
 PR_NAME=open_pr; OP_START=$(date +%s); pr_trap; unset GIT_AUTHOR_NAME; SEAT=$(cd "$(dirname -- "$0")" && pwd)
 pr_exit_trap  # every exit, a stop signal's included, ends the tree this run started
 PRT=$(cd "$(dirname -- "$0")/../../pr" && pwd)  # head_note.py: each ## Head note goes under the heading, not a quote of it
@@ -186,14 +188,14 @@ if test -f tools/audit/app_push.sh; then _push=tools/audit/app_push.sh; else _pu
 # op_push_def
 if [ -n "${PREPR_FULL+x}" ]; then
   echo "$PR_NAME: full prepr opt-in: $PREPR_FULL" >&2
-  op_push() { PREPR_FULL="$PREPR_FULL" PYTHONPATH=tests/hastub bash "$_push" "$@"; }
+  op_push() { env -u PREPR_SKIP_CODE -u PREPR_SKIP_CLOSURES PREPR_FULL="$PREPR_FULL" PYTHONPATH=tests/hastub "$@"; }
 else
-  op_push() { PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" PYTHONPATH=tests/hastub bash "$_push" "$@"; }
+  op_push() { env PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" PYTHONPATH=tests/hastub "$@"; }
 fi
 # op_push_end
 op_figures || pr_refuse "the figure-block strip failed; nothing is pushed"  # mut:opfig1
 RU=--reuse  # mut:opreuse
-{ pr_push_hold; op_push ${RU-} $R $WT $BR $D/body.md $ISS > $D/p1.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
+{ pr_push_hold; op_push bash "$_push" ${RU-} $R $WT $BR $D/body.md $ISS > $D/p1.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
 pr_wait $! $D/p1.log
 grep -h '^app_push: REUSE:' $D/p1.log || :
 PR_PUSHED=$(git rev-parse HEAD)
@@ -209,7 +211,7 @@ s=prefix(s,"`%s` adds one commit to the previous head, containing only this PR's
 open(p,'w').write(s)
 E
 RO=--row-only  # mut:oprowonly
-{ pr_push_hold; op_push $RO $R $WT $BR $D/body.md $ISS > $D/p2.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
+{ pr_push_hold; op_push bash "$_push" $RO $R $WT $BR $D/body.md $ISS > $D/p2.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
 rc=0; wait $! || rc=$?
 if [ "$rc" != 0 ]; then
   # The exit below closes #N unless origin took the row (op_close_unrowed); this names the refusal.
