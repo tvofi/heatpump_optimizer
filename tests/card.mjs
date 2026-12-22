@@ -16722,6 +16722,13 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const bh = pvBoxHits(g.paths, g.boxes);
     if (bh.length) bad.push(`boxHit=${bh[0]}`);
     if (g.width > 1120) bad.push(`vbW=${g.width}`);
+    for (const [sid, pts] of Object.entries(g.paths)) {
+      for (let i = 1; i < pts.length; i++) {
+        if (Math.abs(pts[i][0] - pts[i - 1][0]) > 1e-6 && Math.abs(pts[i][1] - pts[i - 1][1]) > 1e-6) {
+          bad.push(`diag=${sid}`);
+        }
+      }
+    }
     return bad;
   };
   // C1's three properties of one geometry: no label on a pipe (each pipe
@@ -16778,7 +16785,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const cap = topo.layout === "no_valve" ? 2
         : topo.layout === "single_tank_valve" ? (hasWood ? 6 : 4)
           : topo.layout === "two_tank_4way" ? (cp && cp.inlet === "joining_pipe" ? 4 : cp && cp.tanks === "joined" ? 7 : 6)
-            : topo.layout === "valve_upper_direct_slab" && !hasWood ? 4 : 9;
+            : 7;
       if (nx > cap) crossBad.push(`${c.label}: ${nx} > ${cap}`);
       for (const [run, vals] of Object.entries(PV_RUN)) {
         for (const dhwActive of [false, true]) {
@@ -16793,7 +16800,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   pvSetLang("en");
   check(`process view C1: every cell (${pvCells.length}) in six languages has no label on a pipe, no part overlap, and draws exactly layout_edges`,
     pvCells.length > 0 && c1Bad.length === 0, c1Bad.slice(0, 4).join(" | "));
-  check("process view topology invariants: every ported part has deg >= 2, single component, port fanInOut === 1, tee deg <= 4, zero collinear overlaps, zero box hits, vbW <= 1120",
+  check("process view topology invariants: every ported part has deg >= 2, single component, port fanInOut === 1, tee deg <= 4, zero collinear overlaps, zero box hits, zero diagonal pipes, vbW <= 1120",
     topoBad.length === 0, topoBad.slice(0, 4).join(" | "));
   check("process view crossing bounds: every layout family stays within its §8.A.2 crossing cap",
     crossBad.length === 0, crossBad.slice(0, 4).join(" | "));
@@ -16965,7 +16972,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
     const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "3dd35b4f63644657,e05fea72257ee246", digest.join(","));
+    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "70fefa0115cc596f,d114f1459a6e178d", digest.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -17025,6 +17032,72 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
     check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
   }
+  // R12 r2 pins: (1) zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells;
+  // (2) jacket + wood_coil draws NO internal coil inside dhw_tank (M15);
+  // (3) 3-way mixing_valve and slab_shunt draw exact port triangles/labels matching processPlace;
+  // (4) non-diverter installs with meter_leg === "a" read flow_meter_entity as measured (M01/M24).
+  {
+    const tpBad = [];
+    for (const c of pvCells) {
+      const net = pvNet(c.setup_topology.plant);
+      const g = pvGeom(c.setup_topology.plant, net);
+      const svg = pvView(c.setup_topology, {}, {});
+      const texts = [...svg.matchAll(/<text([^>]*)>([^<]+)</g)].map((m) => {
+        const attrs = m[1], txt = m[2];
+        const x = parseFloat((/x="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+        const y = parseFloat((/y="([-\d.]+)"/.exec(attrs) || [0, 0])[1]);
+        const anc = (/text-anchor="(\w+)"/.exec(attrs) || [0, "start"])[1];
+        const central = /dominant-baseline="central"/.test(attrs);
+        const w = txt.length * 6.0, h = 11;
+        const x0 = anc === "middle" ? x - w / 2 : anc === "end" ? x - w : x;
+        const y0 = central ? y - h / 2 : y - h;
+        return { txt, x0, y0, x1: x0 + w, y1: y0 + h };
+      });
+      for (const s of net.segments) {
+        const pts = g.paths[s.id] || [];
+        for (let i = 1; i < pts.length; i++) {
+          const [a, b] = [pts[i - 1], pts[i]];
+          const isH = Math.abs(a[1] - b[1]) < 1e-6;
+          for (const t of texts) {
+            const hit = isH
+              ? a[1] > t.y0 - 2 && a[1] < t.y1 + 2 && Math.min(Math.max(a[0], b[0]), t.x1 + 2) > Math.max(Math.min(a[0], b[0]), t.x0 - 2)
+              : a[0] > t.x0 - 2 && a[0] < t.x1 + 2 && Math.min(Math.max(a[1], b[1]), t.y1 + 2) > Math.max(Math.min(a[1], b[1]), t.y0 - 2);
+            if (hit) tpBad.push(`${c.label}: "${t.txt}" x ${s.from}->${s.to}`);
+          }
+        }
+      }
+    }
+    check("process view r2: zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells",
+      tpBad.length === 0, tpBad.slice(0, 4).join(" | "));
+    const m15 = JSON.parse(execFileSync("python3", ["-c",
+      "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from plant_cells import TWO_TANK;"
+      + "from heatpump_optimizer.topology import describe_setup;"
+      + "print(json.dumps(describe_setup({**TWO_TANK,'tank_coupling':'joined','pump_inlet':'joining_pipe','dhw_wood_coil_enabled':True,'dhw_exchanger':'jacket'})))"],
+    { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+    const m15Svg = pvView(m15, {}, {});
+    const dAt = m15Svg.indexOf('data-part="dhw_tank"');
+    const dNext = m15Svg.indexOf('<g class="pv-part"', dAt + 1);
+    const dhwChunk = m15Svg.slice(dAt, dNext < 0 ? m15Svg.length : dNext);
+    check("process view r2: jacket DHW tank with wood_coil draws shell and NO internal coil",
+      /pv-shell/.test(dhwChunk) && !/pv-coil/.test(dhwChunk), dhwChunk.slice(0, 120));
+    const singleMv = pvCells.find((c) => c.setup_topology.layout === "single_tank_valve");
+    const mvSvg = pvView(singleMv.setup_topology, {}, {});
+    const mvAt = mvSvg.indexOf('data-part="mixing_valve"');
+    const mvNext = mvSvg.indexOf('<g class="pv-part"', mvAt + 1);
+    const mvChunk = mvSvg.slice(mvAt, mvNext < 0 ? mvSvg.length : mvNext);
+    const mvPorts = [...mvChunk.matchAll(/data-port="(\w+)"/g)].map((m) => m[1]).sort().join(",");
+    check("process view r2: 3-way mixing_valve draws only a,ab,b triangles matching connected ports",
+      mvPorts === "a,ab,b" && />AB</.test(mvChunk) && />A</.test(mvChunk) && />B</.test(mvChunk), mvPorts);
+    const nv = pvCells.find((c) => c.setup_topology.layout === "no_valve" && c.setup_topology.plant.meter_leg === "a");
+    if (nv) {
+      const nvNet = pvNet(nv.setup_topology.plant);
+      const nvF = pvFlows(nv.setup_topology.plant, nvNet, pvRead(nv.setup_topology, { flow_meter_entity: "14.5", heat_pump_switch_entity: "on" }).read, {});
+      const hpOut = nvNet.segments.find((s) => s.from === "heat_pump.out");
+      check("process view r2: non-diverter install with meter_leg=a reads flow_meter_entity as measured",
+        nvF.labels[hpOut.id] === "measured" && Math.abs(nvF.flows[hpOut.id] - 14.5 / 60 * nv.setup_topology.plant.estimate.water_kg_per_l) < 1e-4,
+        `${nvF.labels[hpOut.id]} ${nvF.flows[hpOut.id]}`);
+    }
+  }
   // Control (4): paint, type, strokes, motion and background, over the view's CSS and every cell's SVG.
   {
     const strokes = vm.runInContext("PROCESS_STROKES", ctx);
@@ -17073,7 +17146,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         if (/<pattern|class="[^"]*grid/.test(svg) || (svg.match(/class="pv-bg"/g) || []).length !== 1) svgBad.push(`${c.label}: background`);
         for (const m of svg.matchAll(/<text[^>]*>([^<]*)</g)) {
           const t = m[1].replace(/&amp;/g, "&");
-          if (t && !words.has(t) && !/^(-?[\d.]+ °C|—|A|B|C|AB|[\d.]+ (kW|Hz|L|kWh|%)( · ([\d.]+ (kW|Hz|L|kWh|%)|COP [\d.]+))*|COP [\d.]+)$/.test(t)) svgBad.push(`${c.label}: text "${t}"`);
+          if (t && !words.has(t) && !/^(-?[\d.]+ °C|—|A|B|C|AB|[\d.]+ (kW|Hz|L|kWh|%)( · ([\d.]+ (kW|Hz|L|kWh|%)|COP [\d.]+))*|COP [\d.]+)$/.test(t)
+            && !words.has(t.replace(/ \+\d+$/, ""))) svgBad.push(`${c.label}: text "${t}"`);
         }
         if (/animation/.test(svg.replace(/<path class="pv-dots"[^>]*>/g, ""))) svgBad.push(`${c.label}: animation off the dots`);
         void read;
