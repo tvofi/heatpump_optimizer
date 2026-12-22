@@ -1,7 +1,10 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "297deee19752277d18619696e21208a6",
-  "updated_at": "2026-12-22T10:42:48Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [
+    "refs/heads/probe/ci-0-e844b1fd"
+  ],
+  "updated_at": "2026-12-22T12:00:33Z",
+  "note": "FAIL (rc=1, 4583s) receipt pushed to probe/ci-0-e844b1fd (f94b836cc9). REFUSE: ci predict (AGREEMENT/GRADER UNMERGED vs 241d4b36b1f5); merged tree (HEAD and origin/main conflict)."
 }
