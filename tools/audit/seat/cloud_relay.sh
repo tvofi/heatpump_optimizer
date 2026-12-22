@@ -285,11 +285,36 @@ relay() { # <pr> <nonce> <head> [<topic>]: with a topic, the verdict was returne
       fi
     fi
     rkey="$ref $sha $cl"
-    cls=$(python3 -I "$HERE/merge_train.py" classify "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" 2>&1); crc=$?
+    cls=$(python3 -I "$HERE/merge_train.py" classify "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" --stage train --json 2>&1); crc=$?
+    local jwaits jreds
+    jwaits=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if isinstance(d,dict) and d.get("schema")==1:
+  w=", ".join(d.get("waits") or []) or d.get("cause") or "none"
+  print("OK:"+w)
+except Exception: pass' 2>/dev/null || true)
+    jreds=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
+try:
+ d=json.loads(sys.stdin.read())
+ if isinstance(d,dict) and d.get("schema")==1:
+  rs=d.get("reds") or {}
+  parts=[]
+  for k,v in sorted(rs.items()):
+   if isinstance(v,dict):
+    parts.append(k+"="+str(v.get("class","?"))+"("+str(v.get("source","?"))+")")
+   else:
+    parts.append(k+"="+str(v))
+  print("OK:"+", ".join(parts) if parts else "OK:"+(d.get("cause") or "red"))
+except Exception: pass' 2>/dev/null || true)
     case $crc in
       0|4) pending_red_clear "$state" "$rkey"; echo "cloud_relay: pending-ci draft for #$pr: CI at $cl is now GREEN (classify rc $crc)$carried; relaying" ;;
-      3) pending_red_clear "$state" "$rkey"; echo "cloud_relay: HELD-PENDING-CI #$pr $cl: $(sed -n 's/^WAIT *//p' <<< "$cls" | head -n 1) (classify WAIT); the draft posts when CI is green"; return 75 ;;
-      1) reds=$(sed -n 's/^RED *//p' <<< "$cls" | head -n 1); seen=$(pending_red_seen "$state" "$rkey")
+      3) pending_red_clear "$state" "$rkey"
+         if [[ $jwaits == OK:* ]]; then echo "cloud_relay: HELD-PENDING-CI #$pr $cl: ${jwaits#OK:} (classify WAIT); the draft posts when CI is green"
+         else echo "cloud_relay: HELD-PENDING-CI #$pr $cl: $(awk '/^WAIT */{sub(/^WAIT */,""); print; exit}' <<< "$cls") (classify WAIT); the draft posts when CI is green"; fi
+         return 75 ;;
+      1) if [[ $jreds == OK:* ]]; then reds=${jreds#OK:}; else reds=$(awk '/^RED */{sub(/^RED */,""); print; exit}' <<< "$cls"); fi
+        seen=$(pending_red_seen "$state" "$rkey")
         if [ -n "$seen" ] && [ $(($(date +%s) - seen)) -ge "$redsecs" ]; then  # mut:pendingredbound
           echo "cloud_relay: OWED re-dispatch #$pr $cl"
           die "CI has read RED at $cl since $(date -u -d "@$seen" +%FT%TZ) with no check running ($reds; classify RED): a pending-ci draft is not posted over a red"; return
@@ -1586,7 +1611,7 @@ EOF
   unset HPO_RELAY_PRHEAD HPO_RELAY_CARRY
   # PENDING-CI drafts (R10-CLOUD-POOL carry 5): a verdict carrying `pending-ci:` posts only when classify reads its head GREEN.
   rm -f "$t/state/cloud-relayed" "$t/pushed"; HPO_RELAY_PUSH=$stub; CONFIRM=
-  clstub=$t/classify.sh; printf '#!/bin/sh\necho "$@" > "%s/classify.args"\ncase "$(cat "%s/cls")" in 0) echo GREEN;; 3) echo "WAIT tests / fast gate";; 1) echo "RED tests / fast gate red: x";; *) echo boom;; esac\nexit "$(cat "%s/cls")"\n' "$t" "$t" "$t" > "$clstub"; chmod +x "$clstub"
+  clstub=$t/classify.sh; printf '#!/bin/sh\necho "$@" > "%s/classify.args"\ncase "$(cat "%s/cls")" in 0) echo "{\"schema\":1,\"answer\":\"ready\",\"cause\":\"none\",\"exit_code\":0,\"waits\":[],\"reds\":{}}";; 3) echo "{\"schema\":1,\"answer\":\"pending\",\"cause\":\"checks\",\"exit_code\":3,\"waits\":[\"tests / fast gate\"],\"reds\":{}}";; 1) echo "{\"schema\":1,\"answer\":\"not-ready\",\"cause\":\"red-introduced\",\"exit_code\":1,\"waits\":[],\"reds\":{\"tests / fast gate\":{\"class\":\"introduced\",\"source\":\"github\"}}}";; *) echo boom;; esac\nexit "$(cat "%s/cls")"\n' "$t" "$t" "$t" > "$clstub"; chmod +x "$clstub"
   phh=$t/ph-h.sh; printf '#!/bin/sh\necho %s\n' "$h" > "$phh"; chmod +x "$phh"; phm=$t/ph-m.sh; printf '#!/bin/sh\necho %s\n' "$PH" > "$phm"; chmod +x "$phm"
   mkp() { mk 72 $h $h $n; rm -rf "$t/pr"; throwaway_git_init "$t/pr" -q; mkdir "$t/pr/ev"; echo "pc $h $((c=c+1))" > "$t/pr/ev/e"
     printf 'Fix review: merge %s\n\nbus-nonce: %s\npending-ci: tests / fast gate\n' "$h" "$n" > "$t/pr/verdict.md"
@@ -1595,9 +1620,9 @@ EOF
   echo 3 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "a pending-ci draft over a WAIT head is held (rc 75), one HELD-PENDING-CI line naming the context" 0 test "$rc" = 75 -a -n "$(grep -m1 'HELD-PENDING-CI #72 .*tests / fast gate' <<< "$out")"
   chk "and nothing is pushed or recorded while it is held" 0 test ! -s "$t/pushed" -a ! -s "$t/state/cloud-relayed"
-  chk "classify was asked the head and the PR" 0 grep -qx "classify $h --repo tvofi/heatpump_optimizer --pr 72" "$t/classify.args"
+  chk "classify was asked the head, PR, --stage train, and --json (never --stage verdict)" 0 grep -qx "classify $h --repo tvofi/heatpump_optimizer --pr 72 --stage train --json" "$t/classify.args"
   echo 1 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
-  chk "a pending-ci draft over a RED head is held (rc 75), naming the red, not refused (R10-REVIEW-DISPATCH-RESIDUE carry 23)" 0 test "$rc" = 75 -a -n "$(grep -m1 "HELD-PENDING-CI-RED #72 $h: tests / fast gate red: x (classify RED)" <<< "$out")"
+  chk "a pending-ci draft over a RED head is held (rc 75), naming the red, not refused (R10-REVIEW-DISPATCH-RESIDUE carry 23)" 0 test "$rc" = 75 -a -n "$(grep -m1 "HELD-PENDING-CI-RED #72 $h: tests / fast gate=introduced(github) (classify RED)" <<< "$out")"
   export HPO_RELAY_PRHEAD=$phm HPO_RELAY_CARRY=$cstubno; echo 0 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
   chk "a pending-ci draft whose PR head moved is refused (rc 2), naming both heads, though CI is green" 0 test "$rc" = 2 -a -n "$(grep -m1 "drafted at $h, #72 is at $PH" <<< "$out")"
   export HPO_RELAY_PRHEAD=$phh; echo 9 > "$t/cls"; out=$(relay 72 $n $h 2>&1); rc=$?
