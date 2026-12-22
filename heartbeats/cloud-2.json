@@ -2,11 +2,10 @@
   "worker": "cloud-2",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "r12-seam-money-tariff-r5",
     "r12-archscore-counters",
     "r12-gov-identity-exemption"
   ],
-  "updated_at": "2026-12-22T13:23:07Z"
+  "updated_at": "2026-12-22T14:02:35Z"
 }
