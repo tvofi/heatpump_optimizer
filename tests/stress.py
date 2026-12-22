@@ -297,6 +297,12 @@ def live_solve_budget_ratio() -> float:
 #: 52.44 x 64.87 / 49.63 = 68.54.
 SWEEP_BUDGET_RATIO = float(os.environ.get("STRESS_SWEEP_RATIO", "68.54"))
 
+#: Same-host whole-sweep solve-CPU factor over the baseline captured beside
+#: this run (P845). Geometric midpoint between 1.00 and a 10% slowdown:
+#: 1.10 ** 0.5 = 1.0488, rounded to 1.05.
+SWEEP_BASE_TARGET = 1.10
+SWEEP_BASE_FACTOR = float(os.environ.get("STRESS_SWEEP_BASE_FACTOR", "1.05"))
+
 #: Backstop only: a solve this slow is pathological whatever the machine is
 #: doing -- a non-converging objective, not a busy box.
 SOLVE_CEILING_MS = float(os.environ.get("STRESS_SOLVE_CEILING_MS", "600000"))
@@ -1567,6 +1573,11 @@ def dhw_shortfall(run: dict) -> float:
 #: finite number: a zero or negative one already reads as unrecorded (and
 #: fails), and a NaN or Infinity one compared as within budget.
 BUDGET_TABLE_FIELDS = ("ratio", "rss_attrib_mb", "rss_peak_mb", "traced_peak_mb")
+#: Minimum attributable-RSS budget (MiB) accepted in tests/stress_budgets.json.
+#: Cross-process ru_maxrss minus baseline reads 0.0-0.5 MiB at the CI import
+#: floor (attributable_reads_the_tree), so smaller records sit in noise (P807).
+#: traced_peak_mb is excluded because tracemalloc spreads by ~1%.
+MIN_RSS_ATTRIB_MB = 1.0
 
 
 def budget_table_problems(table: dict) -> list[str]:
@@ -1594,6 +1605,12 @@ def budget_table_problems(table: dict) -> list[str]:
                                       low_open=True)
                 if problem:
                     out.append(problem.replace(": ", f": {label} ", 1))
+                elif (field == "rss_attrib_mb"
+                      and float(entry[field]) < MIN_RSS_ATTRIB_MB):
+                    out.append(
+                        f"{BUDGET_TABLE_PATH}: {label} {field}="
+                        f"{entry[field]!r} is below {MIN_RSS_ATTRIB_MB:.1f} MiB "
+                        f"(sits in import-floor noise, P807)")
         if "simulate_allowance" in entry:
             allow = entry["simulate_allowance"]
             factor = allow.get("factor") if isinstance(allow, dict) else None
@@ -2032,6 +2049,63 @@ def solve_cpu_median(
 def solve_cpu_over_verdict(median: float) -> bool:
     """Did the sweep's median solve CPU grow past SWEEP_SOLVE_CPU_FACTOR?"""
     return median > SWEEP_SOLVE_CPU_FACTOR
+
+
+def sweep_budget_verdict(
+    sweep_ratio: float,
+    observed_cpu_ms: dict[str, float],
+    baseline_work: dict[str, dict],
+) -> tuple[bool, str, str]:
+    """Judge the whole sweep on one host's baseline, or fall back to SWEEP_BUDGET_RATIO.
+
+    Returns ``(ok, summary, detail)``. Cross-host reference ratios compress
+    across runners (#4301 read 71.98x with B/A 1.003; #4349 base read
+    68.98/69.69x). When ``baseline_work`` carries finite positive solve CPU for
+    shared scenarios, compare summed solve CPU against SWEEP_BASE_FACTOR (P845).
+    """
+    head_total = 0.0
+    base_total = 0.0
+    shared = 0
+    for label, got_ms in observed_cpu_ms.items():
+        base_ms = (baseline_work.get(label) or {}).get("solve_cpu_ms")
+        if (
+            isinstance(base_ms, (int, float))
+            and not isinstance(base_ms, bool)
+            and np.isfinite(base_ms)
+            and base_ms > 0.0
+            and isinstance(got_ms, (int, float))
+            and not isinstance(got_ms, bool)
+            and np.isfinite(got_ms)
+            and got_ms > 0.0
+        ):
+            head_total += float(got_ms)
+            base_total += float(base_ms)
+            shared += 1
+    if base_total > 0.0:
+        ratio = head_total / base_total
+        ok = ratio <= SWEEP_BASE_FACTOR
+        summary = (
+            f"same-host sweep CPU: {head_total / 1000.0:.1f} s vs baseline "
+            f"{base_total / 1000.0:.1f} s = {ratio:.4f}x over {shared} "
+            f"scenario(s); factor is {SWEEP_BASE_FACTOR:.2f}x "
+            f"(reference ratio {sweep_ratio:.2f}x vs fallback "
+            f"{SWEEP_BUDGET_RATIO:.2f}x)"
+        )
+        detail = (
+            f"{head_total / 1000.0:.1f} s vs baseline {base_total / 1000.0:.1f} s "
+            f"= {ratio:.4f}x over {shared} scenario(s), over the "
+            f"{SWEEP_BASE_FACTOR:.2f}x same-host factor"
+        )
+        return ok, summary, detail
+    ok = sweep_ratio <= SWEEP_BUDGET_RATIO
+    summary = (
+        f"fallback budget is {SWEEP_BUDGET_RATIO:.2f}x (no same-host baseline)"
+    )
+    detail = (
+        f"sweep ratio {sweep_ratio:.2f}x, over the "
+        f"{SWEEP_BUDGET_RATIO:.2f}x fallback budget"
+    )
+    return ok, summary, detail
 
 
 #: Interleaved rounds the per-call-cost arm solves (round-5 D9-07). One
@@ -4558,6 +4632,52 @@ if __name__ == "__main__":
         "a NaN factor or a missing baseline_below was accepted",
     )
 
+    # (e3) attributable-RSS floor (P807): records below 1.0 MiB sit inside
+    # the cross-process import-floor noise (0.0-0.5 MiB on CI), so the static
+    # check refuses them while the committed table passes.
+    _low_row = {"ratio": 1.54, "rss_attrib_mb": 0.2,
+                "rss_peak_mb": 76.3, "traced_peak_mb": 0.81}
+    _edge_row = {**_low_row, "rss_attrib_mb": 0.99}
+    _floor_row = {**_low_row, "rss_attrib_mb": MIN_RSS_ATTRIB_MB}
+    _committed_table = load_budget_table()
+    R.check(
+        "an attributable-RSS budget below 1.0 MiB is refused while the "
+        "committed table passes (P807)",
+        len(budget_table_problems({"planted/low": _low_row})) == 1
+        and len(budget_table_problems({"planted/edge": _edge_row})) == 1
+        and not budget_table_problems({"planted/floor": _floor_row})
+        and bool(_committed_table)
+        and not budget_table_problems(_committed_table),
+        f"0.2 MiB={budget_table_problems({'planted/low': _low_row})!r}, "
+        f"0.99 MiB={budget_table_problems({'planted/edge': _edge_row})!r}, "
+        f"1.0 MiB={budget_table_problems({'planted/floor': _floor_row})!r}, "
+        f"committed={budget_table_problems(_committed_table)!r}",
+    )
+
+    # (e4) same-host sweep budget (P845): both recorded host-relative misses
+    # (#4301 at 71.98x B/A 1.003; #4349 at 69.93x vs base 69.69x, +0.11%) pass
+    # on one host, a planted 10% slowdown fails, and no baseline falls back.
+    _sb_4301 = sweep_budget_verdict(
+        71.98, {"a": 1003.0}, {"a": {"solve_cpu_ms": 1000.0}}
+    )
+    _sb_4349 = sweep_budget_verdict(
+        69.93, {"a": 1001.1}, {"a": {"solve_cpu_ms": 1000.0}}
+    )
+    _sb_slow = sweep_budget_verdict(
+        60.0, {"a": 1100.0}, {"a": {"solve_cpu_ms": 1000.0}}
+    )
+    _sb_fb_ok = sweep_budget_verdict(SWEEP_BUDGET_RATIO, {"a": 1000.0}, {})
+    _sb_fb_over = sweep_budget_verdict(71.98, {"a": 1000.0}, {})
+    R.check(
+        "the same-host sweep check passes #4301 and #4349, fails a 10% "
+        "slowdown, and falls back to SWEEP_BUDGET_RATIO without a baseline "
+        "(P845)",
+        _sb_4301[0] and _sb_4349[0] and not _sb_slow[0]
+        and _sb_fb_ok[0] and not _sb_fb_over[0],
+        f"4301={_sb_4301[0]} 4349={_sb_4349[0]} slow={_sb_slow[0]} "
+        f"fb_ok={_sb_fb_ok[0]} fb_over={_sb_fb_over[0]}",
+    )
+
     # (f) the cheaper side, at both ends of its range. #288 and #289 make
     # scenarios cheaper on purpose; this rule is what stops the comparison
     # being quietly re-fitted around them.
@@ -5995,17 +6115,18 @@ if __name__ == "__main__":
         )
         sys.exit(0)
     _sweep_ratio = sweep_solve_ms / max(sweep_reference_ms, 1e-6)
+    _sweep_ok, _sweep_summary, _sweep_detail = sweep_budget_verdict(
+        _sweep_ratio, observed_solve_cpu, baseline_work
+    )
     print(
         f"  whole sweep: {sweep_solve_ms / 1000.0:.1f} s of solver CPU against "
         f"{sweep_reference_ms / 1000.0:.1f} s of reference CPU = "
-        f"{_sweep_ratio:.2f}x; budget is {SWEEP_BUDGET_RATIO:.2f}x"
+        f"{_sweep_ratio:.2f}x; {_sweep_summary}"
     )
     timing_check(
         "the sweep as a whole costs what it has always cost, relative to this machine",
-        _sweep_ratio <= SWEEP_BUDGET_RATIO,
-        f"{sweep_solve_ms / 1000.0:.1f} s of solver CPU vs "
-        f"{sweep_reference_ms / 1000.0:.1f} s of reference CPU = {_sweep_ratio:.2f}x, "
-        f"over the {SWEEP_BUDGET_RATIO:.2f}x budget",
+        _sweep_ok,
+        _sweep_detail,
     )
 
     # -- can the budgets SEE a regression? (#287) -------------------------
@@ -6179,6 +6300,11 @@ if __name__ == "__main__":
             f"the whole-solve CPU factor is {SWEEP_SOLVE_CPU_FACTOR:.2f}x: it "
             f"cannot see a {DETECTION_TARGET:.0f}x slowdown outside the "
             f"named seams (R10 D9-s3-01)"
+        )
+    if SWEEP_BASE_FACTOR >= SWEEP_BASE_TARGET:
+        _blind.append(
+            f"the same-host sweep CPU factor is {SWEEP_BASE_FACTOR:.2f}x: it "
+            f"cannot see a {SWEEP_BASE_TARGET:.2f}x solver slowdown (P845)"
         )
     _smallest = min(
         SOLVE_BUDGET_RATIO / max(_rec_worst, 1e-9),
