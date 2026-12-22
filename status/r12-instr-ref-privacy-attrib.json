@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "00d150c117592524cd7dbf3821227881",
-  "updated_at": "2026-12-22T13:24:58Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-instr-ref-privacy-attrib",
+    "refs/heads/handoff-body/r12-instr-ref-privacy-attrib"
+  ],
+  "updated_at": "2026-12-22T14:05:26Z",
+  "note": "Implemented P805 attribution grammar widening (91c048f038, body 5607dde8e2); ref_privacy 153/153, agreement 445/445, corpus 505/505, policy_lint + structure + ci_predict passed"
 }
