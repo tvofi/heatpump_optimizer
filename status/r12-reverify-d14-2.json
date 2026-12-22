@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "14567c15ec62ce67265c1bf55703214d",
-  "updated_at": "2026-12-22T11:49:22Z",
-  "note": "dispatched reverify subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/audit-r12-reverify-r12v-d14-2",
+    "refs/heads/handoff-body/audit-r12-reverify-r12v-d14-2"
+  ],
+  "updated_at": "2026-12-22T12:14:43Z",
+  "note": "Reverified 19 D14-2 issues (#4566..#4584) at 3b7bae2f98: 19 STILL_OPEN, 0 FIXED, 0 HARNESS_BROKEN"
 }

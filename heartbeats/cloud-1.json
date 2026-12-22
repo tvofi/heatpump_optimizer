@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T12:11:24Z",
-  "state": "busy",
+  "updated_at": "2026-12-22T12:14:43Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "prepr-r12-seam-kernel-time-r3-v2",
@@ -13,13 +13,6 @@
       "step": "running prepr.sh"
     },
     {
-      "id": "r12-reverify-d14-2",
-      "role": "fixer",
-      "started_at": "2026-12-22T11:49:00Z",
-      "last_activity_at": "2026-12-22T11:49:16Z",
-      "step": "running D14-2 reverify harnesses"
-    },
-    {
       "id": "r12-find-d14-s1",
       "role": "fixer",
       "started_at": "2026-12-22T12:01:42Z",
@@ -27,7 +20,7 @@
       "step": "running D14-s1 finder"
     }
   ],
-  "load_avg": "2.56",
-  "mem_free_mb": 13855,
-  "note": "polling queue; 3 active, 2 unclaimed"
+  "load_avg": "2.65",
+  "mem_free_mb": 14315,
+  "note": "2 active subagent(s); last r12-reverify-d14-2 -> done"
 }
