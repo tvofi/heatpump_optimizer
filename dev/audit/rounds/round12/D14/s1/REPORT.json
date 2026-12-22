@@ -1,0 +1,709 @@
+{
+  "dimension": "D14",
+  "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "report_path": "dev/audit/rounds/round12/D14/s1/REPORT.md",
+  "exposure": "Read dev/audit/config/bugclasses.json (explicit brief exception to the earlier-findings wall) and inspected git history for listed pre-fix commits 3490cb16 (currency.py, topology.py) and c4e1e0c07^ (coordinator.py). Also ran a local git log count for N-postreview-merge-red (>=1000 merge commits matching 'Merge remote-tracking branch origin/main into '). Did not run gh and did not read earlier-round report/finding files.",
+  "coverage": [
+    {
+      "step": "D14.M2",
+      "enumerator": "jq -r 'to_entries[]|select(.value.status? == \"open\" or .value.status? == \"prototype-only\")|.key' dev/audit/config/bugclasses.json",
+      "universe": 37,
+      "examined": 37,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "36 open + 1 prototype-only (N-orphaned-handoff) classes enumerated at baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce; open-only jq returns 36. C1 (P8) and C2 (N-name-sort, N-reap-lock; N-step-grid now barriered) examined."
+    },
+    {
+      "step": "D14.M3",
+      "enumerator": "jq -r 'to_entries[]|select(.value.status? == \"open\" or .value.status? == \"prototype-only\")|.key' dev/audit/config/bugclasses.json",
+      "universe": 37,
+      "examined": 32,
+      "not_reached": [
+        "N-postreview-merge-red",
+        "N-approval-rebuy",
+        "N-gate-yield",
+        "N-p2b-assembly-reader",
+        "N-orphaned-handoff"
+      ],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "examined"
+        },
+        {
+          "item": "C7",
+          "state": "examined"
+        },
+        {
+          "item": "C8",
+          "state": "examined"
+        },
+        {
+          "item": "C9",
+          "state": "examined"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "examined"
+        },
+        {
+          "item": "C12",
+          "state": "examined"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "examined"
+        },
+        {
+          "item": "C15",
+          "state": "examined"
+        },
+        {
+          "item": "C16",
+          "state": "examined"
+        },
+        {
+          "item": "C17",
+          "state": "examined"
+        },
+        {
+          "item": "C18",
+          "state": "examined"
+        },
+        {
+          "item": "C19",
+          "state": "examined"
+        },
+        {
+          "item": "C20",
+          "state": "examined"
+        },
+        {
+          "item": "C21",
+          "state": "examined"
+        },
+        {
+          "item": "C22",
+          "state": "examined"
+        },
+        {
+          "item": "C23",
+          "state": "examined"
+        },
+        {
+          "item": "C24",
+          "state": "examined"
+        },
+        {
+          "item": "C45",
+          "state": "not_reached"
+        },
+        {
+          "item": "C46",
+          "state": "not_reached"
+        },
+        {
+          "item": "C47",
+          "state": "not_reached"
+        },
+        {
+          "item": "C48",
+          "state": "examined"
+        },
+        {
+          "item": "C49",
+          "state": "examined"
+        },
+        {
+          "item": "C50",
+          "state": "examined"
+        },
+        {
+          "item": "C51",
+          "state": "examined"
+        },
+        {
+          "item": "C52",
+          "state": "not_reached"
+        },
+        {
+          "item": "C53",
+          "state": "examined"
+        },
+        {
+          "item": "C54",
+          "state": "examined"
+        },
+        {
+          "item": "C55",
+          "state": "not_reached"
+        },
+        {
+          "item": "C56",
+          "state": "examined"
+        },
+        {
+          "item": "C58",
+          "state": "examined"
+        },
+        {
+          "item": "C59",
+          "state": "not_reached"
+        },
+        {
+          "item": "C61",
+          "state": "examined"
+        }
+      ],
+      "evidence": "32 standalone detector harnesses written and executed (96/96 invocations rc=0 across BASE, --perturb, --clean; all thread_factor <= 1.0348) under dev/audit/rounds/round12/D14/s1/. 5 classes require GitHub API / live origin refs forbidden under the no-gh finder wall."
+    },
+    {
+      "step": "D14.M4",
+      "enumerator": "jq -r 'to_entries[]|select(.value.status? == \"open\" or .value.status? == \"prototype-only\")|.key' dev/audit/config/bugclasses.json",
+      "universe": 37,
+      "examined": 32,
+      "not_reached": [
+        "N-postreview-merge-red",
+        "N-approval-rebuy",
+        "N-gate-yield",
+        "N-p2b-assembly-reader",
+        "N-orphaned-handoff"
+      ],
+      "redispatched": [
+        {
+          "item": "C25",
+          "state": "not_reached"
+        },
+        {
+          "item": "C26",
+          "state": "not_reached"
+        },
+        {
+          "item": "C27",
+          "state": "not_reached"
+        },
+        {
+          "item": "C28",
+          "state": "examined"
+        },
+        {
+          "item": "C29",
+          "state": "examined"
+        },
+        {
+          "item": "C30",
+          "state": "examined"
+        },
+        {
+          "item": "C31",
+          "state": "examined"
+        },
+        {
+          "item": "C32",
+          "state": "not_reached"
+        },
+        {
+          "item": "C33",
+          "state": "examined"
+        },
+        {
+          "item": "C34",
+          "state": "examined"
+        },
+        {
+          "item": "C35",
+          "state": "not_reached"
+        },
+        {
+          "item": "C36",
+          "state": "examined"
+        },
+        {
+          "item": "C37",
+          "state": "examined"
+        },
+        {
+          "item": "C38",
+          "state": "examined"
+        },
+        {
+          "item": "C39",
+          "state": "examined"
+        },
+        {
+          "item": "C40",
+          "state": "examined"
+        },
+        {
+          "item": "C41",
+          "state": "examined"
+        },
+        {
+          "item": "C42",
+          "state": "examined"
+        },
+        {
+          "item": "C43",
+          "state": "examined"
+        },
+        {
+          "item": "C44",
+          "state": "not_reached"
+        },
+        {
+          "item": "C57",
+          "state": "not_reached"
+        },
+        {
+          "item": "C60",
+          "state": "not_reached"
+        },
+        {
+          "item": "C62",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "4 findings in W reported (D14-s1-01..04) with property, detector command, seams, and proposed barriers; 28 classes recorded as non-findings (including docs/ecl110.md outside the round-12 delta). 5 GitHub-API-blocked classes remain not_reached."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D14.M3",
+      "what": "N-postreview-merge-red (C3/C45), N-approval-rebuy (C4/C46), N-gate-yield (C5/C47), N-p2b-assembly-reader (C10/C52), and N-orphaned-handoff (C13/C55) require GitHub API / live origin PR or handoff data unavailable under the no-gh finder wall."
+    },
+    {
+      "step": "D14.M3",
+      "what": "config_flow fee-bound currency seams (part of C24), runtime burst testing for the 14 static task-spawn matches in detect_unbudgeted_background.py, dynamic await-interleaving probes for the remaining 28/31 async_load sites beyond scenario_offer/QuarantiningStore/room_record, and the 3 tools/audit/classes/*.py scripts exceeding 10 s in detect_instrument_locator.py (n_finally_return.py, n_leaf_imports_solver.py, p2_fact_twice.py)."
+    },
+    {
+      "step": "D14.M4",
+      "what": "M4 findings/barriers for the 5 GitHub-API-blocked classes (C25, C26, C27, C32, C35) await API-capable execution outside the finder wall."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D14-s1-01",
+      "scope": "D14-s1",
+      "step": "D14.M3",
+      "title": "N-restore-race: scenario_offer.load_offer_state overwrites concurrent save cache",
+      "severity": "medium",
+      "claim": "scenario_offer.load_offer_state unconditionally writes the snapshot returned by await load_mapping(...) into hass.data[_CACHE_KEY], overwriting a concurrent async_save_offer_state update made inside the load await.",
+      "mechanism": "load_offer_state (scenario_offer.py:63-67) awaits load_mapping(offer_store(hass), 'scenario_offer') with no lock or generation counter; async_save_offer_state (scenario_offer.py:70-73) updates hass.data[_CACHE_KEY] before awaiting async_save, so a load resumed after a save replaces the live cache with stale pre-save flags.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_restore_race.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s1/detect_restore_race.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "linux-x86_64-py3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+        "tolerance": "exact",
+        "load1": 3.22,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.scenario_offer:load_offer_state",
+      "perturbation": {
+        "change": "Run with --perturb (disables QuarantiningStore.async_wait_for_read in memory so the store load-vs-save probe also races)",
+        "expected_direction": "up",
+        "observed_value": 2
+      },
+      "metric_definition": "Count of probed async_load/load_mapping paths where an in-await live write is overwritten or skips read-wait serialization (clean: 0; 31 sites enumerated).",
+      "phenomenon_property": "No restore/load coroutine may overwrite in-memory state written by a concurrent setter while the load was awaiting storage I/O.",
+      "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_restore_race.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_restore_race.py (expect RESULT races_detected=1, RESULT race_scenario_offer=1).",
+        "Run with --clean (expect RESULT races_detected=0).",
+        "Run with --perturb (expect RESULT races_detected=2)."
+      ],
+      "proposed_fix_scope": "Add a per-hass generation counter or asyncio.Lock shared between scenario_offer.load_offer_state and async_save_offer_state so a resuming load never overwrites a newer save; permanent barrier: add await-interleaving probe to tests/ covering store/cache restore functions (est. <0.2 s gate cost).",
+      "files": [
+        "custom_components/heatpump_optimizer/scenario_offer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-restore-race"
+    },
+    {
+      "id": "D14-s1-02",
+      "scope": "D14-s1",
+      "step": "D14.M3",
+      "title": "N-untranslated-splice: raw str(err) in coordinator what-if dict and card serviceFailureText fallback",
+      "severity": "medium",
+      "claim": "coordinator.py returns raw English str(err) inside two what-if error dicts (L10921, L10929), and www/heatpump-optimizer-card.js splices serviceFailureText(hass, err) (which falls back to untranslated err.message or String(err)) into 7 localized errors.* templates.",
+      "mechanism": "services.py:1562 was fixed to log str(err) and raise a translated key without {error}, and card.js:17880 ignores first.error (#3798). However coordinator.py:10921 and :10929 still emit {'error': str(err)} to API callers, and card.js serviceFailureText (L5652-5662) falls back to raw err.message || String(err) at 7 L('errors.*', {err: ...}) sites when Home Assistant supplies no translation_key.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py",
+        "value": 9,
+        "unit": "count",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "linux-x86_64-py3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+        "tolerance": "exact",
+        "load1": 2.65,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator.async_simulate_plan",
+      "perturbation": {
+        "change": "Run with --perturb (injects translation_placeholders={'error': str(err)} into services.py AST scan in memory)",
+        "expected_direction": "up",
+        "observed_value": 10
+      },
+      "metric_definition": "Total count of Python translation_placeholders/return-error-dict sites splicing str(err) (2) plus card.js L('errors.*', {err: serviceFailureText(...)}) call sites (7).",
+      "phenomenon_property": "Localized error surfaces never splice raw untranslated exception strings into user-facing templates or service error dicts.",
+      "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py (expect py_splice_seams=2, card_splice_seams=7, total_splice_seams=9).",
+        "Run with --clean (expect total_splice_seams=0).",
+        "Run with --perturb (expect total_splice_seams=10)."
+      ],
+      "proposed_fix_scope": "Return structured error codes from coordinator.py:10921/:10929 and use a localized generic fallback when serviceFailureText misses a translation key; permanent barrier: AST/regex lint in tests/frontend.py or tests/entities.py (est. <0.2 s gate cost).",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-untranslated-splice"
+    },
+    {
+      "id": "D14-s1-03",
+      "scope": "D14-s1",
+      "step": "D14.M3",
+      "title": "N-copy-style: translations/de.json mixes 106 typographic-quote strings with 3 straight-quoted strings",
+      "severity": "low",
+      "claim": "translations/de.json uses German typographic quotes in 106 strings while 3 dhw_windows strings use straight single quotes ('weekdays ...', 'Mo ...'), mixing quote styles within one locale.",
+      "mechanism": "Three German strings (config.step.dhw.data_description.dhw_windows, options.step.hot_water.sections.schedule.data_description.dhw_windows, options.error.dhw_windows_day_selector) contain straight single-quoted syntax examples while 106 sibling strings use typographic quotes. HTML attributes inside card.js de: (class='cheaper'/'dearer') are stripped before counting, so card.js has 0 mixed-quote locales.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_copy_style.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s1/detect_copy_style.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "linux-x86_64-py3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+        "tolerance": "exact",
+        "load1": 3.52,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/translations/de.json:dhw_windows",
+      "perturbation": {
+        "change": "Run with --perturb (injects one typographic-quoted string into en.json string list in memory)",
+        "expected_direction": "up",
+        "observed_value": 2
+      },
+      "metric_definition": "Count of shipped locale files mixing straight-quoted prose spans and typographic quotes after stripping HTML tags (translations/de.json: 3 straight vs 106 typographic).",
+      "phenomenon_property": "Each shipped locale uses one consistent quote style across user-facing prose strings (HTML attributes excluded).",
+      "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_copy_style.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_copy_style.py (expect mixed_quote_locales=1, card_mixed_quote_locales=0).",
+        "Run with --clean (expect mixed_quote_locales=0).",
+        "Run with --perturb (expect mixed_quote_locales=2)."
+      ],
+      "proposed_fix_scope": "Align the 3 dhw_windows strings in translations/de.json with the locale quote convention (or mark literal syntax examples distinctly); permanent barrier: add per-locale quote-style check to tests/entities.py or tests/frontend.py (est. <0.1 s gate cost).",
+      "files": [
+        "custom_components/heatpump_optimizer/translations/de.json"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-copy-style"
+    },
+    {
+      "id": "D14-s1-04",
+      "scope": "D14-s1",
+      "step": "D14.M3",
+      "title": "N-comment-style: 604 comment/docstring sentences over 40 words across 33 Python modules in W",
+      "severity": "low",
+      "claim": "Across the 33 custom_components/heatpump_optimizer/*.py files in round 12's W cut, 604 comment or docstring sentences exceed 40 words (1,013 across all 129 package modules).",
+      "mechanism": "Top files in W: optimizer.py (120), coordinator.py (104), thermal_model.py (83), const.py (48), config_flow.py (48), sysid.py (42), dhw_planner.py (37). Hygiene readability debt matching D5 C5 (>40-word sentence rule).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_comment_style.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s1/detect_comment_style.py",
+        "value": 604,
+        "unit": "count",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "linux-x86_64-py3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+        "tolerance": "exact",
+        "load1": 3.3,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "dev/audit/rounds/round12/D14/s1/detect_comment_style.py:_scan_file",
+      "perturbation": {
+        "change": "Run with --perturb (appends one 45-word comment sentence to the first file in memory)",
+        "expected_direction": "up",
+        "observed_value": 605
+      },
+      "metric_definition": "Count of comment-block or AST docstring sentences with more than 40 word tokens across the 33 custom_components/heatpump_optimizer/*.py files in W (1,013 across all 129 modules).",
+      "phenomenon_property": "New and edited code comments and docstrings stay within the 40-word readability cap.",
+      "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_comment_style.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_comment_style.py --w-file <W.txt> (expect in_w_long_sentences=604, long_sentences=1013).",
+        "Run with --clean (expect long_sentences=0).",
+        "Run with --perturb --w-file <W.txt> (expect in_w_long_sentences=605, long_sentences=1014)."
+      ],
+      "proposed_fix_scope": "Ratchet rather than bulk-rewrite: add a one-sided per-file cap on >40-word comment/docstring sentences in tests/structure.py (est. <0.5 s gate cost) so new prose stays concise.",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/thermal_model.py",
+        "custom_components/heatpump_optimizer/const.py",
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/dhw_planner.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-comment-style"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "P8: EUR/kWh feed on SEK instance publishes EUR across all 12 checked money surfaces (pre-fix 3490cb16:currency.py lacked figure_currency/feed_currency).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_p8_currency.py",
+      "value": "money_surfaces_checked=12, currency_mismatches=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "P10: coordinator._replay_interval routes house and lower-floor replays through _await_off_loop with 0 loop kernel calls (pre-fix c4e1e0c07^ called simulate_step inline; 3490cb16:topology.py called _advisor_replay inline).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_p10_loop_kernels.py",
+      "value": "off_loop_dispatches=2, loop_kernel_calls=0, direct_advisor_callers=0 (perturb: 2, clean: 0)"
+    },
+    {
+      "claim": "N-name-sort: 0 family sort splits across all 6 shipped locales (da, de, en, fi, nb, sv; 91 entities/lang, 19 families/lang).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_name_sort.py",
+      "value": "family_lang_pairs=114, family_splits=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-reap-lock: 0 blocking-lock worker reap seams across 129 files (_JOB_LOCK at coordinator.py:2208 is held across no I/O); unlocked stop latency ratio 1.0 (provisional wall timing).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_reap_lock.py",
+      "value": "reap_inside_lock_seams=0, stop_latency_ratio=1.0 (perturb: seams=1, ratio=48.61, clean: 0.99)"
+    },
+    {
+      "claim": "N-registry-leak: 0 leaked coordinators and 0 leaked _BACKFILL_TASKS keys across all 6 golden.coordinator_scenarios() topologies after register_backfill_runtime unload callback.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_registry_leak.py",
+      "value": "topologies_tested=6, leaked_coordinators=0, leaked_registry_keys=0 (perturb: 6/6, clean: 0/0)"
+    },
+    {
+      "claim": "N-future-clamp: 0 future-named instant leaves clamped across 23 store._tries() schemas (73 leaves checked; 4 unbounded user stores use lead=None; past-stamped promises/*/start and written/night_end_* excluded).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_future_clamp.py",
+      "value": "stores_scanned=23, instant_leaves_checked=73, suspect_future_clamped=0 (perturb: 10, clean: 0)"
+    },
+    {
+      "claim": "N-period-rollover: tariff.PeakTracker closes final open 2026-01 window (closed_peaks=[9.5]) before 2026-02 reset; ledger.MonthlyLedger retains both months across midnight boundary.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_period_rollover.py",
+      "value": "boundary_sites_scanned=13, lost_windows=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-order-coupling: coordinator._close_fabric_interval intentionally advances _last_house_sample once into an immutable FabricInterval shared by both fabric learners (#2249); _async_learn_interval snapshots prior_at/opening before calling it.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_order_coupling.py",
+      "value": "coupled_sibling_seams=2, divergent_pairs=1 (single baseline advance; perturb: 2, clean: 0)"
+    },
+    {
+      "claim": "N-dispatch-overreach: stamp.py:2685 now sends inputs={'ref':'main','lanes':'beat'} to nightly.yml starting 1/9 jobs (record-autofix); 0 overreach callers across 20 workflows and 10 callers.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_dispatch_overreach.py",
+      "value": "workflows_scanned=20, callers_scanned=10, overreach_callers=0, total_started_jobs_across_callers=63 (perturb: 1/71, clean: 0)"
+    },
+    {
+      "claim": "N-stamp-claim-conflict: tests/env_drift.py:merge_claim_file cleanly merges stamp-empties-claims branches on both claimed_drift.txt and card_claimed_drift.txt inside a throwaway git repo using the shipped # claims-for format.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_stamp_claim_conflict.py",
+      "value": "inproc_merge_refused=0, git_driver_refusals=0 (perturb: 1/2, clean: 0/0)"
+    },
+    {
+      "claim": "N-unordered-tiebreak: 0 set-iteration tie-break AST seams across 410 files in custom_components/ and tools/audit/; PYTHONHASHSEED probe deterministic.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_unordered_tiebreak.py",
+      "value": "files_scanned=410, unordered_tiebreak_seams=0, hashseed_nondeterministic=0 (perturb: 1/1, clean: 0)"
+    },
+    {
+      "claim": "N-entry-data-placement: 0 unplaced async_update_entry(..., data=...) calls in config_flow.py; config_flow.py:3442 pops CONF_AFTER_SAVE before saving. Note: entry_config.placed() itself only places DATA_ONLY into data so direct callers outside _save_or_menu must pop flow keys.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_entry_data_placement.py",
+      "value": "unplaced_update_entry_sites=0, misplaced_keys=1 (placed() direct probe on after_save; perturb: 4, clean: 0)"
+    },
+    {
+      "claim": "N-entity-metadata: 0 (device_class, state_class, native_unit_of_measurement) invariant violations across 62 collected sensors.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_entity_metadata.py",
+      "value": "entities_checked=62, metadata_violations=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-unreleased-hold: 0 unowned actuator writer modules (coordinator.py uses off_restore; pump_arbiter.py defines release()). Static count notes 4 register_consumer calls with stale=False for runtime review.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_unreleased_hold.py",
+      "value": "actuator_writer_modules=1, unowned_writer_modules=0, unreleased_seams=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-partial-window-extrapolation: ledger.coverage_factor returns None at 00:10 on day 1 under MIN_COVERAGE_HOURS=24.0 guard.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_partial_window_extrapolation.py",
+      "value": "pro_rata_sites=14, unguarded_projections=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-dead-input: 0 dead CONF_* keys among 272 config_flow keys after matching multiline const.py definitions and UI-only wizard keys (CONF_DSO_PRODUCT, CONF_PREFILL_OFFER read in config_flow.py; CONF_INTERNAL_GAINS_LEARNING_ENABLED read in entry_config.py:204 and coordinator.py).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_dead_input.py",
+      "value": "ui_conf_keys=272, dead_conf_keys=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-table-value: 0 invalid/non-finite/inverted entries across 377 numeric constants/dicts in const.py and thermal_model.py (intentional math.inf sentinels in INPUT_ON_CHANGE_MAX_AGE_MINUTES skipped).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_table_value.py",
+      "value": "table_entries_checked=377, invalid_table_entries=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-wrong-law: 0 monotonicity violations across 4-step ThermalModel.simulate_step probes (power, outdoor, wind, precipitation).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_wrong_law.py",
+      "value": "laws_checked=4, law_violations=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-objective-as-money: null-controlled solve (price_risk_lambda=0.0 vs 1.0, price_sigma=2.0, price_known=False) keeps prices_max=1.0 and baseline_cost=3.6364 identical; money_prices stays isolated from risk-adjusted objective prices.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_objective_as_money.py",
+      "value": "null_prices_max=1.0, test_prices_max=1.0, null_baseline_cost=3.6364, test_baseline_cost=3.6364, money_leak_seams=0 (perturb: 2, clean: 0)"
+    },
+    {
+      "claim": "N-missing-unit-scale: 0 scaling errors across 12 price units (SEK/kWh, EUR/kWh, EUR/MWh, SEK/MWh, \u20ac/MWh, \u00f6re/kWh, ore/kWh, ct/kWh, cent/kWh, cents/kWh, EUR/Wh, kr/kWh).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_missing_unit_scale.py",
+      "value": "units_tested=12, unit_scale_errors=0 (perturb: 9, clean: 0)"
+    },
+    {
+      "claim": "N-partial-payload-parse: price_model.prices_from_entity_attributes reads both raw_today and raw_tomorrow (4/4 rows); 0 asymmetric files.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_partial_payload_parse.py",
+      "value": "asymmetric_today_tomorrow_files=0, dropped_sibling_cases=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-inverted-aggregate: 0 inverted peak/trough order-statistic AST seams across 129 files; tariff.PeakTracker orders top peaks descending ([10.0, 8.0, 6.0, 4.0, 2.0]).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_inverted_aggregate.py",
+      "value": "files_scanned=129, inverted_agg_seams=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-event-misattribution: dhw_learning.py contains dip/grace guard against charge-start transient misclassification (dhw_charges.py is the charge planner, not draw detector).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_event_misattribution.py",
+      "value": "dhw_learning_dip_guard=1, misattributed_events=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-orphan-doc: outside the round-12 delta (docs/ecl110.md is the only reader doc with 0 inbound links out of 9 docs/*.md; all docs/*.md inside W are linked).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_orphan_doc.py",
+      "value": "reader_docs_scanned=9, orphan_reader_docs=1 (docs/ecl110.md, outside the round-12 delta), orphan_reader_docs_in_w=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-instrument-locator: 325/325 file:line locators emitted by tools/audit/classes/*.py resolved inside valid file line ranges (3 tools timed out >10s: n_finally_return.py, n_leaf_imports_solver.py, p2_fact_twice.py).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_instrument_locator.py",
+      "value": "class_tools_run=14, class_tools_timed_out=3, locators_checked=325, bad_locators=0 (perturb: 325, clean: 0)"
+    },
+    {
+      "claim": "N-duplicated-rule: 0 cross-module duplicate helper clusters (>=4 AST statements, normalized body) across 944 hashed functions in 129 modules.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_duplicated_rule.py",
+      "value": "files_scanned=129, functions_hashed=944, duplicate_rule_clusters=0 (perturb: 1, clean: 0)"
+    },
+    {
+      "claim": "N-unbudgeted-background: 14 static task-spawn sites lack local guard tokens, but sampled W sites are bounded lifecycle callers (coordinator.py:3737 _spawn tracks self._background_tasks for shutdown drain; __init__.py:350 is one-shot setup; scenario_offer.py:295 is one-shot EVENT_HOMEASSISTANT_STARTED).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_unbudgeted_background.py",
+      "value": "spawn_sites=22, unguarded_background_sites=14 (static heuristic; runtime burst unprobed; perturb: 15, clean: 0)"
+    },
+    {
+      "claim": "N-unbounded-retention: price_model.PriceShapeLearner.store_payload() caps both days_seen and quarter_days_seen at DAYS_SEEN_RETENTION=90 after 500 days fed; room_history.py is ring-bounded.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_unbounded_retention.py",
+      "value": "days_fed=500, days_seen_retained=90, quarter_days_seen_retained=90, unbounded_buffers=0 (perturb: 2, clean: 0)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round12/D14/s1/detect_comment_style.py",
+    "dev/audit/rounds/round12/D14/s1/detect_copy_style.py",
+    "dev/audit/rounds/round12/D14/s1/detect_dead_input.py",
+    "dev/audit/rounds/round12/D14/s1/detect_dispatch_overreach.py",
+    "dev/audit/rounds/round12/D14/s1/detect_duplicated_rule.py",
+    "dev/audit/rounds/round12/D14/s1/detect_entity_metadata.py",
+    "dev/audit/rounds/round12/D14/s1/detect_entry_data_placement.py",
+    "dev/audit/rounds/round12/D14/s1/detect_event_misattribution.py",
+    "dev/audit/rounds/round12/D14/s1/detect_future_clamp.py",
+    "dev/audit/rounds/round12/D14/s1/detect_instrument_locator.py",
+    "dev/audit/rounds/round12/D14/s1/detect_inverted_aggregate.py",
+    "dev/audit/rounds/round12/D14/s1/detect_missing_unit_scale.py",
+    "dev/audit/rounds/round12/D14/s1/detect_name_sort.py",
+    "dev/audit/rounds/round12/D14/s1/detect_objective_as_money.py",
+    "dev/audit/rounds/round12/D14/s1/detect_order_coupling.py",
+    "dev/audit/rounds/round12/D14/s1/detect_orphan_doc.py",
+    "dev/audit/rounds/round12/D14/s1/detect_p10_loop_kernels.py",
+    "dev/audit/rounds/round12/D14/s1/detect_p8_currency.py",
+    "dev/audit/rounds/round12/D14/s1/detect_partial_payload_parse.py",
+    "dev/audit/rounds/round12/D14/s1/detect_partial_window_extrapolation.py",
+    "dev/audit/rounds/round12/D14/s1/detect_period_rollover.py",
+    "dev/audit/rounds/round12/D14/s1/detect_reap_lock.py",
+    "dev/audit/rounds/round12/D14/s1/detect_registry_leak.py",
+    "dev/audit/rounds/round12/D14/s1/detect_restore_race.py",
+    "dev/audit/rounds/round12/D14/s1/detect_stamp_claim_conflict.py",
+    "dev/audit/rounds/round12/D14/s1/detect_table_value.py",
+    "dev/audit/rounds/round12/D14/s1/detect_unbounded_retention.py",
+    "dev/audit/rounds/round12/D14/s1/detect_unbudgeted_background.py",
+    "dev/audit/rounds/round12/D14/s1/detect_unordered_tiebreak.py",
+    "dev/audit/rounds/round12/D14/s1/detect_unreleased_hold.py",
+    "dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py",
+    "dev/audit/rounds/round12/D14/s1/detect_wrong_law.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "I1",
+      "what": "C14/C36/C59/C60: status is barriered (outside D14-s1 open,prototype-only axis); D14-s2 owns mutation_table.py --scope changed check."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "N-livehead-operator-cancel",
+      "what": "C15/C37/C59/C60: status is detector (outside D14-s1 open,prototype-only axis); D14-s2 owns --fetch API arm."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "N-step-grid",
+      "what": "C2: status is barriered via tools/audit/classes/n_step_grid.py (outside D14-s1 axis)."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "N-confounded-learner",
+      "what": "C7/C18/C29/C40/C49/C61: status is barriered (outside D14-s1 axis)."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "N-leaf-imports-solver",
+      "what": "C19/C41/C61: status is barriered via tools/audit/classes/n_leaf_imports_solver.py (outside D14-s1 axis)."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "N-staleness",
+      "what": "C22/C56: status is barriered via tools/audit/classes/n_staleness.py (outside D14-s1 axis)."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "detector/barriered axis",
+      "what": "C44/C57/C60/C62: detector/barriered class sweeps and D14-s2-01/D14-s2-02 follow-ups belong to D14-s2."
+    }
+  ]
+}

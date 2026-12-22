@@ -1,0 +1,43 @@
+{
+  "id": "D14-s1-02",
+  "scope": "D14-s1",
+  "step": "D14.M3",
+  "title": "N-untranslated-splice: raw str(err) in coordinator what-if dict and card serviceFailureText fallback",
+  "severity": "medium",
+  "claim": "coordinator.py returns raw English str(err) inside two what-if error dicts (L10921, L10929), and www/heatpump-optimizer-card.js splices serviceFailureText(hass, err) (which falls back to untranslated err.message or String(err)) into 7 localized errors.* templates.",
+  "mechanism": "services.py:1562 was fixed to log str(err) and raise a translated key without {error}, and card.js:17880 ignores first.error (#3798). However coordinator.py:10921 and :10929 still emit {'error': str(err)} to API callers, and card.js serviceFailureText (L5652-5662) falls back to raw err.message || String(err) at 7 L('errors.*', {err: ...}) sites when Home Assistant supplies no translation_key.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py",
+    "value": 9,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux-x86_64-py3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+    "tolerance": "exact",
+    "load1": 2.65,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator.async_simulate_plan",
+  "perturbation": {
+    "change": "Run with --perturb (injects translation_placeholders={'error': str(err)} into services.py AST scan in memory)",
+    "expected_direction": "up",
+    "observed_value": 10
+  },
+  "metric_definition": "Total count of Python translation_placeholders/return-error-dict sites splicing str(err) (2) plus card.js L('errors.*', {err: serviceFailureText(...)}) call sites (7).",
+  "phenomenon_property": "Localized error surfaces never splice raw untranslated exception strings into user-facing templates or service error dicts.",
+  "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_untranslated_splice.py (expect py_splice_seams=2, card_splice_seams=7, total_splice_seams=9).",
+    "Run with --clean (expect total_splice_seams=0).",
+    "Run with --perturb (expect total_splice_seams=10)."
+  ],
+  "proposed_fix_scope": "Return structured error codes from coordinator.py:10921/:10929 and use a localized generic fallback when serviceFailureText misses a translation key; permanent barrier: AST/regex lint in tests/frontend.py or tests/entities.py (est. <0.2 s gate cost).",
+  "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-untranslated-splice"
+}

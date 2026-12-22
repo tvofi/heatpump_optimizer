@@ -1,0 +1,42 @@
+{
+  "id": "D14-s1-01",
+  "scope": "D14-s1",
+  "step": "D14.M3",
+  "title": "N-restore-race: scenario_offer.load_offer_state overwrites concurrent save cache",
+  "severity": "medium",
+  "claim": "scenario_offer.load_offer_state unconditionally writes the snapshot returned by await load_mapping(...) into hass.data[_CACHE_KEY], overwriting a concurrent async_save_offer_state update made inside the load await.",
+  "mechanism": "load_offer_state (scenario_offer.py:63-67) awaits load_mapping(offer_store(hass), 'scenario_offer') with no lock or generation counter; async_save_offer_state (scenario_offer.py:70-73) updates hass.data[_CACHE_KEY] before awaiting async_save, so a load resumed after a save replaces the live cache with stale pre-save flags.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_restore_race.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s1/detect_restore_race.py",
+    "value": 1,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux-x86_64-py3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+    "tolerance": "exact",
+    "load1": 3.22,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.scenario_offer:load_offer_state",
+  "perturbation": {
+    "change": "Run with --perturb (disables QuarantiningStore.async_wait_for_read in memory so the store load-vs-save probe also races)",
+    "expected_direction": "up",
+    "observed_value": 2
+  },
+  "metric_definition": "Count of probed async_load/load_mapping paths where an in-await live write is overwritten or skips read-wait serialization (clean: 0; 31 sites enumerated).",
+  "phenomenon_property": "No restore/load coroutine may overwrite in-memory state written by a concurrent setter while the load was awaiting storage I/O.",
+  "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_restore_race.py",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_restore_race.py (expect RESULT races_detected=1, RESULT race_scenario_offer=1).",
+    "Run with --clean (expect RESULT races_detected=0).",
+    "Run with --perturb (expect RESULT races_detected=2)."
+  ],
+  "proposed_fix_scope": "Add a per-hass generation counter or asyncio.Lock shared between scenario_offer.load_offer_state and async_save_offer_state so a resuming load never overwrites a newer save; permanent barrier: add await-interleaving probe to tests/ covering store/cache restore functions (est. <0.2 s gate cost).",
+  "files": [
+    "custom_components/heatpump_optimizer/scenario_offer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-restore-race"
+}

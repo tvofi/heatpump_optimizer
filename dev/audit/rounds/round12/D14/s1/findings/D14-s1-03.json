@@ -1,0 +1,42 @@
+{
+  "id": "D14-s1-03",
+  "scope": "D14-s1",
+  "step": "D14.M3",
+  "title": "N-copy-style: translations/de.json mixes 106 typographic-quote strings with 3 straight-quoted strings",
+  "severity": "low",
+  "claim": "translations/de.json uses German typographic quotes in 106 strings while 3 dhw_windows strings use straight single quotes ('weekdays ...', 'Mo ...'), mixing quote styles within one locale.",
+  "mechanism": "Three German strings (config.step.dhw.data_description.dhw_windows, options.step.hot_water.sections.schedule.data_description.dhw_windows, options.error.dhw_windows_day_selector) contain straight single-quoted syntax examples while 106 sibling strings use typographic quotes. HTML attributes inside card.js de: (class='cheaper'/'dearer') are stripped before counting, so card.js has 0 mixed-quote locales.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_copy_style.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s1/detect_copy_style.py",
+    "value": 1,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux-x86_64-py3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+    "tolerance": "exact",
+    "load1": 3.52,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/translations/de.json:dhw_windows",
+  "perturbation": {
+    "change": "Run with --perturb (injects one typographic-quoted string into en.json string list in memory)",
+    "expected_direction": "up",
+    "observed_value": 2
+  },
+  "metric_definition": "Count of shipped locale files mixing straight-quoted prose spans and typographic quotes after stripping HTML tags (translations/de.json: 3 straight vs 106 typographic).",
+  "phenomenon_property": "Each shipped locale uses one consistent quote style across user-facing prose strings (HTML attributes excluded).",
+  "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_copy_style.py",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_copy_style.py (expect mixed_quote_locales=1, card_mixed_quote_locales=0).",
+    "Run with --clean (expect mixed_quote_locales=0).",
+    "Run with --perturb (expect mixed_quote_locales=2)."
+  ],
+  "proposed_fix_scope": "Align the 3 dhw_windows strings in translations/de.json with the locale quote convention (or mark literal syntax examples distinctly); permanent barrier: add per-locale quote-style check to tests/entities.py or tests/frontend.py (est. <0.1 s gate cost).",
+  "files": [
+    "custom_components/heatpump_optimizer/translations/de.json"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-copy-style"
+}

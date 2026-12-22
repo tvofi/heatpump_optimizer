@@ -1,0 +1,48 @@
+{
+  "id": "D14-s1-04",
+  "scope": "D14-s1",
+  "step": "D14.M3",
+  "title": "N-comment-style: 604 comment/docstring sentences over 40 words across 33 Python modules in W",
+  "severity": "low",
+  "claim": "Across the 33 custom_components/heatpump_optimizer/*.py files in round 12's W cut, 604 comment or docstring sentences exceed 40 words (1,013 across all 129 package modules).",
+  "mechanism": "Top files in W: optimizer.py (120), coordinator.py (104), thermal_model.py (83), const.py (48), config_flow.py (48), sysid.py (42), dhw_planner.py (37). Hygiene readability debt matching D5 C5 (>40-word sentence rule).",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_comment_style.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s1/detect_comment_style.py",
+    "value": 604,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux-x86_64-py3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "shared container, load1 2.18-3.62 during detector matrix (contention-immune count metrics)",
+    "tolerance": "exact",
+    "load1": 3.3,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/rounds/round12/D14/s1/detect_comment_style.py:_scan_file",
+  "perturbation": {
+    "change": "Run with --perturb (appends one 45-word comment sentence to the first file in memory)",
+    "expected_direction": "up",
+    "observed_value": 605
+  },
+  "metric_definition": "Count of comment-block or AST docstring sentences with more than 40 word tokens across the 33 custom_components/heatpump_optimizer/*.py files in W (1,013 across all 129 modules).",
+  "phenomenon_property": "New and edited code comments and docstrings stay within the 40-word readability cap.",
+  "seam_rule": "dev/audit/rounds/round12/D14/s1/detect_comment_style.py",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s1/detect_comment_style.py --w-file <W.txt> (expect in_w_long_sentences=604, long_sentences=1013).",
+    "Run with --clean (expect long_sentences=0).",
+    "Run with --perturb --w-file <W.txt> (expect in_w_long_sentences=605, long_sentences=1014)."
+  ],
+  "proposed_fix_scope": "Ratchet rather than bulk-rewrite: add a one-sided per-file cap on >40-word comment/docstring sentences in tests/structure.py (est. <0.5 s gate cost) so new prose stays concise.",
+  "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-comment-style"
+}
