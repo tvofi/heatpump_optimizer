@@ -23822,8 +23822,8 @@ R.check(
 )
 R.check(
     "the envelope composes through caps_extra, never a second channel",
-    "np.minimum(caps, env_caps)"
-    in inspect.getsource(_Coord._solve_record),
+    all(s in inspect.getsource(_Coord._solve_record) for s in ("quiet_windows.tighten_caps(", "self._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
+    and "np.minimum(caps, other)" in inspect.getsource(__import__("heatpump_optimizer.quiet_windows", fromlist=["tighten_caps"]).tighten_caps),
 )
 
 # --- #36 the solar aperture -------------------------------------------------------
@@ -104467,8 +104467,8 @@ class _RhOwner:
         self.entry = type("E", (), {"entry_id": entry_id})()
 
 
-async def _rh_off_loop(fn, *args):
-    return fn(*args)
+async def _rh_off_loop(history):
+    return _rr.identifiability_report(history)
 
 
 async def _rh_cycles(owner, n, readings, first=0):
