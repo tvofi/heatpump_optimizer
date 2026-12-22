@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T14:28:34Z",
+  "updated_at": "2026-12-22T14:28:58Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -23,11 +23,11 @@
       "id": "r12-d6-unit-rows",
       "role": "fixer",
       "started_at": "2026-12-22T14:28:19Z",
-      "last_activity_at": "2026-12-22T14:28:19Z",
-      "step": "claiming"
+      "last_activity_at": "2026-12-22T14:28:52Z",
+      "step": "implementing r12-d6-unit-rows"
     }
   ],
-  "load_avg": "3.30",
-  "mem_free_mb": 14406,
-  "note": "3 active subagent(s); claimed r12-d6-unit-rows"
+  "load_avg": "3.34",
+  "mem_free_mb": 14407,
+  "note": "3 active subagent(s); last r12-d6-unit-rows -> claimed"
 }
