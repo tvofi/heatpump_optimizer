@@ -1,8 +1,11 @@
 {
   "id": "prepr-r12-seam-kernel-time-r5",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T17:37:02Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T17:46:37Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-seam-kernel-time-r5",
+    "refs/heads/handoff-body/prepr-r12-seam-kernel-time-r5"
+  ],
+  "note": "done: prepr.sh rc=1 on 866a4838ce; RECEIPT.md & BODY.md pushed"
 }
