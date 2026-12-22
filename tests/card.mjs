@@ -17032,10 +17032,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
     check("process view (b3): the geometry functions read no layout, entity or part id, and no number but 0, 1, 2 and 1/2", bad.length === 0, bad.join(","));
   }
-  // R12 r2 pins: (1) zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells;
-  // (2) jacket + wood_coil draws NO internal coil inside dhw_tank (M15);
-  // (3) 3-way mixing_valve and slab_shunt draw exact port triangles/labels matching processPlace;
-  // (4) non-diverter installs with meter_leg === "a" read flow_meter_entity as measured (M01/M24).
+  // R12 r2 pins. Zero <text>-vs-pipe stroke (+2 px) collisions across all 972 cells.
+  // Jacket + wood_coil draws no internal coil inside dhw_tank (M15).
+  // 3-way mixing_valve and slab_shunt match processPlace port triangles and labels.
+  // Non-diverter installs with meter_leg === "a" read flow_meter_entity as measured (M01/M24).
   {
     const tpBad = [];
     for (const c of pvCells) {
