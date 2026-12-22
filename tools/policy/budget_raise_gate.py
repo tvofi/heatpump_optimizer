@@ -464,7 +464,9 @@ def mandate_state(cid, comment, thread, at, at_repr, when="review",
     window has passed, the train falls back to refusing without further
     code). The rules are tvofi's 2026-10-02 amendment to decision 0013:
     the pinned owner's comment on the tracking issue, its first line the
-    recorded grammar, the window open at the instant asked for, never
+    recorded grammar, no line after it matching AGENT_DECLARED (#4646; an
+    undeclared agent post stays inseparable on GitHub's record), the window
+    open at the instant asked for, never
     edited, and no later comment by the same owner account naming the id
     beside any form of "revoke" (loose on purpose: the grant is strict and
     the kill switch is lenient, because over-revoking fails safe)."""
@@ -480,6 +482,10 @@ def mandate_state(cid, comment, thread, at, at_repr, when="review",
     m = mandate_grant(comment)
     if not m:
         return False, f"{name}'s first line is not the mandate grammar"
+    rest = "\n".join((comment.get("body") or "").strip().splitlines()[1:])
+    if AGENT_DECLARED.search(rest):
+        return False, (f"{name}'s body declares an agent posted it, "
+                       "and only the owner grants a mandate")
     scope, start, until = m.group(1), _when(m.group(2)), m.group(3)
     end = None if until == "programme-end" else _when(until)
     created, updated = _when(comment.get("created_at")), _when(comment.get("updated_at"))
