@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T21:30:47Z",
+  "updated_at": "2026-12-22T21:33:52Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "prepr-r12-ci-stress-scope-r2",
     "prepr-r12-owner-dependabot-meteorjson"
   ],
-  "load_avg": "7.83",
-  "mem_free_mb": 14155,
+  "load_avg": "4.43",
+  "mem_free_mb": 12574,
   "note": "polling queue; 3 active, 0 unclaimed"
 }
