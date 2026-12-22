@@ -322,6 +322,226 @@ inline_walk_line() { # [root] -> one line; rc 0 every walk matches, 1 one differ
   return 1
 }
 
+# Step 3f10's whole body (P806): check_scopes.py's D5/D6 ledger.max_units cap,
+# run only when $base...$head touches a D5 or D6 ledger file (or scopes.json,
+# check_scopes.py, text_ledger.py). Reuses check_scopes.py's resolver, ledger_units
+# and text_ledger.units_of, batch-reading blobs at $head with git cat-file --batch.
+# Only affected seat(s) are counted. rc 0 within max_units, 1 over/error, 3 skipped.
+scopes_ledger_line() { # base, [head]
+  local base=$1 head=${2:-HEAD} cs_dir out r
+  cs_dir="$PWD/tools/audit"
+  [ -f "$cs_dir/check_scopes.py" ] || cs_dir="$(cd "$(dirname -- "$PREPR_PATH")/../audit" 2>/dev/null && pwd || true)"
+  [ -f "$cs_dir/check_scopes.py" ] || { echo "tools/audit/check_scopes.py is not available"; return 3; }
+  out=$(python3 -I - "$PWD" "$base" "$head" "$cs_dir" <<'PY' 2>&1
+import json, subprocess, sys
+repo, base, head, cs_dir = sys.argv[1:5]
+sys.path.insert(0, cs_dir)
+import check_scopes
+
+def git_out(*args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout
+
+def git_show(ref, path):
+    r = subprocess.run(["git", "-C", repo, "show", f"{ref}:{path}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+try:
+    tree_head = set(git_out("ls-tree", "-r", "--name-only", head).splitlines())
+except subprocess.CalledProcessError as e:
+    print(f"could not list tree at {head}: {e.stderr.strip()}")
+    sys.exit(1)
+if "dev/audit/config/scopes.json" not in tree_head:
+    print(f"no dev/audit/config/scopes.json at {head}")
+    sys.exit(3)
+try:
+    changed = set(git_out("diff", "--no-renames", "--name-only", f"{base}...{head}").splitlines())
+except subprocess.CalledProcessError as e:
+    print(f"could not diff {base}...{head}: {e.stderr.strip()}")
+    sys.exit(1)
+if not changed:
+    print("no changed files")
+    sys.exit(3)
+try:
+    scopes_head = json.loads(git_show(head, "dev/audit/config/scopes.json") or "")
+except Exception as e:
+    print(f"could not parse scopes.json at {head}: {e}")
+    sys.exit(1)
+dims = {k: v for k, v in scopes_head.items() if k in ("D5", "D6") and isinstance(v, dict) and "ledger" in v}
+if not dims:
+    print("no D5 or D6 ledger configured")
+    sys.exit(3)
+
+def seat_files(dim_cfg, tree):
+    _, files_of = check_scopes.resolver(dim_cfg, tree)
+    step = dim_cfg["ledger"]["step"]
+    return {
+        seat: set().union(*[files_of(b) for b in blocks if step in b["steps"]] or [set()])
+        for seat, blocks in dim_cfg["seats"].items()
+    }
+
+head_map = {dim: seat_files(d, tree_head) for dim, d in sorted(dims.items())}
+base_raw = git_show(base, "dev/audit/config/scopes.json")
+scopes_base = {}
+base_map = {}
+if base_raw is not None:
+    try:
+        scopes_base = json.loads(base_raw)
+        tree_base = set(git_out("ls-tree", "-r", "--name-only", base).splitlines())
+        base_map = {
+            dim: seat_files(scopes_base[dim], tree_base)
+            for dim in head_map
+            if dim in scopes_base and isinstance(scopes_base[dim], dict) and "ledger" in scopes_base[dim]
+        }
+    except Exception:
+        scopes_base = {}
+        base_map = {}
+
+cfg_changed = "dev/audit/config/scopes.json" in changed
+tool_changed = bool(changed & {"tools/audit/check_scopes.py", "tools/audit/text_ledger.py"})
+selected = {}
+for dim, seats in head_map.items():
+    base_dim = scopes_base.get(dim) if isinstance(scopes_base, dict) else None
+    ledger_changed = cfg_changed and (
+        not isinstance(base_dim, dict) or base_dim.get("ledger") != scopes_head[dim].get("ledger")
+    )
+    for seat, files in sorted(seats.items()):
+        bfiles = base_map.get(dim, {}).get(seat)
+        if tool_changed or ledger_changed or (cfg_changed and (bfiles is None or bfiles != files)) or (files & changed) or (bfiles and (bfiles & changed)):
+            selected.setdefault(dim, {})[seat] = files
+if not selected:
+    print("no D5 or D6 ledger file changed")
+    sys.exit(3)
+
+needed = sorted(f for seats in selected.values() for files in seats.values() for f in files if f in tree_head)
+blobs = {}
+if needed:
+    proc = subprocess.run(
+        ["git", "-C", repo, "cat-file", "--batch"],
+        input="".join(f"{head}:{f}\n" for f in needed).encode(),
+        capture_output=True, check=True,
+    )
+    buf, pos = proc.stdout, 0
+    for f in needed:
+        nl = buf.index(b"\n", pos)
+        parts = buf[pos:nl].decode().split()
+        pos = nl + 1
+        if len(parts) >= 3 and parts[1] == "blob":
+            sz = int(parts[2])
+            data = buf[pos:pos + sz]
+            pos += sz + 1
+            try:
+                blobs[f] = data.decode("utf-8")
+            except UnicodeDecodeError:
+                blobs[f] = ""
+        else:
+            blobs[f] = ""
+cache = {}
+def units(dim, f):
+    k = (dim, f)
+    if k not in cache:
+        cache[k] = len(check_scopes.text_ledger.units_of(f, blobs.get(f, ""), dim))
+    return cache[k]
+
+over, summary = [], []
+for dim in sorted(selected):
+    d = dims[dim]
+    mx = d["ledger"]["max_units"]
+    sub = dict(d, seats={s: d["seats"][s] for s in sorted(selected[dim])})
+    _, files_of = check_scopes.resolver(d, tree_head)
+    per_seat = check_scopes.ledger_units(dim, sub, files_of, units)
+    for s, n in sorted(per_seat.items()):
+        summary.append(f"{dim}:{s}={n}")
+        if n > mx:
+            over.append(f"{dim} {s} holds {n} units (max {mx})")
+if over:
+    print("; ".join(over))
+    sys.exit(1)
+print(f"D5/D6 ledger seat(s) within max_units ({', '.join(summary)})")
+PY
+); r=$?
+  printf '%s' "$(tail -1 <<<"$out")"
+  return "$r"
+}
+
+# Step 3f11's whole body (P841, advisory -- never gates): run tools/pr/lang_subsets.py
+# on $base...$head. rc 0 none found, 2 advisory SUBSET hit(s) printed to stderr, 3 skipped.
+lang_subsets_line() { # base, [head]
+  local base=$1 head=${2:-HEAD} tool out r n
+  tool="$PWD/tools/pr/lang_subsets.py"
+  [ -f "$tool" ] || tool="$(dirname -- "$PREPR_PATH")/lang_subsets.py"
+  [ -f "$tool" ] || { echo "tools/pr/lang_subsets.py is not in this tree"; return 3; }
+  n=$(git ls-tree --name-only "$head:custom_components/heatpump_optimizer/translations" 2>/dev/null | grep -c '\.json$' || true)
+  [ "${n:-0}" -ge 2 ] || { echo "fewer than two shipped translation catalogues at $head"; return 3; }
+  out=$(python3 -I "$tool" --diff "$base...$head" "$PWD" 2>&1); r=$?
+  if [ "$r" -ne 0 ]; then
+    echo "lang_subsets.py exited $r: $(tail -1 <<<"$out") (advisory)"
+    return 2
+  fi
+  if grep -q '^SUBSET ' <<<"$out"; then
+    grep '^SUBSET ' <<<"$out" | sed 's/^/           /' >&2
+    printf '%s (answer each as a precondition or widen; advisory)' "$(tail -1 <<<"$out")"
+    return 2
+  fi
+  echo "no added literal names a strict subset of shipped languages"
+  return 0
+}
+
+# Step 7d advisory rule C (P839, never gates): for each LINE_REVERT mutant
+# mutant_run.py --diff $base...$head --list draws, warn if the body names no
+# result beside <file>:<line> (or <basename>:<line>). rc 0 all named, 2 advisory
+# line(s) printed to stderr, 3 skipped / no LINE_REVERT drawn.
+line_revert_advisory() { # body, base, [head]
+  local body=$1 base=$2 head=${3:-HEAD} mr listf out r
+  mr="$PWD/tools/audit/seat/mutant_run.py"
+  [ -f "$mr" ] || mr="$(cd "$(dirname -- "$PREPR_PATH")/../audit/seat" 2>/dev/null && pwd || true)/mutant_run.py"
+  [ -f "$mr" ] || { echo "tools/audit/seat/mutant_run.py is not in this tree"; return 3; }
+  [ -f "$body" ] || { echo "no body file"; return 3; }
+  listf=$(mktemp) || return 3
+  python3 -I "$mr" --root "$PWD" --diff "$base...$head" --list >"$listf" 2>&1; r=$?
+  if [ "$r" -ne 0 ]; then
+    echo "mutant_run.py --list exited $r: $(tail -1 "$listf") (advisory)"
+    rm -f "$listf"; return 3
+  fi
+  out=$(python3 -I - "$body" "$listf" <<'PY'
+import os, re, sys
+body_lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()
+outcome = re.compile(
+    r"(?<!\bno )(?<!\bnot )(?<!\bwithout )(?<!\bpending )(?<!\bmissing )\b(proof|killed|survived|vacuous|forkcap|hand-owed|equivalent)\b",
+    re.I,
+)
+sites = []
+with open(sys.argv[2], encoding="utf-8", errors="replace") as fh:
+    for ln in fh:
+        parts = ln.split()
+        if len(parts) >= 3 and parts[0] in ("MUTANT", "HAND-OWED") and parts[2] == "LINE_REVERT":
+            if ":" in parts[1]:
+                sites.append(parts[1])
+if not sites:
+    sys.exit(3)
+missing = []
+for site in sites:
+    rel, line = site.rsplit(":", 1)
+    base = os.path.basename(rel)
+    names = sorted({re.escape(rel), re.escape(base)}, key=len, reverse=True)
+    pat = re.compile(rf"(?:^|[^A-Za-z0-9_./-])(?:{'|'.join(names)}):{re.escape(line)}(?![0-9])")
+    if not any(pat.search(bl) and outcome.search(" ".join(bl.split())) for bl in body_lines):
+        missing.append(site)
+for s in missing:
+    print(f"ADVISORY rule C: {s} LINE_REVERT has no result named in the body")
+if missing:
+    print(f"{len(missing)} of {len(sites)} LINE_REVERT site(s) have no result named in the body (advisory)")
+    sys.exit(2)
+print(f"all {len(sites)} LINE_REVERT site(s) have a result named in the body")
+PY
+); r=$?
+  rm -f "$listf"
+  if [ "$r" -eq 2 ]; then
+    grep '^ADVISORY ' <<<"$out" | sed 's/^/           /' >&2
+  fi
+  printf '%s' "$(tail -1 <<<"$out")"
+  return "$r"
+}
+
 # Step 4's trigger: what check-wave-script.mjs reads, as `pinned_touched` globs.
 # The briefs are `briefListing()`'s two directories; the pre-move briefs glob
 # matched no file, so a role-contract-only diff printed `skip` and went red on
@@ -1925,7 +2145,27 @@ merged_steps() { # body, unpinned-site key file -> step lines
 hotfix_class() { # branch -> 1 when the roster classes its group a hotfix, else 0
   python3 tools/pr/gate_priority.py --hotfix --branch "$1" 2>/dev/null
 }
+# P806: scoped prepr is the default for app_push/open_pr/update_pr/cloud_relay;
+# a full run requires PREPR_FULL='<reason>'. Blank PREPR_FULL refuses (exit 2).
+full_optin_check() {
+  if [ -n "${PREPR_FULL+x}" ]; then
+    if [ -z "${PREPR_FULL//[[:space:]]/}" ]; then
+      say REFUSE "full opt-in" "PREPR_FULL is set without a reason -- pass PREPR_FULL='<reason>'"
+      exit 2
+    fi
+    unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES
+    say ok "full opt-in" "$PREPR_FULL"
+    return 0
+  fi
+  case "${PREPR_CALLER:-}" in
+    app_push:*)
+      [ -n "${PREPR_SKIP_CODE+x}" ] || { PREPR_SKIP_CODE=1; SCOPED_DEFAULT=1; }
+      [ -n "${PREPR_SKIP_CLOSURES+x}" ] || PREPR_SKIP_CLOSURES=1
+      ;;
+  esac
+}
 hotfix_scope() { # branch -> sets the unset skips (this shell's, never exported); prints one line when it scoped
+  [ -z "${PREPR_FULL+x}" ] || return 0
   if [ -n "${PREPR_SKIP_CODE+x}" ] && [ -n "${PREPR_SKIP_CLOSURES+x}" ]; then return 0; fi
   [ "$(hotfix_class "$1")" = 1 ] || return 0
   HOTFIX_SCOPED=1
@@ -1934,8 +2174,9 @@ hotfix_scope() { # branch -> sets the unset skips (this shell's, never exported)
   say ok "hotfix scope" "$1 is a hotfix group's branch: code and closure steps skipped; merged structure, ci predict, body and contract checks run (a caller's PREPR_SKIP_CODE / PREPR_SKIP_CLOSURES, set empty included, wins)"
 }
 
-code_steps_line() { # REUSE -> the main flow's code-steps line; HOTFIX_SCOPED names the roster's default
+code_steps_line() { # REUSE -> the main flow's code-steps line; HOTFIX_SCOPED / SCOPED_DEFAULT name the defaults
   if [ -n "${HOTFIX_SCOPED:-}" ] && [ "$1" = hotfix ]; then say ok "code steps" "hotfix scope: no heavy slot, and the steps keyed to the code alone are dropped"
+  elif [ -n "${SCOPED_DEFAULT:-}" ] || [ "$1" = 1 ]; then say ok "code steps" "scoped default (PREPR_SKIP_CODE=$1): no heavy slot, and the steps keyed to the code alone are dropped (set PREPR_FULL='<reason>' for a full run)"
   elif [ -n "$1" ]; then say ok "code steps" "reused from the receipt at ${1:0:12}: no heavy slot, and the steps keyed to the code alone are dropped"; fi
 }
 
@@ -2100,7 +2341,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # export MUTANT_IN_PLACE=1, which `mutants_line` reads, and the archive-copy
   # row then ran in place: 552 passed, 1 failed) must not reach a row, nor a
   # fixture child shell, where an assignment to an exported name keeps it exported.
-  scrub_caller_env() { unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES MUTANT_IN_PLACE MUTANT_MAX; }
+  scrub_caller_env() { unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES PREPR_FULL MUTANT_IN_PLACE MUTANT_MAX; }
   scrub_caller_env
   # Every throwaway repository below takes the shared helper: auto-maintenance
   # off and no inherited git config (R9-RCA-stamp-race). The cwd is the top level.
@@ -4618,6 +4859,90 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
   st "$(awk '/^hotfix_scope "\$\(git rev-parse --abbrev-ref HEAD/{a=NR} /^REUSE=/{b=NR} END{print (a>0 && b>a) ? "ok" : "late"}' "$PREPR_PATH")" ok "(hotfix) the main flow decides the scope once, before REUSE is read from PREPR_SKIP_CODE"
   rm -rf "$RQ"
 
+  # R12-INSTR-PREPR-SIMPLIFY: P806 (full_optin_check, code_steps_line, scopes_ledger_line),
+  # P841 (tools/pr/hunks.py, tools/pr/lang_subsets.py, lang_subsets_line), P839 (line_revert_advisory).
+  st "$( (unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES PREPR_CALLER; PREPR_CALLER=app_push:reuse; say() { :; }; full_optin_check; printf '%s|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}" "${SCOPED_DEFAULT-u}") )" "1|1|1" "(P806) app_push:* caller defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1"
+  st "$( (unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES PREPR_CALLER; say() { :; }; full_optin_check; printf '%s|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}" "${SCOPED_DEFAULT-u}") )" "u|u|u" "(P806) null control: non-app_push caller leaves skips unset"
+  st "$( (PREPR_CALLER=app_push:reuse; PREPR_FULL='audit'; say() { printf '%s:%s;' "$2" "$3"; }; full_optin_check; hotfix_class() { echo 1; }; hotfix_scope fix/x; printf '|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}") )" "full opt-in:audit;|u|u" "(P806) PREPR_FULL='<reason>' skips both app_push and hotfix scoping"
+  st "$( (export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_CALLER=app_push:reuse PREPR_FULL='release check'; say() { printf '%s:%s;' "$2" "$3"; }; full_optin_check; hotfix_class() { echo 1; }; hotfix_scope fix/x; printf '|%s|%s|%s' "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}" "$(bash -c 'printf "%s,%s" "${PREPR_SKIP_CODE-u}" "${PREPR_SKIP_CLOSURES-u}"')") )" "full opt-in:release check;|u|u|u,u" "(P806) PREPR_FULL clears inherited PREPR_SKIP_CODE and PREPR_SKIP_CLOSURES"
+  st "$(awk '/^if \[ -z "\$\{PREPR_SKIP_CODE\+x\}" \]/{print; exit}' "$PREPR_PATH" | grep -c 'PREPR_FULL+x')" "1" "(P806) receipt_cover is skipped when PREPR_FULL is set"
+  st "$( (PREPR_FULL='  '; say() { :; }; full_optin_check) >/dev/null 2>&1; echo $? )" "2" "(P806) blank PREPR_FULL refuses (exit 2)"
+  st "$( (say() { printf '%s:%s' "$2" "${3%%:*}"; }; SCOPED_DEFAULT=1 code_steps_line 1) )" "code steps:scoped default (PREPR_SKIP_CODE=1)" "(P806) code_steps_line names scoped default rather than a receipt"
+  R12_PREPR_ABS=$(cd "$(dirname -- "$PREPR_PATH")" && pwd)/$(basename -- "$PREPR_PATH")
+  # scopes_ledger_line (P806): throwaway repo with a D5 ledger cap of 2 comment units.
+  SL=$(mktemp -d)
+  ( set -e; throwaway_git_env; cd "$SL"; throwaway_git_init . -q -b main
+    export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
+    mkdir -p dev/audit/config tests
+    printf '{"D5":{"mode":"cells","universe":["tests/*.py"],"steps":["M4"],"ledger":{"step":"M4","max_units":2},"classify":["**.py"],"static":{},"seats":{"s1":[{"files":["tests/a.py"],"steps":["M4"]}],"s2":[{"files":["tests/b.py"],"steps":["M4"]}]}}}\n' > dev/audit/config/scopes.json
+    printf '# one\nx = 1\n' > tests/a.py
+    printf '# two\ny = 2\n' > tests/b.py
+    printf 'ok\n' > unrelated.txt
+    git add -A; git commit -qm base
+    git checkout -q -b over; printf '# one\nx = 1\n# two\ny = 2\n# three\nz = 3\n' > tests/a.py; git add tests/a.py; git commit -qm over
+    git checkout -q -b fixed over
+    printf '{"D5":{"mode":"cells","universe":["tests/*.py"],"steps":["M4"],"ledger":{"step":"M4","max_units":2},"classify":["**.py"],"static":{},"seats":{"s1":[{"files":["tests/a.py"],"steps":["M4"]}],"s2":[{"files":["tests/b.py"],"steps":["M4"]}]}}}\n' | sed 's/"max_units":2/"max_units":3/' > dev/audit/config/scopes.json
+    git add dev/audit/config/scopes.json; git commit -qm recut
+    git checkout -q -b lowered main
+    sed 's/"max_units":2/"max_units":0/' dev/audit/config/scopes.json > dev/audit/config/scopes.json.tmp && mv dev/audit/config/scopes.json.tmp dev/audit/config/scopes.json
+    git add dev/audit/config/scopes.json; git commit -qm lower
+    git checkout -q -b unrel main; printf 'changed\n' > unrelated.txt; git add unrelated.txt; git commit -qm unrel
+  ) >/dev/null 2>&1
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main over); r=$?
+  st "$r|$(grep -c 'D5 s1 holds 3 units (max 2)' <<<"$got")" "1|1" "(P806) scopes_ledger_line refuses a D5 ledger seat over max_units"
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main lowered); r=$?
+  st "$r|$(grep -c 'D5 s1 holds 1 units (max 0); D5 s2 holds 1 units (max 0)' <<<"$got")" "1|1" "(P806) scopes_ledger_line checks all seats of a dim when ledger.max_units changes"
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main fixed); r=$?
+  st "$r|$(grep -c 'within max_units' <<<"$got")" "0|1" "(P806) scopes_ledger_line passes once scopes.json raises/recuts the seat (null control)"
+  got=$(cd "$SL" && PREPR_PATH="$R12_PREPR_ABS" scopes_ledger_line main unrel); r=$?
+  st "$r" "3" "(P806) scopes_ledger_line skips when no D5/D6 ledger file changed"
+  rm -rf "$SL"
+  # lang_subsets.py + hunks.py + lang_subsets_line (P841): advisory, never gates.
+  python3 -I tools/pr/hunks.py >/dev/null 2>&1; st $? 0 "(P841) tools/pr/hunks.py self-test passes"
+  LS=$(mktemp -d)
+  ( set -e; throwaway_git_env; cd "$LS"; throwaway_git_init . -q -b main
+    export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
+    mkdir -p custom_components/heatpump_optimizer/translations tests
+    for l in en sv de; do printf '{}\n' > "custom_components/heatpump_optimizer/translations/$l.json"; done
+    printf 'X = 1\n' > tests/f.py
+    git add -A; git commit -qm base
+    git checkout -q -b sub; printf 'L = ("sv.json", "de.json")\n' >> tests/f.py; git add tests/f.py; git commit -qm sub
+    git checkout -q -b ok main; printf 'OK = [x for x in items if x != "en.json"]\n' >> tests/f.py; git add tests/f.py; git commit -qm ok
+  ) >/dev/null 2>&1
+  got=$(cd "$LS" && PREPR_PATH="$R12_PREPR_ABS" lang_subsets_line main sub 2>&1); r=$?
+  st "$r|$(grep -c 'SUBSET tests/f.py:2 missing=en' <<<"$got")" "2|1" "(P841) lang_subsets_line prints advisory SUBSET line for strict language subset"
+  got=$(cd "$LS" && PREPR_PATH="$R12_PREPR_ABS" lang_subsets_line main ok 2>&1); r=$?
+  st "$r" "0" "(P841) lang_subsets_line stays silent when no subset literal is added (null control)"
+  rm -rf "$LS"
+  # line_revert_advisory (P839 rule C): advisory, never gates.
+  LR=$(mktemp -d)
+  ( set -e; throwaway_git_env; cd "$LR"; throwaway_git_init . -q -b main
+    export GIT_AUTHOR_NAME=st GIT_AUTHOR_EMAIL=st@st GIT_COMMITTER_NAME=st GIT_COMMITTER_EMAIL=st@st
+    printf 'def f(x):\n    return x > 0\n' > m.py
+    printf 'base\n' > n.txt
+    git add -A; git commit -qm base
+    git checkout -q -b mod; printf 'def f(x):\n    return x >= 0\n' > m.py; git add m.py; git commit -qm mod
+    git checkout -q -b clean main; printf 'ok\n' > n.txt; git add n.txt; git commit -qm clean
+    printf '## Summary\n\nNo proof.\n' > b_miss.md
+    printf '## Summary\n\nChanged m.py:2 to use >=.\n' > b_prose.md
+    printf '## Summary\n\nNo proof for m.py:2 yet.\n' > b_noproof.md
+    printf '## Summary\n\nPENDING m.py:2 LINE_REVERT\n' > b_pending.md
+    printf '## Mutation proof\n\nPROOF m.py:2 LINE_REVERT\n' > b_ok.md
+  ) >/dev/null 2>&1
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_miss.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C advises when body omits a drawn LINE_REVERT site"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_prose.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C still advises when body names the line with no outcome word"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_noproof.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C still advises on 'No proof for m.py:2 yet.'"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_pending.md main mod 2>&1); r=$?
+  st "$r|$(grep -c 'ADVISORY rule C: m.py:2 LINE_REVERT' <<<"$got")" "2|1" "(P839) rule C still advises on 'PENDING m.py:2 LINE_REVERT'"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_ok.md main mod 2>&1); r=$?
+  st "$r" "0" "(P839) rule C is silent when body names PROOF for the LINE_REVERT site (null control)"
+  got=$(cd "$LR" && PREPR_PATH="$R12_PREPR_ABS" line_revert_advisory b_miss.md main clean 2>&1); r=$?
+  st "$r" "3" "(P839) rule C skips when no LINE_REVERT is drawn (null control)"
+  rm -rf "$LR"
+
   printf '\n%s passed, %s failed\n' "$st_pass" "$st_fail"
   [ "$st_fail" -eq 0 ] || exit 2
   exit 0
@@ -4694,9 +5019,11 @@ summary_start
 # to the code alone are dropped and no heavy slot is taken; the steps keyed to main,
 # the body or the merge still run (`merged_steps`). A caller's value wins.
 HOTFIX_SCOPED=""
+SCOPED_DEFAULT=""
+full_optin_check
 hotfix_scope "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
 RECEIPT_U=/tmp/prepr-u.$$; : > "$RECEIPT_U"; RECEIPT_RC=2
-if [ -z "${PREPR_SKIP_CODE+x}" ]; then  # a caller's or the roster's scope wins over a receipt
+if [ -z "${PREPR_SKIP_CODE+x}" ] && [ -z "${PREPR_FULL+x}" ]; then  # a caller's, full opt-in's, or the roster's scope wins over a receipt
   RECEIPT_LINE=$(receipt_cover "$RECEIPT_U"); RECEIPT_RC=$?
   say ok "receipt" "$RECEIPT_LINE"
   [ "$RECEIPT_RC" != 0 ] || PREPR_SKIP_CODE=$(awk '{print $4}' <<<"$RECEIPT_LINE")  # mut:covered
@@ -4972,6 +5299,22 @@ step "shell hazard" $? "$HAZARD_LINE"
 WALK_LINE=$(inline_walk_line)
 step "inline walks" $? "$WALK_LINE"
 
+# --- 3f10. D5/D6 ledger seat unit caps (P806), only when a D5/D6 ledger file changed.
+SCOPES_LINE=$(scopes_ledger_line "$BASE" HEAD)
+case $? in
+  3) say skip "check scopes" "$SCOPES_LINE" ;;
+  0) step "check scopes" 0 "$SCOPES_LINE" ;;
+  *) step "check scopes" 1 "$SCOPES_LINE" ;;
+esac
+
+# --- 3f11. added language-subset literals (P841), advisory: never gates.
+LANG_SUB_LINE=$(lang_subsets_line "$BASE" HEAD)
+case $? in
+  3) say skip "lang subsets" "$LANG_SUB_LINE" ;;
+  0) say ok "lang subsets" "$LANG_SUB_LINE" ;;
+  *) say WARN "lang subsets" "$LANG_SUB_LINE" ;;
+esac
+
 if [ -n "$REUSE" ]; then
   say skip "code-keyed steps" "PREPR_SKIP_CODE: pinned graders, self-test, wave-script"
 else
@@ -5238,6 +5581,13 @@ if [ -n "$BODY" ] && [ "$BODY" != "--self-test" ]; then
     3) say skip "unpinned sites" "$UNPINNED_LINE" ;;
     0) step "unpinned sites" 0 "$UNPINNED_LINE" ;;
     *) step "unpinned sites" 1 "$UNPINNED_LINE" ;;
+  esac
+  # Advisory rule C (P839): never gates, runs even when no unpinned site is owed.
+  LR_LINE=$(line_revert_advisory "$BODY" "$BASE" HEAD)
+  case $? in
+    3) say skip "mutation rule C" "$LR_LINE" ;;
+    0) say ok "mutation rule C" "$LR_LINE" ;;
+    *) say WARN "mutation rule C" "$LR_LINE" ;;
   esac
 
   # --- 7b. and is the head it names one the REMOTE already has? push_order above

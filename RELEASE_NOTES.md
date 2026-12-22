@@ -1,3 +1,17 @@
+## v11.0.4
+
+**Process Flow overhaul PR 2 and the 0018 definition trim (2 merges since v11.0.3).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4828 Process Flow overhaul PR 2: the dark-mode model bar keeps its background, process-view and boost-pill colours follow the active card theme with readable contrast in light and dark mode, and the process diagram keeps its drawn size instead of shrinking to the card width (BETA badge from #4799 retained).
+
+### CI, governance, and tooling
+
+- #4826 `R12-0018-TRIM-DEFINITIONS`: amended decision 0018 escapes and coverage definitions, and added `reporting_pass` to `escapes.py`.
+
 ## v11.0.3
 
 **Process Flow overhaul PR 1, test gates, and design-review-readiness PR 2 (4 merges since v11.0.2).**
