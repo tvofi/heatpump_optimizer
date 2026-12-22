@@ -821,10 +821,10 @@ def _verify_ciproxy_sig(run, pr: int, commit: str) -> "tuple[bool, str]":
     rc_m, msg = run(["git", "log", "-1", "--format=%B", commit])
     if rc_m != 0:
         return False, "could not read receipt commit message"
-    m = CIPROXY_SIG_RE.search(msg or "")
-    if not m:
-        return False, "missing bus-signature trailer"
-    line = m.group(1)
+    sigs = CIPROXY_SIG_RE.findall(msg or "")
+    if len(sigs) != 1:
+        return False, "missing bus-signature trailer" if not sigs else "duplicate bus-signature trailers"
+    line = sigs[0]
     try:
         sig = base64.b64decode(line, validate=True)
     except (ValueError, base64.binascii.Error):
@@ -865,17 +865,31 @@ def _claimnotes_only_dirty(run, base_ref: str, sha: str) -> bool:
     rc_a, attrs = run(["git", "show", f"{base_ref}:.gitattributes"])
     if rc_a != 0 or not attrs:
         return False
-    pats: list[str] = []
+    rules: list[tuple[str, str]] = []
     for raw in attrs.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
         toks = line.split()
-        if len(toks) >= 2 and any(t == "merge=claimnotes" for t in toks[1:]):
-            pats.append(toks[0])
-    if not pats:
+        if len(toks) < 2:
+            continue
+        merge_attr: str | None = None
+        for t in toks[1:]:
+            if t.startswith("merge=") or t in ("-merge", "!merge"):
+                merge_attr = t
+        if merge_attr is not None:
+            rules.append((toks[0], merge_attr))
+    if not rules:
         return False
-    return all(any(p == pat or fnmatch.fnmatchcase(p, pat) for pat in pats) for p in conf)
+
+    def _is_claimnotes(path: str) -> bool:
+        val: str | None = None
+        for pat, attr in rules:
+            if path == pat or fnmatch.fnmatchcase(path, pat):
+                val = attr
+        return val == "merge=claimnotes"
+
+    return all(_is_claimnotes(p) for p in conf)
 
 
 def _eval_ciproxy_commit(run, base_ref: str, pr: int, live: str, tip: str, expected_head: str,
@@ -892,10 +906,13 @@ def _eval_ciproxy_commit(run, base_ref: str, pr: int, live: str, tip: str, expec
     if rc_r != 0 or not (text or "").strip():
         return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head, reason="unreadable CI-RECEIPT.md"), 0
     pre = hr.parse_ci_receipt(text, pr, expected_head)
-    if pre.state in ("invalid", "non-gate-only"):
+    if pre.state in ("invalid", "non-gate-only") and pre.reason != hr.UNCONFIRMED_MAIN_REASON:
         return pre, 0
+    if pre.state != "fail" and touched is None:
+        return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head,
+                                reason="could not determine PR changed files (P843/P844 fail closed)"), 0
     main_on_origin: bool | None = None
-    if pre.main_sha:
+    if pre.main_sha and run(["git", "cat-file", "-e", f"{pre.main_sha}^{{commit}}"])[0] == 0:
         rc_anc, _ = run(["git", "merge-base", "--is-ancestor", pre.main_sha, base_ref])
         if rc_anc == 0:
             main_on_origin = True
@@ -905,8 +922,14 @@ def _eval_ciproxy_commit(run, base_ref: str, pr: int, live: str, tip: str, expec
     pr_has_claims = bool(touched) and any(p in CLAIM_FILES for p in touched)
     rmv: str | None = None
     lmv: str | None = None
-    if pr_has_claims:
+    if pr_has_claims and pre.state != "fail":
         gref = pre.golden_ref or pre.main_sha
+        if gref != pre.main_sha:
+            rc_ge, _ = run(["git", "cat-file", "-e", f"{gref}^{{commit}}"])
+            rc_ga = run(["git", "merge-base", "--is-ancestor", gref, base_ref])[0] if rc_ge == 0 else -1
+            if rc_ga != 0:
+                return hr.ReceiptResult(state="invalid", pr=pr, head=expected_head,
+                                        reason="Golden-Ref is missing or not an ancestor of origin/main"), 0
         rc_rv, o_rv = run(["git", "show", f"{gref}:VERSION"])
         if rc_rv == 0:
             rmv = o_rv.strip() or None
@@ -11495,6 +11518,19 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
         check("dr-12 claimnotes_only_dirty reads origin/main:.gitattributes (ignores planted working-tree .gitattributes)",
               _claimnotes_only_dirty(w_run, "origin/main", pr_cn) is True
               and _claimnotes_only_dirty(w_run, "origin/main", pr_code) is False)
+        # R2 claimnotes-override: trailing -merge overrides earlier merge=claimnotes.
+        gw("checkout", "-q", "main")
+        (work / ".gitattributes").write_text("claims.txt merge=claimnotes\nclaims.txt -merge\n")
+        gw("add", ".gitattributes"); gw("commit", "-qm", "override -merge")
+        gw("push", "-qf", "origin", "HEAD:refs/heads/main")
+        gw("fetch", "-q", "origin")
+        override_ok = _claimnotes_only_dirty(w_run, "origin/main", pr_cn) is False
+        (work / ".gitattributes").write_text("claims.txt merge=claimnotes\n")
+        gw("add", ".gitattributes"); gw("commit", "-qm", "restore claimnotes")
+        gw("push", "-qf", "origin", "HEAD:refs/heads/main")
+        gw("fetch", "-q", "origin")
+        main_sha = gw("rev-parse", "HEAD")
+        check("R2 claimnotes_only_dirty honors trailing -merge override", override_ok)
         # ciproxy signature helper & ancestor lookup A(PASS, d=2) -> B(FAIL, d=1) -> C(ci: drop inherited claims, live)
         def mk_rcpt(pr_n, head_sha, gate_status, sign_key=None, failed=""):
             gw("checkout", "-q", "--orphan", f"tmp-rcpt-{head_sha[:8]}-{gate_status}")
@@ -11547,6 +11583,41 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
             os.environ["HPO_IDENTITY_DIR"] = str(idir)
             mk_rcpt(50, sha_c, "PASS", sign_key=key)
             good_exact = _probe_ciproxy(w_run, "origin/main", 50, sha_c)
+            # R2: touched is None, missing Main SHA, non-origin Golden-Ref with claims, duplicate bus-signature
+            c_tip = gw("ls-remote", "origin", f"refs/heads/probe/ci-50-{sha_c[:8]}").split()[0]
+            touched_none_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_tip, sha_c, None)
+            gw("checkout", "-q", "--orphan", "tmp-gref-off"); gw("rm", "-rfq", ".")
+            (work / "VERSION").write_text("9.9.9\n"); gw("add", "VERSION"); gw("commit", "-qm", "off")
+            off_gref = gw("rev-parse", "HEAD"); gw("checkout", "-q", "main")
+            gw("checkout", "-q", "--orphan", "tmp-rcpt-gref"); gw("rm", "-rfq", ".")
+            (work / "CI-RECEIPT.md").write_text(
+                f"PR: #50\nHead: {sha_c}\nMain: {main_sha}\nGolden-Ref: {off_gref}\n"
+                "Gate-Status: PASS\nGate-Checks: tests / fast\n"
+            )
+            gw("add", "CI-RECEIPT.md"); gtree = gw("write-tree")
+            ps_g = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
+                                  input=f"hpo-bus ciproxy 50 {gtree}\n".encode(), check=True, capture_output=True)
+            b64_g = base64.b64encode(ps_g.stdout).decode("ascii")
+            c_gref = gw("commit-tree", gtree, "-m", f"g\n\nbus-signature: {b64_g}\n")
+            c_dup = gw("commit-tree", gtree, "-m", f"d\n\nbus-signature: {b64_g}\nbus-signature: bogus\n")
+            gw("checkout", "-q", "main")
+            gref_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_gref, sha_c, ["tests/golden/claimed_drift.txt"])
+            dup_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_dup, sha_c, [])
+            gw("checkout", "-q", "--orphan", "tmp-rcpt-missmain"); gw("rm", "-rfq", ".")
+            (work / "CI-RECEIPT.md").write_text(
+                f"PR: #50\nHead: {sha_c}\nMain: {'0' * 40}\nGate-Status: PASS\nGate-Checks: tests / fast\n"
+            )
+            gw("add", "CI-RECEIPT.md"); mtree = gw("write-tree")
+            ps_m = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key)],
+                                  input=f"hpo-bus ciproxy 50 {mtree}\n".encode(), check=True, capture_output=True)
+            c_missm = gw("commit-tree", mtree, "-m", f"m\n\nbus-signature: {base64.b64encode(ps_m.stdout).decode('ascii')}\n")
+            gw("checkout", "-q", "main")
+            missm_res, _ = _eval_ciproxy_commit(w_run, "origin/main", 50, sha_c, c_missm, sha_c, [])
+            check("R2 ciproxy fail-closed: touched=None, non-origin Golden-Ref with claims, missing Main SHA, duplicate bus-signature",
+                  touched_none_res.state == "invalid"
+                  and gref_res.state == "invalid"
+                  and dup_res.state == "invalid"
+                  and missm_res.state == "invalid")
             fork_res = _probe_ciproxy(w_run, "origin/main", 50, sha_b)  # sha_b not an origin branch tip
             # Equal-distance tie-break: FAIL must beat PASS even when PASS sha < FAIL sha lexically
             gw("checkout", "-q", "-b", "tie-a", main_sha)

@@ -208,8 +208,11 @@ dispatch_binding() { # verdict-file pr head -> 0 when the nonce binds to (pr, he
 # and returns 3, the autofix HOLD's retry code; not ready (1) owes REPAIR-OWED rc 5, never a
 # `REFUSE:` a retry loop re-tries (CARRY 17 card 3), but a moved head refuses; unreadable refuses.
 review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns 3, 5 or 1
-  local cls rc parsed ok cause ci_source waits reds inh inh_rc why
-  cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review --json 2>&1); rc=$?
+  local cls cls_err cerr rc parsed ok cause ci_source waits reds inh inh_rc why ao
+  cls_err=$(mktemp) || cls_err=/dev/null
+  cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$2" --repo "$REPO" --pr "$1" --stage review --json 2>"$cls_err"); rc=$?
+  cerr=$(cat "$cls_err" 2>/dev/null || true)
+  [ "$cls_err" = /dev/null ] || rm -f "$cls_err"
   parsed=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
 try:
  d=json.loads(sys.stdin.read())
@@ -225,6 +228,7 @@ except Exception:
   { IFS= read -r ok; IFS= read -r cause; IFS= read -r ci_source; IFS= read -r waits; IFS= read -r reds; } <<<"$parsed"
   if [ "$ok" != 1 ]; then
     # Fallback for non-JSON human output or classifier crash.
+    [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"
     cause=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: \([a-z-]*\) reds: .*/\1/p' | tail -n 1)
     reds=$(printf '%s\n' "$cls" | sed -n 's/.* stage: review [a-z-]* cause: [a-z-]* reds: //p' | tail -n 1)
     waits=$(printf '%s\n' "$cls" | sed -n 's/^WAIT [0-9a-f]* pending: \(.*\) red: .*/\1/p' | tail -n 1)
@@ -239,7 +243,8 @@ except Exception:
                      inh=$(printf '%s\n' "$inh" | grep -v '^[[:space:]]*$' | tail -n 1); }
   case $rc in
     0) return 0 ;;
-    4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2
+    4) ao=$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)
+       [ -z "$ao" ] || printf 'bus: %s\n' "$ao" >&2
        [ "$ok" = 1 ] && printf 'bus: APPROVAL-OWED %s (cause: %s)\n' "$2" "$cause" >&2 || :
        return 0 ;;
     3) if [ "$cause" = claimnotes-conflict ]; then
@@ -648,7 +653,11 @@ post_verdict() { # pr [expected sha] -> prints one BUS posted|refused|unsigned l
     "Fix review: merge "*)
       hsha=$(verdict_sha "$first") || hsha=
       if g=$(carry_head "$pr" "$hsha"); then at=$g; else g=$hsha; fi
-      cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict --json 2>&1); rc=$?
+      local cls_err cerr
+      cls_err=$(mktemp) || cls_err=/dev/null
+      cls=$(python3 -I "$ROOT/tools/audit/seat/merge_train.py" classify "$g" --repo "$REPO" --pr "$pr" --stage verdict --json 2>"$cls_err"); rc=$?
+      cerr=$(cat "$cls_err" 2>/dev/null || true)
+      [ "$cls_err" = /dev/null ] || rm -f "$cls_err"
       case $rc in
         0|3|4) ;;
         1) local vwhy
@@ -661,10 +670,11 @@ try:
   print("OK:"+str(d.get("cause") or "red")+", red: "+names)
 except Exception: pass' 2>/dev/null || true)
            if [[ $vwhy == OK:* ]]; then vwhy=${vwhy#OK:}
-           else vwhy=$(printf '%s\n' "$cls" | sed -n 's/^RED [0-9a-f]* pending: .* red: \(.*\) stage: verdict [a-z-]* cause: \([a-z-]*\) reds: .*/\2, red: \1/p' | tail -n 1); fi
+           else [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"; vwhy=$(printf '%s\n' "$cls" | sed -n 's/^RED [0-9a-f]* pending: .* red: \(.*\) stage: verdict [a-z-]* cause: \([a-z-]*\) reds: .*/\2, red: \1/p' | tail -n 1); fi
            printf 'BUS refused %s %s: a merge verdict at %s whose head%s is not ready: %s (card C8)\n' "$pr" "$c" "$hsha" \
              "${at:+ $at, carried to,}" "$vwhy"; return 1 ;;
-        *) printf 'BUS refused %s %s: cannot classify %s, so a merge verdict there is not posted (card C8): %s\n' "$pr" "$c" "$g" \
+        *) [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"
+           printf 'BUS refused %s %s: cannot classify %s, so a merge verdict there is not posted (card C8): %s\n' "$pr" "$c" "$g" \
              "$(printf '%s\n' "$cls" | grep -v '^[[:space:]]*$' | tail -n 1)"; return 1 ;;
       esac ;;
   esac

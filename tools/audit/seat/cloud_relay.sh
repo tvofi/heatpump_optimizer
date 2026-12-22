@@ -285,7 +285,11 @@ relay() { # <pr> <nonce> <head> [<topic>]: with a topic, the verdict was returne
       fi
     fi
     rkey="$ref $sha $cl"
-    cls=$(python3 -I "$HERE/merge_train.py" classify "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" --stage train --json 2>&1); crc=$?
+    local cls_err cerr
+    cls_err=$(mktemp) || cls_err=/dev/null
+    cls=$(python3 -I "$HERE/merge_train.py" classify "$cl" --repo "${HPO_RELAY_REPO:-tvofi/heatpump_optimizer}" --pr "$pr" --stage train --json 2>"$cls_err"); crc=$?
+    cerr=$(cat "$cls_err" 2>/dev/null || true)
+    [ "$cls_err" = /dev/null ] || rm -f "$cls_err"
     local jwaits jreds
     jwaits=$(printf '%s' "$cls" | python3 -I -c 'import json,sys
 try:
@@ -311,9 +315,9 @@ except Exception: pass' 2>/dev/null || true)
       0|4) pending_red_clear "$state" "$rkey"; echo "cloud_relay: pending-ci draft for #$pr: CI at $cl is now GREEN (classify rc $crc)$carried; relaying" ;;
       3) pending_red_clear "$state" "$rkey"
          if [[ $jwaits == OK:* ]]; then echo "cloud_relay: HELD-PENDING-CI #$pr $cl: ${jwaits#OK:} (classify WAIT); the draft posts when CI is green"
-         else echo "cloud_relay: HELD-PENDING-CI #$pr $cl: $(awk '/^WAIT */{sub(/^WAIT */,""); print; exit}' <<< "$cls") (classify WAIT); the draft posts when CI is green"; fi
+         else [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"; echo "cloud_relay: HELD-PENDING-CI #$pr $cl: $(awk '/^WAIT */{sub(/^WAIT */,""); print; exit}' <<< "$cls") (classify WAIT); the draft posts when CI is green"; fi
          return 75 ;;
-      1) if [[ $jreds == OK:* ]]; then reds=${jreds#OK:}; else reds=$(awk '/^RED */{sub(/^RED */,""); print; exit}' <<< "$cls"); fi
+      1) if [[ $jreds == OK:* ]]; then reds=${jreds#OK:}; else [ -z "$cerr" ] || cls="${cls:+$cls$'\n'}$cerr"; reds=$(awk '/^RED */{sub(/^RED */,""); print; exit}' <<< "$cls"); fi
         seen=$(pending_red_seen "$state" "$rkey")
         if [ -n "$seen" ] && [ $(($(date +%s) - seen)) -ge "$redsecs" ]; then  # mut:pendingredbound
           echo "cloud_relay: OWED re-dispatch #$pr $cl"

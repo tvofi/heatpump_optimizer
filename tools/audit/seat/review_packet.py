@@ -314,7 +314,7 @@ def read_check_runs(read, head: str) -> list[dict]:
     while page <= 20:
         data = read(f"repos/{REPO}/commits/{head}/check-runs?per_page=100&page={page}")
         if not isinstance(data, dict):
-            break
+            raise Unavailable(f"check-runs page {page} for {head[:12]} returned non-object ({type(data).__name__})")
         batch = data.get("check_runs") or []
         if not batch:
             break
@@ -1854,7 +1854,6 @@ def _self_test() -> int:
           "hot_reading, and an unset train state is an unread boarded fact (None), not an empty train",
           unset_boarded is None and "landed_reading(cites, carries_at, on_roster)" in g_src
           and "unlanded, roster_adv = [], []" in g_src
-          and "hot-file" not in []
           and "hot_reading(hot_file_refusals(" in g_src and "landed_reading(landed_cites(body)" in h_src
           and "hot_reading(handoff_hot(" in h_src
           and "--extra-ref" in g_src and "ensure_commit_fetched(head, a.pr)" in g_src)
@@ -1870,6 +1869,16 @@ def _self_test() -> int:
         return {"total_count": 105, "check_runs": []}
 
     got_runs = read_check_runs(fake_pages, H)
+    def bad_page2(path: str):
+        if "&page=1" in path:
+            return {"total_count": 150, "check_runs": [{"id": i, "name": f"c{i}", "status": "completed", "conclusion": "success"} for i in range(1, 101)]}
+        return None
+    bad_page_raised = False
+    try:
+        read_check_runs(bad_page2, H)
+    except Unavailable:
+        bad_page_raised = True
+    check("R2 read_check_runs: non-dict page raises Unavailable", bad_page_raised)
     check("review_packet read_check_runs paginates past 100 check-runs",
           len(got_runs) == 105 and len(pages_seen) == 2 and "&page=1" in pages_seen[0] and "&page=2" in pages_seen[1])
     wave_text = (ROOT / ".claude/workflows/web-fix-wave.js").read_text()
