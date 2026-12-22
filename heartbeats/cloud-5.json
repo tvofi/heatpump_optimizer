@@ -1,14 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T12:14:59Z",
+  "updated_at": "2026-12-22T12:23:11Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-find-d14-s2",
-    "r12-find-d14-s3"
+    "r12-find-d14-s2"
   ],
-  "load_avg": "7.72",
-  "mem_free_mb": 12862,
-  "note": "completed r12-find-d15-s1; running 2/3 finder jobs"
+  "load_avg": "8.12",
+  "mem_free_mb": 14064,
+  "note": "completed r12-find-d14-s3; running r12-find-d14-s2 (2 free slots)"
 }
