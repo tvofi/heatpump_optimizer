@@ -8212,5 +8212,43 @@ R.check(
     f"silent={set(_rsp_oo_res.space_reasons[4:])} env={set(_rsp_env_res.space_reasons)} fuse={set(_rsp_fuse_res.space_reasons)} tie_c={list(_rsp_tie_c)} tie={list(_rsp_tie_r)} mark_short={_rsp_mark_short}",
 )
 
+
+R.section("R12-SEAM-learners-sysid: solve gate listener raise (#4360)")
+from homeassistant.util import dt as _r12sg_dt  # noqa: E402
+from heatpump_optimizer import solve_gate as _r12sg_gate  # noqa: E402
+from plants import _R9F13_NOW as _R12SG_NOW, _r9f13_make as _r12sg_make  # noqa: E402
+
+
+async def _r12sg_listener_raise(raises):
+    """The solve's opening listener update raises (#4360: a listener loop with no per-listener
+    fence, as Home Assistant before 2026.12 and this stub run it): the gate is freed."""
+    _hass, _entry, coord = _r12sg_make(f"sg_listener_raise_{raises}")
+    real = coord.async_update_listeners
+    first = [raises]
+
+    def _update():
+        if first[0]:
+            first[0] = False
+            raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+        real()
+
+    coord.async_update_listeners = _update
+    try:
+        reason = await coord.async_run_optimization()
+    except Exception as err:  # noqa: BLE001 - the defect let it escape before the try
+        reason = f"escaped {type(err).__name__}"
+    return reason, _r12sg_gate.gate_for(coord).solving
+
+
+_r12sg_dt.freeze(_R12SG_NOW)
+_r12sg_lr, _r12sg_lr_null = _asyncio.run(_r12sg_listener_raise(True)), _asyncio.run(_r12sg_listener_raise(False))
+_r12sg_dt.freeze(None)
+R.check(
+    "#4360: a listener raising in the solve's opening update frees the solve gate and reads "
+    "'solve_failed', never a latched gate; null control, the same solve with no raise frees it too",
+    _r12sg_lr == ("solve_failed", False) and _r12sg_lr_null[1] is False and _r12sg_lr_null[0] != "solve_failed",
+    f"raise {_r12sg_lr}; null {_r12sg_lr_null}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
