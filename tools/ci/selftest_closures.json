@@ -10517,6 +10517,7 @@
     "tests/layout.py",
     "tools/audit/carry_audit.py",
     "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/ledger.py",
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/postmerge.py",
@@ -10527,7 +10528,8 @@
     "tools/audit/seat/roster_queue.py",
     "tools/audit/seat/roster_sync.py",
     "tools/audit/seat/topic_grammar.py",
-    "tools/policy/budget_raise_gate.py"
+    "tools/policy/budget_raise_gate.py",
+    "tools/policy/fixtures/required-contexts.json"
    ],
    "probes": [
     ".",
