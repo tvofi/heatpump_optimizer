@@ -1,0 +1,20 @@
+# Round 12 Intake Re-verification: `R12V-D8-1`
+
+- Baseline: `3b7bae2f984dbdc4b29666e326816db30af4c2ce`
+- Counts: `STILL_OPEN=2`, `FIXED=3`, `HARNESS_BROKEN=2` (total: 7)
+
+| Issue | Sev | Finding | Status | Exit | Baseline measurement | Control / note |
+|---:|---|---|---|---:|---|---|
+| #4360 | medium | D8-k1-1 | `FIXED` | 0 | `RESULT state_raises=0`, `RESULT attrs_raise=0`, `RESULT measurement_non_numeric=0`, `RESULT unknown_every_cell=10` | Reverse-perturb (drop empty-`calls` guard at `room_history.py:296-297`) emits `Room history skipped: cannot reshape array of size 0 into shape (0,newaxis)` and `unknown_every_cell=11` (`room_separability` added); fixed by `2741276bde` (also cached off-loop via `coordinator.py:5999`). |
+| #4361 | low | D8-k1-2 | `FIXED` | 0 | `RESULT schedule_step_power_missing_dhw=0` (`schedule_step_power_other=1`: `coord_minimal step94 got=0.098 want=0.0 [power=0.1 dhw=0.0 on=False mode=off]`) | Reverse-perturb (`coordinator.py:3267` `"dhw_power": 0.0`) gives `RESULT schedule_step_power_missing_dhw=24` (`feat_tuya_dhw_min=13 feat_tuya_dhw_only=11`); fixed by `9b02fb8330`. |
+| #4362 | medium | D8-k1-3 | `FIXED` | 0 | `RESULT breeze_flat_preheat=0`, `RESULT breeze_by_wind=2.0:0,4.0:0,6.0:0`, `RESULT scale_delta=0`, `RESULT null_calm_scale1=0` | Reverse-perturb (`optimizer.py:2526` `> 1.1` in temp copy) gives `RESULT breeze_flat_preheat=172`, `RESULT breeze_by_wind=2.0:0,4.0:83,6.0:89`, `RESULT scale_delta=28`, `RESULT null_calm_scale1=0`; fixed by `9b02fb8330`. |
+| #4363 | low | D8-k1-4 | `STILL_OPEN` | 0 | `RESULT state_reserved_word=27`, `RESULT avail_true_none=303` (`entity_cells=2256 readings=4512`) | Perturb (`HeatPumpActionSensor.native_value` returning `None` on missing mode, `coord_minimal,feat_rooms`): `state_reserved_word` `2 -> 0`, `avail_true_none` `23 -> 25`. `sensor.py:947-948` and `const.py:1836-1839` still use `"unknown"`. |
+| #4364 | low | D8-k2-1 | `HARNESS_BROKEN` | 1 | `AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS'` (`m3.py:74`) | `0fb23b7499` (`#4674`) removed `const.PLATFORMS` (now `__init__.PLATFORM_LIST`). Diagnostic rerun using `PLATFORM_LIST`: `dup_name_global_{da,de,en,fi,nb,sv}=1 count` (also `--enabled`); `--perturb 'sensor.hybrid_source=Second Heat Source Status'` moves `en` `1 -> 0` while others stay `1`. `strings.json:3007,3111` still collide. |
+| #4365 | low | D8-k2-2 | `HARNESS_BROKEN` | 1 | `AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS'` (`two_entries.py:47`) | `0fb23b7499` (`#4674`) removed `const.PLATFORMS` (now `__init__.PLATFORM_LIST`). Diagnostic rerun using `PLATFORM_LIST`: `friendly_name_collisions=84 count`, `device_name_ignores_conf_name=2 count`, `requested_entity_id_collisions=84 count`. Perturb `device_info["name"]=entry.title`: `0` / `0` / `84` (same-title null: `84`). `coordinator.py:4301` still uses `"Heat Pump Optimizer"`. |
+| #4366 | low | D8-k3-2 | `STILL_OPEN` | 0 | `RESULT option_gated_enabled_dead=1 count ['button.heat_pump_optimizer_learning_finalize_debug']`, `RESULT ha_visible_marker=0 count`, `RESULT enabled_default=64 count` | `--perturb-debug`: `option_gated_enabled_dead=0`, `enabled_default=63`, `debug_alive_but_disabled=1`, `ordinary_enabled_dead=4` (null control: `ordinary_enabled_dead_marked_raw=5`, `ordinary_enabled_dead_unmarked_by_ha=5`). |
+
+## Notes
+
+- D8-k1 harnesses (`matrix.py`, `opstate.py`) compute repo root via `Path(__file__).resolve().parents[5]` assuming placement under `dev/audit/rounds/round12pre/D8/`; when executed from an external scratch directory, `parents[5]` was resolved to `Path.cwd()` (the baseline worktree root) without modifying the baseline checkout.
+- `#4364` and `#4365` are classified `HARNESS_BROKEN` because the unmodified scripts from `refs/heads/r12pre/find/D8-k2` fail with `AttributeError` on removed symbol `const.PLATFORMS` (`0fb23b7499` / `#4674`); diagnostic reruns substituting `__init__.PLATFORM_LIST` confirm both underlying collisions remain present at `3b7bae2f984dbdc4b29666e326816db30af4c2ce`.
+- `prework/r12/4360` was read only as a lead and not applied.

@@ -1,0 +1,95 @@
+{
+  "seat": "R12V-D8-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 2,
+    "FIXED": 3,
+    "HARNESS_BROKEN": 2
+  },
+  "results": [
+    {
+      "issue": 4360,
+      "dimension": "D8",
+      "severity": "medium",
+      "finding_ids": "D8-k1-1",
+      "status": "FIXED",
+      "command": "PYTHONPATH=tests/hastub python3 matrix.py (from refs/heads/r12pre/find/D8-k1 harness/matrix.py; parents[5] resolved to baseline root)",
+      "exit_code": 0,
+      "measurement": "RESULT cells=25 entity_readings=2090; RESULT cell_raises=0; RESULT state_raises=0; RESULT attrs_raise=0; RESULT measurement_non_numeric=0; RESULT unknown_every_cell=10 (sensor.room_separability absent)",
+      "perturbation": "Reverse-perturb in disposable baseline copy (remove `if not calls: return np.empty((0, 0))` at room_history.py:296-297; cells feat_rooms,feat_everything,coord_minimal): stderr emits `Room history skipped: cannot reshape array of size 0 into shape (0,newaxis)` and `RESULT unknown_every_cell=11` (adds sensor.room_separability cells=2); state_raises=0 and attrs_raise=0 because the report is cached off-loop via coordinator.py:5999.",
+      "notes": "Fixed in 2741276bde: room_history._correlations returns np.empty((0, 0)) when calls is empty (lines 296-297), and room_record.report_of serves a cached report refreshed off-loop (coordinator.py:5999 catches exceptions with `Room history skipped: %s`). Note: findings.jsonl listed severity low; queue table lists medium. prework/r12/4360 was inspected only as a lead and not applied."
+    },
+    {
+      "issue": 4361,
+      "dimension": "D8",
+      "severity": "low",
+      "finding_ids": "D8-k1-2",
+      "status": "FIXED",
+      "command": "PYTHONPATH=tests/hastub python3 opstate.py (from refs/heads/r12pre/find/D8-k1 harness/opstate.py; parents[5] resolved to baseline root)",
+      "exit_code": 0,
+      "measurement": "RESULT cells=5 readings=490 plan_steps_walked=480; RESULT schedule_step_power_missing_dhw=0; RESULT schedule_step_power_other=1 (coord_minimal step94 got=0.098 want=0.0 [power=0.1 dhw=0.0 on=False mode=off])",
+      "perturbation": "Reverse-perturb in memory (coordinator.py:3267 in _apply_result_payload replaced with `\"dhw_power\": 0.0,`; cells feat_tuya_dhw_only,feat_tuya_dhw_min): RESULT schedule_step_power_missing_dhw=24 (feat_tuya_dhw_min=13 feat_tuya_dhw_only=11), reproducing the original D8-k1-2 reading.",
+      "notes": "Fixed in 9b02fb8330: coordinator.py:3267 publishes `dhw_power` from result.dhw_power_schedule in each schedule row. Separate non-DHW residual: schedule_step_power_other=1 on coord_minimal step94 (on=False, power=0.1, dhw=0.0). Note: findings.jsonl listed severity medium; queue table lists low."
+    },
+    {
+      "issue": 4362,
+      "dimension": "D8",
+      "severity": "medium",
+      "finding_ids": "D8-k1-3",
+      "status": "FIXED",
+      "command": "PYTHONPATH=tests/hastub python3 reason_flat_weather.py (from refs/heads/r12pre/find/D8-k1 harness/reason_flat_weather.py with matrix.py parents[5] resolved to baseline root)",
+      "exit_code": 0,
+      "measurement": "RESULT cells=16; RESULT scale_flat_preheat=0; RESULT scale_delta=0; RESULT breeze_flat_preheat=0; RESULT breeze_cells=12 breeze_range=0..0 breeze_drop_max=0; RESULT breeze_by_wind=2.0:0,4.0:0,6.0:0; RESULT null_calm_scale1=0",
+      "perturbation": "Reverse-perturb in disposable baseline copy (optimizer.py:2526 `> 1.1 * hlf_ref` changed to `> 1.1`, full 16 cells, exercising process_worker.py): RESULT breeze_flat_preheat=172; RESULT breeze_by_wind=2.0:0,4.0:83,6.0:89; RESULT scale_delta=28; RESULT breeze_cells=12 breeze_range=0..26 breeze_drop_max=146; RESULT null_calm_scale1=0.",
+      "notes": "Fixed in 9b02fb8330: optimizer.py:2506 computes hlf_ref across the horizon and line 2526 tests `heat_loss_factors[i] > 1.1 * hlf_ref`. thread_factor=1.00, load1=8.03."
+    },
+    {
+      "issue": 4363,
+      "dimension": "D8",
+      "severity": "low",
+      "finding_ids": "D8-k1-4",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 follow.py (from refs/heads/r12pre/find/D8-k1 harness/follow.py with matrix.py parents[5] resolved to baseline root)",
+      "exit_code": 0,
+      "measurement": "RESULT entity_cells=2256 readings=4512; RESULT state_reserved_word=27; RESULT avail_true_none=303",
+      "perturbation": "Perturb in memory (HeatPumpActionSensor.native_value returning _as_str(action.get(\"mode\")) / None instead of \"unknown\", cells coord_minimal,feat_rooms): RESULT state_reserved_word moves 2 -> 0 and RESULT avail_true_none moves 23 -> 25 (sensor.heat_pump_action@c1 changes from 'unknown' to None).",
+      "notes": "sensor.py:947-948 still returns literal \"unknown\" when action.mode is absent or data is empty, and const.py:1836-1839 still lists \"unknown\" in HEAT_PUMP_ACTION_STATES."
+    },
+    {
+      "issue": 4364,
+      "dimension": "D8",
+      "severity": "low",
+      "finding_ids": "D8-k2-1",
+      "status": "HARNESS_BROKEN",
+      "command": "PYTHONPATH=tests/hastub:tests python3 m3.py (from refs/heads/r12pre/find/D8-k2 harness/m3.py)",
+      "exit_code": 1,
+      "measurement": "AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS' (m3.py:74)",
+      "perturbation": "Diagnostic copy substituting `from heatpump_optimizer import PLATFORM_LIST` for `const.PLATFORMS`: EXIT=0; RESULT dup_name_global_da=1 count; RESULT dup_name_global_de=1 count; RESULT dup_name_global_en=1 count; RESULT dup_name_global_fi=1 count; RESULT dup_name_global_nb=1 count; RESULT dup_name_global_sv=1 count (same under --enabled; coord_max only: sensor.heat_pump_optimizer_hybrid_source vs switch.heat_pump_optimizer_hybrid_source). With --perturb 'sensor.hybrid_source=Second Heat Source Status': dup_name_global_en=0 count while da,de,fi,nb,sv remain 1 count.",
+      "notes": "const.PLATFORMS was removed by 0fb23b7499 (#4674); production defines PLATFORM_LIST in __init__.py:98-105. Unmodified harness fails with AttributeError. Source still contains identical \"Second Heat Source\" names (and localized equivalents) at strings.json:3007,3111 and translations/{da,de,en,fi,nb,sv}.json."
+    },
+    {
+      "issue": 4365,
+      "dimension": "D8",
+      "severity": "low",
+      "finding_ids": "D8-k2-2",
+      "status": "HARNESS_BROKEN",
+      "command": "PYTHONPATH=tests/hastub:tests python3 two_entries.py (from refs/heads/r12pre/find/D8-k2 harness/two_entries.py)",
+      "exit_code": 1,
+      "measurement": "AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS' (two_entries.py:47)",
+      "perturbation": "Diagnostic copy substituting `from heatpump_optimizer import PLATFORM_LIST` for `const.PLATFORMS`: EXIT=0; RESULT entities_per_entry=84,84 count; RESULT friendly_name_collisions=84 count; RESULT device_name_ignores_conf_name=2 count; RESULT requested_entity_id_collisions=84 count. Perturbing device_info['name'] to self.entry.title yields friendly_name_collisions=0 device_name_ignores_conf_name=0 requested_entity_id_collisions=84 under distinct titles, and friendly_name_collisions=84 under the same-title null control.",
+      "notes": "const.PLATFORMS was removed by 0fb23b7499 (#4674); production defines PLATFORM_LIST in __init__.py:98-105. Unmodified harness fails with AttributeError. Source still sets literal name=\"Heat Pump Optimizer\" in coordinator.py:4301."
+    },
+    {
+      "issue": 4366,
+      "dimension": "D8",
+      "severity": "low",
+      "finding_ids": "D8-k3-2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 roster.py (from refs/heads/r12pre/find/D8-k3 harness/roster.py)",
+      "exit_code": 0,
+      "measurement": "RESULT option_gated_enabled_dead=1 count ['button.heat_pump_optimizer_learning_finalize_debug']; RESULT ha_visible_marker=0 count; RESULT enabled_default=64 count; RESULT ordinary_enabled_dead=5 count; RESULT ordinary_enabled_dead_marked_raw=5 count; RESULT ordinary_enabled_dead_unmarked_by_ha=5 count",
+      "perturbation": "roster.py --perturb-debug (EXIT=0): RESULT option_gated_enabled_dead=0 count []; RESULT enabled_default=63 count; RESULT debug_alive_but_disabled=1 count ['button.heat_pump_optimizer_learning_finalize_debug']; RESULT ordinary_enabled_dead=4 count (4 non-option evidence-waiters remain).",
+      "notes": "button.py:281-306 DebugFinalizeButton still ships enabled by default while available only when debugger.collector_for(self.coordinator) is active and not final. thread_factor=1.000, load1=7.55 (baseline) / 7.42 (--perturb-debug), swapins=0."
+    }
+  ]
+}
