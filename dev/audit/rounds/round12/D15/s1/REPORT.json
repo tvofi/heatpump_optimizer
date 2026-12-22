@@ -1,0 +1,114 @@
+{
+  "dimension": "D15",
+  "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "report_path": "dev/audit/rounds/round12/D15/s1/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D15.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "No real bundle was named for round 12 D15-s1. Rehearsed on 7-day synthetic hpo-debug/2 bundle via dev/audit/harnesses/d15_restart_gaps.py and dev/audit/rounds/round12/D15/s1/rehearse_m1_m4.py: rows=336, rows_with_version=0, has_manifest_version=1, restart_gaps=0 (0 at --plant 3600, 1 at --plant 5400), lifecycle_rows=0, replay_empty=0."
+    },
+    {
+      "step": "D15.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [],
+      "evidence": "No real bundle was named for round 12 D15-s1. Rehearsed on 7-day synthetic hpo-debug/2 bundle: tests/replay.py:leak_probes 46/46 pass (0 failed); export.violations replay_violations=0, planted_caught=2; non-replay credential scan=0 (1 under --perturb leak_elsewhere); bare TO_REDACT hits=21 (all battery.components[].name, 0 after diagnostics.redacted)."
+    },
+    {
+      "step": "D15.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [],
+      "evidence": "No real bundle was named for round 12 D15-s1. Rehearsed on 7-day synthetic hpo-debug/2 bundle via tools/replay/debug_ingest.py: 16/16 passed, 0 failed, 2 unfinished (trace-arbiter, sweep-levels), smoke_verdict=pass; under --corrupt accuracy: 15/16 passed, 1 failed (bias-rederived), accuracy_samples_loaded 192 -> 0, smoke_verdict=fail; 1 vacuous check (lifecycle-rows ok on 0 rows)."
+    },
+    {
+      "step": "D15.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [],
+      "evidence": "No real bundle was named for round 12 D15-s1. Rehearsed on 7-day synthetic hpo-debug/2 bundle: 7/7 stores declared, quarantines=0, off_domain=0, loader_failures=0, versions_refused=0; under --perturb corrupt_store: quarantined=7, off_domain=8; under --perturb store_version_mismatch (old_major=99): versions_refused=1."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D15.M1",
+      "what": "No real diagnostics bundle was named in this task (neither install-1 2026-10-14 / C1 nor any round-12 download); only the 7-day synthetic rehearsal ran."
+    },
+    {
+      "step": "D15.M2",
+      "what": "No real diagnostics bundle was named in this task; LEAK_PROBES controls, replay-half privacy gate, and non-replay credential scan ran only against the 7-day synthetic bundle."
+    },
+    {
+      "step": "D15.M3",
+      "what": "No real diagnostics bundle was named in this task; debug_ingest.py ran only on the 7-day synthetic bundle (where trace-arbiter and sweep-levels also remained unfinished)."
+    },
+    {
+      "step": "D15.M4",
+      "what": "No real diagnostics bundle was named in this task; store replay ran only on the 7 store documents produced by the synthetic DHW-only fixture (stores not emitted by that fixture, including off_restore and valve_store, were not exercised)."
+    }
+  ],
+  "findings": [],
+  "non_findings": [
+    {
+      "claim": "Synthetic rehearsal M1: d15_restart_gaps reports 0 gaps unplanted and at --plant 3600 (1 skipped cycle), and 1 gap at --plant 5400.",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_restart_gaps.py --bundle <SYNTH_BUNDLE> [--plant 3600|--plant 5400]",
+      "value": "unplanted=0, plant_3600=0, plant_5400=1 (from 2026-01-18T11:00:00+00:00, 5400 s); rows=336, interval_s=1800, lifecycle_rows=0"
+    },
+    {
+      "claim": "Synthetic rehearsal M2: all LEAK_PROBES export-drop and check-refusal controls pass.",
+      "command": "PYTHONPATH=tests/hastub:tests:tools/replay python3 -c \"import replay; res = replay.leak_probes(); ...\"",
+      "value": "46/46 pass, 0 fail"
+    },
+    {
+      "claim": "Synthetic rehearsal M2: replay half passes export.violations, planted secret null control is caught, and non-replay credential scan passes with diagnostics.redacted clearing all 21 bare battery.components[].name TO_REDACT leaves.",
+      "command": "PYTHONPATH=tests/hastub:tests:custom_components:tools/replay python3 dev/audit/rounds/round12/D15/s1/rehearse_m1_m4.py --bundle <SYNTH_BUNDLE> --perturb none",
+      "value": "m2_replay_violations=0, m2_planted_caught=2, m2_elsewhere_credential_violations=0 (1 under --perturb leak_elsewhere), m2_elsewhere_to_redact_bare=21, m2_elsewhere_to_redact_after_pass=0, thread_factor=1.0, load1=9.61, swapins=0"
+    },
+    {
+      "claim": "Synthetic rehearsal M3: debug_ingest passes all runnable checks on the uncorrupted synthetic bundle and rejects --corrupt accuracy.",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle <SYNTH_BUNDLE> [--corrupt accuracy]",
+      "value": "uncorrupted: 16/16 ok, 2 unfinished (trace-arbiter, sweep-levels), smoke_verdict=pass, accuracy_bias_delta=0.0 (store=0.065, rows=0.065, shared=192/192, live-deque=0.025 over 335); corrupt_accuracy: 15/16 ok, 1 fail (bias-rederived), accuracy_samples_loaded=0, smoke_verdict=fail"
+    },
+    {
+      "claim": "Synthetic rehearsal M4: all 7 synthetic store documents are declared in store.DOMAINS, pass store.quarantines and store.off_domain, load through their production loaders without failure, and respond to corrupt_store and store_version_mismatch perturbations.",
+      "command": "PYTHONPATH=tests/hastub:tests:custom_components:tools/replay python3 dev/audit/rounds/round12/D15/s1/rehearse_m1_m4.py --bundle <SYNTH_BUNDLE> --skip-leak-probes --perturb <MODE>",
+      "value": "none: declared=7/7, quarantined=0, off_domain=0, loader_failures=0, versions_refused=0; corrupt_store: quarantined=7, off_domain=8; store_version_mismatch (old_major=99): versions_refused=1, thread_factor=1.0, swapins=0"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round12/D15/s1/rehearse_m1_m4.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "unknown",
+      "file": "tools/replay/debug_ingest.py",
+      "symbol": "trace_stage",
+      "what": "Synthetic-only observation (D15.M3): lifecycle-rows reports ok on an empty lifecycle list (0 rows) in dbg_bundle_gen.py's hpo-debug/2 synthetic bundle, whereas D15.M3 treats a check passing on an empty section as vacuous."
+    }
+  ]
+}
