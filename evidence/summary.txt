@@ -1,0 +1,32 @@
+PR: #4832
+Head: ab2a73eca8df92140faf5181032598e5207a4ec2
+Base: d7de0b05fb22349f9b7c58a4119450266cc92116
+Origin-main: c6dc0116eab50cd39e96cf3ff0bc601df9ee8d00
+Merge-tree: a48eeb727ed5bf820e694436f88c9ad56f0b0004 (rc 0)
+Round: 1
+Live checks: 68/68 green (0 non-green)
+CODEOWNERS: tests/closure.py and tests/run.sh owned by @tvofi (mergeStateStatus=BLOCKED until owner review)
+VERSION/manifest/RELEASE_NOTES: untouched
+Privacy/path leak scan on diff: clean
+
+Verification results:
+- check_scopes --population: LEVELS=236 PAIRS=27477 NO-READ AXES=0 (94 axes, max domain 8)
+- generality_matrix.py --self-test: SELF-TEST passed (25 arms)
+- generality_matrix.py --emit-ledger / --emit-levels-ledger (run 1): RESULT generality_matrix rows=73 passed=73 failed=0 accepted=13 expected_refused=60 levels=236/236 pairs=27477/27477 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=41.27
+- generality_matrix.py --emit-ledger / --emit-levels-ledger (run 2): RESULT generality_matrix rows=73 passed=73 failed=0 accepted=13 expected_refused=60 levels=236/236 pairs=27477/27477 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=32.64
+- Determinism: cmp witness1.tsv witness2.tsv OK (27713 lines); cmp levels1.tsv levels2.tsv OK (236 lines)
+- Independent brute-force pairwise check: 100% (236/236 levels, 27477/27477 pairs in 73 rows); key-order invariant True
+- Refusal breakdown: price_entity=price_entity_required: 32, mixing_valve_write_target_kind=flow_target_needs_two_zone: 25, topology_layout=layout_invalid_for_plant: 51 (13 accepted, 60 expected_refused)
+- enumerate.py d12-cells --pairs --ledger witness1.tsv: 27719 total, 27713 matched, 6 not run (5 blueprints + 1 card)
+- Perturbation (dropped pair): dropping valve_write_target=flow & wood_type=birch -> 7 not run, pair named
+- Perturbation (bogus pair): adding fake_axis=x & other_axis=y -> rc 2 REFUSE
+- product_reads.py generality sample (4 levels): checks=73 configurations=219 checks with no recorded configuration=0; RESULT read=generality universe=27719 examined=6 levels=3 pairs=3 reached-only=1
+
+Mutation checks (temp copies, worktree clean):
+- M1_generator_always_first_level: KILLED rc=1 (rows=1088 limit=128)
+- M2_verify_coverage_hides_missing_pairs: KILLED rc=1 (dropping last row left all pairs covered)
+- M3_opt_validator_skips_nan_power: KILLED rc=1 (FAIL null control: NaN power caught)
+- M5_validators_skip_plumbing_errors: KILLED rc=1 (FAIL null control: flow target with two_zone_mode=off refused even with zone keys)
+- M6_opt_validator_skips_savings_oob: KILLED rc=1 (FAIL null control: savings out of range caught)
+- M7_vertical_growth_dropped: KILLED rc=1 (lv=236/236 pr=27465/27477)
+- M_rev_unit_table_check_tautology (bypass inputs.normalize_power_kw to read const.POWER_UNIT_TO_KW): SURVIVED rc=0

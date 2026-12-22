@@ -1,0 +1,4 @@
+level layout=no_valve	simulation	tests/generality_matrix.py::row_000
+level mixing_valve_mode=manual	simulation	tests/generality_matrix.py::row_000
+level price_source=entity	simulation	tests/generality_matrix.py::row_000
+level two_zone_mode=auto	simulation	tests/generality_matrix.py::row_000
