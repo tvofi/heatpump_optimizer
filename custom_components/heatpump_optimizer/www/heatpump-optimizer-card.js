@@ -18468,11 +18468,10 @@ function processPlace(part, plant) {
 }
 
 /**
- * Expand `setup_topology.plant` into nodes, junctions, and directed segments:
- * `plant.pipes` via pass-through parts, boiler charging loop, potable chain,
- * conditional VVC recirculation loop (`recirc_in` + `pump_dhw`), D-2 Option B
- * coupling U-pipes, and manifold tees enforcing `fanInOut === 1` and max tee
- * degree <= 4 with paired-tee splits for south/east peers.
+ * Expand `setup_topology.plant` into nodes, junctions, and directed segments.
+ * Covers `plant.pipes` via pass-through parts, boiler charging, and potable chain.
+ * Adds conditional VVC recirculation (`recirc_in`, `pump_dhw`) and D-2 Option B U-pipes.
+ * Manifold tees enforce `fanInOut === 1` and degree <= 4 with paired-tee splits.
  */
 function processNetwork(plant) {
   const parts = byId(plant.parts);
@@ -18597,10 +18596,9 @@ function processCouple(plant, parts, junctions, segs, add) {
 }
 
 /**
- * Interpose manifold tees outside any vessel/equipment nozzle whose degree > 1
- * so every nozzle has `fanInOut === 1`, then split tees with degree > 4 or
- * mixed north/south-east peers onto paired tees (`j_buf_top_e`, `j_buf_top_s`,
- * `j_buf_bot_hp`, `j_buf_mid_e`, `j_ret_mv_w`) so every junction has deg <= 4.
+ * Interpose manifold tees outside any nozzle with degree > 1 (`fanInOut === 1`).
+ * Split tees with degree > 4 or mixed south/east peers onto paired tees.
+ * Paired tee ids: `j_buf_top_e`, `j_buf_top_s`, `j_buf_bot_hp`, `j_buf_mid_e`, `j_ret_mv_w`.
  */
 function processInsertManifolds(plant, parts, junctions, segs, add) {
   const jIds = () => new Set(junctions.map((j) => j.id));

@@ -43,7 +43,7 @@ from .const import (
 )
 from .thermal_model import ThermalParameters
 
-#: The four buffer presences, by the predicates of ``buffer_presence``.
+#: The four buffer presences, by the predicates of ``buffer_presence``. (null control)
 BUFFER_ABSENT = "absent"
 BUFFER_SMALL = "small"
 BUFFER_PASS_THROUGH = "pass_through"
