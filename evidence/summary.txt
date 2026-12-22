@@ -1,0 +1,63 @@
+PR #4825 Round 2 fix review evidence
+head: 080e62597b8e332dbb55bba36d77c37fa846193a
+authored_code_head: 73faa52c22e056fc760eb57e54f1bd80cafe22e3
+base: a8912b46825f7ab650b45c172e1630d8f8c82538
+merge_tree: c000ee4517e6a15dd1366684c023551b0cbe65eb (rc=0, LEDGER-MERGE: resolved tests/closures.json)
+live_ci: 55 completed (37 SUCCESS, 18 SKIPPED, 0 failed, 0 pending)
+
+Targeted checks & mutations:
+- open_pr.sh: baseline 5/5 PASS; M-op1 (drop -u) KILLED; M-op2 (drop default 1) KILLED; edge FULL+empty skips ok; edge empty PREPR_SKIP_CLOSURES refused; edge PREPR_SKIP_CODE=abc123 preserved
+- update_pr.sh: baseline 8/8 PASS; M-up1 (drop -u) KILLED; M-up2 (drop --no-ff on C merge) KILLED; M-up3 (drop --no-ff on main merge) KILLED
+- cloud_relay.sh job_run: baseline 6/6 PASS; M-cr1 (drop env -u) KILLED; M-cr2 (drop blank check) KILLED; M-cr3 (drop default 1) KILLED
+- prepr.sh R12-INSTR-PREPR-SIMPLIFY (relative PREPR_PATH=tools/pr/prepr.sh): baseline 20/0 PASS
+  - M12 full_optin unset: rc=1 (19/1) KILLED
+  - M13 receipt_cover guard: rc=1 (19/1) KILLED
+  - M14 ledger_changed or: rc=1 (19/1) KILLED
+  - M15 drop negation lookbehinds: rc=1 (19/1) KILLED
+  - M16 re-add line_revert: rc=1 (19/1) KILLED
+  - M17 drop PREPR_PATH=$R12_PREPR_ABS: rc=1 KILLED
+  - M18 scopes n > mx -> False: rc=1 KILLED
+  - M19 lang_subsets grep SUBSET: rc=1 (19/1) KILLED
+  - M20 line_revert drop outcome: rc=1 KILLED
+  - M21 app_push default skip: rc=1 (19/1) KILLED
+  - M22 line_revert if missing -> False: rc=1 KILLED
+  - M23 hotfix_scope drop PREPR_FULL guard: rc=1 KILLED
+
+Adversarial edge cases:
+- scopes_ledger_line stepchg (M4 -> M5, max_units 0): D5 s1 holds 1 units (max 0) rc=1
+- scopes_ledger_line delete file: D5/D6 ledger seat(s) within max_units (D5:s1=0) rc=0
+- scopes_ledger_line badbase -> fixbad: D5 s1 holds 1 units (max 0) rc=1
+- scopes_ledger_line bad HEAD json: parse error rc=1
+- line_revert_advisory double-space-neg: rc=2
+- line_revert_advisory unkilled: rc=2
+- line_revert_advisory proof-pending: rc=0
+- line_revert_advisory no-killed: rc=2
+- line_revert_advisory without-proof: rc=2
+- line_revert_advisory missing-proof: rc=2
+- line_revert_advisory line-20: rc=2
+- line_revert_advisory not-yet-proved: rc=2
+- line_revert_advisory ok-killed: rc=0
+- line_revert_advisory ok-equiv: rc=0
+- line_revert_advisory no-proof-owed: rc=0
+
+Historical repros:
+- #3897 over (dbdc71faea..f532e6f0e8): D5 s7 holds 4512 units (max 4500) rc=1
+- #3897 fixed (f532e6f0e8..6ec1a7e485): D5/D6 ledger seat(s) within max_units (D5:s7=4328, D5:s8=3995) rc=0
+- #4222 subset (fdb191b008..2e068d4f10): SUBSET tests/features_surface.py:3220 missing=da,en,fi,nb ("sv.json", "de.json") rc=2
+- #4222 null (34f1196f9e^1..34f1196f9e^2): no added literal names a strict subset of shipped languages rc=0
+- #4159 missing (6ece58f66e..04c503e16b): 3 of 3 LINE_REVERT site(s) have no result named in the body (advisory) rc=2
+- #4159 ok (6ece58f66e..04c503e16b): all 3 LINE_REVERT site(s) have a result named in the body rc=0
+
+Static & wiring:
+- mutant_run.py --list: empty (rc=0)
+- hunks.py: hunks self-test: PASS
+- d12_reach.py --self-test: d12_reach self-test: PASS
+- tests/structure.py: STRUCTURE RATCHET PASSED
+- selftest_wiring.py --check: 174 self-testing, 174 wired, 0 unwired; 0 index gap(s)
+- tmp_paths.py --check: 0 refused, 0 stale allow entries at HEAD
+- ref_privacy.py --check: 0 refused
+- pr_pushers: all entries ok (open_pr.sh runner ok, update_pr.sh runner ok)
+- non-blob in D5/D6: []
+- dangling refs to old hunks.py / lang_subsets.py: only historical CUT-dryrun-b29766d5.json and r11-roundend.md:985
+- CODEOWNERS: all 9 changed paths unowned
+- protected files: untouched
