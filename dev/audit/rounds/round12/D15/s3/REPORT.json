@@ -1,0 +1,187 @@
+{
+  "dimension": "D15",
+  "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "report_path": "dev/audit/rounds/round12/D15/s3/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D15.M7",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C18",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "No real bundle was named for round 12 D15-s3; 0/1 real installs examined (C1, C2, C18 require the round-10 bundle or a real bundle). Rehearsed on synthetic 7-day hpo-debug/2 bundle via dev/audit/rounds/round12/D15/s3/d15_s3_rehearsal.py: m7_rows=336, m7_solve_failures_gt0=0, m7_solve_wall_med_ms=82.7 (provisional), m7_solve_wall_max_ms=1233.6 (provisional), m7_solve_wall_outliers=0 (1 with --plant-solve-outlier), m7_payload_solve_med_ms=430.0 (provisional), m7_payload_solve_max_ms=1098.3 (provisional), m7_prices_empty=0, m7_weather_stale=0, m7_learners_frozen=0, m7_input_unhealthy=0, m7_accuracy_sample_present=335, m7_accuracy_sample_with_t=0, m7_payload_snapshots=7, m7_action_snapshot_mismatches=0, m7_stores=7, m7_stores_undeclared=0, m7_stores_quarantined=0, m7_has_snapshots_store=0, m7_ingest_passed=16, m7_ingest_failed=0, m7_ingest_unfinished=2, m7_ingest_smoke_verdict=pass, thread_factor=1.0001, load1=3.42, swapins=0."
+    },
+    {
+      "step": "D15.M8",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "No real bundle was named for round 12 D15-s3; 0/1 real installs examined (C3-C9, C19 require the live bundle anomalies and/or replay arms not present without a bundle). Rehearsed windowed debug_replay.py on synthetic 7-day hpo-debug/2 bundle: m8_seam_map_entries=284, clean window (2026-01-15T10:00Z..12:00Z) m8_clean_window_cycles=4 m8_clean_window_agreement=0, offender window (2026-01-15T22:00Z..2026-01-16T00:00Z) m8_offender_window_cycles=4 m8_offender_window_agreement=2 (finite=0, unit=0, no_default=0, cycle=0); --trace windowed replay matched (cycles=4, agreement=2). thread_factor=1.0001, load1=3.42, swapins=0."
+    },
+    {
+      "step": "D15.M9",
+      "enumerator": "python3 tools/audit/enumerate.py d15-installs",
+      "universe": 1,
+      "examined": 0,
+      "not_reached": [
+        "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
+      ],
+      "redispatched": [
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "not_reached"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached"
+        },
+        {
+          "item": "C16",
+          "state": "not_reached"
+        },
+        {
+          "item": "C17",
+          "state": "not_reached"
+        },
+        {
+          "item": "C20",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "No real bundle was named for round 12 D15-s3; 0/1 real installs examined (C10-C17, C20 require a live bundle and per-decision exogenous inputs plus a measured-house plant independent of the learned model). Ran regret_oracle.py installs bare: universe=1 examined=0 value=NO-READ. Rehearsed regret_oracle.read_bundle on synthetic 7-day bundle: m9_synth_c_real=5.049702 (energy store dhw_cost=5.049702, space_cost=0.0, since 2026-01-14), m9_synth_metered=23.857985, m9_synth_c_model=NO-READ (promises exist only for 2026-01-15, missing 2026-01-16..2026-01-21), m9_synth_c_same=NO-READ (m9_same_info_reason_has_no_house_id=1)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D15.M7",
+      "what": "No real diagnostics bundle was named for round 12 D15-s3; synthetic 7-day rehearsal only. Redispatched C1, C2, and C18 (round-10 v6.7.17 solve-time outliers) remain not_reached without the real bundle. Note: dev/audit/rounds/round12/finder-cut/W.txt is absent at baseline 3b7bae2f984dbdc4b29666e326816db30af4c2ce (only W-dryrun-b29766d5.txt exists)."
+    },
+    {
+      "step": "D15.M8",
+      "what": "No real diagnostics bundle was named for round 12 D15-s3; synthetic 7-day rehearsal only. Redispatched C3-C9 and C19 (unsolved_publish:after_restart, row_gaps:restart_gaps, row_gaps:off_cadence_publishes, accuracy_sample_lag:tracker_paused, and the three self_test_stores:off_domain anomalies) remain not_reached without the real bundle and replay/store arms."
+    },
+    {
+      "step": "D15.M9",
+      "what": "No real diagnostics bundle was named for round 12 D15-s3; synthetic 7-day rehearsal only. Redispatched C10-C17 (install_day:day0..day7) and C20 remain not_reached; tools/audit/regret_oracle.py installs reports C_same=NO-READ because no code identifies the measured house from a window."
+    }
+  ],
+  "findings": [],
+  "non_findings": [
+    {
+      "claim": "Synthetic 7-day hpo-debug/2 bundle passes debug_ingest.py privacy, schema, store, accuracy bias re-derivation, and trace checks (16/16 pass; 2 unfinished: trace-arbiter, sweep-levels).",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle <synthetic-7d-bundle.json>",
+      "value": "stages_ok=16/16 unfinished=2 smoke_verdict=pass planted_leak_caused_violations=2 accuracy_bias_delta=0.0 (store_window_bias=0.065, rows_window_bias=0.065, live_deque_bias=0.025, shared=192/192) trace_minutes=10080 trace_missing_minutes=0 trace_redacted_cells=0"
+    },
+    {
+      "claim": "debug_ingest.py --corrupt accuracy perturbation causes the accuracy loader to refuse poisoned samples and fails bias-rederived (not vacuous).",
+      "command": "PYTHONPATH=tests/hastub:tests python3 tools/replay/debug_ingest.py --bundle <synthetic-7d-bundle.json> --corrupt accuracy",
+      "value": "accuracy_samples_loaded=0 corruption-refused=ok bias-rederived=FAIL stages_ok=15/16 unfinished=2 smoke_verdict=fail"
+    },
+    {
+      "claim": "d15_restart_gaps.py reads 0 restart gaps on the unplanted synthetic 7-day bundle and 1 under --plant 5400.",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_restart_gaps.py --bundle <synthetic-7d-bundle.json> [--plant 5400]",
+      "value": "unplanted: rows=336 interval_s=1800 max_spacing_s=1800 restart_gaps=0; planted 5400: max_spacing_s=5400 restart_gaps=1 GAP from=2026-01-18T11:00:00+00:00 seconds=5400"
+    },
+    {
+      "claim": "d15_bundle_reads.py built-in SnapshotRing health and polling-meter age controls match expected values without a bundle.",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/d15_bundle_reads.py",
+      "value": "control_all_reporting_unhealthy_input=None control_one_silent_unhealthy_input=stale:outdoor_temp_entity age_on_change_flagged=False age_polling_reporting_flagged=False age_polling_silent_flagged=True"
+    },
+    {
+      "claim": "r10_scores_envelope.py built-in split-grid control shows zero gap between _scores_view and Health tab heat loss at baseline.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_scores_envelope.py",
+      "value": "split_cells=10 split_max_abs_gap=0.0"
+    },
+    {
+      "claim": "regret_oracle.py installs reports 0 examined and NO-READ without a real bundle for install-1.",
+      "command": "python3 -I tools/audit/regret_oracle.py installs",
+      "value": "RESULT read=regret-installs universe=1 examined=0 value=NO-READ"
+    },
+    {
+      "claim": "D15-s3 synthetic-week rehearsal harness passes unplanted M7/M8/M9 checks and responds upward to --plant-solve-outlier.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D15/s3/d15_s3_rehearsal.py [--bundle <synthetic-7d-bundle.json> --plant-solve-outlier]",
+      "value": "unplanted: m7_solve_wall_outliers=0 m7_action_snapshot_mismatches=0 m8_clean_window_agreement=0 m8_offender_window_agreement=2 m9_installs_examined=0 m9_synth_c_same=NO-READ thread_factor=1.0001; planted: m7_solve_wall_outliers=1 m7_solve_wall_max_ms=300000.0 thread_factor=1.0013"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round12/D15/s3/d15_s3_rehearsal.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "unknown",
+      "file": "tools/replay/dbg_bundle_gen.py",
+      "symbol": "build_bundle",
+      "what": "Synthetic bundle cycle_rows[].accuracy_sample omits 't' and rows omit 'freeze_reason' (unlike custom_components/heatpump_optimizer/debugger.py lines 176-181 and 217-220), and the synthetic week omits a _snapshots store. Consequently dev/audit/harnesses/d15_bundle_reads.py --bundle <synthetic> cannot run arm_samples (reads r['accuracy_sample']['t']) or arm_health (expects *_snapshots) without error; debug_ingest.py masks the missing 't' via fallback to row['t']."
+    }
+  ]
+}
