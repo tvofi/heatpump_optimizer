@@ -1,8 +1,11 @@
 {
   "id": "prepr-r12-seam-learners-dhw",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T13:22:13Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T13:23:29Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-seam-learners-dhw",
+    "refs/heads/handoff-body/prepr-r12-seam-learners-dhw"
+  ],
+  "note": "done: prepr.sh rc=2 (no receipt); RECEIPT.md & BODY.md pushed"
 }
