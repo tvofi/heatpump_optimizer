@@ -7985,8 +7985,6 @@
    "dev/audit/rca/r11-cired-inherited/inh_census.py",
    "dev/audit/rca/r11-class-open-axis/blocks.py",
    "dev/audit/rca/r11-class-open-axis/d12_reach.py",
-   "dev/audit/rca/r11-class-open-axis/hunks.py",
-   "dev/audit/rca/r11-class-open-axis/lang_subsets.py",
    "dev/audit/rca/r11-codeql-cap/census.py",
    "dev/audit/rca/r11-codeql-cap/p1_shadow.py",
    "dev/audit/rca/r11-codeql-cap/phases.py",

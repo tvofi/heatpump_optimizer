@@ -4,10 +4,10 @@
 # The PR worktree and body live under $HPO_STATE_DIR/pr/<topic> (default ~/.local/state/hpo), and the
 # seat venv seat_venv.sh builds there comes first on PATH.
 # Successor of handoff_push.sh's open path: always merges origin/main, names the roster group in the row.
-# The body push (p1) asks app_push.sh for --reuse: prepr's own receipt cover (tools/pr/prepr_receipt.py)
-# does not repeat the fixer's code lane over what its tree-keyed receipt measured (P386).
-# The row push (p2) asks app_push.sh for --row-only, so an open runs at most one full prepr (P53),
-# and lands seconds after the PR rather than a prepr later, before CI on p1 can report a red the body
+# The body push (p1) asks app_push.sh for --reuse and defaults to scoped prepr
+# (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1) unless PREPR_FULL='<reason>' is set (P806, P386).
+# The row push (p2) asks app_push.sh for --row-only with the same scoped default, so an open runs at
+# most one scoped prepr (P53), and lands seconds after the PR rather than a prepr later, before CI on p1 can report a red the body
 # was never asked to answer (#2625, #2629). Once the PR exists, any exit before its row is pushed (a
 # refused row push, a step errexit stops, a stop signal) returns the worktree to the pushed head and
 # closes the PR with a comment saying why, so no PR stays open without its row (CLOSED; a close that
@@ -25,7 +25,20 @@
 # silently). --self-test runs delivery_row.sh's self-test, then pr_args.sh's.
 . "$(dirname -- "$0")/delivery_row.sh"; . "$(dirname -- "$0")/pr_args.sh"
 [ "${1:-}" = --self-test ] && { bash "$(dirname -- "$0")/delivery_row.sh" --self-test; r=$?
-  bash "$(dirname -- "$0")/pr_args.sh" --self-test || exit 1; exit $r; }
+  bash "$(dirname -- "$0")/pr_args.sh" --self-test || exit 1
+  _st=$(mktemp -d); trap 'rm -rf "$_st"' EXIT
+  _zero=0000000000000000000000000000000000000000
+  ( PREPR_FULL="" bash "$0" t "$_zero" T G ) >/dev/null 2>"$_st/e1" && { echo "FAIL open_pr: empty PREPR_FULL passed" >&2; exit 1; }
+  grep -qF 'PREPR_FULL requires a non-empty reason' "$_st/e1" || { echo "FAIL open_pr: empty PREPR_FULL wrong msg: $(cat "$_st/e1")" >&2; exit 1; }
+  ( unset PREPR_FULL; PREPR_SKIP_CODE="" bash "$0" t "$_zero" T G ) >/dev/null 2>"$_st/e2" && { echo "FAIL open_pr: empty PREPR_SKIP_CODE without PREPR_FULL passed" >&2; exit 1; }
+  grep -qF "requires PREPR_FULL='<reason>'" "$_st/e2" || { echo "FAIL open_pr: empty PREPR_SKIP_CODE wrong msg: $(cat "$_st/e2")" >&2; exit 1; }
+  printf '#!/bin/bash\nprintf "CODE=%%s CL=%%s FULL=%%s\\n" "${PREPR_SKIP_CODE-unset}" "${PREPR_SKIP_CLOSURES-unset}" "${PREPR_FULL-unset}"\n' > "$_st/push.sh"; chmod +x "$_st/push.sh"
+  _blk=$(sed -n '/^# op_push_def$/,/^# op_push_end$/p' "$0")
+  _got=$( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; _push="$_st/push.sh"; PR_NAME=open_pr; eval "$_blk"; op_push )
+  [ "$_got" = "CODE=1 CL=1 FULL=unset" ] || { echo "FAIL open_pr: scoped default got '$_got'" >&2; exit 1; }
+  _got=$( unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; PREPR_FULL="check reason"; _push="$_st/push.sh"; PR_NAME=open_pr; eval "$_blk"; op_push 2>/dev/null )
+  [ "$_got" = "CODE=unset CL=unset FULL=check reason" ] || { echo "FAIL open_pr: PREPR_FULL opt-in got '$_got'" >&2; exit 1; }
+  rm -rf "$_st"; echo "open_pr: scoped-default self-test ok (4 checks)"; exit $r; }
 PR_NAME=open_pr; OP_START=$(date +%s); pr_trap; unset GIT_AUTHOR_NAME; SEAT=$(cd "$(dirname -- "$0")" && pwd)
 pr_exit_trap  # every exit, a stop signal's included, ends the tree this run started
 PRT=$(cd "$(dirname -- "$0")/../../pr" && pwd)  # head_note.py: each ## Head note goes under the heading, not a quote of it
@@ -37,6 +50,13 @@ OVER=; OVER_SET=; if [ "${1:-}" = --over-cap ]; then [ $# -ge 2 ] || pr_refuse "
 [ -z "$OVER_SET" ] || printf '%s: --over-cap is advisory: %s (the cap gates dispatch, not opening)\n' "$PR_NAME" "$OVER" >&2  # mut:overadvisory
 pr_need_args 4 $# "open_pr.sh [--over-cap <reason>] <topic> <code-sha> <title> <group> [intended-issue...]"
 pr_code_sha_shape "$2"
+# P806: scoped prepr is the default; a full run requires PREPR_FULL='<reason>'.
+if [ -n "${PREPR_FULL+x}" ]; then
+  [ -n "${PREPR_FULL//[[:space:]]/}" ] || pr_refuse "PREPR_FULL requires a non-empty reason"
+elif { [ -n "${PREPR_SKIP_CODE+x}" ] && [ -z "$PREPR_SKIP_CODE" ]; } \
+  || { [ -n "${PREPR_SKIP_CLOSURES+x}" ] && [ -z "$PREPR_SKIP_CLOSURES" ]; }; then
+  pr_refuse "a full prepr run requires PREPR_FULL='<reason>'"
+fi
 export PATH=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/venv-ci/bin:$PATH
 M=$(cd "$(git -C "$(dirname -- "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
 T=$1; C=$2; TITLE=$3; G=$4; shift 4; ISS="$*"
@@ -163,9 +183,17 @@ python3 "$PRT/ci_predict.py" --rekey-body $D/body.md --from $C || echo "open_pr:
 if test -f tools/audit/app_push.sh; then _push=tools/audit/app_push.sh; else _push=tools/pr/app_push.sh; fi
 # Asynchronous, so a stop signal interrupts the `wait` and the EXIT trap reaps
 # the tree (pr_args.sh's why).
+# op_push_def
+if [ -n "${PREPR_FULL+x}" ]; then
+  echo "$PR_NAME: full prepr opt-in: $PREPR_FULL" >&2
+  op_push() { PREPR_FULL="$PREPR_FULL" PYTHONPATH=tests/hastub bash "$_push" "$@"; }
+else
+  op_push() { PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" PYTHONPATH=tests/hastub bash "$_push" "$@"; }
+fi
+# op_push_end
 op_figures || pr_refuse "the figure-block strip failed; nothing is pushed"  # mut:opfig1
 RU=--reuse  # mut:opreuse
-{ pr_push_hold; PREPR_SKIP_CLOSURES=1 PYTHONPATH=tests/hastub bash "$_push" ${RU-} $R $WT $BR $D/body.md $ISS > $D/p1.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
+{ pr_push_hold; op_push ${RU-} $R $WT $BR $D/body.md $ISS > $D/p1.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
 pr_wait $! $D/p1.log
 grep -h '^app_push: REUSE:' $D/p1.log || :
 PR_PUSHED=$(git rev-parse HEAD)
@@ -181,7 +209,7 @@ s=prefix(s,"`%s` adds one commit to the previous head, containing only this PR's
 open(p,'w').write(s)
 E
 RO=--row-only  # mut:oprowonly
-{ pr_push_hold; PREPR_SKIP_CLOSURES=1 PYTHONPATH=tests/hastub bash "$_push" $RO $R $WT $BR $D/body.md $ISS > $D/p2.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
+{ pr_push_hold; op_push $RO $R $WT $BR $D/body.md $ISS > $D/p2.log 2>&1 & } 9>>"${PR_PUSH_LOCK:-/dev/null}"
 rc=0; wait $! || rc=$?
 if [ "$rc" != 0 ]; then
   # The exit below closes #N unless origin took the row (op_close_unrowed); this names the refusal.
