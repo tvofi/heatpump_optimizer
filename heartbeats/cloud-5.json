@@ -1,15 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T17:37:17Z",
+  "updated_at": "2026-12-22T17:44:00Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    "prepr-r12-eval-convergence-fields",
     "prepr-r12-owner-class-ratchet-packet",
     "prepr-r12-seam-kernel-time-r5"
   ],
-  "load_avg": "1.77",
-  "mem_free_mb": 15043,
-  "note": "running 3/3 prepr jobs"
+  "load_avg": "16.93",
+  "mem_free_mb": 13433,
+  "note": "completed prepr-r12-eval-convergence-fields; running 2/3"
 }
