@@ -3,7 +3,10 @@
 - `postmerge.py` — the bookkeeping after a merge, run by `merge_pr.sh` and
   by the train's landing: the record-issue line (`record_beat.py`), the roster stage
   (`roster_sync.py --apply`; a refusal prints `set-stage owed <group> <merge sha>`),
-  and main's suite state (`merge_train.py classify --main`); the state docs are
+  and main's suite state (`merge_train.py classify --main`); plus `nonreq`
+  marking each non-required red on the pull request's head `INHERITED`,
+  `OWNED` or `OWED` against the merge commit's first parent (unreadable reads
+  are `OWED`, never skipped green); the state docs are
   the `plan-beat`'s alone (`beat_jobs.py`), never a second writer here.
   When: automatically after each merge; by hand with `--retry` once an OWED
   cause is gone, which closes the ledger event on a clean run. Refusals: a step

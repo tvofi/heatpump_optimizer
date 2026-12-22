@@ -205,6 +205,11 @@ def fold_buffer_cooling(
     return observed, (1.0 - alpha) * rate + alpha * observed
 
 
+def _internal_gains_ceiling(params: ThermalParameters) -> float:
+    """Upper clip bound on learned internal gains from the configured baseline."""
+    return INTERNAL_GAINS_MAX_FACTOR * max(float(params.internal_gains), 0.05)
+
+
 def fold_internal_gains(
     profile: list[float] | None,
     params: ThermalParameters,
@@ -235,9 +240,7 @@ def fold_internal_gains(
     # alpha/(alpha+ridge) of the true gain; the step's expectation is zero
     # only at a zero residual. The clip and the convergence gate tether it.
     g = folded[hour] + INTERNAL_GAINS_ALPHA * y
-    folded[hour] = float(
-        np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05))
-    )
+    folded[hour] = float(np.clip(g, 0.0, _internal_gains_ceiling(params)))
     return folded
 
 
@@ -341,7 +344,7 @@ def fold_joint_heat_loss_and_gains(
         return None
     target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
     new_scale = float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale))
-    g_hi = INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05)
+    g_hi = _internal_gains_ceiling(params)
     g_level = float(np.clip(g_hat, 0.0, g_hi))
     if profile is None:
         new_profile = [g_level] * 24
