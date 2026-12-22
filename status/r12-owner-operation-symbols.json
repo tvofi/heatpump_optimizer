@@ -1,6 +1,11 @@
 {
   "job_id": "r12-owner-operation-symbols",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T17:43:43Z"
+  "updated_at": "2026-12-22T18:18:04Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-operation-symbols",
+    "refs/heads/handoff-body/r12-owner-operation-symbols"
+  ],
+  "note": "code 89d888cd58 -> refs/heads/handoff/r12-owner-operation-symbols; body 068dd90ee3 -> refs/heads/handoff-body/r12-owner-operation-symbols; verify-return ok"
 }
