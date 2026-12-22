@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T12:26:32Z",
+  "updated_at": "2026-12-22T12:29:43Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
@@ -13,7 +13,7 @@
       "step": "running prepr.sh"
     }
   ],
-  "load_avg": "1.80",
-  "mem_free_mb": 14666,
-  "note": "1 active subagent(s); last r12-find-d14-s1 -> done"
+  "load_avg": "1.09",
+  "mem_free_mb": 14689,
+  "note": "polling queue; 1 active, 0 unclaimed"
 }
