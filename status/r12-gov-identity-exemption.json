@@ -1,8 +1,11 @@
 {
-  "id": "r12-gov-identity-exemption",
-  "state": "claimed",
+  "job_id": "r12-gov-identity-exemption",
   "worker": "cloud-2",
-  "updated_at": "2026-12-22T13:23:07Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "state": "done",
+  "updated_at": "2026-12-22T14:15:42Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-gov-identity-exemption",
+    "refs/heads/handoff-body/r12-gov-identity-exemption"
+  ],
+  "note": "R12-GOV-identity-exemption complete (#4609, card C2 option (a)); handoff 2523c9d4910e7b40fbf7237fba1e9966f389f03f, body fc971cda25c86ededa8e37a4f6fe3974a14a81c9"
 }
