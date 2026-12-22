@@ -1,8 +1,12 @@
 {
   "id": "prepr-r12-owner-replay-flake",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T20:28:37Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-22T20:31:14Z",
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-owner-replay-flake",
+    "refs/heads/handoff-body/prepr-r12-owner-replay-flake",
+    "refs/prepr-receipts/7abea80d2c847ce1e1fa3e7be885b2f57b5471ab-code-d4a039693e3c5b291da858b925507a3545bace8f"
+  ],
+  "note": "done: prepr.sh rc=0; receipt & handoff refs pushed"
 }
