@@ -1,8 +1,11 @@
 {
   "id": "r12-seam-learners-admission",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-21T22:30:53Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-3"
+  "updated_at": "2026-12-22T11:24:26Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-learners-admission",
+    "refs/heads/handoff-body/r12-seam-learners-admission"
+  ],
+  "note": "code 9b0415ef22, body d94b3dea26; all 6 issues + #4760 covered, dS +0.0040 IMPROVES, structure/features_freeze/env_drift/ref_privacy/body_push exit 0"
 }
