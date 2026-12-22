@@ -1,8 +1,11 @@
 {
   "id": "r12-reverify-d3-1",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-22T11:30:42Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-22T11:45:45Z",
+  "pushed_refs": [
+    "refs/heads/handoff/audit-r12-reverify-r12v-d3-1",
+    "refs/heads/handoff-body/audit-r12-reverify-r12v-d3-1"
+  ],
+  "note": "R12V-D3-1 baseline 3b7bae2f98: STILL_OPEN=13 FIXED=1 (#4717) HARNESS_BROKEN=0; handoff 7bf651ab8fb6291520ece81f54d72eee652c1ea5, body 4b43d5f8336d0d0301ccb6ca87741f63557a7b94"
 }
