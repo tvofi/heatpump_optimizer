@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": ["r12-owner-class-ratchet-packet-r3"],
-  "updated_at": "2026-12-22T19:35:17Z",
-  "load_avg": 12.48,
-  "mem_free_mb": 12658
+  "updated_at": "2026-12-22T19:39:32Z",
+  "load_avg": 19.12,
+  "mem_free_mb": 12820
 }
