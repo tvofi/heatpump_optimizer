@@ -22,7 +22,7 @@ from .room_history import History, House, Period, identifiability_report, loaded
 from .rooms import RoomReading
 from .store import QuarantiningStore, save_held
 
-__all__ = ["House", "async_flush", "async_note_and_refresh", "async_note_cycle", "async_refresh_report", "record_of", "report_of"]
+__all__ = ["House", "async_flush", "async_note_and_refresh", "async_note_cycle", "async_refresh_report", "identifiability_report", "record_of", "report_of"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -88,27 +88,27 @@ async def async_note_cycle(coord: Any, now: datetime, readings: Sequence[RoomRea
         await _persist(rec)
 
 
-async def _refresh(rec: _Record, off_loop: Callable[..., Awaitable[dict[str, Any]]]) -> None:
+async def _refresh(rec: _Record, run_report: Callable[[History], Awaitable[dict[str, Any]]]) -> None:
     key = (len(rec.history.times), rec.history.times[-1] if rec.history.times else 0)
     if rec.cached is None or rec.cached[0] != key:
-        rec.cached = (key, await off_loop(identifiability_report, rec.history))
+        rec.cached = (key, await run_report(rec.history))
 
 
 async def async_refresh_report(
-    coord: Any, off_loop: Callable[..., Awaitable[dict[str, Any]]],
+    coord: Any, run_report: Callable[[History], Awaitable[dict[str, Any]]],
 ) -> None:
     """Recompute the cached identifiability report off the event loop when the ring changed (#4558)."""
     if (rec := _RECORDS.get(coord)) is not None and rec.loaded:
-        await _refresh(rec, off_loop)
+        await _refresh(rec, run_report)
 
 
 async def async_note_and_refresh(
     coord: Any, now: datetime, readings: Sequence[RoomReading], house: House,
-    off_loop: Callable[..., Awaitable[dict[str, Any]]],
+    run_report: Callable[[History], Awaitable[dict[str, Any]]],
 ) -> None:
     """Note one cycle of room history and refresh its report off the event loop (#4558)."""
     await async_note_cycle(coord, now, readings, house)
-    await async_refresh_report(coord, off_loop)
+    await async_refresh_report(coord, run_report)
 
 
 async def async_flush(coord: Any) -> None:

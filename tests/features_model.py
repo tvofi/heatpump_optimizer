@@ -1708,9 +1708,9 @@ _TR_DRIVERS = {
     ("dhw_learning", "StandbyCooling.at"): (lambda r: _tr_learner(r)[1], "more"),
     ("dhw_learning", "StandbyCooling.async_learn"): (lambda r: _tr_learner(r)[0], "less"),
     # The tank's room enters the held balance's tank row only, which fixes the
-    # hold power Q -- a value _held_state discards -- so its state is inert to it.
-    ("sysid", "_held_state"): (
-        lambda r: astuple(_tr_sysid._held_state(_tr_tm_model(r), 21.0, -5.0))[:6], "inert"),
+    # hold power Q; a colder room raises standing loss and therefore Q (its state stays inert).
+    ("sysid", "_held_equilibrium"): (
+        lambda r: _tr_sysid._held_equilibrium(_tr_tm_model(r), 21.0, -5.0)[1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
@@ -1859,7 +1859,7 @@ _TR_FOLLOWS = {
     ("optimizer", "_thermostat_demand"),
     ("optimizer", "HeatPumpOptimizer._buffer_survival"),
     ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
-    ("sysid", "_held_state"),
+    ("sysid", "_held_equilibrium"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
     ("battery", "build"),
 }
