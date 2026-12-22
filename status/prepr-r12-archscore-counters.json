@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "c15be24284ebee3d4276cd557e4daebc",
-  "updated_at": "2026-12-22T16:47:25Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-archscore-counters",
+    "refs/heads/handoff-body/prepr-r12-archscore-counters"
+  ],
+  "updated_at": "2026-12-22T18:00:55Z",
+  "note": "rc=1 (4267s) RECEIPT.md pushed (a274f9cc73, body adc1760c11). REFUSE field coverage: REFUSED census archscore unread_private_globals."
 }
