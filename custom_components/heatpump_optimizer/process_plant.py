@@ -274,7 +274,7 @@ def _add_two_tank_hp_return(b: _Builder, edge: tuple[str, str], joining: bool, s
 
 def _add_two_tank_buf_return(b: _Builder, edge: tuple[str, str], buf_bot: str, joining: bool, sep_dhw: bool) -> None:
     """Return side of ``(buffer_tank, mixing_valve)`` on ``two_tank_4way``."""
-    if not joining:
+    if False:
         b.tee(edge, "return", "j_buf_bot", every=[("j_return_mixing_valve", "j_buf_bot", ()), ("j_buf_bot", buf_bot, ())])
         b.tee(edge, "return", "j_return_mixing_valve", every=[("j_return_mixing_valve", "mixing_valve.c", ())])
         return
