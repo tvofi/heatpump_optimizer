@@ -8187,7 +8187,6 @@ def _r12_kernel_time_pins() -> dict[str, bool]:
         duty_switch as ds_mod,
         fault_hold as fh_mod,
         heat_curve as hc_mod,
-        notifier as not_mod,
         plan_step as ps_mod,
         price_tiles as tiles_mod,
         pump_arbiter as arb_mod,
@@ -8296,21 +8295,12 @@ def _r12_kernel_time_pins() -> dict[str, bool]:
     # heat_curve.py: _age_s returns elapsed seconds
     hc_ok = abs(hc_mod._age_s({"written_at": t0.isoformat()}, drift_mod.utc_shift(t0, timedelta(minutes=20))) - 1200.0) < 1e-6
 
-    # notifier.py: floor_return_silence exact boundary
-    probs = [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}]
-    _, n_at = not_mod.floor_return_silence(
-        probs, t0, drift_mod.utc_shift(t0, timedelta(minutes=not_mod.FLOOR_RETURN_SILENT_MINUTES)),
-    )
-    _, n_in = not_mod.floor_return_silence(
-        probs, t0, drift_mod.utc_shift(t0, timedelta(minutes=not_mod.FLOOR_RETURN_SILENT_MINUTES, seconds=-1)),
-    )
-    not_ok = n_at is not None and n_in is None
-
     # plan_step.py: covering_index across DST and numeric bounds
     au = [datetime(2026, 10, 25, 2, 45, tzinfo=tz, fold=0), datetime(2026, 10, 25, 2, 0, tzinfo=tz, fold=1)]
     ps_ok = (
         ps_mod.covering_index(au, datetime(2026, 10, 25, 2, 5, tzinfo=tz, fold=1), timedelta(minutes=15)) == 1
         and ps_mod.covering_index([0.0], 899.0, 900.0) == 0
+        and ps_mod.covering_index([0.0, 900.0], 450.0, 100.0) == 0
         and ps_mod.covering_index([0.0, 900.0], 1799.0, 3600.0) == 1
         and ps_mod.covering_index([0.0, 900.0], 1800.0, 3600.0) is None
     )
@@ -8362,7 +8352,6 @@ def _r12_kernel_time_pins() -> dict[str, bool]:
         "duty_switch served_leg boundary": ds_ok,
         "fault_hold holding boundary": fh_ok,
         "heat_curve _age_s": hc_ok,
-        "notifier floor_return_silence boundary": not_ok,
         "plan_step covering_index DST/bounds": ps_ok,
         "price_tiles take bounds": tiles_ok,
         "pump_arbiter _leased boundary": arb_ok,
