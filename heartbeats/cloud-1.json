@@ -1,22 +1,15 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T17:47:11Z",
-  "state": "busy",
+  "updated_at": "2026-12-22T17:49:24Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     {
       "id": "prepr-r12-archscore-counters",
       "role": "ci-runner",
       "started_at": "2026-12-22T16:47:03Z",
       "last_activity_at": "2026-12-22T16:47:20Z",
-      "step": "running prepr.sh"
-    },
-    {
-      "id": "prepr-r12-owner-class-ratchet-gaps",
-      "role": "ci-runner",
-      "started_at": "2026-12-22T17:01:16Z",
-      "last_activity_at": "2026-12-22T17:01:33Z",
       "step": "running prepr.sh"
     },
     {
@@ -27,7 +20,7 @@
       "step": "implementing r12-owner-physics-oracles"
     }
   ],
-  "load_avg": "3.19",
-  "mem_free_mb": 14284,
-  "note": "3 active subagent(s); last r12-owner-physics-oracles -> claimed"
+  "load_avg": "2.83",
+  "mem_free_mb": 13359,
+  "note": "2 active subagent(s); last prepr-r12-owner-class-ratchet-gaps -> done"
 }

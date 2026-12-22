@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "f417a7fd36dde2cbfb7be61383d67722",
-  "updated_at": "2026-12-22T17:01:39Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/prepr-r12-owner-class-ratchet-gaps",
+    "refs/heads/handoff-body/prepr-r12-owner-class-ratchet-gaps"
+  ],
+  "updated_at": "2026-12-22T17:49:24Z",
+  "note": "rc=1 (2126s) RECEIPT.md pushed (7dfecdeda2, body e97c64a697). REFUSE agreement lane: UNREGISTERED [A-Za-z_][A-Za-z0-9_]* in p7_dst_compare.py."
 }
