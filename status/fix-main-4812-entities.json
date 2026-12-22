@@ -1,8 +1,5 @@
 {
-  "id": "fix-main-4812-entities",
-  "state": "claimed",
-  "worker": "cloud-2",
-  "updated_at": "2026-12-22T00:11:58Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "state": "failed",
+  "note": "superseded: PR #4820 merged locally at 3b7bae2f98",
+  "updated_at": "2026-12-22T08:01:13Z"
 }
