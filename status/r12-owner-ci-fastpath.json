@@ -1,6 +1,11 @@
 {
   "job_id": "r12-owner-ci-fastpath",
   "worker": "cloud-2",
-  "state": "claimed",
-  "updated_at": "2026-12-22T17:39:24Z"
+  "state": "done",
+  "updated_at": "2026-12-22T18:10:27Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-ci-fastpath",
+    "refs/heads/handoff-body/r12-owner-ci-fastpath"
+  ],
+  "note": "R12-OWNER-CI-FASTPATH complete (A5+B5); handoff 3b5ab7087bc4896aefd09a93d06d491a83ddd6df, body cdc1b3398a5cb723924daeb8683fc915ee6cc189"
 }
