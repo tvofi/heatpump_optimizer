@@ -1,7 +1,8 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "122586d6699330745070e48e0a291758",
-  "updated_at": "2026-12-22T19:57:22Z",
-  "note": "dispatched ci-runner subagent"
+  "pushed_refs": [],
+  "updated_at": "2026-12-22T21:39:00Z",
+  "note": "FAIL (rc=1, 6021s) self-test + ci-predict receipt=none handoff=90c41ad2f6ab569f5967aa6ec30ce2b5ef88b709"
 }
