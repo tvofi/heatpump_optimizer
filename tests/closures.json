@@ -9163,6 +9163,7 @@
    "tools/audit/fold_ledger.py",
    "tools/audit/leak_detectors.py",
    "tools/audit/merge_fastpath.py",
+   "tools/audit/operation_runner.py",
    "tools/audit/product_reads.py",
    "tools/audit/prose_counts_census.py",
    "tools/audit/regret_oracle.py",
