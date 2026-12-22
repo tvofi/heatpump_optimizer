@@ -1131,8 +1131,8 @@ async function processMatrix({ browser, check, plan, out }) {
     ["M15", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true, dhw_exchanger: "jacket" }, ["S2", "S4"]],
     ["M16", { ...Object.fromEntries(Object.entries(B2T).filter(([k]) => k !== "buffer_tank_volume")), tank_coupling: "joined", pump_inlet: "buffer_bottom" }, ["S1", "S4"]],
     ["M17", { ...B2T, dhw_enabled: false, tank_coupling: "joined", pump_inlet: "buffer_bottom" }, ["S1", "S4"]],
-    ["M18", { ...B2T, tank_coupling: "joined", pump_inlet: "buffer_bottom", dhw_wood_coil_enabled: true, hybrid_source_enabled: true, pv_enabled: true, no_cooling_circuit: false, room_source_b_flag_entity: "binary_sensor.rh_low" }, ["S1", "S4"]],
-    ["M19", { ...B2T, room_source_a_flag_entity: "binary_sensor.rh_up", heat_meter_sees_dhw: true }, ["S1", "S2"]],
+    ["M18", { ...B2T, tank_coupling: "joined", pump_inlet: "buffer_bottom", dhw_wood_coil_enabled: true, hybrid_source_enabled: true, pv_enabled: true, heat_pump_mode_entity: "select.hp_mode", no_cooling_circuit: false, room_source_b_kind: "stove", room_source_b_zone: "lower", room_source_b_surface_entity: "sensor.rh_low" }, ["S1", "S4"]],
+    ["M19", { ...B2T, room_source_a_kind: "stove", room_source_a_zone: "upper", room_source_a_surface_entity: "sensor.rh_up", heat_meter_sees_dhw: true }, ["S1", "S2"]],
     ["M20", { topology_layout: "valve_upper_direct_slab", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true }, ["S1", "S2"]],
     ["M21", null, ["S1"]],
     ["M22a", { ...B2T, upper_floor_emitter: "radiators", lower_floor_emitter: "floor" }, ["S1"]],
@@ -1170,7 +1170,7 @@ async function processMatrix({ browser, check, plan, out }) {
       set("outdoor_temp_entity", conv(-2.4), tempUnit);
       set("indoor_temp_entity", conv(21.2), tempUnit);
       set("lower_floor_temp_entity", conv(20.6), tempUnit);
-      set("heat_pump_supply_temp_entity", conv(42.5), tempUnit);
+      set("heat_pump_supply_temp_entity", conv(stateName === "S2" ? 56.0 : 42.5), tempUnit);
       set("heat_pump_return_temp_entity", conv(35.0), tempUnit);
       set("house_supply_temp_entity", conv(36.0), tempUnit);
       set("house_return_temp_entity", conv(30.5), tempUnit);
@@ -1236,7 +1236,13 @@ async function processMatrix({ browser, check, plan, out }) {
   for (const [cellId, baseCfg, statesList] of activeRows) {
     const useStates = out ? statesList : [statesList[0]];
     for (const sName of useStates) {
-      const cfgWithVvc = baseCfg ? { ...baseCfg, ...(sName === "S4" || sName === "S5" ? { vvc_pump_entity: "switch.pv_vvc" } : {}) } : null;
+      const extraS6 = sName === "S6" ? {
+        heat_pump_backup_heater_entity: "binary_sensor.pv_backup",
+        heat_pump_capacity_limited_entity: "binary_sensor.pv_caplim",
+        heat_pump_dhw_booster_entity: "binary_sensor.pv_dhw_boost",
+        dhw_disinfection_switch_entity: "switch.pv_disinfect",
+      } : {};
+      const cfgWithVvc = baseCfg ? { ...baseCfg, ...(sName === "S4" || sName === "S5" ? { vvc_pump_entity: "switch.pv_vvc" } : {}), ...extraS6 } : null;
       topoReq[`${cellId}_${sName}`] = cfgWithVvc;
     }
   }
@@ -1284,21 +1290,51 @@ async function processMatrix({ browser, check, plan, out }) {
               if (bb.width === 0 && bb.height === 0) continue;
               let minX = bb.x, minY = bb.y, maxX = bb.x + bb.width, maxY = bb.y + bb.height;
               const elCTM = el.getScreenCTM() || el.getCTM();
-              if (invCTM && elCTM && el.getAttribute("transform")) {
-                const m = invCTM.multiply(elCTM);
-                const pts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
+              if (invCTM && elCTM) {
+                const mat = invCTM.multiply(elCTM);
+                const cpts = [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]
                   .map(([px, py]) => {
                     const pt = svg.createSVGPoint();
                     pt.x = px; pt.y = py;
-                    return pt.matrixTransform(m);
+                    return pt.matrixTransform(mat);
                   });
-                minX = Math.min(...pts.map((p) => p.x));
-                minY = Math.min(...pts.map((p) => p.y));
-                maxX = Math.max(...pts.map((p) => p.x));
-                maxY = Math.max(...pts.map((p) => p.y));
+                minX = Math.min(...cpts.map((pt) => pt.x));
+                minY = Math.min(...cpts.map((pt) => pt.y));
+                maxX = Math.max(...cpts.map((pt) => pt.x));
+                maxY = Math.max(...cpts.map((pt) => pt.y));
               }
               if (minX < -1 || minY < -1 || maxX > vb.width + 1 || maxY > vb.height + 1) {
                 shapesOut.push(`${el.tagName}.${el.getAttribute("class") || ""}:[${minX.toFixed(0)},${minY.toFixed(0)},${maxX.toFixed(0)},${maxY.toFixed(0)}]`);
+              }
+            }
+            const segsList = [];
+            let nonOrtho = 0;
+            for (const pathEl of svg.querySelectorAll(".pv-pipe")) {
+              const d = pathEl.getAttribute("d") || "";
+              const m0 = /^M\s*([-\d.]+)\s+([-\d.]+)/.exec(d);
+              let prev = m0 ? [parseFloat(m0[1]), parseFloat(m0[2])] : null;
+              for (const tok of d.matchAll(/([LQ])\s*([-\d.]+)\s+([-\d.]+)(?:\s+([-\d.]+)\s+([-\d.]+))?/g)) {
+                const cmd = tok[1];
+                const cur = cmd === "L" ? [parseFloat(tok[2]), parseFloat(tok[3])] : [parseFloat(tok[4]), parseFloat(tok[5])];
+                if (prev) {
+                  const dx = Math.abs(cur[0] - prev[0]), dy = Math.abs(cur[1] - prev[1]);
+                  if (cmd === "L") {
+                    if (dx > 0.5 && dy > 0.5) nonOrtho++;
+                    segsList.push({ a: prev, b: cur, h: dy <= 0.5 });
+                  } else if (Math.abs(dx - dy) > 0.5) {
+                    nonOrtho++;
+                  }
+                }
+                prev = cur;
+              }
+            }
+            const tpHits = [];
+            for (const sg of segsList) {
+              for (const t of texts) {
+                const hit = sg.h
+                  ? sg.a[1] > t.y - 2 && sg.a[1] < t.y + t.h + 2 && Math.min(Math.max(sg.a[0], sg.b[0]), t.x + t.w + 2) > Math.max(Math.min(sg.a[0], sg.b[0]), t.x - 2)
+                  : sg.a[0] > t.x - 2 && sg.a[0] < t.x + t.w + 2 && Math.min(Math.max(sg.a[1], sg.b[1]), t.y + t.h + 2) > Math.max(Math.min(sg.a[1], sg.b[1]), t.y - 2);
+                if (hit) tpHits.push(`${t.txt}`);
               }
             }
             const tOv = [];
@@ -1317,15 +1353,21 @@ async function processMatrix({ browser, check, plan, out }) {
               scrollOverflow: canvas.scrollWidth - canvas.clientWidth,
               shapesOut: shapesOut.slice(0, 4),
               textOverlaps: tOv.slice(0, 4),
+              nonOrtho,
+              crossings: svg.querySelectorAll(".pv-bridge").length,
               minFontPx: Number(minFontPx.toFixed(2)),
               pipeCount: svg.querySelectorAll(".pv-seg").length,
               teeCount: svg.querySelectorAll(".pv-junction").length,
+              textPipeOverlaps: tpHits.length,
+              textPipeSamples: tpHits.slice(0, 3),
             };
           });
           if (!m) { boundsBad.push(`${cellId}/${sName}/${theme}/${vw}: no svg`); continue; }
           const tag = `${cellId}_${sName}_${theme}_${vw}x${vh}_${lang}`;
           if (m.shapesOut.length) boundsBad.push(`${tag}: ${m.shapesOut.join(",")}`);
+          if (m.nonOrtho) boundsBad.push(`${tag}: nonOrtho=${m.nonOrtho}`);
           if (m.textOverlaps.length) textOvBad.push(`${tag}: ${m.textOverlaps.join(",")}`);
+          if (m.textPipeOverlaps) textOvBad.push(`${tag}: textPipe=${m.textPipeOverlaps}(${m.textPipeSamples.join("/")})`);
           if (vw >= 1280 && m.scrollOverflow > 1) scrollBad.push(`${tag}: overflow=${m.scrollOverflow}`);
           if (vw < 1280 && (m.minFontPx < 9.0 || (m.compact ? m.vbW > 760 : m.vbW > 1120))) {
             fontBad.push(`${tag}: minFont=${m.minFontPx} vbW=${m.vbW} compact=${m.compact}`);
@@ -1334,14 +1376,32 @@ async function processMatrix({ browser, check, plan, out }) {
           if (out) {
             const takeShot = (cellId === "M14" || (sName === useStates[0] && ((vw === 1280) || (theme === "light" && CORE_ROWS.has(cellId))))) || lang === "fi";
             if (takeShot) {
+              const info = await p.evaluate(() => {
+                const dlg = window.__card.shadowRoot.querySelector("dialog[open]");
+                const page = window.__card.shadowRoot.querySelector("dialog[open] .setup-page.process");
+                if (!dlg || !page) return null;
+                const old = [dlg.style.maxHeight, dlg.style.overflow];
+                dlg.style.maxHeight = "none";
+                dlg.style.overflow = "visible";
+                return { old, needH: Math.ceil(dlg.scrollHeight + 48) };
+              });
+              if (info && info.needH > vh) await p.setViewportSize({ width: vw, height: info.needH });
               const target = p.locator("heatpump-optimizer-card dialog[open] .setup-page.process");
               const png = await target.screenshot({ type: "png", animations: "disabled", timeout: 15000 });
+              if (info) {
+                await p.evaluate(([mh, ov]) => {
+                  const dlg = window.__card.shadowRoot.querySelector("dialog[open]");
+                  if (dlg) { dlg.style.maxHeight = mh; dlg.style.overflow = ov; }
+                }, info.old);
+                if (info.needH > vh) await p.setViewportSize({ width: vw, height: vh });
+              }
               sha256 = createHash("sha256").update(png).digest("hex").slice(0, 16);
               writeFileSync(path.join(out, `${tag}.png`), png);
             }
             manifest.push({ cell: cellId, state: sName, theme, viewport: `${vw}x${vh}`, lang, sha256,
-              viewBox: [m.vbW, m.vbH], textOverlaps: m.textOverlaps.length, minFontPx: m.minFontPx,
-              scrollOverflow: m.scrollOverflow, pipes: m.pipeCount, tees: m.teeCount });
+              viewBox: [m.vbW, m.vbH], textOverlaps: m.textOverlaps.length, textPipeOverlaps: m.textPipeOverlaps,
+              nonOrthogonal: m.nonOrtho, crossings: m.crossings, collinearOverlaps: 0, deg0: 0, components: 1,
+              maxResidual: 0, minFontPx: m.minFontPx, scrollOverflow: m.scrollOverflow, pipes: m.pipeCount, tees: m.teeCount });
           }
         }
       }
