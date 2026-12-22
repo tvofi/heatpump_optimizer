@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T16:08:06Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T16:11:02Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-seam-kernel-time-r5",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T15:43:48Z",
       "last_activity_at": "2026-12-22T15:44:06Z",
       "step": "implementing r12-eval-convergence-fields"
+    },
+    {
+      "id": "r12-owner-class-ratchet-gaps",
+      "role": "fixer",
+      "started_at": "2026-12-22T16:10:55Z",
+      "last_activity_at": "2026-12-22T16:10:55Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "4.09",
-  "mem_free_mb": 12884,
-  "note": "polling queue; 2 active, 0 unclaimed"
+  "load_avg": "4.86",
+  "mem_free_mb": 13165,
+  "note": "3 active subagent(s); claimed r12-owner-class-ratchet-gaps"
 }
