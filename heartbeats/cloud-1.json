@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T16:45:57Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T16:47:12Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-seam-kernel-time-r5",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T15:43:48Z",
       "last_activity_at": "2026-12-22T15:44:06Z",
       "step": "implementing r12-eval-convergence-fields"
+    },
+    {
+      "id": "prepr-r12-archscore-counters",
+      "role": "ci-runner",
+      "started_at": "2026-12-22T16:47:03Z",
+      "last_activity_at": "2026-12-22T16:47:03Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "2.89",
-  "mem_free_mb": 14780,
-  "note": "2 active subagent(s); last r12-owner-class-ratchet-gaps -> done"
+  "load_avg": "3.77",
+  "mem_free_mb": 14217,
+  "note": "3 active subagent(s); claimed prepr-r12-archscore-counters"
 }
