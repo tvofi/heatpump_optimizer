@@ -1,7 +1,12 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "e1c4c9ca78ff2b4787f3b579a873a7ed",
-  "updated_at": "2026-12-22T18:06:46Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-archscore-counters-r2",
+    "refs/heads/handoff-body/r12-archscore-counters-r2",
+    "refs/prepr-receipts/3a7ffa425df0c7370086fca7e5494e5f70aa0b24-code-f24a6c50a0b04ea98384598566f4cbad6549d4f4"
+  ],
+  "updated_at": "2026-12-22T19:55:34Z",
+  "note": "PASS (f560a2d129, body 49c1f98b1a, prepr receipt f24a6c50a0): fixed unread_private_globals false positive on typed class-body instance defaults; field coverage ok, self-test 608/608, arch_score 197/197"
 }
