@@ -815,16 +815,31 @@ def review_level(n: int, head: str, facts, answer, red: list, run: list) -> "str
     the lanes still running. One line or None:
       RAISE APPROVAL OWED  red only on a budget raise's owed approval (K15 (d), P345);
       gate race            the required reds are all gate contexts and a lane still runs (P82);
-      NOT REVIEWABLE       not ready on a required red, its cause appended."""
+      NOT REVIEWABLE       not ready on a required red (or ciproxy red), its cause appended."""
     names = sorted(facts.required_reds) if facts is not None else list(red)
+    ci_source = getattr(answer, "ci_source", "none") if answer is not None else "none"
+    detail = getattr(answer, "reds_detail", None) or {}
+    cp_reds = sorted(k for k, v in detail.items() if isinstance(v, dict) and v.get("source") in ("ciproxy", "both"))
     if answer is not None and answer.cause == "approval":
         return (f"#{n}: RAISE APPROVAL OWED at {head[:8]}: review it, then approve under the owner or the "
                 f"mandate (0013) -- not its fixer (K15 (d)): {facts.approval}")
-    if answer is not None and answer.answer != "not-ready" or not names:
+    if answer is not None and answer.answer != "not-ready":
         return None
-    if run and set(names) <= GATE_CONTEXTS:
+    if ci_source == "ciproxy":
+        show = cp_reds or names or ["ciproxy"]
+        return (f"#{n}: NOT REVIEWABLE at {head[:8]}: ciproxy {', '.join(show)} concluded red -- back to its "
+                f"fixer, never a reviewer (K15 (d)) (cause: {answer.cause}, ci_source: ciproxy)")
+    if not names and not cp_reds:
+        return None
+    if run and names and set(names) <= GATE_CONTEXTS:
+        tail = (f"; ciproxy red ({', '.join(cp_reds or names)}) still blocks (ci_source: both)"
+                if ci_source == "both" else "")
         return (f"#{n}: gate race at {head[:8]}: {', '.join(names)} red while {', '.join(run)} still run -- "
-                "a deferral red the gate sweep (gate-sweep.yml) re-runs once they settle: no hand re-run")
+                f"a deferral red the gate sweep (gate-sweep.yml) re-runs once they settle: no hand re-run{tail}")
+    if ci_source == "both":
+        show = sorted(set(names) | set(cp_reds))
+        return (f"#{n}: NOT REVIEWABLE at {head[:8]}: required {', '.join(show)} concluded red -- back to its "
+                f"fixer, never a reviewer (K15 (d)) (cause: {answer.cause}, ci_source: both)")
     return (f"#{n}: NOT REVIEWABLE at {head[:8]}: required {', '.join(names)} concluded red -- back to its "
             f"fixer, never a reviewer (K15 (d)) (cause: {answer.cause if answer is not None else 'unread'})")
 
@@ -1385,6 +1400,14 @@ def self_test() -> int:
               and rl(rf_({}, "m: 3 -> 4"), ra_("ready", "approval"), ["gate"], []).endswith("(K15 (d)): m: 3 -> 4")
               and rl(None, None, ["tests"], []).endswith("(cause: unread)")
               and rl(rf_({}), ra_("pending", "checks"), [], []) is None and rl(rf_({"t": "x"}), ra_("ready"), ["t"], []) is None)
+        cp_ans = lambda c, src, det: ns_(answer="not-ready", cause=c, ci_source=src, reds_detail=det)
+        check("dr-3 review_level: ciproxy-only red is NOT REVIEWABLE naming ci_source=ciproxy (never gate race); "
+              "both keeps gate race note while surfacing ciproxy red",
+              "ci_source: ciproxy" in (rl(rf_({}), cp_ans("red-introduced", "ciproxy", {"tests / fast": {"class": "introduced", "source": "ciproxy"}}), [], ["coverage"]) or "")
+              and "gate race" not in (rl(rf_({"gate": "introduced"}), cp_ans("red-introduced", "ciproxy", {"gate": {"class": "introduced", "source": "ciproxy"}}), ["gate"], ["coverage"]) or "")
+              and (lambda s: "gate race" in s and "ci_source: both" in s and "tests / fast" in s)(
+                  rl(rf_({"gate": "introduced"}), cp_ans("red-introduced", "both", {"gate": {"class": "introduced", "source": "github"}, "tests / fast": {"class": "introduced", "source": "ciproxy"}}), ["gate"], ["coverage"]) or "")
+              and "ci_source: both" in (rl(rf_({"tests / unit": "introduced"}), cp_ans("red-introduced", "both", {"tests / unit": {"class": "introduced", "source": "both"}}), ["tests / unit"], []) or ""))
         # R11-INSTR-head-readiness part E: MERGE-READY reads the merge stage's word beside the merge
         # state; null: a ready word (and a pr the word names not) prints it as the merge state alone did.
         wl = lambda ms, word: [t for _, t, _ in verdict_levels(

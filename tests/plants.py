@@ -962,7 +962,7 @@ def _hp_sim_cops(model, res, weather, i, humidity=None):
     seen = []
     law = model.compute_cop
 
-    flow = buf if res.buffer_temp_trajectory else None
+    flow = buf if (res.buffer_temp_trajectory and _mv.is_throttling(model.params.mixing_valve_mode)) else None
 
     def spy(*a, **k):
         cop = law(*a, **k)
