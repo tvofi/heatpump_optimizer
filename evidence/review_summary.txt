@@ -1,0 +1,10 @@
+PR: #4829 (fix/r12-instr-owed-lines-r2)
+Head SHA: 9c8d32cf0d338fe2ffd4a780d4f4ff82b9caa2ad
+Base SHA: d7de0b05fb22349f9b7c58a4119450266cc92116
+Review round: 1 (first review of #4829; no prior verdict refs on origin)
+Live check-runs: 48 unique (55 raw), 32 completed/success, 16 completed/skipped, 0 failed/pending
+Merge-tree check: rc=0 (tree 11efed16c272fb7cb1deb239de485ca54c1ffda4, no conflicts)
+Roles diff vs origin/main: empty (current)
+VERSION / RELEASE_NOTES.md / manifest.json: untouched
+CODEOWNERS / policy / custom_components: none owned (tools/ci/selftest_closures.json is explicitly un-owned in .github/CODEOWNERS lines 129-134)
+Privacy/host-path/vendor scan (diff/body/commits): clean (0 leaks)
