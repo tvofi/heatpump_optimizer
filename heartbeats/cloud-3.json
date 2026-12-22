@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": ["r12-instr-owed-lines", "r12-ratchet-local-rows", "r12-owner-class-ratchet-packet"],
-  "updated_at": "2026-12-22T16:32:31Z",
-  "load_avg": 12.14,
-  "mem_free_mb": 10164
+  "updated_at": "2026-12-22T16:36:43Z",
+  "load_avg": 13.66,
+  "mem_free_mb": 11126
 }
