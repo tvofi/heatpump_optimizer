@@ -1,0 +1,16 @@
+=== roster_lib round_literal_hits ===
+tools/audit/seat/beat_jobs.py []
+tools/audit/seat/beat_jobs_selftest.py []
+tools/audit/seat/postmerge.py []
+=== env_drift.py --claims-only ===
+claims hygiene: d7de0b05fb22349f9b7c58a4119450266cc92116 ok
+=== structure.py ===
+  ok   name_kept_members 35 <= 35
+  ok   seam_cut_total 416 <= 416
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+=== archscore --diff ===
+Architecture score: dS +0.0000 NULL
+=== carry_audit.py check (PR body only) ===
+CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
