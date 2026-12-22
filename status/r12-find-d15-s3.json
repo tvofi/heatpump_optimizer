@@ -1,8 +1,11 @@
 {
   "id": "r12-find-d15-s3",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-22T12:14:32Z",
-  "pushed_refs": [],
-  "note": "claimed by cloud-2"
+  "updated_at": "2026-12-22T12:23:07Z",
+  "pushed_refs": [
+    "refs/heads/handoff/audit-r12-find-d15-s3",
+    "refs/heads/handoff-body/audit-r12-find-d15-s3"
+  ],
+  "note": "D15-s3 (M7-M9) complete: 0 findings, 7 non-findings, 1 lead, unfinished M7-M9 (no real bundle); handoff f9faa8cc60dca2914618f5c5048bde9b00f935ca, body 0bec91f0ee35069a09d2c7ebb1c470f00b05e621"
 }
