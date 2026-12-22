@@ -1,0 +1,191 @@
+{
+  "seat": "R12V-D16-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 15,
+    "FIXED": 0,
+    "HARNESS_BROKEN": 0
+  },
+  "results": [
+    {
+      "issue": 4398,
+      "dimension": "D16",
+      "severity": "high",
+      "finding_ids": "D16-k1-1,D16-k3-1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 harnesses/c_values.py && PYTHONPATH=tests/hastub python3 harnesses/m5a/failed_cycle_no_handback.py",
+      "exit_code": 0,
+      "measurement": "c_values.py: update_fail_stale_baseline_miss=2 cells, update_fail_stale_switch_writes=0 count, price_raise_stale_baseline_miss=2 cells (solve_fail_stale_baseline_miss=0 cells, update_fail_step_mismatch=0 cells, states_update_hold_vs_unheld_diff=0 cells). failed_cycle_no_handback.py: reference_apply_action_handbacks=1 writes, price_failed_cycle_handbacks=0 writes, update_failed_cycle_handbacks=0 writes.",
+      "perturbation": "c_values.py --perturb fix_update_handback: update_fail_stale_baseline_miss=0 cells, update_fail_stale_switch_writes=1 count, price_raise_stale_baseline_miss=0 cells. failed_cycle_no_handback.py in-memory perturb: perturbed_price_failed_cycle_handbacks=1 writes, perturbed_update_failed_cycle_handbacks=1 writes; null fresh plan: null_fresh_price_failed_cycle_handbacks=0 writes, null_fresh_perturbed_price_failed_cycle_handbacks=0 writes.",
+      "notes": "c_values.py from origin/r12pre/find/D16-k1 (578e62a398); failed_cycle_no_handback.py from origin/r12pre/find/D16-k3 (e7b03f1a96). Note: c_values.py also reported solve_fail_runout_baseline_miss=2 cells (pre-staleness runout); stale hand-back null control solve_fail_stale_baseline_miss=0."
+    },
+    {
+      "issue": 4399,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k1-3,D16-k3-4",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 harnesses/b_stale_displace.py && PYTHONPATH=tests/hastub python3 harnesses/m6/restore_matrix.py --arm heatcurve_letgo",
+      "exit_code": 0,
+      "measurement": "b_stale_displace.py: displaced_after_letgo=12 channels (displaced_offset_2=3, displaced_offset_-3=3, displaced_persistent_2=3, displaced_persistent_-3=3); null_freq_valve_not_handed_back=0 entities, null_fresh_plan_not_at_plan_displace=0 channels. restore_matrix.py --arm heatcurve_letgo: heatcurve_unrestored=3 count ['number.offset', 'mqtt:ecl110/displace/set', 'mqtt:ecl110/command'], heatcurve_writes_off_baseline_after_event=0 count.",
+      "perturbation": "b_stale_displace.py --perturb stale_register: displaced_after_letgo=0 channels (all 4 arms 0). restore_matrix.py --arm heatcurve_letgo --perturb: heatcurve_unrestored=0 count []; --null (unload): heatcurve_unrestored_null_unload=0 count [].",
+      "notes": "b_stale_displace.py from origin/r12pre/find/D16-k1 (578e62a398); restore_matrix.py from origin/r12pre/find/D16-k3 (e7b03f1a96)."
+    },
+    {
+      "issue": 4400,
+      "dimension": "D16",
+      "severity": "high",
+      "finding_ids": "D16-k3-2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 harnesses/m6/restore_matrix.py --arm unavailable_letgo && PYTHONPATH=tests/hastub python3 harnesses/m6/restore_matrix.py --arm unavailable_unload",
+      "exit_code": 0,
+      "measurement": "unavailable_letgo: unavailable_letgo_lost=3 count ['switch.hp', 'number.freq', 'number.valve'] (final switch.hp off, number.freq 45, number.valve 18). unavailable_unload: unavailable_unload_freq_after_off=45 Hz (baseline=70), unavailable_unload_armed_after_unload=0 count.",
+      "perturbation": "unavailable_letgo --perturb: unavailable_letgo_lost=0 count []; --null: unavailable_letgo_lost_null=0 count []. unavailable_unload --perturb: unavailable_unload_freq_after_off=70 Hz, unavailable_unload_armed_after_unload=3 count; --null: unavailable_unload_freq_after_off_null=70 Hz, unavailable_unload_armed_after_unload=0 count.",
+      "notes": "restore_matrix.py from origin/r12pre/find/D16-k3 (e7b03f1a96). Both arms reproduce exact r12pre readings."
+    },
+    {
+      "issue": 4401,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k1-2,D16-k2-9",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 harnesses/a_values.py --states=both && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m3_both_legs.py",
+      "exit_code": 0,
+      "measurement": "a_values.py --states=both: both_flow_k2_house_selected=0 bool, both_indoor_k2_house_selected=0 bool, both_isolated_whole_dhw_indices=44 count (of 96), total_violations=2 count. m3_both_legs.py: heat_to_both_dhw_s=0 s, heat_to_both_heating_s=900 s, heat_to_both_row_holds=0 bool (idle_to_both_dhw_s=600 s, idle_to_both_row_holds=1 bool; heat_to_both_long_dhw_s=895 s, heat_to_both_long_row_holds=0 bool).",
+      "perturbation": "a_values.py --states=both --split-tol: both_flow_k2_house_selected=1 bool, both_indoor_k2_house_selected=1 bool, both_isolated_whole_dhw_indices=0 count, total_violations=0 count. Null --k=1: both_flow_k1_house_selected=1 bool, both_indoor_k1_house_selected=1 bool, total_violations=0 count. m3_both_legs.py --perturb tolerance: heat_to_both_dhw_s=600 s, heat_to_both_heating_s=300 s, heat_to_both_row_holds=1 bool.",
+      "notes": "a_values.py from origin/r12pre/find/D16-k1 (578e62a398); m3_both_legs.py from origin/r12pre/find/D16-k2 (6145088dca)."
+    },
+    {
+      "issue": 4402,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k2-1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m4_effect.py --cell a --cv return",
+      "exit_code": 0,
+      "measurement": "a_booked_kw=2.5 kW, a_mean_kw_step2=3.634 kW, a_mean_kw_steps_3_9=3.81 kW, a_max_abs_dev_kw_steps_3_9=1.5 kW, a_steps_outside_0.25kW=8 steps, a_starts=1 runs, a_stop_gap_k=None K.",
+      "perturbation": "--perturb nofeedback: a_mean_kw_steps_3_9=4.0 kW; --perturb downk: a_mean_kw_steps_3_9=3.542 kW (a_steps_outside_0.25kW=6 steps, a_starts=3 runs, a_stop_gap_k=8.2 K); --perturb rate: a_mean_kw_steps_3_9=3.595 kW (a_max_abs_dev_kw_steps_3_9=1.427 kW).",
+      "notes": "m4_effect.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4403,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k2-2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m4_effect.py --cell a --ki 0.04",
+      "exit_code": 0,
+      "measurement": "a_starts=5 runs (a_plan_runs=1 runs), a_stop_gap_k=-4.6 K, a_mean_kw_steps_3_9=2.317 kW, a_steps_outside_0.25kW=6 steps.",
+      "perturbation": "--perturb nofeedback: a_starts=1 runs, a_stop_gap_k=None K, a_mean_kw_steps_3_9=3.544 kW. Null --ki 0.2: a_starts=1 runs, a_stop_gap_k=None K, a_mean_kw_steps_3_9=2.42 kW.",
+      "notes": "m4_effect.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4404,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k2-3",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m4_effect.py --cell b",
+      "exit_code": 0,
+      "measurement": "b_dhw_booked_kw=2.0 kW, b_dhw_mean_kw_step1=0.0 kW, b_dhw_kwh_step1=0.0 kWh (b_dhw_plan_kwh_step1=0.5 kWh), b_dhw_starts=0 runs (b_dhw_plan_runs=1 runs), b_planner_keeps_step0_charge_running_True=1 bool, b_planner_keeps_step0_charge_running_False=0 bool.",
+      "perturbation": "--perturb dhw_raise: b_dhw_mean_kw_step1=1.867 kW, b_dhw_kwh_step1=0.467 kWh, b_dhw_starts=1 runs. Null --tank 40: b_dhw_mean_kw_step1=1.867 kW, b_dhw_kwh_step1=0.467 kWh, b_dhw_starts=1 runs.",
+      "notes": "m4_effect.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4405,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k2-8",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m4_freq.py",
+      "exit_code": 0,
+      "measurement": "freq_power_bias_pct=+6.30 pct, freq_power_max_err_pct=16.67 pct, freq_steps_over_plan=15 count (freq_steps_graded=16 count), freq_power_bias_loo_pct=+5.61 pct, freq_power_range_pct=+0.51..+16.67 pct.",
+      "perturbation": "--perturb: freq_power_bias_pct=-0.44 pct, freq_steps_over_plan=0 count, freq_power_bias_loo_pct=-0.34 pct. --null: freq_power_bias_pct=-0.75 pct, freq_steps_over_plan=0 count, freq_steps_graded=8 count.",
+      "notes": "m4_freq.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4406,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k2-4",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m3_retry.py",
+      "exit_code": 0,
+      "measurement": "stale_minutes_number.offset=45 minutes, stale_minutes_mqtt_ecl110_displace_set=45 minutes.",
+      "perturbation": "--perturb2: stale_minutes_number.offset=15 minutes, stale_minutes_mqtt_ecl110_displace_set=15 minutes. --null: stale_minutes_number.offset=0 minutes, stale_minutes_mqtt_ecl110_displace_set=0 minutes.",
+      "notes": "m3_retry.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4407,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k3-3",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 harnesses/m5b/w3_latch.py",
+      "exit_code": 0,
+      "measurement": "offset_latched=1 flag, offset_writes_before_latch=2 calls, offset_writes_after_latch=0 calls, offset_final_reading=0 K (target 2); persistent_failed_sends=2 calls, persistent_latched=1 flag, persistent_writes_after_latch=0 calls, persistent_writes_after_restart=0 calls, persistent_final_reading=22 degC (target 24).",
+      "perturbation": "--perturb: offset_writes_after_latch=1 calls (offset_final_reading=2 K), persistent_writes_after_latch=1 calls (persistent_final_reading=24 degC). Null controls (both runs): null_offset_target_change_writes=1 calls (reading 1), null_persistent_target_change_writes=1 calls unperturbed / 2 calls perturbed (reading 23), null_offset_no_latch_writes=1 calls latched=0.",
+      "notes": "w3_latch.py from origin/r12pre/find/D16-k3 (e7b03f1a96). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4408,
+      "dimension": "D16",
+      "severity": "medium",
+      "finding_ids": "D16-k2-11",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m3_minrun_resolve.py",
+      "exit_code": 0,
+      "measurement": "modbus_run_s=600 s, modbus_tank_asked_s=325 s, modbus_held_mode_writes=0 count; null tuya_run_s=600 s, tuya_tank_asked_s=0 s, tuya_held_mode_writes=0 count.",
+      "perturbation": "--perturb no-min-run: modbus_run_s=275 s, modbus_tank_asked_s=0 s, tuya_run_s=275 s, tuya_tank_asked_s=0 s.",
+      "notes": "m3_minrun_resolve.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4409,
+      "dimension": "D16",
+      "severity": "low",
+      "finding_ids": "D16-k2-5,D16-k2-6",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m3_retry.py && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m3_resolve.py",
+      "exit_code": 0,
+      "measurement": "m3_retry.py: stale_minutes_number.valve=15 minutes, stale_minutes_number.freq=15 minutes. m3_resolve.py: freq_stale_minutes=11 minutes, freq_lands_minute=-1 minute, freq_oracle_hz=75.0 Hz.",
+      "perturbation": "m3_retry.py --perturb: stale_minutes_number.valve=1 minutes, stale_minutes_number.freq=1 minutes; --null: valve=0, freq=0. m3_resolve.py --perturb: freq_stale_minutes=2 minutes, freq_lands_minute=21.0 minute; --null: freq_stale_minutes=0 minutes, freq_lands_minute=22.0 minute.",
+      "notes": "m3_retry.py and m3_resolve.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4410,
+      "dimension": "D16",
+      "severity": "low",
+      "finding_ids": "D16-k2-7",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m3_tail.py --scenario late",
+      "exit_code": 0,
+      "measurement": "late_wrong_step_writes=2 count, late_right_step_writes=5 count, late_freq_step1_lands_minute=16.17 count.",
+      "perturbation": "--perturb: late_wrong_step_writes=0 count, late_right_step_writes=5 count, late_freq_step1_lands_minute=15.17 count. --scenario null_late: null_late_wrong_step_writes=0 count, null_late_right_step_writes=7 count.",
+      "notes": "m3_tail.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4411,
+      "dimension": "D16",
+      "severity": "low",
+      "finding_ids": "D16-k2-10",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12pre/D16/k2/m3_switch_on_order.py",
+      "exit_code": 0,
+      "measurement": "modbus_tick_tank_asked_s=60 s, modbus_tick_setpoint_lag_s=60 s, modbus_tick_stale_indoor_s=60 s, modbus_cycle_tank_asked_s=25 s, modbus_after_partial_tank_asked_s=60 s, tuya_after_partial_stale_indoor_s=60 s; null tuya_tick_tank_asked_s=0 s, mode_before_supply_violations=0 count.",
+      "perturbation": "--perturb lead-row: all tank_asked_s, setpoint_lag_s, and stale_indoor_s metrics drop to 0 s (mode_before_supply_violations=0 count).",
+      "notes": "m3_switch_on_order.py from origin/r12pre/find/D16-k2 (6145088dca). Exact match to r12pre readings."
+    },
+    {
+      "issue": 4412,
+      "dimension": "D16",
+      "severity": "low",
+      "finding_ids": "D16-k3-5",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 harnesses/m6/restore_matrix.py --arm disinfection_off",
+      "exit_code": 0,
+      "measurement": "disinfection_off_writes=2 count (expected_once=1).",
+      "perturbation": "--perturb: disinfection_off_writes=1 count (expected_once=1). --null: disinfection_off_writes_null=0 count.",
+      "notes": "restore_matrix.py from origin/r12pre/find/D16-k3 (e7b03f1a96). Exact match to r12pre readings."
+    }
+  ]
+}
