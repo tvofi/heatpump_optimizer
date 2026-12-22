@@ -1,6 +1,10 @@
 {
   "job_id": "design-review-r12-nzone-physics-r2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T18:34:13Z"
+  "updated_at": "2026-12-22T18:41:54Z",
+  "pushed_refs": [
+    "refs/heads/design-verdict/r12-nzone-physics-r2"
+  ],
+  "note": "verdict a1f56321c9 -> refs/heads/design-verdict/r12-nzone-physics-r2 (approve b41ce49608); verify-return ok"
 }
