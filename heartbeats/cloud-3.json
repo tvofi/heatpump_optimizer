@@ -2,9 +2,9 @@
   "worker": "cloud-3",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 1,
-  "active_jobs": ["r12-instr-owed-lines", "r12-owner-class-ratchet-packet"],
-  "updated_at": "2026-12-22T16:53:30Z",
-  "load_avg": 4.72,
-  "mem_free_mb": 12589
+  "free_slots": 2,
+  "active_jobs": ["r12-owner-class-ratchet-packet"],
+  "updated_at": "2026-12-22T16:56:59Z",
+  "load_avg": 3.44,
+  "mem_free_mb": 14700
 }

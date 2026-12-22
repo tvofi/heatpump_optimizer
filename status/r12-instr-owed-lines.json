@@ -1,6 +1,11 @@
 {
   "job_id": "r12-instr-owed-lines",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T15:46:43Z"
+  "updated_at": "2026-12-22T16:56:59Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-instr-owed-lines",
+    "refs/heads/handoff-body/r12-instr-owed-lines"
+  ],
+  "note": "code 8d3c9d573d -> refs/heads/handoff/r12-instr-owed-lines; body 6fd9373e2a -> refs/heads/handoff-body/r12-instr-owed-lines; verify-return ok"
 }
