@@ -16997,6 +16997,10 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       /data-setup-view="setup"[^>]*>/.test(setupHtml) && /dlg-tab active[^>]*data-setup-view="setup"/.test(setupHtml)
       && setupHtml.replace(/<div class="dlg-tabs pv-switch"[\s\S]*?<\/button><\/div>/, "") === without && !/pv-switch/.test(without));
     check("process view switch: Process draws the KPI strip and the plant", /class="tiles pv-kpi"/.test(proc) && /class="pv-svg"/.test(proc) && !/setup-svg/.test(proc));
+    check("process view switch: Process tab carries the BETA badge only when a plant is published",
+      /data-setup-view="process"[^>]*>[^<]*<span class="pv-beta">BETA<\/span><\/button>/.test(setupHtml)
+      && /data-setup-view="process"[^>]*>[^<]*<span class="pv-beta">BETA<\/span><\/button>/.test(proc)
+      && !/pv-beta/.test(without));
   }
   // (e) The setup tab's plumbing editor (R11-OWNER-TWO-TANK-COUPLING-COP P3): an answer changed on the
   // Process view redraws the plant at once, and Save sends it through apply_topology with the stored layout.
@@ -17083,6 +17087,169 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("(e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's",
       !/data-plumbing=/.test(open(single.setup_topology)._setupPageHtml()) && !/plumbing-bar/.test(viewer)
       && svgOf(viewer) === svgOf(joined.before), single.label);
+  }
+}
+
+// --- R12-SEAM-card-data (#4556, #4426, #4418, #4528) ------------------------
+{
+  // #4556 (N-step-grid): manual-setpoint input matches mixing_valve_target's
+  // step "any" grid (config_flow.py and services.py accept any float 0..30).
+  {
+    const topo = {
+      layout: "single_tank_valve",
+      slots: [{ key: "mixing_valve_target_entity", label: "Valve target",
+        place: "mixing_valve", entity: null, manual_setpoint: 21.3, domains: ["number"] }],
+    };
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    states[DEFAULT_SPACE].attributes.setup_topology = topo;
+    const c = build(states);
+    c._hass = { ...c._hass, user: { is_admin: true } };
+    c.dialog.open();
+    c.dialog.page = "setup";
+    c.setup.pickerKey = "mixing_valve_target_entity";
+    c._render();
+    const sp = c.shadowRoot.querySelector(".sp-setpoint");
+    const html = collect(c.shadowRoot).join("\n");
+    check("#4556 sp-setpoint accepts step='any' over 0..30 with stored 21.3",
+      !!sp && /class="sp-filter sp-setpoint"[^>]*step="any"/.test(html)
+      && /min="0"/.test(html) && /max="30"/.test(html) && sp.value === "21.3",
+      html.match(/<input[^>]*sp-setpoint[^>]*>/)?.[0] || "missing");
+  }
+
+  // #4426 (P1): setConfig rejects non-string, empty, and non-ISO currency codes.
+  {
+    const badValues = [5, {}, ["EUR"], true, null, "", "   ", "EURO", "123", "€"];
+    for (const bad of badValues) {
+      let msg = null;
+      try {
+        new Card().setConfig({ type: "custom:heatpump-optimizer-card", currency: bad });
+      } catch (e) {
+        msg = e.message;
+      }
+      check(`#4426 setConfig rejects currency=${JSON.stringify(bad)} quoting 'currency'`,
+        typeof msg === "string" && msg.includes("'currency'"), msg || "accepted");
+    }
+    let lowerOk = null;
+    try {
+      const c = new Card();
+      c.setConfig({ type: "custom:heatpump-optimizer-card", currency: "eur" });
+      lowerOk = c._config.currency;
+    } catch (e) {
+      lowerOk = `ERROR:${e.message}`;
+    }
+    check("#4426 setConfig accepts lowercase 'eur' and normalizes to 'EUR'",
+      lowerOk === "EUR", String(lowerOk));
+    let enErr = "";
+    const langs = ["en", "sv", "de", "fi", "nb", "da"];
+    const errOk = [];
+    for (const lang of langs) {
+      const c = new Card();
+      c.hass = { language: lang, states: {} };
+      let msg = "";
+      try {
+        c.setConfig({ type: "custom:heatpump-optimizer-card", currency: 5 });
+      } catch (e) {
+        msg = e.message;
+      }
+      if (lang === "en") enErr = msg;
+      const valid = msg.includes("'currency'") && (lang === "en" || msg !== enErr);
+      if (!valid) errOk.push(`${lang}:${msg}`);
+    }
+    check("#4426 errors.cfg_currency is translated and quotes 'currency' in all 6 languages",
+      enErr.includes("'currency'") && errOk.length === 0, errOk.join(" | "));
+  }
+
+  // #4418 (P2): wrong existing plan-sensor id falls back, reports <kind>_entity,
+  // and editor pickers narrow to matching plan_kind sensors.
+  {
+    const WRONG = "sensor.heat_pump_optimizer_cost_current_electricity_price";
+    const mkWrong = () => ({
+      ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true),
+      [WRONG]: { state: "0.81", attributes: { unit_of_measurement: "SEK/kWh", friendly_name: "Price" } },
+    });
+    const base = build(mkWrong(), {});
+    const baseKeys = new Set((base._series || []).filter((s) => s.hasData).map((s) => s.key));
+    for (const kind of ["space", "dhw", "solar"]) {
+      const c = build(mkWrong(), { [`${kind}_entity`]: WRONG });
+      const keys = new Set((c._series || []).filter((s) => s.hasData).map((s) => s.key));
+      const lost = [...baseKeys].filter((k) => !keys.has(k));
+      const html = collect(c.shadowRoot).join("\n");
+      check(`#4418 wrong ${kind}_entity keeps all series and reports ${kind}_entity`,
+        lost.length === 0 && html.includes(`${kind}_entity`) && html.includes(WRONG),
+        `lost=[${lost.join(",")}] named=${html.includes(`${kind}_entity`)} wrong=${html.includes(WRONG)}`);
+    }
+    // Wrong plan_kind (dhw sensor passed as space_entity) also falls back and warns.
+    const cross = build(mkWrong(), { space_entity: DEFAULT_DHW });
+    const crossHtml = collect(cross.shadowRoot).join("\n");
+    check("#4418 cross-kind plan sensor (dhw as space_entity) falls back and reports space_entity",
+      cross.plan.resolveEntity("space") === DEFAULT_SPACE
+      && crossHtml.includes("space_entity") && crossHtml.includes(DEFAULT_DHW),
+      `resolved=${cross.plan.resolveEntity("space")}`);
+    // Wrong entity with no replacement reports space_entity in no-plan diagnostics.
+    const orphan = build({ [WRONG]: { state: "0.81", attributes: { unit_of_measurement: "SEK/kWh" } } },
+      { space_entity: WRONG });
+    const orphanHtml = collect(orphan.shadowRoot).join("\n");
+    check("#4418 wrong entity with no replacement still names space_entity and id",
+      orphanHtml.includes("space_entity") && orphanHtml.includes(WRONG),
+      orphanHtml.slice(0, 240));
+    // Null control: valid config produces no mismatch alert banner.
+    const okHtml = collect(base.shadowRoot).join("\n");
+    check("#4418 null control: valid config emits no entity mismatch warning",
+      !okHtml.includes("space_entity") && !okHtml.includes("dhw_entity") && !okHtml.includes("solar_entity"),
+      "unexpected warning");
+    // Editor picker narrows include_entities when plan_kind sensors exist.
+    const Editor = ctx.customElements.get("heatpump-optimizer-card-editor");
+    const ed = new Editor();
+    ed.hass = { language: "en", states: mkWrong() };
+    ed.setConfig(Card.getStubConfig());
+    const schema = ed._form.schema;
+    for (const [kind, want] of [["space", DEFAULT_SPACE], ["dhw", DEFAULT_DHW], ["solar", "sensor.heat_pump_optimizer_solar_irradiance"]]) {
+      const row = schema.find((s) => s.name === `${kind}_entity`);
+      const inc = row && row.selector && row.selector.entity && row.selector.entity.include_entities;
+      check(`#4418 editor ${kind}_entity narrows include_entities to matching plan_kind`,
+        Array.isArray(inc) && inc.length === 1 && inc[0] === want, JSON.stringify(inc));
+    }
+  }
+
+  // #4528 (P8): advisorRows converts °F/K temperature states to °C before
+  // clamping, comparing, interpolating, labeling, and applying.
+  {
+    const advisorRows = vm.runInContext("advisorRows", ctx);
+    for (const [rec, f] of [[18, "64.4"], [20, "68"], [22, "71.6"], [24, "75.2"]]) {
+      const st = { state: f, attributes: { unit_of_measurement: "°F", device_class: "temperature",
+        configured_target: rec - 0.5, mixing_valve_mode: "manual", reason: "" } };
+      const plan = { statEntity: (s) => (s === "_valve_target_recommendation" ? st : null), currency: () => "SEK" };
+      const row = advisorRows({ plan, hass: {} }).find((r) => r.kind === "valve");
+      check(`#4528 valve advisor converts ${f} °F to ${rec} °C (diff 0.5 kept)`,
+        !!row && row.target === rec && row.title.includes(`${rec} °C`),
+        JSON.stringify(row));
+    }
+    const kv = { state: "293.15", attributes: { unit_of_measurement: "K", device_class: "temperature",
+      configured_target: 0, mixing_valve_mode: "manual", reason: "" } };
+    const kvRow = advisorRows({
+      plan: { statEntity: (s) => (s === "_valve_target_recommendation" ? kv : null), currency: () => "SEK" },
+      hass: {},
+    }).find((r) => r.kind === "valve");
+    check("#4528 valve advisor converts 293.15 K to 20 °C",
+      !!kvRow && kvRow.target === 20 && kvRow.title.includes("20 °C"), JSON.stringify(kvRow));
+    // DHW advisor in °F: equal target suppresses row; different target without
+    // recommended_setpoint converts before interpolation and write.
+    const dhwEq = { state: "125.6", attributes: { unit_of_measurement: "°F", device_class: "temperature",
+      current_setpoint: 52, candidates: [{ setpoint: 52, cost_per_day: 10 }, { setpoint: 60, cost_per_day: 12 }] } };
+    check("#4528 dhw advisor in °F (125.6 °F == 52 °C) produces no row",
+      !advisorRows({
+        plan: { statEntity: (s) => (s === "_dhw_setpoint_advisor" ? dhwEq : null), currency: () => "SEK" },
+        hass: {},
+      }).some((r) => r.kind === "dhw"));
+    const dhwDiff = { state: "131", attributes: { unit_of_measurement: "°F", device_class: "temperature",
+      current_setpoint: 60, candidates: [{ setpoint: 55, cost_per_day: 9 }, { setpoint: 60, cost_per_day: 11 }] } };
+    const dhwRow = advisorRows({
+      plan: { statEntity: (s) => (s === "_dhw_setpoint_advisor" ? dhwDiff : null), currency: () => "SEK" },
+      hass: {},
+    }).find((r) => r.kind === "dhw");
+    check("#4528 dhw advisor in °F (131 °F -> 55 °C) interpolates and writes °C",
+      !!dhwRow && dhwRow.target === 55 && dhwRow.value > 0 && dhwRow.title.includes("60 → 55 °C"),
+      JSON.stringify(dhwRow));
   }
 }
 
@@ -17328,3 +17495,4 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
+
