@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T17:45:33Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T17:46:54Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-archscore-counters",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T17:01:16Z",
       "last_activity_at": "2026-12-22T17:01:33Z",
       "step": "running prepr.sh"
+    },
+    {
+      "id": "r12-owner-physics-oracles",
+      "role": "fixer",
+      "started_at": "2026-12-22T17:46:44Z",
+      "last_activity_at": "2026-12-22T17:46:44Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "2.54",
-  "mem_free_mb": 14890,
-  "note": "2 active subagent(s); last prepr-r12-instr-owed-lines -> done"
+  "load_avg": "3.17",
+  "mem_free_mb": 14331,
+  "note": "3 active subagent(s); claimed r12-owner-physics-oracles"
 }
