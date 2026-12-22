@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "d7d52e8f1c1d20b6da8ee6fb97f78456",
-  "updated_at": "2026-12-22T10:54:16Z",
-  "note": "dispatched reverify subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/audit-r12-reverify-r12v-d6-1",
+    "refs/heads/handoff-body/audit-r12-reverify-r12v-d6-1"
+  ],
+  "updated_at": "2026-12-22T11:03:38Z",
+  "note": "Reverified 27 D6 issues (#4519..#4545) at 3b7bae2f98: 25 STILL_OPEN, 2 FIXED (#4520, #4528), 0 HARNESS_BROKEN"
 }
