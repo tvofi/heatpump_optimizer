@@ -636,7 +636,7 @@ def test_brief_privacy_and_caps():
         catalog,
         full_cfg,
         assistant_flow.shape_tuple,
-        tuple(config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS),
+        tuple(config_flow._FLOW_OPTIONAL_ENTITY_KEYS),
         redacted_sections,
         registry_rows=config_flow._OPTION_FIELDS,
     )
@@ -678,7 +678,7 @@ def test_brief_privacy_and_caps():
         catalog,
         full_cfg,
         assistant_flow.shape_tuple,
-        tuple(config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS),
+        tuple(config_flow._FLOW_OPTIONAL_ENTITY_KEYS),
         redacted_sections,
         registry_rows=config_flow._OPTION_FIELDS,
         path_table=reduced_table,
@@ -694,7 +694,7 @@ def test_brief_privacy_and_caps():
     try:
         assistant.build_tuning_brief(
             catalog, full_cfg, assistant_flow.shape_tuple,
-            tuple(config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS),
+            tuple(config_flow._FLOW_OPTIONAL_ENTITY_KEYS),
             bad_sections, registry_rows=config_flow._OPTION_FIELDS,
         )
         refused_bad_leaf = False
