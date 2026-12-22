@@ -1,0 +1,203 @@
+{
+  "seat": "R12V-D4-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 6,
+    "FIXED": 9,
+    "HARNESS_BROKEN": 1
+  },
+  "results": [
+    {
+      "issue": 4414,
+      "dimension": "D4",
+      "severity": "medium",
+      "finding_ids": "D4-k3-1",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$T/plan.json PYTHONPATH=$WT/tests:$WT/tests/hastub:$WT/custom_components node dev/audit/rounds/round12/D4/m3_look.mjs --states live_default,live_default_expanded,draft_menu_open,x_wood_lane_expanded",
+      "exit_code": 0,
+      "measurement": "cells=16 threw=0 states=4; series_split=0; lane_marks_below_3=0 lane_groups=6 (dhw_slots dark 4.16 / light 3.72, space_slots dark 3.74 / light 3.45, wood dark 4.47 / light 5.38); page_errors=0 missed_cells=0",
+      "perturbation": "not re-run (fix landed in 954510d617); m3_look.mjs detector responsiveness confirmed on same baseline via #4415/#4429 replant controls",
+      "notes": "m3_look.mjs required PYTHONPATH pointing at $WT/tests, $WT/tests/hastub, and $WT/custom_components because tests/card_browser.mjs:120 computes subprocess cwd from import.meta.url of the temporary module written next to HPO_PLANDATA. Harness extracted from origin/r12pre/find/D4-k3."
+    },
+    {
+      "issue": 4415,
+      "dimension": "D4",
+      "severity": "medium",
+      "finding_ids": "D4-k3-2",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$T/plan.json PYTHONPATH=$WT/tests:$WT/tests/hastub:$WT/custom_components node dev/audit/rounds/round12/D4/m3_look.mjs --states x_savings_scenario --vps 375x812,1280x800",
+      "exit_code": 0,
+      "measurement": "cells=4 threw=0 states=1; chip_active_cells=4 chip_active_below_4_5=0 chip_active_min_ratio=5.79 (light 5.79, dark 7.34); offtoken_text_selectors=0; page_errors=0 missed_cells=0",
+      "perturbation": "replanted #03a9f4/#ffffff on .savings-scenario-chip.active in scratch card copy: chip_active_cells=4 chip_active_below_4_5=4 chip_active_min_ratio=2.63",
+      "notes": "SCENARIO_SAVINGS_CSS uses --hpo-accent/--hpo-plot for .active and --hpo-warn-bg/--hpo-ink for .savings-scenario-banner, passed through themeFallbacks (landed in 954510d617). Same PYTHONPATH requirement as #4414."
+    },
+    {
+      "issue": 4416,
+      "dimension": "D4",
+      "severity": "medium",
+      "finding_ids": "D4-k2-A1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/A/money_units.py",
+      "exit_code": 0,
+      "measurement": "money_fields=11 unscaled_money_fields=4 refused_at_huf=4 refused_at_sek_null=0 (options/entities/price_surcharge max 2.0 unit=None HUF probe 50 refused; options/grid/peak_tariff_price_per_kw max 500 unit=None HUF probe 12500 refused; options/solar_pv/pv_export_price max 10 unit=None HUF probe 250 refused; options/tuning/compressor_cycling_cost max 10 unit=None HUF probe 250 refused)",
+      "perturbation": "--perturb-scale1: money_fields=11 unscaled_money_fields=11 refused_at_huf=11 refused_at_sek_null=0; --perturb-route-pv: money_fields=11 unscaled_money_fields=3 refused_at_huf=3 refused_at_sek_null=0",
+      "notes": "Null control refused_at_sek_null=0. Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4417,
+      "dimension": "D4",
+      "severity": "medium",
+      "finding_ids": "D4-k2-A2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/A/inverted_pairs.py",
+      "exit_code": 0,
+      "measurement": "pairs=14 caught=13 accepted=1 folded_under_saved=0 folded_under_ordered=200 (ACCEPTED options/entities_metering compressor_freq_min_hz=250 compressor_freq_max_hz=1 -> ('accepted', 'menu'); stored 250.0 / 1.0)",
+      "perturbation": "--perturb-drop-power-check: pairs=14 caught=10 accepted=4 folded_under_saved=0 folded_under_ordered=200",
+      "notes": "Null control folded_under_ordered=200 vs folded_under_saved=0. origin/prework/r12/4417 (HEAD c8be022e6e, based on 346ae68de9) contains unmerged draft commits and no PREWORK.md; defect remains open on 3b7bae2. Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4418,
+      "dimension": "D4",
+      "severity": "medium",
+      "finding_ids": "D4-k2-C1",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$T/plan.json node dev/audit/rounds/r12pre/D4-k2/C/card_config.mjs",
+      "exit_code": 0,
+      "measurement": "wrong_entity_silent=0 wrong_space_series_lost=0 wrong_dhw_series_lost=0 wrong_solar_series_lost=0 default_series_with_data=9 console_errors=0",
+      "perturbation": "replanted `if (cfgState)` bypassing isPlanEntityForKind in scratch card copy: wrong_entity_silent=3 wrong_space_series_lost=3 wrong_dhw_series_lost=3 wrong_solar_series_lost=1",
+      "notes": "Fixed in c665e02aaf via shared planEntityIds/isPlanEntityForKind. Unrelated metric reported by same script: typo_keys_accepted_silently=4. Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4419,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k1-1",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$PLAN node $H/harness/m1_card.mjs --repo $WT --out $OUT --langs en --views 375x812,768x1024 --themes light --modes default --hover-max 0",
+      "exit_code": 0,
+      "measurement": "universe_cells=100 examined=100 drive_errors=0 harness_errors=0 p1=0 cells_with_p1=0 (VALUE_LABEL_CLEAR_EM=1.25 at card.js:12319)",
+      "perturbation": "harness/perturb.sh null-overlap on plan_inline en 1280x800 light default: universe_cells=1 examined=1 drive_errors=0 harness_errors=0 p1=5 cells_with_p1=1",
+      "notes": "Fixed in 954510d617 (down from 232 pairs in 35 of 100 cells at 20d2f3a9). Unrelated metric in same run: f1=8 cells_with_f1=4. Harness extracted from origin/r12pre/find/D4-k1."
+    },
+    {
+      "issue": 4420,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k1-2",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$PLAN node $H/harness/m1_card.mjs --repo $WT --out $OUT --states setup_single_buffer,setup_two_tank,setup_coil,layout_editing_tidy,layout_editing_dragged,picker_open_filtered --langs en,de --views 375x812,768x1024,1280x800 --themes light --modes default --hover-max 0",
+      "exit_code": 0,
+      "measurement": "universe_cells=36 examined=36 drive_errors=0 harness_errors=0 p1=0 cells_with_p1=0 (SETUP_CHIP_H=34, SETUP_CHIP_LINE=14, page baseline yTop+27)",
+      "perturbation": "harness/perturb.sh null-overlap on plan_inline en 1280x800 light default: p1=5 cells_with_p1=1",
+      "notes": "Fixed in 954510d617 (down from 12 pairs in 12 of 36 cells at 20d2f3a9). Unrelated metric in same run: f1=17 cells_with_f1=10. Harness extracted from origin/r12pre/find/D4-k1."
+    },
+    {
+      "issue": 4421,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k1-3",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$PLAN node $H/harness/m1_card.mjs --repo $WT --out $OUT --states layout_editing_tidy,layout_editing_dragged --langs en,de --views 375x812,768x1024,1280x800 --themes light --modes default --hover-max 0",
+      "exit_code": 0,
+      "measurement": "universe_cells=12 examined=12 drive_errors=0 harness_errors=0 outOfOrder=0 cells_with_outOfOrder=0 unreached=0 cells_with_unreached=0",
+      "perturbation": "not re-run (fix landed in 954510d617); m1_card.mjs browser loop confirmed live with drive_errors=0 harness_errors=0 and null-overlap p1=5",
+      "notes": "Fixed in 954510d617 (down from 21 outOfOrder steps in 12 of 12 cells at 20d2f3a9). Unrelated metric in same run: f1=17 cells_with_f1=10. Harness extracted from origin/r12pre/find/D4-k1."
+    },
+    {
+      "issue": 4422,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k2-A3,D4-k2-A4",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/A/wizard_grouping.py ;; PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/A/wizard_grouping.py",
+      "exit_code": 0,
+      "measurement": "wizard_pages=10 wizard_fields=85 split_groups=4 freq_split_sections=1 (D4-k2-A3: zones thermal_model_zones/split and building_preset/climate, dhw hot_water_tank/tank and hot_water/temperatures; D4-k2-A4: options/entities_metering/compressor freq keys split by 4 flow-meter fields)",
+      "perturbation": "--perturb-wizard-order: split_groups=0 freq_split_sections=1; --perturb-freq-rows: split_groups=4 freq_split_sections=0",
+      "notes": "Both D4-k2-A3 and D4-k2-A4 remain open on 3b7bae2. Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4423,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k2-A5,D4-k2-B1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/A/error_keys.py ;; PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/B/f3_range_bounds.py",
+      "exit_code": 0,
+      "measurement": "error_keys.py (D4-k2-A5): submits=1637 distinct_codes=43 missing=0 number_field_codes_without_range=6 (min_power_above_max, comfort_outside_band, night_above_day, day_window_empty, max_below_target, min_above_target); f3_range_bounds.py (D4-k2-B1): range_keys=2 range_cells=28 range_cells_no_bound=28 (4 per catalogue x 7 catalogues) null_control_no_bound=0 (cop_map_cop_range)",
+      "perturbation": "error_keys.py --perturb-reword min_power_above_max: number_field_codes_without_range=5 (missing=0); f3_range_bounds.py null control: null_control_no_bound=0 of 7",
+      "notes": "Both D4-k2-A5 and D4-k2-B1 remain open on 3b7bae2. Harnesses extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4424,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k2-A6",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/A/shortest_path.py",
+      "exit_code": 0,
+      "measurement": "shortest_path_pages=4 required_free_no_default=1 paths_explored=38 (('user', 'tibber_token', 'tibber_token_required'))",
+      "perturbation": "--perturb-entity-default: shortest_path_pages=4 required_free_no_default=0 paths_explored=38",
+      "notes": "Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4425,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k2-B2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/B/f4_help_anchors.py",
+      "exit_code": 0,
+      "measurement": "help_fields=537 help_cells=2685 help_anchor_loss=5 help_anchor_loss_fields=1 null_control_en_loss=0 (room_source_a_factor missing ['1.0', '3.0'] in da.json, de.json, fi.json, nb.json, sv.json)",
+      "perturbation": "null control (en.json against strings.json): null_control_en_loss=0",
+      "notes": "Total help_fields grew from 536 to 537 (2680 to 2685 cells); loss count unchanged at 5 cells on room_source_a_factor. Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4426,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k2-C2",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$T/plan.json node dev/audit/rounds/r12pre/D4-k2/C/card_config.mjs",
+      "exit_code": 0,
+      "measurement": "malformed_accepted=0 malformed_rejected_named=16 malformed_rejected_unnamed=0 console_errors=0",
+      "perturbation": "removed `if (cfg.currency !== undefined)` validation block in scratch card copy: malformed_accepted=3 malformed_rejected_named=13",
+      "notes": "Fixed in c665e02aaf; parseConfig validates cfg.currency as a 3-letter ISO-4217 code and throws localized errors.cfg_currency in all 6 languages. Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4427,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k2-C3",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$T/plan.json node dev/audit/rounds/r12pre/D4-k2/C/card_config.mjs",
+      "exit_code": 0,
+      "measurement": "editor_fields=23 editor_fields_term=13 editor_fields_term_no_helper=0 editor_label_raw_keys=0 editor_label_english_fallback=0 editor_roundtrip_rejects=0 editor_roundtrip_cases=13",
+      "perturbation": "stubbed this._form.computeHelper to return empty string in scratch card copy: editor_fields_term_no_helper=13",
+      "notes": "Fixed in 954510d617 (all 13 editor.*_help keys wired in all 6 dictionaries). Harness extracted from origin/r12pre/find/D4-k2:harnesses/."
+    },
+    {
+      "issue": 4428,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k2-C4",
+      "status": "HARNESS_BROKEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D4-k2/C/blueprints.py",
+      "exit_code": 1,
+      "measurement": "AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS' (dev/audit/rounds/r12pre/D4-k2/C/blueprints.py:96)",
+      "perturbation": "adapted scratch copy importing PLATFORM_LIST from heatpump_optimizer: exit 0, integration_entity_selectors_unfiltered=4 (charge_ev_from_grid_headroom.yaml:headroom_sensor, economy_mode_on_price_peak.yaml:price_sensor, notify_on_manual_plan.yaml:plan_sensor, notify_wood_cheaper_window.yaml:wood_sensor), integration_entities_registered=84, entity_default_unknown=0, entity_default_domain_mismatch=0, number_inputs_without_unit=2",
+      "notes": "Unmodified harness fails because commit 0fb23b7499 (#4674) removed const.PLATFORMS in favor of PLATFORM_LIST in __init__.py. Direct inspection of the four blueprint YAMLs confirms none was changed between 20d2f3a9 and 3b7bae2 and all four entity selectors still specify only domain: with no integration: heatpump_optimizer filter."
+    },
+    {
+      "issue": 4429,
+      "dimension": "D4",
+      "severity": "low",
+      "finding_ids": "D4-k3-3,D4-k3-4",
+      "status": "FIXED",
+      "command": "HPO_PLANDATA=$T/plan.json PYTHONPATH=$WT/tests:$WT/tests/hastub:$WT/custom_components node dev/audit/rounds/round12/D4/m3_look.mjs --vps 1920x1080,1280x800 --states no_plan,x_savings_scenario,x_savings_scenario_banner,x_savings_empty_banner,setup_assistant_brief,x_savings_page_receipt,savings_page,live_default_expanded ;; HPO_PLANDATA=$T/plan.json PYTHONPATH=$WT/tests:$WT/tests/hastub:$WT/custom_components node dev/audit/rounds/round12/D4/m3_look.mjs --states setup_two_tank,setup_assistant_brief",
+      "exit_code": 0,
+      "measurement": "D4-k3-3: cells=32 threw=0 states=8 scale steps 12,13,14,15,18,28 offscale_font_selectors=0 text_runs=856 (banner 15.3px at 1920, 12px at 1280); D4-k3-4: cells=8 threw=0 states=2 font_family_off_selectors=0 text_runs=132 (.asst-btn font-family: inherit at card.js:15137)",
+      "perturbation": "D4-k3-3 replanted literal 12px on first two var(--hpo-text-xs, 12px) occurrences in scratch card copy: offscale_font_selectors=1 (button.savings-scenario-chip.active 12px(scale 1.275))",
+      "notes": "Fixed in 954510d617. Same PYTHONPATH requirement as #4414. Harness extracted from origin/r12pre/find/D4-k3."
+    }
+  ]
+}
