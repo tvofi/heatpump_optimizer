@@ -129,11 +129,9 @@ on:
         type: string
         default: ""
 
-# Minimal for the task: reading the tree and uploading the SARIF. A callee job
-# without its own block receives this floor, capped by the caller's grant.
-permissions:
-  contents: read
-  security-events: write
+# Nothing is granted at the workflow level; job `analyze` declares its own
+# minimal permissions, capped by the caller's grant.
+permissions: {}
 
 jobs:
   analyze:
@@ -142,6 +140,9 @@ jobs:
     # `skip` skips, so an empty or missing entry analyzes.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     # The cap is per leg, read from the matrix `include` entries below.
     # python 165, actions and javascript-typescript 45. `Analyze (python)` is a
     # required context, so a capped (cancelled) python job reddens main's gate.

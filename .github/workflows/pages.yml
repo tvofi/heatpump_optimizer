@@ -42,10 +42,8 @@ on:
       - "v*"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Nothing is granted at the workflow level; each job declares its own grants.
+permissions: {}
 
 # One deploy at a time; a queued one waits rather than cancelling a live one.
 concurrency:
@@ -186,6 +184,11 @@ jobs:
     needs: pages-build
     if: needs.pages-build.outputs.enabled == 'true'
     runs-on: ubuntu-latest
+    # Only the deploy job holds Pages write and OIDC token permissions.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
