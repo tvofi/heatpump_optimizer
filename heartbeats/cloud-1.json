@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T20:21:19Z",
+  "updated_at": "2026-12-22T20:24:24Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "prepr-r12-owner-ci-fastpath-v2",
     "prepr-r12-ci-stress-scope-r2"
   ],
-  "load_avg": "4.54",
-  "mem_free_mb": 14123,
+  "load_avg": "3.58",
+  "mem_free_mb": 14185,
   "note": "polling queue; 3 active, 2 unclaimed"
 }
