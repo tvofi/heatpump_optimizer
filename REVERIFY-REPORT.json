@@ -1,0 +1,71 @@
+{
+  "seat": "R12V-D12-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 5,
+    "FIXED": 0,
+    "HARNESS_BROKEN": 0
+  },
+  "results": [
+    {
+      "issue": 4585,
+      "dimension": "D12",
+      "severity": "low",
+      "finding_ids": "D12-k1-1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 <ref-D12-k1>/harness/advisor.py [--gate]",
+      "exit_code": 0,
+      "measurement": "phantom_rows=10 count (minimal=2, dhw=1, two_zone=1, two_zone_dhw=0, wood=2, pv=2, onoff=2; buffer_tank_temp_entity also returned on all 7 cells)",
+      "perturbation": "--gate: phantom_rows=0 count; null control two_zone_dhw: phantom=[] in both arms",
+      "notes": "Source ref: refs/heads/r12pre/find/D12-k1. thread_factor=1.000 load1=9.08 (baseline), thread_factor=0.999 load1=9.39 (--gate), swapins=0. Exact match with r12pre judge reading. Card harness (states.py + card_cells.mjs) was not re-run because card_cells.mjs imports tests/card_rig.mjs via a relative path assuming placement inside the baseline tree; advisor.py tests rank_sensor_advisor directly."
+    },
+    {
+      "issue": 4586,
+      "dimension": "D12",
+      "severity": "medium",
+      "finding_ids": "D12-k2-3",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 <ref-D12-k2>/m4_valve.py [--perturb gate] (run per-arm via wrapper to stay under 600s timeout under host load)",
+      "exit_code": 0,
+      "measurement": "nowrite_adopted_steps_per_cycle=[96, 96, 96], nowrite_adopted_cycles=3, nowrite_valve_writes=0, nowrite_model_mode=smart_write, nowrite_predicted_savings_last_cycle=33.153581444712444; write (null): adopted_steps_per_cycle=[96, 96, 96], write_adopted_cycles=3, write_valve_writes=1, write_model_mode=smart_write, write_predicted_savings_last_cycle=33.153581444712444",
+      "perturbation": "--perturb gate: nowrite_adopted_steps_per_cycle=[0, 0, 0], nowrite_adopted_cycles=0, nowrite_valve_writes=0, nowrite_model_mode=manual, nowrite_predicted_savings_last_cycle=32.27243271650579; write (null) unchanged (adopted_cycles=3, valve_writes=1, model_mode=smart_write, savings=33.153581444712444)",
+      "notes": "Harness is on refs/heads/r12pre/find/D12-k2 (not on D12-k1). Combined unmodified m4_valve.py exceeded the 600s shell timeout inside process_worker.py under host contention (load1=11.33-21.82); per-arm baseline tracing completed in 478.5s total (nowrite 233.1s, write 245.4s) and split --perturb gate runs completed cleanly (nowrite tf=1.000 load1=13.30, write tf=1.000 load1=13.72). Exact match with r12pre judge reading."
+    },
+    {
+      "issue": 4587,
+      "dimension": "D12",
+      "severity": "medium",
+      "finding_ids": "D12-k3-1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub:<ref-D12-k3>/dev/audit/rounds/round12/D12 python3 <ref-D12-k3>/dev/audit/rounds/round12/D12/k3_C_unseen_charge.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "unseen_mode_noprobe_absorbed_kw=4.000 kW (house_fold_at_charge_span=True, span_space_kw=[3.0, 7.0, 3.0], cop_refusal=[None], plans=7/7); null arms: no_charge=0.000 kW (cop_refusal=[None]), seen_mode_noprobe=-0.283 kW (cop_refusal=['duty_floor'], span_space_kw=[3.0, 2.717, 3.0]), unseen_mode_probe=0.000 kW (house_fold_at_charge_span=False, cop_refusal=['span_open'])",
+      "perturbation": "--perturb: unseen_mode_noprobe_absorbed_kw=-0.217 kW (span_space_kw=[3.0, 2.783, 3.0], cop_refusal=['blended_duty']); no_charge=0.000 kW, seen_mode_noprobe=-0.283 kW, unseen_mode_probe=-0.217 kW (cop_refusal=['blended_duty'])",
+      "notes": "Harness is on refs/heads/r12pre/find/D12-k3 (not on D12-k1). thread_factor=1.000 load1=16.78 (baseline), thread_factor=1.000 load1=13.13 (--perturb), swapins=0. house_scale_step_at_charge_span=+0.0000 on all arms (list unpopulated in harness, per issue note). Exact match with r12pre judge reading. prework/r12/4587 exists unmerged and was treated strictly as a lead."
+    },
+    {
+      "issue": 4588,
+      "dimension": "D12",
+      "severity": "medium",
+      "finding_ids": "D12-k3-2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub:<ref-D12-k3>/dev/audit/rounds/round12/D12 python3 <ref-D12-k3>/dev/audit/rounds/round12/D12/k3_A_switch_submin.py",
+      "exit_code": 0,
+      "measurement": "switch_only_cold=2 steps (0.155 kWh), climate_switch_only_cold=2 steps (0.155 kWh), switch_only_mild=4 steps (0.835 kWh), climate_switch_only_mild=4 steps (0.835 kWh)",
+      "perturbation": "perturb_add_setpoint_cold=0, perturb_on_off_cold=0, perturb_monotone_cold=0, perturb_add_setpoint_mild=0, perturb_on_off_mild=0, perturb_monotone_mild=0; null_all_features_cold=0, null_all_features_switch_setpoint_cold=0, null_all_features_mild=0, null_all_features_switch_setpoint_mild=0 (all 0.000 kWh)",
+      "notes": "Harness is on refs/heads/r12pre/find/D12-k3 (not on D12-k1). thread_factor=1.000 load1=21.82, swapins=0. Exact match with r12pre judge reading."
+    },
+    {
+      "issue": 4589,
+      "dimension": "D12",
+      "severity": "low",
+      "finding_ids": "D12-k2-2,D12-k3-3",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 <ref-D12-k2>/m2_setup.py --arm minimal|ref [--perturb honest_publish] ;; PYTHONPATH=tests/hastub:<ref-D12-k3>/dev/audit/rounds/round12/D12 python3 <ref-D12-k3>/dev/audit/rounds/round12/D12/k3_B_ecl_attrs.py [--perturb=gate|--null]",
+      "exit_code": 0,
+      "measurement": "k3_B_ecl_attrs.py: fabricated_fields=6 count (no_surface_minimal=3, switch_only=3; ecl110_sensor_available=0; values climate.ecl110_displace=3.3, climate.ecl110_effective_displace=0.0, action.ecl110_displace=3.3). m2_setup.py (with in-memory C.PLATFORMS=list(hpo.PLATFORM_LIST) shim): --arm minimal lever_claims=3 hits (HeatPumpActionSensor.attrs.ecl110_displace, HeatPumpOptimizerClimate.attrs.ecl110_displace, data.ecl110_last_payload.command), writes=0, fail_runs=0.",
+      "perturbation": "k3_B_ecl_attrs.py --perturb=gate: fabricated_fields=0 count; --null: fabricated_fields=0 count (commanded=True, ecl110_sensor_available=1). m2_setup.py (shimmed) --arm minimal --perturb honest_publish: lever_claims=2 hits (data.ecl110_last_payload.command removed, two attrs remain); --arm ref: lever_claims=0 hits, writes=17, stray_writes=0.",
+      "notes": "Harnesses are on refs/heads/r12pre/find/D12-k2 and refs/heads/r12pre/find/D12-k3 (not on D12-k1). Unmodified m2_setup.py exits 1 at import time in m2_slots.py:143 with AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS' (removed in commit 0fb23b7499 / #4674; list is now heatpump_optimizer.PLATFORM_LIST). In-memory shim restored m2_setup.py without editing the baseline or harness. heat_curve.py:326 still returns True unconditionally when no arm is configured. k3_B_ecl_attrs.py tf=1.000 load1=9.74 (base), tf=1.000 load1=10.01 (gate), tf=1.001 load1=13.82 (null); shimmed m2_setup.py tf=1.000 load1=23.72/21.82/11.95. Exact match with r12pre judge reading."
+    }
+  ]
+}
