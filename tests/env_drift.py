@@ -1902,24 +1902,28 @@ def _claim_blocks(text: str) -> dict[str, list[str]]:
 
 
 def _stamp_emptied_side(
-    base: str, ours: str, theirs: str, our_map: dict, their_map: dict
+    base: str, ours: str, theirs: str,
+    base_map: dict, our_map: dict, their_map: dict,
 ) -> bool:
-    """Whether the differing stamps are one side's release stamp and nothing else.
+    """Whether the differing stamps are one side's release stamp over base claims.
 
-    A release stamp moves ``claims-for:`` and deletes every claim line
-    (``tools/release/stamp.py`` ``rewrite_claims``). When exactly one side
-    moved the stamp off the base's and that side holds no claim, it wrote no
-    claim for another release, so the per-scenario rule decides. A base line
-    the branch left alone takes the stamp's deletion. A scenario the branch
-    added stays. A base line the branch edited against the deletion is still
-    refused. A stamped side that holds a claim, a stamp both sides moved
-    apart, and a stamp removed rather than moved keep the refusal.
+    A release stamp moves ``claims-for:`` and deletes every base claim line
+    (``tools/release/stamp.py`` ``rewrite_claims``). Post-stamp merges may then
+    add new claims for the new release. When exactly one side moved the stamp
+    off the base's and is empty, or the base held claims and none remains on
+    that side, the per-scenario rule decides. An empty base beside a non-empty
+    claim under a different stamp stays refused (indistinguishable from two
+    releases adding claims independently). A base line the branch left alone
+    takes the deletion. A scenario the branch added stays. A base line edited
+    against the deletion, or a new scenario changed differently on both sides,
+    is refused. A stamped side retaining a base claim, stamps moved apart, and
+    a removed stamp keep the refusal.
     """
     was, mine, main = (_parse_claims(text)[0] for text in (base, ours, theirs))
     if mine == was and main not in (was, None):
-        return not their_map
+        return not their_map or (bool(base_map) and base_map.keys().isdisjoint(their_map))
     if main == was and mine not in (was, None):
-        return not our_map
+        return not our_map or (bool(base_map) and base_map.keys().isdisjoint(our_map))
     return False
 
 
@@ -1935,10 +1939,10 @@ def merge_claim_decision(
     ``claims-for:`` stamps differ while both sides changed claims: claims
     written for different releases do not merge, while a stamp both sides
     bumped alike is one release, as the stamp's own per-key rule decides, and
-    a stamp one side moved while emptying its list is a release stamp, which
-    holds no claim to confuse (``_stamp_emptied_side``). A scenario's lines are
-    compared parsed (``parse_claim_map``: same lines, same reasons, count
-    included), so whitespace never decides.
+    a stamp one side moved while dropping every base claim is a release stamp
+    with optional post-stamp claims (``_stamp_emptied_side``). A scenario's
+    lines are compared parsed (``parse_claim_map``: same lines, same reasons,
+    count included), so whitespace never decides.
 
     Order is main's (``theirs``) file order, then this branch's new scenarios
     in its own order, so a one-sided change keeps main's layout.
@@ -1950,7 +1954,7 @@ def merge_claim_decision(
     their_blocks = _claim_blocks(theirs)
     both_changed = base_map not in (our_map, their_map) and our_map != their_map
     if both_changed and _parse_claims(ours)[0] != _parse_claims(theirs)[0]:
-        if not _stamp_emptied_side(base, ours, theirs, our_map, their_map):
+        if not _stamp_emptied_side(base, ours, theirs, base_map, our_map, their_map):
             return None, []
     decided, refused = _decide_per_key(
         base_map, our_map, their_map, our_blocks, their_blocks)
@@ -2059,7 +2063,9 @@ def merge_claim_file(base: str, ours: str, theirs: str) -> str | None:
     is no rule that says which claim describes which diff, and this returns
     None so git keeps the markers and a human decides. It refuses as well
     when both sides changed claims under different ``claims-for:`` stamps,
-    unless the side that moved the stamp holds no claim (a release stamp).
+    unless the side that moved the stamp holds no claim or the base held claims
+    and none remains on that side (a release stamp, optionally followed by
+    post-stamp claims; ``_stamp_emptied_side``).
     The stamp and the ``may-drift`` lines merge by the same rule, per
     fixture (``merge_marker_decision``), and the union's copy of them is cut
     to that decision, since an overlapping hunk's union keeps both sides.

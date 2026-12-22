@@ -24782,9 +24782,11 @@ _rs_root = str(_closure.ROOT)
     f'105 openat(AT_FDCWD, "tests/harness.py", O_RDONLY) = 3<{_rs_root}/tests/harness.py>\n'
     # An INERT path stays out: the list is the classification.
     f'105 openat(AT_FDCWD, "LICENSE", O_RDONLY) = 3<{_rs_root}/LICENSE>\n'
-    # A node child is its own lane's recording, and reads the policy corpus.
+    # A node child's non-INERT reads count in the closure (#4573), while its
+    # INERT reads stay out of `inert_reads` so policy linters do not flood it.
     f'106 execve("/usr/bin/node", ["node", "x.mjs"], 0x7f /* 9 vars */) = 0\n'
-    f'106 openat(AT_FDCWD, "tests/card.mjs", O_RDONLY) = 3<{_rs_root}/tests/card.mjs>\n')
+    f'106 openat(AT_FDCWD, "tests/card.mjs", O_RDONLY) = 3<{_rs_root}/tests/card.mjs>\n'
+    f'106 openat(AT_FDCWD, "dev/governance/rules/claim-files.md", O_RDONLY) = 3<{_rs_root}/dev/governance/rules/claim-files.md>\n')
 (_rs_dir / "r.json").write_text(json.dumps(
     {"files": ["tests/deployment_shape.py"], "how": "audithook+sys.modules"}))
 _RS_INERT = None
@@ -24802,9 +24804,10 @@ _rs_shutil.rmtree(_rs_dir, ignore_errors=True)
 _RS_SRC = _inspect.getsource(_closure.record)
 R.check(
     "the closure recorder unions a traced child's repo reads into the record "
-    "(R9 D14-s5-01)",
-    _RS_GOT == (["tests/harness.py", "tests/hastub/homeassistant/core.py"],
-                ["tests/deployment_shape.py", "tests/harness.py",
+    "(R9 D14-s5-01, #4573)",
+    _RS_GOT == (["tests/card.mjs", "tests/harness.py",
+                 "tests/hastub/homeassistant/core.py"],
+                ["tests/card.mjs", "tests/deployment_shape.py", "tests/harness.py",
                  "tests/hastub/homeassistant/core.py"],
                 "audithook+sys.modules+strace", False)
     and '"strace", "-f"' in _RS_SRC and '"-y"' in _RS_SRC
@@ -24815,7 +24818,8 @@ R.check(
 R.check(
     "the recorder files a traced Python child's INERT reads apart from the closure "
     "(R9-F10.9d): LICENSE is in inert_reads and in no file list",
-    _RS_INERT == (["LICENSE"], ["LICENSE"]) and "LICENSE" not in _RS_GOT[1],
+    _RS_INERT == (["LICENSE"], ["LICENSE"]) and "LICENSE" not in _RS_GOT[1]
+    and "dev/governance/rules/claim-files.md" not in _RS_INERT[0],
     f"(inert seen, record's inert_reads) -> {_RS_INERT}; merge_fastpath.py reads these "
     "to tell a docs/delivery row from a doc harness_headers.py opens",
 )
@@ -27568,19 +27572,44 @@ R.check(
     "the stamp deleted it and the branch rewrote it: no rule says which holds",
 )
 _CM_STAMPED_WITH_CLAIM = _CM_STAMPED + "wood_only # claimed after the stamp\n"
+_CM_POST_STAMP_DISJOINT = _env_drift.merge_claim_file(
+    _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_CLAIM)
 R.check(
-    "a stamped side that holds a claim keeps the different-stamps refusal",
-    _env_drift.merge_claim_file(
-        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_CLAIM) is None
-    and "different\n'claims-for:' stamps" in _env_drift.merge_claim_refusal(
-        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_CLAIM),
-    "a claim written after the stamp is another release's claim",
+    "a stamped side holding only post-stamp claims merges per scenario (#4555)",
+    _CM_POST_STAMP_DISJOINT is not None
+    and _env_drift._parse_claims(_CM_POST_STAMP_DISJOINT)[0] == "6.3.17"
+    and _env_drift.parse_claim_map(_CM_POST_STAMP_DISJOINT)
+    == {"wood_only": ["claimed after the stamp"],
+        "everything_on": ["this branch's own measured drift"]},
+    f"merged={_CM_POST_STAMP_DISJOINT!r}",
 )
+_CM_POST_STAMP_DISJOINT_REV = _env_drift.merge_claim_decision(
+    _CM_BASE_HELD_CLAIM, _CM_STAMPED_WITH_CLAIM, _CM_OURS_OVER_HELD)
 R.check(
-    "the branch's side stamped and holding a claim keeps the refusal too",
+    "the branch's side stamped with only post-stamp claims merges alike (#4555)",
+    _CM_POST_STAMP_DISJOINT_REV[0] is not None
+    and not _CM_POST_STAMP_DISJOINT_REV[1]
+    and set(_CM_POST_STAMP_DISJOINT_REV[0]) == {"wood_only", "everything_on"},
+    f"decision={_CM_POST_STAMP_DISJOINT_REV!r}",
+)
+_CM_STAMPED_WITH_BASE_CLAIM = _CM_STAMPED + "valve_storage_small_tank # kept from base\n"
+R.check(
+    "a stamped side retaining a base claim keeps the different-stamps refusal",
+    _env_drift.merge_claim_file(
+        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_BASE_CLAIM) is None
+    and "different\n'claims-for:' stamps" in _env_drift.merge_claim_refusal(
+        _CM_BASE_HELD_CLAIM, _CM_OURS_OVER_HELD, _CM_STAMPED_WITH_BASE_CLAIM)
+    and _env_drift.merge_claim_decision(
+        _CM_BASE_HELD_CLAIM, _CM_STAMPED_WITH_BASE_CLAIM, _CM_OURS_OVER_HELD) == (None, []),
+    "a base claim still present under the new stamp is not a clean release stamp",
+)
+_CM_OURS_SAME_POST_CLAIM = _CM_OURS_OVER_HELD + "wood_only # branch wrote differently\n"
+R.check(
+    "conflicting post-stamp edits to one new scenario stay refused (#4555)",
     _env_drift.merge_claim_decision(
-        _CM_BASE_HELD_CLAIM, _CM_STAMPED_WITH_CLAIM, _CM_OURS_OVER_HELD) == (None, []),
-    "the rule is one side's shape, not main's side alone",
+        _CM_BASE_HELD_CLAIM, _CM_OURS_SAME_POST_CLAIM, _CM_STAMPED_WITH_CLAIM)
+    == (None, ["wood_only"]),
+    "per-key refusal must catch conflicting edits to a post-stamp scenario",
 )
 # The two below are asked of the DECISION: the file-level merge refuses them
 # further down as well (the stamp key both sides rewrote; a result with no
@@ -40841,6 +40870,74 @@ R.check(
     == [False, False, True, True, True],
     f"unpinned with no ledger / with line 2 pinned: "
     f"{[_u for _s, _u in _CB_ROWS]}",
+)
+
+# EXCEPT_OFF and WHILE_OFF (#4574): header-level operators sitting in LISTED
+# until owner decision 2 promotes them to RATCHETED.
+_EW_FILE = _mut_write(_MUT_DIR / "handlers.py", (
+    "def f(x):\n"
+    "    try:\n"
+    "        return 1 / x\n"
+    "    except ZeroDivisionError as err:\n"
+    "        y = str(err)\n"
+    "        raise ValueError(y)\n"
+    "    except TypeError:\n"
+    "        raise\n"
+    "    except:\n"
+    "        raise\n\n\n"
+    "def g(xs):\n"
+    "    while xs:\n"
+    "        xs.pop()\n"
+    "    while (step := xs.pop()):\n"
+    "        pass\n"
+    "    while (\n"
+    "        len(xs) > 1\n"
+    "    ):\n"
+    "        xs.pop()\n"))
+_EW_LINES = _EW_FILE.read_text().splitlines(True)
+
+
+def _ew_parses(m: dict) -> bool:
+    _l = list(_EW_LINES)
+    _l[m["line"] - 1] = m["new"] + "\n"
+    try:
+        ast.parse("".join(_l))
+    except SyntaxError:
+        return False
+    return True
+
+
+_EW_LISTED = getattr(_mut, "LISTED", frozenset())
+_EW_GOT = [m for m in _mut.candidates(_EW_FILE, kinds=_EW_LISTED)
+           if m["kind"] in ("EXCEPT_OFF", "WHILE_OFF")]
+_EW_EXC = sorted(m["new"] for m in _EW_GOT if m["kind"] == "EXCEPT_OFF")
+_EW_WHL = sorted(m["new"] for m in _EW_GOT if m["kind"] == "WHILE_OFF")
+R.check(
+    "EXCEPT_OFF mutates single-line headers (including bare except and non-trailing bare raise) and skips trailing sole bare raise (#4574)",
+    {"EXCEPT_OFF", "WHILE_OFF"} <= _EW_LISTED
+    and not ({"EXCEPT_OFF", "WHILE_OFF"} & _mut.RATCHETED)
+    and _EW_EXC == [
+        "    except () as err:",
+        "    except ():",
+    ]
+    and _EW_WHL == ["    while (False):", "    while False:"]
+    and all(_ew_parses(m) for m in _EW_GOT)
+    and not [m for m in _mut.candidates(_EW_FILE) if m["kind"] in ("EXCEPT_OFF", "WHILE_OFF")],
+    f"exc={_EW_EXC} whl={_EW_WHL}",
+)
+# Also verify optimizer.py's walrus while header (dr-11) parses when mutated.
+_OPT_PATH = _closure.ROOT / "custom_components/heatpump_optimizer/optimizer.py"
+_OPT_WHL = [m for m in _mut.candidates(_OPT_PATH, kinds=frozenset(("WHILE_OFF",)))
+            if ":=" in m["old"]]
+_OPT_LINES = _OPT_PATH.read_text().splitlines(True)
+R.check(
+    "WHILE_OFF handles optimizer.py's walrus while header cleanly (dr-11)",
+    len(_OPT_WHL) >= 1 and all(
+        (lambda _l: (_l.__setitem__(m["line"] - 1, m["new"] + "\n") or ast.parse("".join(_l))))(
+            list(_OPT_LINES)) is not None
+        for m in _OPT_WHL
+    ),
+    f"walrus while mutants={_OPT_WHL}",
 )
 
 # The deterministic inventory + completeness ledger + exact-count ratchet
