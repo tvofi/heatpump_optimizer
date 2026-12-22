@@ -865,3 +865,59 @@
 # reading order with pipe paint/hit under boxes and pipe focus stops after each row.
 # Savings/assistant styles switch to --hpo-* tokens and font-family: inherit.
 # card_drift reports editor_schema identical.
+
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 2 D4 fixes (D4-s1-01/D4-s3-01,
+# D4-s1-02/D4-s3-02, D4-s3-03): shadow-root <style> pairs .pv-* with
+# --hpo-plot, sets .pv-svg width: auto, pairs BoostStrip with --hpo-text /
+# --hpo-text-2 / --hpo-plot, and fixes themeFallbacks nested parens on
+# dark .model-bar. All 49 states injecting <style> move on stylesheet text
+# only; editor_schema is byte-identical.
+no_plan # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+no_plan_expanded # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+plan_inline # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+plan_inline_sv # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+plan_short_window # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+custom_title_currency # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+hidden_series # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+score_open # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+expanded_plan # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+what_if_off # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+expanded_zoomed # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+draft_dirty_menu_open # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+draft_mid_drag # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+whatif_edited # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+whatif_weekly # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+override_active # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+shared_steps # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+shared_steps_hover # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+tooltip_hover # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+coarse_pointer # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+reduced_motion # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+setup_single_buffer # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+setup_two_tank # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+setup_coil # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+advisor_page # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+savings_page # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+savings_empty # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+health_page # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+setup_not_published # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+advisor_empty # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+layout_editing_dragged # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+layout_editing_tidy # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+picker_open_filtered # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+wood_alert # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+wood_lane # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+wood_whatif # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+away_toggle # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+away_return # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+away_status # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+boost_off # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+boost_running # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+boost_expiring # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+boost_no_dhw # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+boost_running_sv # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+history_panned # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+history_deep_panned # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+history_no_power # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+history_unavailable # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
+history_pending # R12-OWNER-PROCESS-FLOW-OVERHAUL D4: shadow-root <style> (.pv-*/.pv-svg/.boost-*/themeFallbacks) only
