@@ -1,0 +1,42 @@
+{
+  "id": "D14-s3-03",
+  "scope": "D14-s3",
+  "step": "D14.M3",
+  "title": "external_heat.account_provenance wipes pump_origin_kwh on one missing pump_heat_kw cycle",
+  "severity": "high",
+  "claim": "On a joined two-tank install with 8.99 kWh of pump-origin wood-tank energy (fire_share=0.0, free_heat_kw=0.0), a single cycle with pump_heat_kw=None permanently zeroes pump_origin_kwh to 0.0 kWh, jumps fire_share by +1.0, and jumps free_heat_kw to 2.40 kW (recovered=0.0 kWh when the sensor returns).",
+  "mechanism": "external_heat.account_provenance (lines 380-383) treats wood_coupling_kw(...) returning None identically for separate tanks, empty tank energy, and transient missing inputs (pump_heat_kw, buffer_temp, or hp_tank_temp None). It returns (0.0, 1.0, anchor), irreversibly erasing accumulated pump-origin energy and misattributing pump-heated tank water to free wood fire in ExternalHeatState.free_heat_kw.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+    "harness_path": "dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py",
+    "value": 8.99,
+    "unit": "kWh (pump_origin_kwh lost on 1-cycle sensor dropout)",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64 (4 cores)",
+    "cpu_or_wall": "count",
+    "contention_note": "deterministic state metric; concurrent load1=7.56",
+    "tolerance": "+-0.01 kWh",
+    "load1": 7.56,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.external_heat:ExternalHeatDetector.update",
+  "perturbation": {
+    "change": "Run --arm prov-hold to preserve previous pump_origin_kwh and fire_share when wood_coupling_kw returns None on a transient missing reading while e is not None",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+  },
+  "metric_definition": "Loss in ExternalHeatState.pump_origin_kwh (and matching jump in fire_share / free_heat_kw) caused by a single cycle where pump_heat_kw is None while wood_energy_kwh stays at 8.99 kWh.",
+  "phenomenon_property": "A transient missing sensor reading never resets accumulated provenance state (pump_origin_kwh) on joined tanks; reset occurs only when tanks are separate or tank energy drops to zero.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all.",
+    "Observe ext_heat_origin_before_kwh=8.9900, ext_heat_origin_after_gap_kwh=0.0000, ext_heat_origin_recovered_kwh=0.0000, ext_heat_fire_share_jump=1.0000, ext_heat_free_heat_after_kw=2.4000.",
+    "Run with --arm prov-hold and observe ext_heat_origin_lost_kwh=0.0000, ext_heat_fire_share_jump=0.0000, ext_heat_free_heat_after_kw=0.0000."
+  ],
+  "proposed_fix_scope": "In external_heat.account_provenance, reset to (0.0, 1.0) only when tanks are not coupled two-tank or e is None/0; when coupled and a transient sensor input (pump_heat_kw or buffer_temp) is None, retain prior pump_origin_kwh and fire_share.",
+  "files": [
+    "custom_components/heatpump_optimizer/external_heat.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-event-misattribution"
+}

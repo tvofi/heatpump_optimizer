@@ -1,0 +1,42 @@
+{
+  "id": "D14-s3-02",
+  "scope": "D14-s3",
+  "step": "D14.M3",
+  "title": "room_record.async_note_cycle loads without a lock, overwriting closed rows on overlap",
+  "severity": "medium",
+  "claim": "Two overlapping room_record.async_note_cycle calls before rec.loaded turns True both execute rec.store.async_load(); the late stale load replaces rec.history and turns the closed t0 row's recorded temperature (2050) into a null gap row (1 row overwritten and lost; 0 when serialized).",
+  "mechanism": "Unlike off_restore._armed_record (which guards startup load with async with held.lock and re-checks loaded), room_record.async_note_cycle (lines 83-84) checks `if not rec.loaded: await _load(rec)` with no lock, and _load (line 68) unconditionally assigns `rec.history, rec.loaded = loaded(raw), True`. When a second overlapping load resolves after the first call closed a row into rec.history, the stale snapshot overwrites rec.history and the next _close_period fills a null gap row for t0.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+    "value": 1,
+    "unit": "count (closed t0 observations lost to stale load overwrite)",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64 (4 cores)",
+    "cpu_or_wall": "count",
+    "contention_note": "count metric (contention-immune); concurrent load1=8.15",
+    "tolerance": "exact",
+    "load1": 8.15,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.room_record:async_note_cycle",
+  "perturbation": {
+    "change": "Run --arm serial so the first load completes and sets rec.loaded=True before the second call enters",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "Count of closed t0 room-history rows whose recorded centi-degree temperature (2050) is overwritten by a stale overlapping async_load() and replaced with None.",
+  "phenomenon_property": "A store loader never overwrites in-memory mutations produced after an earlier load completed; concurrent first-use callers share one locked load.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py from repo root.",
+    "Observe restore_race_room_record_loads_in_flight=2, restore_race_room_record_rows_overwritten=1, and restore_race_room_record_t0_missing=1.",
+    "Observe restore_race_room_record_serial_loads=1 and restore_race_room_record_serial_t0_missing=0."
+  ],
+  "proposed_fix_scope": "Add a per-_Record asyncio.Lock in room_record.py around `if not rec.loaded: await _load(rec)` (matching off_restore._armed_record), so only one startup load runs and stale snapshots cannot replace mutated history.",
+  "files": [
+    "custom_components/heatpump_optimizer/room_record.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-restore-race"
+}

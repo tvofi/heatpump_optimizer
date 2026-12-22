@@ -1,0 +1,43 @@
+{
+  "id": "D14-s3-01",
+  "scope": "D14-s3",
+  "step": "D14.M3",
+  "title": "flow_lift.coupling_sample executes ThermalModel.simulate_step directly on the event loop",
+  "severity": "high",
+  "claim": "On a coupled two-tank install, coordinator._record_accuracy calls _fold_flow_lift -> FlowCurveBias.fold_coupling -> flow_lift.coupling_sample, which runs ThermalModel.simulate_step synchronously on the event loop (2 loop calls across 3 intervals; 0 with separate tanks or coupling_sample disabled).",
+  "mechanism": "coordinator.py:_record_accuracy is synchronous on the event loop and calls _fold_flow_lift (line 9746), which calls coord._flow_bias.fold_coupling (line 993). flow_lift.py:coupling_sample (line 414) copies the live model and invokes probe.simulate_step(...) directly instead of routing through _await_off_loop/process_worker. None of tests/replay.py's six KERNEL_ARMS configures joined two-tank plumbing, so the existing P10 barrier reads green while this delta seam executes on the loop.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py",
+    "value": 2,
+    "unit": "count (event-loop simulate_step calls across 3 intervals)",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64 (4 cores)",
+    "cpu_or_wall": "count",
+    "contention_note": "count metric (contention-immune); concurrent load1=11.20",
+    "tolerance": "exact",
+    "load1": 11.2,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalModel.simulate_step",
+  "perturbation": {
+    "change": "Switch --arm separate (tank_coupling='separate', pump_inlet='buffer_bottom') or --arm patch-off (stub flow_lift.coupling_sample to return None)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+  },
+  "metric_definition": "Count of outermost ThermalModel.simulate_* calls executed outside process_worker.run_worker and outside hass.async_add_executor_job during 3 intervals of a joined two-tank install.",
+  "phenomenon_property": "Every ThermalModel.simulate_* kernel invoked during coordinator cycle updates executes inside process_worker.run_worker (or the executor fallback when the worker is unavailable), never synchronously on the event loop.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py from repo root.",
+    "Observe joined_loop_calls=2 at site flow_lift.py:coupling_sample->simulate_step with joined_worker_calls=0 and joined_executor_calls=0.",
+    "Observe separate_loop_calls=0 and patch_off_loop_calls=0."
+  ],
+  "proposed_fix_scope": "Route coupling_sample's probe.simulate_step off the event loop via _await_off_loop (matching _replay_interval in coordinator.py), and add a joined two-tank arm to tests/replay.py:KERNEL_ARMS.",
+  "files": [
+    "custom_components/heatpump_optimizer/flow_lift.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P10"
+}

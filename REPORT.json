@@ -1,0 +1,658 @@
+{
+  "dimension": "D14",
+  "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "report_path": "dev/audit/rounds/round12/D14/s3/REPORT.md",
+  "exposure": "Read dev/audit/config/bugclasses.json (explicit D14.md exception to the earlier-findings wall), dev/audit/rounds/round12/finder-cut/{README.md,cut.py}, and git diff 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674..3b7bae2f984dbdc4b29666e326816db30af4c2ce inside the isolated worktree. Did not run gh or read earlier-round reports, verdicts, or other seats.",
+  "coverage": [
+    {
+      "step": "D14.M1",
+      "enumerator": "jq -r 'to_entries[] | select((.value|type)==\"object\") | .key' dev/audit/config/bugclasses.json",
+      "universe": 87,
+      "examined": 87,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "d14_ledger_census.py: total_classes=87 (open=36, prototype-only=1, detector=5, barriered=44, none=1; thread_factor=1.0020)."
+    },
+    {
+      "step": "D14.M2",
+      "enumerator": "jq -r 'to_entries[] | select((.value|type)==\"object\" and .value.status? == \"open\") | .key' dev/audit/config/bugclasses.json",
+      "universe": 36,
+      "examined": 11,
+      "not_reached": [
+        "N-postreview-merge-red (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-name-sort (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-approval-rebuy (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-reap-lock (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-gate-yield (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-p2b-assembly-reader (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-dispatch-overreach (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-stamp-claim-conflict (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-entry-data-placement (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-entity-metadata (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-partial-window-extrapolation (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-dead-input (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-table-value (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-wrong-law (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-objective-as-money (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-missing-unit-scale (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-partial-payload-parse (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-inverted-aggregate (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-untranslated-splice (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-copy-style (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-comment-style (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-orphan-doc (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-instrument-locator (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-duplicated-rule (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)",
+        "N-unbudgeted-background (outside nightly-replay axis or requires non-replay/GitHub/UI/doc/policy sweep)"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Examined 11 open classes exercisable on nightly-replay against the 44 changed custom_components/heatpump_optimizer/ files in W (including C1: P8 detector p8_currency_replay.py). Remaining 25 open classes belong to non-replay axes (D14-s1/s2 or GitHub API)."
+    },
+    {
+      "step": "D14.M3",
+      "enumerator": "jq -r 'to_entries[] | select((.value|type)==\"object\" and .value.status? == \"open\") | .key' dev/audit/config/bugclasses.json",
+      "universe": 36,
+      "examined": 11,
+      "not_reached": [
+        "N-postreview-merge-red (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-name-sort (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-approval-rebuy (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-reap-lock (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-gate-yield (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-p2b-assembly-reader (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-dispatch-overreach (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-stamp-claim-conflict (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-entry-data-placement (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-entity-metadata (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-partial-window-extrapolation (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-dead-input (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-table-value (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-wrong-law (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-objective-as-money (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-missing-unit-scale (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-partial-payload-parse (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-inverted-aggregate (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-untranslated-splice (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-copy-style (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-comment-style (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-orphan-doc (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-instrument-locator (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-duplicated-rule (no nightly-replay detector built; owned by non-replay/GitHub/static axes)",
+        "N-unbudgeted-background (no nightly-replay detector built; owned by non-replay/GitHub/static axes)"
+      ],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "examined"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "not_reached"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached"
+        },
+        {
+          "item": "C16",
+          "state": "examined"
+        },
+        {
+          "item": "C17",
+          "state": "examined"
+        },
+        {
+          "item": "C18",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "examined"
+        },
+        {
+          "item": "C20",
+          "state": "examined"
+        },
+        {
+          "item": "C21",
+          "state": "examined"
+        },
+        {
+          "item": "C22",
+          "state": "not_reached"
+        },
+        {
+          "item": "C23",
+          "state": "not_reached"
+        },
+        {
+          "item": "C24",
+          "state": "not_reached"
+        },
+        {
+          "item": "C45",
+          "state": "not_reached"
+        },
+        {
+          "item": "C46",
+          "state": "not_reached"
+        },
+        {
+          "item": "C47",
+          "state": "not_reached"
+        },
+        {
+          "item": "C48",
+          "state": "not_reached"
+        },
+        {
+          "item": "C49",
+          "state": "not_reached"
+        },
+        {
+          "item": "C50",
+          "state": "not_reached"
+        },
+        {
+          "item": "C51",
+          "state": "examined"
+        },
+        {
+          "item": "C52",
+          "state": "not_reached"
+        },
+        {
+          "item": "C53",
+          "state": "not_reached"
+        },
+        {
+          "item": "C54",
+          "state": "not_reached"
+        },
+        {
+          "item": "C55",
+          "state": "not_reached"
+        },
+        {
+          "item": "C56",
+          "state": "not_reached"
+        },
+        {
+          "item": "C58",
+          "state": "not_reached"
+        },
+        {
+          "item": "C59",
+          "state": "not_reached"
+        },
+        {
+          "item": "C61",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Built and executed 5 harnesses covering P10 (p10_replay_coupling.py -> D14-s3-01), P8 (p8_currency_replay.py -> 0/14), N-restore-race (r12_state_races_replay.py -> D14-s3-02), N-event-misattribution (r12_replay_extra_classes.py -> D14-s3-03), N-order-coupling (r12_coupling_anchor_order.py -> D14-s3-04), plus N-future-clamp, N-period-rollover (room_history), N-registry-leak, N-unbounded-retention, N-unordered-tiebreak, N-unreleased-hold, and ran tests/replay.py --kernel-checks (6/6 ok)."
+    },
+    {
+      "step": "D14.M4",
+      "enumerator": "jq -r 'to_entries[] | select((.value|type)==\"object\" and .value.status? == \"open\") | .key' dev/audit/config/bugclasses.json",
+      "universe": 36,
+      "examined": 4,
+      "not_reached": [
+        "N-postreview-merge-red (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "P8 (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-name-sort (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-approval-rebuy (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-reap-lock (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-registry-leak (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-future-clamp (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-gate-yield (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-period-rollover (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-p2b-assembly-reader (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-dispatch-overreach (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-stamp-claim-conflict (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-unordered-tiebreak (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-entry-data-placement (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-entity-metadata (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-unreleased-hold (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-partial-window-extrapolation (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-dead-input (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-table-value (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-wrong-law (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-objective-as-money (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-missing-unit-scale (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-partial-payload-parse (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-inverted-aggregate (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-untranslated-splice (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-copy-style (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-comment-style (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-orphan-doc (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-instrument-locator (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-duplicated-rule (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-unbudgeted-background (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)",
+        "N-unbounded-retention (no new W nightly-replay finding emitted; 7 clean/non-finding, 25 outside nightly-replay axis)"
+      ],
+      "redispatched": [
+        {
+          "item": "C25",
+          "state": "not_reached"
+        },
+        {
+          "item": "C26",
+          "state": "not_reached"
+        },
+        {
+          "item": "C27",
+          "state": "not_reached"
+        },
+        {
+          "item": "C28",
+          "state": "not_reached"
+        },
+        {
+          "item": "C29",
+          "state": "not_reached"
+        },
+        {
+          "item": "C30",
+          "state": "not_reached"
+        },
+        {
+          "item": "C31",
+          "state": "examined"
+        },
+        {
+          "item": "C32",
+          "state": "not_reached"
+        },
+        {
+          "item": "C33",
+          "state": "not_reached"
+        },
+        {
+          "item": "C34",
+          "state": "not_reached"
+        },
+        {
+          "item": "C35",
+          "state": "not_reached"
+        },
+        {
+          "item": "C36",
+          "state": "not_reached"
+        },
+        {
+          "item": "C37",
+          "state": "not_reached"
+        },
+        {
+          "item": "C38",
+          "state": "examined"
+        },
+        {
+          "item": "C39",
+          "state": "examined"
+        },
+        {
+          "item": "C40",
+          "state": "not_reached"
+        },
+        {
+          "item": "C41",
+          "state": "examined"
+        },
+        {
+          "item": "C42",
+          "state": "examined"
+        },
+        {
+          "item": "C43",
+          "state": "examined"
+        },
+        {
+          "item": "C44",
+          "state": "not_reached"
+        },
+        {
+          "item": "C57",
+          "state": "not_reached"
+        },
+        {
+          "item": "C60",
+          "state": "not_reached"
+        },
+        {
+          "item": "C62",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Emitted one finding per class with a reproduced W defect: D14-s3-01 (P10), D14-s3-02 (N-restore-race), D14-s3-03 (N-event-misattribution), D14-s3-04 (N-order-coupling)."
+    },
+    {
+      "step": "D14.M5",
+      "enumerator": "printf '%s\\n' P10 N-restore-race N-event-misattribution N-order-coupling",
+      "universe": 4,
+      "examined": 4,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "Specified permanent barrier location and estimated gate cost (<1 s for unit/lock/provenance/anchor checks; joined two-tank arm in nightly tests/replay.py --kernel-checks) for all 4 findings."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D14.M2",
+      "what": "C2 (N-name-sort, N-reap-lock) and 25 open classes outside the nightly-replay axis remain with D14-s1/D14-s2 (N-step-grid is now barriered)."
+    },
+    {
+      "step": "D14.M3",
+      "what": "GitHub-API/origin-wall classes (C3-C5, C10-C13, C15, C25-C27, C32-C35, C37, C45-C47, C52-C55, C59), pre-fix historical re-finds (C22-C24), full tariff/ledger period-rollover sweep outside W (C6, C48), full call-order permutation across every destructively-read interval (C8, C50), covariate-error probe for barriered N-confounded-learner (C7, C18, C29, C40, C49), and full-fixture topology sweep (C58) were not reached."
+    },
+    {
+      "step": "D14.M4",
+      "what": "Non-replay barriered/detector classes (C44, C57, C60, C62) remain with D14-s2; quiet-window wall/CPU/RSS cycle_cost re-takes were not run (load1 was 7.36-11.20 during fan-out)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D14-s3-01",
+      "scope": "D14-s3",
+      "step": "D14.M3",
+      "title": "flow_lift.coupling_sample executes ThermalModel.simulate_step directly on the event loop",
+      "severity": "high",
+      "claim": "On a coupled two-tank install, coordinator._record_accuracy calls _fold_flow_lift -> FlowCurveBias.fold_coupling -> flow_lift.coupling_sample, which runs ThermalModel.simulate_step synchronously on the event loop (2 loop calls across 3 intervals; 0 with separate tanks or coupling_sample disabled).",
+      "mechanism": "coordinator.py:_record_accuracy is synchronous on the event loop and calls _fold_flow_lift (line 9746), which calls coord._flow_bias.fold_coupling (line 993). flow_lift.py:coupling_sample (line 414) copies the live model and invokes probe.simulate_step(...) directly instead of routing through _await_off_loop/process_worker. None of tests/replay.py's six KERNEL_ARMS configures joined two-tank plumbing, so the existing P10 barrier reads green while this delta seam executes on the loop.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py",
+        "value": 2,
+        "unit": "count (event-loop simulate_step calls across 3 intervals)",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64 (4 cores)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric (contention-immune); concurrent load1=11.20",
+        "tolerance": "exact",
+        "load1": 11.2,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalModel.simulate_step",
+      "perturbation": {
+        "change": "Switch --arm separate (tank_coupling='separate', pump_inlet='buffer_bottom') or --arm patch-off (stub flow_lift.coupling_sample to return None)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of outermost ThermalModel.simulate_* calls executed outside process_worker.run_worker and outside hass.async_add_executor_job during 3 intervals of a joined two-tank install.",
+      "phenomenon_property": "Every ThermalModel.simulate_* kernel invoked during coordinator cycle updates executes inside process_worker.run_worker (or the executor fallback when the worker is unavailable), never synchronously on the event loop.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py from repo root.",
+        "Observe joined_loop_calls=2 at site flow_lift.py:coupling_sample->simulate_step with joined_worker_calls=0 and joined_executor_calls=0.",
+        "Observe separate_loop_calls=0 and patch_off_loop_calls=0."
+      ],
+      "proposed_fix_scope": "Route coupling_sample's probe.simulate_step off the event loop via _await_off_loop (matching _replay_interval in coordinator.py), and add a joined two-tank arm to tests/replay.py:KERNEL_ARMS.",
+      "files": [
+        "custom_components/heatpump_optimizer/flow_lift.py",
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P10"
+    },
+    {
+      "id": "D14-s3-02",
+      "scope": "D14-s3",
+      "step": "D14.M3",
+      "title": "room_record.async_note_cycle loads without a lock, overwriting closed rows on overlap",
+      "severity": "medium",
+      "claim": "Two overlapping room_record.async_note_cycle calls before rec.loaded turns True both execute rec.store.async_load(); the late stale load replaces rec.history and turns the closed t0 row's recorded temperature (2050) into a null gap row (1 row overwritten and lost; 0 when serialized).",
+      "mechanism": "Unlike off_restore._armed_record (which guards startup load with async with held.lock and re-checks loaded), room_record.async_note_cycle (lines 83-84) checks `if not rec.loaded: await _load(rec)` with no lock, and _load (line 68) unconditionally assigns `rec.history, rec.loaded = loaded(raw), True`. When a second overlapping load resolves after the first call closed a row into rec.history, the stale snapshot overwrites rec.history and the next _close_period fills a null gap row for t0.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+        "value": 1,
+        "unit": "count (closed t0 observations lost to stale load overwrite)",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64 (4 cores)",
+        "cpu_or_wall": "count",
+        "contention_note": "count metric (contention-immune); concurrent load1=8.15",
+        "tolerance": "exact",
+        "load1": 8.15,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.room_record:async_note_cycle",
+      "perturbation": {
+        "change": "Run --arm serial so the first load completes and sets rec.loaded=True before the second call enters",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of closed t0 room-history rows whose recorded centi-degree temperature (2050) is overwritten by a stale overlapping async_load() and replaced with None.",
+      "phenomenon_property": "A store loader never overwrites in-memory mutations produced after an earlier load completed; concurrent first-use callers share one locked load.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py from repo root.",
+        "Observe restore_race_room_record_loads_in_flight=2, restore_race_room_record_rows_overwritten=1, and restore_race_room_record_t0_missing=1.",
+        "Observe restore_race_room_record_serial_loads=1 and restore_race_room_record_serial_t0_missing=0."
+      ],
+      "proposed_fix_scope": "Add a per-_Record asyncio.Lock in room_record.py around `if not rec.loaded: await _load(rec)` (matching off_restore._armed_record), so only one startup load runs and stale snapshots cannot replace mutated history.",
+      "files": [
+        "custom_components/heatpump_optimizer/room_record.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-restore-race"
+    },
+    {
+      "id": "D14-s3-03",
+      "scope": "D14-s3",
+      "step": "D14.M3",
+      "title": "external_heat.account_provenance wipes pump_origin_kwh on one missing pump_heat_kw cycle",
+      "severity": "high",
+      "claim": "On a joined two-tank install with 8.99 kWh of pump-origin wood-tank energy (fire_share=0.0, free_heat_kw=0.0), a single cycle with pump_heat_kw=None permanently zeroes pump_origin_kwh to 0.0 kWh, jumps fire_share by +1.0, and jumps free_heat_kw to 2.40 kW (recovered=0.0 kWh when the sensor returns).",
+      "mechanism": "external_heat.account_provenance (lines 380-383) treats wood_coupling_kw(...) returning None identically for separate tanks, empty tank energy, and transient missing inputs (pump_heat_kw, buffer_temp, or hp_tank_temp None). It returns (0.0, 1.0, anchor), irreversibly erasing accumulated pump-origin energy and misattributing pump-heated tank water to free wood fire in ExternalHeatState.free_heat_kw.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+        "harness_path": "dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py",
+        "value": 8.99,
+        "unit": "kWh (pump_origin_kwh lost on 1-cycle sensor dropout)",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64 (4 cores)",
+        "cpu_or_wall": "count",
+        "contention_note": "deterministic state metric; concurrent load1=7.56",
+        "tolerance": "+-0.01 kWh",
+        "load1": 7.56,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.external_heat:ExternalHeatDetector.update",
+      "perturbation": {
+        "change": "Run --arm prov-hold to preserve previous pump_origin_kwh and fire_share when wood_coupling_kw returns None on a transient missing reading while e is not None",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "Loss in ExternalHeatState.pump_origin_kwh (and matching jump in fire_share / free_heat_kw) caused by a single cycle where pump_heat_kw is None while wood_energy_kwh stays at 8.99 kWh.",
+      "phenomenon_property": "A transient missing sensor reading never resets accumulated provenance state (pump_origin_kwh) on joined tanks; reset occurs only when tanks are separate or tank energy drops to zero.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all.",
+        "Observe ext_heat_origin_before_kwh=8.9900, ext_heat_origin_after_gap_kwh=0.0000, ext_heat_origin_recovered_kwh=0.0000, ext_heat_fire_share_jump=1.0000, ext_heat_free_heat_after_kw=2.4000.",
+        "Run with --arm prov-hold and observe ext_heat_origin_lost_kwh=0.0000, ext_heat_fire_share_jump=0.0000, ext_heat_free_heat_after_kw=0.0000."
+      ],
+      "proposed_fix_scope": "In external_heat.account_provenance, reset to (0.0, 1.0) only when tanks are not coupled two-tank or e is None/0; when coupled and a transient sensor input (pump_heat_kw or buffer_temp) is None, retain prior pump_origin_kwh and fire_share.",
+      "files": [
+        "custom_components/heatpump_optimizer/external_heat.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-event-misattribution"
+    },
+    {
+      "id": "D14-s3-04",
+      "scope": "D14-s3",
+      "step": "D14.M3",
+      "title": "flow_lift.advance_coupling skipped on no-pending cycles spans multiple intervals into coupling_phi",
+      "severity": "medium",
+      "claim": "Because coordinator._record_accuracy calls _fold_flow_lift (and thus flow_lift.advance_coupling) only when pending is not None and has a split, one skipped/no-pending cycle causes the next cycle's wood-tank rate to span 0.50 h instead of 0.25 h, underestimating d_wood (2.00 vs 8.00 K/h, 4.0x low) and coupling_phi (0.0328 vs 0.1234).",
+      "mechanism": "coordinator.py:_fold_flow_lift's docstring states that _record_accuracy's per-cycle block hands it `now` every cycle, yet line 9744 gates _fold_flow_lift inside `if pending is not None and pending.get('split') is not None and pairs_interval(...)`. By contrast, _defrost_window.close(now) runs unconditionally at line 9734. When one cycle lacks a pending prediction, CouplingShare._anchor stays stale within COUPLING_ANCHOR_MAX_H (1.0 h), so the next cycle averages two intervals' wood temperature change and pairs it with only the second interval's pump_heat_kw and split.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py",
+        "harness_path": "dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py",
+        "value": 4.0,
+        "unit": "ratio (true d_wood_k_per_h / computed d_wood_k_per_h)",
+        "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+        "machine": "Linux x86_64 (4 cores)",
+        "cpu_or_wall": "ratio",
+        "contention_note": "deterministic ratio metric; concurrent load1=7.77",
+        "tolerance": "+-0.01",
+        "load1": 7.77,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._record_accuracy",
+      "perturbation": {
+        "change": "Run --arm advance-every-cycle (call coord._flow_bias.advance_coupling(now, wood_c) unconditionally on cycles without pending, matching _defrost_window.close(now))",
+        "expected_direction": "down",
+        "observed_value": 1.0
+      },
+      "metric_definition": "Ratio of true single-interval wood-tank temperature rate (8.00 K/h over [30m, 45m]) to the rate computed by CouplingShare.advance_wood after one cycle at t=30m with pending=None.",
+      "phenomenon_property": "A time-differenced sensor anchor advances on every cycle independent of whether a pending prediction exists, or rejects spans whose dt_h does not match the closing interval's elapsed duration.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py from repo root.",
+        "Observe base_dt_h=0.5000 h, base_d_wood_k_per_h=2.0000 K/h, base_coupling_phi=0.0328, base_rate_underestimate_factor=4.0000.",
+        "Observe advance_every_cycle_dt_h=0.2500 h, advance_every_cycle_d_wood_k_per_h=8.0000 K/h, advance_every_cycle_coupling_phi=0.1234, advance_every_cycle_rate_underestimate_factor=1.0000."
+      ],
+      "proposed_fix_scope": "Move coord._flow_bias.advance_coupling(now, ctx._current_state.wood_tank_temperature) out of _fold_flow_lift to run unconditionally in coordinator._record_accuracy beside _defrost_window.close(now), and check elapsed alignment in fold_coupling.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/flow_lift.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-order-coupling"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "P8 currency precedence holds across all 14 replayed monetary surfaces and scenario_offer.figure_currency with an EUR/kWh feed on a SEK instance; planted perturbation fires on 14/14 surfaces.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/p8_currency_replay.py",
+      "value": "eur_feed_mismatch_count=0/14, sek_feed_mismatch_count=0/14, plant_bad_mismatch_count=14/14 (thread_factor=1.0055, swapins=0)"
+    },
+    {
+      "claim": "All 6 existing tests/replay.py P10 kernel_checks arms pass (0 loop calls; executor only on fallback arm).",
+      "command": "PYTHONPATH=tests/hastub python3 tests/replay.py --kernel-checks base fallback sysid away learner whatif",
+      "value": "6/6 ok: base worker=6895 loop=0; fallback executor=3895 loop=0; sysid worker=16899 loop=0; away worker=2578 loop=0; learner worker=6900 loop=0; whatif worker=13522 loop=0"
+    },
+    {
+      "claim": "room_record.async_note_and_refresh runs identifiability_report off the event loop and report_of returns cached data only.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+      "value": "room_record_report_loop_calls=0, room_record_report_offloop_calls=1 (thread_factor=1.0000)"
+    },
+    {
+      "claim": "off_restore._armed_record serializes concurrent startup loads; coordinator.async_adopt_heat_loss_refit awaits _restored_stores; coordinator.async_set_manual_plan and async_clear_manual_plan await _manual_plan_store.async_wait_for_read().",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+      "value": "off_restore_concurrent_loads=1, adopt_refit_waits_for_read=1 (thread_factor=1.0000)"
+    },
+    {
+      "claim": "N-future-clamp on real QuarantiningStore factories preserves legitimate +6 h future instants on away, boost, manual_plan, and scenario_offer; only past-timestamp updated_at fields on accuracy and thermal_learning are clamped at lead=0.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+      "value": "real_stores_future_tested=6, real_stores_future_clamped=2 (accuracy:updated_at, thermal_learning:updated_at)"
+    },
+    {
+      "claim": "N-period-rollover holds on room_history.note across 30-min, midnight, and month boundary (2026-01-31T23:00Z..2026-02-01T01:00Z).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+      "value": "period_rollover_room_history_missing=0, period_rollover_room_history_2330_power_ok=1"
+    },
+    {
+      "claim": "N-registry-leak holds across W weak-keyed registries (log_latch, fabric_learning._JOINT_MOMENTS, room_record._RECORDS, circulation._COMMANDED) over 10 coordinator lifecycles; scenario_offer._BACKFILL_TASKS cleans up in finally and on_unload.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+      "value": "registry_leak_live_after_gc=0, registry_leak_log_latch_delta=0, registry_leak_room_and_joint_delta=0"
+    },
+    {
+      "claim": "N-unbounded-retention holds on W delta buffers across 800 cycles.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+      "value": "retention_charge_offset_samples=96, retention_coupling_share_samples=96, retention_room_history_rows=672"
+    },
+    {
+      "claim": "N-unordered-tiebreak holds on synthetic-dhw-only.json (2 h) under PYTHONHASHSEED=1 vs 2.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+      "value": "hashseed_replay_diffs=0"
+    },
+    {
+      "claim": "N-unreleased-hold holds on circulation.py + off_restore.py for on-start, off-start/on-cmd, and off-start/off-cmd restore paths.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+      "value": "circ_restore_on_start=on, circ_restore_off_start_on_cmd=off, circ_restore_off_start_off_cmd=off"
+    },
+    {
+      "claim": "fabric_learning.fold_house_heat_loss_step transitions smoothly into joint OLS at effective n=192.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py --arm all",
+      "value": "fabric_joint_scale_191=1.1061, fabric_joint_scale_192=1.1097, fabric_joint_switched=1"
+    },
+    {
+      "claim": "Barriered detectors n_leaf_imports_solver.py and n_step_grid.py remain clean at baseline.",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py && PYTHONPATH=tests/hastub python3 tools/audit/classes/n_step_grid.py --no-card",
+      "value": "leaf_seams=0 (129 modules); seams_total=3 (10 async_call sites)"
+    },
+    {
+      "claim": "outside the round-12 delta: duty_switch.py:652 (unlocked async_load), tariff.py (PeakTracker rollover), ledger.py (monthly rollover), tests/replay.py, tests/replay/*.json, and tools/replay/*.py are not in the 496-path W.txt delta.",
+      "command": "git diff --name-status -M 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+      "value": "0 of those paths in W.txt (467 changed + 29 closure-pulled = 496 paths)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round12/D14/s3/d14_ledger_census.py",
+    "dev/audit/rounds/round12/D14/s3/p10_replay_coupling.py",
+    "dev/audit/rounds/round12/D14/s3/p8_currency_replay.py",
+    "dev/audit/rounds/round12/D14/s3/r12_state_races_replay.py",
+    "dev/audit/rounds/round12/D14/s3/r12_replay_extra_classes.py",
+    "dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D14-s1",
+      "file": "custom_components/heatpump_optimizer/duty_switch.py",
+      "symbol": "duty_switch.py:652",
+      "what": "Outside round-12 W delta: unlocked `raw = await rec.store.async_load()` pattern resembles room_record.py's N-restore-race (not measured with a harness here)."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "D14-s3-04",
+  "scope": "D14-s3",
+  "step": "D14.M3",
+  "title": "flow_lift.advance_coupling skipped on no-pending cycles spans multiple intervals into coupling_phi",
+  "severity": "medium",
+  "claim": "Because coordinator._record_accuracy calls _fold_flow_lift (and thus flow_lift.advance_coupling) only when pending is not None and has a split, one skipped/no-pending cycle causes the next cycle's wood-tank rate to span 0.50 h instead of 0.25 h, underestimating d_wood (2.00 vs 8.00 K/h, 4.0x low) and coupling_phi (0.0328 vs 0.1234).",
+  "mechanism": "coordinator.py:_fold_flow_lift's docstring states that _record_accuracy's per-cycle block hands it `now` every cycle, yet line 9744 gates _fold_flow_lift inside `if pending is not None and pending.get('split') is not None and pairs_interval(...)`. By contrast, _defrost_window.close(now) runs unconditionally at line 9734. When one cycle lacks a pending prediction, CouplingShare._anchor stays stale within COUPLING_ANCHOR_MAX_H (1.0 h), so the next cycle averages two intervals' wood temperature change and pairs it with only the second interval's pump_heat_kw and split.",
+  "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py",
+    "harness_path": "dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py",
+    "value": 4.0,
+    "unit": "ratio (true d_wood_k_per_h / computed d_wood_k_per_h)",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "Linux x86_64 (4 cores)",
+    "cpu_or_wall": "ratio",
+    "contention_note": "deterministic ratio metric; concurrent load1=7.77",
+    "tolerance": "+-0.01",
+    "load1": 7.77,
+    "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._record_accuracy",
+  "perturbation": {
+    "change": "Run --arm advance-every-cycle (call coord._flow_bias.advance_coupling(now, wood_c) unconditionally on cycles without pending, matching _defrost_window.close(now))",
+    "expected_direction": "down",
+    "observed_value": 1.0
+  },
+  "metric_definition": "Ratio of true single-interval wood-tank temperature rate (8.00 K/h over [30m, 45m]) to the rate computed by CouplingShare.advance_wood after one cycle at t=30m with pending=None.",
+  "phenomenon_property": "A time-differenced sensor anchor advances on every cycle independent of whether a pending prediction exists, or rejects spans whose dt_h does not match the closing interval's elapsed duration.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py",
+  "reproduction_steps": [
+    "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/s3/r12_coupling_anchor_order.py from repo root.",
+    "Observe base_dt_h=0.5000 h, base_d_wood_k_per_h=2.0000 K/h, base_coupling_phi=0.0328, base_rate_underestimate_factor=4.0000.",
+    "Observe advance_every_cycle_dt_h=0.2500 h, advance_every_cycle_d_wood_k_per_h=8.0000 K/h, advance_every_cycle_coupling_phi=0.1234, advance_every_cycle_rate_underestimate_factor=1.0000."
+  ],
+  "proposed_fix_scope": "Move coord._flow_bias.advance_coupling(now, ctx._current_state.wood_tank_temperature) out of _fold_flow_lift to run unconditionally in coordinator._record_accuracy beside _defrost_window.close(now), and check elapsed alignment in fold_coupling.",
+  "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/flow_lift.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-order-coupling"
+}
