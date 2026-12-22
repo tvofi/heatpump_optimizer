@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "ebaa553de724b4f30edcbafb37f27a0d",
-  "updated_at": "2026-12-22T15:04:13Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-seam-kernel-time-r5",
+    "refs/heads/handoff-body/r12-seam-kernel-time-r5"
+  ],
+  "updated_at": "2026-12-22T16:55:08Z",
+  "note": "Repaired PR #4808 (866a4838ce, body 187b588e09): merged main, removed redundant wood_fuel check, 92 mutants pinned (0 new unpinned), archscore dS +0.0006 IMPROVES"
 }

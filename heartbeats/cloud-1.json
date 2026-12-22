@@ -1,17 +1,10 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T16:53:47Z",
-  "state": "busy",
+  "updated_at": "2026-12-22T16:55:08Z",
+  "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
-    {
-      "id": "r12-seam-kernel-time-r5",
-      "role": "fixer",
-      "started_at": "2026-12-22T15:03:51Z",
-      "last_activity_at": "2026-12-22T15:04:08Z",
-      "step": "implementing r12-seam-kernel-time-r5"
-    },
     {
       "id": "r12-eval-convergence-fields",
       "role": "fixer",
@@ -27,7 +20,7 @@
       "step": "running prepr.sh"
     }
   ],
-  "load_avg": "3.62",
-  "mem_free_mb": 13406,
-  "note": "polling queue; 3 active, 2 unclaimed"
+  "load_avg": "3.55",
+  "mem_free_mb": 13354,
+  "note": "2 active subagent(s); last r12-seam-kernel-time-r5 -> done"
 }
