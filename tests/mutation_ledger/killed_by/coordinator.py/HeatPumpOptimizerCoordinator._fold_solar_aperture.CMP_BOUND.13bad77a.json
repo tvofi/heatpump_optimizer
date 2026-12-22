@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND 13bad77a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if m[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:",
+  "reason": "CMP_BOUND (`if m[\"n\"] > SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:`, `if m[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] >= 1e-6:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 13bad77a the aperture step's sample and variance bounds' fails under each mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

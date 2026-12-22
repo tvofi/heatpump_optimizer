@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._immersion_dhw_margin BOOLOP 1c74edf7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if when.tzinfo is None and now.tzinfo is not None:",
+  "reason": "Recorded by `mutation_table.py --anchor`: BOOLOP (`if when.tzinfo is None or now.tzinfo is not None:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

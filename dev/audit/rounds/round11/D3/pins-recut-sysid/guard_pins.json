@@ -1,0 +1,38 @@
+[
+  {
+    "name": "6e67f128730b3ecd",
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "old": "        if not (cfg.min_outdoor_temp <= outdoor_temp <= cfg.max_outdoor_temp):\n",
+    "new": "        if not (cfg.min_outdoor_temp < outdoor_temp <= cfg.max_outdoor_temp):\n"
+  },
+  {
+    "name": "20e001c48fb19330",
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "old": "    return hour >= cfg.start_hour or hour < cfg.end_hour\n",
+    "new": "    return hour >= cfg.start_hour or hour <= cfg.end_hour\n"
+  },
+  {
+    "name": "0baef4e86433b225",
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "old": "        cfg = self.config\n        if not self.active:\n            return None\n\n        if self.phase == PHASE_ARMED:\n",
+    "new": "        cfg = self.config\n        if False:\n            return None\n\n        if self.phase == PHASE_ARMED:\n"
+  },
+  {
+    "name": "b3c0e51c511b2618",
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "old": "        thermal_cop = max(cop, 0.1)\n",
+    "new": "        thermal_cop = (cop)\n"
+  },
+  {
+    "name": "9dd0547496b091b0",
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "old": "            self.samples[-1].power_kw = max(plan_power_kw, 0.0) * thermal_cop\n",
+    "new": "            self.samples[-1].power_kw = (plan_power_kw) * thermal_cop\n"
+  },
+  {
+    "name": "8840eb67a646cd97",
+    "file": "custom_components/heatpump_optimizer/sysid.py",
+    "old": "            if self._over_excursion(room_temp):\n                self.abort(\"room temperature drifted beyond the allowed excursion\")\n                return None\n            if elapsed >= cfg.settle_hours:\n",
+    "new": "            if self._over_excursion(room_temp):\n                self.abort(\"room temperature drifted beyond the allowed excursion\")\n                pass\n            if elapsed >= cfg.settle_hours:\n"
+  }
+]

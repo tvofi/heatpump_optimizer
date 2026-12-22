@@ -1,0 +1,140 @@
+[
+ {
+  "name": "ee355c86.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                value = solar[i] if i < len(solar) else 0.0\n",
+  "new": "                value = solar[i] if i <= len(solar) else 0.0\n"
+ },
+ {
+  "name": "dad3676f.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if missing:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "84888766.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not entity_id:\n            return None, {}\n",
+  "new": "        if False:\n            return None, {}\n"
+ },
+ {
+  "name": "203fbdb5.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not weather_entity:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "9b791856.BOOLOP",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if result and weather_entity in result:\n",
+  "new": "            if result or weather_entity in result:\n"
+ },
+ {
+  "name": "1b2d45b3.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                if rh is not None:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "12a0c427.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not config.enabled or config.peak_kw <= 0:\n",
+  "new": "        if not config.enabled or config.peak_kw < 0:\n"
+ },
+ {
+  "name": "4fdd8846.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if self._pv_production is not None and len(production):\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "e0ce883c.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if self._pv_production is not None:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "4b71d3f0.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if wood_mean is None and had:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "9f6c1950.BOOLOP",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            elif wood_mean is not None and not had:\n",
+  "new": "            elif wood_mean is not None or not had:\n"
+ },
+ {
+  "name": "7b17a55a.CLAMP_DROP",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            self._snow_accum_cm += rate_now * min(dt_true, 6.0)\n",
+  "new": "            self._snow_accum_cm += rate_now * (dt_true)\n"
+ },
+ {
+  "name": "2cf3d63f.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if self._snow_accum_cm >= SNOW_HEAVY_CM:\n",
+  "new": "        if self._snow_accum_cm > SNOW_HEAVY_CM:\n"
+ },
+ {
+  "name": "643e387c.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if not self._weather_outage_cycles:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "f115e126.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if self._weather_outage_cycles:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "fabef3bb.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    if state is None or age is None or age > timedelta(minutes=DHW_INLET_MAX_AGE_MINUTES):\n",
+  "new": "    if state is None or age is None or age >= timedelta(minutes=DHW_INLET_MAX_AGE_MINUTES):\n"
+ },
+ {
+  "name": "f4464b0f.CMP_BOUND.1",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    return value if value is not None and -5.0 <= value <= 35.0 else None\n",
+  "new": "    return value if value is not None and -5.0 < value <= 35.0 else None\n"
+ },
+ {
+  "name": "f4464b0f.CMP_BOUND.2",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    return value if value is not None and -5.0 <= value <= 35.0 else None\n",
+  "new": "    return value if value is not None and -5.0 <= value < 35.0 else None\n"
+ },
+ {
+  "name": "0cc7355e.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            precip > 1e-9,\n",
+  "new": "            precip >= 1e-9,\n"
+ },
+ {
+  "name": "ad0739c1.CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    if gap_minutes <= OUTAGE_GAP_MINUTES:\n",
+  "new": "    if gap_minutes < OUTAGE_GAP_MINUTES:\n"
+ },
+ {
+  "name": "9a9af603.CMP_BOUND.1",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if not math.isfinite(value) or not lo <= value <= hi:\n",
+  "new": "            if not math.isfinite(value) or not lo < value <= hi:\n"
+ },
+ {
+  "name": "9a9af603.CMP_BOUND.2",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            if not math.isfinite(value) or not lo <= value <= hi:\n",
+  "new": "            if not math.isfinite(value) or not lo <= value < hi:\n"
+ },
+ {
+  "name": "d42163cf.GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "    if not entity_id:\n        return None\n",
+  "new": "    if False:\n        return None\n"
+ }
+]

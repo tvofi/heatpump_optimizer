@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_batch CMP_BOUND 74f34255",
+  "killed_by": "tests/features_model.py",
+  "old": "    zero = np.where(delivered <= 0.0, 0.0, 1.0)",
+  "reason": "Killed by the check `two-zone valve batch twin at the store's floor` (R11-OUTSIDE-HYBRID-SOURCE, #4001, Markus8510): `mutation_table.py --anchor` with --scripts tests/features_model.py prints `killed by tests/features_model.py`. A store 1e-4 K above the coldest zone with the pump off has an availability under its loss, so `delivered` is exactly 0 while `drawn` is not; `delivered < 0.0` keeps the trickle and the batch's upper floor leaves the scalar step's by 4e-6 K."
+}

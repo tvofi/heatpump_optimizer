@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:_same_value BOOLOP 78f2bc6b",
+  "killed_by": "tests/assistant.py",
+  "old": "        return type(stored) is type(proposed) and stored == proposed",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return type(stored) is type(proposed) or stored == proposed`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

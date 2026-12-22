@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_source_capped CLAMP_DROP 0ebbb5cf",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return min(row_cost(values), source_price * sum(values))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (row_cost(values))`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
