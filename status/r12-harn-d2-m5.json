@@ -1,6 +1,11 @@
 {
   "job_id": "r12-harn-d2-m5",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-22T15:25:52Z"
+  "updated_at": "2026-12-22T16:08:16Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-harn-d2-m5",
+    "refs/heads/handoff-body/r12-harn-d2-m5"
+  ],
+  "note": "code a3eadba0e6 -> refs/heads/handoff/r12-harn-d2-m5; body bc53d14d2e -> refs/heads/handoff-body/r12-harn-d2-m5; verify-return ok"
 }
