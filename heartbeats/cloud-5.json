@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T17:46:37Z",
+  "updated_at": "2026-12-22T17:46:49Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "prepr-r12-owner-class-ratchet-packet"
-  ],
-  "load_avg": "16.08",
-  "mem_free_mb": 14879,
-  "note": "completed prepr-r12-seam-kernel-time-r5; running prepr-r12-owner-class-ratchet-packet"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "13.76",
+  "mem_free_mb": 14971,
+  "note": "completed prepr-r12-owner-class-ratchet-packet; polling"
 }
