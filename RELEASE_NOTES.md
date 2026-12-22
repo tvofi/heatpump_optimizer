@@ -1,3 +1,19 @@
+## v11.0.3
+
+**Process Flow overhaul PR 1, test gates, and design-review-readiness PR 2 (4 merges since v11.0.2).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4821 Process Flow overhaul PR 1: D-2 Option B two-tank pipework and D-3 DHW pump parity (BETA badge from #4799 retained).
+
+### CI, governance, and tooling
+
+- #4817 `R12-SEAM-test-gates`: retention slope, full profile, warm stress, and replay invariants.
+- #4818 Absorbed `main` measured self-test reads.
+- #4824 `R12-DESIGN-REVIEW-READINESS` PR 2 (`ciproxy`, `head_ready`, shadow-first, mint-check).
+
 ## v11.0.2
 
 **Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1 (5 merges since v11.0.1).**
