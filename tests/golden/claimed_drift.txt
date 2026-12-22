@@ -65,13 +65,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.2
+# claims-for: 11.0.3
 #
-# v11.0.2: Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1. The stamp empties the list; the
+# v11.0.3: Process Flow overhaul PR 1, test gates, and design-review-readiness PR 2. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (7 -> 6 parts)
-coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL PR 1 (D-3): drop unconfigured pump_dhw on both plan sensors (11 -> 10 parts)
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
