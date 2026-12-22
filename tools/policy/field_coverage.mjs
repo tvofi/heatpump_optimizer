@@ -132,11 +132,17 @@ const HOOKS = {
 const GH_STUB = `#!/usr/bin/env node
 const fs = require('fs')
 const rs = JSON.parse(fs.readFileSync(process.env.FC_RULESET, 'utf8'))
-const p = process.argv[3] || ''
+const fx = (JSON.parse(fs.readFileSync(process.env.FC_FIXTURE, 'utf8')).ruleset_objects) || {}
+const rid = process.env.FC_RULE_ID
+const p = (process.argv[3] || '').split('?', 1)[0]
 if (/\\/rules\\/branches\\/main$/.test(p)) {
   process.stdout.write(JSON.stringify((rs.rules || []).map((r) => ({ ...r, ruleset_source_type: 'Repository', ruleset_source: rs.source, ruleset_id: rs.id }))))
+} else if (/\\/rulesets$/.test(p)) {
+  const list = [...Object.entries(fx).filter(([k]) => k !== rid).map(([, v]) => v), rs]
+  process.stdout.write(JSON.stringify(list))
 } else if (/\\/rulesets\\/[^/]+$/.test(p)) {
-  process.stdout.write(JSON.stringify(rs))
+  const id = p.slice(p.lastIndexOf('/') + 1)
+  process.stdout.write(JSON.stringify(id === String(rs.id) ? rs : (fx[id] || rs)))
 } else { process.stderr.write('gh stub: ' + p); process.exit(1) }
 `
 const RULESET_PROBE = `
@@ -167,7 +173,7 @@ const RULESET = {
     fs.writeFileSync(path.join(tmp, 'ruleset.json'), JSON.stringify(obj))
     fs.writeFileSync(path.join(tmp, 'gh'), GH_STUB, { mode: 0o755 })
     fs.writeFileSync(path.join(tmp, 'probe.mjs'), RULESET_PROBE)
-    const env = { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FC_RULESET: path.join(tmp, 'ruleset.json') }
+    const env = { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FC_RULESET: path.join(tmp, 'ruleset.json'), FC_FIXTURE: at('.claude/workflows/fixtures/required-contexts.json'), FC_RULE_ID: String(ruleId()) }
     const { code, out } = await run('node', [path.join(tmp, 'probe.mjs')], { env })
     fs.rmSync(tmp, { recursive: true, force: true })
     if (code !== 0) return `error:probe exit ${code}: ${out.trim().split('\n').pop()}`
