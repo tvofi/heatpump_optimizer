@@ -34935,7 +34935,7 @@ _PT_EXEMPT = {
     # field, so what the token can see is the argv's, not the runner's.
     "tools/audit/seat/gh_read_run.py":
         "every read pr-contract hands it needs `pull-requests: read` or `checks: read`, which "
-        "graders-head-copy's `contents: read` lacks; its retry runs offline in --self-test",
+        "graders-head-copy's `contents: read` lacks; its retry runs offline in its self-test",
 }
 _PT_PROG_PATH = re.compile(r"[\w./][\w./-]*\.(?:mjs|py)")
 
