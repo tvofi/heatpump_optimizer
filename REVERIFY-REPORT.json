@@ -1,0 +1,203 @@
+{
+  "seat": "R12V-D17-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 15,
+    "FIXED": 1,
+    "HARNESS_BROKEN": 0
+  },
+  "results": [
+    {
+      "issue": 4430,
+      "dimension": "D17",
+      "severity": "high",
+      "finding_ids": "D17-k1-C1,D17-k2-7,D17-k3-3 (duplicate)",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/C/away_economy_floor.py [--perturb] ;; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D17/k2/c_economy_floor.py [--clamp-night]",
+      "exit_code": 0,
+      "measurement": "k1 baseline away10: auto_min_room=9.590 C, econ_min_room=10.949 C, auto_mean_room=10.212 C, econ_mean_room=13.881 C, auto_space_kwh=16.355 kWh, econ_space_kwh=50.620 kWh, econ_minus_auto_mean_room_away10=+3.668 K, window_minus_auto_mean_room_away10=+3.668 K; away18 null: econ_minus_auto=-0.230 K, window_minus_auto=-0.168 K. k2 baseline: econ_solve_night_bound_cw5=14.50 C, econ_night_min_cw5=14.499 C, econ_steps_below_15_cw5=32, econ_night_min_cw1=14.473 C, econ_steps_below_15_cw1=39; null_auto night_bound=15.50 C, steps_below_15=0/0.",
+      "perturbation": "k1 --perturb (ECONOMY_ABSOLUTE_FLOOR=0.0): econ_mean_room_away10=10.002 C, econ_space_kwh_away10=15.956 kWh, econ_minus_auto_mean_room_away10=-0.210 K, window_minus_auto_mean_room_away10=-0.176 K; away18 unchanged (-0.230 K / -0.168 K). k2 --clamp-night: econ_solve_night_bound=15.00 C, econ_night_min_cw5=15.000 C, steps_below_15_cw5=1, cw1=14.996 C / 5; null_auto unchanged (0/0).",
+      "notes": "Both k1 and k2 harnesses confirm the defect reproduces identically at R12 baseline; all 4 runs exited 0. Prework ref prework/r12/4430 exists as a lead only."
+    },
+    {
+      "issue": 4431,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-A1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/A/flow_curve_one_zone.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "curve_delta=0.00 K (curve_hl015=25.63 C, curve_hl060=25.63 C), plan_keys_hl060=0, heat_loss_coefficient_param=0.6, valve_branch_delta=34.14 K (null control: valve branch, one zone), null_keys=0.",
+      "perturbation": "--perturb: curve_delta=13.88 K (curve_hl015=25.63 C, curve_hl060=39.51 C), plan_keys_hl060=1 battery, valve_branch_delta=34.14 K, null_keys=0.",
+      "notes": "One-zone direct branch ignores house_heat_loss_coefficient and matches r12pre baseline exactly; both runs exited 0."
+    },
+    {
+      "issue": 4432,
+      "dimension": "D17",
+      "severity": "low",
+      "finding_ids": "D17-k1-A2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/A/nav.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "assistant_empty_to_menu=0 type=form step=assistant errors={'base': 'assistant_no_source'}, nav_fail=1 assistant_empty_to_menu (all other navigation checks = 1).",
+      "perturbation": "--perturb: assistant_empty_to_menu=1 type=menu step=menu_overview_setup errors=None, nav_fail=0.",
+      "notes": "Empty reply on options assistant export page still returns assistant_no_source instead of menu_overview_setup; both runs exited 0."
+    },
+    {
+      "issue": 4433,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-B1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/B/b1_prefill_dhw_windows.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "arm=wizard_no (dhw_enabled False): windows_saved=1, dhw_planned=0, hot_water_page_dhw_planned=0.",
+      "perturbation": "--perturb (no dhw_enabled key): windows_saved=1, dhw_planned=1, hot_water_page_dhw_planned=1.",
+      "notes": "Explicit dhw_enabled=False continues to block enabling hot water when saving dhw_windows; both runs exited 0."
+    },
+    {
+      "issue": 4434,
+      "dimension": "D17",
+      "severity": "low",
+      "finding_ids": "D17-k1-B2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/B/b3_booster_runs.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "update_interval=0:30:00 (cycles=4): switch_ons=3, rescues_booked=0, spanning_rescues=1.",
+      "perturbation": "--perturb (update_interval=0:05:00, cycles=23): switch_ons=3, rescues_booked=3, spanning_rescues=1.",
+      "notes": "Short 12-min booster runs between 30-min cycles still book 0 rescues; baseline exited 0, --perturb printed all RESULT lines through swapins=0 after parent wrapper hit 600s limit under host load."
+    },
+    {
+      "issue": 4435,
+      "dimension": "D17",
+      "severity": "low",
+      "finding_ids": "D17-k1-B3",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/B/b7_prefill_first_after_save.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "offers_on_first=1, closes=0 (save -> menu/menu_overview_setup), offer_carried=1.",
+      "perturbation": "--perturb: offers_on_first=1, closes=1 (save -> create_entry/None), offer_carried=1.",
+      "notes": "after_save choice from modbus_prefill form 1 is still dropped on preview submit; both runs exited 0."
+    },
+    {
+      "issue": 4436,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-B4",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/B/b9_dhw_lease.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "planned_both_steps=6, room_below_plan=1, max_dhw_only_min=173.0 (writes: 12:07 DHW (Hot Water), 15:00 Heating); null control room 23.0 C: 300.0 min.",
+      "perturbation": "--perturb: planned_both_steps=6, room_below_plan=1, max_dhw_only_min=91.0 (writes: 12:07 DHW (Hot Water), 13:38 Heating + DHW, 15:00 Heating); null control room 23.0 C: 300.0 min.",
+      "notes": "DHW-only stretch on both-duty steps still exceeds 90 min cap while room is below plan; both runs exited 0. Prework ref prework/r12/4436 exists as a lead only."
+    },
+    {
+      "issue": 4437,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-C2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/C/away_dhw_draws.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "away_active=1, away_dhw_kwh=1.677 kWh, away_dhw_max_temp=47.19 C, away_charge_reasons=dhw_preheat; home_dhw_kwh=4.885 kWh, home_dhw_max_temp=55.00 C.",
+      "perturbation": "--perturb (ThermalModel.dhw_draw_rates -> zeros): away_active=1, away_dhw_kwh=0.000 kWh, away_dhw_max_temp=39.94 C, away_charge_reasons=-; home_dhw_kwh=4.885 kWh, home_dhw_max_temp=55.00 C.",
+      "notes": "Away hot-water plan still charges tank for expected occupancy draws; both runs exited 0."
+    },
+    {
+      "issue": 4438,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-C3",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/C/away_recovery_target.py [--perturb] [--weekday]",
+      "exit_code": 0,
+      "measurement": "weekend baseline: comfort_at_return=23.00 C, room_at_return=21.538 C, shortfall_at_return=1.462 K, recovery_start_h=9.25 h; weekday null baseline: comfort_at_return=21.00 C, room_at_return=20.931 C, shortfall_at_return=0.069 K, recovery_start_h=9.25 h.",
+      "perturbation": "weekend --perturb: comfort_at_return=23.00 C, room_at_return=22.604 C, shortfall_at_return=0.396 K, recovery_start_h=16.00 h (delta 1.066 K); weekday --perturb: comfort_at_return=21.00 C, room_at_return=21.074 C, shortfall_at_return=-0.074 K, recovery_start_h=11.25 h (delta 0.143 K).",
+      "notes": "Away recovery ramp still targets current comfort rather than return-time comfort; all 4 arms printed full RESULT lines through swapins=0 after parent wrapper hit 600s limit under host load (exit codes not captured by timed-out wrappers)."
+    },
+    {
+      "issue": 4439,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-D1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/D/fee_rules_line_join.py [--fix]",
+      "exit_code": 124,
+      "measurement": "refused=8/8 count, misplanned=8/8 count, null_refused=0/8 count, null_misplanned=0/8 count, perturbation=none.",
+      "perturbation": "--fix (exit_code=0): refused=0/8 count, misplanned=0/8 count, null_refused=0/8 count, null_misplanned=0/8 count.",
+      "notes": "Two-rule texts joined by newline or ';' are still refused and misplanned 8/8. Baseline printed all RESULT lines through swapins=0 before outer timeout 180 fired (rc=124); --fix re-ran cleanly with rc=0. Prework ref prework/r12/4439 exists as a lead only."
+    },
+    {
+      "issue": 4440,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-D2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/D/dso_product_reapply.py [--fix]",
+      "exit_code": 0,
+      "measurement": "edits_lost=6/6 count, null_edits_lost=0/6 count, selection_writes=2/2 count, perturbation=none.",
+      "perturbation": "--fix: edits_lost=0/6 count, null_edits_lost=0/6 count, selection_writes=2/2 count.",
+      "notes": "Catalog row is still re-applied on every grid_fees save while product remains selected; both runs exited 0."
+    },
+    {
+      "issue": 4441,
+      "dimension": "D17",
+      "severity": "low",
+      "finding_ids": "D17-k1-D3",
+      "status": "FIXED",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/D/silent_cap_reason.py [--no-silent]",
+      "exit_code": 0,
+      "measurement": "fuse_blamed=0 steps (of 192 published; main fuse unconfigured), null_no_silent=0 steps, fuse_true=192 steps (real fuse guard, label correct), perturbation=none.",
+      "perturbation": "--no-silent: fuse_blamed=0 steps (of 192), null_no_silent=0 steps, fuse_true=192 steps.",
+      "notes": "Fixed in R12 baseline by ancestor commit 9b02fb8330c27c2984874cf15034d841c515019e (R12-SEAM-solver-publish, explicitly closing #4441); fuse_true=192 confirms harness still detects real fuse caps. Both runs exited 0."
+    },
+    {
+      "issue": 4442,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-E1",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/E/quick_setup_e2e.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "cases=19, ignored=4 (buffer_tank True->False read 500.0->500.0 page suggests True; wood_buffer_tank False->True and True->False read None->None page suggests False; wood top probe cleared stayed 'sensor.wtop').",
+      "perturbation": "--perturb: cases=19, ignored=1 (only wood_buffer_tank True->False).",
+      "notes": "Quick setup edit round-trip still drops those 4 transitions; both runs exited 0."
+    },
+    {
+      "issue": 4443,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-E2",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/E/factory_reset_e2e.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "wiring_lost=3 (room-source keys read before=['room_source_a_flag_entity', 'room_source_a_surface_entity'] after=[], combi tank enabled True->False, combi active True->False), null_wiring_lost=0, unticked_changed=0.",
+      "perturbation": "--perturb: wiring_lost=0 (room-source keys kept after reset), null_wiring_lost=0, unticked_changed=0.",
+      "notes": "Factory reset (settings) still drops room_source kind and combi layout; both runs exited 0 (shared harness with #4444)."
+    },
+    {
+      "issue": 4444,
+      "dimension": "D17",
+      "severity": "medium",
+      "finding_ids": "D17-k1-E3",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/E/factory_reset_e2e.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "learned_survivors=1 (configured coeff=0.08 coeff_learned=True; coefficient in use after reset=0.9, samples after=40), null_learned_survivors=0 (cop_scale after reset=1.0), unticked_changed=0.",
+      "perturbation": "--perturb: learned_survivors=0, null_learned_survivors=0, unticked_changed=0.",
+      "notes": "Factory reset (learners) still leaves learned room_source coefficient in force; both runs exited 0 (shared harness with #4443)."
+    },
+    {
+      "issue": 4445,
+      "dimension": "D17",
+      "severity": "low",
+      "finding_ids": "D17-k1-E4",
+      "status": "STILL_OPEN",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/r12pre/D17-k1/E/zone_auto.py [--perturb]",
+      "exit_code": 0,
+      "measurement": "zone_fields=5, not_turned_on=2 (lower_floor_heat_loss and upper_floor_heat_loss: mode=None two_zone_enabled=False; thermal mass and radiator_power_fraction each turn two_zone_enabled=True).",
+      "perturbation": "--perturb: zone_fields=5, not_turned_on=0.",
+      "notes": "Saving lower/upper floor heat loss under Automatic still leaves two_zone_enabled=False; both runs exited 0."
+    }
+  ]
+}
