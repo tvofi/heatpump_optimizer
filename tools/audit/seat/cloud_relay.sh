@@ -1615,7 +1615,19 @@ EOF
   unset HPO_RELAY_PRHEAD HPO_RELAY_CARRY
   # PENDING-CI drafts (R10-CLOUD-POOL carry 5): a verdict carrying `pending-ci:` posts only when classify reads its head GREEN.
   rm -f "$t/state/cloud-relayed" "$t/pushed"; HPO_RELAY_PUSH=$stub; CONFIRM=
-  clstub=$t/classify.sh; printf '#!/bin/sh\necho "$@" > "%s/classify.args"\ncase "$(cat "%s/cls")" in 0) echo "{\"schema\":1,\"answer\":\"ready\",\"cause\":\"none\",\"exit_code\":0,\"waits\":[],\"reds\":{}}";; 3) echo "{\"schema\":1,\"answer\":\"pending\",\"cause\":\"checks\",\"exit_code\":3,\"waits\":[\"tests / fast gate\"],\"reds\":{}}";; 1) echo "{\"schema\":1,\"answer\":\"not-ready\",\"cause\":\"red-introduced\",\"exit_code\":1,\"waits\":[],\"reds\":{\"tests / fast gate\":{\"class\":\"introduced\",\"source\":\"github\"}}}";; *) echo boom;; esac\nexit "$(cat "%s/cls")"\n' "$t" "$t" "$t" > "$clstub"; chmod +x "$clstub"
+  clstub=$t/classify.sh
+  cat > "$clstub" <<EOF
+#!/bin/sh
+echo "\$@" > "$t/classify.args"
+case "\$(cat "$t/cls")" in
+  0) printf '%s\n' '{"schema":1,"answer":"ready","cause":"none","exit_code":0,"waits":[],"reds":{}}' ;;
+  3) printf '%s\n' '{"schema":1,"answer":"pending","cause":"checks","exit_code":3,"waits":["tests / fast gate"],"reds":{}}' ;;
+  1) printf '%s\n' '{"schema":1,"answer":"not-ready","cause":"red-introduced","exit_code":1,"waits":[],"reds":{"tests / fast gate":{"class":"introduced","source":"github"}}}' ;;
+  *) echo boom ;;
+esac
+exit "\$(cat "$t/cls")"
+EOF
+  chmod +x "$clstub"
   phh=$t/ph-h.sh; printf '#!/bin/sh\necho %s\n' "$h" > "$phh"; chmod +x "$phh"; phm=$t/ph-m.sh; printf '#!/bin/sh\necho %s\n' "$PH" > "$phm"; chmod +x "$phm"
   mkp() { mk 72 $h $h $n; rm -rf "$t/pr"; throwaway_git_init "$t/pr" -q; mkdir "$t/pr/ev"; echo "pc $h $((c=c+1))" > "$t/pr/ev/e"
     printf 'Fix review: merge %s\n\nbus-nonce: %s\npending-ci: tests / fast gate\n' "$h" "$n" > "$t/pr/verdict.md"
