@@ -1,11 +1,15 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T12:06:01Z",
+  "updated_at": "2026-12-22T12:07:00Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "12.94",
-  "mem_free_mb": 15014,
-  "note": "completed prepr-r12-seam-actuation-release-v2; polling"
+  "free_slots": 0,
+  "active_jobs": [
+    "r12-find-d14-s2",
+    "r12-find-d14-s3",
+    "r12-find-d15-s1"
+  ],
+  "load_avg": "4.79",
+  "mem_free_mb": 15264,
+  "note": "running 3/3 finder jobs"
 }
