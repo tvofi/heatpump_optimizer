@@ -1,8 +1,8 @@
 {
   "id": "prepr-r12-owner-class-ratchet-gaps-r2-v2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T20:06:38Z",
+  "updated_at": "2026-12-22T20:18:03Z",
   "pushed_refs": [],
-  "note": "claimed by cloud-5"
+  "note": "done: prepr task finalized, verified, and cleaned up"
 }
