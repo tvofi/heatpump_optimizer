@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T21:39:00Z",
+  "updated_at": "2026-12-22T21:42:27Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "prepr-r12-ci-stress-scope-r2",
     "prepr-r12-owner-dependabot-meteorjson"
   ],
-  "load_avg": "4.13",
-  "mem_free_mb": 14026,
-  "note": "2 active subagent(s); last prepr-r12-owner-ci-fastpath-v2 -> done"
+  "load_avg": "2.48",
+  "mem_free_mb": 14365,
+  "note": "polling queue; 2 active, 0 unclaimed"
 }
