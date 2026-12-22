@@ -1,6 +1,11 @@
 {
   "job_id": "r12-eval-r-workflows",
   "worker": "cloud-2",
-  "state": "claimed",
-  "updated_at": "2026-12-22T15:44:26Z"
+  "state": "done",
+  "updated_at": "2026-12-22T16:18:07Z",
+  "pushed_refs": [
+    "refs/heads/handoff/r12-eval-r-workflows",
+    "refs/heads/handoff-body/r12-eval-r-workflows"
+  ],
+  "note": "R12-EVAL-R-WORKFLOWS complete (card E12-R-WORKFLOWS); handoff 9ada18ba152af4d9506f6df7dbfbc8afbfe5c553, body b6405c57d3124e02ea66e9d4dcd513949e9d4bf9"
 }
