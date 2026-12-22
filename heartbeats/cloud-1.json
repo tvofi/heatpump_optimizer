@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T12:08:19Z",
+  "updated_at": "2026-12-22T12:11:24Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "running D14-s1 finder"
     }
   ],
-  "load_avg": "3.57",
-  "mem_free_mb": 14544,
+  "load_avg": "2.56",
+  "mem_free_mb": 13855,
   "note": "polling queue; 3 active, 2 unclaimed"
 }
