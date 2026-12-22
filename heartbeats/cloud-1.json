@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T17:02:03Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T17:04:23Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "prepr-r12-archscore-counters",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T17:01:16Z",
       "last_activity_at": "2026-12-22T17:01:33Z",
       "step": "running prepr.sh"
+    },
+    {
+      "id": "prepr-r12-instr-owed-lines",
+      "role": "ci-runner",
+      "started_at": "2026-12-22T17:04:13Z",
+      "last_activity_at": "2026-12-22T17:04:13Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "2.33",
-  "mem_free_mb": 14866,
-  "note": "2 active subagent(s); last r12-eval-convergence-fields -> done"
+  "load_avg": "4.04",
+  "mem_free_mb": 14522,
+  "note": "3 active subagent(s); claimed prepr-r12-instr-owed-lines"
 }
