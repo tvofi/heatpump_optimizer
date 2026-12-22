@@ -1,11 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T13:17:56Z",
+  "updated_at": "2026-12-22T13:22:37Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 3,
-  "active_jobs": [],
-  "load_avg": "0.01",
-  "mem_free_mb": 15309,
-  "note": "polling idle"
+  "free_slots": 1,
+  "active_jobs": [
+    "prepr-r12-seam-learners-dhw",
+    "r12-seam-kernel-time-r4"
+  ],
+  "load_avg": "0.19",
+  "mem_free_mb": 15302,
+  "note": "running 2/3 jobs (1 free slot)"
 }
