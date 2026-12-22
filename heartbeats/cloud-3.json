@@ -2,12 +2,11 @@
   "worker": "cloud-3",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-seam-learners-dhw",
-    "r12-reverify-d7-2"
+    "r12-seam-learners-dhw"
   ],
-  "updated_at": "2026-12-22T12:26:47Z",
-  "load_avg": "2.52",
-  "mem_free_mb": 13194
+  "updated_at": "2026-12-22T12:28:36Z",
+  "load_avg": "1.25",
+  "mem_free_mb": 13368
 }
