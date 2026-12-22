@@ -1,7 +1,9 @@
 {
   "id": "r12-seam-plant-laws",
-  "state": "claimed",
-  "worker": "cloud-4",
-  "updated_at": "2026-12-21T15:27:29Z",
-  "note": "claimed by cloud-4"
+  "state": "failed",
+  "requeue": false,
+  "worker": "local-orchestrator",
+  "updated_at": "2026-12-22T10:40:31Z",
+  "pushed_refs": [],
+  "note": "superseded: code 6203c7f322 + body 1f17d77189 already on origin; prepr receipt owed"
 }

@@ -1,9 +1,9 @@
 {
   "id": "prepr-r12-seam-card-visual",
   "state": "failed",
-  "requeue": true,
-  "worker": "cloud-3",
-  "updated_at": "2026-12-21T18:52:25Z",
+  "requeue": false,
+  "worker": "local-orchestrator",
+  "updated_at": "2026-12-22T10:40:31Z",
   "pushed_refs": [],
-  "note": "failed+requeue; prepr.sh exited 1, no receipt ref pushed to origin"
+  "note": "superseded: merged in PR #4806"
 }

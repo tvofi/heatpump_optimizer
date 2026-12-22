@@ -1,7 +1,9 @@
 {
   "id": "prepr-r12-seam-entry-config-r2",
-  "state": "claimed",
-  "worker": "cloud-4",
-  "updated_at": "2026-12-21T23:36:00Z",
-  "note": "claimed by cloud-4"
+  "state": "failed",
+  "requeue": false,
+  "worker": "local-orchestrator",
+  "updated_at": "2026-12-22T10:40:31Z",
+  "pushed_refs": [],
+  "note": "superseded by prepr-r12-seam-entry-config-r2-v2 after >10.9h cloud-4 stall"
 }
