@@ -1,15 +1,14 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T18:27:55Z",
+  "updated_at": "2026-12-22T18:29:28Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "prepr-r12-instr-prepr-simplify-r2",
-    "prepr-r12-owner-generality-matrix",
-    "prepr-r12-owner-mutant-router"
+    "prepr-r12-owner-generality-matrix"
   ],
-  "load_avg": "0.99",
-  "mem_free_mb": 15280,
-  "note": "running 3/3 prepr jobs"
+  "load_avg": "6.15",
+  "mem_free_mb": 14712,
+  "note": "completed prepr-r12-owner-mutant-router; running 2/3"
 }
