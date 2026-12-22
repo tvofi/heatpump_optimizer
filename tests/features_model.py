@@ -6225,4 +6225,9 @@ R.check(
     f"q_hold={_r12_qh}",
 )
 
+# Physics metamorphic and dimensional-invariant oracles (B3.3).
+import physics_metamorphic as _physics_metamorphic  # noqa: E402
+
+_physics_metamorphic.run(R)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

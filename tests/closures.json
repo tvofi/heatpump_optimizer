@@ -5072,6 +5072,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/physics_metamorphic.py",
    "tests/plants.py",
    "tests/profiles.py"
   ],
