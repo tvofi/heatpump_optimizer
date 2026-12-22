@@ -33,12 +33,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import enumerate as census  # noqa: E402  (tools/audit/enumerate.py, the universes and their refusals)
+import operation_runner  # noqa: E402  (tools/audit/operation_runner.py, symbol-keyed operation records)
 
 PKG = census.PKG
 RUN_TIMEOUT_S = 900
 # A cell token -> what it observes, every comparison against the plan's or the test's own values. A token
 # printed by `d16-writes --cells` with no entry here prints `state not recorded` and never counts.
 PLAN_STATES = ("idle", "dhw-only", "both", "partial", "full", "min-cold-tank")
+LIFECYCLE_TOKENS = operation_runner.LIFECYCLE_TO_TOKENS
 # The duty mode each `d16-writes --cells` state runs under (enumerate.STATES, one row per state).
 DUTY_OF = dict(census.STATES)
 # Option axes -> the const.py names of the configuration keys that carry the level; profile axes -> the
@@ -111,9 +113,16 @@ def plan_state(plan, cfg, now, defaults):
     return st
 
 
-def token_holds(tok, ps, write):
+def token_holds(tok, ps, write, *, symbol_mode=False):
     """True / False against a recorded pass state (and the write, for a write site), or None: not recorded."""
     if ps is None:
+        return False
+    if symbol_mode and tok in LIFECYCLE_TOKENS:
+        vals = [token_holds(sub, ps, write, symbol_mode=False) for sub in LIFECYCLE_TOKENS[tok]]
+        if any(v is True for v in vals):
+            return True
+        if all(v is None for v in vals):
+            return None
         return False
     # every token is a row of census.STATES: it holds only under the duty mode that row names
     if tok in DUTY_OF and ps["duty"] != DUTY_OF[tok]:
@@ -160,6 +169,7 @@ def launch(spec):
     rec = {"checks": [], "writes": [], "holds": [], "passes": [], "configs": [], "error": None}
     seq, open_passes, ordinals, hasses = itertools.count(), [], {}, []
     pert, switch = spec.get("perturb"), spec.get("switch")
+    symbol_map = spec.get("symbol_map") or {}
     defaults = spec["defaults"]
     import harness
 
@@ -173,15 +183,17 @@ def launch(spec):
 
     def call(self, domain, service, data=None, **kw):  # a plain function, so the frame is the caller's (n1)
         site = _site(sys._getframe(1), repo)
+        sym = symbol_map.get(site)
         pi = open_passes[-1] if open_passes else None
         ps, hass = (rec["passes"][pi]["state"], hasses[pi]) if pi is not None else (None, None)
         ent = (data or {}).get("entity_id") if isinstance(data, dict) else None
         st = hass.states.get(ent) if hass is not None and isinstance(ent, str) else None
-        w = {"seq": next(seq), "site": site, "pass": pi, "service": f"{domain}.{service}",
+        w = {"seq": next(seq), "site": site, "symbol": sym, "pass": pi, "service": f"{domain}.{service}",
              "unavailable": (getattr(st, "state", None) == "unavailable") if st is not None else None,
              "payload": {k: v for k, v in (data or {}).items() if _num(v) or isinstance(v, str)} if isinstance(data, dict) else {}}
-        if (pert and site == pert["site"] and isinstance(data, dict)
-                and all(token_holds(t, ps, w) for t in pert["tokens"])):
+        hit = (sym == pert["symbol"]) if (pert and "symbol" in pert) else bool(pert and site == pert.get("site"))
+        if (hit and isinstance(data, dict)
+                and all(token_holds(t, ps, w, symbol_mode=bool(pert.get("symbol_mode"))) for t in pert["tokens"])):
             data = _perturb(data)
         rec["writes"].append(w)
         return real_call(self, domain, service, data, **kw)
@@ -250,7 +262,8 @@ def launch(spec):
             return
 
         def held(*a, **kw):
-            rec["holds"].append({"seq": next(seq), "site": _site(sys._getframe(1), repo), "pass": open_passes[-1] if open_passes else None})
+            site = _site(sys._getframe(1), repo)
+            rec["holds"].append({"seq": next(seq), "site": site, "symbol": symbol_map.get(site), "pass": open_passes[-1] if open_passes else None})
             return real(*a, **kw)
 
         m.log_held = held
@@ -339,12 +352,16 @@ def read_ledger(path, items, three):
     return rows
 
 
-def run_script(repo, script, defaults, **extra):
+def run_script(repo, script, defaults, symbol_map=None, **extra):
     with tempfile.TemporaryDirectory() as d:
         spec = {"repo": str(repo), "script": script, "defaults": defaults, "out": str(Path(d) / "rec.json"), **extra}
+        if symbol_map is not None:
+            spec["symbol_map"] = symbol_map
+        spec_path = Path(d) / "spec.json"
+        spec_path.write_text(json.dumps(spec))
         env = {**os.environ, "PYTHONPATH": str(Path(repo).resolve() / "tests" / "hastub")}
         try:
-            subprocess.run([sys.executable, str(Path(__file__).resolve()), "_launch", json.dumps(spec)], cwd=repo, env=env,
+            subprocess.run([sys.executable, str(Path(__file__).resolve()), "_launch", str(spec_path)], cwd=repo, env=env,
                            capture_output=True, text=True, timeout=RUN_TIMEOUT_S)
             rec = json.loads(Path(spec["out"]).read_text())
         except (subprocess.TimeoutExpired, OSError, json.JSONDecodeError) as e:
@@ -366,13 +383,13 @@ def moved(base, other, key):
 class Runs:
     """Every script run the reads need, each made once, in parallel."""
 
-    def __init__(self, repo, jobs):
-        self.repo, self.defaults, self.jobs, self.cache = Path(repo), defaults_of(repo), jobs, {}
+    def __init__(self, repo, jobs, symbol_map=None):
+        self.repo, self.defaults, self.jobs, self.symbol_map, self.cache = Path(repo), defaults_of(repo), jobs, symbol_map, {}
 
     def get(self, wanted):
         todo = [w for w in dict.fromkeys(wanted) if w not in self.cache]
         with concurrent.futures.ThreadPoolExecutor(max(1, self.jobs)) as ex:
-            futs = {w: ex.submit(run_script, self.repo, w[0], self.defaults, **dict(json.loads(w[1]))) for w in todo}
+            futs = {w: ex.submit(run_script, self.repo, w[0], self.defaults, self.symbol_map, **dict(json.loads(w[1]))) for w in todo}
             for w, f in futs.items():
                 self.cache[w] = f.result()
 
@@ -392,27 +409,68 @@ def baseline(runs, script):
     return a, nondet
 
 
+def _ledger_uses_symbols(path):
+    """Return True when the first non-comment ledger row is symbol-keyed (``module::qualname``)."""
+    for line in Path(path).read_text().splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        first = s.split("\t", 1)[0].strip()
+        return operation_runner.parse_symbol_cell(first) is not None
+    return False
+
+
 def read_operation(repo, ledger, jobs):
-    items = universe(repo, "d16-writes", cells=True)
-    rows = read_ledger(ledger, set(items), False)
-    sites = {l.split(" ")[1] for l in universe(repo, "d16-writes")}
-    for r in rows:
-        head, *toks = [x.strip() for x in r["item"].split("|")]
-        r["kind"], r["site"], r["tokens"] = head.split(" ")[0], head.split(" ")[1], toks
-    runs = Runs(repo, jobs)
-    scripts = sorted({r["script"] for r in rows})
-    want = [key(s, i) for s in scripts for i in (0, 1)]
-    want += [key(r["script"], perturb={"site": r["site"], "tokens": r["tokens"]}) for r in rows if r["kind"] == "write"]
-    runs.get(want)
+    symbol_mode = _ledger_uses_symbols(ledger)
+    if symbol_mode:
+        sym_sites = operation_runner.discover_sites(repo)
+        sym_names = {s.symbol for s in sym_sites}
+        items = sorted(
+            operation_runner.format_symbol_cell(s.kind, s.module, s.qualname, st, s.domain)
+            for s in sym_sites
+            for st in (*operation_runner.LIFECYCLE_STATES, *(t for t, _ in census.STATES if t not in operation_runner.LIFECYCLE_STATES))
+        )
+        # Canonical universe size for RESULT uses the 6 lifecycle states per symbol.
+        universe_items = operation_runner.symbol_cells(repo)
+        rows = read_ledger(ledger, set(items), False)
+        for r in rows:
+            parsed = operation_runner.parse_symbol_cell(r["item"])
+            if parsed is None:
+                raise Refuse(f"{ledger}: mixed symbol-keyed and legacy rows are refused: {r['item']!r}")
+            r["kind"] = parsed["kind"]
+            r["symbol"] = f"{parsed['module']}::{parsed['qualname']}"
+            r["site"] = r["symbol"]
+            r["tokens"] = [x.strip() for x in r["item"].split("|")[1:]]
+        symbol_map = operation_runner.build_symbol_map(repo)
+        runs = Runs(repo, jobs, symbol_map=symbol_map)
+        sites = sym_names
+        scripts = sorted({r["script"] for r in rows})
+        want = [key(s, i) for s in scripts for i in (0, 1)]
+        want += [key(r["script"], perturb={"symbol": r["symbol"], "tokens": r["tokens"], "symbol_mode": True}) for r in rows if r["kind"] == "write"]
+        runs.get(want)
+    else:
+        universe_items = universe(repo, "d16-writes", cells=True)
+        rows = read_ledger(ledger, set(universe_items), False)
+        sites = {l.split(" ")[1] for l in universe(repo, "d16-writes")}
+        for r in rows:
+            head, *toks = [x.strip() for x in r["item"].split("|")]
+            r["kind"], r["site"], r["tokens"] = head.split(" ")[0], head.split(" ")[1], toks
+        runs = Runs(repo, jobs)
+        scripts = sorted({r["script"] for r in rows})
+        want = [key(s, i) for s in scripts for i in (0, 1)]
+        want += [key(r["script"], perturb={"site": r["site"], "tokens": r["tokens"]}) for r in rows if r["kind"] == "write"]
+        runs.get(want)
     verdicts, out = collections.defaultdict(list), []
     for r in rows:
         base, nondet = baseline(runs, r["script"])
         c = base["by_check"].get(r["check"])
         evs = base["writes"] if r["kind"] == "write" else base["holds"]
-        at_site = [e for e in evs if e["site"] == r["site"] and (c is None or e["seq"] < c["seq"])]
+        match_field = "symbol" if symbol_mode else "site"
+        at_site = [e for e in evs if e.get(match_field) == r["site"] and (c is None or e["seq"] < c["seq"])]
         states = [(e, base["passes"][e["pass"]]["state"] if e["pass"] is not None else None) for e in at_site]
-        match = [e for e, ps in states if all(token_holds(t, ps, e if r["kind"] == "write" else None) for t in r["tokens"])]
-        unrec = [t for t in r["tokens"] if any(token_holds(t, ps, e if r["kind"] == "write" else None) is None for e, ps in states if ps)]
+        match = [e for e, ps in states if all(token_holds(t, ps, e if r["kind"] == "write" else None, symbol_mode=symbol_mode) for t in r["tokens"])]
+        unrec = [t for t in r["tokens"] if any(token_holds(t, ps, e if r["kind"] == "write" else None, symbol_mode=symbol_mode) is None for e, ps in states if ps)]
+        pert_key = key(r["script"], perturb={"symbol": r["symbol"], "tokens": r["tokens"], "symbol_mode": True}) if symbol_mode else key(r["script"], perturb={"site": r["site"], "tokens": r["tokens"]})
         if c is None:
             v = f"not witnessed: unknown check{' (' + base['error'] + ')' if base['error'] else ''}"
         elif not c["ok"]:
@@ -428,13 +486,15 @@ def read_operation(repo, ledger, jobs):
             v = f"not witnessed: state differs (recorded {'; '.join(got)})"
         elif r["kind"] == "hold":
             v = "reached"
-        elif not moved(base, runs[key(r["script"], perturb={"site": r["site"], "tokens": r["tokens"]})], r["check"]):
+        elif not moved(base, runs[pert_key], r["check"]):
             v = "not witnessed: the check does not move"
         else:
             v = "moved\t" + _target(match[-1], base["passes"][match[-1]["pass"]]["state"])
         verdicts[r["item"]].append(f"{r['script']}::{r['check']}\t{v}")
-    for it in items:
+    for it in universe_items:
         out += [f"{it}\t{v}" for v in verdicts.get(it, ["not run"])]
+    for it in sorted(set(verdicts) - set(universe_items)):
+        out += [f"{it}\t{v}" for v in verdicts[it]]
     counted = {it for it, vs in verdicts.items() if any("\tmoved" in v or v.endswith("\treached") for v in vs)}
     n_moved = sum(v.split("\t")[1] == "moved" for vs in verdicts.values() for v in vs)
     n_reached = sum(v.endswith("\treached") for vs in verdicts.values() for v in vs)
@@ -442,16 +502,18 @@ def read_operation(repo, ledger, jobs):
     for s in scripts:
         rec = runs[key(s, 0)]
         for e in rec["writes"] + rec["holds"]:
-            if e["pass"] is None and e["site"] in sites:
-                seen_out[e["site"]] += 1
+            ev_key = e.get("symbol") if symbol_mode else e["site"]
+            if e["pass"] is None and ev_key in sites:
+                seen_out[ev_key] += 1
         for e in rec["writes"]:
-            if e["site"].startswith(PKG + "/") and e["site"] not in sites:
+            ev_key = e.get("symbol") if symbol_mode else e["site"]
+            if e["site"].startswith(PKG + "/") and ev_key not in sites:
                 unlisted[e["site"]] += 1
         no_cfg = sum(1 for e in rec["writes"] if e["pass"] is None)
         out.append(f"script {s}\tchecks={len(rec['by_check'])}\twrites outside every pass={no_cfg}" + (f"\terror={rec['error']}" if rec["error"] else ""))
     out += [f"outside every pass {site}\t{n} (never witnessable: no plan)" for site, n in sorted(seen_out.items())]
     out += [f"unlisted writer {site}\t{n}" for site, n in sorted(unlisted.items())]
-    out.append(f"RESULT read=operation universe={len(items)} examined={len(counted)} moved={n_moved} reached={n_reached}")
+    out.append(f"RESULT read=operation universe={len(universe_items)} examined={len(counted)} moved={n_moved} reached={n_reached}")
     return out
 
 
@@ -915,8 +977,33 @@ def self_test():
             (root / census.OBJECTIVE).unlink()
             arm("generality: an emptied universe source exits 2", _exit("generality", root, f"level mode=m1\tsimulation\t{S}payload\n")[0], 2)
             arm("a read with no --ledger exits 2 before reading", _usage_exit(["operation", "--repo", str(root)]), 2)
+            # symbol-keyed operation rows (refactor-invariant across line shifts)
+            (root / PKG / "pump_arbiter.py").write_text(FAKE_ARBITER)
+            (root / PKG / "log_latch.py").write_text("def log_held(key):\n    return key\n")
+            (root / PKG / "off_restore.py").write_text("from .log_latch import log_held\ndef arm():\n    return log_held('restore')\n")
+            sw_sym = "write heatpump_optimizer.pump_arbiter::apply domain=? | idle"
+            sh_sym = "hold heatpump_optimizer.pump_arbiter::apply | idle"
+            sym_led = root / "op_sym.tsv"
+            sym_led.write_text(f"{sw_sym}\t{S}payload\n{sh_sym}\t{S}held\n")
+            sout = read_operation(root, sym_led, 2)
+            arm("symbol: write row moves on clean fake tree",
+                next(l for l in sout if l.startswith(sw_sym + "\t")).split("\t")[2], "moved")
+            arm("symbol: hold row is reached on clean fake tree",
+                next(l for l in sout if l.startswith(sh_sym + "\t")).split("\t")[2], "reached")
+            (root / PKG / "pump_arbiter.py").write_text("# shifted line\n" * 40 + FAKE_ARBITER)
+            sout_shift = read_operation(root, sym_led, 2)
+            arm("symbol: write row still moves after +40 line shift",
+                next(l for l in sout_shift if l.startswith(sw_sym + "\t")).split("\t")[2], "moved")
+            arm("symbol: legacy file:line row is refused after +40 line shift",
+                _exit("operation", root, f"{W} | idle\t{S}payload\n")[0], 2)
+            # mixed symbol + legacy row refused
+            arm("symbol: mixed symbol and legacy rows exit 2",
+                _exit("operation", root, f"{sw_sym}\t{S}payload\n{W} | idle\t{S}payload\n")[0], 2)
         finally:
             OPTION_KEYS = saved
+    op_arms, op_fails = operation_runner.self_test()
+    arms += op_arms
+    fails.extend(op_fails)
     if fails:
         print("SELF-TEST FAILED\n  " + "\n  ".join(fails))
         return 1
@@ -1006,7 +1093,8 @@ def main(argv=None):
     if a.self_test:
         return self_test()
     if a.read == "_launch":
-        launch(json.loads(a.spec))
+        raw_spec = Path(a.spec).read_text() if a.spec and Path(a.spec).is_file() else a.spec
+        launch(json.loads(raw_spec))
         return 0
     if not a.read or not a.ledger:
         ap.error("a read and --ledger are required")
