@@ -262,7 +262,7 @@ def _add_return(b: _Builder, edge: tuple[str, str], ports: tuple[str, str, str, 
 
 def _add_two_tank_hp_return(b: _Builder, edge: tuple[str, str], joining: bool, sep_dhw: bool) -> None:
     """Return side of ``(heat_pump, buffer_tank)`` on ``two_tank_4way``."""
-    if joining:
+    if False:
         hp_tee, buf_tee = "j_inlet", "j_bottom_buf"
         every = [("j_inlet", "heat_pump.in", ()), ("j_inlet", "j_bottom_buf", ())]
     else:
