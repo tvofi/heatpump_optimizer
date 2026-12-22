@@ -1,9 +1,9 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T17:00:00Z",
-  "state": "polling",
+  "updated_at": "2026-12-22T17:01:26Z",
+  "state": "busy",
   "max_slots": 3,
-  "free_slots": 1,
+  "free_slots": 0,
   "active_jobs": [
     {
       "id": "r12-eval-convergence-fields",
@@ -18,9 +18,16 @@
       "started_at": "2026-12-22T16:47:03Z",
       "last_activity_at": "2026-12-22T16:47:20Z",
       "step": "running prepr.sh"
+    },
+    {
+      "id": "prepr-r12-owner-class-ratchet-gaps",
+      "role": "ci-runner",
+      "started_at": "2026-12-22T17:01:16Z",
+      "last_activity_at": "2026-12-22T17:01:16Z",
+      "step": "claiming"
     }
   ],
-  "load_avg": "5.42",
-  "mem_free_mb": 14630,
-  "note": "2 active subagent(s); last prepr-r12-harn-d14-gh -> done"
+  "load_avg": "3.27",
+  "mem_free_mb": 14975,
+  "note": "3 active subagent(s); claimed prepr-r12-owner-class-ratchet-gaps"
 }
