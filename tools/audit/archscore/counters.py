@@ -287,8 +287,21 @@ HA_ENTITY_CLASS_ATTRS = frozenset({
 })
 
 
+def _is_pure_field_default(expr: ast.AST | None, class_names: set[str]) -> bool:
+    """True when ``expr`` is a pure constant or package-class constructor default."""
+    return (
+        expr is None
+        or isinstance(expr, ast.Constant)
+        or (isinstance(expr, ast.UnaryOp) and isinstance(expr.op, (ast.UAdd, ast.USub, ast.Invert))
+            and isinstance(expr.operand, ast.Constant))
+        or (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id in class_names
+            and all(_is_pure_field_default(a, class_names) for a in expr.args)
+            and all(_is_pure_field_default(kw.value, class_names) for kw in expr.keywords))
+    )
+
+
 def _private_bindings(stmts: list[ast.stmt], in_class: bool = False):
-    """Private binding names assigned at module or class body scope (skipping function bodies).
+    """Private binding ``(in_class, stmt, name)`` tuples at module or class body scope.
     Home Assistant Entity protocol attributes (``HA_ENTITY_CLASS_ATTRS``) in class bodies are
     read by HA's base class, not in-package AST loads."""
     todo = [(s, in_class) for s in stmts]
@@ -305,7 +318,7 @@ def _private_bindings(stmts: list[ast.stmt], in_class: bool = False):
                 if isinstance(x, ast.Name) and x.id.startswith("_") and not x.id.startswith("__"):
                     if cls_scope and x.id in HA_ENTITY_CLASS_ATTRS:
                         continue
-                    yield x.id
+                    yield (cls_scope, s, x.id)
         for attr in ("body", "orelse", "finalbody"):
             sub = getattr(s, attr, None)
             if isinstance(sub, list) and sub and isinstance(sub[0], ast.stmt):
@@ -317,18 +330,37 @@ def _private_bindings(stmts: list[ast.stmt], in_class: bool = False):
 def unread_private_globals(ts: dict[str, ast.Module]) -> int:
     """Module-level and class-body private bindings (``_X = ...``) nothing in the package reads.
     Self-loading mutations (``_X.append(...)``, ``list.append(_X, ...)``, ``_X[k] = v``) are not
-    reads. A keep-alive registry that touches every dead member is one (attempt 08, #4675)."""
-    loaded = set()
+    reads; typed class-body instance-attribute defaults written on an instance inside functions
+    with a pure default are excluded. A keep-alive registry that touches every dead member is one
+    (attempt 08, #4675)."""
+    loaded: set[str] = set()
+    attr_stored: set[str] = set()
+    class_names: set[str] = set()
     for t in ts.values():
         skip = _mutation_only_ids(t)
         for x in ast.walk(t):
+            if isinstance(x, ast.ClassDef):
+                class_names.add(x.name)
+            elif isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for n in ast.walk(x):
+                    if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store):
+                        attr_stored.add(n.attr)
             if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Load) and id(x) not in skip:
                 loaded.add(x.id)
             elif isinstance(x, ast.Attribute) and isinstance(x.ctx, ast.Load) and id(x) not in skip:
                 loaded.add(x.attr)
             elif isinstance(x, ast.ImportFrom):
                 loaded |= {a.name for a in x.names}
-    return sum(1 for t in ts.values() for name in _private_bindings(t.body) if name not in loaded)
+    n = 0
+    for t in ts.values():
+        for cls_scope, stmt, name in _private_bindings(t.body):
+            if name in loaded:
+                continue
+            if cls_scope and isinstance(stmt, ast.AnnAssign) and name in attr_stored \
+                    and _is_pure_field_default(stmt.value, class_names):
+                continue
+            n += 1
+    return n
 
 
 # ---------------------------------------------------------------- C4
