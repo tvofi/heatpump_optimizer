@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-22T14:48:21Z",
+  "updated_at": "2026-12-22T14:52:03Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -27,7 +27,7 @@
       "step": "implementing r12-d6-unit-rows"
     }
   ],
-  "load_avg": "9.42",
-  "mem_free_mb": 13672,
+  "load_avg": "7.07",
+  "mem_free_mb": 12893,
   "note": "polling queue; 3 active, 0 unclaimed"
 }
