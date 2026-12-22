@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T20:40:05Z",
+  "updated_at": "2026-12-22T20:54:12Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "prepr-r12-instr-prepr-simplify-r3"
-  ],
-  "load_avg": "6.93",
-  "mem_free_mb": 14579,
-  "note": "running prepr-r12-instr-prepr-simplify-r3 (2 free slots)"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "1.22",
+  "mem_free_mb": 15291,
+  "note": "completed prepr-r12-instr-prepr-simplify-r3; polling"
 }
