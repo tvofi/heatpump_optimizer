@@ -9248,6 +9248,8 @@
    "tools/pr/gate_priority.py",
    "tools/pr/gh_comment.py",
    "tools/pr/head_note.py",
+   "tools/pr/hunks.py",
+   "tools/pr/lang_subsets.py",
    "tools/pr/local_alerts.py",
    "tools/pr/merge_main_bot.py",
    "tools/pr/outside.py",
