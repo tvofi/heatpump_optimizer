@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "57d7818f1d52ddcb3a68c88ec565ac23",
-  "updated_at": "2026-12-22T12:02:02Z",
-  "note": "dispatched finder subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/audit-r12-find-d14-s1",
+    "refs/heads/handoff-body/audit-r12-find-d14-s1"
+  ],
+  "updated_at": "2026-12-22T12:26:32Z",
+  "note": "Completed D14-s1 finder at 3b7bae2f98 (39 files, 32 detectors, 96/96 rc=0): 4 findings (D14-s1-01..04), body 6adfac5f50"
 }
