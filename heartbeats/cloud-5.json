@@ -1,13 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-22T18:23:56Z",
+  "updated_at": "2026-12-22T18:27:02Z",
   "state": "polling",
   "max_slots": 3,
-  "free_slots": 2,
-  "active_jobs": [
-    "prepr-r12-owner-ci-fastpath"
-  ],
-  "load_avg": "8.63",
-  "mem_free_mb": 14979,
-  "note": "completed prepr-r12-owner-class-ratchet-gaps-r2; running prepr-r12-owner-ci-fastpath"
+  "free_slots": 3,
+  "active_jobs": [],
+  "load_avg": "2.19",
+  "mem_free_mb": 15281,
+  "note": "completed prepr-r12-owner-ci-fastpath; polling"
 }
