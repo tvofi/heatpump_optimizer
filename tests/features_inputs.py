@@ -3756,8 +3756,8 @@ class _R12RhOwner:
         self.entry = type("E", (), {"entry_id": entry_id})()
 
 
-async def _r12rh_off_loop(fn, *args):
-    return fn(*args)
+async def _r12rh_off_loop(history):
+    return _r12rr.identifiability_report(history)
 
 
 def _r12rh_house():
