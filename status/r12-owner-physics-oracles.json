@@ -1,7 +1,11 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-1",
   "worker_conv": "1f82340e92531735a54c14b6305a1d0a",
-  "updated_at": "2026-12-22T17:47:11Z",
-  "note": "dispatched fixer subagent"
+  "pushed_refs": [
+    "refs/heads/handoff/r12-owner-physics-oracles",
+    "refs/heads/handoff-body/r12-owner-physics-oracles"
+  ],
+  "updated_at": "2026-12-22T18:24:28Z",
+  "note": "29/29 physics metamorphic oracles passed, 5/5 perturbations caught, archscore dS +0.0000 NULL, ci_predict 0 reds"
 }
