@@ -1,0 +1,179 @@
+{
+  "seat": "R12V-D3-1",
+  "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+  "counts": {
+    "STILL_OPEN": 13,
+    "FIXED": 1,
+    "HARNESS_BROKEN": 0
+  },
+  "results": [
+    {
+      "issue": 4716,
+      "dimension": "D3",
+      "severity": "high",
+      "finding_ids": "D3-k1-5",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub:tests python3 -B <ref D3-k1>/probes/thermal_model_168_GUARD_OFF.py; suite: tests/guard_pins.py (mutated thermal_model.py:168)",
+      "exit_code": 0,
+      "measurement": "orig: holiday_windows_field=None, in_force_holiday=[(6.0, 8.5), (17.0, 22.0)], dhw_kwh=5.3254 kWh, dhw_min_0600_0830=45.860 degC; mutant: holiday_windows_field=[], in_force_holiday=[], dhw_kwh=2.1000 kWh, dhw_min_0600_0830=30.512 degC; guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "null comment-only edit matches orig (None, [(6.0, 8.5), (17.0, 22.0)], 5.3254 kWh, 45.860 degC)",
+      "notes": "thermal_model.py:168 `if not spec:` unchanged at baseline. Diff 20d2f3a9e5..3b7bae2f98 adds no test referencing _holiday_dhw_windows or dhw_holiday_windows; listed in tests/mutation_survivors.json (4893b0a8). Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4717,
+      "dimension": "D3",
+      "severity": "high",
+      "finding_ids": "D3-k1-7",
+      "status": "FIXED",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub:tests python3 -B <ref D3-k1>/probes/coordinator_5430_GUARD_OFF.py (remapped 5430->5435); suite: tests/guard_pins.py (mutated coordinator.py:5435)",
+      "exit_code": 1,
+      "measurement": "probe at line 5435: orig refusal='observed_cop', cop_scale_after_10=1.000000, measured_cop_recorded=None, health_calls=0; mutant refusal=None, cop_scale_after_10=0.737424, measured_cop_recorded=0.0, health_calls=10; baseline guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED); mutated guard_pins.py rc=1 (4 of 614 GUARD PIN CHECKS FAILED: zero heat, NaN heat, observed COP 0.075, observed COP 0.1)",
+      "perturbation": "null comment-only edit matches orig ('observed_cop', 1.000000, None, 0); mutant kills 4 R12-SEAM-learners-sysid #4717 checks in tests/guard_pins.py:8170",
+      "notes": "Unmodified probe exited 1 on line shift (coordinator.py line 5430->5435: `if not np.isfinite(observed_cop) or observed_cop <= 0.1:`). PR #4812 added _cop_observed_refusal_pins() in tests/guard_pins.py:8170, closing the test gap; exit_code=1 reflects mutated guard_pins.py killing the mutant."
+    },
+    {
+      "issue": 4718,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k1-1",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub:tests python3 -B <ref D3-k1>/probes/optimizer_3094_CMP_BOUND_{end,start}.py (remapped 3094->3091); suite: tests/guard_pins.py (mutated optimizer.py:3091)",
+      "exit_code": 0,
+      "measurement": "end: orig floor_2200=17.00 degC, rail_2200=17.00 degC, plan_kwh=64.8261 kWh, plan_cost=65.5893 SEK -> mutant floor_2200=19.00 degC, rail_2200=19.00 degC, plan_kwh=65.5621 kWh, plan_cost=66.3734 SEK, plan_maxabs_diff=2.917e+00 kW; start: orig floor_0700=19.00 degC, plan_kwh=64.6962 kWh, plan_cost=73.7033 SEK -> mutant floor_0700=17.00 degC, plan_kwh=64.2790 kWh, plan_cost=73.2797 SEK, plan_maxabs_diff=1.171e+00 kW; guard_pins.py rc=0 on both arms (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "null comment-only edit matches orig on both arms (plan_maxabs_diff=0.000e+00 kW)",
+      "notes": "Unmodified probes exited 1 due to line shift (optimizer.py 3094->3091: `return self.holiday_comfort_day if start <= hour < end else self.holiday_comfort_night`). Remapped probes reproduce r12pre values exactly. Diff 20d2f3a9e5..3b7bae2f98 adds no test referencing holiday_setback/holiday_comfort_day/holiday_comfort_night. Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4719,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k1-8",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub:tests python3 -B <ref D3-k1>/probes/coordinator_582_CMP_BOUND_{lo,hi}.py (remapped 582->586); suite: tests/guard_pins.py (mutated coordinator.py:586)",
+      "exit_code": 0,
+      "measurement": "lo: orig published={'ecl110_displace_command': -20.0, 'ecl110_effective_displace': -20.0}, current_displace=-20.0, boundary_resend_skipped=False -> mutant published={}, current_displace=0.0, boundary_resend_skipped=True; hi: orig published={'ecl110_displace_command': 20.0, 'ecl110_effective_displace': 20.0}, current_displace=20.0, boundary_resend_skipped=False -> mutant published={}, current_displace=0.0, boundary_resend_skipped=True; guard_pins.py rc=0 on both arms (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "null comment-only edit matches orig on both arms (boundary_resend_skipped=False)",
+      "notes": "Unmodified probes exited 1 due to line shift (coordinator.py 582->586: `return value if value is None or lo <= value <= hi else None`). Remapped probes reproduce r12pre values exactly. Diff 20d2f3a9e5..3b7bae2f98 adds no test referencing _within_window or ecl110_displace_command. Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4720,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k2-2",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k2>/harness/d3s2_probe.py setpoint_zero_step [--mutant]; suite: tests/guard_pins.py (mutated inputs.py:678)",
+      "exit_code": 0,
+      "measurement": "base: setpoint_step=1.0, on_entity_grid_21_3=21.0, exception=none; mutant: setpoint_step=0.0, on_entity_grid_21_3=None, exception=ZeroDivisionError; guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "--mutant flips `step > 0.0` to `step >= 0.0` at inputs.py:678 (no --null flag in d3s2_probe.py)",
+      "notes": "inputs.py unchanged from 20d2f3a9e5. Diff 20d2f3a9e5..3b7bae2f98 adds no test referencing setpoint_step, on_entity_grid, or target_temp_step. Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4721,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k2-1,D3-k2-6",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k2>/harness/d3s2_probe.py {ledger_reason_lines,receipt_retention} [--mutant]; suite: tests/guard_pins.py (both), tests/features_surface.py (ledger.py:846)",
+      "exit_code": 0,
+      "measurement": "ledger_reason_lines (ledger.py:846): base reason_keys_in_frozen_lines=0, total_sek=150.0 -> mutant reason_keys_in_frozen_lines=1, total_sek=150.0 (guard_pins.py rc=0, features_surface.py rc=0 ALL 842 FEATURE CHECKS (surface) PASSED); receipt_retention (ledger.py:924): base receipts_kept_after_roll=24, keep_months=24 -> mutant receipts_kept_after_roll=25, keep_months=24 (guard_pins.py rc=0)",
+      "perturbation": "--mutant flips `and`->`or` at ledger.py:846 (total_sek=150.0 unchanged co-reading) and empties slice at ledger.py:924 (keep_months=24 unchanged co-reading); no --null flag in d3s2_probe.py",
+      "notes": "ledger.py unchanged from 20d2f3a9e5. Static check: features.py:81928-81972 checks total_sek/basis/compressor_starts only and store.py:561 allows arbitrary _TEXT keys under month_reports/*/lines/~; features_surface.py R11-SCEN-8 passes because ledger.py:564 already filters scenario_* in month_summary(). D3-k2-1 listed in tests/mutation_survivors.json (af69b2ca). Full closure (features.py, entities.py, features_plan.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4722,
+      "dimension": "D3",
+      "severity": "low",
+      "finding_ids": "D3-k2-3,D3-k2-5,D3-k2-7",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k2>/harness/d3s2_probe.py {lead_sigma_alpha,promise_clamp,promise_days} [--mutant]; suite: tests/guard_pins.py (all 3)",
+      "exit_code": 0,
+      "measurement": "lead_sigma_alpha (accuracy.py:161): base sigma3_varying_errors=0.43, sigma3_constant_error_null=0.4 -> mutant 0.46 / 0.4; promise_clamp (accuracy.py:567): base promise_95step_tank=96, promise_96step_tank_null=97 -> mutant 0 / 97; promise_days (accuracy.py:72): base promises_kept_after_4_midnights=2, suite_check_len_eq_constant=1 -> mutant 4 / 1; guard_pins.py rc=0 on all 3 (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "built-in null co-readings unchanged in all 3 cases (0.4, 97, and suite_check_len_eq_constant=1)",
+      "notes": "accuracy.py unchanged from 20d2f3a9e5. features.py:82182 still asserts `len(_ux6_acc.promises) == _UX6_PROMISE_DAYS`. Diff 20d2f3a9e5..3b7bae2f98 adds no test referencing LEAD_SIGMA_ALPHA, plan_promise, or PROMISE_DAYS. lead_sigma_alpha listed in tests/mutation_survivors.json (0f08d8c3). Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4723,
+      "dimension": "D3",
+      "severity": "low",
+      "finding_ids": "D3-k2-9",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k2>/harness/d3s2_probe.py mode_state_text [--mutant]; suite: tests/guard_pins.py (mutated inputs.py:1303)",
+      "exit_code": 0,
+      "measurement": "base: unconfigured_text_is_none=1, ok=0; mutant: unconfigured_text_is_none=0, ok=0; guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "co-reading ok=0 unchanged while unconfigured_text_is_none moves 1->0 (no --null flag in d3s2_probe.py)",
+      "notes": "inputs.py unchanged from 20d2f3a9e5. Static check: features.py:3094-3105 still asserts ok/problem only, not .text; diff 20d2f3a9e5..3b7bae2f98 adds no read_state .text check. Listed in tests/mutation_survivors.json (9ebc2cb3). Full closure (features.py, entities.py, features_plan.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4724,
+      "dimension": "D3",
+      "severity": "low",
+      "finding_ids": "D3-k1-2,D3-k1-3",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub:tests python3 -B <ref D3-k1>/probes/dhw_planner_{1453,1979}_GUARD_OFF.py (remapped 1453->1445, 1979->1964); suite: tests/guard_pins.py (both), tests/features_model.py (dhw_planner.py:1445)",
+      "exit_code": 0,
+      "measurement": "D3-k1-2 (1445): orig lp_shape=192x192, lp_cells=36864, lp_solves=2, plan_kwh=1.338170 kWh -> mutant lp_shape=288x288, lp_cells=82944, lp_solves=2, plan_kwh=1.338170 kWh, plan_maxabs_diff=0.000e+00 kW (guard_pins.py rc=0, features_model.py rc=0); D3-k1-3 (1964): orig extend_calls=2, plan_sha=6a4f744acdf6 -> mutant extend_calls=80, plan_sha=6a4f744acdf6, plans_identical_orig_vs_mutant=True (guard_pins.py rc=0)",
+      "perturbation": "null comment-only edit matches orig on both (lp_shape=192x192/36864, extend_calls=2)",
+      "notes": "Unmodified probes exited 1 due to line shifts (dhw_planner.py 1453->1445 and 1979->1964). Remapped probes reproduce r12pre values exactly. Diff added two _plan_dhw_min_cost calls in tests/features_model.py; mutated features_model.py still passed rc=0. Both listed in tests/mutation_survivors.json (97b4d8d0, 0d9190a8). Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4725,
+      "dimension": "D3",
+      "severity": "low",
+      "finding_ids": "D3-k1-4",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub:tests python3 -B <ref D3-k1>/probes/grid_fee_419_CMP_BOUND.py; suite: tests/guard_pins.py (mutated grid_fee.py:419)",
+      "exit_code": 0,
+      "measurement": "orig: sign_issue_rate=-0.10 SEK/kWh, sign_issue_source=fixed; mutant: sign_issue_rate=-0.10 SEK/kWh, sign_issue_source=rules; guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "null comment-only edit matches orig (-0.10 SEK/kWh, fixed)",
+      "notes": "grid_fee.py unchanged from 20d2f3a9e5. tests/guard_pins.py:1396 (_pin_68cc141b) exercises MODE_ENTITY only, not MODE_RULES. Listed in tests/mutation_survivors.json (f5134440). Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4726,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k3-1",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k3>/harness/probe.py dhwl510 [--null]; suite: tests/guard_pins.py (mutated dhw_learning.py:510)",
+      "exit_code": 0,
+      "measurement": "RESULT dhwl510 dhw_learning.py:510 GUARD_OFF base=[0.8913, 0.8913, 0.8913, 0.8913, 0.8913, 0.8913, 0.8913, 3.5, 0.8913] mutant=[0.2053, 0.2, 0.2, 0.2, 0.2053, 0.5132, 1.5395, 2.5658, 2.0526] differs=1; guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "--null: differs=0 (null arm)",
+      "notes": "dhw_learning.py unchanged from 20d2f3a9e5. Diff 20d2f3a9e5..3b7bae2f98 adds no test referencing apply_payload or hourly_profile. Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4727,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k3-2",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k3>/harness/probe.py away293 [--null]; suite: tests/guard_pins.py, tests/features_inputs.py (mutated away.py:293)",
+      "exit_code": 0,
+      "measurement": "RESULT away293 away.py:293 GUARD_OFF base=1.0 mutant=24.0 differs=1; guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED); features_inputs.py rc=0 (ALL 169 FEATURE CHECKS (inputs) PASSED)",
+      "perturbation": "--null: base=1.0 mutant=1.0 differs=0 (null arm)",
+      "notes": "away.py unchanged from 20d2f3a9e5. tests/features_inputs.py:462 asserts > 0.0 only, so 24.0 still passes. Listed in tests/mutation_survivors.json (2a14280f). Source D3-k3/findings.jsonl records severity=high; prompt table lists medium. Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4728,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k3-4",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k3>/harness/probe.py freq165 [--null]; suite: tests/guard_pins.py (mutated freq_control.py:165)",
+      "exit_code": 0,
+      "measurement": "RESULT freq165 freq_control.py:165 GUARD_OFF base=[0.05] mutant=[0.042] differs=1; guard_pins.py rc=0 (ALL 614 GUARD PIN CHECKS PASSED)",
+      "perturbation": "--null: base=[0.05] mutant=[0.05] differs=0 (null arm)",
+      "notes": "freq_control.py unchanged from 20d2f3a9e5. tests/features_plan.py:1094 feeds identical observations (EWMA == mean). Listed in tests/mutation_survivors.json (5122248d). Source D3-k3/findings.jsonl records severity=low; prompt table lists medium. Full closure (features.py, entities.py, env_drift.py) not re-run."
+    },
+    {
+      "issue": 4729,
+      "dimension": "D3",
+      "severity": "medium",
+      "finding_ids": "D3-k3-7",
+      "status": "STILL_OPEN",
+      "command": "OMP_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -B <ref D3-k3>/harness/probe.py presets264 [--null]; suite: tests/guard_pins.py, tests/features_model.py (mutated presets.py:264)",
+      "exit_code": 0,
+      "measurement": "RESULT presets264 presets.py:264 GUARD_OFF base={'upper_floor_thermal_mass': 4.55, 'lower_floor_thermal_mass': 1.4, 'upper_floor_heat_loss': 0.056, 'lower_floor_heat_loss': 0.056, 'upper_floor_area_ratio': 0.5} mutant={'upper_floor_thermal_mass': 1.4, 'lower_floor_thermal_mass': 1.4, 'upper_floor_heat_loss': 0.056, 'lower_floor_heat_loss': 0.056, 'upper_floor_area_ratio': 0.5} differs=1; guard_pins.py rc=0; features_model.py rc=0",
+      "perturbation": "--null: upper_floor_thermal_mass=4.55, differs=0 (null arm)",
+      "notes": "presets.py unchanged from 20d2f3a9e5. tests/features_model.py:1279 tests single-zone only (two_zone=False). Listed in tests/mutation_survivors.json (b54c8a1f). Full closure (features.py, entities.py, env_drift.py) not re-run."
+    }
+  ]
+}
