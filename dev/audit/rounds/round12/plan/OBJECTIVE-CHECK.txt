@@ -94,3 +94,4 @@ floor cost (A less B): critical path 0.0 h, wall 0.0 h, dropped 22
   rank-1 R12-TEXT-docs-setup finishes 0.0 h later than on the floor
   rank-1 R12-TEXT-product-strings finishes 0.0 h later than on the floor
 OBJECTIVE PASS
+Revision 11 + owner rulings (M5 added): objective-check OBJECTIVE PASS; projection A critical path 297.91 h, wall 408.5 h, closure 2027-01-09T00:30Z

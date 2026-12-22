@@ -886,3 +886,11 @@ withdrawn at the re-cut.
 - Alternatives: per-field fixes (the fallback if the stretch is cut: the three findings move to R12-SEAM-config-validation, never deferred).
 - Consequences: config_flow.py is touched after R12-SEAM-config-validation and M3.
 - Scenarios: UI/UX (money fields render in the configured currency), generality (a new option is one declaration).
+
+## ADR-R12-044: one owner per repeated card block and rule (R12-MOVE-M5-CARD-SPLIT, backbone M5)
+
+- Context: the card reads 100 repeated code blocks (`card_clone_copies`) and 67 repeated rules (`card_rule_copies`) at the fork; each repeat is a place a fix lands once and is missed elsewhere, the pattern the round-12 card findings show.
+- Decision: each repeated block and rule gets one owner the card imports; the module layout is the designer's. Owner ruling 2026-12-22 pulls it into round 12 because the projection finishes it about ten days sooner with the round closure unchanged.
+- Alternatives: keep it in round 13 (later by about ten days, same work); a line-count split (refused: moves no repeat, metric-gamed by step 6).
+- Consequences: card.js order is R12-OWNER-PROCESS-FLOW-OVERHAUL > R12-SEAM-card-visual-F > R12-MOVE-M5-CARD-SPLIT > R12-NZONE-CARD-DOCS; this ADR backs the rank-1 R12-NZONE-CARD-DOCS waiting on this rank-2 group. Predicted dS about +0.7; it does not change the spread outcome.
+- Scenarios: maintainability (a card fix lands once), UI/UX (theme and token rules hold in every view).

@@ -12170,7 +12170,8 @@
     "R12-NZONE-CONFIG-FLOW",
     "R12-SEAM-card-data",
     "R12-SEAM-card-visual",
-    "R12-OWNER-PROCESS-FLOW-OVERHAUL"
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+    "R12-MOVE-M5-CARD-SPLIT"
    ],
    "architect_note": "Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-036 approved shape; Stage-B-ready for Round 13 One zone per room). Render dynamic K-zone temperature chart series, setup-tab process-topology zone boxes and pipes, and per-group learner health and identifiability rows in www/heatpump-optimizer-card.js across every card locale with zero card_clone_copies or card_rule_copies growth. Update ROADMAP.md (recording Stage A Zone groups in Round 12 and Stage B One zone per room in Round 13), README.md, docs/architecture.md, docs/configuration.md, docs/dashboard-card.md, docs/how-it-works.md, and docs/setup.md, and re-render affected card screenshots under docs/img/card/. Do not touch coordinator.py.",
    "adr": "ADR-R12-036",
@@ -12513,6 +12514,25 @@
    "architect_note": "Follow-on to R12-SEAM-test-gates (open PR), inside its approved design: mutation-table credit and byte-offset defects, stress and cycle-lane blind spots, and the plants.py closure fan-out.",
    "adr": null,
    "design_owed": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-MOVE-M5-CARD-SPLIT",
+   "findings": [],
+   "issues": [],
+   "merged": {},
+   "severity": "medium",
+   "size": "L",
+   "seam": "card",
+   "hot_files": [
+    "heatpump-optimizer-card.js"
+   ],
+   "after": [
+    "R12-SEAM-card-visual-F"
+   ],
+   "architect_note": "Backbone M5, pulled from the round-13 staging by owner ruling 2026-12-22 (it pulls M5 about ten days sooner and leaves the round closure unchanged in the projection): the card's repeated code blocks and rules move to one owner each, in modules the card imports. A split that only moves lines is not this move (architect-planner.md step 6); the predicted change comes only from removed copies (card_clone_copies, card_rule_copies). L, design owed, after the Process Flow overhaul and R12-SEAM-card-visual-F on card.js, before R12-NZONE-CARD-DOCS.",
+   "adr": "ADR-R12-044",
+   "design_owed": true,
    "prework": {}
   }
  ],
@@ -12865,9 +12885,20 @@
    "dS": null,
    "dS_status": "as M1",
    "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
+  },
+  {
+   "group": "R12-MOVE-M5-CARD-SPLIT",
+   "adr": "ADR-R12-044",
+   "metrics": {
+    "card_clone_copies": "down",
+    "card_rule_copies": "down"
+   },
+   "dS": 0.73,
+   "dS_status": "predicted: card_clone_copies 100 to 60 at weight 1.0 (card_rule_copies is unweighted)",
+   "command": "python3 tools/audit/archscore/score.py --diff <fork> <merge>"
   }
  ],
- "projected_dS": 23.44,
+ "projected_dS": 24.17,
  "projected_dS_status": "predicted from the fork vector at 3b7bae2f98 with score.delta at frozen weights; admissible; fails the spread rule (duplication_copies 66%); see PLAN.md revision 11",
  "critical_chain": [
   "R12-SEAM-kernel-time",
@@ -12892,7 +12923,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "a070e1cdc5b5dc430534ac7fafe63fa01fad414f",
+   "roster_blob": "a18b68eaa78efac8b69aab12472ede2211d9e1ff",
    "start": "2026-12-23T00:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -14519,6 +14550,10 @@
      "D7-s3-05"
     ],
     "rank": 1
+   },
+   "R12-MOVE-M5-CARD-SPLIT": {
+    "rank": 2,
+    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    }
   },
   "edges": [
@@ -14741,6 +14776,41 @@
     "from": "R12-MOVE-M4-OPTIONS-SCHEMA",
     "to": "R12-NZONE-SCHEMA",
     "adr": "ADR-R12-043"
+   },
+   {
+    "from": "R12-NZONE-CARD-DOCS",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-GOV",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-CLASS-CLOSE-PRODUCT",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-docs-mechanics",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-docs-setup",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R12-MOVE-M5-CARD-SPLIT",
+    "adr": "ADR-R12-044"
    }
   ],
   "dispositions": {}

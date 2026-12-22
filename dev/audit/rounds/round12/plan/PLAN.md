@@ -1777,3 +1777,10 @@ Options for the owner (the plan shrinks neither the findings nor the target): (a
 1. The target's spread rule cannot hold at this fork (option a, b or c above).
 2. Stretch M4: keep as a group (current plan) or fold its three findings into R12-SEAM-config-validation now.
 3. N-record-before-send enters `bugclasses.json` in R12-INSTR-CLASS-BARRIERS; confirm the barrier group is the place for that class definition rather than a governance PR.
+
+### Owner rulings on the revision-11 questions (2026-12-22)
+
+1. Target spread rule: option (c). A round-end proposal (`proposal-triage.md`) to re-weight the scored metrics; the plan keeps dS +23.44 with the spread condition recorded as unmet, edits no weight; M5 is ruled in item 4.
+2. R12-MOVE-M4-OPTIONS-SCHEMA stays its own group.
+3. N-record-before-send's `bugclasses.json` entry lands in R12-INSTR-CLASS-BARRIERS, beside its enumerator and `class_ratchet.json` row: one pull request carries the definition and its enforcement, under the owner's code-owner review it needs either way.
+4. M5 (`card.js` repeated blocks and rules, ADR-R12-044) moves into round 12 as R12-MOVE-M5-CARD-SPLIT (owner ruling: only if it brings convergence sooner). Projection with and without it (`replan.py`, cap 3, start 2026-12-23): round closure 2027-01-05T01:28Z in both, critical path 297.91 h in both; M5 finishes about 2026-12-26 instead of in round 13. Group count 107 (102 open). Predicted dS +24.17, spread still unmet.

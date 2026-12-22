@@ -7408,7 +7408,8 @@
     "R12-NZONE-CONFIG-FLOW",
     "R12-SEAM-card-data",
     "R12-SEAM-card-visual",
-    "R12-OWNER-PROCESS-FLOW-OVERHAUL"
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+    "R12-MOVE-M5-CARD-SPLIT"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
@@ -7570,7 +7571,7 @@
     "custom_components/heatpump_optimizer/solve_gate.py",
     "custom_components/heatpump_optimizer/room_record.py"
    ],
-   "brief": null,
+   "brief": "R12-SEAM-cycle-lifecycle (plan/r12 revision 11). Seam: cycle. Findings: D1-s1-71, D1-s1-03, D14-s1-01, D1-s1-05, D1-s1-06, D1-s1-73, D1-s1-74, D1-s3-04, D1-s3-71, D1-s3-76, D14-s3-03, D9-s2-02, D1-s1-04, D14-s1-02, D14-s1-03, D9-s2-03 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/__init__.py, custom_components/heatpump_optimizer/early_cutoff.py, custom_components/heatpump_optimizer/scenario_offer.py, custom_components/heatpump_optimizer/solve_gate.py, custom_components/heatpump_optimizer/room_record.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7637,7 +7638,7 @@
     "custom_components/heatpump_optimizer/climate.py",
     "tests/features_surface.py"
    ],
-   "brief": null,
+   "brief": "R12-SEAM-climate-state (plan/r12 revision 11). Seam: entity and service surface. Findings: D8-s1-02, D17-s3-04, D8-s1-03, D8-s1-04, D8-s2-01, D10-s1-07, D8-s1-05, D8-s1-06 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/climate.py, tests/features_surface.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7710,7 +7711,7 @@
     "dev/audit/config/class_ratchet.json",
     "dev/audit/config/bugclasses.json"
    ],
-   "brief": null,
+   "brief": "R12-INSTR-CLASS-BARRIERS (plan/r12 revision 11). Seam: governance instruments. Findings: D14-s2-01, D17-s1-06, D14-s2-03, D16-s1-05, D1-s1-77, D14-s2-02 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: tools/audit/enumerate.py, tools/audit/product_reads.py, dev/audit/config/class_ratchet.json, dev/audit/config/bugclasses.json. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7790,7 +7791,7 @@
     "custom_components/heatpump_optimizer/external_heat.py",
     "tests/finite_boundary.py"
    ],
-   "brief": null,
+   "brief": "R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). Seam: input boundary. Findings: D1-s2-10, D1-s2-79, D1-s3-05, D1-s3-08, D1-s3-77, D1-s3-83, D1-s3-84, D7-s3-05 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/payload.py, custom_components/heatpump_optimizer/open_meteo.py, custom_components/heatpump_optimizer/replay_doc.py, custom_components/heatpump_optimizer/assistant.py, custom_components/heatpump_optimizer/external_heat.py, tests/finite_boundary.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7857,11 +7858,9 @@
    ],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py",
-    "custom_components/heatpump_optimizer/solve_pipeline.py",
-    "custom_components/heatpump_optimizer/hub_write_buffer.py",
     "tests/features_cycle.py"
    ],
-   "brief": null,
+   "brief": "R12-MOVE-M2-SOLVE-PIPELINE (plan/r12 revision 11). Seam: cycle. Findings: D16-s2-01, D3-s1-02, D9-s2-01 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/coordinator.py, tests/features_cycle.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7929,7 +7928,7 @@
     "custom_components/heatpump_optimizer/thermal_model.py",
     "custom_components/heatpump_optimizer/coordinator.py"
    ],
-   "brief": null,
+   "brief": "R12-MOVE-M3-DUPLICATION (plan/r12 revision 11). Seam: shared kernel. Findings: D7-s3-02, D7-s3-03, D7-s1-07 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/services.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/thermal_model.py, custom_components/heatpump_optimizer/coordinator.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -7995,7 +7994,7 @@
     "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/strings.json"
    ],
-   "brief": null,
+   "brief": "R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). Seam: config surface. Findings: D4-s2-01, D17-s1-05, D4-s2-05 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11; its ADR is in the plan directory on plan/r12. Files the fix is expected to touch: custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/strings.json. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8057,7 +8056,7 @@
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
    ],
-   "brief": null,
+   "brief": "R12-SEAM-card-visual-F (plan/r12 revision 11). Seam: card. Findings: D4-s1-03, D4-s1-04, D4-s2-07, D4-s3-04 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8118,7 +8117,7 @@
     "custom_components/heatpump_optimizer/sysid.py",
     "custom_components/heatpump_optimizer/fabric_learning.py"
    ],
-   "brief": null,
+   "brief": "R12-SEAM-learners-sysid-F (plan/r12 revision 11). Seam: learners. Findings: D2-s3-05, D3-s1-03, D7-s2-01 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/sysid.py, custom_components/heatpump_optimizer/fabric_learning.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8183,7 +8182,7 @@
     "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/grid_fee.py"
    ],
-   "brief": null,
+   "brief": "R12-SEAM-money-tariff-F (plan/r12 revision 11). Seam: money. Findings: D17-s1-01, D1-s3-06, D1-s3-74 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/price_model.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/grid_fee.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8256,7 +8255,7 @@
     "tests/cycle_lane.py",
     "tests/plants.py"
    ],
-   "brief": null,
+   "brief": "R12-SEAM-test-gates-F (plan/r12 revision 11). Seam: test suite. Findings: D3-s2-01, D3-s1-04, D3-s3-01, D9-s3-02, D9-s3-04, D9-s3-05, D9-s3-06, D9-s3-07, D9-s3-08 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: tests/mutation_table.py, tests/stress.py, tests/cycle_lane.py, tests/plants.py. Re-measure every figure at your merge base.",
    "source": "plan/r12 revision 11 (post-baseline)",
    "carry": [],
    "wave": 12,
@@ -8266,6 +8265,60 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
+    "pr": null
+   },
+   "prework": {
+    "4480": "no STATUS line",
+    "4496": "READY"
+   },
+   "gates_finders": false
+  },
+  {
+   "group": "R12-MOVE-M5-CARD-SPLIT",
+   "lane": "CARD",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "card",
+   "hot_files": [
+    "heatpump-optimizer-card.js"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "Backbone M5, pulled from the round-13 staging by owner ruling 2026-12-22 (it pulls M5 about ten days sooner and leaves the round closure unchanged in the projection): the card's repeated code blocks and rules move to one owner each, in modules the card imports. A split that only moves lines is not this move (architect-planner.md step 6); the predicted change comes only from removed copies (card_clone_copies, card_rule_copies). L, design owed, after the Process Flow overhaul and R12-SEAM-card-visual-F on card.js, before R12-NZONE-CARD-DOCS.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-card-visual-F"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ],
+   "brief": "R12-MOVE-M5-CARD-SPLIT (plan/r12 revision 11). Seam: card. One owner per repeated block and rule in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js; see the architect_note and PLAN.md revision 11. Re-measure every figure at your merge base.",
+   "source": "plan/r12 revision 11 (post-baseline)",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "design",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch designer.md",
     "pr": null
    },
    "prework": {
