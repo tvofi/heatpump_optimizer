@@ -1,0 +1,15 @@
+{
+  "id": "prepr-r12-seam-learners-admission",
+  "role": "fixer",
+  "model": "flash_lite",
+  "topic": "prepr-r12-seam-learners-admission",
+  "pr": null,
+  "head": "9b0415ef22dea79a96ee16299b0aa1fbc05cd18d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/prepr-r12-seam-learners-admission.md",
+  "return_refs": [
+    "refs/heads/handoff/prepr-r12-seam-learners-admission",
+    "refs/heads/handoff-body/prepr-r12-seam-learners-admission"
+  ],
+  "created_at": "2026-12-22T11:29:02Z"
+}
