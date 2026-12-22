@@ -464,7 +464,7 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
     """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
     if not isinstance(raw, str):
         return kept
-    return stored_instant(raw)
+    return stored_instant(raw, naive_zone=None)
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:

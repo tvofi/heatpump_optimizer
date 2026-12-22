@@ -3121,10 +3121,16 @@ _kt_plain_ep = _kt_app.Episode(
     from_stop=False, served=5.0,
 )
 _kt_plain_now = datetime(2026, 10, 18, 1, 5, tzinfo=timezone.utc).astimezone(STHLM)
+_kt_plain_naive = datetime(2026, 10, 18, 2, 0)
 R.check(
     "null control: plain non-DST dhw_approach and in-range stored_instant agree",
     _kt_app.passed_minutes(_kt_plain_ep, _kt_plain_now, (50.0, None, False), (45.0, None, False)) == 15.0
-    and _kt_drift.stored_instant("2026-10-18T02:00:00+02:00") == datetime(2026, 10, 18, 0, 0, tzinfo=timezone.utc),
+    and _kt_drift.stored_instant("2026-10-18T02:00:00+02:00") == datetime(2026, 10, 18, 0, 0, tzinfo=timezone.utc)
+    and _kt_drift.stored_instant(_kt_plain_naive, naive_zone=None) is _kt_plain_naive
+    and _kt_drift.stored_instant(_kt_plain_naive, timezone.utc).tzinfo is timezone.utc
+    and _kt_stored_iso("2026-01-02T03:04:05", None) == datetime(2026, 1, 2, 3, 4, 5)
+    and _kt_stored_iso("2026-01-02T03:04:05", None).tzinfo is None
+    and _kt_stored_iso("2026-01-02T03:04:05+00:00", None).tzinfo is timezone.utc,
     "plain control failed",
 )
 
