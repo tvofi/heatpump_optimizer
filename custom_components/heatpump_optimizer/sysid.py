@@ -197,8 +197,8 @@ def _zone_heat_loss(plant: ThermalParameters) -> float:
     return float(plant.upper_floor_heat_loss + plant.lower_floor_heat_loss)
 
 
-def _held_state(model: ThermalModel, observed: float, outdoor: float) -> ThermalState:
-    """The candidate's steady state under constant heat, its sensor at ``observed``.
+def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
+    """The candidate's steady state and hold heat power (kW), sensor at ``observed``.
 
     The house held its temperature before the experiment, so the hidden
     stores start where the candidate's own heat balance puts them. One zone:
@@ -215,12 +215,13 @@ def _held_state(model: ThermalModel, observed: float, outdoor: float) -> Thermal
     gains = p.internal_gains
     if not p.two_zone_enabled:
         ua = p.heat_loss_coefficient * p.house_heat_loss_scale
+        q_hold = ua * (observed - outdoor) - gains
         return ThermalState(
             room_temperature=observed,
-            slab_temperature=observed + (ua * (observed - outdoor) - gains) / k_slab,
+            slab_temperature=observed + q_hold / k_slab,
             outdoor_temperature=outdoor,
             upper_floor_temperature=observed,
-        )
+        ), float(q_hold)
     area, rad, k_i = p.upper_floor_area_ratio, p.radiator_power_fraction, p.inter_zone_transfer
     u_up = model.effective_heat_loss_coefficient(p.upper_floor_heat_loss)
     u_lo = model.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
@@ -253,7 +254,12 @@ def _held_state(model: ThermalModel, observed: float, outdoor: float) -> Thermal
         upper_floor_temperature=observed,
         lower_floor_temperature=float(lower),
         buffer_tank_temperature=float(tank),
-    )
+    ), float(q_hold)
+
+
+def _held_state(model: ThermalModel, observed: float, outdoor: float) -> ThermalState:
+    """The candidate's steady state under constant heat, its sensor at ``observed``."""
+    return _held_equilibrium(model, observed, outdoor)[0]
 
 
 #: The published refusal of a two-zone step behind a regulating valve (R8-P5c).
@@ -572,49 +578,25 @@ class SysIdResult:
 #: DEFAULT_MAX_EXCURSION_C: it prices the model class, not a tuning knob.
 FAST_MODE_SETTLE_TAUS = 3.0
 
-#: Width of the intercept ridge ported to the two-state slab fit, kW — the
-#: D2-01 instrument's regularization (the one-state fit pulls its intercept
-#: toward ``gains_prior_kw``), expressed in the nonlinear form as ONE
-#: pseudo-observation ``(G − gains_prior_kw) / width`` appended to the
-#: residual vector. The sysid-estimator wave's pre-study (#942, comment
-#: 5656402482) measured this port on the nightly 5 h window: UA bias
-#: p5/p95 −91/+112 % unridged at 0.01 °C noise against −6.7/+4.2 % ported
-#: on light_new — the comfort bound keeps ΔT within ~2 % of its mean, so UA
-#: and G are collinear and the unridged fit hands the intercept's noise to
-#: both. A DESIGN constant like the prior it ports: it prices the prior's
-#: own uncertainty (±0.1 kW on a 0.3 kW prior), not a tuning knob.
+#: Intercept ridge width for the two-state slab fit, kW (one pseudo-observation
+#: ``(G - gains_prior_kw) / width``); UA bias p5/p95 -6.7/+4.2 % vs -91/+112 % unridged.
 SLAB_INTERCEPT_PRIOR_SD_KW = 0.1
 
-#: The adoption bar on the fitted UA's own uncertainty (#1410, supersedes
-#: the #942 residual-scatter precondition): the 95 % profile-likelihood
-#: half-width of log UA above which the fitted heat-loss coefficient is
-#: refused by name instead of adopted. log(1.10) is the ±10 % bar the
-#: intercept ridge's docstring names as the adoption target: a fit whose
-#: interval admits a ≥10 % error is not adoptable however plausible its
-#: residual looks. The interval, not the residual scatter, is the quantity
-#: the gate exists to bound — a clean residual is exactly what a
-#: prior-dominated, useless fit looks like, so the #942 scatter ceiling was
-#: a proxy this bar replaces. A DESIGN constant: it prices the bar, not a
-#: tuning knob.
+#: 95 % profile-likelihood log-UA half-width bar (log(1.10) = +/-10 %) above which
+#: a fitted heat-loss coefficient is refused by name instead of adopted (#1410).
 UA_ADOPTION_HALFWIDTH_BAR = float(np.log(1.10))
 
 #: Weight of :func:`_reading_noise_attenuation` in the adoption interval: a half
 #: still admitted biased fits on 0.1 degC quantised readings (D2-s3-10).
 READING_NOISE_WEIGHT = 1.0
 
-#: One-sigma width, in log units, of the slab pair (C_s, k_s) the declared
-#: plant hands the fit (R9-P5, #1655). The two-state fit TRUSTS the pair,
-#: so a slab that differs from the declaration biases UA the way unmodelled
-#: free heat does -- heavy_old at half its declared slab mass was admitted
-#: 10-12 % low (P5-rca1) -- and no precision term can see it. The gate
-#: therefore widens by how far one width of each told quantity moves log
-#: UA, as it already does for the intercept prior. A DESIGN constant like
-#: SLAB_INTERCEPT_PRIOR_SD_KW, and a trade: one night cannot tell a wrong
-#: slab from a wrong UA, so the width prices how much of the declaration is
-#: trusted. Measured on the 80 derived single-zone presets (continuous
-#: house, noise-free, plant == declaration): 0.10 keeps 28 of the 32 nights
-#: that adopt without the term; 0.15 keeps 10 and 0.25 keeps 3.
+#: One-sigma log width on the declared slab pair ``(C_s, k_s)`` (#1655).
+#: 0.10 keeps 28 of 32 adopting single-zone nights (0.15 keeps 10; 0.25 keeps 3).
 SLAB_PAIR_PRIOR_LOG_SD = 0.1
+#: One-sigma log width on told COP for unmeasured samples only (#4564); 0.010 (~2 % at 95 %) keeps 6 of 8 derived presets live.
+COP_PRIOR_LOG_SD = 0.010
+#: One-sigma offset (K) on the told outdoor reading (#4564); 0.15 K (~0.3 K at 95 %) widens on mild nights.
+OUTDOOR_BIAS_PRIOR_SD_K = 0.15
 
 #: The 95 % critical value for a one-degree-of-freedom profile-likelihood
 #: interval (chi-square), the threshold the interval's cost must stay under.
@@ -995,12 +977,27 @@ def _told_path_error(
     series: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray],
     slab_pair: tuple[float, float],
     two_zone: ThermalParameters | None,
-) -> Callable[[float, float], _PathError]:
-    """:func:`_path_error` with the told slab pair scaled by ``(m, t)`` (R9-P5)."""
+) -> Callable[..., _PathError]:
+    """:func:`_path_error` with told slab pair ``(m, t)``, unmeasured COP scale, and outdoor offset (R9-P5, #4564)."""
+    rooms, outdoors, powers, dts, measured = series
 
-    def told(m: float, t: float) -> _PathError:
+    def told(
+        m: float = 1.0,
+        t: float = 1.0,
+        cop_scale: float = 1.0,
+        outdoor_offset: float = 0.0,
+    ) -> _PathError:
+        scaled_powers = (
+            np.where(measured, powers, powers * cop_scale)
+            if cop_scale != 1.0
+            else powers
+        )
+        shifted_outdoors = (
+            outdoors + outdoor_offset if outdoor_offset != 0.0 else outdoors
+        )
         return _path_error(
-            *series, (slab_pair[0] * m, slab_pair[1] * t),
+            rooms, shifted_outdoors, scaled_powers, dts, measured,
+            (slab_pair[0] * m, slab_pair[1] * t),
             None if two_zone is None else replace(
                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
                 slab_heat_transfer=two_zone.slab_heat_transfer * t,
@@ -1109,32 +1106,10 @@ def _one_state_ua_halfwidth(
 def _slab_ua_prior_halfwidth(
     x_hat: np.ndarray, error: _PathError, prior_g: float, width_kw: float
 ) -> float:
-    """The UA interval the intercept prior ITSELF contributes (D7-01).
+    """95 % log-UA half-width from shifting ``prior_g`` by ±``width_kw`` (D7-01).
 
-    :func:`_slab_ua_profile_halfwidth` profiles log UA at a FIXED
-    ``prior_g`` and appends the ridge's pseudo-observation to the residual,
-    so what it bounds is the fit's self-consistency and not its accuracy:
-    where UA and G are collinear the ridge pins the intercept, the fitted UA
-    becomes a function of the prior, and the residual of such a fit -- and so
-    its interval -- is tiny. Round 7's D7-01 measured the consequence on a
-    noise-free window whose true free heat is 0 kW: UA +7.4 % high, a
-    profile interval of 1e-4, admitted at weight ~1.0.
-
-    The prior is not known, it is asserted with width
-    ``SLAB_INTERCEPT_PRIOR_SD_KW``, so the interval the gate bounds has to
-    widen by how far ONE prior-width moves the answer: the largest
-    ``|log UA(prior_g ± width) − log UA(prior_g)|``, in the same 95 % form
-    (``_Z_975``) as the profile term it is combined with. Measured on the
-    round-7 harness window: 2.34 % per kW of prior, i.e. 0.046 (4.6 %) at the
-    95 % level, against a profile term of 3e-4.
-
-    Each shifted fit is a local re-solve seeded at the converged point, which
-    the measurement showed lands where the full multi-start refit does
-    (identical to six decimals over the presets, noise levels and step sizes
-    in the round-7 harness) at a third of the cost. ``x`` is always finite --
-    the residual maps a divergent rollout to a large finite cost -- so this
-    needs no non-finite arm; the shifted UA is bounded by ``_lm_solve``'s own
-    log-UA projection, and a shift that large is refused by the gate.
+    Local re-solves seeded at ``x_hat`` match the full multi-start refit to six
+    decimals at a third of the cost; ``_lm_solve`` projects log UA into finite bounds.
     """
 
     def _shifted(shifted_prior: float) -> float:
@@ -1150,27 +1125,51 @@ def _slab_ua_prior_halfwidth(
 
 
 def _slab_ua_told_halfwidth(
-    x_hat: np.ndarray, told_error: Callable[[float, float], _PathError], prior_g: float,
+    x_hat: np.ndarray, told_error: Callable[..., _PathError], prior_g: float,
     width_kw: float,
 ) -> float:
-    """The UA interval the told slab pair contributes (R9-P5, #1655).
-
-    ``told_error(m, t)`` is the rollout error with the declared slab mass
-    scaled by ``m`` and its transfer by ``t``. Each member is moved one
-    ``SLAB_PAIR_PRIOR_LOG_SD`` either way and the fit re-solved from the
-    converged point, exactly as :func:`_slab_ua_prior_halfwidth` moves the
-    intercept prior; the two members' largest shifts combine in quadrature,
-    in the same 95 % form.
-    """
-    up, down = np.exp(SLAB_PAIR_PRIOR_LOG_SD), np.exp(-SLAB_PAIR_PRIOR_LOG_SD)
-    shifts: list[float] = []
-    for scales in (((up, 1.0), (down, 1.0)), ((1.0, up), (1.0, down))):
-        moved = 0.0
-        for m, t in scales:
-            x, _cost = _lm_solve(_ridged(told_error(m, t), prior_g, width_kw), np.asarray(x_hat, float))
-            moved = max(moved, abs(float(x[0]) - float(x_hat[0])))
-        shifts.append(moved)
+    """95 % log-UA half-width from slab pair, unmeasured COP, and outdoor offset (#1655, #4564)."""
+    up_s, dn_s = np.exp(SLAB_PAIR_PRIOR_LOG_SD), np.exp(-SLAB_PAIR_PRIOR_LOG_SD)
+    up_c, dn_c = np.exp(COP_PRIOR_LOG_SD), np.exp(-COP_PRIOR_LOG_SD)
+    axes = (
+        ((up_s, 1.0, 1.0, 0.0), (dn_s, 1.0, 1.0, 0.0)),
+        ((1.0, up_s, 1.0, 0.0), (1.0, dn_s, 1.0, 0.0)),
+        ((1.0, 1.0, up_c, 0.0), (1.0, 1.0, dn_c, 0.0)),
+        ((1.0, 1.0, 1.0, OUTDOOR_BIAS_PRIOR_SD_K), (1.0, 1.0, 1.0, -OUTDOOR_BIAS_PRIOR_SD_K)),
+    )
+    shifts = [
+        max(
+            abs(float(_lm_solve(_ridged(told_error(*a), prior_g, width_kw), np.asarray(x_hat, float))[0][0]) - float(x_hat[0]))
+            for a in scales
+        )
+        for scales in axes
+    ]
     return _Z_975 * math.hypot(*shifts)
+
+
+def _slab_drift_bias_halfwidth(
+    best_x: np.ndarray, path_error: _PathError, dts: np.ndarray, prior_g: float, width_kw: float,
+) -> float:
+    """``|d log UA|`` from a room-sensor ramp above AR(1)-adjusted 95% F (:data:`_PROFILE_CHI2_95`, #4666)."""
+    base_err = path_error(best_x)
+    cost3 = float(base_err @ base_err)
+    if not np.isfinite(cost3) or cost3 <= 0.0:
+        return 0.0
+    t_h = np.cumsum(dts)
+    def shifted_error(x: np.ndarray) -> np.ndarray:
+        return np.asarray(path_error(x[:3]) + x[3] * t_h, float)
+    x4, _ = _lm_solve(_ridged(shifted_error, prior_g, width_kw), np.array([*best_x[:3], 0.0], float))
+    if not bool(np.all(np.isfinite(x4))):
+        return 0.0
+    err4 = shifted_error(x4)
+    cost4 = float(err4 @ err4)
+    if not np.isfinite(cost4) or cost3 <= cost4:
+        return 0.0
+    # Smooth discretization residuals (ac1 ~ 0.8-0.87) overstate naive F by (1+rho)/(1-rho); iid noise has rho ~ 0.
+    e4c = err4 - float(np.mean(err4))
+    rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.size > 1 and (den := float(e4c @ e4c)) > 0.0 else 0.0
+    f_eff = (cost3 - cost4) / max(cost4 / max(int(dts.size) - 4, 1), 1e-18) * (1.0 - rho) / (1.0 + rho)
+    return 0.0 if f_eff <= _PROFILE_CHI2_95 else abs(float(x4[0]) - float(best_x[0]))
 
 
 def _reading_noise_attenuation(rooms: np.ndarray, error: np.ndarray) -> float:
@@ -1231,22 +1230,19 @@ def _declared_night_halfwidth(
     """The gate's interval on the declared plant's own noise-free night.
 
     ``night`` is ``(baseline, outdoor, dt)``. The declared plant is held at
-    its own hold power for the settle rows already recorded, then takes the
-    sized step and relaxes, read at the recorded cadence; the fit's exact
-    point is where the gate's told-quantity terms are read (see
+    its own steady-state hold power for the settle rows already recorded, then
+    takes the sized step and relaxes, read at the recorded cadence; the fit's
+    exact point is where the gate's told-quantity terms are read (see
     :meth:`SystemIdentification._unadoptable`).
     """
     baseline, outdoor, dt = night
     n_step, n_relax = (int(np.ceil(h / dt - 1e-9)) for h in (cfg.step_hours, cfg.relax_hours))
     (ua0, cr0), g = slab_prior, cfg.gains_prior_kw
-    # The hold is linear in the heat: one rollout step at 0 and at 1 kW.
+    # Solve steady-state hold from the declared plant balance (#4699): a slab
+    # plant's room sensor does not move in one 5-min rollout step.
     model = _candidate_model(ua0, cr0, g, *slab_pair, two_zone)
-    held = _held_state(model, baseline, outdoor)
-    r0, r1 = (
-        _valve_drive(model, held, q, outdoor, SYSID_ROLLOUT_STEP_HOURS).upper_floor_temperature
-        for q in (0.0, 1.0)
-    )
-    hold = (baseline - r0) / (r1 - r0) if abs(r1 - r0) > 1e-12 else 0.0
+    _held, q_hold = _held_equilibrium(model, baseline, outdoor)
+    hold = max(q_hold, 0.0)
     powers = np.array([hold] * settle_rows + [step_kw] * n_step + [0.0] * n_relax)
     outdoors, dts = np.full(powers.size + 1, outdoor), np.full(powers.size, dt)
     rooms = _simulate_slab_path(
@@ -2629,45 +2625,13 @@ class SystemIdentification:
         )
 
     def identify_slab(self) -> SysIdResult:
-        """Fit the two-state plant the optimizer simulates (#942's wave).
+        """Fit the two-state plant ``(UA, C_r, G)`` with the declared slab pair ``(C_s, k_s)`` trusted.
 
-        This is the fit that runs where the arm-time identifiability gate
-        passed on a declared plant (see :meth:`_finish`): a candidate
-        ``ThermalModel`` is rolled forward over the recorded thermal power
-        (:func:`_simulate_slab_path`) and UA, the room capacity and the
-        free heat are fitted by simulation-error least squares, with the
-        slab pair TRUSTED from the declared plant — the ratified arm
-        (#942 comment 5659441129: config-trusted today; the C_s/k_s split
-        is structurally unidentifiable and is not this act's work).
-
-        The D2-01 intercept ridge, ported: the comfort bound keeps the
-        excursion — and so ΔT — within ~2 % of its mean, which leaves UA
-        and G collinear; the unridged two-state fit is noise-wrecked at
-        any σ (pre-study, comment 5656402482: −91/+112 % UA-bias p5/p95
-        at σ=0.01 on the nightly window). ONE pseudo-observation
-        ``(G − gains_prior_kw) / SLAB_INTERCEPT_PRIOR_SD_KW`` appended to
-        the residual vector holds the intercept to its configured prior
-        and lands the band at single digits (−6.7/+4.2 % ported).
-
-        Deliberately absent, until the wave rebuilds them for the
-        nonlinear form: the one-state program's D2-01 errors-in-variables
-        correction, D2-07 drift column and R3-D2-03 settle cross-check.
-        The outcome guards and the confidence ingredients mirror
-        :meth:`identify` (R², sample count, achieved excursion, residual
-        SNR) so the confidence surface is the same surface; adoption is
-        decided separately, by the fitted UA's own profile-likelihood
-        interval (#1410): ``_slab_outcome`` publishes
-        ``ua_profile_halfwidth`` and the coordinator refuses any fit whose
-        interval admits more than ±10 % error, so a window that noisy is
-        refused by name rather than discounted, whatever its confidence.
-
-        Reports the lumped equivalents a one-state consumer expects: UA
-        (room-side), total capacity ``C_r + C_s`` and its time constant;
-        no sensor-drift figure exists in this form. The slab mode's own
-        time constant re-derives from the fitted capacity against the
-        config pair and is published as ``slab_mode_tau_hours`` — the
-        quantity the #996 config-class decision prices, never an adopted
-        constant.
+        Appends the ridge pseudo-observation ``(G - gains_prior_kw) / SLAB_INTERCEPT_PRIOR_SD_KW``
+        (UA bias p5/p95 -6.7/+4.2 % vs -91/+112 % unridged at sigma=0.01 C). Omits the one-state
+        EIV correction, drift column, and settle cross-check; publishes UA's interval terms
+        (profile, prior, told quantities, reading noise, sensor drift) for the +/-10 % adoption
+        gate, total capacity ``C_r + C_s``, and re-derived ``slab_mode_tau_hours``.
         """
         self._slab_fit_used = True
         if self._slab_pair is None or self._slab_prior is None:
@@ -2740,22 +2704,23 @@ class SystemIdentification:
         if best_x is None or not bool(np.all(np.isfinite(best_x))):
             return SysIdResult(completed=False, reason="fit failed")
         return self._slab_outcome(
-            best_x, rooms, error, slab_mass, slab_transfer, told_error
+            best_x, rooms, dts, error, slab_mass, slab_transfer, told_error
         )
 
     def _slab_outcome(
         self,
         best_x: np.ndarray,
         rooms: np.ndarray,
+        dts: np.ndarray,
         path_error: _PathError,
         slab_mass: float,
         slab_transfer: float,
-        told_error: Callable[[float, float], _PathError],
+        told_error: Callable[..., _PathError],
     ) -> SysIdResult:
         """Guard and package the converged two-state fit (the wave's act 2).
 
         Between the solver and the result, UA's interval terms (profile, prior,
-        told pair, reading noise) are published for the adoption gate, and tau_fast re-derives.
+        told quantities, reading noise, sensor drift) are published for the adoption gate, and tau_fast re-derives.
         """
         ua = float(np.exp(best_x[0]))
         room_cap = float(np.exp(best_x[1]))
@@ -2769,6 +2734,9 @@ class SystemIdentification:
         prior_g, width = self.config.gains_prior_kw, SLAB_INTERCEPT_PRIOR_SD_KW
         profile_halfwidth = _slab_ua_profile_halfwidth(best_x, path_error, int(rooms.size), prior_g, width)
         prior_halfwidth = _slab_ua_prior_halfwidth(best_x, path_error, prior_g, width)
+        noise_halfwidth = _reading_noise_attenuation(rooms, error) + _slab_drift_bias_halfwidth(
+            best_x, path_error, dts, prior_g, width
+        )
         return SysIdResult(
             completed=True,
             time_constant_hours=capacity / ua,
@@ -2782,7 +2750,7 @@ class SystemIdentification:
             ua_profile_halfwidth=profile_halfwidth,
             ua_prior_halfwidth=prior_halfwidth,
             ua_told_halfwidth=_slab_ua_told_halfwidth(best_x, told_error, prior_g, width),
-            ua_noise_halfwidth=_reading_noise_attenuation(rooms, error),
+            ua_noise_halfwidth=noise_halfwidth,
             confidence=_slab_confidence(rooms, error),
             reason="ok",
         )

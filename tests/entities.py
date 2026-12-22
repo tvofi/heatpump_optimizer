@@ -11,8 +11,8 @@ have that problem.
 
 What this catches that nothing else does:
 
-* a platform added to ``PLATFORMS`` but not to ``PLATFORM_LIST``, or vice
-  versa, which loads nothing and reports no error;
+* a platform added to ``PLATFORM_LIST`` that Home Assistant does not define,
+  or a platform module missing ``async_setup_entry``;
 * an options menu entry with no handler behind it, which renders a menu row
   that does nothing;
 * ``strings.json`` drifting from the translations, which had already happened
@@ -153,11 +153,6 @@ def display_name(platform: str, entity) -> str:
 R.section("Platform registration")
 
 platform_list = [str(p) for p in integration.PLATFORM_LIST]
-R.check(
-    "PLATFORMS and PLATFORM_LIST agree",
-    sorted(const.PLATFORMS) == sorted(platform_list),
-    f"{sorted(const.PLATFORMS)} vs {sorted(platform_list)}",
-)
 # Home Assistant's real ``Platform`` enum, transcribed from
 # homeassistant/const.py. The stub in tests/hastub carries only the members
 # this integration uses, and nothing stops it carrying one Home Assistant
@@ -192,12 +187,6 @@ R.check(
     not _invented,
     f"invented by the stub: {_invented}",
 )
-_unreal = sorted(p for p in const.PLATFORMS if p not in _REAL_HA_PLATFORMS)
-R.check(
-    "every entry of PLATFORMS is a real Home Assistant platform",
-    not _unreal,
-    f"not platforms Home Assistant knows: {_unreal}",
-)
 _unreal_list = sorted(p for p in platform_list if p not in _REAL_HA_PLATFORMS)
 R.check(
     "every entry of PLATFORM_LIST is a real Home Assistant platform",
@@ -217,12 +206,12 @@ R.check(
 )
 R.check(
     "diagnostics is NOT forwarded as a platform",
-    "diagnostics" not in const.PLATFORMS and "diagnostics" not in platform_list,
-    f"PLATFORMS={const.PLATFORMS} PLATFORM_LIST={platform_list}",
+    "diagnostics" not in platform_list,
+    f"PLATFORM_LIST={platform_list}",
 )
 
 for name in ("binary_sensor", "button"):
-    R.check(f"the {name} platform is registered", name in const.PLATFORMS)
+    R.check(f"the {name} platform is registered", name in platform_list)
     R.check(
         f"the {name} module exists and sets up entries",
         hasattr(
@@ -4634,6 +4623,14 @@ _P2_CENSUSES = {
     "store_loader_keeps_writers": (
         "tests/finite_boundary.py",
         "the healthy rich seed round-trips unchanged through every loader and saver"),
+    # R12-SEAM-solver-publish (#4657, #4661): both solve paths book predicted_cost
+    # on received draw, and buffer trajectory publication matches stored energy.
+    "predicted_cost_received_draw": (
+        "tests/features_plan.py",
+        "#4657: space-only predicted_cost equals received draw cost when approach is active, shipped when None"),
+    "buffer_modelled_publish": (
+        "tests/features_plan.py",
+        "#4661: unvalved two-zone publishes buffer_temp_trajectory; unvalved single-zone stays empty"),
 }
 
 
@@ -8126,7 +8123,7 @@ options = config_flow.HeatPumpOptimizerOptionsFlow
 def _render_option_pages(flow_cls) -> dict:
     """Return ``{step: data_schema}`` for every page in the options menu."""
     pages = {}
-    for step in flow_cls._MENU_LABELS:
+    for step in [p.step for p in config_flow._OPTION_PAGES]:
         handler = getattr(flow_cls, f"async_step_{step}", None)
         if handler is None:
             continue
@@ -8199,7 +8196,7 @@ def _nested_drop(posted, keys):
 
 missing = [
     step
-    for step in options._MENU_LABELS
+    for step in [p.step for p in config_flow._OPTION_PAGES]
     if not hasattr(options, f"async_step_{step}")
 ]
 R.check(
@@ -8209,9 +8206,9 @@ R.check(
     # A menu row with no handler renders and then does nothing at all.
 )
 for step in ("building_preset", "grid", "solar_pv", "away", "learning", "thermal_model"):
-    R.check(f"the {step} page is offered in the menu", step in options._MENU_LABELS)
+    R.check(f"the {step} page is offered in the menu", step in [p.step for p in config_flow._OPTION_PAGES])
 
-# The menu is a tree of ``_MENU_NODES``. ``_MENU_LABELS`` stays the flat
+# The menu is a tree of ``_MENU_NODES``. ``_OPTION_PAGES`` is the flat
 # roster of every leaf page -- this file and the golden capture walk it
 # expecting each entry to render a form. A page no menu reaches is
 # unreachable; a page two menus list renders twice.
@@ -8237,13 +8234,14 @@ R.check(
     max(_menu_depth(s) for s in [*_leaf_steps, *_SUBMENU_IDS]) <= 3,
     str({s: _menu_depth(s) for s in _leaf_steps}),
 )
+_top_entries = list(settings_index.menu_children(config_flow._MENU_NODES, settings_index.INIT_STEP))
 R.check(
     "init offers at most 7 entries and every submenu id is a menu, not a page",
-    len(options._TOP_MENU) <= 7
-    and not set(_SUBMENU_IDS) & set(options._MENU_LABELS)
+    len(_top_entries) <= 7
+    and not set(_SUBMENU_IDS) & set(_leaf_steps)
     and all(hasattr(options, f"async_step_{m}") for m in _SUBMENU_IDS)
     and hasattr(options, "async_step_back"),
-    f"top {len(options._TOP_MENU)}, a menu entry in _MENU_LABELS would be walked here expecting a form",
+    f"top {len(_top_entries)}, a menu entry in _OPTION_PAGES would be walked here expecting a form",
 )
 
 _menu_flow = options(FakeEntry())
@@ -8252,7 +8250,7 @@ _top_menu = asyncio.run(_menu_flow.async_step_init(None))
 R.check(
     "the top menu lists its children in registry order, without Back",
     _top_menu["type"] == "menu"
-    and list(_top_menu["menu_options"]) == list(options._TOP_MENU)
+    and list(_top_menu["menu_options"]) == _top_entries
     and list(_top_menu["menu_options"])
     == [n.step for n in config_flow._MENU_NODES if n.menu == "init"],
     str(list(_top_menu.get("menu_options", []))),
@@ -8278,7 +8276,7 @@ for key in (
 ):
     R.check(
         f"{key} can be cleared again once set",
-        key in options._OPTIONAL_ENTITY_KEYS,
+        key in config_flow._FLOW_OPTIONAL_ENTITY_KEYS,
         "options merge over setup data, so an absent key restores the old value",
     )
 
@@ -8835,7 +8833,7 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
     )
 R.check(
     "the disinfection switch can be cleared again once set",
-    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY in options._OPTIONAL_ENTITY_KEYS,
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY in config_flow._FLOW_OPTIONAL_ENTITY_KEYS,
     "options merge over setup data, so an absent key restores the old value",
 )
 R.check(
@@ -10228,7 +10226,7 @@ _saved_pages: list[str] = []
 _menu_pages: list[str] = []
 _unwritten_menus: list[str] = []
 _odd_outcomes: list[str] = []
-for _step in options._MENU_LABELS:
+for _step in _leaf_steps:
     _sf = options(FakeEntry(data=dict(_legacy.data)))
     _sf.hass = FakeHass()
     _sform = asyncio.run(getattr(_sf, f"async_step_{_step}")(None))
@@ -10326,9 +10324,9 @@ R.check(
 )
 R.check(
     "the untouched-save sweep exercised every page",
-    len(_menu_pages) == len(options._MENU_LABELS)
+    len(_menu_pages) == len(_leaf_steps)
     and len(_menu_pages) > 1,
-    f"menu {len(_menu_pages)} of {len(options._MENU_LABELS)} pages "
+    f"menu {len(_menu_pages)} of {len(_leaf_steps)} pages "
     f"(read-only overview included)",
 )
 
@@ -10367,8 +10365,8 @@ _option_pages = _render_option_pages(options)
 
 R.check(
     "every menu page renders a schema",
-    set(_option_pages) == set(options._MENU_LABELS),
-    str(set(_option_pages) ^ set(options._MENU_LABELS)),
+    set(_option_pages) == set(_leaf_steps),
+    str(set(_option_pages) ^ set(_leaf_steps)),
 )
 
 for step, schema in sorted(_option_pages.items()):
@@ -10809,7 +10807,7 @@ _FULL_CONFIG = {
     **_reported,
 }
 _rejected = []
-for _step in options._MENU_LABELS:
+for _step in _leaf_steps:
     _rt_flow = options(FakeEntry(data=dict(_FULL_CONFIG)))
     _rt_flow.hass = FakeHass()
     _rt_form = asyncio.run(getattr(_rt_flow, f"async_step_{_step}")(None))
@@ -12607,7 +12605,7 @@ R.check(
 )
 R.check(
     "the service schema accepts what the card sends",
-    "target_temp" in integration.SERVICE_SCHEMA_SIMULATE_PLAN.schema.__str__(),
+    "target_temp" in _ut_services.SERVICE_SCHEMA_SIMULATE_PLAN.schema.__str__(),
 )
 
 R.check("apply_schedule is documented", "apply_schedule" in services)
@@ -12618,12 +12616,12 @@ R.check(
 R.check(
     "its schema covers both schedules and the comfort window",
     {"dhw_windows", "day_start_hour", "day_end_hour"}
-    <= {str(getattr(k, "schema", k)) for k in integration.SERVICE_SCHEMA_APPLY_SCHEDULE.schema},
+    <= {str(getattr(k, "schema", k)) for k in _ut_services.SERVICE_SCHEMA_APPLY_SCHEDULE.schema},
 )
 R.check(
     "every documented apply_schedule field exists in the schema",
     set(services["apply_schedule"]["fields"])
-    <= {str(getattr(k, "schema", k)) for k in integration.SERVICE_SCHEMA_APPLY_SCHEDULE.schema},
+    <= {str(getattr(k, "schema", k)) for k in _ut_services.SERVICE_SCHEMA_APPLY_SCHEDULE.schema},
 )
 # Item 22: the card grew a hot water minimum slider beside the comfort one.
 # The save path is the half that needed a backend change -- vol.Schema rejects
@@ -12633,7 +12631,7 @@ R.check(
 R.check(
     "apply_schedule accepts the hot water minimum the card now sends",
     "dhw_min_temperature"
-    in {str(getattr(k, "schema", k)) for k in integration.SERVICE_SCHEMA_APPLY_SCHEDULE.schema},
+    in {str(getattr(k, "schema", k)) for k in _ut_services.SERVICE_SCHEMA_APPLY_SCHEDULE.schema},
     "without it vol.Schema rejects the entire save, not just this field",
 )
 R.check(
@@ -12656,7 +12654,7 @@ R.check(
     "apply_schedule takes no required field, so a partial edit is allowed",
     not [
         k
-        for k in integration.SERVICE_SCHEMA_APPLY_SCHEDULE.schema
+        for k in _ut_services.SERVICE_SCHEMA_APPLY_SCHEDULE.schema
         if type(k).__name__ == "Required"
     ],
     "the card sends only what the user actually changed",
@@ -12673,7 +12671,7 @@ R.check(
     {"space_slots", "dhw_slots", "expires_at", "entry_id"}
     <= {
         str(getattr(k, "schema", k))
-        for k in integration.SERVICE_SCHEMA_APPLY_MANUAL_PLAN.schema
+        for k in _ut_services.SERVICE_SCHEMA_APPLY_MANUAL_PLAN.schema
     },
 )
 R.check(
@@ -12681,14 +12679,14 @@ R.check(
     set(services["apply_manual_plan"]["fields"])
     <= {
         str(getattr(k, "schema", k))
-        for k in integration.SERVICE_SCHEMA_APPLY_MANUAL_PLAN.schema
+        for k in _ut_services.SERVICE_SCHEMA_APPLY_MANUAL_PLAN.schema
     },
 )
 R.check(
     "apply_manual_plan takes no required field, so an omitted channel is allowed",
     not [
         k
-        for k in integration.SERVICE_SCHEMA_APPLY_MANUAL_PLAN.schema
+        for k in _ut_services.SERVICE_SCHEMA_APPLY_MANUAL_PLAN.schema
         if type(k).__name__ == "Required"
     ],
     "omitting a channel entirely must stay a legal call (leave it automatic)",
@@ -12716,7 +12714,7 @@ R.check(
     "clear_manual_plan takes no required field",
     not [
         k
-        for k in integration.SERVICE_SCHEMA_CLEAR_MANUAL_PLAN.schema
+        for k in _ut_services.SERVICE_SCHEMA_CLEAR_MANUAL_PLAN.schema
         if type(k).__name__ == "Required"
     ],
 )
@@ -13565,8 +13563,8 @@ _act_platforms = {m.__name__.rsplit(".", 1)[-1] for m in (
     sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod)}
 R.check(
     "the action sweep reaches every platform the integration forwards",
-    _act_platforms == set(const.PLATFORMS),
-    f"swept={sorted(_act_platforms)} forwarded={sorted(const.PLATFORMS)}",
+    _act_platforms == set(platform_list),
+    f"swept={sorted(_act_platforms)} forwarded={sorted(platform_list)}",
 )
 _act_lag, _act_unrowed, _act_ran = [], [], 0
 for _module in (sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod):
@@ -23028,9 +23026,9 @@ R.check(
     f"a4={_a4_tb_fail} crash={_crash_tb_fail}",
 )
 R.check(
-    "HeatPumpOptimizerConfigEntry is bound on the package, not via _lazy",
+    "HeatPumpOptimizerConfigEntry is bound eagerly on the package",
     "HeatPumpOptimizerConfigEntry" in integration.__dict__,
-    "HA 2026 get_type_hints looks the name up on the setup path and _lazy is a blocking import_module",
+    "HA 2026 get_type_hints looks the name up on the setup path; a lazy import_module is blocking",
 )
 # #953 (R4-D10-03): that eager binding is only the RUNTIME half of the
 # alias. The checker's half must be parametrised over the coordinator: under
@@ -23106,7 +23104,7 @@ R.check(
     " forward reference inside the name the setup path resolves (NameError)",
 )
 # The parametrised alias needs the coordinator name, but that import must
-# not execute at package import: the closure note above ``_LAZY_ATTRS``
+# not execute at package import: the closure note above ``_async_lazy``
 # records what a plain ``from .coordinator import ...`` at module level
 # costs. Any coordinator import outside the TYPE_CHECKING body does.
 _rd_coord_import_runtime = [
@@ -23150,38 +23148,44 @@ R.check(
 )
 _async_lazy_src = _inspect.getsource(integration._async_lazy)
 R.check(
-    "_async_lazy offloads import_module itself, not the _lazy wrapper",
-    "import_module" in _async_lazy_src
+    "_async_lazy offloads import_module itself, not a wrapper",
+    "async_add_import_executor_job(\n        importlib.import_module," in _async_lazy_src
     and "async_add_import_executor_job(_lazy" not in _async_lazy_src,
-    "wrapping import_module in _lazy ran the import on the loop (A14)",
+    "wrapping import_module ran the import on the loop (A14)",
 )
-# Setup already imported coordinator via ``_async_lazy``. A later
-# ``__getattr__`` that still calls ``import_module(".coordinator")`` is
-# reported on the loop (relative name is never a ``sys.modules`` key) and
-# de-duplicates the #588 probe on 2025.2.0. The probe itself must keep
-# calling ``_lazy`` so a cached sibling still trips the detector.
-_a14_mod_names: list[str] = []
-_a14_import = integration.importlib.import_module
+# The package root no longer exposes a PEP 562 __getattr__ facade or _lazy
+# helper (#4674). The #588 probe must still execute a relative import_module
+# whose caller frame carries __init__.py's filename so Home Assistant's
+# detector attributes it to this integration even when coordinator is cached.
+import importlib as _probe_importlib  # noqa: E402
 
-def _a14_spy(name, package=None):
-    _a14_mod_names.append(name)
-    return _a14_import(name, package)
+_probe_calls: list[tuple[str, str | None, str]] = []
+_probe_real_import = _probe_importlib.import_module
+_probe_had_cc = "custom_components.heatpump_optimizer" in sys.modules
+_probe_prev_cc = sys.modules.get("custom_components.heatpump_optimizer")
 
-integration.__dict__.pop("HeatPumpOptimizerCoordinator", None)
-integration.importlib.import_module = _a14_spy
+
+def _probe_spy(name, package=None):
+    frame = _inspect.currentframe()
+    caller_file = frame.f_back.f_code.co_filename if frame and frame.f_back else ""
+    _probe_calls.append((name, package, caller_file))
+    return None
+
+
+sys.modules["custom_components.heatpump_optimizer"] = integration
+_probe_importlib.import_module = _probe_spy
 try:
-    getattr(integration, "HeatPumpOptimizerCoordinator")
+    _nightly._provoke_lazy_on_loop()
 finally:
-    integration.importlib.import_module = _a14_import
+    _probe_importlib.import_module = _probe_real_import
+    if _probe_had_cc:
+        sys.modules["custom_components.heatpump_optimizer"] = _probe_prev_cc
+    else:
+        sys.modules.pop("custom_components.heatpump_optimizer", None)
 R.check(
-    "__getattr__ does not import_module a sibling already in sys.modules",
-    ".coordinator" not in _a14_mod_names,
-    f"import_module names={_a14_mod_names[:8]}",
-)
-R.check(
-    "the blocking probe calls _lazy so a cached sibling still trips the detector",
-    "_lazy(" in _inspect.getsource(_nightly._provoke_lazy_on_loop),
-    "getattr of a cached re-export is silent; the probe must call _lazy",
+    "the blocking probe runs a relative import attributed to __init__.py",
+    _probe_calls == [(".coordinator", integration.__package__, integration.__file__)],
+    f"calls={_probe_calls!r}",
 )
 
 # tools/audit/preflight.sh refuses a closing keyword the orchestrator did not
@@ -29574,7 +29578,7 @@ class _ReauthEntry:
 
 _ra_hass = FakeHass()
 _ra_hass.config_entries.async_register = lambda *a, **k: None
-_ra_coord = integration.HeatPumpOptimizerCoordinator(
+_ra_coord = coordinator_module.HeatPumpOptimizerCoordinator(
     _ra_hass, FakeEntry(data=dict(_CRED_DATA))
 )
 _ra_entry = _ReauthEntry()
@@ -29671,7 +29675,7 @@ def _ce_spy(self, *args, **kwargs):
 _ce_uc.DataUpdateCoordinator.__init__ = _ce_spy
 try:
     _ce_entry = FakeEntry(data=dict(_CRED_DATA))
-    integration.HeatPumpOptimizerCoordinator(FakeHass(), _ce_entry)
+    coordinator_module.HeatPumpOptimizerCoordinator(FakeHass(), _ce_entry)
 finally:
     _ce_uc.DataUpdateCoordinator.__init__ = _ce_orig
 R.check(
@@ -29955,7 +29959,7 @@ _DIAG_OPTIONS = {
 
 _diag_hass = FakeHass()
 _diag_entry = FakeEntry(data=dict(_DIAG_DATA), options=dict(_DIAG_OPTIONS))
-_diag_entry.runtime_data = integration.HeatPumpOptimizerCoordinator(
+_diag_entry.runtime_data = coordinator_module.HeatPumpOptimizerCoordinator(
     _diag_hass, FakeEntry(data=dict(_DIAG_DATA), options=dict(_DIAG_OPTIONS))
 )
 _diag = asyncio.run(
@@ -30013,7 +30017,7 @@ def _diag_payload_at(when):
     try:
         _hass = FakeHass()
         _entry = FakeEntry(data=dict(_DIAG_DATA), options=dict(_DIAG_OPTIONS))
-        _entry.runtime_data = integration.HeatPumpOptimizerCoordinator(
+        _entry.runtime_data = coordinator_module.HeatPumpOptimizerCoordinator(
             _hass, FakeEntry(data=dict(_DIAG_DATA), options=dict(_DIAG_OPTIONS))
         )
         return asyncio.run(_diag_mod.async_get_config_entry_diagnostics(_hass, _entry))
@@ -30240,7 +30244,7 @@ _ux7_data = {
 _ux7_options = {**_DIAG_OPTIONS, const.CONF_AWAY_RETURN_ENTITY: _UX7_RETURN,
                 const.CONF_AWAY_PRESENCE_ENTITY: _UX7_TRACKER}
 _ux7_entry = FakeEntry(data=dict(_ux7_data), options=dict(_ux7_options))
-_ux7_entry.runtime_data = integration.HeatPumpOptimizerCoordinator(
+_ux7_entry.runtime_data = coordinator_module.HeatPumpOptimizerCoordinator(
     FakeHass(), FakeEntry(data=dict(_ux7_data), options=dict(_ux7_options))
 )
 _UX7_STEP = {"t": "2026-02-01T10:00:00+01:00", "room": 21.2, "space_power": 1.5}
@@ -50438,7 +50442,9 @@ _R11_CL_REGISTRY = {
     ('duty_switch.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('fabric_learning.py', 'fold_buffer_cooling'): ('guarded', ('BUFFER_COOLING_MIN_SAMPLE_HOURS', 'BUFFER_COOLING_MAX_SAMPLE_HOURS'), 'features_surface.py', 'fold_buffer_cooling'),
     ('fabric_learning.py', 'fold_house_heat_loss'): ('routed', (('thermal_model.py', 'learner_newton_step'),), 'one trust-region Newton step'),
+    ('fabric_learning.py', 'fold_house_heat_loss_step'): ('routed', (('fabric_learning.py', 'fold_joint_heat_loss_and_gains'), ('fabric_learning.py', 'fold_house_heat_loss')), 'dispatches to joint (dT, z) OLS when enabled and ready, else the legacy gains and heat-loss folds'),
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
+    ('fabric_learning.py', 'fold_joint_heat_loss_and_gains'): ('guarded', ('dt_h <= 1e-06', 'np.isfinite(residual)', 'base_u <= 1e-06', 'capacity <= 1e-06', 'np.isfinite(z)', 'JOINT_GAINS_MIN_SAMPLES', 'JOINT_GAINS_MIN_DT_VAR', 'np.isfinite(ua_hat)'), 'features_model.py', 'fold_joint_heat_loss_and_gains'),
     ('fabric_learning.py', 'learned_zone_temperature'): ('non_parameter', 'zone baseline temperature state selector; learns no parameter'),
     ('fault_log.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('flow_lift.py', 'ChargeOffset.observe'): ('guarded', ('np.isfinite(supply)', 'supply > returned', 'CHARGE_CEILING_BAND_K'), 'features_model.py', 'ChargeOffset'),
@@ -50660,11 +50666,11 @@ from heatpump_optimizer import pv_forecast as _pvf_mod  # noqa: E402
 
 _pvf_k = const.CONF_PV_FORECAST_ENTITIES
 R.check(
-    "pv_forecast_entities is registered in const, age maps, _OPTIONAL_ENTITY_KEYS and FACTORY_KEPT",
+    "pv_forecast_entities is registered in const, age maps, _FLOW_OPTIONAL_ENTITY_KEYS and FACTORY_KEPT",
     _pvf_k == "pv_forecast_entities"
     and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
     and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
-    and _pvf_k in _pvf_cf.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
+    and _pvf_k in _pvf_cf._FLOW_OPTIONAL_ENTITY_KEYS
     and _pvf_k in _pvf_ec.FACTORY_KEPT
     and hasattr(_pvf_mod, "read_forecast") and hasattr(_pvf_mod, "save_errors"),
     f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",
@@ -50679,6 +50685,50 @@ R.check(
     "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_cells
     and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_cells,
     f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
+)
+
+R.section("R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent")
+from heatpump_optimizer import pump_signals as _r12ds_ps  # noqa: E402
+from homeassistant.components.climate import ClimateEntityFeature as _r12ds_cef  # noqa: E402
+
+_r12ds_targets = [
+    ("const.PLATFORMS", "PLATFORMS" in const.__dict__),
+    ("__init__._LAZY_ATTRS", "_LAZY_ATTRS" in integration.__dict__),
+    ("__init__._lazy", "_lazy" in integration.__dict__),
+    ("__init__.__getattr__", "__getattr__" in integration.__dict__),
+    (
+        "config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS",
+        "_MENU_LABELS" in config_flow.HeatPumpOptimizerOptionsFlow.__dict__,
+    ),
+    (
+        "config_flow.HeatPumpOptimizerOptionsFlow._TOP_MENU",
+        "_TOP_MENU" in config_flow.HeatPumpOptimizerOptionsFlow.__dict__,
+    ),
+    (
+        "config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS",
+        "_OPTIONAL_ENTITY_KEYS" in config_flow.HeatPumpOptimizerOptionsFlow.__dict__,
+    ),
+    (
+        "climate.HeatPumpOptimizerClimate._enable_turn_on_off_backwards_compat",
+        "_enable_turn_on_off_backwards_compat" in _climate_platform.HeatPumpOptimizerClimate.__dict__,
+    ),
+    (
+        "coordinator.HeatPumpOptimizerCoordinator.dhw_temperature",
+        "dhw_temperature" in coordinator_module.HeatPumpOptimizerCoordinator.__dict__,
+    ),
+    ("pump_signals.PumpSignals.dhw", "dhw" in _r12ds_ps.PumpSignals.__dict__),
+]
+for _r12ds_name, _r12ds_present in _r12ds_targets:
+    R.check(
+        f"{_r12ds_name} is absent from production",
+        not _r12ds_present,
+        f"{_r12ds_name} is still defined on its production owner",
+    )
+_r12ds_features = _climate_platform.HeatPumpOptimizerClimate._attr_supported_features
+R.check(
+    "climate entity keeps TURN_ON and TURN_OFF supported features",
+    bool(_r12ds_features & _r12ds_cef.TURN_ON) and bool(_r12ds_features & _r12ds_cef.TURN_OFF),
+    f"supported_features={_r12ds_features!r}",
 )
 
 sys.exit(R.close("ENTITY CHECKS"))
