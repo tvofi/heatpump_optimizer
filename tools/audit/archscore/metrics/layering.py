@@ -314,10 +314,7 @@ def graph(pkg: C.Pkg) -> tuple[dict[str, set[str]], dict[str, set[str]], set[str
         parent = {id(c): n for n in C.walk(mod.tree) for c in ast.iter_child_nodes(n)}
         # id of each constant-name dynamic import's call -> the module it names. The walk reaches a call
         # before the attribute read off it, so the private arm resolves from this table, not from order.
-        dynamic = {}
-        for n in C.walk(mod.tree):
-            if isinstance(n, ast.Call) and (name := _dynamic_name(mod, n)) is not None:
-                dynamic[id(n)] = name
+        dynamic = _dynamic_imports(mod)
         for n in C.walk(mod.tree):
             if isinstance(n, (ast.Import, ast.ImportFrom)):
                 if id(n) in pkg.type_checking_imports or (live is not None and id(n) not in live):
@@ -352,6 +349,34 @@ def graph(pkg: C.Pkg) -> tuple[dict[str, set[str]], dict[str, set[str]], set[str
     return edges, ext, crossings
 
 
+def _dynamic_imports(mod: C.Mod) -> dict[int, str]:
+    """id(call) -> resolved dotted module name for constant-name dynamic imports in ``mod``."""
+    dynamic: dict[int, str] = {}
+    for n in C.walk(mod.tree):
+        if isinstance(n, ast.Call) and (name := _dynamic_name(mod, n)) is not None:
+            dynamic[id(n)] = name
+    return dynamic
+
+
+def _annotation_nodes(tree: ast.Module) -> list[ast.AST]:
+    """Annotation AST nodes (arg annotations, return annotations, AnnAssign annotations, TypeAlias values)."""
+    out: list[ast.AST] = []
+    type_alias = getattr(ast, "TypeAlias", ())
+    for n in C.walk(tree):
+        if isinstance(n, ast.AnnAssign) and n.annotation is not None:
+            out.append(n.annotation)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if n.returns is not None:
+                out.append(n.returns)
+            a = n.args
+            for arg in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg):
+                if arg is not None and arg.annotation is not None:
+                    out.append(arg.annotation)
+        elif type_alias and isinstance(n, type_alias) and n.value is not None:
+            out.append(n.value)
+    return out
+
+
 def closure(edges: dict[str, set[str]], m: str) -> set[str]:
     seen, todo = set(), [m]
     while todo:
@@ -364,8 +389,8 @@ def closure(edges: dict[str, set[str]], m: str) -> set[str]:
 
 
 def unused_boundary_imports(pkg: C.Pkg) -> list[str]:
-    """``module: name`` for each name a boundary import binds that the module never reads (a loaded name,
-    or a name a string annotation's expression spells)."""
+    """``module: name`` for each boundary import (static or constant-name dynamic) that the module
+    never reads (a loaded name, or a name a string annotation's expression spells)."""
     out = []
     for m, mod in pkg.mods.items():
         bound: dict[str, str] = {}
@@ -377,16 +402,36 @@ def unused_boundary_imports(pkg: C.Pkg) -> list[str]:
             elif isinstance(n, ast.ImportFrom) and not n.level and n.module and n.module.split(".")[0] in LAYERS:
                 for a in n.names:
                     bound[a.asname or a.name] = f"{n.module}.{a.name}"
-        if not bound:
+        dynamic = {cid: name for cid, name in _dynamic_imports(mod).items() if name.split(".")[0] in LAYERS}
+        if not bound and not dynamic:
             continue
         read = {n.id for n in C.walk(mod.tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
-        for n in C.walk(mod.tree):  # a string annotation reads the names its expression spells
-            if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 200:
-                try:
-                    read |= {x.id for x in ast.walk(ast.parse(n.value, mode="eval")) if isinstance(x, ast.Name)}
-                except SyntaxError:
-                    pass
+        for ann in _annotation_nodes(mod.tree):  # only strings inside annotation positions are parsed
+            for n in ast.walk(ann):
+                if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) < 200:
+                    try:
+                        read |= {x.id for x in ast.walk(ast.parse(n.value, mode="eval")) if isinstance(x, ast.Name)}
+                    except SyntaxError:
+                        pass
         out += [f"{m}: {name}" for name in sorted(bound) if name not in read]
+        if dynamic:
+            parent = {id(c): n for n in C.walk(mod.tree) for c in ast.iter_child_nodes(n)}
+            for n in C.walk(mod.tree):
+                if id(n) not in dynamic:
+                    continue
+                p = parent.get(id(n))
+                name = dynamic[id(n)]
+                if isinstance(p, ast.Expr):
+                    out.append(f"{m}: {name}")
+                elif isinstance(p, ast.Assign) and p.value is n \
+                        and all(isinstance(t, ast.Name) and (t.id == "_" or t.id not in read) for t in p.targets):
+                    out.append(f"{m}: {name}")
+                elif isinstance(p, ast.AnnAssign) and p.value is n and isinstance(p.target, ast.Name) \
+                        and (p.target.id == "_" or p.target.id not in read):
+                    out.append(f"{m}: {name}")
+                elif isinstance(p, ast.NamedExpr) and p.value is n \
+                        and (p.target.id == "_" or p.target.id not in read):
+                    out.append(f"{m}: {name}")
     return out
 
 

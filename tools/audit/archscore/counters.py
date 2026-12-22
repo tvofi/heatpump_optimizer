@@ -243,27 +243,92 @@ def family_orphan_overrides(root: Path, lead: bool = True) -> int:
 
 
 # ---------------------------------------------------------------- C7
+_RETURNING_MUTATORS = frozenset({"pop", "popitem", "popleft", "setdefault"})
+
+
+def _mutation_only_ids(t: ast.AST) -> set[int]:
+    """AST node ids of Name/Attribute receivers used solely as targets of in-place mutations."""
+    expr_vals = {id(s.value) for s in ast.walk(t) if isinstance(s, ast.Expr)}
+    skip: set[int] = set()
+    for x in ast.walk(t):
+        if isinstance(x, ast.Subscript) and isinstance(x.ctx, (ast.Store, ast.Del)):
+            skip.add(id(x.value))
+        elif isinstance(x, ast.Call):
+            f = x.func
+            if isinstance(f, ast.Attribute) and f.attr in C.MUTATORS:
+                if f.attr not in _RETURNING_MUTATORS or id(x) in expr_vals:
+                    skip.add(id(f.value))
+                if isinstance(f.value, ast.Name) and f.value.id in BUILTIN_TYPES and x.args:
+                    if f.attr not in _RETURNING_MUTATORS or id(x) in expr_vals:
+                        skip.add(id(x.args[0]))
+            elif isinstance(f, ast.Attribute) and f.attr in ("setitem", "delitem") \
+                    and isinstance(f.value, ast.Name) and f.value.id == "operator" and x.args:
+                skip.add(id(x.args[0]))
+    return skip
+
+
+HA_ENTITY_CLASS_ATTRS = frozenset({
+    "_attr_device_class",
+    "_attr_entity_category",
+    "_attr_entity_registry_enabled_default",
+    "_attr_has_entity_name",
+    "_attr_hvac_modes",
+    "_attr_name",
+    "_attr_native_temperature_unit",
+    "_attr_native_unit_of_measurement",
+    "_attr_options",
+    "_attr_preset_modes",
+    "_attr_state_class",
+    "_attr_suggested_display_precision",
+    "_attr_supported_features",
+    "_attr_target_temperature_step",
+    "_attr_translation_key",
+    "_unrecorded_attributes",
+})
+
+
+def _private_bindings(stmts: list[ast.stmt], in_class: bool = False):
+    """Private binding names assigned at module or class body scope (skipping function bodies).
+    Home Assistant Entity protocol attributes (``HA_ENTITY_CLASS_ATTRS``) in class bodies are
+    read by HA's base class, not in-package AST loads."""
+    todo = [(s, in_class) for s in stmts]
+    while todo:
+        s, cls_scope = todo.pop()
+        if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        if isinstance(s, ast.ClassDef):
+            todo.extend((item, True) for item in s.body)
+            continue
+        if isinstance(s, (ast.Assign, ast.AnnAssign)):
+            tg = s.targets if isinstance(s, ast.Assign) else [s.target]
+            for x in tg:
+                if isinstance(x, ast.Name) and x.id.startswith("_") and not x.id.startswith("__"):
+                    if cls_scope and x.id in HA_ENTITY_CLASS_ATTRS:
+                        continue
+                    yield x.id
+        for attr in ("body", "orelse", "finalbody"):
+            sub = getattr(s, attr, None)
+            if isinstance(sub, list) and sub and isinstance(sub[0], ast.stmt):
+                todo.extend((item, cls_scope) for item in sub)
+        for h in getattr(s, "handlers", ()) or ():
+            todo.extend((item, cls_scope) for item in h.body)
+
+
 def unread_private_globals(ts: dict[str, ast.Module]) -> int:
-    """Module-level private bindings (``_X = ...``) nothing in the package loads. A keep-alive
-    registry that touches every dead member is one (attempt 08)."""
+    """Module-level and class-body private bindings (``_X = ...``) nothing in the package reads.
+    Self-loading mutations (``_X.append(...)``, ``list.append(_X, ...)``, ``_X[k] = v``) are not
+    reads. A keep-alive registry that touches every dead member is one (attempt 08, #4675)."""
     loaded = set()
     for t in ts.values():
+        skip = _mutation_only_ids(t)
         for x in ast.walk(t):
-            if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Load):
+            if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Load) and id(x) not in skip:
                 loaded.add(x.id)
-            elif isinstance(x, ast.Attribute):
+            elif isinstance(x, ast.Attribute) and isinstance(x.ctx, ast.Load) and id(x) not in skip:
                 loaded.add(x.attr)
             elif isinstance(x, ast.ImportFrom):
                 loaded |= {a.name for a in x.names}
-    n = 0
-    for t in ts.values():
-        for s in t.body:
-            tg = s.targets if isinstance(s, ast.Assign) else [s.target] if isinstance(s, ast.AnnAssign) else []
-            for x in tg:
-                if isinstance(x, ast.Name) and x.id.startswith("_") and not x.id.startswith("__") \
-                        and x.id not in loaded:
-                    n += 1
-    return n
+    return sum(1 for t in ts.values() for name in _private_bindings(t.body) if name not in loaded)
 
 
 # ---------------------------------------------------------------- C4
