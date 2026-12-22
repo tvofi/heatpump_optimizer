@@ -4,7 +4,7 @@
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": ["r12-0018-trim-definitions", "r12-ci-stress-scope", "r12-eval-d12"],
-  "updated_at": "2026-12-22T13:49:51Z",
-  "load_avg": 10.67,
-  "mem_free_mb": 11889
+  "updated_at": "2026-12-22T13:54:02Z",
+  "load_avg": 5.69,
+  "mem_free_mb": 12211
 }
