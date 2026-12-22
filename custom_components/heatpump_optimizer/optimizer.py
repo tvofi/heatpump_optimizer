@@ -90,6 +90,7 @@ from .payload import (
     REASON_IDLE_COASTING,
     REASON_MANUAL,
     REASON_PUMP_MODE,
+    mark_cap_reasons,
 )
 from .wood_fuel import WOOD_SOURCE
 from .thermal_model import (
@@ -2501,6 +2502,8 @@ def classify_space_steps(
         return reasons
     power, other = _heating_draws(power, other)
     cheap_cut = float(np.percentile(prices, 35)) if len(prices) else 0.0
+    hlf_m = min(n_steps, len(heat_loss_factors))
+    hlf_ref = (float(np.sum(heat_loss_factors[:hlf_m])) + (n_steps - hlf_m)) / n_steps
     idle = idle_codes(
         n_steps, power, prices, room_temps, temp_min_bounds, surplus, other, caps, threshold,
     )
@@ -2520,7 +2523,7 @@ def classify_space_steps(
         if i >= n_steps - max(1, int(0.08 * n_steps)):
             reasons.append(REASON_TERMINAL_VALUE)
             continue
-        if i < len(heat_loss_factors) and heat_loss_factors[i] > 1.1:
+        if i < hlf_m and heat_loss_factors[i] > 1.1 * hlf_ref:
             reasons.append(REASON_PREHEAT_WEATHER)
             continue
         if prices[i] <= cheap_cut:
@@ -2681,13 +2684,10 @@ def _dhw_reason_list(
     ready_arr = ready if ready is not None else np.zeros(n)
     return _mark_blocked_reasons(
         _mark_manual_reasons(
-            classify_dhw_steps(
+            mark_cap_reasons(classify_dhw_steps(
                 dhw_power, window, ready_arr, legionella_step, n,
-                idle=IdleContext(
-                    prices=h.prices, level=dhw_temps, floor=floors,
-                    surplus=surplus, other=space_power, caps=caps,
-                ),
-            ),
+                idle=IdleContext(prices=h.prices, level=dhw_temps, floor=floors, surplus=surplus, other=space_power, caps=caps),
+            ), h.power_caps_reasons),
             h.dhw_pins,
         ),
         h.dhw_blocked,
@@ -2749,9 +2749,9 @@ class OptimizationResult:
     heat_pump_on_schedule: list[bool] = field(default_factory=list)
 
     # The planned buffer-tank temperature, one entry per step boundary. Empty
-    # without a mixing valve, where the tank is a hydraulic separator and its
-    # temperature is not a decision. It is the only view anyone -- a sensor, the
-    # card, a test -- has of whether the plan intends to store anything.
+    # only on a single-zone install without a throttling mixing valve, where
+    # the model does not advance the buffer tank. It is the only view anyone --
+    # a sensor, the card, a test -- has of whether the plan moves the tank.
     buffer_temp_trajectory: list[float] = field(default_factory=list)
     # The valve target the plan wants at each step, fully resolved. Non-empty
     # only in smart_write mode when a hold schedule beat the fixed target on
@@ -3189,6 +3189,7 @@ class _Horizon:
     #: and ``solve_space`` both have to respect it. Already clipped to ≥ 0
     #: and padded to ``n_steps``. ``None`` means uncapped.
     power_caps_extra: np.ndarray | None = None
+    power_caps_reasons: np.ndarray | None = None
     #: Optional per-step forecast of free thermal input, kW — a wood furnace
     #: burn (item 28). Both objectives and the savings baseline simulate with
     #: it, so the plan defers electric heat the furnace is already providing
@@ -3320,6 +3321,7 @@ class SolveLimits:
     space_pins: np.ndarray | None = None
     dhw_pins: np.ndarray | None = None
     power_caps_extra: np.ndarray | None = None
+    power_caps_reasons: np.ndarray | None = None
     min_temp_margins: np.ndarray | None = None
     min_temp_floors: np.ndarray | None = None
     space_blocked: bool = False
@@ -4239,7 +4241,8 @@ class HeatPumpOptimizer:
             room_temp_trajectory=room_temps.tolist(),
             slab_temp_trajectory=slab_temps.tolist(),
             buffer_temp_trajectory=_float_list(
-                buffer_temps, mixing_valve.is_throttling(self.model.params.mixing_valve_mode)),
+                buffer_temps, mixing_valve.buffer_modelled(
+                    self.model.params.two_zone_enabled, self.model.params.mixing_valve_mode)),
             valve_target_schedule=_float_list(h.valve_targets),
             wood_temp_trajectory=_float_list(wood_temps, self.model.params.two_tank_modelled),
             objective_value=objective_value,
@@ -4279,7 +4282,7 @@ class HeatPumpOptimizer:
                 self.model, h.outdoor_temps, [_step_humidity(h.humidity, i) for i in range(h.n_steps)], buffer_temps),
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
-                    mark_room_floor(classify_space_steps(
+                    mark_room_floor(mark_cap_reasons(classify_space_steps(
                         space_power,
                         h.prices,
                         room,
@@ -4289,7 +4292,7 @@ class HeatPumpOptimizer:
                         h.n_steps,
                         other=dhw_power,
                         caps=idle_caps,
-                    ), room, h.temp_min_bounds, h.room_lifts),
+                    ), h.power_caps_reasons), room, h.temp_min_bounds, h.room_lifts),
                     h.space_pins,
                 ),
                 h.space_blocked,
@@ -4837,6 +4840,7 @@ class HeatPumpOptimizer:
                 dhw_pins=dhw_pins,
                 power_caps=power_caps,
                 power_caps_extra=caps_extra_arr,
+                power_caps_reasons=limits.power_caps_reasons,
                 external_heat_kw=external_heat_kw,
                 room_heat_kw=weather.room_heat_kw,
                 second_source=weather.second_source,
@@ -5843,6 +5847,7 @@ class HeatPumpOptimizer:
             status = f"failed ({e})"
 
         # Simulate with optimal schedule, as received (``_shipped_and_received``)
+        heat_space = _shipped_and_received(self, optimal_power, None, None)[2]
         (
             room_temps,
             slab_temps,
@@ -5852,7 +5857,7 @@ class HeatPumpOptimizer:
             _,
             wood_temps,
             source_kw,
-        ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
+        ) = _space_traj(heat_space)
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
         achieved_objective = float(objective(optimal_power))
@@ -5862,7 +5867,7 @@ class HeatPumpOptimizer:
         # the optimiser left the house, so the booked baseline is not the plan's
         # own recovery transient.
         baseline_cost = float(paid_cost_of(baseline_power))
-        predicted_cost = float(paid_cost_of(optimal_power))
+        predicted_cost = float(paid_cost_of(heat_space))
 
         optimized_end = self._replay_end_state(
             initial_state, optimal_power, weather, dt, valve_targets=h.valve_targets)
@@ -6397,11 +6402,11 @@ class HeatPumpOptimizer:
         # (store, mass, COP-read temperature, reference end, plan end); a combi
         # store already counted as the buffer is not counted again as DHW.
         tanks: list[tuple[str, float, float | None, float, float]] = []
-        if p.two_zone_enabled:
+        if mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode):
             tanks.append(("buffer", p.buffer_tank_thermal_mass, caps.get("buffer"),
                           baseline_end.buffer_tank_temperature,
                           optimized_end.buffer_tank_temperature))
-        if include_dhw and not (p.dhw_store.combi and p.two_zone_enabled):
+        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
             dhw_cap = caps.get("dhw")
             tanks.append(("dhw", p.dhw_store.capacity_kwh_per_c,
                           dhw_cap if dhw_cap is not None else p.dhw_setpoint,
@@ -6623,13 +6628,8 @@ class HeatPumpOptimizer:
                 * _t(state.upper_floor_temperature, "room")
                 + p.lower_floor_thermal_mass
                 * _t(state.lower_floor_temperature, "room")
-                + p.buffer_tank_thermal_mass
-                * _t(state.buffer_tank_temperature, "buffer")
             )
-            if (
-                p.two_tank_modelled
-                and state.wood_tank_temperature is not None
-            ):
+            if p.two_tank_modelled and state.wood_tank_temperature is not None:
                 # Symmetric with the buffer: heat still in the wood tank at
                 # the horizon end is heat the next window does not buy.
                 stored += p.wood_tank_thermal_mass * _t(
@@ -6640,7 +6640,9 @@ class HeatPumpOptimizer:
                 p.slab_thermal_mass * _t(state.slab_temperature, "slab")
                 + p.room_thermal_mass * _t(state.room_temperature, "room")
             )
-        if include_dhw and not (p.dhw_store.combi and p.two_zone_enabled):
+        if mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode):
+            stored += p.buffer_tank_thermal_mass * _t(state.buffer_tank_temperature, "buffer")
+        if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
             stored += p.dhw_store.capacity_kwh_per_c * _t(state.dhw_temperature, "dhw")
         return float(stored)
 

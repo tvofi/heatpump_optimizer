@@ -14,6 +14,7 @@ coordinator (which imports them all -- that would close an import cycle).
 from __future__ import annotations
 
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any
 from weakref import WeakKeyDictionary
 
@@ -74,3 +75,16 @@ def forget_held(owner: Any) -> None:
     reloaded entry reports a persisting condition again.
     """
     _HELD_CONDITIONS.pop(owner, None)
+
+
+async def async_call_held(
+    owner: Any, key: str, msg: str, call: Callable[[], Awaitable[Any]],
+) -> Any:
+    """Await ``call()``, latching exceptions via :func:`log_held` and clearing on success (#4500)."""
+    try:
+        result = await call()
+    except Exception as err:  # noqa: BLE001
+        log_held(owner, key, True, msg, err)
+        return None
+    log_held(owner, key, False)
+    return result

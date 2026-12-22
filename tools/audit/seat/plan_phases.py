@@ -42,6 +42,7 @@ import argparse
 import datetime as dt
 import html
 import json
+import math
 import re
 import sys
 import tempfile
@@ -165,15 +166,70 @@ def load(path: str | Path):
     return doc, violations(doc)
 
 
-def discover(repo: str | Path) -> Path | None:
-    """The running round's phases file in a checkout: the highest-numbered
-    `dev/programme/round<N>/phases.json`, or None."""
+def discover(repo: str | Path, round_n: int | None = None) -> Path | None:
+    """The running round's phases file in a checkout: `round<round_n>/phases.json`
+    when `round_n` is given (never an older round's file), else the
+    highest-numbered `dev/programme/round<N>/phases.json`, or None."""
+    if round_n is not None:
+        p = Path(repo) / "dev" / "programme" / f"round{round_n}" / "phases.json"
+        return p if p.is_file() else None
     found = []
     for p in (Path(repo) / "dev" / "programme").glob("round*/phases.json"):
         m = _FILE.match(p.parent.name)
         if m:
             found.append((int(m.group(1)), p))
     return max(found)[1] if found else None
+
+
+#: Default left label column shared by swimlanes and axis-aligned phase timelines.
+AXIS_LW = 136
+_TICK_STEPS = (6, 12, 24, 48, 72, 96, 168, 336, 720)
+
+
+def time_axis_ticks(t0: dt.datetime, span_s: float, lw: int, w: int,
+                    right_pad: int = 20, px_per_char: float = 6.5,
+                    min_gap: float = 18.0, centered: bool = False,
+                    base: dt.datetime | None = None) -> list:
+    """`[(t, x, tx, anchor)]` for non-overlapping, unclipped time-axis ticks.
+
+    Picks the smallest hour step whose spacing clears a 7-char `"Mon 16h"` label
+    plus `min_gap`; `anchor` flips to `"end"` at the right edge (and `"start"`
+    at the left edge when `centered`) so no tick clips outside `[0, w]` or
+    collides with a y-axis label.
+    """
+    span_s = max(1.0, span_s)
+    span_h = span_s / 3600.0
+    pw = max(1.0, w - lw - right_pad)
+    label_w = 7 * px_per_char
+    min_dx = label_w + min_gap
+    step = next((s for s in _TICK_STEPS if s / max(span_h, 1e-9) * pw >= min_dx),
+                max(6, math.ceil(min_dx * span_h / pw / 24) * 24))
+    h0 = t0 if base is None else base
+    t_end = t0 + dt.timedelta(seconds=span_s)
+    out = []
+    prev_x1 = -1e9
+    for k in range(0, int((t_end - h0).total_seconds() // 3600) + 1, step):
+        t = h0 + dt.timedelta(hours=k)
+        if t < t0 or t > t_end:
+            continue
+        x = lw + (t - t0).total_seconds() / span_s * pw
+        if centered:
+            if x - label_w / 2 < lw:
+                anchor, tx, x0, x1 = "start", x, x, x + label_w
+            elif x + label_w / 2 > w - 2:
+                anchor, tx, x0, x1 = "end", x, x - label_w, x
+            else:
+                anchor, tx, x0, x1 = "middle", x, x - label_w / 2, x + label_w / 2
+        else:
+            if x + label_w > w - 2:
+                anchor, tx, x0, x1 = "end", x - 2, x - 2 - label_w, x - 2
+            else:
+                anchor, tx, x0, x1 = "start", x, x, x + label_w
+        if x0 < prev_x1 + min_gap / 2:
+            continue
+        out.append((t, x, tx, anchor))
+        prev_x1 = x1
+    return out
 
 
 # ------------------------------------------------------------------ drawing
@@ -210,7 +266,8 @@ def timeline(doc: dict, rows: list, axis: tuple | None = None) -> str:
     if axis:
         t0, t1 = axis
         span = max(3600.0, (t1 - t0).total_seconds())
-        W, LW, step = 1180, 120, 12
+        W, LW = 1180, AXIS_LW
+        h0 = t0
     else:
         pts = [now]
         for r in rows:
@@ -220,60 +277,75 @@ def timeline(doc: dict, rows: list, axis: tuple | None = None) -> str:
                 pts += [_t(fc["start_from"]), _t(fc["start_to"])]
         t0, t1 = min(pts), max(pts)
         span = max(3600.0, (t1 - t0).total_seconds()) * 1.04
-        W, LW = 1180, 230
-        step = 6 if span <= 3 * 86400 else 24
+        W, LW = 1180, AXIS_LW
+        h0 = t0.replace(minute=0, second=0)
     t_end = t0 + dt.timedelta(seconds=span)
-    RH = 26
+    LBL_H, RH = 16, 24
+    ROW_H = LBL_H + RH + 8
 
     def px(t):
         return LW + (min(max(t, t0), t_end) - t0).total_seconds() / span * (W - LW - 20)
 
     e, parts = html.escape, []
-    H = 22 + len(rows) * (RH + 6) + 6
-    h0 = t0 if axis else t0.replace(minute=0, second=0)
-    for k in range(0, int(span // 3600) + 2, step):
-        t = h0 + dt.timedelta(hours=k)
-        if t0 <= t <= t_end:
-            parts.append(f'<line x1="{px(t):.1f}" y1="20" x2="{px(t):.1f}" y2="{H}" class="grid"/>'
-                         f'<text x="{px(t):.1f}" y="14" class="tick">{t.strftime("%a %Hh")}</text>')
+    body_h = 24 + len(rows) * ROW_H + 4
+    H = body_h + (16 if t0 <= now <= t_end else 4)
+    for t, gx, tx, anchor in time_axis_ticks(t0, span, LW, W, right_pad=20, base=h0):
+        a_attr = f' text-anchor="{anchor}"' if anchor != "start" else ""
+        parts.append(f'<line x1="{gx:.1f}" y1="20" x2="{gx:.1f}" y2="{body_h}" class="grid"/>'
+                     f'<text x="{tx:.1f}" y="14" class="tick"{a_attr}>{t.strftime("%a %Hh")}</text>')
 
-    def note(y, text):
-        parts.append(f'<text x="{LW + 4}" y="{y + 17}" class="tick">{e(text)}</text>')
+    def note(by, text):
+        parts.append(f'<text x="{LW + 4}" y="{by + 16}" class="tick">{e(text)}</text>')
     for i, r in enumerate(rows):
-        y = 22 + i * (RH + 6)
-        parts.append(f'<text x="10" y="{y + 17}" class="lanelab">{e(r["title"])}</text>')
+        ry = 24 + i * ROW_H
+        by = ry + LBL_H
+        parts.append(f'<text x="10" y="{ry + 13}" class="lanelab">{e(r["title"])}</text>')
         cls = _PILL[r["status"]]
         tip = f'{r["title"]}: {_label(r)}'
         if r.get("started"):
             a = _t(r["started"])
             b = _t(r["finished"]) if r.get("finished") else now
             if b < t0 or a > t_end:
-                note(y, f'{_label(r)}, {_when(r["started"])} to '
+                note(by, f'{_label(r)}, {_when(r["started"])} to '
                      f'{_when(r["finished"]) if r.get("finished") else "now"}, off this axis')
             else:
                 w = max(px(b) - px(a), 4)
+                since = f'◂ since {_when(r["started"])}'
+                sx = min(px(a) + 4, W - 4 - len(since) * 6.4)
                 parts.append(f'<g class="phase"><title>{e(tip)}, started {_when(r["started"])}'
                              f'{", finished " + _when(r["finished"]) if r.get("finished") else ", open"}</title>'
-                             f'<rect x="{px(a):.1f}" y="{y}" width="{w:.1f}" height="{RH}" rx="3" '
+                             f'<rect x="{px(a):.1f}" y="{by}" width="{w:.1f}" height="{RH}" rx="3" '
                              f'class="bar {cls}{"" if r.get("finished") else " open"}"/>'
-                             + (f'<text x="{px(a) + 4:.1f}" y="{y + 17}" class="barlab">◂ since '
-                                f'{_when(r["started"])}</text>' if a < t0 else "") + "</g>")
+                             + (f'<text x="{max(LW + 2, sx):.1f}" y="{by + 16}" class="barlab">{e(since)}</text>'
+                                if a < t0 else "") + "</g>")
         fc = r.get("forecast")
         if fc:
             a, b = _t(fc["start_from"]), _t(fc["start_to"])
             if a > t_end:
-                note(y, f'forecast start {_when(fc["start_from"])} to {_when(fc["start_to"])}, past this axis')
+                note(by, f'forecast start {_when(fc["start_from"])} to {_when(fc["start_to"])}, past this axis')
             else:
+                flab = "forecast start"
+                fw = len(flab) * 6.4
+                ax0, bx0 = px(a), px(b)
+                if ax0 - 6 - fw >= LW:
+                    fx, fanch = ax0 - 6, ' text-anchor="end"'
+                elif bx0 + 6 + fw <= W - 4:
+                    fx, fanch = bx0 + 6, ""
+                else:
+                    fx, fanch = max(LW + 4, min(ax0 + 4, W - fw - 4)), ""
                 parts.append(f'<g class="phase"><title>{e(r["title"])}: forecast start '
                              f'{_when(fc["start_from"])} to {_when(fc["start_to"])} ({e(fc["basis"])})</title>'
-                             f'<rect x="{px(a):.1f}" y="{y}" width="{max(px(b) - px(a), 4):.1f}" '
+                             f'<rect x="{ax0:.1f}" y="{by}" width="{max(bx0 - ax0, 4):.1f}" '
                              f'height="{RH}" rx="3" class="bar forecast"/>'
-                             f'<text x="{px(a) - 6:.1f}" y="{y + 17}" class="barlab" text-anchor="end">forecast start</text></g>')
+                             f'<text x="{fx:.1f}" y="{by + 16}" class="barlab"{fanch}>{flab}</text></g>')
         if not r.get("started") and not fc:
-            note(y, f"{_label(r)} — no date")
+            note(by, f"{_label(r)} — no date")
     if t0 <= now <= t_end:
-        parts.append(f'<line x1="{px(now):.1f}" y1="20" x2="{px(now):.1f}" y2="{H}" class="nowline"/>'
-                     f'<text x="{px(now) + 3:.1f}" y="{H - 2}" class="tick">as of</text>')
+        nx = px(now)
+        n_end = nx + 3 + len("as of") * 6.2 > W - 2
+        ntx, nanch = (nx - 3, ' text-anchor="end"') if n_end else (nx + 3, "")
+        parts.append(f'<line x1="{nx:.1f}" y1="20" x2="{nx:.1f}" y2="{body_h}" class="nowline"/>'
+                     f'<text x="{ntx:.1f}" y="{body_h + 12}" class="tick"{nanch}>as of</text>')
     return (f'<svg viewBox="0 0 {W} {H + 4}" width="{W}" height="{H + 4}" role="img" '
             f'aria-label="round phases">{"".join(parts)}</svg>')
 
@@ -464,6 +536,10 @@ def fixture_checks(check) -> None:
         found = discover(td)
         check("phases: discovery takes the highest-numbered round's file",
               found is not None and found.parent.name == "round11", found)
+        check("phases: discovery scoped to round 12 finds none when only rounds 9-11 exist",
+              discover(td, round_n=12) is None, discover(td, round_n=12))
+        check("phases: discovery scoped to round 10 finds round10 (not round11)",
+              (f10 := discover(td, round_n=10)) is not None and f10.parent.name == "round10", f10)
         check("phases: a host path is shown by its bare name, a checkout path relative",
               shown(found, "/elsewhere") == "phases.json"
               and shown(found, td) == "dev/programme/round11/phases.json")

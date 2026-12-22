@@ -19,11 +19,10 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.0
+# claims-for: 11.0.2
 #
-# v11.0.0: Audit round 11 closeout: two-tank coupling, role slot pickers, HACS review fixes and docs truth. The stamp empties the list; the
+# v11.0.2: Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
-#
 #
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
@@ -856,3 +855,13 @@
 # three setup_* states); setup_not_published and every other state render
 # byte-identically to origin/main. ADD-ONLY inside .setup-page.
 
+# R12-SEAM-card-visual (#4414, #4415, #4419, #4420, #4421, #4427, #4429):
+# Every rendered card state carries :host tokens --hpo-wood and --hpo-text-xl,
+# .empty font-size var(--hpo-text-base, 14px), and .layout-pipe-paint / editing
+# .setup-pipe rules. Chart states also reflect VALUE_LABEL_CLEAR_EM 0.8 -> 1.25
+# and slot-editor lane token paints (--hpo-series-dhw_slots, --hpo-series-space_slots,
+# --hpo-wood). Setup states reflect SETUP_CHIP_H 30 -> 34 / SETUP_CHIP_LINE 12 -> 14
+# and page baseline yTop+25 -> yTop+27; layout editing states emit boxes in row-major
+# reading order with pipe paint/hit under boxes and pipe focus stops after each row.
+# Savings/assistant styles switch to --hpo-* tokens and font-family: inherit.
+# card_drift reports editor_schema identical.
