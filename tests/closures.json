@@ -9383,7 +9383,8 @@
    "tools/policy/fixtures/policy-rot/prepr/raise/score-no-verdict.md",
    "tools/policy/fixtures/policy-rot/prepr/raise/verdict-outside.md",
    "tools/pr/app_approve.sh",
-   "tools/pr/codeql_scope.py"
+   "tools/pr/codeql_scope.py",
+   "tools/pr/merge_main_bot.py"
   ],
   "tests/harness_headers.py": [
    "LICENSE",
