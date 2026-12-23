@@ -7,7 +7,10 @@
    "enumerator": "tools/audit/classes/i2_scope_divergence.py",
    "args": [],
    "reads": [
+    "README.md",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
     "dev/audit/config/bundles.json",
+    "tests/*",
     "tools/*"
    ],
    "key": "seams",
