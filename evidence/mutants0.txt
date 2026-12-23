@@ -1,7 +1,0 @@
-mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 13.9s))
-SURVIVED NULL
-KILLED lifecycle-expansion
-KILLED passed-key-unread
-KILLED exit-unread
-KILLED live-path-ignored
-KILLED R-dead-ref-counts

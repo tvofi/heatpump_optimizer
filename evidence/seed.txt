@@ -1,2 +1,0 @@
-WROTE /tmp/claude-0/-home-user-heatpump-optimizer/d3c5774c-db20-5497-9428-cf2c3c2258b1/scratchpad/seed.json records=204 migrated_legacy_rows=12
-rc=0 secs=10

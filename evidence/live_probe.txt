@@ -1,0 +1,2 @@
+clean 1 ['RESULT runner=operation sites=31 call_sites=46 cells=186 gaps=12']
+coordinator cycle off=False stale=False 1 ['RESULT runner=operation sites=31 call_sites=46 cells=186 gaps=44']

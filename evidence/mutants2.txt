@@ -1,7 +1,0 @@
-mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 13.5s))
-SURVIVED NULL
-KILLED off-is-error-exit
-KILLED trigger-unrooted
-KILLED taint-after-assignment
-KILLED R-retries-true
-KILLED R-unhandled-keyword
