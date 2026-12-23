@@ -6,3 +6,4 @@
 1798010544 CKPT mutants and leak perturbation run snapshot d9453a9f8216
 1798010884 CKPT waiting on sweep A/A and CI classify snapshot a825752383e9
 1798011143 HB alive
+1798011729 DONE verdict merge (pending-ci: gate) at probe/rev-4850-fcfd2036
