@@ -10661,15 +10661,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def record_setpoint_override(self, requested: float) -> None:
         """Note that the user overrode the plan's setpoint.
 
-        Called by ``async_set_target_temperature`` for the thermostat. Every
-        override is the user saying the plan went too far in one direction,
-        the only evidence anyone ever produces about what ``comfort_weight``
-        should be.
+        Every override is the user saying the plan went too far in one
+        direction, the only evidence anyone ever produces about what
+        ``comfort_weight`` should be; one a freeze refuses is logged.
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.comfort_learning_enabled:
             return
-        if self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT) is not None:
+        if frozen := self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT):
+            _LOGGER.debug("Setpoint override not learned from: %s", frozen)
             return
         self._comfort_learner.record_override(OverrideEvent.from_setpoint(
             requested, planned_setpoint=float(self._current_action.get("setpoint", requested)),

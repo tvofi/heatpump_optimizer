@@ -50418,6 +50418,7 @@ _R11_CL_REGISTRY = {
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
+    ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-6', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),
     ('comfort_learning.py', 'ComfortLearner.record_override'): ('guarded', ('contribution == 0.0',), 'features.py', 'record_override'),
     ('comfort_learning.py', 'ComfortLearner.record_quiet_period'): ('guarded', ('FLAT_PROFILE_BAND_FRACTION',), 'features.py', 'record_quiet_period'),
     ('comfort_learning.py', 'ComfortLearner.reset'): ('no_fold', _R11_CL_WHY["restore"]),
