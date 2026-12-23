@@ -9,3 +9,4 @@
 1798028255 HB alive
 1798028537 HB alive
 1798028541 INBOX acked through 1
+1798028597 CKPT verdict pushed: merge 0279b5fc, refs probe/pre-4874-0279b5fc (orphan) and probe/pre-4874-50d311e2 (same tree) snapshot 863700c4dd3e
