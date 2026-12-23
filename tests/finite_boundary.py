@@ -577,7 +577,7 @@ async def _save_fault_log(coord):
     t0 = int(_dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc).timestamp())
     for t, text in ((t0, "E5"), (t0 + 40, None), (t0 + 60, ""), (t0 + 90, "P3, E5")):
         fault_log.note(rec.log, t, text, late=t == t0 + 40)
-    rec.log.source = "text"
+    rec.log.source, rec.log.since_s = "text", t0  # the seed's own clock: the host's may lie ahead
     await fault_log._save(rec)
 
 
@@ -3115,6 +3115,256 @@ def _version_names() -> list[tuple[str, str | None]]:
     return out
 
 
+def _boundary_notes_arm(by_name) -> None:
+    """What the load rewrites: epoch stamps bounded, the bound saved back, each scrub logged once.
+
+    Through every real loader, on documents its own writer produced.
+
+    * Epoch stamps (#4482). Every leaf whose declaration names a unit is set
+      400 days ahead. The loader must be handed none ahead. The census control:
+      a leaf holding a number of an epoch's size (seconds or minutes, alone or
+      comma-joined) must be declared one, so a new stamp cannot go unbounded.
+      The room ring's ``times`` are its loader's (``features_inputs.py``).
+    * Saved back (#4481). After that load no stamp on disk is ahead, ISO or
+      epoch, except in a store declaring ``ahead_told``, kept as written.
+    * Logged (#4483). One poisoned leaf, or a root that is no mapping, is named
+      in exactly one WARNING with the store's key; a healthy document in none.
+    """
+    t0 = _dt.datetime(2026, 6, 1, 12, 0, 0, tzinfo=_dt.timezone.utc)
+    far = t0 + _dt.timedelta(days=400)
+    ranges = ((1.0, 1.5e9, 4e9), (60.0, 2.5e7, 6.6e7))
+    seen: list = []
+    handed: list = []
+
+    class _Tap(logging.Handler):
+        def emit(self, record):
+            if record.levelno >= logging.WARNING:
+                seen.append(record.getMessage())
+
+    def _cells(value):
+        parts = value.split(",") if isinstance(value, str) else [value]
+        for part in parts:
+            try:
+                yield float(part)
+            except (TypeError, ValueError):
+                continue
+
+    def _put(doc, path, value):
+        for seg in path[:-1]:
+            doc = doc[seg]
+        doc[path[-1]] = value
+
+    def _epochs(name, doc):
+        return [(p, d, v) for p, is_key, d, v in _store.stored_fields(name, doc)
+                if not is_key and d is not None and d.epoch_s and v not in (None, "")]
+
+    def _late(name, doc):
+        return ["/".join(map(str, p)) for p, d, v in _epochs(name, doc)
+                if any(c * d.epoch_s > t0.timestamp() for c in _cells(v))]
+
+    original = QuarantiningStore.async_load
+
+    async def _recording(self):
+        data = await original(self)
+        handed.append((self._store_key, self._lead, data))
+        return data
+
+    def _run(name, key, doc):
+        handed.clear()
+        seen.clear()
+        _storage._DISK.clear()
+        _storage._DISK[key] = json.dumps(doc)
+        coord = _build_coord()
+        coord.entry.runtime_data = coord
+        asyncio.run(LOADERS[name](coord))
+        return next(d for k, _l, d in handed if k == key), json.loads(_storage._DISK[key])
+
+    undeclared, late, unsaved, told = [], [], [], []
+    undriven = {(name, pattern) for name, table in _store.DOMAINS.items() for pattern, d in table.items()
+                if not isinstance(d, str) and d.epoch_s}
+    declared = len(undriven)
+    unlogged: list[str] = []
+    tap, log = _Tap(), logging.getLogger(_store._LOGGER.name)
+    floor = logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    log.addHandler(tap)
+    QuarantiningStore.async_load = _recording
+    _dt_util.freeze(t0)
+    try:
+        for name in LOADERS:
+            key, healthy = by_name[name]
+            doc = json.loads(json.dumps(healthy))
+            for path, is_key, dom, value in _store.stored_fields(name, doc):
+                if is_key or isinstance(value, bool) or (dom is not None and dom.epoch_s):
+                    continue
+                if any(lo <= c <= hi for c in _cells(value) for _u, lo, hi in ranges) and (name, path) != ("room_history", ("times",)):
+                    undeclared.append(f"{name}:{'/'.join(map(str, path))}")
+            if name == "accuracy":  # the draw record's stamps, which the healthy seed leaves unset
+                past = t0.timestamp() - 3600.0
+                doc["accuracy"]["draw"] = {
+                    "ceiling": [[3.25, past, "probe"]], "sweep": {"start_s": past, "last_s": past},
+                    "map_rows": {"start_min": f"{int(past // 60) - 30},{int(past // 60)}"},
+                    "approach": {"entered_s": past, "ended_s": past, "seen_s": past}}
+            for path, dom, value in _epochs(name, doc):
+                undriven = {(n, p) for n, p in undriven if n != name or len(p.split("/")) != len(path) or not all(
+                    seg in ("*", "#", str(at)) for seg, at in zip(p.split("/"), path))}
+                stamp = int(far.timestamp() // dom.epoch_s)
+                _put(doc, path, ",".join([str(stamp)] * len(value.split(","))) if isinstance(value, str) else stamp)
+            if _epochs(name, doc):
+                got, disk = _run(name, key, doc)
+                late += [f"{name}:{p}" for p in _late(name, got)]
+                unsaved += [f"{name}:{p}" for p in _late(name, disk)]
+            iso = _with_instants(healthy, far, _dt.timezone.utc)
+            if name not in LEAD_OPT_OUTS:
+                got, disk = _run(name, key, iso)
+                if any(getattr(d, "ahead_told", False) for d in _store.DOMAINS[name].values()):
+                    told.append(name)
+                    if disk != iso:
+                        unsaved.append(f"{name}: told, yet saved over")
+                else:
+                    lead = next(ld for k, ld, _d in handed if k == key)
+                    ahead = _declared_ahead(key, disk)
+                    unsaved += [f"{name}:{'/'.join(map(str, p))}" for p, when in _instants(disk)
+                                if _utc(when, _dt.timezone.utc) > t0 + lead + ahead.get(p, _dt.timedelta(0))]
+            poisoned = {**json.loads(json.dumps(healthy)), "planted": "NaN"}
+            for what, bad, wanted in (("leaf", poisoned, 1), ("root", [1], 1), ("healthy", healthy, 0)):
+                _run(name, key, bad)
+                lines = [m for m in seen if key in m and "ahead of the clock" not in m]
+                if len(lines) != wanted:
+                    unlogged.append(f"{name}<-{what}: {lines}")
+    finally:
+        QuarantiningStore.async_load = original
+        _dt_util.freeze(None)
+        log.removeHandler(tap)
+        logging.disable(floor)
+        _storage._DISK.clear()
+    R.check("no stored epoch stamp reaches a loader ahead of the clock, and every one is declared (#4482)",
+            not late and not undeclared and not undriven and declared >= 10,
+            f"late={late} undeclared={undeclared} undriven={undriven}")
+    R.check("a bounded instant is saved back, so no later boot re-opens its window; an ahead_told store is kept (#4481)",
+            not unsaved and sorted(told) == ["energy", "slab_state"], f"unsaved={unsaved} told={told}")
+    R.check("each load that scrubs a leaf or refuses its root logs one WARNING naming the store, a healthy one none (#4483)",
+            not unlogged, f"{len(unlogged)}: {unlogged[:4]}")
+    column = _store._bound_epoch(f"5,{'9' * 5000},x,", _store.Domain("text", epoch_s=60.0), t0)
+    R.check("a stamp column cell that is no stamp (unreadable, empty or 5000 digits) passes to its loader unraised",
+            column == f"5,{'9' * 5000},x,", column[:40])
+    print(f"RESULT epoch_stamp_fields_driven={declared - len(undriven)} count")
+
+
+def _unread_arm(by_name) -> None:
+    """A store whose read raised is not saved over in that process (#4496).
+
+    Home Assistant re-raises an unreadable file's ``OSError`` as
+    ``HomeAssistantError`` (``util/json.load_json``, re-raised by
+    ``Store._async_load_data``); only corrupt JSON is moved aside and reads as
+    none. Every loader then starts from its defaults in memory, and a save of
+    those replaced the intact document. Each store is seeded with its healthy
+    payload. Its real loader reads it once while the base ``Store`` raises that
+    error. The instance that read it saves, then a fresh one of the key (away's
+    writer builds its own). The document must be the seeded bytes after the
+    load and after both saves, and a WARNING must name the key. The control: a
+    read that lands clears the mark, and the next save lands.
+    """
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    seen: list[tuple[int, str]] = []
+
+    class _Tap(logging.Handler):
+        def emit(self, record):
+            seen.append((record.levelno, record.getMessage()))
+
+    reads: list = []
+    real_base_load = _BaseStore.async_load
+    real_load = QuarantiningStore.async_load
+    failing: set[str] = set()
+
+    async def _faulty(self):
+        if self._key in failing:
+            failing.discard(self._key)
+            raise HomeAssistantError(f"Error reading {self._key}: [Errno 5] Input/output error")
+        return await real_base_load(self)
+
+    async def _recording(self):
+        reads.append(self)
+        return await real_load(self)
+
+    tap, log = _Tap(), logging.getLogger(_store._LOGGER.name.rpartition(".")[0])  # store and log_latch
+    old, floor = log.level, logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    log.addHandler(tap)
+    log.setLevel(logging.DEBUG)
+    _BaseStore.async_load = _faulty
+    QuarantiningStore.async_load = _recording
+    overwritten: list[str] = []
+    unwarned: list[str] = []
+    unsaved: list[str] = []
+    try:
+        for name, loader in LOADERS.items():
+            key, healthy = by_name[name]
+            _storage._DISK.clear()
+            _storage._VERSIONS.clear()
+            reads.clear()
+            seen.clear()
+            failing.clear()
+            failing.add(key)
+            _storage._DISK[key] = json.dumps(healthy)
+            coord = _build_coord()
+            coord.entry.runtime_data = coord
+            try:
+                asyncio.run(loader(coord))
+            except Exception:  # noqa: BLE001 -- a loader may let the read error escape
+                pass
+            mine = [s for s in reads if s._key == key]
+            if failing or not mine:
+                overwritten.append(f"{name}:unread-not-injected")
+                continue
+            st = mine[0]
+            after_load = _storage._DISK.get(key)
+            asyncio.run(st.async_save({"overwritten": True}))
+            after_own = _storage._DISK.get(key)
+            fresh = QuarantiningStore(coord.hass, st._version, key)
+            asyncio.run(fresh.async_save({"overwritten": "fresh"}))
+            after_fresh = _storage._DISK.get(key)
+            for when, got in (("load", after_load), ("save", after_own), ("fresh-save", after_fresh)):
+                if got != json.dumps(healthy):
+                    overwritten.append(f"{name}@{when}")
+            if not any(lvl >= logging.WARNING and key in msg for lvl, msg in seen):
+                unwarned.append(name)
+            # The control: the next read lands, so the store saves again.
+            asyncio.run(st.async_load())
+            asyncio.run(st.async_save({"after": "reread"}))
+            if _storage._DISK.get(key) != json.dumps({"after": "reread"}):
+                unsaved.append(name)
+    finally:
+        _BaseStore.async_load = real_base_load
+        QuarantiningStore.async_load = real_load
+        log.removeHandler(tap)
+        log.setLevel(old)
+        logging.disable(floor)
+        _storage._DISK.clear()
+        _storage._VERSIONS.clear()
+        _store._NEWER_ON_DISK.clear()
+        getattr(_store, "_UNREAD", set()).clear()
+    R.check(
+        "a store whose read raised (HomeAssistantError over an OSError) keeps the "
+        "document on disk through its loader and the next save, by its own "
+        "instance or a fresh one of the key (#4496)",
+        not overwritten,
+        f"overwritten={overwritten} stores={len(LOADERS)}",
+    )
+    R.check(
+        "a store whose read raised logs a WARNING naming its key (#4496)",
+        not unwarned,
+        f"unwarned={unwarned}",
+    )
+    R.check(
+        "a store re-read once the fault clears saves again (the control, #4496)",
+        not unsaved,
+        f"unsaved={unsaved}",
+    )
+
+
 def _version_arm(by_name) -> None:
     """Every store's version mismatch is surfaced, and a bump carries a migration.
 
@@ -3757,6 +4007,8 @@ def _main() -> int:
     _number_state_arm()
     _i1_pins_arm()
     _version_arm(by_name)
+    _unread_arm(by_name)
+    _boundary_notes_arm(by_name)
     return R.close("FINITE BOUNDARY CHECKS")
 
 
