@@ -10,6 +10,33 @@ R12-OWNER-PROCESS-FLOW-OVERHAUL, part 3 of 3, after #4821 and #4828. tvofi's rev
 
 **Also fixed on the way.** The Stored tile never counted the wood tank: the card read its volume from `topo.wood_tank`, a key the payload does not have. It now reads the part's own `volume_l`. On main the matrix run is red in this environment ("Upper floor" over its temperature on the two-zone rows); it is green here.
 
+## Repair after the visual review
+
+`probe/vis-4867` at ef7b1553f57d returned six blocking and eight other findings on 5f34c4dd35ed. Before and after pictures: `evidence/r12-4867-vis`.
+
+| finding | now | check |
+|---|---|---|
+| 1 cooling drawn as heating | the heat pump's status is "cooling", the Cooling box is marked running, the tile is "Cooling output". The words that mean cooling are `pump_mode.py`'s own, published on the heat pump part as `cooling_modes` where a mode entity is set. A mode that is unread or unknown is never called cooling. A meter that counts cooling as negative shows its size | `tests/card.mjs` "process view cooling" (6 checks) |
+| 2 `process.label_set` | the word in six languages | "process view words" |
+| 3 "to taps" cut | the drawing's width follows the localized labels | "process view width"; browser "every rendered SVG shape and text lies within viewBox" |
+| 4 silent sensor called not configured | "no reading" for an assigned sensor, "not configured" for an empty slot; Stored and COP stay | "process view silent sensors" |
+| 5 the heat pump's figure | the tile's heat figure, one function for both; electricity is a second line, "electric 2.1 kW" | "process view heat pump" |
+| 6 negative COP | none calculated unless the heat is positive, nor while cooling; the tile says why | "process view COP" |
+| 7 alerts on the pump's name | the name starts at the pump, right of every tank and alert; the charging pump's name has 4 more units | browser "zero overlapping SVG text labels" |
+| 8 scroll hint | above the drawing, only while it scrolls | browser "the scroll hint stands above the drawing exactly when the drawing scrolls" |
+| 9 tile text | the caption takes its own line | browser "every tile holds its words" |
+| 10 faint standing pipes | opacity stays 0.45; a thin outline in the equipment colour | "a standing pipe has a thin outline" |
+| 11 unread tap pipe blue | grey; only the cold mains is blue without a sensor | "only the cold mains is blue" |
+| 12 gauge | the mean of the two sensors | "the gauge shows the mean" |
+| 13 scale limits | the legend and the guide name 200 and 1000 L | "the legend says between which volumes" |
+| 14 long names, fault values | the room source's name grows away from the house wall; from 100 up a figure has no decimal, and a long one is set smaller | browser "no label crosses the outline" on M27 S14 |
+
+Found by the new edge check and fixed with them: on a plant with no wood tank the valve's mode ran off the left edge, and the "no buffer configured" header was narrower than its Swedish and Finnish text.
+
+The render matrix gains M26 (cooling, the same readings heating, heat pump switched off, silent sensors, defrost with a signed meter, all alerts) and M27 (silent sensors, fault values), and draws the plants with a circulation pump in all six languages at three widths. The template's columns stay within 1120 units; a localized label may take the drawing to 1180.
+
+The visual review's notes (the mixing valve's name, the wording of "tee dot", the series source's picture) are not repaired here.
+
 ## Visual design pass
 
 What weakened the merged view, from its renders: a 430 px height cap shrank 12 px text to about 9 px beside empty sides; dashes on double-width grey casing hid the direction arrows; the straight blend of the two ramp tokens turned 30 and 48 °C into the same brown; a supply pipe with no sensor was painted hot; reading chips were narrower than their text; green marked parts with no state; the phone spent six full-width rows on figures.
@@ -19,9 +46,9 @@ Two directions were rendered on the same three setups (`candidates.jpg`: separat
 - *Filled vessels*: tanks at full ramp colour with a chip behind each reading, the straight blend.
 - *Instrument* (built): neutral vessels with a light tint, a full-strength gauge column, readings directly on the tint.
 
-Instrument was chosen because readings need no chip and reach 4.5:1 on every tint, 35 and 58 °C are distinguishable by colour in one tank, the gauge shows level at a glance, and colour is left to temperature and state.
+Instrument was chosen because readings need no chip and reach 4.5:1 on every tint, 35 and 58 °C are distinguishable by colour in one tank, the gauge shows temperature at a glance, and colour is left to temperature and state.
 
-Applied everywhere: one 1.5 px equipment line, pipes 4 and 3 px, arrowheads that stay legible with motion off, pipes that leave a tank clear of its wall and title, framed rooms, valve bodies that meet their pipes, a ring at each open service end, neutral grey where no sensor gives a temperature, two figures per row on a phone. The ramp keeps both tokens as its ends and runs between them through violet and rose at even lightness; the legend is painted by the same function. Four render-and-correct rounds, plus two independent read-throughs of the renders, removed the remaining label and pipe contacts; a pipe that ran along the heat pump's top edge and one along a room wall were re-routed.
+Applied everywhere: one 1.5 px equipment line, pipes 4 and 3 px, arrowheads that stay legible with motion off, standing pipes with a thin outline, pipes that leave a tank clear of its wall and title, framed rooms, valve bodies that meet their pipes, a ring at each open service end, neutral grey where no sensor gives a temperature, blue for the cold mains, two figures per row on a phone. The ramp keeps both tokens as its ends and runs between them through violet and rose at even lightness; the legend is painted by the same function. Four render-and-correct rounds, plus two independent read-throughs of the renders, removed the remaining label and pipe contacts; a pipe that ran along the heat pump's top edge and one along a room wall were re-routed.
 
 | fixed requirement | shown by |
 |---|---|
@@ -40,7 +67,9 @@ Left out because a fixed requirement would have to change: a phone drawing that 
 
 Evidence, synthetic data only, in `dev/audit/rounds/round12/process-flow-p3/`, written by `HPO_PROCESS_MATRIX_OUT=<dir> node tests/card_browser.mjs` or composed from its renders:
 
-- `sheet_<theme>_<width>.jpg`: every matrix row and state at 1280 and 375 px, both themes; `manifest.json` holds each render's measurements
+- `sheet_<theme>_<width>.jpg`: every matrix row and state at 1280 and 375 px, both themes, as this repair draws them; `manifest.json` holds each render's measurements
+The four below are from the design pass, before this repair:
+
 - `before-after_<theme>_<width>.jpg`: main (top) and this change (bottom) on M14 separate tanks with wood, M23 combi tank, M05 no hot water
 - `candidates.jpg`: filled vessels (top), instrument (bottom)
 - `volume-and-unwatched-pump.jpg`: M25, two 750 L tanks, the circulation pump metered (left) and unwatched (right)
@@ -60,11 +89,40 @@ Evidence, synthetic data only, in `dev/audit/rounds/round12/process-flow-p3/`, w
 
 ## Head
 
+`057b0fd6a53688c96a60a1800c699d9a79a4ef33`, on top of the pull request's head 5f34c4dd35ed13869f174331deaf0b61a053b0e5; merge base 733cc7fc7f6e; it merges cleanly into `origin/main` 7669b3f807d3 (2026-12-23).
+
+The earlier heads of this pull request:
+
+`5f34c4dd35ed13869f174331deaf0b61a053b0e5` merges the authored code head `83bf30c57e204a5e1653c0688d947b8b819154ea`.
+
+`83bf30c57e204a5e1653c0688d947b8b819154ea` merges the live head `12e21b07315ec43575657757caa93843953971c9` (commits by the pins or closures bot) into `bf2e4879580030fa27420c5bf447e62b8545a1ef`, then origin/main. The pins are re-checked by the stand-in's mutation step at this head; here only the ledger's structure was checked (rows parse, killer files exist, one row per site). Closure recordings, where they conflicted, keep the bot's. `closure.py no-copies` passes.
+
+bf2e48795800 spells the template-hole matcher in tests/card.mjs lazily (same strings), so it is no longer an UNREGISTERED second copy of a harness grammar: agreement.mjs reads unregistered=0; tests/card.mjs passes, and fails on 'process view CSS: every rule closes once' with a stray '};' planted.
+
+`422c3863e6941a87f9a35f1bb59502daa0dfbf77` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+
 2badb6cbf1efaf2c203a96a27e3b3e665fc4d340, on origin/main 7aaeca63f4.
 
 ## Mutation proof
 
-Each mutant applied alone to the head; the unmutated control passes.
+This repair. The new `tests/card.mjs` checks were run on 5f34c4dd35ed's card before the fix: 16 red. The new browser checks for findings 3, 8, 9 and 14 were red on it too. Each card mutant below was applied alone to the card at bb94bb1ba364, which differs from this head's in nine lines (a shared segment lookup, the hint's lookup, the tile's rounding); the unmutated control passes.
+
+- the mode never read: five "process view cooling" checks red
+- a silent slot taken as empty: "process view silent sensors" red
+- the tap label's width dropped from the drawing's: "process view width" red
+- the cabinet given the electric figure: "process view heat pump" red
+- a COP from any heat: "process view COP" red
+- the gauge from the top sensor: "the gauge shows the mean" red
+- the Danish "set" removed: "process view words" red
+- the valve's mode given no room: "process view width" red
+
+`tools/audit/seat/mutant_run.py --probe` with `tests/features_surface.py`:
+
+- PROOF process_plant.py:21 LINE_REVERT, killed
+- PROOF process_plant.py:166 STMT_DEL, process_plant.py:167 CALL_DEL, pump_mode.py:227 RETURN_DEL, killed
+
+
+Before this repair, each mutant applied alone to the head; the unmutated control passes.
 
 - `const w = Math.min(V.max, ...cbrt...)` made independent of the volume: killed by "a 750 L wood tank and a 750 L buffer tank draw at equal size; 500 L and 300 L do not"
 - upper bound removed, lower bound removed: killed by "process view C1"
@@ -87,8 +145,9 @@ The nine mutants `tools/audit/seat/mutant_run.py --list` draws, each `--probe`d 
 
 ## Null control
 
+- The same summer readings with the mode set to heating draw "Heat output", "running" and an unmarked Cooling box; an install without a mode entity publishes no `cooling_modes`.
 - On main the new payload check is red: no part has a `volume_l`.
-- With main's `.pv-*` rules put back into this head's card, `node tests/card_drift.mjs origin/main` reads "identical in all 50 states": outside the Process view nothing but the stylesheet moved.
+- With main's `.pv-*` rules put back into this head's card, `node tests/card_drift.mjs origin/main` read "identical in all 50 states" at 2badb6cbf1ef: outside the Process view nothing but the stylesheet moved.
 - The straight blend of the ramp's two tokens fails the grey threshold the new ramp passes, asserted in the same check.
 - Installs drawing no tank: four of six coordinator captures are byte-identical.
 
@@ -100,8 +159,13 @@ The nine mutants `tools/audit/seat/mutant_run.py --list` draws, each `--probe`d 
 - the rendered matrix: `node tests/card_browser.mjs`
 - Architecture score: dS +0.0000 NULL: `python3 tools/audit/archscore/score.py --diff origin/main`
 - structure ratchet passed, no budget changed: `python3 tests/structure.py`
-- the scoped gate: all 35 scripts `tests/closure.py` selects pass, run as `GATE_SCOPE=auto` lanes and singly; `python3 tests/stress.py` 133 checks, the full `node tests/card_browser.mjs` green
-- prepr, scoped with the code and closure steps skipped, which writes no receipt file: `PRE-PR: 2badb6cbf1efaf2c203a96a27e3b3e665fc4d340 000000000000000000 rc=0`
+- the scoped gate, `MODE: SCOPED -- 39 script(s) run`: every selected script passes at this head but `tests/stress.py`, which reads 131 of 133 on the seat's machine. `tests/features.py`, `tests/validate.py`, `tests/edge.py`, `tests/backtest.py`, `tests/boost_drift_replay.py`, `tests/optimality.py` and `tests/arch_score_head.py` ran at `bb94bb1ba364`, whose Python under `custom_components/` is this head's
+- the two stress checks are CPU-time budgets, and this repair changes no solver file. The sweep budget: 70.37x of 68.54x here, 69.59x at 5f34c4dd35ed on the same machine. One scenario's budget (387x), shoulder/tariff+pv+cycle: 411x here, not missed in the one full run at 5f34c4dd35ed; solved alone four times on each head, alternating, both heads pass it twice and miss it twice, with the same 3170 evaluations and the same plan. CI's own run decides
+- `tests/harness_headers.py` missed one CPU limit beside other work (`sysid_estimator_frontier.py`, 248.3 s of 240 s); alone that harness takes 223.7 s here and 254.8 s at 5f34c4dd35ed
+- the gate's first drift run was red on a fixture edited by hand in this repair; the edit is reverted and the rerun is green, `python3 tests/env_drift.py --all`; the scoped gate itself: `GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh`
+- class ratchet, rc 0: `python3 tests/class_ratchet.py`
+- the pin of the one site this repair adds, measured, 1 pinned and 0 left: `python3 tests/mutation_table.py --pin-killed --base origin/main`
+- prepr, scoped with the code and closure steps skipped by the owner's ruling of 2026-12-23: `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh`
 
 The committed `coord_dhw.json` and `coord_all_features.json` gain the `volume_l` leaves; the second also drops a `pump_dhw` entry that part 1 stopped publishing. No other leaf changed.
 
@@ -111,13 +175,13 @@ The group's issue list is empty, so there is no closing line.
 
 ## Red checks
 
-- `mutation`: predicted, for the two sites below that the diff adds and the ledger does not pin yet. Both are killed by `tests/features_surface.py`; the `mutation-autofix` lane pins them. The cheaper detector is the one that named it, `tools/pr/ci_predict.py` in prepr.
-- `tests / mutation` at 2badb6cbf1ef: red by construction on the 2 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `governance / wave-script` and `governance / instrument-self-tests`: tests/card.mjs wrote a regular expression that r10_card_user_text.mjs already holds, which the agreement lane refuses as unregistered; bf2e487958 respells it. Cheaper detector: python3 -I tools/policy/agreement_py.py --run, about 35 s.
+- `tests / mutation`: red at 2badb6cbf1ef on two sites the diff added; both are pinned in the tree now, and so is the site this repair adds. The cheaper detector is the one that named them, `tools/pr/ci_predict.py` in prepr.
+- `governance / policy-docs` at 5f34c4dd35ed: cancelled, not failed; nothing in the diff to repair.
 
 ## Unpinned sites
 
-- custom_components/heatpump_optimizer/process_plant.py:77 RETURN_DEL: killed by `tests/features_surface.py`; pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/process_plant.py:169 GUARD_OFF: killed by `tests/features_surface.py`; pinned by `mutation-autofix`
+none
 
 ## Forward-carry
 
@@ -131,3 +195,5 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`
+
+
