@@ -1,6 +1,6 @@
 # D6 round 12, seats s4 to s11: verification
 
-Baseline 3b7bae2f, re-checked at main d61fb33c. 74 of 99 findings voted: {'weaken': 24, 'verify': 50}.
+Baseline 3b7bae2f, re-checked at main d61fb33c. 99 of 99 findings voted: {'weaken': 27, 'verify': 70, 'refute': 2}.
 
 Signed by one verifier; the sentence-level work was split per seat and each harness was run again by the lead. Harnesses are under
 `harnesses/<seat>/`, one row per sentence in its `rows.tsv`. Run them from an export of the tree with the seat directories overlaid and
@@ -24,12 +24,17 @@ Signed by one verifier; the sentence-level work was split per seat and each harn
 - **s5** harness: `--corrected` removes the counted rows, so it reaches 0 whatever the tree says. It is not a perturbation. The votes rest on
   the verifier's own row checks. On a shallow clone the finder's count for two documents is lower (12 and 49 for 13 and 54).
 - **s10** mixes two things: 47 sentences are false, 7 are true but miss a fact the English states, 13 do not hold.
+- **s7-03 and s7-09** are refuted: without the API the merge enumerator does read the subject suffix (one pull request read from `x (#7)`), and
+  the adoption gate is a 95 % interval half-width, which "confidence gate" fairly names. Both go to the judge.
+- **s7-24**: the 12 claims it makes all hold. The seat's ledger marks 213 rows of that plan, and 127 of those are dated records that a fix must
+  not rewrite. In the same way s5-12's six rejected rows are dated or conditional records.
+- **s5-25** is fixed at main; so is one row of s4-01 (`process.pump_dhw_circulation`).
 - **s6-04**: the plan does change, but as the charging model intends; only the help text is wrong, so low.
 - **s11-05 and s6-09** are one fact. The write is opted into and described on the `no_cooling_circuit` field, so low.
 - One ruling for one fact in every language. Not counted as false: a stated necessary condition; hot water served below the pump's start
   temperature during a sweep (a safety exception); "until recently" in `solve_failures` (true at the default interval); whole-day rounding.
 
-- **s4-01**: the card has 16 more behaviour rows of medium or low severity, listed in its `behaviour_rows` in VERIFY.json. The card was
+- **s4-01**: 18 more groups of behaviour rows are medium or low (one is fixed at main), listed in its `behaviour_rows` in VERIFY.json. The card was
   driven in Node, not in a browser.
 
 ## Behaviour behind the language findings, by module
@@ -125,31 +130,31 @@ Sentences: how many of the grouped sentences are indeed false.
 | D6-s6-12 | verify | low | 1 of 1 | yes | both |  | The disinfection switch state the text places on the hot-water sensor is on no entity |
 | D6-s6-13 | weaken | low | 37 of 45 | yes | both |  | Other German UI sentences the code refutes (ledger) |
 | D6-s6-14 | verify | low | 20 of 21 | yes | text |  | Log, error and settings strings that state a cause or consequence the code path does not have |
-| D6-s7-01 | pending | | | | | | D0.md: 1 claim the tree contradicts |
-| D6-s7-02 | pending | | | | | | D1.md: 1 claim the tree contradicts |
-| D6-s7-03 | pending | | | | | | D11.md: 1 claim the tree contradicts |
-| D6-s7-04 | pending | | | | | | D12.md: 2 claims the tree contradicts |
-| D6-s7-05 | pending | | | | | | D13.md: 5 claims the tree contradicts |
-| D6-s7-06 | pending | | | | | | D14.md: 1 claim the tree contradicts |
-| D6-s7-07 | pending | | | | | | D15.md: 1 claim the tree contradicts |
-| D6-s7-08 | pending | | | | | | D17.md: 1 claim the tree contradicts |
-| D6-s7-09 | pending | | | | | | D2.md: 1 claim the tree contradicts |
-| D6-s7-10 | pending | | | | | | D3.md: 2 claims the tree contradicts |
-| D6-s7-11 | pending | | | | | | D4.md: 1 claim the tree contradicts |
-| D6-s7-12 | pending | | | | | | D5.md: 2 claims the tree contradicts |
-| D6-s7-13 | pending | | | | | | D6.md: 1 claim the tree contradicts |
-| D6-s7-14 | pending | | | | | | D7.md: 3 claims the tree contradicts |
-| D6-s7-15 | pending | | | | | | D8.md: 1 claim the tree contradicts |
-| D6-s7-16 | pending | | | | | | D9.md: 2 claims the tree contradicts |
-| D6-s7-17 | pending | | | | | | D10-criteria.md: 1 claim the tree contradicts |
-| D6-s7-18 | pending | | | | | | COMMON.md: 5 claims the tree contradicts |
-| D6-s7-19 | pending | | | | | | designer.md: 1 claim the tree contradicts |
-| D6-s7-20 | pending | | | | | | fix-review.md: 1 claim the tree contradicts |
-| D6-s7-21 | pending | | | | | | fixer.md: 4 claims the tree contradicts |
-| D6-s7-22 | pending | | | | | | orchestrator.md: 9 claims the tree contradicts |
-| D6-s7-23 | pending | | | | | | standing.md: 1 claim the tree contradicts |
-| D6-s7-24 | pending | | | | | | plan-2026-09-open-issues.md: 12 claims the tree contradicts |
-| D6-s7-25 | pending | | | | | | CONTRIBUTING.md: 2 claims the tree contradicts |
+| D6-s7-01 | verify | low | 1 of 1 | yes | text |  | D0.md: 1 claim the tree contradicts |
+| D6-s7-02 | weaken | low | 1 of 2 | yes | text |  | D1.md: 1 claim the tree contradicts |
+| D6-s7-03 | refute | low | 0 of 1 | no | text |  | D11.md: 1 claim the tree contradicts |
+| D6-s7-04 | verify | low | 2 of 2 | yes | text |  | D12.md: 2 claims the tree contradicts |
+| D6-s7-05 | verify | low | 5 of 5 | yes | text |  | D13.md: 5 claims the tree contradicts |
+| D6-s7-06 | verify | low | 1 of 1 | yes | text |  | D14.md: 1 claim the tree contradicts |
+| D6-s7-07 | verify | low | 1 of 1 | yes | text |  | D15.md: 1 claim the tree contradicts |
+| D6-s7-08 | verify | low | 1 of 1 | yes | text |  | D17.md: 1 claim the tree contradicts |
+| D6-s7-09 | refute | low | 0 of 1 | no | text |  | D2.md: 1 claim the tree contradicts |
+| D6-s7-10 | verify | low | 3 of 3 | yes | text |  | D3.md: 2 claims the tree contradicts |
+| D6-s7-11 | verify | low | 1 of 1 | yes | text |  | D4.md: 1 claim the tree contradicts |
+| D6-s7-12 | verify | low | 2 of 2 | yes | text |  | D5.md: 2 claims the tree contradicts |
+| D6-s7-13 | verify | low | 1 of 1 | yes | text |  | D6.md: 1 claim the tree contradicts |
+| D6-s7-14 | weaken | low | 2 of 3 | yes | text |  | D7.md: 3 claims the tree contradicts |
+| D6-s7-15 | verify | low | 1 of 1 | yes | text |  | D8.md: 1 claim the tree contradicts |
+| D6-s7-16 | verify | low | 4 of 4 | yes | text |  | D9.md: 2 claims the tree contradicts |
+| D6-s7-17 | verify | low | 1 of 1 | yes | text |  | D10-criteria.md: 1 claim the tree contradicts |
+| D6-s7-18 | verify | low | 5 of 5 | yes | text |  | COMMON.md: 5 claims the tree contradicts |
+| D6-s7-19 | verify | low | 1 of 1 | yes | text |  | designer.md: 1 claim the tree contradicts |
+| D6-s7-20 | verify | low | 1 of 1 | yes | text |  | fix-review.md: 1 claim the tree contradicts |
+| D6-s7-21 | weaken | low | 3 of 4 | yes | text |  | fixer.md: 4 claims the tree contradicts |
+| D6-s7-22 | verify | low | 9 of 9 | yes | text |  | orchestrator.md: 9 claims the tree contradicts |
+| D6-s7-23 | verify | low | 1 of 1 | yes | text |  | standing.md: 1 claim the tree contradicts |
+| D6-s7-24 | verify | low | 12 of 12 | yes | text |  | plan-2026-09-open-issues.md: 12 claims the tree contradicts |
+| D6-s7-25 | verify | low | 2 of 2 | yes | text |  | CONTRIBUTING.md: 2 claims the tree contradicts |
 | D6-s8-01 | weaken | medium | 40 of 46 | yes | both |  | sv.json: 46 distinct sentences say something the code does not do |
 | D6-s8-02 | verify | low | 7 of 7 | yes | text |  | RELEASE_NOTES.md: wrong merge counts, one PR in the wrong release, false change notes |
 | D6-s8-03 | verify | medium | 1 of 1 | yes | behaviour |  | Fee rules typed one per line, as the help says, are refused when a line starts with an hour |

@@ -92,7 +92,7 @@ def _():
     ns = {}
     fn = next(n for n in ast.parse(t).body if getattr(n, "name", "") == "cfr_by_name")
     exec(compile(ast.Module([fn], []), "d", "exec"), ns)
-    got = ns["cfr_by_name"]({"fast": [1]}, {"fast": [1, 2]}, 4)
+    got = ns["cfr_by_name"]({"m1": ["fast"]}, {"h1": ["fast"], "h2": []}, 2)
     return "fast" in got, f"dora_keys.cfr_by_name -> {got}: per check-run name exists"
 @row("05", D+"D13.md", "a JSON file beside `policy_budgets.json` that your first round creates")
 def _():
@@ -196,7 +196,7 @@ def _():
     return not any(x.startswith("h1_") for x in a), f"d5d8c4a D9 *.py={a}; 757e164 has {len(b)}"
 @row("16", D+"D9.md", "Every Pi statement scales its M1 number by `D9-criteria.md`'s F.")
 def _():
-    c = has(D+"criteria/D9-criteria.md", "time over its time on the host")
+    c = has(D+"criteria/D9-criteria.md", "over its time on the host")
     return c, f"F is defined against the seat's host, not an M1: {c} (ambiguity: 'M1' could be read as step D9.M1)"
 @row("16", D+"D9.md", "The two existing `sleep(0.002)` yields sit between L-BFGS starts and between the DHW and space stages")
 def _():

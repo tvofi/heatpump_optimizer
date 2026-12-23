@@ -1,0 +1,213 @@
+24	6af28bee92 L10 #1 It supersedes `docs/plan-open-issues.md`, which covered #86–#101 and is complete.	NOT	dated record, line written 2026-09-03; paths at that commit {'docs/plan-open-issues.md': True}
+24	36db6eb3b3 L10 #2 The audit register stays `docs/audit-2026-09.md`; this file is the delivery plan, that fil	HOLDS	docs/audit-2026-09.md exists=False
+24	e7cae009c5 L14 #3 **Session:** `tvofi-claude-web`, label `owner:claude-web`, branch prefix `claude-web/` — a	HOLDS	dev/programme/plan-2026-09-open-issues.md says 'since 2026-09-06 it is also literally the runner': True
+24	e0ffd79814 L24 #4 Five principles decide it, each a measured fact rather than a preference.	HOLDS	numbered principles=6
+24	e84c1de7af L43 #5 **A check that judges a window lands before the tag that empties the window.** The `record	NOT	dated record, line written 2026-09-08
+24	6f647e81e2 L150 #6 Updated as the program lands; each row names the release that carried it.	HOLDS	152 of 155 bullet rows name no release
+24	572e02b9f1 L150 #7 Where this record — the frozen table plus `docs/delivery/` — and a wave body disagree, the	HOLDS	docs/delivery exists=False
+24	f64cfb720f L154 #8 A pull request now writes its row as `docs/delivery/<N>.md`, anchored `- [#N](…/pull/N)`.	HOLDS	docs/delivery exists=False
+24	4c814088ba L169 #9 | 1b half I | gate instruments, suite gaps, ratchet, entity pins | 16 issues in 7 groups: 	HOLDS	roster W1-G10=['247', '248', '249', '250', '252']
+24	c642074532 L177 #10 | UX | the UX programme: **34 items in five lanes**, B/C/D/E concurrent with the waves, **	HOLDS	.claude/workflows/wave-ux-groups.json exists=False
+24	e22f88d114 L290 #11 That badge is live and still unfixed; it needs its own lane-B item.	NOT	dated record, line written 2026-09-07
+24	c571e8bbab L310 #12 Two scope notes: the population is the image's own `src` being relative — which is why the	NOT	dated record, line written 2026-09-07
+24	532c51016f L324 #13 - **B12 should land after C1-C4.** A hero generated from the card's own renderer bakes in 	NOT	dated record, line written 2026-09-07
+24	b8b0f27c51.1 L335 #14 Next is W4-G10 (S9, #224).	NOT	dated record, line written 2026-09-07
+24	8a1edd5ce7 L339 #15 Measured 5.394 SEK/day; plan is byte-identical coil-on/off today.	NOT	dated record, line written 2026-09-05
+24	dfa14f5056 L345 #16 Spec/plan `docs/superpowers/{specs,plans}/2026-09-05-monthly-savings-history*.md` |	HOLDS	docs/superpowers exists=False
+24	2c08ceacdb L346 #17 Spec/plan `docs/superpowers/{specs,plans}/2026-09-05-wood-furnace-economics*.md` |	HOLDS	docs/superpowers exists=False
+24	4d011170d7 L348 #18 Spec/plan `docs/superpowers/{specs,plans}/2026-09-05-away-plan-toggle*.md` |	HOLDS	docs/superpowers exists=False
+24	2acb6e0733 L354 #19 Roster: `.claude/workflows/wave-4-groups.json`.	HOLDS	.claude/workflows/wave-4-groups.json exists=False
+24	935212d298 L375 #20 Roster: `.claude/workflows/wave-5-groups.json`.	HOLDS	.claude/workflows/wave-5-groups.json exists=False
+24	4e69cc950b L385 #21 | **W5-G7** | #195 | Opus 5 | W5-G9, W5-G10 | `coordinator.py` coverage — the deficit is r	NOT	dated record, line written 2026-09-10; paths at that commit {'tools/audit/w5-partition/partition.py': True}
+24	3417db0d5e L386 #22 | **W5-G8** | #195 | Opus 5 | W5-G7 | The residual: every below-bar module that is not `co	NOT	dated record, line written 2026-09-10
+24	289e79881b L409 #23 Its evidence is `tools/audit/round4/`; `RESUME.md` there is the durable state, and #201 ca	HOLDS	tools/audit/round4/RESUME.md exists=False
+24	01f0ca7e52 L419 #24 Round 4's findings are **reported, not established** — no panel, no judge, no issue — so n	NOT	dated record, line written 2026-09-12; paths at that commit {'docs/audit-2026-09.md': True}
+24	9bf370e02e L440 #25 ``` gh pr list --state merged --limit 300 --json number -q '.[].number' | while read n; do	HOLDS	docs/plan-2026-09-open-issues.md exists=False
+24	6b626b60af L452 #26 **The scope boundary, stated so the check terminates — and what it does not claim.** This 	HOLDS	dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+24	b430286bf7 L452 #27 Run that check rather than reading its answer here: every number it names is a row this do	HOLDS	dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+24	ccd880811b L462 #28 Those documents reach only into the low hundreds and the double digits respectively, and `	NOT	dated record, line written 2026-09-07; paths at that commit {'docs/audit-2026-08.md': True}
+24	201f8234f2 L492 #29 | **#504** ruler will not install (Python 3.13.1 < 3.13.2) | **scheduled — W5-G1, as a pre	NOT	dated record, line written 2026-09-07
+24	c02e761bca L493 #30 The partition is no longer a list of module names, which is the defect rather than the sym	NOT	dated record, line written 2026-09-10; paths at that commit {'tools/audit/w5-partition/partition.py': True}
+24	85843fa341 L502 #31 `nightly-status` reports the last scheduled Tests run; it is not leftover. | [#766](https:	NOT	dated record, line written 2026-09-11
+24	c76defe657 L516 #32 The rest of that precondition stands: the lane still discards a container's results on any	NOT	dated record, line written 2026-09-10
+24	6527f13c2d L516 #33 A later tranche may not expect a green lane. | shipped |	NOT	dated record, line written 2026-09-10
+24	c76defe657.1 L517 #34 The rest of that precondition stands: the lane still discards a container's results on any	NOT	dated record, line written 2026-09-10
+24	6527f13c2d.1 L517 #35 A later tranche may not expect a green lane. | shipped |	NOT	dated record, line written 2026-09-10
+24	c76defe657.2 L518 #36 The rest of that precondition stands: the lane still discards a container's results on any	NOT	dated record, line written 2026-09-10
+24	ad08401f3f L518 #37 A later tranche may not expect a green lane. leaves #533 open | shipped |	NOT	dated record, line written 2026-09-10
+24	c76defe657.3 L519 #38 The rest of that precondition stands: the lane still discards a container's results on any	NOT	dated record, line written 2026-09-10
+24	6527f13c2d.2 L519 #39 A later tranche may not expect a green lane. | shipped |	NOT	dated record, line written 2026-09-10
+24	771ee59dfe L535 #40 The ranking below survives untouched, and its 94 sentences are now a floor: the corpus is 	NOT	dated record, line written 2026-09-11
+24	9e30b2741c L535 #41 **Re-measure, do not carry**: the shares of `gh`, `git` and in-tree-instrument commands ar	HOLDS	.claude/workflows/figure_census.mjs exists=False
+24	2a76d72ca4 L538 #42 | **#679** `pr-contract` re-executes `## Figures` against an allowlist | **open on branch 	NOT	dated record, line written 2026-09-11; paths at that commit {'.claude/workflows/figure_lint.mjs': True}
+24	9c17007259 L538 #43 Both are counted by `node .claude/workflows/figure_census.mjs`, the in-tree enumerator tha	NOT	dated record, line written 2026-09-11
+24	72570e36d1 L538 #44 What it does not catch is in the pull-request body, the first entry being a command that r	NOT	dated record, line written 2026-09-11
+24	3b21c4ebeb L539 #45 | **#680** a seat identity distinct from the owner | **accepted by the owner 2026-09-10; t	NOT	dated record, line written 2026-09-11
+24	2f047571dd L543 #46 | **#684** a worktree collector | **CLOSED by [#716](https://github.com/tvofi/heatpump_opt	NOT	dated record, line written 2026-09-10; paths at that commit {'tools/audit/worktree_gc.sh': True}
+24	1e44c75a55 L543 #47 Deletes only when the four predicates in the issue hold; a branch worktree is never touche	NOT	dated record, line written 2026-09-10
+24	a3373c4acf L544 #48 | **#685** handover traps 16–18 render under different numbers than their source | **filed	NOT	dated record, line written 2026-09-09; paths at that commit {'docs/HANDOVER.md': True}
+24	21aaaf9b9a L557 #49 | **#829** strict-typing is unmet under the repository's own ruler | **done — closed compl	NOT	dated record, line written 2026-09-11
+24	97a7e6bfcf L575 #50 Enforced at `fix-review.md`, verdict `blocked: finding not carried to <stage>`.	NOT	dated record, line written 2026-09-07
+24	fd79b74bdd L576 #51 Blocked once for having **no enforcement point**; now trigger *red on a check a cheaper de	NOT	dated record, line written 2026-09-07
+24	d1ff5d6552 L577 #52 Blocked once for naming the **coordinator** where the tree means the **orchestrator** (`co	NOT	dated record, line written 2026-09-07
+24	9db85e076d L597 #53 `CLAUDE.md` makes it load-bearing — *do not open a second PR, do not Darwin `--single`, wa	NOT	dated record, line written 2026-09-07
+24	8af474724c L599 #54 The complete set, so the rule can be checked rather than trusted: waves 1–2 — [#422](https	NOT	dated record, line written 2026-09-07
+24	10fae416a5 L624 #55 The count is 24, derived as `tests/structure_budgets.json` keys less `recorded_at`.	NOT	dated record, line written 2026-09-08; paths at that commit {'tests/structure_budgets.json': True}
+24	9d4a21c4fc L625 #56 `fix-review.md` step 13 told a reviewer that a conflict confined to the two claim files is	NOT	dated record, line written 2026-09-08
+24	25e10a3010 L627 #57 The more useful half is the invocation — the pre-flight reads the body on **stdin** and ta	NOT	dated record, line written 2026-09-08
+24	9148599322 L631 #58 `docs/decisions/` is not a second handover — `closure.is_handover` is False for it, and th	NOT	dated record, line written 2026-09-08
+24	f1134687bb L634 #59 Only `tests.yml` can do what a gate file means — it sets the job matrix, the interpreter v	NOT	dated record, line written 2026-09-08
+24	8cecc46da2 L645 #60 It is now trap 25 in `docs/HANDOVER.md` — **a body's count of its own diff must come from 	NOT	dated record, line written 2026-09-08; paths at that commit {'docs/HANDOVER.md': True}
+24	29d85a6cec L658 #61 `tools/audit/merge_throughput.py --from-runs` counts the overlap that matters — a later Te	NOT	dated record, line written 2026-09-11
+24	f63ca0672a L670 #62 The job graph is identical at both ends and the three-dot carries nothing but `uses:` line	NOT	dated record, line written 2026-09-11
+24	12efb83361 L678 #63 **The fix was unpinned and this branch pins it**: reversing the contract change left every	NOT	dated record, line written 2026-09-09
+24	be0af3e75b L680 #64 - [#645](https://github.com/tvofi/heatpump_optimizer/pull/645) — W5-G3: away.py annotation	NOT	dated record, line written 2026-09-09
+24	1e388d8eb5 L681 #65 - [#647](https://github.com/tvofi/heatpump_optimizer/pull/647) — W5-G3: ledger.py annotati	NOT	dated record, line written 2026-09-09
+24	d504543ced L686 #66 - [#640](https://github.com/tvofi/heatpump_optimizer/pull/640) — W5-G3 first cut: wood_fue	NOT	dated record, line written 2026-09-09
+24	ae90985069 L694 #67 - [#649](https://github.com/tvofi/heatpump_optimizer/pull/649) — W5-G3: dhw_schedule.py an	NOT	dated record, line written 2026-09-09
+24	4903ad176c L698 #68 `hassfest.yml` is on `closure.py`'s `INERT` list, so the gate selects nothing on it.	NOT	dated record, line written 2026-09-09
+24	f167fd0443 L703 #69 That forwarding has no committed regression test and its body says so. leaves #201 open.	NOT	dated record, line written 2026-09-10
+24	3f02e38e31 L705 #70 **The narrower true rule, which is what a later seat needs:** a row is added by a branch t	HOLDS	tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+24	cb6e80e441 L705 #71 What makes this work is **one serialising writer**, not the ordering alone.	HOLDS	tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+24	b1e65d81fa L705 #72 `checkRecord` tests only that the number appears in a disposition document, so a row may p	HOLDS	tools/policy/policy_lint.mjs says 'speaksFor': True
+24	b2d2079341 L705 #73 **That closes the window for the pull request whose row precedes it, and for no other.** A	HOLDS	dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+24	2ec204c471 L706 #74 It is here because `checkRecord` enumerates every merge on `main` regardless of who opened	NOT	dated record, line written 2026-09-10
+24	f276b4a667 L712 #75 - [#716](https://github.com/tvofi/heatpump_optimizer/pull/716) — **merged `a1f148a`**, clo	NOT	dated record, line written 2026-09-10; paths at that commit {'tools/audit/worktree_gc.sh': True}
+24	e7753f5f18 L712 #76 A branch worktree is never touched.	NOT	dated record, line written 2026-09-10
+24	7a9795fe22 L716 #77 `nightly-ha` and `slow` run on `schedule` alone, are skipped on every push- and pull-reque	NOT	dated record, line written 2026-09-10
+24	d43eb2c0e0 L721 #78 `GITHUB_TOKEN` is on the record step only. leaves #201 open.	NOT	dated record, line written 2026-09-10
+24	97e459a79a L728 #79 **An earlier form of this row named #531 and read the six as one per pull request**: the t	NOT	dated record, line written 2026-09-10
+24	d7c57a7f38 L728 #80 Also added: a worktree sharing the repository's config and refs, which is how `git remote 	NOT	dated record, line written 2026-09-10
+24	81a05f6efc L728 #81 The mechanism costs the gate its scoping; the scheduled-context half of the required-check	NOT	dated record, line written 2026-09-10
+24	a47d9f08a0 L728 #82 **Carried as owed, not claimed:** `fix-review.md` step 11 rests on an assumption the `--re	NOT	dated record, line written 2026-09-10
+24	dbe38c7935 L728 #83 **Second repair round, both after a `claims` block.** Round two corrected three quantified	NOT	dated record, line written 2026-09-10
+24	7ce346221d L732 #84 Reflowed to the file's own convention, the honest bound is 278, which is the cap now recor	NOT	dated record, line written 2026-09-11
+24	0392618b48 L732 #85 **The step's wording still needs the owner's approval; only the cap raise is already given	NOT	dated record, line written 2026-09-11
+24	2034ad5dc6 L733 #86 `checkRecord` enumerates every merge regardless of author, so a record branch names itself	NOT	dated record, line written 2026-09-10
+24	9997ec3e86 L734 #87 **The finding it leaves open**: the two instruments now carry the judgement in two copies 	NOT	dated record, line written 2026-09-10
+24	acad432466 L736 #88 **Why a disposition may precede its merge, and exactly how far that goes.** `checkRecord` 	HOLDS	tools/policy/policy_lint.mjs says 'speaksFor': True
+24	89be1699d0 L746 #89 - **A row is added by a branch that must itself merge**, so it *is* a concurrent writer at	HOLDS	tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+24	b6950c2e04 L746 #90 Two record pull requests open together still collide.	HOLDS	tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+24	cb6e80e441.1 L746 #91 What makes this work is **one serialising writer**, not the ordering alone.	HOLDS	tools/policy/policy_lint.mjs says 'dev/programme/delivery': True
+24	b143e45c53 L749 #92 Any pull request merging without a row reddens `record` the same way.	HOLDS	dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+24	d7b0776dcf L755 #93 The trade is deliberate: a false row is a reader's problem, a missing row is a red `main`,	HOLDS	dev/governance/rules/delivery-status-tracking.md says 'No seat writes a per-PR': True
+24	35566601e9 L781 #94 **A later reader cannot re-run it** — `main` squash-merged then (it takes merge commits si	NOT	dated record, line written 2026-09-12; paths at that commit {'docs/decisions/0010-merge-commits-on-main.md': False}
+24	fc418fae7d L829 #95 **The owner raised the cap for this, explicitly, before the branch was pushed**, and it is	NOT	dated record, line written 2026-09-09
+24	bb487a91ec L829 #96 **CLAUDE.md and `orchestrator.md` are left silent about the merge boundary on purpose** — 	NOT	dated record, line written 2026-09-09
+24	be956ead72 L833 #97 - [#722](https://github.com/tvofi/heatpump_optimizer/pull/722) — **open, policy; needs the	NOT	dated record, line written 2026-09-10
+24	e81e286f5f L833 #98 A stage with no roster group now has `.claude/workflows/carry-<N>.json`, one file per dest	NOT	dated record, line written 2026-09-10
+24	86fd9d0c43 L835 #99 `tools/audit/w5-partition/coverage_tree.sh` measures the package over the default-gate scr	NOT	dated record, line written 2026-09-10; paths at that commit {'tools/audit/w5-partition/coverage_tree.sh': True, 'tests/run.sh': True}
+24	2034ad5dc6.1 L837 #100 `checkRecord` enumerates every merge regardless of author, so a record branch names itself	NOT	dated record, line written 2026-09-10
+24	453834249c L838 #101 `tests/record_status.py` reports `main`'s current `record` conclusion as its own red check	NOT	dated record, line written 2026-09-10; paths at that commit {'tests/record_status.py': True}
+24	f6cb239d52 L838 #102 It does **not** prevent a merge without a row; it converts "`main` is red and nobody looks	NOT	dated record, line written 2026-09-10
+24	ff93cf1119 L844 #103 - [#769](https://github.com/tvofi/heatpump_optimizer/pull/769) — **row written before the 	HOLDS	PR 769 as merged: 'optimizer.py to zero', max_cc 48->50 in the same commit
+24	71b78834bf L844 #104 **The residual of 4 is refused by caps, not by code**: two `import-untyped` that are the p	HOLDS	PR 769 as merged: 'optimizer.py to zero', max_cc 48->50 in the same commit
+24	4c67580d79 L844 #105 Both are owner decisions, named in the body. leaves #303 open. leaves #201 open.	NOT	dated record, line written 2026-09-11
+24	4022117501 L845 #106 - [#770](https://github.com/tvofi/heatpump_optimizer/pull/770) — **row written before the 	HOLDS	PR 770 merge subject: typing(#303 W5-G4): coordinator.py to zero -- #303's census reads 0, f
+24	10b44841bc L845 #107 W5-G3 and W5-G4 both flip to `done`.	HOLDS	roster at 770: G3=done G4=in-review
+24	b9c8c7eeda L845 #108 **#303 stays open on the residual of 4** with the two owner decisions that would close it.	HOLDS	PR 770 merge subject: typing(#303 W5-G4): coordinator.py to zero -- #303's census reads 0, f
+24	14fd96e73e L846 #109 - [#771](https://github.com/tvofi/heatpump_optimizer/pull/771) — **row written before the 	HOLDS	rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+24	e3962cfd79.1 L846 #110 The annotations were **paid for, not raised** — `coordinator_loc` and `max_class_loc` end 	HOLDS	rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+24	25c2a1458e.1 L846 #111 One bug this branch wrote is in its own mutation proof: a scripted edit left the two-zone 	HOLDS	rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+24	10b44841bc.1 L846 #112 W5-G3 and W5-G4 both flip to `done`.	HOLDS	rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+24	b9c8c7eeda.1 L846 #113 **#303 stays open on the residual of 4** with the two owner decisions that would close it.	HOLDS	rows identical=True; PR 771 = W5-G10: the legionella guard leaves the coordinator for legi
+24	a3be7f9114 L847 #114 W5-G10's `resume` flips to `done` (#771, `ec263d8`), which closes every Wave 5 group excep	HOLDS	not done at 772: ['W5-G4', 'W5-G7', 'W5-G8']
+24	69dc55c50e L849 #115 **Two production findings reported rather than tested into false coverage**: four unreacha	NOT	dated record, line written 2026-09-11
+24	61bcdf6548 L854 #116 Twenty-four checks over seven regions take `coordinator.py` **94.1 % → 96.13 %**, clearing	NOT	dated record, line written 2026-09-12
+24	2c461e2965 L855 #117 **One finding reported and not fixed**: `dhw_learning.normalize_profile`'s `avg <= 0` guar	NOT	dated record, line written 2026-09-12
+24	07455337f9 L860 #118 The plainer predicates were measured over every first-parent head in a range before being 	NOT	dated record, line written 2026-09-11; paths at that commit {'tools/audit/record-predicate/sweep.mjs': True}
+24	e3ed3eb1d4 L872 #119 The squash subject ends `(#777)`, so a tokenless run names the issue instead.	NOT	dated record, line written 2026-09-11
+24	2abbd8b7c6 L905 #120 The write-grant half of #802 remains.	NOT	dated record, line written 2026-09-11
+24	fc8e8b5f83 L910 #121 - [#870](https://github.com/tvofi/heatpump_optimizer/pull/870) — **merged `e708f1b`, row w	NOT	dated record, line written 2026-09-11; paths at that commit {'.claude/workflows/policy_budgets.json': True}
+24	554139c0d9 L924 #122 `--record` enumerates by a trailing `(#N)` on the squash subject; this subject's has none,	NOT	dated record, line written 2026-09-12
+24	b292bde599 L938 #123 The record is `tools/audit/round4/quiet-window.md`; the diff is INERT evidence only. leave	NOT	dated record, line written 2026-09-12; paths at that commit {'tools/audit/round4/quiet-window.md': True}
+24	329b2e3f1e L992 #124 Merging seats approve the token-opened PR's workflows before the sixteen contexts run; a s	NOT	dated record, line written 2026-09-14
+24	9eff3ca371 L999 #125 A CI post was weighed and declined (`ci-autofix.md` caps the family at two jobs; a write-p	NOT	dated record, line written 2026-09-14
+24	28f39751d0 L1016 #126 With this fix the re-run reads the edited body off the API, so the standing operator actio	NOT	dated record, line written 2026-09-16
+24	714ee8a68a L1017 #127 **The bypass-narrowing precondition is carried to W4D-G9 in `.claude/workflows/wave-d11-gr	NOT	dated record, line written 2026-09-16; paths at that commit {'.claude/workflows/wave-d11-groups.json': True}
+24	0c803cdb5e L1057 #128 - **The protocol redesign must separate the sizing target from the abort bound.** `_size_s	NOT	dated record, line written 2026-09-14
+24	55d165b84c L1075 #129 **The lanes run concurrently with the waves, and that is measured rather than assumed.** `	NOT	dated record, line written 2026-09-07
+24	bd46cc0666 L1075 #130 Lane D is Python outside the coordinator, so repo-wide budgets bind but `coordinator_loc` 	NOT	dated record, line written 2026-09-07
+24	99c77d1250 L1091 #131 | **F** post-W4 | 2 | S12/S13, W5-G4, W5-G7 | `coordinator.py` | **last work of the progra	NOT	dated record, line written 2026-09-07
+24	bc319f54a2 L1099 #132 **Why F is last.** It is the only lane that adds lines to `coordinator.py`, where `coordin	NOT	dated record, line written 2026-09-07
+24	d85f7fc0a5 L1105 #133 **How HACS eats an image, measured — this binds every figure lane B ships.** `hacs.json` s	HOLDS	hacs.json keys=['name', 'homeassistant', 'zip_release', 'filename']
+24	0041a8fbe5 L1115 #134 **The rewriter's lookahead `(?!.*?://)` scans the whole line, not the link.** So a relativ	HOLDS	absolute URL earlier on the line, link still rewritten: True
+24	f23c855f75 L1124 #135 This is the same mechanism as the `(LICENSE)` badge defect, whose target has no extension 	NOT	dated record, line written 2026-09-07
+24	cd3a3f83b0 L1124 #136 Rule 3 is **not covered by the pin B1 landed**: all three such constructs pass it.	HOLDS	tests/entities.py says '_HACS_LINK.finditer': True
+24	d81b455f7a L1132 #137 **Three sequencing rules inside the lanes**, each of which costs a red main or a wasted PR	NOT	dated record, line written 2026-09-07
+24	f5b9a92ccc L1147 #138 **Released**: `v6.3.12` is tagged at `84a27b6f21690edcd340c6d74ff303c8e0774180`, now `orig	NOT	dated record, line written 2026-09-07
+24	f2721d7753 L1276 #139 Constraint that decides the cuts: `functions_cc_over_15` sits at 39 of 39 with zero headro	NOT	dated record, line written 2026-09-04
+24	1c1359a2a1 L1320 #140 They are **not** in the Delivery-status table: `row-freeze` refuses a new row there, and `	HOLDS	docs/delivery exists=False
+24	5b8b890703 L1320 #141 This section is the destination `delivery-status-tracking.md` section 5 names — the plan —	HOLDS	item 5 has no re-check or grep
+24	4c2d5762bc L1327 #142 **No instrument reads this section, and an earlier draft of this paragraph said one did.**	HOLDS	docs/delivery exists=False
+24	ebf78db7d9 L1327 #143 Whether an instrument **should** read it is owed work, recorded in `docs/HANDOVER.md`; it 	HOLDS	docs/HANDOVER.md exists=False
+24	8256c2619a L1359 #144 **Residual, and the reason it is not closed here**: #1116's body miscounts `--list`'s cove	NOT	dated record, line written 2026-09-17; paths at that commit {'docs/HANDOVER.md': True}
+24	bb7d26cc8d L1377 #145 - **[#1078](https://github.com/tvofi/heatpump_optimizer/issues/1078) (`finding-propagation	NOT	dated record, line written 2026-09-17
+24	22285ed98b L1377 #146 The unresolved half is older than the classifier: two branches owing a carry to the same r	NOT	dated record, line written 2026-09-17; paths at that commit {'docs/HANDOVER.md': True}
+24	629759bc7c L1426 #147 - **[#1094](https://github.com/tvofi/heatpump_optimizer/issues/1094) (`orchestrator`) — DE	NOT	dated record, line written 2026-09-17
+24	858bcb2aca L1476 #148 **Two more, filed 2026-09-17T21:14Z, are not new friction — they are the filing path's own	NOT	dated record, line written 2026-09-18
+24	152089ff21 L1494 #149 DEFERRED pending [#1132](https://github.com/tvofi/heatpump_optimizer/pull/1132) (in review	NOT	dated record, line written 2026-09-18
+24	152089ff21.1 L1504 #150 DEFERRED pending [#1132](https://github.com/tvofi/heatpump_optimizer/pull/1132) (in review	NOT	dated record, line written 2026-09-18
+24	ffa813975c L1526 #151 The rediscovery cost was real (four seats each re-derived the sequencing), and `docs/decis	NOT	dated record, line written 2026-09-29; paths at that commit {'docs/decisions/0013-verdicts-post-as-the-approver-app.md': True}
+24	1efd510635 L1549 #152 - *MODE: FULL from a closures re-record in the diff (1: #1691) — intended*, already dispos	NOT	dated record, line written 2026-09-29
+24	b3f850f654 L1607 #153 No wave owns this: UX lane F is the only planned `coordinator.py` work after Wave 5, and t	HOLDS	dev/programme/plan-2026-09-open-issues.md says '**B, C, D, E and F are all on': True
+24	1da26389a8 L1617 #154 - **Nothing measures a numbered list's numbering.** Carried to the corpus-loop work in `.c	HOLDS	.claude/workflows/policy_lint.mjs exists=False
+24	312d641a87 L1617 #155 **A numbering check must not renumber**: six tracked sites cite traps by number — `tests/e	HOLDS	handover: highest list number 7 (no 25-trap list), per-file caps []
+24	099c605af2 L1627 #156 `checkRecord` is one line — `new RegExp("#"+pr+"(?![0-9])").test(text)` — over `docs/plan-	NOT	dated record, line written 2026-09-09; paths at that commit {'docs/plan-2026-09-open-issues.md': True, 'docs/HANDOVER.md': True}
+24	273dd3e388 L1627 #157 **The haystack is the same text as the subject matter**: it searches the two documents who	NOT	dated record, line written 2026-09-09
+24	9659274316 L1627 #158 **The anchor is the SECTION.** A disposition must appear under the plan's `## Delivery sta	NOT	dated record, line written 2026-09-09
+24	ab5e9b7502 L1627 #159 Measured at the head that landed it, and at every head since: all of them are linked from 	NOT	dated record, line written 2026-09-09
+24	cd7b8689c3 L1627 #160 (Written `#NNN` deliberately: a real number here would itself satisfy the check for that p	NOT	dated record, line written 2026-09-09
+24	8f90db07c5 L1627 #161 It is carried **here** and not in `docs/HANDOVER.md`: that file is at its cap, and `writin	NOT	dated record, line written 2026-09-09; paths at that commit {'docs/HANDOVER.md': True}
+24	1b34b93f45 L1627 #162 That is a real constraint on the living handover and is itself owed work — see `## Standin	NOT	dated record, line written 2026-09-09
+24	ec0be63c35 L1696 #163 `main` is guarded, and this was the programme's last act.** Ruleset **`main-protect`, id `	NOT	dated record, line written 2026-09-09
+24	e3077f8710 L1696 #164 **Unchanged from the operative payload, each for its stated reason**: the role bypass — re	NOT	dated record, line written 2026-09-09; paths at that commit {'tools/release/stamp.py': True}
+24	2d916520a8 L1763 #165 **(b) The floor of three is directory-wide**, so deleting one brief outright still passes 	NOT	dated record, line written 2026-09-09
+24	b464dad256 L1780 #166 `web-fix-wave.js` reads `body.split('\n')[0]` and anchors `VERDICT_RE` on `^Fix review:`, 	HOLDS	.claude/workflows/web-fix-wave.js says 'verdict unreadable': True
+24	16069bc3cf L1808 #167 S10 line 134 names the first order **`EXAMPLE BAD: push, then update the body, then explai	NOT	dated record, line written 2026-09-09
+24	c824f01c2b L1808 #168 A cheaper detector exists and was skipped — `policy_lint --pr-body <file> --head <sha>`, w	NOT	dated record, line written 2026-09-09; paths at that commit {'tools/audit/prepr.sh': True}
+24	09eeb194ef L1851 #169 - **`docs/HANDOVER.md` cannot accept a new fact, and the fix is a graduation rule rather t	HOLDS	handover: highest list number 7 (no 25-trap list), per-file caps []
+24	28151c3330 L1851 #170 **Runway, re-derived at this head — and re-derive it again at yours.** The handover holds 	HOLDS	handover: highest list number 7 (no 25-trap list), per-file caps []
+24	6350188ab9 L1851 #171 **Four** have a mechanical detector on `main` today, each named with its file: trap 11 (a 	HOLDS	handover: highest list number 7 (no 25-trap list), per-file caps []
+24	c45a238162 L1851 #172 A **fifth**, trap 8 (one CI runner is not the fleet), gains `policy_lint_envmatrix.mjs` wh	HOLDS	policy_lint_envmatrix.mjs exists
+24	2fd4610c79 L1851 #173 Two more that the same draft counted do **not** qualify: trap 23's "tip pin-count invarian	HOLDS	tools/audit/preflight.sh exists=False
+24	1053e2d513 L1851 #174 Splitting the traps into a second file under `docs/` is refused mechanically: `tests/entit	HOLDS	is_handover('docs/traps.md')=False
+24	4f757dbb97 L1917 #175 - **CLOSED by #662 (`2d06e06`).** `claims-autofix` erases an earlier lane's claims from `m	NOT	dated record, line written 2026-09-09
+24	c1dbd3af74 L1917 #176 `inherited_claims_error` fires when a branch's parsed claim list equals its **merge-base's	NOT	dated record, line written 2026-09-09
+24	a5756f54aa L1917 #177 **The fix is not in any branch's hands** — `ci-autofix.md` forbids hand-restoring, and res	HOLDS	ci-autofix at the line's commit forbids hand-EMPTYING, nothing about restoring
+24	77bb1de7c4 L1917 #178 And the first draft of this entry prescribed a remedy that is **not implementable as writt	NOT	dated record, line written 2026-09-09
+24	811dfb2b93 L1917 #179 Three precisions for that stage, each from round 4 of #634: the remedy touches **two** gua	NOT	dated record, line written 2026-09-09
+24	692219767a L1917 #180 The predicate itself is already computed: `--all` reports `stale = judged - claimed_hits` 	NOT	dated record, line written 2026-09-09
+24	8701bd8dd8 L1917 #181 Until then, every branch rebased onto a claim-carrying `main` will do this on merge. #635 	NOT	dated record, line written 2026-09-09
+24	cfd264f2dc L1972 #182 `policy_lint_envmatrix.mjs`'s `MATRIX VACUOUS` guard keys on the shape *directory* existin	NOT	dated record, line written 2026-09-09
+24	70c3ec625c L1986 #183 First: **`fix-review.md` has no step for an ABSENT check.** Step 11 obliges an answer for 	NOT	dated record, line written 2026-09-09
+24	acae6e8d90 L1986 #184 Second: **the mutation proof is executed twice and lands in prose both times** — `fixer.md	HOLDS	mutation kill files in tree: 128
+24	6473ba97c3 L1986 #185 Both are policy edits at zero cap headroom, so both need either an owner-approved raise or	HOLDS	(lines, cap)={'fix-review': (134, 140), 'fixer': (312, 315)}
+24	8ee9511ff8 L2024 #186 Unchanged from the repository's own protocol; restated here because a fresh session reads 	HOLDS	CLAUDE.md says 'an agent may approve a raise once no payment improving the architecture exists': True
+24	f7a0a38d73 L2027 #187 These belong in `docs/HANDOVER.md` and are here because that file is at its cap; see the c	HOLDS	docs/HANDOVER.md exists=False
+24	3736246491 L2040 #188 Together those two rules mean the living handover can take nothing new once full.	HOLDS	handover: highest list number 7 (no 25-trap list), per-file caps []
+24	f3abf3e1c2 L2040 #189 **Resolving this is owed work and needs the owner**: either the cap rises with a stated ca	HOLDS	handover: highest list number 7 (no 25-trap list), per-file caps []
+24	330fc72e5e L2040 #190 Until then, a session's durable findings land here.	HOLDS	CLAUDE.md says 'dev/programme/HANDOVER.md': True
+24	0ccbdb78eb L2054 #191 - **Fixer** (`tools/audit/briefs/fixer.md`): failing test first, importing the production 	HOLDS	tools/audit/briefs/fixer.md exists=False
+24	9cc82d419d L2078 #192 A raise additionally **requires the repository owner's explicit confirmation before the br	HOLDS	CLAUDE.md says 'an agent may approve a raise once no payment improving the architecture exists': True
+24	289df67935 L2098 #193 - **Every fix PR body**: `Closes #N`, `Part of #201`, the head SHA measured, and every exe	HOLDS	dev/programme/RULINGS.md says '#3394': True
+24	0f53525d8a L2103 #194 Every seat in this programme — orchestrator, fixer, reviewer, judge, recorder — runs as a 	HOLDS	.claude/workflows/audit-find.js says 'const BOXES': True
+24	fb4d7962cd L2103 #195 `claude-web` (label `owner:claude-web`, branch prefix `claude-web/`) is the session identi	HOLDS	CLAUDE.md says '`hpo-author` App': True
+24	623946266a L2109 #196 The orchestrator seat is this session's parent (Opus 5), which executes `web-fix-wave.js`'	HOLDS	dev/governance/roles/orchestrator.md says 'standing-merge.md': True
+24	f15a2772e5 L2109 #197 Workers are Claude Code subagents:	HOLDS	.claude/workflows/audit-find.js says 'const BOXES': True
+24	20eacd853d L2123 #198 | stamp | scripted `stamp.py` via `web-stamp.js`, drafted by **Sonnet 5** under orchestrat	HOLDS	.claude/workflows/web-stamp.js says "model: 'opus', effort: 'high', label: 'stamp'": True
+24	2e9aaf761d L2131 #199 **Fable 5.1 is deliberately routed nowhere.** No seat needs a tier above Opus 5, and every	HOLDS	rosters carry 19 fable tokens
+24	e05cbffb6c L2135 #200 The tokens do not need editing.	HOLDS	rosters carry 19 fable tokens; web-fix-wave const RANK = { haiku: 0, sonnet: 1, opus: 2 }
+24	0da5c28cc4 L2144 #201 **An architectural reviewer on the same model as its fixer is still a fresh agent, not the	HOLDS	tools/audit/briefs/fix-review.md exists=False
+24	bf7c945768 L2164 #202 - at most two agents run at once, and anything needing a quiet box (the stress ruler, the 	HOLDS	dev/governance/rules/gate-scoping.md says '`$HPO_HEAVY_SLOTS` (four)': True
+24	d044380887 L2166 #203 Measured on this tree: a test file selects one script, the card five, and none of them `st	NOT	dated record, line written 2026-11-18
+24	5f2d838dcc L2196 #204 **Never `--allow-red` to get a stamp out.** The flag exists for a human with a reason, not	HOLDS	dev/governance/roles/orchestrator.md says '`--allow-red` only when': True
+24	1cb476cb1b L2213 #205 | wave end | this file's Delivery status, `docs/audit-2026-09.md` status cells, a #201 com	HOLDS	docs/audit-2026-09.md exists=False
+24	08af4eaa6a L2214 #206 | a merge that settles a decision, corrects the record or leaves work owed | `docs/HANDOVE	HOLDS	docs/HANDOVER.md exists=False
+24	08b91c46bc L2215 #207 | stand-down | a #201 comment — running seats, unpushed branches, next action.	HOLDS	dev/programme/RULINGS.md says '#3394': True
+24	b32d7a8630 L2215 #208 Durable state is already in `docs/HANDOVER.md` and is not repeated |	HOLDS	docs/HANDOVER.md exists=False
+24	0027f93799 L2217 #209 Wave 4 is `.claude/workflows/wave-4-groups.json` and Wave 5 is `.claude/workflows/wave-5-g	HOLDS	.claude/workflows/wave-4-groups.json exists=False
+24	bf6b3144fc L2236 #210 Relative image paths, and alt text on more than one line, are therefore free in `docs/` an	HOLDS	README <img src='./a.png'> (relative) passes the pin: relative images are not forbidden
+24	ac6b9c13af L2269 #211 **Figure generators live in `docs/img/`, beside their output.** `docs/` is on `tests/closu	HOLDS	make_model_figures.py appears in 3 closures
+24	fb6b744f97 L2269 #212 Under `tools/` a generator is an orphan until `closure.py` names it, and `closure.py` is a	HOLDS	tests/closure.py says '"tools/audit/",': True
+24	f6c3ab3d09 L2275 #213 Its cause is the "first `(` of the matched span" clause above, not — as this paragraph sai	HOLDS	matched span ends at the LINK target: 'g)](LICENSE)'

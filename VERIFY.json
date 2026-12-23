@@ -2896,6 +2896,1205 @@
   "duplicate_of": null
  },
  {
+  "id": "D6-s7-01",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-01 D0.md D0-seedcells base 1 fix 0 fixall 0 stated 0 load1 0.31 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-02",
+  "seat": "s7",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-02 D1.md D1-parsers base 1 fix 0 fixall 0 stated 0 load1 0.31 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "Titled claim fails: d1-parsers prints inputs.parse_bool, which InputReader.read_bool feeds pump_signals.py flags through, plus Tibber/Open-Meteo/PV-forecast parsers. Only the ledger's other row (census is of loop-side builders, not the solve thread) holds."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 1,
+  "sentences_not_hold": [
+   {
+    "where": "dev/governance/dimensions/D1.md",
+    "quote": "Each line of `enumerate.py d1-parsers` that parses input the integration did not produce",
+    "why": "d1-parsers prints ['_parse_ecl110_state', 'parse_bool', '_tibber_post', '_parse_block', 'parse_pv_forecast_attributes']; pump_signals reads via read_bool->parse_bool: True"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-03",
+  "seat": "s7",
+  "vote": "refute",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 0,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-03 D11.md D11-subject base 1 fix 0 fixall 0 stated 0 load1 0.31 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "Sits under 'What has fooled people before' with its issue number; enumerateMerges without API still reads the subject suffix (executed). True in that mode, and the advice to compare against the API stands."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 0,
+  "sentences_not_hold": [
+   {
+    "where": "dev/governance/dimensions/D11.md",
+    "quote": "The merge enumerator reads a free-text subject suffix (#677):",
+    "why": "enumerateMerges(no API) -> {\"mode\":\"subject\",\"prs\":[{\"pr\":\"7\",\"subject\":\"x (#7)\",\"sha\":\"a\"}]}: reads the suffix in offline mode; sentence sits under 'What has fooled people before'"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "no",
+  "still_at_main_detail": "0 of 0 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-04",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "2 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-04 D12.md D12-ua base 2 fix 1 fixall 0 stated 1 load1 0.31 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-05",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 5,
+  "my_number": 5,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "5 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-05 D13.md D13-record base 5 fix 4 fixall 0 stated 4 load1 0.31 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_hold": 5,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-06",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-06 D14.md D14-status base 1 fix 0 fixall 0 stated 0 load1 0.31 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-07",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": "1 of 1: the notice's deciding expressions read a Cusum 0 times and observe_bias once",
+  "metric_definition": "expressions deciding the accuracy_drift notice that read a Cusum",
+  "method": "harnesses/s7/v_cusum.py; the Cusum instances serve the open-window and COP-health watches",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-07 D15.md D15-cusum base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "fair reading",
+    "outcome": "the step asserts no wiring outright, but it tells the seat to compare Cusum with a latch Cusum never feeds, which misdirects the work; the split-off reading voted refute and the lead overruled it"
+   },
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "same count at main",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-08",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-08 D17.md D17-away base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-09",
+  "seat": "s7",
+  "vote": "refute",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 0,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-09 D2.md D2-gate base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "The adoption gate is a 95 % profile-likelihood half-width bar, i.e. a confidence-interval gate; 'the confidence gate' is a fair name. The harness only tests for the identifier 'confidence'."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 0,
+  "sentences_not_hold": [
+   {
+    "where": "dev/governance/dimensions/D2.md",
+    "quote": "the confidence gate versus the bias it admits;",
+    "why": "adoption gate = 95% profile-likelihood half-width (a confidence-interval gate): True"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "no",
+  "still_at_main_detail": "0 of 0 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-10",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 3,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "2 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-10 D3.md D3-universe base 2 fix 1 fixall 0 stated 1 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_hold": 3,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "3 of 3 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-11",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-11 D4.md D4-population base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-12",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "2 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-12 D5.md D5-ua base 2 fix 1 fixall 0 stated 1 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-13",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-13 D6.md D6-population base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-14",
+  "seat": "s7",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 3,
+  "my_number": 2,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "3 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-14 D7.md D7-presets base 3 fix 2 fixall 0 stated 2 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "write-once row fails: tests/entities.py itself pins 'the five write-once hubs'. 'Three presets' exist as tests/stress.py BUILDINGS; that row holds only on 'first-order (production)', which the finder's probe does not test."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_hold": 2,
+  "sentences_not_hold": [
+   {
+    "where": "dev/governance/dimensions/D7.md",
+    "quote": "`CoordinatorContext` is documented write-once",
+    "why": "tests/entities.py pins 'write-once hubs': True; async_update rebinds _ctx: True"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-15",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-15 D8.md D8-class base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-16",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 4,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "2 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-16 D9.md D9-yields base 2 fix 1 fixall 0 stated 1 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "All four hold; the M1 row is the weakest (M1 could be read as step D9.M1) and the zero-range row is a stale name more than a wrong instruction."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_hold": 4,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "4 of 4 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-17",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-17 D10-criteria.md D10c-tier base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-18",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 5,
+  "my_number": 5,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "5 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-18 COMMON.md COMMON-export base 5 fix 4 fixall 0 stated 4 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 5,
+  "sentences_hold": 5,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "5 of 5 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-19",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-19 designer.md designer-17 base 1 fix 0 fixall 0 stated 0 load1 0.37 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-20",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-20 fix-review.md fixreview-fork base 1 fix 0 fixall 0 stated 0 load1 0.74 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-21",
+  "seat": "s7",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": 4,
+  "my_number": 3,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "4 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-21 fixer.md fixer-0011 base 4 fix 3 fixall 0 stated 3 load1 0.74 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "coordinator_attrs row fails: the sentence limits itself to rows measured on the named class; mutants adding a CoordinatorContext method moved neither seam_cut_total nor max_class_loc (executed on a temp copy)."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 4,
+  "sentences_hold": 3,
+  "sentences_not_hold": [
+   {
+    "where": "dev/governance/roles/fixer.md",
+    "quote": "a method added outside that *class*, not file (`coordinator.py` holds several; `CoordinatorContext` additions), moves none of the first group.",
+    "why": "mutants on a temp copy; class-measured rows (seam_cut_total, max_class_loc) moved: False; {'ctx_method_plain': \"{'dead_methods': ('0', '1'), 'module_excess_loc': ('21519', '21522')}\", 'ctx_method_writes_coord': \"{'coordinator_attrs': ('132', '133'), 'coordinator_private_reach': ('0', '3'), 'dead_methods': ('0', '1'), 'module_excess_loc': ('21519', '21522')}\"}"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "3 of 3 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-22",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 9,
+  "my_number": 9,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "9 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-22 orchestrator.md orch-quote base 9 fix 8 fixall 0 stated 8 load1 0.74 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "All hold; 'others refused with numbers' (DEFER/LOG omitted) is the weakest."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 9,
+  "sentences_hold": 9,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "9 of 9 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-23",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 1,
+  "my_number": 1,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "1 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-23 standing.md standing-read base 1 fix 0 fixall 0 stated 0 load1 0.74 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "1 of 1 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-24",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 12,
+  "my_number": "12 of 12 claims of the finding hold",
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "12 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-24 plan-2026-09-open-issues.md plan-register base 12 fix 11 fixall 0 stated 11 load1 0.74 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "The 12 probe sentences all hold. The ledger's 213 rows do not: 86 hold (false when written, or a standing rule/pointer false now), 127 are dated record entries (PR rows, dated dispositions, CLOSED entries, progress notes). For those 127 the basis is classification plus blame date; truth-at-writing was executed only for backticked paths (25 rows) and a few figures."
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 12,
+  "sentences_hold": 12,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "86 of 86 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "ledger_beyond_the_finding": {
+   "rows_marked_false_or_stale": 213,
+   "hold": 86,
+   "dated_records_true_when_written": 127,
+   "note": "the seat's ledger marks 213 rows of this plan; a fix taken from the ledger rather than the finding would rewrite 127 dated records. For these the basis is classification and blame date; truth when written was run only for the cited paths"
+  },
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s7-25",
+  "seat": "s7",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": 2,
+  "my_number": 2,
+  "metric_definition": "ledger false/stale sentences for the file that are present verbatim and whose falsity my own check executes (dated records that were true when dated count as not holding)",
+  "method": "v_nonplan.py (54 rows, one executed check each), v_plan.py (213 plan rows), v_structure.py (mutants on a temp copy); HPO_GIT=<checkout>",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s7/false_claims.py --file <doc>",
+   "result": "2 (base); 62 total, control_false 0, load1 3.44, thread_factor 1.000",
+   "perturbation_result": "D6-s7-25 CONTRIBUTING.md contrib-body base 2 fix 1 fixall 0 stated 1 load1 0.74 tf 1.000"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "counts, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "control_false=0; plant_each 36 closed / 36 open with --drop"
+   },
+   {
+    "attack": "reachable in real Home Assistant",
+    "outcome": "not a runtime path: text read by audit/fix seats and contributors"
+   },
+   {
+    "attack": "dated or historical statement / fair reading",
+    "outcome": "present-tense instruction or rule; attack fails"
+   },
+   {
+    "attack": "severity",
+    "outcome": "low: documentation hygiene, no user money or comfort consequence"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "2 of 2 holding sentences still hold at d61fb33c (fixer.md and orchestrator.md changed there; the quoted words did not)",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "",
+  "duplicate_of": null
+ },
+ {
   "id": "D6-s8-01",
   "seat": "s8",
   "vote": "weaken",
