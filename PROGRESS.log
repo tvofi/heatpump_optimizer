@@ -12,3 +12,4 @@
 1798011043 CKPT entities.py refused the D3 cut on triage owners; re-cut, re-running it snapshot 24da995a86d7
 1798011108 HB alive
 1798011713 HB alive
+1798012278 CKPT D3-s4 re-cut to M2-M4; survivor rows route clean; re-running entities.py snapshot 81c5083fb571
