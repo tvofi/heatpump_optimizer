@@ -6367,6 +6367,70 @@ R.check(
 )
 
 
+# Each stored field is read back on its own (#4456): an idle record restores the
+# kind, both run instants, the missed flag and the last attempt and arms nothing;
+# an armed one re-arms and keeps its stored attempt, not the restart's instant.
+# Null: an empty record leaves a fresh ident as it was built.
+_sr_now = datetime(2026, 3, 15, 12, 0, tzinfo=UTC)
+_sr_at = {k: (_sr_now - timedelta(days=d)).isoformat() for k, d in (("last_run", 3), ("probe_run", 2), ("last_attempt", 1))}
+
+
+def _sr_coord(enabled):
+    return _sr_cm.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={
+        _sr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor", _sr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _sr_const.CONF_SYSID_ENABLED: enabled}))
+
+
+def _sr_restored(raw):
+    c = _sr_coord(True)
+    c._sysid.restore_state(raw, now=_sr_now, config=c._ctx._config, plant=c._ctx._thermal_params,
+                           learner_samples=0, draw=c._accuracy.draw)
+    return c._sysid.state_dict()
+
+
+_sr_stored = {"phase": "idle", "kind": _sr_sysid.KIND_PROBE, "probe_missed": True, **_sr_at}
+_sr_kept, _sr_none = _sr_restored(_sr_stored), _sr_restored({})
+_sr_rearmed = _sr_restored({"phase": "armed", "kind": _sr_sysid.KIND_FIT, "last_attempt": _sr_at["last_attempt"]})
+R.check(
+    "an idle sysid record restores every stored field and arms nothing; an empty one restores none (#4456)",
+    _sr_kept == _sr_stored and _sr_none == _sr_coord(True)._sysid.state_dict() and _sr_none != _sr_stored,
+    f"kept={_sr_kept!r} none={_sr_none!r}",
+)
+R.check(
+    "an armed sysid record re-arms and keeps its stored last attempt, not the restart's instant (#4456)",
+    (_sr_rearmed["phase"], _sr_rearmed["last_attempt"]) == ("armed", _sr_at["last_attempt"]),
+    f"rearmed={_sr_rearmed!r}",
+)
+_sr_answers = [asyncio.run(_sr_cm.async_arm_sysid(_sr_coord(on))) for on in (False, True)]
+R.check(
+    "async_arm_sysid hands its caller the refusal of a disabled experiment, and None when it armed (#4456)",
+    _sr_answers == [_sr_sysid.ARM_REFUSED_DISABLED, None], f"disabled, enabled: {_sr_answers!r}",
+)
+
+
+R.section("#4698: the quiet-period gate the comfort learner owns")
+
+# The gate moved out of the coordinator with its arithmetic. No prices is no
+# evidence, and a comfort band narrower than 0.5 K is judged as 0.5 K wide.
+# Null: a priced, heated plan over a 3 K band is recorded with that band.
+from heatpump_optimizer.comfort_learning import ComfortLearner as _qp_Learner  # noqa: E402
+
+
+def _qp_bands(prices, comfort, floor):
+    learner, seen = _qp_Learner(5.0), []
+    learner.record_quiet_period = lambda now, span, band, days: seen.append(band)
+    learner.observe_quiet_period(_ov_when, prices=prices, power_schedule=[6.0], trajectory=[21.0, 21.0], dt_hours=0.25,
+                                 comfort_temp_day=comfort, min_temp=floor, days=0.02)
+    return seen
+
+
+_qp_got = [_qp_bands(p, 21.0, f) for p, f in (([0.5, 1.0, 1.5], 18.0), ([0.5, 1.0, 1.5], 20.75), (None, 18.0), ([], 18.0))]
+R.check(
+    "a quiet period needs prices, and its comfort band is never narrower than 0.5 K (#4698)",
+    _qp_got == [[3.0], [0.5], [], []], f"3 K (null), 0.25 K, no prices, empty prices: {_qp_got!r}",
+)
+
+
 R.section("#4722: accuracy lead-sigma alpha, short-plan promise clamp, and retained promise dates")
 
 # D3-k2-3, D3-k2-5, D3-k2-7: pin the EWMA adaptation rate (0.05), the min()
