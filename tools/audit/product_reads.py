@@ -56,7 +56,8 @@ OPTION_KEYS = {"layout": ("CONF_TOPOLOGY_LAYOUT",), "pump_duty_mode": ("CONF_PUM
 PROFILE_AXES = {"price_shape": "prices", "climate": "weather"}
 RERUN_SOURCES = ("simulation", "property-test")
 UNHELD_ENTITY = "sensor.product_reads_unheld"
-HOLD_MODULES = ("pump_arbiter", "off_restore", "coordinator", "inputs", "heat_curve", "store", "log_latch", "pv_forecast")
+HOLD_MODULES = ("pump_arbiter", "off_restore", "coordinator", "inputs", "heat_curve", "store", "log_latch", "pv_forecast",
+                "price_model")
 
 
 class Refuse(Exception):
