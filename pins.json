@@ -1,0 +1,27 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._immersion_dhw_margin CMP_BOUND 182ad2e7": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "            if utc_elapsed_seconds(when, cutoff) >= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(when, cutoff) > 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/debugger.py:DebugCollector.sample GUARD_OFF e08accf5": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.release GUARD_OFF 9bf4815f": {
+    "killed_by": "tests/features.py",
+    "old": "            if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:_coerce_awareness GUARD_OFF 7d1a6eb7": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    if res is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_step.py:covering_index CMP_BOUND 380ff848": {
+    "killed_by": "tests/features.py",
+    "old": "    return i if point < keys[i] + span else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return i if point <= keys[i] + span else None`) took tests/features.py from rc=0 failed=0 to rc=1 failed=11."
+  }
+}
