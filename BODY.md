@@ -7,6 +7,8 @@ Closes the orphan `survivors.txt` consumer gap recorded in `R11-RCA-CLASS-I1` (`
 
 ## Head
 
+`a9b8ce732b1f9323bd6e7685f388617d143d2411` is this PR's head: the PR head `59e91e8a955884ec05f00e94a78e2fbad30bfe39` plus one commit, `a9b8ce73` (`ci: re-record the mutant-router self-test step`), which adds only the `mutant-router` entry to `tools/ci/selftest_closures.json`. Main merges cleanly (`git merge-tree --write-tree origin/main HEAD` exit 0).
+
 4b5f50bf6e28155d44f687c855b600ed95b9356e
 
 Base: `d7de0b05fb22349f9b7c58a4119450266cc92116` (`origin/main`).
@@ -40,6 +42,7 @@ Each single-line mutant applied to a temporary copy of `tools/audit/seat/mutant_
 
 ## Red checks
 
+- `governance / instrument-self-tests`, step "Show the self-test scope refusing its own fixtures": `STALE tools/ci/selftest_closures.json: its steps differ from the workflow's: missing ['mutant-router'], extra []`. Cause: the `mutant-router` step was added to `.github/workflows/governance.yml` without its entry in `tools/ci/selftest_closures.json`. Repaired by `python3 tools/ci/selftest_scope.py record --step mutant-router` on Linux with `strace` (recorded 1 step, 0 failed, 0 broken trace), committed as `a9b8ce73`, which changes only that file (+23 lines). Cheaper detector, run locally before this handoff: `python3 -I tools/audit/seat/mutant_router.py --self-test` -> `mutant_router self-test: 15 checks, 0 failed` (rc=0; the step's own grep for `^mutant_router self-test: [1-9][0-9]* checks, 0 failed$` matches); `python3 tools/ci/selftest_scope.py --self-test` -> `185 checks, 0 failed` (rc=0), now with the `mutant-router` entry in place. The `_fold_worker` tracebacks in the red log are the mutant run refusing its mutants, not failures, as the brief says.
 - `tests/harness_headers.py` (local run at `4b5f50bf6e28155d44f687c855b600ed95b9356e`): 111 of 112 passed; 1 unrelated CPU-headroom failure `dev/audit/rounds/round4/D7/sysid_estimator_frontier.py` (`cpu=286.3s against 240s (50% of its 480s bound)`). No production or harness file is modified in this diff; CI grades the canonical runner.
 - `tests/entities.py` (local run while running concurrently with `tests/harness_headers.py` at `fa002adb15`): hit the local 10-minute command limit before printing a summary (no failure output printed); CI runs it cleanly on Linux runners.
 
@@ -55,3 +58,4 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`.
+
