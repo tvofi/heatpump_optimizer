@@ -1,2 +1,3 @@
 1 1798024726 NOTE NONCE 4842 64d2e90d6b94796c12417446150bc50e  (head d7bd2488: add 'bus-nonce: 64d2e90d6b94796c12417446150bc50e' as the third line of that PR's verdict.md and push to refs/heads/probe/rev-4842-64d2e90d)
 2 1798025135 NOTE #4842 is restacked to new head 0cef5d1f (batch/r12-t3b); job pre-t3b reviews and signs that head. Nothing more is needed from you: end your session.
+3 1798033198 NOTE NONCE 4842 64d2e90d6b94796c12417446150bc50e  (head d7bd2488: add 'bus-nonce: 64d2e90d6b94796c12417446150bc50e' as the third line of that PR's verdict.md and push to refs/heads/probe/rev-4842-64d2e90d)
