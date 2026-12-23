@@ -1,0 +1,27 @@
+{
+  "custom_components/heatpump_optimizer/assistant_flow.py:_pop_staged_proposal GUARD_OFF 2d03bc1d": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_SECONDS:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/debugger.py:DebugCollector.sample CMP_BOUND e08accf5": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "        if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(now, self.started_at) > COLLECT_SPAN.total_seconds():`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/disinfection.py:DisinfectionSwitch.release CMP_BOUND 9bf4815f": {
+    "killed_by": "tests/features.py",
+    "old": "            if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_elapsed_seconds(now, since) <= DHW_DISINFECTION_LOST_MINUTES * 60.0:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.from_dict GUARD_OFF 777afce1": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        if expires_at is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/open_meteo.py:_parse_block GUARD_OFF b33f95f5": {
+    "killed_by": "tests/open_meteo.py",
+    "old": "        if parsed is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/open_meteo.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
