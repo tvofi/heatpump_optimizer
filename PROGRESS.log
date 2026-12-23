@@ -2,3 +2,4 @@
 1798048326 HB alive
 1798048401 CKPT part i replay started: scope+launch rc=0, 136 selected, my half running snapshot 4b5e8541dd66
 1798048854 CKPT part i: 25 steps done, rc=0 so far, step 50 running snapshot ee5f87586cf8
+1798048930 HB alive
