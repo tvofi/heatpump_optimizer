@@ -30,3 +30,4 @@
 1798028547 CKPT stress alone: 2 of 133 CPU budgets over (411x of 387x, sweep 70.4x of 68.5x), no solver file in the diff; control run at 5f34c4dd35ed under way, then handoff snapshot deb645f43129
 1798029133 HB alive
 1798029736 HB alive
+1798030097 CKPT control at the old head also misses the sweep budget (69.6x of 68.5x); one scenario compared directly on both trees, then handoff snapshot 1f57958d4468
