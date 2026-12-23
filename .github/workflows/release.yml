@@ -20,15 +20,17 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
+# Nothing is granted at the workflow level; job `release` declares its own grants.
+permissions: {}
 
-# Build provenance (#960, D11-07 option B, owner-approved this wave): every
-# release gains a signed attestation of the tag's tree, serialised
-# deterministically as the `git archive` tar of the tag and digested with
-# sha256. A verifier reproduces the digest with
-# `git archive --format=tar <tag> | sha256sum` and compares it against the
-# attestation.
+# Build provenance (#960, D11-07 option B, owner-approved this wave; extended
+# for the release asset in #4610 / D11-k2-3, D11-k2-8): every release gains
+# signed attestations of both the tag's tree (serialised deterministically as
+# the `git archive` tar of GITHUB_SHA and digested with sha256) and the
+# distributed `heatpump_optimizer.zip` asset. A verifier reproduces the tree
+# digest with `git archive --format=tar <tag> | sha256sum`, and checks the ZIP
+# offline or via `gh attestation verify` against the uploaded
+# `heatpump_optimizer.zip.sigstore.json` bundle.
 #
 # The release asset (R10-MARKETPLACE, owner's option (a), 2026-10-29). #960
 # declined option C -- build an artefact -- because HACS installed from the
@@ -40,28 +42,22 @@ permissions:
 # `heatpump_optimizer.zip`: the integration folder's own files at the archive
 # root, which is what a `zip_release` install unpacks into
 # custom_components/heatpump_optimizer. `hacs.json` names it under `filename`,
-# and tests/entities.py pins the two names equal. The release is created as a
-# draft carrying the asset and published only once the asset is read back on
-# it, so a release without its asset fails this run and is never published.
-# The attested subject stays the tag's tree: the asset is that tree's
-# custom_components/heatpump_optimizer subtree, packed by `git archive` from
-# the same commit.
+# and tests/entities.py pins the two names equal. Both attestations run before
+# the draft is created, the release is created as a draft carrying both the ZIP
+# and its Sigstore bundle, and it is published only once both are read back on
+# it, so a release without its asset or provenance fails this run and is never
+# published.
 jobs:
   release:
     runs-on: ubuntu-latest
-    # THE ONE GRANT THIS JOB ADDS BEYOND THE WORKFLOW FLOOR is the
-    # owner-approved attestation grant (#201 comment 5670207248, item 5:
-    # "job-scoped id-token: write"). `contents: write` restates the floor a
-    # job-level block replaces, because `gh release create` still needs it.
-    # `id-token: write` mints the OIDC token the Sigstore certificate is
-    # requested with; it is the grant the owner signed off. `attestations:
-    # write` is the one permission beyond that grant's letter, recorded as a
-    # delta rather than smuggled: the action's persistence call (POST
-    # /repos/{repo}/attestations) is refused without it -- the action's own
-    # README names it beside id-token -- so the approved feature cannot
-    # exist without this second, data-plane write. Both writes live on this
-    # job alone, and tests/entities.py pins the set so neither can grow past
-    # the approval in silence (the #959 precedent on `record`'s
+    # All write grants live on this job alone (top level is `{}`):
+    # `contents: write` lets `gh release create` / `gh release edit` write the
+    # release and tag; `id-token: write` mints the OIDC token the Sigstore
+    # certificate is requested with (#201 comment 5670207248, item 5:
+    # "job-scoped id-token: write"); and `attestations: write` is the data-plane
+    # write the action's persistence call (POST /repos/{repo}/attestations)
+    # requires beside id-token. tests/entities.py pins the set so neither can
+    # grow past the approval in silence (the #959 precedent on `record`'s
     # `issues: write`).
     permissions:
       contents: write
@@ -240,16 +236,59 @@ jobs:
           sys.exit(1 if problems else 0)
           EOF
 
+      - name: Digest the tag's tree
+        run: |
+          set -euo pipefail
+          # Serialise the release commit's tree deterministically before the
+          # release is created or published. On a tag push GITHUB_SHA is the
+          # tag's commit (`git archive` produces the same bytes for a commit
+          # SHA, lightweight tag, or annotated tag pointing at it); on dispatch
+          # --target pins the new tag to GITHUB_SHA, and the remote tag does
+          # not exist until the draft is published.
+          TREE_SHA256=$(git archive --format=tar "${GITHUB_SHA}" | sha256sum | cut -d' ' -f1)
+          echo "tag ${TAG} (${GITHUB_SHA}) -> tree digest sha256:${TREE_SHA256}"
+          echo "TREE_SHA256=${TREE_SHA256}" >> "$GITHUB_ENV"
+
+      - name: Attest the tag's tree
+        # Pinned by commit, like every uses: ref in this repository (#960).
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          # The tag's source tree, git-archive serialised from GITHUB_SHA.
+          subject-name: "tvofi/heatpump_optimizer ${{ env.TAG }} source tree (git archive tar)"
+          subject-digest: "sha256:${{ env.TREE_SHA256 }}"
+
+      - name: Attest the integration ZIP
+        id: attest_zip
+        # Pinned by commit, matching the tree attestation above (#960, #4610).
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          # Attest the exact ZIP uploaded as the release asset; its Sigstore
+          # bundle is staged beside the ZIP below so users and Scorecard can
+          # verify the distributed archive directly (D11-k2-3, D11-k2-8).
+          subject-path: "${{ runner.temp }}/${{ env.ASSET }}"
+
+      - name: Stage the provenance bundle
+        env:
+          BUNDLE_PATH: ${{ steps.attest_zip.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          test -s "${BUNDLE_PATH}"
+          cp "${BUNDLE_PATH}" "${RUNNER_TEMP}/${ASSET}.sigstore.json"
+          test -s "${RUNNER_TEMP}/${ASSET}.sigstore.json"
+
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # As a DRAFT carrying the asset: the next step publishes it only
-          # once the asset is read back. On dispatch the tag does not exist
-          # yet; --target pins it to the commit this run checked out, and
-          # publishing the draft creates the tag there. On a tag push the tag
-          # exists and --target is ignored by GitHub for an existing tag.
-          gh release create "${TAG}" "${RUNNER_TEMP}/${ASSET}" \
+          # As a DRAFT carrying both the asset and its Sigstore provenance
+          # bundle: the next step publishes it only once both are read back.
+          # On dispatch the tag does not exist yet; --target pins it to the
+          # commit this run checked out, and publishing the draft creates the
+          # tag there. On a tag push the tag exists and --target is ignored by
+          # GitHub for an existing tag.
+          gh release create "${TAG}" \
+            "${RUNNER_TEMP}/${ASSET}" \
+            "${RUNNER_TEMP}/${ASSET}.sigstore.json" \
             --draft \
             --target "${GITHUB_SHA}" \
             --title "${TAG}" \
@@ -266,8 +305,9 @@ jobs:
           # self-test drives this step against a stub gh.
           attempts=5
           for attempt in $(seq 1 "${attempts}"); do
-            if gh release view "${TAG}" --json assets --jq '.assets[].name' \
-                | grep -Fqx "${ASSET}"; then
+            assets="$(gh release view "${TAG}" --json assets --jq '.assets[].name')" || assets=""
+            if printf '%s\n' "${assets}" | grep -Fqx "${ASSET}" \
+                && printf '%s\n' "${assets}" | grep -Fqx "${ASSET}.sigstore.json"; then
               gh release edit "${TAG}" --draft=false
               exit 0
             fi
@@ -275,30 +315,5 @@ jobs:
               sleep 10
             fi
           done
-          echo "::error::release ${TAG} does not carry ${ASSET} after ${attempts} reads; left as a draft, not published" >&2
+          echo "::error::release ${TAG} does not carry ${ASSET} and ${ASSET}.sigstore.json after ${attempts} reads; left as a draft, not published" >&2
           exit 1
-
-      - name: Digest the tag's tree
-        run: |
-          # The attested subject is the TAG as it exists on the remote,
-          # not the local checkout: on dispatch the previous step created
-          # the tag through the API, so the local clone does not have it
-          # yet. Fetch the ref explicitly, then serialise the tree it
-          # points at. `git archive` output is deterministic for a given
-          # commit (mtime from the commit, uid/gid zeroed, no pax
-          # headers), so the same tag always digests to the same sha256.
-          git fetch --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}"
-          TREE_SHA256=$(git archive --format=tar "${TAG}" | sha256sum | cut -d' ' -f1)
-          echo "tag ${TAG} -> tree digest sha256:${TREE_SHA256}"
-          echo "TREE_SHA256=${TREE_SHA256}" >> "$GITHUB_ENV"
-
-      - name: Attest the tag's tree
-        # Pinned by commit, like every uses: ref in this repository (#960).
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          # The subject NAME is the honest claim: the tag's source tree,
-          # git-archive serialised -- not the release asset, which is one
-          # subtree of it. `subject-digest` is the sha256 the previous step
-          # computed over exactly that serialisation.
-          subject-name: "tvofi/heatpump_optimizer ${{ env.TAG }} source tree (git archive tar)"
-          subject-digest: "sha256:${{ env.TREE_SHA256 }}"

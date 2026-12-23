@@ -384,6 +384,7 @@ from .thermal_model import (
     TWO_ZONE_FIELDS,
     ThermalParameters,
     dhw_enabled_from_config,
+    dhw_windows_save_updates,
     partload_derate_limit,
     two_zone_from_config,
 )
@@ -1214,10 +1215,7 @@ def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather — token only when the source is Tibber."""
     return {
         vol.Required(CONF_NAME, default="Heat Pump Optimizer"): str,
-        vol.Optional(
-            CONF_PRICE_SOURCE, default=DEFAULT_PRICE_SOURCE
-        ): _prefill_row(CONF_PRICE_SOURCE).widget,
-        vol.Optional(CONF_TIBBER_TOKEN, default=""): _prefill_row(CONF_TIBBER_TOKEN).widget,
+        **_wizard_fields(vol.Optional, {CONF_PRICE_SOURCE: DEFAULT_PRICE_SOURCE, CONF_TIBBER_TOKEN: ""}),
         vol.Optional(CONF_PRICE_ENTITY): _prefill_row(CONF_PRICE_ENTITY).widget,
         vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
     }
@@ -1580,15 +1578,20 @@ def _room_source_fields() -> tuple[_F, ...]:
 _WATER_LIMIT_C: Final = _number(FLOW_LIMIT_C_MIN, FLOW_HEAT_C_MAX, 0.5, '°C')
 
 
+#: The fields only setup, reconfigure and reauth ask: stored in ``entry.data``, on no options page.
+_SETUP_FIELDS: Final[tuple[_F, ...]] = (
+    _F("user", CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE, _select(list(PRICE_SOURCES), "price_source")),
+    _F("user", CONF_TIBBER_TOKEN, '', selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))),
+    _F("user", CONF_WEATHER_ENTITY, '', _entity_of('weather'), required=True),
+)
+
+
 #: Every field the options flow presents, in the order each page renders them.
 _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # -- entities
-    _F("entities", CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE, _select(list(PRICE_SOURCES), "price_source"), group="credentials"),
-    _F("entities", CONF_TIBBER_TOKEN, '', selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)), required=False, group="credentials"),
     _F("entities", CONF_PRICE_ENTITY, _STORED, _entity_of('sensor'), group="credentials"),
     _F("entities", CONF_PRICE_VAT, DEFAULT_PRICE_VAT, _number(0.0, 2.0, 0.01), group="credentials"),
     _F("entities", CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _number(0.0, 2.0, 0.01), group="credentials"),
-    _F("entities", CONF_WEATHER_ENTITY, '', _entity_of('weather'), required=True, group="credentials"),
     _F("entities", CONF_INDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_INDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
     _F("entities", CONF_OUTDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_OUTDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
     _F("entities", CONF_HEAT_PUMP_SWITCH_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SWITCH_ENTITY])), group="plant"),
@@ -2101,7 +2104,7 @@ def _page_schema(
 
 def _prefill_row(key: str) -> _F:
     """The first registry row presenting ``key``; its widget renders the suggestion."""
-    return next(row for row in _OPTION_FIELDS if row.key == key)
+    return next(row for row in (*_OPTION_FIELDS, *_SETUP_FIELDS) if row.key == key)
 
 
 def _wizard_fields(
@@ -2479,10 +2482,10 @@ def _omit_unstored_computed(
 #: derives this whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
-    CONF_WOOD_TYPE, CONF_WOOD_PACKING, CONF_WOOD_FURNACE_EFFICIENCY,
+    CONF_WOOD_TYPE, CONF_WOOD_PACKING,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
 })
 
@@ -2540,25 +2543,15 @@ def _omit_unstored_defaults(
     from the default is a deliberate answer, so a hot-water entry — and an
     edited page — behave exactly as before.
     """
-    no_dhw_entry = (
-        CONF_DHW_ENABLED not in current and not dhw_enabled_from_config(current)
-    )
-    cleaned: dict[str, Any] = {}
-    for key, value in user_input.items():
-        if (
-            no_dhw_entry
-            and key not in current
-            and key in _DHW_PRESENCE_PAIR_DEFAULTS
-            and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)
-        ):
-            continue
-        if (
-            key in current
-            or key not in _ABSENT_FALLBACKS
-            or not _same_setting(_ABSENT_FALLBACKS[key], value)
-        ):
-            cleaned[key] = value
-    return cleaned
+    no_dhw_entry = not dhw_enabled_from_config(current)
+    return {
+        key: value
+        for key, value in user_input.items()
+        if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
+                and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value))
+        and (key in current or key not in _ABSENT_FALLBACKS
+             or not _same_setting(_ABSENT_FALLBACKS[key], value))
+    }
 
 
 def _same_setting(stored: Any, posted: Any) -> bool:
@@ -3642,30 +3635,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async def _entities_errors(
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        """The price source must name its feed; a new Tibber token must work.
-
-        The source and its entity are judged over what would be stored: a
-        cleared price entity reaches here as ``None`` (``_clear_absent``), so
-        clearing it under an entity source is refused rather than saved as a
-        source with no feed -- the rule ``_disinfection_errors`` applies.
-        """
+        """An entity price source must still name its price sensor."""
         errors: dict[str, str] = {}
         view = {**current, **submit}
-        source = view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE)
-        if source == PRICE_SOURCE_ENTITY:
-            if not view.get(CONF_PRICE_ENTITY):
-                errors[CONF_PRICE_ENTITY] = "price_entity_required"
-            return errors
-        if not (submit.get(CONF_TIBBER_TOKEN) or current.get(CONF_TIBBER_TOKEN)):
-            errors[CONF_TIBBER_TOKEN] = "tibber_token_required"
-            return errors
-        submitted = submit.get(CONF_TIBBER_TOKEN)
-        if submitted and submitted != current.get(CONF_TIBBER_TOKEN):
-            verdict = await validate_tibber_token(self.hass, submitted)
-            if verdict == "invalid_auth":
-                errors[CONF_TIBBER_TOKEN] = "invalid_tibber_token"
-            elif verdict != "ok":
-                errors[CONF_TIBBER_TOKEN] = "cannot_connect"
+        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY and not view.get(CONF_PRICE_ENTITY):
+            errors[CONF_PRICE_ENTITY] = "price_entity_required"
         return errors
 
     # Solar, power and compressor frequency sensors.
@@ -4002,7 +3976,15 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         self._prefill_offer = None
         if matched_prefix is not None:
             saved[CONF_MODBUS_PREFILL_PREFIX] = matched_prefix
+        saved.update(dhw_windows_save_updates(saved, current, explicit=True))
         return await self._save_or_menu(saved)
+
+
+def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
+    """Warn on legionella ceiling and enable DHW when windows change (#4433)."""
+    _warn_legionella_ceiling(cleaned, merged, stored)
+    cleaned.update(dhw_windows_save_updates(_omit_unstored_defaults(cleaned, stored), stored))
+    return cleaned
 
 
 async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
@@ -4019,7 +4001,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "entities_pump": partial(_registry_save, check=_fault_text_errors),
     "rooms": partial(_registry_save, check=_room_list_errors),
     "comfort": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._comfort_errors),
-    "hot_water": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._hot_water_errors, finish=_warn_legionella_ceiling),
+    "hot_water": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._hot_water_errors, finish=_hot_water_finish),
     "hot_water_tank": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._disinfection_errors),
     "hot_water_pumps": _registry_save,
     "building": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._plumbing_errors, finish=HeatPumpOptimizerOptionsFlow._building_finish),
