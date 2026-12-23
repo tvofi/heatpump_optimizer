@@ -155,8 +155,7 @@
 # rel -2.2972e-03, is one of the five SENSITIVE fixtures above; its
 # machine-sensitive entry is the one that carries it, so no second line
 # exists here.)
-# (R12-SEAM-plant-shape suspends direct_flow_carnot's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
+# may-drift: direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
 # to the runner's union by the owner's ruling (i) on the options recorded
 # in #1207 comment 1ec15c8 (2026-09-20): 425 leaves moved on the CI
 # x86_64/py3.14 runner only (leaf counts from the runner's own drift log
