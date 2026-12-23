@@ -1,3 +1,102 @@
+## v11.0.5
+
+**Fixes for notifications, services, repairs and unusable input values (12 merges since v11.0.4).**
+
+**One step if you use the blueprints.** Home Assistant does not update a blueprint you have already imported. To get the fixes below, open Settings, Automations & scenes, Blueprints, and choose Re-import blueprint for each one you use: notifications, notify when a manual plan takes over, charge an EV from grid headroom, economy mode through the evening price peak, and notify when wood beats the heat pump today. Your automations and their settings are kept.
+
+Nothing else needs doing. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4847 Notifications and blueprints: the manual-plan notification is sent once per manual plan and no longer repeats each time a slot is released (#4459). The monthly receipt now says when wood could not be counted because it has no price; that sentence could never appear before (#4460). The stale-input notification handles a sensor whose time stamp is ahead of the clock (#4461). The blueprints' sensor pickers list only this integration's sensors (#4428).
+- #4860 Services and repairs: a failed service call or a failed update is reported once in the log instead of twice (#4467, #4468). The setup tab's tank buttons keep the stored plumbing layout, and `apply_topology` accepts a call without `layout` (#4453). Number settings share one range check, so the limits read the same everywhere (#4694). Debug snapshots no longer contain values that are not valid JSON (#4466). The repair shown when a learned accuracy correction was undone now says what to check (#4470).
+- #4811 Input values: a reading that overflows when its unit is converted is treated as missing instead of being passed on as infinity (#4501). The wood what-if refuses prices and amounts that give no finite answer (#4503). Tests now cover a set-point step of 0 and a missing mode sensor (#4720, #4723).
+
+### CI, governance, and tooling
+
+- #4825 `R12-INSTR-PREPR-SIMPLIFY`: opening or updating a pull request runs the scoped checks by default.
+- #4827 Absorbed `main` measured self-test reads.
+- #4829 `R12-INSTR-OWED-LINES`: a bookkeeping step after each merge and one contract for owed lines.
+- #4832 `R12-OWNER-GENERALITY-MATRIX`: a deterministic all-pairs runner for setup combinations.
+- #4833 Replay: declared the #3147 cost shift and widened the level-shift checks.
+- #4835 A seeded suite of physical invariants for the thermal model, run in its own process.
+- #4836 `R12-EVAL-CONVERGENCE-FIELDS`: a round cannot close while a group's convergence fields are missing.
+- #4837 Delivery rows for #4826 and #4828.
+- #4838 A mechanical verdict class for a red class ratchet.
+
+## v11.0.4
+
+**Process Flow overhaul PR 2 and the 0018 definition trim (2 merges since v11.0.3).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4828 Process Flow overhaul PR 2: the dark-mode model bar keeps its background, process-view and boost-pill colours follow the active card theme with readable contrast in light and dark mode, and the process diagram keeps its drawn size instead of shrinking to the card width (BETA badge from #4799 retained).
+
+### CI, governance, and tooling
+
+- #4826 `R12-0018-TRIM-DEFINITIONS`: amended decision 0018 escapes and coverage definitions, and added `reporting_pass` to `escapes.py`.
+
+## v11.0.3
+
+**Process Flow overhaul PR 1, test gates, and design-review-readiness PR 2 (4 merges since v11.0.2).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4821 Process Flow overhaul PR 1: D-2 Option B two-tank pipework and D-3 DHW pump parity (BETA badge from #4799 retained).
+
+### CI, governance, and tooling
+
+- #4817 `R12-SEAM-test-gates`: retention slope, full profile, warm stress, and replay invariants.
+- #4818 Absorbed `main` measured self-test reads.
+- #4824 `R12-DESIGN-REVIEW-READINESS` PR 2 (`ciproxy`, `head_ready`, shadow-first, mint-check).
+
+## v11.0.2
+
+**Main test-gate fixes, Round 12 evaluation, and design-review-readiness PR 1 (5 merges since v11.0.1).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### CI, governance, and tooling
+
+- #4801 Finalised Round 12 start evaluation (`EVALUATION.json`) at `v11.0.0`.
+- #4816 Recorded autofix delivery rows for recent merges.
+- #4819 Restored `tests / fast (3/4, 4/4)` checks after #4807 and #4812.
+- #4820 Restored `tests / fast (1/4)` `features.py` freeze and registered #4812 fabric folds in the R11 barrier.
+- #4822 Landed `R12-DESIGN-REVIEW-READINESS` PR 1 (`introduced-red`, `VERDICT_ALIASES`, `--verdict-aliases`, `--extra-ref`, and 2026-12-22 rulings).
+
+- Delivery record: the rows the stamp flushed before tagging (#4823).
+
+## v11.0.1
+
+**Process Flow BETA badge & Round 12 seam fixes (15 merges since v11.0.0).**
+
+No action is needed to update. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4799 Mark the Process Flow schematic view as BETA pending the Round 12 hydraulic and visual overhaul.
+- #4806 Card visual seam: paint from integration tokens, separate labels, row-major Tab order, and editor help.
+- #4805 Card data seam: align manual setpoint grid, validate currency, report wrong plan entities, and convert advisor temperature units.
+- #4807 Solver publish seam: align published plan outputs with solved arrays and fix single-zone valved combi DHW accounting.
+- #4810 Dead-state seam: remove unreachable dead state and keep `claims.py` aligned with `_OPTION_PAGES`.
+- #4812 Learners/sysid seam fixes across admission, drift, and held-state learning.
+
+### CI, governance, and tooling
+
+- #4795 Pinned two mutation-nightly survivors (`0ce0b9e4`, `ea16c6a8`).
+- #4797 Recorded Process Flow v11.0.0 shipped-defect RCA.
+- #4798 Required rendered screenshot review across supported setup combinations on new or reshaped card/SVG views.
+- #4800 Absorbed measured instrument self-test reads from `main`.
+- #4802 Scrubbed scratch-root and host paths in Round 12 finder-cut artifacts.
+- #4803 Spread D11.M4/M5 scopes over all three D11 seats by tool family.
+- #4804 Updated plan HTML rendering for 3-fix/1-feature stamp cadence, zero SVG overlaps, and round-scoped phases.
+- #4813 Autofix delivery rows for #4796, #4797, #4802, #4804, and #4806.
+- #4815 Autofix delivery rows for #4799, #4805, #4807, and #4812.
+
 ## v11.0.0
 
 **Round 11 closeout stamp: 30 merges since v10.4.22 (major version per audit-round numbering).**

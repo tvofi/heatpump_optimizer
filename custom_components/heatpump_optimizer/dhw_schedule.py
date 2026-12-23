@@ -62,7 +62,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import const
-from .drift import utc_elapsed_seconds, utc_instant
+from .drift import utc_elapsed_seconds, utc_instant, utc_shift
 from .plan_step import PLAN_STEP_HOURS
 
 # (start_hour, end_hour) as floats in [0, 24); end may be <= start when the
@@ -841,6 +841,6 @@ def weekdays_before_steps(
     if weekly_windows is None and day_windows is None:
         return None
     return np.array(
-        [(step_datetimes[0] - timedelta(hours=dt)).weekday()]
+        [utc_shift(step_datetimes[0], -timedelta(hours=dt)).weekday()]
         + [d.weekday() for d in step_datetimes]
     )

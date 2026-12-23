@@ -31,8 +31,6 @@ _pw_mod = importlib.util.module_from_spec(_pw_spec)
 _pw_spec.loader.exec_module(_pw_mod)
 VERDICT_HEAD_RE = _pw_mod.VERDICT_MERGE
 MUTABLE_RULESET_KEYS = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
-# Aggregate checks that stay blocked only on underlying checks verified by CI-RECEIPT.md:
-AGGREGATE_CHECKS = frozenset({"gate", "sweep-self"})
 
 
 def utc_now() -> str:
@@ -67,29 +65,6 @@ def default_run(argv: list[str], cwd: Path | None = None, stdin: str | None = No
     return p.returncode, p.stdout, p.stderr
 
 
-def parse_ci_receipt(text: str, pr: int, head: str) -> dict:
-    """Parse and strictly validate CI-RECEIPT.md pushed to probe/ci-<pr>-<head8>."""
-    kv: dict[str, str] = {}
-    for line in text.splitlines():
-        m = re.match(r"^([A-Za-z][A-Za-z0-9 _-]*):\s*(.+?)\s*$", line)
-        if m:
-            kv[m.group(1).strip().lower()] = m.group(2).strip()
-    pr_val = (kv.get("pr") or "").lstrip("#")
-    if pr_val != str(pr):
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE CI-RECEIPT PR mismatch ({pr_val!r} != {pr!r})")
-    head_val = (kv.get("head") or "").lower()
-    if head_val != head:
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE CI-RECEIPT Head mismatch ({head_val!r} != {head!r})")
-    status_val = (kv.get("status") or "").upper()
-    if status_val != "PASS":
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE CI-RECEIPT Status is {status_val!r}, expected PASS")
-    raw_checks = kv.get("checks") or ""
-    covered = {c.strip() for c in raw_checks.split(",") if c.strip()}
-    if not covered:
-        raise SystemExit("agy_cloud_admin_merge: REFUSE CI-RECEIPT Checks header lists no verified checks")
-    return {"pr": pr, "head": head, "status": status_val, "checks": covered}
-
-
 def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = default_run) -> str:
     """Verify origin refs/heads/verdict/<pr> carries a merge verdict valid for `head`."""
     ref = f"refs/heads/verdict/{pr}"
@@ -121,48 +96,39 @@ def verify_verdict(repo_dir: Path, pr: int, head: str, run_fn: Callable = defaul
     return reviewed
 
 
-def verify_receipt(repo_dir: Path, pr: int, head: str, run_fn: Callable = default_run) -> dict:
-    ref = f"refs/heads/probe/ci-{pr}-{head[:8]}"
-    rc, out, err = run_fn(["git", "-C", str(repo_dir), "ls-remote", "origin", ref])
-    if rc != 0 or not out.strip():
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE missing Cloud CI receipt {ref} on origin ({err.strip()})")
-    tip = out.strip().split()[0]
-    rc_f, _, err_f = run_fn(["git", "-C", str(repo_dir), "fetch", "-q", "--no-tags", "origin", ref])
-    if rc_f != 0:
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE could not fetch {ref}: {err_f.strip()}")
-    rc_s, rtext, err_s = run_fn(["git", "-C", str(repo_dir), "show", f"{tip}:CI-RECEIPT.md"])
-    if rc_s != 0 or not rtext.strip():
-        raise SystemExit(f"agy_cloud_admin_merge: REFUSE unreadable {tip}:CI-RECEIPT.md ({err_s.strip()})")
-    return parse_ci_receipt(rtext, pr, head)
-
-
-def check_gh_ci_coverage(checks: list[dict], covered: set[str]) -> tuple[list[str], list[str]]:
-    """Verify every non-green GitHub check is either an aggregate gate or covered by Cloud CI receipt."""
-    pending_covered: list[str] = []
-    uncovered: list[str] = []
-    for c in checks:
-        name = c.get("name") or c.get("context") or "?"
-        st = c.get("status")
-        conc = c.get("conclusion")
-        if st == "COMPLETED" and conc in ("SUCCESS", "NEUTRAL", "SKIPPED"):
-            continue
-        if name in covered:
-            pending_covered.append(name)
-        elif name in AGGREGATE_CHECKS:
-            pending_covered.append(name)
-        else:
-            uncovered.append(f"{name}({st}/{conc})")
-    if uncovered:
-        raise SystemExit(
-            f"agy_cloud_admin_merge: REFUSE GitHub checks not covered by CI receipt: {', '.join(uncovered)}"
-        )
-    return pending_covered, uncovered
-
-
 def ruleset_put_payload(rs: dict, enforcement: str) -> dict:
     payload = {k: rs[k] for k in MUTABLE_RULESET_KEYS if k in rs}
     payload["enforcement"] = enforcement
     return payload
+
+
+def classify_ciproxy_merge(repo_dir: Path, repo: str, pr: int, head: str,
+                           run_fn: Callable = default_run) -> dict:
+    """Delegate all receipt/check readiness exclusively to merge_train.py classify --stage merge --ciproxy-lane --json."""
+    rc, out, err = run_fn(
+        [sys.executable, "-I", str(repo_dir / "tools" / "audit" / "seat" / "merge_train.py"),
+         "classify", head, "--repo", repo, "--pr", str(pr), "--stage", "merge", "--ciproxy-lane", "--json"],
+        cwd=repo_dir,
+    )
+    try:
+        verdict = json.loads(out)
+    except ValueError as exc:
+        raise SystemExit(
+            f"agy_cloud_admin_merge: REFUSE unreadable classify JSON (rc {rc}): {(out + err).strip()[:200]}"
+        ) from exc
+    if not isinstance(verdict, dict) or verdict.get("schema") != 1:
+        raise SystemExit(f"agy_cloud_admin_merge: REFUSE unexpected classify JSON schema: {verdict!r}")
+    if rc != 0 or verdict.get("exit_code") != 0 or verdict.get("answer") != "ready":
+        raise SystemExit(
+            f"agy_cloud_admin_merge: REFUSE classify rejected #{pr}@{head[:8]} "
+            f"(rc={rc} cause={verdict.get('cause')} ci_source={verdict.get('ci_source')})"
+        )
+    ci_source = verdict.get("ci_source")
+    if ci_source != "ciproxy":
+        raise SystemExit(
+            f"agy_cloud_admin_merge: REFUSE ci_source={ci_source!r} requires no ruleset toggle; use tools/audit/seat/merge_pr.sh"
+        )
+    return verdict
 
 
 def run_admin_merge(
@@ -180,10 +146,10 @@ def run_admin_merge(
     if not HEX40_RE.match(head):
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE --head must be 40 lowercase hex chars, got {head!r}")
 
-    # 1. Inspect PR on GitHub
+    # 1. Inspect PR on GitHub (no statusCheckRollup: merge_train.py owns REST check-runs)
     rc_pr, pr_raw, err_pr = run_fn([
         "gh", "pr", "view", str(pr), "--repo", repo,
-        "--json", "number,title,body,headRefOid,state,isDraft,mergeStateStatus,statusCheckRollup",
+        "--json", "number,title,body,headRefOid,state,isDraft,mergeStateStatus",
     ])
     if rc_pr != 0:
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE gh pr view #{pr} failed: {err_pr.strip()}")
@@ -195,10 +161,9 @@ def run_admin_merge(
     if prd.get("mergeStateStatus") == "DIRTY":
         raise SystemExit(f"agy_cloud_admin_merge: REFUSE PR #{pr} has mergeStateStatus=DIRTY (merge conflicts)")
 
-    # 2. Verify verdict & Cloud CI receipt BEFORE touching any ruleset
+    # 2. Verify verdict & delegate CI readiness solely to merge_train.py BEFORE touching any ruleset
     reviewed_head = verify_verdict(repo_dir, pr, head, run_fn=run_fn)
-    receipt = verify_receipt(repo_dir, pr, head, run_fn=run_fn)
-    covered_gh, _ = check_gh_ci_coverage(prd.get("statusCheckRollup") or [], receipt["checks"])
+    verdict = classify_ciproxy_merge(repo_dir, repo, pr, head, run_fn=run_fn)
 
     # 3. Preflight on PR title
     title = prd.get("title") or ""
@@ -222,8 +187,10 @@ def run_admin_merge(
         "pr": pr,
         "head": head,
         "reviewed_head": reviewed_head,
-        "receipt_checks": sorted(receipt["checks"]),
-        "github_non_green_covered": covered_gh,
+        "ci_source": verdict.get("ci_source"),
+        "receipt_ref": verdict.get("receipt_ref"),
+        "receipt_head": verdict.get("receipt_head"),
+        "carried_from": verdict.get("carried_from"),
         "ruleset_id": ruleset_id,
         "orig_enforcement": orig_enforcement,
     }
@@ -280,7 +247,7 @@ def run_admin_merge(
         with ledger.open("a", encoding="utf-8") as fp:
             fp.write(
                 f"MERGED {utc_now()} #{pr} {head[:10]} via=agy-cloud-admin-merge "
-                f"(ruleset={ruleset_id} receipt=probe/ci-{pr}-{head[:8]})\n"
+                f"(ruleset={ruleset_id} receipt={verdict.get('receipt_ref') or f'probe/ci-{pr}-{head[:8]}'})\n"
             )
     rc_pm, out_pm, err_pm = run_fn([
         sys.executable, "-I", str(repo_dir / "tools" / "audit" / "seat" / "postmerge.py"),
@@ -324,6 +291,8 @@ def run_self_test() -> int:
             state["calls"].append((argv, stdin))
             cmd = " ".join(argv)
             if argv[:3] == ["gh", "pr", "view"]:
+                if "statusCheckRollup" in " ".join(argv):
+                    return 1, "", "statusCheckRollup must not be requested"
                 return 0, json.dumps({
                     "number": 4271,
                     "title": "Fix ai setup assistant",
@@ -331,23 +300,17 @@ def run_self_test() -> int:
                     "headRefOid": head,
                     "state": "OPEN",
                     "isDraft": True,
-                    "mergeStateStatus": "BLOCKED",
-                    "statusCheckRollup": [
-                        {"name": "tests / coverage", "status": "IN_PROGRESS", "conclusion": None},
-                        {"name": "gate", "status": "COMPLETED", "conclusion": "FAILURE"},
-                        {"name": "tests / typing", "status": "COMPLETED", "conclusion": "SUCCESS"},
-                    ],
+                    "mergeStateStatus": state.get("merge_state", "BLOCKED"),
                 }), ""
             if "ls-remote" in argv and "refs/heads/verdict/4271" in argv:
                 return (0, f"{'b'*40}\trefs/heads/verdict/4271\n", "") if state["has_verdict"] else (0, "", "")
-            if "ls-remote" in argv and f"refs/heads/probe/ci-4271-{head[:8]}" in argv:
-                return (0, f"{'c'*40}\trefs/heads/probe/ci-4271-{head[:8]}\n", "") if state["has_receipt"] else (0, "", "")
             if "fetch" in argv:
                 return 0, "", ""
             if "show" in argv and any(":VERDICT.md" in a for a in argv):
                 return 0, state.get("verdict_text", f"Fix review: merge {head}\nbus-nonce: {'f' * 32}\n"), ""
-            if "show" in argv and any(":CI-RECEIPT.md" in a for a in argv):
-                return 0, state["receipt_text"], ""
+            if any("merge_train.py" in a for a in argv):
+                state["classify_argv"] = argv
+                return state.get("classify_rc", 0), json.dumps(state["classify_json"]), ""
             if any("preflight.sh" in a for a in argv):
                 if state.get("fail_preflight"):
                     return 1, "REFUSE bad title\n", ""
@@ -390,17 +353,45 @@ def run_self_test() -> int:
         (state_dir / "seat-ledger.md").write_text("", encoding="utf-8")
         chk("require_state_dir returns explicit path", require_state_dir(state_dir) == state_dir.resolve())
 
-        good_receipt = f"PR: #4271\nHead: {head}\nStatus: PASS\nChecks: tests / coverage\n"
+        chk("legacy receipt helpers deleted (dr-9)",
+            not any(hasattr(sys.modules[__name__], nm) for nm in ("AGGREGATE_CHECKS", "parse_ci_receipt", "verify_receipt", "check_gh_ci_coverage")))
 
-        # 1. Fail-closed without receipt -> never touches rulesets PUT
-        st1 = {"has_verdict": True, "has_receipt": False, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": []}
+        good_json = {
+            "schema": 1, "pr": 4271, "asked": head, "live": head, "stage": "merge",
+            "word": "GREEN", "answer": "ready", "cause": "none", "exit_code": 0,
+            "ci_source": "ciproxy", "receipt_ref": f"refs/heads/probe/ci-4271-{head[:8]}",
+            "receipt_head": head, "carried_from": None, "waits": [], "reds": {},
+            "gating_set": "ruleset", "notes": [],
+        }
+        carried_json = {
+            **good_json, "receipt_ref": "refs/heads/probe/ci-4271-cccccccc",
+            "receipt_head": "c" * 40, "carried_from": "c" * 40,
+        }
+
+        # 1. Fail-closed on classify non-zero (missing/unsigned/invalid/P843/P844) -> never touches ruleset PUT
+        for label, crc, cjson in (
+            ("missing/pending", 3, {**good_json, "word": "WAIT", "answer": "pending", "cause": "checks", "exit_code": 3, "ci_source": "none", "receipt_ref": None}),
+            ("invalid/unsigned/P843/P844", 1, {**good_json, "word": "RED", "answer": "not-ready", "cause": "red-introduced", "exit_code": 1, "ci_source": "ciproxy"}),
+            ("github-only refuses unnecessary toggle", 0, {**good_json, "ci_source": "github", "receipt_ref": None, "receipt_head": None}),
+            ("both refuses unnecessary toggle", 0, {**good_json, "ci_source": "both"}),
+        ):
+            st1 = {"has_verdict": True, "classify_rc": crc, "classify_json": cjson, "fail_merge": False, "calls": [], "ruleset_puts": []}
+            try:
+                run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st1))
+                chk(f"refuse classify ({label}) without touching ruleset", False)
+            except SystemExit as e:
+                extra = "merge_pr.sh" in str(e) if cjson.get("ci_source") in ("github", "both") else True
+                chk(f"refuse classify ({label}) without touching ruleset", extra and st1["ruleset_puts"] == [])
+
+        # 1b. Fail-closed on DIRTY mergeStateStatus
+        st_dirty = {"has_verdict": True, "merge_state": "DIRTY", "classify_rc": 0, "classify_json": good_json, "fail_merge": False, "calls": [], "ruleset_puts": []}
         try:
-            run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st1))
-            chk("refuse missing CI receipt", False)
+            run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_dirty))
+            chk("refuse DIRTY without touching ruleset", False)
         except SystemExit as e:
-            chk("refuse missing CI receipt without touching ruleset", "CI receipt" in str(e) and st1["ruleset_puts"] == [])
+            chk("refuse DIRTY without touching ruleset", "DIRTY" in str(e) and st_dirty["ruleset_puts"] == [])
 
-        # 1b. Fail-closed on non-merge / quoted-merge / legacy Merge review verdicts -> never touches rulesets PUT
+        # 1c. Fail-closed on non-merge / quoted-merge / legacy Merge review verdicts -> never touches rulesets PUT
         bad_verdicts = [
             ("blocked quoting merge on line 2", f"Fix review: blocked {head} harness: quoted\nFix review: merge {head}\n"),
             ("Merge review: blocked", f"Merge review: blocked {head}\n"),
@@ -411,48 +402,39 @@ def run_self_test() -> int:
             ("unverified different head", f"Fix review: merge {'e' * 40}\n"),
         ]
         for label, vtext in bad_verdicts:
-            st_bv = {"has_verdict": True, "has_receipt": True, "verdict_text": vtext, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": []}
+            st_bv = {"has_verdict": True, "verdict_text": vtext, "classify_rc": 0, "classify_json": good_json, "fail_merge": False, "calls": [], "ruleset_puts": []}
             try:
                 run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_bv))
                 chk(f"refuse verdict ({label}) without touching ruleset", False)
             except SystemExit:
                 chk(f"refuse verdict ({label}) without touching ruleset", st_bv["ruleset_puts"] == [])
 
-        # 2. Fail-closed on head mismatch in receipt
-        bad_receipt = f"PR: #4271\nHead: {'d'*40}\nStatus: PASS\nChecks: tests / coverage\n"
-        st2 = {"has_verdict": True, "has_receipt": True, "receipt_text": bad_receipt, "fail_merge": False, "calls": [], "ruleset_puts": []}
-        try:
-            run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st2))
-            chk("refuse receipt head mismatch", False)
-        except SystemExit as e:
-            chk("refuse receipt head mismatch without touching ruleset", "Head mismatch" in str(e) and st2["ruleset_puts"] == [])
-
-        # 2b. Fail-closed on uncovered pending GH check
-        uncovered_refused = False
-        try:
-            check_gh_ci_coverage([{"name": "policy-docs", "status": "IN_PROGRESS", "conclusion": None}], {"tests / coverage"})
-        except SystemExit as e:
-            uncovered_refused = "policy-docs" in str(e)
-        chk("check_gh_ci_coverage refuses uncovered check", uncovered_refused)
-
-        # 2c. Fail-closed on preflight rejection before ruleset PUT
-        st_pf = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "fail_merge": False, "fail_preflight": True, "calls": [], "ruleset_puts": []}
+        # 2. Fail-closed on preflight rejection before ruleset PUT
+        st_pf = {"has_verdict": True, "classify_rc": 0, "classify_json": good_json, "fail_merge": False, "fail_preflight": True, "calls": [], "ruleset_puts": []}
         try:
             run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st_pf))
             chk("refuse preflight rejection without touching ruleset", False)
         except SystemExit as e:
             chk("refuse preflight rejection without touching ruleset", "preflight.sh" in str(e) and st_pf["ruleset_puts"] == [])
 
-        # 3. Happy path: disable -> merge -> restore active -> ledger + postmerge
+        # 3. Happy path (including carried ancestor PASS): disable -> merge -> restore active -> ledger + postmerge
         rs_obj["enforcement"] = "active"
-        st3 = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "fail_merge": False, "calls": [], "ruleset_puts": []}
-        run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st3))
+        st3 = {"has_verdict": True, "classify_rc": 0, "classify_json": carried_json, "fail_merge": False, "calls": [], "ruleset_puts": []}
+        summ = run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st3))
+        argv3 = st3.get("classify_argv") or []
+        chk("routes exclusively through classify --stage merge --ciproxy-lane --json",
+            "--stage" in argv3 and "merge" in argv3 and "--ciproxy-lane" in argv3 and "--json" in argv3)
+        chk("summary carries ci_source/receipt_ref/receipt_head/carried_from without legacy keys (dr-9)",
+            summ.get("ci_source") == "ciproxy" and summ.get("carried_from") == "c" * 40
+            and "receipt_checks" not in summ and "github_non_green_covered" not in summ)
         chk("happy path toggles disabled then active", st3["ruleset_puts"] == ["disabled", "active"] and rs_obj["enforcement"] == "active")
-        chk("happy path logs MERGED to seat-ledger", "via=agy-cloud-admin-merge" in (state_dir / "seat-ledger.md").read_text())
+        chk("happy path logs MERGED to seat-ledger with receipt_ref",
+            "via=agy-cloud-admin-merge" in (state_dir / "seat-ledger.md").read_text()
+            and "refs/heads/probe/ci-4271-cccccccc" in (state_dir / "seat-ledger.md").read_text())
 
         # 4. Merge failure path: finally STILL restores active
         rs_obj["enforcement"] = "active"
-        st4 = {"has_verdict": True, "has_receipt": True, "receipt_text": good_receipt, "fail_merge": True, "calls": [], "ruleset_puts": []}
+        st4 = {"has_verdict": True, "classify_rc": 0, "classify_json": good_json, "fail_merge": True, "calls": [], "ruleset_puts": []}
         try:
             run_admin_merge(DEFAULT_REPO, 4271, head, 23698884, [], repo_dir, state_dir, run_fn=make_runner(st4))
             chk("merge failure raises SystemExit", False)

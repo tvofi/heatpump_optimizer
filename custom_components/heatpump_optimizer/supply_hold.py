@@ -76,6 +76,7 @@ from homeassistant.util import dt as dt_util
 from . import boost, fault_hold, issues, off_restore, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
+from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
@@ -196,8 +197,8 @@ def _passes(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
 
 def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     """A start whose run the plan ends within :data:`MIN_RUN`, the tank not owed it."""
-    nxt = plan_step_start(now) + timedelta(minutes=PLAN_STEP_MINUTES)
-    if nxt - now >= MIN_RUN or step_supply(inp, boosts, nxt) is not False:
+    nxt = utc_shift(plan_step_start(now), timedelta(minutes=PLAN_STEP_MINUTES))
+    if utc_elapsed_seconds(nxt, now) >= MIN_RUN.total_seconds() or step_supply(inp, boosts, nxt) is not False:
         return False
     return not (step_duty(inp.plan, now) in ("dhw", "both") and tank_reason(inp))
 
@@ -310,12 +311,12 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
         return False
     last = held.cooling_returned
-    if last is not None and not held.return_unheld and now - last >= timedelta(seconds=ECHO_GRACE_S):
+    if last is not None and not held.return_unheld and utc_elapsed_seconds(now, last) >= ECHO_GRACE_S:
         held.return_unheld = True
         issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}")
     key = pump_mode.heating_for(state, live.key)
     if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
-            or (last is not None and now - last < timedelta(minutes=RETRY_MINUTES)) or fault_hold.consult(entry, inp, now):
+            or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now):
         return False
     held.cooling_returned = now
     _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
