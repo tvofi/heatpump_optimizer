@@ -10,3 +10,4 @@
 1798032962 CKPT features.py mutant drive restarted with a null arm (first drive void: copies without git) snapshot 1656eda3985f
 1798033176 HB alive
 1798033780 HB alive
+1798034166 CKPT draw_range.py:979 survives features.py with a green null arm; last four mutants running snapshot 82b2f594afb2
