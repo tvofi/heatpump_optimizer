@@ -4147,6 +4147,28 @@ R.check(
     f"stale=({_qw_kw_s},{_qw_mc_s},{_qw_sc_s},{_rs_s_cls}), fresh=({_qw_kw_f},{_qw_mc_f},{_qw_sc_f},{_rs_f_cls})",
 )
 
+R.section("#4490: the scheduled solve and the what-if solve cap a silent step on a live meter only")
+from types import SimpleNamespace as _qs_NS  # noqa: E402
+
+_qs_hz = _qs_NS(prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=np.full(4, 80.0), series=lambda *a, **k: None)
+_qs_got = {}
+_ep_dt.freeze(_FR_NOW)
+try:
+    for _qs_age, _qs_state in (("stale", _qw_p_stale), ("fresh", _qw_p_fresh)):
+        _qs_c = _SlCoord(FakeHass({"sensor.hp_power": _qs_state}), _SlEntry(data={
+            "tibber_token": "x", "max_electrical_power": 5.0, **_qw_cfg}))
+        _qs_rec = _qs_c._solve_record(_FR_NOW, _qs_hz)
+        _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4, banded=False)
+        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False)[1]
+        _qs_got[_qs_age] = [None if x.limits.power_caps_extra is None else float(x.limits.power_caps_extra[0])
+                            for x in (_qs_rec.inputs, _qs_what)]
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "a 180 min stale meter caps neither solve and a 2 min one caps both at the silent floor",
+    _qs_got == {"stale": [None, None], "fresh": [3.0, 3.0]}, f"{_qs_got}",
+)
+
 R.section("#4494: _update_current_state records external-heat slots in _input_health and _input_returns")
 _rw_cfg = {
     "tibber_token": "x", "weather_entity": "weather.home",
@@ -4188,6 +4210,70 @@ R.check(
     and {"sensor.ghi", "sensor.rs_p", "sensor.valve", "sensor.wood_top"} <= _rw_watched,
     f"missing_health={sorted(_rw_expected - _rw_health_keys)}, watched={sorted(_rw_watched)}",
 )
+
+R.section("D12 matrix: every group input lost, live and unconfigured, on each supported setup")
+# The reads sit at the input boundary, above the plant: each setup owes the same
+# missing-value contract. Null control: a setup naming none of the keys keeps its numbers.
+from heatpump_optimizer import coordinator as _sm_mod  # noqa: E402
+
+_SM_DHW = {_in_const.CONF_DHW_ENABLED: True}
+_SM_SETUPS = {
+    "no DHW, one zone": {},
+    "separate tanks, one zone": {**_SM_DHW, _in_const.CONF_BUFFER_TANK_VOLUME: 300.0},
+    "separate tanks, two zones": {**_SM_DHW, _in_const.CONF_BUFFER_TANK_VOLUME: 300.0, _in_const.CONF_TWO_ZONE_MODE: "on"},
+    "combi tank": {**_SM_DHW, _in_const.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "hybrid": {**_SM_DHW, _in_const.CONF_HYBRID_SOURCE_ENABLED: True, _in_const.CONF_HYBRID_SOURCE_COST: 0.9},
+    "several rooms": {_in_const.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
+}
+_SM_KEYS = {
+    _in_const.CONF_SOLAR_RADIATION_ENTITY: ("sensor.sm_ghi", "300", "W/m²"),
+    _in_const.CONF_GRID_FEE_ENTITY: ("sensor.sm_fee", "0.40", "SEK/kWh"),
+    _in_const.CONF_PV_EXPORT_PRICE_ENTITY: ("sensor.sm_exp", "0.83", "SEK/kWh"),
+    _in_const.CONF_DHW_INLET_ENTITY: ("sensor.sm_inlet", "4.0", "°C"),
+    _in_const.CONF_COMPRESSOR_FREQ_SENSOR: ("sensor.sm_hz", "55", "Hz"),
+}
+
+
+def _sm_cell(setup, mode):
+    """The six published or consumed values of one setup with the group's inputs in ``mode``."""
+    keys = {} if mode == "unset" else {k: e for k, (e, _v, _u) in _SM_KEYS.items()}
+    fee = {} if mode == "unset" else {"grid_fee_mode": "entity"}
+    states = {
+        "sensor.r1": FakeState("20.0", last_updated=_FR_NOW, unit="°C"),
+        "sensor.r2": FakeState("21.0", last_updated=_FR_NOW, unit="°C"),
+        **{e: FakeState("unavailable", unit=u) if mode == "lost" else FakeState(v, last_updated=_FR_NOW, unit=u)
+           for e, v, u in _SM_KEYS.values()},
+    }
+    c = _SlCoord(FakeHass(states), _SlEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, **fee, **keys, **setup}))
+    c._prices = [{"starts_at": _FR_NOW.isoformat(), "value": 1.0}]
+    _sl_asyncio.run(c._update_current_state())
+    data = c._build_data_dict()
+    booked = data["current_grid_fee"]
+    c._accumulate_energy(_gf_Sample(when=_FR_NOW, actual_power_kw=1.0), 2.0, {
+        "when": _FR_NOW, "baseline_kw": 2.0, "price": c._get_current_price(), "spot_price": 1.0,
+        "grid_fee": booked, "power": 1.0})
+    lines = c._ledger.months.get("2026-06", {}).get("lines", {})
+    seasonal = c._thermal_params.seasonal_inlet_temp(_FR_NOW.timetuple().tm_yday)
+    inlet = _sm_mod._live_sensor_fields(c.hass, c._ctx._config, c._thermal_params, _FR_NOW)["dhw_inlet_current"]
+    return (data["solar_radiation"], booked, c._get_current_price(), c._pv_export_price(),
+            "seasonal" if inlet == seasonal else inlet, c._freq_entity_reading()[0], "savings_actual" in lines)
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _sm_got = {(name, mode): _sm_cell(setup, mode) for name, setup in _SM_SETUPS.items() for mode in ("lost", "live", "unset")}
+finally:
+    _ep_dt.freeze(None)
+_SM_WANT = {
+    "lost": (None, None, None, 0.10, "seasonal", None, False),
+    "live": (300.0, 0.4, 1.4, 0.83, 4.0, 55.0, True),
+    "unset": (0.0, 0.0, 1.0, 0.10, "seasonal", None, True),
+}
+for _sm_name in _SM_SETUPS:
+    _sm_bad = {m: _sm_got[_sm_name, m] for m, want in _SM_WANT.items() if _sm_got[_sm_name, m] != want}
+    R.check(f"{_sm_name}: lost inputs read missing, live ones read, unset ones keep their numbers", not _sm_bad, f"{_sm_bad}")
+
 
 R.section("R12-SEAM-learners-sysid: room history report caching and zero rooms (#4360, #4558)")
 import asyncio as _r12rh_aio  # noqa: E402
