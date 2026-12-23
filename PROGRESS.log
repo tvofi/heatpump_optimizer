@@ -16,3 +16,4 @@
 1798022820 CKPT stress alone-run finished snapshot 52a40c937c17
 1798022831 HB stress alone-run relaunched with run.sh PYTHONPATH; heartbeat paused about 20 min
 1798023900 CKPT stress alone-run finished snapshot 5114b0ff97e9
+1798023917 DONE result pushed: ciproxy/4854-dd75ca23 VERDICT FAIL (stress.py sweep cost)
