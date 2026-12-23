@@ -2623,6 +2623,24 @@ export function blockClasses(text = read(WAVE_SCRIPT)) {
   return words.length ? words : null
 }
 
+// Non-canonical verdict block-class aliases (P838), read from the wave
+// script's single VERDICT_ALIASES literal. Sole extractor: check-wave-script.mjs
+// imports this function and bus.sh / review_strength.py call `--verdict-aliases`.
+// Returns null when missing, empty, or containing duplicate keys.
+const BLOCK_CLASS_ALIASES_LITERAL_RE = /const VERDICT_ALIASES = \{([^}]*)\}/
+export function blockClassAliases(text = read(WAVE_SCRIPT)) {
+  if (text == null) return null
+  const m = BLOCK_CLASS_ALIASES_LITERAL_RE.exec(text)
+  if (!m) return null
+  const body = m[1].replace(/\/\/[^\n]*/g, '')
+  const out = {}
+  for (const p of body.matchAll(/'([a-z][a-z0-9-]*)'\s*:\s*'([a-z][a-z0-9-]*)'/g)) {
+    if (Object.prototype.hasOwnProperty.call(out, p[1])) return null
+    out[p[1]] = p[2]
+  }
+  return Object.keys(out).length ? out : null
+}
+
 // THE MATCHER IS THE WAVE'S OWN GRAMMAR, NOT A SECOND ONE (#1472, D13-02). The
 // histogram built its matcher from the two words above -- `^Fix review:\s*
 // (blocked|merge)\b`, case-insensitive -- while the header line asserted it had
@@ -3006,6 +3024,7 @@ export function statsHistogram(prs, fetched, classes) {
   const unclassified = []
   const endpoints = new Map()
   const re = waveVerdictRe()
+  const aliases = blockClassAliases() ?? {}
   for (const { pr } of prs) {
     const f = fetched.get(pr)
     if (!f) continue
@@ -3042,7 +3061,10 @@ export function statsHistogram(prs, fetched, classes) {
         unclassified.push(`#${pr} (${origin}): ${first.slice(0, 70)}`)
         continue
       }
-      const word = m[1] ? m[1] : m[5] ? m[5].toLowerCase() : 'other'
+      const rawWord = m[1] ? m[1] : m[5] ? m[5].toLowerCase() : 'other'
+      const word = !m[1] && m[5] && Object.prototype.hasOwnProperty.call(aliases, rawWord)
+        ? aliases[rawWord]
+        : rawWord
       // The head the wave's grammar captured: arm 2 for `merge`, arm 4 for
       // `blocked`, both required to be 40 hex by that grammar.
       heads.push({ head: (m[1] ? m[2] : m[4]).toLowerCase(), passed: Boolean(m[1]), word })
@@ -7801,6 +7823,15 @@ function cmdNormalizeKeys() {
   }
 }
 
+function cmdVerdictAliases() {
+  const aliases = blockClassAliases()
+  if (!aliases) {
+    console.error(`policy_lint: could not read VERDICT_ALIASES from ${WAVE_SCRIPT}`)
+    process.exit(1)
+  }
+  console.log(JSON.stringify(aliases))
+}
+
 function cmdBudgets(files) {
   const b = policyBudgets()
   const rows = sizes(files)
@@ -8281,6 +8312,7 @@ function main() {
   if (argv[0] === '--corpus-filter') return cmdCorpusFilter(), process.exit(0)
   if (argv[0] === '--normalize-friction-keys') return cmdNormalizeKeys(), process.exit(0)
   if (argv[0] === '--rule-binding') return cmdRuleBinding(), process.exit(0)
+  if (argv[0] === '--verdict-aliases') return cmdVerdictAliases(), process.exit(0)
 
   // Exact-string, and --record-known-bad is tested FIRST, so the reseed can
   // never be reached by a typo of --record or the other way round.

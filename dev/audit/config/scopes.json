@@ -368,7 +368,10 @@
     },
     {
      "files": [
-      "dev/audit/harnesses/**"
+      "dev/audit/harnesses/**",
+      "tests/features_*",
+      "tools/audit/{archscore,round4}/**",
+      "tools/release/**"
      ],
      "steps": [
       "M1",
@@ -408,9 +411,9 @@
    "s5": [
     {
      "files": [
+      "tools/audit/classes/**",
       "tools/audit/seat/{a,b,c,d,e,f,g,h,i,j,k,l,m,n,o}*",
-      "tools/audit/seat/hooks/**",
-      "tools/pr/**"
+      "tools/audit/seat/hooks/**"
      ],
      "steps": [
       "M1",
@@ -451,10 +454,7 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,fi,fr}*",
-      "tests/features_*",
-      "tools/audit/{archscore,round4}/**",
-      "tools/release/**"
+      "tests/{a,b,c,d,fi,fr,m,r}*"
      ],
      "steps": [
       "M1",
@@ -482,7 +482,8 @@
       ".claude/workflows/*.js",
       "tools/plan/**",
       "tools/policy/**",
-      "tests/g*"
+      "tests/g*",
+      "tools/pr/**"
      ],
      "steps": [
       "M1",
@@ -561,8 +562,6 @@
       "README.md",
       "ROADMAP.md",
       "DISCLAIMER.md",
-      "RELEASE_NOTES.md",
-      "docs/index.html",
       "docs/site/*.css",
       "tools/site/build_docs.mjs",
       "docs/{architecture,automations,configuration,dashboard-card,ecl110,heat-curve,how-it-works,setup}.md"
@@ -580,8 +579,7 @@
       "custom_components/heatpump_optimizer/{services.yaml,strings.json,manifest.json}",
       "hacs.json",
       "blueprints/**",
-      "docs/img/**",
-      "dev/governance/{dimensions,dimensions/criteria,roles}/*.md"
+      "docs/img/**"
      ],
      "steps": [
       "M1",
@@ -593,8 +591,7 @@
    "s3": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/en.json",
-      "custom_components/heatpump_optimizer/*.py"
+      "custom_components/heatpump_optimizer/translations/en.json"
      ],
      "steps": [
       "M1",
@@ -643,7 +640,8 @@
    "s6": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/de.json"
+      "custom_components/heatpump_optimizer/translations/de.json",
+      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p}*.py"
      ],
      "steps": [
       "M1",
@@ -660,12 +658,23 @@
       "M2",
       "M3"
      ]
+    },
+    {
+     "files": [
+      "dev/governance/{dimensions,dimensions/criteria,roles}/*.md"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3"
+     ]
     }
    ],
    "s8": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/sv.json"
+      "custom_components/heatpump_optimizer/translations/sv.json",
+      "RELEASE_NOTES.md"
      ],
      "steps": [
       "M1",
@@ -677,7 +686,8 @@
    "s9": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/da.json"
+      "custom_components/heatpump_optimizer/translations/da.json",
+      "docs/index.html"
      ],
      "steps": [
       "M1",
@@ -701,7 +711,8 @@
    "s11": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/translations/nb.json"
+      "custom_components/heatpump_optimizer/translations/nb.json",
+      "custom_components/heatpump_optimizer/{q,r,s,t,u,v,w,x,y,z}*.py"
      ],
      "steps": [
       "M1",
