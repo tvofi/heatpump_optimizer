@@ -1,0 +1,8 @@
+== ed93672c04138000de371b57df5c5c09f228bab3
+RESULT budget_findings=0
+== 2f184224c4e1f39c8da17cb3e13f1b8dd1be2b80
+RESULT budget_findings=0
+== 120c233c1e4ddbab4fd1356dc5e419c4e8c58c35
+error dev/governance/roles/proposal-triage.md: 44 lines exceeds its cap of 43. Cut, or state the case for a higher cap in the pull request body.
+error dev/governance/roles/proposal-triage.md: about 645 tokens across its lines exceeds its cap of 616 tokens (files_tokens). Cut, or state the case for a higher cap in the pull request body.
+RESULT budget_findings=2
