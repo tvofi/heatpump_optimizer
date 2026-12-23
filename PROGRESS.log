@@ -4,3 +4,4 @@
 1798031317 HB alive
 1798031417 CKPT disinfection switch race confirmed at main and prototype; waiting for the designer's suites commit snapshot 95e984e29191
 1798031920 HB alive
+1798031958 DONE verdict pushed: revise at fff1dcd56570, one class-open point (disinfection switch turn-on)
