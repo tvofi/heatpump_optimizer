@@ -41,12 +41,14 @@ scoped to what the three-dot diff adds or changes, so a red main already
 carries is never charged to a branch. Nothing here runs a test, a recording
 or a mutant: seconds, never a heavy script, but for AGREEMENT, which runs the
 lane in a throwaway clone (about 10 s) and only on a diff to a path its job
-restores, and four opt-in by `--record-self-tests` (prepr's 6d passes it):
+restores, and five opt-in by `--record-self-tests` (prepr's 6d passes it):
 GRADER, minutes where keyed (its slowest restoring job bounds it, the jobs
 running side by side; `dev/audit/rca/open_prepr_6d.sh` times a head), STEP
 REPLAY (below, held to `STEP_REPLAY_BUDGET`), SELFTEST SCOPE (main's
 drift step over the gated self-tests whose own script the diff changes,
-traced in a scratch clone: `selftest_scope_preds`), and SELF-TEST READS,
+traced in a scratch clone: `selftest_scope_preds`), CLASS RATCHET
+(`tests/class_ratchet.py`'s enumerators whose read scope the diff touches:
+`class_ratchet_select`), and SELF-TEST READS,
 a changed file's own `--self-test`, recorded by `closure._exec_record` and
 graded as its host's record by `closure.check`, for each gate script whose
 source runs that self-test (0.5 s to 29 s a file, measured;
@@ -54,6 +56,7 @@ dev/audit/rca/R10-RCA-CLOSURE-ARGV.md).
 
     python3 tools/pr/ci_predict.py [--base origin/main] [--apply-inert] [--body FILE] [--record-self-tests]
     python3 -I tools/pr/ci_predict.py --self-test
+    python3 tools/pr/ci_predict.py --class-reads    (after an edit to `CLASS_READS` or an enumerator)
 
 Prints one `PREDICT <job> ...` line per predicted red and a last line
 `CI PREDICT: ...`. rc 1 when any red but `mutation`'s is predicted, 0 when
@@ -1452,6 +1455,7 @@ def unpinned(base):
 CLASS_RATCHET_CONFIG = "dev/audit/config/class_ratchet.json"
 _CLASS_PKG = "custom_components/heatpump_optimizer"
 _RATCHET_HELPER = "tools/audit/classes/ratchet.py"
+_CLASS_MANIFEST = f"{_CLASS_PKG}/manifest.json"  # an existence test finds the tree by it, so no open shows it
 
 # Declarative read scopes matching each enumerator in dev/audit/config/class_ratchet.json:
 #   "pkg_py"    top-level custom_components/heatpump_optimizer/*.py
@@ -1463,20 +1467,20 @@ _RATCHET_HELPER = "tools/audit/classes/ratchet.py"
 CLASS_READS: dict[str, tuple[str, ...]] = {
     "N-dropped-refresh": ("pkg_py_r",),
     "N-finally-return": ("any_py",),
-    "N-leaf-imports-solver": ("pkg_py",),
+    "N-leaf-imports-solver": ("pkg_py", f"{_CLASS_PKG}/translations/*", "tests/hastub/*"),
     "N-mode-coupled-write": ("pkg_py_r",),
     "N-silent-zero": ("pkg_py_r", "tools/replay/**/*.py"),
-    "N-solve-recompute": ("pkg_py_r",),
-    "N-stale-step-actuation": ("pkg_py_r",),
-    "N-staleness": ("pkg_py",),
+    "N-solve-recompute": ("pkg_py_r", _CLASS_MANIFEST),
+    "N-stale-step-actuation": ("pkg_py_r", _CLASS_MANIFEST),
+    "N-staleness": ("pkg_py", "tests/hastub/*"),
     "N-step-grid": ("pkg_py", f"{_CLASS_PKG}/services.yaml",
-                    "dev/audit/rounds/*/D14/s1/step_grid.py"),
+                    "dev/audit/rounds/*/D14/s1/step_grid.py", "tests/hastub/*"),
     "N-swallowed-failure": ("pkg_py", "tools/audit/enumerate.py",
                             "dev/audit/rounds/*/D1/s3/out/*"),
     "N-uncleared-issue": ("pkg_py_r",),
     "P1": ("pkg_py_r",),
     "P11": ("pkg_py",),
-    "P2": ("pkg_py",),
+    "P2": ("pkg_py", _CLASS_MANIFEST),
 }
 
 
@@ -1506,7 +1510,8 @@ def class_ratchet_select(classes: dict, changed: set[str]) -> list[str]:
     if not changed:
         return []
     selected: list[str] = []
-    ratchet_touched = _RATCHET_HELPER in changed
+    # The driver reads every class, and the config holds every class's recorded count.
+    ratchet_touched = bool({_RATCHET_HELPER, CLASS_RATCHET_CONFIG} & changed)
     for cid in sorted(classes):
         entry = classes[cid]
         if ratchet_touched or entry.get("enumerator") in changed:
@@ -1538,10 +1543,25 @@ def _load_ratchet_module(root: Path):
     return mod
 
 
-def _run_enumerator(root: Path, entry: dict, timeout_s: int) -> tuple[str, int]:
+# The third-party packages an enumerator imports. One missing from this interpreter is
+# the seat's environment, reported unavailable; any other failed import is the diff's.
+_RATCHET_DEPS = ("numpy", "voluptuous")
+
+
+def _missing_dep(out: str) -> str | None:
+    """The `_RATCHET_DEPS` package a silent enumerator's output says is not installed."""
+    m = re.search(r"^ModuleNotFoundError: No module named '([\w.]+)'", out, re.M)
+    return m[1] if m and m[1] in _RATCHET_DEPS else None
+
+
+def _run_enumerator(root: Path, entry: dict, timeout_s: int, trace: Path | None = None) -> tuple[str, int]:
+    """One enumerator's output and rc; `trace` is a directory whose sitecustomize
+    records its reads (`class_reads`)."""
     import os
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(
-        [str(root / "tests" / "hastub"), str(root / "custom_components")])}
+        [*([str(trace)] if trace else []), str(root / "tests" / "hastub"), str(root / "custom_components")])}
+    if trace:
+        env["PYTHONPYCACHEPREFIX"] = str(trace / "pyc")
     for pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         env.setdefault(pin, "1")
     try:
@@ -1556,17 +1576,19 @@ def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
     """Evaluate diff-selected class_ratchet enumerators in `root` deterministically."""
     cfg_path = root / CLASS_RATCHET_CONFIG
     if not cfg_path.is_file():
-        return {"selected": [], "refusals": [], "drops": [], "summary": []}
+        gone = [f"{CLASS_RATCHET_CONFIG} is deleted by this diff"] if CLASS_RATCHET_CONFIG in changed else []
+        return {"selected": [], "refusals": gone, "drops": [], "unavailable": [],
+                "summary": [f"FAIL {g}" for g in gone]}
     try:
         classes = json.loads(cfg_path.read_text())["classes"]
         if not isinstance(classes, dict):
             raise TypeError("classes is not a mapping")
     except (OSError, ValueError, KeyError, TypeError) as e:
         msg = f"UNREADABLE {type(e).__name__}: {e}"
-        return {"selected": [], "refusals": [msg], "drops": [], "summary": [f"FAIL {msg}"]}
+        return {"selected": [], "refusals": [msg], "drops": [], "unavailable": [], "summary": [f"FAIL {msg}"]}
     selected = class_ratchet_select(classes, changed)
     if not selected:
-        return {"selected": [], "refusals": [], "drops": [], "summary": []}
+        return {"selected": [], "refusals": [], "drops": [], "unavailable": [], "summary": []}
     ratchet = _load_ratchet_module(root)
 
     def one(cid: str) -> tuple[str, int | None, int, int, str]:
@@ -1591,13 +1613,18 @@ def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
             results = list(pool.map(one, selected))
     refusals: list[str] = []
     drops: list[str] = []
+    unavailable: list[str] = []
     summary: list[str] = []
     for cid, got, n_seams, rc, out in results:
         entry = classes[cid]
         key, rec, issue = entry["key"], entry["count"], entry.get("issue", 0)
-        if got is None:
+        dep = _missing_dep(out) if got is None else None
+        if dep:
+            unavailable.append(f"{cid}: not measured, this python3 has no {dep}; CI's `fast` measures it")
+            summary.append(f"UNAVAILABLE {unavailable[-1]}")
+        elif got is None:
             why = out.strip() if rc == -1 else (
-                f"timed out" if rc == -124 else f"enumerator printed no {key}= line (silent enumerator, rc={rc})")
+                "timed out" if rc == -124 else f"enumerator printed no {key}= line (silent enumerator, rc={rc})")
             refusals.append(f"{cid}: {why}")
             summary.append(f"SILENT {cid}: {why}")
         elif got > rec:
@@ -1613,15 +1640,16 @@ def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
             summary.append(f"DROP {cid}: {key}={got} below recorded {rec} (-{rec - got}; re-record count={got})")
         else:
             summary.append(f"ok {cid}: {key}={got} (recorded {rec})")
-    return {"selected": selected, "refusals": refusals, "drops": drops, "summary": summary}
+    return {"selected": selected, "refusals": refusals, "drops": drops, "unavailable": unavailable, "summary": summary}
 
 
 def class_ratchet_preds(root: Path, changed: set[str], notes: list | None = None,
                         runner=None) -> list[tuple[str, str]]:
-    """Diff-scoped class_ratchet arm: refuse rises/silent enumerators, note drops."""
+    """Diff-scoped class_ratchet arm: refuse rises/silent enumerators, note drops and unmeasured classes."""
     res = eval_class_ratchet(root, changed, runner=runner)
     if notes is not None:
         notes += [f"CLASS RATCHET DROP {d}" for d in res["drops"]]
+        notes += [f"CLASS RATCHET UNAVAILABLE {u}" for u in res["unavailable"]]
     return [("fast", f"CLASS RATCHET {r}") for r in res["refusals"]]
 
 
@@ -1636,7 +1664,7 @@ ARMS = ("orphans", "layout", "privacy", "wiring", "mutants", "agreement", "grade
 # The arms that run a gate's programs, minutes where they are keyed: run on
 # --record-self-tests (prepr 6d) or by name, never on a default call, so
 # body_push.sh's seconds-budget run leaves them to prepr (R10-RCA-PREPR-HEAD-GRADERS).
-GATED_ARMS = ("self-test-reads", "graders", "step-replay", "selftest-scope")
+GATED_ARMS = ("self-test-reads", "graders", "step-replay", "selftest-scope", "class-ratchet")
 
 
 def arm_runs(name: str, only: str | None, record: bool) -> bool:
@@ -1898,12 +1926,16 @@ def main(argv: list[str] | None = None) -> int:
                          "the diff keys (GRADER: minutes where keyed) and the instrument-self-tests steps it keys "
                          "(STEP REPLAY, within STEP_REPLAY_BUDGET), so prepr's 6d passes it")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--class-reads", action="store_true",
+                    help="measure what each class-ratchet enumerator opens against CLASS_READS")
     ap.add_argument("--rekey-body", metavar="BODY", help="re-key BODY's moved `## Unpinned sites` lines in place")
     ap.add_argument("--from", dest="frm", metavar="SHA", help="with --rekey-body: the code sha the keys were taken at")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     root = Path((git(Path.cwd(), "rev-parse", "--show-toplevel") or ".").strip())
+    if args.class_reads:
+        return class_reads_main(root)
     if args.rekey_body:
         if not args.frm:
             ap.error("--rekey-body needs --from <code-sha>")
@@ -2127,6 +2159,64 @@ def recorded_repair_self_test() -> int:
     return (not ok) + (not nul)
 
 
+# Records every `open` of a python process and of its python children: a child given a
+# PYTHONPATH of its own (N-leaf-imports-solver, N-step-grid) would otherwise run unhooked.
+_READS_HOOK = """import os, sys
+_dir = os.path.dirname(os.path.abspath(__file__))
+_fd = os.open(os.path.join(_dir, "reads"), os.O_WRONLY | os.O_CREAT | os.O_APPEND)
+def _hook(ev, a):
+    if ev == "open" and isinstance(a[0], (str, bytes)):
+        os.write(_fd, os.fsencode(os.path.abspath(a[0])) + b"\\n")
+    elif ev == "subprocess.Popen" and isinstance(a[3], dict):
+        if _dir not in a[3].get("PYTHONPATH", ""):
+            a[3]["PYTHONPATH"] = _dir + os.pathsep + a[3].get("PYTHONPATH", "")
+sys.addaudithook(_hook)
+"""
+
+
+def class_reads(root: Path, classes: dict) -> dict[str, tuple[set[str], str | None]]:
+    """Per class, the tracked files its enumerator opens, and the package it lacked, if any."""
+    import tempfile
+    from concurrent.futures import ThreadPoolExecutor
+    root = root.resolve()
+    timeout_s = _load_ratchet_module(root).TIMEOUT_S
+    tracked = set((git(root, "ls-files") or "").splitlines())
+
+    def one(cid: str) -> tuple[set[str], str | None]:
+        with tempfile.TemporaryDirectory(prefix="hpo-class-reads-") as td:
+            trace = Path(td).resolve()
+            (trace / "sitecustomize.py").write_text(_READS_HOOK)
+            (trace / "reads").touch()
+            out, _rc = _run_enumerator(root, classes[cid], timeout_s, trace)
+            seen = (trace / "reads").read_text(errors="replace").splitlines()
+        return {ln[len(f"{root}/"):] for ln in seen if ln.startswith(f"{root}/")} & tracked, _missing_dep(out)
+
+    order = sorted(classes, key=lambda c: (bool(classes[c].get("gate_self_test")), c))  # slow classes first
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(zip(order, pool.map(one, order)))
+
+
+def unselected_reads(classes: dict, reads: dict) -> list[str]:
+    """Each measured read whose change `class_ratchet_select` would not run its class for."""
+    return [f"{cid} reads {p}" for cid, (opened, _dep) in sorted(reads.items())
+            for p in sorted(opened) if cid not in class_ratchet_select(classes, {p})
+            ] + [f"{cid} opened no tracked file: the hook read nothing" for cid, (o, _d) in sorted(reads.items()) if not o]
+
+
+def class_reads_main(root: Path) -> int:
+    """`--class-reads`: `CLASS_READS` against what every enumerator opens in this tree."""
+    classes = json.loads((root / CLASS_RATCHET_CONFIG).read_text())["classes"]
+    reads = class_reads(root, classes)
+    for cid, (opened, dep) in sorted(reads.items()):
+        print(f"{cid}: {len(opened)} tracked file(s) opened{f', stopped: no {dep}' if dep else ''}")
+    miss = unselected_reads(classes, reads)
+    for m in miss:
+        print(f"UNSELECTED {m}")
+    partial = sum(dep is not None for _o, dep in reads.values())
+    print(f"CLASS READS: {len(reads)} class(es), {len(miss)} unselected read(s), {partial} stopped early")
+    return 1 if miss else 2 if partial else 0
+
+
 def class_ratchet_self_test(root: Path) -> int:
     """Diff-scoped class-ratchet arm over a real throwaway git repo and real enumerators."""
     import shutil
@@ -2143,8 +2233,38 @@ def class_ratchet_self_test(root: Path) -> int:
     real_classes = json.loads((root / CLASS_RATCHET_CONFIG).read_text())["classes"]
     missing = sorted(set(real_classes) - set(CLASS_READS))
     ck("every class in class_ratchet.json has a CLASS_READS entry", not missing, str(missing))
-    ck("class-ratchet is in ARMS and not GATED_ARMS",
-       "class-ratchet" in ARMS and "class-ratchet" not in GATED_ARMS)
+    ck("class-ratchet runs under --record-self-tests and by name, never on a default call",
+       (arm_runs("class-ratchet", None, True), arm_runs("class-ratchet", "class-ratchet", False),
+        arm_runs("class-ratchet", None, False)) == (True, True, False))
+    ck("select: the config selects every ratcheted class",
+       class_ratchet_select(real_classes, {CLASS_RATCHET_CONFIG}) == sorted(real_classes))
+    ck("select: a tests/hastub module selects the three classes that import the package, and N-finally-return",
+       class_ratchet_select(real_classes, {"tests/hastub/homeassistant/util/dt.py"})
+       == ["N-finally-return", "N-leaf-imports-solver", "N-staleness", "N-step-grid"])
+    ck("select: a translation selects only N-leaf-imports-solver",
+       class_ratchet_select(real_classes, {f"{_CLASS_PKG}/translations/en.json"}) == ["N-leaf-imports-solver"])
+    ck("select: tools/audit/enumerate.py and a round's D1/s3/out file select N-swallowed-failure",
+       class_ratchet_select(real_classes, {"tools/audit/enumerate.py"}) == ["N-finally-return", "N-swallowed-failure"]
+       and class_ratchet_select(real_classes, {"dev/audit/rounds/x/D1/s3/out/a.txt"}) == ["N-swallowed-failure"])
+    ck("select: manifest.json selects the three classes that find the tree by it",
+       class_ratchet_select(real_classes, {_CLASS_MANIFEST}) == ["N-solve-recompute", "N-stale-step-actuation", "P2"])
+    nested = class_ratchet_select(real_classes, {f"{_CLASS_PKG}/sub/x.py"})
+    ck("select: a nested package .py selects the recursive classes and no top-level-only one",
+       "P1" in nested and not {"P2", "P11", "N-staleness"} & set(nested), str(nested))
+    # The slow classes (`gate_self_test` false) are read by `--class-reads`, which runs all.
+    quick = {c: e for c, e in real_classes.items() if e.get("gate_self_test")}
+    reads = class_reads(root, quick)
+    unselected = unselected_reads(real_classes, reads)
+    ck(f"domain: every tracked file the {len(quick)} quick enumerators open selects its class",
+       not unselected, str(unselected[:9]))
+    for cid, (_opened, dep) in sorted(reads.items()):
+        if dep:
+            print(f"  note class-ratchet: domain: {cid} stopped at a missing {dep}, its later reads unmeasured")
+    ck("domain null: a read outside every scope, and a class the hook read nothing for, are named",
+       unselected_reads(real_classes, {"P11": ({"docs/x.md"}, None), "P2": (set(), None)})
+       == ["P11 reads docs/x.md", "P2 opened no tracked file: the hook read nothing"])
+    ck("domain: the hook follows a child process given a PYTHONPATH of its own",
+       bool(reads["N-step-grid"][1]) or any(p.startswith("tests/hastub/") for p in reads["N-step-grid"][0]))
     ck("select: empty and non-py docs diffs select no class",
        class_ratchet_select(real_classes, set()) == []
        and class_ratchet_select(real_classes, {"docs/guide.md"}) == [])
@@ -2306,6 +2426,44 @@ def class_ratchet_self_test(root: Path) -> int:
         ck("silent enumerator predicts refusal",
            any(j == "fast" and "N-dropped-refresh" in l and "silent enumerator" in l for j, l in silent),
            str(silent))
+        dropped = fixture_cfg["classes"]["N-dropped-refresh"]
+        one_cfg = {"classes": {"N-dropped-refresh": dropped}}
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(one_cfg))
+        touched = {f"{_CLASS_PKG}/coordinator.py"}
+        mism = class_ratchet_preds(r, touched, runner=lambda *_: ("open=0\nOPEN a\n", 0))
+        ck("a seam line the count does not hold predicts refusal",
+           len(mism) == 1 and "the seam regex and the count disagree" in mism[0][1], str(mism))
+        slow = r / "slow.py"
+        slow.write_text("import time\ntime.sleep(60)\n")
+        ck("a timed-out enumerator is silent, never a count",
+           _run_enumerator(r, {"enumerator": "slow.py"}, 1) == ("timed out after 1s", -124))
+        late = class_ratchet_preds(r, touched, runner=lambda *_: ("timed out after 1s", -124))
+        ck("a timed-out enumerator predicts refusal", len(late) == 1 and late[0][1].endswith(": timed out"), str(late))
+        for mod, want in (("voluptuous", "note"), ("heatpump_optimizer.gone", "refusal")):
+            ns: list[str] = []
+            text = f"Traceback (most recent call last):\nModuleNotFoundError: No module named '{mod}'\n"
+            ps = class_ratchet_preds(r, touched, ns, runner=lambda *_: (text, 1))
+            ck(f"an enumerator failing on `import {mod}` is a {want}",
+               (len(ps), len(ns)) == ((0, 1) if want == "note" else (1, 0)), str((ps, ns)))
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(
+            {"classes": {"N-dropped-refresh": {**dropped, "enumerator": "tools/audit/classes/gone.py"}}}))
+        gone = class_ratchet_preds(r, touched)
+        ck("a missing enumerator is named missing",
+           len(gone) == 1 and gone[0][1].endswith("enumerator tools/audit/classes/gone.py is missing"), str(gone))
+        (r / CLASS_RATCHET_CONFIG).unlink()
+        ck("a diff deleting the config predicts refusal; a tree without one, untouched, does not",
+           len(class_ratchet_preds(r, {CLASS_RATCHET_CONFIG})) == 1 and class_ratchet_preds(r, touched) == [])
+
+        # The recorded count alone re-recorded below the tree: the config is the whole diff.
+        g("checkout", "-q", "-f", "-B", "cfg", "drop")
+        coord.write_text(planted_coord)
+        g("commit", "-qam", "seam recorded")
+        base_cfg = g("rev-parse", "HEAD")
+        (r / CLASS_RATCHET_CONFIG).write_text(json.dumps(fixture_cfg))
+        g("commit", "-qam", "wrong re-record")
+        rc_c, p_c, _ = predict(r, base_cfg, only="class-ratchet")
+        ck("a config-only diff recording a count below the tree predicts refusal",
+           rc_c == 1 and any("N-dropped-refresh: open=1 above recorded 0" in l for _, l in p_c), str((rc_c, p_c)))
         (r / CLASS_RATCHET_CONFIG).write_text("{bad json")
         unr = class_ratchet_preds(r, {f"{_CLASS_PKG}/coordinator.py"})
         ck("unreadable class_ratchet.json predicts refusal",
@@ -2479,10 +2637,10 @@ def gated_arms_self_test() -> int:
     only = [line for _, line in run_arms(arms, "selftest-scope", False)]
     # Named here, not read from GATED_ARMS: an expected value derived from the
     # tuple under test holds for any membership, so a dropped arm went unseen.
-    gated = ("self-test-reads", "graders", "step-replay", "selftest-scope")
-    cases = [("gated arms: GATED_ARMS is exactly self-test-reads, graders, step-replay and selftest-scope",
+    gated = ("self-test-reads", "graders", "step-replay", "selftest-scope", "class-ratchet")
+    cases = [("gated arms: GATED_ARMS is exactly self-test-reads, graders, step-replay, selftest-scope and class-ratchet",
               sorted(GATED_ARMS) == sorted(gated)),
-             ("gated arms: a default call runs every ungated arm and none of the four named gated ones",
+             ("gated arms: a default call runs every ungated arm and none of the five named gated ones",
               default == ran_default == [a for a in ARMS if a not in gated]),
              ("gated arms: null: --record-self-tests runs every arm, in order", recorded == list(ARMS)),
              ("gated arms: --only selftest-scope runs that arm alone", only == ran == ["selftest-scope"])]
