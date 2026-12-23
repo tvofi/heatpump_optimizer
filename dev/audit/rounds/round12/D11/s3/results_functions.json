@@ -1,0 +1,1160 @@
+[
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 85,
+"fn": "_line",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 91,
+"fn": "_unread",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 95,
+"fn": "worse",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 104,
+"fn": "judge",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 186,
+"fn": "metric_of",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 191,
+"fn": "state_of",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 197,
+"fn": "remembered",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 221,
+"fn": "live_metrics",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 245,
+"fn": "_fixture",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 419,
+"fn": "run_mutants",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/bottleneck_check.py",
+"line": 449,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 51,
+"fn": "_epoch",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 58,
+"fn": "queued_minutes",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 70,
+"fn": "CiPause.__init__",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 81,
+"fn": "CiPause.read",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 88,
+"fn": "CiPause.write",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 97,
+"fn": "CiPause._note",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 102,
+"fn": "CiPause._api",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 112,
+"fn": "CiPause.poll",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 138,
+"fn": "CiPause._roster",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 146,
+"fn": "CiPause._verdicted",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 154,
+"fn": "CiPause._open",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 170,
+"fn": "CiPause._tier",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 180,
+"fn": "CiPause.hold",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 203,
+"fn": "CiPause.pick",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/ci_pause.py",
+"line": 230,
+"fn": "CiPause.resume_all",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/daemonize.py",
+"line": 73,
+"fn": "_banner",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/daemonize.py",
+"line": 79,
+"fn": "daemonize",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/daemonize.py",
+"line": 230,
+"fn": "parse_cli",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/daemonize.py",
+"line": 269,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 57,
+"fn": "has",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 62,
+"fn": "roster_events",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 82,
+"fn": "merges",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 93,
+"fn": "absorbs",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 100,
+"fn": "pr_patch",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 108,
+"fn": "measure",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 141,
+"fn": "report",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 154,
+"fn": "parser",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/flow_metrics.py",
+"line": 168,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/handover_prompt.py",
+"line": 47,
+"fn": "ready_next",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/handover_prompt.py",
+"line": 55,
+"fn": "in_flight",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/handover_prompt.py",
+"line": 64,
+"fn": "_ready_from_doc",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/handover_prompt.py",
+"line": 71,
+"fn": "pickup",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/handover_prompt.py",
+"line": 87,
+"fn": "render",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/handover_prompt.py",
+"line": 153,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/handover_prompt.py",
+"line": 192,
+"fn": "_fixture_roster",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 123,
+"fn": "is_escape",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 128,
+"fn": "owed",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 140,
+"fn": "_gap",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 144,
+"fn": "_unread",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 149,
+"fn": "_counts",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 153,
+"fn": "owned_split",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 162,
+"fn": "generation",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 173,
+"fn": "reads",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 215,
+"fn": "hotfix_share",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 223,
+"fn": "week_of",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 228,
+"fn": "entered",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 239,
+"fn": "load_ref",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 251,
+"fn": "load_dir",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 257,
+"fn": "report",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 279,
+"fn": "_when",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 283,
+"fn": "_on_main",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 287,
+"fn": "_gates",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 292,
+"fn": "_gate",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 301,
+"fn": "gate_reds",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 389,
+"fn": "red_lines",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 422,
+"fn": "git_subject",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 430,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/loop_ledger.py",
+"line": 451,
+"fn": "_fixture",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/moved_paths.py",
+"line": 46,
+"fn": "moved_paths",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/moved_paths.py",
+"line": 58,
+"fn": "expand",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/moved_paths.py",
+"line": 71,
+"fn": "scan",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/moved_paths.py",
+"line": 136,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/plan_public.py",
+"line": 56,
+"fn": "git",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/plan_public.py",
+"line": 61,
+"fn": "newest_round",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/plan_public.py",
+"line": 66,
+"fn": "refusal",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/plan_public.py",
+"line": 74,
+"fn": "stage",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/plan_public.py",
+"line": 238,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 129,
+"fn": "bounds_s",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 133,
+"fn": "_age",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 138,
+"fn": "judge_opener",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 170,
+"fn": "_merge_train",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 180,
+"fn": "train_holds",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 192,
+"fn": "read_train",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 206,
+"fn": "judge_verdict",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 232,
+"fn": "judge_state",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 247,
+"fn": "judge_queue",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 264,
+"fn": "newest_launch",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 271,
+"fn": "judge_alive",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 303,
+"fn": "seat_of",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 316,
+"fn": "judge",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 331,
+"fn": "report",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 344,
+"fn": "_git",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 348,
+"fn": "read_orphans",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 358,
+"fn": "read_verdicts",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 373,
+"fn": "read_last_open",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 390,
+"fn": "read_open_heads",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 408,
+"fn": "read_state",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 425,
+"fn": "oldest_unfollowed",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 431,
+"fn": "repo_of",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 440,
+"fn": "split_spec",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 447,
+"fn": "read_queue",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 458,
+"fn": "read_alive",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 483,
+"fn": "read_ledger",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 499,
+"fn": "snapshot_live",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/pulse.py",
+"line": 829,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/run_twins.py",
+"line": 33,
+"fn": "classify",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/run_twins.py",
+"line": 56,
+"fn": "load",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/run_twins.py",
+"line": 64,
+"fn": "fetch",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/run_twins.py",
+"line": 78,
+"fn": "report",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/run_twins.py",
+"line": 114,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 109,
+"fn": "pct",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 113,
+"fn": "family_of",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 120,
+"fn": "load_family",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 127,
+"fn": "concluded",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 132,
+"fn": "line_a",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 144,
+"fn": "load_gate",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 155,
+"fn": "latest_jobs",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 162,
+"fn": "run_pairs",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 173,
+"fn": "line_prod",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 187,
+"fn": "line_review",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 204,
+"fn": "line_train",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 219,
+"fn": "line_hotfix",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 227,
+"fn": "escape_sets",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 236,
+"fn": "owned_split",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 247,
+"fn": "line_escapes",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 254,
+"fn": "cancel_streak",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 262,
+"fn": "recycle_count",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 266,
+"fn": "line_ck",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 272,
+"fn": "sh_out",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 280,
+"fn": "count_lines",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 287,
+"fn": "line_size",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 304,
+"fn": "rd",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 311,
+"fn": "report",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 349,
+"fn": "line_round",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/scorecard.py",
+"line": 359,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 56,
+"fn": "ts",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 60,
+"fn": "iso",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 64,
+"fn": "topic_of",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 72,
+"fn": "live_handoffs",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 83,
+"fn": "recent_fired",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 89,
+"fn": "accept_holds",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 94,
+"fn": "forecast_of",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 101,
+"fn": "read_acks",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 120,
+"fn": "stale_acks",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 131,
+"fn": "hours",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 135,
+"fn": "rebaseline",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 156,
+"fn": "slips",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 187,
+"fn": "run",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 227,
+"fn": "closure_lines",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/sweep_gantt.py",
+"line": 232,
+"fn": "gantt_run_lines",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/verdict_audit.py",
+"line": 32,
+"fn": "recent_lines",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/verdict_audit.py",
+"line": 39,
+"fn": "skip_set",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/verdict_audit.py",
+"line": 43,
+"fn": "audit",
+"control_rc": 1
+},
+{
+"file": "tools/audit/seat/verdict_audit.py",
+"line": 76,
+"fn": "sh",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/verdict_audit.py",
+"line": 80,
+"fn": "live",
+"control_rc": 0
+},
+{
+"file": "tools/audit/seat/verdict_audit.py",
+"line": 179,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 113,
+"fn": "candidates",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 126,
+"fn": "plan",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 147,
+"fn": "gh",
+"control_rc": 0
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 160,
+"fn": "run",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 188,
+"fn": "zombie_file",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 193,
+"fn": "zombies_read",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 202,
+"fn": "zombies_write",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 214,
+"fn": "post_cancel",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 228,
+"fn": "priority_plan",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 263,
+"fn": "held_read",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 272,
+"fn": "held_write",
+"control_rc": 0
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 284,
+"fn": "rerun_failed_first",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 295,
+"fn": "priority_step",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 338,
+"fn": "train_pinned",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 365,
+"fn": "has_merge_verdict",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 375,
+"fn": "priority_pass",
+"control_rc": 0
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 396,
+"fn": "priority_act",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 420,
+"fn": "sweep_plan",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 458,
+"fn": "main_plan",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 492,
+"fn": "load_health_setting",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 502,
+"fn": "unhealthy",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 518,
+"fn": "main_arm",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 565,
+"fn": "listing",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 581,
+"fn": "sweep",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 645,
+"fn": "_r",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 649,
+"fn": "_pr",
+"control_rc": 1
+},
+{
+"file": "tools/pr/cancel_superseded.py",
+"line": 1120,
+"fn": "main",
+"control_rc": 0
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 67,
+"fn": "_git",
+"control_rc": 0
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 77,
+"fn": "_current_branch",
+"control_rc": 0
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 84,
+"fn": "_roster_ref",
+"control_rc": 0
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 105,
+"fn": "_rank",
+"control_rc": 1
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 125,
+"fn": "derived_priority",
+"control_rc": 1
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 140,
+"fn": "is_hotfix",
+"control_rc": 1
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 151,
+"fn": "_declared",
+"control_rc": 1
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 161,
+"fn": "priority_for_branch",
+"control_rc": 1
+},
+{
+"file": "tools/pr/gate_priority.py",
+"line": 358,
+"fn": "main",
+"control_rc": 0
+}
+]

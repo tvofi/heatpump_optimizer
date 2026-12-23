@@ -1,0 +1,245 @@
+tools/policy/agreement.mjs	wired	.github/workflows/governance.yml:2097,.github/workflows/governance.yml:2101,tools/policy/agreement_py.py:495	dev/governance/roles/fixer.md:137,dev/governance/rules/gate-scoping.md:41
+tools/policy/agreement_py.py	wired	.github/workflows/governance.yml:1024,.github/workflows/governance.yml:2100,tools/audit/seat/roster_lib.py:422	
+tools/policy/agy_hook_bridge.py	wired	.agents/hooks.json:6,.agents/hooks.json:15,.agents/hooks.json:24	
+tools/policy/brief_lint.mjs	wired	.claude/workflows/audit-plan.js:122,.claude/workflows/audit-verify.js:355,.github/workflows/tests.yml:764	CLAUDE.md:86,dev/audit/README.md:22,dev/audit/README.md:33
+tools/policy/budget_raise_gate.py	wired	.github/workflows/budget-raise-gate.yml:85,.github/workflows/budget-raise-gate.yml:104,.github/workflows/budget-raise-gate.yml:105	dev/audit/README.md:29,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:142,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:151
+tools/policy/check-wave-script.mjs	wired	.claude/workflows/audit-find.js:325,.github/workflows/governance.yml:2073,tools/policy/agreement.mjs:579	dev/governance/decisions/0004-an-assertion-can-be-correct-and-never-run.md:29
+tools/policy/counts.mjs	wired	tools/policy/agreement.mjs:38,tools/policy/agreement.mjs:581,tools/policy/agreement.mjs:583	
+tools/policy/dependabot_contract.mjs	wired	tools/policy/field_coverage.mjs:377,tools/policy/policy_lint.mjs:84,tools/policy/policy_lint.mjs:7523	
+tools/policy/field_coverage.mjs	wired	.github/workflows/governance.yml:261,.github/workflows/governance.yml:266,.github/workflows/tests.yml:1762	dev/governance/rules/defect-root-cause.md:117
+tools/policy/figure_census.mjs	undirected		
+tools/policy/figure_lint.mjs	wired	.github/workflows/pr-contract.yml:396,tools/audit/seat/review_packet.py:782,tools/audit/seat/review_packet.py:887	tools/audit/seat/instruments/review_packet.py.md:8
+tools/policy/fragments_sync.mjs	wired	.github/workflows/governance.yml:208,tools/policy/field_coverage.mjs:372,tools/pr/prepr.sh:4860	dev/governance/decisions/0010-merge-commits-on-main.md:151
+tools/policy/friction_issues.mjs	wired	.github/workflows/governance.yml:2325,tools/audit/seat/tmp_paths.py:130	
+tools/policy/policy_lint.mjs	wired	.claude/hooks/stop-selfcheck.sh:110,.claude/hooks/stop-selfcheck.sh:115,.claude/hooks/stop-selfcheck.sh:226	dev/governance/decisions/0002-self-witnessed-proxy-assertion.md:25,dev/governance/decisions/0002-self-witnessed-proxy-assertion.md:83,dev/governance/decisions/0002-self-witnessed-proxy-assertion.md:200
+tools/policy/policy_lint_envmatrix.mjs	wired	.github/workflows/governance.yml:1951,.github/workflows/governance.yml:1952,.github/workflows/governance.yml:1960	dev/governance/decisions/0004-an-assertion-can-be-correct-and-never-run.md:70,dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md:172
+tools/policy/policy_lint_mutants.mjs	wired	.github/workflows/governance.yml:482,tools/policy/policy_lint.mjs:1030,tools/policy/policy_lint.mjs:5987	dev/governance/decisions/0002-self-witnessed-proxy-assertion.md:82,dev/governance/decisions/0002-self-witnessed-proxy-assertion.md:115,dev/governance/decisions/0003-enumerate-what-you-may-ignore.md:104
+tools/policy/render_md.mjs	wired	tools/policy/field_coverage.mjs:374,tools/policy/policy_lint.mjs:83,tools/pr/prepr.sh:1795	
+tools/policy/role_pack.py	wired	.claude/hooks/session-start.sh:132,.claude/hooks/session-start.sh:219,.claude/hooks/session-start.sh:221	tools/audit/seat/INSTRUMENTS.md:28,tools/audit/seat/instruments/cloud_dispatch.py.md:81,tools/audit/seat/instruments/role_pack.py.md:1
+tools/policy/rules_sync.mjs	wired	.github/workflows/governance.yml:178,tools/policy/agreement.mjs:379,tools/policy/agreement.mjs:387	CLAUDE.md:78,dev/governance/dimensions/D11.md:80
+tools/pr/app_approve.sh	wired	.claude/workflows/web-fix-wave.js:450,tools/audit/seat/ledger.py:970,tools/audit/seat/ledger.py:1364	dev/governance/decisions/0011-app-authored-identity.md:46,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:13,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:28
+tools/pr/app_comment.sh	wired	tools/audit/seat/bus.sh:159,tools/audit/seat/bus.sh:1399,tools/audit/seat/bus.sh:1400	dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:25,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:37,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:111
+tools/pr/app_mint.sh	wired	.github/workflows/selftest-absorb.yml:108,tools/audit/seat/body_patch.sh:63,tools/audit/seat/body_patch.sh:272	tools/audit/seat/instruments/body_patch.sh.md:8
+tools/pr/app_push.sh	wired	.claude/workflows/audit-verify.js:363,tools/audit/seat/handoff_push.sh:51,tools/audit/seat/handoff_push.sh:52	CLAUDE.md:60,dev/governance/decisions/0011-app-authored-identity.md:40,tools/audit/seat/INSTRUMENTS.md:23
+tools/pr/approve_held_runs.sh	wired	tools/audit/seat/cloud_relay.sh:698,tools/audit/seat/orchestrator_tick.py:1283,tools/pr/prepr.sh:2041	dev/governance/roles/standing-dispatch.md:7,tools/audit/seat/INSTRUMENTS.md:29,tools/audit/seat/instruments/approve_held_runs.sh.md:1
+tools/pr/cancel_superseded.py	wired	.github/workflows/ci.yml:204,.github/workflows/ci.yml:220,.github/workflows/main-cancel.yml:46	tools/audit/seat/INSTRUMENTS.md:108,tools/audit/seat/instruments/cancel_superseded.py.md:1,tools/audit/seat/instruments/cancel_superseded.py.md:3
+tools/pr/ci_predict.py	wired	.github/workflows/governance.yml:1689,tools/audit/seat/body_push.sh:36,tools/audit/seat/body_push.sh:280	dev/governance/roles/fixer.md:81,dev/governance/roles/fixer.md:261,dev/governance/rules/ci-autofix.md:15
+tools/pr/codeql_scope.py	wired	.github/workflows/ci.yml:143,.github/workflows/ci.yml:158,.github/workflows/codeql.yml:211	
+tools/pr/dependabot_merge.py	wired	.github/workflows/dependabot-automerge.yml:81,.github/workflows/dependabot-automerge.yml:94	
+tools/pr/depgraph.py	wired	.github/workflows/dependency-graph.yml:69,.github/workflows/dependency-graph.yml:88	tools/audit/seat/INSTRUMENTS.md:24,tools/audit/seat/instruments/depgraph.py.md:1,tools/audit/seat/instruments/depgraph.py.md:3
+tools/pr/figure_block.py	wired	.github/workflows/pr-contract.yml:404,.github/workflows/pr-contract.yml:488,.github/workflows/pr-contract.yml:489	tools/audit/seat/INSTRUMENTS.md:25,tools/audit/seat/instruments/body_push.sh.md:23,tools/audit/seat/instruments/figure_block.py.md:1
+tools/pr/gate_priority.py	wired	tools/pr/prepr.sh:1926,tools/pr/prepr.sh:4167,tools/pr/prepr.sh:4169	dev/governance/roles/orchestrator.md:96
+tools/pr/gh_comment.py	wired	tools/audit/seat/gh_calls.py:250,tools/audit/seat/gh_calls.py:558,tools/audit/seat/gh_calls.py:560	CLAUDE.md:89,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:26,dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:63
+tools/pr/head_note.py	wired	tools/audit/seat/handoff_push.sh:11,tools/audit/seat/handoff_push.sh:50,tools/audit/seat/handoff_push.sh:204	tools/audit/seat/INSTRUMENTS.md:26,tools/audit/seat/instruments/head_note.py.md:1,tools/audit/seat/instruments/head_note.py.md:3
+tools/pr/local_alerts.py	wired	.github/workflows/governance.yml:1697,tools/pr/prepr.sh:1499	
+tools/pr/merge_main_bot.py	wired	.github/workflows/merge-main.yml:92	
+tools/pr/outside.py	wired	.github/workflows/governance.yml:1417,tools/audit/seat/bus.sh:405,tools/audit/seat/bus.sh:408	dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:35,dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:54,dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:79
+tools/pr/preflight.sh	wired	.github/workflows/pr-contract.yml:443,tools/audit/seat/agy_cloud_admin_merge.py:206,tools/audit/seat/agy_cloud_admin_merge.py:212	dev/governance/roles/orchestrator.md:79,dev/governance/roles/standing-merge.md:22,dev/governance/roles/standing-merge.md:24
+tools/pr/prepr.sh	wired	.claude/hooks/stop-selfcheck.sh:228,.github/workflows/pr-contract.yml:469,tools/audit/carry_audit.py:2293	CLAUDE.md:87,dev/audit/README.md:35,dev/governance/decisions/0002-self-witnessed-proxy-assertion.md:213
+tools/pr/prepr_receipt.py	wired	tools/audit/seat/body_push.sh:22,tools/audit/seat/body_push.sh:148,tools/audit/seat/body_push.sh:149	
+tools/pr/push.sh	wired	tools/audit/seat/handover_prompt.py:132,tools/audit/seat/session_yield.py:485,tools/audit/seat/session_yield.py:499	CLAUDE.md:60,dev/governance/decisions/0011-app-authored-identity.md:73,dev/governance/rules/comment-readback.md:64
+tools/plan/group_costs.py	wired	tools/audit/seat/plan_page.py:973	
+tools/plan/replan.py	wired	tools/audit/seat/beat_jobs.py:466,tools/audit/seat/beat_jobs_selftest.py:363,tools/audit/seat/beat_jobs_selftest.py:368	dev/audit/README.md:40,dev/audit/README.md:92,tools/audit/seat/INSTRUMENTS.md:90
+tools/plan/size_durations.py	wired	tools/plan/durations.json:362,tools/plan/replan.py:4267,tools/plan/replan.py:4308	
+tools/ci/alert_list.py	wired	.github/workflows/governance.yml:1627,tools/ci/alert_list_mutants.sh:7,tools/ci/codescan_wait.py:40	
+tools/ci/alert_list_mutants.sh	undirected		
+tools/ci/codescan_wait.py	wired	.github/workflows/governance.yml:1681,.github/workflows/pr-contract.yml:285	
+tools/ci/gate.py	wired	.github/workflows/arch-score.yml:96,.github/workflows/ci.yml:229,.github/workflows/ci.yml:397	dev/audit/README.md:88,tests/README.md:22,tools/audit/seat/instruments/ci-watch.sh.md:10
+tools/ci/ghapi.py	wired	.github/workflows/governance.yml:1587,tools/ci/alert_list.py:300,tools/ci/codescan_wait.py:41	
+tools/ci/nightly_gate.py	wired	.github/workflows/nightly.yml:110,.github/workflows/nightly.yml:831,tools/ci/nightly_lanes.json:2	
+tools/ci/prelude.py	wired	.github/workflows/ci.yml:161,.github/workflows/governance.yml:1595,.github/workflows/main-cancel.yml:44	CLAUDE.md:15,tests/README.md:20,tools/audit/seat/instruments/cancel_superseded.py.md:28
+tools/ci/ruleset_cutover.py	wired	.github/workflows/governance.yml:1635	
+tools/ci/selftest_scope.py	wired	tools/audit/seat/beat_jobs.py:926,tools/audit/seat/merge_train.py:944,tools/audit/seat/selftest_absorb.py:94	dev/governance/rules/gate-scoping.md:36,tools/audit/seat/instruments/merge_train.py.md:220,tools/audit/seat/instruments/selftest_absorb.py.md:13
+tools/ci/selftest_scope_mutants.sh	undirected		
+tools/ci/selftest_step.sh	wired	tools/ci/selftest_scope.py:124,tools/ci/selftest_scope.py:1708,tools/ci/selftest_scope_mutants.sh:12	
+tools/ci/shards.py	wired	.github/workflows/governance.yml:1603,.github/workflows/tests.yml:164,.github/workflows/tests.yml:168	
+tools/ci/sweep.py	wired	.github/workflows/governance.yml:1619,tools/audit/seat/sweep_driver_selftest.py:87,tools/ci/gate.py:472	
+tools/ci/sweep_selftest.py	wired	tools/ci/sweep.py:556	
+tools/audit/seat/a1_dispatch_arms.sh	undirected		
+tools/audit/seat/agy_board.sh	wired	.github/workflows/governance.yml:1491,tools/audit/seat/agy_sync_from_claude.py:212,tools/audit/seat/agy_sync_from_claude.py:236	tools/audit/seat/INSTRUMENTS.md:167,tools/audit/seat/instruments/agy_board.sh.md:1,tools/audit/seat/instruments/agy_board.sh.md:3
+tools/audit/seat/agy_capacity_sample.py	undirected		tools/audit/seat/INSTRUMENTS.md:166,tools/audit/seat/instruments/agy_capacity_sample.py.md:1,tools/audit/seat/instruments/agy_capacity_sample.py.md:3
+tools/audit/seat/agy_cloud_admin_merge.py	undirected		tools/audit/seat/INSTRUMENTS.md:163,tools/audit/seat/instruments/agy_cloud_admin_merge.py.md:1,tools/audit/seat/instruments/agy_cloud_admin_merge.py.md:3
+tools/audit/seat/agy_cloud_dispatch.py	wired	tools/audit/seat/agy_sync_from_claude.py:228	tools/audit/seat/INSTRUMENTS.md:161,tools/audit/seat/instruments/agy_cloud_dispatch.py.md:1,tools/audit/seat/instruments/agy_cloud_dispatch.py.md:3
+tools/audit/seat/agy_cloud_health.py	wired	tools/audit/seat/agy_board.sh:78,tools/audit/seat/agy_board.sh:79,tools/audit/seat/agy_board.sh:80	tools/audit/seat/INSTRUMENTS.md:162,tools/audit/seat/instruments/agy_cloud_health.py.md:1,tools/audit/seat/instruments/agy_cloud_health.py.md:3
+tools/audit/seat/agy_compact_done.sh	wired	.github/workflows/governance.yml:1497,tools/audit/seat/agy_sync_from_claude.py:229	tools/audit/seat/INSTRUMENTS.md:169,tools/audit/seat/instruments/agy_compact_done.sh.md:1,tools/audit/seat/instruments/agy_compact_done.sh.md:3
+tools/audit/seat/agy_dispatch_brief.py	wired	tools/audit/seat/agy_sync_from_claude.py:228	tools/audit/seat/INSTRUMENTS.md:164,tools/audit/seat/instruments/agy_dispatch_brief.py.md:1,tools/audit/seat/instruments/agy_dispatch_brief.py.md:3
+tools/audit/seat/agy_sync_from_claude.py	wired	tools/audit/seat/agy_board.sh:73,tools/audit/seat/agy_board.sh:74,tools/audit/seat/agy_compact_done.sh:153	tools/audit/seat/INSTRUMENTS.md:165,tools/audit/seat/instruments/agy_sync_from_claude.py.md:1,tools/audit/seat/instruments/agy_sync_from_claude.py.md:3
+tools/audit/seat/agy_wake.sh	wired	.github/workflows/governance.yml:1494,tools/audit/seat/agy_compact_done.sh:196,tools/audit/seat/agy_sync_from_claude.py:224	tools/audit/seat/INSTRUMENTS.md:168,tools/audit/seat/instruments/agy_wake.sh.md:1,tools/audit/seat/instruments/agy_wake.sh.md:3
+tools/audit/seat/ancestry_calls.sh	undirected		
+tools/audit/seat/autofix_statuses.sh	undirected		tools/audit/seat/INSTRUMENTS.md:59,tools/audit/seat/instruments/autofix_statuses.sh.md:1,tools/audit/seat/instruments/autofix_statuses.sh.md:3
+tools/audit/seat/bare_array.py	wired	.github/workflows/governance.yml:852,tools/pr/prepr.sh:293	tools/audit/seat/INSTRUMENTS.md:151,tools/audit/seat/instruments/bare_array.py.md:1,tools/audit/seat/instruments/bare_array.py.md:3
+tools/audit/seat/beat_jobs.py	wired	tools/audit/seat/beat_jobs_selftest.py:778,tools/audit/seat/beat_jobs_selftest.py:863,tools/audit/seat/beat_jobs_selftest.py:864	dev/audit/README.md:66,tools/audit/seat/INSTRUMENTS.md:123,tools/audit/seat/instruments/beat_jobs.py.md:1
+tools/audit/seat/beat_jobs_selftest.py	wired	tools/audit/seat/beat_jobs.py:943	tools/audit/seat/instruments/beat_jobs.py.md:37,tools/audit/seat/instruments/beatd.py.md:11
+tools/audit/seat/beatd.py	wired	tools/audit/seat/agy_board.sh:97,tools/audit/seat/gh_calls.py:56,tools/audit/seat/hooks/liveness.py:202	dev/audit/README.md:38,dev/audit/README.md:66,tools/audit/seat/INSTRUMENTS.md:122
+tools/audit/seat/body_patch.sh	wired	tools/audit/seat/update_pr.sh:141,tools/audit/seat/update_pr.sh:143,tools/pr/app_push.sh:154	tools/audit/seat/INSTRUMENTS.md:58,tools/audit/seat/instruments/body_patch.sh.md:1,tools/audit/seat/instruments/body_patch.sh.md:3
+tools/audit/seat/body_push.sh	wired	tools/audit/carry_audit.py:2295,tools/audit/carry_audit.py:2297,tools/audit/seat/agy_cloud_dispatch.py:64	dev/audit/README.md:35,dev/governance/roles/fixer.md:98,tools/audit/seat/INSTRUMENTS.md:57
+tools/audit/seat/bottleneck_check.py	wired	tools/audit/seat/beat_jobs.py:753,tools/audit/seat/beat_jobs_selftest.py:457,tools/audit/seat/beat_jobs_selftest.py:459	tools/audit/seat/INSTRUMENTS.md:129,tools/audit/seat/instruments/beat_jobs.py.md:26,tools/audit/seat/instruments/bottleneck_check.py.md:1
+tools/audit/seat/bus.sh	wired	tools/audit/seat/agy_cloud_dispatch.py:70,tools/audit/seat/body_push.sh:354,tools/audit/seat/ci_probe.py:582	dev/audit/README.md:112,dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:27,dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:121
+tools/audit/seat/carry_fold.py	wired	tools/audit/seat/cloud_relay.sh:1145,tools/audit/seat/cloud_relay.sh:2511,tools/audit/seat/cloud_relay.sh:2614	dev/audit/README.md:36,tools/audit/seat/INSTRUMENTS.md:115,tools/audit/seat/instruments/carry_fold.py.md:1
+tools/audit/seat/churn_guard.py	wired	.github/workflows/governance.yml:1651,tools/audit/seat/beat_jobs.py:737,tools/audit/seat/beat_jobs_selftest.py:834	tools/audit/seat/INSTRUMENTS.md:128,tools/audit/seat/instruments/beat_jobs.py.md:26,tools/audit/seat/instruments/churn_guard.py.md:1
+tools/audit/seat/churn_guard_selftest.py	wired	tools/audit/seat/churn_guard.py:475	tools/audit/seat/instruments/churn_guard.py.md:42
+tools/audit/seat/ci-watch.sh	seat-run		dev/governance/roles/fixer.md:8,tools/audit/seat/INSTRUMENTS.md:63,tools/audit/seat/instruments/ci-watch.sh.md:1
+tools/audit/seat/ci_critpath.py	wired	tools/pr/prepr.sh:3356,tools/pr/prepr.sh:3409	tools/audit/seat/INSTRUMENTS.md:64,tools/audit/seat/instruments/ci_critpath.py.md:1,tools/audit/seat/instruments/ci_critpath.py.md:3
+tools/audit/seat/ci_pause.py	wired	tools/audit/seat/merge_train.py:4461,tools/audit/seat/merge_train.py:6383,tools/pr/cancel_superseded.py:510	tools/audit/seat/INSTRUMENTS.md:98,tools/audit/seat/instruments/ci_pause.py.md:1,tools/audit/seat/instruments/ci_pause.py.md:3
+tools/audit/seat/ci_predict_replay.sh	undirected		
+tools/audit/seat/ci_priority.py	wired	tools/audit/seat/churn_guard_selftest.py:529,tools/audit/seat/ci_pause.py:44,tools/audit/seat/orchestrator_tick.py:264	tools/audit/seat/INSTRUMENTS.md:97,tools/audit/seat/instruments/churn_guard.py.md:30,tools/audit/seat/instruments/ci_priority.py.md:1
+tools/audit/seat/ci_probe.py	wired	.github/workflows/governance.yml:1673,tools/audit/seat/tmp_paths.py:134,tools/policy/agreement.mjs:605	tools/audit/seat/INSTRUMENTS.md:96,tools/audit/seat/instruments/ci_probe.py.md:1,tools/audit/seat/instruments/ci_probe.py.md:3
+tools/audit/seat/ci_rerun.py	wired	tools/audit/seat/ci_pause.py:45	tools/audit/seat/INSTRUMENTS.md:99,tools/audit/seat/instruments/ci_rerun.py.md:1,tools/audit/seat/instruments/ci_rerun.py.md:3
+tools/audit/seat/ci_supersede.sh	undirected		tools/audit/seat/INSTRUMENTS.md:100,tools/audit/seat/instruments/ci_supersede.sh.md:1,tools/audit/seat/instruments/ci_supersede.sh.md:3
+tools/audit/seat/closeout.py	undirected		tools/audit/seat/INSTRUMENTS.md:101,tools/audit/seat/instruments/closeout.py.md:1,tools/audit/seat/instruments/closeout.py.md:3
+tools/audit/seat/cloud-setup.sh	wired	.claude/hooks/session-start.sh:66,.claude/hooks/session-start.sh:68,.claude/hooks/session-start.sh:74	dev/audit/README.md:35,tools/audit/seat/INSTRUMENTS.md:66,tools/audit/seat/instruments/cloud-setup.sh.md:1
+tools/audit/seat/cloud_dispatch.py	wired	tools/audit/seat/agy_cloud_dispatch.py:493,tools/audit/seat/agy_cloud_dispatch.py:784,tools/audit/seat/cloud_relay.sh:2470	dev/audit/README.md:34,dev/governance/roles/standing-dispatch.md:8,dev/governance/roles/standing-dispatch.md:12
+tools/audit/seat/cloud_relay.sh	wired	tools/audit/seat/body_push.sh:66,tools/audit/seat/body_push.sh:67,tools/audit/seat/body_push.sh:71	dev/audit/README.md:35,dev/governance/roles/fix-review.md:7,dev/governance/roles/orchestrator.md:275
+tools/audit/seat/codeql-triage-poll.sh	undirected		tools/audit/seat/INSTRUMENTS.md:69,tools/audit/seat/instruments/codeql-triage-poll.sh.md:1,tools/audit/seat/instruments/codeql-triage-poll.sh.md:3
+tools/audit/seat/corpus_mirror.py	wired	.claude/workflows/audit-find.js:254,.claude/workflows/audit-find.js:264,tools/audit/seat/owner_only.py:84	dev/governance/dimensions/DX0.md:25,tools/audit/seat/INSTRUMENTS.md:139,tools/audit/seat/instruments/corpus_mirror.py.md:1
+tools/audit/seat/daemonize.py	wired	.claude/workflows/audit-plan.js:68,tools/audit/seat/gh_calls.py:57,tools/audit/seat/hooks/liveness.py:157	dev/audit/README.md:69,dev/governance/roles/standing-merge.md:9,tools/audit/seat/INSTRUMENTS.md:70
+tools/audit/seat/delivery_row.sh	wired	tools/audit/seat/bus.sh:2222,tools/audit/seat/bus.sh:2224,tools/audit/seat/bus.sh:2229	tools/audit/seat/INSTRUMENTS.md:71,tools/audit/seat/INSTRUMENTS.md:155,tools/audit/seat/instruments/delivery_row.sh.md:1
+tools/audit/seat/failure_logs.sh	wired	tools/audit/seat/cloud_relay.sh:1057	dev/governance/roles/standing.md:33,tools/audit/seat/INSTRUMENTS.md:72,tools/audit/seat/instruments/cloud_relay.sh.md:262
+tools/audit/seat/features_block.py	wired	tools/audit/seat/mutant_run.py:334,tools/audit/seat/mutant_run.py:794,tools/audit/seat/mutant_run.py:1267	dev/governance/roles/fixer.md:26,tools/audit/seat/INSTRUMENTS.md:55,tools/audit/seat/instruments/features_block.py.md:1
+tools/audit/seat/finder_overlap.py	undirected		tools/audit/seat/INSTRUMENTS.md:137,tools/audit/seat/instruments/finder_overlap.py.md:1,tools/audit/seat/instruments/finder_overlap.py.md:3
+tools/audit/seat/flow_metrics.py	seat-run		dev/audit/README.md:40,dev/audit/README.md:117,dev/governance/decisions/0018-objective-function.md:203
+tools/audit/seat/gantt_drift.py	undirected		tools/audit/seat/INSTRUMENTS.md:74,tools/audit/seat/instruments/gantt_drift.py.md:1,tools/audit/seat/instruments/gantt_drift.py.md:3
+tools/audit/seat/gh_calls.py	wired	tools/plan/replan.py:126	tools/audit/seat/INSTRUMENTS.md:159,tools/audit/seat/instruments/corpus_mirror.py.md:60,tools/audit/seat/instruments/gh_calls.py.md:1
+tools/audit/seat/gh_read.py	wired	tools/audit/seat/bus.sh:773,tools/audit/seat/churn_guard.py:80,tools/audit/seat/corpus_mirror.py:106	tools/audit/seat/INSTRUMENTS.md:75,tools/audit/seat/INSTRUMENTS.md:76,tools/audit/seat/INSTRUMENTS.md:139
+tools/audit/seat/gh_read_run.py	wired	.github/workflows/pr-contract.yml:170,.github/workflows/pr-contract.yml:177,.github/workflows/pr-contract.yml:223	tools/audit/seat/INSTRUMENTS.md:76,tools/audit/seat/instruments/gh_read.py.md:19,tools/audit/seat/instruments/gh_read_run.py.md:1
+tools/audit/seat/handoff_push.sh	wired	tools/audit/seat/r9_rc_bus_fetchhead.sh:247,tools/audit/seat/r9_rc_bus_fetchhead.sh:252,tools/audit/seat/r9_rc_bus_fetchhead.sh:255	dev/audit/README.md:35,dev/governance/roles/fixer.md:99,tools/audit/seat/INSTRUMENTS.md:71
+tools/audit/seat/handover_prompt.py	wired	tools/audit/seat/state_docs.py:170,tools/audit/seat/state_docs.py:1237	dev/audit/README.md:42,tools/audit/seat/INSTRUMENTS.md:78,tools/audit/seat/INSTRUMENTS.md:126
+tools/audit/seat/head_ready.py	wired	tools/audit/seat/merge_train.py:804,tools/audit/seat/merge_train.py:2978,tools/audit/seat/merge_train.py:11086	tools/audit/seat/INSTRUMENTS.md:62,tools/audit/seat/instruments/head_ready.py.md:1,tools/audit/seat/instruments/head_ready.py.md:3
+tools/audit/seat/heartbeat.sh	wired	tools/audit/seat/gh_calls.py:57,tools/audit/seat/tick_loop.sh:245,tools/audit/seat/tick_loop.sh:246	tools/audit/seat/INSTRUMENTS.md:121,tools/audit/seat/instruments/heartbeat.sh.md:1,tools/audit/seat/instruments/heartbeat.sh.md:3
+tools/audit/seat/hooks_setup.py	undirected		tools/audit/seat/INSTRUMENTS.md:160,tools/audit/seat/instruments/hooks_setup.py.md:1,tools/audit/seat/instruments/hooks_setup.py.md:3
+tools/audit/seat/hpo_exec.sh	wired	.github/workflows/governance.yml:1500,tools/audit/seat/agy_dispatch_brief.py:71,tools/audit/seat/agy_dispatch_brief.py:159	tools/audit/seat/INSTRUMENTS.md:170,tools/audit/seat/instruments/hpo_exec.sh.md:1,tools/audit/seat/instruments/hpo_exec.sh.md:3
+tools/audit/seat/ledger.py	wired	tools/audit/seat/beat_jobs_selftest.py:248,tools/audit/seat/bus.sh:917,tools/audit/seat/bus.sh:1174	tools/audit/seat/INSTRUMENTS.md:81,tools/audit/seat/instruments/bus.sh.md:15,tools/audit/seat/instruments/cloud_relay.sh.md:200
+tools/audit/seat/loop_ledger.py	wired	tools/audit/seat/roster_edit.py:2400,tools/audit/seat/scorecard.py:241,tools/audit/seat/scorecard.py:243	dev/governance/rules/defect-root-cause.md:78,dev/governance/rules/defect-root-cause.md:93,tools/audit/seat/INSTRUMENTS.md:141
+tools/audit/seat/merge_pr.sh	wired	tools/audit/seat/merge_train.py:9544,tools/audit/seat/merge_train.py:9545,tools/audit/seat/proof_watch.py:180	dev/audit/README.md:37,tools/audit/seat/INSTRUMENTS.md:79,tools/audit/seat/INSTRUMENTS.md:95
+tools/audit/seat/merge_train.py	wired	.claude/workflows/web-stamp.js:148,tools/audit/merge_fastpath.py:105,tools/audit/merge_throughput.py:241	dev/audit/README.md:37,dev/audit/README.md:111,dev/governance/roles/orchestrator.md:234
+tools/audit/seat/moved_paths.py	wired	tools/pr/prepr.sh:3416,tools/pr/prepr.sh:3417,tools/pr/prepr.sh:3421	dev/audit/README.md:274,tools/audit/seat/INSTRUMENTS.md:82,tools/audit/seat/instruments/moved_paths.py.md:1
+tools/audit/seat/mutant_run.py	wired	tools/audit/seat/agy_cloud_dispatch.py:63,tools/audit/seat/beat_jobs_selftest.py:1145,tools/audit/seat/beat_jobs_selftest.py:1158	dev/governance/roles/fixer.md:17,tools/audit/seat/INSTRUMENTS.md:56,tools/audit/seat/instruments/mutant_run.py.md:1
+tools/audit/seat/nightly_ha_local.sh	undirected		tools/audit/seat/INSTRUMENTS.md:153,tools/audit/seat/instruments/nightly_ha_local.sh.md:1,tools/audit/seat/instruments/nightly_ha_local.sh.md:3
+tools/audit/seat/offline_spy.py	wired	tools/audit/seat/tick_loop.sh:514,tools/audit/seat/tick_loop.sh:523,tools/audit/seat/tick_loop.sh:527	tools/audit/seat/INSTRUMENTS.md:83,tools/audit/seat/instruments/offline_spy.py.md:1,tools/audit/seat/instruments/offline_spy.py.md:3
+tools/audit/seat/open_driver.py	wired	tools/audit/seat/beat_jobs.py:622,tools/audit/seat/beat_jobs_selftest.py:975,tools/audit/seat/beat_jobs_selftest.py:988	tools/audit/seat/INSTRUMENTS.md:84,tools/audit/seat/instruments/beat_jobs.py.md:23,tools/audit/seat/instruments/open_driver.py.md:1
+tools/audit/seat/open_driver_selftest.py	wired	tools/audit/seat/open_driver.py:401	
+tools/audit/seat/open_pr.sh	wired	tools/audit/seat/beat_jobs_selftest.py:155,tools/audit/seat/body_push.sh:323,tools/audit/seat/bus.sh:1610	dev/governance/roles/standing-dispatch.md:27,tools/audit/seat/INSTRUMENTS.md:71,tools/audit/seat/INSTRUMENTS.md:86
+tools/audit/seat/orchestrator_tick.py	wired	tools/audit/seat/beat_jobs_selftest.py:248,tools/audit/seat/gh_calls.py:56,tools/audit/seat/gh_calls.py:861	tools/audit/seat/INSTRUMENTS.md:87,tools/audit/seat/instruments/bus.sh.md:24,tools/audit/seat/instruments/ci_priority.py.md:11
+tools/audit/seat/outside_intake.py	wired	tools/audit/seat/beat_jobs.py:711,tools/audit/seat/beat_jobs_selftest.py:427,tools/audit/seat/beat_jobs_selftest.py:429	dev/governance/roles/orchestrator.md:105,dev/governance/roles/orchestrator.md:107,dev/governance/roles/standing-dispatch.md:18
+tools/audit/seat/outside_intake_selftest.py	wired	tools/audit/seat/outside_intake.py:327	tools/audit/seat/instruments/outside_intake.py.md:25
+tools/audit/seat/owed_unactioned.py	wired	tools/audit/seat/beat_jobs.py:406,tools/audit/seat/beat_jobs_selftest.py:261,tools/audit/seat/beat_jobs_selftest.py:263	tools/audit/seat/INSTRUMENTS.md:88,tools/audit/seat/instruments/beat_jobs.py.md:7,tools/audit/seat/instruments/churn_guard.py.md:20
+tools/audit/seat/owed_watch.py	wired	.github/workflows/governance.yml:1651,tools/audit/seat/beat_jobs.py:724,tools/audit/seat/beat_jobs_selftest.py:807	
+tools/audit/seat/owner_only.py	wired	.claude/workflows/audit-find.js:251,.claude/workflows/audit-find.js:260,.claude/workflows/audit-find.js:261	dev/governance/dimensions/DX0.md:11,tools/audit/seat/INSTRUMENTS.md:138,tools/audit/seat/instruments/corpus_mirror.py.md:12
+tools/audit/seat/plan_audit.py	wired	.claude/workflows/audit-plan.js:67,.claude/workflows/audit-plan.js:69,.claude/workflows/audit-plan.js:100	dev/audit/README.md:32,dev/governance/roles/architect-planner.md:85,dev/governance/roles/plan-review.md:19
+tools/audit/seat/plan_page.py	wired	tools/audit/seat/plan_phases.py:605,tools/audit/seat/state_docs.py:495,tools/audit/seat/state_docs.py:508	dev/audit/README.md:40,tools/audit/seat/INSTRUMENTS.md:90,tools/audit/seat/instruments/plan_page.py.md:1
+tools/audit/seat/plan_phases.py	wired	tools/audit/seat/plan_page.py:86	tools/audit/seat/instruments/plan_page.py.md:39,tools/audit/seat/instruments/plan_page.py.md:43,tools/audit/seat/instruments/plan_page.py.md:47
+tools/audit/seat/plan_public.py	wired	.github/workflows/pages.yml:102,tools/audit/seat/outside_intake.py:69,tools/audit/seat/plan_page.py:1276	tools/audit/seat/INSTRUMENTS.md:127,tools/audit/seat/instruments/beat_jobs.py.md:20,tools/audit/seat/instruments/plan_public.py.md:1
+tools/audit/seat/plan_table.py	wired	tools/audit/seat/handover_prompt.py:148,tools/audit/seat/state_docs.py:167,tools/audit/seat/state_docs.py:1237	tools/audit/seat/INSTRUMENTS.md:91,tools/audit/seat/INSTRUMENTS.md:126,tools/audit/seat/instruments/plan_table.py.md:1
+tools/audit/seat/plant_recall.py	wired	tools/audit/seat/finder_overlap.py:52,tools/audit/seat/finder_overlap.py:402	tools/audit/seat/INSTRUMENTS.md:136,tools/audit/seat/instruments/plant_recall.py.md:1,tools/audit/seat/instruments/plant_recall.py.md:3
+tools/audit/seat/policy_reread_check.py	wired	tools/audit/seat/hooks/liveness.py:186,tools/audit/seat/hooks/liveness.py:188,tools/audit/seat/hooks/liveness.py:195	tools/audit/seat/INSTRUMENTS.md:92,tools/audit/seat/instruments/hooks_setup.py.md:7,tools/audit/seat/instruments/policy_reread_check.py.md:1
+tools/audit/seat/postmerge.py	wired	tools/audit/seat/agy_cloud_admin_merge.py:286,tools/audit/seat/agy_cloud_admin_merge.py:293,tools/audit/seat/agy_cloud_admin_merge.py:366	dev/audit/README.md:38,dev/governance/roles/orchestrator.md:193,dev/governance/roles/standing-merge.md:14
+tools/audit/seat/pr_args.sh	wired	tools/audit/seat/body_patch.sh:257,tools/audit/seat/bus.sh:2808,tools/audit/seat/ci-watch.sh:294	tools/audit/seat/INSTRUMENTS.md:93,tools/audit/seat/instruments/open_pr.sh.md:6,tools/audit/seat/instruments/open_pr.sh.md:33
+tools/audit/seat/pr_cap.py	wired	tools/audit/merge_throughput.py:66,tools/audit/seat/open_pr.sh:143,tools/audit/seat/orchestrator_tick.py:651	dev/audit/README.md:34,dev/audit/README.md:93,dev/governance/roles/orchestrator.md:92
+tools/audit/seat/probe_bridge.py	undirected		tools/audit/seat/INSTRUMENTS.md:65,tools/audit/seat/instruments/probe_bridge.py.md:1,tools/audit/seat/instruments/probe_bridge.py.md:3
+tools/audit/seat/proof_watch.py	wired	tools/audit/seat/agy_cloud_admin_merge.py:29,tools/audit/seat/merge_pr.sh:352,tools/audit/seat/merge_train.py:4680	dev/governance/roles/fixer.md:8,tools/audit/seat/INSTRUMENTS.md:95,tools/audit/seat/instruments/head_ready.py.md:13
+tools/audit/seat/prune_refs.py	wired	tools/audit/seat/toolchain_selftest.py:319	tools/audit/seat/INSTRUMENTS.md:102,tools/audit/seat/instruments/ci_probe.py.md:16,tools/audit/seat/instruments/closeout.py.md:3
+tools/audit/seat/pulse.py	wired	tools/audit/seat/beat_jobs.py:583,tools/audit/seat/beat_jobs_selftest.py:869,tools/audit/seat/beat_jobs_selftest.py:875	dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md:50,tools/audit/seat/INSTRUMENTS.md:52,tools/audit/seat/INSTRUMENTS.md:103
+tools/audit/seat/queue_pre_flight.py	wired	tools/audit/seat/merge_train.py:4546,tools/audit/seat/merge_train.py:9539,tools/audit/seat/merge_train.py:9543	tools/audit/seat/INSTRUMENTS.md:104,tools/audit/seat/instruments/merge_train.py.md:20,tools/audit/seat/instruments/merge_train.py.md:26
+tools/audit/seat/r10_bash_kill_hook_drive.py	undirected		
+tools/audit/seat/r10_deeplink_mutants.py	undirected		
+tools/audit/seat/r10_disinfection_setpoint_mutants.py	undirected		
+tools/audit/seat/r10_ledger_mutants.py	undirected		
+tools/audit/seat/r10_mandate_guard_mutants.py	undirected		
+tools/audit/seat/r10_roster_ops_mutants.py	undirected		
+tools/audit/seat/r10_roster_sync_mutants.py	undirected		tools/audit/seat/instruments/roster_sync.py.md:18
+tools/audit/seat/r10_stamp_round_mutants.py	undirected		
+tools/audit/seat/r9_rc_bus_fetchhead.sh	undirected		
+tools/audit/seat/record_beat.py	wired	tools/audit/seat/postmerge.py:101	tools/audit/seat/INSTRUMENTS.md:144,tools/audit/seat/instruments/postmerge.py.md:4,tools/audit/seat/instruments/record_beat.py.md:1
+tools/audit/seat/record_row.py	wired	.github/workflows/nightly.yml:953,.github/workflows/nightly.yml:1091,.github/workflows/nightly.yml:1093	tools/audit/seat/INSTRUMENTS.md:105,tools/audit/seat/instruments/body_patch.sh.md:21,tools/audit/seat/instruments/delivery_row.sh.md:6
+tools/audit/seat/ref_privacy.py	wired	.claude/workflows/audit-plan.js:130,.claude/workflows/audit-plan.js:166,.claude/workflows/audit-plan.js:180	dev/governance/dimensions/DX0.md:18,tools/audit/seat/INSTRUMENTS.md:106,tools/audit/seat/instruments/app_push.sh.md:15
+tools/audit/seat/remerge_main.sh	wired	tools/audit/seat/bus.sh:227,tools/audit/seat/bus.sh:2540,tools/audit/seat/bus.sh:2550	dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:119,tools/audit/seat/INSTRUMENTS.md:107,tools/audit/seat/instruments/bus.sh.md:47
+tools/audit/seat/remerge_main_selftest.py	undirected		
+tools/audit/seat/replay_draws.py	undirected		
+tools/audit/seat/resume_doc.py	wired	tools/audit/seat/handover_prompt.py:147,tools/audit/seat/state_docs.py:169,tools/audit/seat/state_docs.py:1231	dev/audit/README.md:42,tools/audit/seat/INSTRUMENTS.md:110,tools/audit/seat/INSTRUMENTS.md:126
+tools/audit/seat/review_carry.py	wired	tools/audit/carry_audit.py:2211,tools/audit/carry_audit.py:2254,tools/audit/seat/agy_cloud_admin_merge.py:114	dev/governance/roles/fix-review.md:75,dev/governance/roles/orchestrator.md:173,dev/governance/roles/standing-dispatch.md:13
+tools/audit/seat/review_packet.py	wired	tools/audit/seat/body_push.sh:332,tools/audit/seat/bus.sh:891,tools/audit/seat/bus.sh:893	dev/governance/roles/fixer.md:98,tools/audit/seat/INSTRUMENTS.md:61,tools/audit/seat/instruments/body_push.sh.md:10
+tools/audit/seat/review_strength.py	wired	tools/audit/merge_throughput.py:64,tools/audit/seat/beat_jobs.py:684,tools/audit/seat/beat_jobs_selftest.py:1043	dev/audit/README.md:117,dev/governance/decisions/0018-objective-function.md:203,dev/governance/decisions/0018-objective-function.md:281
+tools/audit/seat/roster_edit.py	wired	tools/audit/check_scopes.py:491,tools/audit/check_scopes.py:853,tools/audit/check_scopes.py:860	dev/audit/README.md:33,dev/audit/README.md:41,dev/audit/README.md:54
+tools/audit/seat/roster_lib.py	wired	tools/audit/carry_audit.py:107,tools/audit/check_scopes.py:66,tools/audit/merge_throughput.py:65	tools/audit/seat/INSTRUMENTS.md:114,tools/audit/seat/instruments/roster_lib.py.md:1,tools/audit/seat/instruments/roster_lib.py.md:3
+tools/audit/seat/roster_queue.py	wired	tools/audit/seat/beat_jobs.py:425,tools/audit/seat/beat_jobs_selftest.py:296,tools/audit/seat/beat_jobs_selftest.py:303	tools/audit/seat/INSTRUMENTS.md:117,tools/audit/seat/instruments/beat_jobs.py.md:8,tools/audit/seat/instruments/beat_jobs.py.md:10
+tools/audit/seat/roster_sync.py	wired	tools/audit/seat/postmerge.py:123,tools/audit/seat/postmerge.py:319,tools/audit/seat/postmerge.py:395	tools/audit/seat/INSTRUMENTS.md:116,tools/audit/seat/instruments/carry_fold.py.md:9,tools/audit/seat/instruments/postmerge.py.md:5
+tools/audit/seat/round_metrics.py	wired	tools/audit/check_scopes.py:1453,tools/audit/seat/beat_jobs.py:770,tools/audit/seat/beat_jobs_selftest.py:513	tools/audit/seat/INSTRUMENTS.md:131,tools/audit/seat/INSTRUMENTS.md:132,tools/audit/seat/INSTRUMENTS.md:133
+tools/audit/seat/round_metrics_selftest.py	undirected		
+tools/audit/seat/row_position.py	undirected		
+tools/audit/seat/run_twins.py	undirected		tools/audit/seat/INSTRUMENTS.md:109,tools/audit/seat/instruments/run_twins.py.md:1,tools/audit/seat/instruments/run_twins.py.md:3
+tools/audit/seat/scorecard.py	wired	tools/audit/seat/beat_jobs.py:777,tools/audit/seat/beat_jobs_selftest.py:488,tools/audit/seat/beat_jobs_selftest.py:490	dev/governance/decisions/0018-objective-function.md:198,dev/governance/decisions/0018-objective-function.md:199,dev/governance/decisions/0018-objective-function.md:200
+tools/audit/seat/scorecard_selftest.py	wired	tools/audit/seat/scorecard.py:361	
+tools/audit/seat/seat_gen.py	wired	tools/audit/seat/agy_sync_from_claude.py:235,tools/audit/seat/bus.sh:793,tools/audit/seat/handover_prompt.py:119	tools/audit/seat/INSTRUMENTS.md:85,tools/audit/seat/instruments/seat_gen.py.md:1,tools/audit/seat/instruments/seat_gen.py.md:3
+tools/audit/seat/seat_gen_selftest.py	wired	tools/audit/seat/seat_gen.py:212	
+tools/audit/seat/seat_venv.sh	wired	tools/audit/seat/a1_dispatch_arms.sh:49,tools/audit/seat/hooks/seat_interpreter.py:26,tools/audit/seat/hooks/seat_interpreter.py:31	dev/governance/rules/gate-scoping.md:12,tools/audit/seat/INSTRUMENTS.md:118,tools/audit/seat/instruments/hooks_setup.py.md:8
+tools/audit/seat/selftest_absorb.py	wired	tools/audit/seat/beat_jobs.py:915,tools/audit/seat/beat_jobs_selftest.py:566,tools/audit/seat/beat_jobs_selftest.py:569	dev/governance/roles/fix-review.md:133,tools/audit/seat/INSTRUMENTS.md:130,tools/audit/seat/instruments/beat_jobs.py.md:26
+tools/audit/seat/selftest_wiring.py	wired	tools/audit/seat/beat_jobs.py:848	tools/audit/seat/INSTRUMENTS.md:119,tools/audit/seat/instruments/beat_jobs.py.md:26,tools/audit/seat/instruments/selftest_wiring.py.md:1
+tools/audit/seat/session_yield.py	undirected		tools/audit/seat/INSTRUMENTS.md:134,tools/audit/seat/instruments/session_yield.py.md:1,tools/audit/seat/instruments/session_yield.py.md:3
+tools/audit/seat/shell_hazard.py	wired	tools/pr/prepr.sh:307	tools/audit/seat/INSTRUMENTS.md:152,tools/audit/seat/instruments/shell_hazard.py.md:1,tools/audit/seat/instruments/shell_hazard.py.md:3
+tools/audit/seat/state_docs.py	wired	tools/audit/seat/beat_jobs.py:473,tools/audit/seat/beat_jobs_selftest.py:359,tools/audit/seat/beat_jobs_selftest.py:360	dev/audit/README.md:38,dev/audit/README.md:42,dev/audit/README.md:77
+tools/audit/seat/survivor_list.py	wired	.github/workflows/governance.yml:1665,tools/audit/seat/bus.sh:353	dev/governance/roles/fix-review.md:15,tools/audit/seat/INSTRUMENTS.md:150,tools/audit/seat/instruments/survivor_list.py.md:1
+tools/audit/seat/sweep_driver.py	wired	.github/workflows/governance.yml:1643,tools/audit/seat/gh_calls.py:56,tools/audit/seat/sweep_driver_selftest.py:10	tools/audit/seat/INSTRUMENTS.md:145,tools/audit/seat/instruments/sweep_driver.py.md:1,tools/audit/seat/instruments/sweep_driver.py.md:3
+tools/audit/seat/sweep_driver_selftest.py	wired	tools/audit/seat/sweep_driver.py:148	
+tools/audit/seat/sweep_gantt.py	wired	.github/workflows/governance.yml:1651,tools/audit/seat/beat_jobs.py:550,tools/audit/seat/beat_jobs_selftest.py:685	tools/audit/seat/INSTRUMENTS.md:148,tools/audit/seat/instruments/beat_jobs.py.md:20,tools/audit/seat/instruments/sweep_gantt.py.md:1
+tools/audit/seat/sweep_render.py	wired	tools/audit/seat/beat_jobs_selftest.py:106	dev/governance/roles/orchestrator.md:272,tools/audit/seat/INSTRUMENTS.md:146,tools/audit/seat/instruments/beat_jobs.py.md:31
+tools/audit/seat/tick_loop.sh	wired	tools/audit/seat/agy_board.sh:99,tools/audit/seat/bare_array.py:287,tools/audit/seat/gh_calls.py:56	tools/audit/seat/INSTRUMENTS.md:120,tools/audit/seat/instruments/bare_array.py.md:17,tools/audit/seat/instruments/heartbeat.sh.md:12
+tools/audit/seat/tmp_paths.py	wired	.github/workflows/governance.yml:842,tools/pr/prepr.sh:4956,tools/pr/prepr.sh:4957	dev/governance/roles/fixer.md:263,tools/audit/seat/INSTRUMENTS.md:154,tools/audit/seat/instruments/tmp_paths.py.md:1
+tools/audit/seat/token_ledger.py	wired	tools/audit/seat/beat_jobs.py:767,tools/audit/seat/beat_jobs_selftest.py:514,tools/audit/seat/beat_jobs_selftest.py:525	tools/audit/seat/INSTRUMENTS.md:133,tools/audit/seat/instruments/token_ledger.py.md:1,tools/audit/seat/instruments/token_ledger.py.md:3
+tools/audit/seat/toolchain.py	wired	tools/audit/seat/beat_jobs.py:799,tools/audit/seat/beat_jobs_selftest.py:609,tools/audit/seat/beat_jobs_selftest.py:611	tools/audit/seat/INSTRUMENTS.md:135,tools/audit/seat/instruments/beat_jobs.py.md:26,tools/audit/seat/instruments/cloud_relay.sh.md:65
+tools/audit/seat/toolchain_selftest.py	wired	tools/audit/seat/toolchain.py:242	
+tools/audit/seat/topic_grammar.py	wired	tools/audit/seat/bus.sh:282,tools/audit/seat/cloud_dispatch.py:1159,tools/audit/seat/cloud_relay.sh:626	tools/audit/seat/instruments/cloud_relay.sh.md:92
+tools/audit/seat/train.sh	wired	tools/audit/merge_throughput.py:424,tools/audit/merge_throughput.py:449,tools/audit/seat/agy_sync_from_claude.py:215	dev/audit/README.md:37,dev/audit/README.md:68,dev/audit/README.md:111
+tools/audit/seat/unread.py	wired	tools/audit/seat/review_packet.py:103,tools/audit/seat/review_packet.py:1713	
+tools/audit/seat/update_pr.sh	wired	tools/audit/seat/cloud_relay.sh:850,tools/audit/seat/cloud_relay.sh:859,tools/audit/seat/cloud_relay.sh:1856	dev/governance/roles/standing-dispatch.md:29,tools/audit/seat/INSTRUMENTS.md:71,tools/audit/seat/INSTRUMENTS.md:93
+tools/audit/seat/verdict_audit.py	wired	.github/workflows/governance.yml:1651,tools/audit/seat/beat_jobs.py:567,tools/audit/seat/beat_jobs_selftest.py:789	tools/audit/seat/INSTRUMENTS.md:149,tools/audit/seat/instruments/beat_jobs.py.md:21,tools/audit/seat/instruments/verdict_audit.py.md:1
+tools/audit/seat/verify_eight.py	undirected		
+tools/audit/seat/wt_sync.sh	undirected		tools/audit/seat/INSTRUMENTS.md:156,tools/audit/seat/instruments/wt_sync.sh.md:1,tools/audit/seat/instruments/wt_sync.sh.md:3
+.claude/hooks/always-fails.sh	undirected		
+.claude/hooks/pre-bash.sh	wired	.claude/settings.json:24,tools/audit/seat/agy_sync_from_claude.py:136,tools/audit/seat/hooks_setup.py:50	tools/audit/seat/instruments/hooks_setup.py.md:10
+.claude/hooks/pre-edit.sh	wired	.claude/settings.json:18,tools/audit/seat/agy_sync_from_claude.py:136,tools/policy/agy_hook_bridge.py:159	
+.claude/hooks/session-start.sh	wired	.claude/settings.json:10,tools/audit/seat/cloud_dispatch.py:259,tools/policy/agy_hook_bridge.py:163	tools/audit/seat/instruments/role_pack.py.md:10
+.claude/hooks/stop-selfcheck.sh	wired	.claude/settings.json:31,tools/audit/seat/agy_sync_from_claude.py:137,tools/policy/agy_hook_bridge.py:169	
+tests/arch_score.py	wired	tests/run.sh:758,tests/run.sh:761,tests/run.sh:899	tests/README.md:23
+tests/arch_score_head.py	wired	tests/run.sh:759,tests/run.sh:762,tests/run.sh:899	tests/README.md:23
+tests/assistant.py	wired	tests/run.sh:650	
+tests/backtest.py	wired	tests/run.sh:772	dev/audit/README.md:241,dev/audit/README.md:255,dev/governance/dimensions/D0.md:61
+tests/block_duty.py	wired	tests/run.sh:629,tools/audit/seat/r10_disinfection_setpoint_mutants.py:68	
+tests/boost_drift_replay.py	wired	tests/run.sh:776	
+tests/boost_duration.py	wired	tests/run.sh:631	
+tests/card.mjs	wired	tests/run.sh:792,tests/run.sh:812,tools/audit/seat/r10_deeplink_mutants.py:122	tests/README.md:29,tests/README.md:91,tests/README.md:93
+tests/card_drift.mjs	wired	.claude/workflows/audit-fix.js:34,.claude/workflows/audit-wave.js:52,.claude/workflows/web-fix-wave.js:412	dev/audit/README.md:243,dev/governance/dimensions/D4.md:14,dev/governance/dimensions/criteria/D4-criteria.md:9
+tests/class_ratchet.py	wired	tests/run.sh:700	
+tests/config_flow_steps.py	wired	tests/run.sh:648	
+tests/cycle_lane.py	wired	tests/run.sh:655	
+tests/debug_collect.py	wired	tests/run.sh:690	
+tests/deployment_shape.py	wired	tests/run.sh:711	
+tests/doc_claims.py	wired	tests/run.sh:513,tests/run.sh:635,tools/audit/enumerate.py:1330	dev/governance/decisions/0018-objective-function.md:63,dev/governance/dimensions/D6.md:20
+tests/edge.py	wired	tests/run.sh:771	dev/governance/dimensions/D3.md:20,tests/README.md:102,tests/README.md:353
+tests/entities.py	wired	.claude/hooks/pre-bash.sh:277,.claude/workflows/audit-find.js:349,.claude/workflows/web-stamp.js:170	CLAUDE.md:54,CLAUDE.md:180,dev/audit/README.md:236
+tests/env_drift.py	wired	.claude/hooks/session-start.sh:95,.claude/hooks/session-start.sh:121,.claude/workflows/audit-find.js:351	.claude/skills/steward/SKILL.md:47,CLAUDE.md:43,dev/audit/README.md:198
+tests/features.py	wired	.github/workflows/nightly.yml:729,tests/run.sh:315,tests/run.sh:599	dev/audit/README.md:237,dev/audit/README.md:245,dev/audit/README.md:255
+tests/features_actuation.py	wired	tests/run.sh:616	
+tests/features_cycle.py	wired	tests/run.sh:620	
+tests/features_dhw.py	wired	tests/run.sh:624	
+tests/features_inputs.py	wired	tests/run.sh:609	
+tests/features_model.py	wired	tests/run.sh:612	
+tests/features_plan.py	wired	tests/run.sh:602	
+tests/features_surface.py	wired	tests/run.sh:606	
+tests/finite_boundary.py	wired	.github/workflows/nightly.yml:730,tests/run.sh:695,tools/ci/nightly_lanes.json:26	
+tests/frontend.py	wired	tests/run.sh:790,tools/coverage/partition.py:68	dev/audit/README.md:253,tests/README.md:29,tests/README.md:111
+tests/golden.py	wired	.claude/workflows/web-decomp-stage.js:70,.claude/workflows/web-fix-wave.js:69,.claude/workflows/web-stamp.js:69	dev/audit/README.md:186,dev/audit/README.md:234,dev/audit/README.md:235
+tests/guard_pins.py	wired	tests/run.sh:686	
+tests/ha_contract.py	wired	.claude/workflows/audit-verify.js:83,.github/workflows/tests.yml:2104,tests/run.sh:681	dev/governance/decisions/0018-objective-function.md:259,dev/governance/dimensions/D16.md:92,dev/governance/roles/fixer.md:169
+tests/harness_headers.py	wired	tests/run.sh:843,tools/audit/judge_batch.py:93,tools/pr/prepr.sh:3363	dev/governance/roles/fixer.md:260,dev/governance/rules/gate-scoping.md:22
+tests/layout.py	wired	.github/workflows/budget-raise-gate.yml:81,.github/workflows/governance.yml:171,.github/workflows/governance.yml:1942	
+tests/manual_plan.py	wired	tests/run.sh:682	dev/audit/README.md:253,tests/README.md:348
+tests/md_tables.mjs	wired	tests/run.sh:641	
+tests/open_meteo.py	wired	tests/run.sh:683,tools/audit/classes/p1_nonfinite_input.py:300,tools/audit/classes/p2_fact_twice.py:644	tests/README.md:111,tests/README.md:349
+tests/optimality.py	wired	.claude/workflows/web-decomp-stage.js:165,tests/run.sh:777	dev/audit/README.md:241,dev/audit/README.md:245,dev/audit/README.md:256
+tests/plan_view.py	wired	.github/workflows/tests.yml:677,tests/run.sh:789,tools/audit/seat/tmp_paths.py:132	dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:216,tests/README.md:29,tests/README.md:91
+tests/solar_alignment.py	wired	tests/run.sh:684	tests/README.md:350
+tests/stress.py	wired	.claude/workflows/audit-fix.js:25,.claude/workflows/audit-wave.js:48,.claude/workflows/web-decomp-stage.js:29	.claude/skills/steward/SKILL.md:70,.claude/skills/steward/SKILL.md:72,dev/audit/README.md:188
+tests/structure.py	wired	.claude/workflows/web-decomp-stage.js:26,.claude/workflows/web-decomp-stage.js:148,.claude/workflows/web-decomp-stage.js:181	CLAUDE.md:20,CLAUDE.md:22,dev/audit/README.md:254
+tests/typing_ruler.py	wired	.github/workflows/tests.yml:846,tests/run.sh:676,tools/ci/prelude.py:128	dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:212
+tests/validate.py	wired	tests/run.sh:770	tests/README.md:102,tests/README.md:264,tests/README.md:352
+tests/wood_advisor.py	wired	tests/run.sh:644,tools/pr/prepr.sh:3123,tools/pr/prepr.sh:3161	
