@@ -1,46 +1,44 @@
-Fix review: merge 2ad32b993aa3ea6bf945e337a7a4a04910e53d4e
+Fix review: merge 517410fc8fe15f92ed50c49b35715d6ae8eb7867
 
-bus-nonce: e53f33f1b7ea0938b8d971672e839554
+bus-nonce: 4426fefdcd54d9855ca66d2d70d67919
 pending-ci: gate
 
-The last delta, 6d8afe23f788..2ad32b993aa3, is 12 added rows under `tests/mutation_ledger/` and an automatic merge; nothing else changes. Every row names a line that is in the source. On a trial merge with main a1bc021e, `tests/mutation_table.py`'s own functions count 632 unpinned sites against 632 on main, none added (`ev/pins.txt`). This reviewer drove six of the twelve, all four `raise` rows among them: each is killed by a named check of `tests/finite_boundary.py`. The other six were read, not driven.
+Delta review of 2ad32b993aa3..168acf8e0e21, on top of this reviewer's signed merge verdict at 2ad32b99 (`probe/rev-4897-e53f33f1`), whose content is carried. The delta is two merges: main b91f022a, then #4853 at 27de281a.
 
-Before that, this reviewer's merge verdict at 465a35b94dad (`probe/pre-4897-465a35b9-local`) was carried to 6d8afe23, which merges that repair into the pull request: `review_carry.py` reads CARRY (`ev/carry.txt`), and production code, `tests/finite_boundary.py` and `tests/features.py` are identical.
+## The live head 517410fc is that head with main merged in (`ev/delta_517410fc.txt`)
 
-The review itself is a delta review of caae4689662d..465a35b94dad, the repair of the block in `probe/pre-seam-store-caae4689`. That verdict was another reviewer's; its findings on everything outside this delta are carried. The runs below were made at 465a35b94dad.
+- It adds two merge commits. The first brings 168acf8e into the branch and has the same tree. The second merges main 957fc661 and is exactly git's automatic merge, without a conflict.
+- **The pull request's own patch is unchanged**: its patch-id is the same at 168acf8e merged with main 5edddfc2 and at this head against its merge base, ledger rows and budget file included.
+- `review_carry.py` answers FRESH-REVIEW because #4853's change counts as this branch's own at 168acf8e, where main did not have it yet, and as main's here.
+- Everything below was measured at 168acf8e or on its trial merge with main 5edddfc2, and carries.
 
-## The block is resolved
+## The resolution keeps both sides (`ev/merge.txt`)
 
-The fuse advisor's read could lift the block a failed owner's read had set, and the next save replaced the stored ledger. The first reviewer's own harness, through the real entry setup and the coordinator's save (`ev/race_and_mutants.txt`):
+- **`store.py` combines the two changes in the one line that needed it.** The duty ledger's row now carries this pull request's `ahead_told=True` on its start time and main's `STORED_VERDICTS` for its verdict. The imports follow: `stored_instant` and `STORED_VERDICTS` are in, the unused `VERDICTS` is out.
+- **The four test files keep both blocks whole.** The hand edit in them is only the removal of the conflict markers.
+- **Nothing else changed.** Measured against today's main 5edddfc2, the pull request's own product change is the reviewed one, line for line, but for that one schema line. Its test change differs from the reviewed one by a single blank line.
+- The budget file ends one below main in `class_excess_loc` and equal in `module_excess_loc`. No row is raised.
+- It merges with main 5edddfc2 without a conflict. #4853 is on main with one more merge commit than the one merged here; that brings no conflict either.
 
-| arm | caae4689 | 465a35b9 |
-|---|---|---|
-| late: the owner's read fails beside the advisor's | months_kept=0, blocked=0 | **months_kept=1, blocked=1** |
-| early: it fails before any solve (control) | 1, blocked=1 | 1, blocked=1 |
-| ok: the read lands (control) | 1, blocked=0 | 1, blocked=0 |
+## Run by this reviewer, on that trial merge with main 5edddfc2
 
-The store-level harness keeps the document in the shared and the separate form, and its healthy control still saves.
-
-## What was read and holds
-
-- **One writer of the verdict.** `async_load`, the owner's read, alone sets and clears the unread and the newer-release marks. `async_peek` returns the document and writes neither. Both callers that install nothing use it.
-- **The wait cannot spin.** `async_peek` waits on the future of the read in flight, and nothing runs between that future's end and its own mark.
-- **A cancelled owner's read now blocks saves** until one lands. That errs on keeping the stored file.
-- **Mutants.** Seven of this reviewer's eight are killed by `tests/finite_boundary.py`, among them a peek that does not wait, one that lifts the block, one that drops the newer-release mark, and an owner's cancelled or failed read that sets no block.
-- **The 8 dropped rows** under `tests/mutation_ledger/` are all of lines this delta rewrote. The 12 new sites are pinned by the last commit.
-- `tests/structure.py`: rc 0 at 465a35b94dad. No budget, golden, `VERSION`, manifest, notes or claim file is in the delta.
+- `tests/finite_boundary.py`: rc 0. It drives the store's block, the peek and the solver's prices, so both sides' arms ran together.
+- `tests/structure.py`: rc 0. `closure.py no-copies`: see `ev/merge.txt`.
+- Mutation pins: 559 unpinned sites on main and on the trial merge, none added.
 
 ## Cloud tests
 
-- `ciproxy/pre-4897-465a35b9`, the repair merged with main d92805c8: 34 scripts, and **FAIL** on one, `tests/golden.py`: 56 of 57 scenarios changed. **That red is not this pull request's.** The run used strict mode, which compares with fixtures recorded on another machine and older than main's current behaviour. This reviewer ran ten of the scenarios in the same mode, the six coordinator captures among them, on the merge base with main and on this head: all ten differ on both, and the two reports are byte-identical (`ev/golden_control.txt`). `winter_single_dhw` reads 123.221414 -> 124.869053 on both, the same figures as the cloud's. The other 46 scenarios were not compared.
-- In the same run `tests/structure.py`, `policy_lint`, `brief_lint` and `closure.py no-copies` pass.
-- `ciproxy/pre-4897-pins`, the pins merged with main a1bc021e: the same four pass, and so does `mutation_table.py --max 0`. Its gate was still running when this was signed. pending-ci: gate
+All on 168acf8e merged with main, so on the tree of this head (3b251de98836) or on that with a newer main (0bd38e01).
 
-## Findings
-
-- Note: test-gap: taking the in-flight mark off `async_peek` leaves all 28 checks green. By reading, the mark matters when a peek migrates an old document while the owner's read starts: the migration's own save would then wait on a read that is parked on the peek. The owner's read is started first at boot, so no route to it was found. `ev/peek_migration_arm.py` is a working check for it: green at 465a35b94dad, red without the mark. It is the reviewer's text, so whoever takes it owes it another reader. Carry: R12-SEAM-store
-- Note: silent-block: an owner's read that is cancelled blocks later saves with no WARNING, only a debug line at each refused save; the body's "with one WARNING" holds for a failed read. Carry: R12-SEAM-store
+- **Passed:** `tests/stress.py` in full (`ciproxy/4897-168acf8e-d`; 63.70x against a budget of 68.54x). Its twin run on plain main failed 7 checks; those lines are main's own.
+- **Passed:** `tests/finite_boundary.py` in full, 153 checks (`-c3`); `class_ratchet.py` and `deployment_shape.py` (`-c2`); eleven scripts of group 2 and `structure.py` (`-b`, `-e`); the pin check with `--max 0` (`-e`).
+- **No result:** `arch_score_head.py`, `boost_drift_replay.py`, `plan_view.py`, `card.mjs`, `card_drift.mjs` and `harness_headers.py`. The cloud machine could not import homeassistant (`-c2`). Their rcs are reported separately.
+- The `golden.py` red of the older run at 465a35b9 was shown not to be this pull request's (`ev/golden_control.txt`).
 
 ## Not run
 
-- `tests/finite_boundary.py` as a whole (only its four arms above and its module-level checks), `tests/features*.py`, `tests/entities.py`, `tests/doc_claims.py`, the solver scripts and the full gate. pending-ci: gate
+- `tests/features_inputs.py`, `tests/features_model.py` and `tests/features_surface.py`, three of the four merged test files; `tests/entities.py` and the full gate. No cloud result for them was on origin when this was written. The fixer reports the scoped scripts green; this reviewer did not run them. pending-ci: gate
+
+## Findings
+
+- Note: test-gap, from the verdict at 2ad32b99: taking the in-flight mark off `async_peek` leaves the checks green. `ev/peek_migration_arm.py` is a working check for it. Carry: R12-SEAM-store
