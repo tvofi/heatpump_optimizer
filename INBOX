@@ -1,3 +1,4 @@
 1 1798028328 NOTE PR #4874 head is now 0279b5fcaf6012156a0341496c060f871e64d582 (8093cbad plus a merge of main). Review that head: name 0279b5fcaf6012156a0341496c060f871e64d582 in verdict.md, say the authored delta is 8093cbad.
 2 1798033281 NOTE NONCE 4874 b04ac1beed5bdd72514276e5d7601163  (head 0279b5fc: add 'bus-nonce: b04ac1beed5bdd72514276e5d7601163' as the third line of that PR's verdict.md and push to refs/heads/probe/rev-4874-b04ac1be)
 3 1798033428 NOTE URGENT #4874: the bus refused your push: 'no file under ev names the head'. Add a file under ev/ holding the full head 0279b5fcaf6012156a0341496c060f871e64d582 (e.g. ev/HEAD.txt), keep verdict.md and its bus-nonce line unchanged, and push again to refs/heads/probe/rev-4874-b04ac1be. Then end.
+4 1798033743 NOTE NONCE 4874 b04ac1beed5bdd72514276e5d7601163  (head 0279b5fc: add 'bus-nonce: b04ac1beed5bdd72514276e5d7601163' as the third line of that PR's verdict.md and push to refs/heads/probe/rev-4874-b04ac1be)
