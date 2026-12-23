@@ -4164,6 +4164,45 @@ R.check(
     f"inline={_s4694_inline}",
 )
 
+
+def _s4694_ends(schema, field, low, high, step):
+    """Whether ``field`` takes both ends of its range and refuses ``step`` beyond each."""
+    took = []
+    for value in (low, high, low - step, high + step):
+        try:
+            schema({field: value})
+            took.append(True)
+        except _cr_svc.vol.Invalid:
+            took.append(False)
+    return took == [True, True, False, False]
+
+
+_s4694_thermal = _cr_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS
+_s4694_schedule = _cr_svc.SERVICE_SCHEMA_APPLY_SCHEDULE
+_s4694_ranges = [
+    (_s4694_schedule, "day_start_hour", 0, 23, 1), (_s4694_schedule, "day_end_hour", 0, 24, 1),
+    (_s4694_schedule, "silent_mode_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "radiator_power_fraction", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "solar_heat_gain_coefficient", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "wind_sensitivity_factor", 0.0, 1.0, 0.01),
+    (_s4694_thermal, "heat_pump_cop_nominal", 1.0, 8.0, 0.1),
+    (_s4694_thermal, "dhw_min_temperature", 10, 70, 0.5),
+    (_s4694_thermal, "dhw_idle_min_temperature", 5, 60, 0.5),
+    (_s4694_thermal, "dhw_legionella_temperature", 55, 70, 0.5),
+    (_s4694_thermal, "rain_heat_loss_multiplier", 1.0, 2.0, 0.01),
+    (_s4694_thermal, "ecl110_displace_min", -30, 0, 0.5),
+    (_s4694_thermal, "ecl110_displace_max", 0, 30, 0.5),
+]
+_s4694_moved = [field for schema, field, *ends in _s4694_ranges if not _s4694_ends(schema, field, *ends)]
+_s4694_valve = {_k: _v for _k, _v in _cr_svc.SERVICE_SCHEMA_ASSIGN_ENTITY.schema.items()
+                if _k == "manual_setpoint"}
+if not _s4694_ends(_cr_svc.vol.Schema(_s4694_valve), "manual_setpoint", 0, 30, 0.5):
+    _s4694_moved.append("manual_setpoint")
+R.check(
+    "#4694: every range spelled through a shared validator takes both its ends and refuses a step beyond each",
+    _s4694_moved == [], f"moved={_s4694_moved}",
+)
+
 import json as _tk_json  # noqa: E402
 from pathlib import Path as _TkPath  # noqa: E402
 # simulate_plan, one row per error answer async_simulate can give: each is
