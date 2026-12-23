@@ -1,1 +1,2 @@
 1 1798043975 STOP Your verdict is read and recorded, thank you. Do not wait for a nonce: signing is a separate short job. Post DONE, stop every monitor and end the session now, so the slot is free.
+2 1798044697 NOTE NONCE 4880 e5a3d8e2dccada9419747dfff13770a1  (head 722c2052: add 'bus-nonce: e5a3d8e2dccada9419747dfff13770a1' as the third line of that PR's verdict.md and push to refs/heads/probe/rev-4880-e5a3d8e2)
