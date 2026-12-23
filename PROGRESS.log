@@ -6,3 +6,4 @@
 1798011930 HB alive
 1798012534 HB alive
 1798013237 HB alive
+1798013652 DONE ciproxy-4779-e00b0b95 VERDICT FAIL pushed to ciproxy/4779-e00b0b95 (run.sh rc=1; selftests, structure, policy, brief, no-copies rc=0)
