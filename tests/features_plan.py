@@ -8255,7 +8255,10 @@ R.check(
 
 R.section("D6-s6-01: which limit a floor breach is put down to")
 
-from heatpump_optimizer import issues as _fb_issues, plan_breach as _fb  # noqa: E402
+import json as _fb_json  # noqa: E402
+import pathlib as _fb_pathlib  # noqa: E402
+
+from heatpump_optimizer import plan_breach as _fb  # noqa: E402
 
 
 def _fb_run(gaps, kw=(0.0,) * 4, *, tank=None, caps=None, reasons=None, off=None, floor=None, info=None):
@@ -8324,7 +8327,7 @@ R.check(
 # Every cause the live solve can hand over has a text in the catalogue, or the notice would show a raw key.
 from heatpump_optimizer import payload as _fb_payload  # noqa: E402
 
-_fb_dir = pathlib.Path(_fb.__file__).parent
+_fb_dir = _fb_pathlib.Path(_fb.__file__).parent
 _fb_causes = (_fb_payload.REASON_IDLE_FUSE, _fb_payload.REASON_IDLE_SILENT_MODE, _fb_payload.REASON_IDLE_CAPACITY,
               _fb_payload.REASON_PUMP_MODE, _fb.CAUSE_QUIET_OFF)
 _fb_want_keys = {k + s for k in _fb.ISSUES.values() for s in ("", *(f"_{c}" for c in _fb_causes))}
@@ -8332,7 +8335,7 @@ _fb_bad = {
     p.name: sorted(_fb_want_keys ^ {k for k in issues if k.startswith("plan_below_")})
     + [k for k in _fb_want_keys & set(issues) if not all(f in issues[k]["description"] for f in ("{name}", "{shortfall}"))]
     for p in (_fb_dir / "strings.json", *sorted((_fb_dir / "translations").glob("*.json")))
-    for issues in (json.loads(p.read_text(encoding="utf-8"))["issues"],)}
+    for issues in (_fb_json.loads(p.read_text(encoding="utf-8"))["issues"],)}
 R.check("each cause has its notice, with both figures, in strings.json and all six languages",
         len(_fb_bad) == 7 and not any(_fb_bad.values()), f"{_fb_bad}")
 
