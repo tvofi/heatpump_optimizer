@@ -6367,9 +6367,9 @@ R.check(
 )
 
 
-# Each stored field is read back on its own (#4456): an idle record restores the
-# kind, both run instants, the missed flag and the last attempt and arms nothing;
-# an armed one re-arms and keeps its stored attempt, not the restart's instant.
+# Each stored field is read back on its own (#4456). An idle record restores the
+# kind, both run instants, the missed flag and the last attempt, and arms nothing.
+# An armed one re-arms and keeps its stored attempt, not the restart's instant.
 # Null: an empty record leaves a fresh ident as it was built.
 _sr_now = datetime(2026, 3, 15, 12, 0, tzinfo=UTC)
 _sr_at = {k: (_sr_now - timedelta(days=d)).isoformat() for k, d in (("last_run", 3), ("probe_run", 2), ("last_attempt", 1))}
