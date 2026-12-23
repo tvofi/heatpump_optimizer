@@ -4,3 +4,4 @@
 1798010844 HB NOTE 1 applied: 4854 dropped; second claim gave ciproxy-4831-2e6ed66c (not 4860), doing it
 1798011415 HB alive
 1798011420 INBOX acked through 4
+1798011452 HB NOTE 4 applied: 4831 stopped, nothing pushed; next claim: CLAIMED pins-4857-07d9785d-1of11-r2 -- your full brief follows
