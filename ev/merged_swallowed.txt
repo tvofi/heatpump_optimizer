@@ -1,0 +1,2 @@
+ok   N-swallowed-failure: seams_not_carried_not_narrow_parse=54 at its recorded 54
+RESULT classes=1 controls_run=1 void=2 failed=0

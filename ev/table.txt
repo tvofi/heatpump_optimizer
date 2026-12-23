@@ -1,0 +1,8 @@
+none   rc=0 seams=9 at its recorded 9
+task   rc=1 seams=10 above its recorded 9
+svc    rc=1 seams=10 above its recorded 9
+disinf rc=1 seams=10 above its recorded 9
+wait   rc=1 seams=10 above its recorded 9
+circ   rc=0 seams=8 below its recorded 9
+boost  rc=0 seams=8 below its recorded 9
+gone   rc=1 the enumerator printed no seams= line

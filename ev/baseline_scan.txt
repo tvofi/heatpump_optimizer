@@ -1,0 +1,21 @@
+SEAM boost.py:1049 _schedule_persist async_create_task untracked
+SEAM circulation.py:47 _send async_call untracked
+SEAM early_cutoff.py:345 on_room_event async_create_task untracked
+SEAM fault_log.py:273 _request_save async_create_task untracked
+SEAM fault_log.py:279 _request_save._due async_create_task untracked
+SEAM fault_log.py:323 async_setup._ended async_create_task untracked
+SEAM pump_arbiter.py:2323 _listen._changed async_create_task untracked
+SEAM scenario_offer.py:284 schedule_offer_discovery async_create_task untracked
+SEAM scenario_offer.py:295 schedule_offer_discovery._on_started async_create_task untracked
+OWNED __init__.py:350 async_setup_entry async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED away.py:261 _watch._changed async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED coordinator.py:3706 HeatPumpOptimizerCoordinator.__init__ async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED coordinator.py:3737 HeatPumpOptimizerCoordinator._spawn async_create_task -- self._background_tasks, drained by coordinator.async_shutdown
+OWNED coordinator.py:6041 HeatPumpOptimizerCoordinator._async_update_data async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED coordinator.py:6823 HeatPumpOptimizerCoordinator._tibber_start_reauth async_start_reauth -- Home Assistant's config-entry manager, which it only asks
+OWNED debugger.py:1017 async_setup_debugger async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED entity.py:419 off_the_action async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED notifier.py:340 async_setup_notifier async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED scenario_offer.py:642 schedule_backfill async_create_background_task -- the config entry, whose unload cancels or awaits it
+OWNED services.py:848 handle_set_boost async_create_background_task -- the config entry, whose unload cancels or awaits it
+RESULT seams=9 owned=11

@@ -1,0 +1,7 @@
+KNOWN async_call defined core.py:2953 helpers/debounce.py:113 called assistant_flow.py:141 circulation.py:47 coordinator.py:3503 coordinator.py:6855 coordinator.py:10580 heat_curve.py:256 heat_curve.py:274 inputs.py:844 pump_arbiter.py:2001 pump_arbiter.py:1650 pump_mode.py:378
+KNOWN async_create_background_task defined core.py:906 config_entries.py:1559 called __init__.py:350 away.py:262 coordinator.py:3706 coordinator.py:6039 debugger.py:1032 entity.py:419 notifier.py:343 scenario_offer.py:645 services.py:816
+KNOWN async_create_task defined core.py:855 config_entries.py:1535 called boost.py:1049 coordinator.py:3737 early_cutoff.py:345 fault_log.py:276 fault_log.py:282 fault_log.py:326 pump_arbiter.py:2326 scenario_offer.py:287 scenario_offer.py:298
+LEFT async_setup defined helpers/entity_component.py:132 called __init__.py:319 __init__.py:333 coordinator.py:1584
+KNOWN async_start_reauth defined config_entries.py:1430 called coordinator.py:6820
+LEFT async_unload_platforms defined config_entries.py:3084 called __init__.py:408
+RESULT known=4 left=2

@@ -1,0 +1,36 @@
+PLANT svc-kwargs-splat: seams=1 want=1
+PLANT svc-args-splat: seams=1 want=1
+PLANT svc-args-splat-true-4th: seams=0 want=1  <-- MISSED
+PLANT svc-blocking-but-timed-out: seams=0 want=0
+PLANT svc-registry-alias: seams=1 want=1
+PLANT svc-registry-alias-sync: seams=0 want=1  <-- MISSED
+PLANT svc-partial-blocking: seams=1 want=0  <-- OVER
+PLANT svc-partial-not: seams=1 want=1
+PLANT svc-lambda: seams=1 want=1
+PLANT svc-handed-rebound: seams=1 want=1
+PLANT svc-handed-subclass-use: seams=1 want=1
+PLANT svc-handed-outside-attr: seams=0 want=1  <-- MISSED
+PLANT blocking-awaited-by-spawn: seams=1 want=1
+PLANT drain-only-in-callback: seams=1 want=1
+PLANT drain-other-class-same-attr: seams=1 want=1
+PLANT drain-done-callback: seams=1 want=1
+PLANT drain-remove-only: seams=1 want=1
+PLANT drain-for-discard: seams=1 want=1
+PLANT drain-items-key-cancel: seams=0 want=1  <-- MISSED
+PLANT await-wait-timeout0-cancel: seams=0 want=0
+PLANT await-wait-mixed-name: seams=1 want=1
+PLANT suppress-await: seams=0 want=0
+PLANT walrus: seams=0 want=0
+PLANT getattr-self: seams=1 want=1
+PLANT rebound-local-then-cancel: seams=0 want=1  <-- MISSED
+PLANT rebound-local-in-spawner: seams=0 want=1  <-- MISSED
+PLANT entry-hass-kw: seams=0 want=0
+PLANT entry-other-domain: seams=1 want=1
+PLANT entry-ctor-attr: seams=0 want=0
+PLANT taskgroup-typed: seams=0 want=0
+PLANT service-named-call-obj: seams=0 want=0
+PLANT manager-on-namesake: seams=0 want=1  <-- MISSED
+PLANT async-create-flow: seams=0 want=1  <-- MISSED
+PLANT asyncio-attr-module-alias: seams=1 want=1
+PLANT partial-kwonly-svc: seams=1 want=1
+RESULT plants=35 mismatched=9

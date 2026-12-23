@@ -1,0 +1,1 @@
+two subpackage modules sub/ab.py and sub/ac.py, one spawn each: head 2 mutant 1

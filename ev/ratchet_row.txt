@@ -1,0 +1,72 @@
+SEAM N-untracked-task boost.py:1049 _schedule_persist async_create_task untracked
+SEAM N-untracked-task circulation.py:47 _send async_call untracked
+SEAM N-untracked-task early_cutoff.py:345 on_room_event async_create_task untracked
+SEAM N-untracked-task fault_log.py:276 _request_save async_create_task untracked
+SEAM N-untracked-task fault_log.py:282 _request_save._due async_create_task untracked
+SEAM N-untracked-task fault_log.py:326 async_setup._ended async_create_task untracked
+SEAM N-untracked-task pump_arbiter.py:2326 _listen._changed async_create_task untracked
+SEAM N-untracked-task scenario_offer.py:287 schedule_offer_discovery async_create_task untracked
+SEAM N-untracked-task scenario_offer.py:298 schedule_offer_discovery._on_started async_create_task untracked
+ok   N-untracked-task: seams=9 at its recorded 9
+CONTROL N-untracked-task null --null: seams=0 rc=0 (want 0)
+CONTROL N-untracked-task perturb --perturb hass-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb hass-background-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb asyncio-create-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb ensure-future: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb loop-create-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb threadsafe: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb local-alias: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb import-alias: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb partial: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb lambda: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb handed-on: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb getattr: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb partial-alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb attribute-alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb exported-alias: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb subpackage: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb not-the-entry: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb local-registry: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-handed-on: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb spawner-kept: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-namesake: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb pop-without-cancel: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb drain-elsewhere: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb kept-unread: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-not-literal: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-positional: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-sync: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-call-getattr: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-on: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-to-spawner: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-unused: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-starred: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-handed-surplus: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb task-class: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb task-class-import: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb task-class-alias: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb tuple-alias-twice: seams=2 rc=0 (want 2)
+CONTROL N-untracked-task perturb --perturb other-receiver: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb other-key: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb other-key-popped: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb key-unknown: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb container-cancelled: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb one-of-many: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb await-mentions-task: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb await-timeout: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb cancel-through-call: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb taken-in-tuple: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb shadowed-registry: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-from-call: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb entry-alias-no-hass: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb attribute-of-an-item: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task perturb --perturb service-returned: seams=1 rc=0 (want 1)
+CONTROL N-untracked-task refuse --pkg custom_components/no_such_package: rc=1 (want non-zero, 'missing package directory')
+CONTROL N-untracked-task refuse --pkg custom_components/heatpump_optimizer/translations: rc=1 (want non-zero, 'empty package directory')
+RESULT classes=1 controls_run=1 void=2 failed=0
+
+real	0m8.527s
+user	0m6.842s
+sys	0m0.438s
