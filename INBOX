@@ -1,1 +1,2 @@
 1 1798023618 STOP END NOW: your result is on origin. Cancel every monitor and background command, send no more heartbeats, and end your session.
+2 1798039091 STOP Job resign-4842-d7bd2488: the head d7bd2488 of #4842 is outdated, it conflicts with main since #4808 merged. Do not sign a verdict for it. End here.
