@@ -1,3 +1,4 @@
 1798055537 INIT r12-pre-4854-190613f1
 1798055541 HB alive
 1798055630 CKPT merge and ancestry checked; stress running snapshot 869a2a14bea2
+1798055931 CKPT history hazard measured; waiting on stress snapshot 6a25b40adde3
