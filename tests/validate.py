@@ -6,7 +6,6 @@ import numpy as np
 from datetime import datetime, timedelta
 from profiles import prices, weather, house, DT, N
 from profiles import solve_inputs  # noqa: E402
-from heatpump_optimizer.thermal_model import CHANNEL_ACTIVE_KW, channel_heating_draw  # noqa: E402
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig, _step_clock
@@ -180,14 +179,11 @@ def run(scen, price_p, weather_p, two_zone=False, dhw=True, start=START, **over)
     #
     # Every heating step must carry an explanation. Without one an unexpected
     # slot is indistinguishable from a bug, which is what makes bug reports
-    # against this optimizer so weak. A heating step is the classifier's own:
-    # a draw too small to run the pump heats nothing and is rightly idle.
+    # against this optimizer so weak.
     if r.space_reasons:
-        space_kw = np.asarray(r.power_schedule, dtype=float)
-        dhw_kw = np.asarray(r.dhw_power_schedule or np.zeros_like(space_kw), dtype=float)
         unexplained = sum(
-            1 for i, p in enumerate(channel_heating_draw(space_kw, dhw_kw))
-            if p > CHANNEL_ACTIVE_KW and (i >= len(r.space_reasons)
+            1 for i, p in enumerate(r.power_schedule)
+            if p > 0.05 and (i >= len(r.space_reasons)
                              or r.space_reasons[i] == "idle")
         )
         if unexplained:

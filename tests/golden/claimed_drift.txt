@@ -857,23 +857,3 @@
 # four coordinator captures (coord_grid_fee, coord_minimal,
 # coord_pv_forecast_sensor, coord_two_zone) have dhw=False and are byte-identical
 # (0 diffs). D-2 Option B is scoped to two_tank_4way and moves no coord_*.json.
-
-# R12-SEAM-solver-objective (#4450, #4451): the ceiling is priced like the
-# floor, the pull to target is one-sided in setback steps, and the hot-water
-# solve races the reference's 0.35x start in one zone too. Measured by
-# env_drift.py --all against the merge base under OpenBLAS's Haswell, SkylakeX
-# and Nehalem kernels: these twelve move on each, in these directions, main ->
-# branch; no coordinator capture moves, nor config_flow. Causes are by
-# ablation: a fixture named for one change reads main's value with it off.
-away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450, whose plan the 0.35x start reaches
-capacity_tariff  # deferred_energy_cost up (27.017 -> 33.895): #4451
-cool_rainy_summer  # deferred_energy_cost down (1.680 -> 1.662): #4451
-dhw_cold_tank  # deferred_energy_cost down (32.8624 -> 32.8620): #4450 and #4451
-horizon_48h  # deferred_energy_cost up (32.608 -> 32.697): #4450 and #4451
-horizon_6h  # deferred_energy_cost down (3.710 -> 1.831): #4451
-mild_windy_rain  # deferred_energy_cost down (6.588 -> 5.025): #4451
-start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
-start_below_band  # deferred_energy_cost down (-13.5797 -> -13.5825): #4451
-valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -3.755): #4450 and #4451
-valve_storage_low_target  # deferred_energy_cost down (26.053 -> 25.850): #4451
-valve_storage_small_tank  # deferred_energy_cost down (18.449 -> 17.818): #4451

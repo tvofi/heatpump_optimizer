@@ -722,37 +722,25 @@ _CERT_BAR = 0.001                           # 0.1 % of the shipped objective
 #: that wants the pin to travel should capture the unfixed arm IN THE SAME RUN
 #: -- as tests/stress.py's solver-work arm captures its baseline -- so the
 #: runner's basin choice cancels between the two halves.
-#: `one|summer_negative|shoulder` ships an objective near zero (-1.16), so a gap
-#: of under 0.004 in it reads as a third of a percent. Its ladder gap, same tree:
-#: 0.0740 % on OpenBLAS's Nehalem kernel, 0.0989 % on Haswell's, 0.3343 % on
-#: SkylakeX's, against the +10.55 % CI measured before #4450 and #4451.
 _CERT_BARS = {
     "two|winter_typical|winter_cold": 0.004,
-    "one|summer_negative|shoulder": 0.005,
 }
 
 
 def _cert_bar(name: str) -> float:
     """The gap this cell's checks compare against (see _CERT_BARS)."""
     return _CERT_BARS.get(name, _CERT_BAR)
-#: The symmetric ceiling (#4450) and the one-sided setback pull (#4451) moved
-#: the space-only cells: one|summer_negative|shoulder and one|shoulder|winter_cold
-#: no longer hold a gap over their bar, and one|winter_narrow|shoulder, which
-#: #2255 had closed, holds one again.
+#: #2255 closed one|winter_narrow|shoulder and #4450 one|summer_negative|shoulder:
+#: a room over its ceiling is priced linearly too, and the optimum past
+#: production's anchors is no longer cheaper. Both read 0.0000 % under
+#: OpenBLAS's Haswell, SkylakeX and Nehalem kernels.
 _CERT_CLAIMS = {
-    "one|winter_narrow|shoulder":
-        "the one-sided setback pull (#4451) moved the optimum past "
-        "production's anchors; closing needs the production anchor ladder, "
-        "refused on cost (#1294).",
-    "dhw|one|winter_narrow|shoulder":
-        "the same basin on the hot-water solve; the anchor ladder, refused "
-        "on cost (#1294, #4570).",
+    "one|shoulder|winter_cold":
+        "production stops at ftol=1e-6 short of its own fixed point; closing "
+        "needs a tighter stop rule, refused on money (#1293).",
     "dhw|one|summer_negative|shoulder":
-        "the optimum stores more than production's anchors reach; the anchor "
-        "ladder, refused on cost (#1294, #4570).",
-    "dhw|one|shoulder|winter_cold":
-        "production stops at ftol=1e-6 short of its own fixed point; a "
-        "tighter stop rule, refused on money (#1293, #4570).",
+        "production stops short of its own fixed point on a plan worth about "
+        "one krona; a tighter stop rule, refused on money (#1293, #4570).",
     "dhw|two|winter_moderate|winter_cold":
         "a start at three quarters of the headroom reaches a cheaper basin; "
         "in closed loop that start earned no money its flat twin did not, so "
@@ -1112,8 +1100,8 @@ for _seed_p, _seed_spec in _SEED_CELLS.items():
             f"path's seed set does not hold them")
 # Design choice, pinned as structure: the guess's 0.20x seed is a two-zone
 # start only (mirroring _space_only_starts). The thermostat's 0.35x seed is
-# every house's: under the one-sided setback pull (#4451) the single-zone
-# away-setback day ships 0.109 % above it without.
+# every house's: with the ceiling priced as firmly as the floor (#4450)
+# the single-zone away-setback day ships 0.109 % above it without.
 _g_n = 96
 _g_prices = np.linspace(0.5, 2.0, _g_n)
 _g_head = np.full(_g_n, 3.0)

@@ -6670,14 +6670,9 @@ R.check(
     f"{_bp_report([45.0, 40.0], [50.0, 44.6, 40.0])} {_bp_report([45.0, 40.0], [50.0, 46.0, 41.0])}",
 )
 
-_bp_ranks: list = []
-
-
 def _bp_solve(plant, priced=True):
     """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
-    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price.
-    ``_bp_ranks`` is left holding each call's walk, objective plus breach cost, and priced shortfall."""
-    _bp_ranks.clear()
+    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
         _dsp_om.OptimizationConfig(clamp_planned_levels=True))
@@ -6687,14 +6682,11 @@ def _bp_solve(plant, priced=True):
         got = real_lo(o, through, branch)
         req = np.asarray(got.kept[1], dtype=float)
         calls.append((np.asarray(got.walk[4], dtype=float), float(np.max(req - got.walk[4][1:req.size + 1]))))
-        breach = _bp_dp.hot_water_breach_cost(req, got.walk[4], prices) * o.config.price_weight
-        _bp_ranks.append((calls[-1][0], float(got.objective_value) + got.dhw_breach_cost, breach))
         return got
     opt._optimize_with_dhw = lambda h, planner: real_owd(_sa_dc.replace(h, branch_descents=True), planner)
     state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
-    prices = 0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n)
-    inputs = solve_inputs(initial_state=state, prices=prices, outdoor_temps=np.full(n, 0.0),
-                          start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
+    inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+                          outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
     with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lowest), \
             _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
                                 else (lambda *a: 0.0)):
@@ -6703,35 +6695,22 @@ def _bp_solve(plant, priced=True):
     return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
 
 
-# #4183's combi house: the fixed valve target's solve and the smart-write hold candidate's both fall under
-# their requirement, and on electricity alone the hold candidate ranked lower and shipped. Priced, the
-# published plan is the candidate lowest on what production ranks, objective plus priced shortfall
-# (``_better_objective``), and the one of least priced shortfall; the worst single step does not rank them.
-# The fixture must separate the two (a precondition it asserts); null: the price zeroed publishes a
-# candidate of more priced shortfall.
+# #4183's combi house: the fixed valve target's solve falls 14.988 K under its requirement, the smart-write
+# hold candidate's 18.874 K, and on electricity alone the hold candidate ranked lower and shipped. Priced,
+# the published plan is the one least under it. The fixture must separate the two (a precondition it
+# asserts); null: the price zeroed ships the hold candidate again.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
              "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
-_, _, _bp_cr1 = _bp_solve(_bp_combi)
-_bp_k1 = list(_bp_ranks)
-_, _, _bp_cr0 = _bp_solve(_bp_combi, priced=False)
-
-
-def _bp_shipped(result, ranks):
-    """(rank total, priced shortfall) of each candidate in ``ranks`` whose tank walk ``result`` published."""
-    tank = np.asarray(result.dhw_temp_trajectory, dtype=float)
-    return [(total, breach) for walk, total, breach in ranks if np.array_equal(walk, tank)]
-
-
-_bp_w1, _bp_w0 = _bp_shipped(_bp_cr1, _bp_k1), _bp_shipped(_bp_cr0, _bp_ranks)
-_bp_low = min((b for _, _, b in _bp_k1), default=0.0)
+_bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
+_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
+_bp_least = min((short for _, short in _bp_c1), default=None)
 R.check(
     "combi store at 0 C: the published plan is the candidate least under its hot-water requirement "
-    "(null: unpriced, a candidate further under it ships)",
-    len(_bp_k1) >= 2 and max(b for _, _, b in _bp_k1) - _bp_low > 1.0
-    and len(_bp_w1) == 1 and _bp_w1[0][0] <= min(t for _, t, _ in _bp_k1) + 1e-9 and _bp_w1[0][1] <= _bp_low + 1e-9
-    and len(_bp_w0) == 1 and _bp_w0[0][1] > _bp_low + 1.0,
-    f"(total, priced shortfall): calls {[(round(t, 3), round(b, 3)) for _, t, b in _bp_k1]} "
-    f"published {_bp_w1} unpriced {_bp_w0}",
+    "(null: unpriced, the hold candidate further under it ships)",
+    len(_bp_c1) >= 2 and max(s for _, s in _bp_c1) - _bp_least > 0.05
+    and len(_bp_s1) == 1 and _bp_s1[0] <= _bp_least + 0.05
+    and len(_bp_s0) == 1 and _bp_s0[0] > _bp_least + 0.05,
+    f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
 )
 
 # The D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement. There the
@@ -8275,6 +8254,79 @@ R.check(
     "'solve_failed', never a latched gate; null control, the same solve with no raise frees it too",
     _r12sg_lr == ("solve_failed", False) and _r12sg_lr_null[1] is False and _r12sg_lr_null[0] != "solve_failed",
     f"raise {_r12sg_lr}; null {_r12sg_lr_null}",
+)
+
+# ===========================================================================
+# R12-SEAM-solver-objective (#4690, #4450, #4586)
+# ===========================================================================
+R.section("R12 solver objective: grid draw, ceiling, valve gate")
+
+
+def _r12_opt(cfg=None, **params):
+    return _sco_om.HeatPumpOptimizer(
+        _sco_om.ThermalModel(_sco_om.ThermalParameters(**params)), cfg or _sco_om.OptimizationConfig())
+
+
+# #4690: one owner of what the grid sees. The clamped install's stop takes half a step from the space draw.
+_r12_sp, _r12_dhw = np.array([1.0, 2.0]), np.array([0.5, 0.0])
+_r12_gd = _r12_opt(_sco_om.OptimizationConfig(clamp_planned_levels=True),
+                   min_electrical_power=0.5, max_electrical_power=5.0, dhw_enabled=True)
+_r12_sr = _sco_om._shipped_and_received(_r12_gd, _r12_sp, _r12_dhw, np.array([0.5, 1.0]))
+_r12_sr0 = _sco_om._shipped_and_received(_r12_gd, _r12_sp, None, None)
+R.check(
+    "R12 #4690: the shipped and the received draw each come with their hot water added; null: without hot water "
+    "both are the space draw itself",
+    len(_r12_sr) == 5 and not np.array_equal(_r12_sr[2], _r12_sp)
+    and np.array_equal(_r12_sr[3], _r12_sp + _r12_dhw) and np.array_equal(_r12_sr[4], _r12_sr[2] + _r12_dhw)
+    and _r12_sr0[3] is _r12_sp and _r12_sr0[4] is _r12_sp,
+    f"{_r12_sr}",
+)
+
+
+# #4450: a kelvin over the ceiling pays what a kelvin under the floor pays, in every zone and both twins.
+def _r12_terms(two, upper, lower, batch=False):
+    """Zones held at ``upper`` and ``lower`` against a 19-23 C band and a 21 C target: penalty, pull."""
+    opt = _r12_opt(two_zone_enabled=two)
+    room, up, low = np.full(5, upper), np.full(5, upper), np.full(5, lower)
+    band = (np.full(4, 21.0), np.full(4, 19.0), np.full(4, 23.0), np.full(4, 2.0))
+    if not batch:
+        return opt._comfort_terms(room, up, low, *band)
+    return tuple(float(t[1]) for t in opt._comfort_terms_batch(*[np.stack([x, x]) for x in (room, up, low)], *band))
+
+
+_r12_pairs = {
+    f"{'two zones' if two else 'one zone'}, {name}, {d} K": (_r12_terms(two, *over), _r12_terms(two, *under), _r12_terms(two, *over, batch=True))
+    for two in (False, True) for d in (1e-3, 0.5)
+    for name, over, under in (("upper", (23.0 + d, 21.0), (19.0 - d, 21.0)), ("lower", (21.0, 23.0 + d), (21.0, 19.0 - d)))
+    if two or name == "upper"}
+R.check(
+    "R12 #4450: a zone over the ceiling pays what the same zone under the floor pays, scalar and batch",
+    all(o[0] > 0 and abs(o[0] - u[0]) <= 1e-9 * u[0] and o == b for o, u, b in _r12_pairs.values()), str(_r12_pairs))
+R.check("R12 #4450 null: at the bounds nothing is charged",
+        _r12_terms(False, 23.0, 21.0)[0] == _r12_terms(True, 23.0, 23.0)[0] == _r12_terms(True, 19.0, 19.0)[0] == 0.0)
+R.check("a zone's pull is quadratic in its deviation",
+        all(abs(_r12_terms(True, *b)[1] - 4.0 * _r12_terms(True, *a)[1]) < 1e-12 < _r12_terms(True, *a)[1]
+            for a, b in (((20.5, 21.0), (20.0, 21.0)), ((21.0, 20.5), (21.0, 20.0)))))
+
+
+# #4586: a hold is planned only where a write entity can carry it.
+def _r12_holds(**valve):
+    """The smart-write store's published hold schedule on a day whose price is worth storing for."""
+    params = _sco_om.ThermalParameters.from_config({"mixing_valve_mode": "smart_write", **valve})
+    params.two_zone_enabled, params.buffer_tank_volume, params.buffer_max_temp = True, 750.0, 70.0
+    res = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(params), _sco_om.OptimizationConfig()).optimize(inputs=solve_inputs(
+        initial_state=_sco_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
+                                           upper_floor_temperature=21.0, lower_floor_temperature=21.0, buffer_tank_temperature=40.0),
+        prices=np.where(np.arange(96) < 32, 0.2, 3.0), outdoor_temps=np.full(96, -5.0), start_time=datetime(2026, 1, 15)))
+    return params, len(res.valve_target_schedule or [])
+
+
+(_r12_vp1, _r12_vh1), (_r12_vp0, _r12_vh0) = _r12_holds(mixing_valve_write_entity="number.valve"), _r12_holds()
+R.check(
+    "R12 #4586: smart_write without a write entity keeps its mode and plans no hold; null: with one it plans it",
+    _r12_vh0 == 0 < _r12_vh1 and _r12_vp0.mixing_valve_mode == _r12_vp1.mixing_valve_mode == "smart_write"
+    and _sco_om.ThermalParameters().valve_write_configured is False,
+    f"hold steps {_r12_vh0} without, {_r12_vh1} with",
 )
 
 # ===========================================================================

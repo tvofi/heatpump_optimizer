@@ -358,12 +358,6 @@ def _with_stop_availability(
     return headroom, partial(objective, avail=avail), partial(objective_batch, avail=avail)
 
 
-def _setback_mask(config: OptimizationConfig, step_hours: np.ndarray, times: list[datetime]) -> np.ndarray | None:
-    """Which steps are the night's setback; None when none is, so an install without one is untouched."""
-    mask = np.array([config.in_setback(hour, when) for hour, when in zip(step_hours, times, strict=True)], dtype=bool)
-    return mask if mask.any() else None
-
-
 def _at_exo(
     exo: np.ndarray | None, scalar: Callable[..., float], batch: Callable[..., np.ndarray],
 ) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
@@ -2338,7 +2332,7 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
     The guess anchors bang-bang starts at 1.0x, 0.35x (R1-D0-01) and, two-zone only, 0.20x; half
     headroom sits beside them and the all-off plan is ``_lowest_arm``'s arm (D0-s3-02). The
     reference anchors 0.35x and 0.20x (D0-s1-01); without them two-zone days shipped 0.758, 0.231
-    (winter) and 0.173 (flat) above them, and a single-zone away day 0.099 above the 0.35x (#4451).
+    (winter) and 0.173 (flat) above them, and a single-zone away day 0.099 above the 0.35x.
     The guess stays: dropped, a priced-stops day at -8 degC shipped a worse first solve
     (``r11_two_descent_arm_scan.py``).
     """
@@ -3103,11 +3097,6 @@ class OptimizationConfig:
         return (day if o_day is None else o_day, night if o_night is None else o_night,
                 start if o_start is None else o_start, end if o_end is None else o_end)
 
-    def in_setback(self, hour: float, when: datetime | None = None) -> bool:
-        """Whether ``hour`` is a night hour whose target lies below its own day's (#4451)."""
-        day, night, start, end = self._comfort_pair(when)
-        return night < day and not start <= hour < end
-
     def get_comfort_temp(
         self, hour: float, when: datetime | None = None
     ) -> float:
@@ -3300,8 +3289,6 @@ class _Horizon:
     compressor_running: bool = False
     #: :func:`_first_solve_branches` on a cycle's first solve, else False.
     branch_descents: bool = False
-    #: :meth:`OptimizationConfig.in_setback` per step, None when no step is.
-    setback_mask: np.ndarray | None = None
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -3835,7 +3822,6 @@ class HeatPumpOptimizer:
         temp_min_bounds: np.ndarray,
         temp_max_bounds: np.ndarray,
         comfort_band: np.ndarray,
-        setback_mask: np.ndarray | None = None,
     ) -> tuple[float, float]:
         """The comfort penalty and the pull-to-target cost.
 
@@ -3862,16 +3848,12 @@ class HeatPumpOptimizer:
         bill -- to hold the house 0.32 K warmer on average while never
         approaching the floor. Nobody asked for that trade, and
         ``comfort_weight`` is the knob for anyone who wants it back.
-
-        Where ``setback_mask`` holds, the pull is one-sided: a room still warm
-        from the day is no deviation, or the plan lets the day's last hours
-        sag to meet the night target early (#4451).
         """
         penalty, comfort_cost = self._comfort_terms_batch(
             np.asarray(room_temps, dtype=float)[None, :],
             np.asarray(upper_temps, dtype=float)[None, :],
             np.asarray(lower_temps, dtype=float)[None, :],
-            comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band, setback_mask,
+            comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band,
         )
         return float(penalty[0]), float(comfort_cost[0])
 
@@ -3884,7 +3866,6 @@ class HeatPumpOptimizer:
         temp_min_bounds: np.ndarray,
         temp_max_bounds: np.ndarray,
         comfort_band: np.ndarray,
-        setback_mask: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """``_comfort_terms`` for a [B, n+1] trajectory batch, one entry per row.
 
@@ -3900,10 +3881,6 @@ class HeatPumpOptimizer:
 
         def breaches(temps: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
             return np.maximum(0, temp_min_bounds - temps), np.maximum(0, temps - temp_max_bounds)
-
-        def deviation(temps: np.ndarray) -> np.ndarray:
-            dev: np.ndarray = temps - comfort_targets
-            return dev if setback_mask is None else np.where(setback_mask, np.minimum(dev, 0.0), dev)
 
         if self.model.params.two_zone_enabled:
             upper_t = upper_temps[:, 1:]
@@ -3922,8 +3899,8 @@ class HeatPumpOptimizer:
             ) * (_COMFORT_FLOOR_L1 * self._floor_l1_scale)
 
             comfort_cost = _COMFORT_PULL_TWO_ZONE * weight * (
-                row_sums((deviation(upper_t) / comfort_band) ** 2)
-                + row_sums((deviation(lower_t) / comfort_band) ** 2)
+                row_sums(((upper_t - comfort_targets) / comfort_band) ** 2)
+                + row_sums(((lower_t - comfort_targets) / comfort_band) ** 2)
             )
             return penalty, comfort_cost
 
@@ -3938,7 +3915,7 @@ class HeatPumpOptimizer:
         comfort_cost = (
             _COMFORT_PULL_SINGLE_ZONE
             * weight
-            * row_sums((deviation(room_t) / comfort_band) ** 2)
+            * row_sums(((room_t - comfort_targets) / comfort_band) ** 2)
         )
         return penalty, comfort_cost
 
@@ -3950,7 +3927,7 @@ class HeatPumpOptimizer:
         level_cost: np.ndarray,
         energy_cost_of: Callable[[np.ndarray], Any],
         terminal_cost_batch: Callable[[dict[str, np.ndarray]], np.ndarray],
-        comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
+        comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
         fuel_cost_of: Callable[[np.ndarray], float] | None = None,
     ) -> np.ndarray:
         """The batched objective's cost half: every term, once per batch (#948).
@@ -4903,7 +4880,6 @@ class HeatPumpOptimizer:
                 raw_prices=raw_prices,
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
-                setback_mask=_setback_mask(self.config, step_hours, step_datetimes),
             )
             if dhw_enabled:
                 return self._optimize_with_dhw(horizon, planner)
@@ -5633,7 +5609,7 @@ class HeatPumpOptimizer:
         # band actually buys cheaper operation instead of being overwhelmed by
         # a fixed quadratic penalty.
         comfort = (comfort_targets, temp_min_bounds, h.temp_max_bounds,
-                   np.maximum(comfort_targets - temp_min_bounds, 1.0), h.setback_mask)
+                   np.maximum(comfort_targets - temp_min_bounds, 1.0))
         terminal_cost, terminal_cost_batch = self._terminal_cost(
             prices, outdoor_temps, h.solar_gains, h.humidity, end_price(h.second_source, h.source_cost), h.room_heat_kw)
         fuel_cost_of = None if h.source_cost is None else partial(fuel_cost, h.source_cost, dt=dt)
