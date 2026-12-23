@@ -1,0 +1,17 @@
+A	tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_first_refresh_light.RETURN_DEL.dc31f670.json
+A	tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_update_data.RETURN_DEL.3bda3d97.json
+A	tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._fetch_tibber_prices.RETURN_DEL.e2e430d6.json
+A	tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._tibber_fetch_recovered.GUARD_OFF.88e2adb1.json
+A	tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._tibber_fetch_recovered.RETURN_DEL.879fa5c1.json
+A	tests/mutation_ledger/killed_by/debugger.py/_finite.GUARD_OFF.90abd53a.json
+A	tests/mutation_ledger/killed_by/debugger.py/_finite.GUARD_OFF.9bae0ef2.json
+A	tests/mutation_ledger/killed_by/debugger.py/_finite.GUARD_OFF.de958194.json
+A	tests/mutation_ledger/killed_by/debugger.py/_finite.RETURN_DEL.d4c9e2a6.json
+A	tests/mutation_ledger/killed_by/issues.py/log_price_recovered.GUARD_OFF.2a4f95c4.json
+A	tests/mutation_ledger/killed_by/issues.py/log_price_recovered.GUARD_OFF.a1b50391.json
+A	tests/mutation_ledger/killed_by/services.py/_layout_in_force.GUARD_OFF.c093954c.json
+A	tests/mutation_ledger/killed_by/services.py/handle_apply_topology.BOOLOP.01dcea71.json
+A	tests/mutation_ledger/killed_by/services.py/handle_apply_topology.BOOLOP.0592c16e.json
+A	tests/mutation_ledger/killed_by/services.py/handle_apply_topology.GUARD_OFF.01dcea71.json
+A	tests/mutation_ledger/killed_by/services.py/handle_apply_topology.GUARD_OFF.0592c16e.json
+A	tests/mutation_ledger/killed_by/services.py/handle_apply_topology.RETURN_DEL.76b54bc2.json

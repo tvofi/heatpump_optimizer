@@ -1,0 +1,22 @@
+dd33f9ff3a status measured head 8e4118e363e83214240c326bc2410628c09b3c14
+608470ecc8 status measured head 8e4118e363e83214240c326bc2410628c09b3c14
+56bc46cc8a status measured head 8e4118e363e83214240c326bc2410628c09b3c14
+ad3c63b3ec status measured head 8e4118e363e83214240c326bc2410628c09b3c14
+anchors: shards 17 committed 17 same set True
+same coordinator.py:HeatPumpOptimizerCoordinator._async_first_refresh_light RETURN_DEL dc31f670 tests/typing_ruler.py 
+same coordinator.py:HeatPumpOptimizerCoordinator._async_update_data RETURN_DEL 3bda3d97 tests/typing_ruler.py 
+same coordinator.py:HeatPumpOptimizerCoordinator._fetch_tibber_prices RETURN_DEL e2e430d6 tests/features.py 
+DIFFERS coordinator.py:HeatPumpOptimizerCoordinator._tibber_fetch_recovered GUARD_OFF 88e2adb1 tests/features_surface.py shard: f False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2.
+same coordinator.py:HeatPumpOptimizerCoordinator._tibber_fetch_recovered RETURN_DEL 879fa5c1 tests/typing_ruler.py 
+same debugger.py:_finite GUARD_OFF 90abd53a tests/debug_collect.py 
+same debugger.py:_finite GUARD_OFF 9bae0ef2 tests/debug_collect.py 
+same debugger.py:_finite GUARD_OFF de958194 tests/debug_collect.py 
+same debugger.py:_finite RETURN_DEL d4c9e2a6 tests/debug_collect.py 
+same issues.py:log_price_recovered GUARD_OFF 2a4f95c4 tests/features.py 
+same issues.py:log_price_recovered GUARD_OFF a1b50391 tests/features.py 
+DIFFERS services.py:_layout_in_force GUARD_OFF c093954c tests/features_surface.py shard: lse:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1.
+same services.py:handle_apply_topology BOOLOP 01dcea71 tests/features_surface.py 
+same services.py:handle_apply_topology BOOLOP 0592c16e tests/features_surface.py 
+same services.py:handle_apply_topology GUARD_OFF 01dcea71 tests/features_surface.py 
+same services.py:handle_apply_topology GUARD_OFF 0592c16e tests/features_surface.py 
+same services.py:handle_apply_topology RETURN_DEL 76b54bc2 tests/typing_ruler.py 
