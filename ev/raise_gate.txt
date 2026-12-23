@@ -1,0 +1,2 @@
+RESULT raise gate, new row at an inflated number, recorded_at moved: []
+RESULT control, existing row raised: ['tests/structure_budgets.json: module_excess_loc: 21519 -> 99999 (a cap went up)']

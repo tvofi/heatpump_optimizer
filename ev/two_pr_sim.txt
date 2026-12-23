@@ -1,0 +1,23 @@
+sed: couldn't edit /dev/null: not a regular file
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+RESULT PR 1, recorded_at only: structure.py rc=1
+RESULT module_excess_loc=21519 count
+FAIL structure_budgets.json: recorded_at 40e513eea4ca is not main's 8178ae9f363a or a descendant of it; recorded_at 40e513eea4ca would unsettle module_excess_loc
+  ok   module_excess_loc 21519 <= 21519
+1 STRUCTURE BUDGET(S) BREACHED
+`## Raise justification` lacks a `Payments tried:` line and an `Architecture score: dS` line from score.py
+budget_raise_gate rc=1
+RESULT PR 2 on that main, +260 lines: structure.py rc=1
+RESULT module_excess_loc=21779 count
+FAIL module_excess_loc 21779 > 21519 (+260)
+1 STRUCTURE BUDGET(S) BREACHED
+`## Raise justification` lacks a `Payments tried:` line and an `Architecture score: dS` line from score.py
+budget_raise_gate rc=1
+RESULT control: PR 2 without PR 1: structure.py rc=1
+RESULT module_excess_loc=21779 count
+FAIL module_excess_loc 21779 > 21519 (+260)
+1 STRUCTURE BUDGET(S) BREACHED
+
+real	2m10.278s
+user	2m1.315s
+sys	0m7.980s

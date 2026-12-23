@@ -1,0 +1,16 @@
+RESULT refusals not reported: killed | 74 checks, failed: ['rollback in two steps: a pull request that only moves recorded_at is refused', 'a recorded_at that is a name, which moves, is refused', 'a descendant without a row main settled is refused', 'roll-forward in two steps: a pull request that only moves recorded_at is refused', "roll-forward in two steps: the next pull request's growth is refused at main's cap", "main unrecorded: a table older than main's rows is no repair", 'gap: a recorded_at commit without a table fails', 'an unresolvable recorded_at fails, and the PR-local row is still judged']
+RESULT once_settled off: killed | 74 checks, failed: ['rollback in two steps: forced onto main, it still loosens nothing']
+RESULT both off (revert): killed | 74 checks, failed: ['rollback in two steps: a pull request that only moves recorded_at is refused', "rollback in two steps: the next pull request's growth is refused at main's cap", 'rollback in two steps: forced onto main, it still loosens nothing', 'a recorded_at that is a name, which moves, is refused', 'a descendant without a row main settled is refused', 'roll-forward in two steps: a pull request that only moves recorded_at is refused', "roll-forward in two steps: the next pull request's growth is refused at main's cap", "main unrecorded: a table older than main's rows is no repair", 'gap: a recorded_at commit without a table fails', 'an unresolvable recorded_at fails, and the PR-local row is still judged']
+RESULT ancestry off: killed | 74 checks, failed: ['rollback in two steps: a pull request that only moves recorded_at is refused']
+RESULT main-resolves guard off: killed | 74 checks, failed: ['main unrecorded: re-recording is the repair']
+RESULT full-SHA test off: killed | 74 checks, failed: ['a recorded_at that is a name, which moves, is refused']
+RESULT unsettle list off: killed | 74 checks, failed: ['a descendant without a row main settled is refused', "main unrecorded: a table older than main's rows is no repair"]
+RESULT false-settle refusal off: killed | 74 checks, failed: ['roll-forward in two steps: a pull request that only moves recorded_at is refused', "roll-forward in two steps: the next pull request's growth is refused at main's cap"]
+RESULT err dropped: killed | 74 checks, failed: ['gap: a recorded_at commit without a table fails', 'an unresolvable recorded_at fails, and the PR-local row is still judged']
+RESULT no walk: killed | 74 checks, failed: ['retired: a row main dropped and a branch re-adds is PR-local', 're-added: a table from before the row was dropped does not settle it']
+RESULT unreadable drops all: killed | 74 checks, failed: ['gap: a table broken and repaired leaves a settled row settled']
+RESULT settled walk not first-parent: killed | 74 checks, failed: ['a row dropped and restored inside one pull request stays settled', 'a descendant without a row main settled is refused']
+
+real	0m59.148s
+user	1m26.961s
+sys	0m27.191s

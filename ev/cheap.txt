@@ -1,0 +1,7 @@
+throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+throwaway rc=0
+5066c48c05321443d03b8ad8ff2530a9567dc3ae
+merge-tree rc=0
+A	dev/programme/delivery/4849.md
+M	tests/closures.json
+M	tests/structure.py

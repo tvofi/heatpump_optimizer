@@ -1,0 +1,5 @@
+RESULT control 74 checks, failed: []
+
+real	0m9.302s
+user	0m6.919s
+sys	0m1.870s
