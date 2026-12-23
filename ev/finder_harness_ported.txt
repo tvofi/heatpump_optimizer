@@ -1,0 +1,75 @@
+## base A2 
+RESULT baseline_mismatch=0 count
+RESULT baseline_past_end_index=0 count
+  plant control_bisect_right   past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant max_generator          past_end_index=95 inside=92 barrier_flagged=False []
+  plant count_minus_one        past_end_index=95 inside=92 barrier_flagged=False []
+  plant bisect_alias           past_end_index=95 inside=92 barrier_flagged=False []
+  plant reversed_next          past_end_index=95 inside=92 barrier_flagged=False []
+RESULT control_flagged=1 count
+RESULT escaped_plants=4 count
+RESULT thread_factor=1.000
+RESULT load1=3.59
+RESULT swapins=0
+## base A2 --literal
+RESULT baseline_mismatch=0 count
+RESULT baseline_past_end_index=0 count
+  plant control_bisect_right   past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant max_generator          past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant count_minus_one        past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant bisect_alias           past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant reversed_next          past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+RESULT control_flagged=1 count
+RESULT escaped_plants=0 count
+RESULT thread_factor=1.000
+RESULT load1=3.83
+RESULT swapins=0
+## base B4
+RESULT baseline_groups=0
+  KEYED  max(E, 0.5)
+  KEYED  max(0.5, E)
+  MISSED np.maximum(E, 0.5)
+  MISSED max(E, 0.5, 0.0) (3-arg)
+  MISSED E if E > 0.5 else 0.5
+  MISSED max(E, floor_local)
+  MISSED np.clip(E, 0.5, None)
+  MISSED max(E, c) with lowercase module const
+RESULT keyed=2 of 8 spellings
+## head A2 
+RESULT baseline_mismatch=0 count
+RESULT baseline_past_end_index=0 count
+  plant control_bisect_right   past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant max_generator          past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant count_minus_one        past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant bisect_alias           past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant reversed_next          past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+RESULT control_flagged=1 count
+RESULT escaped_plants=0 count
+RESULT thread_factor=1.000
+RESULT load1=4.54
+RESULT swapins=0
+## head A2 --literal
+RESULT baseline_mismatch=0 count
+RESULT baseline_past_end_index=0 count
+  plant control_bisect_right   past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant max_generator          past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant count_minus_one        past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant bisect_alias           past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+  plant reversed_next          past_end_index=95 inside=92 barrier_flagged=True [('plan_step.py', 'plan_step_index')]
+RESULT control_flagged=1 count
+RESULT escaped_plants=0 count
+RESULT thread_factor=1.000
+RESULT load1=3.90
+RESULT swapins=0
+## head B4
+R9-P3: one floor per thermal parameter, read off the package source
+RESULT baseline_groups=0
+  KEYED  max(E, 0.5)
+  KEYED  max(0.5, E)
+  KEYED  np.maximum(E, 0.5)
+  KEYED  max(E, 0.5, 0.0) (3-arg)
+  KEYED  E if E > 0.5 else 0.5
+  MISSED max(E, floor_local)
+  KEYED  np.clip(E, 0.5, None)
+  KEYED  max(E, c) with lowercase module const
+RESULT keyed=7 of 8 spellings

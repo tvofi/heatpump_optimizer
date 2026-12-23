@@ -1,0 +1,3 @@
+[("ambiguity test dropped", [('elif hits > 1:\n                    errs','elif hits > 99:\n                    errs')]),
+ ("settled token restored", [("('start is None or utc_elapsed_seconds(s.when, start) > 0', 'pair is not None')","('settled', 'pair is not None')")]),
+]

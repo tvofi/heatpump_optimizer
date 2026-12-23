@@ -1,0 +1,7 @@
+null []
+MUTANT attribute KILLED ['missed:attr', 'missed:dotted', 'missed:mod_alias', 'missed:sub_attr', 'missed:assigned', 'missed:helpers']
+MUTANT subscript KILLED ['missed:typed']
+MUTANT assignment KILLED ['missed:assigned']
+MUTANT import alias KILLED ['missed:sym_alias', 'missed:subclass', 'missed:sub_trans', 'missed:sub_imp', 'missed:sub_attr']
+MUTANT subclass name shared KILLED ['missed:sub_imp', 'missed:sub_attr']
+MUTANT fixpoint KILLED ['missed:sub_imp']

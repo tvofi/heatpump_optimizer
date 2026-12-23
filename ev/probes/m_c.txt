@@ -1,0 +1,3 @@
+[("deferred faults dropped", [('        for mod in missing:\n            faults.append(','        for mod in ():\n            faults.append(')]),
+ ("async functions unread", [('        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):\n            continue\n        for node in ast.walk(fn):\n            if id(node) in seen','        if not isinstance(fn, ast.FunctionDef):\n            continue\n        for node in ast.walk(fn):\n            if id(node) in seen')]),
+]

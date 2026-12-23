@@ -1,0 +1,9 @@
+MUTANT cycle: n-ary max -> KILLED
+MUTANT cycle: np.maximum -> KILLED
+MUTANT cycle: np.clip -> KILLED
+MUTANT cycle: IfExp gt -> KILLED
+MUTANT cycle: IfExp lt -> KILLED
+MUTANT cycle: IfExp constant-left gt -> SURVIVED
+MUTANT cycle: IfExp constant-left lt -> SURVIVED
+MUTANT cycle: module const -> KILLED
+MUTANT cycle: local const -> KILLED

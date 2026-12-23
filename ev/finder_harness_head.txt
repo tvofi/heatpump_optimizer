@@ -1,0 +1,124 @@
+## dev/audit/rounds/round12/D14/A/nnoexp_barrier_escape.py
+Traceback (most recent call last):
+ImportError: attempted relative import with no known parent package
+## dev/audit/rounds/round12/D14/A/p1_arm1_raw_store.py
+RESULT null_raw=0 count
+RESULT null_quarantined=23 count
+RESULT escaped_spellings=0 count
+RESULT thread_factor=1.000
+RESULT load1=3.12
+RESULT swapins=0
+## dev/audit/rounds/round12/D14/B/p2_fence_tail.py
+RESULT base_fenced_cycle_step_fails=0  all_fails=[]
+RESULT valve_unfenced_fenced_cycle_step_fails=1  all_fails=['fenced_cycle_step']
+RESULT follow_unfenced_fenced_cycle_step_fails=1  all_fails=['fenced_cycle_step']
+RESULT pumps_unfenced_fenced_cycle_step_fails=1  all_fails=['fenced_cycle_step']
+RESULT record_unfenced_fenced_cycle_step_fails=1  all_fails=['fenced_cycle_step']
+RESULT fenced_steps_outside_P2_CYCLE=0
+RESULT of_which_unlisted=0
+RESULT wall=34.9 s
+RESULT thread_factor=1.000
+RESULT load1=3.07
+RESULT swapins=0
+## dev/audit/rounds/round12/D14/B/p3_shapes.py
+Traceback (most recent call last):
+StopIteration
+## dev/audit/rounds/round12/D14/B/cl_guard_token.py
+RESULT base_refusals_heat_loss_refit=0 refusals  []
+RESULT gutted_refusals_heat_loss_refit=1 refusals  ["guard-missing: accuracy.py::heat_loss_refit decides on no 'start is None or utc_elapsed_seconds(s.when, start) > 0'"]
+RESULT perturb_refusals_heat_loss_refit=1 refusals  ["guard-missing: accuracy.py::heat_loss_refit decides on no 'start is None or utc_elapsed_seconds(s.when, start) > 0'"]
+RESULT null_refusals_heat_loss_refit=1 refusals  ["guard-missing: accuracy.py::heat_loss_refit decides on no 'pair is not None'"]
+RESULT wall=20.1 s
+RESULT thread_factor=1.000
+RESULT load1=3.25
+RESULT swapins=0
+## dev/audit/rounds/round12/D14/C/logflood_latchword.py
+SITE coordinator.py:5197 _external_heat_override :: [body] 'warn' in `not self._external_probe_stale_warned`
+SITE disinfection.py:149 turn_on :: [body] 'logged' in `not self._blocked_logged`
+SITE fault_hold.py:102 _move :: [body] 'latch' in `on and (not latch.holding)`
+SITE room_source.py:515 observe_cycle :: [body] 'warn' in `nxt.unknown and (not warned)`
+RESULT barrier_counted=80 sites
+RESULT latched_by_word=5 sites
+RESULT latched_in_orelse=0 sites
+WORDS warn=3, logged=1, latch=1
+RESULT modules=129
+PREVALENCE if-tests matching a latch word: seen=16, latch=7, warn=3, logged=1
+RESULT latchword_if_tests=27 tests
+RESULT thread_factor=0.995
+RESULT load1=3.21
+RESULT swapins=0
+## dev/audit/rounds/round12/D14/C/logflood_latchword.py --plant
+SITE coordinator.py:5197 _external_heat_override :: [body] 'warn' in `not self._external_probe_stale_warned`
+SITE disinfection.py:149 turn_on :: [body] 'logged' in `not self._blocked_logged`
+SITE fault_hold.py:102 _move :: [body] 'latch' in `on and (not latch.holding)`
+SITE room_source.py:515 observe_cycle :: [body] 'warn' in `nxt.unknown and (not warned)`
+RESULT barrier_counted=81 sites
+RESULT latched_by_word=5 sites
+RESULT latched_in_orelse=0 sites
+WORDS warn=3, logged=1, latch=1
+RESULT modules=129
+PREVALENCE if-tests matching a latch word: seen=16, latch=7, warn=3, logged=1
+RESULT latchword_if_tests=27 tests
+RESULT thread_factor=0.996
+RESULT load1=3.17
+RESULT swapins=0
+## dev/audit/rounds/round12/D14/C/logflood_latchword.py --plant2
+SITE coordinator.py:5197 _external_heat_override :: [body] 'warn' in `not self._external_probe_stale_warned`
+SITE disinfection.py:149 turn_on :: [body] 'logged' in `not self._blocked_logged`
+SITE fault_hold.py:102 _move :: [body] 'latch' in `on and (not latch.holding)`
+SITE room_source.py:515 observe_cycle :: [body] 'warn' in `nxt.unknown and (not warned)`
+RESULT barrier_counted=81 sites
+RESULT latched_by_word=5 sites
+RESULT latched_in_orelse=0 sites
+WORDS warn=3, logged=1, latch=1
+RESULT modules=129
+PREVALENCE if-tests matching a latch word: seen=16, latch=7, warn=3, logged=1
+RESULT latchword_if_tests=27 tests
+RESULT thread_factor=0.996
+RESULT load1=3.23
+RESULT swapins=0
+## dev/audit/rounds/round12/D14/C/logflood_latchword.py --control
+SITE coordinator.py:5197 _external_heat_override :: [body] 'warn' in `not self._external_probe_stale_warned`
+SITE disinfection.py:149 turn_on :: [body] 'logged' in `not self._blocked_logged`
+SITE fault_hold.py:102 _move :: [body] 'latch' in `on and (not latch.holding)`
+SITE room_source.py:515 observe_cycle :: [body] 'warn' in `nxt.unknown and (not warned)`
+RESULT barrier_counted=81 sites
+RESULT latched_by_word=5 sites
+RESULT latched_in_orelse=0 sites
+WORDS warn=3, logged=1, latch=1
+RESULT modules=129
+PREVALENCE if-tests matching a latch word: seen=16, latch=7, warn=3, logged=1
+RESULT latchword_if_tests=27 tests
+RESULT thread_factor=0.996
+RESULT load1=3.59
+RESULT swapins=0
+## dev/audit/rounds/round12/D14/D/nmsp_deferred_import.py
+ARM_OUTPUT   cited  dev/audit/rounds/round4/D12/units.py by dev/governance/roles/COMMON.md: runs
+RESULT arm_faults_baseline=0 stale_run=0 policy_files=58
+RESULT cited_programs=2
+CITED dev/audit/rounds/round4/D11/dora_keys.py
+CITED dev/audit/rounds/round4/D12/units.py
+RESULT live_deferred_unresolved=0
+PLANT_TARGET dev/audit/rounds/round4/D12/units.py
+RESULT planted_null_faults=0  []
+RESULT planted_module_level_faults=1  ["dev/audit/rounds/round12/D14/D/tmp6ztwup3d/units.py: does not load -- ModuleNotFoundError: No module named '_hpo_moved_module'"]
+RESULT planted_in_function_faults=1  ["dev/audit/rounds/round12/D14/D/tmp6ztwup3d/units.py:173 deferred import '_hpo_moved_module' does not resolve"]
+RESULT prefix_dora_keys_faults=2  ["dev/audit/rounds/round12/D14/D/tmp_9z22tm4/dora_keys.py: does not load -- ModuleNotFoundError: No module named 'd11lib'"]
+RESULT thread_factor=1.000
+RESULT load1=3.73
+RESULT swapins=0
+## /root/hv/D14-k1-finally.py --repo .
+SEAM dev/audit/rounds/round9/D9/s2/m2_nonkernel_2x.py:140 guarded
+SEAM dev/audit/rounds/round9/EG-B5/census_reach_planner.py:58 guarded
+SEAM dev/audit/rounds/round9/EG-B5/census_reach_planner.py:48 guarded
+SEAM dev/audit/rounds/round9/F10/calls_allowance.py:58 guarded
+SEAM dev/audit/rounds/round9/F10/f10_3/pin_mutants.py:64 guarded
+SEAM dev/audit/rounds/round9/F10/f10_3/train_mutations_head.py:270 guarded
+SEAM dev/audit/rounds/round9/rca/1747/rca_census_reach.py:50 guarded
+SEAM dev/audit/rounds/round9/rca/1747/rca_census_reach.py:40 guarded
+SEAM dev/audit/rounds/round9/rca/1747/rca_coil_trigger.py:38 guarded
+SEAM dev/audit/rounds/round9/rca/1747/rca_suite_reach.py:47 guarded
+SEAM dev/audit/rounds/round9/rca/1747/rca_suite_reach.py:57 guarded
+SEAM dev/audit/waves/w5-g5-195-coverage/mutation_probe.py:219 guarded
+RESULT unparsable=0 files
+RESULT seams=1956 instances=0

@@ -1,0 +1,5 @@
+[("old word list", [('(warn|logged|latch|announc|notified|seen)", re.I)','(warn|logged|report|latch|announc|_failed|notified|seen)", re.I)'),('return bool(flags & assigned_targets(if_node.body))','return bool(flags)')]),
+ ("old word list, assignment test kept", [('(warn|logged|latch|announc|notified|seen)", re.I)','(warn|logged|report|latch|announc|_failed|notified|seen)", re.I)')]),
+ ("assignment test dropped", [('return bool(flags & assigned_targets(if_node.body))','return bool(flags)')]),
+ ("else read as latch", [('if branch != "body":','if False:')]),
+]

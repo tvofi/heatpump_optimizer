@@ -1,0 +1,9 @@
+[("drop reversed-next arm", [('            and any(_is_unbounded_if(gen.ifs, allow_strict=True) for gen in comp.generators)):\n                        hit = True', '            and any(_is_unbounded_if(gen.ifs, allow_strict=True) for gen in comp.generators)):\n                        hit = False')]),
+ ("drop [::-1]", [('and it.slice.step.operand.value == 1)', 'and it.slice.step.operand.value == 9)')]),
+ ("drop max arm", [('any(_is_unbounded_if(gen.ifs, allow_strict=allow_strict) for gen in comp.generators):\n                        hit = True','any(_is_unbounded_if(gen.ifs, allow_strict=allow_strict) for gen in comp.generators):\n                        hit = False')]),
+ ("drop sum(cmp)", [('if _is_single_cmp(elt, allow_strict=True):\n                            hit = True','if _is_single_cmp(elt, allow_strict=True):\n                            hit = False')]),
+ ("drop sum(1 for if)", [('any(\n                            _is_unbounded_if(gen.ifs, allow_strict=True) for gen in comp.generators\n                        ):\n                            hit = True','any(\n                            _is_unbounded_if(gen.ifs, allow_strict=True) for gen in comp.generators\n                        ):\n                            hit = False')]),
+ ("drop import-from alias", [('bisect_fns.add(a.asname or a.name)','pass')]),
+ ("drop module alias", [('bisect_mods.add(a.asname or a.name)','pass')]),
+ ("drop __import__ arm", [('and f.value.args[0].value == "bisect":\n                return True','and f.value.args[0].value == "bisect":\n                return False')]),
+]

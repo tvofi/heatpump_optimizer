@@ -1,0 +1,16 @@
+
+=== Feature modules: the cycle seam ===
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+-- R9-P3: one floor per thermal parameter, read off the package source
+  ok   R9-P3: every floor on a thermal parameter lives in one function with one constant, and nothing divides by that parameter raw
+  ok   R9-P3: and the rule keys a range spelt two ways alike, a product in either operand order alike, a floor through a local, a second constant and a raw divisor, and passes a local's floor
+  ok   R9-P3: every floor spelling (np.maximum, np.clip, n-ary max, IfExp, local/module const) is keyed while non-positive, upper-only clip, and dynamic targets pass
+  ok   R9-P3: the power-fraction helper is the named exception -- it branches on a sub-floor band and floors nothing
+
+ALL 7 FEATURE CHECKS (CYCLE SEAM) PASSED
+exit=0

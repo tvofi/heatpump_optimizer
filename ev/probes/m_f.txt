@@ -1,0 +1,6 @@
+[("_actuate_plan out", [('    "_actuate_plan", "_async_step_tail",\n','    "_async_step_tail",\n')]),
+ ("_async_step_tail out (body: survivor)", [('    "_actuate_plan", "_async_step_tail",\n','    "_actuate_plan",\n')]),
+ ("both out", [('    "_actuate_plan", "_async_step_tail",\n','')]),
+ ("derived universe out", [('_P2_FENCED | fenced_now, bool','_P2_FENCED, bool')]),
+ ("derived functions out", [('cycle_fns=fenced_cycle_fns)','cycle_fns=None)')]),
+]

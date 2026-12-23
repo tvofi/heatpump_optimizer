@@ -1,0 +1,27 @@
+n: SLICE passed
+n: MUTANT drop reversed-next arm -> KILLED 
+n: MUTANT drop [::-1] -> KILLED 
+n: MUTANT drop max arm -> KILLED 
+n: MUTANT drop sum(cmp) -> KILLED 
+n: MUTANT drop sum(1 for if) -> SURVIVED 
+n: MUTANT drop import-from alias -> KILLED 
+n: MUTANT drop module alias -> KILLED 
+n: MUTANT drop __import__ arm -> KILLED 
+g: SLICE passed
+g: MUTANT ambiguity test dropped -> KILLED 
+g: MUTANT settled token restored -> KILLED 
+l: SLICE passed
+l: MUTANT old word list -> KILLED 
+l: MUTANT old word list, assignment test kept -> KILLED 
+l: MUTANT assignment test dropped -> KILLED 
+l: MUTANT else read as latch -> KILLED 
+c: SLICE passed
+c: MUTANT deferred faults dropped -> KILLED 
+c: MUTANT async functions unread -> KILLED 
+f: SLICE passed
+f: MUTANT _actuate_plan out -> KILLED 
+f: MUTANT _async_step_tail out (body: survivor) -> SURVIVED 
+f: MUTANT both out -> KILLED 
+f: MUTANT derived universe out -> KILLED 
+f2: SLICE passed
+f2: MUTANT derived functions out -> SURVIVED 

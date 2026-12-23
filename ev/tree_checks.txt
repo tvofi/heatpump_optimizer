@@ -1,0 +1,29 @@
+## merge-tree origin/main d8af6f3341 x handoff tip
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/class_ratchet.py: merged as a set (1703 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: dev/audit/config/bugclasses.json: text merge (a side is not in its writer's own JSON format)
+63bd0e6c6c180111bae6b665c4fbb0f2d736d3b2
+100644 e9004d3df9c3af170ae520db0ae1a19773b14fe1 1	tests/features_frozen_budgets.json
+100644 1f93e854f84a93e34fb8dad7b20ada3b0b661d4c 2	tests/features_frozen_budgets.json
+100644 a74acef8e1eb8e46f0294707bec0e8c5ce7db58c 3	tests/features_frozen_budgets.json
+
+Auto-merging custom_components/heatpump_optimizer/thermal_model.py
+Auto-merging dev/audit/config/bugclasses.json
+Auto-merging dev/audit/config/class_ratchet.json
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+Auto-merging tests/features_frozen_budgets.json
+CONFLICT (content): Merge conflict in tests/features_frozen_budgets.json
+rc=1
+## freeze
+FEATURES FREEZE: HOLDS (0 refusal(s))
+## structure
+STRUCTURE RATCHET PASSED
+## head detector, base mutation_proof.py
+<reintroduced>:6: SyntaxWarning: 'return' in a 'finally' block
+RESULT seams=1 seams
+## head detector, head mutation_proof.py
+<reintroduced>:6: SyntaxWarning: 'return' in a 'finally' block
+RESULT seams=0 seams

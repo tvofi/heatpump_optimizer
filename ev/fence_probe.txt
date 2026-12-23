@@ -1,0 +1,42 @@
+slice: 103 of 7080 statements, 1 target checks
+
+=== Entities and platforms ===
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+  ok   P2 owners: two_zone_enabled is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: wood_furnace_on is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: dhw_enabled is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: killed_worker_reap is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: state_age is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: on_threshold_kw is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: entity_write_domain is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: fenced_cycle_step is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: plan_running_rule is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: entry_key_placement is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: peak_tie_rule is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: cyclic_range_wrap is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: cop_law_fork is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: zone_setpoint_names is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: slot_floor_rule is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: hour_clock is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: power_state_kw is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: channel_active_kw is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: defrost_standoff is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: planned_split is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: loss_residual_gate is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: sensor_trajectory is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: billed_window_pad is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: plan_window_count is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: evidence_attributes is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: ranked_peak_lists is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: window_partition is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: window_starts_walk is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: dhw_window_in_force is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: water_heat_capacity is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: naive_instant_zone is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: evidence_cap is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: stored_instant_decode is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   P2 owners: elapsed_seconds_owner is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   and each P2 fact fails on a new sibling outside its owner, and each refusal fires on its planted skip (null controls)
+SLICE passed
+PROBE rebuilt registry direct unfence in _async_step_tail (control) ['fenced_cycle_step']
+PROBE rebuilt registry unfenced through a helper _async_step_tail calls ['fenced_cycle_step']
