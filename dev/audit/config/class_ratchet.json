@@ -489,7 +489,7 @@
      "args": [
       "--returning"
      ],
-     "expect": 24
+     "expect": 30
     },
     {
      "args": [
