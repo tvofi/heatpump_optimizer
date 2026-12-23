@@ -23,7 +23,9 @@ Design notes (`ADR-R12-004` alternatives):
 
 ## Head
 
-`190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe` (base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`, `v11.0.0`; feature commit `1e15e4d4bfe251cfcae0cbf744f8698db5ff8b36`, plus stale `tests/mutation_ledger/` pin cleanup in `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe`).
+`d02b4b22083da83c6adda1ed562fe92393f36022`: `origin/main` `7aaeca63f4` merged into `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe` with the merge drivers; no conflict was resolved by hand.
+
+Before that merge: `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe` (base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`, `v11.0.0`; feature commit `1e15e4d4bfe251cfcae0cbf744f8698db5ff8b36`, plus stale `tests/mutation_ledger/` pin cleanup in `190e4f21ed4a4f37ea4b823fe99d879a08f3dfbe`).
 
 ## Mutation proof
 
@@ -67,9 +69,9 @@ Hand/in-memory reverts of the remaining sites (each verified red against its new
 
 ## Unpinned sites
 
-- `custom_components/heatpump_optimizer/config_flow.py:4020 RETURN_DEL`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/coordinator.py:1261 BOOLOP`: pinned by mutation-autofix
-- `custom_components/heatpump_optimizer/coordinator.py:1261 GUARD_OFF`: pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/config_flow.py:4009 RETURN_DEL`: pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/coordinator.py:1256 BOOLOP`: pinned by mutation-autofix
+- `custom_components/heatpump_optimizer/coordinator.py:1256 GUARD_OFF`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1228 BOOLOP`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1228 GUARD_OFF`: pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/thermal_model.py:1231 GUARD_OFF`: pinned by mutation-autofix
