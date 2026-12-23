@@ -1,0 +1,204 @@
+0279b5fcaf6012156a0341496c060f871e64d582
+
+Second reviewer's re-run at the head above, 2026-12-23T13:52:48Z, Python 3.14.7
+
+== tests/class_ratchet.py --controls N-swallowed-failure
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/__init__.py:306 broad async_setup_entry level=10 carried=False awaits=True persist=False life=warn0/any2/fired2 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/assistant_flow.py:675 narrow ConfigAssistantMixin.async_step_assistant_setup_ai_task level=0 carried=False awaits=True persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/config_flow.py:2464 broad _omit_unstored_computed level=10 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/config_flow.py:440 broad validate_tibber_token level=0 carried=False awaits=True persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/config_flow.py:703 broad _prefilled_values level=10 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10351 broad HeatPumpOptimizerCoordinator._capture_diagnosis_inputs level=10 carried=False awaits=False persist=False life=warn0/any0/fired5 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10357 broad HeatPumpOptimizerCoordinator._capture_diagnosis_inputs level=10 carried=False awaits=False persist=False life=warn0/any0/fired5 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:10420 broad HeatPumpOptimizerCoordinator._maybe_refresh_price_tile level=10 carried=False awaits=True persist=False life=- local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1963 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1970 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:1976 broad _shutdown_process_pool level=0 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2113 broad _reap_killed level=0 carried=False awaits=False persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2230 narrow _await_off_loop level=10 carried=False awaits=True persist=False life=warn0/any16/fired8 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2289 broad _with_sensor_advisor level=10 carried=False awaits=True persist=False life=warn0/any10/fired5 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:2783 broad CoordinatorDiagnostics.of level=10 carried=False awaits=False persist=False life=warn0/any0/fired4 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:3154 broad _stored_fuse_advisor level=10 carried=False awaits=True persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:4267 broad HeatPumpOptimizerCoordinator._async_setup_ecl110_state_subscription level=10 carried=False awaits=True persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:4632 broad HeatPumpOptimizerCoordinator._async_load_thermal_learning level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:5925 broad HeatPumpOptimizerCoordinator._check_pump_mode_expired level=10 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:6778 narrow HeatPumpOptimizerCoordinator._fetch_tibber_prices level=0 carried=False awaits=True persist=False life=warn5/any61/fired5 local=escaped,phase-raised,flood
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:6780 broad HeatPumpOptimizerCoordinator._fetch_tibber_prices level=0 carried=False awaits=True persist=False life=warn5/any61/fired5 local=escaped,phase-raised,flood
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:8249 broad HeatPumpOptimizerCoordinator._async_load_manual_plan level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:8983 broad HeatPumpOptimizerCoordinator._track_curve_comfort level=10 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9245 broad HeatPumpOptimizerCoordinator._raise_cop_issue level=10 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/coordinator.py:9805 broad HeatPumpOptimizerCoordinator._record_accuracy level=10 carried=False awaits=False persist=False life=warn0/any0/fired3 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/debugger.py:560 narrow run_self_tests level=0 carried=False awaits=True persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/dhw_learning.py:469 broad DhwProfileLearner.async_load_profile level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/dhw_planner.py:1500 broad DhwPlanner._plan_dhw_min_cost level=10 carried=False awaits=False persist=False life=warn0/any18/fired9 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/diagnosis.py:115 broad attribute level=10 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/diagnosis.py:153 broad diagnose_record level=10 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/diagnosis.py:93 broad attribute level=10 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/diagnostics.py:377 broad _coordinator_snapshot level=10 carried=False awaits=False persist=False life=warn0/any0/fired1 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/diagnostics.py:408 broad _never_breaks level=10 carried=False awaits=False persist=False life=warn0/any0/fired4 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/duty_switch.py:653 broad _load level=10 carried=False awaits=True persist=False life=- local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/issues.py:68 broad clear_issue level=10 carried=False awaits=False persist=False life=warn0/any148/fired74 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/legionella.py:264 broad LegionellaGuard.async_load level=10 carried=False awaits=True persist=False life=warn0/any4/fired2 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/off_restore.py:575 broad async_forget level=10 carried=False awaits=True persist=True life=- local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/open_meteo.py:395 broad OpenMeteoSolar._fenced level=10 carried=False awaits=True persist=False life=- local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/open_meteo.py:416 broad OpenMeteoSolar._get_json level=10 carried=False awaits=True persist=False life=- local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/optimizer.py:1825 broad _lbfgsb_restart level=10 carried=False awaits=False persist=False life=warn0/any0/fired33 local=silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/optimizer.py:1904 broad _multi_start_minimize level=10 carried=False awaits=False persist=False life=warn2/any10/fired20 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/optimizer.py:3124 broad _solver_status level=10 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/optimizer.py:4375 broad HeatPumpOptimizer._co_optimize level=10 carried=False awaits=False persist=False life=warn0/any10/fired5 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/optimizer.py:512 broad _avoid_priced_switches level=10 carried=False awaits=False persist=False life=- local=not-reached
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/optimizer.py:724 broad _commit_runs level=10 carried=False awaits=False persist=False life=warn0/any18/fired9 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/process_worker.py:40 broad _describe level=0 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/process_worker.py:76 broad run_worker level=0 carried=False awaits=False persist=False life=- local=contained-silent
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/room_record.py:65 broad _load level=10 carried=False awaits=True persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/scenario_offer.py:118 broad _external_installed level=0 carried=False awaits=True persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/setpoint_check.py:97 broad evaluate level=10 carried=False awaits=False persist=False life=warn0/any14/fired7 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/settings_index.py:140 broad load_translations level=10 carried=False awaits=True persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/slab_keep.py:56 broad SlabKeep.async_first_seed level=10 carried=False awaits=True persist=False life=- local=-
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/store.py:951 broad load_mapping level=10 carried=False awaits=True persist=False life=warn0/any38/fired19 local=contained-logged
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/whatif.py:233 broad steady_pair level=10 carried=False awaits=True persist=False life=- local=not-reached
+ok   N-swallowed-failure: seams_not_carried_not_narrow_parse=54 at its recorded 54
+CONTROL N-swallowed-failure null --null: seams_not_carried_not_narrow_parse=0 rc=0 (want 0)
+CONTROL N-swallowed-failure perturb --perturb: seams_not_carried_not_narrow_parse=55 rc=0 (want 55)
+CONTROL N-swallowed-failure perturb --returning: seams_not_carried_not_narrow_parse=30 rc=0 (want 30)
+CONTROL N-swallowed-failure perturb --star: seams_not_carried_not_narrow_parse=4 rc=0 (want 4)
+RESULT classes=1 controls_run=1 void=2 failed=0
+rc=0
+
+== tests/class_ratchet.py N-swallowed-failure (tail)
+SEAM N-swallowed-failure custom_components/heatpump_optimizer/whatif.py:233 broad steady_pair level=10 carried=False awaits=True persist=False life=- local=not-reached
+ok   N-swallowed-failure: seams_not_carried_not_narrow_parse=54 at its recorded 54
+CONTROL N-swallowed-failure null --null: seams_not_carried_not_narrow_parse=0 rc=0 (want 0)
+CONTROL N-swallowed-failure perturb --perturb: seams_not_carried_not_narrow_parse=55 rc=0 (want 55)
+CONTROL N-swallowed-failure perturb --returning: seams_not_carried_not_narrow_parse=30 rc=0 (want 30)
+CONTROL N-swallowed-failure perturb --star: seams_not_carried_not_narrow_parse=4 rc=0 (want 4)
+RESULT classes=1 controls_run=1 void=2 failed=0
+rc=0
+
+== ev/attack.py
+ok   ends_without_raise=False dropped=True  control: plain raising helper
+ok   ends_without_raise=True  dropped=False control: global in a top-level function
+ok   ends_without_raise=True  dropped=False control: parameter
+ok   ends_without_raise=True  dropped=False global in a method
+ok   ends_without_raise=True  dropped=False global in a nested function
+ok   ends_without_raise=True  dropped=False star import after the def
+ok   ends_without_raise=True  dropped=False module-level match capture
+ok   ends_without_raise=True  dropped=False match capture in the caller
+ok   ends_without_raise=True  dropped=False match star capture in the caller
+ok   ends_without_raise=True  dropped=False handler in a class body whose class binds the name
+ok   ends_without_raise=True  dropped=False handler in a class body, name bound by a method def
+ok   ends_without_raise=True  dropped=False handler in a nested class body, name bound by a method def
+ok   ends_without_raise=True  dropped=False generator by a yield in a nested def's default
+helper: finally returns:5: SyntaxWarning: 'return' in a 'finally' block
+ok   ends_without_raise=True  dropped=False helper: finally returns
+ok   ends_without_raise=True  dropped=False helper: raise caught, then falls off
+ok   ends_without_raise=True  dropped=False helper: helper's own name shadowed
+ok   ends_without_raise=True  dropped=False helper: match with a return
+ok   ends_without_raise=False dropped=False delta: except-as at module level
+ok   ends_without_raise=True  dropped=False delta: import as in a method via global
+ok   ends_without_raise=True  dropped=False delta: dotted import
+ok   ends_without_raise=True  dropped=False delta: walrus
+ok   ends_without_raise=True  dropped=False delta: for target
+ok   ends_without_raise=True  dropped=False delta: with target
+ok   ends_without_raise=True  dropped=False delta: class of the name
+ok   ends_without_raise=True  dropped=False delta: match star
+ok   ends_without_raise=True  dropped=False delta: nonlocal
+ok   ends_without_raise=False dropped=False delta: type parameter
+ok   ends_without_raise=True  dropped=False delta: conditional second def
+ok   ends_without_raise=True  dropped=False delta: setattr with the name
+ok   ends_without_raise=True  dropped=False delta: globals().update keyword
+ok   ends_without_raise=True  dropped=False delta: attribute store on the module itself
+MISS ends_without_raise=True  dropped=True  delta: computed name (stated residue)
+ok   ends_without_raise=True  dropped=False delta: exec of a source string
+ok   ends_without_raise=True  dropped=False delta: mangled global store in a class
+ok   ends_without_raise=True  dropped=False delta: helper else branch returns
+ok   ends_without_raise=True  dropped=False delta: elif without else
+ok   ends_without_raise=True  dropped=False delta: helper while/break then raise
+ok   ends_without_raise=True  dropped=False round 3: exec of bytes
+ok   ends_without_raise=True  dropped=False round 3: exec of an f-string
+ok   ends_without_raise=True  dropped=False round 3: star import inside a try
+ok   ends_without_raise=True  dropped=False round 3: module attribute, augmented
+ok   ends_without_raise=True  dropped=False round 3: lambda parameter helper
+ok   ends_without_raise=False dropped=True  round 3: control, docstring names another word
+RESULT misses=1 cases=43
+rc=0
+
+== ev/attack2.py (new cases)
+ok   returns=False dropped=True  control: plain (must be dropped)
+ok   returns=False dropped=True  control: annotated def, reads elsewhere (must be dropped)
+ok   returns=True  dropped=False del then builtins fallback
+ok   returns=True  dropped=False comprehension walrus
+ok   returns=True  dropped=False augmented assignment
+ok   returns=True  dropped=False tuple/star target
+ok   returns=False dropped=False type alias of the name
+ok   returns=True  dropped=False annotated assignment
+ok   returns=True  dropped=False import module as name
+ok   returns=True  dropped=False handler: suppress around the call
+ok   returns=True  dropped=False handler: inner try around the call
+ok   returns=True  dropped=False handler: call under a short circuit
+ok   returns=True  dropped=False handler: call in a conditional expression
+ok   returns=True  dropped=False handler: call inside a lambda
+ok   returns=True  dropped=False handler: loop of zero steps
+ok   returns=True  dropped=False handler: if with return
+ok   returns=True  dropped=False helper: raise in a zero-step loop
+ok   returns=True  dropped=False helper: raise in an uncalled nested def
+ok   returns=True  dropped=False helper: raise in a match case
+ok   returns=True  dropped=False helper: mutual recursion caught
+ok   returns=True  dropped=False helper: method of the same name called by attribute
+ok   returns=True  dropped=False helper only defined under an if
+ok   returns=False dropped=True  generator expression only (still raises)
+finally: return outside the handler, helper call:9: SyntaxWarning: 'return' in a 'finally' block
+MISS returns=True  dropped=True  finally: return outside the handler, helper call
+finally: return outside the handler, literal raise (same seam on main):9: SyntaxWarning: 'return' in a 'finally' block
+MISS returns=True  dropped=True  finally: return outside the handler, literal raise (same seam on main)
+RESULT misses=2 cases=25
+
+== ev/mutants.py
+killed   null=4 returning=30 star=4 rule removed
+killed   null=0 returning=29 star=4 seen returns True
+killed   null=0 returning=crash star=4 seen ignored in guard, body only
+killed   null=0 returning=29 star=4 decorator ignored
+killed   null=0 returning=29 star=4 await ignored
+killed   null=0 returning=28 star=4 generator ignored
+killed   null=0 returning=29 star=4 generator: nested defaults skipped
+killed   null=0 returning=29 star=4 break/continue ignored
+killed   null=0 returning=29 star=4 return ignored
+killed   null=0 returning=28 star=4 leave check removed
+killed   null=0 returning=29 star=4 else ignored
+killed   null=0 returning=29 star=4 if-body ignored
+killed   null=0 returning=1 star=1 fall-off raises
+killed   null=1 returning=30 star=4 if not read
+killed   null=1 returning=30 star=4 return call not read
+killed   null=0 returning=16 star=4 count ignored
+killed   null=0 returning=16 star=4 count allows two
+killed   null=0 returning=30 star=0 star ignored
+killed   null=0 returning=28 star=4 double underscore allowed
+killed   null=0 returning=29 star=4 only leading dunder refused
+killed   null=4 returning=30 star=4 loads counted
+killed   null=4 returning=30 star=4 attribute reads counted
+killed   null=0 returning=29 star=4 attribute stores skipped
+killed   null=0 returning=29 star=4 keywords skipped
+killed   null=0 returning=27 star=4 strings and bytes skipped
+killed   null=0 returning=28 star=4 match captures skipped
+killed   null=0 returning=29 star=4 arguments skipped
+killed   null=0 returning=29 star=4 imports skipped
+killed   null=0 returning=29 star=4 bytes not decoded
+killed   null=0 returning=28 star=4 whole string only
+killed   null=0 returning=26 star=4 module level only
+RESULT survivors=0 of 31
+rc=0
+
+== origin/main's enumerator (<) against the head's (>), both on the head tree
+53,54d52
+< SEAM custom_components/heatpump_optimizer/coordinator.py:6032 broad HeatPumpOptimizerCoordinator._async_update_data level=10 carried=False awaits=True persist=False life=warn7/any18/fired5 local=flood,update-failed
+< SEAM custom_components/heatpump_optimizer/coordinator.py:6108 broad HeatPumpOptimizerCoordinator._async_first_refresh_light level=10 carried=False awaits=True persist=False life=warn5/any58/fired5 local=escaped,phase-raised,flood
+211,212c209,210
+< RESULT seams=209
+< RESULT seams_broad=62
+---
+> RESULT seams=207
+> RESULT seams_broad=60
+214c212
+< RESULT seams_not_carried_not_narrow_parse=56
+---
+> RESULT seams_not_carried_not_narrow_parse=54

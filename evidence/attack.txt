@@ -1,0 +1,63 @@
+ok   ends_without_raise=False dropped=True  control: plain raising helper
+division by zero
+ok   ends_without_raise=True  dropped=False control: global in a top-level function
+ok   ends_without_raise=True  dropped=False control: parameter
+ok   ends_without_raise=True  dropped=False global in a method
+ok   ends_without_raise=True  dropped=False global in a nested function
+ok   ends_without_raise=True  dropped=False star import after the def
+ok   ends_without_raise=True  dropped=False module-level match capture
+ok   ends_without_raise=True  dropped=False match capture in the caller
+ok   ends_without_raise=True  dropped=False match star capture in the caller
+ok   ends_without_raise=True  dropped=False handler in a class body whose class binds the name
+ok   ends_without_raise=True  dropped=False handler in a class body, name bound by a method def
+ok   ends_without_raise=True  dropped=False handler in a nested class body, name bound by a method def
+ok   ends_without_raise=True  dropped=False generator by a yield in a nested def's default
+ok   ends_without_raise=True  dropped=False helper: finally returns
+ok   ends_without_raise=True  dropped=False helper: raise caught, then falls off
+division by zero
+ok   ends_without_raise=True  dropped=False helper: helper's own name shadowed
+ok   ends_without_raise=True  dropped=False helper: match with a return
+ok   ends_without_raise=False dropped=False delta: except-as at module level
+division by zero
+ok   ends_without_raise=True  dropped=False delta: import as in a method via global
+division by zero
+ok   ends_without_raise=True  dropped=False delta: dotted import
+division by zero
+ok   ends_without_raise=True  dropped=False delta: walrus
+division by zero
+ok   ends_without_raise=True  dropped=False delta: for target
+division by zero
+ok   ends_without_raise=True  dropped=False delta: with target
+ok   ends_without_raise=True  dropped=False delta: class of the name
+division by zero
+ok   ends_without_raise=True  dropped=False delta: match star
+division by zero
+ok   ends_without_raise=True  dropped=False delta: nonlocal
+ok   ends_without_raise=False dropped=False delta: type parameter
+ok   ends_without_raise=True  dropped=False delta: conditional second def
+division by zero
+ok   ends_without_raise=True  dropped=False delta: setattr with the name
+division by zero
+ok   ends_without_raise=True  dropped=False delta: globals().update keyword
+division by zero
+ok   ends_without_raise=True  dropped=False delta: attribute store on the module itself
+division by zero
+MISS ends_without_raise=True  dropped=True  delta: computed name (stated residue)
+division by zero
+ok   ends_without_raise=True  dropped=False delta: exec of a source string
+division by zero
+ok   ends_without_raise=True  dropped=False delta: mangled global store in a class
+ok   ends_without_raise=True  dropped=False delta: helper else branch returns
+ok   ends_without_raise=True  dropped=False delta: elif without else
+ok   ends_without_raise=True  dropped=False delta: helper while/break then raise
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: exec of bytes
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: exec of an f-string
+ok   ends_without_raise=True  dropped=False round 3: star import inside a try
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: module attribute, augmented
+division by zero
+ok   ends_without_raise=True  dropped=False round 3: lambda parameter helper
+ok   ends_without_raise=False dropped=True  round 3: control, docstring names another word
+RESULT misses=1 cases=43
