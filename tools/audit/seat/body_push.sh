@@ -120,6 +120,16 @@ if [ "${1:-}" = "--self-test" ]; then
   st "$rc$(git -C "$W/o.git" show handoff-body/t:BODY.md 2>/dev/null)" "0$BODYTXT" "a clean body is sent over a body that held an address"
   drop; leak handoff-wip/t-body; first=$(keepsha); : > "$W/flags/lint"; run t
   st "$(git -C "$W/o.git" rev-parse "$(keepsha)^" 2>/dev/null)" "$first" "... and a refused one is kept over a kept body that held one"
+  # A ref deleted between the read of its tip and the push: what it held does not go out again.
+  mkdir -p "$W/gone"
+  # shellcheck disable=SC2016 # the wrapper's own variables
+  printf '#!/bin/sh\nfor a; do [ "$a" != push ] || "%s" --git-dir="%s" update-ref -d "refs/heads/$GONE"; done\nexec "%s" "$@"\n' \
+    "$(command -v git)" "$W/o.git" "$(command -v git)" > "$W/gone/git"; chmod +x "$W/gone/git"
+  gone() { ( export GONE=$1 PATH="$W/gone:$PATH"; run t ); }
+  leak handoff-body/t; drop; gone handoff-body/t; rc=$?
+  st "$((rc != 0))$(git -C "$W/o.git" rev-parse -q --verify refs/heads/handoff-body/t || echo none)" 1none "a body over a ref deleted before the push is refused, and what the ref held stays off origin"
+  leak handoff-wip/t-body; : > "$W/flags/lint"; gone handoff-wip/t-body; rm -f "$W/flags/lint"
+  st "$(keepsha)" none "... and a refused body is not kept over one"
   printf '%s\n\nto alice@%s\n' "$BODYTXT" mail.se > "$W/body.md"
   leak handoff-body/t; first=$(git -C "$W/o.git" rev-parse handoff-body/t); drop; run t; rc=$?
   st "$((rc != 0))$(git -C "$W/o.git" rev-parse handoff-body/t)$(grep -c '^CONTENT email BODY.md' "$W/out")" "1${first}1" "a body that adds an address is refused all the same"
@@ -262,7 +272,7 @@ keep_refused() { # <refusal record>
     # shellcheck disable=SC2086 # $kp is empty or exactly "-p <sha>"
     kc=$(git commit-tree "$kx" $kp -m "refused body: $TOPIC") || exit 1
     python3 -I "$kdir/ref_privacy.py" guard --ref "$kref" --commits "$kc" --strict ${kt:+--over "$kt"} || exit 1
-    git push -q origin "$kc:refs/heads/$kref" || exit 1
+    git push -q "--force-with-lease=refs/heads/$kref:$kt" origin "$kc:refs/heads/$kref" || exit 1
     echo "body_push: refused body kept at $kref $kc"
   ) || echo "body_push: the refused body could not be kept at $kref; the refusal stands" >&2
   rm -f "$krec"; return 0
@@ -404,12 +414,14 @@ C=$(git commit-tree "$TREE" $P -m "$MSG")
 # identity (R10-FLY-NO-FOOTERS-PUSH-PATHS), over the ref's own tip: an earlier body is
 # published already, and nothing in this one could take it back.
 python3 -I "$(dirname "$0")/ref_privacy.py" guard --ref "$REF" --commits "$C" --strict ${tip:+--over "$tip"}
+# Only onto the tip just judged: a plain push would make a ref deleted since again, with all it held.
+set -- git push -q "--force-with-lease=refs/heads/$REF:$tip" origin "$C:refs/heads/$REF"
 # The fixer's receipt travels on this push, the one guaranteed to run in the clone where prepr.sh
 # ran (prepr_receipt.py push: atomic with the body; a refused receipt costs the receipt, never the body).
 if [ -n "$HREF" ]; then
-  python3 -I "$(dirname "$0")/../../pr/prepr_receipt.py" push --worktree "$ROOT" --head "$HREF" -- git push -q origin "$C:refs/heads/$REF" || exit 1  # mut:publish
+  python3 -I "$(dirname "$0")/../../pr/prepr_receipt.py" push --worktree "$ROOT" --head "$HREF" -- "$@" || exit 1  # mut:publish
 else
-  git push -q origin "$C:refs/heads/$REF" || exit 1
+  "$@" || exit 1
 fi
 drop_keep
 echo "$REF $C"

@@ -1141,7 +1141,7 @@ def _on_origin(checkout, wt, sha, branch) -> bool:
     def held():
         return bool(run(["git", "-C", str(wt), "for-each-ref", "--contains",
                          sha, "--format=%(refname)",
-                         "refs/remotes/origin/"]).strip())
+                         "refs/remotes/origin/", GONE_REFS]).strip())
     if held():
         return True
     subprocess.run(["git", "-C", str(checkout), "fetch", "-q", "origin",
@@ -1150,24 +1150,26 @@ def _on_origin(checkout, wt, sha, branch) -> bool:
     return held()
 
 
-def prepare_worktree(checkout, ref, branch, wt, discard=None) -> str:
+def tracked_tip(checkout, branch) -> str:
+    """The tip of origin/<branch> as last fetched here, "" when there is none."""
+    return subprocess.run(["git", "-C", str(checkout), "rev-parse", "--verify", "--quiet",
+                           f"refs/remotes/origin/{branch}^{{commit}}"],
+                          capture_output=True, text=True).stdout.strip()
+
+
+def prepare_worktree(checkout, ref, branch, wt, discard=None) -> "tuple[str, str]":
     """A throwaway DETACHED worktree at the branch's remote tip when one
     exists (so sequential edits accumulate), else at origin/<ref>; returns
-    that base sha. No local branch is made or moved: the repository's
-    branches are shared by every worktree of it, so one a concurrent run can
-    reset (the module docstring's push race). The guards refuse anything
+    that base sha and the branch's tip, "" when it has none. No local branch
+    is made or moved: the repository's branches are shared by every worktree
+    of it, so one a concurrent run can reset (the module docstring's push race). The guards refuse anything
     that would clobber work: uncommitted changes, and a HEAD the base does
     no origin ref contains (an unpushed edit) -- except `discard`, this run's own
     commit that lost a race and is being re-applied. The caller fetches
-    first (`fetch_origin`)."""
-    base = f"origin/{ref}"
-    has_branch = subprocess.run(
-        ["git", "-C", str(checkout), "rev-parse", "--verify", "--quiet",
-         f"origin/{branch}"], capture_output=True)
-    if has_branch.returncode == 0:
-        base = f"origin/{branch}"
-    base_sha = run(["git", "-C", str(checkout), "rev-parse",
-                    f"{base}^{{commit}}"]).strip()
+    first (`fetch_target`, `fetch_branch`)."""
+    tip = tracked_tip(checkout, branch)
+    base_sha = tip or run(["git", "-C", str(checkout), "rev-parse",
+                           f"origin/{ref}^{{commit}}"]).strip()
     if Path(wt).exists():
         if run(["git", "-C", str(wt), "status", "--porcelain"]).strip():
             raise Refuse(f"{wt} has uncommitted changes; refusing to reuse it")
@@ -1179,7 +1181,7 @@ def prepare_worktree(checkout, ref, branch, wt, discard=None) -> str:
     else:
         run(["git", "-C", str(checkout), "worktree", "add", "-q", "--detach",
              str(wt), base_sha])
-    return base_sha
+    return base_sha, tip
 
 
 #: Four attempts, sleeping between them. A ref-lock race lasts the
@@ -1235,6 +1237,24 @@ def fetch_origin(checkout, refs) -> None:
 
 
 MISSING_REF = "couldn't find remote ref"
+#: Where the last tip of a branch deleted on origin is kept: it was published, so a worktree left on it holds no
+#: unpushed edit (`_on_origin`). Nothing builds on it, and content_guard.py trusts no ref here that no remote branch is at.
+GONE_REFS = "refs/gone/origin/"
+
+
+def fetch_branch(checkout, branch) -> None:
+    """Fetch origin/<branch>, which origin may not have. git leaves the tracking ref of a deleted branch
+    standing, and an edit built on it would publish again what the deletion took back: it is moved to GONE_REFS."""
+    try:
+        fetch_origin(checkout, [branch])
+        return
+    except Refuse as e:
+        if MISSING_REF not in str(e):
+            raise
+    tip = tracked_tip(checkout, branch)
+    if tip:
+        run(["git", "-C", str(checkout), "update-ref", f"{GONE_REFS}{branch}", tip])
+        run(["git", "-C", str(checkout), "update-ref", "-d", f"refs/remotes/origin/{branch}", tip])
 
 
 def fetch_target(checkout, roster_ref, branch, roster_path):
@@ -1245,11 +1265,7 @@ def fetch_target(checkout, roster_ref, branch, roster_path):
     fetch_origin(checkout, [roster_ref or "main"])
     ref, br = roster_target(checkout, roster_ref, branch, roster_path)
     if br != ref:
-        try:
-            fetch_origin(checkout, [br])
-        except Refuse as e:  # a round's first edit: no roster branch yet, so the base is origin/<ref>
-            if MISSING_REF not in str(e):
-                raise
+        fetch_branch(checkout, br)  # none at a round's first edit: the base is then origin/<ref>
     return ref, br
 
 
@@ -1385,7 +1401,7 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
     """
     discard = None
     for attempt in range(1, PUSH_ATTEMPTS + 1):
-        base_sha = prepare_worktree(checkout, ref, branch, worktree, discard)
+        base_sha, tip = prepare_worktree(checkout, ref, branch, worktree, discard)
         try:
             rel = roster_lib.roster_path(str(worktree), None, roster_path)
         except roster_lib.RosterNotFound as e:
@@ -1429,8 +1445,9 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
         held = content_guard.pushed(str(worktree), [head], [base_sha], strict=True)  # the branch's own tip is published already
         if held:
             raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
+        # The lease: only onto the tip just judged. A plain push would make a branch deleted since again, with all it held.
         r = subprocess.run(["git", "-C", str(worktree), "push", "-q",
-                            "origin", refspec],
+                            f"--force-with-lease=refs/heads/{branch}:{tip}", "origin", refspec],
                            capture_output=True, text=True)
         if r.returncode == 0:
             # No tracking-ref write here: every caller (main, roster_queue's
@@ -1439,17 +1456,14 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
             print(f"pushed {branch} at {head}")
             return 0
         why = (r.stderr or r.stdout).strip()[:400]
-        fetch_origin(checkout, [branch])
-        tip = subprocess.run(
-            ["git", "-C", str(checkout), "rev-parse", "--verify",
-             "--quiet", f"origin/{branch}"],
-            capture_output=True, text=True).stdout.strip()
-        if not tip or tip == base_sha:
+        fetch_branch(checkout, branch)
+        now = tracked_tip(checkout, branch)
+        if now == tip:
             raise Refuse(f"push of {head[:12]} to {branch} failed with "
                          f"origin unmoved (no race); nothing of this edit "
                          f"reached origin: {why}")
         print(f"roster_edit: lost a race: origin/{branch} moved "
-              f"{base_sha[:12]} -> {tip[:12]} under this edit; "
+              f"{tip[:12] or 'none'} -> {now[:12] or 'none'} under this edit; "
               f"re-applying {label} on the new tip "
               f"(attempt {attempt + 1} of {PUSH_ATTEMPTS})",
               file=sys.stderr)
@@ -3317,6 +3331,58 @@ def _self_test() -> int:
               and not pushed_at.findall(out) and race_tip() == before, out[-400:])
     finally:
         hook.unlink()
+
+    # A branch deleted on origin: this clone's tracking ref still holds its old tip, which vouches for nothing and is no base.
+    def gitbare(*a, text=None):
+        return subprocess.run(["git", "-C", str(origin), *a], input=text, capture_output=True, text=True, check=True).stdout.strip()
+
+    def leaked():
+        return subprocess.run(["git", "-C", str(origin), "log", "--format=%h", "refs/heads/edit-gone", "--", "old.log"],
+                              capture_output=True, text=True).stdout.strip()
+
+    def gone():  # absent already after a red arm: that arm is the one to name
+        subprocess.run(["git", "-C", str(origin), "update-ref", "-d", "refs/heads/edit-gone"], capture_output=True)
+
+    def plant():
+        """edit-gone on origin with an address in its history, fetched here and by the worktree the next edit reuses."""
+        if edit("set-stage", "R9-A", "fixing", branch="edit-gone", wt="wt-gone") != 0:
+            return 2  # an arm before this one is red
+        tree = gitbare("mktree", text=gitbare("ls-tree", "edit-gone") + "\n100644 blob "
+                    + gitbare("hash-object", "-w", "--stdin", text="to alice@" + "mail.se\n") + "\told.log\n")
+        gitbare("update-ref", "refs/heads/edit-gone", gitbare("commit-tree", tree, "-p", "edit-gone", "-m", "an earlier edit"))
+        return edit("set-stage", "R9-A", "in-flight", branch="edit-gone", wt="wt-gone")
+    check("null: over a live branch the same edit is sent, its old lines with it", plant() == 0 and leaked() != "", leaked())
+    gone()
+    rc, out = captured(lambda: edit("set-stage", "R9-B", "review", branch="edit-gone", wt="wt-gone"))
+    r = branch_roster("edit-gone") if rc == 0 else None
+    check("an edit to a branch deleted on origin starts at the ref, and sends nothing the branch held",
+          rc == 0 and "lost a race" not in out and leaked() == "" and r["groups"][1]["resume"]["stage"] == "review"
+          and r["groups"][0]["resume"]["stage"] != "in-flight", (rc, out[-400:]))
+    gone()
+    plant()
+
+    def deleting(*args):
+        globals()["lint_gate"] = real_lint
+        gone()
+        return real_lint(*args)
+    globals()["lint_gate"] = deleting
+    try:
+        rc, out = captured(lambda: edit("set-stage", "R9-B", "review", branch="edit-gone", wt="wt-gone"))
+    finally:
+        globals()["lint_gate"] = real_lint
+    check("the same when the branch goes between the edit and its push",
+          rc == 0 and "lost a race" in out and leaked() == "", (rc, out[-400:]))
+    plant()
+    real_fetch, held, said = _fetch_once, tracked_tip(drv, "edit-gone"), ""
+    globals()["_fetch_once"] = lambda *a: (128, "", "fatal: the remote end hung up\n")
+    try:
+        fetch_branch(drv, "edit-gone")
+    except Refuse as e:
+        said = str(e)
+    finally:
+        globals()["_fetch_once"] = real_fetch
+    check("null: a fetch that fails for another reason refuses, and the tracking ref stands",
+          "hung up" in said and held != "" and tracked_tip(drv, "edit-gone") == held, (said, held))
 
     # WHICH ROSTER (R10-TICK b): a tree carrying round 9's roster AND round
     # 10's. The edit lands in the newest unless --roster-path names another;
