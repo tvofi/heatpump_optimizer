@@ -44,12 +44,11 @@ January is a cold house.
 """
 from __future__ import annotations
 
-import logging
 import re
 from dataclasses import dataclass, field
 from typing import Any
 
-_LOGGER = logging.getLogger(__name__)
+from .log_latch import log_held
 
 #: The device's own enum values (Tuya DP 2 on the reference unit).
 MODE_COOL = "cool"
@@ -374,10 +373,12 @@ async def write_mode(hass: Any, entity_id: str, key: str) -> bool:
     option = option_for(hass.states.get(entity_id), key)
     if option is None:
         return False
+    key_held = f"pump_mode_write:{entity_id}"
     try:
         await hass.services.async_call(entity_id.split(".", 1)[0], "select_option",
                                        {"entity_id": entity_id, "option": option}, blocking=True)
     except Exception as err:  # noqa: BLE001 - the caller retries on its own cadence
-        _LOGGER.warning("Writing %s to %s failed: %s", option, entity_id, err)
+        log_held(hass, key_held, True, "Writing %s to %s failed: %s", option, entity_id, err)
         return False
+    log_held(hass, key_held, False)
     return True

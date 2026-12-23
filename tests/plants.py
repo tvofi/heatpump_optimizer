@@ -1182,3 +1182,10 @@ def room_instant_trace(
         })
     return rows
 
+# The coordinator the plan and the actuation seam scripts both build on a few entity states.
+from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
+
+
+def _rb_coord(states=None, **extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
+    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
