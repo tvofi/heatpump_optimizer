@@ -16,3 +16,4 @@
 1798046366 HB alive
 1798046616 CKPT suite 35/35 + harness_headers green on 2ac6510a; stress running snapshot 11ca0d50d384
 1798046621 INBOX acked through 1
+1798046696 CKPT NOTE 1: HOLD_MODULES fixed in 47f3420a; stress head run 1 green, base/head/base runs started snapshot 6b19d446ef7b
