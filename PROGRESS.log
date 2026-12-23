@@ -3,3 +3,4 @@
 1798001287 CKPT packet read, killing scripts green, mutants running snapshot bac55c364707
 1798001611 HB alive
 1798001638 CKPT finder harnesses re-run, mutants and drift still running snapshot e3f5aa27f224
+1798001974 CKPT mutants done: 23 of 24 killed; drift clean; writing verdict snapshot d221aa16bea5
