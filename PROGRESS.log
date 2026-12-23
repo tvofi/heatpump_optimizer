@@ -19,3 +19,4 @@
 1798055077 HB alive
 1798055681 HB alive
 1798056579 CKPT gate: last script running snapshot 1227c08cab5a
+1798057052 DONE returned: handoff 84c8c3bf, body 7d94b6f6; stale kept body on handoff-wip/r12-fix-4858-body could not be deleted
