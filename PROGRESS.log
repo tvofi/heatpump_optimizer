@@ -1,2 +1,3 @@
 1798005181 INIT r12-verify-r12-d6-late
 1798005194 HB alive
+1798005630 CKPT votes s6-01 and s6-02 pushed snapshot a9bc4a00ee5b
