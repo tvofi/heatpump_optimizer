@@ -2,3 +2,4 @@
 1797992092 INBOX acked through 1
 1797992097 HB alive
 1797992305 CKPT diagnosed: census entry + 2 class-ratchet seams, all branch-caused snapshot a8d502adce93
+1797992659 CKPT QUESTION pushed (BLOCKED.md): N-stale-step-actuation 31 vs 30; 2 of 3 fast reds fixed at c0fd21b7; runs continue, answer by NOTE snapshot 45441092e1cc
