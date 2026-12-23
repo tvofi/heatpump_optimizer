@@ -1,0 +1,27 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:ForecastArrays.has_min_prices CMP_BOUND 11b31979": {
+    "killed_by": "tests/features.py",
+    "old": "        return int(np.sum(self.price_known)) >= 4",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return int(np.sum(self.price_known)) > 4`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._mold_floor_series GUARD_OFF 13df4520": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        if floors is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_simulate GUARD_OFF 9bfb15d1": {
+    "killed_by": "tests/features.py",
+    "old": "            if not horizon.has_min_prices():",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:state_snapshot RETURN_DEL 944a8b08": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {eid: get_state(eid) for eid in sorted(ids)}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/whatif.py:job_key RETURN_DEL 0aeef4bb": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return hashlib.sha256(blob).digest()",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
