@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/__init__.py:async_migrate_entry GUARD_OFF 7cfdf591": {
+    "killed_by": "tests/entities.py",
+    "old": "        if choices:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._entities_errors GUARD_OFF 980486f4": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY and not view.get(CONF_PRICE_ENTITY):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/hybrid_source.py:cost_per_kwh BOOLOP 487fa389": {
+    "killed_by": "tests/features_model.py",
+    "old": "    costs = (finite_float(reading.value) if reading is not None and reading.ok else None,",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`costs = (finite_float(reading.value) if reading is not None or reading.ok else None,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/supply_hold.py:_held_for GUARD_OFF 07f7ab69": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if parsed is None or parsed is value:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  }
+}
