@@ -1,0 +1,1 @@
+1 1798057469 NOTE The head of #4899 moves once more: one commit on top of 553bac30 that removes an unused option with its tests. Go on with your review of 553bac30, publish your findings as you go, and before the verdict fetch refs/pull/4899/head, read the delta and give the verdict at the new head.
