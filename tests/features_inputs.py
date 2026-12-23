@@ -4128,6 +4128,46 @@ R.check(
     f"cap={_u4647_cap:.3f}",
 )
 
+# The threshold itself is not a charge (strictly above it), unscaled and scaled.
+_u4647_edge = {}
+for _u4647_k, _u4647_v in (("default", None), ("scaled", 0.580)):
+    _u4647_t = heat_energy.unplanned_charge_rise_k(_u4647_v)
+    _u4647_edge[_u4647_k] = (
+        _u4647_t,
+        heat_energy.unplanned_charge(_u4647_a, _u4647_t, _u4647_v),
+        heat_energy.unplanned_charge(_u4647_a, float(np.nextafter(_u4647_t, np.inf)), _u4647_v),
+    )
+R.check(
+    "unplanned_charge: a rise exactly at unplanned_charge_rise_k is no charge; the next float up is one",
+    _u4647_edge["scaled"][0] < _u4647_edge["default"][0]
+    and all(v[1:] == (False, True) for v in _u4647_edge.values()),
+    f"{_u4647_edge}",
+)
+
+
+def _u4647_alone(plan_split, rise_k=None):
+    """``served_space_alone`` on a fresh meter (no dwell: the plan split attributes), tank seen if ``rise_k``."""
+    m = heat_energy.HeatEnergyMeter()
+    if rise_k is not None:
+        m.tank_c = (0.0, rise_k)
+    return m.served_space_alone(plan_split)
+
+
+_u4647_served = {
+    "space only": _u4647_alone((1.0, 0.0)),
+    "space and dhw": _u4647_alone((1.0, 0.5)),
+    "no space, no dhw": _u4647_alone((0.0, 0.0)),
+    "space, unplanned rise": _u4647_alone((1.0, 0.0), 2.0 * heat_energy.unplanned_charge_rise_k()),
+}
+R.check(
+    "served_space_alone: space with dhw 0.0 alone is True; dhw beside space, no space at all, "
+    "or a seen unplanned tank rise is False",
+    _u4647_served == {
+        "space only": True, "space and dhw": False, "no space, no dhw": False, "space, unplanned rise": False,
+    },
+    f"{_u4647_served}",
+)
+
 R.section("#4434 D17-k1-B2: booster switch-ons between coordinator cycles book hot-water rescues")
 from heatpump_optimizer import pump_signals as _b_ps  # noqa: E402
 
@@ -4203,6 +4243,30 @@ R.check(
     and _b_ps.booster_rising_edge("unavailable", "on") is False
     and _b_ps.booster_rising_edge("on", "on") is False
     and _b_ps.booster_rising_edge("on", "off") is False,
+)
+
+
+class _B_Entry:
+    """A weak-referenceable stand-in for a config entry."""
+
+
+def _b_detach():
+    entry, calls = _B_Entry(), []
+    try:
+        _b_ps.detach_booster(entry)  # never watched
+        _b_ps.watch_booster(entry, None, _B_ENTITY, lambda *a: lambda: calls.append(1), None, None)
+        _b_ps.detach_booster(entry)
+        _b_ps.detach_booster(entry)
+    except Exception as err:  # noqa: BLE001 - reported by the check
+        return f"raised {type(err).__name__}: {err}"
+    return len(calls)
+
+
+_b_detached = _b_detach()
+R.check(
+    "detach_booster: a never-watched entry is a no-op; detaching a watched one twice unsubscribes once",
+    _b_detached == 1,
+    f"{_b_detached}",
 )
 
 R.section("#4587: a counter span whose counter stepped inside an unseen mode excursion")
