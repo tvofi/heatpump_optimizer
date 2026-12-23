@@ -400,11 +400,12 @@ class Fake:
 
     def __init__(self, remaining=5000, limit=5000, login=OWNER, rc=0, run=None):
         self.run = {"head_branch": "ci-probe/u3", "head_repository": {"full_name": REPO}} if run is None else run
-        self.reads = []
+        self.reads, self.budgets = [], 0
         self.calls, self.remaining, self.limit, self.login, self.rc = [], remaining, limit, login, rc
 
     def __call__(self, method, path, fields=None):
         if path == "/rate_limit":
+            self.budgets += 1
             return 0, json.dumps({"resources": {"core": {"remaining": self.remaining, "limit": self.limit, "reset": 1}}})
         if path == "/user":
             return 0, json.dumps({"login": self.login})
@@ -483,7 +484,8 @@ def self_test() -> int:
             p, f = mk(Fake(run=doc))
             ck(f"cancel refuses {what}, and posts nothing", refused(p.do_cancel, "12") and not f.calls)
         p, f = mk()
-        ck("null: a ci-probe/ run is cancelled", refused(p.do_cancel, "12") is None and len(f.calls) == 1)
+        ck("null: a ci-probe/ run is cancelled, on one budget read",
+           refused(p.do_cancel, "12") is None and len(f.calls) == 1 and f.budgets == 1)
 
         p, f = mk(Fake(remaining=999, limit=5000))
         ck("cancel below 20 % rate limit refuses before it reads the run", refused(p.do_cancel, "12") and not f.reads + f.calls)
@@ -581,6 +583,8 @@ def self_test() -> int:
         cwd = os.getcwd()
         os.chdir(work)
         try:
+            ck("push below 20 % rate limit refuses",
+               refused(Probe(REPO, log, False, api=Fake(remaining=999), remote="origin").do_push, "ci-probe/low", head))
             ck("push refuses a short sha", refused(p.do_push, "ci-probe/z", head[:12]))
             ck("push refuses an upper-case sha", refused(p.do_push, "ci-probe/z", head.upper()))
             f0 = len(p.api.calls)
