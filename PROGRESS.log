@@ -6,3 +6,4 @@
 1798029845 HB alive
 1798030450 HB alive
 1798030732 CKPT STEP run-shard-2of4 rc=0 2576s (MODE SCOPED 42 run, 2 scoped out); writing RESULT.md for part b snapshot 848776d93445
+1798030779 DONE part b PASS pushed to ciproxy/batch-r12-t3c-85a2eff6-b (d638a8ff); publish check ran once: a,c,e WAIT, d NOT PASS
