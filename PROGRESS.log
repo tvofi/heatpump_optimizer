@@ -2,3 +2,4 @@
 1798066366 HB probe and wedge harness run at both ends; self-tests running
 1798066594 HB 13 delta mutants killed; checking stale-base edge
 1798066755 CKPT roster_edit stale base reproduced snapshot e340473a8a79
+1798066799 DONE verdict blocked, pushed to probe/pre-4899-b5bc7cb2
