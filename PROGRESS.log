@@ -5,3 +5,4 @@
 1798062987 CKPT harnesses running, dedup in progress snapshot 5a47b465efe0
 1798063187 HB alive
 1798063374 CKPT harnesses reproduced in both trees; dedup done; two high card behaviours under own check snapshot 11c09c486aa5
+1798063422 HB waiting on own card and plan-cost check
