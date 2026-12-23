@@ -189,6 +189,93 @@ def roster_check(checkout="."):
         return lambda argv, why=f"the roster tip is unreadable: {e}"[:300]: why
 
 
+def _gh_check_runs(run, path: str) -> "tuple[list[dict] | None, str]":
+    """All check_runs pages from `gh api --paginate <path>`, or (None, why)."""
+    code, o = run(["gh", "api", "--paginate", path])
+    if code != 0:
+        return None, (o.strip().splitlines() or [f"rc={code}"])[-1][:160]
+    dec, s, i, runs = json.JSONDecoder(), o.strip(), 0, []
+    while i < len(s):
+        try:
+            obj, j = dec.raw_decode(s, i)
+        except ValueError:
+            return None, "bad JSON"
+        if not isinstance(obj, dict) or not isinstance(obj.get("check_runs"), list):
+            return None, "unexpected check-runs shape"
+        runs.extend(obj["check_runs"])
+        i = j
+        while i < len(s) and s[i].isspace():
+            i += 1
+    return runs, ""
+
+
+def nonreq_reds(pr: int, repo: str, sha: str, body: str, state_dir: Path, run=rb.sh, out=print,
+                head_sha: "str | None" = None) -> "list[tuple[str, str]]":
+    """Mark every non-required red on #<pr>'s head INHERITED, OWNED or OWED (P809).
+    Never greens by skipping: unreadable head, ruleset, parent or check runs owe."""
+    import gh_read
+    import head_ready as hr
+    import merge_train as mt
+    if head_sha is None:
+        code, o = run(["gh", "pr", "view", str(pr), "--repo", repo, "--json", "headRefOid"])
+        try:
+            d = json.loads(o) if code == 0 else None
+        except ValueError:
+            d = None
+        h = d.get("headRefOid") if isinstance(d, dict) else None
+        if not isinstance(h, str) or not rb.SHA.match(h):
+            out(f"nonreq UNREADABLE headRefOid for #{pr}")
+            return [("nonreq", f"unreadable headRefOid for #{pr}")]
+        head_sha = h
+    ok, params = gh_read.ruleset_checks(run, repo, mt.RULESET, cache=state_dir / "etag")
+    req_names = sorted(gh_read.required_contexts(params)) if ok else []
+    req = set(mt.judged(mt.gating_names(req_names))) if req_names else set()
+    if not ok or not req:
+        out(f"nonreq UNREADABLE ruleset {mt.RULESET}")
+        return [("nonreq", f"unreadable ruleset {mt.RULESET}")]
+    head_runs, why = _gh_check_runs(run, f"repos/{repo}/commits/{head_sha}/check-runs?per_page=100")
+    if head_runs is None:
+        out(f"nonreq UNREADABLE head check-runs {head_sha[:12]}: {why}")
+        return [("nonreq", f"unreadable head check-runs {head_sha[:12]}: {why}")]
+    last = mt.latest_runs(head_runs)
+    for name in sorted(n for n, c in last.items() if mt.run_state(c) == "pending" and n not in req):
+        out(f"nonreq PENDING {name}")
+    reds = sorted(n for n, c in last.items() if mt.run_state(c) == "red" and n not in req)
+    if not reds:
+        return []
+    code, po = run(["git", "rev-parse", "--verify", "--quiet", f"{sha}^1^{{commit}}"])
+    parent = po.strip() if code == 0 else ""
+    main_map, parent_why = None, f"parent of {sha[:12]} unreadable"
+    if rb.SHA.match(parent):
+        p_runs, p_why = _gh_check_runs(run, f"repos/{repo}/commits/{parent}/check-runs?per_page=100")
+        if p_runs is not None:
+            done = mt.latest_runs([c for c in p_runs if c.get("status") == "completed"])
+            main_map = {n: "cancelled" if c.get("conclusion") == "cancelled" else mt.run_state(c)
+                        for n, c in done.items()}
+        else:
+            parent_why = f"parent check-runs {parent[:12]}: {p_why}"
+    owed: "list[tuple[str, str]]" = []
+    named = hr.named_in(body or "", reds)
+    for name in reds:
+        concl = last[name].get("conclusion") or ""
+        cls = hr.class_red(name, concl, main_map, mt.PR_ONLY)
+        if cls == hr.INHERITED:
+            out(f"nonreq INHERITED {name} (red at parent {parent[:12]})")
+        elif name in named:
+            out(f"nonreq OWNED {name} (named in ## Red checks)")
+        else:
+            if cls == hr.UNREAD:
+                detail = (f"head concluded {concl}" if concl in hr.UNREAD_HEAD
+                          else parent_why if main_map is None
+                          else f"absent or cancelled at parent {parent[:12]}")
+                reason = f"unread ({detail})"
+            else:
+                reason = "introduced, unanswered in ## Red checks"
+            out(f"nonreq OWED {name} ({reason})")
+            owed.append(("nonreq", f"{name}: {reason}"))
+    return owed
+
+
 def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = False,
               run=rb.sh, out=print, roster=None, check=None, sync: bool = True, kept=None) -> int:
     """The steps for one merge. `sync=False` is the drain's: the roster sync is
@@ -249,6 +336,9 @@ def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = Fals
     if dry:
         for op in marks:
             out(f"DRY-RUN queue: {op}  # postmerge {sha}")
+        out(f"DRY-RUN nonreq: classify non-required reds for #{pr} against parent {sha}^1")
+    else:
+        owed += nonreq_reds(pr, repo, sha, f.get("body", ""), state_dir, run, out)  # mut:nonreq-call
     for name, why in owed:
         out(f"OWED {name}: {why}")
     ledger = [*PY, f"{SEAT}/ledger.py"]
@@ -575,6 +665,26 @@ MUTANTS = {
                          "1 board null control: a fresh spool prints no BACKLOG line"),
     "q_ignored": ("    return Path(value or os.environ.get(", "    return Path(os.environ.get(",
                   "Q is the value given, else $HPO_STATE_DIR (null control: unset reads the env, never a train dir)"),
+    "nonreq_skipped": ("        owed += nonreq_reds(pr, repo, sha, f.get(\"body\", \"\"), state_dir, run, out)  # mut:nonreq-call",
+                       "        pass  # mut:nonreq-call",
+                       "nonreq OWED: introduced red unanswered in ## Red checks exits 1, marks OWED and opens ledger"),
+    "nonreq_no_inherited": ("        if cls == hr.INHERITED:", "        if False:",
+                            "nonreq INHERITED: red at both head and merge parent marks INHERITED and owes nothing"),
+    "nonreq_no_owned": ("        elif name in named:", "        elif False:",
+                        "nonreq OWNED: introduced red named in ## Red checks marks OWNED and owes nothing"),
+    "nonreq_unread_skipped": ("        elif name in named:", "        elif name in named or cls == hr.UNREAD:",
+                              "nonreq OWED (unread parent): absent at parent and unanswered marks OWED, never skipped green"),
+    "nonreq_cancelled_inherited": ("        if cls == hr.INHERITED:", "        if cls == hr.INHERITED or concl in hr.UNREAD_HEAD:",
+                                   "nonreq OWED (cancelled head): cancelled head is OWED even if parent was red"),
+    "nonreq_ruleset_unreadable_clean": ("        return [(\"nonreq\", f\"unreadable ruleset {mt.RULESET}\")]",
+                                        "        return []",
+                                        "nonreq unreadable: failed ruleset read is OWED, never skipped green"),
+    "nonreq_head_runs_unreadable_clean": ("        return [(\"nonreq\", f\"unreadable head check-runs {head_sha[:12]}: {why}\")]",
+                                          "        return []",
+                                          "nonreq unreadable: failed head check-runs read is OWED, never skipped green"),
+    "nonreq_head_oid_unreadable_clean": ("            return [(\"nonreq\", f\"unreadable headRefOid for #{pr}\")]",
+                                         "            return []",
+                                         "nonreq unreadable: failed headRefOid read is OWED, never skipped green"),
 }
 
 
@@ -597,18 +707,46 @@ def self_test(mutants: bool = True) -> int:
     check("refusal_detail of plain output is its last line (null control)",
           refusal_detail("a\nb\n") == "b" and refusal_detail("") == "no output")
 
-    def fake(rc=None, said=None):
+    def fake(rc=None, said=None, head_runs=None, parent_runs=None, ruleset_ok=True, head_oid=None, parent_oid=None):
         rc, said = rc or {}, said or {}
+        head_oid = full if head_oid is None else head_oid
+        parent_oid = full if parent_oid is None else parent_oid
         log = []
 
         def run(argv, stdin=None, cwd=None):
             log.append(list(argv))
             j = " ".join(map(str, argv))
             if argv[:3] == ["gh", "pr", "view"]:
+                if "headRefOid" in j:
+                    if rc.get("headRefOid"):
+                        return rc["headRefOid"], said.get("headRefOid", "boom")
+                    return 0, json.dumps({"headRefOid": head_oid})
                 return 0, json.dumps({"state": "MERGED", "mergeCommit": {"oid": full},
                                       "headRefName": "fix/r10-x",
                                       "closingIssuesReferences": [{"number": 5}]})
+            if argv[:3] == ["gh", "api", "-i"]:
+                if not ruleset_ok:
+                    return 1, "HTTP/1.1 500 Internal Server Error\r\n\r\nboom"
+                if argv[-1].endswith("/rulesets"):
+                    return 0, "HTTP/1.1 200 OK\r\n\r\n" + json.dumps([{"id": 1, "name": "main-protect-checks"}])
+                if argv[-1].endswith("/rulesets/1"):
+                    return 0, "HTTP/1.1 200 OK\r\n\r\n" + json.dumps({"rules": [
+                        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "gate"}]}}]})
+            if argv[:3] == ["gh", "api", "--paginate"] and "check-runs" in argv[-1]:
+                if head_oid and f"/commits/{head_oid}/" in argv[-1]:
+                    if rc.get("head_runs"):
+                        return rc["head_runs"], said.get("head_runs", "boom")
+                    return 0, json.dumps({"check_runs": [] if head_runs is None else head_runs})
+                if parent_oid and f"/commits/{parent_oid}/" in argv[-1]:
+                    if rc.get("parent_runs"):
+                        return rc["parent_runs"], said.get("parent_runs", "boom")
+                    return 0, json.dumps({"check_runs": [] if parent_runs is None else parent_runs})
+                return 1, "unexpected check-runs sha"
             if "rev-parse" in j:
+                if "^1" in j:
+                    if rc.get("parent"):
+                        return rc["parent"], ""
+                    return 0, parent_oid + "\n"
                 return 0, full + "\n"
             for key in ("gh_comment.py", "roster_sync.py", "classify", "ledger.py"):
                 if key in j:
@@ -616,8 +754,8 @@ def self_test(mutants: bool = True) -> int:
             return 0, ""
         return run, log
 
-    def go(rc=None, dry=False, retry=False, said=None, state=None, body="", ros=None, chk=lambda argv: None):
-        run, log = fake(rc, said)
+    def go(rc=None, dry=False, retry=False, said=None, state=None, body="", ros=None, chk=lambda argv: None, **fkw):
+        run, log = fake(rc, said, **fkw)
         lines = []
         real = rb.facts
         rb.facts = lambda *a, **k: {**real(*a, **k), "body": body}  # the fake's gh answer carries no body
@@ -793,6 +931,7 @@ def self_test(mutants: bool = True) -> int:
     check("a contract handing an agent `roster_sync.py --apply` is caught (null control)",
           handed(owner + "\n- After each merge: run `roster_sync.py --apply`.") == ["roster_sync.py"])
     _drain_self_test(check, fake, full)
+    _nonreq_self_test(check, go, full)
     if mutants:
         src = Path(__file__).read_text()
         code_part, sep, table = src.partition("\n#: (site, replacement")  # sites are counted in the code, not this table
@@ -1001,6 +1140,91 @@ def _drain_self_test(check, fake, full) -> None:
             os.close(fd)
         check("a held drain lock: exit 0, nothing run, the record left for the holder's re-list",
               code == 0 and not log and where(st)[""] == [91] and lines[0].startswith("drain: another drainer"), lines)
+
+
+def _nonreq_self_test(check, go, full) -> None:
+    """P809 (P-R11-80-nonreq-red-owner): non-required red classification."""
+    head = "e" * 40
+    parent = "d" * 40
+    cr = lambda name, concl="failure", status="completed": {
+        "name": name, "status": status, "conclusion": concl, "started_at": "2026-12-01T00:00:00Z"}
+
+    # Null control: green non-required check and required red (handled by ruleset) -> nothing owed, no parent read
+    code, lines, log = go(head_runs=[cr("tests / replay", "success"), cr("gate", "failure")],
+                          head_oid=head, parent_oid=parent)
+    check("nonreq null: green non-required check owes nothing and skips parent check-runs read",
+          code == 0 and not any(l.startswith("nonreq ") for l in lines)
+          and not any(f"/commits/{parent}/check-runs" in c for c in log), (lines, log))
+
+    # Pending non-required check: informational only, never claimed green
+    code, lines, _ = go(head_runs=[cr("tests / replay", None, "in_progress")], head_oid=head, parent_oid=parent)
+    check("nonreq: pending non-required check prints PENDING and owes nothing",
+          code == 0 and "nonreq PENDING tests / replay" in lines and not any(l.startswith("OWED") for l in lines), lines)
+
+    # OWED (introduced, #3602 shape): red at head, green at parent, absent from ## Red checks
+    code, lines, log = go(head_runs=[cr("tests / replay", "failure")],
+                          parent_runs=[cr("tests / replay", "success")],
+                          head_oid=head, parent_oid=parent,
+                          body="## Red checks\n\nnone\n\n## Figures\ntests / replay mentioned here\n")
+    check("nonreq OWED: introduced red unanswered in ## Red checks exits 1, marks OWED and opens ledger",
+          code == 1 and any(l.startswith("nonreq OWED tests / replay (introduced") for l in lines)
+          and any(l.startswith("OWED nonreq: tests / replay:") for l in lines)
+          and any(f"ledger.py open postmerge-owed 7 {full} " in c and "nonreq:" in c for c in log), (lines, log))
+
+    # INHERITED: red at head and red at parent -> INHERITED, not owed
+    code, lines, _ = go(head_runs=[cr("tests / replay", "failure")],
+                        parent_runs=[cr("tests / replay", "failure")],
+                        head_oid=head, parent_oid=parent, body="## Red checks\n\nnone\n")
+    check("nonreq INHERITED: red at both head and merge parent marks INHERITED and owes nothing",
+          code == 0 and f"nonreq INHERITED tests / replay (red at parent {parent[:12]})" in lines
+          and not any(l.startswith("OWED") for l in lines), lines)
+
+    # OWNED: red at head, green at parent, named in ## Red checks -> OWNED, not owed
+    code, lines, _ = go(head_runs=[cr("tests / replay", "failure")],
+                        parent_runs=[cr("tests / replay", "success")],
+                        head_oid=head, parent_oid=parent,
+                        body="## Red checks\n\n- tests / replay: tracked in #9999\n")
+    check("nonreq OWNED: introduced red named in ## Red checks marks OWNED and owes nothing",
+          code == 0 and "nonreq OWNED tests / replay (named in ## Red checks)" in lines
+          and not any(l.startswith("OWED") for l in lines), lines)
+
+    # OWED (unread at parent: absent from parent check runs, unanswered) -> never green by skipping
+    code, lines, _ = go(head_runs=[cr("tests / replay", "failure")], parent_runs=[],
+                        head_oid=head, parent_oid=parent, body="## Red checks\n\nnone\n")
+    check("nonreq OWED (unread parent): absent at parent and unanswered marks OWED, never skipped green",
+          code == 1 and any(l.startswith("nonreq OWED tests / replay (unread") for l in lines), lines)
+
+    # OWED (head cancelled, unanswered) -> never green or inherited
+    code, lines, _ = go(head_runs=[cr("tests / replay", "cancelled")],
+                        parent_runs=[cr("tests / replay", "failure")],
+                        head_oid=head, parent_oid=parent, body="## Red checks\n\nnone\n")
+    check("nonreq OWED (cancelled head): cancelled head is OWED even if parent was red",
+          code == 1 and any(l.startswith("nonreq OWED tests / replay (unread") and "cancelled" in l for l in lines),
+          lines)
+
+    # Unreadable arms: headRefOid, ruleset, head_runs, parent commit, parent_runs
+    code, lines, _ = go(rc={"headRefOid": 1}, head_oid=head, parent_oid=parent)
+    check("nonreq unreadable: failed headRefOid read is OWED, never skipped green",
+          code == 1 and any(l.startswith("OWED nonreq: unreadable headRefOid") for l in lines), lines)
+    code, lines, _ = go(ruleset_ok=False, head_oid=head, parent_oid=parent)
+    check("nonreq unreadable: failed ruleset read is OWED, never skipped green",
+          code == 1 and any(l.startswith("OWED nonreq: unreadable ruleset") for l in lines), lines)
+    code, lines, _ = go(rc={"head_runs": 1}, head_oid=head, parent_oid=parent)
+    check("nonreq unreadable: failed head check-runs read is OWED, never skipped green",
+          code == 1 and any(l.startswith("OWED nonreq: unreadable head check-runs") for l in lines), lines)
+    code, lines, _ = go(rc={"parent": 1}, head_runs=[cr("tests / replay", "failure")],
+                        head_oid=head, parent_oid=parent, body="## Red checks\n\nnone\n")
+    check("nonreq unreadable: unresolvable merge parent is OWED, never skipped green",
+          code == 1 and any(l.startswith("nonreq OWED tests / replay (unread") for l in lines), lines)
+    code, lines, _ = go(rc={"parent_runs": 1}, head_runs=[cr("tests / replay", "failure")],
+                        head_oid=head, parent_oid=parent, body="## Red checks\n\nnone\n")
+    check("nonreq unreadable: failed parent check-runs read is OWED, never skipped green",
+          code == 1 and any(l.startswith("nonreq OWED tests / replay (unread") for l in lines), lines)
+    # Dry run prints DRY-RUN nonreq and calls no gh api
+    code, lines, log = go(dry=True, head_oid=head, parent_oid=parent)
+    check("nonreq dry-run: prints DRY-RUN nonreq and makes no check-runs API call",
+          code == 0 and any(l.startswith("DRY-RUN nonreq:") for l in lines)
+          and not any("check-runs" in c for c in log), (lines, log))
 
 
 if __name__ == "__main__":

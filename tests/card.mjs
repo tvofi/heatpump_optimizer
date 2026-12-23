@@ -17162,7 +17162,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const lows = [];
     for (const darkMode of [false, true]) {
-      const surf = lum(hex(darkMode ? toks["--hpo-surface"].dark : toks["--hpo-surface"].light));
+      const surf = lum(hex(darkMode ? toks["--hpo-plot"].dark : toks["--hpo-plot"].light));
       for (let i = 0; i <= 10; i++) {
         const c = pvRamp(10 + (i * 50) / 10, darkMode, 60).match(/\d+/g).map(Number);
         const l = lum(c);
@@ -17737,6 +17737,92 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("R12 #4429: .setup-assistant .asst-btn sets font-family: inherit",
     /\.setup-assistant\s+\.asst-btn\s*\{[^}]*font-family\s*:\s*inherit/.test(asstCss),
     asstCss.slice(asstCss.indexOf(".asst-btn"), asstCss.indexOf(".asst-btn") + 220));
+}
+
+// ---- D4-s1-01/D4-s3-01, D4-s1-02/D4-s3-02, D4-s3-03 regressions ----
+{
+  const themeFallbacksFn = vm.runInContext("themeFallbacks", ctx);
+  const cardStyleFn = vm.runInContext("cardStyleBlock", ctx);
+  const boostStyleFn = vm.runInContext("boostStyleBlock", ctx);
+  const tokens = vm.runInContext("CARD_TOKENS", ctx);
+
+  // D4-s3-03: balanced-paren fallback scanner (input domain corpus).
+  const corpus = [
+    ["rgba fallback", "background: var(--hpo-divider, rgba(127, 127, 127, 0.3));", "background: var(--hpo-divider, #3a3a3a);"],
+    ["nested var fallback", "color: var(--hpo-ink, var(--other, rgba(0, 0, 0, 0.2)));", "color: var(--hpo-ink, #e1e1e1);"],
+    ["unspaced comma", "border-color: var(--hpo-divider,rgba(1,2,3,.4));", "border-color: var(--hpo-divider, #3a3a3a);"],
+    ["unknown token kept", "color: var(--hpo-unknown, rgba(1, 2, 3, 0.4));", "color: var(--hpo-unknown, rgba(1, 2, 3, 0.4));"],
+    ["bare var kept", "color: var(--hpo-ink);", "color: var(--hpo-ink);"],
+    ["scale token kept", "gap: var(--hpo-space-2, 8px);", "gap: var(--hpo-space-2, 8px);"],
+    ["unclosed kept", "background: var(--hpo-divider, rgba(1, 2", "background: var(--hpo-divider, rgba(1, 2"],
+  ];
+  const tfBad = [];
+  for (const [label, input, want] of corpus) {
+    const gotDark = themeFallbacksFn(input, true);
+    if (gotDark !== want) tfBad.push(`${label}: dark got=${gotDark}`);
+    const gotLight = themeFallbacksFn(input, false);
+    if (gotLight !== input) tfBad.push(`${label}: light mutated=${gotLight}`);
+  }
+  const darkStyle = cardStyleFn(true);
+  const lightStyle = cardStyleFn(false);
+  const modelBarDark = (/\.model-bar\s*\{([^}]*)\}/.exec(darkStyle) || [])[1] || "";
+  const unbalanced = [];
+  for (const decl of darkStyle.split(/[;{}]/)) {
+    if (!decl.includes("var(--hpo-")) continue;
+    let d = 0;
+    for (const ch of decl) { if (ch === "(") d++; else if (ch === ")") d--; if (d < 0) break; }
+    if (d !== 0) unbalanced.push(decl.trim());
+  }
+  check("D4-s3-03: themeFallbacks preserves nested parens and emits valid dark .model-bar background",
+    tfBad.length === 0
+    && /background:\s*var\(--hpo-divider,\s*#3a3a3a\);/.test(modelBarDark)
+    && !/\)\)/.test(modelBarDark)
+    && unbalanced.length === 0,
+    `${tfBad.join(" | ")} | modelBar=${modelBarDark.trim()} | unbalanced=${unbalanced.join(",")}`);
+
+  // D4-s1-01 / D4-s3-01: .pv-* pairs darkMode-literal ink/status/ramp with --hpo-plot (never HA-theme --hpo-surface).
+  const pvSlice = (css) => {
+    const start = css.indexOf("/* The setup tab's process view");
+    const end = css.indexOf(".dlg-tabs {", start);
+    return start >= 0 && end > start ? css.slice(start, end) : "";
+  };
+  const pvDark = pvSlice(darkStyle);
+  const pvLight = pvSlice(lightStyle);
+  const pvSurfaceHits = (pvDark.match(/var\(--hpo-surface(?![\w-])/g) || []).concat(pvLight.match(/var\(--hpo-surface(?![\w-])/g) || []);
+  const pvBgPlot = /\.pv-bg\s*\{[^}]*fill:\s*var\(--hpo-plot\)/.test(pvDark)
+    && /\.pv-canvas\s*\{[^}]*background:\s*var\(--hpo-plot\)/.test(pvDark)
+    && /\.pv-bal-pill\s*\{[^}]*background:\s*var\(--hpo-plot\)/.test(pvDark)
+    && /\.pv-pill-set\s*\{[^}]*background:\s*var\(--hpo-plot\)/.test(pvDark);
+  check("D4-s1-01/D4-s3-01: Process view CSS uses darkMode-literal --hpo-plot instead of HA-theme --hpo-surface",
+    pvDark.length > 0 && pvSurfaceHits.length === 0 && pvBgPlot,
+    `surfaceHits=${pvSurfaceHits.length} pvBgPlot=${pvBgPlot}`);
+
+  // D4-s1-01 / D4-s3-01: BoostStrip pairs transparent HA-surface text with --hpo-text/--hpo-text-2 and accent controls with --hpo-plot.
+  const boostDark = boostStyleFn(true);
+  const boostRow = (/\.boost-row\s*\{([^}]*)\}/.exec(boostDark) || [])[1] || "";
+  const boostPillAct = (/\.boost-pill,\s*\.boost-act\s*\{([^}]*color:[^}]*)\}/.exec(boostDark) || [])[1] || "";
+  const boostNoteLine = (/\.boost-note,\s*\.boost-line\s*\{([^}]*)\}/.exec(boostDark) || [])[1] || "";
+  const boostOk = /color:\s*var\(--hpo-text,/.test(boostRow) && !/--hpo-ink\b/.test(boostRow)
+    && /color:\s*var\(--hpo-text-2,/.test(boostNoteLine) && !/--hpo-ink-2\b/.test(boostNoteLine)
+    && /background:\s*var\(--hpo-plot,/.test(boostPillAct) && /color:\s*var\(--hpo-accent,/.test(boostPillAct);
+  const boostPairLow = [];
+  for (const theme of ["light", "dark"]) {
+    const r = contrast(sRGB(tokens["--hpo-accent"][theme]), sRGB(tokens["--hpo-plot"][theme]));
+    if (r < 4.5) boostPairLow.push(`accent/plot ${theme}=${r.toFixed(2)}`);
+  }
+  check("D4-s1-01/D4-s3-01: BoostStrip pairs HA-surface text with --hpo-text/--hpo-text-2 and accent controls with --hpo-plot",
+    boostOk && boostPairLow.length === 0,
+    `row=${boostRow.trim()} | pill=${boostPillAct.trim()} | note=${boostNoteLine.trim()} | low=${boostPairLow.join(",")}`);
+
+  // D4-s1-02 / D4-s3-02: .pv-svg overrides global `svg { width: 100%; }` with intrinsic `width: auto` and keeps mobile scroll floors.
+  const pvSvgBase = (/\.pv-svg\s*\{([^}]*)\}/.exec(pvLight) || [])[1] || "";
+  const pvMobile = (/@media\s*\(max-width:\s*899px\)\s*\{([\s\S]*?\n\s*\})/.exec(pvLight) || [])[1] || "";
+  check("D4-s1-02/D4-s3-02: .pv-svg sets width: auto to override global svg rule while keeping mobile scroll and min-width floors",
+    /width:\s*auto\s*;/.test(pvSvgBase) && !/width:\s*100%\s*;/.test(pvSvgBase)
+    && /overflow-x:\s*auto/.test(pvMobile)
+    && /min-width:\s*840px/.test(pvMobile)
+    && /\.pv-svg\.pv-compact\s*\{\s*min-width:\s*570px\s*;/.test(pvMobile),
+    `base=${pvSvgBase.trim()} | mobile=${pvMobile.replace(/\s+/g, " ").trim()}`);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
