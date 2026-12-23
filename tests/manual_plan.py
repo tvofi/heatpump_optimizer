@@ -2007,7 +2007,9 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
 def test_fixed_modes(R: Results) -> None:
     """P2 census (#4452): every mode skipping the solve honours or hides manual pins."""
     from dataclasses import replace as _replace
-    from heatpump_optimizer import pump_arbiter
+    from types import SimpleNamespace
+    from heatpump_optimizer import boost, pump_arbiter
+    from heatpump_optimizer.coordinator import plan_step_start
     from heatpump_optimizer.const import (
         MODE_AUTO, MODE_BOOST, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, OPERATION_MODES,
     )
@@ -2116,6 +2118,7 @@ def test_fixed_modes(R: Results) -> None:
             c._current_state, upper_floor_temperature=upper, lower_floor_temperature=21.0)
         c._current_action = act = c._fixed_mode_action()
         st = c._manual_plan_state()
+        assert (act["mode"] == "hot_water") == (act.get("dhw_power", 0.0) > 0.1) == act.get("dhw_heating_active", False)
         return (act["heat_pump_on"], act["power"] > 0.0, act["mode"],
                 pump_arbiter._planned_duty(c, c.arbiter_inputs(), now),
                 len(st["released_space"]), len(st["released_dhw"]))
@@ -2129,11 +2132,11 @@ def test_fixed_modes(R: Results) -> None:
         cells = {
             "tank cold, hot water free": (_served(mode, dhw=38.0, space_slots=[]), (*hot, 0, 0)),
             "tank cold, both pinned off": (_served(mode, dhw=38.0, space_slots=[], dhw_slots=[]), (*hot, 0, 1)),
-            "tank warm, both pinned off": (_served(mode, space_slots=[], dhw_slots=[]), (*idle, mode, "idle", 0, 0)),
+            "tank warm, both pinned off": (_served(mode, space_slots=[], dhw_slots=[]), (*idle, "off", "idle", 0, 0)),
             "tank warm, hot water pinned on": (_served(mode, space_slots=[], dhw_slots=on_now), (*hot, 0, 0)),
             "no hot water, stale tank and pin": (
                 _served(mode, dhw=38.0, space_slots=[], dhw_slots=on_now, dhw_enabled=False),
-                (*idle, mode, "idle", 0, 0)),
+                (*idle, "off", "idle", 0, 0)),
             "space pinned on": (_served(mode, space_slots=on_now), (True, True, mode, free, 0, 0)),
             "hot water pinned off": (_served(mode, dhw_slots=[]), (True, True, mode, "space", 0, 0)),
             "hot water pinned off, no hot water": (
@@ -2144,18 +2147,51 @@ def test_fixed_modes(R: Results) -> None:
             "combi store too cool for the tap minimum": (
                 _served(mode, combi=True, dhw=45.0, space_slots=[]), (*hot, 0, 0)),
             "separate tank at the same reading": (
-                _served(mode, dhw=45.0, space_slots=[]), (*idle, mode, "idle", 0, 0)),
+                _served(mode, dhw=45.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
             "room and tank exactly on their floors": (
-                _served(mode, room=floor, dhw=42.0, space_slots=[]), (*idle, mode, "idle", 0, 0)),
-            "two zones warm": (_served(mode, two_zone=True, space_slots=[]), (*idle, mode, "idle", 0, 0)),
+                _served(mode, room=floor, dhw=42.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "two zones warm": (_served(mode, two_zone=True, space_slots=[]), (*idle, "off", "idle", 0, 0)),
             "one zone ignores the upper floor": (
-                _served(mode, upper=18.0, space_slots=[]), (*idle, mode, "idle", 0, 0)),
+                _served(mode, upper=18.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
         }
         wrong = {k: v for k, v in cells.items() if v[0] != v[1]}
         R.check(
             f"fixed_mode_manual_pins: {mode} serves each setup's pinned step 0 ({len(cells)} cells)",
             not wrong, f"(got, want) {wrong!r}",
         )
+
+    # What the arbiter writes for a pinned duty: comfort keeps its own hold, the
+    # power feedback loop stays a plan's, and a held space pin never lapses to
+    # the baseline with the hot-water lease (null arms: Auto, and no pin).
+    plan = SimpleNamespace(timestamps=[plan_step_start(now)], power_schedule=[2.0], room_temp_trajectory=[25.0],
+                           solve_band=dict(planned_min_kw=0.5, planned_max_kw=3.0))
+    fb = {"space_setpoint_power_feedback": True, "heat_pump_power_entity": "sensor.p",
+          "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+    arb = {}
+    for mode in (MODE_AUTO, MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, dhw=38.0, space_slots=[])
+        c._current_action = act = c._fixed_mode_action() if mode != MODE_AUTO else {}
+        inp = _replace(c.arbiter_inputs(), plan=plan, config={**c._config, **fb})
+        c.hass.states._states["number.flow"] = FakeState("35", attributes={"min": 20.0, "max": 60.0, "step": 0.5})
+        held = pump_arbiter.ArbiterState()
+        lapsed = []
+        for action in (act, {}):
+            held.dhw_since = now - timedelta(hours=2)
+            lapsed.append(pump_arbiter._leased(_replace(inp, action=action), held, "dhw", now))
+        arb[mode] = (
+            (pump_arbiter._flow_target(inp, "space", now) or 0.0) > (pump_arbiter._flow_target(inp, None, now) or 99.0),
+            pump_arbiter._feedback_on(inp, "space", now, boost.BoostState()), *lapsed)
+    R.check(
+        "fixed_mode_manual_pins: the arbiter serves a pin on comfort's hold, outside the feedback loop and the lease",
+        arb == {MODE_AUTO: (True, True, None, None), MODE_COMFORT: (False, False, "dhw", None),
+                MODE_BOOST: (True, False, "dhw", None)},
+        f"{arb!r}",
+    )
+    blind = _coord(MODE_COMFORT, space_slots=[])
+    pins = blind._manual_override.judge_now(now, 0.25, 19.0, [], False)
+    R.check("fixed_mode_manual_pins: an unread room releases a space pin-off",
+            pins.space is None and blind._manual_override.released_space == [{"step": 0, "reason": "safety"}],
+            f"{pins!r}")
 
     # The power guard's floor hold reads the same tank rule: a combi store under
     # the temperature that delivers the tap minimum, a separate tank under it.

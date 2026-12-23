@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
 from .drift import utc_instant, utc_shift
-from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_OFF
+from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
 from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
 
 # Pin encoding shared with the optimizer's bounds construction. The optimizer
@@ -263,14 +263,15 @@ class ManualOverride:
     ) -> FixedPins:
         """Step 0's pins in comfort or boost, recording what safety released.
 
-        ``dhw_below_min`` is ``None`` for a house with no hot water.
+        A house with no zone reading is taken as cold. ``dhw_below_min`` is
+        ``None`` for a house with no hot water.
         """
         step = timedelta(hours=dt_hours)
         space, dhw = (
             None if pins is None else pins[0]
             for pins in (self.channel_pins(c, [solve_now], step) for c in (CHANNEL_SPACE, CHANNEL_DHW))
         )
-        cold_room = space == PIN_OFF and any(t < space_floor for t in zones)
+        cold_room = space == PIN_OFF and (not zones or any(t < space_floor for t in zones))
         cold_tank = dhw == PIN_OFF and bool(dhw_below_min)
         self.released_space, self.released_dhw = (
             [ReleasedStep(step=0, reason="safety")] if cold else [] for cold in (cold_room, cold_tank)
@@ -405,11 +406,14 @@ def build_override(
     )
 
 
-def apply_fixed_pin(row: dict[str, Any], pins: FixedPins, displace_min: float) -> dict[str, Any]:
+def apply_fixed_pin(
+    row: dict[str, Any], pins: FixedPins, displace_min: float, dhw_kw: float
+) -> dict[str, Any]:
     """A comfort or boost row under step 0's pins.
 
     Space held off leaves the pump running only for a tank under its minimum
-    or a hot-water slot pinned on: the hot-water step the solve would publish.
+    or a hot-water slot pinned on: the hot-water step the solve would publish,
+    charging at ``dhw_kw``.
     """
     out = dict(row)
     if pins.space == PIN_OFF:
@@ -419,9 +423,9 @@ def apply_fixed_pin(row: dict[str, Any], pins: FixedPins, displace_min: float) -
             displace_value=displace_min, space_reason=REASON_MANUAL,
         )
         if hot_water:
-            out["mode"] = "hot_water"
+            out.update(mode="hot_water", dhw_power=dhw_kw, dhw_heating_active=True)
         else:
-            out["dhw_reason"] = REASON_MANUAL
+            out.update(mode="off", dhw_reason=REASON_MANUAL)
     elif pins.space == PIN_ON:
         out["space_reason"] = REASON_MANUAL
     if pins.dhw == PIN_OFF:
@@ -429,10 +433,20 @@ def apply_fixed_pin(row: dict[str, Any], pins: FixedPins, displace_min: float) -
     return out
 
 
-def fixed_duty(mode: str, action: Mapping[str, Any] | None) -> str | None:
-    """The duty a comfort or boost action serves; ``None`` is the baseline (#4452)."""
+def space_held(mode: str, action: Mapping[str, Any] | None) -> bool:
+    """Whether a comfort or boost action holds space heating off for a manual pin."""
     a = action or {}
-    if a.get("space_reason") == REASON_MANUAL and not a.get("power_normalized"):
+    return mode in (MODE_COMFORT, MODE_BOOST) and a.get("space_reason") == REASON_MANUAL and not a.get("power_normalized")
+
+
+def fixed_duty(mode: str, action: Mapping[str, Any] | None) -> str | None:
+    """The duty a comfort or boost action serves; ``None`` is the baseline (#4452).
+
+    Boost plans no hot water, so unpinned it is ``both``: the heating flow, not
+    the baseline's hold.
+    """
+    a = action or {}
+    if space_held(mode, a):
         return "dhw" if a.get("heat_pump_on") else "idle"
     if a.get("dhw_reason") == REASON_MANUAL:
         return "space"

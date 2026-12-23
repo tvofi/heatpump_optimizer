@@ -1978,7 +1978,8 @@ Safety still wins: a forced-off slot is released if the house or the tank would
 breach a hard floor, and the legionella clock is never skipped. In `comfort`
 and `boost` modes the pins still hold the pump off unless a safety floor
 releases the step; `off` leaves the optimizer disabled and reports no active
-override.
+override. In those two modes a pin is read at each optimization cycle,
+so a slot that starts or ends between two cycles takes effect at the next one.
 
 **`clear_manual_plan`** drops the pins immediately.
 **`restore_learned_snapshot`** rolls every learner back to the last healthy
