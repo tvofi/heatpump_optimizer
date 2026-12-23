@@ -3,3 +3,4 @@
 1798020690 HB alive
 1798020988 CKPT replay: run.sh, structure, lints and phase-A self-tests in flight snapshot e4c2a5a5c1ac
 1798021222 HB alive
+1798025446 DONE ciproxy 4849 VERDICT FAIL (incomplete): gate still running at stress; throwaway-git-helper REFUSE at structure.py:4846; 5 bg self-test rc=1 from replay fault
