@@ -1,0 +1,8 @@
+b91f022a sites=10798 unpinned=632
+ba78dc5a sites=10793 unpinned=632
+added over main: 0
+parents 6e8539285c92 (fbebb2f2 plus one bot commit, 21 added files, all under tests/mutation_ledger/) and main b91f022aa323
+git's automatic merge conflicts in 3 files, all under tests/mutation_ledger/; the head holds main's blob for each of the 3 and equals the automatic merge everywhere else
+patch-id, fa69ae2f..fbebb2f2: efdb8430ac74163a57343cd29ed820921b6b2c8a
+patch-id, b91f022a..ba78dc5a: efdb8430ac74163a57343cd29ed820921b6b2c8a
+review_carry.py fbebb2f2 ba78dc5a: FRESH-REVIEW, because the merge is not automatic
