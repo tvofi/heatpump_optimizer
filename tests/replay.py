@@ -52,10 +52,11 @@ THE INVARIANTS, per cycle and per published entity:
                      ``coordinator.async_set_away``; ``controls.reloads``
                      replayed as an in-process reload handed the last
                      publish; ``controls.cold_restarts`` replayed without a
-                     handover, recording each light refresh under
-                     ``cold_restarts``), the plan's view is away and holds the
-                     override, and -- not recovering -- its published floor
-                     is at the away target (``away_offenders``);
+                     handover when the window holds them, recording each
+                     light refresh under ``cold_restarts``), the plan's view
+                     is away and holds the override, and -- not recovering --
+                     its published floor is at the away target
+                     (``away_offenders``);
 
 and once per fixture:
 
@@ -3212,7 +3213,17 @@ def cold_restart_checks() -> list[tuple[str, bool, str]]:
                 and row.get("inputs_read") is True)
 
     cold, cold0, rel = runs["cold"], runs["cold_t0"], runs["reload"]
+    # Every minute from an hour before a one-hour window to an hour after it, newest
+    # first, each written in one of three offsets.
+    end = t0 + timedelta(hours=1)
+    zones = [timezone(timedelta(hours=h)) for h in (0, 1, -5)]
+    minutes = [t0 + timedelta(minutes=m) for m in range(120, -61, -1)]
+    held = cold_restarts_in_window(
+        [m.astimezone(zones[i % 3]).isoformat() for i, m in enumerate(minutes)], t0, end)
     return [
+        ("control:cold_restart:only_the_windows_own_in_order",
+         held == [t0 + timedelta(minutes=m) for m in range(60)],
+         f"{len(held)} of {len(minutes)}: {held[:1]} to {held[-1:]}"),
         ("control:cold_restart:after_solved_cycle_publishes_not_run",
          _unsolved_row(cold, t1.isoformat()),
          errs["cold"] if cold is None else f"cold_restarts={cold.get('cold_restarts')} counts={cold.get('counts')}"),
@@ -3259,6 +3270,12 @@ def synthetic_reproduces() -> tuple[str, bool, str]:
 
 def _ts(raw: str | None) -> datetime | None:
     return datetime.fromisoformat(raw) if raw else None
+
+
+def cold_restarts_in_window(raw: list[str], start: datetime, end: datetime) -> list[datetime]:
+    """The restarts a replay of ``[start, end)`` owes, in order. ``trim_replay`` moves
+    the window and leaves ``controls`` whole, so one outside it is not this run's."""
+    return sorted(at for at in map(datetime.fromisoformat, raw) if start <= at < end)
 
 
 class Recording:
@@ -3527,10 +3544,8 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
     recorded_away = list((fixture.get("controls") or {}).get("away") or [])
     away_events = list(recorded_away)
     reloads = list((fixture.get("controls") or {}).get("reloads") or [])
-    cold_restarts = sorted(
-        (fixture.get("controls") or {}).get("cold_restarts") or [],
-        key=datetime.fromisoformat,
-    )
+    cold_restarts = cold_restarts_in_window(
+        (fixture.get("controls") or {}).get("cold_restarts") or [], start, end)
     away_seen: list[dict] = []
     cold_seen: list[dict] = []
     commanded: str | None = None  # the return time while the owner's command holds away
@@ -3567,7 +3582,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
         for series in inp_series.values():
             if len(series) < cycles + 1:
                 series.append(None)
-        while cold_restarts and _ts(cold_restarts[0]) <= t:
+        while cold_restarts and cold_restarts[0] <= t:
             # A cold restart (no unload handover): setup's first refresh reads
             # inputs and publishes the not-run payload; the cycle's own update
             # below is the background solve setup schedules after it.
@@ -3673,7 +3688,9 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
                         for k, v in results.items()},
             "counts": {k: len(v) for k, v in results.items()},
             "away": away_seen,
-            "cold_restarts": cold_seen}
+            "cold_restarts": cold_seen,
+            # In the window, after its last cycle: no cycle was left to replay them at.
+            "cold_restarts_not_replayed": [at.isoformat() for at in cold_restarts]}
 
 
 def away_observation(data: dict, t: datetime) -> dict:
