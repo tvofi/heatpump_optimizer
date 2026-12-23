@@ -29,27 +29,69 @@ copy_current() {
     elif [ -f "$src/$p" ]; then mkdir -p "$(dirname "$dst/$p")"; cp "$src/$p" "$dst/$p"; fi
   done
 }
-strip_earlier_rounds() {
-  "$PYTHON" - "$1" "$ROUND" <<'PY'
-import json, re, sys
+keep_earlier_rounds() {
+  "$PYTHON" - "$1" "$ROUND" "${2:-strip}" <<'PY'
+import ast, json, re, sys
 from pathlib import Path
-root, cur = Path(sys.argv[1]), f"round{sys.argv[2]}"
+root, cur, mode = Path(sys.argv[1]), f"round{sys.argv[2]}", sys.argv[3]
 # R9-RO-8: rounds live at dev/audit/rounds/. An export of an older baseline
 # still has them under tools/audit/, so both homes are stripped. A glob of
 # only the old home removes nothing once the files have moved.
 homes = [h for h in (root / "dev/audit/rounds", root / "tools/audit") if h.is_dir()]
 rounds = sorted({d for h in homes for d in h.glob("round*") if d.is_dir() and d.name != cur})
-keep = {f for fs in json.loads((root / "tests/closures.json").read_text())["closures"].values()
-        for f in fs if f.startswith(("dev/audit/rounds/round", "tools/audit/round"))}
+closures_path = root / "tests/closures.json"
+keep = {f for fs in json.loads(closures_path.read_text())["closures"].values()
+        for f in fs if f.startswith(("dev/audit/rounds/round", "tools/audit/round"))} if closures_path.is_file() else set()
 lit = re.compile(r"(?:dev/audit/rounds/|tools/audit/)round[A-Za-z0-9_.-]*(?:/[A-Za-z0-9_.-]+)*")
-for t in sorted(p for g in ("*.py", "*.mjs", "*.sh") for p in (root / "tests").glob(g)):
-    for m in lit.findall(t.read_text(errors="replace")):
-        p = root / m.rstrip("/.")
-        depth = 4 if m.startswith("dev/audit/rounds/") else 3
-        if p.is_file():
-            keep.add(p.relative_to(root).as_posix())
-        elif p.is_dir() and len(p.relative_to(root).parts) > depth:
-            keep.update(f.relative_to(root).as_posix() for f in p.rglob("*") if f.is_file())
+def add_match(m, *, py_only_dir=False, allow_dir=True, dir_slack=0):
+    p = root / m.rstrip("/.")
+    depth = (4 if m.startswith("dev/audit/rounds/") else 3) + dir_slack
+    if p.is_file():
+        keep.add(p.relative_to(root).as_posix())
+    elif allow_dir and p.is_dir() and len(p.relative_to(root).parts) > depth:
+        for f in p.rglob("*"):
+            if f.is_file() and (not py_only_dir or f.suffix == ".py"):
+                keep.add(f.relative_to(root).as_posix())
+tests_dir = root / "tests"
+if tests_dir.is_dir():
+    for t in sorted(p for g in ("*.py", "*.mjs", "*.sh") for p in tests_dir.glob(g)):
+        for m in lit.findall(t.read_text(errors="replace")):
+            add_match(m)
+bundles_path = root / "dev/audit/config/bundles.json"
+if bundles_path.is_file():
+    try:
+        for b in json.loads(bundles_path.read_text()).get("bundles", []):
+            ev = b.get("evidence")
+            if isinstance(ev, str):
+                for m in lit.findall(ev):
+                    add_match(m, allow_dir=False)
+    except (ValueError, AttributeError):
+        pass
+tools_dir = root / "tools"
+if tools_dir.is_dir():
+    for t in sorted(tools_dir.rglob("*.py")):
+        rel = t.relative_to(root).as_posix()
+        if rel.startswith("tools/audit/round"):
+            continue
+        try:
+            tree = ast.parse(t.read_text(errors="replace"), rel)
+        except SyntaxError:
+            continue
+        doc_ids = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if node.body and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant) and isinstance(node.body[0].value.value, str):
+                    doc_ids.add(id(node.body[0].value))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in doc_ids:
+                for m in lit.findall(node.value):
+                    # Directories deeper than a dimension dir (e.g. D1/s3) keep only .py instruments,
+                    # never FINDER.md or verify reports behind the finder wall.
+                    add_match(m, py_only_dir=True, dir_slack=1)
+if mode == "print":
+    for k in sorted(keep):
+        print(k)
+    sys.exit(0)
 removed = kept = 0
 for d in rounds:
     for f in sorted(d.rglob("*")):
@@ -64,6 +106,9 @@ for d in rounds:
             sub.rmdir()
 print(f"RESULT stripped_earlier_rounds={len(rounds)} files_removed={removed} files_kept={kept} dir={root}")
 PY
+}
+strip_earlier_rounds() {
+  keep_earlier_rounds "$1" strip
 }
 # `prepare_baseline.sh --strip <export-dir> <round>` applies the finder wall and
 # the earlier-round strip to an export or a worktree some other path made:
@@ -120,11 +165,18 @@ fi
 if [ "${1:-}" = "--strip-self-test" ]; then
   PYTHON="${PYTHON:-python3}"
   d=$(mktemp -d)
-  mkdir -p "$d/dev/audit/rounds/round3" "$d/tools/audit/round3" "$d/dev/audit/rounds/round4/D6" "$d/tests"
+  mkdir -p "$d/dev/audit/rounds/round3" "$d/tools/audit/round3" "$d/dev/audit/rounds/round4/D6" "$d/dev/audit/rounds/round10/D15/s1" "$d/dev/audit/rounds/round10/D13" "$d/dev/audit/rounds/round10/D1/s3" "$d/dev/audit/config" "$d/tools/audit/seat" "$d/tests"
   printf leak > "$d/dev/audit/rounds/round3/LEAK.md"
+  printf doconly > "$d/dev/audit/rounds/round3/DOCONLY.md"
   printf old > "$d/tools/audit/round3/OLD.md"
   printf keep > "$d/dev/audit/rounds/round4/D6/claims.json"
+  printf intake > "$d/dev/audit/rounds/round10/D15/s1/intake.py"
+  printf probe > "$d/dev/audit/rounds/round10/D1/s3/probe.py"
+  printf verdict > "$d/dev/audit/rounds/round10/D1/s3/FINDER.md"
+  printf study > "$d/dev/audit/rounds/round10/D13/yield-probe.md"
   printf '%s\n' '{"closures":{"tests/x.py":["dev/audit/rounds/round4/D6/claims.json"]}}' > "$d/tests/closures.json"
+  printf '%s\n' '{"bundles":[{"evidence":"dev/audit/rounds/round10/D15/s1/intake.py"}]}' > "$d/dev/audit/config/bundles.json"
+  printf '%s\n' '"""Doc mentions dev/audit/rounds/round3/DOCONLY.md."""' 'P = "dev/audit/rounds/round10/D13/yield-probe.md"' 'D = "dev/audit/rounds/round10/D1/s3"' > "$d/tools/audit/seat/reader.py"
   # The pre-edit wall globbed only tools/audit/round*. The new-path file must survive that.
   "$PYTHON" - "$d" 9 <<'ENDPY'
 import sys
@@ -141,7 +193,13 @@ ENDPY
   [ ! -e "$d/tools/audit/round3/OLD.md" ] || { echo "FAIL old wall kept the old-path evidence"; exit 1; }
   ROUND=9 strip_earlier_rounds "$d"
   [ ! -e "$d/dev/audit/rounds/round3/LEAK.md" ] || { echo "FAIL strip kept the new-path leak"; exit 1; }
+  [ ! -e "$d/dev/audit/rounds/round3/DOCONLY.md" ] || { echo "FAIL strip kept a docstring-only round reference"; exit 1; }
   [ -e "$d/dev/audit/rounds/round4/D6/claims.json" ] || { echo "FAIL strip removed a closure read"; exit 1; }
+  [ -e "$d/dev/audit/rounds/round10/D15/s1/intake.py" ] || { echo "FAIL strip removed a bundles.json evidence file"; exit 1; }
+  [ -e "$d/dev/audit/rounds/round10/D13/yield-probe.md" ] || { echo "FAIL strip removed a tools/ referenced file"; exit 1; }
+  # A tools/ string naming a directory keeps its instruments and not the finder's report beside them.
+  [ -e "$d/dev/audit/rounds/round10/D1/s3/probe.py" ] || { echo "FAIL strip removed an instrument under a tools/ referenced directory"; exit 1; }
+  [ ! -e "$d/dev/audit/rounds/round10/D1/s3/FINDER.md" ] || { echo "FAIL strip kept a report under a tools/ referenced directory"; exit 1; }
   rm -rf "$d"
   echo "RESULT strip_earlier_rounds=ok"
   exit 0
@@ -162,6 +220,11 @@ if [ "${1:-}" = "--copy-self-test" ]; then
   [ -e "$dst/tools/audit/local.txt" ] || { echo "FAIL copy_current removed a file only the tree had"; exit 1; }
   rm -rf "$src" "$dst" "$old"
   echo "RESULT copy_current=ok"
+  exit 0
+fi
+if [ "${1:-}" = "--print-keep" ]; then
+  PYTHON="${PYTHON:-python3}"; ROUND="${3:?round}"
+  keep_earlier_rounds "$(cd "${2:?export dir}" && pwd)" print
   exit 0
 fi
 if [ "${1:-}" = "--strip" ]; then
