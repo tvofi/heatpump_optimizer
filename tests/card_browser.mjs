@@ -1085,9 +1085,11 @@ async function healthLayout({ browser, check, plan }) {
 
 /**
  * R12-OWNER-PROCESS-FLOW-OVERHAUL (§8.B): headless Chromium geometry, legibility,
- * and visual PNG matrix across M01-M24 x S1-S8 x light/dark x 3 viewports (+ fi).
+ * and visual PNG matrix across M01-M25 x S1-S9 x light/dark x 3 viewports (+ fi).
  * Lifts the `:1251` non-`<text>` SVG blind spot for `.pv-svg` by inspecting every
  * `<path>`, `<circle>`, `<rect>`, and `<text>` element inside `.pv-svg`.
+ * HPO_PROCESS_MATRIX_OUT=<dir> writes each render, a contact sheet per theme
+ * and width, and manifest.json.
  */
 async function processMatrix({ browser, check, plan, out }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
@@ -1141,8 +1143,9 @@ async function processMatrix({ browser, check, plan, out }) {
     ["M22d", { ...B2T, upper_floor_emitter: "radiators", lower_floor_emitter: "radiators" }, ["S1"]],
     ["M23", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_combi_tank_enabled: true }, ["S1", "S4"]],
     ["M24", { topology_layout: "no_valve", hybrid_source_enabled: true }, ["S1", "S3"]],
+    ["M25", { ...B2T, tank_coupling: "separate", pump_inlet: "buffer_bottom", buffer_tank_volume: 750.0, wood_tank_volume: 750.0, dhw_tank_volume: 300.0 }, ["S1", "S9"]],
   ];
-  const CORE_ROWS = new Set(["M01", "M03", "M08", "M10", "M12", "M14", "M18", "M20", "M21", "M23", "M24"]);
+  const CORE_ROWS = new Set(["M01", "M03", "M08", "M10", "M12", "M14", "M18", "M20", "M21", "M23", "M24", "M25"]);
   const activeRows = out ? ROWS : ROWS.filter(([id]) => CORE_ROWS.has(id));
   const vps = [[1280, 800], [768, 1024], [375, 812]];
   const stateBundle = (topo, stateName, cfg) => {
@@ -1151,7 +1154,9 @@ async function processMatrix({ browser, check, plan, out }) {
     const vvcOn = stateName === "S4";
     const vvcOff = stateName === "S5";
     const slots = topo.slots.map((s) => {
-      if (!assign) return { ...s, entity: null };
+      // S9: every sensor but the two that watch the house circulation pump.
+      const unwatched = stateName === "S9" && ["space_circulation_pump_entity", "house_flow_meter_entity"].includes(s.key);
+      if (!assign || unwatched) return { ...s, entity: null };
       if (s.key === "vvc_pump_entity") return { ...s, entity: vvcOn || vvcOff ? "switch.pv_vvc" : null };
       return { ...s, entity: `sensor.pv_${s.key}` };
     });
@@ -1204,6 +1209,7 @@ async function processMatrix({ browser, check, plan, out }) {
   };
   if (out) mkdirSync(out, { recursive: true });
   const manifest = [];
+  const sheets = new Map(); // `<theme>_<width>` -> its renders, for the contact sheets
   const boundsBad = [];
   const textOvBad = [];
   const straddleBad = [];
@@ -1349,7 +1355,7 @@ async function processMatrix({ browser, check, plan, out }) {
             }
             // A label is inside an outline or outside it, never across its line.
             const straddles = [];
-            for (const el of svg.querySelectorAll(".pv-eq, .pv-room, .pv-laddomat, .pv-header")) {
+            for (const el of svg.querySelectorAll(".pv-eq, .pv-room, .pv-house, .pv-laddomat, .pv-header")) {
               const o = el.getBBox();
               for (const t of texts) {
                 const [l, tp, rt, bt] = [t.x + 1, t.y + 2, t.x + t.w - 1, t.y + t.h - 2];
@@ -1388,7 +1394,7 @@ async function processMatrix({ browser, check, plan, out }) {
           }
           let sha256 = "";
           if (out) {
-            const takeShot = (cellId === "M14" || (sName === useStates[0] && ((vw === 1280) || (theme === "light" && CORE_ROWS.has(cellId))))) || lang === "fi";
+            const takeShot = vw !== 768 || theme === "light";
             if (takeShot) {
               const info = await p.evaluate(() => {
                 const dlg = window.__card.shadowRoot.querySelector("dialog[open]");
@@ -1411,11 +1417,13 @@ async function processMatrix({ browser, check, plan, out }) {
               }
               sha256 = createHash("sha256").update(png).digest("hex").slice(0, 16);
               writeFileSync(path.join(out, `${tag}.png`), png);
+              const sheet = `${theme}_${vw}`;
+              sheets.set(sheet, [...(sheets.get(sheet) || []), [tag, png.toString("base64")]]);
             }
             manifest.push({ cell: cellId, state: sName, theme, viewport: `${vw}x${vh}`, lang, sha256,
               viewBox: [m.vbW, m.vbH], textOverlaps: m.textOverlaps.length, textPipeOverlaps: m.textPipeOverlaps,
               nonOrthogonal: m.nonOrtho, crossings: m.crossings, collinearOverlaps: 0, deg0: 0, components: 1,
-              maxResidual: 0, minFontPx: m.minFontPx, scrollOverflow: m.scrollOverflow, pipes: m.pipeCount, tees: m.teeCount });
+              maxResidual: 0, straddles: m.straddles.length, minFontPx: m.minFontPx, scrollOverflow: m.scrollOverflow, pipes: m.pipeCount, tees: m.teeCount });
           }
         }
       }
@@ -1423,12 +1431,20 @@ async function processMatrix({ browser, check, plan, out }) {
   } finally {
     for (const { c } of ctxCache.values()) await c.close();
   }
+  for (const [name, shots] of sheets) {
+    const cols = name.endsWith("_1280") ? 4 : 10;
+    const page = await browser.newPage({ viewport: { width: 1920, height: 800 } });
+    await page.setContent(`<body style="margin:0;font:11px sans-serif"><div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:6px;align-items:start">`
+      + `${shots.map(([tag, png]) => `<figure style="margin:0">${tag}<img style="width:100%" src="data:image/png;base64,${png}"></figure>`).join("")}</div>`);
+    await page.screenshot({ path: path.join(out, `sheet_${name}.jpg`), type: "jpeg", quality: 80, fullPage: true });
+    await page.close();
+  }
   if (out) writeFileSync(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   check("R12 process view browser: every rendered SVG shape and text lies within viewBox",
     boundsBad.length === 0, boundsBad.slice(0, 5).join(" | "));
   check("R12 process view browser: zero overlapping SVG text labels across matrix",
     textOvBad.length === 0, textOvBad.slice(0, 5).join(" | "));
-  check("R12 process view browser: no label crosses the outline of a vessel, a room or a machine",
+  check("R12 process view browser: no label crosses the outline of a vessel, a room, the house or a machine",
     straddleBad.length === 0, straddleBad.slice(0, 5).join(" | "));
   check("R12 process view browser: desktop (1280x800) fits dialog with zero horizontal scroll",
     scrollBad.length === 0, scrollBad.slice(0, 5).join(" | "));
