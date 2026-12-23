@@ -30,6 +30,8 @@ HERE = Path(__file__).resolve().parent
 BOOKED = ("baseline_cost", "predicted_cost")
 # callee -> index of the argument that must be a money series, or a money closure
 SERIES_ARG = {"_deferred_energy_cost": 2, "_start_gap_cost": 3}
+SITES = {"money_prices", "_solve_objectives", *BOOKED, "OptimizationResult", "_settle_horizon",
+         "_baseline_dhw_economics", *SERIES_ARG}
 SETTLE_ARG = 5  # _settle_horizon's space_baseline_cost
 ECONOMICS_ARG = 3  # _baseline_dhw_economics' cost closure
 
@@ -93,11 +95,10 @@ def _money_prices_holds(fn: ast.FunctionDef) -> bool:
 def scan_source(src: str, name: str) -> list[str]:
     functions = [n for n in ast.walk(ast.parse(src, name)) if isinstance(n, ast.FunctionDef)]
     seams: list[str] = []
-    met = dict.fromkeys(("money_prices", "_solve_objectives", *BOOKED, "OptimizationResult",
-                         "_settle_horizon", "_baseline_dhw_economics", *SERIES_ARG), 0)
+    met: set[str] = set()
 
     def site(key: str, node: ast.AST, ok: bool, what: str) -> None:
-        met[key] += 1
+        met.add(key)
         if not ok:
             seams.append(f"{name}:{node.lineno} {what}")
 
@@ -130,7 +131,7 @@ def scan_source(src: str, name: str) -> list[str]:
                 cost = _arg(n, SETTLE_ARG, "space_baseline_cost")
                 if not (isinstance(cost, ast.Name) and cost.id in BOOKED):  # a booked name is judged where it is booked
                     site(callee, n, scope.money_value(cost), f"{callee} baseline={ast.unparse(cost) if cost else None}")
-    absent = sorted(k for k, n in met.items() if not n)
+    absent = sorted(SITES - met)
     if absent:
         raise SystemExit(f"REFUSE {name}: no booking site found for {', '.join(absent)}")
     return seams
