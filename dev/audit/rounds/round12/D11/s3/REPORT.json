@@ -8,12 +8,11 @@
    "step": "D11.M4",
    "enumerator": "python3 dev/audit/rounds/round12/D11/s3/mechanisms.py",
    "universe": 330,
-   "examined": 240,
+   "examined": 242,
    "not_reached": [
     "policy-tool tools/policy/agy_hook_bridge.py",
     "policy-tool tools/policy/brief_lint.mjs",
     "policy-tool tools/policy/counts.mjs",
-    "pr-tool tools/pr/preflight.sh",
     "pr-tool tools/pr/prepr.sh",
     "ci-tool tools/ci/nightly_gate.py",
     "seat-instrument tools/audit/seat/a1_dispatch_arms.sh",
@@ -33,7 +32,6 @@
     "hook .claude/hooks/always-fails.sh",
     "hook .claude/hooks/pre-edit.sh",
     "hook .claude/hooks/session-start.sh",
-    "gate-script tests/stress.py",
     "workflow-job arch-score.yml:arch-score",
     "workflow-job budget-raise-gate.yml:budget-raise-gate",
     "workflow-job ci.yml:prelude",
@@ -256,7 +254,7 @@
     },
     {
      "item": "C39",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C40",
@@ -340,7 +338,7 @@
     },
     {
      "item": "C60",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C61",
@@ -759,7 +757,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "1067 refusal sites driven in 135 tools, 477 without a live control; 193 functions emptied in the rows without a refusal statement; 43 gate scripts and 19 lint classes perturbed. results_tools.json, results_functions.json, results_gates.json."
+   "evidence": "1067 refusal sites driven in 135 tools, 477 without a live control; 193 functions emptied in the rows without a refusal statement; 44 gate scripts and 19 lint classes perturbed. results_tools.json, results_functions.json, results_gates.json."
   },
   {
    "step": "D11.M5",
@@ -1431,7 +1429,7 @@
  "unfinished": [
   {
    "step": "D11.M4",
-   "what": "66 workflow jobs: a job runs only on the hosted runners, and an edited workflow would have to be pushed to be driven. 24 files: tools/policy/agy_hook_bridge.py, tools/policy/brief_lint.mjs, tools/policy/counts.mjs, tools/pr/preflight.sh, tools/pr/prepr.sh, tools/ci/nightly_gate.py, tools/audit/seat/a1_dispatch_arms.sh, tools/audit/seat/ancestry_calls.sh, tools/audit/seat/autofix_statuses.sh, tools/audit/seat/ci_predict_replay.sh, tools/audit/seat/ci_rerun.py, tools/audit/seat/codeql-triage-poll.sh, tools/audit/seat/gh_read.py, tools/audit/seat/nightly_ha_local.sh, tools/audit/seat/plan_phases.py, tools/audit/seat/r9_rc_bus_fetchhead.sh, tools/audit/seat/row_position.py, tools/audit/seat/unread.py, tools/audit/seat/verify_eight.py, tools/audit/seat/wt_sync.sh, .claude/hooks/always-fails.sh, .claude/hooks/pre-edit.sh, .claude/hooks/session-start.sh, tests/stress.py. Redispatched items among them: C39, C60."
+   "what": "66 workflow jobs: a job runs only on the hosted runners, and an edited workflow would have to be pushed to be driven. 22 files: tools/policy/agy_hook_bridge.py, tools/policy/brief_lint.mjs, tools/policy/counts.mjs, tools/pr/prepr.sh, tools/ci/nightly_gate.py, tools/audit/seat/a1_dispatch_arms.sh, tools/audit/seat/ancestry_calls.sh, tools/audit/seat/autofix_statuses.sh, tools/audit/seat/ci_predict_replay.sh, tools/audit/seat/ci_rerun.py, tools/audit/seat/codeql-triage-poll.sh, tools/audit/seat/gh_read.py, tools/audit/seat/nightly_ha_local.sh, tools/audit/seat/plan_phases.py, tools/audit/seat/r9_rc_bus_fetchhead.sh, tools/audit/seat/row_position.py, tools/audit/seat/unread.py, tools/audit/seat/verify_eight.py, tools/audit/seat/wt_sync.sh, .claude/hooks/always-fails.sh, .claude/hooks/pre-edit.sh, .claude/hooks/session-start.sh. All 163 redispatched files are examined; of C327, the other 23 `step ... $?` call sites of prepr.sh are left: its self-test did not end within 900 s here."
   },
   {
    "step": "D11.M4",
@@ -1457,7 +1455,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count of exit codes; the audit container ran other harnesses of this seat at the same time and no run counted here timed out",
     "tolerance": "exact per site; the total over the sites listed in dev/audit/rounds/round12/D11/s3/results_tools.json",
-    "load1": 5.95,
+    "load1": 1.09,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/ci_priority.py:check_setting; tools/audit/seat/merge_pr.sh:519; every site in results_tools.json",
@@ -1531,7 +1529,7 @@
    "step": "D11.M5",
    "title": "Five controls under tools/ are run by nothing, and the wiring check cannot see them",
    "severity": "medium",
-   "claim": "selftest_wiring.py reports 174 of 174 self-tests wired while five control files under tools/ are started by no workflow and no other file, among them the only control that goes red when remerge_main.sh stops failing on a refused push.",
+   "claim": "selftest_wiring.py reports 174 of 174 self-tests wired while five control files under tools/ are started by no workflow and no other file, among them the only one of 12 controls driven that goes red when remerge_main.sh stops failing on a refused push.",
    "mechanism": "selftest_wiring.py finds a self-test by the text `--self-test` in the file. remerge_main_selftest.py is a control in a file of its own and never contains it, and neither do three r10 mutation proofs and the kill-hook drive, so the rule neither lists nor refuses them.",
    "evidence": {
     "command": "python3 dev/audit/rounds/round12/D11/s3/unseen_selftests.py <clone>",
@@ -1543,7 +1541,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count of exit codes; the audit container ran other harnesses of this seat at the same time and no run counted here timed out",
     "tolerance": "exact",
-    "load1": 5.95,
+    "load1": 1.09,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:self_testing",
@@ -1595,7 +1593,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count of exit codes; the audit container ran other harnesses of this seat at the same time and no run counted here timed out",
     "tolerance": "exact",
-    "load1": 5.95,
+    "load1": 1.09,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/ci/selftest_step.sh:exec bash --noprofile --norc -eo pipefail (untraced branch)",
@@ -1629,9 +1627,9 @@
  ],
  "non_findings": [
   {
-   "claim": "Each of the 43 gate scripts driven goes red when the behaviour it asserts is broken by a one-line edit.",
+   "claim": "Each of the 44 gate scripts driven goes red when the behaviour it asserts is broken by a one-line edit.",
    "command": "python3 dev/audit/rounds/round12/D11/s3/gate_perturb.py --clone <clone> --out <json>; exit codes in results_gates.json",
-   "value": "43 of 44; golden.py (56 to 57 scenarios changed) and entities.py (three new FAIL lines) cannot be green in this container and are read by what the edit adds"
+   "value": "44 of 44; golden.py (56 to 57 scenarios changed), entities.py (three new FAIL lines) and stress.py (five) cannot be green in this container and are read by what the edit adds"
   },
   {
    "claim": "Every policy_lint check class turns the acceptance red when it is emptied.",

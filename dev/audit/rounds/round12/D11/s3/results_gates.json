@@ -111,6 +111,10 @@
   "unmodified": 1,
   "note": "57 of 57 scenarios changed, against 56 of 57"
  },
+ "tools/pr/preflight.sh via tests/entities.py": {
+  "unmodified": 1,
+  "note": "1 and 2 more FAIL lines naming preflight.sh"
+ },
  "tests/features.py": {
   "unmodified": 0,
   "edits": {
@@ -123,6 +127,10 @@
    "custom_components/heatpump_optimizer/snapshots.py | BIAS_BAND_C = 0.5 | BIAS_BAND_C = 0.0": 0,
    "custom_components/heatpump_optimizer/learning_freeze.py |         if shared is not None:\n            return shared\n |         if shared is not None and \"boost\" not in shared:\n            return shared\n": 1
   }
+ },
+ "tests/stress.py": {
+  "unmodified": 1,
+  "note": "5 more FAIL lines"
  },
  "tests/env_drift.py": {
   "unmodified": 0,

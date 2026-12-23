@@ -1,6 +1,6 @@
 # D11-s3, round 12: steps D11.M4 (perturbation) and D11.M5 (mechanise first)
 
-Baseline `3b7bae2f984dbdc4b29666e326816db30af4c2ce`. Universe: 330 mechanisms (`mechanisms.py`). M4 examined 240 and left 90 not reached. M5 examined all 330.
+Baseline `3b7bae2f984dbdc4b29666e326816db30af4c2ce`. Universe: 330 mechanisms (`mechanisms.py`). M4 examined 242 and left 88 not reached. M5 examined all 330.
 
 ## Method
 
@@ -48,7 +48,7 @@ The count holds every refusal alike, and an unreadable-input guard matters less 
 
 ### D11-s3-02 (medium, bug, I3): five controls nobody runs, unseen by the wiring check
 
-selftest_wiring.py reports 174 of 174 self-tests wired while five control files under tools/ are started by no workflow and no other file, among them the only control that goes red when remerge_main.sh stops failing on a refused push. selftest_wiring.py finds a self-test by the text `--self-test` in the file. remerge_main_selftest.py is a control in a file of its own and never contains it, and neither do three r10 mutation proofs and the kill-hook drive, so the rule neither lists nor refuses them.
+selftest_wiring.py reports 174 of 174 self-tests wired while five control files under tools/ are started by no workflow and no other file, among them the only one of 12 controls driven that goes red when remerge_main.sh stops failing on a refused push. selftest_wiring.py finds a self-test by the text `--self-test` in the file. remerge_main_selftest.py is a control in a file of its own and never contains it, and neither do three r10 mutation proofs and the kill-hook drive, so the rule neither lists nor refuses them.
 
 - With the push-failure exit of `remerge_main.sh` made 0, 11 CI-run self-tests that name the script stay green, and
   `remerge_main_selftest.py` goes red (`results_gates.json`, the `remerge_main.sh via ...` rows).
@@ -75,7 +75,7 @@ Costs are estimates, not measurements.
 
 ## Non-findings
 
-- Each of the 43 gate scripts driven goes red when the behaviour it asserts is broken by a one-line edit. (43 of 44; golden.py (56 to 57 scenarios changed) and entities.py (three new FAIL lines) cannot be green in this container and are read by what the edit adds)
+- Each of the 44 gate scripts driven goes red when the behaviour it asserts is broken by a one-line edit. (44 of 44; golden.py (56 to 57 scenarios changed), entities.py (three new FAIL lines) and stress.py (five) cannot be green in this container and are read by what the edit adds)
 - Every policy_lint check class turns the acceptance red when it is emptied. (19 of 19 classes)
 - In the rows whose refusals are computed values, emptying a whole function reddens their own self-test for most functions; those left green are named and were not triaged. (161 of 193 functions; the 32 that stay green are in results_functions.json)
 - M5: 245 mechanism files, of which 208 are started by a workflow, hook, beat job, gate runner or another tool, 2 only by policy text and 35 by neither. Judged one by one from their headers and callers: (a) alert_list_mutants.sh, selftest_scope_mutants.sh, round_metrics_selftest.py and always-fails.sh are in fact run by a workflow or by their parent, which the census misses; (b) five are D11-s3-02; (c) r10_ledger, r10_mandate_guard, r10_roster_ops and r10_stamp_round are one-shot mutation proofs whose self-test a workflow runs; (d) a1_dispatch_arms.sh, ancestry_calls.sh, autofix_statuses.sh, ci_predict_replay.sh, codeql-triage-poll.sh, r9_rc_bus_fetchhead.sh, replay_draws.py, row_position.py, run_twins.py, verify_eight.py, probe_bridge.py, figure_census.mjs and agy_capacity_sample.py answer one question once, so they are one-shots and need no start; (e) agy_cloud_admin_merge.py, closeout.py, finder_overlap.py, flow_metrics.py, session_yield.py, hooks_setup.py, nightly_ha_local.sh and ci-watch.sh start on a person's or orchestrator's decision, which no trigger in the tree expresses; (f) gantt_drift.py, ci_supersede.sh and wt_sync.sh have the shape of a beat job and beatd.jobs.json starts none of them. Whether a host outside the tree does is not visible from here, so (f) is not claimed as a finding. (208 wired, 2 seat-run, 35 undirected; 4 of those 37 are census misses)
@@ -86,8 +86,8 @@ Costs are estimates, not measurements.
 
 ## Mechanisms perturbed by hand-written edits
 
-Exit code unmodified, then under each edit. `golden.py`, `entities.py` and `policy_lint_envmatrix.mjs` cannot be green in this container
-(other BLAS build, the box, no network) and are read by the failures an edit adds.
+Exit code unmodified, then under each edit. `golden.py`, `entities.py`, `stress.py` and `policy_lint_envmatrix.mjs` cannot be green in this
+container (other BLAS build, the box, a baseline that is HEAD itself, no network) and are read by the failures an edit adds.
 
 | mechanism | unmodified | edited |
 |---|---|---|
@@ -143,6 +143,7 @@ Exit code unmodified, then under each edit. `golden.py`, `entities.py` and `poli
 | `tests/optimality.py` | 0 | 1, 1 |
 | `tests/plan_view.py` | 0 | 0, 0, 1 |
 | `tests/solar_alignment.py` | 0 | 1 |
+| `tests/stress.py` | 1 | 5 more FAIL lines |
 | `tests/structure.py` | 0 | 1 |
 | `tests/typing_ruler.py` | 0 | 1 |
 | `tests/validate.py` | 0 | 0, 1 |
@@ -156,10 +157,11 @@ Exit code unmodified, then under each edit. `golden.py`, `entities.py` and `poli
 | `tools/policy/dependabot_contract.mjs via policy_lint.mjs` | 0 | 1, 1, 0, 1, 1 |
 | `tools/policy/figure_census.mjs` | 0 | 2, 2, 1, 0, 0 |
 | `tools/policy/policy_lint_envmatrix.mjs` | 1 | 2 more failing rows |
+| `tools/pr/preflight.sh via tests/entities.py` | 1 | 1 and 2 more FAIL lines naming preflight.sh |
 
 ## Unfinished
 
-- D11.M4: 66 workflow jobs: a job runs only on the hosted runners, and an edited workflow would have to be pushed to be driven. 24 files: tools/policy/agy_hook_bridge.py, tools/policy/brief_lint.mjs, tools/policy/counts.mjs, tools/pr/preflight.sh, tools/pr/prepr.sh, tools/ci/nightly_gate.py, tools/audit/seat/a1_dispatch_arms.sh, tools/audit/seat/ancestry_calls.sh, tools/audit/seat/autofix_statuses.sh, tools/audit/seat/ci_predict_replay.sh, tools/audit/seat/ci_rerun.py, tools/audit/seat/codeql-triage-poll.sh, tools/audit/seat/gh_read.py, tools/audit/seat/nightly_ha_local.sh, tools/audit/seat/plan_phases.py, tools/audit/seat/r9_rc_bus_fetchhead.sh, tools/audit/seat/row_position.py, tools/audit/seat/unread.py, tools/audit/seat/verify_eight.py, tools/audit/seat/wt_sync.sh, .claude/hooks/always-fails.sh, .claude/hooks/pre-edit.sh, .claude/hooks/session-start.sh, tests/stress.py. Redispatched items among them: C39, C60.
+- D11.M4: 66 workflow jobs: a job runs only on the hosted runners, and an edited workflow would have to be pushed to be driven. 22 files: tools/policy/agy_hook_bridge.py, tools/policy/brief_lint.mjs, tools/policy/counts.mjs, tools/pr/prepr.sh, tools/ci/nightly_gate.py, tools/audit/seat/a1_dispatch_arms.sh, tools/audit/seat/ancestry_calls.sh, tools/audit/seat/autofix_statuses.sh, tools/audit/seat/ci_predict_replay.sh, tools/audit/seat/ci_rerun.py, tools/audit/seat/codeql-triage-poll.sh, tools/audit/seat/gh_read.py, tools/audit/seat/nightly_ha_local.sh, tools/audit/seat/plan_phases.py, tools/audit/seat/r9_rc_bus_fetchhead.sh, tools/audit/seat/row_position.py, tools/audit/seat/unread.py, tools/audit/seat/verify_eight.py, tools/audit/seat/wt_sync.sh, .claude/hooks/always-fails.sh, .claude/hooks/pre-edit.sh, .claude/hooks/session-start.sh. All 163 redispatched files are examined; of C327, the other 23 `step ... $?` call sites of prepr.sh are left: its self-test did not end within 900 s here.
 - D11.M4: Refusal sites beyond the first 10, evenly spaced, in tools whose control ran longer than 60 s here: roster_edit.py 10 of 101; app_approve.sh 10 of 46; app_push.sh 10 of 26; merge_train.py 10 of 158; bus.sh 9 of 67; cloud_relay.sh 8 of 51; replan.py 10 of 60; beatd.py 10 of 23; pr_args.sh 4 of 19; owner_only.py 10 of 12; corpus_mirror.py 10 of 12. A site there that is not in results_tools.json was not driven.
 
 The full M1 inventory, the standards scorecard and the conformance table belong to M1 to M3, which this seat does not own.
