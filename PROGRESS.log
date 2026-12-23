@@ -3,3 +3,4 @@
 1798019009 CKPT started: target HEAD ac2eec04 confirmed (LIVE=HEAD) snapshot 57fd52a96581
 1798019609 HB alive
 1798019614 INBOX acked through 1
+1798019631 CKPT STOP received: stopping, publishing partial result snapshot e7accce7bb44
