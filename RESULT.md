@@ -7,7 +7,7 @@ commands and rc:
 - tests/edge.py: rc=0
 - tests/backtest.py: rc=0
 - tests/boost_drift_replay.py: rc=0
-- tests/optimality.py: NOT RUN
+- tests/optimality.py: rc=0
 - tests/rolling.py: NOT RUN
 - tests/plan_view.py: NOT RUN
 - tests/frontend.py: NOT RUN
@@ -17,4 +17,4 @@ commands and rc:
 - tests/harness_headers.py: NOT RUN
 FAIL lines:
 (none)
-VERDICT: RUNNING tests/boost_drift_replay.py rc=0
+VERDICT: RUNNING tests/optimality.py rc=0
