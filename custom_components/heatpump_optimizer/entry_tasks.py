@@ -71,6 +71,8 @@ class EntryTasks:
         """
         self.refused = True
         await landed
+        if self._ended:  # Home Assistant runs the coordinator's shutdown again as an unload callback
+            return
         me = asyncio.current_task()
         for task in (stop := {t for t in (*self._work, refresh) if t is not None and t is not me and not t.done()}):
             task.cancel()

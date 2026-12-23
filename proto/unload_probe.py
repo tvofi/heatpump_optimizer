@@ -1,0 +1,253 @@
+"""Round-12 design prototype: unload arms through the real setup and unload, on the finder's real loop.
+
+Run from a repo root: PYTHONPATH=tests/hastub python3 <this dir>/unload_probe.py <arm>
+Each RESULT is 0 where the behaviour is right. Env CANCEL_FIRST=1 mutates the order: work is
+cancelled before the armed writes are awaited (the review's point 1).
+"""
+import asyncio, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ARM = sys.argv[1]
+sys.argv[1:] = ["--quiet"]
+import realloop as rl  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
+from heatpump_optimizer import circulation, off_restore, pump_arbiter, scenario_offer  # noqa: E402
+from heatpump_optimizer import coordinator as cm  # noqa: E402
+
+LANDED = []  # (seconds, entity, state) in landing order
+T0 = [0.0]
+
+
+def services(hass, how, secs):
+    """on/off services: ``executor`` lands in a thread, ``loop`` on the loop, ``stubborn`` ignores a cancel."""
+    async def handler(call):
+        ents = call.data["entity_id"]
+        ent = ents[0] if isinstance(ents, list) else ents
+        new = "on" if call.service == "turn_on" else "off"
+        wait = secs if new == "off" else 0.01
+
+        def land():
+            LANDED.append((round(time.monotonic() - T0[0], 2), ent, new))
+
+        def job():
+            time.sleep(wait)
+            land()
+        if how == "executor":
+            await asyncio.get_running_loop().run_in_executor(None, job)
+        elif how == "loop":
+            await asyncio.sleep(wait)
+            land()
+        else:
+            end = time.monotonic() + wait
+            while (left := end - time.monotonic()) > 0:
+                try:
+                    await asyncio.sleep(left)
+                except asyncio.CancelledError:
+                    pass
+            land()
+        hass.states.set(ent, rl.FakeState(new, last_updated=dt_util.utcnow()))
+    for dom in ("switch", "homeassistant"):
+        for svc in ("turn_on", "turn_off"):
+            hass.services.async_register(dom, svc, handler)
+    real = hass.services.async_call
+
+    async def call(domain, service, data=None, blocking=False, **kw):
+        if blocking or domain not in ("switch", "homeassistant"):
+            return await real(domain, service, data, blocking=blocking, **kw)
+        hass.loop.create_task(real(domain, service, data, blocking=False, **kw))  # as Home Assistant: sent, not awaited
+    hass.services.async_call = call
+
+
+async def loaded(duty="control", **data):
+    hass = rl.RealLoopHass()
+    rl.seed_states(hass)
+    entry = rl.RealEntry(data={**rl.DATA, "pump_duty_mode": duty, **data}, options={})
+    hass.config_entries._entries = [entry] if hasattr(hass.config_entries, "_entries") else None
+    hass.states.set("switch.circ", rl.FakeState("on", last_updated=dt_util.utcnow()))
+    inst = await rl.setup_instance(hass, entry, 1)
+    if not await rl.wait_until(lambda: rl.solved(inst), 100):
+        raise SystemExit("setup never solved")
+    await rl.drain(5)
+    return hass, entry, inst
+
+
+def mutate():
+    if os.environ.get("CANCEL_FIRST"):
+        from heatpump_optimizer import entry_tasks
+        real = entry_tasks.EntryTasks.end
+
+        async def end(self, landed, refresh=None):
+            for t in (*self._work, refresh):
+                if t is not None:
+                    t.cancel()
+            await real(self, landed, refresh)
+        entry_tasks.EntryTasks.end = end
+
+
+async def cut(how, secs, final=True, settle=0.05):
+    hass, entry, inst = await loaded()
+    mutate()
+    services(hass, how, secs)
+    off_restore._RECORDS.pop(entry, None)
+    rl.SAVE_DELAY[0] = 0.01
+    T0[0] = time.monotonic()
+    hass.fire_state("sensor.indoor", rl.FakeState("24.5", last_updated=dt_util.utcnow(), unit="°C"))
+    await asyncio.sleep(settle)  # the off call is out
+    entry.disabled_by = "user" if final else None
+    await rl.unload_instance(hass, entry, inst)
+    took = time.monotonic() - T0[0]
+    await asyncio.sleep(max(0.3, secs + 0.3 - took))
+    held = off_restore._RECORDS.get(entry)
+    seq = [s for _t, e, s in LANDED if e == "switch.hp"]
+    print("DETAIL", LANDED, f"unload_s={took:.2f} armed={sorted(held.armed) if held else []}")
+    print(f"RESULT {ARM}_left_off={int(not seq or seq[-1] == 'off')}")
+    print(f"RESULT {ARM}_cut_issued={int('off' in seq)}")
+
+
+async def circ():
+    hass, entry, inst = await loaded(space_circulation_pump_entity="switch.circ")
+    services(hass, "executor", 0.5)
+    T0[0] = time.monotonic()
+    coord = entry.runtime_data
+    LANDED.clear()
+    circulation.commanded(entry).clear()
+    hass.async_create_task(circulation.command(hass, entry, coord.effective_config, circulation.SPACE, False, "probe"))
+    await asyncio.sleep(0.05)
+    entry.disabled_by = "user"
+    await rl.unload_instance(hass, entry, inst)
+    await asyncio.sleep(0.8)
+    seq = [s for _t, e, s in LANDED if e == "switch.circ"]
+    print("DETAIL", LANDED)
+    print(f"RESULT circ_left_off={int(not seq or seq[-1] == 'off')}")
+
+
+async def endless():
+    """Work that swallows every cancel: unload and the next setup both go on; the deferred row is handed back."""
+    hass, entry, inst = await loaded()
+    services(hass, "loop", 0.01)
+    coord = entry.runtime_data
+    tried = []
+    go = asyncio.Event()
+
+    async def wedge():
+        while True:
+            try:
+                await go.wait()
+                if not tried:
+                    tried.append(await off_restore.async_arm(hass, entry, coord.effective_config, pump_arbiter.SUPPLY))
+                await asyncio.sleep(3600)
+            except asyncio.CancelledError:
+                pass
+    coord._spawn(wedge())
+    real_shut = coord.async_shutdown
+
+    async def shut(*a):
+        t = time.monotonic()
+        await real_shut(*a)
+        print("DETAIL", f"shutdown_s={time.monotonic() - t:.2f}")
+    coord.async_shutdown = shut
+    held = off_restore._RECORDS[entry]
+    held.armed[pump_arbiter.ROW] = None
+    T0[0] = time.monotonic()
+    await rl.unload_instance(hass, entry, inst)
+    t1 = time.monotonic()
+    print("WARNED", [r[2] for r in rl.CAP.records if "task(s)" in r[2] or "Setting up" in r[2]])
+    deferred = sorted(held.deferred)
+    entry.data = {**entry.data, "pump_duty_mode": "off"}  # the setup does not keep the row: it is written back
+    try:
+        await asyncio.wait_for(rl.setup_instance(hass, entry, 2), 30)
+        setup = 1
+    except asyncio.TimeoutError:
+        setup = 0
+    t2 = time.monotonic()
+    go.set()
+    await asyncio.sleep(0.1)
+    print("DETAIL", f"unload_s={t1 - T0[0]:.2f} setup_s={t2 - t1:.2f} deferred={deferred} armed={sorted(held.armed)} old_task_arm={tried}")
+    print(f"RESULT endless_setup_blocked={1 - setup}")
+    print(f"RESULT endless_row_still_deferred={int(bool(held.deferred) or pump_arbiter.ROW in held.armed)}")
+    print(f"RESULT endless_old_run_arms={int(tried == [True])}")
+    os._exit(0)
+
+
+async def offers():
+    """D1-s1-05, D1-s1-06, D1-s1-74 on one unload."""
+    hass, entry, inst = await loaded()
+    stuck = asyncio.Event()
+
+    async def slow(_hass):
+        await stuck.wait()
+    scenario_offer._external_installed = slow
+    coord = entry.runtime_data
+    before = len(rl.TASKS)
+    args = (hass, entry) + ((coord.tasks.spawn,) if hasattr(coord, "tasks") else ())
+    scenario_offer.schedule_offer_discovery(*args)
+    hass.is_running = False
+    scenario_offer.schedule_offer_discovery(*args)
+    hass.bus.async_fire("homeassistant_started")
+    mine = [r["task"] for r in rl.TASKS[before:]]
+    calls = []
+
+    async def solve(*_a):
+        try:
+            await asyncio.sleep(3600)
+        finally:
+            await asyncio.sleep(0.05)  # an executor job's unwinding
+    cm._await_optimize = solve
+    coord.async_add_listener(lambda: calls.append(coord._entry_released))
+    refresh = asyncio.ensure_future(coord.async_refresh())
+    await rl.wait_until(lambda: coord._optimizing if hasattr(coord, "_optimizing") else coord._refresh_task is not None, 5)
+    await asyncio.sleep(0.5)
+    calls.clear()
+    real = coord.async_shutdown
+    active = []
+
+    async def shut(*a):
+        await real(*a)
+        active.append(int(not refresh.done()))
+    coord.async_shutdown = shut
+    await rl.unload_instance(hass, entry, inst)
+    print(f"RESULT s1_05_offer_searches_alive={sum(t is not None and not t.done() for t in mine)} of {len(mine)}")
+    print(f"RESULT s1_06_refresh_active_after_shutdown={active[0]}")
+    await asyncio.sleep(0.3)
+    print(f"RESULT s1_74_listener_calls_released={sum(map(bool, calls))}")
+    os._exit(0)
+
+
+async def ledger():
+    """D1-s1-03: a ledger read slower than the unload starts a backfill for the replacement."""
+    started = []
+    scenario_offer.schedule_backfill = lambda **kw: started.append(kw["ledger"])
+    real, gate, n = cm.load_mapping, asyncio.Event(), []
+
+    async def slow(store, what, *a, **k):
+        if what == "ledger" and not n:
+            n.append(1)
+            while not gate.is_set():
+                try:
+                    await gate.wait()
+                except asyncio.CancelledError:
+                    if os.environ.get("SOFT"):
+                        raise
+        return await real(store, what, *a, **k)
+    cm.load_mapping = slow
+    hass, entry, inst = await loaded()
+    old = entry.runtime_data
+    await rl.unload_instance(hass, entry, inst)
+    await rl.setup_instance(hass, entry, 2)
+    await rl.drain(5)
+    started.clear()
+    gate.set()
+    await rl.drain(10)
+    print(f"RESULT s1_03_backfills_from_old_run={sum(led is old._ledger for led in started)}")
+    os._exit(0)
+
+
+ARMS = {
+    "save_held": lambda: cut("loop", 0.05, settle=0),
+    "sync_switch": lambda: cut("executor", 0.5),
+    "past_bound": lambda: cut("executor", 6.0),
+    "stubborn": lambda: cut("stubborn", 0.5),
+    "reload": lambda: cut("executor", 0.5, final=False),
+    "circ": circ, "endless": endless, "offers": offers, "ledger": ledger,
+}
+asyncio.run(asyncio.wait_for(ARMS[ARM](), 200))
+os._exit(0)
