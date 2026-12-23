@@ -1,0 +1,7 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+Auto-merging tests/structure_budgets.json
+[false-red] V=21559 R0=ed5e71e4a8 M1=2f3e8e27ee merged table: "module_excess_loc":21559,"recorded_at":"2f3e8e27eeaf3307e17e611c56b320cdbd1b27e8",
+== false-red rc=0
+  ok   module_excess_loc 21599 <= 21599 [PR-local row: main at merge base d535b752b7a0; the table says 21559]
+STRUCTURE RATCHET PASSED
+   unmodified main rule would read: head 21599 vs budget 21559

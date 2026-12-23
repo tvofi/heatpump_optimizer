@@ -1,36 +1,17 @@
-null (unmutated)             SURVIVED  42 checks 0 failed;
-verdict > to >=              killed    42 checks 8 failed; local_row_verdict passes #3735 Run A (main +61, own_delta=0) | local_row_verdict passes #3735 Run F (main -13, own_delta=0) | local_row_verdict honours positive allowed delta at boundary | local_row_verdict honours negat
-verdict > to <               killed    42 checks 7 failed; local_row_verdict fails #3735 Run B (own_delta=+10 > 0) | local_row_verdict honours positive allowed delta at boundary | local_row_verdict honours negative allowed delta at boundary | local_row_verdict passes PR own gain
-own_delta sign               killed    42 checks 7 failed; local_row_verdict fails #3735 Run B (own_delta=+10 > 0) | local_row_verdict honours positive allowed delta at boundary | local_row_verdict honours negative allowed delta at boundary | local_row_verdict passes PR own gain
-allowed sign                 killed    42 checks 2 failed; local_row_verdict honours positive allowed delta at boundary | local_row_verdict honours negative allowed delta at boundary
-allowed ignores budget       killed    42 checks 2 failed; local_row_verdict honours positive allowed delta at boundary | local_row_verdict honours negative allowed delta at boundary
-own_delta vs recorded        killed    42 checks 8 failed; local_row_verdict passes #3735 Run A (main +61, own_delta=0) | local_row_verdict passes #3735 Run F (main -13, own_delta=0) | local_row_verdict fails #3735 Run B (own_delta=+10 > 0) | local_row_verdict passes PR own gain
-local_keys empty             killed    42 checks 12 failed; ratchet passes #3735 Run A with two rev measurements | ratchet fails #3735 Run B planted own growth | ratchet keeps absolute breach alongside local breach | ratchet passes #3735 Run F gain instance with exit 0 (not 2) |
-local_keys all               killed    KeyError: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
-abs keys unfiltered          killed    42 checks 2 failed; ratchet passes #3735 Run F gain instance with exit 0 (not 2) | ratchet still exits 2 on non-local improvement while local row passes
-breached drops local         killed    42 checks 1 failed; ratchet suppresses --record offer when a local row breaches alongside a non-local gain
-breached drops regression    SURVIVED  42 checks 0 failed;
-base_err ignored             killed    42 checks 1 failed; ratchet fails on base budget error and keeps absolute check
-no dedupe                    killed    42 checks 1 failed; ratchet deduplicates measure_at_rev when recorded_at resolves to base_sha
-base key missing unguarded   killed    KeyError: 'module_excess_loc'
-rec key missing unguarded    killed    KeyError: 'module_excess_loc'
-rec uses base                killed    42 checks 7 failed; ratchet passes #3735 Run A with two rev measurements | ratchet fails #3735 Run B planted own growth | ratchet still exits 2 on non-local improvement while local row passes | ratchet fails when recorded_at cannot be measu
-outside root guard           killed    42 checks 1 failed; merge_base_budgets skips when BUDGET_FILE is outside REPO_ROOT
-absent table fallback        killed    42 checks 1 failed; merge_base_budgets falls back when file is absent at base
-absent table -> all local    killed    42 checks 1 failed; merge_base_budgets falls back when file is absent at base
-ls-tree rc                   killed    42 checks 1 failed; merge_base_budgets errors when ls-tree fails
-show rc                      killed    42 checks 1 failed; merge_base_budgets errors when git show fails
-isinstance dict              killed    42 checks 1 failed; merge_base_budgets errors on non-object JSON
-merge-base rc                killed    42 checks 1 failed; merge_base_budgets errors when merge-base fails
-ref order                    SURVIVED  42 checks 0 failed;
-ref only origin              killed    42 checks 1 failed; merge_base_budgets falls back to main when origin/main is absent
-dash guard                   killed    42 checks 2 failed; resolve_commit rejects empty, unknown, and flag-like revisions without git | resolve_commit errors on failed rev-parse
-archive rc                   killed    42 checks 1 failed; measure_at_rev errors on failed git archive
-archive empty                SURVIVED  42 checks 0 failed;
-pkg dir                      killed    42 checks 1 failed; measure_at_rev errors when package dir is absent
-no restore                   killed    42 checks 3 failed; measure_at_rev errors when seam_map.json is absent and restores globals | measure_at_rev errors cleanly when coordinator class is absent | measure_at_rev measures archived package with head tool and restores globals
-no cache_clear               SURVIVED  42 checks 0 failed;
-PACKAGE_DIR not switched     killed    42 checks 2 failed; measure_at_rev errors when seam_map.json is absent and restores globals | measure_at_rev measures archived package with head tool and restores globals
-SEAM_MAP not switched        killed    42 checks 1 failed; measure_at_rev measures archived package with head tool and restores globals
-REPO_ROOT not switched       killed    42 checks 2 failed; measure_at_rev errors when seam_map.json is absent and restores globals | measure_at_rev measures archived package with head tool and restores globals
-local breach not counted     killed    42 checks 2 failed; ratchet fails #3735 Run B planted own growth | ratchet suppresses --record offer when a local row breaches alongside a non-local gain
+breached line: breached=bool(regression_rows(budget_keys, metrics))
+null (unmutated)           SURVIVED   47 checks 0 failed;
+caps not applied           killed     47 checks 11 failed; main-fell: own growth back up to the recorded number is refused | false-red: main's own growth does not redden a PR that moves nothing | landing: main is green at the merge that lands the row | landin
+min->max                   killed     47 checks 2 failed; gains: the landing is green, past a main that moved again | forced: growth the PR check refused is red on main as well
+always PR-local            killed     47 checks 7 failed; landing: main is green at the merge that lands the row | landing: the next PR's growth is refused | landing: a gain down to the recorded number is still owed a record | touched: the landing is where t
+ancestor off               killed     47 checks 1 failed; stacked: a branch cut from the landed branch is judged at its base
+ref order                  killed     47 checks 1 failed; origin/main is the base, not a local main that differs
+breached const             killed     SyntaxError: unmatched ')'
+landing no first-parent    killed     47 checks 8 failed; landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green | landing: a gain beside the landed row is offered --record | landing: the next PR's growth is r
+record uses numbers        killed     47 checks 1 failed; main-fell: --record refuses that growth too
+cap only tightens          killed     47 checks 8 failed; false-red: main's own growth does not redden a PR that moves nothing | landing: main is green at the merge that lands the row | landing: an unrelated PR on that main is green | landing: a gain beside
+cap only loosens           killed     47 checks 4 failed; main-fell: own growth back up to the recorded number is refused | main-fell: --record refuses that growth too | gains: the landing is green, past a main that moved again | forced: growth the PR check
+measure at upstream tip    killed     47 checks 1 failed; stacked: a branch cut from the landed branch is judged at its base
+landing searched at base   killed     47 checks 1 failed; stacked: a branch cut from the landed branch is judged at its base
+no cache_clear             SURVIVED   47 checks 0 failed;
+SEAM_MAP not switched      SURVIVED   47 checks 0 failed;
+REPO_ROOT not switched     killed     47 checks 19 failed; a PR-local row nobody moved passes | hidden-growth: a PR's own growth is refused after main re-records | main-fell: own growth back up to the recorded number is refused | main-fell: --record refuses t

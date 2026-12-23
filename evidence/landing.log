@@ -1,0 +1,12 @@
+Applied patch to 'tests/structure.py' cleanly.
+base=4ebd430fbff9a7b19582ca530a817f34abbafa16 head=3cc4a5fcbd27bdf681dec721dfafb8d91eff89b9 recorded_at= "recorded_at": "e698fc8ac374a1d72c230b55d938d75b03b7de67",
+== pr_head rc=0
+  ok   module_excess_loc 21779 <= 21779 [PR-local row: main at merge base 4ebd430fbff9; the table says 21718]
+STRUCTURE RATCHET PASSED
+== main_after_landing rc=0
+  ok   module_excess_loc 21779 <= 21779 [landed at a36e603809e2, not re-recorded since; the table says 21718]
+STRUCTURE RATCHET PASSED
+== unrelated_pr rc=0
+  ok   module_excess_loc 21779 <= 21779 [landed at a36e603809e2, not re-recorded since; the table says 21718]
+STRUCTURE RATCHET PASSED
+DIR /root/sim.xiDt

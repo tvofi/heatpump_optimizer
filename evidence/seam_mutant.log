@@ -1,0 +1,2 @@
+head seam_cut_total at 2b6c5b876e: 405 
+mutant seam_cut_total at 2b6c5b876e: None could not measure 2b6c5b876ec2: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['_async_save_if_changed', '_async_set_pump', '_dhw_current_hour'

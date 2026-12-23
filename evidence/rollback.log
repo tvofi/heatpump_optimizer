@@ -1,0 +1,44 @@
+table commits on main: 300
+trees to measure: 16
+landing class_excess_loc 8186403516
+landing const_modules_over_50 b38e079f8c
+landing coordinator_attrs b38e079f8c
+landing coordinator_multiassigned_attrs b38e079f8c
+landing coordinator_private_reach 2b6c5b876e
+landing dead_methods 6a70396dfd
+landing dead_top_level_symbols b38e079f8c
+landing duplication_copies 2b6c5b876e
+landing functions_cc_over_15 b38e079f8c
+landing functions_cc_over_25 b38e079f8c
+landing import_cycle_modules 2b6c5b876e
+landing in_function_copies f269ecccb5
+landing max_cc 841fe0f800
+landing max_class_loc b38e079f8c
+landing max_method_loc 841fe0f800
+landing methods_over_150 b38e079f8c
+landing methods_over_200 b38e079f8c
+landing module_excess_loc 59b17e97ae
+landing name_kept_members f0a4acac79
+landing seam_cut_total 2b6c5b876e
+landing unloaded_package_imports f269ecccb5
+class_excess_loc                 number= 16375 landed=8186403516 trees=[18468, 18477] LOOSER by 2093
+const_modules_over_50            number=     4 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+coordinator_attrs                number=   132 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+coordinator_multiassigned_attrs  number=    99 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+coordinator_private_reach        number=     0 landed=2b6c5b876e trees=[74, "could not measure b6fc432135a7: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['coordinator._cop_ 
+dead_methods                     number=     0 landed=6a70396dfd trees=['git archive failed for 6a70396dfd07', 'git archive failed for 43dd4c34992f'] 
+dead_top_level_symbols           number=     0 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+duplication_copies               number=     3 landed=2b6c5b876e trees=[60, "could not measure b6fc432135a7: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['coordinator._cop_ 
+functions_cc_over_15             number=    25 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+functions_cc_over_25             number=     6 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+import_cycle_modules             number=     0 landed=2b6c5b876e trees=[0, "could not measure b6fc432135a7: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['coordinator._cop_f 
+in_function_copies               number=    10 landed=f269ecccb5 trees=[11, 11] LOOSER by 1
+max_cc                           number=    44 landed=841fe0f800 trees=['git archive failed for 841fe0f8006c', 'git archive failed for 931dffee7096'] 
+max_class_loc                    number=  7428 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+max_method_loc                   number=   361 landed=841fe0f800 trees=['git archive failed for 841fe0f8006c', 'git archive failed for 931dffee7096'] 
+methods_over_150                 number=    13 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+methods_over_200                 number=     6 landed=b38e079f8c trees=['git archive failed for b38e079f8c4a', 'git archive failed for 57d829d6413a'] 
+module_excess_loc                number= 21519 landed=59b17e97ae trees=[21779, 21779] LOOSER by 260
+name_kept_members                number=    35 landed=f0a4acac79 trees=[39, 39] LOOSER by 4
+seam_cut_total                   number=   416 landed=2b6c5b876e trees=[405, "could not measure b6fc432135a7: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['coordinator._cop 
+unloaded_package_imports         number=     0 landed=f269ecccb5 trees=[14, 14] LOOSER by 14
