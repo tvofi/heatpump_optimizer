@@ -1,0 +1,49 @@
+
+=== PHYSICS METAMORPHIC ORACLES ===
+
+-- physics oracles: dimensional round-trips
+  ok   flow units round-trip m³/h <-> kg/s and L/min/s/h consistently
+  ok   flow enthalpy kW*dt matches tank heat capacity V*c_p*dT
+  ok   thermal_output_kw enforces positive supply-return sign and stop zero
+  ok   power units round-trip mW <-> W <-> kW <-> MW and match reading_of
+  ok   energy/power duration consistency across units, HeatEnergyMeter, and fuel_cost
+  ok   temperature (°C/°F/K) and price (kWh/MWh/Wh/öre) units round-trip cleanly
+
+-- physics oracles: flat-price zero-savings null control
+  ok   flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes
+  ok   flat-price 1z unvalved (shoulder): savings ≈ 0 and accounting closes
+  ok   flat-price 1z valved: savings accounting identity closes
+  XFAIL (known defect) flat-price 1z valved (carnot=True): deferred_energy_cost credits cap COP, creating phantom savings  [sav=1.6533 def=-4.6834 buf=26.60->48.23]
+  ok   flat-price 1z valved (carnot=True): deferred_energy_cost credits cap COP, creating phantom savings [strict-xfail still reproducing]
+  ok   flat-price 2z unvalved: savings accounting identity closes
+  XFAIL (known defect) flat-price 2z unvalved: equilibrium savings delta exceeds tolerance  [sav=-2.3952 sav%=-14.49% def=4.7357]
+  ok   flat-price 2z unvalved: equilibrium savings delta exceeds tolerance [strict-xfail still reproducing]
+
+-- physics oracles: monotonic price and heat-demand response
+  ok   raising electricity price in active slots never increases allocated power
+  ok   colder outdoor temperature increases required electrical and thermal input
+  ok   higher outdoor loss (cold, wind+rain, UA) lowers equilibrium temperature
+  ok   COP, wood tank mean, and mixed DHW litres satisfy physical monotonicity
+
+-- physics oracles: energy conservation
+  ok   first-law energy balance closes across 2-day seasonal trajectories on all 9 layouts
+  ok   DHW store_step conserves energy across cap refusals and floor injections
+  ok   stiff 10 L tank triggers subdivision and stays finite inside physical bounds
+  ok   combi tank trajectory keeps shared buffer/dhw node equal and finite
+
+-- physics oracles: booked-vs-metered parity (layout x emitter)
+  ok   scalar vs batch parity across 17 supported layout x emitter cells
+  ok   booked vs flow_meter measured_heat_kw parity across all supported cells
+  ok   booked vs house_heat_kw (metered_step) parity across all supported cells
+  ok   account_provenance conserves wood energy between pump-origin and fire-origin
+
+-- physics oracles: DST-fold safety
+  ok   72-hour UTC-walked grids span 8 autumn/spring transitions without gaps or phantoms
+  ok   utc_elapsed_seconds reads true 7200 s across autumn fold and spring gap
+  ok   ExternalHeatDetector and HeatEnergyMeter keep true 2 h rates across DST
+  ok   window_factors matches PeakTracker across autumn fold and spring gap
+  ok   optimizer solves crossing autumn fold and spring gap are finite and gap-free
+runtime: 5.63s
+
+ALL 29 PHYSICS METAMORPHIC ORACLES PASSED
+rc=0

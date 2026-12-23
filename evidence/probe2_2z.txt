@@ -1,0 +1,103 @@
+def _thermostat_held_state(
+    model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: float
+) -> ThermalState:
+    """``state`` as a thermostat holding ``target`` all along would have it (#2255).
+
+    The zones at ``target`` (``_held_zones``), so the first step draws the
+    steady holding power. Behind a valve its tank sits at the temperature
+    that delivers the need, whatever the plan left in the measured one.
+    Where the reference cannot deliver that steady heat at ``target`` --
+    either bound its own step clips at (``_held_unreachable``) -- a
+    thermostat running all along has sagged to where it can: the zones sit
+    at the highest temperature the step can hold, an equilibrium, so the
+    booked steps draw no stored heat (R10-SAV-VALUATION-RESIDUE).
+    Every other field stays as measured.
+    """
+    if not len(weather.outdoor_temps):
+        return state
+    assert weather.wind_speeds is not None and weather.precipitation is not None
+    assert weather.solar_radiation is not None
+    outdoor, wind = float(weather.outdoor_temps[0]), float(weather.wind_speeds[0])
+    rain, solar = float(weather.precipitation[0]), float(weather.solar_radiation[0])
+    weather0 = (outdoor, wind, rain, solar)
+    humidity = None if weather.humidity is None else float(weather.humidity[0])
+    p = model.params
+    valved = mixing_valve.is_throttling(p.mixing_valve_mode)
+    zoned = _thermostat_demand_two_zone if p.two_zone_enabled else _thermostat_demand_single
+
+    def need(h: ThermalState) -> float:
+        # Zones level at their own temperature: no pull-back, the steady need.
+        return zoned(model, h, h.room_temperature, *weather0, 0.25, p.slab_heat_transfer_floored)
+
+    def held_at(temp: float) -> ThermalState:
+        h = _held_zones(model, state, weather0, temp)
+        if valved and (h_need := need(h)) > 0.0:
+            h.buffer_tank_temperature = valve_hold_temperature(
+                model, h, h_need, outdoor, wind, rain)
+        return h
+
+    def unreachable(h: ThermalState) -> bool:
+        return _held_unreachable(model, h, need(h), weather0, humidity)
+
+    held = held_at(target)
+    if unreachable(held):
+        held = _held_at_valve_top(model, held, need(held), weather0, humidity) or _held_bisected(
+            held_at, unreachable, min(outdoor, target), target)
+    if p.two_tank_modelled:
+        # The reference has no wood: below every zone the valve takes nothing
+        # from this side (``wood_share`` 0), so the step is the plain valve's.
+        held.wood_tank_temperature = _NO_WOOD_TANK_C
+    return held
+
+def _thermostat_demand(
+    model: ThermalModel,
+    state: ThermalState,
+    target: float,
+    outdoor_temp: float,
+    wind_speed: float,
+    precipitation: float,
+    solar_radiation: float,
+    dt: float,
+    k_slab: float,
+) -> float:
+    """Thermal power the reference thermostat's pump makes this step.
+
+    The zoning's demand is what the emitters need. Behind a valve the pump
+    charges the tank, never the emitters, so the need goes through the tank
+    law the step's own draw inverts (``valve_charge_demand``). Unvalved, the
+    two-zone reference also replaces what the buffer tank leaks so it does
+    not sag over the day.
+    """
+    p = model.params
+    zoned = _thermostat_demand_two_zone if p.two_zone_enabled else _thermostat_demand_single
+    need = zoned(
+        model, state, target, outdoor_temp, wind_speed, precipitation,
+        solar_radiation, dt, k_slab,
+    )
+    if mixing_valve.is_throttling(p.mixing_valve_mode):
+        return valve_charge_demand(
+            model, state, need, outdoor_temp, wind_speed, precipitation, dt
+        )
+    if p.two_zone_enabled:
+        need += p.buffer_tank_heat_loss_coefficient * max(
+            0.0, state.buffer_tank_temperature - p.buffer_room_temp
+        )
+    return need
+
+area ratio 0.5
+PR: upper=21 u=21.000 lo=21.745 room_in=21.000 band=(21.0, 21.0) base=16.532 pred=14.191 def=4.736 sav=-2.3952 (-14.49%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0
+PR: upper=21 u=21.000 lo=21.745 room_in=21.373 band=(21.0, 21.0) base=16.532 pred=14.191 def=4.736 sav=-2.3952 (-14.49%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0
+PR: upper=21 u=21.000 lo=21.745 room_in=21.000 band=(19.0, 23.0) base=16.532 pred=7.785 def=6.820 sav=1.9263 (11.65%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0
+PR: upper=21 u=21.000 lo=21.745 room_in=21.373 band=(19.0, 23.0) base=16.532 pred=7.785 def=6.820 sav=1.9263 (11.65%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0
+blend=21 u=20.634 lo=21.366 room_in=21.000 band=(21.0, 21.0) base=16.532 pred=16.522 def=2.155 sav=-2.1451 (-12.98%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0
+blend=21 u=20.634 lo=21.366 room_in=21.000 band=(21.0, 21.0) base=16.532 pred=16.522 def=2.155 sav=-2.1451 (-12.98%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0
+blend=21 u=20.634 lo=21.366 room_in=21.000 band=(19.0, 23.0) base=16.532 pred=10.317 def=4.227 sav=1.9874 (12.02%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0
+blend=21 u=20.634 lo=21.366 room_in=21.000 band=(19.0, 23.0) base=16.532 pred=10.317 def=4.227 sav=1.9874 (12.02%)
+   held upper 21.0 lower 21.0 slab 23.175 room 21.0 buf 40.0

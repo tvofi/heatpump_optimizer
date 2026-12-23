@@ -1,0 +1,8 @@
+clean: rc=0
+perturb=flow-60x: rc=1 fails=2 first=FAIL flow units round-trip m³/h <-> kg/s and L/min/s/h consistently  [bad=[(np.float64(3.202960352241199), 53.27590719227861, 0.8879317865379768, 0.8879317865379768, 0.8879317865379769), (np.float64(1.385444233131158), 23.04455574441493, 0.3840759290735821, 0.38407592907358207, 0.3840759290735821)] mass_ok=True]
+perturb=power-1000x: rc=1 fails=2 first=FAIL power units round-trip mW <-> W <-> kW <-> MW and match reading_of  [bad=[(np.float64(5298.5164277215135), 5298.5164277215135, 5.2985164277215135), (np.float64(11456.221161946578), 11456.221161946578, 11.456221161946578)] ext_ok=False]
+perturb=sign-invert: rc=1 fails=2 first=FAIL flow enthalpy kW*dt matches tank heat capacity V*c_p*dT  [bad=[(438.430515057449, 0.25, 8.89337348235985, None, 4.522986527104374), (62.74385201545833, 1.0, 4.858515359489971, None, 0.3536166837275773)]]
+perturb=energy-sign-invert: rc=1 fails=6 first=FAIL flat-price 1z unvalved (winter): savings ≈ 0 and accounting closes  [sav=0.64533 sav%=56.307 acct_diff=0.00e+00]
+perturb=dst-wall-clock: rc=1 fails=2 first=FAIL 72-hour UTC-walked grids span 8 autumn/spring transitions without gaps or phantoms  [bad=[('sthlm_autumn_2025', 2, 900.0, 4500.0, 0), ('sthlm_spring_2025', 2, -2700.0, 900.0, 4), ('sthlm_autumn_2026', 2, 900.0, 4500.0, 0), ('sthlm_spring_2026', 2, -2700.0, 900.0, 4), ('sthlm_autumn_2027', 2, 900.0, 4500.0, 0), ('sthlm_spring_2027', 2, -2700.0, 900.0, 4), ('ny_autumn_2026', 2, 900.0, 4500.0, 0), ('ny_spring_2026', 2, -2700.0, 900.0, 4)]]
+ALL 5 PERTURBATIONS DETECTED
+rc=0
