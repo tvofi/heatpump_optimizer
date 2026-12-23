@@ -10916,15 +10916,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 _LOGGER.warning("What-if simulation failed: %s", err)
                 return {"error": str(err), "rate_limited": False}
 
-            async def _held_solve(asked: Mapping[str, Any]) -> Any:
-                return await _await_off_loop(self.hass, optimize_in_process, *_scratch(asked, True)[:2])
+            async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
+                return await _await_off_loop(self.hass, optimize_in_process, *job)
 
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
             # A schedule change is priced by the thermostat's day energy on both
             # sides, at this instant on these arrays; anything else by the pair.
             days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             pair = await whatif.steady_pair(
-                held, result if base is None else base, snap.steady_key(solve_at, state, banded, params), _held_solve, overrides,
+                held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, overrides,
             ) if steady and days is None else None
             figure = {} if days is None else price_tiles.schedule_figure(
                 *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
