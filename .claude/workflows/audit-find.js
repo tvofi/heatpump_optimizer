@@ -9,9 +9,11 @@
 //                         rotation: <the parsed dev/audit/config/rotation.json at repo's HEAD>,
 //                         scopes: <the parsed dev/audit/config/scopes.json at repo's HEAD>,
 //                         box: "B4"      -- optional: run only that container's seats
-//                         debug_bundle: "<abs path>", debug_export: "<abs path>"
+//                         debug_bundle: ["<label>=<abs path>", ...], debug_export: "<abs path>"
 //                                        -- optional, out of tree: D15's diagnostics
-//                                           download and its export.py document
+//                                           downloads, one per line enumerate.py
+//                                           d15-installs prints (a lone path is
+//                                           taken too), and an export.py document
 //                         from: "intake" -- optional: gather every box's reports, leads, intake
 //                         private_root: "<abs path>" -- the owner's launcher only: run the
 //                                           owner-only dimensions, and nothing else}
@@ -48,10 +50,10 @@ const box = args?.box
 const from = args?.from
 const defer = Array.isArray(args?.defer) ? args.defer : []
 const judgeFlags = typeof args?.judge_flags === 'string' ? args.judge_flags : ''
-const debugBundle = typeof args?.debug_bundle === 'string' ? args.debug_bundle : ''
+const debugBundles = [args?.debug_bundle ?? []].flat()
 const debugExport = typeof args?.debug_export === 'string' ? args.debug_export : ''
 const privateRoot = args?.private_root
-if ([debugBundle, debugExport].some((x) => x && !x.startsWith('/'))) throw new Error('args.debug_bundle and args.debug_export are absolute paths outside every tree (dev/governance/dimensions/D15.md, Privacy)')
+if (debugBundles.some((x) => !/^([\w.-]+=)?\//.test(String(x))) || (debugExport && !debugExport.startsWith('/'))) throw new Error('args.debug_bundle and args.debug_export are absolute paths outside every tree (dev/governance/dimensions/D15.md, Privacy)')
 if (!Number.isInteger(round) || !baseline || !repo) throw new Error('args.round (integer), args.baseline (sha) and args.repo (absolute path of a checkout) are required')
 // The ledger and the scopes are passed, not read: this runtime has no
 // filesystem. The prepare agent below compares both against the committed
@@ -128,13 +130,16 @@ const seatsFromScopes = (table, dim) => {
 // B11-B13 hold the D5 and D6 ledger seats past the third (scopes.json `ledger`),
 // the D6 translation seats on B12, the box with no heavy seat;
 // B11 and B13 also the D16 and D17 seats, each driving cycles on a real loop.
+// B14-B16 hold the D3 seats and nothing else: a mutant run is as fast as its box
+// is quiet (round 11: 309 mutants on a box of its own, 23 on one shared with two
+// other heavy seats), so the boxes are the mutants to drive over 309.
 const BOXES = {
-  B1: { heavy: ['D0-s1', 'D3-s1', 'D9-s1'], light: ['D5-s1', 'D6-s1', 'D10-s1'] },
-  B2: { heavy: ['D0-s2', 'D3-s2', 'D9-s2'], light: ['D5-s2', 'D6-s2', 'D10-s2'] },
-  B3: { heavy: ['D0-s3', 'D3-s3', 'D9-s3'], light: ['D5-s3', 'D6-s3', 'D10-s3'] },
+  B1: { heavy: ['D0-s1', 'D9-s1', 'D2-s4'], light: ['D5-s1', 'D6-s1', 'D10-s1', 'D11-s4'] },
+  B2: { heavy: ['D0-s2', 'D9-s2'], light: ['D5-s2', 'D6-s2', 'D10-s2', 'D11-s5', 'D7-s4'] },
+  B3: { heavy: ['D0-s3', 'D9-s3'], light: ['D5-s3', 'D6-s3', 'D10-s3', 'D11-s6'] },
   B4: { heavy: ['D2-s1', 'D12-s1', 'D1-s1'], light: ['D1-s2', 'D1-s3', 'D8-s1'] },
   B5: { heavy: ['D2-s2', 'D12-s2', 'D7-s2'], light: ['D7-s1', 'D7-s3', 'D8-s2'] },
-  B6: { heavy: ['D2-s3', 'D12-s3'], light: ['D8-s3', 'D4-s2', 'D11-s1'] },
+  B6: { heavy: ['D2-s3', 'D12-s3'], light: ['D8-s3', 'D4-s2', 'D11-s1', 'D11-s7'] },
   B7: { heavy: ['D14-s1', 'D14-s2', 'D14-s3'], light: ['D11-s2', 'D11-s3'] },
   B8: { heavy: ['D15-s2', 'D15-s3'], light: ['D13-s1', 'D13-s2', 'D13-s3', 'D15-s1'] },
   B9: { heavy: [], light: ['D4-s1'] },
@@ -142,6 +147,9 @@ const BOXES = {
   B11: { heavy: ['D16-s1', 'D16-s2', 'D16-s3'], light: ['D5-s4', 'D5-s5', 'D5-s6'] },
   B12: { heavy: [], light: ['D5-s7', 'D5-s8', 'D5-s9', 'D5-s10', 'D6-s8', 'D6-s9', 'D6-s10', 'D6-s11'] },
   B13: { heavy: ['D17-s1', 'D17-s2', 'D17-s3'], light: ['D6-s4', 'D6-s5', 'D6-s6', 'D6-s7'] },
+  B14: { heavy: ['D3-s1', 'D3-s2'], light: [] },
+  B15: { heavy: ['D3-s3'], light: [] },
+  B16: { heavy: ['D3-s4'], light: [] },
 }
 const CHROMIUM = new Set(['D4-s1', 'D4-s3'])
 const LEADS_BOX = 'B8'
@@ -189,6 +197,17 @@ const carryOf = (ledger, r, dim) => {
 // step -> {enumerator, bound}) whose bound the item's age has reached.
 const seatCarry = (ledger, r, seat) => carryOf(ledger, r, seat.dim).filter((c) => seat.steps.includes(c.step))
   .map((c, i) => ({ id: `C${i + 1}`, ...c, overdue: c.age >= ((ledger?.[seat.dim]?.rotate?.[c.step]?.bound ?? Infinity) - 1) }))
+// What a step leaves for the next round, over the reports of the seats that own
+// it (rows: {c: the coverage row, s: its seat}). A step several seats own hands
+// each of them every carried item and one seat holds its cell, so an item leaves
+// the ledger once any owner examined it; one no owner examined stays under its
+// own words, so it is handed over again and ages.
+const leftUnreached = (rows, carry) => {
+  const answers = rows.flatMap(({ c, s }) => (c.redispatched ?? []).map((x) => ({ state: x.state, item: carry[s.id].find((k) => k.id === x.item)?.item })).filter((x) => x.item))
+  const examined = new Set(answers.filter((x) => x.state === 'examined').map((x) => x.item))
+  const again = answers.filter((x) => x.state === 'not_reached' && !examined.has(x.item)).map((x) => x.item)
+  return [...new Set([...rows.flatMap(({ c }) => c.not_reached ?? []), ...again])]
+}
 // Why a seat's report is refused: a step it owns with no denominator row, a row
 // whose counts do not close, a handed-over item unanswered, an overdue item
 // left unreached. An empty list is the only pass; a refused step counts 0.
@@ -368,9 +387,9 @@ log(`round ${round}${box ? ` box ${box}` : ''}: ${PUBLIC.length} dimension(s), $
 
 const workdir = (s) => (ISOLATED.has(s.dim) ? prep.worktrees[s.id] : prep.exportDir)
 const finder = (seat) => { const dim = seat.dim; const b = boxOf(seat.id); return agent(
-  `You are finder seat ${seat.id} of audit round ${round}, dimension ${dim}, on box ${b} (${BOXES[b].heavy.includes(seat.id) ? 'a compute-heavy seat: at most three share this box' : 'a light seat'}${CHROMIUM.has(seat.id) ? '; the Chromium seat, alone on its box' : ''}). Work only in ${workdir(seat)} (an export/worktree of baseline ${baseline}; ${LEDGER_DIMS.has(dim) ? 'your brief is the exception to the earlier-findings wall: read dev/audit/config/bugclasses.json and the git history of the instances it lists (their pre-fix commits, from this worktree\'s .git), and record what you read under exposure' : 'the earlier-round files left in it are the ones the gate reads, not a record for you, and you must not go looking for earlier findings'}; ${API_DIMS.has(dim) ? 'your brief is the one exception to the GitHub wall -- read the history and the API it names, and record what you read under exposure' : 'do not run gh'}). Use the interpreter ${prep.python} with PYTHONPATH=tests/hastub from that directory's root.${BUNDLE_DIMS.has(dim) ? ` ${debugBundle ? `The real bundle is ${debugBundle}${debugExport ? ` and its export.py document ${debugExport}` : ' (no export.py document was named, so the timeline replay is unfinished)'}: read them in place, never copy either into a tree.` : 'No real bundle was named: rehearse on the synthetic week and report every step unfinished, with no finding.'}` : ''}
+  `You are finder seat ${seat.id} of audit round ${round}, dimension ${dim}, on box ${b} (${BOXES[b].heavy.includes(seat.id) ? 'a compute-heavy seat: at most three share this box' : 'a light seat'}${CHROMIUM.has(seat.id) ? '; the Chromium seat, alone on its box' : ''}). Work only in ${workdir(seat)} (an export/worktree of baseline ${baseline}; ${LEDGER_DIMS.has(dim) ? 'your brief is the exception to the earlier-findings wall: read dev/audit/config/bugclasses.json and the git history of the instances it lists (their pre-fix commits, from this worktree\'s .git), and record what you read under exposure' : 'the earlier-round files left in it are the ones the gate reads, not a record for you, and you must not go looking for earlier findings'}; ${API_DIMS.has(dim) ? 'your brief is the one exception to the GitHub wall -- read the history and the API it names, and record what you read under exposure' : 'do not run gh'}). Use the interpreter ${prep.python} with PYTHONPATH=tests/hastub from that directory's root.${BUNDLE_DIMS.has(dim) ? ` ${debugBundles.length ? `The real bundles are ${debugBundles.join(', ')}${debugExport ? ` and its export.py document ${debugExport}` : ' (no export.py document was named, so the timeline replay is unfinished)'}: read them in place, never copy one into a tree. A line \`python3 tools/audit/enumerate.py d15-installs\` prints with no bundle here is not_reached, its reason that the task named none.` : 'No real bundle was named: rehearse on the synthetic week and report every step unfinished, with no finding.'}` : ''}
 Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/${dim}.md, then dev/audit/README.md, and follow them exactly. The brief's numbered method steps are ${dim}.M1, ${dim}.M2, ... in order.
-YOUR CELLS. Your scope is ${seat.id} in dev/audit/config/scopes.json: ${JSON.stringify(seat.blocks)}. List them resolved with \`python3 ${repo}/tools/audit/check_scopes.py --repo ${repo} --ref ${baseline} --seat ${seat.id}\` (one line per step set, axis value set and file). Every step you own is a deep focus: ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}. Measure only these cells, and ALL of them: a step ranges over everything its enumerator prints, not over a sample. ${CARRY[seat.id].length ? `FIRST WORK, before anything else -- what the round before left not reached in your steps: ${JSON.stringify(CARRY[seat.id].map((c) => ({ id: c.id, step: `${dim}.${c.step}`, item: c.item, ...(c.overdue ? { overdue: true } : {}) })))}. Answer each by its id under its step's redispatched, examined or not_reached; an item marked overdue has reached its rotation's bound and a report leaving it not_reached is refused.` : 'The round before handed your steps nothing not reached.'} Outside your cells, do not measure and write no harness: record a lead {owner_seat, file, symbol, what} in your report's leads, owner_seat being the seat whose cells hold it (\`--seat\` lists any seat's) or "unknown". Leads go to the leads seat after the fan-out.
+YOUR CELLS. Your scope is ${seat.id} in dev/audit/config/scopes.json: ${JSON.stringify(seat.blocks)}. List them resolved with \`python3 ${repo}/tools/audit/check_scopes.py --repo ${repo} --ref ${baseline} --seat ${seat.id}\` (one line per step set, axis value set and file). Every step you own is a deep focus: ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}. Measure only these cells, and ALL of them: a step ranges over everything its enumerator prints, not over a sample. ${CARRY[seat.id].length ? `FIRST WORK, before anything else -- what the round before left not reached in your steps: ${JSON.stringify(CARRY[seat.id].map((c) => ({ id: c.id, step: `${dim}.${c.step}`, item: c.item, ...(c.overdue ? { overdue: true } : {}) })))}. Answer each by its id under its step's redispatched, examined or not_reached; an item marked overdue has reached its rotation's bound and a report leaving it not_reached is refused. An item in a cell another seat of the step holds is not_reached in yours: that seat's answer decides it.` : 'The round before handed your steps nothing not reached.'} Outside your cells, do not measure and write no harness: record a lead {owner_seat, file, symbol, what} in your report's leads, owner_seat being the seat whose cells hold it (\`--seat\` lists any seat's) or "unknown". Leads go to the leads seat after the fan-out.
 Write your harnesses under ${seatDir(seat)}/ and your report to ${seatDir(seat)}/REPORT.md. Every finding needs an executed number from a committed harness that hooks a named production symbol and moves under a named perturbation; a finding without those cannot be returned. Mark any wall/CPU/RSS number provisional: true -- the judge's batch re-runner re-takes it on a quiet container.
 Return the JSON report described by dev/audit/config/finding.schema.json (fields: dimension, baseline_sha, report_path, exposure, coverage, unfinished, findings, non_findings, harnesses, leads). Number your findings ${seat.id}-01, -02, ... (finding.schema.json's id pattern); every finding carries scope "${seat.id}" and class_guess (an id in dev/audit/config/bugclasses.json, or "new"); coverage carries exactly one row per step of yours -- its enumerator (the command that prints the step's universe), universe (the lines it printed), examined, not_reached (every item not examined, by name; empty only when examined equals universe), redispatched and evidence -- and a report whose rows are missing or do not close is refused and the seat re-run; unfinished names each step you could not finish and what is left; every finding names its step.`,
   { label: seat.id, schema: reportSchema },
@@ -506,8 +525,7 @@ Write your report to ${ROUND_DIR}/LEADS.md. Return JSON {report_path, findings (
 
 // This round's ledger entry, minus `yield`, which is the judge's count per step
 // and is added after verification. Coverage is the denominator per step, summed
-// over the seats that own it: a handed-over item answered not_reached stays in
-// not_reached under its own words, so it is handed over again and ages.
+// over the seats that own it, and what it leaves is leftUnreached's.
 // `returned` is findings accepted at intake per seat and `leads` the leads the
 // dimension's seats raised and how many became findings: the round-9 plan,
 // section 10, so round 10 is judged against round 9 with numbers.
@@ -516,9 +534,7 @@ const ledgerRound = Object.fromEntries(PUBLIC.map((d) => {
   const mine = SEATS.filter((s) => s.dim === d)
   const coverage = Object.fromEntries(rotation[d].steps.map((m) => {
     const rows = mine.flatMap((s) => (reports[s.id]?.coverage ?? []).filter((c) => c.step === `${d}.${m}` || c.step === m).map((c) => ({ c, s })))
-    const again = rows.flatMap(({ c, s }) => (c.redispatched ?? []).filter((x) => x.state === 'not_reached').map((x) => CARRY[s.id].find((k) => k.id === x.item)?.item).filter(Boolean))
-    const not_reached = [...new Set([...rows.flatMap(({ c }) => c.not_reached ?? []), ...again])]
-    return [m, { enumerator: [...new Set(rows.map(({ c }) => c.enumerator))].join(' ; '), universe: rows.reduce((n, { c }) => n + c.universe, 0), examined: rows.reduce((n, { c }) => n + c.examined, 0), not_reached }]
+    return [m, { enumerator: [...new Set(rows.map(({ c }) => c.enumerator))].join(' ; '), universe: rows.reduce((n, { c }) => n + c.universe, 0), examined: rows.reduce((n, { c }) => n + c.examined, 0), not_reached: leftUnreached(rows, CARRY) }]
   }))
   const unfinished = mine.flatMap((s) => (reports[s.id]?.unfinished ?? []).map((u) => ({ step: String(u.step).replace(`${d}.`, ''), what: u.what })))
   const returned = Object.fromEntries(mine.map((s) => [s.key, accepted.filter((f) => f.seat === s.id && !f.from_lead).length]))

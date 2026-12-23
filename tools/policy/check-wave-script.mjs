@@ -1257,6 +1257,9 @@ await block('the scoped round driver', async () => {
   t(`once D15.md exists, its finders carry the named bundle and export, or are told to report every step unfinished (${armed ? dB.join(', ') : 'no D15 brief'})`,
     !armed || (dB.length > 0 && dB.every((l) => pb(l).includes('/o/diag.json') && pb(l).includes('/o/export.json') && /report every step unfinished/.test(p(l)))), pb(dB[0] ?? '').slice(0, 200) || 'no D15 finder')
   t('...and no other finder is handed the bundle (null control)', withBundle.error === '' && finders.filter((l) => !isBundle(l)).every((l) => !pb(l).includes('/o/diag.json')), withBundle.error || finders.filter((l) => !isBundle(l) && pb(l).includes('/o/diag.json')).join(', '))
+  const two = await drive({ ...base, debug_bundle: ['install-1=/o/a.json', 'install-2=/o/b.json'] })
+  t('every bundle of a list reaches the D15 finders, under its label', !armed || (two.error === '' && dB.length > 0 && dB.every((l) => { const q = two.calls.find((c) => c.label === l)?.prompt ?? ''; return q.includes('install-1=/o/a.json') && q.includes('install-2=/o/b.json') })), two.error || 'a bundle is missing')
+  t('...and one relative path in the list refuses the run', !armed || /absolute paths/.test((await drive({ ...base, debug_bundle: ['install-1=/o/a.json', 'install-2=b.json'] })).error), 'accepted')
   t(`a relative bundle path is refused before Prepare (${armed ? 'D15 brief' : 'no D15 brief'})`, !armed || /absolute paths/.test((await drive({ ...base, debug_bundle: 'diag.json' })).error), 'accepted')
   // The schema the finder is held to by the runtime carries what the file does.
   const S = JSON.parse(fs.readFileSync(at('tools/audit/finding.schema.json'), 'utf8'))
@@ -1392,6 +1395,24 @@ await block('the scoped round driver', async () => {
     t('a carried item answered not_reached stays in the ledger under its original words, beside the seat\'s own not_reached',
       !!m41 && carry41[0].overdue === false && nr.includes('z') && nr.includes(carry41[0].item), J({ m41, nr, item: carry41[0]?.item, error: answered.error, missing: answered.out?.missing }))
     t('...and the default run keeps neither (null control)', !(full11.out?.rotation_round?.D4?.coverage?.[m41]?.not_reached ?? []).includes('z') && !(full11.out?.rotation_round?.D4?.coverage?.[m41]?.not_reached ?? []).includes(carry41[0]?.item), J(full11.out?.rotation_round?.D4?.coverage?.[m41]))
+
+    // A step several seats own hands each of them every item the round before
+    // left, and one of them holds its cell: that seat's answer decides it.
+    const shared = pubDims.flatMap((d) => scopes[d].steps.map((m) => [d, m])).map(([d, m]) => {
+      const ss = D.seatsFromScopes(scopes, d).filter((x) => x.steps.includes(m))
+      return { d, m, ss, item: D.carryOf(ledger, 11, d).find((c) => c.step === m)?.item }
+    }).filter((x) => x.ss.length > 1 && x.item)
+    const sh = shared[0]
+    const answeredBy = async (holders) => {
+      const cid = Object.fromEntries((sh?.ss ?? []).map((s) => [s.id, D.seatCarry(ledger, 11, s).find((c) => c.step === sh.m && c.item === sh.item)?.id]))
+      const r = await drive(b11, { report: (l) => (!cid[l] || holders.includes(l) ? {} : { coverage: closed(l, b11).map((x) => (x.step !== `${sh.d}.${sh.m}` ? x : { ...x, redispatched: x.redispatched.map((y) => (y.item === cid[l] ? { ...y, state: 'not_reached' } : y)) })) }) })
+      return { error: r.error, missing: r.out?.missing, nr: r.out?.rotation_round?.[sh?.d]?.coverage?.[sh?.m]?.not_reached }
+    }
+    const last = sh?.ss.at(-1).id
+    const held = await answeredBy([last]), none1 = await answeredBy([])
+    t(`a carried item of a step ${sh?.ss.length} seats own (${sh?.d}.${sh?.m}) leaves the ledger once the seat holding its cell (${last}) examined it`,
+      !!sh && held.error === '' && J(held.missing) === J([]) && J(held.nr) === J([]), J(held))
+    t('...and stays, once, when no owner examined it (null control)', !!sh && none1.error === '' && J(none1.nr) === J([sh.item]), J(none1))
 
   })
 })
