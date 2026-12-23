@@ -1,3 +1,4 @@
 1798010535 INIT r12-rev-4831
 1798010557 HB alive
 1798010800 CKPT live probes run; coordinator async_cycle removal not detected snapshot 2fbe1c2360f8
+1798011157 DONE verdict returned: blocked harness (async_cycle arguments unread)
