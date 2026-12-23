@@ -39,6 +39,8 @@
    "R12-EVAL-RULE-YIELD": 0.0,
    "R12-GOV-ci-hazards": 0.0,
    "R12-GOV-identity-exemption": 0.0,
+   "R12-GOV-inherited-red": 0.0,
+   "R12-GOV-merge-classes": 0.0,
    "R12-GOV-merge-integrity": 0.0,
    "R12-GOV-metrics": 0.0,
    "R12-GOV-policy-dedup": 0.0,
@@ -114,7 +116,7 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "1f5a6dbd412ed0f042cf48b68591600f578c6453",
+  "roster_blob": "ea5d8f5e41ca1cd24f1a72ea9368319464c6a39e",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
   "start": "2026-12-23T00:00:00Z"
  },

@@ -302,37 +302,37 @@
    "id": 38
   },
   {
-   "at": "2026-12-26T03:45:00Z",
+   "at": "2026-12-25T12:32:00Z",
    "groups": [
-    "R12-GOV-metrics"
+    "R12-GOV-inherited-red"
    ],
    "id": 39
+  },
+  {
+   "at": "2026-12-25T21:12:00Z",
+   "groups": [
+    "R12-GOV-merge-classes"
+   ],
+   "id": 40
   },
   {
    "at": "2026-12-26T04:57:00Z",
    "groups": [
     "R12-EVAL-COVERAGE-READ"
    ],
-   "id": 40
+   "id": 41
   },
   {
    "at": "2026-12-26T06:40:00Z",
    "groups": [
     "R12-SEAM-learners-admission-F"
    ],
-   "id": 41
+   "id": 42
   },
   {
    "at": "2026-12-26T09:08:00Z",
    "groups": [
     "R12-P3-REPLAN"
-   ],
-   "id": 42
-  },
-  {
-   "at": "2026-12-26T10:22:00Z",
-   "groups": [
-    "R12-GOV-ci-hazards"
    ],
    "id": 43
   },
@@ -344,67 +344,75 @@
    "id": 44
   },
   {
-   "at": "2026-12-26T11:28:00Z",
-   "groups": [
-    "R12-EVAL-COVERAGE"
-   ],
-   "id": 45
-  },
-  {
    "at": "2026-12-26T12:16:00Z",
    "groups": [
     "R12-NZONE-SCHEMA"
    ],
-   "id": 46
-  },
-  {
-   "at": "2026-12-26T12:25:00Z",
-   "groups": [
-    "R12-GOV-scan-coverage"
-   ],
-   "id": 47
+   "id": 45
   },
   {
    "at": "2026-12-26T13:59:00Z",
    "groups": [
-    "R12-GOV-selftest-policy"
+    "R12-GOV-metrics"
    ],
-   "id": 48
+   "id": 46
   },
   {
    "at": "2026-12-26T14:15:00Z",
    "groups": [
-    "R12-EVAL-RULE-YIELD"
+    "R12-GOV-ci-hazards"
    ],
-   "id": 49
+   "id": 47
   },
   {
    "at": "2026-12-26T14:57:00Z",
    "groups": [
     "R12-SEAM-cycle-lifecycle"
    ],
-   "id": 50
+   "id": 48
   },
   {
    "at": "2026-12-26T14:59:00Z",
    "groups": [
-    "R12-GOV-selftest-seat"
+    "R12-GOV-scan-coverage"
+   ],
+   "id": 49
+  },
+  {
+   "at": "2026-12-26T15:08:00Z",
+   "groups": [
+    "R12-GOV-selftest-policy"
+   ],
+   "id": 50
+  },
+  {
+   "at": "2026-12-26T15:24:00Z",
+   "groups": [
+    "R12-EVAL-COVERAGE",
+    "R12-EVAL-RULE-YIELD"
    ],
    "id": 51
+  },
+  {
+   "at": "2026-12-26T16:14:00Z",
+   "groups": [
+    "R12-GOV-selftest-seat"
+   ],
+   "id": 52
   },
   {
    "at": "2026-12-26T21:37:00Z",
    "groups": [
     "R12-MOVE-M3-DUPLICATION"
    ],
-   "id": 52
+   "id": 53
   },
   {
    "at": "2026-12-27T16:37:00Z",
    "groups": [
     "R12-SEAM-actuation-release-F"
    ],
-   "id": 53
+   "id": 54
   },
   {
    "at": "2026-12-27T20:40:00Z",
@@ -412,119 +420,119 @@
     "R12-LEDGERED-SURVIVORS",
     "R12-TEXT-dev-docs"
    ],
-   "id": 54
+   "id": 55
   },
   {
    "at": "2026-12-27T22:13:00Z",
    "groups": [
     "R12-NZONE-CONFIG-FLOW"
    ],
-   "id": 55
+   "id": 56
   },
   {
    "at": "2026-12-27T23:22:00Z",
    "groups": [
     "R12-NZONE-PHYSICS"
    ],
-   "id": 56
+   "id": 57
   },
   {
    "at": "2026-12-28T02:31:00Z",
    "groups": [
     "R12-MOVE-M2-SOLVE-PIPELINE"
    ],
-   "id": 57
+   "id": 58
   },
   {
    "at": "2026-12-28T08:43:00Z",
    "groups": [
     "R12-NZONE-LEARNER"
    ],
-   "id": 58
+   "id": 59
   },
   {
    "at": "2026-12-29T02:34:00Z",
    "groups": [
     "R12-SEAM-entry-config-F"
    ],
-   "id": 59
+   "id": 60
   },
   {
    "at": "2026-12-29T09:19:00Z",
    "groups": [
     "R12-MOVE-M4-OPTIONS-SCHEMA"
    ],
-   "id": 60
+   "id": 61
   },
   {
    "at": "2026-12-29T10:28:00Z",
    "groups": [
     "R12-NZONE-SOLVER"
    ],
-   "id": 61
+   "id": 62
   },
   {
    "at": "2026-12-29T12:28:00Z",
    "groups": [
     "R12-SEAM-inputs-freshness-F"
    ],
-   "id": 62
+   "id": 63
   },
   {
    "at": "2026-12-29T18:40:00Z",
    "groups": [
     "R12-SEAM-services-repairs-F"
    ],
-   "id": 63
+   "id": 64
   },
   {
    "at": "2026-12-30T04:29:00Z",
    "groups": [
     "R12-SEAM-plan-breach-surface"
    ],
-   "id": 64
+   "id": 65
   },
   {
    "at": "2026-12-30T21:34:00Z",
    "groups": [
     "R12-NZONE-CYCLE-SURFACE"
    ],
-   "id": 65
+   "id": 66
   },
   {
    "at": "2026-12-31T04:37:00Z",
    "groups": [
     "R12-SEAM-actuation-lifecycle"
    ],
-   "id": 66
+   "id": 67
   },
   {
    "at": "2026-12-31T16:01:00Z",
    "groups": [
     "R12-TEXT-comments-tooling"
    ],
-   "id": 67
+   "id": 68
   },
   {
    "at": "2027-01-01T07:31:00Z",
    "groups": [
     "R12-NZONE-CARD-DOCS"
    ],
-   "id": 68
+   "id": 69
   },
   {
    "at": "2027-01-02T14:17:00Z",
    "groups": [
     "R12-CLASS-CLOSE-PRODUCT"
    ],
-   "id": 69
+   "id": 70
   },
   {
    "at": "2027-01-02T18:37:00Z",
    "groups": [
     "R12-TEXT-docs-setup"
    ],
-   "id": 70
+   "id": 71
   },
   {
    "at": "2027-01-02T19:10:00Z",
@@ -532,21 +540,21 @@
     "R12-TEXT-docs-mechanics",
     "R12-TEXT-product-strings"
    ],
-   "id": 71
+   "id": 72
   },
   {
    "at": "2027-01-02T20:33:00Z",
    "groups": [
     "R12-TEXT-comments-production"
    ],
-   "id": 72
+   "id": 73
   },
   {
    "at": "2027-01-04T03:19:00Z",
    "groups": [
     "R12-CLASS-CLOSE-GOV"
    ],
-   "id": 73
+   "id": 74
   }
  ],
  "binding": {
@@ -1003,6 +1011,8 @@
     "R12-ARCHSCORE-COUNTERS",
     "R12-GOV-ci-hazards",
     "R12-GOV-identity-exemption",
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-GOV-merge-integrity",
     "R12-GOV-metrics",
     "R12-GOV-policy-dedup",
@@ -1042,7 +1052,7 @@
     "R12-TEXT-docs-setup",
     "R12-TEXT-product-strings"
    ],
-   "batch": 73,
+   "batch": 74,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
@@ -1071,6 +1081,8 @@
   },
   "R12-CLASS-CLOSE-PRODUCT": {
    "after": [
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-GOV-policy-dedup",
     "R12-MOVE-M1-INPUT-BOUNDARY",
     "R12-MOVE-M2-SOLVE-PIPELINE",
@@ -1123,7 +1135,7 @@
     "R12-SEAM-store",
     "R12-SEAM-test-barriers"
    ],
-   "batch": 69,
+   "batch": 70,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
@@ -1275,18 +1287,18 @@
   },
   "R12-EVAL-COVERAGE": {
    "after": [],
-   "batch": 45,
+   "batch": 51,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
    "duration_minutes": 1846,
-   "finish": "2026-12-26T11:28:00Z",
+   "finish": "2026-12-26T15:24:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 6,
+   "slot": 16,
    "sort_key": [
     5,
     null,
@@ -1295,16 +1307,16 @@
     "R12-EVAL-COVERAGE"
    ],
    "stamp": null,
-   "start": "2026-12-25T04:42:00Z",
+   "start": "2026-12-25T08:38:00Z",
    "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 24
+   "wave": 26
   },
   "R12-EVAL-COVERAGE-READ": {
    "after": [],
-   "batch": 40,
+   "batch": 41,
    "coordinator": false,
    "done": false,
    "duration_basis": "S/instrument: 12.4 h + 1.40 extra rounds",
@@ -1315,7 +1327,7 @@
    "level": 1,
    "live": false,
    "size": "S",
-   "slot": 16,
+   "slot": 19,
    "sort_key": [
     5,
     null,
@@ -1538,18 +1550,18 @@
   },
   "R12-EVAL-RULE-YIELD": {
    "after": [],
-   "batch": 49,
+   "batch": 51,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
    "duration_minutes": 1846,
-   "finish": "2026-12-26T14:15:00Z",
+   "finish": "2026-12-26T15:24:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 9,
+   "slot": 17,
    "sort_key": [
     5,
     null,
@@ -1558,12 +1570,12 @@
     "R12-EVAL-RULE-YIELD"
    ],
    "stamp": null,
-   "start": "2026-12-25T07:29:00Z",
+   "start": "2026-12-25T08:38:00Z",
    "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 25
+   "wave": 26
   },
   "R12-FINDERS-LATE": {
    "after": [],
@@ -1597,18 +1609,18 @@
   },
   "R12-GOV-ci-hazards": {
    "after": [],
-   "batch": 43,
+   "batch": 47,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/instrument: 18 h + 2.26 extra rounds",
    "duration_minutes": 1846,
-   "finish": "2026-12-26T10:22:00Z",
+   "finish": "2026-12-26T14:15:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 1,
    "live": false,
    "size": "M",
-   "slot": 5,
+   "slot": 9,
    "sort_key": [
     5,
     null,
@@ -1617,12 +1629,12 @@
     "R12-GOV-ci-hazards"
    ],
    "stamp": null,
-   "start": "2026-12-25T03:36:00Z",
+   "start": "2026-12-25T07:29:00Z",
    "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 22
+   "wave": 25
   },
   "R12-GOV-identity-exemption": {
    "after": [],
@@ -1652,6 +1664,64 @@
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
    "wave": 1
+  },
+  "R12-GOV-inherited-red": {
+   "after": [],
+   "batch": 39,
+   "coordinator": false,
+   "done": false,
+   "duration_basis": "S/instrument: 12.4 h + 1.40 extra rounds",
+   "duration_minutes": 1219,
+   "finish": "2026-12-25T12:32:00Z",
+   "inherited": false,
+   "lane": "Instruments",
+   "level": 1,
+   "live": false,
+   "size": "S",
+   "slot": 1,
+   "sort_key": [
+    5,
+    null,
+    -88.114,
+    -1219,
+    "R12-GOV-inherited-red"
+   ],
+   "stamp": null,
+   "start": "2026-12-24T16:13:00Z",
+   "start_reason": "slot cap 20: waited behind higher-priority groups",
+   "started": false,
+   "tier": 5,
+   "tier_reason": "instrument; savings not recorded on the roster, ranked last",
+   "wave": 15
+  },
+  "R12-GOV-merge-classes": {
+   "after": [],
+   "batch": 40,
+   "coordinator": false,
+   "done": false,
+   "duration_basis": "S/instrument: 12.4 h + 1.40 extra rounds",
+   "duration_minutes": 1219,
+   "finish": "2026-12-25T21:12:00Z",
+   "inherited": false,
+   "lane": "Instruments",
+   "level": 1,
+   "live": false,
+   "size": "S",
+   "slot": 11,
+   "sort_key": [
+    5,
+    null,
+    -88.114,
+    -1219,
+    "R12-GOV-merge-classes"
+   ],
+   "stamp": null,
+   "start": "2026-12-25T00:53:00Z",
+   "start_reason": "slot cap 20: waited behind higher-priority groups",
+   "started": false,
+   "tier": 5,
+   "tier_reason": "instrument; savings not recorded on the roster, ranked last",
+   "wave": 18
   },
   "R12-GOV-merge-integrity": {
    "after": [],
@@ -1686,18 +1756,18 @@
    "after": [
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "batch": 39,
+   "batch": 46,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
    "duration_minutes": 2132,
-   "finish": "2026-12-26T03:45:00Z",
+   "finish": "2026-12-26T13:59:00Z",
    "inherited": false,
    "lane": "Instruments",
    "level": 2,
    "live": false,
    "size": "L",
-   "slot": 0,
+   "slot": 3,
    "sort_key": [
     5,
     null,
@@ -1706,12 +1776,12 @@
     "R12-GOV-metrics"
    ],
    "stamp": null,
-   "start": "2026-12-24T16:13:00Z",
+   "start": "2026-12-25T02:27:00Z",
    "start_reason": "slot cap 20: waited behind higher-priority groups",
    "started": false,
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 15
+   "wave": 20
   },
   "R12-GOV-policy-dedup": {
    "after": [],
@@ -1773,65 +1843,7 @@
   },
   "R12-GOV-scan-coverage": {
    "after": [],
-   "batch": 47,
-   "coordinator": false,
-   "done": false,
-   "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
-   "duration_minutes": 2132,
-   "finish": "2026-12-26T12:25:00Z",
-   "inherited": false,
-   "lane": "Instruments",
-   "level": 1,
-   "live": false,
-   "size": "L",
-   "slot": 11,
-   "sort_key": [
-    5,
-    null,
-    -66.297,
-    -2132,
-    "R12-GOV-scan-coverage"
-   ],
-   "stamp": null,
-   "start": "2026-12-25T00:53:00Z",
-   "start_reason": "slot cap 20: waited behind higher-priority groups",
-   "started": false,
-   "tier": 5,
-   "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 18
-  },
-  "R12-GOV-selftest-policy": {
-   "after": [],
-   "batch": 48,
-   "coordinator": false,
-   "done": false,
-   "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
-   "duration_minutes": 2132,
-   "finish": "2026-12-26T13:59:00Z",
-   "inherited": false,
-   "lane": "Instruments",
-   "level": 1,
-   "live": false,
-   "size": "L",
-   "slot": 3,
-   "sort_key": [
-    5,
-    null,
-    -66.297,
-    -2132,
-    "R12-GOV-selftest-policy"
-   ],
-   "stamp": null,
-   "start": "2026-12-25T02:27:00Z",
-   "start_reason": "slot cap 20: waited behind higher-priority groups",
-   "started": false,
-   "tier": 5,
-   "tier_reason": "instrument; savings not recorded on the roster, ranked last",
-   "wave": 20
-  },
-  "R12-GOV-selftest-seat": {
-   "after": [],
-   "batch": 51,
+   "batch": 49,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
@@ -1848,7 +1860,7 @@
     null,
     -66.297,
     -2132,
-    "R12-GOV-selftest-seat"
+    "R12-GOV-scan-coverage"
    ],
    "stamp": null,
    "start": "2026-12-25T03:27:00Z",
@@ -1857,6 +1869,64 @@
    "tier": 5,
    "tier_reason": "instrument; savings not recorded on the roster, ranked last",
    "wave": 21
+  },
+  "R12-GOV-selftest-policy": {
+   "after": [],
+   "batch": 50,
+   "coordinator": false,
+   "done": false,
+   "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
+   "duration_minutes": 2132,
+   "finish": "2026-12-26T15:08:00Z",
+   "inherited": false,
+   "lane": "Instruments",
+   "level": 1,
+   "live": false,
+   "size": "L",
+   "slot": 5,
+   "sort_key": [
+    5,
+    null,
+    -66.297,
+    -2132,
+    "R12-GOV-selftest-policy"
+   ],
+   "stamp": null,
+   "start": "2026-12-25T03:36:00Z",
+   "start_reason": "slot cap 20: waited behind higher-priority groups",
+   "started": false,
+   "tier": 5,
+   "tier_reason": "instrument; savings not recorded on the roster, ranked last",
+   "wave": 22
+  },
+  "R12-GOV-selftest-seat": {
+   "after": [],
+   "batch": 52,
+   "coordinator": false,
+   "done": false,
+   "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
+   "duration_minutes": 2132,
+   "finish": "2026-12-26T16:14:00Z",
+   "inherited": false,
+   "lane": "Instruments",
+   "level": 1,
+   "live": false,
+   "size": "L",
+   "slot": 6,
+   "sort_key": [
+    5,
+    null,
+    -66.297,
+    -2132,
+    "R12-GOV-selftest-seat"
+   ],
+   "stamp": null,
+   "start": "2026-12-25T04:42:00Z",
+   "start_reason": "slot cap 20: waited behind higher-priority groups",
+   "started": false,
+   "tier": 5,
+   "tier_reason": "instrument; savings not recorded on the roster, ranked last",
+   "wave": 24
   },
   "R12-GOV-supply-chain": {
    "after": [],
@@ -2045,7 +2115,7 @@
    "level": 1,
    "live": false,
    "size": "S",
-   "slot": 1,
+   "slot": 0,
    "sort_key": [
     5,
     null,
@@ -2192,7 +2262,7 @@
    "after": [
     "R12-P3-REPLAN"
    ],
-   "batch": 54,
+   "batch": 55,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
@@ -2257,7 +2327,7 @@
     "R12-SEAM-cycle",
     "R12-SEAM-cycle-lifecycle"
    ],
-   "batch": 57,
+   "batch": 58,
    "coordinator": true,
    "done": false,
    "duration_basis": "XL/all: 23.3 h + 2.17 extra rounds",
@@ -2290,7 +2360,7 @@
     "R12-SEAM-plant-laws",
     "R12-SEAM-services-repairs"
    ],
-   "batch": 52,
+   "batch": 53,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -2323,7 +2393,7 @@
     "R12-NZONE-CONFIG-FLOW",
     "R12-SEAM-config-validation"
    ],
-   "batch": 60,
+   "batch": 61,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds",
@@ -2334,7 +2404,7 @@
    "level": 5,
    "live": false,
    "size": "L",
-   "slot": 1,
+   "slot": 0,
    "sort_key": [
     4,
     0.0,
@@ -2389,7 +2459,7 @@
     "R12-NZONE-CYCLE-SURFACE",
     "R12-OWNER-PROCESS-FLOW-OVERHAUL"
    ],
-   "batch": 68,
+   "batch": 69,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -2400,7 +2470,7 @@
    "level": 7,
    "live": false,
    "size": "M",
-   "slot": 1,
+   "slot": 0,
    "sort_key": [
     3,
     0.0,
@@ -2422,7 +2492,7 @@
     "R12-SEAM-config-flow-input",
     "R12-SEAM-config-validation"
    ],
-   "batch": 55,
+   "batch": 56,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -2433,7 +2503,7 @@
    "level": 4,
    "live": false,
    "size": "M",
-   "slot": 6,
+   "slot": 10,
    "sort_key": [
     4,
     0.0,
@@ -2458,7 +2528,7 @@
     "R12-SEAM-cycle",
     "R12-SEAM-inputs-freshness"
    ],
-   "batch": 65,
+   "batch": 66,
    "coordinator": true,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds",
@@ -2470,7 +2540,7 @@
    "level": 6,
    "live": false,
    "size": "L",
-   "slot": 1,
+   "slot": 0,
    "sort_key": [
     3,
     0.0,
@@ -2492,7 +2562,7 @@
     "R12-SEAM-learners-admission",
     "R12-SEAM-learners-admission-F"
    ],
-   "batch": 58,
+   "batch": 59,
    "coordinator": true,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds",
@@ -2526,7 +2596,7 @@
     "R12-SEAM-plant-shape",
     "R12-SEAM-plant-shape-F"
    ],
-   "batch": 56,
+   "batch": 57,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds",
@@ -2537,7 +2607,7 @@
    "level": 4,
    "live": false,
    "size": "L",
-   "slot": 5,
+   "slot": 7,
    "sort_key": [
     3,
     0.0,
@@ -2558,7 +2628,7 @@
     "R12-SEAM-entry-config",
     "R12-SEAM-store"
    ],
-   "batch": 46,
+   "batch": 45,
    "coordinator": false,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -2593,7 +2663,7 @@
     "R12-SEAM-money-settlement",
     "R12-SEAM-solver-objective"
    ],
-   "batch": 61,
+   "batch": 62,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds",
@@ -2689,7 +2759,7 @@
     "R12-FINDERS-LATE",
     "R12-INSTR-D5-SEAT-CONTINGENT"
    ],
-   "batch": 42,
+   "batch": 43,
    "coordinator": false,
    "done": false,
    "duration_basis": "S/all: 13.3 h + 1.47 extra rounds",
@@ -2700,7 +2770,7 @@
    "level": 3,
    "live": false,
    "size": "S",
-   "slot": 1,
+   "slot": 0,
    "sort_key": [
     5,
     null,
@@ -2779,9 +2849,10 @@
   "R12-SEAM-actuation-lifecycle": {
    "after": [
     "R12-INSTR-CLASS-BARRIERS",
-    "R12-SEAM-actuation-release"
+    "R12-SEAM-actuation-release",
+    "R12-SEAM-cycle-lifecycle"
    ],
-   "batch": 66,
+   "batch": 67,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -2789,7 +2860,7 @@
    "finish": "2026-12-31T04:37:00Z",
    "inherited": false,
    "lane": "Core model",
-   "level": 2,
+   "level": 4,
    "live": false,
    "size": "M",
    "slot": 2,
@@ -2841,7 +2912,7 @@
    "after": [
     "R12-SEAM-actuation-release"
    ],
-   "batch": 53,
+   "batch": 54,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -2852,7 +2923,7 @@
    "level": 2,
    "live": false,
    "size": "M",
-   "slot": 0,
+   "slot": 1,
    "sort_key": [
     4,
     0.0,
@@ -3100,11 +3171,11 @@
    "level": 2,
    "live": true,
    "size": "M",
-   "slot": 1,
+   "slot": 0,
    "sort_key": [
     4,
     0.0,
-    -196.382,
+    -231.48000000000002,
     -1438,
     "R12-SEAM-cycle"
    ],
@@ -3119,9 +3190,11 @@
   "R12-SEAM-cycle-lifecycle": {
    "after": [
     "R12-INSTR-CLASS-BARRIERS",
-    "R12-INSTR-UNTRACKED-TASK"
+    "R12-INSTR-UNTRACKED-TASK",
+    "R12-SEAM-actuation-release",
+    "R12-SEAM-cycle"
    ],
-   "batch": 50,
+   "batch": 48,
    "coordinator": true,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds",
@@ -3228,7 +3301,7 @@
    "after": [
     "R12-SEAM-entry-config"
    ],
-   "batch": 59,
+   "batch": 60,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -3239,7 +3312,7 @@
    "level": 2,
    "live": false,
    "size": "M",
-   "slot": 0,
+   "slot": 1,
    "sort_key": [
     4,
     0.0,
@@ -3288,7 +3361,7 @@
    "after": [
     "R12-SEAM-inputs-freshness"
    ],
-   "batch": 62,
+   "batch": 63,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -3408,7 +3481,7 @@
    "after": [
     "R12-SEAM-learners-admission"
    ],
-   "batch": 41,
+   "batch": 42,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -3693,7 +3766,7 @@
   },
   "R12-SEAM-plan-breach-surface": {
    "after": [],
-   "batch": 64,
+   "batch": 65,
    "coordinator": true,
    "done": false,
    "duration_basis": "S/production: 17.5 h + 1.49 extra rounds",
@@ -3704,7 +3777,7 @@
    "level": 1,
    "live": false,
    "size": "S",
-   "slot": 0,
+   "slot": 1,
    "sort_key": [
     4,
     0.0,
@@ -3842,7 +3915,7 @@
    "after": [
     "R12-SEAM-services-repairs"
    ],
-   "batch": 63,
+   "batch": 64,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds",
@@ -3915,7 +3988,7 @@
    "level": 2,
    "live": true,
    "size": "L",
-   "slot": 0,
+   "slot": 1,
    "sort_key": [
     4,
     0.0,
@@ -4120,6 +4193,8 @@
   },
   "R12-TEXT-comments-production": {
    "after": [
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-NZONE-CARD-DOCS",
     "R12-NZONE-CONFIG-FLOW",
     "R12-P3-REPLAN",
@@ -4129,7 +4204,7 @@
     "R12-SEAM-money-tariff",
     "R12-SEAM-services-repairs-F"
    ],
-   "batch": 72,
+   "batch": 73,
    "coordinator": true,
    "done": false,
    "duration_basis": "M/production: 18.7 h + 2.70 extra rounds + 11 absorbed carries",
@@ -4158,10 +4233,12 @@
   },
   "R12-TEXT-comments-tooling": {
    "after": [
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-P3-REPLAN",
     "R12-SEAM-structure-counters-F"
    ],
-   "batch": 67,
+   "batch": 68,
    "coordinator": true,
    "done": false,
    "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
@@ -4172,7 +4249,7 @@
    "level": 4,
    "live": false,
    "size": "L",
-   "slot": 0,
+   "slot": 1,
    "sort_key": [
     5,
     null,
@@ -4190,11 +4267,13 @@
   },
   "R12-TEXT-dev-docs": {
    "after": [
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-GOV-policy-dedup",
     "R12-GOV-record-contracts",
     "R12-P3-REPLAN"
    ],
-   "batch": 54,
+   "batch": 55,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/instrument: 17.9 h + 3.12 extra rounds",
@@ -4205,7 +4284,7 @@
    "level": 4,
    "live": false,
    "size": "L",
-   "slot": 1,
+   "slot": 0,
    "sort_key": [
     5,
     null,
@@ -4223,6 +4302,8 @@
   },
   "R12-TEXT-docs-mechanics": {
    "after": [
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-NZONE-CARD-DOCS",
     "R12-P3-REPLAN",
     "R12-SEAM-actuation-release",
@@ -4233,7 +4314,7 @@
     "R12-SEAM-plant-shape",
     "R12-SEAM-plant-shape-F"
    ],
-   "batch": 71,
+   "batch": 72,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds + 2 absorbed carries",
@@ -4262,6 +4343,8 @@
   },
   "R12-TEXT-docs-setup": {
    "after": [
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-MOVE-M4-OPTIONS-SCHEMA",
     "R12-NZONE-CARD-DOCS",
     "R12-NZONE-CONFIG-FLOW",
@@ -4271,7 +4354,7 @@
     "R12-SEAM-entry-config-F",
     "R12-SEAM-money-settlement"
    ],
-   "batch": 70,
+   "batch": 71,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds",
@@ -4300,6 +4383,8 @@
   },
   "R12-TEXT-product-strings": {
    "after": [
+    "R12-GOV-inherited-red",
+    "R12-GOV-merge-classes",
     "R12-MOVE-M4-OPTIONS-SCHEMA",
     "R12-NZONE-CARD-DOCS",
     "R12-NZONE-CONFIG-FLOW",
@@ -4312,7 +4397,7 @@
     "R12-SEAM-services-repairs",
     "R12-SEAM-services-repairs-F"
    ],
-   "batch": 71,
+   "batch": 72,
    "coordinator": false,
    "done": false,
    "duration_basis": "L/production: 18.6 h + 2.92 extra rounds + 2 absorbed carries",
@@ -4538,7 +4623,7 @@
   },
   {
    "at": "2026-12-26T10:08:00Z",
-   "batch": 42,
+   "batch": 43,
    "carries": [
     "R12-SEAM-money-settlement",
     "R12-SEAM-learners-admission-F",
@@ -4549,7 +4634,7 @@
   },
   {
    "at": "2026-12-26T15:57:00Z",
-   "batch": 50,
+   "batch": 48,
    "carries": [
     "R12-MOVE-M5-CARD-SPLIT",
     "R12-NZONE-SCHEMA",
@@ -4560,7 +4645,7 @@
   },
   {
    "at": "2026-12-27T23:13:00Z",
-   "batch": 55,
+   "batch": 56,
    "carries": [
     "R12-MOVE-M3-DUPLICATION",
     "R12-SEAM-actuation-release-F",
@@ -4571,7 +4656,7 @@
   },
   {
    "at": "2026-12-28T09:43:00Z",
-   "batch": 58,
+   "batch": 59,
    "carries": [
     "R12-NZONE-PHYSICS",
     "R12-MOVE-M2-SOLVE-PIPELINE",
@@ -4582,7 +4667,7 @@
   },
   {
    "at": "2026-12-29T11:28:00Z",
-   "batch": 61,
+   "batch": 62,
    "carries": [
     "R12-SEAM-entry-config-F",
     "R12-MOVE-M4-OPTIONS-SCHEMA",
@@ -4593,7 +4678,7 @@
   },
   {
    "at": "2026-12-30T05:29:00Z",
-   "batch": 64,
+   "batch": 65,
    "carries": [
     "R12-SEAM-inputs-freshness-F",
     "R12-SEAM-services-repairs-F",
@@ -4604,7 +4689,7 @@
   },
   {
    "at": "2027-01-01T08:31:00Z",
-   "batch": 68,
+   "batch": 69,
    "carries": [
     "R12-NZONE-CYCLE-SURFACE",
     "R12-SEAM-actuation-lifecycle",
@@ -4615,7 +4700,7 @@
   },
   {
    "at": "2027-01-02T20:10:00Z",
-   "batch": 71,
+   "batch": 72,
    "carries": [
     "R12-TEXT-docs-setup",
     "R12-TEXT-docs-mechanics",
@@ -4635,8 +4720,8 @@
   }
  ],
  "summary": {
-  "batches": 73,
-  "ci_minutes": 10912.5,
+  "batches": 74,
+  "ci_minutes": 11025.0,
   "closure": "2027-01-04T05:19:00Z",
   "closure_conditions": [
    "no open pull requests",
@@ -4655,8 +4740,8 @@
   "gate_minutes": 112.5,
   "groups_discharged": 0,
   "groups_done": 11,
-  "groups_open": 109,
-  "groups_total": 120,
+  "groups_open": 111,
+  "groups_total": 122,
   "inherited_coordinator": 13,
   "inherited_in_progress": 43,
   "peak_coordinator_in_flight": 4,
@@ -4923,9 +5008,9 @@
    "batch": [
     39
    ],
-   "drains": "2026-12-26T03:45:00Z",
+   "drains": "2026-12-25T12:32:00Z",
    "groups": [
-    "R12-GOV-metrics"
+    "R12-GOV-inherited-red"
    ],
    "opens": "2026-12-24T16:13:00Z",
    "stamp": null,
@@ -4933,7 +5018,7 @@
   },
   {
    "batch": [
-    41
+    42
    ],
    "drains": "2026-12-26T06:40:00Z",
    "groups": [
@@ -4957,11 +5042,11 @@
   },
   {
    "batch": [
-    47
+    40
    ],
-   "drains": "2026-12-26T12:25:00Z",
+   "drains": "2026-12-25T21:12:00Z",
    "groups": [
-    "R12-GOV-scan-coverage"
+    "R12-GOV-merge-classes"
    ],
    "opens": "2026-12-25T00:53:00Z",
    "stamp": null,
@@ -4969,7 +5054,7 @@
   },
   {
    "batch": [
-    46
+    45
    ],
    "drains": "2026-12-26T12:16:00Z",
    "groups": [
@@ -4981,11 +5066,11 @@
   },
   {
    "batch": [
-    48
+    46
    ],
    "drains": "2026-12-26T13:59:00Z",
    "groups": [
-    "R12-GOV-selftest-policy"
+    "R12-GOV-metrics"
    ],
    "opens": "2026-12-25T02:27:00Z",
    "stamp": null,
@@ -4993,11 +5078,11 @@
   },
   {
    "batch": [
-    51
+    49
    ],
    "drains": "2026-12-26T14:59:00Z",
    "groups": [
-    "R12-GOV-selftest-seat"
+    "R12-GOV-scan-coverage"
    ],
    "opens": "2026-12-25T03:27:00Z",
    "stamp": null,
@@ -5005,11 +5090,11 @@
   },
   {
    "batch": [
-    43
+    50
    ],
-   "drains": "2026-12-26T10:22:00Z",
+   "drains": "2026-12-26T15:08:00Z",
    "groups": [
-    "R12-GOV-ci-hazards"
+    "R12-GOV-selftest-policy"
    ],
    "opens": "2026-12-25T03:36:00Z",
    "stamp": null,
@@ -5017,7 +5102,7 @@
   },
   {
    "batch": [
-    50
+    48
    ],
    "drains": "2026-12-26T14:57:00Z",
    "groups": [
@@ -5029,11 +5114,11 @@
   },
   {
    "batch": [
-    45
+    52
    ],
-   "drains": "2026-12-26T11:28:00Z",
+   "drains": "2026-12-26T16:14:00Z",
    "groups": [
-    "R12-EVAL-COVERAGE"
+    "R12-GOV-selftest-seat"
    ],
    "opens": "2026-12-25T04:42:00Z",
    "stamp": null,
@@ -5041,11 +5126,11 @@
   },
   {
    "batch": [
-    49
+    47
    ],
    "drains": "2026-12-26T14:15:00Z",
    "groups": [
-    "R12-EVAL-RULE-YIELD"
+    "R12-GOV-ci-hazards"
    ],
    "opens": "2026-12-25T07:29:00Z",
    "stamp": null,
@@ -5053,11 +5138,14 @@
   },
   {
    "batch": [
-    40
+    41,
+    51
    ],
-   "drains": "2026-12-26T04:57:00Z",
+   "drains": "2026-12-26T15:24:00Z",
    "groups": [
-    "R12-EVAL-COVERAGE-READ"
+    "R12-EVAL-COVERAGE",
+    "R12-EVAL-COVERAGE-READ",
+    "R12-EVAL-RULE-YIELD"
    ],
    "opens": "2026-12-25T08:38:00Z",
    "stamp": null,
@@ -5065,7 +5153,7 @@
   },
   {
    "batch": [
-    42
+    43
    ],
    "drains": "2026-12-26T09:08:00Z",
    "groups": [
@@ -5077,7 +5165,7 @@
   },
   {
    "batch": [
-    52
+    53
    ],
    "drains": "2026-12-26T21:37:00Z",
    "groups": [
@@ -5089,7 +5177,7 @@
   },
   {
    "batch": [
-    53
+    54
    ],
    "drains": "2026-12-27T16:37:00Z",
    "groups": [
@@ -5101,7 +5189,7 @@
   },
   {
    "batch": [
-    54
+    55
    ],
    "drains": "2026-12-27T20:40:00Z",
    "groups": [
@@ -5114,8 +5202,8 @@
   },
   {
    "batch": [
-    55,
-    56
+    56,
+    57
    ],
    "drains": "2026-12-27T23:22:00Z",
    "groups": [
@@ -5128,7 +5216,7 @@
   },
   {
    "batch": [
-    57
+    58
    ],
    "drains": "2026-12-28T02:31:00Z",
    "groups": [
@@ -5140,7 +5228,7 @@
   },
   {
    "batch": [
-    58
+    59
    ],
    "drains": "2026-12-28T08:43:00Z",
    "groups": [
@@ -5152,7 +5240,7 @@
   },
   {
    "batch": [
-    59
+    60
    ],
    "drains": "2026-12-29T02:34:00Z",
    "groups": [
@@ -5164,7 +5252,7 @@
   },
   {
    "batch": [
-    60
+    61
    ],
    "drains": "2026-12-29T09:19:00Z",
    "groups": [
@@ -5176,7 +5264,7 @@
   },
   {
    "batch": [
-    61
+    62
    ],
    "drains": "2026-12-29T10:28:00Z",
    "groups": [
@@ -5188,7 +5276,7 @@
   },
   {
    "batch": [
-    62
+    63
    ],
    "drains": "2026-12-29T12:28:00Z",
    "groups": [
@@ -5200,7 +5288,7 @@
   },
   {
    "batch": [
-    63
+    64
    ],
    "drains": "2026-12-29T18:40:00Z",
    "groups": [
@@ -5212,7 +5300,7 @@
   },
   {
    "batch": [
-    64
+    65
    ],
    "drains": "2026-12-30T04:29:00Z",
    "groups": [
@@ -5224,7 +5312,7 @@
   },
   {
    "batch": [
-    65
+    66
    ],
    "drains": "2026-12-30T21:34:00Z",
    "groups": [
@@ -5236,7 +5324,7 @@
   },
   {
    "batch": [
-    66
+    67
    ],
    "drains": "2026-12-31T04:37:00Z",
    "groups": [
@@ -5248,7 +5336,7 @@
   },
   {
    "batch": [
-    67
+    68
    ],
    "drains": "2026-12-31T16:01:00Z",
    "groups": [
@@ -5260,7 +5348,7 @@
   },
   {
    "batch": [
-    68
+    69
    ],
    "drains": "2027-01-01T07:31:00Z",
    "groups": [
@@ -5272,10 +5360,10 @@
   },
   {
    "batch": [
-    69,
     70,
     71,
-    72
+    72,
+    73
    ],
    "drains": "2027-01-02T20:33:00Z",
    "groups": [
@@ -5291,7 +5379,7 @@
   },
   {
    "batch": [
-    73
+    74
    ],
    "drains": "2027-01-04T03:19:00Z",
    "groups": [

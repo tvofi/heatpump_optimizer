@@ -2245,7 +2245,8 @@ stated above does not include it. Where it differs from the text above, this ent
 - **R12-SEAM-store starts before R12-SEAM-kernel-time has merged.** The plan has it start after that merge. It is built stacked on #4808's reviewed head cfd6c77f instead, and still merges after it. Reason: the group is on
   the critical chain, and tvofi ruled on 2026-12-23: "Critical path, outside and owner groups are never on hold, they go above the cap".
 - **R12-SEAM-cycle-lifecycle owns #4478 and #4462.** Both move from R12-SEAM-actuation-lifecycle, which keeps #4464 and #4485 and merges after R12-SEAM-cycle-lifecycle. Reason: both issues are fixed in the ordered unload
-  that R12-SEAM-cycle-lifecycle builds, and two groups would otherwise change it. ADR-R12-008 stands as written: unload restores only after each armed write has landed or failed, with no time bound. The new edge and the two
+  that R12-SEAM-cycle-lifecycle builds, and two groups would otherwise change it. ADR-R12-008 stands as written: unload restores only after each armed write has landed or failed, with no time bound, except the
+  disinfection write, which stops being awaited after 10 s, so a slower switch can still land after the unload. The new edge and the two
   moved issues are owed in the roster file at the next plan move. The diagnose change of D14-s1-03 is not built by this group's design and is an open carry.
 - **The open pull requests are drained by combined tests and administrator merges.** The plan lands pull requests by the merge train. On tvofi's order of 2026-12-23 09:21Z, up to ten pull requests are stacked and tested in
   the cloud as one tree, and a pull request may be merged by an administrator with the ruleset disabled for that merge. Reason: 42 pull requests were open against a soft cap of 20. An independent review verdict still
@@ -2257,3 +2258,51 @@ Recorded with its reason (`orchestrator.md` section 2b). This entry is an append
 
 - **R12-TRIAGE-FRICTION is done and its eight open friction issues (#3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961) belong to R12-GOV-metrics.** The group's pull request #4884 merged as 9f0a815d and left it owning eight open
   issues, each still owing a measurement or a close. By the owner's rule a done group is not left carries-open. R12-GOV-metrics, not yet handed off, owns the figures those issues are measured by. What each still owes is one carry on that group.
+
+### Plan move, 2026-12-23: the late D11 and D13 findings, and four review notes
+
+Start: `plan/r12` 608deecda6 and the judge's ref `handoff/audit-r12-judge-d11-d13-late` 058b103409. Where this entry differs from the text above, this entry is right.
+
+**The 24 late findings.** Eight stand (5 verified, 3 weakened), 15 are duplicates and one is refuted. The eight have rows in `REGISTER-r12.json`, which now holds 896. None is production code.
+
+| owning seam | group | findings |
+|---|---|---|
+| governance instruments, self-test controls | R12-GOV-selftest-seat (not started) | D11-s3-01 (m), D11-s3-03 (m) |
+| governance instruments, process metrics | R12-GOV-metrics (design) | D13-s1-01 (m), D13-s2-04 (l), D13-s3-01 (l), D13-s3-05 (m) |
+| governance instruments, red-check classifier | R12-GOV-inherited-red (new, S) | D13-s2-01 (l) |
+| governance text | R12-GOV-merge-classes (new, S, owner's approving review) | D13-s1-04 (l) |
+
+The 15 duplicates are triaged as `merge` into the group that owns the open issue, and D13-s3-06 as `refuse`. What the judge adds to those issues is in its SUMMARY.md and is not posted on them.
+
+**The review notes** of `probe/plan-r12-e2440c62` f1d7a6d83b that this move owed:
+
+| note | change |
+|---|---|
+| 2 | D1-k1-1 (#4478) and D10-k1-4 (#4462) are in R12-SEAM-cycle-lifecycle with their prework, class keys and triage rows. That group merges after R12-SEAM-actuation-release (#4854) and R12-SEAM-cycle (#4872) |
+| 3 | ADR-R12-008 and the deviation above name the exception: the disinfection write stops being awaited after 10 s, and a slower switch can still land after the unload |
+| 5 | ADR-R12-011's heading names R12-SEAM-plan-breach-surface |
+| 6 | the PLAN.json reason for #4762 names D14-s2-01 in R12-INSTR-CLASS-BARRIERS |
+
+**Deviations from the earlier plan, each with its reason**
+
+1. **Two groups are added (ADR-R12-048).** The judge sends D13-s2-01 to R12-DESIGN-REVIEW-READINESS and D13-s1-04 to R12-GOV-policy-dedup. Reason: the first is done (#4822, #4824) and the second is under review as #4889, and
+   ADR-R12-046 gives a finding whose group is handed off a new group. R12-GOV-inherited-red merges after #4887 and R12-GOV-merge-classes after #4889, which share their files: a file order, not an edge.
+2. **Every R12-TEXT-* group and both closure groups wait on the two new groups.** Reason: ADR-R12-046.
+3. **R12-GOV-selftest-seat and R12-GOV-metrics grow** by two and four findings and by the files these name. Both stay size L, so the model does not price the growth. Reason: neither is handed off, and each owns the seam. The design of
+   R12-GOV-metrics has to cover its four.
+4. **#4478, #4462 and their findings change group** (recorded on 2026-12-23, now in the roster). Reason: the approved design 3dfeec0688 fixes both in its ordered unload.
+5. **R12-SEAM-cycle-lifecycle gains two `after` edges, and R12-SEAM-actuation-lifecycle gains one** on R12-SEAM-cycle-lifecycle. Reason: the same design's merge order.
+6. **One edge entry in the objective block:** R12-SEAM-actuation-lifecycle to R12-INSTR-UNTRACKED-TASK, backed by ADR-R12-045. Reason: the edge in 5 makes that wait indirect, and the check wants the ADR named.
+
+The orchestrator's inbox first sent these findings to round-end proposals under an instrument freeze (note 1). Note 2, which relays an owner ruling of 2026-12-23 21:30Z, replaced it: all eight are planned, tooling and governance too. That
+is what ADR-R12-046 already says, so nothing is deferred.
+
+**Time.** `replan.py --coordinator-cap 3 --start 2026-12-23T00:00:00Z`: closure 2027-01-04T05:19Z and critical path 291.34 h, both unchanged, with the same critical chain; 74 batches (was 73), 24 stamps. The roster holds 122 groups, 111 open.
+R12-GOV-inherited-red is projected 12-24 16:13Z to 12-25 12:32Z and R12-GOV-merge-classes 12-25 00:53Z to 21:12Z. Seven instrument groups start later, R12-GOV-metrics (10.2 h), R12-EVAL-COVERAGE,
+R12-GOV-ci-hazards, R12-GOV-scan-coverage, R12-GOV-selftest-seat, R12-GOV-selftest-policy and R12-EVAL-RULE-YIELD. No production group moves.
+
+**Checks.** `plan_audit.py objective-check` over a local commit of this directory on main 1f27f2b044: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. Each of the 24 ids has one triage row, and no finding or issue is in two groups.
+No suite, `prepr` or mutation run was made, and the finders' harnesses were not run again. This move has no plan review yet.
+
+**Still owed, not changed here.** The roster still lists the eight friction issues under R12-TRIAGE-FRICTION, although the entry above gives them to R12-GOV-metrics. The `resume` of R12-SEAM-cycle-lifecycle still says `design`, although its
+design is approved. Delivery states are not refreshed. The orchestrator owes the ruling of 21:30Z a line in `RULINGS.md`; it was not looked for on origin after note 2 arrived.

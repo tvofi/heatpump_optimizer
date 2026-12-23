@@ -7103,6 +7103,70 @@
    "stop_rule_class": "bug",
    "severity": "high",
    "dimension": "D6"
+  },
+  {
+   "id": "D11-s3-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D11",
+   "class": "I1"
+  },
+  {
+   "id": "D11-s3-03",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D11",
+   "class": "I1"
+  },
+  {
+   "id": "D13-s1-01",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13",
+   "class": "N-silent-zero"
+  },
+  {
+   "id": "D13-s1-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "I5"
+  },
+  {
+   "id": "D13-s2-01",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "N-gate-yield"
+  },
+  {
+   "id": "D13-s2-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "N-vocabulary-drift"
+  },
+  {
+   "id": "D13-s3-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "N-silent-zero"
+  },
+  {
+   "id": "D13-s3-05",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13",
+   "class": "N-structure-blind"
   }
  ]
 }
