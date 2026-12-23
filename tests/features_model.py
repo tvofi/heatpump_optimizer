@@ -6386,4 +6386,145 @@ for _hd_label, _hd_cfg in (
     )
 
 
+R.section("R12-SEAM-modes: away floors, and the recovery sized to the return (#4430, #4438, #4727)")
+import asyncio as _md_aio  # noqa: E402
+from datetime import date as _md_date  # noqa: E402
+from types import SimpleNamespace as _MdNs  # noqa: E402
+from unittest import mock as _md_mock  # noqa: E402
+
+from harness import FakeEntry as _MdEntry  # noqa: E402
+from heatpump_optimizer import const as _md_const  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
+from heatpump_optimizer import away as _md_away  # noqa: E402
+from heatpump_optimizer import coordinator as _md_coord  # noqa: E402
+
+_MD_DHW = _MdNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
+
+
+class _StepRiseModel:
+    """Minimal model raising room temperature by 0.25 C per 0.25 h step."""
+
+    params = ThermalParameters()
+
+    @staticmethod
+    def simulate_step(state, power, outdoor_temp, dt_hours=0.25):
+        return ThermalState(
+            room_temperature=state.room_temperature + dt_hours,
+            slab_temperature=state.slab_temperature,
+        )
+
+
+_step_ramp = _md_away.estimate_recovery_hours(
+    _StepRiseModel(), ThermalState(room_temperature=20.0, slab_temperature=21.0), 21.0, 0.0, step_hours=0.25
+)
+R.check(
+    "estimate_recovery_hours stops on the step reaching target (#4727)",
+    _step_ramp == 1.0,
+    f"got {_step_ramp!r}, expected 1.0 (4 steps * 0.25 h)",
+)
+
+
+# #4430: a widening lowers the floor of every step it reaches, day and night,
+# never raising one already under the absolute floor and never letting the
+# night offset take a widened floor under it.
+def _md_wide_bounds(min_temp, widen_by, **state_kw):
+    cfg = OptimizationConfig(horizon_hours=1, min_temp=min_temp)
+    bands, _ = _md_away.solve_bands(cfg, _MD_DHW, _md_away.AwayState(**state_kw), widen_by)
+    plain_b, _ = _md_away.solve_bands(cfg, _MD_DHW, _md_away.AwayState(**state_kw))
+    widened, plain = replace(cfg, **bands), replace(cfg, **plain_b)
+    return {h: (plain.get_temp_bounds(h)[0], widened.get_temp_bounds(h)[0]) for h in (12.0, 3.0)}
+
+
+_md_wide_rows = {
+    (m, by, away): _md_wide_bounds(m, by, **({"active": True, "target_temperature": away}
+                                            if away else {"active": False}))
+    for m in (14.0, 15.0, 15.2, 15.5, 16.0, 16.5, 17.0, 19.0)
+    for by in ((_md_const.ECONOMY_MIN_TEMP_WIDENING,), (_md_const.OPEN_WINDOW_RELAX_C,), (_md_const.ECONOMY_MIN_TEMP_WIDENING, _md_const.OPEN_WINDOW_RELAX_C))
+    for away in (None, 10.0, 15.2, 18.0)
+}
+_md_wide_bad = {
+    k: v for k, v in _md_wide_rows.items()
+    if any(w > p or w < min(p, _md_const.ECONOMY_ABSOLUTE_FLOOR) or w != min(p, max(_md_const.ECONOMY_ABSOLUTE_FLOOR, p - sum(k[1])))
+           for p, w in v.values())
+}
+R.check(
+    "a floor widening never raises a step's floor and never takes it under the "
+    f"absolute floor after the night offset (#4430), over {len(_md_wide_rows)} cases",
+    len(_md_wide_rows) == 96 and not _md_wide_bad,
+    f"{len(_md_wide_bad)} wrong: {dict(list(_md_wide_bad.items())[:4])!r}",
+)
+_md_hol_wide_cfg = OptimizationConfig(
+    horizon_hours=1, min_temp=16.0, holiday_comfort_day=18.0, holiday_comfort_night=14.0,
+    holiday_dates=frozenset({_md_date(2026, 12, 25)}),
+)
+_md_hol_wide_b, _ = _md_away.solve_bands(_md_hol_wide_cfg, _MD_DHW, _md_away.AwayState(), (_md_const.ECONOMY_MIN_TEMP_WIDENING,))
+_md_hol_wide = replace(_md_hol_wide_cfg, **_md_hol_wide_b)
+R.check(
+    "named #4430 cases: away 10 C stays 10/9.5, configured 16 C holds 15/15, 15.2 C holds 15/14.7, "
+    "holiday setback 14 C still delivers",
+    _md_wide_rows[(19.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), 10.0)] == {12.0: (10.0, 10.0), 3.0: (9.5, 9.5)}
+    and _md_wide_rows[(16.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)] == {12.0: (16.0, 15.0), 3.0: (15.5, 15.0)}
+    and _md_wide_rows[(15.2, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)] == {12.0: (15.2, 15.0), 3.0: (14.7, 14.7)}
+    and _md_hol_wide.get_temp_bounds(3.0, when=datetime(2026, 12, 25, 3, 0, tzinfo=UTC))[0] == 14.0,
+    f"away10={_md_wide_rows[(19.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), 10.0)]!r} m16={_md_wide_rows[(16.0, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)]!r} "
+    f"m15.2={_md_wide_rows[(15.2, (_md_const.ECONOMY_MIN_TEMP_WIDENING,), None)]!r}",
+)
+
+
+# #4438: _resolve_away sizes recovery to the comfort in force at the return
+# instant (weekend, holiday, weekday, day/night), never the comfort at now.
+def _md_recovery_target(ret_dt, *, holiday_on=False, override=False):
+    _now = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)  # Thursday night
+    states = {
+        "calendar.away": FakeState("off" if override else "on", attributes={"end_time": ret_dt.isoformat()}),
+    }
+    if holiday_on:
+        states["calendar.hol"] = FakeState(
+            "on", attributes={"start_time": ret_dt.date().isoformat() + "T00:00:00+00:00",
+                              "end_time": (ret_dt + timedelta(days=1)).date().isoformat() + "T00:00:00+00:00"},
+        )
+    coord = _md_coord.HeatPumpOptimizerCoordinator(
+        FakeHass(states),
+        _MdEntry(
+            data={"tibber_token": "x", "weather_entity": "weather.home"},
+            options={
+                _md_const.CONF_AWAY_PRESENCE_ENTITY: "calendar.away",
+                "holiday_calendar_entity": "calendar.hol",
+                "comfort_temp_day": 21.0,
+                "comfort_temp_night": 19.5,
+                "comfort_temp_day_weekend": 23.0,
+                "comfort_temp_night_weekend": 22.0,
+                "holiday_comfort_temp_day": 24.0,
+                "holiday_comfort_temp_night": 18.0,
+            },
+        ),
+    )
+    if override:  # the manual away switch, with a stated return
+        coord._away_state = replace(
+            coord._away_state, override_active=True, override_return_iso=ret_dt.isoformat())
+    seen = []
+
+    def _est(_hass, _model, _state):
+        async def _run(target_temp):
+            seen.append(target_temp)
+            return 40.0
+        return _run
+
+    with _md_mock.patch.object(_md_coord.dt_util, "now", return_value=_now), \
+         _md_mock.patch.object(_md_coord, "_recovery_off_loop", _est):
+        _md_aio.run(coord._resolve_away())
+    return seen, coord._away_state.target_temperature
+
+
+_md_rt_we = _md_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC))  # Saturday noon
+_md_rt_hol = _md_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC), holiday_on=True)
+_md_rt_wd = _md_recovery_target(datetime(2026, 1, 16, 12, 0, tzinfo=UTC))  # Friday noon
+_md_rt_ovr = _md_recovery_target(datetime(2026, 1, 17, 12, 0, tzinfo=UTC), override=True)
+R.check(
+    "away recovery estimates target comfort at return time for weekend, holiday, weekday and the manual away switch (#4438)",
+    _md_rt_we == ([23.0], 23.0) and _md_rt_hol == ([24.0], 24.0) and _md_rt_wd == ([21.0], 21.0)
+    and _md_rt_ovr == ([23.0], 23.0),
+    f"ovr={_md_rt_ovr!r} we={_md_rt_we!r} hol={_md_rt_hol!r} wd={_md_rt_wd!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

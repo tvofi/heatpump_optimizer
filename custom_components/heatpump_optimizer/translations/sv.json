@@ -3511,7 +3511,7 @@
     },
     "apply_manual_plan": {
       "name": "Tillämpa manuell plan",
-      "description": "Lås exakt när värme och varmvatten körs de kommande 20 timmarna. Till skillnad från apply_schedule, som bara flyttar den ram optimeringen fortsätter fatta beslut inom, låser det här de faktiska körtiderna tills åsidosättningen löper ut. Säkerheten går ändå först: om beredaren faller under sin lägstanivå, en legionellacykel är på tur, eller huset sjunker under sitt komfortgolv, släpps den låsta frånslagningen och systemet kör ändå.",
+      "description": "Lås exakt när värme och varmvatten körs de kommande 20 timmarna. Till skillnad från apply_schedule, som bara flyttar den ram optimeringen fortsätter fatta beslut inom, låser det här de faktiska körtiderna tills åsidosättningen löper ut. Säkerheten går ändå först: om beredaren faller under sin lägstanivå, en legionellacykel är på tur, eller huset sjunker under sitt komfortgolv, släpps den låsta frånslagningen och systemet kör ändå. I komfort- och boostläge håller låsningarna fortfarande pumpen avstängd om inte ett säkerhetsgolv släpper steget; i avstängt läge är optimeringen inaktiv och ingen aktiv åsidosättning rapporteras.",
       "fields": {
         "space_slots": {
           "name": "Tider för värme",

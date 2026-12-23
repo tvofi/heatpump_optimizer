@@ -1978,7 +1978,11 @@ channel, and omitting one leaves it automatic. `expires_at` defaults to 20 hours
 from now and must be in the future. Slots are validated in full before any
 coordinator is touched, so a rejected call leaves an existing pin untouched.
 Safety still wins: a forced-off slot is released if the house or the tank would
-breach a hard floor, and the legionella clock is never skipped.
+breach a hard floor, and the legionella clock is never skipped. In `comfort`
+and `boost` modes the pins still hold the pump off unless a safety floor
+releases the step; `off` leaves the optimizer disabled and reports no active
+override. In those two modes a pin is read at each optimization cycle,
+so a slot that starts or ends between two cycles takes effect at the next one.
 
 **`clear_manual_plan`** drops the pins immediately.
 **`restore_learned_snapshot`** rolls every learner back to the last healthy
