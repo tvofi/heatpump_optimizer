@@ -14,7 +14,7 @@ commands and rc:
 - tests/card.mjs: rc=0
 - tests/setup_qa_render.mjs: rc=0
 - tests/card_drift.mjs: NOT RUN
-- tests/harness_headers.py: NOT RUN
+- tests/harness_headers.py: rc=0
 FAIL lines:
 (none)
-VERDICT: RUNNING node tests/card_drift.mjs origin/main rc=0
+VERDICT: RUNNING tests/harness_headers.py rc=0
