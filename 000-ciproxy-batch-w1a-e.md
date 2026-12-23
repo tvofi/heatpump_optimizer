@@ -82,6 +82,8 @@ done <<< "$HEADS"
 ```
 Then stop. A part that is not PASS publishes no per-head result: its own part ref is the signal the orchestrator reads.
 
+PARTS e and i: run the steps one after another, in the workflow's order; start NOTHING in the background while a step runs.
+
 PART=e
 
 
