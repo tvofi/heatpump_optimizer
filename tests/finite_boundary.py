@@ -66,6 +66,7 @@ import asyncio
 import ast
 import dataclasses
 import datetime as _dt
+import itertools
 import json
 import logging
 import math
@@ -3120,7 +3121,8 @@ def _kept_document_arm(by_name) -> None:
 
     Only a read its owner installs, or a user's undo. Driven on the
     production routes: the fuse advisor's own read of the ledger, landed and
-    failed, the factory reset (refused) and its undo, and a cancelled retry.
+    failed and beside the owner's, the factory reset (refused) and its undo, and
+    a cancelled retry.
     """
     from types import SimpleNamespace
     from heatpump_optimizer import coordinator as cm
@@ -3149,6 +3151,74 @@ def _kept_document_arm(by_name) -> None:
         asyncio.run(LOADERS[name](coord))
         failing.clear()
         return coord, key, json.dumps(healthy)
+
+    newer = [_storage.UnsupportedStorageVersionError] if _store._DOWNGRADE else []
+
+    async def _overlap(store, shared, order, mine, theirs, last) -> bool:
+        """The owner's read (ends as ``mine``) beside the advisor's (as ``theirs``), then a save; did the owner's land?
+
+        ``shared`` is Home Assistant's store: a second load of the instance awaits the first one's future, bare,
+        so it gets that one's error and cancels it when cancelled. Without it each load reads for itself.
+        """
+        ends, gates, parked = {"owner": mine, "advisor": theirs}, {}, []
+        for who in ends:
+            gates[who] = asyncio.Event()
+
+        async def _read(self):
+            who = asyncio.current_task().get_name()
+            if shared and parked and not parked[-1].done():
+                return await parked[-1]
+            parked.append(future := asyncio.get_running_loop().create_future())
+            try:
+                await gates[who].wait()
+                if ends[who] == "newer":
+                    raise newer[0](self._key, 2, 1)
+                if ends[who] == "fails":
+                    raise HomeAssistantError("Input/output error")
+                data = await real(self)
+                future.set_result(data)
+                return data
+            except BaseException as err:
+                if not future.done():
+                    future.set_exception(err)
+                    future.exception()
+                raise
+
+        async def _own():
+            await store.async_load()
+            return True
+
+        async def _turns():
+            for _ in range(10):
+                await asyncio.sleep(0)
+
+        def _start(who):
+            tasks[who] = asyncio.create_task(_own() if who == "owner" else cm._stored_fuse_advisor(store), name=who)
+
+        async def _end(who):
+            if ends[who] == "cancelled":
+                tasks[who].cancel()
+            gates[who].set()
+            await _turns()
+
+        tasks: dict[str, asyncio.Task] = {}
+        _BaseStore.async_load = _read
+        try:
+            _start("advisor" if order == "advisor first" else "owner")
+            await _turns()
+            if order == "owner over":
+                await _end("owner")
+            _start("owner" if order == "advisor first" else "advisor")
+            await _turns()
+            for who in ("advisor", "owner") if last == "owner" else ("owner", "advisor"):
+                if not tasks[who].done():
+                    await _end(who)
+            ended, _ = await asyncio.wait_for(asyncio.gather(*(
+                tasks[who] for who in ("owner", "advisor")), return_exceptions=True), 5)
+        finally:
+            _BaseStore.async_load = _faulty
+        await store.async_save({"a": 1})
+        return ended is True
 
     got = {}
     _BaseStore.async_load = _faulty
@@ -3227,12 +3297,29 @@ def _kept_document_arm(by_name) -> None:
 
         asyncio.run(_cancelled())
         got["a cancelled retry leaves the document kept"] = _storage._DISK[key] == stored
+        overlaps = list(itertools.product(
+            (True, False), ("owner first", "advisor first", "owner over"),
+            ("lands", "fails", "cancelled", *(["newer"] if newer else [])),
+            ("lands", "fails", "cancelled"), ("owner", "advisor")))
+        outcomes = set()
+        for case in overlaps:
+            coord, key, stored = _unread("ledger")
+            _store._UNREAD.clear()
+            _store._NEWER_ON_DISK.clear()
+            landed = asyncio.run(_overlap(coord._ledger_store, *case))
+            outcomes.add(landed)
+            got[f"overlap {case}"] = (_storage._DISK[key] == stored) is not landed
+            if case[1] != "advisor first" and case[2] == "lands":  # nor may a later peek, cancelled, break the read
+                got[f"overlap {case}"] &= landed
+        got["the overlaps end both ways"] = outcomes == {True, False}
     finally:
         _BaseStore.async_load = real
         _storage._DISK.clear()
         _store._UNREAD.clear()
-    R.check("after a failed read only the owner's own landed read, or a user's undo, may replace the stored document (#4496)",
-            all(got.values()) and len(got) == 8, str({k: v for k, v in got.items() if not v}))
+        _store._NEWER_ON_DISK.clear()
+    R.check("after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, "
+            "whatever other read of it is under way (#4496)",
+            all(got.values()) and len(got) == 9 + len(overlaps), str({k: v for k, v in got.items() if not v}))
 
     # A healthy undo point holds a promise due later: its document's own lead applies there too.
     key = by_name["snapshots"][0]

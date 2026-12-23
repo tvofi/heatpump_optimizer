@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_load BOOLOP 4abfd960",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "                if hits and _saved_back(where, data, hits):",
-  "reason": "BOOLOP (`if hits or _saved_back(where, data, hits):`) fails tests/finite_boundary.py's check 'a save from another task waits for the store's read in flight, and lands after it', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
-}
