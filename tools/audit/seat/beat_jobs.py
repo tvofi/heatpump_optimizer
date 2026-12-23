@@ -214,7 +214,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROWS = ("tick-digest", "owed-check", "roster-drain", "postmerge-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
         "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "churn", "bottleneck",
         "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb",
-        "designer-owed", "pr-unowned", "carry-base-recheck")
+        "designer-owed", "pr-unowned", "carry-base-recheck", "loop-effect")
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
 #: most half the row's timeout_s in beatd.jobs.json (the self-test pins it), so an op started just
 #: before it has as long again (the orchestrator saw ~45 s an op through roster_queue's lint gate).
@@ -982,6 +982,11 @@ def _closed_topics(ctx: Ctx, roster_refs: list[tuple[int, str, str]]) -> tuple[s
     return all_ids - open_ids, ""
 
 
+def topic_family(key: str) -> str:
+    """The topic a design ref belongs to: `dr-<topic>` is its review, `<topic>-r<N>` its N-th revision."""
+    return re.sub(r"-r\d+$", "", key.removeprefix("dr-"))
+
+
 def designer_owed(ctx: Ctx) -> None:
     """DESIGNER OWED on a revise design verdict with no newer design push or designer dispatch (P809)."""
     rc, out, err = ctx.run(
@@ -1022,8 +1027,10 @@ def designer_owed(ctx: Ctx) -> None:
     verdicts = {k: v for k, v in families["design-verdict"].items() if ("design-verdict", k) not in ambig}
     if not verdicts:
         return write_job(ctx, "designer-owed", lines)
-    to_fetch = [v[2] for v in verdicts.values()] + [v[2] for k, v in families["designer"].items() if k in verdicts and ("designer", k) not in ambig]
-    rc, _, err = ctx.run(["git", "-C", str(ctx.repo), "fetch", "--no-tags", "-q", "origin", *to_fetch], ctx.repo, ctx.env)
+    known = {topic_family(k) for k in verdicts}
+    to_fetch = sorted({v[2] for fam in families for k, v in families[fam].items()
+                       if topic_family(k) in known and (fam, k) not in ambig})
+    rc, _, err = ctx.run(["git", "-C", str(ctx.repo), "fetch", "--no-tags", "--refmap=", "-q", "origin", *to_fetch], ctx.repo, ctx.env)
     if rc != 0:
         return write_job(ctx, "designer-owed", lines + [f"designer-owed: UNREADABLE fetch rc={rc}: {_last_err(err, rc)}"])
     candidates = []
@@ -1066,6 +1073,10 @@ def designer_owed(ctx: Ctx) -> None:
                 continue
             if dct >= vct:
                 continue
+        later = [k for fam in families for k in families[fam] if k != key and topic_family(k) == topic_family(key)
+                 and (_commit_time(ctx, families[fam][k][1]) or 0) >= vct]
+        if later:  # the topic went on as -r<N>: that revision's own verdict is judged on its own row
+            continue
         age = "age unknown" if vct > ctx.now else f"{(ctx.now - vct) / 3600:.1f}h"
         cls = tail.strip() or "-"
         candidates.append((key, f"DESIGNER OWED: {orig_topic} design-verdict/{orig_topic} {vsha[:12]} "
@@ -1168,6 +1179,9 @@ def carry_base_recheck(ctx: Ctx) -> None:
         ["git", "-C", str(ctx.repo), "ls-tree", "--name-only", roster_lib.MAIN_REF, roster_lib.ROSTERS_DIR + "/"],
         ctx.repo, ctx.env)
     path = roster_lib.newest_roster(listed.split()) if rc == 0 else None
+    now = roster_lib.current_round(lambda a: ctx.run(["git", "-C", str(ctx.repo), *a], ctx.repo, ctx.env)[:2]) if path else None
+    if now:  # an open round's roster is on its branch, not on main
+        path = f"{roster_lib.ROSTERS_DIR}/wave-r{now[0]}-groups.json"
     if rc != 0 or path is None:
         why = _last_err(err, rc) if rc != 0 else "no roster under " + roster_lib.ROSTERS_DIR
         return write_job(ctx, "carry-base-recheck", [f"carry-base-recheck: UNREADABLE ls-tree {why}"])
@@ -1226,6 +1240,17 @@ def carry_base_recheck(ctx: Ctx) -> None:
     write_job(ctx, "carry-base-recheck", lines)
 
 
+def loop_effect(ctx: Ctx) -> None:
+    """loop_effect.py over every scheduled job; a run that says nothing and did not end well is a line, never silence."""
+    rc, out, err = ctx.py("tools/audit/seat/loop_effect.py", "check", "--state", str(ctx.state), "--repo", str(ctx.repo))
+    lines = [ln for ln in out.splitlines() if ln.startswith("LOOP-EFFECT ")]
+    if rc not in (0, 1) or (rc == 1 and not lines):
+        lines = [f"LOOP-EFFECT UNREADABLE the check itself rc={rc}: {_last_err(err, rc)}"]
+    else:
+        atomic(ctx.digest / "state" / "loop-effect.at", f"{int(ctx.now)}\n")
+    write_job(ctx, "loop-effect", lines)
+
+
 RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": roster_drain,
        "postmerge-drain": postmerge_drain,
        "plan-beat": plan_beat, "gantt": gantt, "verdict-audit": verdict_audit, "pulse": pulse, "cancel-sweep": cancel_sweep, "disk": disk,
@@ -1233,7 +1258,7 @@ RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": ros
        "outside-intake": outside_intake, "cp-owed": cp_owed, "churn": churn, "bottleneck": bottleneck, "scorecard": scorecard,
        "ci-attempt": ci_attempt, "toolchain-promote": toolchain_promote,
        "darwin-selftest": darwin_selftest, "selftest-absorb": selftest_absorb,
-       "designer-owed": designer_owed, "pr-unowned": pr_unowned, "carry-base-recheck": carry_base_recheck}
+       "designer-owed": designer_owed, "pr-unowned": pr_unowned, "carry-base-recheck": carry_base_recheck, "loop-effect": loop_effect}
 
 
 def main(argv: list[str]) -> int:

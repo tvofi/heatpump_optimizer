@@ -195,6 +195,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import carry_audit  # noqa: E402  the one owned-issue test (`orphaned`)
 import roster_lib  # noqa: E402  which roster: roster_lib.roster_path, the one owner
+import content_guard  # noqa: E402  what the pushed commits hold
 import ref_privacy  # noqa: E402  a ref or message never names this host (#2310)
 TOTAL_OK = re.compile(r"TOTAL: 0 error")
 SHA_RE = roster_lib.SHA_RE  # the one sha grammar, roster_lib.discharged reads it too
@@ -1425,6 +1426,9 @@ def write_roster(checkout, ref, branch, worktree, roster_path, msg, push,
             print(f"ready: {branch} at {head} (no --push): "
                   f"git -C {worktree} push origin {refspec}")
             return 0
+        held = content_guard.refusal(str(worktree), head, strict=True)
+        if held:
+            raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
         r = subprocess.run(["git", "-C", str(worktree), "push", "-q",
                             "origin", refspec],
                            capture_output=True, text=True)

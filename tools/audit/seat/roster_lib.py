@@ -358,18 +358,40 @@ def git_in(repo: str):
     return run
 
 
-def round_ref(git) -> str | None:
-    """`origin/handoff/audit-r<N>-roster`, N the newest round at `MAIN_REF`;
-    None when no roster is readable there. Names the ref; never checks it."""
+_ROUND_REF = re.compile(r"\Aorigin/handoff/audit-r(\d+)-roster\Z")
+
+
+def current_round(git) -> tuple[int, str] | None:
+    """(N, `origin/handoff/audit-r<N>-roster`), THE one answer to which round it is:
+    the newest round that `MAIN_REF` holds a roster of, or that has a remote roster
+    branch holding its own `wave-r<N>-groups.json`. Main alone named the round before
+    for as long as a round was open, because its roster lands only at the stamp. None
+    when no roster is readable at main."""
     code, o = git(["ls-tree", "--name-only", MAIN_REF, ROSTERS_DIR + "/"])
     path = None if code else newest_roster(o.split())
-    return None if path is None else "origin/" + round_branch(path)
+    if path is None:  # main unread: a stale branch must not pass for the current round
+        return None
+    on_main = roster_round(path)
+    code, o = git(["for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/handoff/"])
+    rounds = sorted((int(m[1]) for r in ([] if code else o.split()) if (m := _ROUND_REF.match(r))), reverse=True)
+    for n in rounds:
+        if n <= on_main:
+            break
+        if not git(["rev-parse", "--verify", "--quiet", f"origin/handoff/audit-r{n}-roster:{ROSTERS_DIR}/wave-r{n}-groups.json"])[0]:
+            return n, f"origin/handoff/audit-r{n}-roster"
+    return on_main, f"origin/handoff/audit-r{on_main}-roster"
+
+
+def round_ref(git) -> str | None:
+    """`current_round`'s ref, or None. Names the ref; never checks it."""
+    got = current_round(git)
+    return got and got[1]
 
 
 def default_roster_ref(git) -> tuple[str, str]:
     """`(ref, note)`: the ref a reader reads the roster at when none is given.
 
-    `origin/handoff/audit-r<N>-roster`, N the newest round at `MAIN_REF`,
+    `origin/handoff/audit-r<N>-roster`, N `current_round`'s,
     when this clone has that remote-tracking ref; else `MAIN_REF`. The note
     is empty when the answer is current and otherwise says why it may not be:
     the branch is absent here (so main, which lags the round's edits, is
@@ -1833,6 +1855,24 @@ def _self_test() -> int:
         check("main moved the roster past the branch: the branch, with a warning",
               got[0] == "origin/handoff/audit-r10-roster"
               and got[1].startswith("WARNING") and MAIN_REF in got[1], got)
+        # THE ROUND IS OPEN: its roster is on its branch and not yet on main.
+        ref("handoff/audit-r10-roster", main_sha)
+        ref("handoff/audit-r11-roster", main_sha)
+        got = default_roster_ref(g)
+        check("a branch named for a round whose roster it lacks is not that round",
+              got[0] == "origin/handoff/audit-r10-roster", got)
+        put(11, "R11-A")
+        r11 = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                             capture_output=True, text=True).stdout.strip()
+        ref("handoff/audit-r11-roster", r11)
+        got = default_roster_ref(g)
+        check("an open round's branch is the default while main still names the round before",
+              got[0] == "origin/handoff/audit-r11-roster" and current_round(g)[0] == 11, got)
+        check("and its groups are the ones read",
+              list(groups_of(show_roster(str(repo), got[0]))) == ["R11-A"], got)
+        subprocess.run(["git", "-C", str(repo), "update-ref", "-d",
+                        "refs/remotes/origin/handoff/audit-r11-roster"], check=True)
+        subprocess.run(["git", "-C", str(repo), "reset", "-q", "--hard", main_sha], check=True)
         ref("handoff/audit-r10-roster", main_sha)
         subprocess.run(["git", "-C", str(repo), "update-ref", "-d",
                         "refs/remotes/origin/main"], check=True)

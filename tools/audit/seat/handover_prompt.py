@@ -65,7 +65,7 @@ def _ready_from_doc(text: str) -> list:
     sec = re.search(r"## Ready next\n(.*?)(?:\n## |\Z)", text, re.S)
     if not sec:
         return []
-    return re.findall(r"^- (R9-\S+)", sec.group(1), re.M)
+    return re.findall(r"^- (R\d+-\S+)", sec.group(1), re.M)
 
 
 def pickup(g: str, r: dict) -> str:
@@ -73,6 +73,8 @@ def pickup(g: str, r: dict) -> str:
     roster carries: a group dispatched before its first push has no branch to
     fetch, and a round whose roster keeps no note file has none to read."""
     branch, note = r.get("branch"), r.get("note_file")
+    if not branch and r.get("pr"):  # an open pull request is a branch, whether or not the row names it
+        return f"- {g} (stage {r.get('stage')}): pull request #{r['pr']}; `gh pr checkout {r['pr']}` in a worktree of your own"
     line = f"- {g} (stage {r.get('stage')}"
     if not branch:
         return line + "): no branch pushed yet, so nothing to fetch"
@@ -259,6 +261,12 @@ def _self_test() -> int:
     check("in-flight group with a branch and no note fetches it, names no note",
           "None" not in bare_text and "git fetch origin handoff/r9-b" in bare_text
           and "read the note file" not in bare_text, bare_text)
+    bare["groups"][1]["resume"].update(branch=None, pr=4857)
+    got = pickup("R9-B", bare["groups"][1]["resume"])
+    check("a group with a pull request and no branch field names the pull request",
+          "#4857" in got and "nothing to fetch" not in got, got)
+    check("ready next reads any round's ids",
+          _ready_from_doc("## Ready next\n\n- R12-A-x (wave 1)\n") == ["R12-A-x"], _ready_from_doc("## Ready next\n\n- R12-A-x\n"))
     # ready-next taken from the resume doc when given.
     check("ready from resume doc", "Ready next" in text
           and "R9-C" in text[text.find("Ready next"):])

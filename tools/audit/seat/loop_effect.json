@@ -1,0 +1,321 @@
+{
+ "jobs": {
+  "tick-digest": {
+   "purpose": "the board's actionable lines in the digest",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"tick-digest\""
+   },
+   "effect": {
+    "file": "tick.txt",
+    "max_min": 90
+   }
+  },
+  "owed-check": {
+   "purpose": "name each owed item no sweep acted on",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"owed-check\""
+   },
+   "effect": {
+    "file": "digest/state/owed-unactioned.json",
+    "max_min": 120
+   },
+   "inputs": [
+    {
+     "file": "tick.txt",
+     "max_min": 120
+    }
+   ]
+  },
+  "roster-drain": {
+   "purpose": "apply queued roster edits",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"roster-drain\""
+   },
+   "effect": {
+    "none": "an empty queue gives no line"
+   },
+   "inputs": [
+    {
+     "file": "roster-drain.queue",
+     "max_min": 1440
+    }
+   ]
+  },
+  "postmerge-drain": {
+   "purpose": "run the owed post-merge steps",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"postmerge-drain\""
+   },
+   "effect": {
+    "dir": "postmerge.spool",
+    "max_min": 60
+   }
+  },
+  "plan-beat": {
+   "purpose": "re-render and publish the plan",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"plan-beat\""
+   },
+   "effect": {
+    "file": "state-mirror/plan.json",
+    "max_min": 120
+   }
+  },
+  "gantt": {
+   "purpose": "name a slip against the baseline",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"gantt\""
+   },
+   "effect": {
+    "file": "digest/state/gantt/roster.json",
+    "max_min": 120
+   },
+   "inputs": [
+    {
+     "file": "state-mirror/plan.json",
+     "max_min": 120
+    }
+   ]
+  },
+  "verdict-audit": {
+   "purpose": "name a verdict no seat holds",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"verdict-audit\""
+   },
+   "effect": {
+    "none": "every verdict held is no line"
+   },
+   "inputs": [
+    {
+     "file": "seat-ledger.md",
+     "max_min": 240
+    }
+   ]
+  },
+  "pulse": {
+   "purpose": "name a seat or verdict that stands still",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"pulse\""
+   },
+   "effect": {
+    "none": "nothing standing is no line"
+   }
+  },
+  "cancel-sweep": {
+   "purpose": "cancel superseded runs",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"cancel-sweep\""
+   },
+   "effect": {
+    "none": "no superseded run is no line"
+   }
+  },
+  "disk": {
+   "purpose": "reclaim disk under the floor",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"disk\""
+   },
+   "effect": {
+    "none": "above the floor it does nothing"
+   }
+  },
+  "opener": {
+   "purpose": "open or name each handoff with no pull request",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"opener\""
+   },
+   "effect": {
+    "none": "no such handoff is no line"
+   }
+  },
+  "loop-cwd": {
+   "purpose": "name a loop whose directory is gone",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"loop-cwd\""
+   },
+   "effect": {
+    "none": "every directory present is no line"
+   }
+  },
+  "head-watch": {
+   "purpose": "name a pull request whose head moved",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"head-watch\""
+   },
+   "effect": {
+    "file": "digest/heads.tsv",
+    "max_min": 1440
+   }
+  },
+  "audit-dispatch": {
+   "purpose": "dispatch an audit a merge owes",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"audit-dispatch\""
+   },
+   "effect": {
+    "none": "no owed audit is no line"
+   }
+  },
+  "outside-intake": {
+   "purpose": "name an outside thread with no answer",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"outside-intake\""
+   },
+   "effect": {
+    "file": "digest/state/outside-cursor.json",
+    "max_min": 120
+   }
+  },
+  "cp-owed": {
+   "purpose": "name a critical-path group standing past its grace",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"cp-owed\""
+   },
+   "effect": {
+    "none": "a moving critical path is no line"
+   },
+   "inputs": [
+    {
+     "file": "state-mirror/plan.json",
+     "json": [
+      "critical_path"
+     ],
+     "round": 1
+    }
+   ]
+  },
+  "churn": {
+   "purpose": "name a pull request in a repair loop",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"churn\""
+   },
+   "effect": {
+    "file": "digest/state/churn.json",
+    "max_min": 60
+   }
+  },
+  "bottleneck": {
+   "purpose": "name the stage that holds the flow",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"bottleneck\""
+   },
+   "effect": {
+    "file": "digest/state/bottleneck.json",
+    "max_min": 120
+   }
+  },
+  "scorecard": {
+   "purpose": "measure the round",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"scorecard\""
+   },
+   "effect": {
+    "file": "beatd/scorecard.txt",
+    "max_min": 2880
+   }
+  },
+  "ci-attempt": {
+   "purpose": "alarm on a run near the attempt limit",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"ci-attempt\""
+   },
+   "effect": {
+    "none": "no run near the limit is no line"
+   }
+  },
+  "toolchain-promote": {
+   "purpose": "move toolchain/stable to a proven main",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"toolchain-promote\""
+   },
+   "effect": {
+    "ref": "origin/toolchain/stable",
+    "max_min": 2880
+   }
+  },
+  "darwin-selftest": {
+   "purpose": "run the self-tests on macOS",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"darwin-selftest\""
+   },
+   "effect": {
+    "file": "digest/state/darwin-selftest.json",
+    "max_min": 2880
+   }
+  },
+  "selftest-absorb": {
+   "purpose": "push main's owed self-test reads",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"selftest-absorb\""
+   },
+   "effect": {
+    "none": "none owed is no line"
+   }
+  },
+  "designer-owed": {
+   "purpose": "name a design verdict nobody answers",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"designer-owed\""
+   },
+   "effect": {
+    "none": "none owed is no line"
+   }
+  },
+  "pr-unowned": {
+   "purpose": "name an open pull request without an owner",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"pr-unowned\""
+   },
+   "effect": {
+    "none": "none unowned is no line"
+   }
+  },
+  "carry-base-recheck": {
+   "purpose": "name a carry whose base moved",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"carry-base-recheck\""
+   },
+   "effect": {
+    "none": "none moved is no line"
+   }
+  },
+  "loop-effect": {
+   "purpose": "this check",
+   "reader": {
+    "file": "repo:tools/audit/seat/beat_jobs.py",
+    "names": "\"loop-effect\""
+   },
+   "effect": {
+    "file": "digest/state/loop-effect.at",
+    "max_min": 60
+   }
+  }
+ },
+ "round_bound": []
+}

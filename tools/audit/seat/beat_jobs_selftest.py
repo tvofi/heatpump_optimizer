@@ -1441,6 +1441,15 @@ def cases(bj) -> dict[str, bool]:
     res["designer-owed null: no design-verdict refs writes nothing and skips fetch"] = (
         not files(c) and not any("fetch" in a for a in f.calls))
 
+    revised = {f"{dv}:verdict.md": f"Design review: revise {da} class-open\n", f"{dd}:verdict.md": f"Design review: approve {dr} -\n"}
+    for later, silent in (("design-verdict/r12-g1-r2", True), ("design/dr-R12-G1-r3", True), ("design-verdict/R12-G10", False)):
+        for at, label in ((t_new, "later"), (t_old, "older")):
+            c, _ = fresh(answers={"git": make_dgit(
+                f"{da}\trefs/heads/design/R12-G1\n{dv}\trefs/heads/design-verdict/R12-G1\n{dd}\trefs/heads/{later}\n",
+                shows=revised, times={dv: t_verdict, dd: at})})
+            bj.designer_owed(c)
+            res[f"designer-owed: {later} {label} than the revise"] = (not digest(c)) == (silent and label == "later")
+
     row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "designer-owed"]
     res["designer-owed: table row runs every 300 s with no class lock"] = (
         len(row) == 1 and row[0]["interval_s"] == 300 and row[0]["class"] is None and row[0]["env_pass"] == [])
@@ -1588,6 +1597,15 @@ def cases(bj) -> dict[str, bool]:
     row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "carry-base-recheck"]
     res["carry-base-recheck: table row runs every 1800 s with no class lock"] = (
         len(row) == 1 and row[0]["interval_s"] == 1800 and row[0]["class"] is None and row[0]["env_pass"] == [])
+
+    # loop-effect: the check's lines reach the digest, and a check that could not run is a line
+    for rc, out, want in ((0, "", ""), (1, "LOOP-EFFECT EFFECT x why\nnoise\n", "LOOP-EFFECT EFFECT x why\n"),
+                          (1, "", "LOOP-EFFECT UNREADABLE the check itself rc=1: boom\n"),
+                          (2, "", "LOOP-EFFECT UNREADABLE the check itself rc=2: boom\n")):
+        c, _ = fresh(answers={"loop_effect.py": (rc, out, "boom\n" if rc and not out else "")})
+        bj.loop_effect(c)
+        res[f"loop-effect: rc {rc} with {len(out)} byte(s)"] = digest(c) == want and (
+            (c.digest / "state/loop-effect.at").exists() == (rc == 0 or bool(out)))
     return res
 
 
@@ -1876,6 +1894,9 @@ MUTANTS = {
                                   "designer-owed: case-colliding VERDICT.md and verdict.md is UNREADABLE, never silent"),
     "designer_owed_always_fires": ("            if dct >= vct:\n                continue", "            if False:\n                continue",
                                    "designer-owed null: newer designer dispatch silences DESIGNER OWED"),
+    "designer_owed_no_family": ('return re.sub(r"-r\\d+$", "", key.removeprefix("dr-"))', "return key",
+                                "designer-owed: design-verdict/r12-g1-r2 later than the revise"),
+    "loop_effect_silent_crash": ("(rc == 1 and not lines)", "False", "loop-effect: rc 1 with 0 byte(s)"),
     "designer_owed_strict_time": ("            if dct >= vct:", "            if dct > vct:",
                                   "designer-owed null: same-second designer dispatch silences DESIGNER OWED"),
     "designer_owed_flags_approve": ('        if kind != "revise" or tail.split()[-1:] == ["seat-refused"]:', "        if False:",

@@ -89,6 +89,7 @@ SELF = "tools/audit/seat/state_docs.py"
 SEAT = Path(__file__).resolve().parent
 sys.path.insert(0, str(SEAT))
 import roster_lib  # noqa: E402  which roster, hence which round
+import content_guard  # noqa: E402  what the pushed commits hold
 import ref_privacy  # noqa: E402  a ref or message never names this host (#2310)
 import roster_sync  # noqa: E402  the roster-sync step `beat --apply` runs
 #: The beat's default watched ref and sleep. The tip a pass reads is a full
@@ -654,6 +655,9 @@ def publish_once(a, roster_args: list, st8: State, state_ref: str) -> int:
         cargs += ["-p", prev]
     commit = run(cargs + ["-m", message], cwd=a.checkout).strip()
     if a.push:
+        held = content_guard.refusal(a.checkout, commit, strict=True)
+        if held:
+            raise Refuse("the content would publish this host or a credential; nothing pushed: " + "; ".join(held[:5]))
         push_state(a.checkout, commit, state_ref, prev)
         print(f"pushed {state_ref} at {commit}")
     else:

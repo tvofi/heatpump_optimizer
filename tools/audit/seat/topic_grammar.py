@@ -171,13 +171,14 @@ def group_of(topic: str, groups, body_head: str, titles: "dict | None" = None) -
             if g in groups:
                 return g, f"{g}: {words}"
         return None, "NEEDS-TITLE"
+    ids = {str(g).upper(): g for g in groups}  # a topic is lower case, an id may be mixed (R12-GOV-ci-hazards)
     up = topic.upper()
-    if up in groups:  # exact match always wins
-        return up, f"{up}: {words}"
+    if up in ids:  # exact match always wins
+        return ids[up], f"{ids[up]}: {words}"
     for rx in (r"-p(\d+)", r"-(\d+)"):  # (ii) one trailing -p<N>, then (iii) one trailing -<N>
         m = re.fullmatch(r"(.+)" + rx, topic)
-        if m and m.group(1).upper() in groups and names_group(body_head, m.group(1).upper()):
-            g = m.group(1).upper()
+        if m and m.group(1).upper() in ids and names_group(body_head, m.group(1).upper()):
+            g = ids[m.group(1).upper()]
             return g, f"{g} (part {m.group(2)}): {words}"
     return None, "NEEDS-TITLE"
 
@@ -294,6 +295,9 @@ def self_test() -> int:
        == ["handoff-body/r10-agreement-bootstrap"])
     ck("a malformed line is skipped", family_refs("a", "junk\n", ("handoff",)) == [])
     groups = {"R10-A", "R10-A-2", "R10-TRIAGE-S6"}
+    ck("group_of: a mixed-case id is found by its lower-case topic, and named as the roster spells it",
+       [group_of(t, {"R12-GOV-ci-hazards"}, "R12-GOV-ci-hazards")[0] for t in ("r12-gov-ci-hazards", "r12-gov-ci-hazards-p2")]
+       == ["R12-GOV-ci-hazards"] * 2)
     ck("group_of: exact, part, bare number behind a body check, triage, none",
        group_of("r10-a", groups, "")[0] == "R10-A" and group_of("r10-a-p3", groups, "R10-A x")[0] == "R10-A"
        and group_of("r10-a-p3", groups, "")[0] is None and group_of("triage-s6-batch1", groups, "")[0] == "R10-TRIAGE-S6"
