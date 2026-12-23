@@ -31,7 +31,8 @@ import json
 import logging
 import functools
 import math
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from types import MappingProxyType
 from typing import Any, NamedTuple, TypeVar, cast
@@ -85,8 +86,8 @@ else:
 #: no store of the key may save over it (#1869).
 _NEWER_ON_DISK: set[str] = set()
 
-#: Store keys whose last load raised: an unreadable file, which Home Assistant
-#: re-raises as ``HomeAssistantError`` (only corrupt JSON is moved aside and
+#: Store keys whose owner's last load was cancelled or raised: an unreadable
+#: file, which Home Assistant re-raises as ``HomeAssistantError`` (only corrupt JSON is moved aside and
 #: reads as none). The loader starts from its defaults in memory, and a save of
 #: those would replace the intact document, so none lands until a read does
 #: (#4496). Keyed, as ``_NEWER_ON_DISK`` is.
@@ -1018,6 +1019,11 @@ def quarantines(payload: Any) -> bool:
     return bool(_sanitize(payload) != payload)
 
 
+def _where(store: Any) -> str:
+    """``store``'s key, as the log and the repairs name it."""
+    return str(getattr(store, "key", None) or getattr(store, "_key", "store"))
+
+
 def store_name(key: str) -> str | None:
     """The ``DOMAINS`` entry a store key names (its longest matching suffix)."""
     names = [name for name in DOMAINS if key.endswith("_" + name)]
@@ -1047,22 +1053,6 @@ async def load_mapping(store: Any, what: str) -> dict[str, Any] | None:
         _LOGGER.debug("Could not load %s: %s", what, err)
         return None
     return raw if isinstance(raw, dict) else None
-
-
-
-async def peek(store: Any) -> Any:
-    """``store``'s document for a caller that does not install it as the store's state.
-
-    Whether saves are blocked is the owner's read's to decide (#4496), so it is
-    left as found. A landed read here lifts no block, since the owner's memory
-    still holds defaults. A failed one sets none, since it does not.
-    """
-    key = getattr(store, "_store_key", "")
-    unread = key in _UNREAD
-    try:
-        return await store.async_load()
-    finally:
-        (_UNREAD.add if unread else _UNREAD.discard)(key)
 
 
 async def save_held(owner: Any, what: str, save: Callable[[], Awaitable[object]]) -> bool:
@@ -1133,47 +1123,75 @@ class QuarantiningStore(Store[_StorePayload]):
         #: Paths of the instants the last load rewrote to the bound.
         self.bounded: list[str] = []
 
-    async def async_load(self) -> _StorePayload | None:
+    @contextmanager
+    def _in_flight(self) -> Iterator[None]:
+        """Mark this task's read as the one a save waits for, until the block ends."""
         self._reading = reading = asyncio.get_running_loop().create_future()
         task = asyncio.current_task()
         self._readers = self._readers | {task}
-        _NEWER_ON_DISK.discard(self._store_key)
         try:
-            where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
-            node = _tries().get(store_name(where) or "", {})
-            data = self._scrubbed(await super().async_load(), node, where)
-            _UNREAD.discard(self._store_key)
-            if self._lead is not None:
-                bound = dt_util.as_utc(dt_util.now()) + self._lead
-                hits: list[str] = []
-                self.bounded = hits
-                data = _bound_instants(data, bound, where, self._naive_zone, hits, (), node)
-                if hits and _saved_back(where, data, hits):
-                    # Saved as bounded, so no later boot bounds it afresh and re-opens
-                    # its window (#4481). A reader's save does not wait on its own load.
-                    await save_held(self._issue_hass, f"the bounded {where}", lambda: self.async_save(data))
-            _log_off_domain(self, data)
-            log_held(self._issue_hass, f"store_unread_{self._store_key}", False)
-            return cast(_StorePayload | None, data)
-        except _DOWNGRADE:
-            _NEWER_ON_DISK.add(self._store_key)
-            self._surface_version("store_version_newer", "it was saved by a newer release than this one")
-            raise
-        except NotImplementedError:  # read, at a version no migration reads: a reset, saved
-            _UNREAD.discard(self._store_key)
-            raise
-        except Exception as err:
-            _UNREAD.add(self._store_key)
-            # Latched on hass: a loader that reads again each cycle warns once.
-            log_held(
-                self._issue_hass, f"store_unread_{self._store_key}", True,
-                "%s: could not be read (%s); its loader starts afresh, and nothing is saved over the "
-                "stored file until a restart reads it (delete the file to start over)", self._store_key, err,
-            )
-            raise
+            yield
         finally:
             self._readers = self._readers - {task}
             reading.set_result(None)
+
+    async def _async_read(self) -> tuple[_StorePayload | None, list[str]]:
+        """The document scrubbed and bounded, and the paths bounded; no verdict on who may save."""
+        where = _where(self)
+        node = _tries().get(store_name(where) or "", {})
+        data = self._scrubbed(await super().async_load(), node, where)
+        hits: list[str] = []
+        if self._lead is not None:
+            bound = dt_util.as_utc(dt_util.now()) + self._lead
+            data = _bound_instants(data, bound, where, self._naive_zone, hits, (), node)
+        return cast(_StorePayload | None, data), hits
+
+    async def async_load(self) -> _StorePayload | None:
+        """The document, for the owner, which installs it: this read alone decides whether saves are blocked."""
+        with self._in_flight():
+            try:
+                data, self.bounded = await self._async_read()
+                _NEWER_ON_DISK.discard(self._store_key)
+                _UNREAD.discard(self._store_key)
+                if self.bounded and _saved_back(_where(self), data, self.bounded):
+                    # Saved as bounded, so no later boot bounds it afresh and re-opens
+                    # its window (#4481). A reader's save does not wait on its own load.
+                    await save_held(self._issue_hass, f"the bounded {_where(self)}", lambda: self.async_save(data))
+                _log_off_domain(self, data)
+                log_held(self._issue_hass, f"store_unread_{self._store_key}", False)
+                return data
+            except _DOWNGRADE:
+                _NEWER_ON_DISK.add(self._store_key)
+                self._surface_version("store_version_newer", "it was saved by a newer release than this one")
+                raise
+            except NotImplementedError:  # read, at a version no migration reads: a reset, saved
+                _UNREAD.discard(self._store_key)
+                raise
+            except asyncio.CancelledError:  # nothing was installed, so nothing may be saved
+                _UNREAD.add(self._store_key)
+                raise
+            except Exception as err:
+                _UNREAD.add(self._store_key)
+                # Latched on hass: a loader that reads again each cycle warns once.
+                log_held(
+                    self._issue_hass, f"store_unread_{self._store_key}", True,
+                    "%s: could not be read (%s); its loader starts afresh, and nothing is saved over the "
+                    "stored file until a restart reads it (delete the file to start over)", self._store_key, err,
+                )
+                raise
+
+    async def async_peek(self) -> _StorePayload | None:
+        """The document, for a caller that does not install it as this store's state.
+
+        Whether saves are blocked is the owner's read's to decide (#4496), so
+        this one records no verdict, landed or failed. It starts once the read
+        in flight is over: Home Assistant parks a second load on the first, so
+        a cancelled peek would otherwise break the owner's read, or the reverse.
+        """
+        while self._reading is not None and not self._reading.done():
+            await self.async_wait_for_read()
+        with self._in_flight():
+            return (await self._async_read())[0]
 
     def _scrubbed(self, raw: Any, node: Mapping[str, Any], where: str) -> Any:
         """``raw`` without its unreadable leaves; ``None`` for a declared store whose root is no mapping.
@@ -1206,6 +1224,8 @@ class QuarantiningStore(Store[_StorePayload]):
         # The declared floor hands a downgrade here rather than refusing it.
         if old_major_version > self._major:
             _NEWER_ON_DISK.add(self._store_key)
+        elif old_major_version < self._major:
+            _NEWER_ON_DISK.discard(self._store_key)
         if old_major_version != self._major:
             self._surface_version(
                 "store_version", f"it was saved at version {old_major_version} and this release reads "
@@ -1214,7 +1234,7 @@ class QuarantiningStore(Store[_StorePayload]):
 
     def _surface_version(self, key: str, detail: str, **numbers: str) -> None:
         """A WARNING (``detail``) and a ``key`` repair from ``numbers``, never the prose (#3798)."""
-        where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
+        where = _where(self)
         _LOGGER.warning("%s: %s; no migration reads it, so its loader starts afresh", where, detail)
         create_issue(
             self._issue_hass, c.DOMAIN, f"store_version_{where}",
