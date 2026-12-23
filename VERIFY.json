@@ -1,5 +1,267 @@
 [
  {
+  "id": "D6-s4-01",
+  "seat": "s4",
+  "vote": "weaken",
+  "severity": "medium",
+  "severity_note": "medium for the group; high on their own: the wrong-direction monthly cost range and the PV surplus priced at the import price",
+  "finder_number": 107,
+  "my_number": "102 of 107 statements false",
+  "metric_definition": "(language, key) card sentences from the finder's list that my own executed card/backend state (translations: the options page of that language) contradicts for a normal reader",
+  "method": "h_health.py, h_plan.py (production python), h_card.mjs, h_card2.mjs (card in node), h_tr.py (options pages), gen_rows.py (presence assertion, table); run on base and main",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/s4/run_probes.py [--perturb]",
+   "result": "base: contradicted=107 (73 en, 34 tr), control_misleads=0, unmatched=0, load1=4.88, thread_factor=1.43; main: 106 (72, 34), unmatched=1",
+   "perturbation_result": "105 (72 en, 33 tr), load1=3.89, thread_factor=1.03: moved down as stated"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "a count; immune (load1 3.9-5.7)"
+   },
+   {
+    "attack": "null control",
+    "outcome": "finder control_misleads=0; my controls (indoor unavailable, wood from month start, unblocked solve) behave as expected, not one per row"
+   },
+   {
+    "attack": "reach in real Home Assistant",
+    "outcome": "production functions and card methods; no FakeHass executor semantics relied on; weak/rare states: cap_no_setpoint, dhw_coil_none_why, feedback_title, clamped_warning, below_meter_floor; nothing checked in live HA or a browser"
+   },
+   {
+    "attack": "pedantry and loose translation",
+    "outcome": "6 rows rejected"
+   },
+   {
+    "attack": "severity",
+    "outcome": "most rows are narrow-state wording; a few publish wrong numbers"
+   }
+  ],
+  "sentences_total": 107,
+  "sentences_hold": 102,
+  "sentences_not_hold": [
+   {
+    "where": "card en:series.dhw_band_note",
+    "quote": "Dashed: the model's expected error, which widens further ahead. Absent until there is enough history.",
+    "why": "sigma is a step per lead bucket; narrowing further out needs non-monotone data (shown only with made-up sigmas); fair generalisation"
+   },
+   {
+    "where": "card en:series.dhw_band_note_floored",
+    "quote": "Dashed: the model's expected error, which widens further ahead. Inside a demand window the lower edge is floored at the window minimum. Absent until there is enough history.",
+    "why": "same as series.dhw_band_note"
+   },
+   {
+    "where": "card en:stats.no_plan_to_compare",
+    "quote": "No plan data to compare against yet.",
+    "why": "planned=edited=0 means nothing scheduled to compare; fair reading"
+   },
+   {
+    "where": "card sv:reasons.room_floor",
+    "quote": "Lyfter golvet för ett rum under sin måltemperatur",
+    "why": "literal calque of English floor; same wording as that language's own plan_narrative state; loose, not false"
+   },
+   {
+    "where": "card nb:reasons.room_floor",
+    "quote": "Løfter gulvet for et rom under sin måltemperatur",
+    "why": "literal calque of English floor; same wording as that language's own plan_narrative state; loose, not false"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "partly",
+  "still_at_main_detail": "all 107 texts unchanged at main; process.pump_dhw_circulation is fixed in the code, so 101 of 102 still hold",
+  "kind": "both",
+  "behaviour_rows": [
+   {
+    "keys": [
+     "whatif.cheaper_per_month",
+     "whatif.dearer_per_month",
+     "whatif.same_cost"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js WhatIfPanel.summary",
+    "severity": "high",
+    "what": "mixed-sign cost range shown as one direction or as no change"
+   },
+   {
+    "keys": [
+     "whatif.min_dhw_temp"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js WhatIfPanel.summary",
+    "severity": "medium",
+    "what": "null tank minimum printed as 0.0 C"
+   },
+   {
+    "keys": [
+     "health.model_faster",
+     "health.model_slower",
+     "health.model_as_set"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js healthModelHtml",
+    "severity": "medium",
+    "what": "lower-floor percentage ignores the house scale"
+   },
+   {
+    "keys": [
+     "tiles.cost_title",
+     "fold.narrative_total"
+    ],
+    "owner_module": "coordinator.py plan view, narrative.py group_by_reason",
+    "severity": "high",
+    "what": "PV surplus priced at import price (PV installs)"
+   },
+   {
+    "keys": [
+     "replay.summary_cost"
+    ],
+    "owner_module": "accuracy.py measured_since, www/heatpump-optimizer-card.js replayHtml",
+    "severity": "medium",
+    "what": "partial measured cost against full-day promise"
+   },
+   {
+    "keys": [
+     "health.pill_ok"
+    ],
+    "owner_module": "coordinator.py _update_external_heat_detection",
+    "severity": "medium",
+    "what": "unavailable inputs never published as a problem"
+   },
+   {
+    "keys": [
+     "health.savings_wait_fuel_unpriced",
+     "savings.wood_note",
+     "savings.hybrid_note"
+    ],
+    "owner_module": "ledger.py fuel-basis stamp",
+    "severity": "medium",
+    "what": "source added mid-month withholds the month's saving"
+   },
+   {
+    "keys": [
+     "advisor.dhw_detail"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js advisorRows (flag from coordinator.py)",
+    "severity": "medium",
+    "what": "non-covering setpoint recommended without saying so"
+   },
+   {
+    "keys": [
+     "score.driver_cheap_hours",
+     "score.driver_dear_hours"
+    ],
+    "owner_module": "driving_grade.py tally",
+    "severity": "medium",
+    "what": "split on running mean, not day mean"
+   },
+   {
+    "keys": [
+     "status.fallback",
+     "status.fallback_title"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js statusPill",
+    "severity": "medium",
+    "what": "says pump on own curve while comfort/boost writes it"
+   },
+   {
+    "keys": [
+     "slots.pinned_result"
+    ],
+    "owner_module": "optimizer.py _apply_pins_to_bounds",
+    "severity": "medium",
+    "what": "forced-on pins dropped and not reported"
+   },
+   {
+    "keys": [
+     "health.model_unobservable"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js healthModelHtml",
+    "severity": "medium",
+    "what": "learned value hidden on thermal-meter installs"
+   },
+   {
+    "keys": [
+     "process.charging_hot_water"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js processRunState",
+    "severity": "medium",
+    "what": "duty entity's space/hot-water answer ignored"
+   },
+   {
+    "keys": [
+     "plan.history_unavailable"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js HistorySource.fetchChunk",
+    "severity": "medium",
+    "what": "one failed call disables history for the session"
+   },
+   {
+    "keys": [
+     "process.pump_dhw_circulation"
+    ],
+    "owner_module": "process_plant.py (fixed at main)",
+    "severity": "low",
+    "what": "draws a pump that is not there"
+   },
+   {
+    "keys": [
+     "health.check_control"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js healthChecklistHtml",
+    "severity": "low",
+    "what": "set-point control not counted"
+   },
+   {
+    "keys": [
+     "advisor.optin_heading"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js advisorInboxHtml",
+    "severity": "low",
+    "what": "offers configured features as off"
+   },
+   {
+    "keys": [
+     "advisor.empty"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js advisorPageHtml",
+    "severity": "low",
+    "what": "missing ranking read as nothing to add"
+   },
+   {
+    "keys": [
+     "setup.fold_hide"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js SetupPage.attach",
+    "severity": "low",
+    "what": "Hide opens instead"
+   },
+   {
+    "keys": [
+     "whatif.rate_limited"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js WhatIfPanel.summary",
+    "severity": "low",
+    "what": "announces an estimate that is not there"
+   },
+   {
+    "keys": [
+     "whatif.clamped_warning",
+     "whatif.cap_no_setpoint"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js WhatIfPanel.html",
+    "severity": "low",
+    "what": "unsaved draft called saved; missing setpoint still described"
+   },
+   {
+    "keys": [
+     "score.driver_typical_operation"
+    ],
+    "owner_module": "www/heatpump-optimizer-card.js scoreDrivers",
+    "severity": "low",
+    "what": "clipped zero grade described as paying the mean"
+   }
+  ],
+  "behaviour_row_count": 32,
+  "owner_module": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (string tables); behaviour owners per behaviour_rows",
+  "duplicate_of": null
+ },
+ {
   "id": "D6-s5-01",
   "seat": "s5",
   "vote": "verify",

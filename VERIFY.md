@@ -1,6 +1,6 @@
 # D6 round 12, seats s4 to s11: verification
 
-Baseline 3b7bae2f, re-checked at main d61fb33c. 73 of 99 findings voted: {'verify': 50, 'weaken': 23}.
+Baseline 3b7bae2f, re-checked at main d61fb33c. 74 of 99 findings voted: {'weaken': 24, 'verify': 50}.
 
 Signed by one verifier; the sentence-level work was split per seat and each harness was run again by the lead. Harnesses are under
 `harnesses/<seat>/`, one row per sentence in its `rows.tsv`. Run them from an export of the tree with the seat directories overlaid and
@@ -29,6 +29,9 @@ Signed by one verifier; the sentence-level work was split per seat and each harn
 - One ruling for one fact in every language. Not counted as false: a stated necessary condition; hot water served below the pump's start
   temperature during a sweep (a safety exception); "until recently" in `solve_failures` (true at the default interval); whole-day rounding.
 
+- **s4-01**: the card has 16 more behaviour rows of medium or low severity, listed in its `behaviour_rows` in VERIFY.json. The card was
+  driven in Node, not in a browser.
+
 ## Behaviour behind the language findings, by module
 
 The translation findings repeat the same code facts. Fix each once.
@@ -37,6 +40,8 @@ The translation findings repeat the same code facts. Fix each once.
 |---|---|---|---|
 | cap breach of the comfort floor is published nowhere | `optimizer.py`, `sensor.py`, `issues.py` | high | s6-01, s10-01, s11-14 |
 | stale plan leaves the heat curve displaced | `heat_curve.py` | high | s6-02 |
+| a monthly cost range with mixed signs is shown as one direction ("3-18 more" for 3 more to 18 less) or as no change | card `WhatIfPanel.summary` | high | s4-01 |
+| the plan's cost prices PV surplus at the import price (45.97 shown, 4.60 planned, in the measured case) | `coordinator.py`, `narrative.py` | high on PV installs | s4-01 |
 | an edited grid-fee rule is overwritten by the chosen product at the next save | `config_flow.py` `_apply_dso_catalog` | medium | s6-13, s9-01, s11-14 |
 | fee rules one per line refused when a line starts with an hour | `grid_fee.py` `parse_rules` | medium | s8-03, s11-03, s6-06 |
 | notices that "clear by themselves" stay after a reload | `coordinator.py`, `legionella.py`, `supply_hold.py`, `pump_arbiter.py` | medium | s6-03, s11-01, s8-01, s10-01 |
@@ -45,6 +50,8 @@ The translation findings repeat the same code facts. Fix each once.
 | one-zone curve uses the two-zone floor losses | `thermal_model.py` | medium | s11-02 |
 | hot-water windows saved over an off window | `services.py` | medium | s11-06 |
 | the silent-mode ceiling follows the live draw | `quiet_windows.py` | medium | s11-07, s8-01 |
+| a missing tank minimum is shown as 0.0 C | card `WhatIfPanel.summary` | medium | s4-01 |
+| the lower floor's learned percentage leaves out the house scale | card `healthModelHtml` | medium | s4-01 |
 | Economy raises a 14 C minimum to 15 | `away.py` | medium | s10-01, s11-14 |
 | away recovery is bought at the peak price | `away.py` | medium | s11-14 |
 | a cleared option field keeps its old value | `config_flow.py` | medium | s9-01 |
@@ -64,7 +71,7 @@ Sentences: how many of the grouped sentences are indeed false.
 
 | finding | vote | severity | sentences | at main | kind | duplicate of | title |
 |---|---|---|---|---|---|---|---|
-| D6-s4-01 | pending | | | | | | 107 card texts state something the code or the options page contradicts |
+| D6-s4-01 | weaken | medium | 102 of 107 | partly | both |  | 107 card texts state something the code or the options page contradicts |
 | D6-s5-01 | verify | low | 10 of 10 | yes | text |  | .claude/skills/steward/SKILL.md: 10 sentences the tree contradicts |
 | D6-s5-02 | weaken | low | 1 of 2 | yes | text |  | .claude/workflows/web-fragments.md: 2 sentences the tree contradicts |
 | D6-s5-03 | weaken | low | 5 of 6 | yes | text |  | CLAUDE.md: 6 sentences the tree contradicts |
