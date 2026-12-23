@@ -1278,6 +1278,316 @@ def cases(bj) -> dict[str, bool]:
     kept = json.loads(sf.read_text()) if sf.exists() else {}
     res["darwin-selftest: a pass killed partway keeps the runs it finished"] = \
         kept.get("done") == ["tools/pr/prepr.sh"] and kept.get("complete") is False and kept.get("tip") == tipa
+
+    # FAMILY includes DESIGNER OWED: (P809)
+    res["family: DESIGNER OWED matches tick-digest FAMILY regex"] = (
+        bj.FAMILY.match("DESIGNER OWED: R12-X design-verdict/R12-X aaaaaaaaaaaa revise bbbbbbbbbbbb class-open") is not None)
+
+    # designer-owed (P809: P-R11-DESIGN-REVISE-REFIRE, P-R11-DESIGN-VERDICT-CASE)
+    def make_dgit(ls_out, tree_names=None, shows=None, times=None, ls_rc=0, fetch_rc=0, tree_rc=0, show_rc=0, log_rc=0):
+        tree_names = tree_names if tree_names is not None else ["verdict.md"]
+        shows = shows or {}
+        times = times or {}
+
+        def ans(argv):
+            if "ls-remote" in argv:
+                return (ls_rc, ls_out, "net err\n" if ls_rc else "")
+            if "fetch" in argv:
+                return (fetch_rc, "", "fetch err\n" if fetch_rc else "")
+            if "ls-tree" in argv:
+                if "dev/programme/rosters/" in argv:
+                    return (0, "", "")
+                return (tree_rc, "\n".join(tree_names) + "\n", "tree err\n" if tree_rc else "")
+            if "show" in argv:
+                spec = argv[-1]
+                return (show_rc, shows.get(spec, ""), "show err\n" if show_rc else "")
+            if "log" in argv:
+                sha = argv[-1]
+                return (log_rc, str(times.get(sha, "")), "log err\n" if log_rc else "")
+            return (0, "", "")
+        return ans
+
+    da, dv, dr, dd = SHA["a"], SHA["b"], SHA["c"], "d" * 40
+    t_verdict, t_old, t_new = 1_799_996_400, 1_799_996_000, 1_799_996_500
+    ls_rev = (f"{da}\trefs/heads/design/R12-G1\n"
+              f"{dv}\trefs/heads/design-verdict/R12-G1\n"
+              f"{dd}\trefs/heads/dispatch/designer-R12-G1\n")
+    c, f = fresh(answers={"git": make_dgit(
+        ls_rev, tree_names=["verdict.md"],
+        shows={f"{dv}:verdict.md": f"Design review: revise {da} class-open\n"},
+        times={dv: t_verdict, dd: t_old})})
+    bj.designer_owed(c)
+    res["designer-owed: revise verdict with older designer dispatch raises DESIGNER OWED"] = (
+        digest(c).startswith(f"DESIGNER OWED: R12-G1 design-verdict/R12-G1 {dv[:12]} revise {da[:12]} class-open")
+        and any("fetch" in a and "--no-tags" in a for a in f.calls))
+
+    c, _ = fresh(answers={"git": make_dgit(
+        f"{da}\trefs/heads/design/R12-G1\n{dv}\trefs/heads/design-verdict/R12-G1\n",
+        tree_names=["VERDICT.md"],
+        shows={f"{dv}:VERDICT.md": f"Design review: revise {da} seam-gap\n"},
+        times={dv: t_verdict})})
+    bj.designer_owed(c)
+    res["designer-owed: reads VERDICT.md case-insensitively and flags missing designer dispatch"] = (
+        digest(c).startswith(f"DESIGNER OWED: R12-G1 design-verdict/R12-G1 {dv[:12]} revise {da[:12]} seam-gap"))
+
+    c, _ = fresh(answers={"git": make_dgit(
+        ls_rev, tree_names=["Verdict.md"],
+        shows={f"{dv}:Verdict.md": f"Design review: revise {da} class-open\n"},
+        times={dv: t_verdict, dd: t_new})})
+    bj.designer_owed(c)
+    res["designer-owed null: newer designer dispatch silences DESIGNER OWED"] = not digest(c)
+
+    c, _ = fresh(answers={"git": make_dgit(
+        ls_rev, tree_names=["verdict.md"],
+        shows={f"{dv}:verdict.md": f"Design review: revise {da} class-open\n"},
+        times={dv: t_verdict, dd: t_verdict})})
+    bj.designer_owed(c)
+    res["designer-owed null: same-second designer dispatch silences DESIGNER OWED"] = not digest(c)
+
+    c, _ = fresh(answers={"git": make_dgit(
+        ls_rev, tree_names=["verdict.md"],
+        shows={f"{dv}:verdict.md": f"Design review: approve {da}\n"},
+        times={dv: t_verdict, dd: t_old})})
+    bj.designer_owed(c)
+    res["designer-owed null: approve verdict owes no designer"] = not digest(c)
+
+    c, _ = fresh(answers={"git": make_dgit(
+        ls_rev, tree_names=["verdict.md"],
+        shows={f"{dv}:verdict.md": f"Design review: revise {da} seat-refused\n"},
+        times={dv: t_verdict, dd: t_old})})
+    bj.designer_owed(c)
+    res["designer-owed null: seat-refused verdict owes no designer"] = not digest(c)
+
+    c, _ = fresh(answers={"git": make_dgit(
+        f"{dr}\trefs/heads/design/R12-G1\n{dv}\trefs/heads/design-verdict/R12-G1\n",
+        tree_names=["verdict.md"],
+        shows={f"{dv}:verdict.md": f"Design review: revise {da} class-open\n"},
+        times={dv: t_verdict})})
+    bj.designer_owed(c)
+    res["designer-owed null: design tip moved past revised sha owes no designer"] = not digest(c)
+
+    c, _ = fresh(answers={"git": make_dgit(
+        f"{da}\trefs/heads/design/R12-G1\n{dv}\trefs/heads/design-verdict/R12-G1\n",
+        tree_names=["verdict.md"],
+        shows={f"{dv}:verdict.md": f"Design review: revise {da} class-open\n"},
+        times={dv: 1_800_000_600})})
+    bj.designer_owed(c)
+    res["designer-owed: future verdict commit time prints age unknown, never 0"] = (
+        "(age unknown)" in digest(c) and "0.0h" not in digest(c))
+
+    c, _ = fresh(answers={"git": make_dgit(
+        f"{dv}\trefs/heads/design-verdict/R12-G1\n",
+        tree_names=["VERDICT.md", "verdict.md"])})
+    bj.designer_owed(c)
+    res["designer-owed: case-colliding VERDICT.md and verdict.md is UNREADABLE, never silent"] = (
+        "designer-owed: UNREADABLE ambiguous verdict files" in digest(c))
+
+    c, _ = fresh(answers={"git": make_dgit(
+        f"{dv}\trefs/heads/design-verdict/R12-G1\n{da}\trefs/heads/design-verdict/r12-g1\n")})
+    bj.designer_owed(c)
+    res["designer-owed: case-colliding design-verdict refs is UNREADABLE, never silent"] = (
+        "designer-owed: UNREADABLE ambiguous design-verdict refs" in digest(c))
+
+    c, _ = fresh(answers={"git": make_dgit(
+        f"{da}\trefs/heads/design/R12-G1\n{dv}\trefs/heads/design-verdict/R12-G1\n",
+        tree_names=["verdict.md"], shows={f"{dv}:verdict.md": "not a design review\n"})})
+    bj.designer_owed(c)
+    res["designer-owed: malformed verdict grammar is UNREADABLE"] = (
+        "designer-owed: UNREADABLE verdict grammar" in digest(c))
+
+    c, _ = fresh(answers={"git": make_dgit(
+        f"{da}\trefs/heads/design/R12-G1\n{dv}\trefs/heads/design-verdict/R12-G1\n",
+        tree_names=["README.md"])})
+    bj.designer_owed(c)
+    res["designer-owed: missing verdict.md is UNREADABLE"] = (
+        "designer-owed: UNREADABLE missing verdict.md" in digest(c))
+
+    c, _ = fresh(answers={"git": make_dgit("", ls_rc=1)})
+    bj.designer_owed(c)
+    res["designer-owed: failed ls-remote is UNREADABLE"] = (
+        digest(c).startswith("designer-owed: UNREADABLE ls-remote rc=1"))
+
+    c, _ = fresh(answers={"git": make_dgit(ls_rev, fetch_rc=1)})
+    bj.designer_owed(c)
+    res["designer-owed: failed fetch is UNREADABLE"] = (
+        digest(c).startswith("designer-owed: UNREADABLE fetch rc=1"))
+
+    c, _ = fresh(answers={"git": make_dgit(
+        ls_rev, shows={f"{dv}:verdict.md": f"Design review: revise {da} class-open\n"}, times={dv: "bad"})})
+    bj.designer_owed(c)
+    res["designer-owed: unreadable verdict commit time is UNREADABLE"] = (
+        "designer-owed: UNREADABLE commit time" in digest(c))
+
+    closed_roster = json.dumps({"groups": [{"group": "R12-G1", "resume": {"stage": "done"}}]})
+    def closed_git(argv):
+        if "ls-remote" in argv:
+            return (0, f"{da}\trefs/heads/design/R12-G1\n{dv}\trefs/heads/design-verdict/R12-G1\n"
+                       f"{dr}\trefs/heads/handoff/audit-r12-roster\n", "")
+        if "ls-tree" in argv:
+            return (0, "verdict.md\n", "")
+        if "show" in argv and argv[-1].endswith("verdict.md"):
+            return (0, f"Design review: revise {da} class-open\n", "")
+        if "show" in argv and argv[-1].endswith("wave-r12-groups.json"):
+            return (0, closed_roster, "")
+        if "log" in argv:
+            return (0, str(t_verdict), "")
+        return (0, "", "")
+    c, _ = fresh(answers={"git": closed_git})
+    bj.designer_owed(c)
+    res["designer-owed null: done group in roster owes no designer"] = not digest(c)
+
+    c, f = fresh(answers={"git": make_dgit("")})
+    bj.designer_owed(c)
+    res["designer-owed null: no design-verdict refs writes nothing and skips fetch"] = (
+        not files(c) and not any("fetch" in a for a in f.calls))
+
+    row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "designer-owed"]
+    res["designer-owed: table row runs every 300 s with no class lock"] = (
+        len(row) == 1 and row[0]["interval_s"] == 300 and row[0]["class"] is None and row[0]["env_pass"] == [])
+
+    # pr-unowned (P809: P-R11-79-unowned-pr-line)
+    now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(1_800_000_000.0 - 3600))
+    old_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(1_800_000_000.0 - 20 * 3600))
+    fut_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(1_800_000_000.0 + 3600))
+    prs_json = json.dumps([
+        {"number": 12, "headRefOid": SHA["a"], "headRefName": "fix/r12-a", "title": "a", "isDraft": False},
+        {"number": 13, "headRefOid": SHA["b"], "headRefName": "fix/r12-b", "title": "b", "isDraft": True},
+        {"number": 14, "headRefOid": SHA["c"], "headRefName": "fix/r12-c", "title": "c", "isDraft": False},
+        {"number": 15, "headRefOid": "d" * 40, "headRefName": "fix/r12-d", "title": "d", "isDraft": False},
+        {"number": 16, "headRefOid": "e" * 40, "headRefName": "fix/r12-e", "title": "e", "isDraft": False},
+    ])
+    c, f = fresh(overlay={"repo": "o/r", "fire_ledger": str(root / "pu.fired"),
+                          "unheld_skip": str(root / "pu.skip"), "train_glob": str(root / "pu-train*.log")},
+                 answers={"gh": (0, prs_json, "")})
+    (root / "pu.fired").write_text(f"{now_iso} FIRED reviewer #120\n{now_iso} FIRED reviewer #14\n"
+                                   f"{old_iso} FIRED reviewer #13\n{fut_iso} FIRED reviewer #12\n")
+    (root / "pu.skip").write_text("#15 owner ruling\n")
+    tlog = root / "pu-train1.log"
+    tlog.write_text("queued #16\n")
+    os.utime(tlog, (1_800_000_000.0 - 60, 1_800_000_000.0 - 60))
+    bj.pr_unowned(c)
+    res["pr-unowned: flags unheld PRs (#12 not masked by #120 or future stamp, draft #13 stale fire), skips held/skipped/train"] = (
+        digest(c).splitlines() == [
+            f"PR-UNOWNED #12 {SHA['a'][:8]} fix/r12-a -- no live holder",
+            f"PR-UNOWNED #13 {SHA['b'][:8]} fix/r12-b -- no live holder (draft)",
+        ] and f.ran("gh") == 1)
+
+    c, _ = fresh(overlay={"repo": "o/r", "fire_ledger": str(root / "pu-ok.fired")},
+                 answers={"gh": (0, json.dumps([
+                     {"number": 14, "headRefOid": SHA["c"], "headRefName": "fix/r12-c", "title": "c", "isDraft": False}]), "")})
+    (root / "pu-ok.fired").write_text(f"{now_iso} FIRED reviewer #14\n")
+    bj.pr_unowned(c)
+    res["pr-unowned null: all open PRs held writes nothing"] = not files(c)
+
+    c, _ = fresh(overlay={"repo": "o/r", "fire_ledger": str(root / "pu-ok.fired")},
+                 answers={"gh": (1, "", "rate limit\n")})
+    bj.pr_unowned(c)
+    res["pr-unowned: failed gh pr list is UNREADABLE"] = digest(c).startswith("pr-unowned: UNREADABLE gh pr list rc=1")
+
+    c, _ = fresh(overlay={"repo": "o/r", "fire_ledger": str(root / "pu-ok.fired")},
+                 answers={"gh": (0, "{not json", "")})
+    bj.pr_unowned(c)
+    res["pr-unowned: invalid JSON from gh pr list is UNREADABLE"] = "pr-unowned: UNREADABLE gh pr list bad JSON" in digest(c)
+
+    c, _ = fresh(overlay={"repo": "o/r", "fire_ledger": str(root / "pu-ok.fired")},
+                 answers={"gh": (0, json.dumps([{"number": i, "headRefOid": SHA["a"], "headRefName": f"fix/p{i}",
+                                                 "title": "x", "isDraft": False} for i in range(300)]), "")})
+    bj.pr_unowned(c)
+    res["pr-unowned: truncated gh pr list (300 items) is UNREADABLE"] = "truncated at 300" in digest(c)
+
+    c, _ = fresh(overlay={"repo": "o/r", "fire_ledger": str(root / "no-such-fired.log")},
+                 answers={"gh": (0, prs_json, "")})
+    bj.pr_unowned(c)
+    res["pr-unowned: missing fire_ledger is UNREADABLE, never clean"] = "pr-unowned: UNREADABLE fire_ledger" in digest(c)
+
+    c, _ = fresh(overlay={"repo": "o/r", "fire_ledger": str(root / "pu-ok.fired"),
+                          "unheld_skip": str(root / "no-such-skip.txt")},
+                 answers={"gh": (0, prs_json, "")})
+    bj.pr_unowned(c)
+    res["pr-unowned: unreadable unheld_skip is UNREADABLE"] = "pr-unowned: UNREADABLE unheld_skip" in digest(c)
+
+    c, f = fresh(overlay={"repo": "o/r"}, answers={"gh": (0, prs_json, "")})
+    bj.pr_unowned(c)
+    res["pr-unowned: overlay without fire_ledger is UNREADABLE and calls no gh"] = (
+        digest(c) == "pr-unowned: UNREADABLE overlay lacks fire_ledger\n" and not f.calls)
+
+    row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "pr-unowned"]
+    res["pr-unowned: table row runs every 1800 s (2 list calls/h) with GH_TOKEN and no class lock"] = (
+        len(row) == 1 and row[0]["interval_s"] == 1800 and row[0]["class"] is None and row[0]["env_pass"] == ["GH_TOKEN"])
+
+    # carry-base-recheck (P846)
+    r_open = {"groups": [
+        {"group": "R12-A", "resume": {"stage": "not-started"}, "carry": [
+            "TRAIN-POLICY-REASON-STALE-CONTEXT in merge_train.py",
+            "From r12-x, body item abcd1234: all-off-arm-breach-priced: in optimizer.py",
+            "UNSEEN-KEY-ABSENT-FROM-MAIN in foo.py",
+            "ALREADY-DONE-KEY [implemented: 11111111]",
+            "Duplicate mention of TRAIN-POLICY-REASON-STALE-CONTEXT in same group",
+            "Mention of group R12-OTHER-GROUP should not trigger",
+        ]},
+        {"group": "R12-CLOSED", "resume": {"stage": "done"}, "carry": [
+            "CLOSED-GROUP-KEY-ON-MAIN in bar.py",
+        ]},
+    ]}
+    log_text = (f"{SHA['a']}\x1ffix: close TRAIN-POLICY-REASON-STALE-CONTEXT\x1fbody\x1e"
+                f"{SHA['b']}\x1ffix: all-off-arm-breach-priced landed\x1fbody\x1e"
+                f"{SHA['c']}\x1fchore: ALREADY-DONE-KEY R12-OTHER-GROUP CLOSED-GROUP-KEY-ON-MAIN\x1fbody\x1e")
+
+    def make_cb_git(roster_obj, log_out, ls_rc=0, show_rc=0, log_rc=0):
+        def ans(argv):
+            if "ls-tree" in argv:
+                return (ls_rc, "dev/programme/rosters/wave-r12-groups.json\n", "ls err\n" if ls_rc else "")
+            if "rev-parse" in argv:
+                return (0, SHA["a"] + "\n", "")
+            if "show" in argv:
+                return (show_rc, json.dumps(roster_obj) if not isinstance(roster_obj, str) else roster_obj, "show err\n" if show_rc else "")
+            if "log" in argv:
+                return (log_rc, log_out, "log err\n" if log_rc else "")
+            return (0, "", "")
+        return ans
+
+    c, _ = fresh(answers={"git": make_cb_git(r_open, log_text)})
+    bj.carry_base_recheck(c)
+    want_cb = (f"CARRY-CLOSED-CANDIDATE R12-A key=TRAIN-POLICY-REASON-STALE-CONTEXT hit={SHA['a'][:12]}\n"
+               f"CARRY-CLOSED-CANDIDATE R12-A key=all-off-arm-breach-priced hit={SHA['b'][:12]}\n")
+    first_cb = files(c)
+    # Second pass adds a newer commit also mentioning the same key: hit sha stays pinned, zero bytes rewritten
+    log_text2 = f"{'d' * 40}\x1fchore: TRAIN-POLICY-REASON-STALE-CONTEXT note\x1fbody\x1e" + log_text
+    c.run = Fake({"git": make_cb_git(r_open, log_text2)})
+    bj.carry_base_recheck(c)
+    res["carry-base-recheck: emits each closed-at-base carry once, deduped, ignores marked/closed/group-id/absent"] = (
+        digest(c) == want_cb and files(c) == first_cb)
+
+    # Once disposed, the line disappears
+    r_disp = {"groups": [{"group": "R12-A", "resume": {"stage": "not-started"}, "carry": [
+        "TRAIN-POLICY-REASON-STALE-CONTEXT [implemented: aaaaaaaa]",
+        "From r12-x, body item abcd1234: all-off-arm-breach-priced [dismissed: done]",
+    ]}]}
+    c.run = Fake({"git": make_cb_git(r_disp, log_text2)})
+    bj.carry_base_recheck(c)
+    res["carry-base-recheck: disposed carries leave the digest"] = digest(c) == ""
+
+    c, _ = fresh(answers={"git": make_cb_git(
+        {"groups": [{"group": "R12-A", "resume": {"stage": "not-started"}, "carry": ["NEVER-IN-MAIN-LOG-KEY x"]}]},
+        log_text)})
+    bj.carry_base_recheck(c)
+    res["carry-base-recheck null: carry whose key is absent from main log prints nothing"] = not files(c)
+
+    c, _ = fresh(answers={"git": make_cb_git(r_open, log_text, ls_rc=1)})
+    bj.carry_base_recheck(c)
+    res["carry-base-recheck: failed ls-tree is UNREADABLE"] = digest(c).startswith("carry-base-recheck: UNREADABLE ls-tree")
+
+    c, _ = fresh(answers={"git": make_cb_git("{bad json", log_text)})
+    bj.carry_base_recheck(c)
+    res["carry-base-recheck: invalid roster JSON is UNREADABLE"] = "carry-base-recheck: UNREADABLE roster" in digest(c)
+
+    c, _ = fresh(answers={"git": make_cb_git(r_open, "", log_rc=1)})
+    bj.carry_base_recheck(c)
+    res["carry-base-recheck: failed git log is UNREADABLE"] = digest(c).startswith("carry-base-recheck: UNREADABLE git log")
+
+    row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "carry-base-recheck"]
+    res["carry-base-recheck: table row runs every 1800 s with no class lock"] = (
+        len(row) == 1 and row[0]["interval_s"] == 1800 and row[0]["class"] is None and row[0]["env_pass"] == [])
     return res
 
 
@@ -1558,6 +1868,61 @@ MUTANTS = {
                             "postmerge-drain: the drain's BACKLOG and OWED lines reach the digest, nothing else"),
     "darwin_lease_not_released": ('        ctx.run([*gate, "slot-release"', '        (lambda *a: None)([*gate, "slot-release"',
                                   "darwin-selftest: the heavy slot is held around a detached worktree the row makes and removes"),
+    "family_drops_designer_owed": ("|DESIGNER OWED:|", "|",
+                                   "family: DESIGNER OWED matches tick-digest FAMILY regex"),
+    "verdict_case_sensitive": ('n.lower() == "verdict.md"', 'n == "verdict.md"',
+                               "designer-owed: reads VERDICT.md case-insensitively and flags missing designer dispatch"),
+    "verdict_ambig_takes_first": ("    if len(hits) == 1:", "    if hits:",
+                                  "designer-owed: case-colliding VERDICT.md and verdict.md is UNREADABLE, never silent"),
+    "designer_owed_always_fires": ("            if dct >= vct:\n                continue", "            if False:\n                continue",
+                                   "designer-owed null: newer designer dispatch silences DESIGNER OWED"),
+    "designer_owed_strict_time": ("            if dct >= vct:", "            if dct > vct:",
+                                  "designer-owed null: same-second designer dispatch silences DESIGNER OWED"),
+    "designer_owed_flags_approve": ('        if kind != "revise" or tail.split()[-1:] == ["seat-refused"]:', "        if False:",
+                                    "designer-owed null: approve verdict owes no designer"),
+    "designer_owed_flags_seat_refused": ('or tail.split()[-1:] == ["seat-refused"]:', "or False:",
+                                         "designer-owed null: seat-refused verdict owes no designer"),
+    "designer_owed_ignores_moved_design": ("        if design and design[1] != rev_sha:", "        if False:",
+                                           "designer-owed null: design tip moved past revised sha owes no designer"),
+    "designer_owed_future_age_zero": ('age = "age unknown" if vct > ctx.now else', 'age = "0.0h" if vct > ctx.now else',
+                                      "designer-owed: future verdict commit time prints age unknown, never 0"),
+    "designer_owed_ls_remote_ignored": ('        return write_job(ctx, "designer-owed", [f"designer-owed: UNREADABLE ls-remote rc={rc}: {_last_err(err, rc)}"])',
+                                        '        return write_job(ctx, "designer-owed", [])',
+                                        "designer-owed: failed ls-remote is UNREADABLE"),
+    "designer_owed_closed_kept": ("lines.extend(line for key, line in candidates if key not in closed)",
+                                  "lines.extend(line for key, line in candidates)",
+                                  "designer-owed null: done group in roster owes no designer"),
+    "designer_owed_ref_ambig_ignored": ("if key in families[fam] and families[fam][key][2] != ref:", "if False:",
+                                        "designer-owed: case-colliding design-verdict refs is UNREADABLE, never silent"),
+    "designer_owed_vct_unread_ignored": ('            lines.append(f"designer-owed: UNREADABLE commit time design-verdict/{orig_topic} {vsha[:12]}")',
+                                         "            pass",
+                                         "designer-owed: unreadable verdict commit time is UNREADABLE"),
+    "pr_unowned_future_fire": ("and cut <= w.timestamp() <= ctx.now]", "and cut <= w.timestamp()]",
+                               "pr-unowned: flags unheld PRs (#12 not masked by #120 or future stamp, draft #13 stale fire), skips held/skipped/train"),
+    "pr_unowned_skip_ignored": ("        if n in skip:\n            continue", "        if False:\n            continue",
+                                "pr-unowned: flags unheld PRs (#12 not masked by #120 or future stamp, draft #13 stale fire), skips held/skipped/train"),
+    "pr_unowned_train_ignored": ('        if re.search(rf"#{n}\\b", trains):', "        if False:",
+                                 "pr-unowned: flags unheld PRs (#12 not masked by #120 or future stamp, draft #13 stale fire), skips held/skipped/train"),
+    "pr_unowned_truncated_ignored": ("    if len(prs) >= 300:", "    if False:",
+                                     "pr-unowned: truncated gh pr list (300 items) is UNREADABLE"),
+    "pr_unowned_fire_missing_clean": ('        return write_job(ctx, "pr-unowned",\n                         [f"pr-unowned: UNREADABLE fire_ledger {fire_path.name}: {e.strerror or e.__class__.__name__}"])',
+                                      "        fire_lines = []",
+                                      "pr-unowned: missing fire_ledger is UNREADABLE, never clean"),
+    "pr_unowned_gh_rc_clean": ('        return write_job(ctx, "pr-unowned", [f"pr-unowned: UNREADABLE gh pr list rc={rc}: {_last_err(err, rc)}"])',
+                               '        return write_job(ctx, "pr-unowned", [])',
+                               "pr-unowned: failed gh pr list is UNREADABLE"),
+    "carry_base_recheck_no_pin": ("if not (isinstance(hit, str) and HEX12.fullmatch(hit)):", "if True:",
+                                  "carry-base-recheck: emits each closed-at-base carry once, deduped, ignores marked/closed/group-id/absent"),
+    "carry_base_recheck_keeps_marked": ("if not isinstance(c, str) or roster_lib.carry_mark(c) is not None:", "if not isinstance(c, str):",
+                                        "carry-base-recheck: emits each closed-at-base carry once, deduped, ignores marked/closed/group-id/absent"),
+    "carry_base_recheck_group_id_matched": (r'r"\b(?!R\d+-)[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){2,}\b"',
+                                            r'r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){2,}\b"',
+                                            "carry-base-recheck: emits each closed-at-base carry once, deduped, ignores marked/closed/group-id/absent"),
+    "carry_base_recheck_log_rc_clean": ('        return write_job(ctx, "carry-base-recheck", [f"carry-base-recheck: UNREADABLE git log rc={rc}: {_last_err(err, rc)}"])',
+                                        '        return write_job(ctx, "carry-base-recheck", [])',
+                                        "carry-base-recheck: failed git log is UNREADABLE"),
+    "carry_base_recheck_item_key_dropped": ("for pat in (CARRY_UPPER_KEY, CARRY_ITEM_KEY):", "for pat in (CARRY_UPPER_KEY,):",
+                                            "carry-base-recheck: emits each closed-at-base carry once, deduped, ignores marked/closed/group-id/absent"),
 }
 
 

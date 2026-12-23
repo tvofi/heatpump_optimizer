@@ -776,6 +776,9 @@ class Tick:
             now = getattr(self, "now", None) or datetime.datetime.now(datetime.timezone.utc)
             for text in lg.record_owed(prs, now):
                 self.line(S, text, flag=True)
+        now = getattr(self, "now", None) or datetime.datetime.now(datetime.timezone.utc)
+        for text in mint_unfired_alerts(self.bus_state, now):
+            self.line(S, text, flag=True)
 
     # ------------------------------------------------------- OWED buckets
     def _parked(self) -> "dict[int, str]":
@@ -2989,6 +2992,62 @@ def check(label: str, arms: list[tuple[str, bool]]) -> tuple[int, int]:
     return len(arms), sum(1 for _, ok in arms if not ok)
 
 
+def mint_unfired_alerts(bus_state: str, now: datetime.datetime, max_age_s: int = 300) -> "list[str]":
+    """P847: emit MINT-UNFIRED once for any MINTED nonce in mint-events.jsonl aged >= max_age_s
+    with no MINT-CONFIRMED/FIRED/MINT-CANCELLED/VERDICT-RETURNED event."""
+    events_path = Path(bus_state) / "mint-events.jsonl"
+    if not events_path.is_file():
+        return []
+    dispatched: set[str] = set()
+    disp_path = Path(bus_state) / "dispatched"
+    if disp_path.is_file():
+        for line in disp_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = line.split()
+            if len(parts) >= 4:
+                dispatched.add(parts[3])
+    minted: dict[str, tuple[datetime.datetime, object, str]] = {}
+    settled: set[str] = set()
+    for line in events_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        ev = row.get("event")
+        nonce = str(row.get("nonce") or "")
+        if not nonce:
+            continue
+        if ev in ("MINT-CONFIRMED", "FIRED", "MINT-CANCELLED", "VERDICT-RETURNED", "MINT-UNFIRED"):
+            settled.add(nonce)
+        elif ev == "MINTED":
+            try:
+                ts = datetime.datetime.fromisoformat(str(row.get("ts") or "").replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=datetime.timezone.utc)
+                minted[nonce] = (ts, row.get("pr"), str(row.get("head") or ""))
+            except ValueError:
+                continue
+    alerts: list[str] = []
+    new_rows: list[str] = []
+    now_iso = now.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for nonce, (ts, pr, head) in minted.items():
+        if nonce in settled:
+            continue
+        age_s = (now - ts).total_seconds()
+        if age_s < max_age_s:
+            continue
+        in_disp = "yes" if nonce in dispatched else "no"
+        alerts.append(f"MINT-UNFIRED: #{pr} {head[:8]} nonce={nonce[:8]} {int(age_s // 60)}m (in_dispatched={in_disp})")
+        new_rows.append(json.dumps({"ts": now_iso, "event": "MINT-UNFIRED", "pr": pr, "head": head, "nonce": nonce}))
+    if new_rows:
+        with events_path.open("a", encoding="utf-8") as fh:
+            for r in new_rows:
+                fh.write(r + "\n")
+    return alerts
+
+
 def self_test() -> int:
     total = failed = 0
     g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
@@ -4348,7 +4407,7 @@ def self_test() -> int:
                                   ("non-required red", [run_obj("tests"),
                                                         run_obj("codeql", conclusion="failure")], False)):
             t = tick(prs=[pr_obj(71, H1)], runs_at={H1: runs},
-                     bodies={71: "## Red checks\n\ntests: x\ncodeql: x\n"})
+                     bodies={71: "## Red checks\n\nnone\n"})
             t.one_pr("PRS", pr_obj(71, H1), None, ["tests"])
             a, f = check(f"K15 (d) PRS {label}", [
                 (f"NOT REVIEWABLE {'present' if want else 'absent'}",
@@ -4381,7 +4440,7 @@ def self_test() -> int:
             t = tick(prs=[pr_obj(74, H1)], required_names=("tests", "pr-contract"),
                      runs_at={H1: [run_obj("tests"), run_obj("pr-contract", conclusion=concl),
                                    run_obj("codeql", conclusion="failure")]},
-                     bodies={74: "## Red checks\n\npr-contract: x\ncodeql: x\n"})
+                     bodies={74: "## Red checks\n\ncodeql: x\n"})
             req = t.required("PRS")
             t.one_pr("PRS", pr_obj(74, H1), None, req)
             nr = [x["text"] for x in t.findings if x["text"].startswith("#74: NOT REVIEWABLE")]
@@ -4401,7 +4460,7 @@ def self_test() -> int:
                                       ("an unread classify keeps it", _stop, ["gate"])):
                 mt.Train.classify_at = stub
                 t = tick(prs=[pr_obj(77, H1)], runs_at={H1: [run_obj("gate", conclusion="failure")]},
-                         bodies={77: "## Red checks\n\ngate: x\n"})
+                         bodies={77: "## Red checks\n\nnone\n"})
                 t.one_pr("PRS", pr_obj(77, H1), None, ["gate"])
                 line = [l["text"] for l in t.sections["PRS"] if l["text"].startswith("#77 [")]
                 raised = [x["text"] for x in t.findings if x["text"].startswith(("#77: NOT REVIEWABLE", "#77: gate race"))]
@@ -4433,7 +4492,10 @@ def self_test() -> int:
                 ("null: no raise in the diff", (), "tools/x.py\n", False, (own,)),
                 ("null (#3073): the gate also failed a SKIPPED unit", (), f"{bud}\ntools/x.py\n", False,
                  (own, "tests / browser: SKIPPED (this run)"))):
+            _gr = [x for x in json.loads(mt.REQUIRED_CONTEXTS.read_text())["gate_required"]
+                   if x != RAISE and x not in extra_red]
             runs = [run_obj("gate", conclusion="failure"), run_obj(RAISE, conclusion="failure"),
+                    *(run_obj(x) for x in _gr),
                     *(run_obj(x, conclusion="failure") for x in extra_red)]
             t = tick(prs=[pr_obj(75, H1)], required_names=("gate",), runs_at={H1: runs},
                      gh_extra=[(f"actions/jobs/{runs[0]['id']}/logs", 0, glog(*why))],
@@ -4460,7 +4522,7 @@ def self_test() -> int:
             runs = [run_obj("gate", conclusion="failure")] + (
                 [run_obj("coverage", status="in_progress", conclusion=None, started=NOW)] if sib else [])
             t = tick(prs=[pr_obj(76, H1)], required_names=("gate",), runs_at={H1: runs},
-                     bodies={76: "## Red checks\n\ngate: x\n"})
+                     bodies={76: "## Red checks\n\nnone\n"})
             t.one_pr("PRS", pr_obj(76, H1), None, t.required("PRS"))
             txt = [x["text"] for x in t.findings]
             gr = [x for x in txt if x.startswith("#76: gate race at")]
@@ -4475,9 +4537,9 @@ def self_test() -> int:
         # flipped; null: #80's red only at the head is NOT REVIEWABLE under both. e1/e2: main's tip read once.
         import head_ready as hr
         _dec, r_ = hr.decide, (lambda x, c="success": run_obj(x, conclusion=c))
-        flip = tuple((c, {**v, "review": (hr.READY, None)}) if c == "inherited-named" else (c, v) for c, v in hr.TABLE)
+        refr = tuple((c, hr._NR("red-inherited")) if c == "inherited-named" else (c, v) for c, v in hr.TABLE)
         try:
-            for label, table, want79 in (("row R today", None, ["red-inherited)"]), ("row R flipped", flip, [])):
+            for label, table, want79 in (("row R today (ruling 2026-12-22)", None, []), ("row R refusing copy (null)", refr, ["red-inherited)"])):
                 hr.decide = _dec if table is None else (lambda f, s, table=table: _dec(f, s, table))
                 t = tick(prs=[pr_obj(79, H2), pr_obj(80, V)], runs_at={H2: [r_("tests", "failure"), r_("closures")],
                          V: [r_("tests"), r_("closures", "failure")], H1: [r_("tests", "failure"), r_("closures")]},
@@ -6060,6 +6122,24 @@ def self_test() -> int:
                  not one_pg and one is not None and len(one) == 100),
             ])
             total, failed = total + a, failed + f
+            # P847: MINT-UNFIRED 5-min alarm over mint-events.jsonl / dispatched (fires once per nonce)
+            with tempfile.TemporaryDirectory() as mb:
+                mbp = Path(mb)
+                (mbp / "dispatched").write_text("7 " + "a" * 40 + " rev nold0000 2026-12-22T00:00:00Z -\n", encoding="utf-8")
+                (mbp / "mint-events.jsonl").write_text("\n".join([
+                    json.dumps({"ts": "2026-12-22T00:00:00Z", "event": "MINTED", "pr": 7, "head": "a" * 40, "nonce": "nold0000"}),
+                    json.dumps({"ts": "2026-12-22T00:04:00Z", "event": "MINTED", "pr": 8, "head": "b" * 40, "nonce": "nyng0000"}),
+                    json.dumps({"ts": "2026-12-22T00:00:00Z", "event": "MINTED", "pr": 9, "head": "c" * 40, "nonce": "ncnf0000"}),
+                    json.dumps({"ts": "2026-12-22T00:01:00Z", "event": "MINT-CONFIRMED", "pr": 9, "head": "c" * 40, "nonce": "ncnf0000"}),
+                ]) + "\n", encoding="utf-8")
+                tnow = datetime.datetime(2026, 12, 22, 0, 6, 0, tzinfo=datetime.timezone.utc)
+                al1 = mint_unfired_alerts(mb, tnow)
+                al2 = mint_unfired_alerts(mb, tnow)
+                a, f = check("P847 mint_unfired_alerts flags unconfirmed nonces >= 300s once and ignores recent/confirmed", [
+                    ("flags only nold0000 with in_dispatched=yes and does not re-emit",
+                     len(al1) == 1 and "MINT-UNFIRED: #7" in al1[0] and "in_dispatched=yes" in al1[0] and al2 == []),
+                ])
+                total, failed = total + a, failed + f
         finally:
             if saved_state is None:
                 os.environ.pop("HPO_STATE_DIR", None)
