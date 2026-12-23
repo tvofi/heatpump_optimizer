@@ -1364,7 +1364,18 @@ try:
          _pv_drift.utc_instant(datetime.fromisoformat(v) if isinstance(v, str) else v))
         for v in _pv_time_probes
     ]
-    _pv_time_bad = [replay_doc._pv_time(v) for v in ("not-a-time", "", None, 123)]
+    _pv_time_bad = [
+        replay_doc._pv_time(v)
+        for v in (
+            "not-a-time",
+            "",
+            None,
+            123,
+            "0001-01-01T00:00:00+05:00",
+            "9999-12-31T23:00:00-05:00",
+            datetime(1, 1, 1, 0, 0, tzinfo=timezone(timedelta(hours=5))),
+        )
+    ]
 finally:
     if _pv_old_tz is None:
         _pv_os.environ.pop("TZ", None)
@@ -1375,7 +1386,7 @@ finally:
 R.check(
     "replay_doc._pv_time matches drift.utc_instant on every probe",
     all(a == b and a is not None and a.tzinfo is timezone.utc for _, a, b in _pv_time_got)
-    and _pv_time_bad == [None, None, None, None],
+    and _pv_time_bad == [None] * 7,
     f"{[(v, a, b) for v, a, b in _pv_time_got if a != b]} bad={_pv_time_bad}",
 )
 # R11-LATE-P2-REPLAY-FINITE: _number is the shape of every numeric attribute
