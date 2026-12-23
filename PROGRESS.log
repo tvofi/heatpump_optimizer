@@ -11,3 +11,4 @@
 1798012047 HB alive
 1798012048 CKPT pin shard 3of5 still measuring: run alive, pin-run.txt progressing snapshot 80dadc90d998
 1798012594 CKPT pin shard 3of5 done: PIN-DONE pins/4855-0d9819c0/3of5 at 245fb827, status measured, 4 anchors snapshot 07a75972a127
+1798012598 DONE PIN-DONE pins/4855-0d9819c0/3of5 245fb827, measured, 4 anchors; nothing else run
