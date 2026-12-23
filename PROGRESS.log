@@ -1,3 +1,4 @@
 1798032279 INIT r12-ciproxy-batch-t4r3-c
 1798032287 CKPT shard 3/4 of run.sh started
 1798032287 HB alive
+1798032850 CKPT shard 3/4 running; heartbeat snapshot b17d5e8e542c
