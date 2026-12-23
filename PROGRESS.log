@@ -1,3 +1,4 @@
 1798055414 INIT r12-verify-d13-late-r2
 1798055417 CKPT claimed; no earlier votes found; reading findings snapshot 57b2efa5afae
 1798055441 HB alive
+1798055464 CKPT finders' harnesses read; re-runs in progress snapshot 169f2b1d1998
