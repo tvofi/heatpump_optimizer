@@ -199,7 +199,7 @@ Weakest of these, where a looser reading of the sentence would hold: `solve_coun
 ## Limits
 
 3872 claims: 3622 true, 144 false, 106 with no deciding check (external facts, judgements). Each examined row names its probe. 274 true rows rest on reading the deciding expression of a named symbol, not on driving it.
-The notice finding drives the repository's issue-registry stub: it assumes Home Assistant keeps a non-persistent issue across an entry reload.
+The notice finding drives the repository's issue-registry stub: the pinned Home Assistant release deletes only its own and reauth issues at unload, so these stay until a restart.
 No wall, CPU or memory number is claimed.
 
 ## Unfinished
