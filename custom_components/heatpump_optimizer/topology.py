@@ -28,6 +28,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import hybrid_source, mixing_valve, room_source
+from .entry_config import EntryConfig
 from .process_plant import describe_plant
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
@@ -48,12 +49,9 @@ from .const import (
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_UPPER_EMITTER,
-    CONF_WOOD_TANK_VOLUME,
-    DEFAULT_WOOD_TANK_VOLUME,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     LOWER_FLOOR_LOSS_RATIO_MAX,
@@ -752,7 +750,7 @@ def _slot_extras(key: str, config: dict[str, Any]) -> dict[str, Any]:
     if key != CONF_MIXING_VALVE_TARGET_ENTITY:
         return {}
     return {
-        "manual_setpoint": finite_float(config.get(CONF_MIXING_VALVE_TARGET)) or 0.0
+        "manual_setpoint": EntryConfig.from_mapping(config).mixing_valve_target
     }
 
 
@@ -1165,8 +1163,7 @@ def describe_setup(
         },
         "wood": {
             "present": wood,
-            "volume_l": finite_float(config.get(CONF_WOOD_TANK_VOLUME))
-            or DEFAULT_WOOD_TANK_VOLUME,
+            "volume_l": EntryConfig.from_mapping(config).wood_tank_volume,
         },
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),

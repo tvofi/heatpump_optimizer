@@ -41,6 +41,7 @@ from .const import (
     DEFAULT_UPPER_FLOOR_AREA_RATIO,
     finite_float,
 )
+from .entry_config import EntryConfig
 from .thermal_model import ThermalParameters
 
 # --- Structure -------------------------------------------------------------
@@ -313,9 +314,7 @@ def preset_from_config(
         heated_area_m2=finite_float(answers.get(CONF_HEATED_AREA), DEFAULT_HEATED_AREA),
         upper_emitter=answers.get(CONF_UPPER_EMITTER, EMITTER_RADIATORS),
         lower_emitter=answers.get(CONF_LOWER_EMITTER, EMITTER_FLOOR),
-        upper_area_ratio=finite_float(
-            current.get(CONF_UPPER_FLOOR_AREA_RATIO), DEFAULT_UPPER_FLOOR_AREA_RATIO
-        ),
+        upper_area_ratio=EntryConfig.from_mapping(current).upper_floor_area_ratio,
         two_zone=ThermalParameters.from_config(dict(current)).two_zone_enabled,
     ).validate()
 

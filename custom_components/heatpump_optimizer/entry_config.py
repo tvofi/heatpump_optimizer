@@ -277,7 +277,7 @@ class EntryConfig(Mapping[str, Any]):
     thermal_bridge_frsi: float = _key(const.DEFAULT_THERMAL_BRIDGE_FRSI, finite_float)
     vvc_lead_minutes: float = _key(const.DEFAULT_VVC_LEAD_MINUTES, finite_float)
     wood_lighting_lead_minutes: float = _key(const.DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _lead_minutes)
-    wood_tank_volume: float = _key(const.DEFAULT_WOOD_TANK_VOLUME, finite_float)
+    wood_tank_volume: float = _key(const.DEFAULT_WOOD_TANK_VOLUME, _nonzero_number)
 
     # Numbers read off the stored mapping rather than this parse: the thermal
     # table, the options flow's other number fields, the questionnaire's area.
@@ -307,7 +307,7 @@ class EntryConfig(Mapping[str, Any]):
     flow_min_lift_k: float = _key(const.DEFAULT_FLOW_MIN_LIFT_K, finite_float)
     greywater_recovery_effectiveness: float = _key(const.DEFAULT_GREYWATER_RECOVERY, finite_float)
     grid_fee_fixed: float = _key(const.DEFAULT_GRID_FEE_FIXED, finite_float)
-    heat_pump_cop_nominal: float = _key(const.DEFAULT_HEAT_PUMP_COP_NOMINAL, finite_float)
+    heat_pump_cop_nominal: float = _key(const.DEFAULT_HEAT_PUMP_COP_NOMINAL, _nonzero_number)
     heat_pump_cop_partload_derate: float = _key(const.DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE, finite_float)
     heat_pump_max_power: float = _key(const.DEFAULT_HEAT_PUMP_MAX_POWER, finite_float)
     heat_pump_max_outlet_temp: float | None = _key(None, finite_float)

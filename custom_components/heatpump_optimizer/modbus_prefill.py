@@ -67,6 +67,7 @@ from .const import (
     DEFAULT_HEAT_PUMP_COP_NOMINAL,
 )
 from .const import finite_float
+from .entry_config import EntryConfig
 from .mixing_valve import WRITE_TARGET_FLOW
 from .thermal_model import ThermalParameters
 
@@ -236,7 +237,7 @@ def _plant(
     snap: Mapping[str, tuple[str, str, float]], current: Mapping[str, Any]
 ) -> dict[str, Any]:
     capacity = _number(snap, "unit_capacity")
-    cop = finite_float(current.get(CONF_HEAT_PUMP_COP_NOMINAL)) or DEFAULT_HEAT_PUMP_COP_NOMINAL
+    cop = EntryConfig.from_mapping(current).heat_pump_cop_nominal
     water = _register(snap, 4109) == _WATER_TEMPERATURE_CONTROL
     return {
         CONF_SILENT_MODE_WINDOWS: _window(snap, 518, 519),

@@ -324,14 +324,11 @@ def empty_override() -> dict[str, Any]:
 
 
 def config_from_mapping(config: Mapping[str, Any]) -> AwayConfig:
+    parsed = EntryConfig.from_mapping(config)
     return AwayConfig(
         presence_entity=config.get(CONF_AWAY_PRESENCE_ENTITY),
-        away_temperature=finite_float(
-            config.get(CONF_AWAY_TEMPERATURE), DEFAULT_AWAY_TEMPERATURE
-        ),
-        away_dhw_min_temperature=finite_float(
-            config.get(CONF_AWAY_DHW_MIN_TEMP), DEFAULT_AWAY_DHW_MIN_TEMP
-        ),
+        away_temperature=parsed.away_temperature,
+        away_dhw_min_temperature=parsed.away_dhw_min_temperature,
     )
 
 
