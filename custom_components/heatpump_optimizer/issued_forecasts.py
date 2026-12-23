@@ -47,15 +47,12 @@ _REQUIRED_TOP = frozenset({"t", "n", "step_minutes", "price_source", "cols"})
 _ALLOWED_TOP = _REQUIRED_TOP | frozenset({"weather_stale_h", "weather_fabricated"})
 _PRICE_KNOWN_TOKENS = frozenset({"0", "1"})
 #: Keyed weakly by coordinator; a listener holds no reference back to its key.
-_LISTENERS: WeakKeyDictionary[Any, Callable[..., None]] = WeakKeyDictionary()
+_LISTENERS: WeakKeyDictionary[Any, Callable[..., None] | None] = WeakKeyDictionary()
 
 
 def listen(coordinator: Any, listener: Callable[..., None] | None) -> None:
     """Hand ``listener`` each horizon ``coordinator`` commits a solve on; ``None`` stops it."""
-    if listener is None:
-        _LISTENERS.pop(coordinator, None)
-    else:
-        _LISTENERS[coordinator] = listener
+    _LISTENERS[coordinator] = listener
 
 
 def listener_for(coordinator: Any) -> Callable[..., None] | None:
