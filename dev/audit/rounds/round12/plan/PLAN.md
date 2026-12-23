@@ -2236,3 +2236,17 @@ placed now and not by R12-P3-REPLAN.
 - Both ids are added to the register, which had no row for them.
 
 The roster holds 120 groups, 109 open. The cap-3 projection closes at 2027-01-04T05:19Z with a critical path of 291.34 h, under the condition stated above.
+
+### Deviations, 2026-12-23: a stacked start, one split between two groups, and the drain route
+
+Three deviations recorded with their reasons (`orchestrator.md` section 2b). This entry is an append: the roster file, the register, the projections and the objective check are not changed or run again, so the date
+stated above does not include it. Where it differs from the text above, this entry is right.
+
+- **R12-SEAM-store starts before R12-SEAM-kernel-time has merged.** The plan has it start after that merge. It is built stacked on #4808's reviewed head cfd6c77f instead, and still merges after it. Reason: the group is on
+  the critical chain, and tvofi ruled on 2026-12-23: "Critical path, outside and owner groups are never on hold, they go above the cap".
+- **R12-SEAM-cycle-lifecycle owns #4478 and #4462.** Both move from R12-SEAM-actuation-lifecycle, which keeps #4464 and #4485 and merges after R12-SEAM-cycle-lifecycle. Reason: both issues are fixed in the ordered unload
+  that R12-SEAM-cycle-lifecycle builds, and two groups would otherwise change it. ADR-R12-008 stands as written: unload restores only after each armed write has landed or failed, with no time bound. The new edge and the two
+  moved issues are owed in the roster file at the next plan move. The diagnose change of D14-s1-03 is not built by this group's design and is an open carry.
+- **The open pull requests are drained by combined tests and administrator merges.** The plan lands pull requests by the merge train. On tvofi's order of 2026-12-23 09:21Z, up to ten pull requests are stacked and tested in
+  the cloud as one tree, and a pull request may be merged by an administrator with the ruleset disabled for that merge. Reason: 42 pull requests were open against a soft cap of 20. An independent review verdict still
+  covers every merged diff. A red check is passed over only when its cause is established as an instrument or the machine and is written on the pull request; a production test failure never is.
