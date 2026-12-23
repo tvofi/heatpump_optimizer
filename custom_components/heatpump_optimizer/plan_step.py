@@ -77,12 +77,12 @@ def covering_index(
         return None
     if i + 1 < len(starts):
         return i
-    tail = starts[-2:] if key is None else [key(s) for s in starts[-2:]]
+    previous, start = (s if key is None else key(s) for s in (starts[i - 1], starts[i]))
     if last_span is not None:
         span = last_span
     else:
-        span = tail[-1] - tail[0] if i > 0 else lone_span
-    return i if point < tail[-1] + span else None
+        span = start - previous if i > 0 else lone_span
+    return i if point < start + span else None
 
 
 def plan_step_index(result: Any, now: datetime) -> int | None:

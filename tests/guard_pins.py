@@ -8228,6 +8228,8 @@ def _instant_lookup_pins() -> dict[str, bool]:
     cover, stored = plan_step_mod.covering_index, drift_mod.stored_instant
     return {
         "an entry holds until the next begins": cover(three, t0 + step - timedelta(seconds=1), step) == 0,
+        "an inner gap wider than its predecessor's span is still covered": (
+            cover([t0, t0 + step, t0 + 8 * step], t0 + 4 * step, step) == 1),
         "the last entry's end is excluded, one predecessor's span on": (
             cover(three, t0 + 3 * step - timedelta(seconds=1), timedelta(hours=1)) == 2
             and cover(three, t0 + 3 * step, timedelta(hours=1)) is None),
