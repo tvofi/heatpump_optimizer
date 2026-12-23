@@ -1,0 +1,13 @@
+COMBINED tree ~/tmp2fnssf1j/t
+rc=0 rows-same null
+rc=0 rows-same N10 wraps not marking
+rc=0 rows-same N16 bare annotated class name binds
+rc=0 rows-same N18 method annotations blind to the body
+rc=0 rows-same N19 return annotation blind to the body
+rc=0 rows-same N20 string annotations blind to nested names
+rc=0 rows-same N21 globals do not hide the enclosing def
+rc=0 rows-same D-asynccontextmanager not marking
+rc=0 rows-same D-cache not marking
+rc=0 rows-same D-contextmanager not marking
+rc=0 rows-same D-singledispatch not marking
+rc=0 rows-same COMBINED

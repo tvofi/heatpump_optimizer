@@ -1,0 +1,7 @@
+rc=0 rows-same null
+rc=0 rows-same N23 method decorator blind to the body
+rc=0 rows-same N24 string param annotation blind to the body
+rc=0 rows-same N25 string return annotation blind to the body
+rc=0 rows-same N26 annotated constant not bound
+rc=1 OUTPUT-DIFFERS N30 lambda blind to enclosing defs
+rc=0 rows-same N31 lambda param does not hide

@@ -1,0 +1,14 @@
+applied N10 wraps not marking
+applied N18 method annotations blind to the body
+applied N19 return annotation blind to the body
+applied N20 string annotations blind to nested names
+applied N21 globals do not hide the enclosing def
+applied N23 method decorator blind to the body
+applied N24 string param annotation blind to the body
+applied N25 string return annotation blind to the body
+applied N26 annotated constant not bound
+applied N31 lambda param does not hide
+applied D-asynccontextmanager
+applied D-cache
+applied D-contextmanager
+applied D-singledispatch

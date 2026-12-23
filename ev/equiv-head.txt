@@ -1,0 +1,6 @@
+N10 wraps not marking                          head=[[], [], [], ['n']] mutant=[[], [], [], []] DIFFERS
+N16 bare annotated class name binds            head=[[], [], ['_A'], []] mutant=[[], [], [], []] DIFFERS
+N18 method annotations blind to the body       head=[[], [], [], []] mutant=[[], [], ['_T'], []] DIFFERS
+N19 return annotation blind to the body        head=[[], [], [], []] mutant=[[], [], ['_T'], []] DIFFERS
+N20 string annotations blind to nested names   head=[[], [], [], []] mutant=[[], [], ['_T'], []] DIFFERS
+N21 globals do not hide the enclosing def      head=[[], [], [], ['n']] mutant=[['n'], [], [], []] DIFFERS

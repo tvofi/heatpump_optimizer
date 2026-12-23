@@ -1,0 +1,6 @@
+rc=0 structure STRUCTURE RATCHET PASSED
+rc=1 harness_headers 1 of 112 HARNESS HEADER CHECKS FAILED
+rc=0 features ALL 6488 FEATURE CHECKS PASSED
+rc=0 entities ALL 3256 ENTITY CHECKS PASSED
+
+note: the harness_headers red is one CPU-cost check, sysid_estimator_frontier.py cpu=248.4s against 240s, on this loaded 4-core machine

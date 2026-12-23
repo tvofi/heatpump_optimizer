@@ -1,0 +1,6 @@
+RESULT arm=baseline services_names=50 added_name=PRIVATE_ENTITY_ID {'const_modules_over_50': 4}
+RESULT arm=relative services_names=51 {'const_modules_over_50': 5}
+RESULT arm=binding services_names=51 {'const_modules_over_50': 5}
+RESULT arm=absolute services_names=51 {'const_modules_over_50': 5}
+RESULT arm=star services_names=51 {'const_modules_over_50': 5}
+exit=0

@@ -1,0 +1,5 @@
+rc=0 arch_score_head ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED
+rc=0 class_ratchet RESULT classes=14 controls_run=11 void=2 failed=0
+rc=0 cycle_lane ALL 25 checks PASSED
+rc=0 doc_claims ALL 478 checks PASSED
+rc=0 arch_score ALL 280 ARCHITECTURE SCORE CHECKS PASSED

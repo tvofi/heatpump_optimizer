@@ -1,0 +1,42 @@
+ok               null :: 
+killed           B1 abs edge to __init__ :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_l
+killed           B2 import_module ignored :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_l
+killed           B3 update/setdefault not folded :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflectiv
+killed           B4 visit_AnnAssign off :: D7-k1-31: duplicate_clones treats AnnAssign identically to Assign
+killed           B5 _ctx attr write exempt :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_si
+killed           B6 _ctx setattr write exempt :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_si
+killed           B7 const.PLATFORMS ignored :: D7-k1-1: ha_loaded_modules resolves both Platform.* and const.PLATFORM
+killed           B8 CoordinatorEntity[C] untyped :: D7-k1-1: CoordinatorEntity[C] types self.coordinator
+killed           B9 any subscripted base types it :: D7-k1-1: CoordinatorEntity[C] types self.coordinator
+killed           B10 paired store untyped :: D7-k1-7: a paired tuple store types each attribute
+killed           B11 no arity check :: D7-k1-7: a paired tuple store types each attribute
+killed           B12 base spans not summed :: D7-k1-27: class_excess and CoordinatorRoles include in-package base cl
+killed           B13 inherited counts own twice :: D7-k1-27: class_excess and CoordinatorRoles include in-package base cl
+killed           B14 module __getattr__ loads count :: D7-k3-4: module __getattr__ loads do not keep symbols live
+killed           B15 star not expanded :: D7-k1-30: const_names_read handles absolute, import-as, and star impor
+killed           R1 cast not followed :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_si
+killed           R2 partial not unwrapped :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_si
+killed           R3 executor not unwrapped :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_si
+killed           R4 ent.coordinator not followed :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_si
+killed           R5 attrgetter not folded :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflectiv
+killed           R6 dunder calls not folded :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflectiv
+killed           R7 literal receivers reach :: D7-k1-7: live_census drops external, literal and builtin-typed receive; D7-k1-7: external imports/literals drop untyped edges; builtin names s
+killed           R8 ext imports reach :: D7-k1-7: live_census drops external, literal and builtin-typed receive
+killed           R9 builtin-typed locals reach :: D7-k1-7: live_census drops external, literal and builtin-typed receive; D7-k1-7: external imports/literals drop untyped edges; builtin names s
+killed           R10 BUILTIN_ATTRS ignored (live_census) :: D7-k1-7: live_census drops external, literal and builtin-typed receive
+killed           R11 record classes censused :: D7-k3-4: dead_class_constants flags plain/fake-_attr_ constants and sk; R12 guards: sibling nested def, global flag, local import, TypedDict/H
+killed           R12 absolute const import :: D7-k1-30: const_names_read handles absolute, import-as, and star impor
+killed           R13 unaliased dotted const :: D7-k1-30: const_names_read handles absolute, import-as, and star impor
+killed           R14 coordinator bases not roles :: D7-k1-27: class_excess and CoordinatorRoles include in-package base cl
+killed           R15 bare AnnAssign kept :: D7-k1-31: duplicate_clones treats AnnAssign identically to Assign
+killed           R16 live_census ignores nested unit :: D7-k1-12: uncalled nested defs are dead and keep no member live; D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           R17 live_census HA method root off :: D7-k1-1: CoordinatorEntity[C] types self.coordinator
+killed           R18 HA class attrs not roots :: D7-k3-4: dead_class_constants flags plain/fake-_attr_ constants and sk; R12 guards: sibling nested def, global flag, local import, TypedDict/H
+killed           R19 live_census ha name any module :: D7-k1-1: live_census roots a convention name only in an HA-loaded modu
+killed           R20 dunder live on dead class :: D7-k1-9: mutually-referencing dead symbols and dead chains read dead
+killed           R21 emit_attr drops ext gate :: D7-k1-7: live_census drops external, literal and builtin-typed receive
+killed           R22 patch() string role :: D7-k1-3: docstrings and log strings do not exempt unused imports
+killed           R23 _async_lazy edge :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_l
+killed           R24 relative root names :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_l
+killed           R25 live_census shadowing ignored :: D7-k1-2: live_census reads no module symbol through a parameter, local
+killed           R26 coordinator_writers spelling off :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflectiv

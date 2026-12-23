@@ -1,0 +1,6 @@
+N23 method decorator blind to the body         head=[[], [], [], []] mutant=[[], [], ['_A'], []] DIFFERS
+N24 string param annotation blind to the body  head=[[], [], [], []] mutant=[[], [], ['_T'], []] DIFFERS
+N25 string return annotation blind to the body head=[[], [], [], []] mutant=[[], [], ['_T'], []] DIFFERS
+N26 annotated constant not bound               head=[[], [], [], []] mutant=[[], [], ['_A'], []] DIFFERS
+N30 lambda blind to enclosing defs             head=[[], [], [], []] mutant=[[], [], [], ['n']] DIFFERS
+N31 lambda param does not hide                 head=[[], [], [], ['n']] mutant=[[], [], [], []] DIFFERS

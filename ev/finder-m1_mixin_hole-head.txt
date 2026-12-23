@@ -1,0 +1,10 @@
+RESULT arm=baseline class_excess_loc=16363 coordinator_attrs=132 coordinator_multiassigned_attrs=99 dead_methods=0 module_excess_loc=21501 seam_cut_total=416
+RESULT arm=plain class_excess_loc=16431(+68) coordinator_attrs=134(+2) coordinator_multiassigned_attrs=101(+2) dead_methods=0(+0) module_excess_loc=21569(+68) seam_cut_total=416(+0)
+ARCH arm=plain moved={'coord_footprint': (2515, 2572), 'coordinator_multiassigned_attrs': (99, 101)} gate=FAIL (dS -0.0609 WORSENS; unexplained: coord_footprint 2515->2572; coordinator_multiassigned_attrs 99->101. Add a '## Architecture score' section with one line 
+RESULT arm=mixin_same class_excess_loc=16365(+2) coordinator_attrs=134(+2) coordinator_multiassigned_attrs=101(+2) dead_methods=0(+0) module_excess_loc=21573(+72) seam_cut_total=416(+0)
+ARCH arm=mixin_same moved={'coord_footprint': (2515, 2572), 'coordinator_multiassigned_attrs': (99, 101)} gate=FAIL (dS -0.0609 WORSENS; unexplained: coord_footprint 2515->2572; coordinator_multiassigned_attrs 99->101. Add a '## Architecture score' section with one line 
+RESULT arm=mixin_module class_excess_loc=16365(+2) coordinator_attrs=134(+2) coordinator_multiassigned_attrs=101(+2) dead_methods=0(+0) module_excess_loc=21506(+5) seam_cut_total=416(+0)
+ARCH arm=mixin_module moved={'coordinator_multiassigned_attrs': (99, 101)} gate=FAIL (dS -0.0286 WORSENS; unexplained: coordinator_multiassigned_attrs 99->101. Add a '## Architecture score' section with one line per metric: its name and why
+RESULT optimizer arm=plain class_excess_loc=16429(+66) module_excess_loc=21567(+66)
+RESULT optimizer arm=mixin_module class_excess_loc=16363(+0) module_excess_loc=21504(+3)
+exit=0

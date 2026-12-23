@@ -1,0 +1,23 @@
+ok               null :: 
+killed           N1 nested class method blind to enclosing defs :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N2 nested class body blind to enclosing defs :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N3 method default blind to the body :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N4 last same-named def wins :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N5 no decorator registers :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N6 every decorator registers :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N7 only the first decorator read :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N8 callback not marking :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N9 lru_cache not marking :: D7-k1-12: a nested def is live through a nested class, any branch's de
+SURVIVED         N10 wraps not marking :: 
+killed           N11 rebinding does not hide the enclosing def :: D7-k1-12: a nested def is live through a nested class, any branch's de
+killed           N12 constants not bound in the body :: D7-k3-4: a class body's own loads keep its constants and members live
+killed           N13 members not bound in the body :: D7-k3-4: a class body's own loads keep its constants and members live
+killed           N14 setter counts as use :: D7-k3-4: a class body's own loads keep its constants and members live
+killed           N15 class names leak to inner scopes :: D7-k3-4: a class body's own loads keep its constants and members live
+SURVIVED         N16 bare annotated class name binds :: 
+killed           N17 import executor job :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_si
+SURVIVED         N18 method annotations blind to the body :: 
+SURVIVED         N19 return annotation blind to the body :: 
+SURVIVED         N20 string annotations blind to nested names :: 
+SURVIVED         N21 globals do not hide the enclosing def :: 
+killed           N22 lambda sees class names :: D7-k3-4: a class body's own loads keep its constants and members live
