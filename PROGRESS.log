@@ -5,3 +5,4 @@
 1798037162 CKPT heartbeat: run.sh still running (features_plan era); self-test replay ongoing snapshot 94e85e0e9500
 1798038398 CKPT heartbeat: run.sh still running snapshot c7e7ac461fb0
 1798039634 CKPT heartbeat: run.sh still running snapshot f3c1b1a3b7c1
+1798041165 DONE ciproxy 4830 r2 VERDICT FAIL pushed to ciproxy/4830-efb26448-r2
