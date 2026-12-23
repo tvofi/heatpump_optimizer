@@ -568,7 +568,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "216040cbe4005c3c03960dc71c2ab1474e68ddb9",
+    "commit": "654748c7c7f4f5d7505f96dd6a3e541aeef0e191",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -1209,7 +1209,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "d7bd2488e2c120f28673ec6a77ea4eaccef149d7",
+    "commit": "0cef5d1fad7bce355aee96e1306a54a9d80546cc",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -1543,7 +1543,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "353959a2278ff5e0f3d51c3452cc728888b84483",
+    "commit": "b570a55da75661b9d9bc6a610a07a7251110a6a1",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -2006,7 +2006,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "2a3a32cb34ab011cfa7909c63d4631e4d9399956",
+    "commit": "0a82d6fb549f08e8f73ffaff2716d3cfe9b20441",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -6702,9 +6702,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "ab2570b5d14d0e76701ec6b04f3f8a1792284975",
+    "commit": "9f0a815d3cfc8550aa5fcfe082f1b55ef24484b7",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "revision 4: catch-up finder pass",
