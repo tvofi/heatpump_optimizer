@@ -1,3 +1,4 @@
 1798017956 INIT r12-rev-4808
 1798018058 HB alive
 1798018173 CKPT packet, body and production diff read; baseline running snapshot bd814c3f249d
+1798018362 CKPT repros fixed; mutants, archscore and CI running snapshot 2b74b7fe9d9e
