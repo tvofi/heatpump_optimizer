@@ -66,7 +66,7 @@ permissions: {}
 
 # A group per run (rev2, N1): the refresh step and gate-sweep.yml re-run `gate` jobs,
 # and a re-run re-enters its run's group, so a group shared between runs would
-# Two exceptions on attempt 1:
+# let a re-run cancel a pending run. Two exceptions on attempt 1:
 # - A `synchronize` run sent by anyone but github-actions[bot] (#3885 L1) joins its
 #   pull request's `CI-pr-<number>` group and cancels the older such run at creation,
 #   pending or in progress. A synchronize always heads a new SHA, so no same-head twin
@@ -75,8 +75,8 @@ permissions: {}
 # - A push to main's first attempt joins `CI-main` with `cancel-in-progress: false`
 #   (owner 2026-12-22, revisiting the 2026-11-25 retirement of CI-5): one main push
 #   executes at a time, GitHub replaces a pending one with the newest before it starts,
-#   and a started run is never cancelled. A re-run (attempt 2+) keeps its run-id group
-#   so it never displaces a pending tip.
+#   and the group never cancels a started run (main-cancel.yml may). A re-run (attempt
+#   2+) keeps its run-id group so it never displaces a pending tip.
 # Every other superseded run (opened, reopened, dispatched, bot-sent) is the
 # `cancel-superseded` job's; main-cancel.yml remains outside any group for active
 # main push runs already started.
