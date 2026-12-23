@@ -7092,7 +7092,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if log_held(self, "no_weather_forecast", not self._weather_forecast,
                      "No weather forecast available — using current conditions. "
                      "Predictive optimization will be limited."):
-            solar_steps = ([getattr(self, "_ctx", self)._current_state.solar_radiation] + [0.0] * (n_steps - 1))[:max(n_steps, 0)]
+            solar_steps = ([getattr(self, "_ctx", self)._current_state.solar_radiation] + [0.0] * (n_steps - 1))[:n_steps]
             return (
                 [getattr(self, "_ctx", self)._current_state.outdoor_temperature] * n_steps,
                 [0.0] * n_steps,

@@ -29141,12 +29141,12 @@ R.check(
 )
 _g_istale = HeatPumpOptimizerCoordinator(
     FakeHass(
-        {"sensor.inlet": FakeState("12.0", last_updated=minutes_ago(60 * 48))}
+        {"sensor.inlet": FakeState("12.0", last_updated=minutes_ago(60 * 48 + 30), last_reported=minutes_ago(60 * 48))}
     ),
     FakeEntry(data={**_LC_DATA, "dhw_inlet_entity": "sensor.inlet"}),
 )
 R.check(
-    "a probe frozen for two days degrades to the seasonal model",
+    "a polled probe silent for two days degrades to the seasonal model (#4563)",
     _g_istale._model_corrections(_g_now43)["dhw_inlet_current"]
     == _g_istale._thermal_params.seasonal_inlet_temp(
         _g_now43.timetuple().tm_yday
@@ -64412,7 +64412,8 @@ R.check(
 )
 
 _p8_stale = _FakeHass(
-    {"sensor.inlet": FakeState("10", unit="°C", last_updated=datetime.now(UTC) - timedelta(days=2))}
+    {"sensor.inlet": FakeState("10", unit="°C", last_updated=datetime.now(UTC) - timedelta(days=3),
+                               last_reported=datetime.now(UTC) - timedelta(days=2))}
 )
 R.check(
     "and a stale, implausible or non-numeric inlet reading is refused",
