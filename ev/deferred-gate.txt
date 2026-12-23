@@ -1,0 +1,14 @@
+## ed93672c04138000de371b57df5c5c09f228bab3
+gate red, other ci.yml run in_progress, closures success: hold/require-green exit [1, 1]
+gate red, other ci.yml run in_progress, closures failure: hold/require-green exit [1, 1]
+gate red, other ci.yml run queued, closures success: hold/require-green exit [1, 1]
+gate red, other ci.yml run queued, closures failure: hold/require-green exit [1, 1]
+gate red, other ci.yml run completed, closures success: hold/require-green exit [1, 1]
+gate red, other ci.yml run completed, closures failure: hold/require-green exit [1, 1]
+## 94646949ab49d53b37d2c9dd752f63d9ce4f0bc1
+gate red, other ci.yml run in_progress, closures success: hold/require-green exit [3, 3]
+gate red, other ci.yml run in_progress, closures failure: hold/require-green exit [1, 1]
+gate red, other ci.yml run queued, closures success: hold/require-green exit [3, 3]
+gate red, other ci.yml run queued, closures failure: hold/require-green exit [1, 1]
+gate red, other ci.yml run completed, closures success: hold/require-green exit [1, 1]
+gate red, other ci.yml run completed, closures failure: hold/require-green exit [1, 1]

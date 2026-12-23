@@ -1,0 +1,4 @@
+tools/x/a.sh:2: sed-inplace: sed -i s/a/b/ f
+tools/x/a.sh:3: home-shim: HOME=/x python3 a
+tools/x/a.sh:4: wc-compare: [ "$(wc -l <f)" = 3 ]
+rc 1

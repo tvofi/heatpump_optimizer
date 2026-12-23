@@ -1,0 +1,5 @@
+## #4887 alone
+node tools/policy/agreement.mjs --only discovery rc=0 ::  :: AGREEMENT ok
+## all seven heads merged
+node tools/policy/agreement.mjs --only discovery rc=0 ::  :: AGREEMENT ok
+python3 -I tools/audit/seat/shell_hazard.py --check --all rc=0 ::  :: 

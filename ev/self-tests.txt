@@ -1,0 +1,5 @@
+python3 -I tools/audit/seat/record_row.py --self-test rc=124 55s fails=0 :: 
+python3 -I tools/audit/seat/ci_probe.py --self-test rc=0 31s fails=0 :: ci_probe self-test: 64 checks, 0 failed
+python3 -I tools/audit/text_ledger.py --self-test rc=0 0s fails=0 :: text_ledger self-test: 20 checks, 0 failed
+python3 -I tools/audit/seat/shell_hazard.py --self-test rc=0 3s fails=0 :: shell_hazard self-test: ok
+python3 -I tools/audit/seat/shell_hazard.py --check --all rc=0 6s fails=0 :: 
