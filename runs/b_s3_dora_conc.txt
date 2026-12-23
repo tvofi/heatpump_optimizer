@@ -1,0 +1,137 @@
+RESULT merges=497 count
+RESULT merges_without_head_runs=0
+RESULT cells=166 count
+RESULT exclusions=["record"]
+RESULT merge_sides_unread=0 count
+RESULT exclusions_naming_a_delivered_check=1 count
+RESULT cfr_merge_keyed=0.763 ratio
+RESULT cfr_head_keyed=0.815 ratio
+RESULT cfr_merge_unexcluded=0.763 ratio
+RESULT cfr_head_unexcluded=0.815 ratio
+RESULT merges_the_exclusion_clears=0 count
+  CodeQL                                         merge    0 0.000   head    3 0.006
+  Dependabot                                     merge    1 0.002   head    0 0.000
+  budget-raise-gate / budget-raise-gate          merge    0 0.000   head    1 0.002
+  cancel-superseded                              merge    0 0.000   head    1 0.002
+  check                                          merge    3 0.006   head    0 0.000
+  codeql / Analyze (actions)                     merge    1 0.002   head    3 0.006
+  codeql / Analyze (javascript-typescript)       merge    1 0.002   head    3 0.006
+  codeql / Analyze (python)                      merge    8 0.016   head    2 0.004
+  gate                                           merge  340 0.684   head   94 0.189
+  governance / env-matrix                        merge    0 0.000   head    5 0.010
+  governance / instrument-self-tests             merge   18 0.036   head    9 0.018
+  governance / policy-docs                       merge    1 0.002   head    4 0.008
+  governance / wave-script                       merge    0 0.000   head    4 0.008
+  instrument-self-tests                          merge    1 0.002   head    0 0.000
+  mutation-ledger (1)                            merge    4 0.008   head    0 0.000
+  mutation-ledger (2)                            merge    4 0.008   head    0 0.000
+  mutation-ledger (3)                            merge    4 0.008   head    0 0.000
+  mutation-ledger (4)                            merge    4 0.008   head    0 0.000
+  mutation-ledger-plan                           merge    4 0.008   head    0 0.000
+  mutation-ledger-push                           merge    5 0.010   head    0 0.000
+  mutation-nightly                               merge    5 0.010   head    0 0.000
+  nightly-ha (2025.2.0)                          merge    4 0.008   head    0 0.000
+  nightly-ha (floor)                             merge    4 0.008   head    0 0.000
+  nightly-ha (stable)                            merge    9 0.018   head    0 0.000
+  pages-build                                    merge    6 0.012   head    0 0.000
+  pages-deploy                                   merge    1 0.002   head    0 0.000
+  pr-contract / pr-contract                      merge    2 0.004   head   15 0.030
+  prelude                                        merge    2 0.004   head    1 0.002
+  record-autofix                                 merge    1 0.002   head    0 0.000
+  refresh                                        merge    0 0.000   head    1 0.002
+  selftest-absorb                                merge    7 0.014   head    0 0.000
+  slow                                           merge   16 0.032   head    0 0.000
+  sweep                                          merge    1 0.002   head    0 0.000
+  tests / ci-ratchet                             merge   30 0.060   head    0 0.000
+  tests / closures                               merge    7 0.014   head   14 0.028
+  tests / closures-autofix                       merge    0 0.000   head    8 0.016
+  tests / coverage-ratchet                       merge    0 0.000   head    6 0.012
+  tests / fast (3.14)                            merge    2 0.004   head    0 0.000
+  tests / fast (3.14, 1/4)                       merge    9 0.018   head    8 0.016
+  tests / fast (3.14, 2/2)                       merge    0 0.000   head    1 0.002
+  tests / fast (3.14, 2/4)                       merge   12 0.024   head    5 0.010
+  tests / fast (3.14, 3/3)                       merge    0 0.000   head    1 0.002
+  tests / fast (3.14, 3/4)                       merge    9 0.018   head    1 0.002
+  tests / fast (3.14, 4/4)                       merge   14 0.028   head    5 0.010
+  tests / mutation                               merge    4 0.008   head    5 0.010
+  tests / mutation-autofix                       merge    0 0.000   head    1 0.002
+  tests / nightly-ha (2025.2.0)                  merge    0 0.000   head    9 0.018
+  tests / nightly-ha (floor)                     merge    0 0.000   head    8 0.016
+  tests / nightly-ha (stable)                    merge    0 0.000   head   16 0.032
+  tests / nightly-status                         merge    0 0.000   head  365 0.734
+  tests / replay                                 merge    0 0.000   head   25 0.050
+  validate / validate-hacs                       merge    0 0.000   head    3 0.006
+RESULT gate_conclusion_at_merge={"failure":340,"absent":13,"success":144}
+RESULT gate_conclusion_at_head={"success":403,"failure":94}
+RESULT gate_failure_rate_over_all_merges=0.684 ratio
+RESULT gate_failure_rate_over_concluded=0.702 ratio
+RESULT gate_unconcluded_share=0.026 ratio
+RESULT merges_whose_gate_never_concluded=13 count
+RESULT merges_failed_only_by_tip_attached_jobs=11 count
+RESULT cfr_merge_keyed_without_tip_attached_jobs=0.74 ratio
+RESULT gate_unconcluded_share_loo={"cells":7,"min":0.0,"max":0.141,"drop_most_favourable":0.007}
+RESULT head_failing_merges=405 count
+RESULT heads_read=497 count
+RESULT head_failing_only_by_nightly_status=272 count
+RESULT nightly_status_red_share_loo={"cells":7,"min":0.507,"max":0.972,"drop_most_favourable":0.695}
+RESULT tip_attached_only_share_loo={"cells":7,"min":0.0,"max":0.028,"drop_most_favourable":0.021}
+RESULT gate_at_head_latest_started_before_merge={"success":405,"absent":16,"failure":76}
+RESULT revert_commits_named=3 count
+RESULT merges_reverted=1 count
+RESULT reverted=[4240]
+RESULT cfr_merge_with_reverts=0.765 ratio
+RESULT cfr_head_with_reverts=0.815 ratio
+RESULT releases_per_day=1.75 per_day
+RESULT merges_per_day=17.75 per_day
+RESULT lead_merge_to_tag_median_h=6.06 h
+RESULT lead_merge_to_tag_p90_h=20.62 h
+RESULT unreleased=5
+RESULT lead_open_to_merge_median_h=10.46 h
+RESULT lead_open_to_merge_p90_h=68.42 h
+  time to restore per check-run name on main: episodes, median h, max h, still open
+  Dependabot                                       1 6.08 6.08 False
+  check                                            1 120.03 120.03 False
+  codeql / Analyze (actions)                       1 2.24 2.24 False
+  codeql / Analyze (javascript-typescript)         1 2.32 2.32 False
+  codeql / Analyze (python)                        5 9.21 19.65 False
+  gate                                            79 2.35 42.20 False
+RESULT ttr_gate_episodes=79
+RESULT ttr_gate_median_h=2.35 h
+RESULT ttr_gate_max_h=42.2 h
+  governance / instrument-self-tests              11 2.93 11.53 False
+  governance / policy-docs                         2 1.24 1.24 False
+  governance / record                              1 0.36 0.36 False
+  instrument-self-tests                            1 168.4 168.40 False
+  mutation-ledger (1)                              3 51.13 51.89 False
+  mutation-ledger (2)                              3 51.15 51.36 False
+  mutation-ledger (3)                              3 50.55 50.75 False
+  mutation-ledger (4)                              4 50.66 51.92 False
+  mutation-ledger-plan                             3 23.67 30.77 False
+  mutation-ledger-push                             1 116.03 116.03 False
+  mutation-nightly                                 4 50.58 51.94 False
+  nightly-ha (2025.2.0)                            1 144.28 144.28 False
+  nightly-ha (floor)                               1 77.9 77.90 False
+  nightly-ha (stable)                              3 55.66 120.06 False
+  pages-build                                      3 0.49 9.49 False
+  pages-deploy                                     1 0.81 0.81 False
+  pr-contract / pr-contract                        0 n/a 0.00 True
+  prelude                                          3 0.74 11.10 False
+  record-autofix                                   1 0.29 0.29 False
+  release                                          1 6.42 6.42 False
+  selftest-absorb                                 13 0.7 2.98 False
+  slow                                             8 48.25 120.70 False
+  sweep                                           28 0.03 0.58 False
+  tests / ci-ratchet                              10 2.37 39.52 False
+  tests / closures                                 5 5.54 18.53 False
+  tests / coverage-ratchet                         3 3.47 5.21 False
+  tests / fast (3.14)                              2 1.86 1.86 False
+  tests / fast (3.14, 1/4)                         4 7.19 10.14 False
+  tests / fast (3.14, 2/4)                         5 5.64 13.79 False
+  tests / fast (3.14, 3/4)                         5 1.85 5.69 False
+  tests / fast (3.14, 4/4)                         7 0.73 7.16 False
+  tests / mutation                                 4 1.46 13.36 False
+RESULT cache_missing=0 count
+RESULT thread_factor=1.0
+RESULT load1=20.0
+RESULT swapins=0
+RESULT baseline_sha=3b7bae2f984dbdc4b29666e326816db30af4c2ce

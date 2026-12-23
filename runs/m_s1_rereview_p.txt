@@ -1,0 +1,22 @@
+RESULT pairs_after_merge=150 count
+RESULT unresolved_objects=3 count
+RESULT shipped_unchanged=2 count
+RESULT shipped_empty_patch=0 count
+RESULT true_unchanged=2 count
+  carry answers {'FRESH-REVIEW': 147}
+RESULT next_merge=104 count
+RESULT next_merge_true_unchanged=2 count
+RESULT next_merge_carry=0 count
+  classes of unchanged {None: 2}
+  classes of changed {None: 102}
+RESULT next_blocked=43 count
+RESULT next_blocked_true_unchanged=0 count
+RESULT next_blocked_carry=0 count
+  classes of unchanged {}
+  classes of changed {'introduced-red': 4, 'ci-red': 7, 'self-test-red': 1, 'merge-resolution': 2, 'test-gap': 1, 'main-conflict': 3, 'metric-gamed': 1, 'test-freeze': 1, 'harness': 2, 'tests-red': 4, 'required-red': 1, 'merge-conflict': 1, 'tests-frozen': 1, 'carry-missing': 1, 'mutation-vacuous': 4, 'inherited-red': 1, 'head-moved': 1, 'class-open': 2, 'golden-stale': 1, 'test-red': 1, 'seat-stopped': 1, 'conflict': 2}
+RESULT measure_merges=661 count
+RESULT measure_first_pass=313/537 
+RESULT measure_rereview=18 count
+RESULT measure_unresolved=3 count
+RESULT load1=21.4 count
+RESULT thread_factor=1.0 (counts only)

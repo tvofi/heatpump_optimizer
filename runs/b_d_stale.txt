@@ -1,0 +1,38 @@
+INFO handover CADENCE is in audit-find.js True
+INFO handover closeout.py defaults --orch-root to ~/hpo-orch True
+INFO handover the latch-deadlock RCA is only on a handoff-wip ref True
+RESULT handover_false=3/3 statements
+RESULT record_dead_handover=1/65 paths
+RESULT record_dead_plan=49/115 paths
+INFO status 0005-no-codeowners-while-one-identity-authors-and-approves.md front matter superseded, body accepted
+INFO status 0006-policy-merge-grant-regranted-to-the-local-session.md accepted, superseded-by "0007"
+INFO status 0018-objective-function.md proposed, proposed 2026-11-13 as roster group R11-PRE-OBJECTIVE-FUNCTION; in force from the owner's approving review of 
+INFO dead 0001-session-policy-merge-grant.md ['tools/audit/briefs/']
+INFO dead 0002-self-witnessed-proxy-assertion.md ['.claude/workflows/policy_lint.mjs', '.claude/workflows/policy_lint_mutants.mjs']
+INFO dead 0003-enumerate-what-you-may-ignore.md ['docs/COMMON.md', 'docs/Zednotes.md', 'docs/fixer.md', 'docs/gate-scoping.md']
+INFO dead 0004-an-assertion-can-be-correct-and-never-run.md ['.claude/workflows/policy_lint_envmatrix.mjs']
+INFO dead 0005-no-codeowners-while-one-identity-authors-and-approves.md ['docs/decisions/', 'docs/decisions/0001', 'docs/plan-2026-09-governance-audit.md']
+INFO dead 0006-policy-merge-grant-regranted-to-the-local-session.md ['docs/decisions/', 'docs/plan-2026-09-open-issues.md', 'tools/audit/briefs/']
+INFO dead 0008-a-seat-identity-distinct-from-the-owner.md ['docs/decisions/', 'tools/audit/briefs/']
+INFO dead 0009-agent-identities-for-author-and-approver.md ['docs/HANDOVER.md', 'docs/decisions/', 'tools/audit/README.md', 'tools/audit/briefs/', 'tools/audit/harnesses/README.md']
+INFO dead 0010-merge-commits-on-main.md ['.claude/workflows/audit-merge.js', '.claude/workflows/carry-752.json', '.claude/workflows/policy_lint.mjs', 'docs/decisions/', 'docs/decisions/0003', 'docs/plan-2026-09-open-issues.md', 'tools/audit/briefs/fixer.md', 'tools/audit/briefs/orchestrator.md']
+INFO dead 0011-app-authored-identity.md ['.claude/workflows/fixtures/required-contexts.json', 'docs/HANDOVER.md', 'docs/delivery/', 'tools/audit/app_approve.sh', 'tools/audit/app_push.sh', 'tools/audit/briefs/fix-review.md', 'tools/audit/briefs/fixer.md', 'tools/audit/briefs/orchestrator.md', 'tools/audit/prepr.sh', 'tools/audit/push.sh']
+INFO dead 0012-process-diet-and-round-cadence.md ['docs/decisions/', 'tools/audit/briefs/verifier.md', 'tools/audit/rotation.json']
+INFO dead 0013-verdicts-post-as-the-approver-app.md ['.claude/workflows/budget_raise_gate.py', '.github/workflows/budget-raise-gate-rerun.yml', 'docs/decisions/', 'tools/audit/app_approve.sh', 'tools/audit/app_comment.sh', 'tools/audit/record-predicate/']
+INFO dead 0014-design-seats-and-the-end-of-0012s-moratorium.md ['dev/programme/flow-study/RULINGS-201-3.md']
+INFO dead 0015-the-architects-plan-seam-grouping-and-standing-seats.md ['dev/programme/flow-study/architect-planner/STUDY.md']
+INFO dead 0017-outside-contributors-are-adopted-on-our-machine.md ['tools/audit/app_approve.sh']
+INFO owners_dead ['/tools/audit/briefs/', '/tools/audit/briefs/COMMON.md', '/tools/audit/README.md', '/tools/audit/harnesses/README.md', '/docs/decisions/', '/dev/audit/harnesses/README.md', '/.claude/workflows/budget_raise_gate.py']
+INFO policy_unowned ['dev/governance/roles/COMMON.md']
+INFO budget_raise_gate owned [['/tools/policy/budget_raise_gate.py', '@tvofi']]
+RESULT decisions=18 records
+RESULT status_mismatch=3 records
+RESULT paths_checked=140 paths
+RESULT dead_paths=51 paths
+RESULT owners_patterns=86 patterns
+RESULT owners_dead=7 patterns
+RESULT policy_files=86 files
+RESULT policy_unowned=1 files
+RESULT thread_factor=1.00 ratio
+RESULT load1=17.54 load
+RESULT swapins=0 count

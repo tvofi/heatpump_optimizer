@@ -1,0 +1,53 @@
+RESULT red_blocks=115 count
+RESULT red_inherited=22 count
+RESULT red_mixed=22 count
+RESULT red_own=51 count
+RESULT red_no_leaf_red=20 count
+RESULT red_inherited_step=20 count
+RESULT null_other_classes_blocks=306 count
+RESULT null_other_classes_inherited=10 count
+RESULT null_other_classes_mixed=20 count
+RESULT null_other_classes_own=100 count
+RESULT null_other_classes_no_leaf_red=176 count
+RESULT null_other_classes_inherited_step=9 count
+RESULT strict_inherited=20 count
+RESULT strict_inherited_prs=19 count
+RESULT strict_share_of_red=0.174 ratio
+RESULT strict_next_verdict_merge=14 count
+RESULT strict_next_verdict_same_head=6 count
+RESULT strict_days=5 count
+RESULT strict_drop_largest_day=10 count
+  strict by day: {'2026-11-28': 3, '2026-11-29': 4, '2026-11-30': 1, '2026-12-01': 2, '2026-12-10': 10}
+RESULT named_inherited_at_verdict_baseline=not-ready/red-inherited answer
+RESULT named_inherited_at_verdict_tree=not-ready/red-inherited answer
+RESULT inherited_prs=21 count
+RESULT inherited_share_of_blocked=0.052 ratio
+RESULT inherited_by_class={'introduced-red': 4, 'ci-red': 18} count
+inherited, by check: {'governance / instrument-self-tests': 12, 'tests / fast (3.14, 1/4)': 5, 'tests / fast (3.14, 2/4)': 3, 'tests / closures': 2, 'tests / fast (3.14, 4/4)': 2}
+no leaf red, pull requests: #3451 #3642 #3675 #3825 #3825 #3894 #3863 #3946 #3946 #3947 #3995 #3963 #4141 #4139 #4164 #4231 #4235 #4203 #4203 #4807
+RESULT inherited_days=7 count
+RESULT inherited_drop_largest_day=12 count
+  #3611 2026-11-15T13:22:40Z introduced-red ['governance / instrument-self-tests']
+  #3867 2026-11-22T19:15:06Z introduced-red ['governance / instrument-self-tests']
+  #3944 2026-11-29T01:27:10Z ci-red ['tests / fast (3.14, 1/4)']
+  #3941 2026-11-29T01:26:14Z ci-red ['tests / fast (3.14, 1/4)']
+  #3945 2026-11-28T19:14:43Z ci-red ['tests / fast (3.14, 1/4)']
+  #3950 2026-11-28T20:58:12Z ci-red ['tests / fast (3.14, 1/4)']
+  #3947 2026-11-29T21:25:03Z ci-red ['tests / fast (3.14, 2/4)']
+  #3805 2026-11-28T23:49:05Z ci-red ['tests / fast (3.14, 1/4)']
+  #3845 2026-11-30T04:22:33Z ci-red ['tests / fast (3.14, 2/4)']
+  #3990 2026-12-01T02:09:49Z ci-red ['tests / closures']
+  #3930 2026-11-29T22:07:15Z ci-red ['tests / fast (3.14, 2/4)']
+  #3995 2026-12-01T03:07:31Z ci-red ['tests / closures']
+  #4067 2026-12-10T01:52:02Z ci-red ['tests / fast (3.14, 4/4)', 'governance / instrument-self-tests']
+  #4217 2026-12-10T02:51:51Z introduced-red ['governance / instrument-self-tests']
+  #4218 2026-12-10T06:19:41Z ci-red ['governance / instrument-self-tests']
+  #4215 2026-12-10T02:03:06Z introduced-red ['governance / instrument-self-tests']
+  #4213 2026-12-10T01:59:32Z ci-red ['governance / instrument-self-tests']
+  #4213 2026-12-10T06:49:44Z ci-red ['governance / instrument-self-tests']
+  #4208 2026-12-10T01:54:22Z ci-red ['governance / instrument-self-tests']
+  #4211 2026-12-10T01:56:23Z ci-red ['governance / instrument-self-tests']
+  #4148 2026-12-10T01:52:40Z ci-red ['tests / fast (3.14, 4/4)', 'governance / instrument-self-tests']
+  #4154 2026-12-10T04:32:42Z ci-red ['governance / instrument-self-tests']
+RESULT thread_factor=1.00 ratio
+RESULT load1=23.11 load

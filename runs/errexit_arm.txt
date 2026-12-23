@@ -1,0 +1,12 @@
+  selftest_scope.py: unmodified rc=0, -e dropped rc=1
+  selftest_scope_mutants.sh: unmodified rc=0, -e dropped rc=1
+  selftest_wiring.py: unmodified rc=0, -e dropped rc=0
+  shards.py: unmodified rc=0, -e dropped rc=0
+RESULT failing_first_command_rc_unmodified=1 rc
+RESULT failing_first_command_rc_edited=0 rc
+RESULT controls_blind=2 count
+RESULT controls_driven=4 count
+RESULT multi_command_steps=105 count
+RESULT thread_factor=1.122 ratio
+RESULT load1=6.92
+RESULT swapins=0 count

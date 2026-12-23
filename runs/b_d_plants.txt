@@ -1,0 +1,16 @@
+  r10_bash_kill_hook_drive.py: runs on import, so not counted; its three plants apply
+  tools/audit/seat/r10_deeplink_mutants.py ci_self_test=no plants=228 stale=4 M3_delete_advisor_pending_row M6_convert_advisor_settings X34_card_loads_before_the_surface X34CAP4_load_order_is_what_closes_REV_CAP4
+  tools/audit/seat/r10_disinfection_setpoint_mutants.py ci_self_test=no plants=19 stale=12 M1-no-cycle-write M2-round-up M12-no-hard-max M13-cap-cycle-not-hard-max M14-limit-hard-max M15-limit-dropped M16-limit-round-up M17-fix-uncapped M19-ceiling-under-min M20-ceiling-under-raw-min M3-booking-ignored M4-hold-ignored
+  tools/audit/seat/r10_ledger_mutants.py ci_self_test=yes plants=68 stale=0 
+  tools/audit/seat/r10_mandate_guard_mutants.py ci_self_test=yes plants=8 stale=0 
+  tools/audit/seat/r10_roster_ops_mutants.py ci_self_test=yes plants=113 stale=0 
+  tools/audit/seat/r10_roster_sync_mutants.py ci_self_test=no plants=29 stale=4 M4_carry_to_done_appended M7_exact_match_only M8_sibling_decides M20_shared_topic_first_only
+  tools/audit/seat/r10_stamp_round_mutants.py ci_self_test=yes plants=6 stale=0 
+RESULT plants_unwired=276 count
+RESULT stale_plants_unwired=20 count
+RESULT plants_wired=195 count
+RESULT stale_plants_wired=0 count
+RESULT scripts_with_stale_plants=3 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=16.46
+RESULT swapins=0 count

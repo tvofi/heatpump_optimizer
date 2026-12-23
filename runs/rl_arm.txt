@@ -1,0 +1,7 @@
+jobs 13 est_s 0
+RESULT refusal_sites=13 count
+RESULT refusals_without_live_control=9 count
+RESULT rows_with_one=1 count
+RESULT thread_factor=1.468 ratio
+RESULT load1=9.87
+RESULT swapins=0 count

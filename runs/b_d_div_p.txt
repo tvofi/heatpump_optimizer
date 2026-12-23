@@ -1,0 +1,11 @@
+INFO red-check divergent False | what an unanswered red check costs, and which reds owe an answer | ['dev/governance/rules/defect-root-cause.md'] ['An unanswered one is a blocked verdict', '**Any red check on the branch is answered in the body**']
+INFO policy-rule-name divergent True | which ruleset carries the code-owner rule | ['CLAUDE.md', 'dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md'] 
+INFO delivery-row divergent True | whether a per-pull-request row is written | ['dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md', 'dev/governance/rules/delivery-status-tracking.md'] 
+INFO conflict-by-merge agree True | a conflict after the handoff | ['dev/governance/roles/fixer.md', 'dev/governance/roles/orchestrator.md'] 
+INFO gate-lease-queue agree True | the lease's queue order | ['dev/governance/rules/gate-scoping.md', 'tests/README.md'] 
+INFO file-or-fix agree True | fix, verify, then file (recorded as deliberate in CLAUDE.md) | ['CLAUDE.md', 'dev/governance/roles/orchestrator.md'] 
+RESULT mandates_in_two_files=5 groups
+RESULT divergent=2 groups
+RESULT thread_factor=1.00 ratio
+RESULT load1=18.72 load
+RESULT swapins=0 count

@@ -1,0 +1,132 @@
+{
+ "_rule": "rows to append to `verdicts` of dev/audit/rounds/round12/plan/REGISTER-r12.json on plan/r12; ids only, no finding text. As for the earlier r12 judge refs, duplicates and refuted ids are not rows; they are listed here so the plan can account for every id.",
+ "verdicts": [
+  {
+   "id": "D11-s3-01",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D11",
+   "class": "I1"
+  },
+  {
+   "id": "D11-s3-03",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D11",
+   "class": "I1"
+  },
+  {
+   "id": "D13-s1-01",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13",
+   "class": "N-silent-zero"
+  },
+  {
+   "id": "D13-s1-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "I5"
+  },
+  {
+   "id": "D13-s2-01",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "N-gate-yield"
+  },
+  {
+   "id": "D13-s2-04",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "N-vocabulary-drift"
+  },
+  {
+   "id": "D13-s3-01",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D13",
+   "class": "N-silent-zero"
+  },
+  {
+   "id": "D13-s3-05",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D13",
+   "class": "N-structure-blind"
+  }
+ ],
+ "duplicates": {
+  "D11-s2-01": [
+   4645
+  ],
+  "D11-s2-02": [
+   4596
+  ],
+  "D11-s2-03": [
+   4610
+  ],
+  "D11-s2-04": [
+   4599,
+   4602
+  ],
+  "D11-s2-05": [
+   4606
+  ],
+  "D11-s2-06": [
+   4603
+  ],
+  "D11-s2-07": [
+   4602,
+   4607
+  ],
+  "D11-s3-02": [
+   4630
+  ],
+  "D13-s1-02": [
+   4509
+  ],
+  "D13-s1-03": [
+   4510
+  ],
+  "D13-s2-02": [
+   4511
+  ],
+  "D13-s2-03": [
+   4512
+  ],
+  "D13-s3-02": [
+   4515
+  ],
+  "D13-s3-03": [
+   4516,
+   4514
+  ],
+  "D13-s3-04": [
+   4515
+  ]
+ },
+ "refuted": [
+  "D13-s3-06"
+ ],
+ "carry": {
+  "D11-s3-01": "R12-GOV-selftest-seat",
+  "D11-s3-03": "R12-GOV-selftest-seat",
+  "D13-s1-01": "R12-GOV-metrics",
+  "D13-s1-04": "R12-GOV-policy-dedup",
+  "D13-s2-01": "R12-DESIGN-REVIEW-READINESS",
+  "D13-s2-04": "R12-GOV-metrics",
+  "D13-s3-01": "R12-GOV-metrics",
+  "D13-s3-05": "R12-GOV-metrics"
+ }
+}

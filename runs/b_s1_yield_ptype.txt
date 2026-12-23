@@ -1,0 +1,123 @@
+RESULT commits=772 count
+RESULT merged_prs=670 count
+RESULT enumeration_mode=api 
+RESULT api_failures=0 count
+RESULT wave_covered=552 count
+RESULT wave_first_merge=324 count
+RESULT wave_yield=0.5870 ratio
+RESULT wave_one_round=265 count
+RESULT wave_outside_grammar=0 count
+RESULT endpoint[issue comment]=1116 count
+RESULT later_reverify=150 in 90 PRs 
+RESULT later_repair=398 in 231 PRs 
+RESULT later_repeat=16 in 14 PRs 
+RESULT class_untyped=0 count
+RESULT class_untyped_share=0.000 ratio
+  classes holding more than one lane: record {"record":56,"other":3}; ci {"absorb":40,"other":23}; build {"other":1,"dependabot":9}; roster {"record":1,"other":4}
+RESULT uncovered_beat_lanes=85 count
+RESULT uncovered_other=33 count
+RESULT uncovered_other_classes=8 count
+RESULT brief_covered=552 count
+RESULT brief_first_merge=324 count
+RESULT brief_yield=0.5870 ratio
+RESULT verdicts=1116 count
+RESULT rounds_mean=2.022 verdicts/merge
+RESULT rounds_max=14 verdicts
+  rounds distribution {"1":278,"2":151,"3":59,"4":26,"5":20,"6":5,"7":4,"8":2,"10":3,"11":1,"12":1,"14":2}
+  most rounds #4154:14 #3872:14 #3897:12 #3933:11 #4067:10 #3907:10
+RESULT first_verdict_after_merge=1 count
+   #4048
+-- by type: merges / no verdict / first=merge of covered / mean rounds
+   fix: 456 / 26 / 245/430 / 2.14
+   ci: 63 / 32 / 14/31 / 1.65
+   record: 59 / 51 / 6/8 / 2.13
+   build: 10 / 3 / 4/7 / 1.43
+   audit: 9 / 1 / 8/8 / 1.13
+   tests: 8 / 1 / 5/7 / 2.14
+   hotfix: 8 / 1 / 5/7 / 1.29
+   rca: 7 / 0 / 7/7 / 1.00
+   test: 5 / 0 / 3/5 / 2.20
+   policy: 5 / 1 / 2/4 / 1.50
+   roster: 5 / 1 / 2/4 / 1.50
+   card: 4 / 0 / 4/4 / 1.50
+   docs: 3 / 1 / 2/2 / 1.00
+   records: 3 / 0 / 2/3 / 1.33
+   plan: 2 / 0 / 1/2 / 2.00
+   closeout: 2 / 0 / 1/2 / 1.50
+   triage: 2 / 0 / 2/2 / 1.00
+   nightly: 2 / 0 / 0/2 / 3.00
+   deps: 2 / 0 / 2/2 / 1.00
+   store: 2 / 0 / 2/2 / 1.00
+   scopes: 1 / 0 / 1/1 / 1.00
+   closures: 1 / 0 / 0/1 / 3.00
+   options: 1 / 0 / 1/1 / 1.00
+   setup: 1 / 0 / 0/1 / 1.00
+   hardening: 1 / 0 / 1/1 / 1.00
+   carry: 1 / 0 / 1/1 / 1.00
+   optimizer: 1 / 0 / 0/1 / 3.00
+   solver: 1 / 0 / 0/1 / 5.00
+   sysid: 1 / 0 / 1/1 / 1.00
+   services: 1 / 0 / 0/1 / 2.00
+   advisor: 1 / 0 / 0/1 / 2.00
+   merge: 1 / 0 / 1/1 / 1.00
+   closure: 1 / 0 / 1/1 / 1.00
+-- by author: merges / no verdict / first=merge of covered / mean rounds
+   hpo-author[bot]: 661 / 115 / 321/546 / 2.03
+   dependabot[bot]: 9 / 3 / 3/6 / 1.50
+-- by type|author: merges / no verdict / first=merge of covered / mean rounds
+   fix|hpo-author[bot]: 456 / 26 / 245/430 / 2.14
+   ci|hpo-author[bot]: 63 / 32 / 14/31 / 1.65
+   record|hpo-author[bot]: 59 / 51 / 6/8 / 2.13
+   audit|hpo-author[bot]: 9 / 1 / 8/8 / 1.13
+   build|dependabot[bot]: 9 / 3 / 3/6 / 1.50
+   tests|hpo-author[bot]: 8 / 1 / 5/7 / 2.14
+   hotfix|hpo-author[bot]: 8 / 1 / 5/7 / 1.29
+   rca|hpo-author[bot]: 7 / 0 / 7/7 / 1.00
+   test|hpo-author[bot]: 5 / 0 / 3/5 / 2.20
+   policy|hpo-author[bot]: 5 / 1 / 2/4 / 1.50
+   roster|hpo-author[bot]: 5 / 1 / 2/4 / 1.50
+   card|hpo-author[bot]: 4 / 0 / 4/4 / 1.50
+   docs|hpo-author[bot]: 3 / 1 / 2/2 / 1.00
+   records|hpo-author[bot]: 3 / 0 / 2/3 / 1.33
+   plan|hpo-author[bot]: 2 / 0 / 1/2 / 2.00
+   closeout|hpo-author[bot]: 2 / 0 / 1/2 / 1.50
+   triage|hpo-author[bot]: 2 / 0 / 2/2 / 1.00
+   nightly|hpo-author[bot]: 2 / 0 / 0/2 / 3.00
+   deps|hpo-author[bot]: 2 / 0 / 2/2 / 1.00
+   store|hpo-author[bot]: 2 / 0 / 2/2 / 1.00
+   scopes|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+   closures|hpo-author[bot]: 1 / 0 / 0/1 / 3.00
+   options|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+   setup|hpo-author[bot]: 1 / 0 / 0/1 / 1.00
+   hardening|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+   carry|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+   build|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+   optimizer|hpo-author[bot]: 1 / 0 / 0/1 / 3.00
+   solver|hpo-author[bot]: 1 / 0 / 0/1 / 5.00
+   sysid|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+   services|hpo-author[bot]: 1 / 0 / 0/1 / 2.00
+   advisor|hpo-author[bot]: 1 / 0 / 0/1 / 2.00
+   merge|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+   closure|hpo-author[bot]: 1 / 0 / 1/1 / 1.00
+-- by week: merges / no verdict / first=merge of covered / mean rounds
+   2026-11-30: 159 / 19 / 92/140 / 2.09
+   2026-11-16: 145 / 15 / 85/130 / 1.73
+   2026-12-07: 141 / 26 / 59/115 / 2.28
+   2026-12-14: 86 / 37 / 25/49 / 1.86
+   2026-11-23: 85 / 5 / 38/80 / 2.17
+   2026-12-21: 31 / 12 / 13/19 / 1.79
+   2026-11-09: 23 / 4 / 12/19 / 2.00
+-- uncovered, by type
+   fix: #4801 #4790 #4787 #4354 #4352 #4350 #4343 #4340 #4338 #4328 #4334 #4326 #4298 #4329 #4321 #4325 #4319 #4264 #4247 #4250 #4253 #4260 #4257 #4248 #4006 #3618
+   ci: #4794 #4785 #4776 #4714 #4358 #4337 #4320 #4318 #4316 #4313 #4310 #4306 #4283 #4279 #4269 #4227 #4186 #4185 #4184 #4165 #4105 #4094 #4093 #4089 #4086 #4077 #4059 #4057 #4000 #3999 #3985 #3926
+   record: #4816 #4815 #4813 #4796 #4789 #4788 #4774 #4413 #4351 #4342 #4323 #4322 #4311 #4309 #4305 #4303 #4284 #4280 #4270 #4266 #4228 #4225 #4207 #4204 #4171 #4160 #4131 #4082 #4045 #4028 #3993 #3903 #3891 #3886 #3884 #3878 #3833 #3827 #3826 #3807 #3802 #3741 #3712 #3710 #3702 #3692 #3681 #3660 #3650 #3634 #3617
+   build: #3962 #3851 #3610
+   audit: #4182
+   tests: #4812
+   hotfix: #4268
+   policy: #4345
+   roster: #3836
+   docs: #4784
+RESULT uncovered=118 count
+RESULT load1=24.16 count
+RESULT thread_factor=1.00 (single-threaded, counts only)

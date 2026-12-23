@@ -1,0 +1,31 @@
+RESULT red_blocks=115 count
+RESULT red_inherited=0 count
+RESULT red_mixed=0 count
+RESULT red_own=95 count
+RESULT red_no_leaf_red=20 count
+RESULT red_inherited_step=0 count
+RESULT null_other_classes_blocks=306 count
+RESULT null_other_classes_inherited=0 count
+RESULT null_other_classes_mixed=0 count
+RESULT null_other_classes_own=130 count
+RESULT null_other_classes_no_leaf_red=176 count
+RESULT null_other_classes_inherited_step=0 count
+RESULT strict_inherited=0 count
+RESULT strict_inherited_prs=0 count
+RESULT strict_share_of_red=0.000 ratio
+RESULT strict_next_verdict_merge=0 count
+RESULT strict_next_verdict_same_head=0 count
+RESULT strict_days=0 count
+RESULT strict_drop_largest_day=0 count
+  strict by day: {}
+RESULT named_inherited_at_verdict_baseline=not-ready/red-inherited answer
+RESULT named_inherited_at_verdict_tree=ready/None answer
+RESULT inherited_prs=0 count
+RESULT inherited_share_of_blocked=0.000 ratio
+RESULT inherited_by_class={} count
+inherited, by check: {}
+no leaf red, pull requests: #3451 #3642 #3675 #3825 #3825 #3894 #3863 #3946 #3946 #3947 #3995 #3963 #4141 #4139 #4164 #4231 #4235 #4203 #4203 #4807
+RESULT inherited_days=0 count
+RESULT inherited_drop_largest_day=0 count
+RESULT thread_factor=1.00 ratio
+RESULT load1=23.11 load

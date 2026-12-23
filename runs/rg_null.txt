@@ -1,0 +1,10 @@
+RESULT merged_pulls=618 pulls
+RESULT merged_without_green_prelude=3 pulls
+RESULT concluded_red=0 pulls
+RESULT touching_production=0 pulls
+RESULT reason_recorded=1 pulls
+RESULT unrecorded=2 pulls
+INFO by_decade {'2026-11-c': 1, '2026-12-b': 1, '2026-12-c': 1} merged_by {'tvofi': 2, 'hpo-author[bot]': 1}
+RESULT thread_factor=1.00 ratio
+RESULT load1=4.19 load
+RESULT swapins=0 count

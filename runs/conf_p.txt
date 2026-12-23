@@ -1,0 +1,22 @@
+RESULT merged_pulls=618 pulls
+RESULT gate_ever_green=541/618 pulls
+RESULT gate_latest=529/618 pulls
+RESULT verdict=402/618 pulls
+RESULT verdict_carried=403/618 pulls
+RESULT verdict_or_approval=472/618 pulls
+RESULT verdict_any=482/618 pulls
+RESULT approval=608/618 pulls
+RESULT approval_at_head=593/618 pulls
+RESULT contract_ran=586/618 pulls
+RESULT contract_first=535/618 pulls
+RESULT red_answered=58/66 pulls
+RESULT record_line=590/618 pulls
+RESULT no_verdict=146 pulls
+RESULT no_verdict_touching_production=35 pulls
+RESULT no_verdict_no_approval=8 pulls
+INFO author {'hpo-author[bot]': 610, 'dependabot[bot]': 8}
+INFO merged_by {'tvofi': 560, 'hpo-author[bot]': 55, 'hpo-approver[bot]': 3}
+INFO approvers {'hpo-approver[bot]': 351, 'tvofi': 299} verdict_by {'hpo-approver[bot]': 476, 'tvofi': 9}
+RESULT thread_factor=1.00 ratio
+RESULT load1=0.45 load
+RESULT swapins=0 count

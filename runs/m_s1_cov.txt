@@ -1,0 +1,20 @@
+RESULT merged_prs=670 count
+RESULT shipped_covered=552 count
+RESULT shipped_first_merge=324 count
+RESULT shipped_no_verdict=118 count
+RESULT shipped_outside_grammar=0 count
+RESULT embedded_only=23 count
+RESULT lane[other]=33 of 561 uncovered, 23 quote a verdict, 10 quote none 
+   embedded: #4006 #4247 #4248 #4253 #4257 #4298 #4319 #4321 #4325 #4326 #4328 #4329 #4334 #4338 #4340 #4343 #4345 #4350 #4352 #4354 #4787 #4790 #4812
+   none: #3618 #3836 #3926 #4182 #4250 #4260 #4264 #4268 #4784 #4801
+RESULT lane[record]=51 of 60 uncovered, 0 quote a verdict, 51 quote none 
+   embedded: 
+   none: #3617 #3634 #3650 #3660 #3681 #3692 #3702 #3710 #3712 #3741 #3802 #3807 #3826 #3827 #3833 #3878 #3884 #3886 #3891 #3903 #3993 #4028 #4045 #4082 #4131 #4160 #4171 #4204 #4207 #4225 #4228 #4266 #4270 #4280 #4284 #4303 #4305 #4309 #4311 #4322 #4323 #4342 #4351 #4413 #4774 #4788 #4789 #4796 #4813 #4815 #4816
+RESULT lane[absorb]=31 of 40 uncovered, 0 quote a verdict, 31 quote none 
+   embedded: 
+   none: #3985 #3999 #4000 #4057 #4059 #4077 #4086 #4089 #4093 #4094 #4105 #4165 #4184 #4185 #4186 #4227 #4269 #4279 #4283 #4306 #4310 #4313 #4316 #4318 #4320 #4337 #4358 #4714 #4776 #4785 #4794
+RESULT lane[dependabot]=3 of 9 uncovered, 0 quote a verdict, 3 quote none 
+   embedded: 
+   none: #3610 #3851 #3962
+RESULT load1=24.16 count
+RESULT thread_factor=1.0 (standard library only, counts)

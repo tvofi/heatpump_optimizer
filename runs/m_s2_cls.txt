@@ -1,0 +1,78 @@
+class (entries / pull requests / bucket / taught)
+   94 /  66  ci-red  orchestration  taught
+   83 /  62  mutation-vacuous  engineering  taught
+   82 /  68  class-open  engineering  taught
+   22 /  20  conflict  orchestration  taught
+   21 /  17  introduced-red  engineering  taught
+   14 /  12  harness  engineering  taught
+    8 /   8  code-defect  engineering  UNTAUGHT
+    8 /   8  metric-gamed  engineering  taught
+    8 /   8  mutation-survivor  engineering  UNTAUGHT
+    7 /   7  head-moved  orchestration  taught
+    6 /   5  absorb-verify  orchestration  taught
+    5 /   5  carry-missing  record_and_body  taught
+    4 /   4  architecture-unsound  engineering  taught
+    4 /   4  test-gap  engineering  UNTAUGHT
+    3 /   3  mutation-survivors  engineering  UNTAUGHT
+    3 /   3  regression  engineering  UNTAUGHT
+    3 /   2  tests-gap  engineering  UNTAUGHT
+    2 /   1  bug  engineering  UNTAUGHT
+    2 /   1  mutant-survives  engineering  UNTAUGHT
+    2 /   2  seat-stopped  orchestration  UNTAUGHT
+    2 /   2  tests-frozen  engineering  UNTAUGHT
+    2 /   1  tests-unpinned  engineering  UNTAUGHT
+    1 /   1  actuator-release  engineering  UNTAUGHT
+    1 /   1  budget-stale  record_and_body  UNTAUGHT
+    1 /   1  caused-by-overbroad  record_and_body  UNTAUGHT
+    1 /   1  caused-by-unwritable  record_and_body  UNTAUGHT
+    1 /   1  closures-phantom  engineering  UNTAUGHT
+    1 /   1  code-unwired  engineering  UNTAUGHT
+    1 /   1  comment-displaced  record_and_body  UNTAUGHT
+    1 /   1  coverage-ratchet  engineering  UNTAUGHT
+    1 /   1  defect  engineering  UNTAUGHT
+    1 /   1  features-crash  engineering  UNTAUGHT
+    1 /   1  features-freeze  engineering  UNTAUGHT
+    1 /   1  fix-incomplete  engineering  UNTAUGHT
+    1 /   1  fix-refuted  engineering  UNTAUGHT
+    1 /   1  frozen-growth  engineering  UNTAUGHT
+    1 /   1  functionality-lost  engineering  UNTAUGHT
+    1 /   1  golden-stale  engineering  UNTAUGHT
+    1 /   1  harness-broken  engineering  UNTAUGHT
+    1 /   1  instrument-self-tests  engineering  UNTAUGHT
+    1 /   1  land-stale  record_and_body  UNTAUGHT
+    1 /   1  lifecycle-leak  engineering  UNTAUGHT
+    1 /   1  merge-lossy  engineering  UNTAUGHT
+    1 /   1  platform-defect  engineering  UNTAUGHT
+    1 /   1  policy-text-broken  record_and_body  UNTAUGHT
+    1 /   1  prior-finding-open  engineering  UNTAUGHT
+    1 /   1  product-tradeoff-regression  engineering  taught
+    1 /   1  record-contradiction  record_and_body  UNTAUGHT
+    1 /   1  red-unanswered  record_and_body  taught
+    1 /   1  release-unaccepted  engineering  UNTAUGHT
+    1 /   1  root-cause-unrecorded  record_and_body  taught
+    1 /   1  test-freeze  engineering  UNTAUGHT
+    1 /   1  test-kernel-dependent  engineering  UNTAUGHT
+    1 /   1  tests  engineering  UNTAUGHT
+    1 /   1  tests-lost  engineering  UNTAUGHT
+    1 /   1  under-scoped  engineering  UNTAUGHT
+    1 /   1  unguarded-failure  engineering  UNTAUGHT
+    1 /   1  unload-row-written  engineering  UNTAUGHT
+RESULT merges=670 count
+RESULT merges_with_verdict=552 count
+RESULT outside_grammar=0 count
+RESULT verdicts_from_reviews=0 count
+RESULT blocked=421 count
+RESULT blocked_per_merge=0.763 ratio
+RESULT bucket_engineering=276 count
+RESULT bucket_record_and_body=14 count
+RESULT bucket_orchestration=131 count
+RESULT bucket_unbucketed=0 count
+RESULT untaught=72 count
+RESULT untaught_share=0.171 ratio
+RESULT untaught_words=44 count
+RESULT untaught_code_defect=25 count
+RESULT taught_code_defect=0 count
+RESULT aliased=56 count
+per week (blocked, untaught): 71/12 47/7 92/16 92/20 93/10 26/7
+RESULT thread_factor=1.08 ratio
+RESULT load1=23.11 load

@@ -1,0 +1,40 @@
+ 241  (names no file): brief 11, prepr-closures 8, seat-identity 7, carry-audit 5, frugal-routing 5, fixer-step-2 4, PROMPT.md 4, fixer-identity 4, handoff-wip-stale 4, closure-check-usage 4, fixer-step-5 3, features-freeze 3, pin-killed 3, r11-nightly-slow-lane-4183-coldrank-p2 3, r11-nightly-slow-lane-4183-rewrap2 3, features_block.py 2, seat-brief 2, frugal-inline-guard 2, ci_predict.py 2, fixer-step-3 2, frugal-guard 2, carry_audit.py 2, local-instrument 2, features-null-red 2, mutant-run-anchor 2, probe-drift 2, features_freeze.py 2, step-ref 2, prepr.sh 2, fixer.md-step-2 2, wip-ref 2, fixer.md-step-5 2, dispatch 2, brief-source 2, brief-closure-check 2, r11-nightly-slow-lane-4183-coldrank-mergemain 2, r11-nightly-slow-lane-4183-coldrank-mergemain2 2, fixer-brief-pin-killed 2, codeql_scope.py 2, prepr-ci-predict 1, fixer-step-6 1, prepr-6d 1, figure_block.py 1, r10-process-slim-1 1, r10-process-slim-2 1, r10-process-slim-3 1, r10-process-slim-4 1, r10-process-slim-5 1, policy-docs-timeout 1, ha_floor.py 1, D6-claims-harness 1, part-cut 1, gh-refused 1, brief-roster-ref 1, frugal-routing-guard 1, carry-audit-group-token 1, cloud-seat-routing 1, fixer-brief-inline 1, harness-export-cache 1, roster-vs-design 1, design-note-section-2 1, harness-port 1, body-push-figure-base 1, mutation_table.py 1, INSTRUMENTS.md 1, check_scopes-round-window 1, seat-brief-handoff-push 1, seat-brief-prepr-path 1, tool-gap 1, stale-anchor 1, probe-repo-root 1, wip-ref-ff 1, dispatch-stale-roster 1, roster_queue.readback 1, two-seats-one-topic 1, stale-index-lock 1, carry-group-case 1, features_block-emit-prelude 1, dispatch.step-ref 1, base_fresh 1, carry_audit.GROUP_TOK 1, nightly-artifacts 1, mutant_run 1, brief-after-edge 1, design-note 1, handoff-wip 1, review_packet.py 1, mutant_run-copy-tree 1, re-fire 1, fixer.md-step5 1, prepr-full-oom 1, tools/audit/seat/failure_logs.sh 1, seat-output 1, prepr-fill-red 1, harness-gh-flag 1, mutant-probe-inert-edit 1, mutation-table-const-literal 1, ruling-reading 1, mutant-run-json-inert 1, brief-seven-start-cost 1, replay-cost-box 1, ruling-premise 1, fixer-continuation 1, cloud-graphql 1, seat-identity-pin 1, fixer-d09 1, mutant-copy-unmeasured 1, mutant-probe-cmd 1, dispatch-resume 1, brief-carry-marker 1, merge-semantic 1, closure-classification 1, harness-output-side-effect 1, features-block-scope 1, run.sh 1, module-drain-scripts 1, guard_pins 1, ciproxy-concurrency 1, prepr-scoped 1, tools/audit/seat/remerge_main.sh 1, brief-null-control 1, review-rig 1, background-limit 1, evaluator-review-sha 1, evaluator-builder-done-form 1, PREPR_SKIP_CLOSURES 1, dispatch/fixer-r11-outside-hybrid-source-p3a-4249-repair3/PROMPT.md 1, replay-local-box 1, fixer-design-test-home 1, seam-number-only-merge-subject 1, tests/run.sh 1, tests/closure.py 1, tests/config_flow_steps.py 1, r11-d0-combi-dhw-breach-price 1, features-block 1, fixer-step2-features-block 1, fixer-step3-harness-clock 1, repair-4276-scope 1, mergemain-4276-pin-killed 1, repair2-pin-killed 1, repair2-prepr-closures 1, freeze-closure-check 1, freeze-pin-killed 1, mergemain5-pin-killed 1, mergemain4-closure-check 1, mergemain4-identity 1, fixer-brief-identity 1, fixer-brief-closure-check 1, mergemain-identity 1, mergemain-pin-killed 1, mergemain-closure-check 1, merge-conflict 1, derive-closures 1, mutation 1, builders 1, gh-floor-record 1, environment 1, closure-derive 1, fixer-pin-killed 1, closure.py 1, standards_scorecard.py 1
+ 113  dev/governance/roles/fixer.md: fixer.md 79, dev/governance/roles/fixer.md 26, fixer 8
+  27  dev/governance/rules/gate-scoping.md: gate-scoping.md 10, dev/governance/rules/gate-scoping.md 10, gate-scoping 7
+  14  dev/governance/rules/ci-autofix.md: ci-autofix.md 6, ci-autofix 5, dev/governance/rules/ci-autofix.md 3
+  10  dev/governance/rules/finding-propagation.md: finding-propagation.md 7, finding-propagation 3
+   5  dev/governance/roles/orchestrator.md: orchestrator 2, orchestrator.md 2, dev/governance/roles/orchestrator.md 1
+   5  dev/governance/rules/defect-root-cause.md: defect-root-cause.md 3, dev/governance/rules/defect-root-cause.md 2
+   4  dev/governance/roles/designer.md: designer.md 2, designer 2
+   4  dev/governance/rules/ratchet-budgets.md: ratchet-budgets 2, ratchet-budgets.md 1, dev/governance/rules/ratchet-budgets.md 1
+   2  dev/governance/roles/fix-review.md: fix-review.md 2
+   2  dev/governance/rules/brief-citations.md: brief-citations 2
+   2  CLAUDE.md: CLAUDE.md 2
+   1  dev/governance/roles/design-review.md: design-review.md 1
+   1  dev/governance/roles/root-cause.md: root-cause.md 1
+   1  dev/governance/roles/proposal-triage.md: proposal-triage.md 1
+RESULT budget_paths=58 count
+RESULT bodies_with_entries=186 count
+RESULT entries=432 count
+RESULT one_file=191 count
+RESULT ambiguous=0 count
+RESULT no_file=241 count
+RESULT unparsed=0 count
+RESULT one_file_share=0.442 ratio
+RESULT late_entries=62 count
+RESULT late_accepted=62 count
+RESULT late_one_file=62 count
+RESULT accepted_unnamed=7 count
+RESULT accepted_unnamed_canonical_rule_path=0 count
+RESULT late_accepted_unnamed=0 count
+RESULT one_file_refused=10 count
+  refused spellings: orchestrator fixer
+RESULT role_contracts=18 count
+RESULT bare_role_resolves=11 count
+  taken for the contract: architect-planner design-review designer evaluator plan-review proposal-triage standing-dispatch standing-merge standing-roster standing-tick standing
+  left verbatim: COMMON fix-review fixer judge orchestrator root-cause verifier
+RESULT bare_role_entries=39 count
+RESULT bare_role_entries_filed_on_contract=4 count
+  filed: #3646 designer, #3672 designer, #4264 evaluator-review-sha, #4264 evaluator-builder-done-form
+RESULT thread_factor=1.23 ratio
+RESULT load1=22.22 load

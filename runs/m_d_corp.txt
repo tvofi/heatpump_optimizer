@@ -1,0 +1,24 @@
+RESULT since_corpus=84 files
+RESULT since_corpus_words=82157 words
+RESULT since_corpus_bytes=532314 bytes
+RESULT since_rulings_entries=88 entries
+RESULT since_rulings_bytes=26389 bytes
+RESULT base_corpus=87 files
+RESULT base_corpus_words=85038 words
+RESULT base_corpus_bytes=552072 bytes
+RESULT base_rulings_entries=103 entries
+RESULT base_rulings_bytes=32017 bytes
+RESULT lines_added=798 lines
+RESULT lines_deleted=505 lines
+RESULT added_per_deleted=1.58 ratio
+INFO grew 95 dev/governance/dimensions/D16.md
+INFO grew 87 dev/programme/RULINGS.md
+INFO grew 58 dev/governance/dimensions/DX0.md
+INFO grew 37 dev/governance/dimensions/D17.md
+INFO grew 12 dev/governance/decisions/0011-app-authored-identity.md
+INFO grew 6 dev/governance/decisions/0018-objective-function.md
+INFO grew 6 dev/audit/README.md
+INFO grew 5 dev/governance/roles/proposal-triage.md
+RESULT thread_factor=1.00 ratio
+RESULT load1=17.54 load
+RESULT swapins=0 count

@@ -1,0 +1,134 @@
+RESULT jobs_defined=66 count
+RESULT merges=497 count
+RESULT derived_not_in_GOV=["arch-score","ci-ratchet","nightly-status"]
+RESULT GOV_not_derived=[]
+RESULT default_listing_checked=8 count
+RESULT default_listing_mismatched=8 count
+-- (a) governance_cost.main() at this window
+window 2000 .. 2100  merges measured: 497
+body rounds distribution: {1: 7, 2: 20, 3: 80, 4: 35, 5: 35, 6: 58, 7: 14, 8: 37, 9: 39, 10: 12, 11: 8, 12: 28, 13: 19, 14: 12, 15: 19, 16: 8, 17: 11, 18: 5, 19: 3, 20: 4, 21: 10, 22: 3, 23: 3, 24: 2, 25: 2, 27: 4, 28: 1, 32: 5, 33: 2, 37: 2, 38: 1, 39: 2, 41: 1, 42: 2, 44: 1, 45: 2}
+RESULT merges=497
+RESULT governance_seconds_median=7328 s/merge
+RESULT governance_seconds_mean=8843 s/merge
+RESULT gate_seconds_median=23301 s/merge
+RESULT gate_seconds_mean=28856 s/merge
+RESULT governance_share=0.235
+RESULT body_rounds_mean=9.53
+RESULT body_rounds_median=7
+RESULT body_rounds_max=45
+RESULT api_failures=0
+RESULT cache_dir=/root/.cache/hpo-d11-round4
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697
+-- (b) every listed head, every attempt; (c) main
+RESULT merges_with_every_head_cached=179 count
+RESULT listing_GOV_governance_mean=8843 s/merge
+RESULT listing_GOV_governance_median=7328 s/merge
+RESULT listing_GOV_other_mean=28856 s/merge
+RESULT listing_GOV_share=0.235 ratio
+RESULT listing_derived_governance_mean=9785 s/merge
+RESULT listing_derived_governance_median=8112 s/merge
+RESULT listing_derived_other_mean=27914 s/merge
+RESULT listing_derived_share=0.26 ratio
+RESULT final_head_GOV_governance_mean=8843 s/merge
+RESULT final_head_GOV_governance_median=7328 s/merge
+RESULT final_head_GOV_other_mean=28856 s/merge
+RESULT final_head_GOV_share=0.235 ratio
+RESULT final_head_derived_governance_mean=9785 s/merge
+RESULT final_head_derived_governance_median=8112 s/merge
+RESULT final_head_derived_other_mean=27914 s/merge
+RESULT final_head_derived_share=0.26 ratio
+RESULT sample_final_listing_GOV_governance_mean=8221 s/merge
+RESULT sample_final_listing_GOV_governance_median=6797 s/merge
+RESULT sample_final_listing_GOV_other_mean=20690 s/merge
+RESULT sample_final_listing_GOV_share=0.284 ratio
+RESULT sample_final_listing_derived_governance_mean=9198 s/merge
+RESULT sample_final_listing_derived_governance_median=7323 s/merge
+RESULT sample_final_listing_derived_other_mean=19713 s/merge
+RESULT sample_final_listing_derived_share=0.318 ratio
+RESULT sample_all_heads_GOV_governance_mean=9896 s/merge
+RESULT sample_all_heads_GOV_governance_median=7865 s/merge
+RESULT sample_all_heads_GOV_other_mean=25813 s/merge
+RESULT sample_all_heads_GOV_share=0.277 ratio
+RESULT sample_all_heads_derived_governance_mean=11069 s/merge
+RESULT sample_all_heads_derived_governance_median=8513 s/merge
+RESULT sample_all_heads_derived_other_mean=24640 s/merge
+RESULT sample_all_heads_derived_share=0.31 ratio
+RESULT heads_with_runs_per_merge_mean=1.91
+RESULT heads_with_runs_per_merge_max=5
+RESULT main_GOV_governance_per_merge=5349 s/merge
+RESULT main_GOV_other_per_merge=17436 s/merge
+RESULT main_derived_governance_per_merge=5428 s/merge
+RESULT main_derived_other_per_merge=17357 s/merge
+RESULT instrument_reads_share_of_bill_loo={"cells":7,"min":0.367,"max":0.571,"drop_most_favourable":0.511}
+RESULT heads_read=497 count
+RESULT bill_per_merge_all_surfaces=58494 s/merge
+RESULT sample_bill_per_merge=58494 s/merge
+RESULT sample_instrument_per_merge=28911 s/merge
+RESULT instrument_share_of_bill=0.494 ratio
+RESULT bill_per_merge_instrument_reads=37699 s/merge
+RESULT sweep_runs_on_main=10540 count
+RESULT sweep_runs_at_pr_heads=0 count
+  seconds per merge by job: listing, all heads, main (G = GOV, D = derived only)
+    fast                          6380.2    6087.2    3609.3
+    closures                      6913.0    6931.5    1916.1
+  G instrument-self-tests         4788.3    5250.6    3165.8
+    coverage                      5359.4    4580.4    2070.4
+    arch-instrument               1898.4    2034.4    1479.8
+    mutation-ledger                  0.0       0.0    3400.0
+    Analyze                        483.3     744.6    1797.0
+  G env-matrix                    1632.3    1922.4     486.0
+  D arch-score                     895.3    1110.6       0.0
+    mutation-nightly                 0.0       0.0    1043.7
+  G policy-docs                    781.9     747.2     289.5
+  G sweep                            0.0       0.0    1023.8
+    prelude                        652.3     884.2      95.6
+    gate                           686.2     840.8      32.7
+  G budget-raise-gate              636.7     772.3       0.0
+    mutation                      2396.3     618.3     100.9
+    browser                        453.5     277.6     324.5
+  G briefs                         367.2     446.6     151.0
+  G pr-contract                    399.0     466.9       3.9
+  G wave-script                    237.7     289.7     108.5
+    cancel-superseded              317.7     380.5       0.0
+    slow                             0.0       0.0     347.7
+    graders-head-copy              333.5     345.0       0.0
+    closure-scope                  189.8     238.4       0.1
+    merge-main                       0.0       0.0     225.1
+    mutation-ledger-plan             0.0       0.0     194.9
+    typing                         118.1      93.3      96.9
+    replay                         915.0     169.2       0.0
+    validate-hacs                   88.7      94.0      48.7
+    selftest-absorb                  0.0       0.0     137.6
+  G record                           0.0       0.0     120.5
+    record-autofix                   0.0       0.0     113.0
+    coverage-ratchet                37.8      44.7      45.7
+    main-cancel                      0.0       0.0      83.2
+  D ci-ratchet                       0.0       0.0      79.5
+    pages-build                      0.0       0.0      77.7
+    mutation-pins                  475.3      66.5       0.0
+    refresh                         54.7      66.2       0.0
+    hassfest                        42.3      34.0      31.1
+  D nightly-status                  46.3      62.8       0.0
+    nightly-ha                      62.1      25.6      26.5
+    CodeQL                           3.6      42.8       0.0
+    pages-deploy                     0.0       0.0      33.4
+    lane-proofs                     16.8      20.3       0.0
+    sweep-self                      32.9      12.0       0.0
+    release                          0.0       0.0       7.7
+    Dependabot                       0.0       0.0       6.3
+    claims-autofix                   1.7       5.7       0.0
+    mutation-ledger-push             0.0       0.0       5.7
+    nightly-gate                     0.0       0.0       3.4
+    mutation-autofix                 0.8       1.3       0.0
+    closures-autofix                 0.7       1.1       0.0
+    check                            0.0       0.0       0.7
+    update-pip-graph                 0.0       0.0       0.6
+    nightly-gate-record              0.0       0.0       0.6
+    submit                           0.0       0.0       0.4
+    arm                              0.1       0.2       0.0
+    .github/dependabot.yml           0.0       0.0       0.0
+RESULT cache_missing=0 count
+RESULT thread_factor=1.0
+RESULT load1=18.72
+RESULT swapins=0
+RESULT baseline_sha=3b7bae2f984dbdc4b29666e326816db30af4c2ce

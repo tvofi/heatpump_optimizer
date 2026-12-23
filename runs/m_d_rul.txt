@@ -1,0 +1,11 @@
+INFO raise True CLAUDE.md
+INFO denominator True dev/governance/roles/COMMON.md
+INFO fold-in True dev/audit/README.md
+INFO freeze True dev/governance/roles/orchestrator.md
+INFO re-read True dev/governance/roles/orchestrator.md
+INFO advisory-fork True CLAUDE.md
+RESULT rulings_entries=103 entries
+RESULT entries_policy_states=6 entries
+RESULT thread_factor=1.00 ratio
+RESULT load1=18.72 load
+RESULT swapins=0 count

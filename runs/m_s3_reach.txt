@@ -1,0 +1,13 @@
+RESULT window=v6.6.0..e336cc2c53
+RESULT window_merges_in_git=128 count
+RESULT first_parent_commits_after_window=2485 count
+RESULT pages_read=12 count
+RESULT pull_requests_returned=1200 count
+RESULT window_merges_reached=0 count
+RESULT cfr_merge_keyed_if_every_merge_had_failed=0.0 ratio
+RESULT null_recent_window_reached=581/581
+RESULT api_failures_reported=0 count
+RESULT thread_factor=1.0
+RESULT load1=18.72
+RESULT swapins=0
+RESULT baseline_sha=3b7bae2f984dbdc4b29666e326816db30af4c2ce

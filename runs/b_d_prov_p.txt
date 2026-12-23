@@ -1,0 +1,13 @@
+INFO hacs.json {'name': 'Heat Pump Cost Optimizer', 'homeassistant': '2025.6.0', 'zip_release': True, 'filename': 'heatpump_optimizer.zip'}
+INFO subject ['subject-name: "tvofi/heatpump_optimizer ${{ env.TAG }} source tree (git archive tar)"', 'subject-digest: "sha256:${{ env.TREE_SHA256 }}"']
+INFO v11.0.5 heatpump_optimizer.zip 1df62461b45e asset_attestations 1 tree_attestations 1 tag_object commit
+INFO v11.0.4 heatpump_optimizer.zip ee406d274a18 asset_attestations 1 tree_attestations 1 tag_object commit
+INFO v11.0.3 heatpump_optimizer.zip d45b4172ffea asset_attestations 1 tree_attestations 1 tag_object commit
+INFO v11.0.2 heatpump_optimizer.zip d3304e8bba5f asset_attestations 1 tree_attestations 1 tag_object commit
+INFO v11.0.1 heatpump_optimizer.zip 76ef43439e43 asset_attestations 1 tree_attestations 1 tag_object commit
+RESULT assets_attested=5/5 releases
+RESULT tree_attested=5/5 releases
+RESULT assets_signed=0/5 releases
+RESULT thread_factor=1.00 ratio
+RESULT load1=12.48 load
+RESULT swapins=0 count

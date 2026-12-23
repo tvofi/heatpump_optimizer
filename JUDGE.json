@@ -1,0 +1,489 @@
+{
+ "round": 12,
+ "dimensions": [
+  "D11",
+  "D13"
+ ],
+ "job": "judge-r12-d11-d13-late",
+ "baseline": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "main": "d92805c868dc0cd558f0b95c643a9781fc9f41a7",
+ "register": "plan/r12 608deecda6fc084a60dc7ba55214de4fe678c285",
+ "inputs": {
+  "verify": {
+   "D11": "7f3265ae32a22a9f9155650fc4a04e95c40f4cb7",
+   "D13": "a709023a6b4de0fbc894519b0ff2084ff92f8fe8"
+  },
+  "find": {
+   "D11-s2": "38d01b36abbf18aeb911a38a768314dc9587faff",
+   "D11-s3": "032db8c4711c7ca9aa164964ce53597b9530a545",
+   "D13-s1": "2b6bc9edf6179a16f399f91b9437bf2f40808977",
+   "D13-s2": "1c24cdd62fc34d1548990ffe6032f3cb29b60ef9",
+   "D13-s3": "dce878ca1cc83552195510870e029650dc989dd5"
+  }
+ },
+ "security_privacy_dropped": 0,
+ "counts": {
+  "verified": 5,
+  "weakened": 3,
+  "duplicate": 15,
+  "refuted": 1,
+  "void": 0,
+  "unreproduced": 0
+ },
+ "method": {
+  "trees": "each finder harness ran in its own tree, at the baseline with only the harness laid over it, and at main",
+  "why": "the finder trees differ from the baseline by 105 to 151 files outside the round directory; the claimed numbers are the same in all of them",
+  "box": "4 CPUs, load1 0.07 to 25.9",
+  "thread_factor": "1.00 to 1.26 for the record harnesses, 1.12 to 1.51 for the two that start many processes. Those two count exit codes and time nothing; ci_priority.py was retaken at load1 1.2 with the same 10 of 13, so the factor is accepted there.",
+  "duplicates": "matched against the round-12 intake issues, all open on 2026-12-23. For #4510 the issue's perturbation was applied to this window, for #4630 one of its files was wired, for #4509 the sets were compared, for #4606 two of its keys were recorded; for the other issues the match rests on the same metric, seam and form of perturbation, read and not run."
+ },
+ "not_done": [
+  "The 1067 refusal sites of D11-s3-01 were sampled, not repeated.",
+  "Statements marked as the verifier's were read, not re-measured.",
+  "No live record after the baseline was read again for D11-s2-01 and D11-s2-02.",
+  "D11-s2-05: the 33rd key at the threshold was not traced; it does not touch the seven."
+ ],
+ "findings": {
+  "D11-s2-01": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4645; judge: 77 of 618 merges without a green `gate` at the head; 60 red, 42 production, 67 without a recorded reason by the finder's pattern; votes: D11 verifier: weaken (high)",
+   "severity": "critical",
+   "finder_severity": "critical",
+   "stop_rule_class": "bug",
+   "class": "I3",
+   "reproduced": true,
+   "my_number": "77 of 618 merges without a green `gate` at the head; 60 red, 42 production, 67 without a recorded reason by the finder's pattern",
+   "perturbation": "--grant 10: 77 -> 67",
+   "null_control": "--context prelude: 3",
+   "at_main": "yes, by the verifier's live read (5 of 29 merges after the baseline); not re-read here",
+   "votes": "D11 verifier: weaken (high)",
+   "reason": "Same metric and defect as #4645 (D11-k2-10: merges that landed while the ruleset was unmet), over a longer window. #4645 keeps its own severity; the vote here was high. New for that issue: the verifier counts 54 of the 77 with no recorded reason, and postmerge.py reads no merge that lacked a green gate.",
+   "duplicate_of": [
+    4645
+   ],
+   "carry": "Carry: #4645"
+  },
+  "D11-s2-02": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4596; judge: 143 of 618 (35 production); 408 with a verdict at or carried to the head; votes: D11 verifier: weaken (medium)",
+   "severity": "high",
+   "finder_severity": "high",
+   "stop_rule_class": "bug",
+   "class": "I3",
+   "reproduced": true,
+   "my_number": "143 of 618 (35 production); 408 with a verdict at or carried to the head",
+   "perturbation": "--mangle-verdict 5: verdict at head 407 -> 402, and the claimed count itself 143 -> 146",
+   "null_control": "approval 608 of 618, unmoved",
+   "at_main": "yes, by the verifier's live read; not re-read here",
+   "votes": "D11 verifier: weaken (medium)",
+   "reason": "Same metric as #4596 (non-author merge verdict at the merged head), over a longer window. The votes are not comparable as counts: the verifier reads the whole comment and gets 108, 83 of them record or absorb pulls; #4596 sets those aside as exempt. The missing exemption text is D13-s1-04, not this row.",
+   "duplicate_of": [
+    4596
+   ],
+   "carry": "Carry: #4596"
+  },
+  "D11-s2-03": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4610; judge: 0 of 5 release ZIPs attested, 5 of 5 tree tars; votes: D11 verifier: verify (medium)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-structure-blind",
+   "reproduced": true,
+   "my_number": "0 of 5 release ZIPs attested, 5 of 5 tree tars",
+   "perturbation": "--subject zip-of-tree: 0 -> 5",
+   "null_control": "tree tars 5 of 5",
+   "at_main": "yes: v11.0.1 to v11.0.5, read live",
+   "votes": "D11 verifier: verify (medium)",
+   "reason": "Same as #4610 (D11-k2-8: 0 of 22 release ZIPs attested, only the git archive tar is). It keeps the severity of #4610.",
+   "duplicate_of": [
+    4610
+   ],
+   "carry": "Carry: #4610"
+  },
+  "D11-s2-04": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4599 and #4602; judge: 3 of 6 groups by the harness; 1 of 3 by reading; votes: D11 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "N-duplicated-rule",
+   "reproduced": true,
+   "my_number": "3 of 6 groups by the harness; 1 of 3 by reading",
+   "perturbation": "--point red-check: 3 -> 2",
+   "null_control": "the 3 agreeing groups",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D11 verifier: weaken (low)",
+   "reason": "The groups and the word `divergent` are typed into the harness, so its count is presence, not divergence. The one real divergence, how an unanswered red check is ruled, is #4599 (D11-k2-13). The ruleset name is #4602 (D11-k2-14). The delivery-row pair does not diverge.",
+   "duplicate_of": [
+    4599,
+    4602
+   ],
+   "carry": "Carry: #4599"
+  },
+  "D11-s2-05": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4606; judge: 7 keys without a root-cause record: prepr-closures 8 pulls, seat-identity 7, absorb-verify 5, frugal-routing 5, carry-audit 5, fixer-step-2 4, features-freeze 3; votes: D11 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "my_number": "7 keys without a root-cause record: prepr-closures 8 pulls, seat-identity 7, absorb-verify 5, frugal-routing 5, carry-audit 5, fixer-step-2 4, features-freeze 3",
+   "perturbation": "--record prepr-closures: 7 -> 6",
+   "null_control": "25 of 32 keys do have a record",
+   "at_main": "yes: 7, with the records read from a tree at main",
+   "votes": "D11 verifier: verify (low)",
+   "reason": "Same property as #4606 (D11-k2-26). Three of the seven are keys that issue names (seat-identity, frugal-routing, prepr-closures), and recording either of the two I tried, prepr-closures or frugal-routing, moves this count 7 -> 6; the other four are new members for it. The input the header names could not be had: `policy_lint --stats` prints no histogram for this window, which is open issue #4507. I ran the production statsHistogram over a fresh capture of the 618 pulls instead. That settles what the verifier left open, except that I count 32 keys at the threshold and not 33.",
+   "duplicate_of": [
+    4606
+   ],
+   "carry": "Carry: #4606"
+  },
+  "D11-s2-06": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4603; judge: 6 of 103 entries; votes: D11 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-duplicated-rule",
+   "reproduced": true,
+   "my_number": "6 of 103 entries",
+   "perturbation": "--drop freeze: 6 -> 5",
+   "null_control": "88 entries at the window start, 103 at the baseline",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D11 verifier: verify (low)",
+   "reason": "Same as #4603 (D11-k2-23: seven RULINGS.md entries state what policy states). The verifier finds that the `raise` entry can go only in part, because its clause on a seat's denial is in no policy file; #4603 must keep that clause.",
+   "duplicate_of": [
+    4603
+   ],
+   "carry": "Carry: #4603"
+  },
+  "D11-s2-07": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4602 and #4607; judge: 3 status mismatches of 18 decisions; 7 of 86 CODEOWNERS patterns match nothing; 3 handover statements false; 51 dead of 140 cited paths; votes: D11 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "my_number": "3 status mismatches of 18 decisions; 7 of 86 CODEOWNERS patterns match nothing; 3 handover statements false; 51 dead of 140 cited paths",
+   "perturbation": "--fix-status: 3 -> 1",
+   "null_control": "one unowned policy file, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D11 verifier: verify (low)",
+   "reason": "Status lines are #4602 (D11-k2-27, which names 0018 and 0013); this adds 0005 and 0006. The handover statements belong with #4607. The seven dead CODEOWNERS patterns are in no open issue found, are harmless today, and go to #4602 as residue: /tools/audit/briefs/, /tools/audit/briefs/COMMON.md, /tools/audit/README.md, /tools/audit/harnesses/README.md, /docs/decisions/, /dev/audit/harnesses/README.md, /.claude/workflows/budget_raise_gate.py. 0018 is stale wording, not a contradiction. In a tree at the baseline the path count is 140, not the 141 of the finder's own tree.",
+   "duplicate_of": [
+    4602,
+    4607
+   ],
+   "carry": "Carry: #4602"
+  },
+  "D11-s3-01": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 477 of 1067 as recorded by the finder; 40 sites in 6 tools re-run here agree with its record 40 of 40 (29 survive); votes: D11 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I1",
+   "reproduced": true,
+   "my_number": "477 of 1067 as recorded by the finder; 40 sites in 6 tools re-run here agree with its record 40 of 40 (29 survive)",
+   "perturbation": "an arm asserting check_setting([]) in ci_priority.py: 10 -> 9 of 13",
+   "null_control": "each unedited file plus a comment exits 0",
+   "at_main": "yes: ci_priority.py 10 of 13 at main; the other tools were not re-run at main",
+   "votes": "D11 verifier: verify (medium)",
+   "reason": "An upper bound: the harness has no reachability test, and a refusal that another test covers still counts. The full 1067 were not re-run; my 40 sites and the verifier's 58 all agree with the record. Open issues #4613 and #4616 to #4628 hold single tools of this set; the tree-wide count is not in any of them, so the row stands and must not be read as 477 new defects.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-GOV-selftest-seat"
+  },
+  "D11-s3-02": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4630; judge: 5 of 26 control files started by nothing; votes: D11 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I3",
+   "reproduced": true,
+   "my_number": "5 of 26 control files started by nothing",
+   "perturbation": "--wired remerge_main_selftest.py: 5 -> 4",
+   "null_control": "stale plants 0 of 195 in wired scripts, 20 of 276 in unwired",
+   "at_main": "yes: 5 of 26",
+   "votes": "D11 verifier: verify (medium)",
+   "reason": "Four of the five are in #4630 (D11-k3-18): its claim names r10_roster_sync_mutants, r10_disinfection_setpoint_mutants and r10_deeplink_mutants, and its enumerator also lists r10_bash_kill_hook_drive. Wiring one of them, the change #4630 asks for, moves this count 5 -> 4 too. New for that issue: remerge_main_selftest.py, and that selftest_wiring.py --check stays green over all five.",
+   "duplicate_of": [
+    4630
+   ],
+   "carry": "Carry: #4630"
+  },
+  "D11-s3-03": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 4 of 4 controls stay green with -e dropped from the untraced branch of selftest_step.sh; 2 of the 4 never test this file, so the fair reading is 0 of 2 able to see it; votes: D11 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "I1",
+   "reproduced": true,
+   "my_number": "4 of 4 controls stay green with -e dropped from the untraced branch of selftest_step.sh; 2 of the 4 never test this file, so the fair reading is 0 of 2 able to see it",
+   "perturbation": "--with-arm: 4 -> 2 blind",
+   "null_control": "the same edit in the traced branch turns selftest_scope.py red (exit 1); unedited it exits 0",
+   "at_main": "yes: 4 of 4, 105 multi-command steps",
+   "votes": "D11 verifier: verify (medium)",
+   "reason": "The untraced branch is the one pull requests run: governance.yml sets SELFTEST_TRACE only on a full push to main. With -e gone, `false; true` exits 0 in a step. No open issue found covers it.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-GOV-selftest-seat"
+  },
+  "D13-s1-01": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 158 re-reviews printed as unchanged against 18; votes: D13 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-silent-zero",
+   "reproduced": true,
+   "my_number": "158 re-reviews printed as unchanged against 18",
+   "perturbation": "diff against the first parent of the merge commit: 158 -> 18",
+   "null_control": "2 pairs truly unchanged in both readings; 3 unresolved in both",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (medium)",
+   "reason": "All 147 pairs behind the gap compare two empty patches: once a head is merged, its merge base with main is the head. An empty result read as an answer is this class. No open issue names flow_metrics.py, and R12-GOV-metrics does not list the file yet.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-GOV-metrics"
+  },
+  "D13-s1-02": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4509; judge: 23 of 118 merges without a first-line verdict quote one lower down; votes: D13 verifier: verify (medium)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I4",
+   "reproduced": true,
+   "my_number": "23 of 118 merges without a first-line verdict quote one lower down",
+   "perturbation": "--perturb: 23 -> 0",
+   "null_control": "the 10 merges that quote none, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (medium)",
+   "reason": "Same seam and claim as #4509 (D13-k1-3). All 15 pulls #4509 lists are among these 23, so its change moves this count. #4509 keeps its severity. The verifier notes that 3 of the 23 quote a verdict at another head.",
+   "duplicate_of": [
+    4509
+   ],
+   "carry": "Carry: #4509"
+  },
+  "D13-s1-03": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4510; judge: 443 of 670 merges in the untyped class; votes: D13 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-structure-blind",
+   "reproduced": true,
+   "my_number": "443 of 670 merges in the untyped class",
+   "perturbation": "--perturb type: 443 -> 0",
+   "null_control": "--perturb answer: 443, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: weaken (low)",
+   "reason": "Same as #4510 (D13-k1-4). Its own perturbation, keying group-id titles as a class, moves this window too: 452 -> 131 by my title pattern, which is slightly wider than the instrument's 443. The verifier's point belongs there: all 443 are in one lane, and `ci` is the class that mixes lanes (40 absorb, 23 other).",
+   "duplicate_of": [
+    4510
+   ],
+   "carry": "Carry: #4510"
+  },
+  "D13-s1-04": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 85 automated-lane merges without a verdict: 51 of 60 record, 31 of 40 absorb, 3 of 9 dependabot; votes: D13 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "reproduced": true,
+   "my_number": "85 automated-lane merges without a verdict: 51 of 60 record, 31 of 40 absorb, 3 of 9 dependabot",
+   "perturbation": "one verdict posted on one of them: 85 -> 84",
+   "null_control": "--perturb type: 85, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (low)",
+   "reason": "A gap in the text, not in the control: the verifier finds an approving review on all 85. A search of the governance files, RULINGS.md, merge_train.py and merge_pr.sh finds no sentence that exempts them; fix-review.md gives the absorb pull a shorter verdict, which is still a verdict. The fix is policy text, so the owner approves it. It also answers the exempt-class half of D11-s2-02.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-GOV-policy-dedup"
+  },
+  "D13-s2-01": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 20 of 115 red-check blocks by check and step; 19 by cause (the verifier's reading of #3805); votes: D13 verifier: verify (medium)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-gate-yield",
+   "reproduced": true,
+   "my_number": "20 of 115 red-check blocks by check and step; 19 by cause (the verifier's reading of #3805)",
+   "perturbation": "--perturb main-green: 20 -> 0",
+   "null_control": "other block classes: 9 of 306",
+   "at_main": "partly: the named-inherited arm answers not-ready in a tree at the baseline and ready at main; the verifier shows classify --pr still calling a red of main INTRODUCED",
+   "votes": "D13 verifier: verify (medium)",
+   "reason": "Weakened from medium. One day, 2026-12-10, holds 10 of the 20; without it 10 remain over 4 days. The verifier shows no added delay, only a review round, and main now waives a red that the body names. What is left is the classifier.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-DESIGN-REVIEW-READINESS"
+  },
+  "D13-s2-02": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4511; judge: 72 of 421 blocked verdicts carry an untaught class word, 25 of them for a code defect; votes: D13 verifier: weaken (low)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-vocabulary-drift",
+   "reproduced": true,
+   "my_number": "72 of 421 blocked verdicts carry an untaught class word, 25 of them for a code defect",
+   "perturbation": "--perturb teach: 72 -> 64, code-defect words 25 -> 17",
+   "null_control": "421 blocked and 56 aliased, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: weaken (low)",
+   "reason": "Same as #4511 (D13-k2-1), whose claim already says that no taught class exists for an engineering defect; teaching a word is its perturbation too. #4511 keeps its severity; the vote here was low.",
+   "duplicate_of": [
+    4511
+   ],
+   "carry": "Carry: #4511"
+  },
+  "D13-s2-03": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4512; judge: 11 of 18 role contracts resolve bare; votes: D13 verifier: verify (low)",
+   "severity": "medium",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-move-stale-path",
+   "reproduced": true,
+   "my_number": "11 of 18 role contracts resolve bare",
+   "perturbation": "--perturb roles: 11 -> 0",
+   "null_control": "39 bare role entries, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (low)",
+   "reason": "Same number, cause and perturbation as #4512 (D13-k2-2): the BRIEF_FILE pattern names the old directory. New for that issue: the verifier finds 4 of 19 dimension briefs (D15, D16, D17, DX0) resolve bare as well.",
+   "duplicate_of": [
+    4512
+   ],
+   "carry": "Carry: #4512"
+  },
+  "D13-s2-04": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 16 of 62 late friction entries name a canonical rule path that --budgets does not print; votes: D13 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-vocabulary-drift",
+   "reproduced": true,
+   "my_number": "16 of 62 late friction entries name a canonical rule path that --budgets does not print",
+   "perturbation": "--perturb canonical: 16 -> 0",
+   "null_control": "--perturb roles: 16, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (low)",
+   "reason": "Production files all 62 correctly; only the hand count of D13 step 6 misses the 16. Teach --budgets the canonical path; no policy text needs to change.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-GOV-metrics"
+  },
+  "D13-s3-01": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 0 of 128 first-parent commits of the default window reached; the verifier counts 119 of them as pull requests; votes: D13 verifier: weaken (low)",
+   "severity": "low",
+   "finder_severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "N-silent-zero",
+   "reproduced": true,
+   "my_number": "0 of 128 first-parent commits of the default window reached; the verifier counts 119 of them as pull requests",
+   "perturbation": "--after 500: 0 -> 128",
+   "null_control": "a recent window: 581 of 581 reached",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: weaken (low)",
+   "reason": "Weakened from medium. The default window is the one of round 4, a round sets its own, and the verifier shows the zero population printed above the 0.0 rate. A stale default plus a page limit that cuts without a word.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-GOV-metrics"
+  },
+  "D13-s3-02": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4515; judge: 302 of 497 merges without a concluded gate on main, 0.608; leave-one-out 0.338 to 0.901, most favourable cell dropped 0.559; votes: D13 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-structure-blind",
+   "reproduced": true,
+   "my_number": "302 of 497 merges without a concluded gate on main, 0.608; leave-one-out 0.338 to 0.901, most favourable cell dropped 0.559",
+   "perturbation": "--conclude: 0.608 -> 0.026",
+   "null_control": "13 merges with no gate run, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (medium)",
+   "reason": "Same defect as #4515 part (b) (D13-k3-4: cancelled-gate merges counted as passes), over a longer window: 76 of 116 there, 302 of 497 here.",
+   "duplicate_of": [
+    4515
+   ],
+   "carry": "Carry: #4515"
+  },
+  "D13-s3-03": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4516 and #4514; judge: head-keyed rate 0.797; nightly-status alone reds 285 of 396 failing heads; the entry `record` clears 0 of 497; votes: D13 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-vocabulary-drift",
+   "reproduced": true,
+   "my_number": "head-keyed rate 0.797; nightly-status alone reds 285 of 396 failing heads; the entry `record` clears 0 of 497",
+   "perturbation": "--exclude \"tests / nightly-status\": 0.797 -> 0.223",
+   "null_control": "merge-keyed rate 0.276, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (medium)",
+   "reason": "Two open issues in one row. The nightly half has the same claim and perturbation as #4516 (D13-k3-5: 0.681 -> 0.293); the entry that matches nothing is #4514 (D13-k3-2). The red share holds in every cell, 0.507 to 0.972, so one bad week does not explain it.",
+   "duplicate_of": [
+    4516,
+    4514
+   ],
+   "carry": "Carry: #4516"
+  },
+  "D13-s3-04": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4515; judge: 24 of 497 merges fail only by jobs attached to the tip; rate 0.276 -> 0.227; votes: D13 verifier: verify (low)",
+   "severity": "medium",
+   "finder_severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-structure-blind",
+   "reproduced": true,
+   "my_number": "24 of 497 merges fail only by jobs attached to the tip; rate 0.276 -> 0.227",
+   "perturbation": "--drop-tip: 24 -> 0",
+   "null_control": "head-keyed rate 0.797, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (low)",
+   "reason": "Same as #4515 part (a) (D13-k3-3: runs of other workflows at the main head are charged to the merge), whose perturbation withholds the same runs. #4515 keeps its severity; the vote here was low.",
+   "duplicate_of": [
+    4515
+   ],
+   "carry": "Carry: #4515"
+  },
+  "D13-s3-05": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(medium); judge: 0.184 of the bill (10767 of 58494 s a merge, n=179); at the merged head alone 0.386 (14565 of 37699 s, n=497); leave-one-out 0.169 to 0.223; votes: D13 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-structure-blind",
+   "reproduced": true,
+   "my_number": "0.184 of the bill (10767 of 58494 s a merge, n=179); at the merged head alone 0.386 (14565 of 37699 s, n=497); leave-one-out 0.169 to 0.223",
+   "perturbation": "--attempts all: 0.184 -> 0.494; at the merged head 14565 -> 37699 s",
+   "null_control": "default listing equals the API on 8 of 8 checked",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (medium)",
+   "reason": "Claim narrowed, severity kept. The missing run on main is already #4517 (D13-k3-7). What is new is that the default listing drops earlier attempts, and that earlier heads are not read. The instrument's own metric is the merged head, so 0.386 is the fair number, not 0.184. The governance share it exists to give is close either way (0.23 against 0.235 at the merged head).",
+   "duplicate_of": null,
+   "carry": "Carry: R12-GOV-metrics"
+  },
+  "D13-s3-06": {
+   "ruling": "refuted",
+   "verdict_line": "refuted; judge: 0.230 -> 0.249 when arch-score is added; votes: D13 verifier: verify (low)",
+   "severity": "low",
+   "finder_severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-structure-blind",
+   "reproduced": true,
+   "my_number": "0.230 -> 0.249 when arch-score is added",
+   "perturbation": "--add arch-score: 0.230 -> 0.249, true by construction",
+   "null_control": "share over the derived set 0.25, unmoved",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "votes": "D13 verifier: verify (low)",
+   "reason": "The number reproduces and the harness moves; the claim does not hold. The comment over GOV derives the set from named governance workflows and arch-score.yml is not one of them; arch-score grades code structure and `gate` needs it, so counting its seconds as gate cost is right. The judge of #4517 did not uphold the same half (D13-k3-8). The verifier also calls the classification arguable, so I rule against its verify vote.",
+   "duplicate_of": null,
+   "carry": "Carry: dismissed: arch-score is gate cost, not governance cost"
+  }
+ }
+}
