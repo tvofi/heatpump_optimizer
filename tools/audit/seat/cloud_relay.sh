@@ -674,7 +674,22 @@ handoff_level() { # the handoff-no-pr and hold-stale levels, derived from this p
 job_run() { # <job dir> <slot lock|-> <body-only flag> <command...>: one update, its exit code written to <job dir>/status at its end
   local jd=$1 sl=$2 bo=$3 l rc r2; shift 3
   trap ':' TERM INT HUP  # a handler, not an ignore: a stop interrupts this wait, never the update, which inherits no ignored signal
-  HPO_UPDATE_BODY_ONLY=$bo pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
+  if [ -n "${PREPR_FULL+x}" ]; then
+    if [ -z "${PREPR_FULL//[[:space:]]/}" ]; then
+      echo "cloud_relay: REFUSE: PREPR_FULL requires a non-empty reason" > "$jd/update.out"
+      [ "$sl" = - ] || rm -rf "$sl"
+      printf '2\n' > "$jd/status.tmp" && mv -f "$jd/status.tmp" "$jd/status"; return 2
+    fi
+    echo "cloud_relay: full prepr opt-in: $PREPR_FULL" > "$jd/update.out"
+    HPO_UPDATE_BODY_ONLY=$bo PREPR_FULL="$PREPR_FULL" pr_own_group env -u PREPR_SKIP_CODE -u PREPR_SKIP_CLOSURES "$@" >> "$jd/update.out" 2>&1 & l=$!
+  elif { [ -n "${PREPR_SKIP_CODE+x}" ] && [ -z "$PREPR_SKIP_CODE" ]; } \
+    || { [ -n "${PREPR_SKIP_CLOSURES+x}" ] && [ -z "$PREPR_SKIP_CLOSURES" ]; }; then
+    echo "cloud_relay: REFUSE: a full prepr run requires PREPR_FULL='<reason>'" > "$jd/update.out"
+    [ "$sl" = - ] || rm -rf "$sl"
+    printf '2\n' > "$jd/status.tmp" && mv -f "$jd/status.tmp" "$jd/status"; return 2
+  else
+    HPO_UPDATE_BODY_ONLY=$bo PREPR_SKIP_CODE="${PREPR_SKIP_CODE:-1}" PREPR_SKIP_CLOSURES="${PREPR_SKIP_CLOSURES:-1}" pr_own_group "$@" > "$jd/update.out" 2>&1 & l=$!
+  fi
   while :; do rc=0; wait "$l" || rc=$?; [ "$rc" -gt 128 ] && kill -0 "$l" 2>/dev/null || break; done
   [ "$rc" -le 128 ] || { r2=0; wait "$l" 2>/dev/null || r2=$?; [ "$r2" = 127 ] || rc=$r2; }
   [ "$sl" = - ] || rm -rf "$sl"  # the slot's tools tree is free once its update has ended
@@ -2712,6 +2727,19 @@ open(sys.argv[1], "w").close(); time.sleep(60)' "$t/stuck.held" "$t/state/pr"/up
   chk "a wip tip with no BLOCKED.md (a step push) folds nothing beside a kept REFUSAL" 1 grep -q -- "--topic cf-v " "$t/folds"
   chk "... and is not on the level" 1 grep -q "handoff-wip/cf-v " "$LOG.level"
   unset HPO_RELAY_FOLD HPO_RELAY_BODYPUSH; cd "$t/w" || exit 1
+  # P806: job_run defaults to scoped prepr unless PREPR_FULL='<reason>' is set, and refuses blank opt-in or empty skip.
+  printf '#!/bin/sh\nprintf "CODE=%%s CL=%%s FULL=%%s\\n" "${PREPR_SKIP_CODE-unset}" "${PREPR_SKIP_CLOSURES-unset}" "${PREPR_FULL-unset}"\n' > "$t/envstub"; chmod +x "$t/envstub"
+  mkdir -p "$t/jd1" "$t/jd2" "$t/jd3" "$t/jd4" "$t/jd5"
+  ( unset PREPR_FULL PREPR_SKIP_CODE PREPR_SKIP_CLOSURES; job_run "$t/jd1" - - "$t/envstub" )
+  chk "job_run defaults to PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 when PREPR_FULL is unset" 0 test "$(cat "$t/jd1/update.out")" = "CODE=1 CL=1 FULL=unset"
+  ( PREPR_FULL="release check"; job_run "$t/jd2" - - "$t/envstub" )
+  chk "job_run passes PREPR_FULL='<reason>' without injecting skips" 0 grep -qxF "CODE=unset CL=unset FULL=release check" "$t/jd2/update.out"
+  ( export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 PREPR_FULL="release check"; job_run "$t/jd5" - - "$t/envstub" )
+  chk "job_run clears inherited PREPR_SKIP_CODE/PREPR_SKIP_CLOSURES under PREPR_FULL" 0 grep -qxF "CODE=unset CL=unset FULL=release check" "$t/jd5/update.out"
+  ( PREPR_FULL="  "; job_run "$t/jd3" - - "$t/envstub" )
+  chk "job_run refuses blank PREPR_FULL (status 2)" 0 test "$(cat "$t/jd3/status")" = 2
+  ( unset PREPR_FULL; PREPR_SKIP_CODE=""; job_run "$t/jd4" - - "$t/envstub" )
+  chk "job_run refuses empty PREPR_SKIP_CODE without PREPR_FULL (status 2)" 0 test "$(cat "$t/jd4/status")" = 2
   cd / && rm -rf "$t"
   echo "cloud_relay self-test: $((ok+bad)) checks, $bad failed"; [ "$bad" = 0 ]
 }
