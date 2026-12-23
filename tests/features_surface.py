@@ -929,13 +929,20 @@ _cr_refreshed = {
         _cr_price, lambda: None, lambda: _fl_seed_prices(_cr_price.hass)),
 }
 # The recovered source fails again while its last prices still cover now.
+def _cr_price_repairs():
+    return [issue[1] for issue in _cr_price.hass.issues if issue[1] == "price_feed_stale"]
+
+
+_cr_standing = []
 _cr_bridged = _cr_refresh_levels(
     _cr_price, lambda: _cr_price.hass.states.set("sensor.prices", FakeState("unavailable")),
-    lambda: _fl_seed_prices(_cr_price.hass))
+    lambda: (_cr_standing.extend(_cr_price_repairs()), _fl_seed_prices(_cr_price.hass)))
 R.check(
     "#4468: an outage the published prices bridge never fails the refresh, so the integration itself "
-    "logs one WARNING and one recovery INFO",
-    _cr_bridged == (["WARNING"], ["INFO"], True), f"{_cr_bridged!r}",
+    "logs one WARNING and one recovery INFO, and the repair it raised is gone with the outage",
+    _cr_bridged == (["WARNING"], ["INFO"], True)
+    and _cr_standing == ["price_feed_stale"] and _cr_price_repairs() == [],
+    f"{_cr_bridged!r} standing={_cr_standing} after={_cr_price_repairs()}",
 )
 R.check(
     "#4468: through DataUpdateCoordinator.async_refresh(), two cycles lost to an unexpected error, or to "
