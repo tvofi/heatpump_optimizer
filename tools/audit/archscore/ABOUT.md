@@ -304,9 +304,8 @@ What stays open, by category:
   container of hubs, a module-level container, or the package's own class kept there. A result computed outside the
   package from a callable it was handed (`await executor(self._get_cfg)`), a library adapter's included
   (`operator.attrgetter`, `defaultdict`). A hub passed down more than four locals written in reverse order in a loop.
-  A package lambda at module or class level. A
-  property that returns a hub. The hub's own methods, whose lazy caches write the hub, as before.
-  The rows of the table below that read 0.
+  A package lambda at module or class level. A property that returns a hub. The hub's own methods, whose lazy caches
+  write the hub, as before. A write through `vars(<hub>).update(..)`. The rows of the table below that read 0.
 - **event roots.** A callback a package object stores and subscribes from a later method, and one subscribed outside
   the coordinator's own methods.
 - **untyped_payload_keys.** A form it does not follow is a `dynamic_key_sites` entry, which no gate reads. A key
@@ -322,9 +321,8 @@ follows the callable), an adapter that builds another callable, or Python's own 
 write behind it adds to `hub_solve_writes`: 1 is followed, 0 is residue. The program planted for each row is
 `tests/arch_score.py`'s `_REACHES`, whose `hub_reaches` refuses a table here that differs. A parameter
 or field annotated a number still holds the hub it is handed, because the coordinator's hub attributes are typed
-`Any` and no type checker refuses the call. Such a parameter
-drops what reaches no hub: following every other value the solve passes down moved no reading on the tree and took
-over nine times as long.
+`Any` and no type checker refuses the call. Such a parameter drops what reaches no hub: following every other value the solve passes down moved no reading on the tree
+and took over nine times as long.
 
 | way | reads |
 |---|---|
