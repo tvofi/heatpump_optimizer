@@ -16782,6 +16782,9 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       if (g.width > 1180) bad.push(`vbW=${g.width}`);
       // The drawing is as wide as its localized labels, the tap label's text taken at the caption's character width.
       const right = Math.max(...g.labels.map((l) => l.x + l.w), g.ends.taps ? g.ends.taps.x + 8 + pvTaps(lang).length * 6 : 0);
+      const valve = g.boxes.mixing_valve;
+      const mode = Math.max(...Object.entries(vm.runInContext("STRINGS", ctx)[lang]).filter(([k]) => k.startsWith("process.valve_mode.")).map(([, v]) => v.length)) * 6;
+      if (valve && valve.x + valve.w / 2 - 8 - mode < 0) cutBad.push(`${lang} ${c.label}: valve mode ${Math.round(valve.x + valve.w / 2 - 8 - mode)}`);
       if (right > g.width) cutBad.push(`${lang} ${c.label}: ${Math.round(right - g.width)}`);
       if (bad.length) c1Bad.push(`${lang} ${c.label}: ${bad.slice(0, 3).join("; ")}`);
       if (lang !== "en") continue;
@@ -16808,7 +16811,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   pvSetLang("en");
   check(`process view C1: every cell (${pvCells.length}) in six languages has no label on a pipe, no part overlap, a drawing within 1180, and draws exactly layout_edges`,
     pvCells.length > 0 && c1Bad.length === 0, c1Bad.slice(0, 4).join(" | "));
-  check("process view width: in six languages no title, status or tap label passes the drawing's edge", cutBad.length === 0, cutBad.slice(0, 4).join(" | "));
+  check("process view width: in six languages no title, status, tap label or valve mode passes the drawing's edge", cutBad.length === 0, cutBad.slice(0, 4).join(" | "));
   check("process view topology invariants: every ported part has deg >= 2, single component, port fanInOut === 1, tee deg <= 4, zero collinear overlaps, zero box hits, zero diagonal pipes, columns within 1120",
     topoBad.length === 0, topoBad.slice(0, 4).join(" | "));
   check("process view crossing bounds: every layout family stays within its §8.A.2 crossing cap",
@@ -17013,11 +17016,13 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         const woodGone = A.boxes.wood_tank && !B.boxes.wood_tank && !B.boxes.hybrid_source;
         if (woodGone && !(gone.includes(1) && gone.includes(2))) bad.push(`${c.label} -wood: columns ${gone} collapsed`);
         const bandNames = Object.keys(A.bands);
+        // The first column starts further in where the valve's mode stands left of it.
+        const originOf = (g) => Math.min(...Object.values(g.cols).map((k) => k.x));
         for (const [id, a] of Object.entries(A.boxes)) {
           const b = B.boxes[id];
           if (!b) continue;
           const deltaW = (k) => (B.cols[k] ? A.cols[k].w - B.cols[k].w : A.cols[k].w);
-          const shiftX = Object.keys(A.cols).map(Number).filter((k) => k < a.col).reduce((s, k) => s + deltaW(k), 0);
+          const shiftX = Object.keys(A.cols).map(Number).filter((k) => k < a.col).reduce((s, k) => s + deltaW(k), originOf(A) - originOf(B));
           const bIdx = bandNames.indexOf(a.band);
           const shiftY = bandNames.slice(0, bIdx).reduce((s, bn) => s + (A.bands[bn].h - (B.bands[bn] ? B.bands[bn].h : 0)), 0);
           if (b.w !== a.w || b.h !== a.h || Math.abs((a.x - b.x) - shiftX) > 1e-6 || Math.abs((a.y - b.y) - shiftY) > 1e-6) {

@@ -18356,7 +18356,7 @@ const PROCESS_PLACE = {
     potable: { in: "coil_in", out: "coil_out" },
   },
   mixing_valve: {
-    col: 3, band: "A", dx: 1.5, dy: 8.5, w: 6, h: 5, valve: true,
+    col: 3, band: "A", dx: 1.5, dy: 8.5, w: 6, h: 5, valve: true, sideText: true,
     ports: { a: ["left", 0.5], b: ["right", 0.5], c: ["bottom", 0.5], ab: ["top", 0.5] },
     ports3: { a: ["right", 0.5], b: ["bottom", 0.5], ab: ["top", 0.5] },
   },
@@ -18546,6 +18546,8 @@ function processPlace(part, plant) {
   }
   const over = (row.presence && row.presence[part.presence]) || {};
   const place = { ...row, ...over, ports, front };
+  // The header that stands for no buffer is as wide as its localized caption.
+  if (over.w) place.w = Math.max(over.w, Math.ceil((processCaption(part).length * PROCESS_GRID.capW) / PROCESS_GRID.slot) + 1);
   if (!place.vessel) return place;
   Object.assign(place, processVesselSize(part.volume_l));
   if (place.mid) place.dy = place.mid - place.h * 0.5;
@@ -19357,7 +19359,11 @@ function processGeometry(plant, net) {
   }
 
   const cols = {};
-  let x = G.pad;
+  // The mixing valve's mode stands left of it: where its column comes first, the drawing starts that much further left.
+  const firstCol = Math.min(...usedCols);
+  const sideText = [...partRows.values()].filter((row) => row && row.sideText && row.col === firstCol)
+    .map((row) => processModeWidth() + G.slot - (G.lead + row.dx + row.w * 0.5) * u);
+  let x = G.pad + Math.max(0, ...sideText);
   const prevGutter = { x, w: G.lead * u, slots: [] };
   x += prevGutter.w;
   let prev = prevGutter;
@@ -19716,6 +19722,11 @@ function processChevron(pts, m) {
     return `<path class="pv-chevron" transform="translate(${(a[0] + b[0]) * 0.5} ${(a[1] + b[1]) * 0.5}) rotate(${turn.toFixed(1)})" `
       + `d="M${-size} ${-size} L${size} 0 L${-size} ${size} Z" />`;
   }).join("");
+}
+
+/** Width of the longest localized valve mode, the text left of the mixing valve. */
+function processModeWidth() {
+  return Math.max(...["none", "manual", "smart_read", "smart_write"].map((m) => L(`process.valve_mode.${m}`).length)) * PROCESS_GRID.capW;
 }
 
 /** Label boxes for equipment titles, status lines, and inside readings. */
@@ -20142,8 +20153,9 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     .filter(Boolean).map(([x, y]) => `<circle class="pv-terminal" cx="${x}" cy="${y}" r="${G.teeR}" />`).join("");
   const taps = geom.ends.taps
     ? `<text class="pv-cap" x="${geom.ends.taps.x + G.slot}" y="${geom.ends.taps.y}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>` : "";
-  const cold = net.segments.some((s) => s.from === "cold")
-    ? `<text class="pv-cap" x="${G.pad}" y="${geom.bands.W.y + geom.bands.W.h - G.inset}">${esc(L("process.cold_in"))}</text>` : "";
+  const mains = net.segments.find((s) => s.from === "cold");
+  const cold = mains
+    ? `<text class="pv-cap" x="${geom.paths[mains.id][0][0] - G.slot}" y="${geom.bands.W.y + geom.bands.W.h - G.inset}">${esc(L("process.cold_in"))}</text>` : "";
   const compactCls = geom.width <= G.compactMaxW ? " pv-compact" : "";
   return `<svg class="pv-svg${compactCls}" xmlns="http://www.w3.org/2000/svg" width="${geom.width}" height="${geom.height}" `
     + `viewBox="0 0 ${geom.width} ${geom.height}" role="img" aria-label="${esc(L("process.aria"))}">`

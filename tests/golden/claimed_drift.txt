@@ -864,4 +864,4 @@
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
 coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
-coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
+coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts and cooling_modes on the heat pump part, both plan sensors

@@ -1153,8 +1153,8 @@ async function processMatrix({ browser, check, plan, out }) {
   // Every state of these rows runs in the check as well, not only the first.
   const REVIEW_ROWS = new Set(["M26", "M27"]);
   // States drawn in all six languages: hot-water circulation with its alerts, and the widest captions.
-  const ALL_LANGS = new Set(["M14_S4", "M26_S6", "M26_S10", "M26_S12", "M27_S14"]);
-  const CORE_ROWS = new Set(["M01", "M03", "M08", "M10", "M12", "M14", "M18", "M20", "M21", "M23", "M24", "M25", ...REVIEW_ROWS]);
+  const ALL_LANGS = new Set(["M06_S1", "M14_S4", "M26_S6", "M26_S10", "M26_S12", "M27_S14"]);
+  const CORE_ROWS = new Set(["M01", "M03", "M06", "M08", "M10", "M12", "M14", "M18", "M20", "M21", "M23", "M24", "M25", ...REVIEW_ROWS]);
   const activeRows = out ? ROWS : ROWS.filter(([id]) => CORE_ROWS.has(id));
   const vps = [[1280, 800], [768, 1024], [375, 812]];
   const stateBundle = (topo, stateName, cfg) => {
