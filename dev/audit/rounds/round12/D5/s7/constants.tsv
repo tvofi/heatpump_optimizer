@@ -1,0 +1,45 @@
+## unit	text held	expression over heatpump_optimizer modules
+tests/features.py#0933415f0a	0	const.DEFAULT_MIXING_VALVE_TARGET==0
+tests/features.py#2e5e96afb3	95	const.WOOD_TANK_MAX_TEMP==95
+tests/features.py#af10b38e51	8.62	round(const.POSITIVE_PARAM_FLOOR/const.WATER_SPECIFIC_HEAT,2)==8.62
+tests/features.py#0835a757b8	1/SCORE_ALPHA	1/const.SCORE_ALPHA==20
+tests/features.py#21976a62c7	RANGE_SLAB_THERMAL_MASS	config_flow.RANGE_SLAB_THERMAL_MASS==(0.1,60.0) and config_flow.RANGE_SLAB_HEAT_TRANSFER==(0.02,5.0) and config_flow.RANGE_HOUSE_THERMAL_MASS==(0.5,80.0)
+tests/features.py#3db7143e10	5.84	abs(1/(tariff._PEAK_SMOOTH_TAU*math.log(31))-5.84)<0.05
+tests/features.py#4b9190a82b	4/9	abs(thermal_model.partload_derate_limit(1.0,5.0)-4/9)<1e-12
+tests/features.py#1c5e7f9339	20	const.DEFAULT_TANK_ROOM_TEMP==20
+tests/features.py#0e837b7819	70	const.DEFAULT_BUFFER_MAX_TEMP==70
+tests/features.py#f225416b49	twelve	defrost.DERATE_CONFIDENCE_SAMPLES==12
+tests/features.py#ae8afee026	5.0	const.DEFAULT_SLAB_THERMAL_MASS==5.0 and const.DEFAULT_SLAB_HEAT_TRANSFER==0.8
+tests/features.py#5ea3dcfbe1	60	const.DEFAULT_DHW_LEGIONELLA_TEMP==60
+tests/features.py#389b94547e	7	const.DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS==7
+tests/features.py#e11d5dbc1e	day	legionella.DHW_LEGIONELLA_RETRY_HOURS==24
+tests/features.py#eb63ce55c2	32	int(slot_drivers.FORECAST_LOOKAHEAD_H/0.25)==32
+tests/features.py#79d87a2fd7	5	ledger.REFERENCE_BASIS==5
+tests/features.py#e7b909377f	1.0	1.0<comfort_learning.EVIDENCE_THRESHOLD
+tests/features.py#6f2616a271	2	comfort_learning.EVIDENCE_THRESHOLD==2.0
+tests/features.py#2a1e50bead	0.2	0.2<comfort_learning.MIN_OVERRIDE_DELTA
+tests/features.py#a46ba532fc	20	const.DHW_COOLING_REFERENCE_AMBIENT_TEMP==20 and const.DHW_COOLING_REFERENCE_DELTA==25
+tests/features.py#34d0612224	21	thermal_model.ThermalState().room_temperature==21.0
+tests/features.py#3434fb215e	17.24	round(0.02/const.WATER_SPECIFIC_HEAT,2)==17.24
+tests/features.py#452b76d5df	5	dhw_learning.DHW_CHARGE_DIP_MAX_K==5
+tests/features.py#66e0ae7290	90	pump_arbiter.LEASE_MINUTES==90
+tests/features.py#12bda849fa	20	const.MANUAL_PLAN_WINDOW_HOURS==20
+tests/features.py#e727b3105e	10.0	const.DEFAULT_DHW_INLET_TEMP==10.0
+tests/features.py#dc43d5c9bd	5	thermal_model.FLOW_MIN_LIFT_K==5
+tests/features.py#8b8dbc787e	48	draw_range.MIN_SAMPLES==48
+tests/features.py#76be00e816	1.25	draw_range.DISAGREE_FACTOR==1.25 and draw_range.FOLLOW_SLOPE_MIN==0.5
+tests/features.py#cc56126973	336	draw_range.WINDOW==336
+tests/features.py#8cd557d631	1.15	draw_range.FOLLOW_ASK_SPAN==1.15 and accuracy.COP_HOLD_HORIZON_S==7*86400
+tests/features.py#248f00b420	5-min	abs(sysid.SYSID_ROLLOUT_STEP_HOURS*60-5)<1e-9
+tests/features.py#dec1fb83b2	0.00116	const.WATER_SPECIFIC_HEAT==0.00116 and abs(0.25/0.998*const.WATER_SPECIFIC_HEAT*3600*5-5.230461)<1e-6
+tests/features.py#83ea14c25a	0.8	abs(P(min_electrical_power=1.0).flow_lift_power_floor_kw-0.8)<1e-9
+tests/features.py#a2d50753b4	0.2	pump_arbiter.FEEDBACK_STOP_MARGIN_K==0.2 and pump_arbiter.FEEDBACK_GATE_CLEAR_K==0.01
+tests/features.py#245cc36eb5	0.2	pump_arbiter.FEEDBACK_RATE_K_PER_MIN==0.2
+tests/features.py#b74162599c	10	fault_hold.FAULT_HOLD_AFTER.total_seconds()==600
+tests/features.py#c43b621edb	0.1	optimizer.CLAMPED_DEFAULT_START_PRICE==0.1
+tests/features.py#95e83e095a	344.8	round(2/(5*const.WATER_SPECIFIC_HEAT),1)==344.8
+tests/features.py#93c6b9509b	200	P().dhw_tank_volume==200
+tests/features.py#2631fbe819		dhw_learning.DHW_PROFILE_MIN_INTENSITY==0.2 and dhw_learning.DHW_PROFILE_MAX_INTENSITY==3.5
+tests/features.py#e480e3392c	3 s	const.SIMULATE_MIN_INTERVAL_SECONDS==3.0
+tests/features.py#d7b52eb491	30 min	const.INPUT_MAX_AGE_MINUTES[const.CONF_FLOW_METER_ENTITY]==30
+tests/features.py#8fa346a05a	0.333	sysid.FAST_MODE_SETTLE_TAUS==3.0 and round(sysid.SysIdConfig().settle_hours/sysid.FAST_MODE_SETTLE_TAUS,3)==0.333
