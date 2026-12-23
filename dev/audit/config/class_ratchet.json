@@ -2,6 +2,26 @@
  "_rule": "One-sided count ratchet per audit class (round-11 closeout, R11-CLASS-RATCHET). tests/class_ratchet.py runs each enumerator at the tree and refuses a count above `count`; a count below it asks for a re-record (lower `count` to the new reading in the same pull request), never a refusal. tools/audit/classes/ratchet.py reads this file: `args` is the tree run, `key` the `key=N` the count is read from, `seam` the regex whose group 1 names a residual seam, `null` the known-clean run (reads 0), `perturb` one planted instance (reads the `base` run plus one, or the literal `expect` where the enumerator checks its own plants). `gate_self_test` false leaves a slow class's controls to `python3 tests/class_ratchet.py --self-test`. `void` lists the classes whose harness does not move under its own perturbation (judge.md step 2): no count is held for them.",
  "measured_at": "c6dc0116ea",
  "classes": {
+  "I2": {
+   "issue": 3761,
+   "enumerator": "tools/audit/classes/i2_scope_divergence.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 0
+  },
   "N-dropped-refresh": {
    "issue": 3768,
    "enumerator": "tools/audit/classes/n_dropped_refresh.py",
@@ -40,7 +60,27 @@
     "base": "tree"
    },
    "gate_self_test": false,
-   "count": 1
+   "count": 0
+  },
+  "N-instrument-locator": {
+   "issue": 3770,
+   "enumerator": "tools/audit/classes/n_instrument_locator.py",
+   "args": [],
+   "key": "mislocated",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 0
   },
   "N-leaf-imports-solver": {
    "issue": 3789,
@@ -76,6 +116,26 @@
    "args": [],
    "key": "instances",
    "seam": "^INSTANCE (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 0
+  },
+  "N-objective-as-money": {
+   "issue": 3771,
+   "enumerator": "tools/audit/classes/n_objective_as_money.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
    "null": {
     "args": [
      "--null"
@@ -161,6 +221,26 @@
    ],
    "gate_self_test": true,
    "count": 5
+  },
+  "N-orphan-doc": {
+   "issue": 3792,
+   "enumerator": "tools/audit/classes/n_orphan_doc.py",
+   "args": [],
+   "key": "orphan_doc",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 0
   },
   "N-record-before-send": {
    "enumerator": "tools/audit/classes/n_record_before_send.py",
@@ -373,14 +453,38 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "direct"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "getter"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "helper"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "undecided"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
-   "count": 30
+   "count": 26
   },
   "N-staleness": {
    "issue": 3774,
@@ -478,12 +582,26 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "tree"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--returning"
+     ],
+     "expect": 30
+    },
+    {
+     "args": [
+      "--star"
+     ],
+     "expect": 4
+    }
+   ],
    "gate_self_test": true,
    "count": 54
   },
@@ -543,6 +661,26 @@
    },
    "gate_self_test": true,
    "count": 10
+  },
+  "N-vocabulary-drift": {
+   "issue": 3766,
+   "enumerator": "tools/audit/classes/n_vocabulary_drift.py",
+   "args": [],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 0
   },
   "P1": {
    "issue": 3757,
