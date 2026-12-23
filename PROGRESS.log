@@ -1,2 +1,3 @@
 1797989960 INIT r12-ciproxy-4847-b49ec7e4
 1797990414 CKPT replay running: merged worktree at 98a90bd7, 51 self-tests selected snapshot 1b227ed513a7
+1797992979 DONE PR 4847 b49ec7e4: VERDICT FAIL (run.sh rc=1, entities.py const.PLATFORMS); result ref pushed
