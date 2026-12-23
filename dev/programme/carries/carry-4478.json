@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "Carry destination for #4478, the first issue of round 12's actuation-lifecycle group; the round-12 roster is not on main, so no live group receives it yet."
+  ],
+  "issue": 4478,
+  "stage": "the actuation-lifecycle group's fix, which owns the circulation pump's writer",
+  "carries": [
+    {
+      "from": "R12-SEAM-actuation-release (#4409, #4499), approved design at b756ba1997, item dr-9",
+      "effect": "narrows",
+      "control": "After #4409 a failed frequency or valve write reaches `_async_step_tail`'s answer and the minute tick retries it. The circulation writer in custom_components/heatpump_optimizer/circulation.py answers nothing, so its failed write is not retried, and it logs at every attempt. Null control: the frequency writer `_command_frequency`, which answers True on a raise, is retried and logs once.",
+      "brief": "Make the circulation writer answer whether it still owes a write and log through `log_held`; pass that answer through `_async_drive_pumps` into the `_async_step_tail` answer, and remove the circulation row from `_R10_LOG_ALLOWED_BY_REASON` in tests/entities.py in the same diff, since that check is an exact equality.",
+      "remeasure": "PYTHONPATH=tests/hastub python3 tests/features_cycle.py, and the R10 N-log-flood barrier in tests/entities.py, at your merge base"
+    }
+  ]
+}

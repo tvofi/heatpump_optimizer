@@ -1,0 +1,17 @@
+{
+  "_comment": [
+    "Carry destination for six round-12 register findings routed to R12-SEAM-actuation-release by plan revision 11 and not built there.",
+    "#4765 stays open for them: three are of its class. The round-12 roster is not on main, so no live group receives them yet."
+  ],
+  "issue": 4765,
+  "stage": "the fix for the remaining unreleased holds and the three neighbouring actuation findings",
+  "carries": [
+    {
+      "from": "R12-SEAM-actuation-release's refresh onto main 7aaeca63f4; the round-12 register at 56aaa3b951d6ad2db8ec8e1d31d3876ac84a1912",
+      "effect": "narrows",
+      "control": "The register gives D16-s3-05 (high), D16-s3-03 (medium) and D16-s3-04 (low), all N-unreleased-hold, D1-s3-73 (high, N-swallowed-failure), and D1-s2-08 and D1-s3-78 (medium, P1) with an id, a class and a severity only. A search of every r12, r12pre, design, design-verdict, claim and dispatch ref on origin found no claim, evidence or harness for any of the six. Command: git grep -n <id> <ref> over each of those refs; on main, python3 -I tools/audit/carry_audit.py owners <id> names no owner but this file. Null control: the same search finds the claim and harness of each D16-k finding this group built. Round 11 uses the ids D16-s3-03 and D16-s3-04 for other findings.",
+      "brief": "Obtain the finders' reports for the six ids before any code: without a claim and a harness, whether each is live is unmeasured. Then re-verify each at main after R12-SEAM-actuation-release merges, since its stale hand-back (#4398, #4399) and its unavailable-entity rule (#4400) may already close some, and close #4765 and #3749 only once the three N-unreleased-hold ones are built or void.",
+      "remeasure": "each finding's own harness, at your merge base"
+    }
+  ]
+}
