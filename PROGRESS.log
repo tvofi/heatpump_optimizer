@@ -3,3 +3,4 @@
 1797990238 CKPT merged tree built; all checks running snapshot 40668ad6665c
 1797990458 HB alive
 1797991062 HB alive
+1797991109 CKPT self-tests split into two lanes; gate running snapshot 4543d93cc219
