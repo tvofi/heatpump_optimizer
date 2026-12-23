@@ -12,3 +12,4 @@
 1798067837 HB alive
 1798068187 CKPT body pushed; final entities run going snapshot 637e7449a0a8
 1798068441 HB alive
+1798068522 CKPT BLOCKED on body_push own-pr ambiguity (#4878 and #4809); entities still running snapshot 2bb0a6c2cc05
