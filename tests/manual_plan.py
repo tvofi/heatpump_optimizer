@@ -2042,11 +2042,12 @@ def test_fixed_modes(R: Results) -> None:
         c._current_action = act
         st = c._manual_plan_state()
         duty = pump_arbiter._planned_duty(c, c.arbiter_inputs(), now)
-        off_above[mode] = (act["heat_pump_on"], act["power"], act["space_reason"], st, duty)
+        off_above[mode] = (
+            act["heat_pump_on"], act["power"], {act["space_reason"], act["dhw_reason"]}, st, duty)
     R.check(
         "fixed_mode_manual_pins: comfort and boost honour space pinned off above floor without stale release",
         all(
-            on is False and pwr == 0.0 and rsn == REASON_MANUAL
+            on is False and pwr == 0.0 and rsn == {REASON_MANUAL}
             and st is not None and st["active"] is True and st["released_space"] == []
             and (m != MODE_BOOST or duty == "idle")
             for m, (on, pwr, rsn, st, duty) in off_above.items()
@@ -2105,8 +2106,13 @@ def test_fixed_modes(R: Results) -> None:
     # Space pinned off: a tank under its minimum, or a hot-water slot pinned on,
     # still runs as hot water only; a house with no tank stays off. Two zones:
     # either floor under the comfort floor releases the space pin.
-    def _served(mode, *, two_zone=False, upper=21.0, **kw):
+    def _served(mode, *, two_zone=False, upper=21.0, combi=False, **kw):
         c = _coord(mode, **kw)
+        if combi:
+            c._thermal_params = _replace(
+                c._thermal_params, dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+                combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
+            assert c._thermal_params.combi_tank_active
         c._thermal_params = _replace(c._thermal_params, two_zone_enabled=two_zone)
         c._current_state = _replace(
             c._current_state, upper_floor_temperature=upper, lower_floor_temperature=21.0)
@@ -2133,6 +2139,11 @@ def test_fixed_modes(R: Results) -> None:
                 _served(mode, dhw_slots=[], dhw_enabled=False), (True, True, mode, free, 0, 0)),
             "two zones, upper floor cold": (
                 _served(mode, two_zone=True, upper=18.0, space_slots=[]), (True, True, mode, free, 1, 0)),
+            # The store at 45 C is over the 42 C tap minimum and too cool to deliver it.
+            "combi store too cool for the tap minimum": (
+                _served(mode, combi=True, dhw=45.0, space_slots=[]), (*hot, 0, 0)),
+            "separate tank at the same reading": (
+                _served(mode, dhw=45.0, space_slots=[]), (*idle, mode, "idle", 0, 0)),
             "room and tank exactly on their floors": (
                 _served(mode, room=floor, dhw=42.0, space_slots=[]), (*idle, mode, "idle", 0, 0)),
             "two zones warm": (_served(mode, two_zone=True, space_slots=[]), (*idle, mode, "idle", 0, 0)),
