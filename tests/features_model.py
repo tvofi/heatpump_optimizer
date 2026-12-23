@@ -6823,6 +6823,17 @@ R.check("near the outlet's ceiling the taper binds the forward law, its per-COP 
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 0.2, 9.0, 3.0)) - (_tp_cap - 0.2)) < 1e-9
         and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 4.0, 1.0, 3.0))) < 1e-9, repr(_tp_cap))
 
+_z_row = _pl_opt._terminal_row_cost(2.0, 0.0, 0.0, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)),
+                                   lambda per_cop, heat: 1.25 * per_cop)[0]([1.0, 1.0])
+_z_bat = _pl_bat.build(replace(_iv_p, two_zone_enabled=False), _pf_st0, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0,
+                       dhw_max=55.0, cop=0.0)
+_z_exp, _z_heat = _pl_sid.SystemIdentification(), []
+_z_exp._baseline_temp, _z_exp._size_step_power, _z_exp._unadoptable = 21.0, lambda *a: 2.0, lambda kw, out: _z_heat.append(kw)
+_z_exp._begin_step_phase(_s7_now, 0.0, 4.0, 0.0, _pl_sid.HousePlant(ua=0.1, capacity=5.0, gains=0.3))
+R.check("a zero COP prices a refill, a battery charge and a step finitely, at the floor each reads COP at",
+        math.isfinite(_z_row) and math.isfinite(_z_bat.charge_rate_kw) and _z_bat.charge_rate_kw > 0.0 and _z_heat == [0.1 * 2.0],
+        repr((_z_row, _z_bat.charge_rate_kw, _z_heat)))
+
 # #4549 (D14-k1-5): one owner per whole-body copy.
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
 _sc_vb = _pl_bat.VirtualBattery([_sc_c])

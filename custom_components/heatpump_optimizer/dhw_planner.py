@@ -1744,7 +1744,7 @@ class DhwPlanner:
                     0.5,
                 )
                 needed = dhw_added_power_kw(
-                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / max(dt * cop_j, 1e-6), cop_j)
+                    params, float(temps[j]), plan[j], float(deficit[b]) * c_dhw / (dt * cop_j), cop_j)
                 # The room bound is sized against the HIGHEST COP that could
                 # apply at this step, not the marginal one used to size the
                 # need: the simulation delivers `compute_cop_dhw` thermal kWh
@@ -1757,7 +1757,7 @@ class DhwPlanner:
                         float(outdoor_temps[j]), "dhw", float(temps[j]), _step_humidity(humidity, j)),
                 )
                 room_kw = dhw_added_power_kw(
-                    params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / max(dt * cop_room, 1e-6), cop_room)
+                    params, float(temps[j]), plan[j], float(room_c[j_local]) * c_dhw / (dt * cop_room), cop_room)
                 add = min(
                     float(np.clip(needed, min_run_power, headroom[j_local])),
                     room_kw,
