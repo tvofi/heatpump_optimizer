@@ -117,7 +117,7 @@ Compared per file: the added and removed lines of `git diff 8eddad6c23 dc5608aab
 
 ae205e49721efe502dc137b727f16b492d27b752
 
-The rebuilt code head, on `da7d20be5edd0dacec41f8c16ef4565ab7d79b22`. The pushed head is one merge commit of the pull request's previous head `bd5117ce666415f8c24a7d0e7f935cf86ccf7a31` and this commit, and its tree is this commit's tree.
+The rebuilt code head, on `da7d20be5edd0dacec41f8c16ef4565ab7d79b22`. Ancestry: this pull request replaces #4854 and does not descend from that pull request's head `bd5117ce666415f8c24a7d0e7f935cf86ccf7a31` (kept at `archive/fix-r12-seam-actuation-release-head-bd5117ce`), whose history holds other pull requests' commits with their code removed; this commit's tree is that of the reviewed merge `190613f13790103c17a1e381d8a72182d31d7c07`.
 
 ## Mutation proof
 
