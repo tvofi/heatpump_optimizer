@@ -778,21 +778,19 @@ def check_heat_pump_action_states() -> None:
 
     states = const.HEAT_PUMP_ACTION_STATES
     R.check(
-        "HEAT_PUMP_ACTION_STATES still has 'unknown' as its no-data "
-        "fallback and at least eight real states (anchor)",
-        "unknown" in states and len(states) >= 9,
+        "HEAT_PUMP_ACTION_STATES has no reserved 'unknown' state and at least nine real states (anchor)",
+        "unknown" not in states and len(states) >= 9,
         repr(states),
     )
     row = next(
         line for line in README.splitlines() if line.startswith("| Heat Pump Action |")
     )
-    named = {s for s in states if s != "unknown" and f"`{s}`" in row}
-    missing = sorted(set(states) - {"unknown"} - named)
+    named = {s for s in states if f"`{s}`" in row}
+    missing = sorted(set(states) - named)
     R.check(
         "README's Heat Pump Action row names every state "
-        "HEAT_PUMP_ACTION_STATES lists except the no-data fallback "
-        "'unknown' (D6-s1-01: idle and system_identification were "
-        "omitted)",
+        "HEAT_PUMP_ACTION_STATES lists (D6-s1-01: idle and "
+        "system_identification were omitted)",
         not missing,
         f"row={row!r} missing={missing}",
     )
@@ -804,9 +802,7 @@ def check_heat_pump_action_states() -> None:
         "`eco`, `normal`, `pre_heat` or `boost`, and `comfort` while "
         "comfort mode holds | |"
     )
-    _bad_missing = sorted(
-        s for s in states if s != "unknown" and f"`{s}`" not in _bad_row
-    )
+    _bad_missing = sorted(s for s in states if f"`{s}`" not in _bad_row)
     R.check(
         "the row check fires on the pre-fix row (null control)",
         set(_bad_missing) == {"idle", "system_identification"},
@@ -5253,14 +5249,19 @@ def check_docs_strings_residue() -> None:
         R.check(f"{where} says only the current step is replaced, capped at the installed capacity",
                 "current step" in text and "capped at the installed capacity" in text)
 
-    # Carry 8: every entity is named from the device, whose name is a literal.
-    device = re.search(r'DeviceInfo\(\s*identifiers=.*?name="([^"]+)"', inspect.getsource(coordinator), re.S)
-    R.check("the coordinator's DeviceInfo names the device by a literal (anchor)", device is not None)
+    # Carry 8: entity display names use the entry title (defaulting to the literal),
+    # while entity_ids stay on the fixed prefix (ADR-R12-011).
+    device = re.search(
+        r'DeviceInfo\(\s*identifiers=.*?name=self\.entry\.title or "([^"]+)"',
+        inspect.getsource(coordinator),
+        re.S,
+    )
+    R.check("the coordinator's DeviceInfo names the device from entry.title with a literal default (anchor)", device is not None)
     name = device.group(1) if device else "<none>"
     for where, text in (("setup.md", flat.get("setup.md", "")), ("configuration.md", cfg),
                         ("the name option text", en["config"]["step"]["user"]["data_description"]["name"])):
-        R.check(f"{where} says entities use the fixed device name {name!r}",
-                f"fixed device name, {name}" in text)
+        R.check(f"{where} says display names use this entry's title (default {name!r})",
+                f"this entry's title (default {name})" in text and "appends _2" in text)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
     R.check("observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)",

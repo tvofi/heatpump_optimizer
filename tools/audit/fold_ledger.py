@@ -56,14 +56,26 @@ second) and refuses, printing one line each:
                       so the line names the file or the class and the
                       dimension, never the id; `fold` refuses the same round
                       before it writes;
-  UNKNOWN-RCA/DANGLING  a cited rca not in `_rca`, or an `in_tree_home` that is
-                      not an existing file under dev/audit/rca;
+  DANGLING            an `in_tree_home` that is not an existing file under
+                      dev/audit/rca (UNKNOWN-RCA: a cited rca not in `_rca`);
+  RCA-SHAPE           an `_rca` entry whose `process_state` names no (a)-(d)
+                      state (and `parts_missing` does not list `process_state`),
+                      whose `countermeasure` is empty (and `parts_missing` does
+                      not list `countermeasure` or `countermeasure_or_refusal`),
+                      or whose `in_tree_home` doc lacks that lettered state or
+                      lacks a cause/countermeasure mention;
   MISSING-PATH        a path-shaped token of a class's `barrier` or `detector`
                       that does not resolve at the root: a token is path-shaped
                       only when its first segment is a tracked top-level
                       directory, so a PR label (`F3.1/F3.2`) or a ref
                       (`handoff/r9-rca-p1@0ade2456`) is not one; a `:line`,
                       `::symbol` or `@sha` suffix is dropped before the lookup;
+  UNLINKED-RULE       a rule file (dev/governance/rules/*.md, CLAUDE.md, AGENTS.md)
+                      that no class's `rules` names and `_unlinked_rules` gives
+                      no reason for, or that has both: a rule names the class
+                      it bars, or the register says why it bars none;
+  BAD-BASELINE        a `_round_baselines` value that is no full SHA, or a key
+                      that is no round holding an instance;
   UNRECORDED-BARRIER  a class with an rca document in dev/audit/rca, a null
                       barrier and no `barrier_refusal`, while a tests/ script
                       names the class id: a barrier shipped there is named as
@@ -72,17 +84,22 @@ second) and refuses, printing one line each:
 `yield` (card E11-N-RULE-YIELD; decision 0018 section 3 scores a rule by "its
 bug class's instances after the rule merged") is report-only and derives
 every date from git at `--ref` (default HEAD), storing none: the instance
-grammar and each of its readers stay as they are, and `check` reads the same
-before and after.
-  - An instance's date is the committer time of the first first-parent commit
+grammar and each of its readers stay as they are.
+  - An instance of a round in `_round_baselines` is dated by the commit that
+    round was judged at: the defect was in that tree, so the merge that
+    introduced it is no later. A baseline REF does not reach refuses. The map
+    holds the rounds judged before the ledger existed, whose instances the
+    ledger recorded in bulk long after.
+  - Any other instance's date is the committer time of the first first-parent commit
     of REF whose ledger adds the instance string, read from one `git log -p`
     walk that follows the ledger's own renames. A `non_round_instances` row
-    is dated by the commit its leading SHA names; one naming none is
-    `undated`, counted and never dropped.
-    The date is when the ledger RECORDED the instance, not when the defect
-    happened: an instance back-filled by the commit that created the ledger
-    carries that commit's date, so a rule older than the ledger reads
-    before 0 whatever happened before it.
+    is dated by what it leads with: a pull request's first-parent merge
+    (`#N`, by that merge's subject), a release tag or a SHA. One leading with
+    anything else, an issue number included, is `undated`, counted and never
+    dropped.
+  - Every date is an upper bound on the introducing merge: the instance was
+    in the tree by then. So `after` can count a defect older than its rule,
+    and `before` never counts one the rule failed to bar.
   - A rule's date is its first add under `git log --follow
     --diff-filter=A`, not the add at its present path: a rule moved between
     directories existed before the move. `--follow` traces a copy as well
@@ -98,7 +115,7 @@ before and after.
     REF has them, and any other path a class names.
 It prints one `RULE <path> added <date> [as <first path>] classes <ids>:
 before B after A undated U` row per rule, an instance recorded in the commit that adds the
-rule or earlier counting before; `no-class` in place of the counts when no
+rule or earlier counting before; `unread` in place of the counts when no
 class names the rule, never 0, which decision 0018 would read as a rule to
 remove; `--instances` adds one `INSTANCE <class> <instance> <date>` row
 each. A shallow repository refuses: its history starts where the clone was
@@ -130,8 +147,20 @@ BLOCK_BEGIN = "// FINDING-SCHEMA:BEGIN"
 BLOCK_END = "// FINDING-SCHEMA:END"
 RULES_DIR = "dev/governance/rules"
 RULE_FILES = ("CLAUDE.md", "AGENTS.md")
+LEADING_PR = re.compile(r"^#(\d+)\b")
+LEADING_TAG = re.compile(r"^(v\d+\.\d+\.\d+)(?![\w.])")
+MERGED_PR = re.compile(r"^Merge pull request #(\d+) from |\(#(\d+)\)$")
 LEADING_SHA = re.compile(r"^([0-9a-f]{7,40})\b")
+FULL_SHA = re.compile(r"[0-9a-f]{40}")
+BASELINES = "_round_baselines"
+UNLINKED = "_unlinked_rules"
 JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+STATE_RANGE = re.compile(r"\([a-d]\)\s*[-\u2013]\s*\([a-d]\)", re.I)
+STATE_LETTER = re.compile(r"(?:^|[\s:;,(*])\(([a-d])\)(?![\w])", re.I)
+DOC_STATE_LETTER = re.compile(
+    r"(?:^|[\s:;,(*])\(([a-d])\)(?![\w])|\bstate\s*[:=]?\s*\(?([a-d])\)?(?![\w])", re.I)
+CAUSE_WORD = re.compile(r"\bcause\b|root[- ]cause", re.I)
+CM_WORD = re.compile(r"countermeasure|no countermeasure|build[s]? nothing|refus|barrier", re.I)
 
 
 def classes(led):
@@ -194,6 +223,39 @@ def settle(led):
         e.update(derive(e))
     for cid, e in classes(led).items():
         e["trigger"] = trigger(led, cid, last)
+
+
+def rule_links(led):
+    """{rule path: [the classes naming it]}."""
+    linked = {}
+    for cid, e in classes(led).items():
+        for r in e.get("rules", []):
+            linked.setdefault(r, []).append(cid)
+    return linked
+
+
+def round_baselines(led):
+    """{round: SHA} the ledger records; a `_note` is not a round."""
+    return {k: v for k, v in led.get(BASELINES, {}).items() if not k.startswith("_")}
+
+
+def rule_records(root, led):
+    """One line per rule file at root with neither a class nor a reason, or with both, and per baseline that is no
+    full SHA of a round the ledger holds."""
+    out = []
+    linked, reasons = rule_links(led), led.get(UNLINKED, {})
+    here = [f"{RULES_DIR}/{os.path.basename(f)}" for f in glob.glob(os.path.join(root, RULES_DIR, "*.md"))]
+    here += [f for f in RULE_FILES if os.path.isfile(os.path.join(root, f))]
+    for r in sorted(here):
+        if r in linked and r in reasons:
+            out.append(f"UNLINKED-RULE: {r} has a reason in {UNLINKED} and class {', '.join(linked[r])} names it")
+        elif r not in linked and not str(reasons.get(r) or "").strip():
+            out.append(f"UNLINKED-RULE: {r} is named by no class's rules, and {UNLINKED} gives no reason")
+    out += [f"MISSING-PATH: {UNLINKED} cites {r}, which is not at {root}" for r in reasons if not os.path.exists(os.path.join(root, r))]
+    held = {f"R{r}" for e in classes(led).values() for r in derive(e)["rounds"]}
+    out += [f"BAD-BASELINE: {BASELINES}.{k} is {v!r}: a round holding an instance, and the full SHA it was judged at"
+            for k, v in round_baselines(led).items() if k not in held or not FULL_SHA.fullmatch(str(v))]
+    return out
 
 
 def refresh(root):
@@ -302,6 +364,7 @@ def check(root, ledger_path=None, judge_files=None):
         for fld, tok in cited + [("rules", r) for r in e.get("rules", [])]:
             if not os.path.exists(os.path.join(root, tok)):
                 bad.append(f"MISSING-PATH: {cid}.{fld} cites {tok}, which is not at {root}")
+    bad += rule_records(root, led)
     arms = _test_scripts(root)
     for cid, e in classes(led).items():
         home = [r for r in e.get("rca", []) if _intree(root, led.get("_rca", {}).get(r, {}).get("in_tree_home"))]
@@ -314,6 +377,7 @@ def check(root, ledger_path=None, judge_files=None):
         h = e.get("in_tree_home")
         if h is not None and not _intree(root, h):
             bad.append(f"DANGLING: _rca[{r}].in_tree_home {h!r} is not a file under {RCA_DIR}")
+    bad += _rca_shape_violations(root, led)
     n = sum(derive(e)["total"] for e in classes(led).values())
     print(f"fold_ledger: {len(classes(led))} classes, {n} instances, {len(surv)} in-tree judge survivors "
           f"(rounds {sorted({r for r, _ in surv})}), {len(led.get('_rca', {}))} rca entries")
@@ -321,6 +385,44 @@ def check(root, ledger_path=None, judge_files=None):
         print(b)
     print(f"fold_ledger: {len(bad)} violation(s)")
     return 1 if bad else 0
+
+
+def _state_letters(text, pat):
+    cleaned = STATE_RANGE.sub("", str(text or ""))
+    out = set()
+    for m in pat.finditer(cleaned):
+        for grp in m.groups():
+            if grp:
+                out.add(grp.lower())
+    return out
+
+
+def _rca_shape_violations(root, led):
+    """RCA-SHAPE violations across `_rca` and each existing `in_tree_home` doc."""
+    bad = []
+    for r, e in sorted(led.get("_rca", {}).items()):
+        pm = e.get("parts_missing") or []
+        pm_set = set(pm) if isinstance(pm, list) else set()
+        letters = _state_letters(e.get("process_state"), STATE_LETTER)
+        if not letters and "process_state" not in pm_set:
+            bad.append(f"RCA-SHAPE: _rca[{r}].process_state names no (a)-(d) state "
+                       "and parts_missing does not list 'process_state'")
+        if not _has(e.get("countermeasure")) and not (pm_set & {"countermeasure", "countermeasure_or_refusal"}):
+            bad.append(f"RCA-SHAPE: _rca[{r}].countermeasure is empty "
+                       "and parts_missing does not list 'countermeasure' or 'countermeasure_or_refusal'")
+        h = e.get("in_tree_home")
+        if _intree(root, h):
+            text = open(os.path.join(root, h), encoding="utf-8", errors="replace").read()
+            if letters:
+                missing = sorted(letters - _state_letters(text, DOC_STATE_LETTER))
+                if missing:
+                    lbl = ", ".join(f"({c})" for c in missing)
+                    bad.append(f"RCA-SHAPE: _rca[{r}] names state(s) {lbl} absent from {h}")
+            if not CAUSE_WORD.search(text) and "cause" not in pm_set:
+                bad.append(f"RCA-SHAPE: _rca[{r}] doc {h} names no cause")
+            if not CM_WORD.search(text) and not (pm_set & {"countermeasure", "countermeasure_or_refusal"}):
+                bad.append(f"RCA-SHAPE: _rca[{r}] doc {h} names no countermeasure or refusal")
+    return bad
 
 
 def _tops(root):
@@ -385,6 +487,40 @@ def instance_dates(root, ref):
     return dates
 
 
+def baseline_dates(root, ref, led):
+    """{round: committer time} of each recorded baseline; one ref does not reach refuses."""
+    out = {}
+    for name, sha in round_baselines(led).items():
+        if _git(root, "merge-base", "--is-ancestor", str(sha), ref, check=False) is None:
+            raise SystemExit(f"fold_ledger: {BASELINES}.{name} is {sha!r}, no commit {ref} reaches: its instances have no date")
+        out[name] = int(_git(root, "show", "-s", "--format=%ct", f"{sha}^{{commit}}"))
+    return out
+
+
+def merged_prs(root, ref):
+    """{pull request number: committer time} of each first-parent merge or squash of ref, by its subject."""
+    out = {}
+    for line in _git(root, "log", "--first-parent", "--format=%ct %s", ref).splitlines():
+        stamp, _, subject = line.partition(" ")
+        m = MERGED_PR.search(subject)
+        if m:
+            out[m.group(1) or m.group(2)] = int(stamp)
+    return out
+
+
+def row_date(root, row, prs):
+    """A non_round_instances row's date: the merge of the pull request, the release or the commit it leads with, else None."""
+    m = LEADING_PR.match(row)
+    if m:
+        return prs.get(m.group(1))
+    tag, sha = LEADING_TAG.match(row), LEADING_SHA.match(row)
+    if not (tag or sha):
+        return None
+    name = f"refs/tags/{tag.group(1)}" if tag else sha.group(1)
+    stamp = _git(root, "show", "-s", "--format=%ct", f"{name}^{{commit}}", check=False)
+    return int(stamp) if stamp else None
+
+
 def rule_date(root, ref, path):
     """(committer time, path) of the rule's first add under `--follow` (a rename or a copy is traced
     to its source); (None, path) when ref never added it."""
@@ -404,28 +540,26 @@ def rule_yield(root, ref="HEAD", instances=False):
                          "off it is an instance's or a rule's (git fetch --unshallow)")
     led = json.loads(_git(root, "show", f"{ref}:{LEDGER}"))
     added = instance_dates(root, ref)
+    judged_at = baseline_dates(root, ref, led)
+    prs = merged_prs(root, ref)
+    by_baseline = 0
     dated = {}
     for cid, e in classes(led).items():
-        dated[cid] = [(s, added.get(s)) for s in e.get("instances", [])]
-        for s in e.get("non_round_instances", []):
-            m = LEADING_SHA.match(s)
-            stamp = _git(root, "show", "-s", "--format=%ct", f"{m.group(1)}^{{commit}}", check=False) if m else None
-            dated[cid].append((s, int(stamp) if stamp else None))
+        dated[cid] = [(s, judged_at.get(s.split(" ")[0], added.get(s))) for s in e.get("instances", [])]
+        by_baseline += sum(s.split(" ")[0] in judged_at for s in e.get("instances", []))
+        dated[cid] += [(s, row_date(root, s, prs)) for s in e.get("non_round_instances", [])]
     if instances:
         for cid, rows in dated.items():
             for s, t in rows:
                 print(f"INSTANCE {cid} {s} {_iso(t)}")
-    linked = {}
-    for cid, e in classes(led).items():
-        for r in e.get("rules", []):
-            linked.setdefault(r, []).append(cid)
+    linked = rule_links(led)
     rules = _git(root, "ls-tree", "--name-only", ref, RULES_DIR + "/").split()
     rules += [f for f in RULE_FILES if _git(root, "cat-file", "-e", f"{ref}:{f}", check=False) is not None]
     for r in sorted(set(rules) | set(linked)):
         t, first = rule_date(root, ref, r)
         head = f"RULE {r} added {_iso(t)}" + (f" as {first}" if first != r else "")
         if r not in linked:
-            print(f"{head} no-class")
+            print(f"{head} unread")
             continue
         rows = [x for cid in linked[r] for x in dated[cid]]
         after = sum(1 for _, x in rows if x is not None and t is not None and x > t)
@@ -433,7 +567,7 @@ def rule_yield(root, ref="HEAD", instances=False):
         print(f"{head} classes {','.join(linked[r])}: before {len(rows) - after - undated} after {after} undated {undated}")
     every = [t for rows in dated.values() for _, t in rows]
     print(f"fold_ledger yield at {_git(root, 'rev-parse', '--short=12', ref).strip()}: {len(set(rules) | set(linked))} rule(s), "
-          f"{len(linked)} linked; {len(every)} instance(s), {sum(t is not None for t in every)} dated, {every.count(None)} undated")
+          f"{len(linked)} linked; {len(every)} instance(s), {sum(t is not None for t in every)} dated ({by_baseline} by a round baseline), {every.count(None)} undated")
     return 0
 
 
@@ -586,7 +720,7 @@ def _plant(root, ledger, judge=None, sweep=None, docs=()):
     if sweep is not None:
         json.dump(sweep, open(os.path.join(root, "dev/audit/rounds/round2/sweep-P1.json"), "w"))
     for dname in docs:
-        open(os.path.join(root, RCA_DIR, dname), "w").write("# rca\n")
+        open(os.path.join(root, RCA_DIR, dname), "w").write("# rca\nCause: x.\nProcess state: (c).\nCountermeasure: refusal.\n")
 
 
 PLANT_SCHEMA = ('{"type": "object", "required": ["findings"], "properties": {"findings": {"type": "array", "items": {"$ref": "#/definitions/finding"}}},\n'
@@ -653,7 +787,9 @@ def self_test():
     expect("a status moved by a barrier PR leaves the carried trigger stale (DRIFT), and refresh clears it", "DRIFT: P1.trigger.barriered_any" in out and rc2 == 0)
     rc, out = run_check(_settle({"P1": _entry(["R2 D1-01", "R2 a", "R2 b"]), "_rca": {}}), J)
     expect("three instances in one round with no barrier and no rca is OWED", "OWED: P1" in out)
-    owed = _settle({"P1": _entry(["R2 D1-01", "R2 a", "R2 b"], rca=["X"]), "_rca": {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md"}}})
+    owed = _settle({"P1": _entry(["R2 D1-01", "R2 a", "R2 b"], rca=["X"]),
+                    "_rca": {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md",
+                                   "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}})
     rc, out = run_check(owed, J, docs=("X.md",))
     expect("an rca whose document is in the rca directory answers it", rc == 0)
     rc, out = run_check(owed, J)
@@ -676,7 +812,9 @@ def self_test():
     withreason = _settle({"P1": _entry([]), "_rca": {}, "_unclassified": [{"round": "R2", "finding_id": "D1-01", "reason": "fits no class"}]})
     rc, out = run_check(withreason, J)
     expect("null control: the same placement with a reason counts as placed", rc == 0)
-    outside = _settle({"P1": _entry(["R2 D1-01"], rca=["Z"]), "_rca": {"Z": {"level": "class", "in_tree_home": "tools/audit/elsewhere.md"}}})
+    outside = _settle({"P1": _entry(["R2 D1-01"], rca=["Z"]),
+                       "_rca": {"Z": {"level": "class", "in_tree_home": "tools/audit/elsewhere.md",
+                                      "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}})
     with tempfile.TemporaryDirectory() as t:
         _plant(t, outside, J)
         os.makedirs(os.path.join(t, "tools/audit"), exist_ok=True)
@@ -721,20 +859,22 @@ def self_test():
     rc, out = run_tree(gone, [("tests/gone.py", "#\n")])
     expect("a detector path is resolved the same way, its :line suffix dropped", "MISSING-PATH: P1.detector cites tests/here.mjs" in out)
     # UNRECORDED-BARRIER: an rca on record, a null barrier and a tests/ arm naming the class.
-    doc = {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md"}}
+    doc = {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md",
+                 "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}
+    doc_md = "# rca\nCause: x.\nProcess state: (c).\nCountermeasure: refusal.\n"
     arm = ("tests/entities.py", "R.check('N-log-flood barrier: every site latched', ok)\n")
     unrec = _settle({"N-log-flood": _entry(["R2 D1-01"], rca=["X"]), "N-order-coupling": _entry(["R2 a"]), "_rca": doc})
-    rc, out = run_tree(unrec, [arm, (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(unrec, [arm, (f"{RCA_DIR}/X.md", doc_md)])
     expect("a class whose rca is in the tree, with a null barrier while a tests/ arm names it, is UNRECORDED-BARRIER",
            "UNRECORDED-BARRIER: N-log-flood" in out and "N-order-coupling" not in out)
     named = _settle({"N-log-flood": _entry(["R2 D1-01"], rca=["X"], barrier="tests/entities.py 'N-log-flood barrier'"),
                      "N-order-coupling": _entry(["R2 a"]), "_rca": doc})
-    rc, out = run_tree(named, [arm, (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(named, [arm, (f"{RCA_DIR}/X.md", doc_md)])
     expect("null control: the arm named as its barrier passes, and a class with no rca and no arm stays unflagged", rc == 0)
     refused = _settle({"N-log-flood": _entry(["R2 D1-01"], rca=["X"], barrier_refusal="the arm pins instances only"), "_rca": doc})
-    rc, out = run_tree(refused, [arm, (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(refused, [arm, (f"{RCA_DIR}/X.md", doc_md)])
     expect("and a recorded barrier_refusal answers it", rc == 0)
-    rc, out = run_tree(unrec, [("tests/entities.py", "R.check('N-log-flooding is another word', ok)\n"), (f"{RCA_DIR}/X.md", "# rca\n")])
+    rc, out = run_tree(unrec, [("tests/entities.py", "R.check('N-log-flooding is another word', ok)\n"), (f"{RCA_DIR}/X.md", doc_md)])
     expect("null control: a longer id containing the class id is not the class", "UNRECORDED-BARRIER" not in out)
 
     def run_fold(led, judge, sweep=None, rnd=2):
@@ -872,6 +1012,48 @@ def self_test():
     rc2, out2, fid2, wrote2 = owned(True, "D15", mode="fold")
     expect("null control: a D15 record beside an owner-only dimension passes check, and fold writes it",
            rc == 0 and "0 violation" in out and rc2 == 0 and wrote2 and "OWNER-ONLY" not in out2)
+    # RCA-SHAPE (#4637): defect-root-cause.md owes cause, lettered state (a)-(d), and countermeasure/refusal.
+    ok_doc = "# rca\nCause: x.\nProcess state: (c).\nCountermeasure: refusal.\n"
+    def rca_case(entry, doc_text=ok_doc):
+        led = _settle({"P1": _entry(["R2 D1-01"], rca=["R1"]), "_rca": {"R1": entry}})
+        return run_tree(led, [(f"{RCA_DIR}/R1.md", doc_text)] if doc_text is not None else [])
+    ok_e = {"level": "class", "in_tree_home": f"{RCA_DIR}/R1.md", "process_state": "(c) followed",
+            "countermeasure": "built: check", "parts_missing": []}
+    rc, out = rca_case(ok_e)
+    expect("RCA-SHAPE null control: lettered process_state, countermeasure and matching doc pass",
+           rc == 0 and "RCA-SHAPE" not in out)
+    for label, bad_e in (
+            ("blank process_state", {**ok_e, "process_state": ""}),
+            ("unlettered process_state", {**ok_e, "process_state": "unlettered"}),
+            ("see-doc process_state", {**ok_e, "process_state": "see doc"}),
+            ("range (a)-(d) process_state", {**ok_e, "process_state": "(a)-(d)"}),
+            ("wrong key 'state' in parts_missing", {**ok_e, "process_state": "zzz", "parts_missing": ["state"]}),
+            ("missing countermeasure", {**ok_e, "countermeasure": None})):
+        rc, out = rca_case(bad_e)
+        expect(f"RCA-SHAPE refuses {label}", rc == 1 and "RCA-SHAPE: _rca[R1]" in out)
+    rc, out = rca_case({**ok_e, "process_state": None, "parts_missing": ["process_state"]})
+    expect("RCA-SHAPE null control: null process_state declared in parts_missing passes",
+           rc == 0 and "RCA-SHAPE" not in out)
+    rc, out = rca_case({**ok_e, "countermeasure": None, "parts_missing": ["countermeasure_or_refusal"]})
+    expect("RCA-SHAPE null control: null countermeasure declared in parts_missing passes",
+           rc == 0 and "RCA-SHAPE" not in out)
+    rc, out = rca_case({**ok_e, "process_state": "C-A (c): x; C-B (d): y"},
+                       "# rca\nCause: x.\nProcess state: (c) and (d).\nCountermeasure: built.\n")
+    expect("RCA-SHAPE null control: multi-cause lettered states matching doc pass",
+           rc == 0 and "RCA-SHAPE" not in out)
+    rc, out = rca_case(ok_e, "# rca\nCause: x.\nCountermeasure: refusal.\n")
+    expect("RCA-SHAPE refuses an in_tree_home doc stripped of the _rca entry's lettered state",
+           rc == 1 and "RCA-SHAPE: _rca[R1]" in out and "(c)" in out)
+    rc, out = rca_case({**ok_e, "process_state": None, "parts_missing": ["process_state"]}, "# rca\n")
+    expect("RCA-SHAPE refuses a truncated in_tree_home doc lacking cause/countermeasure",
+           rc == 1 and "RCA-SHAPE: _rca[R1]" in out)
+    # one planted document per guard: a document lacking both parts lets either guard mask the other
+    rc, out = rca_case(ok_e, "# rca\nProcess state: (c).\nCountermeasure: refusal.\n")
+    expect("RCA-SHAPE refuses an in_tree_home doc that names no cause",
+           rc == 1 and "names no cause" in out and "names no countermeasure" not in out)
+    rc, out = rca_case(ok_e, "# rca\nCause: x.\nProcess state: (c).\n")
+    expect("RCA-SHAPE refuses an in_tree_home doc that names no countermeasure or refusal",
+           rc == 1 and "names no countermeasure or refusal" in out and "names no cause" not in out)
     _self_test_yield(expect)
     return 1 if fails else 0
 
@@ -879,11 +1061,13 @@ def self_test():
 def _self_test_yield(expect):
     """`yield` over a planted history: the dates it derives, each row, and its null controls."""
     import contextlib
+    import datetime
     import io
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tests"))
     from throwaway_git import throwaway_git_clone, throwaway_git_init
     body = lambda word: "".join(f"{word} line {i}\n" for i in range(40))
     day = lambda n: f"2026-01-{n:02d}T00:00:00Z"
+    stamp = lambda n: int(datetime.datetime(2026, 1, n, tzinfo=datetime.timezone.utc).timestamp())
     with tempfile.TemporaryDirectory() as t:
         env = throwaway_git_init(t, "-q", "-b", "main")
 
@@ -914,7 +1098,7 @@ def _self_test_yield(expect):
         # day 2 on a side branch, merged on day 3: the instance lands on the first parent at the merge.
         g("checkout", "-q", "-b", "side")
         ledger(old, C=_entry(["R9 X-1"]), Q=_entry(["R9 Q-1"]))
-        side = commit("X-1 on the side branch", day(2))
+        side = commit("X-1 on the side branch (#8)", day(2))
         g("checkout", "-q", "main")
         g("merge", "-q", "--no-ff", "-m", "Merge pull request #1 from x/side", "side", d=day(3))
         # day 4: the ledger moves to its present path, byte for byte.
@@ -935,12 +1119,14 @@ def _self_test_yield(expect):
         links["rules"].append(f"{R}/same.md")
         ledger(LEDGER, C=_entry(["R9 X-1", "R9 X-2"], non_round_instances=[f"{side[:9]} a red", "#12 no sha", "deadbeef0 gone"], **links),
                Q=_entry(["R9 Q-1"]))
-        commit("X-2", day(6))
+        commit('Revert "Merge pull request #9 from x/y"', day(6))
         # day 7: a rule linked to a class whose only instance is older than it.
         put(f"{R}/quiet.md", body("quiet"))
+        g("tag", "v1.0.0", side)
+        g("branch", "v1.0.1", side)
         ledger(LEDGER, C=_entry(["R9 X-1", "R9 X-2", "R5 X-3"], non_round_instances=[f"{side[:9]} a red", "#12 no sha", "deadbeef0 gone"], **links),
                Q=_entry(["R9 Q-1"], rules=[f"{R}/quiet.md"]))
-        commit("quiet", day(7))
+        commit("quiet names #3 and (#4) inside (#7)", day(7))
 
         def run(*argv, root=t):
             buf = io.StringIO()
@@ -977,11 +1163,11 @@ def _self_test_yield(expect):
                rows.get(f"{R}/same.md") == f"{day(6)} classes C: before 3 after 1 undated 2")
         expect("yield, the null control: a linked rule with no later instance reads after 0",
                rows.get(f"{R}/quiet.md") == f"{day(7)} classes Q: before 1 after 0 undated 0")
-        expect("yield: a rule no class names reads no-class, never 0; CLAUDE.md is a rule row, an absent AGENTS.md is none",
-               rows.get(f"{R}/unlinked.md") == f"{day(5)} no-class" and rows.get("CLAUDE.md") == f"{day(1)} no-class"
+        expect("yield: a rule no class names reads unread, never 0; CLAUDE.md is a rule row, an absent AGENTS.md is none",
+               rows.get(f"{R}/unlinked.md") == f"{day(5)} unread" and rows.get("CLAUDE.md") == f"{day(1)} unread"
                and "AGENTS.md" not in rows and len(rows) == 7)
         expect("yield: the closing line counts the rules, the linked ones and the instances it dated",
-               out.rstrip().endswith("7 rule(s), 5 linked; 7 instance(s), 5 dated, 2 undated"))
+               out.rstrip().endswith("7 rule(s), 5 linked; 7 instance(s), 5 dated (0 by a round baseline), 2 undated"))
         rc, out = run(root=os.path.join(t, "nowhere"))
         expect("yield outside a repository refuses", rc not in (0, None) and "RULE" not in out)
         with tempfile.TemporaryDirectory() as c:
@@ -989,17 +1175,72 @@ def _self_test_yield(expect):
             rc, out = run(root=c)
             expect("yield on a shallow clone refuses, never a date read off a truncated history",
                    "shallow" in str(rc) and "RULE" not in out)
-        refresh(t)
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc = check(t)
-        expect("check: a class's rules that are files at the root pass", rc == 0 and "0 violation" in buf.getvalue())
+        src = merged_prs(t, "HEAD")
+        expect("yield: a non-round row is dated by the pull request or the release tag it leads with, never by an issue number, "
+               "a number inside a subject, a side branch's or a revert's, a longer number or word, or a branch named like a tag",
+               [row_date(t, x, src) == want for x, want in (
+                   ("#1 a red", stamp(3)), ("#7: a squash", stamp(7)), ("v1.0.0 bug 2", stamp(2)), (f"{side[:9]} a red", stamp(2)),
+                   ("#3 x", None), ("#4 x", None), ("#12 x", None), ("#77 x", None), ("#7a x", None), ("#8 x", None), ("#9 x", None), ("v1.0.1 x", None), ("v1.0.0.1 x", None),
+                   ("see #1", None), ("H1 x", None), ("", None))] == [True] * 16)
+        # day 8: round 5's baseline is day 1's commit, round 9 declares none.
+        d1 = g("rev-list", "--max-parents=0", "HEAD")
+        led = json.load(open(os.path.join(t, LEDGER)))
+
+        def rounds(entry, d=None):
+            put(LEDGER, json.dumps({**led, "_round_baselines": entry}, indent=2))
+            return commit("baselines", d) if d else None
+
+        base8 = rounds({"_note": "n", "R5": d1}, day(8))
+        rc, out = run("--instances")
+        rows = dict(l[5:].split(" added ", 1) for l in out.splitlines() if l.startswith("RULE "))
+        expect("yield: an instance of a round with a recorded baseline is dated by that commit, not by the ledger's back-fill (day 7), "
+               "so it counts before a rule added between the two",
+               f"INSTANCE C R5 X-3 {day(1)}\n" in out and rows.get(f"{R}/late.md") == f"{day(5)} classes C: before 3 after 1 undated 2"
+               and "5 dated (1 by a round baseline), 2 undated" in out)
+        expect("yield, the null control: a round with no recorded baseline keeps the ledger's date",
+               f"INSTANCE C R9 X-1 {day(3)}\n" in out and f"INSTANCE C R9 X-2 {day(6)}\n" in out)
+        rounds({"R5": side}, day(9))
+        rc, out = run("--instances")
+        expect("yield: a baseline is a commit the ref holds, on a side branch too", f"INSTANCE C R5 X-3 {day(2)}\n" in out)
+        g("checkout", "-q", "--orphan", "elsewhere")
+        stray = commit("unreachable", day(1))
+        g("checkout", "-q", "main")
+        for label, bad in (("the ref does not reach", stray), ("the repository lacks", "0" * 39 + "1")):
+            rounds({"R5": bad}, day(10))
+            rc, out = run()
+            expect(f"yield: a recorded baseline {label} refuses, never the ledger's date in its place",
+                   "R5" in str(rc) and "RULE" not in out)
+
+        def checked(**extra):
+            put(LEDGER, json.dumps({**json.loads(json.dumps(led)), **extra}, indent=2))
+            refresh(t)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = check(t)
+            return rc, buf.getvalue()
+
+        reasons = {"CLAUDE.md": "an index", f"{R}/unlinked.md": "bars no recorded class"}
+        rc, out = checked(_unlinked_rules=reasons, _round_baselines={"_note": "n", "R5": base8})
+        expect("check: a class's rules that are files at the root pass, with every other rule's reason recorded", rc == 0 and "0 violation" in out)
+        rc, out = checked(_unlinked_rules={"CLAUDE.md": "an index"})
+        expect("check: a rule no class names and no reason covers is UNLINKED-RULE, and only that one",
+               rc == 1 and f"UNLINKED-RULE: {R}/unlinked.md" in out and "1 violation" in out)
+        rc, out = checked(_unlinked_rules={**reasons, "CLAUDE.md": " "})
+        expect("check: a blank reason is none", rc == 1 and "UNLINKED-RULE: CLAUDE.md" in out and "1 violation" in out)
+        rc, out = checked(_unlinked_rules={**reasons, f"{R}/rule.md": "stale"})
+        expect("check: a rule both linked and given a reason for no link is UNLINKED-RULE",
+               rc == 1 and f"UNLINKED-RULE: {R}/rule.md" in out and "class C names it" in out and "1 violation" in out)
+        rc, out = checked(_unlinked_rules={**reasons, f"{R}/gone.md": "stale"})
+        expect("check: a reason for a rule that is no file at the root is MISSING-PATH",
+               rc == 1 and f"MISSING-PATH: _unlinked_rules cites {R}/gone.md" in out and "1 violation" in out)
+        for key, val in (("R5", base8[:9]), ("R5", base8 + "0"), ("R5", base8.upper()), ("R5", None), ("R05", base8), ("5", base8), ("R3", base8)):
+            rc, out = checked(_unlinked_rules=reasons, _round_baselines={key: val})
+            expect(f"check: a baseline that is no full SHA, or a key that is no round holding an instance, is BAD-BASELINE ({key}: {str(val)[:9]}, {len(str(val))} characters)",
+                   rc == 1 and f"BAD-BASELINE: _round_baselines.{key}" in out and "1 violation" in out)
         os.remove(os.path.join(t, R, "late.md"))
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc = check(t)
+        rc, out = checked(_unlinked_rules=reasons)
         expect("check: a rules entry that is no file at the root is MISSING-PATH",
-               rc == 1 and f"MISSING-PATH: C.rules cites {R}/late.md" in buf.getvalue())
+               rc == 1 and f"MISSING-PATH: C.rules cites {R}/late.md" in out)
 
 
 def main(argv):
