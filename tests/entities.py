@@ -8644,6 +8644,16 @@ for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
     _full = topology.describe_setup(
         {**_cfg, **{k: f"sensor.{k}" for k in _ADDED_SLOT_KEYS}}
     )
+    _full_non_vvc = topology.describe_setup(
+        {
+            **_cfg,
+            **{
+                k: f"sensor.{k}"
+                for k in _ADDED_SLOT_KEYS
+                if k != const.CONF_VVC_PUMP_ENTITY
+            },
+        }
+    )
     _strip = lambda d: {  # noqa: E731
         **d,
         "slots": [
@@ -8651,7 +8661,31 @@ for _tz, _dhw, _vm, _wood, _buf, _emit, _coil in _d12_cells:
             for sl in d["slots"]
         ],
     }
-    if _strip(_full) != _bare:
+    _strip_d3 = lambda d: {  # noqa: E731
+        **d,
+        "plant": {
+            **d["plant"],
+            "parts": [
+                {**pt, "ports": [po for po in pt["ports"] if po != "recirc_in"]}
+                if pt["id"] == "dhw_tank"
+                else pt
+                for pt in d["plant"]["parts"]
+                if pt["id"] != "pump_dhw"
+            ],
+        },
+    }
+    if _strip(_full_non_vvc) != _bare:
+        _d12_bad.append(f"{_cell}: assigning the non-VVC added keys moved more than their slots")
+    if _dhw:
+        _sfull = _strip(_full)
+        _has_pump = any(pt["id"] == "pump_dhw" for pt in _full["plant"]["parts"])
+        _has_recirc = any(
+            pt["id"] == "dhw_tank" and "recirc_in" in pt["ports"]
+            for pt in _full["plant"]["parts"]
+        )
+        if _strip_d3(_sfull) != _bare or not (_has_pump and _has_recirc):
+            _d12_bad.append(f"{_cell}: assigning the added keys moved more than their slots and D-3 VVC")
+    elif _strip(_full) != _bare:
         _d12_bad.append(f"{_cell}: assigning the added keys moved more than their slots")
     for sl in _full["slots"]:
         if sl["key"] in _ADDED_SLOT_KEYS and sl["entity"] != f"sensor.{sl['key']}":
