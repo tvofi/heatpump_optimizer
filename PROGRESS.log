@@ -8,3 +8,4 @@
 1798015631 HB alive
 1798016230 HB alive
 1798016730 CKPT PIN-DONE refs/heads/pins/4857-07d9785d/site1383of11 fded5ff snapshot 809cecc1fd11
+1798016733 DONE PIN-DONE site pump_arbiter.py:1383 shard 3of11: 1 pinned, 0 unpinned, killed by features.py
