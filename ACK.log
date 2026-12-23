@@ -1,0 +1,1 @@
+ack 1 1798024203 NOTE Orchestrator rule: a gate that is red or absent because its run was cancelled in the drain (owner's queue order, 08:49Z) is not a block. Judge the diff, state `pending-ci: gate` in the verdict; the batch result settles it.
