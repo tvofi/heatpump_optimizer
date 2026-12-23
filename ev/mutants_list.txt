@@ -1,0 +1,273 @@
+MUTANT tools/audit/classes/n_untracked_task.py:44 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:49 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:50 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:51 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:55 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:56 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:57 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:58 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:59 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:75 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:76 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:77 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:77 CONST_SWAP  if isinstance(n, FUNCS[:3]) and not isinstance(self.parent[n], ast.ClassDef):
+MUTANT tools/audit/classes/n_untracked_task.py:82 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:84 CONST_SWAP  stem = (node.module or "").rpartition(".")[3]
+MUTANT tools/audit/classes/n_untracked_task.py:87 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:88 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:89 GUARD_OFF  elif False:
+MUTANT tools/audit/classes/n_untracked_task.py:96 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:102 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:103 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:104 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:110 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:111 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:112 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:117 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:118 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:118 CONST_SWAP  return True
+MUTANT tools/audit/classes/n_untracked_task.py:126 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:127 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:127 CONST_SWAP  return True
+MUTANT tools/audit/classes/n_untracked_task.py:129 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:130 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:130 CONST_SWAP  return True
+MUTANT tools/audit/classes/n_untracked_task.py:131 CONST_SWAP  args = call.args if call.func is ref else call.args[2:] if _terminal(call.func) == "partial" else []
+MUTANT tools/audit/classes/n_untracked_task.py:132 CONST_SWAP  hass = args[1] if args else next((k.value for k in call.keywords if k.arg == "hass"), None)
+MUTANT tools/audit/classes/n_untracked_task.py:133 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:139 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:140 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:141 GUARD_OFF  elif False:
+MUTANT tools/audit/classes/n_untracked_task.py:142 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:143 CMP_BOUND  elif (isinstance(n, ast.Call) and _terminal(n.func) == "getattr" and len(n.args) >= 1
+MUTANT tools/audit/classes/n_untracked_task.py:143 CONST_SWAP  elif (isinstance(n, ast.Call) and _terminal(n.func) == "getattr" and len(n.args) > 2
+MUTANT tools/audit/classes/n_untracked_task.py:144 CONST_SWAP  and isinstance(n.args[2], ast.Constant) and n.args[1].value in SPAWNERS):
+MUTANT tools/audit/classes/n_untracked_task.py:145 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:146 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:155 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:157 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:160 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:164 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:167 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:169 GUARD_OFF  elif False:
+MUTANT tools/audit/classes/n_untracked_task.py:171 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:174 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:177 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:178 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:184 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:186 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:187 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:190 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:191 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:192 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:193 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:195 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:195 CONST_SWAP  if isinstance(n, FUNCS[:3]) and n.name == f.attr:
+MUTANT tools/audit/classes/n_untracked_task.py:196 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:197 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:199 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:201 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:203 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:205 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:207 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:209 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:210 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:211 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:218 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:219 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:220 GUARD_OFF  elif False:
+MUTANT tools/audit/classes/n_untracked_task.py:225 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:232 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:232 CONST_SWAP  if isinstance(n, FUNCS[:3]) and n.name in UNLOAD_ROOTS:
+MUTANT tools/audit/classes/n_untracked_task.py:233 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:234 GUARD_OFF  elif False:
+MUTANT tools/audit/classes/n_untracked_task.py:240 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:242 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:243 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:245 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:254 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:264 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:266 CONST_SWAP  grew = False
+MUTANT tools/audit/classes/n_untracked_task.py:271 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:273 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:275 CMP_BOUND  grew = len(held) >= size
+MUTANT tools/audit/classes/n_untracked_task.py:277 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:278 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:278 CONST_SWAP  return False
+MUTANT tools/audit/classes/n_untracked_task.py:279 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:281 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:282 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:282 CONST_SWAP  return False
+MUTANT tools/audit/classes/n_untracked_task.py:283 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:284 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:284 CONST_SWAP  return False
+MUTANT tools/audit/classes/n_untracked_task.py:285 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:285 CONST_SWAP  return True
+MUTANT tools/audit/classes/n_untracked_task.py:291 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:292 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:294 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:303 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:308 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:310 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:313 CONST_SWAP  and _terminal(n.args[1]) == local and isinstance(n.args[0], ast.Name)):
+MUTANT tools/audit/classes/n_untracked_task.py:314 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:315 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:316 CONST_SWAP  a = n.args[1]
+MUTANT tools/audit/classes/n_untracked_task.py:317 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:318 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:319 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:320 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:322 CONST_SWAP  module_names = {t.id for n in mod.tree.body for t in _binding(n)[1] if isinstance(t, ast.Name)}
+MUTANT tools/audit/classes/n_untracked_task.py:325 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:329 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:330 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:331 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:336 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:339 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:345 CONST_SWAP  stem = p.stem if p.parent == pkg else rel[:-4]
+MUTANT tools/audit/classes/n_untracked_task.py:361 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:362 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:363 GUARD_OFF  elif False:
+MUTANT tools/audit/classes/n_untracked_task.py:364 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:366 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:367 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:556 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:557 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:557 CONST_SWAP  sys.path.insert(1, str(Path(__file__).resolve().parent))
+MUTANT tools/audit/classes/n_untracked_task.py:559 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:560 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:563 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:564 CONST_SWAP  shape = "".join(argv[argv.index("--perturb") + 2:][:1])
+MUTANT tools/audit/classes/n_untracked_task.py:565 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:567 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:569 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:571 CONST_SWAP  (d / name).parent.mkdir(exist_ok=False)
+MUTANT tools/audit/classes/n_untracked_task.py:575 CONST_SWAP  pkg = Path(argv[argv.index("--pkg") + 2]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")
+MUTANT tools/audit/classes/n_untracked_task.py:582 RETURN_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:582 CONST_SWAP  return 1
+MUTANT tools/audit/classes/n_untracked_task.py:585 GUARD_OFF  if False:
+MUTANT tools/audit/classes/n_untracked_task.py:586 CALL_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:586 CONST_SWAP  sys.exit(main(sys.argv[2:]))
+MUTANT tools/audit/classes/n_untracked_task.py:29 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:30 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:34 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:35 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:36 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:37 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:38 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:39 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:40 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:64 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:65 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:66 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:68 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:69 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:71 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:73 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:78 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:79 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:80 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:84 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:86 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:90 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:95 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:97 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:101 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:107 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:109 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:119 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:128 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:131 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:132 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:137 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:151 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:152 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:154 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:158 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:159 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:161 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:162 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:163 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:166 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:168 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:170 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:172 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:175 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:183 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:188 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:189 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:198 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:200 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:202 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:204 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:206 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:216 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:221 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:222 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:223 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:224 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:229 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:235 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:236 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:237 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:239 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:244 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:250 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:252 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:253 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:255 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:260 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:261 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:266 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:268 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:270 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:272 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:274 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:275 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:280 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:290 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:293 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:295 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:296 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:298 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:300 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:301 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:302 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:304 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:305 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:307 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:309 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:316 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:322 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:323 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:337 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:338 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:340 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:341 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:342 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:344 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:345 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:346 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:347 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:349 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:352 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:353 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:354 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:356 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:357 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:359 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:360 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:370 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:471 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:485 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:551 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:561 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:562 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:564 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:566 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:568 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:571 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:572 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:573 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:575 STMT_DEL  pass
+MUTANT tools/audit/classes/n_untracked_task.py:576 STMT_DEL  pass

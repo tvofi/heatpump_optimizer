@@ -1,0 +1,30 @@
+PLANT asyncio-Task: seams=0 want=1  <-- MISMATCH
+PLANT asyncio-as-alias: seams=1 want=1
+PLANT taskgroup: seams=1 want=1
+PLANT tuple-alias: seams=1 want=1
+PLANT tuple-alias-twice: seams=1 want=2  <-- MISMATCH
+PLANT conditional-alias-twice: seams=2 want=2
+PLANT default-arg: seams=1 want=1
+PLANT dict-value: seams=1 want=1
+PLANT wrapper-called-twice: seams=1 want=1
+PLANT decorator: seams=1 want=1
+PLANT return-task: seams=1 want=1
+PLANT await-task: seams=1 want=1
+PLANT class-body-alias: seams=1 want=1
+PLANT same-attr-other-class: seams=1 want=1
+PLANT same-attr-in-func: seams=1 want=1
+PLANT other-object-same-class: seams=1 want=1
+PLANT foreign-receiver-in-class: seams=0 want=1  <-- MISMATCH
+PLANT cancel-the-timer-not-task: seams=1 want=1
+PLANT drained-by-name-container: seams=0 want=1  <-- MISMATCH
+PLANT await-unrelated: seams=0 want=1  <-- MISMATCH
+PLANT drain-in-dead-nested: seams=1 want=1
+PLANT overwritten-slot: seams=0 want=1  <-- MISMATCH
+PLANT entry-named-other: seams=0 want=1  <-- MISMATCH
+PLANT entry-param-of-loop: seams=0 want=0
+PLANT entry-alias: seams=1 want=0  <-- MISMATCH
+PLANT registered-elsewhere-cancel: seams=1 want=1
+PLANT unload-inner-name: seams=1 want=1
+PLANT lambda-ref-getattr-kw: seams=0 want=1  <-- MISMATCH
+PLANT gather-ensure: seams=1 want=1
+RESULT plants=29 mismatched=9

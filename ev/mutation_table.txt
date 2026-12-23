@@ -1,0 +1,43 @@
+== none
+ok   N-untracked-task: seams=8 at its recorded 8
+rc=0
+== plant
+FAIL N-untracked-task: seams=9 above its recorded 8: a new seam of the class; close it, or name why it is not one
+rc=1
+== drop shutdown wait
+FAIL N-untracked-task: seams=9 above its recorded 8: a new seam of the class; close it, or name why it is not one
+rc=1
+== boost via entry
+ok   N-untracked-task: seams=7 below its recorded 8: re-record count=7 in class_ratchet.json
+rc=0
+== enumerator removed
+FAIL N-untracked-task: the enumerator printed no seams= line (a silent enumerator is no pass)
+FAIL N-untracked-task: null control exited 2
+FAIL N-untracked-task: perturbation --perturb hass-task exited 2
+FAIL N-untracked-task: perturbation --perturb hass-background-task exited 2
+FAIL N-untracked-task: perturbation --perturb asyncio-create-task exited 2
+FAIL N-untracked-task: perturbation --perturb ensure-future exited 2
+FAIL N-untracked-task: perturbation --perturb loop-create-task exited 2
+FAIL N-untracked-task: perturbation --perturb threadsafe exited 2
+FAIL N-untracked-task: perturbation --perturb local-alias exited 2
+FAIL N-untracked-task: perturbation --perturb import-alias exited 2
+FAIL N-untracked-task: perturbation --perturb partial exited 2
+FAIL N-untracked-task: perturbation --perturb lambda exited 2
+FAIL N-untracked-task: perturbation --perturb handed-on exited 2
+FAIL N-untracked-task: perturbation --perturb getattr exited 2
+FAIL N-untracked-task: perturbation --perturb alias-twice exited 2
+FAIL N-untracked-task: perturbation --perturb partial-alias-twice exited 2
+FAIL N-untracked-task: perturbation --perturb attribute-alias-twice exited 2
+FAIL N-untracked-task: perturbation --perturb exported-alias exited 2
+FAIL N-untracked-task: perturbation --perturb subpackage exited 2
+FAIL N-untracked-task: perturbation --perturb not-the-entry exited 2
+FAIL N-untracked-task: perturbation --perturb local-registry exited 2
+FAIL N-untracked-task: perturbation --perturb entry-handed-on exited 2
+FAIL N-untracked-task: perturbation --perturb spawner-kept exited 2
+FAIL N-untracked-task: perturbation --perturb entry-namesake exited 2
+FAIL N-untracked-task: perturbation --perturb pop-without-cancel exited 2
+FAIL N-untracked-task: perturbation --perturb drain-elsewhere exited 2
+FAIL N-untracked-task: perturbation --perturb kept-unread exited 2
+FAIL N-untracked-task: broken input --pkg custom_components/no_such_package exited 2 without 'missing package directory'
+FAIL N-untracked-task: broken input --pkg custom_components/heatpump_optimizer/translations exited 2 without 'empty package directory'
+rc=1

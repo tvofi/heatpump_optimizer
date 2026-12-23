@@ -1,0 +1,11 @@
+assistant_flow.py 141 async_call blocking= ['True']
+circulation.py 47 async_call blocking= default(False)
+coordinator.py 6820 async_start_reauth blocking= default(False)
+coordinator.py 6855 async_call blocking= ['True']
+coordinator.py 10580 async_call blocking= ['True']
+heat_curve.py 256 async_call blocking= ['True']
+heat_curve.py 274 async_call blocking= ['True']
+inputs.py 844 async_call blocking= ['True']
+pump_arbiter.py 2001 async_call blocking= ['True']
+pump_arbiter.py 1650 async_call blocking= ['True']
+pump_mode.py 378 async_call blocking= ['True']
