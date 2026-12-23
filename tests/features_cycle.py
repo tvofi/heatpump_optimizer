@@ -121,7 +121,7 @@ R.section("#4398: a cycle that fails in its reads still hands back a stale plan'
 # under the outage keeps its last writes until a cycle succeeds. The plant is
 # tests/plants.py's R11-SEAM-actuation-release one; its drive leaves the supply off.
 from homeassistant.helpers.update_coordinator import UpdateFailed as _fh_update_failed  # noqa: E402
-from heatpump_optimizer import off_restore as _fh_restore  # noqa: E402
+from heatpump_optimizer import coordinator as _fh_coordinator, off_restore as _fh_restore  # noqa: E402
 
 
 async def _fh_scn(raiser, *, fresh=False, released=False):
@@ -237,6 +237,28 @@ R.check(
     "#4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally "
     "where the plan overlay raised before it",
     _fh_once == [(1, None), (1, "UpdateFailed")], f"{_fh_once!r}",
+)
+
+
+async def _fh_answer_scn(fresh):
+    """What the hand-back answers after a driven cycle."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398a_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    _fh_dt.freeze(now)
+    try:
+        c._last_optimization = now - (timedelta(minutes=5) if fresh else timedelta(hours=10))
+        return await _fh_coordinator._async_hand_back(c)
+    finally:
+        _fh_dt.freeze(None)
+
+
+_fh_answers = [_asyncio.run(_fh_answer_scn(fresh)) for fresh in (False, True)]
+R.check(
+    "#4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null "
+    "control: False on a fresh one",
+    _fh_answers == [True, False], f"{_fh_answers!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

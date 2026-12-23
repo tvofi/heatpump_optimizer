@@ -8055,6 +8055,39 @@ R.check(
 )
 
 
+async def _r4409_gate(**extra):
+    """(answer, valve writes) of one ``_command_valve_target`` on a valve that takes writes."""
+    c = _rb_coord(
+        {"number.v": FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0})},
+        **{"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.v",
+           "mixing_valve_target": 24.0, **extra},
+    )
+    c._current_action = {"mode": "heat", "valve_target": 24.0}
+    find = c.hass.states.get
+
+    def get(entity_id):
+        return find(entity_id.lower())  # Home Assistant's own first step, which refuses a missing id
+
+    c.hass.states.get = get
+    answer = await c._command_valve_target()
+    return answer, sum(s == "set_value" for _, s, _d in c.hass.services.calls)
+
+
+_r4409_gates = {name: _rb_asyncio.run(_r4409_gate(**extra)) for name, extra in {
+    "written by hand": {"mixing_valve_mode": "manual"},
+    "one zone, flow target": {"mixing_valve_write_target_kind": "flow"},
+    "no entity": {"mixing_valve_write_entity": None},
+    "smart_write": {},
+}.items()}
+R.check(
+    "a valve outside smart_write, a flow target in a one-zone home, or no valve entity, is neither written nor owed a retry; "
+    "null control: the same valve in smart_write is written once (#4409)",
+    _r4409_gates == {"written by hand": (False, 0), "one zone, flow target": (False, 0),
+                     "no entity": (False, 0), "smart_write": (False, 1)},
+    f"{_r4409_gates!r}",
+)
+
+
 # D12-k2-2 / D12-k3-3 (#4589): unconfigured or state-topic-only installs publish
 # no displace, keep ecl110_* attribute keys as None, and gate ECL110DisplaceSensor.
 async def _r4589_check(**extra):
