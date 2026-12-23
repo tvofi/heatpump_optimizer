@@ -465,7 +465,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "6d8afe23f78859e89011e4e11da8613870478373",
+    "commit": "2ad32b993aa3ea6bf945e337a7a4a04910e53d4e",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -3690,9 +3690,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "49134d9ef69d365c8ce0cfa81cf5316574df1843",
+    "commit": "a25b8599e5b369f8d153ed2f0b2366cc19d80680",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -4780,9 +4780,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "6935c27c56848c2847e141cb51701b1b6e69d9bf",
+    "commit": "a1bc021e1dd467b44cd1fdb4150aa2453d9b6c40",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -5622,9 +5622,9 @@
     "E12-N-RULE-YIELD"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "fb195609936596a491227f07e533ac34cc68254a",
+    "commit": "6f5190171170a8d1baa83fdc7af25b21aa07b300",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
@@ -5985,7 +5985,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "0dd25df493cfeddc77f0f9a4dae345c644d02ff3",
+    "commit": "c689e9cddfd99aadc46a1f138b26a78f1211eff3",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator",
