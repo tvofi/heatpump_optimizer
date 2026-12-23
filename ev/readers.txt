@@ -1,0 +1,11 @@
+product_green_floor 0.9 -> 0.9 proposed 0.9
+closure_slip_ceiling None -> 0.2 proposed 0.2
+band_lead_time None -> 0.2 proposed 0.2
+band_closure_slip None -> 0.2 proposed 0.2
+band_tokens_per_change None -> 0.2 proposed 0.2
+band_model_gap None -> None proposed None
+nothing else in the file moved: True
+lead_time ['down', 'tie', 'tie', 'tie', 'up']
+closure_slip ['down', 'tie', 'tie', 'tie', 'up']
+tokens_per_change ['down', 'tie', 'tie', 'tie', 'up']
+check_scopes rc=124
