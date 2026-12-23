@@ -1,37 +1,42 @@
-Fix review: blocked 4ec7b9e1455bfbbe80455de00f20d3bb37c37b67 harness: operation_runner blind spots, stale-taint false positive, and surviving product_reads:120 mutant
-bus-nonce: a126f1b7ee31e1ab7e499bdad99b8bfb
+Fix review: blocked 2e6ed66cae3ba1454b24a7c5c595410ab3b34b73 harness: an async_cycle call with literal off=False, stale=False counts as the error retry and the stale release of every hold
 
-Round 1 (full review against merge base d7de0b05fb22349f9b7c58a4119450266cc92116; origin/main 7aaeca63f4714c93fc586e68efb0b3bde8ec762a merges cleanly via `merge-tree`, LEDGER-MERGE resolved tests/closures.json).
-Live check runs: 68/68 completed green (0 pending, 0 failed). VERSION, manifest.json, RELEASE_NOTES.md, tests/golden/claimed_drift.txt, and tests/golden/card_claimed_drift.txt are untouched. No custom_components/ files are modified. CODEOWNERS: tests/layout.json is owned by @tvofi (requires owner approving review before merge).
+bus-nonce: 4be3914ea3c949177d08eda38f3a384a
 
-Re-derived figures (all match PR body):
-- `python3 -I tools/audit/product_reads.py --self-test`: `SELF-TEST passed (115 arms)` (rc 0)
-- `python3 -I tools/audit/operation_runner.py scan --repo .`: `SCAN sites=34 call_sites=49 holds=9 self_owned=1` (matches `enumerate.py d16-writes | wc -l` = 49)
-- `write-seed`: `records=204 migrated_legacy_rows=12`, byte-identical to `dev/audit/rounds/round12/product-reads/operation-symbols.json` (0 schema violations across 204 records)
-- `operation_runner.py verify`: `VERIFIED dev/audit/rounds/round12/product-reads/operation-symbols.json sites=34` (rc 0)
-- `operation_runner.py run`: `RESULT runner=operation sites=34 call_sites=49 cells=204 gaps=20` (rc 1)
-- Live legacy vs migrated read: `operation.tsv` exits 2 (`REFUSE`); migrated TSV exits 0 with `RESULT read=operation universe=204 examined=2 moved=4 reached=1`
-- `selftest_wiring.py --check`: `174 self-testing, 174 wired, 0 unwired`, `0 index gap(s)` (rc 0)
-- `tmp_paths.py --check`: `0 refused, 0 stale allow entries at HEAD` (rc 0)
-- `tests/structure.py`: `STRUCTURE RATCHET PASSED` (rc 0)
-- `tests/layout.py --guard --base d7de0b05fb22349f9b7c58a4119450266cc92116`: `0 refusal(s)` (rc 0)
-- `env_drift.py --all`: cancelled on baseline cache miss (PR touches no production code, goldens, or claim files; claim-file diff is empty).
+Round 2, scope delta over 4ec7b9e1455bfbbe80455de00f20d3bb37c37b67. The delta touches no custom_components/ file, so the scope is not widened. The three findings of round 1 are resolved as planted; one release trigger is still accepted without checking what it releases.
 
-Blocking findings (code, tests, and harness):
-1. Mutation proof and lifecycle-state coverage gap in `tools/audit/product_reads.py`: the PR's named mutant (`product_reads.py:116 LINE_REVERT`) removes `*, symbol_mode=False` from `def token_holds(...)`, raising a `TypeError` on the keyword argument at line 471 rather than exercising lifecycle expansion. Disabling the lifecycle-expansion branch itself (`product_reads.py:120` -> `if False and symbol_mode and tok in LIFECYCLE_TOKENS:`) survives `product_reads.py --self-test` (`SELF-TEST passed (112 arms)`, rc 0; 3 fewer arms only because the temp copy omits round11/round12 ledger files), because `--self-test` only tests `| idle`, which is already in legacy `PLAN_STATES`. By contrast, disabling symbol hit matching (`product_reads.py:194`) is killed (rc 1). Also `LIFECYCLE_TO_TOKENS["error_exit"] = ("unavailable", "off")` makes `token_holds("error_exit", ps_off, {"unavailable": False}, symbol_mode=True)` return `True` for a normal `off`-duty pass with no error; `boost` returns `None`, and `dhw_only`/`post_upgrade` mask `None` (`disinfection`/`upgrade`) into `False` when the sibling token is `False`. Fix: test non-legacy lifecycle states (`partial`, `boost`, `dhw_only`, `post_upgrade`, `error_exit`) and kill the line 120 mutant; stop mapping normal `off` duty mode to `error_exit`. Carry: dismissed: blocking finding in this PR's own diff (tools/audit/product_reads.py).
-2. False-negative blind spots in `tools/audit/operation_runner.py`:
-   - Dynamic-key `async_arm` bypass (`operation_runner.py:1015-1028`): `audit_repo` executes `continue` whenever `arm.key is None` (e.g. `circulation.command`'s `pump`). On a synthetic repo with only a dynamic-key arm and all release triggers removed, `audit_repo` returns `specs_checked=0, findings=[]`. On a temp copy of the live repo, removing `_register(SPACE, stale=True, cooling=True)` from `circulation.py` while keeping `circulation_dhw` leaves `findings=[]` for `circulation`. Carry: dismissed: blocking finding in this PR's own diff (tools/audit/operation_runner.py).
-   - Vacuous self-owned hold release check (`operation_runner.py:542-608`): any method calling `self.owned.remove(...)` counts as a release method, so `DisinfectionSwitch.turn_on`'s failure rollback puts `turn_on` in `release_methods=('release', 'turn_on')`; and `all_calls` matches bare names globally across the package (so unrelated `.release()` calls satisfy `'release'`). On a temp copy of the live repo, deleting both `switch.release(...)` call sites in `legionella.py` still yields `has_release_caller=True` and `disinfection findings: []`. Same on a synthetic `LatchSwitch` whose only `self.owned.remove` is unreachable inside `turn_on`. Carry: dismissed: blocking finding in this PR's own diff (tools/audit/operation_runner.py).
-   - Dead state-machine transitions (`operation_runner.py:779-911`): `verify_state_machine` ignores `releases_on_boost_end=False` and `releases_on_dhw_end=False` (`findings=[]`), and `audit_repo` never populates those fields. All non-failing states either exit before the BFS (`error_exit`, `post_upgrade`) or pass `releases_on_mode_off` and `releases_on_unload and releases_on_remove` and `not (stale_gated and not releases_on_stale)`, so the BFS only runs when a 1-hop `released` edge is already present. Carry: dismissed: blocking finding in this PR's own diff (tools/audit/operation_runner.py).
-   - Unscoped release trigger matching (`operation_runner.py:754-764`): in any module mentioning `off_restore` (even `_ = off_restore`), unrelated `Other().async_unload()` and `Other().async_expire()` calls satisfy global `has_unload` and `has_remove` (`findings=[]`). Carry: dismissed: blocking finding in this PR's own diff (tools/audit/operation_runner.py).
-   - Incomplete ledger schema validation (`operation_runner.py:1268-1303`): `validate_symbol_ledger` never checks `classification`, `verdict`, or `release_paths` types/enums against `schema()`. A ledger with `verdict="bogus_verdict"`, `classification="bogus_class"`, and `release_paths="not_an_object"` is accepted without `Refuse`. Carry: dismissed: blocking finding in this PR's own diff (tools/audit/operation_runner.py).
-3. False-positive stale-guard taint propagation (`tools/audit/operation_runner.py:642-708, 1033-1036`): `_module_guards_stale` treats every call at `c.lineno >= min(guard_lines)` as skipped under a stale plan (including calls after a plain boolean assignment `stale = _plan_let_go(self)` at `coordinator.py:7614`) and propagates blindly through all branches of called functions by short name (collecting builtins such as `bool`, `str`, `int`, `len`, `max`, `min`). Synthetic probe proved an unconditional call after `stale = _plan_let_go(self)` is falsely flagged `stale_unreleased_hold` across four states. On the live repo, this falsely taints `heatpump_optimizer.pump_arbiter::_arm_space` (via `coordinator._write_supply` -> `pump_arbiter.write_supply` -> `_lead_mode` -> `_write`, even though `_lead_mode` only passes `slot="mode"`). In addition, `pump_arbiter::_write` is classified solely as `off_restore:pump_arbiter_row`, omitting `off_restore:pump_arbiter_space` though `_write` handles all slots. Carry: dismissed: blocking finding in this PR's own diff (tools/audit/operation_runner.py).
+## Block
 
-Non-blocking notes:
-Note: coverage-gap: `build_symbol_map` (`operation_runner.py:465`) uses `setdefault`, so a single-line `async def f(h): await h.services.async_call(...)` maps line 1 to `<module>` instead of `f`. Carry: dismissed: non-blocking edge case; fix alongside blocking changes if convenient.
-Note: coverage-gap: `product_reads.py:read_operation` (`product_reads.py:423-435`) accepts legacy state tokens (e.g. `| baseline`) in symbol-keyed ledgers and appends them outside `universe_items` (`universe=6` in probe), while `operation_runner.py` accepts only `LIFECYCLE_STATES`. Carry: dismissed: non-blocking divergence between the two readers.
-Note: paperwork: `tests/layout.json` is code-owned (`@tvofi`), so merge requires owner approving review once code findings are resolved. Carry: dismissed: owner-gate notice, not a code block.
-Note: forward-carry: `R12-SEAM-actuation-release` (lists #3749, #4765) and `R12-EVAL-D16` exist on `handoff/audit-r12-roster` (`cb35fa51d019`); the `heat_curve` (`CONSUMER`, `MQTT_CONSUMER` registered `stale=False` while gated by `_space_let_go`) findings in `operation_runner.py run` are genuine. Carry: dismissed: carries verified on handoff/audit-r12-roster (cb35fa51d019).
+1. `tools/audit/operation_runner.py`, `discover_holds` (`triggers["async_cycle"]` and `cycles_when_stale`): any live reference to `off_restore.async_cycle` is taken as a retry after an error, a post-upgrade recovery and a stale-plan hand-back for every key. The call's `off` and `stale` arguments are never read. The live tree has two calls: `coordinator._apply_action` (passes `self._mode == MODE_OFF` and the stale flag), and `supply_hold.cycle_pass`, which passes the literals `off=False, stale=False, cooling=True`. By `off_restore.async_cycle`'s own body the second restores only the `cooling=True` keys, never a stale or an off one. It alone satisfies the runner, so the runner cannot see the live stale hand-back disappear.
+   - On a temporary copy of the live tree at this head, replacing the coordinator's `off_restore.async_cycle(` call by an unrelated one leaves `run` at the same 12 `heat_curve` cells: no finding for `compressor_frequency`, `mixing_valve_target` or `circulation_space`, the stale-gated `stale=True` holds that call releases.
+   - Passing the literal `False` as its `stale`, or as both `off` and `stale`: also 12, unchanged.
+   - Control: removing both calls gives 44 (12 new `stale_unreleased_hold`, 10 `error_exit_no_retry`, 10 `post_upgrade_unreleased`). Removing only the cooling call: 12, correctly.
+   - The runner at 4ec7b9e1455bfbbe80455de00f20d3bb37c37b67 has the same miss (20 in each case). `cycles_when_stale` is this round's code, and this is the class round 1 blocked on: a call that is not the release satisfies the release.
+   - The self-test cannot see it: its "no async_cycle" plant removes the only call, and the clean plant's own cycle passes `off=False` while expecting the error retry to be covered.
+   Fix: read the two arguments, for instance through `argument_values`. A call whose `stale` is constantly False is no stale release, and one whose `off` is constantly False is no retry of a failed off-restore. Plant a tree whose only cycle is the cooling one, and correct the clean plant. A two-condition sketch (`ev/fix-sketch.diff`) keeps the clean live tree at 12 and reads 44, 24 and 44 on the three misses, and 12 with only the cooling call removed. It is a feasibility check, was not run against the self-test, and is not a proposed patch.
+   Carry: dismissed: blocking finding in this PR's own diff (tools/audit/operation_runner.py).
 
-RESULT runner=operation sites=34 call_sites=49 cells=204 gaps=20
-RESULT read=operation universe=204 examined=2 moved=4 reached=1
+## Findings
+
+- Note: unpinned-sites: the body reports 38 surviving drawn mutants (33 and 5) by category only, without naming the lines, so the claim that each is equivalent cannot be checked from the body. List them under `## Unpinned sites` in the next round. Carry: dismissed: paperwork on this PR's own body, answered in its next round.
+
+## Evidence
+
+Round 1 findings, re-tested at this head on copies of the live tree (`ev/live-probes-head.txt`):
+- Removing `_register(SPACE, ...)` reports `circulation_space` as unregistered in 6 states. Removing the two `switch.release` calls, the `release_blind` call, or the coordinator's call to `async_release_switch` each reports `DisinfectionSwitch.turn_on`.
+- Removing `async_unload`, `async_expire` or `async_mode_change` reports all ten arms. With both unload and expire removed and unrelated `Other().async_unload()` and `Other().async_expire()` calls planted, all ten are still reported (62 cells).
+- Flipping `stale=True` off reports `circulation_space`, `compressor_frequency` and `mixing_valve_target`. Flipping `heat_curve` on clears its 12 cells.
+- Flipping the supply hold off reports nothing. Traced (`ev/trace-async-cycle.txt`): `early_cutoff.on_room_event` still reaches `switch_supply` on a stale plan, which is the runner's stated rule.
+
+Mutants (`ev/mutants0.txt`, `ev/mutants1.txt`, `ev/mutants2.txt`): the null survived in each run; the ten the body names, re-spelled by this reviewer since the body carries no spec file, and five of the reviewer's own were all KILLED by `product_reads.py --self-test`. The mutant that makes `cycles_when_stale` always true for a present call is killed; the block above is a call present with the wrong arguments, which no arm plants.
+
+Figures re-derived at this head, all as the body states: self-test 563 arms; scan 34 sites, 49 call sites, 9 holds, 1 self-owned; `enumerate.py d16-writes` 49; seed ledger byte-identical, 204 records, 12 migrated rows; verify 34 sites; run gaps=12 (rc 1); legacy ledger refused (rc 2); selftest_wiring 174/174/0 and 0 index gaps; tmp_paths 0 refused; layout guard 0 refusals; structure ratchet passed; class_ratchet classes=14 controls_run=11 void=2 failed=0; ci_predict no red predicted.
+`tests/doc_claims.py` passed locally (476 checks). `tests/entities.py` did not finish within a 100 s cap here (rc 124, no failure printed up to there); CI's own lanes at this head are the evidence for it.
+Not re-derived: the 756 and 101 drawn-mutant counts and their survivors, and the `migrate --format tsv` read (`examined=2 moved=4 reached=1`).
+
+The probe scripts, the trace and the mutant spec are this reviewer's own, in `ev/`.
+
+Merge: `git merge-tree --write-tree origin/main 2e6ed66cae3ba1454b24a7c5c595410ab3b34b73` exits 0; LEDGER-MERGE resolved tests/closures.json.
+CI: `classify` last printed `WAIT 2e6ed66cae3ba1454b24a7c5c595410ab3b34b73 pending: gate red: none`, while the check-runs API lists the newest `gate` run 158349676392 as success. This block does not depend on CI, so the verdict was returned without waiting for GREEN.
+
+RESULT runner=operation sites=34 call_sites=49 cells=204 gaps=12
+RESULT probe=no-coordinator-async_cycle head_gaps=12 clean_gaps=12 want=greater

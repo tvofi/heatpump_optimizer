@@ -1,0 +1,2 @@
+SELF-TEST passed (563 arms)
+rc=0 secs=12
