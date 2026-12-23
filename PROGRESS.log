@@ -21,3 +21,4 @@
 1797996706 CKPT QUESTION-FREE NOTE: D4-s1-01, D4-s1-02, D4-s3-03 left open in the body prose; carry_audit has no round-12 roster so a Carry: line to this group is refused as BAD-DEST snapshot ba7e3ea8f548
 1797997232 HB alive
 1797997837 HB alive
+1797997951 DONE handed off 2badb6cbf1ef, body 93eb4b4bbf45; scoped prepr rc=0 (writes no receipt, so the opener runs a full prepr); D4-s1-01, D4-s1-02, D4-s3-03 left open per NOTE 1
