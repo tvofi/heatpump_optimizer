@@ -13,3 +13,4 @@
 1798024489 HB alive
 1798025093 HB alive
 1798025687 HB alive
+1798025691 HB interim: run.sh rc=0 (41 passed, 4 scoped out), selftests rc=0 (83 selected), structure/policy_lint/brief_lint/no-copies rc=0; only the mutation table of NOTE 1 is still running, its budget ends about 12:47 UTC; RESULT follows it
