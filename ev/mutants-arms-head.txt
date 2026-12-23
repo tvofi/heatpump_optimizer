@@ -1,0 +1,36 @@
+ok               null :: 
+killed           P1 async def not a nested def (body_names) :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P2 lambda default not walked :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P2b lambda positional default only dropped :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+SURVIVED         P2c lambda keyword default dropped :: 
+killed           P3 comp iterable blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P4 comp condition blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P5 comp element blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+SURVIVED         P5b dict comp key/value not read :: 
+killed           P6 class bases not walked :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator; D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P7 class decorators not walked :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P8 class base blind to local :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P9 class base string blind :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P10 def decorator blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P11 def default blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P11b def kw default dropped :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P12 def param annotation blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P13 def param string annotation blind :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P14 def return annotation blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P15 def return string annotation blind :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P16 def posonly params dropped :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P17 def kwonly params dropped :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P18 def vararg dropped :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P19 def kwarg dropped :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P20 method posonly params dropped :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P21 method kwonly params dropped :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P22 method vararg dropped :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P23 method kwarg dropped :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P24 method kw default dropped :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P25 attribute receiver blind :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P26 constant string annotation blind :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P27 unpacked constants not bound :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P28 nested def beside a method of its name (class entered) :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P29 own rebinding only, locals :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator
+killed           P30 plain Assign not bound :: D7-k3-4: a class body's own loads keep its constants and members live; D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           P31 class decorators and bases unread :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator; D7-k3-4: a class body's annotations, decorators and defaults read its constants

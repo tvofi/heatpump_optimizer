@@ -1,0 +1,78 @@
+ok               null :: 
+killed           B1 abs edge to __init__ :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_lazy, and root-name i
+killed           B2 import_module ignored :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_lazy, and root-name i
+killed           B3 update/setdefault not folded :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflective stores and reads
+killed           B4 visit_AnnAssign off :: D7-k1-31: duplicate_clones treats AnnAssign identically to Assign
+killed           B5 _ctx attr write exempt :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx write
+killed           B6 _ctx setattr write exempt :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx write
+killed           B7 const.PLATFORMS ignored :: D7-k1-1: ha_loaded_modules resolves both Platform.* and const.PLATFORMS
+killed           B8 CoordinatorEntity[C] untyped :: D7-k1-1: CoordinatorEntity[C] types self.coordinator
+killed           B9 any subscripted base types it :: D7-k1-1: CoordinatorEntity[C] types self.coordinator
+killed           B10 paired store untyped :: D7-k1-7: a paired tuple store types each attribute
+killed           B11 no arity check :: D7-k1-7: a paired tuple store types each attribute
+killed           B12 base spans not summed :: D7-k1-27: class_excess and CoordinatorRoles include in-package base classes
+killed           B13 inherited counts own twice :: D7-k1-27: class_excess and CoordinatorRoles include in-package base classes
+killed           B14 module __getattr__ loads count :: D7-k3-4: module __getattr__ loads do not keep symbols live
+killed           B15 star not expanded :: D7-k1-30: const_names_read handles absolute, import-as, and star imports
+killed           R1 cast not followed :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx write
+killed           R2 partial not unwrapped :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx write
+killed           R3 executor not unwrapped :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx write
+killed           R4 ent.coordinator not followed :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx write
+killed           R5 attrgetter not folded :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflective stores and reads
+killed           R6 dunder calls not folded :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflective stores and reads
+killed           R7 literal receivers reach :: D7-k1-7: live_census drops external, literal and builtin-typed receivers; builtin names st; D7-k1-7: external imports/literals drop untyped edges; builtin names stay name-kept
+killed           R8 ext imports reach :: D7-k1-7: live_census drops external, literal and builtin-typed receivers; builtin names st
+killed           R9 builtin-typed locals reach :: D7-k1-7: live_census drops external, literal and builtin-typed receivers; builtin names st; D7-k1-7: external imports/literals drop untyped edges; builtin names stay name-kept
+killed           R10 BUILTIN_ATTRS ignored (live_census) :: D7-k1-7: live_census drops external, literal and builtin-typed receivers; builtin names st
+killed           R11 record classes censused :: D7-k3-4: dead_class_constants flags plain/fake-_attr_ constants and skips records/HA; R12 guards: sibling nested def, global flag, local import, TypedDict/HA class attrs
+killed           R12 absolute const import :: D7-k1-30: const_names_read handles absolute, import-as, and star imports
+killed           R13 unaliased dotted const :: D7-k1-30: const_names_read handles absolute, import-as, and star imports
+killed           R14 coordinator bases not roles :: D7-k1-27: class_excess and CoordinatorRoles include in-package base classes
+killed           R15 bare AnnAssign kept :: D7-k1-31: duplicate_clones treats AnnAssign identically to Assign
+killed           R16 live_census ignores nested unit :: D7-k1-12: uncalled nested defs are dead and keep no member live; D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           R17 live_census HA method root off :: D7-k1-1: CoordinatorEntity[C] types self.coordinator
+killed           R18 HA class attrs not roots :: D7-k3-4: dead_class_constants flags plain/fake-_attr_ constants and skips records/HA; R12 guards: sibling nested def, global flag, local import, TypedDict/HA class attrs
+killed           R19 live_census ha name any module :: D7-k1-1: live_census roots a convention name only in an HA-loaded module
+killed           R20 dunder live on dead class :: D7-k1-9: mutually-referencing dead symbols and dead chains read dead
+killed           R21 emit_attr drops ext gate :: D7-k1-7: live_census drops external, literal and builtin-typed receivers; builtin names st
+killed           R22 patch() string role :: D7-k1-3: docstrings and log strings do not exempt unused imports
+killed           R23 _async_lazy edge :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_lazy, and root-name i
+killed           R24 relative root names :: D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_lazy, and root-name i
+killed           R25 live_census shadowing ignored :: D7-k1-2: live_census reads no module symbol through a parameter, local or target
+killed           R26 coordinator_writers spelling off :: D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflective stores and reads
+killed           N1 nested class method blind to enclosing defs :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N2 nested class body blind to enclosing defs :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N3 method default blind to the body :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering ; D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N4 last same-named def wins :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N5 no decorator registers :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N6 every decorator registers :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N7 only the first decorator read :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N8 callback not marking [2 sites, first only] :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N9 lru_cache not marking [2 sites, first only] :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N10 wraps not marking :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N11 rebinding does not hide the enclosing def :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N12 constants not bound in the body :: D7-k3-4: a class body's own loads keep its constants and members live; D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N13 members not bound in the body :: D7-k3-4: a class body's own loads keep its constants and members live
+killed           N14 setter counts as use :: D7-k3-4: a class body's own loads keep its constants and members live
+killed           N15 class names leak to inner scopes :: D7-k3-4: a class body's own loads keep its constants and members live
+killed           N16 bare annotated class name binds :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N17 import executor job :: D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx write
+killed           N18 method annotations blind to the body :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N19 return annotation blind to the body :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N20 string annotations blind to nested names :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N21 globals do not hide the enclosing def :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N22 lambda sees class names :: D7-k3-4: a class body's own loads keep its constants and members live
+killed           N23 method decorator blind to the body :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N24 string param annotation blind to the body :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N25 string return annotation blind to the body :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N26 annotated constant not bound :: D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N27 decorator call not unwrapped :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N28 attribute decorator not read :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N29 body statement blind to the body :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering ; D7-k3-4: a class body's own loads keep its constants and members live; D7-k3-4: a class body's annotations, decorators and defaults read its constants
+killed           N30 lambda blind to enclosing defs :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N31 lambda param does not hide :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           N32 nested def blind to enclosing defs :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering ; R12 guards: sibling nested def, global flag, local import, TypedDict/HA class attrs
+killed           D-asynccontextmanager not marking :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           D-cache not marking :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           D-contextmanager not marking :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 
+killed           D-singledispatch not marking :: D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering 

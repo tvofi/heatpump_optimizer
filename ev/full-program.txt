@@ -1,0 +1,3 @@
+rc=0 rows-same null
+rc=0 rows-same P2c lambda keyword default dropped
+rc=1 OUTPUT-DIFFERS P5b dict comp key/value not read

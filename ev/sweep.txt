@@ -1,0 +1,260 @@
+259 mutants 64 survive
+killed           STMT L3909:4 for deco in fn.decorator_list: f = deco.func if isinstance(deco, ast.Call) else deco if (f
+SURVIVED         STMT L3913:4 return False
+killed           STMT L3910:8 f = deco.func if isinstance(deco, ast.Call) else deco
+killed           STMT L3911:8 if (f.attr if isinstance(f, ast.Attribute) else getattr(f, 'id', '')) not in MARKING_DECOR
+killed           STMT L3912:12 return True
+SURVIVED         STMT L4047:8 if node is None: return
+killed           STMT L4049:8 for sub in ast.walk(node): if isinstance(sub, ast.Constant) and isinstance(sub.value, str)
+SURVIVED         STMT L4048:12 return
+killed           STMT L4050:12 if isinstance(sub, ast.Constant) and isinstance(sub.value, str): try: parsed = ast.parse(s
+killed           BOOL L4050:15 isinstance(sub, ast.Constant)
+SURVIVED         BOOL L4050:49 isinstance(sub.value, str)
+killed           STMT L4051:16 try: parsed = ast.parse(sub.value, mode='eval').body except SyntaxError: continue
+killed           STMT L4055:16 for nm in ast.walk(parsed): if isinstance(nm, ast.Name) and nm.id not in inner: if nm.id i
+killed           STMT L4052:20 parsed = ast.parse(sub.value, mode='eval').body
+killed           STMT L4056:20 if isinstance(nm, ast.Name) and nm.id not in inner: if nm.id in local: edges.extend(((unit
+SURVIVED         STMT L4054:20 continue
+killed           BOOL L4056:23 isinstance(nm, ast.Name)
+SURVIVED         BOOL L4056:52 nm.id not in inner
+killed           STMT L4057:24 if nm.id in local: edges.extend(((unit, dst, True) for dst in local[nm.id])) elif (r := re
+killed           STMT L4058:28 edges.extend(((unit, dst, True) for dst in local[nm.id]))
+SURVIVED         STMT L4059:24 if (r := resolve_top(mod, nm.id)) is not None: edges.append((unit, ('top', r[0], r[1]), Tr
+SURVIVED         STMT L4060:28 edges.append((unit, ('top', r[0], r[1]), True))
+killed           STMT L4064:8 return {k: v for k, v in names.items() if v[0][0] == 'nested'}
+killed           STMT L4069:8 out: dict[str, tuple[tuple, ...]] = {}
+killed           STMT L4070:8 stack: list[ast.AST] = list(fn.body)
+killed           STMT L4071:8 while stack: cur = stack.pop() if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef))
+killed           STMT L4079:8 return {**{k: v for k, v in closure_names(outer).items() if k not in locals_ and k not in 
+killed           STMT L4072:12 cur = stack.pop()
+killed           STMT L4073:12 if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)): out[cur.name] = (*out.get(cur
+killed           STMT L4076:12 if isinstance(cur, (ast.ClassDef, ast.Lambda)): continue
+killed           STMT L4078:12 stack.extend(ast.iter_child_nodes(cur))
+killed           STMT L4074:16 out[cur.name] = (*out.get(cur.name, ()), ('nested', id(cur)))
+SURVIVED         STMT L4075:16 continue
+killed           STMT L4077:16 continue
+killed           ELT L4073:32 ast.FunctionDef
+killed           ELT L4073:49 ast.AsyncFunctionDef
+killed           ELT L4076:32 ast.ClassDef
+SURVIVED         ELT L4076:46 ast.Lambda
+killed           BOOL L4079:68 k not in locals_
+killed           BOOL L4079:89 k not in globs
+SURVIVED         STMT L4126:12 if isinstance(node, ast.If) and _is_type_checking_if(node): return
+killed           STMT L4130:12 if isinstance(node, ast.ClassDef): c_unit = ('top', mod, node.name) if id(node) in top_def
+killed           STMT L4174:12 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)): is_top = id(node) in top_def
+killed           STMT L4213:12 if isinstance(node, ast.Lambda): for d in (*node.args.defaults, *(x for x in node.args.kw_
+killed           STMT L4221:12 if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)): ci, cb =
+killed           STMT L4235:12 if isinstance(node, ast.AnnAssign): emit_ann_strings(node.annotation, mod, unit, inner, lo
+killed           STMT L4237:12 if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load): if node.id in local: edg
+killed           STMT L4247:12 if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load): emit_attr(node.valu
+SURVIVED         STMT L4251:12 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and (node.func.id in ('g
+killed           STMT L4255:12 for ch in ast.iter_child_nodes(node): walk(ch, unit, cls, self_name, fid, inner, btyped, l
+SURVIVED         BOOL L4126:15 isinstance(node, ast.If)
+killed           BOOL L4126:44 _is_type_checking_if(node)
+SURVIVED         STMT L4129:16 return
+killed           STMT L4131:16 c_unit = ('top', mod, node.name) if id(node) in top_def_nodes else unit
+SURVIVED         STMT L4132:16 if _is_flow_class(node): c_unit = ('root', mod)
+killed           STMT L4135:16 for deco in node.decorator_list + node.bases: walk(deco, unit if not _is_flow_class(node) 
+killed           STMT L4140:16 body = closure_names(local)
+killed           STMT L4141:16 for item in node.body: if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)): m_uni
+killed           STMT L4173:16 return
+killed           STMT L4175:16 is_top = id(node) in top_def_nodes
+killed           STMT L4176:16 is_mod_getattr = not in_fn and cls is None and (node.name == '__getattr__')
+killed           STMT L4177:16 if is_mod_getattr: return
+killed           STMT L4179:16 if is_top: f_unit: tuple = ('top', mod, node.name) elif in_fn: f_unit = ('nested', id(node
+killed           STMT L4192:16 enc_unit = unit if not is_top else f_unit
+killed           STMT L4193:16 for deco in node.decorator_list: walk(deco, enc_unit, cls, self_name, fid, inner, btyped, 
+killed           STMT L4195:16 for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)): walk
+killed           STMT L4197:16 for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs, node.args.vararg
+killed           STMT L4202:16 if node.returns is not None: walk(node.returns, enc_unit, cls, self_name, fid, inner, btyp
+killed           STMT L4205:16 locals_, globs, bt = _scope_bindings(node)
+killed           STMT L4206:16 ni = inner - globs | locals_
+killed           STMT L4207:16 nb = btyped - locals_ - globs | bt
+killed           STMT L4208:16 in_body = body_names(node, local, locals_, globs)
+killed           STMT L4209:16 next_fid = id(node) if id(node) in pkg.units else fid
+killed           STMT L4210:16 for stmt in node.body: walk(stmt, f_unit, cls, self_name, next_fid, ni, nb, in_body, True)
+killed           STMT L4212:16 return
+killed           STMT L4214:16 for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)): walk
+killed           STMT L4216:16 locals_, globs, bt = _scope_bindings(node)
+killed           STMT L4217:16 lambda_local = {k: v for k, v in closure_names(local).items() if k not in locals_}
+killed           STMT L4218:16 walk(node.body, unit, cls, self_name, fid, inner - globs | locals_, btyped - locals_ - glo
+killed           STMT L4220:16 return
+killed           STMT L4222:16 ci, cb = (set(inner), set(btyped))
+killed           STMT L4223:16 for gen in node.generators: walk(gen.iter, unit, cls, self_name, fid, frozenset(ci), froze
+killed           STMT L4230:16 for fn_ in ('elt', 'key', 'value'): val = getattr(node, fn_, None) if val is not None: wal
+killed           STMT L4234:16 return
+killed           STMT L4236:16 emit_ann_strings(node.annotation, mod, unit, inner, local)
+killed           BOOL L4237:15 isinstance(node, ast.Name)
+killed           BOOL L4237:46 isinstance(node.ctx, ast.Load)
+killed           STMT L4238:16 if node.id in local: edges.extend(((unit, dst, True) for dst in local[node.id])) elif node
+SURVIVED         STMT L4246:16 return
+killed           BOOL L4247:15 isinstance(node, ast.Attribute)
+SURVIVED         BOOL L4247:51 isinstance(node.ctx, ast.Load)
+killed           STMT L4248:16 emit_attr(node.value, node.attr, unit, cls, self_name, fid, inner, btyped)
+killed           STMT L4249:16 walk(node.value, unit, cls, self_name, fid, inner, btyped, local, in_fn)
+SURVIVED         STMT L4250:16 return
+killed           BOOL L4251:15 isinstance(node, ast.Call)
+killed           BOOL L4251:46 isinstance(node.func, ast.Name)
+SURVIVED         BOOL L4252:24 node.func.id in ('getattr', 'hasattr')
+SURVIVED         BOOL L4252:67 len(node.args) >= 2
+SURVIVED         BOOL L4253:24 isinstance(node.args[1], ast.Constant)
+SURVIVED         BOOL L4253:67 isinstance(node.args[1].value, str)
+SURVIVED         STMT L4254:16 emit_attr(node.args[0], node.args[1].value, unit, cls, self_name, fid, inner, btyped)
+killed           STMT L4256:16 walk(ch, unit, cls, self_name, fid, inner, btyped, local, in_fn)
+SURVIVED         STMT L4133:20 c_unit = ('root', mod)
+killed           STMT L4136:20 walk(deco, unit if not _is_flow_class(node) else ('root', mod), cls, self_name, fid, inner
+killed           STMT L4138:20 emit_ann_strings(deco, mod, unit if not _is_flow_class(node) else ('root', mod), inner, lo
+killed           STMT L4142:20 if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)): m_unit = ('member', mod, nod
+killed           ELT L4174:33 ast.FunctionDef
+SURVIVED         ELT L4174:50 ast.AsyncFunctionDef
+SURVIVED         BOOL L4176:34 not in_fn
+SURVIVED         BOOL L4176:48 cls is None
+killed           BOOL L4176:64 node.name == '__getattr__'
+killed           STMT L4178:20 return
+killed           STMT L4180:20 f_unit: tuple = ('top', mod, node.name)
+killed           STMT L4181:16 if in_fn: f_unit = ('nested', id(node)) nested_defs[id(node)] = (rel, node.lineno, node.na
+killed           STMT L4194:20 walk(deco, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+killed           ELT L4195:26 *node.args.defaults
+killed           ELT L4195:47 *(x for x in node.args.kw_defaults if x is not None)
+killed           STMT L4196:20 walk(d, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+killed           ELT L4197:26 *node.args.posonlyargs
+killed           ELT L4197:50 *node.args.args
+killed           ELT L4197:67 *node.args.kwonlyargs
+killed           ELT L4198:26 node.args.vararg
+killed           ELT L4198:44 node.args.kwarg
+killed           STMT L4199:20 if p is not None and p.annotation is not None: walk(p.annotation, enc_unit, cls, self_name
+killed           STMT L4203:20 walk(node.returns, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+killed           STMT L4204:20 emit_ann_strings(node.returns, mod, enc_unit, inner, local)
+killed           STMT L4211:20 walk(stmt, f_unit, cls, self_name, next_fid, ni, nb, in_body, True)
+killed           ELT L4214:26 *node.args.defaults
+SURVIVED         ELT L4214:47 *(x for x in node.args.kw_defaults if x is not None)
+killed           STMT L4215:20 walk(d, unit, cls, self_name, fid, inner, btyped, local, in_fn)
+killed           ARG L4219:81 lambda_local
+killed           ELT L4221:33 ast.ListComp
+SURVIVED         ELT L4221:47 ast.SetComp
+SURVIVED         ELT L4221:60 ast.DictComp
+SURVIVED         ELT L4221:74 ast.GeneratorExp
+killed           STMT L4224:20 walk(gen.iter, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
+killed           STMT L4225:20 tgts = set(_iter_target_names(gen.target))
+killed           STMT L4226:20 ci |= tgts
+SURVIVED         STMT L4227:20 cb -= tgts
+killed           STMT L4228:20 for cond in gen.ifs: walk(cond, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), l
+killed           ELT L4230:28 'elt'
+SURVIVED         ELT L4230:35 'key'
+SURVIVED         ELT L4230:42 'value'
+killed           STMT L4231:20 val = getattr(node, fn_, None)
+killed           STMT L4232:20 if val is not None: walk(val, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), loc
+SURVIVED         ARG L4236:61 inner
+killed           ARG L4236:68 local
+killed           STMT L4239:20 edges.extend(((unit, dst, True) for dst in local[node.id]))
+killed           STMT L4240:16 if node.id not in inner: r = resolve_top(mod, node.id) if r is not None: dst = ('top', r[0
+SURVIVED         ARG L4249:60 inner
+killed           ARG L4249:75 local
+killed           ARG L4256:52 inner
+killed           ARG L4256:67 local
+SURVIVED         ARG L4137:46 inner
+killed           ARG L4137:61 local
+SURVIVED         ARG L4139:37 inner
+killed           ARG L4139:44 local
+killed           STMT L4143:24 m_unit = ('member', mod, node.name, item.name)
+killed           STMT L4144:24 params = fn_params(item)
+killed           STMT L4145:24 sn = params[0] if params and (not _is_static(item)) else None
+killed           STMT L4147:24 seen = {k: v for k, v in body.items() if k != item.name}
+killed           STMT L4148:24 for deco in item.decorator_list: walk(deco, c_unit, node.name, sn, fid, inner, btyped, see
+killed           STMT L4150:24 for d in (*item.args.defaults, *(x for x in item.args.kw_defaults if x is not None)): walk
+killed           STMT L4152:24 for p in (*item.args.posonlyargs, *item.args.args, *item.args.kwonlyargs, item.args.vararg
+killed           STMT L4157:24 if item.returns is not None: walk(item.returns, c_unit, node.name, sn, fid, inner, btyped,
+killed           STMT L4160:24 locals_, globs, bt = _scope_bindings(item)
+killed           STMT L4161:24 ni = inner - globs | locals_
+killed           STMT L4162:24 nb = btyped - locals_ - globs | bt
+killed           STMT L4163:24 in_method = body_names(item, local, locals_, globs)
+killed           STMT L4164:24 for stmt in item.body: walk(stmt, m_unit, node.name, sn, id(item), ni, nb, in_method, True
+killed           STMT L4166:24 body[item.name] = (m_unit,)
+killed           STMT L4168:24 walk(item, c_unit, node.name, None, fid, inner, btyped, body, False)
+killed           STMT L4169:24 bound = item.targets if isinstance(item, ast.Assign) else [item.target] if isinstance(item
+killed           STMT L4171:24 for name in (x for t in bound for x in _iter_target_names(t)): body[name] = (('cconst', mo
+killed           STMT L4182:20 f_unit = ('nested', id(node))
+killed           STMT L4183:20 nested_defs[id(node)] = (rel, node.lineno, node.name)
+killed           STMT L4184:20 if _may_register(node): edges.append((unit, f_unit, True))
+killed           STMT L4186:16 if node.name in HA_CONVENTION_NAMES and mod in ha_loaded: f_unit = ('root', mod) elif node
+SURVIVED         ARG L4194:62 inner
+killed           ARG L4194:77 local
+SURVIVED         ARG L4196:59 inner
+killed           ARG L4196:74 local
+killed           BOOL L4199:23 p is not None
+killed           BOOL L4199:41 p.annotation is not None
+killed           STMT L4200:24 walk(p.annotation, enc_unit, cls, self_name, fid, inner, btyped, local, in_fn)
+killed           STMT L4201:24 emit_ann_strings(p.annotation, mod, enc_unit, inner, local)
+SURVIVED         ARG L4203:70 inner
+killed           ARG L4203:85 local
+SURVIVED         ARG L4204:66 inner
+killed           ARG L4204:73 local
+killed           ARG L4211:65 ni
+killed           ARG L4211:73 in_body
+SURVIVED         ARG L4215:55 inner
+killed           ARG L4215:70 local
+killed           ARG L4224:92 local
+killed           STMT L4229:24 walk(cond, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
+killed           STMT L4233:24 walk(val, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
+killed           STMT L4241:20 r = resolve_top(mod, node.id)
+killed           STMT L4242:20 if r is not None: dst = ('top', r[0], r[1]) if dst != unit: edges.append((unit, dst, True)
+SURVIVED         ELT L4252:41 'getattr'
+SURVIVED         ELT L4252:52 'hasattr'
+killed           ELT L4142:41 ast.FunctionDef
+SURVIVED         ELT L4142:58 ast.AsyncFunctionDef
+killed           STMT L4149:28 walk(deco, c_unit, node.name, sn, fid, inner, btyped, seen, False)
+killed           ELT L4150:34 *item.args.defaults
+killed           ELT L4150:55 *(x for x in item.args.kw_defaults if x is not None)
+killed           STMT L4151:28 walk(d, c_unit, node.name, sn, fid, inner, btyped, body, False)
+killed           ELT L4152:34 *item.args.posonlyargs
+killed           ELT L4152:58 *item.args.args
+killed           ELT L4152:75 *item.args.kwonlyargs
+killed           ELT L4153:34 item.args.vararg
+killed           ELT L4153:52 item.args.kwarg
+killed           STMT L4154:28 if p is not None and p.annotation is not None: walk(p.annotation, c_unit, node.name, sn, f
+killed           STMT L4158:28 walk(item.returns, c_unit, node.name, sn, fid, inner, btyped, body, False)
+killed           STMT L4159:28 emit_ann_strings(item.returns, mod, c_unit, inner, body)
+killed           STMT L4165:28 walk(stmt, m_unit, node.name, sn, id(item), ni, nb, in_method, True)
+SURVIVED         ARG L4168:65 inner
+killed           ARG L4168:80 body
+killed           STMT L4172:28 body[name] = (('cconst', mod, node.name, name),)
+killed           STMT L4185:24 edges.append((unit, f_unit, True))
+SURVIVED         BOOL L4186:21 node.name in HA_CONVENTION_NAMES
+SURVIVED         BOOL L4186:58 mod in ha_loaded
+SURVIVED         STMT L4187:20 f_unit = ('root', mod)
+killed           STMT L4188:16 if node.name.startswith('__') and node.name.endswith('__'): f_unit = ('root', mod) else: f
+SURVIVED         ARG L4200:74 inner
+killed           ARG L4200:89 local
+SURVIVED         ARG L4201:70 inner
+killed           ARG L4201:77 local
+killed           ARG L4229:92 local
+killed           ARG L4233:91 local
+killed           STMT L4243:24 dst = ('top', r[0], r[1])
+killed           STMT L4244:24 if dst != unit: edges.append((unit, dst, True))
+SURVIVED         BOOL L4145:42 params
+SURVIVED         BOOL L4145:53 not _is_static(item)
+SURVIVED         ARG L4149:67 inner
+killed           ARG L4149:82 seen
+SURVIVED         ARG L4151:64 inner
+killed           ARG L4151:79 body
+killed           BOOL L4154:31 p is not None
+killed           BOOL L4154:49 p.annotation is not None
+killed           STMT L4155:32 walk(p.annotation, c_unit, node.name, sn, fid, inner, btyped, body, False)
+killed           STMT L4156:32 emit_ann_strings(p.annotation, mod, c_unit, inner, body)
+SURVIVED         ARG L4158:75 inner
+killed           ARG L4158:90 body
+SURVIVED         ARG L4159:72 inner
+killed           ARG L4159:79 body
+SURVIVED         ARG L4165:72 ni
+killed           ARG L4165:80 in_method
+SURVIVED         BOOL L4188:21 node.name.startswith('__')
+SURVIVED         BOOL L4188:52 node.name.endswith('__')
+SURVIVED         STMT L4189:20 f_unit = ('root', mod)
+killed           STMT L4191:20 f_unit = unit
+killed           STMT L4245:28 edges.append((unit, dst, True))
+SURVIVED         ARG L4155:79 inner
+killed           ARG L4155:94 body
+SURVIVED         ARG L4156:76 inner
+killed           ARG L4156:83 body
+killed           BOOL L4170:45 isinstance(item, ast.AnnAssign)
+killed           BOOL L4170:81 item.value

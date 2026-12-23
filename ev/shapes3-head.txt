@@ -1,0 +1,6 @@
+lambda keyword default             want live     head {'meth': [], 'cc': [], 'nested': []}
+dict comprehension key             want live     head {'meth': [], 'cc': [], 'nested': []}
+dict comprehension value           want live     head {'meth': [], 'cc': [], 'nested': []}
+dead async nested def              want dead n   head {'meth': [], 'cc': [], 'nested': ['n']}
+async method bound in the body     want live     head {'meth': [], 'cc': [], 'nested': []}
+no load                            want dead n   head {'meth': [], 'cc': [], 'nested': ['n']}
