@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND 25c230e1": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if night_low or night > maximum:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if night_low or night >= maximum:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fixed_mode_action CMP_BOUND 2b8104d0": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "                state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`state.dhw_temperature <= params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:apply_fixed_pin GUARD_OFF e2429337": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    elif pins.space == PIN_ON:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds GUARD_OFF 4d16fd5d": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if not day and self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # widened night floor stops at 15 C (#4430)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+  }
+}
