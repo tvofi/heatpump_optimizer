@@ -2,3 +2,4 @@
 1798050214 HB alive
 1798050801 CKPT shard 5/6 run.sh finished; extracting results snapshot 4404ee99267b
 1798050818 HB alive
+1798050895 DONE part g PASS (shard 5/6 rc=0), result ref pushed
