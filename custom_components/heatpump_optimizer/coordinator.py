@@ -6218,8 +6218,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             REASON_IDLE_CAPACITY,
         )
         source, reading = hybrid_source.forecast(
-            ctx._config, hybrid_source.flags_of(self), _live_reader(self),
-            n, cooling=bool(self._pump_signals.mode.cooling))
+            ctx._config, hybrid_source.flags_of(self), _live_reader(self), n, cooling=bool(self._pump_signals.mode.cooling))
         hybrid_source.observe(self, reading=reading)
         quiet = quiet_windows.compose_with_silent(
             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
@@ -8914,8 +8913,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # A frozen sensor holds a raised mold floor forever; with no live
         # reading the floor vanishes instead — the fail-safe direction the
         # inputs module prescribes for every optional sensor.
-        reading = _live_reader(self).read(CONF_INDOOR_HUMIDITY_ENTITY, entity_id=entity_id)
-        value = reading.value if reading.ok else None
+        value = _live_reader(self).read(CONF_INDOOR_HUMIDITY_ENTITY, entity_id=entity_id).ok_value
         return value if value is not None and 0.0 < value <= 100.0 else None
 
     def _mold_floor_series(
