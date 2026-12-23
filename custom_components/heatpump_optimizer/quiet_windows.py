@@ -79,7 +79,7 @@ from .dhw_schedule import (
     windows_for_day,
 )
 from .entry_config import EntryConfig
-from .inputs import state_power_kw
+from .inputs import InputReader, StateLookupHass, entry_reader
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .drift import utc_step_starts
 from .plan_step import PLAN_STEP_HOURS, PLAN_STEP_MINUTES, plan_step_start
@@ -361,7 +361,10 @@ def _silent_plan_spec(
 
 
 def _power_entity_kw(
-    power_id: str, get_state: Callable[[str], Any]
+    power_id: str,
+    get_state: Callable[[str], Any],
+    *,
+    reader: InputReader | None = None,
 ) -> float | None:
     """A heat-pump power entity's reading in kW, or ``None``.
 
@@ -370,7 +373,10 @@ def _power_entity_kw(
     non-finite figure and a reading at or below zero are no reading rather
     than a guess, because a wrongly scaled ceiling is worse than none.
     """
-    return state_power_kw(get_state(power_id), sign="positive")
+    r = reader if reader is not None else InputReader(
+        StateLookupHass(get_state), {CONF_POWER_ENTITY: power_id}
+    )
+    return r.read_state_power_kw(CONF_POWER_ENTITY, entity_id=power_id, sign="positive")
 
 
 def _within_nameplate(kw: float | None, p_max: float) -> float | None:
@@ -390,6 +396,8 @@ def measured_ceiling_kw(
     config: Mapping[str, Any],
     get_state: Callable[[str], Any] | None,
     p_max: float,
+    *,
+    reader: InputReader | None = None,
 ) -> float | None:
     """The measured in-window ceiling in kW, or ``None`` when unmetered.
 
@@ -403,18 +411,20 @@ def measured_ceiling_kw(
     """
     if get_state is None or p_max <= 0.0:
         return None
+    cfg = EntryConfig.from_mapping(config)
+    r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg)
     power_id = config.get(CONF_POWER_ENTITY)
     if isinstance(power_id, str) and power_id:
-        kw = _within_nameplate(_power_entity_kw(power_id, get_state), float(p_max))
+        kw = _within_nameplate(_power_entity_kw(power_id, get_state, reader=r), float(p_max))
         if kw is not None:
             return kw
-    cfg = EntryConfig.from_mapping(config)
     hz, _, hz_max, _ = freq_control.resolve_reading(
         config.get(CONF_COMPRESSOR_FREQ_ENTITY),
         config.get(CONF_COMPRESSOR_FREQ_SENSOR),
         get_state,
         cfg.compressor_freq_min_hz or DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
         cfg.compressor_freq_max_hz or DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
+        reader=r,
     )
     if hz is not None and hz > 0.0 and hz_max > 0.0:
         return _within_nameplate(hz / hz_max * float(p_max), float(p_max))
@@ -425,6 +435,8 @@ def silent_cap_kw(
     config: Mapping[str, Any],
     get_state: Callable[[str], Any] | None,
     p_max: float,
+    *,
+    reader: InputReader | None = None,
 ) -> float | None:
     """The in-window electrical ceiling a silent step carries, in kW.
 
@@ -438,7 +450,7 @@ def silent_cap_kw(
     """
     if p_max <= 0.0:
         return None
-    measured = measured_ceiling_kw(config, get_state, p_max)
+    measured = measured_ceiling_kw(config, get_state, p_max, reader=reader)
     if measured is not None:
         return max(measured, CAPACITY_FLOOR_FRACTION * float(p_max))
     fraction = EntryConfig.from_mapping(config).silent_mode_power_fraction
@@ -478,6 +490,7 @@ def compose(
     p_max: float,
     *,
     optimizer_active: bool = True,
+    reader: InputReader | None = None,
     cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The caller's ceiling tightened by the configured quiet windows.
@@ -513,7 +526,7 @@ def compose(
     caps, reasons = caps_extra, cap_reasons
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
-        cap = silent_cap_kw(config, get_state, p_max)
+        cap = silent_cap_kw(config, get_state, p_max, reader=reader)
         if cap is not None and cap < float(p_max):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
@@ -537,6 +550,7 @@ def compose_with_silent(
     p_max: float,
     *,
     optimizer_active: bool = True,
+    reader: InputReader | None = None,
     cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The pump's silent-mode schedule, then the user's quiet windows.
@@ -557,7 +571,7 @@ def compose_with_silent(
     )
     return compose(
         caps, config, get_state, start_time, n_steps, dt_hours, p_max,
-        optimizer_active=optimizer_active, cap_reasons=reasons,
+        optimizer_active=optimizer_active, cap_reasons=reasons, reader=reader,
     )
 
 

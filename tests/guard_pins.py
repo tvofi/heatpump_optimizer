@@ -6038,19 +6038,23 @@ def _inp_pin_4403a4c7():
             and coordinator_mod._price_entity_state(hass, {"price_entity": "sensor.price"}) == "STATE")
 
 
-def _inp_inlet(value, age):
+def _inp_inlet(value, age, *, polled=False):
     """_dhw_inlet_c for an inlet probe reading ``value`` aged ``age`` on a frozen clock."""
-    from harness import FakeStates
-    hass = SimpleNamespace(states=FakeStates(
-        {"sensor.inlet": FakeState(str(value), last_updated=_LRN_T0 - age, unit="°C")}))
+    from harness import FakeHass
+    kw = {"last_updated": _LRN_T0 - age, "unit": "°C"}
+    if polled:
+        kw["last_updated"] = _LRN_T0 - age - timedelta(minutes=1)
+        kw["last_reported"] = _LRN_T0 - age
+    hass = FakeHass({"sensor.inlet": FakeState(str(value), **kw)})
     with mock.patch.object(coordinator_mod.dt_util, "utcnow", lambda: _LRN_T0):
         return coordinator_mod._dhw_inlet_c(hass, "sensor.inlet")
 
 
 def _inp_pin_4fd094e9():
-    """D3-wave-4fd094e9727818b3: an inlet reading exactly DHW_INLET_MAX_AGE_MINUTES old is used; a minute older is not (null)."""
-    lim = timedelta(minutes=coordinator_mod.DHW_INLET_MAX_AGE_MINUTES)
-    return _inp_inlet(12.0, lim) == 12.0 and _inp_inlet(12.0, lim + timedelta(minutes=1)) is None
+    """D3-wave-4fd094e9727818b3: a polled inlet reading exactly INPUT_MAX_AGE_MINUTES[CONF_DHW_INLET_ENTITY] old is used; a minute older is not (null)."""
+    from heatpump_optimizer import const as _in_c
+    lim = timedelta(minutes=_in_c.INPUT_MAX_AGE_MINUTES[_in_c.CONF_DHW_INLET_ENTITY])
+    return _inp_inlet(12.0, lim, polled=True) == 12.0 and _inp_inlet(12.0, lim + timedelta(minutes=1), polled=True) is None
 
 
 def _inp_pin_e2b030e0():
