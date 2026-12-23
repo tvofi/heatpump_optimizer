@@ -1552,8 +1552,9 @@ _FACTORY_VOID: Final[tuple[tuple[str, tuple[str, ...] | None], ...]] = (
 
 
 async def async_arm_sysid(coord: HeatPumpOptimizerCoordinator, sweep: bool = False) -> sysid.ArmCause | None:
-    """Wait for the accuracy read, arm an experiment, and persist it before returning (#4456)."""
-    await coord._accuracy_store.async_wait_for_read()
+    """Wait for the reads the press judges, arm an experiment, and persist it before returning (#4456)."""
+    for store in (coord._accuracy_store, coord._thermal_learning_store):
+        await store.async_wait_for_read()
     refused = coord.arm_system_identification(sweep=sweep)
     if refused is None:
         await coord._async_save_accuracy()
@@ -6739,13 +6740,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._refresh_model_corrections()
 
     def _refresh_model_corrections(self) -> None:
-        """Carry this cycle's corrections on the live model (#1736).
+        """Carry this cycle's corrections on the live model (#1736), and a waiting experiment's seed with it.
 
-        After the learners, so their next residuals are judged against the
-        scale they just learned. A solve takes its own copy into its record
-        and writes none of them here.
+        After the learners, so their next residuals are judged against the scale they
+        just learned. A solve takes its own copy into its record and writes none here.
         """
         _publish_params(self, **self._model_corrections(dt_util.now()))
+        self._sysid.follow_plant(_ctx_of(self)._thermal_params)
 
     def _learning_frozen(
         self,
@@ -8173,7 +8174,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._sysid.restore_state(
             stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
         await self._thermal_learning_store.async_wait_for_read()  # the learned house a restored fit is seeded from
-        self._sysid.seed_from_plant(self._sysid.kind, _ctx_of(self)._thermal_params)
+        self._refresh_model_corrections()
     async def _async_save_accuracy(self) -> None:
         async def save() -> None:
             await self._accuracy_store.async_wait_for_read()  # D1-s2-52

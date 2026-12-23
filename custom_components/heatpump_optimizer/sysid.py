@@ -1847,16 +1847,10 @@ class SystemIdentification:
         probe (``thermal_model.ceiling_probe_install``), else ``None``;
         ``sweep`` the sweep button's candidate levels.
 
-        ``plant`` is the house the experiment would run on, when the caller
-        knows it. #942's identifiability gate then refuses to arm on a plant
-        whose slab mode is too slow for the excitation window — naming the
-        reason into the result, so it is published — instead of burning the
-        night to have the fit's guards refuse it silently. Callers that do
-        not declare a plant (a harness driving a synthetic one) are not
-        gated; production always declares it. ``enabled`` is the
-        configuration's switch, read by the caller per arm (ADR-003): nothing
-        stores it on the collaborator. ``resume`` is a stored experiment's
-        kind: the press decided it, so nothing here decides it again (#4456).
+        ``plant`` is the house the experiment would run on; production always
+        declares it, and :func:`slab_mode_identifiability` refuses a fit on
+        one with no slab pair (#942, #1329). ``enabled`` is the configuration's
+        switch, read per arm (ADR-003). ``resume``: a stored kind, which the press decided (#4456).
         """
         if not enabled:
             _LOGGER.info("System identification is disabled in the configuration")
@@ -1881,8 +1875,7 @@ class SystemIdentification:
         return True
 
     def seed_from_plant(self, kind: str, plant: ThermalParameters | None) -> str | None:
-        """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it. The
-        arm calls it, and the accuracy load again once the learned house is read (#4456)."""
+        """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it."""
         self._slab_pair = self._slab_prior = None
         self._slab_fit_used = False
         self._two_zone_plant = replace(plant) if plant is not None and plant.two_zone_enabled else None
@@ -1900,6 +1893,12 @@ class SystemIdentification:
                 _zone_heat_loss(plant), plant.upper_floor_thermal_mass + plant.lower_floor_thermal_mass)
             self._slab_prior = (loss * float(plant.house_heat_loss_scale), float(mass))
         return None if identifiable else why
+
+    def follow_plant(self, plant: ThermalParameters) -> None:
+        """Seed a waiting experiment again from the plant just published, so no restart, press or
+        learner rollback leaves it on an older one (#4456). A started one keeps its seed."""
+        if self.phase == PHASE_ARMED and (why := self.seed_from_plant(self.kind, plant)) is not None:
+            self.abort(why)
 
     def abort(self, reason: str) -> None:
         if not self.active:

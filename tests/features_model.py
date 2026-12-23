@@ -6839,6 +6839,127 @@ R.check(
 )
 
 
+# The learned free heat reaches the plant only through `_refresh_model_corrections`
+# (#1736), so a fit seeded from a plant nothing had refreshed took the configured
+# constant for #1655's prior. An armed fit now follows each publish, on every
+# route to one: a restart in either load order, a press before the thermal store
+# is read, a rollback or a reset of the learners while it waits. Null: with the
+# free-heat learner off, the configured constant on every route.
+async def _sg_seeded(route, learns):
+    _sr_storage._DISK.clear()
+    _sr_storage._VERSIONS.clear()
+    hass = FakeHass()
+    entry = FakeEntry(entry_id="sr_gains", data={
+        _sr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor", _sr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _sr_const.CONF_SYSID_ENABLED: True, _sr_const.CONF_INTERNAL_GAINS_LEARNING_ENABLED: learns})
+    with mock.patch.object(_hd_dt, "now", lambda *a, **k: _sr_now):
+        c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        c._internal_gains_profile = [0.9] * 24
+        c._apply_house_heat_loss_scale(1.3)
+        c._refresh_model_corrections()
+        if route in ("rollback", "reset", "started"):
+            await _sr_cm.async_arm_sysid(c)
+            if route == "started":
+                c._sysid.phase = _sr_sysid.PHASE_SETTLING
+            if route == "reset":
+                await c.async_reset_heat_loss_learners()
+            else:
+                c._apply_learner_payloads({"thermal_learning": {
+                    **c._thermal_learning_payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1}})
+            c._refresh_model_corrections()
+        else:
+            await c._async_save_thermal_learning()
+            if route != "press":
+                await _sr_cm.async_arm_sysid(c)
+            c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
+            loads = {"thermal": c._async_load_thermal_learning, "accuracy": c._async_load_accuracy}
+            if route == "press":
+                await asyncio.gather(c._async_load_accuracy(), c._async_load_thermal_learning(), _sr_cm.async_arm_sysid(c))
+                c._refresh_model_corrections()  # the next cycle's, ahead of the experiment's step
+            else:
+                await loads.pop(route)()
+                await next(iter(loads.values()))()
+                if route == "accuracy":
+                    c._refresh_model_corrections()  # its load ended before the thermal read began: the next cycle's
+        prior = c._sysid._slab_prior
+        return (c._sysid.active, round(c._sysid.config.gains_prior_kw, 6),
+                prior and round(prior[0] / c._ctx._thermal_params.heat_loss_coefficient, 6))
+
+
+_sg_routes = ("thermal", "accuracy", "press", "rollback", "reset", "started")
+_sg_got = {(r, on): asyncio.run(_sg_seeded(r, on)) for r in _sg_routes for on in (True, False)}
+_sg_const = _sr_coord(True)._ctx._thermal_params.internal_gains
+R.check(
+    "an armed fit is seeded with the learned free heat and heat loss after a restart, in either load order (#4456)",
+    all(_sg_got[r, True] == (True, 0.9, 1.3) and _sg_got[r, False] == (True, _sg_const, 1.3) for r in ("thermal", "accuracy")),
+    f"{_sg_got!r}",
+)
+R.check(
+    "a fit armed before the learned house was read is seeded from it at the next publish (#4456)",
+    _sg_got["press", True] == (True, 0.9, 1.3) and _sg_got["press", False] == (True, _sg_const, 1.3), f"{_sg_got!r}",
+)
+R.check(
+    "a fit still waiting follows a rollback or reset of the learners; a started one keeps its seed (#4456)",
+    _sg_got["rollback", True] == (True, 0.5, 1.1) and _sg_got["rollback", False] == (True, _sg_const, 1.1)
+    and _sg_got["reset", True][2] == 1.0 and _sg_got["started", True] == (True, 0.9, 1.3), f"{_sg_got!r}",
+)
+
+
+# The press judges the house learner's count, so it waits for that read too: a
+# converged house is refused its fit during startup as after it. Null: an
+# unconverged one is armed either way.
+async def _sg_pressed(samples, during):
+    _sr_storage._DISK.clear()
+    _sr_storage._VERSIONS.clear()
+    entry = FakeEntry(entry_id="sr_press", data={
+        _sr_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor", _sr_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _sr_const.CONF_SYSID_ENABLED: True})
+    c = _sr_cm.HeatPumpOptimizerCoordinator(FakeHass(), entry)
+    c._house_heat_loss_samples = samples
+    await c._async_save_thermal_learning()
+    c = _sr_cm.HeatPumpOptimizerCoordinator(FakeHass(), entry)
+    read, held = _sr_storage.Store.async_load, c._thermal_learning_store
+
+    async def _slow(store):
+        for _tick in range(20 if store is held else 0):
+            await asyncio.sleep(0)
+        return await read(store)
+
+    with mock.patch.object(_sr_storage.Store, "async_load", _slow):
+        loads = [asyncio.create_task(load()) for load in (c._async_load_thermal_learning, c._async_load_accuracy)]
+        if not during:
+            await asyncio.gather(*loads)
+        await asyncio.sleep(0)
+        refused = await _sr_cm.async_arm_sysid(c)
+        await asyncio.gather(*loads)
+    return refused is None
+
+
+_sg_pressed_got = {(n, d): asyncio.run(_sg_pressed(n, d)) for n in (10_000, 0) for d in (True, False)}
+R.check(
+    "a press during startup judges the learned house, as one after it does (#4456)",
+    _sg_pressed_got == {(10_000, True): False, (10_000, False): False, (0, True): True, (0, False): True},
+    f"(samples, during startup) -> armed: {_sg_pressed_got!r}",
+)
+
+
+# A plant the fit can no longer run on stands the waiting fit down with the arm's
+# own reason. Null: the plant it was armed on leaves it armed.
+def _sg_followed(transfer):
+    c = _sr_coord(True)
+    c.arm_system_identification()
+    plant = c._ctx._thermal_params
+    c._sysid.follow_plant(replace(plant, slab_heat_transfer=plant.slab_heat_transfer * transfer))
+    return c._sysid.active, getattr(c._sysid.result.reason, "key", None)
+
+
+_sg_lost = [_sg_followed(transfer) for transfer in (0.0, 1.0)]
+R.check(
+    "a waiting fit whose plant loses its slab pair stands down and says why (#4456)",
+    _sg_lost == [(False, "slab_unconfigured"), (True, None)], f"no transfer, as armed: {_sg_lost!r}",
+)
+
+
 # A record the install can no longer run stays idle and says why; it is not
 # turned into another kind, and an unreadable kind is not guessed (#4456).
 def _sr_unrunnable(kind):
