@@ -8,7 +8,8 @@ Prints `<part> <hash> true|false|error|unverifiable|no-claim <note>` and RESULT 
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
-import collections, importlib.util, sys, time
+import collections, importlib.util, logging, sys, time
+logging.disable(logging.CRITICAL)
 from pathlib import Path
 HERE = Path(__file__).parent
 sys.path[:0] = [p for p in ("tests/hastub", "tests", "custom_components", ".") if p not in sys.path]

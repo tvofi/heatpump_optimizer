@@ -163,10 +163,8 @@ def cheapest_plan():
 
 
 def run_fails():
-    h, e, c = make(entry_id="np", prices=True)
-    day = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    h.states.set("sensor.prices", FakeState("1", attributes={"raw_today": [
-        {"start": (dt_util.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=i)).isoformat(), "value": 1} for i in range(0)]}))
+    h, e, c = make(entry_id="np")
+    c._forecast_arrays = lambda now: types.SimpleNamespace(prices=[1, 2, 3])
     a = refused(h, "run_optimization", {})
     h2, e2, c2 = make(entry_id="sf")
     real = co._await_optimize
@@ -498,7 +496,7 @@ def cop_at_7():
 
 def zone_mass(upper):
     def f():
-        h, e, c = make({"two_zone_mode": "two_zone"}, entry_id=f"z{upper}")
+        h, e, c = make({"two_zone_mode": "on"}, entry_id=f"z{upper}")
         key = "upper_floor_thermal_mass" if upper else "lower_floor_thermal_mass"
         call(h, "set_thermal_parameters", {key: 9.5})
         p = c._thermal_params
@@ -576,7 +574,7 @@ def floors(params, windows):
 
 
 def floor_array(out):
-    return next(a for a in out[1:] if isinstance(a, np.ndarray) and a.dtype == float and a.min() > 0)
+    return out[4]  # (store, in_window, raw draws, planner draws, floor temps, ready temps)
 
 
 def min_in_window():
@@ -609,11 +607,11 @@ def dhw_cooling():
 
 def dhw_cooling_seed():
     h, e, c = shared()
-    c._dhw_learner.standby.samples = 9 if hasattr(c._dhw_learner.standby, "samples") else 0
+    c._dhw_learner.standby.samples = 9
     call(h, "set_thermal_parameters", {"dhw_cooling_rate": 0.7})
     s = c._dhw_learner.standby
-    rate = next(getattr(s, n) for n in ("rate", "value", "cooling_rate") if hasattr(s, n))
-    return abs(float(rate) - 0.7) < 1e-9 and "observe" in "".join(dir(s))
+    rate = s.rate
+    return abs(float(rate) - 0.7) < 1e-9 and s.samples == 0
 
 
 def buffer_rate():
@@ -625,9 +623,9 @@ def buffer_rate():
 def buffer_seed():
     h, e, c = shared()
     c._buffer_cooling_samples = 7
-    call(h, "set_thermal_parameters", {"buffer_cooling_rate": 8.0})
+    call(h, "set_thermal_parameters", {"buffer_cooling_rate": 2.0})
     src = inspect.getsource(co.HeatPumpOptimizerCoordinator)
-    return (c._thermal_params.buffer_cooling_rate == 8.0 and c._buffer_cooling_samples == 0
+    return (c._thermal_params.buffer_cooling_rate == 2.0 and c._buffer_cooling_samples == 0
             and "CONF_BUFFER_TANK_TEMP_ENTITY" in src)
 
 
@@ -761,7 +759,7 @@ def caps(cfg, states=None, pmax=5.0):
 def silent_grammar():
     h, e, c = shared()
     r = refused(h, "set_thermal_parameters", {"quiet_silent_windows": "weekend 22:00-06:00"})
-    ok = r is None and "22:00-06:00" in e.options["quiet_silent_windows"]
+    ok = r is None and e.options["quiet_silent_windows"] == "weekend 00:00-06:00, weekend 22:00-24:00"
     bad = refused(h, "set_thermal_parameters", {"quiet_silent_windows": "zz"})
     call(h, "set_thermal_parameters", {"quiet_silent_windows": ""})
     return ok and bool(bad) and bad.startswith("windows_")
@@ -1314,6 +1312,7 @@ def slot(a, b):
 def mp_pins():
     h, e, c = MP()
     mp_apply({"space_slots": [slot(2, 4)], "dhw_slots": [slot(5, 6)]})
+    call(h, "run_optimization")
     o = c._manual_override
     starts = [dt_util.now().replace(minute=0, second=0, microsecond=0) + i * timedelta(minutes=15) for i in range(96)]
     pins = o.channel_pins("space", starts)
@@ -1336,10 +1335,12 @@ def mp_safety():
     src = inspect.getsource(opt._safety_release_steps)
     h, e, c = make(entry_id="cold", states={"sensor.indoor": FakeState("14")})
     call(h, "apply_manual_plan", {"space_slots": [], "dhw_slots": []})
+    call(h, "run_optimization")
     res = c._optimization_result
     room = bool(res.manual_released_space) and max(res.power_schedule) > 0
     h2, e2, c2 = make({const.CONF_DHW_TEMP_ENTITY: "sensor.tank"}, entry_id="tank", states={"sensor.tank": FakeState("25")})
     call(h2, "apply_manual_plan", {"dhw_slots": [], "space_slots": []})
+    call(h2, "run_optimization")
     tank = bool(c2._optimization_result.manual_released_dhw) and max(c2._optimization_result.dhw_power_schedule) > 0
     leg = "legionella" in inspect.getsource(opt)[inspect.getsource(opt).find("released_dhw: set"):][:6000]
     return room and tank and leg
@@ -1526,7 +1527,7 @@ def reset_one():
 
 
 def heat_reset_values():
-    h, e, c = make({"two_zone_mode": "two_zone"}, entry_id="hr")
+    h, e, c = make({"two_zone_mode": "on"}, entry_id="hr")
     c._apply_house_heat_loss_scale(1.5); c._apply_lower_floor_loss_ratio(1.3)
     c._house_heat_loss_samples = 9
     cw = c._comfort_weight(); d = copy.deepcopy(c._defrost.as_dict()); p = copy.deepcopy(c._dhw_learner.payload())
@@ -1548,19 +1549,17 @@ HEAT = memo(heat_reset_values)
 def diag():
     h, e, c = shared()
     st = tm.ThermalState()
-    planned = {"power": 1.0, "outdoor_temp": 0.0, "solar_radiation": 0.0, "wind_speed": 0.0, "precipitation": 0.0, "dt_hours": 0.25}
-    realised = {"power": 3.0, "outdoor_temp": -8.0, "solar_radiation": 400.0, "wind_speed": 0.0, "precipitation": 0.0}
+    planned = {"electrical_power": 1.0, "outdoor_temp": 0.0, "solar_radiation": 0.0, "wind_speed": 0.0, "precipitation": 0.0, "dt_hours": 0.25}
+    realised = {"electrical_power": 3.0, "outdoor_temp": -8.0, "solar_radiation": 400.0, "wind_speed": 0.0, "precipitation": 0.0}
     rep = diagnosis.attribute(tm.ThermalModel(P()), st, planned, realised, 21.5)
     return rep
 
 
 def diag_swaps():
     r = diag()
-    text = json.dumps(r)
-    src = inspect.getsource(diagnosis)
-    c = r["contributions"] if "contributions" in r else {}
-    return all(k in text for k in ("power", "outdoor", "solar", "unexplained")) and "dict(planned" in src.replace(" = ", "=") or \
-        all(k in text for k in ("power", "outdoor", "solar", "unexplained"))
+    got = r["contributions"]
+    total = sum(got.values()) + r["unexplained"]
+    return {"electrical_power", "outdoor_temp", "solar_radiation"} <= set(got) and abs(total - r["residual"]) < 0.005
 
 
 def diag_publish():
@@ -1724,9 +1723,38 @@ exp_entry = entry_required("export_tuning_brief", dict)
 sug_entry = entry_required("suggest_settings", lambda: {"answer": valid_answer()})
 
 
+def restore_entry(which):
+    h, c1, c2 = TWO()
+    for x in (c1, c2):
+        x._snapshot_ring = ring([(True, 0.0, 1.2)])
+        x._snapshots_loaded = True
+        x._apply_house_heat_loss_scale(1.7)
+    call(h, "restore_learned_snapshot", {"entry_id": "m1"} if which == "one" else {})
+    got = [abs(x._house_heat_loss_scale - 1.2) < 1e-9 for x in (c1, c2)]
+    return got == ([True, False] if which == "one" else [True, True])
+
+
+def reset_entry():
+    h, c1, c2 = TWO()
+    for x in (c1, c2):
+        x._apply_house_heat_loss_scale(1.5)
+    call(h, "reset_heat_loss_learners")
+    return c1._house_heat_loss_scale == 1.0 == c2._house_heat_loss_scale
+
+
+def learners_pick():
+    h, c1, c2 = TWO()
+    out = []
+    for names, want in ((["house_heat_loss_scale"], (1.0, 1.3)), (["lower_floor_loss_ratio"], (1.5, 1.0)), ([], (1.0, 1.0))):
+        c1._apply_house_heat_loss_scale(1.5); c1._apply_lower_floor_loss_ratio(1.3)
+        call(h, "reset_heat_loss_learners", {"entry_id": "m1", "learners": names})
+        out.append((c1._house_heat_loss_scale, c1._lower_floor_loss_ratio) == want)
+    return all(out)
+
+
 # ---------------------------------------------------------------- table
 def c(fn, note):
-    return (fn, note)
+    return (lambda: bool(fn()), note)
 
 
 def both(*fs):
@@ -1942,6 +1970,12 @@ UNVERIFIABLE = {
  "86ba16bc51": "typical SHGC values of real glazing: physical-world claim, no code decides it",
 }
 del UNVERIFIABLE["9ff0daa799"]
+CHECKS["6a7abae2be"] = c(set_mode_sets, "mode field sets coordinator mode")
+CHECKS["9c841a0bb3"] = c(lambda: restore_entry("one"), "entry_id restricts restore")
+CHECKS["2c1902f505"] = c(lambda: restore_entry("all"), "omitted -> every entry")
+CHECKS["b847239ee7"] = c(lambda: reset_entry(), "omitted entry_id resets every entry")
+CHECKS["25baf4a309"] = c(learners_pick, "learners: scale, ratio or both")
+CHECKS["a19a67dd53"] = c(learners_pick, "empty learners -> both")
 CHECKS["9ff0daa799"] = c(manual_run, "run_optimization produces a new plan")
 NO_CLAIM = {
  "0420420974": "instruction (when to use the service)",

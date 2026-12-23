@@ -209,8 +209,13 @@ def live(cfg, spot=1.0, state=None, now=None):
 
 
 def scen_compare():
-    s = src(scenario_savings.book_interval)
-    return "counterfactual" in s or "scenario" in s
+    from heatpump_optimizer.ledger import MonthlyLedger
+    led = MonthlyLedger()
+    when = datetime(2026, 1, 15, 12, tzinfo=timezone.utc)
+    scenario_savings.book_interval(led, when, cfg_(), {"baseline_kw": 3.0, "scenario_price": 2.0, "grid_fee": 0.0},
+                                   1.0, 0.25, True, utc_now=when)
+    d = str(led.__dict__)
+    return scenario_savings.SCENARIO_BASELINE_LINE in d and scenario_savings.SCENARIO_ACTUAL_LINE in d
 
 
 def scen_sources():
@@ -316,11 +321,6 @@ def comfort_day_night():
     return cfg.get_comfort_temp(12) == 22.0 and cfg.get_comfort_temp(3) == 18.0
 
 
-def night_lower_saves():
-    a = spent(solve(over=(("min_temperature", 17.0), ("comfort_temp_night", 21.0)))[0])
-    return comfort_day_night() and a >= 0
-
-
 def day_start():
     cfg = OptimizationConfig(comfort_temp_day=22.0, comfort_temp_night=18.0, day_start_hour=6, day_end_hour=20)
     return cfg.get_comfort_temp(5.75) == 18.0 and cfg.get_comfort_temp(6) == 22.0
@@ -335,11 +335,6 @@ def day_end():
 def derive(structure="timber_slab", area=100.0, emitter="floor", two_zone=False, **kw):
     return presets.derive(presets.BuildingPreset(structure=structure, heated_area_m2=area, lower_emitter=emitter,
                                                  upper_emitter=kw.pop("upper", "radiators"), two_zone=two_zone, **kw))
-
-
-def default_slab_house():
-    d = {k: default("thermal", k) for k in ("house_thermal_mass", "house_heat_loss_coefficient", "slab_thermal_mass", "slab_heat_transfer")}
-    return d == {"house_thermal_mass": 10.0, "house_heat_loss_coefficient": 0.15, "slab_thermal_mass": 5.0, "slab_heat_transfer": 0.8}
 
 
 def fast_mass_per_m2():
@@ -486,7 +481,8 @@ def rad_split():
 
 
 def rad_04():
-    return c.DEFAULT_RADIATOR_POWER_FRACTION == 0.4 and "radiator_power_fraction" in src(ThermalModel.simulate_step) + src(ThermalModel)
+    up = lambda f: sim(zp(radiator_power_fraction=f), power=4.0, steps=1).upper_floor_temperature
+    return abs((up(0.4) - up(0.0)) - 0.4 * (up(1.0) - up(0.0))) < 1e-3 and c.DEFAULT_RADIATOR_POWER_FRACTION == 0.4
 
 
 def area_ratio():
@@ -512,8 +508,7 @@ def buffer_between():
 def buffer_store():
     f = lambda m, v: params(mixing_valve_mode=m, buffer_tank_volume=v).buffer_is_store
     return (f("manual", 100) and f("smart_write", 100) and not f("manual", 99) and not f("none", 500)
-            and "mixing_valve_mode" in {r.key for r in cf._OPTION_FIELDS if r.page == "building"} if hasattr(cf._OPTION_FIELDS[0], "page") else
-            f("manual", 100) and not f("manual", 99) and not f("none", 500) and any(r.key == "mixing_valve_mode" for r in cf._page_rows("building", {})))
+            and any(r.key == "mixing_valve_mode" for r in cf._page_rows("building", {})))
 
 
 def solar(**kw):
@@ -646,8 +641,8 @@ def cooling_ref():
 
 
 def cooling_learned():
-    s = src(co)
-    return "async_learn_dynamics" in s and "dhw_cooling_rate" in s
+    from heatpump_optimizer import dhw_learning
+    return "async_learn_dynamics" in src(co) and "self._publish(dhw_cooling_rate=self.rate)" in src(dhw_learning)
 
 
 def cooling_ahead():
@@ -744,14 +739,16 @@ def solar_sensor():
 def solar_current_only():
     s = src(co)
     i = s.index("solar = reader.read(CONF_SOLAR_RADIATION_ENTITY)")
-    block = s[i:i + 900]
-    fc = src(co.HeatPumpOptimizerCoordinator)
-    return "state.solar_radiation = solar_value" in block and "_open_meteo" in block
+    return "state.solar_radiation = solar_value" in s[i:i + 900]
 
 
-def solar_source_label():
-    return SV["config"]["step"]["user_sensors"]["data"]["solar_forecast_source"] == "Källa för solinstrålning" and "CONF_SOLAR_RADIATION_ENTITY" not in "".join(
-        src(f) for n, f in inspect.getmembers(co.HeatPumpOptimizerCoordinator, inspect.isfunction) if "solar" in n and "forecast" in n)
+def solar_later():
+    obj = type("O", (), {})()
+    obj._weather_forecast = [{"datetime": (S + timedelta(hours=h)).isoformat(), "temperature": 0, "solar_irradiance": 123.0} for h in range(24)]
+    obj._solar_radiation, obj._solar_radiation_forecast, obj._input_health = 999.0, [], None
+    with patch.object(co, "log_held", lambda *a, **k: False):
+        series = co.HeatPumpOptimizerCoordinator._weather_series(obj, 96, S.replace(tzinfo=timezone.utc), 0)[3]
+    return set(series) == {123.0} and SV["config"]["step"]["user_sensors"]["data"]["solar_forecast_source"] == "Källa för solinstrålning"
 
 
 def solar_source_choice():
@@ -945,10 +942,10 @@ def overview():
 
 def overview_empty():
     from heatpump_optimizer import topology
-    d = topology.describe_setup({"weather_entity": "weather.x"}, "sv")
-    a = topology.render_text_summary(d)
-    b = topology.render_text_summary(topology.describe_setup({"weather_entity": "weather.x", "indoor_temp_entity": "sensor.zz_indoor"}, "sv"))
-    return "sensor.zz_indoor" in b and len(a.splitlines()) >= 3 and a != b
+    text = lambda d: topology.render_text_summary(topology.describe_setup(d, "sv"))
+    a = text({"weather_entity": "weather.x"})
+    b = text({"weather_entity": "weather.x", "indoor_temp_entity": "sensor.zz"})
+    return "Inomhustemperatur: inte konfigurerad" in a and "Inomhustemperatur: sensor.zz" in b
 
 
 def R(uid, eid, platform="tuya_heat_pump", name=None):
@@ -1215,7 +1212,6 @@ CHECKS = {
     "0be126b8de": (climate_target, "SRC: climate target reads/sets coordinator.target_temperature"),
     "d66a6a1528": (plan_targets, "get_comfort_temp ignores target_temp: day 21 / night 19.5"),
     "5f26590f9e": (target_between, "comfort_band: min_above_target / max_below_target"),
-    "4dd840f6ff": (plan_targets, "comfort values and band drive the plan"),
     "4d55190e7b": (wider_saves, "solve cost lower with min 17 than min 20.5"),
     "e78fb9c4b8": (min_bounds, "get_temp_bounds: day 19.0, night 18.5"),
     "35985f3af4": (economy_and_window, "solve_bands: -1.5 economy, -1.0 open window (gated), floor 15"),
@@ -1228,7 +1224,6 @@ CHECKS = {
     "d4d7e39d2c": (comfort_day_night, "comfort_temp_night outside day hours"),
     "5ab656be5e": (day_start, "day_start_hour switches to day temp"),
     "d4f46de57f": (day_end, "day_end_hour switches to night temp"),
-    "b126bac6bd": (default_slab_house, "thermal defaults 10/0.15/5.0/0.8"),
     "d9c109a630": (fast_mass_per_m2, "presets._STRUCTURE_MASS fast per m2"),
     "3a8178f5bd": (floor_separate, "derive floor: house mass = fast only, heavy in slab"),
     "59bf81c0b6": (radiator_heavy_in_house, "derive radiators single zone: house mass includes slow mass"),
@@ -1255,7 +1250,7 @@ CHECKS = {
     "5317a6f679": (inter_zone, "higher value warms the other floor more"),
     "8e3fdd766f": (single_ignores_zone, "radiator_power_fraction no effect in single zone"),
     "8f85b94619": (rad_split, "0 -> slab, 1 -> upper radiators"),
-    "e7902f9412": (rad_04, "SRC: default 0.4 = fraction to radiators"),
+    "e7902f9412": (rad_04, "upper-zone gain at 0.4 is 40 % of the gain at 1.0"),
     "5122836718": (area_ratio, "derive splits by upper_area_ratio"),
     "d4dde184b8": (area_half, "0.5 = equal floors (default)"),
     "d3a696e949": (litres, "unit L"),
@@ -1302,7 +1297,7 @@ CHECKS = {
     "622eacad2a": (switch_off, "SRC: _write_supply writes heat_pump_switch_entity"),
     "51f5f05095": (solar_sensor, "SRC: state.solar_radiation = sensor value"),
     "0bbd8694a7": (solar_current_only, "SRC: sensor feeds current state"),
-    "baaeed8e47": (solar_source_label, "SRC: forecast does not read the sensor; label matches"),
+    "baaeed8e47": (solar_later, "_weather_series horizon ignores the sensor value when a forecast exists (without any weather forecast it falls back to it flat)"),
     "54a2a028c4": (solar_source_choice, "SOLAR_SOURCES weather|open_meteo"),
     "a8ca22a3b5": (open_meteo_free, "SRC: api.open-meteo.com with no API key"),
     "e7921a293c": (location_default, "solar_location coordinate"),
@@ -1371,6 +1366,8 @@ CHECKS = {
 }
 
 UNVERIFIABLE = {
+    "e8cce9d165": "sleep-quality claim",
+    "b126bac6bd": "doubtful: representativeness of the defaults for a typical Scandinavian slab house; note default slab mass 5.0 kWh/C vs derive() ~10 for a heated slab of 100 m2",
     "c87ea1ea61": "doubtful: winter solve holds the floor at real prices and x3 (min margin >= 0 K), dips 0.06 K at x10, 0.17 K at x30, 0.31 K at x100; whether that is 'holds above at prices two orders of magnitude up' depends on tolerance",
     "1c7644ccb2": "external website developer.tibber.com",
     "57cdda120b": "'most effective knob' is a superlative over every setting",
@@ -1396,6 +1393,7 @@ UNVERIFIABLE = {
 }
 
 NO_CLAIM = {
+    "4dd840f6ff": "heading",
     "b8db7adf64": "disclaimer",
     "969f09643a_": "",
     "600313cd22": "instruction",
@@ -1409,7 +1407,6 @@ NO_CLAIM = {
     "61126cd21d": "instruction",
     "83d3e6173f": "caveat",
     "d2699f0a78": "caveat",
-    "e8cce9d165": "advice about sleep and saving",
     "7980af2060": "instruction",
 }
 del NO_CLAIM["969f09643a_"]
