@@ -156,10 +156,11 @@ rerun base review-packet rc=0 seconds=9
 rerun batch ci-predictor rc=1 seconds=505
 rerun base ci-predictor rc=1 seconds=234
 rerun batch prepr rc=2 seconds=2459
+rerun base prepr rc=2 seconds=926
 
-Interim attribution: verdict-bus and review-packet are red only on the batch tree (green on BASE). Both failing checks exercise tools/audit/seat/review_packet.py, which in this batch only PR #4830 changes (per the GitHub files API). ci-predictor is red on BASE as well (counts as failed). prepr is red on the batch tree; its BASE re-run is pending. prepr.sh is changed in this batch only by PR #4887.
+Attribution. Batch-only reds (green on BASE): verdict-bus (packet renderer self-test: 1 FAIL) and review-packet (open_class_digest: 1 FAIL). Both exercise tools/audit/seat/review_packet.py; of the seven heads only PR #4830 changes that file (GitHub files API), so the batch drop candidate is #4830. This attribution is by file overlap, not by a bisect. Red on BASE as well (counts as failed): ci-predictor (4 FAIL lines, identical on BASE and batch) and prepr (inline_walk_line null control FAIL; batch 631 passed/1 failed, BASE 627 passed/1 failed). The batch's prepr.sh change comes from #4887; the BASE failure shows it is not batch-only. Not replayed, as stated in the MODE line: the workflow's checkout and setup-node, and push-only steps. The addendum seat_comms channel was not run: it executes CMD lines from a remote inbox, which I did not treat as authorised. Model id is withheld from this artifact by rule.
 
-VERDICT: RUNNING red=verdict-bus,review-packet,ci-predictor,prepr (interim: prepr BASE re-run still going)
+VERDICT: FAIL
 
 --- verdict-bus rc=1 (sweep) FAIL lines:
   FAIL the packet renderer passes its self-test (each refusal signal, independence, byte identity)
@@ -420,5 +421,5 @@ ci_predict self-test: 4 failed
 
 631 passed, 1 failed
 
-TOKENS unavailable not measured yet
-METER started=2026-12-23T20:06:41Z finished=2026-12-23T22:10:45Z wall_s=7444 logs_bytes=1288171 model=withheld
+TOKENS input_tokens=246 output_tokens=76673 cache_creation_input_tokens=224800 cache_read_input_tokens=12810617 turns=123
+METER started=2026-12-23T20:06:41Z finished=2026-12-23T22:18:32Z wall_s=7911 logs_bytes=1336758 model=withheld
