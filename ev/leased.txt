@@ -1,0 +1,7 @@
+# this head
+tree b570a55da75661b9d9bc6a610a07a7251110a6a1
+stub as committed -> AttributeError 'types.SimpleNamespace' object has no attribute 'mode'
+stub with mode and action -> dhw None
+# the ordered tree: its committed stub
+tree 57ab9b3d3ecb09c5a4d35ce8b4ecb3b8b1e86915
+2718:    plan=None, mode="auto", action={},

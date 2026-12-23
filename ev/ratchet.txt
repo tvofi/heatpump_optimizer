@@ -1,0 +1,27 @@
+tree 57ab9b3d3ecb09c5a4d35ce8b4ecb3b8b1e86915
+ordered: 4852, 4851, 4853 (with 4842 and 4857 inside): sites=10782 unpinned=558 at_base=632 added=0 form_problems=0 completeness_problems=0 refused=False
+control: 4857's own head against the base GitHub used: sites=10811 unpinned=656 at_base=632 added=24 form_problems=0 completeness_problems=0 refused=True
+  ADDED custom_components/heatpump_optimizer/config_flow.py:4009 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/coordinator.py:1248 BOOLOP
+  ADDED custom_components/heatpump_optimizer/coordinator.py:1248 GUARD_OFF
+  ADDED custom_components/heatpump_optimizer/sensor.py:1411 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1228 BOOLOP
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1228 GUARD_OFF
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1231 GUARD_OFF
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1233 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1388 BOOLOP
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1388 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1444 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1458 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1488 GUARD_OFF
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1491 BOOLOP
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1491 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1503 BOOLOP
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1635 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1640 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1689 BOOLOP
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1690 GUARD_OFF
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1692 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1702 BOOLOP
+  ADDED custom_components/heatpump_optimizer/thermal_model.py:1702 RETURN_DEL
+  ADDED custom_components/heatpump_optimizer/topology.py:1623 RETURN_DEL
