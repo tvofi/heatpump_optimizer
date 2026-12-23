@@ -2,3 +2,4 @@
 1797998851 HB alive
 1797999180 HB alive
 1797999180 CKPT setup checked, fetched PR 4841 head and main snapshot fbb01c2d9113
+1797999275 CKPT merged worktree built (tree bd00d81), closure-scope case=full, host probe and strace done; full re-record started snapshot 5055e2f820d1
