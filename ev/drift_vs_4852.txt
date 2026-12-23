@@ -1,0 +1,20 @@
+CAP d1924 rc=0
+coord_all_features 2
+    .sensors.heat_pump_action.native_value: 'unknown' vs None
+    .sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+coord_dhw 2
+    .sensors.heat_pump_action.native_value: 'unknown' vs None
+    .sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+coord_grid_fee 2
+    .sensors.heat_pump_action.native_value: 'unknown' vs None
+    .sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+coord_minimal 2
+    .sensors.heat_pump_action.native_value: 'unknown' vs None
+    .sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+coord_pv_forecast_sensor 2
+    .sensors.heat_pump_action.native_value: 'unknown' vs None
+    .sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+coord_two_zone 2
+    .sensors.heat_pump_action.native_value: 'unknown' vs None
+    .sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+direct_flow_carnot 0

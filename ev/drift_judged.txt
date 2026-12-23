@@ -1,0 +1,73 @@
+claims at #4851: ['coord_all_features', 'coord_dhw', 'coord_grid_fee', 'coord_minimal', 'coord_pv_forecast_sensor', 'coord_two_zone', 'direct_flow_carnot']
+# A. #4851 against #4808 (main without either claim): both reasons
+  CLAIMED coord_all_features: 4 leaves moved (#4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 5
+         coord_all_features.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_all_features.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_dhw: 4 leaves moved (#4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 5
+         coord_dhw.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_dhw.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_grid_fee: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_fore
+         coord_grid_fee.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 4
+         coord_grid_fee.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_grid_fee.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_minimal: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forec
+         coord_minimal.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 4
+         coord_minimal.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_minimal.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_pv_forecast_sensor: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -
+         coord_pv_forecast_sensor.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 4
+         coord_pv_forecast_sensor.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_pv_forecast_sensor.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_two_zone: 4 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: length 6 vs 5
+         coord_two_zone.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_two_zone.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED direct_flow_carnot: 816 leaves moved (#4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baseline_cost 117.753564 -> 119.921163, predicted_savings 45.998682 -> -58.287699, savings_percentage 39.063516 -> -48.605015, comp
+         direct_flow_carnot.baseline_cost: 117.753564 vs 119.921163
+         direct_flow_carnot.buffer_temp_trajectory: length 0 vs 97
+         direct_flow_carnot.compressor_starts: 5 vs 1
+RESULT A unclaimed 0 claimed 7
+# B. #4851 against #4852 (main once #4852 has merged): only the claims this branch wrote: ['coord_all_features', 'coord_dhw', 'coord_grid_fee', 'coord_minimal', 'coord_pv_forecast_sensor', 'coord_two_zone']
+  CLAIMED coord_all_features: 2 leaves moved (#4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_all_features.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_all_features.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_dhw: 2 leaves moved (#4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_dhw.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_dhw.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_grid_fee: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_fore
+         coord_grid_fee.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_grid_fee.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_minimal: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forec
+         coord_minimal.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_minimal.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_pv_forecast_sensor: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -
+         coord_pv_forecast_sensor.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_pv_forecast_sensor.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_two_zone: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_two_zone.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_two_zone.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  ok    direct_flow_carnot is byte-identical to #4852 here
+RESULT B unclaimed 0 claimed 6 authored but unmoved []
+# C. control: B with coord_dhw's claim removed
+  CLAIMED coord_all_features: 2 leaves moved (#4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_all_features.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_all_features.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  DRIFT coord_dhw: 2 leaves moved vs #4852
+         coord_dhw.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_dhw.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_grid_fee: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_fore
+         coord_grid_fee.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_grid_fee.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_minimal: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forec
+         coord_minimal.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_minimal.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_pv_forecast_sensor: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -
+         coord_pv_forecast_sensor.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_pv_forecast_sensor.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  CLAIMED coord_two_zone: 2 leaves moved (#4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast")
+         coord_two_zone.sensors.heat_pump_action.native_value: 'unknown' vs None
+         coord_two_zone.sensors.predictive_insight.native_value: 'no forecast' vs 'no_forecast'
+  ok    direct_flow_carnot is byte-identical to #4852 here
+RESULT C unclaimed 1 claimed 5

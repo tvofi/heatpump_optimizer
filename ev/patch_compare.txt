@@ -1,0 +1,29 @@
+===== 4851 base c2f41ca8ac files 51 51 only-old [] only-new []
+--- tests/golden/claimed_drift.txt
+    -+coord_all_features  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    -+coord_dhw  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    -+coord_grid_fee  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    -+coord_minimal  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    -+coord_pv_forecast_sensor  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    -+coord_two_zone  # heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    +-coord_all_features # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves)
+    +-coord_dhw # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves)
+    +-coord_grid_fee # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves)
+    +-coord_minimal # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves)
+    +-coord_pv_forecast_sensor # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves)
+    +-coord_two_zone # #4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves)
+    +-direct_flow_carnot # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baseline_cost 117.753564 -> 119.921163, predicted_savings 45.998682 -> -58.287699, savings_percentage 39.063516 -> -48.605015, compressor_starts 5
+    ++coord_all_features  # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    ++coord_dhw  # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    ++coord_grid_fee  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    ++coord_minimal  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    ++coord_pv_forecast_sensor  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_foreca
+    ++coord_two_zone  # #4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
+    ++direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baseline_cost 117.753564 -> 119.921163, predicted_savings 45.998682 -> -58.287699, savings_percentage 39.063516 -> -48.605015, compressor_starts 
+--- tests/structure_budgets.json
+    -- "module_excess_loc": 21519,
+    -+ "module_excess_loc": 21510,
+    -- "recorded_at": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+    -+ "recorded_at": "31b63d0796e6b83e789fcedcfc744ad2de0c8125",
+    +- "module_excess_loc": 21502,
+    ++ "module_excess_loc": 21493,

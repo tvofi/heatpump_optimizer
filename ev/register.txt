@@ -1,0 +1,4 @@
+claims.py rc 0, tree clean after it
+RESULT swapins=0
+  UNVERIFIABLE   C109  README.md + docs/how-it-works.md: the links to docs/audit-2026-08.md, docs/audit-2026-09.md and d
+  UNVERIFIABLE   C111  README.md + docs/*.md: every external link answers 200 to a HEAD request (23 links)
