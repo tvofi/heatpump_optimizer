@@ -1,3 +1,4 @@
 1798065938 INIT r12-pre-4859-0cfc99a3
 1798065957 HB alive
 1798066030 CKPT delta read; suites started snapshot f27a9798781d
+1798066185 CKPT both block items measured 0; mutants running snapshot 890fecfd2cdf
