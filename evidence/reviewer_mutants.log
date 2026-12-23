@@ -1,0 +1,25 @@
+BASE-CODE                KILLED FAIL producer: fetches past 400 uncached job listings in one pass | FAIL producer: concluded main push runs fetch before cancelled main and PR runs | FAIL producer: transient job-listing ApiError skips to the rest and succeeds on retry | FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them | FAIL producer: RateLimited stops fetching after saving earlier runs and reports remaining | FAIL producer: listing hitting RUN_LIST_CAP splits created range and deduplicates runs | FAIL producer: listing ignoring created filter stops splitting and reports capped | FAIL producer: listing hitting RUN_LIST_CAP inside one second stops splitting and reports capped | FAIL producer: inner split hitting RUN_LIST_CAP in one second stops and reports capped | FAIL producer: failure note shows up to 10 ids and summarizes the rest | FAIL producer cli: non-empty notes exit 1 on stderr, empty notes exit 0 quietly | FAIL round_baselines: git grep -E receives a POSIX pattern matching space, tab and empty but not s
+null                     SURVIVED 
+ere-back                 KILLED FAIL round_baselines: git grep -E receives a POSIX pattern matching space, tab and empty but not s
+cap-restored             KILLED FAIL producer: fetches past 400 uncached job listings in one pass | FAIL producer: concluded main push runs fetch before cancelled main and PR runs
+no-sort                  KILLED FAIL producer: concluded main push runs fetch before cancelled main and PR runs
+concluded-not-first      KILLED FAIL producer: concluded main push runs fetch before cancelled main and PR runs
+no-retry                 KILLED FAIL producer: transient job-listing ApiError skips to the rest and succeeds on retry | FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them
+retry-2                  KILLED FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them
+no-apierror              KILLED FAIL producer: transient job-listing ApiError skips to the rest and succeeds on retry | FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them
+no-transport             KILLED FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them
+cache-failed-as-empty    KILLED FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them
+rl-swallow               SURVIVED 
+rl-left-failed           SURVIVED 
+split-off                KILLED FAIL producer: listing hitting RUN_LIST_CAP splits created range and deduplicates runs | FAIL producer: listing ignoring created filter stops splitting and reports capped
+split-off-by-one         KILLED FAIL producer: listing hitting RUN_LIST_CAP splits created range and deduplicates runs | FAIL producer: listing ignoring created filter stops splitting and reports capped
+inner-off-by-one         KILLED FAIL producer: listing hitting RUN_LIST_CAP splits created range and deduplicates runs | FAIL producer: listing ignoring created filter stops splitting and reports capped
+drop-first               SURVIVED 
+hi-floor                 SURVIVED 
+exit0                    KILLED FAIL producer cli: non-empty notes exit 1 on stderr, empty notes exit 0 quietly
+stdout                   KILLED FAIL producer cli: non-empty notes exit 1 on stderr, empty notes exit 0 quietly
+list-notes-dropped       KILLED FAIL producer: listing ignoring created filter stops splitting and reports capped | FAIL producer: listing hitting RUN_LIST_CAP inside one second stops splitting and reports capped
+status-dropped-inner     SURVIVED 
+status-dropped-first     SURVIVED 
+filter-all-dropped       SURVIVED 
+ghapi-guard              SURVIVED 

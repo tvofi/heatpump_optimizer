@@ -1,0 +1,9 @@
+days 1 status 200 total_count 374
+query >=2026-12-22T11:11:19Z 374
+  listed 374 unique 374 oldest 2026-12-22T12:09:40Z since 2026-12-22T11:11:19Z notes [] queries 1
+days 3 status 200 total_count 723
+days 6 status 200 total_count 1180
+query >=2026-12-17T11:11:19Z 1000
+query 2026-12-17T11:11:19Z..2026-12-20T11:04:11Z 457
+query 2026-12-20T11:04:12Z..2026-12-23T10:57:04Z 723
+  listed 1180 unique 1180 oldest 2026-12-17T11:38:52Z since 2026-12-17T11:11:19Z notes [] queries 4
