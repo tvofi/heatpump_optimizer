@@ -1,0 +1,281 @@
+{
+ "dimension": "D13",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D13/s2/REPORT.md",
+ "exposure": "GitHub API, as the brief directs: /commits/<sha>/pulls, pulls, issue comments, reviews, check runs and jobs for the merges first-parent in v10.0.0..3b7bae2f98, and main's history. While locating the grammar, a search over the checkout showed header lines of round 5, 10 and 11 D13 harnesses, one naming an earlier round's untaught-block count; none was opened or used. Code comments in policy_lint.mjs and web-fix-wave.js cite earlier findings.",
+ "coverage": [
+  {
+   "step": "D13.M3",
+   "enumerator": "node dev/audit/rounds/round12/D13/s2/universe.mjs blocked",
+   "universe": 421,
+   "examined": 421,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "block_classes.mjs classes and buckets all 421; red_blocks.py splits all 421 by check run"
+  },
+  {
+   "step": "D13.M6",
+   "enumerator": "node dev/audit/rounds/round12/D13/s2/universe.mjs friction",
+   "universe": 432,
+   "examined": 432,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "friction_keys.mjs keys all 432 entries of 186 bodies against the 58 paths of --budgets"
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D13-s2-01",
+   "scope": "D13-s2",
+   "step": "D13.M3",
+   "title": "20 of 115 red-check blocks were spent on a red main already carried",
+   "severity": "medium",
+   "claim": "In v10.0.0..3b7bae2f98, 20 of the 115 `blocked` verdicts classed ci-red or introduced-red sit at a head whose every failed leaf check, on the same failed step, was already failing on main at that time.",
+   "mechanism": "`bus.sh post` grades a merge verdict with head_ready.decide at stage `verdict`; at the baseline its row `inherited-named` answers not-ready/red-inherited, so a reviewer who meets main's red can only post `blocked`, which opens another round. 10 of the 20 fall on 2026-12-10, after dev/audit/rca/inherited_red.py was wired into dispatch (78bd021648, 2026-12-03). After the baseline, main's copy of the row waives a named inherited red at `verdict`; no verdict in this window was posted under it.",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round12/D13/s2/red_blocks.py",
+    "harness_path": "dev/audit/rounds/round12/D13/s2/red_blocks.py",
+    "value": 20,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "counts over a stored fixture; contention does not reach them",
+    "tolerance": "exact",
+    "load1": 1.09,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/head_ready.py:class_red",
+   "perturbation": {
+    "change": "--perturb main-green: every main check run reads success, so class_red returns introduced",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "ci-red/introduced-red blocks whose every failed leaf check and step at the head was, at the verdict's time, also last concluded failing on main",
+   "phenomenon_property": "A review round is spent only on a red the pull request's own diff introduced; a red main carries holds the merge without a `blocked` verdict.",
+   "seam_rule": "python3 dev/audit/rounds/round12/D13/s2/red_blocks.py",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round12/D13/s2/red_blocks.py",
+    "value": "9 of 306",
+    "note": "the same split over blocks of every other class: 2.9 % against 17.4 %"
+   },
+   "leave_one_out": {
+    "cells": 5,
+    "min": 1,
+    "max": 10,
+    "drop_most_favourable": 10
+   },
+   "reproduction_steps": [
+    "python3 dev/audit/rounds/round12/D13/s2/red_blocks.py",
+    "python3 dev/audit/rounds/round12/D13/s2/red_blocks.py --perturb main-green"
+   ],
+   "proposed_fix_scope": "Confirm that main's later waiver of row `inherited-named` covers a red in a non-required check such as governance / instrument-self-tests (10 of the 20 name it), and count the class again over the next window; no second mechanism before that count.",
+   "files": [
+    "tools/audit/seat/head_ready.py",
+    "tools/audit/seat/bus.sh"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-gate-yield"
+  },
+  {
+   "id": "D13-s2-02",
+   "scope": "D13-s2",
+   "step": "D13.M3",
+   "title": "VERDICT_CLASSES has no word for a code defect, so those blocks land on `other`",
+   "severity": "medium",
+   "claim": "72 of the window's 421 `blocked` verdicts carry a class word outside VERDICT_CLASSES and VERDICT_ALIASES, and 25 of them, under 15 different words, say the code is wrong, for which the vocabulary has no plain word.",
+   "mechanism": "The taught list names test, harness, record and check-state faults. A reviewer who finds a defect writes their own word (code-defect 8, regression 3, bug 2, twelve others once each); parseVerdict routes each to `other`, and statsHistogram gives each its own row. dev/audit/README.md names `defect` and `claim-refuted` as block classes to route on, and the list holds neither. The alias map of 5b94bb85c6 folds check-state and conflict words only.",
+   "evidence": {
+    "command": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+    "harness_path": "dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+    "value": 72,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "counts over a stored fixture; contention does not reach them",
+    "tolerance": "exact",
+    "load1": 1.09,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:statsHistogram",
+   "perturbation": {
+    "change": "--perturb teach: `code-defect` joins VERDICT_CLASSES in memory",
+    "expected_direction": "down",
+    "observed_value": 64
+   },
+   "metric_definition": "blocked verdicts on merged pull requests whose class word, after VERDICT_ALIASES, is not in VERDICT_CLASSES",
+   "phenomenon_property": "Every class of block a reviewer posts reads as one taught class, so the count of blocks per class is computable from the histogram.",
+   "seam_rule": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs | grep UNTAUGHT",
+   "leave_one_out": {
+    "cells": 6,
+    "min": 0.108,
+    "max": 0.269,
+    "drop_most_favourable": 0.158
+   },
+   "reproduction_steps": [
+    "node dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+    "node dev/audit/rounds/round12/D13/s2/block_classes.mjs --perturb teach"
+   ],
+   "proposed_fix_scope": "Teach one code-defect word in VERDICT_CLASSES and fold its synonyms, and those of mutation-vacuous already listed in FRICTION_FAMILIES, through VERDICT_ALIASES.",
+   "files": [
+    ".claude/workflows/web-fix-wave.js",
+    "tools/policy/policy_lint.mjs",
+    "dev/audit/README.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-vocabulary-drift"
+  },
+  {
+   "id": "D13-s2-03",
+   "scope": "D13-s2",
+   "step": "D13.M6",
+   "title": "The bare-role guard of the friction keyer covers 7 of 18 role contracts",
+   "severity": "low",
+   "claim": "frictionResolves takes the bare name of 11 of the 18 contracts under dev/governance/roles/ for the contract file, although policyKeyIndex states that no role contract's bare name is claimed.",
+   "mechanism": "BRIEF_FILE matches ^tools/audit/briefs/, the contracts' former directory. A contract that existed before the move is canonicalised to that path and stays guarded; one added since has no such path. So `designer: stale:` is accepted and filed on designer.md, while `fixer: stale:` is refused. In the window 4 entries on 3 pull requests were filed this way, two of them `evaluator-review-sha` and `evaluator-builder-done-form`.",
+   "evidence": {
+    "command": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "harness_path": "dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "value": 11,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "counts over a stored fixture; contention does not reach them",
+    "tolerance": "exact",
+    "load1": 1.09,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:frictionResolves",
+   "perturbation": {
+    "change": "--perturb roles: BRIEF_FILE also matches dev/governance/roles/ and dev/governance/dimensions/, edited in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "contracts in dev/governance/roles/*.md whose bare basename frictionResolves accepts",
+   "phenomenon_property": "A bare role name is keyed the same way for every role contract, whenever the contract was added.",
+   "seam_rule": "ls dev/governance/roles/*.md dev/governance/dimensions/*.md | sed 's#.*/##;s#[.]md$##' | node tools/policy/policy_lint.mjs --normalize-friction-keys",
+   "reproduction_steps": [
+    "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs --perturb roles"
+   ],
+   "proposed_fix_scope": "Match the present contract directories in BRIEF_FILE, with a fixture row for one contract from each side of the move.",
+   "files": [
+    "tools/policy/policy_lint.mjs"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-move-stale-path"
+  },
+  {
+   "id": "D13-s2-04",
+   "scope": "D13-s2",
+   "step": "D13.M6",
+   "title": "`--budgets` prints rules at the generated path, so canonical ids name no file",
+   "severity": "low",
+   "claim": "Of the 62 friction entries merged since the contract began refusing unresolvable ids, all 62 resolve in production and 16 name no `--budgets` path, each spelled dev/governance/rules/<rule>.md.",
+   "mechanism": "CLAUDE.md calls dev/governance/rules/ canonical and .claude/rules/ generated. `--budgets` prints the generated path, so the canonical spelling, which frictionKey canonicalises, fails the match D13's step 6 defines.",
+   "evidence": {
+    "command": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "harness_path": "dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "value": 16,
+    "unit": "count",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "linux x86_64 cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "counts over a stored fixture; contention does not reach them",
+    "tolerance": "exact",
+    "load1": 1.09,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:cmdBudgets",
+   "perturbation": {
+    "change": "--perturb canonical: the rule paths `--budgets` prints read dev/governance/rules/",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "entries frictionResolves accepts, id spelled dev/governance/rules/, that match no --budgets path under D13 step 6's rule",
+   "phenomenon_property": "An id the friction contract accepts names exactly one file under the rule the D13 brief counts by.",
+   "seam_rule": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs | grep accepted_unnamed",
+   "reproduction_steps": [
+    "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+    "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs --perturb canonical"
+   ],
+   "proposed_fix_scope": "Print the canonical path in `--budgets` as its `locate` already does for moved contracts, or have D13's step 6 count by frictionKey; one of the two.",
+   "files": [
+    "tools/policy/policy_lint.mjs",
+    "dev/governance/dimensions/D13.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-vocabulary-drift"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Blocks on engineering outnumber blocks on record and body, so the brief's `high` condition does not hold",
+   "command": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+   "value": "engineering 276, orchestration 131, record-and-body 14, of 421"
+  },
+  {
+   "claim": "Every `Fix review:` first line in the window parses under VERDICT_RE",
+   "command": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+   "value": "outside_grammar 0 of 1116 verdicts"
+  },
+  {
+   "claim": "No verdict arrived as a pull-request review; both endpoints were read",
+   "command": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+   "value": "verdicts_from_reviews 0"
+  },
+  {
+   "claim": "Reshaping one blocked verdict out of the grammar lowers the count by one",
+   "command": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs --perturb reshape",
+   "value": "blocked 421 -> 420"
+  },
+  {
+   "claim": "The alias map folds what it names",
+   "command": "node dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+   "value": "56 blocks written under one of its 13 words read as ci-red or conflict"
+  },
+  {
+   "claim": "No comment or review list reached the 100 rows fetchWindow reads",
+   "command": "python3 dev/audit/rounds/round12/D13/s2/collect.py",
+   "value": "longest list under 100 over 670 merges; api_failures 0"
+  },
+  {
+   "claim": "The id refusal of a19c1a0304 holds: every later entry resolves",
+   "command": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+   "value": "late_accepted 62 of late_entries 62; over the whole window one_file is 175 of 432 (0.405), mostly before it"
+  },
+  {
+   "claim": "No entry is ambiguous or unparsed",
+   "command": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs",
+   "value": "ambiguous 0, unparsed 0 of 432"
+  },
+  {
+   "claim": "An entry re-spelled README.md moves to the ambiguous row, one re-spelled without `.md` moves no file's count",
+   "command": "node dev/audit/rounds/round12/D13/s2/friction_keys.mjs --perturb ambiguous; node dev/audit/rounds/round12/D13/s2/friction_keys.mjs --perturb bare",
+   "value": "ambiguous 0 -> 1 and ratchet-budgets.md 3 -> 2; ambiguous 0 and ratchet-budgets.md 3 -> 3"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D13/s2/collect.py",
+  "dev/audit/rounds/round12/D13/s2/collect_checks.py",
+  "dev/audit/rounds/round12/D13/s2/universe.mjs",
+  "dev/audit/rounds/round12/D13/s2/block_classes.mjs",
+  "dev/audit/rounds/round12/D13/s2/red_blocks.py",
+  "dev/audit/rounds/round12/D13/s2/friction_keys.mjs"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/seat/merge_train.py",
+   "symbol": "classify --pr",
+   "what": "On 2026-12-10 several verdicts blocked on governance / instrument-self-tests steps that classify marked INTRODUCED, while the same steps were failing on main; whether its scope read was corrected since is not measured here."
+  }
+ ]
+}
