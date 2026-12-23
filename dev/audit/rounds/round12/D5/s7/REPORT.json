@@ -2,7 +2,7 @@
  "dimension": "D5",
  "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
  "report_path": "dev/audit/rounds/round12/D5/s7/REPORT.md",
- "exposure": "Read by instruction: the roles, D5, D6 step 3 and criteria briefs, dev/audit/README.md, docs/ not at all. Unintended: a whole-tree symbol search at the baseline printed about ten lines from the round 11 D5/s7 report, its triage table and a few other earlier-round files. They showed that a round 11 finding on this file existed, with fragments of its text, including the _feedback_sent name, which battery.py had already flagged from the tree. No earlier report was opened. Comments in the file cite earlier finding ids.",
+ "exposure": "Read by instruction: the roles, D5, D6 step 3 and criteria briefs, and dev/audit/README.md. Nothing under docs/ was read. Unintended: a whole-tree symbol search at the baseline printed about ten lines from the round 11 D5/s7 report, its triage table and a few other earlier-round files. They showed that a round 11 finding on this file existed, with fragments of its text, including the _feedback_sent name, which battery.py had already flagged from the tree. A history search for four file names also printed ten commit titles. No earlier report was opened. Comments in the file cite earlier finding ids.",
  "coverage": [
   {
    "step": "D5.M1",
@@ -69,10 +69,10 @@
    "step": "D5.M4",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 tests/features.py",
    "universe": 4460,
-   "examined": 462,
+   "examined": 482,
    "not_reached": [
     "tests/features.py:1-776 (29 units)",
-    "tests/features.py:777-1088 (17 units)",
+    "tests/features.py:777-1088 (16 units)",
     "tests/features.py:1089-1544 (15 units)",
     "tests/features.py:1545-2108 (15 units)",
     "tests/features.py:2109-2526 (17 units)",
@@ -81,7 +81,7 @@
     "tests/features.py:3044-3516 (15 units)",
     "tests/features.py:3517-3793 (18 units)",
     "tests/features.py:3794-4575 (38 units)",
-    "tests/features.py:4576-4879 (6 units)",
+    "tests/features.py:4576-4879 (5 units)",
     "tests/features.py:4880-5373 (4 units)",
     "tests/features.py:5374-6063 (33 units)",
     "tests/features.py:6064-6902 (33 units)",
@@ -100,12 +100,12 @@
     "tests/features.py:14330-14655 (10 units)",
     "tests/features.py:14656-15118 (27 units)",
     "tests/features.py:15119-16434 (49 units)",
-    "tests/features.py:16435-17748 (39 units)",
+    "tests/features.py:16435-17748 (38 units)",
     "tests/features.py:17749-18452 (23 units)",
     "tests/features.py:18453-19504 (45 units)",
-    "tests/features.py:19505-21321 (66 units)",
+    "tests/features.py:19505-21321 (65 units)",
     "tests/features.py:21322-21779 (15 units)",
-    "tests/features.py:21780-24550 (111 units)",
+    "tests/features.py:21780-24550 (110 units)",
     "tests/features.py:24551-25189 (38 units)",
     "tests/features.py:25190-27848 (127 units)",
     "tests/features.py:27849-28155 (19 units)",
@@ -119,15 +119,15 @@
     "tests/features.py:30488-30621 (3 units)",
     "tests/features.py:30622-30768 (4 units)",
     "tests/features.py:30769-30996 (10 units)",
-    "tests/features.py:30997-32146 (59 units)",
+    "tests/features.py:30997-32146 (58 units)",
     "tests/features.py:32147-33501 (53 units)",
-    "tests/features.py:33502-34001 (28 units)",
-    "tests/features.py:34002-34443 (15 units)",
+    "tests/features.py:33502-34001 (27 units)",
+    "tests/features.py:34002-34443 (14 units)",
     "tests/features.py:34472-34847 (17 units)",
     "tests/features.py:34848-35028 (7 units)",
     "tests/features.py:35029-35967 (30 units)",
     "tests/features.py:35968-36559 (27 units)",
-    "tests/features.py:36560-37370 (37 units)",
+    "tests/features.py:36560-37370 (36 units)",
     "tests/features.py:37371-37806 (16 units)",
     "tests/features.py:37807-37998 (7 units)",
     "tests/features.py:37999-38174 (9 units)",
@@ -156,7 +156,7 @@
     "tests/features.py:46950-47212 (14 units)",
     "tests/features.py:47213-47547 (18 units)",
     "tests/features.py:47548-48204 (13 units)",
-    "tests/features.py:48205-50884 (78 units)",
+    "tests/features.py:48205-50884 (75 units)",
     "tests/features.py:51025-51201 (8 units)",
     "tests/features.py:51202-51625 (18 units)",
     "tests/features.py:51626-54156 (101 units)",
@@ -168,7 +168,7 @@
     "tests/features.py:60035-60771 (21 units)",
     "tests/features.py:60772-61241 (14 units)",
     "tests/features.py:61242-61556 (7 units)",
-    "tests/features.py:61557-62099 (24 units)",
+    "tests/features.py:61557-62099 (23 units)",
     "tests/features.py:62100-62708 (32 units)",
     "tests/features.py:62709-63959 (55 units)",
     "tests/features.py:63960-64532 (9 units)",
@@ -177,16 +177,16 @@
     "tests/features.py:69525-69844 (10 units)",
     "tests/features.py:69845-70377 (22 units)",
     "tests/features.py:70378-71255 (33 units)",
-    "tests/features.py:71256-78524 (240 units)",
+    "tests/features.py:71256-78524 (239 units)",
     "tests/features.py:78525-79276 (32 units)",
-    "tests/features.py:79277-81454 (124 units)",
+    "tests/features.py:79277-81454 (122 units)",
     "tests/features.py:81455-84283 (90 units)",
-    "tests/features.py:84284-86040 (80 units)",
+    "tests/features.py:84284-86040 (79 units)",
     "tests/features.py:86041-90088 (145 units)",
     "tests/features.py:90089-90798 (29 units)",
     "tests/features.py:90799-92133 (71 units)",
-    "tests/features.py:92134-95013 (112 units)",
-    "tests/features.py:95014-99728 (186 units)",
+    "tests/features.py:92134-95013 (110 units)",
+    "tests/features.py:95014-99728 (185 units)",
     "tests/features.py:99729-101048 (52 units)",
     "tests/features.py:101049-102327 (57 units)",
     "tests/features.py:102328-104203 (58 units)",
@@ -653,7 +653,7 @@
     },
     {
      "item": "C118",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C119",
@@ -689,7 +689,7 @@
     },
     {
      "item": "C127",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C128",
@@ -701,7 +701,7 @@
     },
     {
      "item": "C130",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C131",
@@ -721,7 +721,7 @@
     },
     {
      "item": "C135",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C136",
@@ -741,15 +741,15 @@
     },
     {
      "item": "C140",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C141",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C142",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C143",
@@ -781,7 +781,7 @@
     },
     {
      "item": "C150",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C151",
@@ -829,15 +829,15 @@
     },
     {
      "item": "C162",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C163",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C164",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C165",
@@ -853,7 +853,7 @@
     },
     {
      "item": "C168",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C169",
@@ -873,7 +873,7 @@
     },
     {
      "item": "C173",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C174",
@@ -917,11 +917,11 @@
     },
     {
      "item": "C184",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C185",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C186",
@@ -937,7 +937,7 @@
     },
     {
      "item": "C189",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C190",
@@ -1008,17 +1008,17 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "dev/audit/rounds/round12/D5/s7/ledger.tsv rows all 4460 units; text_ledger.py check --dim D5 --plant: true=103 false=14 stale=0 unverifiable=3998 unrowed=0 orphan=0 malformed=0 plant_refused=1. examined = a committed harness executed a check of the unit's statement, or the unit is only a rule or lint marker (345). Every unit, reached or not, had C2 (paths, symbols) and C5 (length) executed by battery.py and c5.py. Redispatched units C115, C155, C193 are no longer in the file."
+   "evidence": "dev/audit/rounds/round12/D5/s7/ledger.tsv rows all 4460 units; text_ledger.py check --dim D5 --plant: true=119 false=18 stale=0 unverifiable=3978 unrowed=0 orphan=0 malformed=0 plant_refused=1. examined = a committed harness executed a check of the unit's statement, or the unit is only a rule or lint marker (345). Every unit, reached or not, had C2 (paths, symbols) and C5 (length) executed by battery.py and c5.py. Redispatched units C115, C155, C193 are no longer in the file."
   }
  ],
  "unfinished": [
   {
    "step": "D5.M4",
-   "what": "C1 truth was not executed for 3998 units, listed by line range in not_reached. Their paths, symbols, cited constants and sentence length were checked."
+   "what": "C1 truth was not executed for 3978 units, listed by line range in not_reached. Their paths, symbols, cited constants and sentence length were checked."
   },
   {
    "step": "D5.M4",
-   "what": "C3 (restatement) and C4 (history over half) have no executed check. Every unit was read once for both and the candidates are listed in REPORT.md, unmeasured."
+   "what": "C3 (restatement) and C4 (history over half) have no executed check. Delegated readers read every unit that is more than a lint marker or rule once, and the candidates are listed in REPORT.md, unmeasured. For lines 66625 to 85420 the C3 reading did not open the statement under the comment."
   },
   {
    "step": "D5.M4",
@@ -1030,28 +1030,28 @@
    "id": "D5-s7-01",
    "scope": "D5-s7",
    "step": "D5.M4",
-   "title": "tests/features.py: 11 comment units state 16 facts the code contradicts",
+   "title": "tests/features.py: 15 comment units state 20 facts the code contradicts",
    "severity": "low",
-   "claim": "11 comment units of tests/features.py state 16 facts (constant values, defaults, line citations, symbol names and homes, a path, a signal rank) that differ from what production delivers.",
-   "mechanism": "Values: FREQ_MAX_KW_PER_HZ stated 1.5, code 1.0 (line 70090); default hot-water tank stated 300 L, code 200 L (20405); 1e-6 called two orders under 1.16e-05, it is 11.6 times (64657). Citations: climate.py:281 for async_set_temperature, now at 315 (42587, 43081); thermal_model.py:2716 (17327); five planner methods filed under optimizer.py, now in dhw_planner.py (64657); tools/audit/w5-partition/partition.py, now tools/coverage/partition.py (58616). Names: EULER_STABILITY_MAX_RATIO, now EULER_MONOTONE_MAX_RATIO with bound 1.0 (7490); _feedback_sent, which no module defines (92789). Behaviour: three planner methods said to read max(ua, 1e-6), none does (65425); a power or frequency signal said to outrank the flow meter, production returns the metered 5.22 kW beside both (83954). Three more units need the suite's own fixtures, so claims.py --only measures them and the count above leaves them out: line 56027 states 2.34 % per kW of prior, production gives 27.6 % per kW (3caa3bc222); line 17724 states that at cop_scale 0.6 the plan sits 0.017 K under the floor, it sits 0.091 K above (3964920480); line 11048 puts the slab's settlement ceiling around 28 C, this block's fixture gives 23.1 C (b2b50ac272).",
+   "claim": "15 comment units of tests/features.py state 20 facts (constant values, defaults, line citations, symbol names and homes, a path, a signal rank) that differ from what production delivers.",
+   "mechanism": "Values: FREQ_MAX_KW_PER_HZ stated 1.5, code 1.0 (line 70090); default hot-water tank stated 300 L, code 200 L (20405); 1e-6 called two orders under 1.16e-05, it is 11.6 times (64657). Citations: climate.py:281 for async_set_temperature, now at 315 (42587, 43081); thermal_model.py:2716 (17327); five planner methods filed under optimizer.py, now in dhw_planner.py (64657); tools/audit/w5-partition/partition.py, now tools/coverage/partition.py (58616). Files no longer or never tracked, cited without a commit: repro_loaders.py (786), BLOCKED.md (81034, 81341), dev/programme/designs/R10-CEILING-PROBE.md (93650). Names: EULER_STABILITY_MAX_RATIO, now EULER_MONOTONE_MAX_RATIO with bound 1.0 (7490); _feedback_sent, which no module defines (92789). Behaviour: three planner methods said to read max(ua, 1e-6), none does (65425); a power or frequency signal said to outrank the flow meter, production returns the metered 5.22 kW beside both (83954). Three more units need the suite's own fixtures, so claims.py --only measures them and the count above leaves them out: line 56027 states 2.34 % per kW of prior, production gives 27.6 % per kW (3caa3bc222); line 17724 states that at cop_scale 0.6 the plan sits 0.017 K under the floor, it sits 0.091 K above (3964920480); line 11048 puts the slab's settlement ceiling around 28 C, this block's fixture gives 23.1 C (b2b50ac272).",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/stale.py",
     "harness_path": "dev/audit/rounds/round12/D5/s7/stale.py",
-    "value": 16,
+    "value": 20,
     "unit": "stale facts",
     "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
     "machine": "4-core Linux x86_64, CPython 3.14.7",
     "cpu_or_wall": "count",
     "contention_note": "A count; load does not move it.",
     "tolerance": "exact",
-    "load1": 0.86,
+    "load1": 0.87,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "heatpump_optimizer.freq_control:FrequencyMap.observe; heatpump_optimizer.flow_meter:read_heat_output_kw; heatpump_optimizer.thermal_model:ThermalParameters",
    "perturbation": {
     "change": "stale.py --perturb freq: freq_control.FREQ_MAX_KW_PER_HZ 1.0 -> 1.5 in memory, the value the unit at line 70090 states",
     "expected_direction": "down",
-    "observed_value": 15
+    "observed_value": 19
    },
    "metric_definition": "Facts parsed from listed comment units whose stated value differs from the value the production symbol delivers when driven",
    "phenomenon_property": "A comment unit that states a present-tense fact about production (a value, a default, a name, a home, a line, a rank) states the one production delivers (D5 criteria C1 and C2).",
@@ -1090,7 +1090,7 @@
     "cpu_or_wall": "count",
     "contention_note": "A count; load does not move it.",
     "tolerance": "exact",
-    "load1": 0.86,
+    "load1": 0.87,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tests/features.py",
@@ -1117,7 +1117,7 @@
   {
    "claim": "The other statements read off the live suite namespace are true, the new and re-dispatched units among them.",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/claims.py",
-   "value": "claims=67 true=61 false=6 error=0; every false row is in D5-s7-01. No suite check beside a claim is red"
+   "value": "claims=80 true=74 false=6 error=0; every false row is in D5-s7-01. The rows were taken over several runs of the table (--only), not one. No suite check beside a claim is red"
   },
   {
    "claim": "The suite itself holds on the export apart from one harness gap: the export has no .git, so structure.py records recorded_at as unknown and the #363 check cannot pass.",
@@ -1125,9 +1125,9 @@
    "value": "6487 of 6488 checks ok"
   },
   {
-   "claim": "Constants, defaults and limits stated by 45 other comment units equal production.",
+   "claim": "Constants, defaults and limits stated by 48 other comment units equal production.",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/constants.py",
-   "value": "constants=45 constants_false=0; 4 false under --set const.WATER_SPECIFIC_HEAT=0.0012"
+   "value": "constants=48 constants_false=0; 4 false under --set const.WATER_SPECIFIC_HEAT=0.0012"
   },
   {
    "claim": "Paths and symbols cited in comments resolve, apart from the units in D5-s7-01, names of external or past artefacts, and test-local vocabulary.",

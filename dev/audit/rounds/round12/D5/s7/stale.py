@@ -8,7 +8,7 @@ Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s7/stale.py 
         --root reads tests/features.py from another tree. --perturb sets production to the value a unit states
         (freq: freq_control.FREQ_MAX_KW_PER_HZ 1.0 -> 1.5; tank: ThermalParameters.dhw_tank_volume 200 -> 300),
         in memory: stale_facts and stale_units each fall by one.
-Expect: stale_facts=16 in stale_units=11 (exact) at 3b7bae2f984dbdc4b29666e326816db30af4c2ce; null control stale_null=0.
+Expect: stale_facts=20 in stale_units=15 (exact) at 3b7bae2f984dbdc4b29666e326816db30af4c2ce; null control stale_null=0.
 Machine: 4-core Linux x86_64, CPython 3.14. Counts only.
 """
 import os, sys
@@ -78,6 +78,9 @@ CASES = [
     ("C2 constant name", "in both zonings, asserted rather than named", r"(EULER_STABILITY_MAX_RATIO)", None, lambda m, d: tree_has(m)),
     ("C2 function name", "as ``_feedback_sent`` leaves it", r"``(_feedback_sent)``", None, lambda m, d: tree_has(m)),
     ("C2 script path", "the residual — every below-bar module", r"(tools/audit/w5-partition/partition\.py)", None, lambda m, d: m in paths),
+    *[(f"C2 untracked file {n}", anchor, rf"({n}\.\w+)", None, lambda m, d: any(q.rsplit("/", 1)[-1] == m for q in paths)) for n, anchor in (
+        ("repro_loaders", "Each instance through its real store and loader"), ("BLOCKED", "A read cycle that admits no row"),
+        ("BLOCKED", "Carry 6 (BLOCKED.md"), ("R10-CEILING-PROBE", "the cheap-night ceiling probe"))],
     *[(f"C1 seam {n}", "One store capacity, read raw", rf"optimizer\.py:({n})", "defined in dhw_planner" if hasattr(dhw_planner, n) or f"def {n}" in inspect.getsource(dhw_planner) else None,
        lambda m, d: seam_homes(m)) for n in ("_dhw_window_floors", "_plan_dhw_min_cost", "_repair_dhw_floor", "_plan_dhw_cheapest_first", "_clamp_dhw_to_capacity")],
     ("C1 rank of the signals", "every arm that must refuse one", r"(a power or frequency signal outranking the meter)", None, None),

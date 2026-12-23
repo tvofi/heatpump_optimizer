@@ -704,7 +704,7 @@ tests/features.py#2146b7056d	738	claim	dev/audit/rounds/round12/D5/s7/battery.py
 tests/features.py#97bcd8eec7	763	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#3561bcc2a5	776	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#bb56c17e6c	778	no-claim			-	
-tests/features.py#2bf6bea5c4	786	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#2bf6bea5c4	786	claim	dev/audit/rounds/round12/D5/s7/stale.py	C2 untracked file repro_loaders: states repro_loaders.py; production None	false	production None
 tests/features.py#0b8b05a3d8	835	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#6f385e3fc8	956	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#2939043df3	958	no-claim			-	
@@ -853,7 +853,7 @@ tests/features.py#ef3cabe283	4595	claim	dev/audit/rounds/round12/D5/s7/battery.p
 tests/features.py#de79768ddb	4620	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#e4b44d43b9	4659	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#c4e8a75581	4716	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#612853a2e1	4852	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#612853a2e1	4852	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 4858: (11.0, 2.5); adjacent check 4859 True	true	
 tests/features.py#57c7dfcbb3	4922	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#33602723cd	4947	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#9f842d1935.4	5142	no-claim			-	
@@ -1306,7 +1306,7 @@ tests/features.py#b651f0a110	17621	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#32d4c7547d	17639	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#64e30c4c15	17678	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#7cf8ff6d4e	17694	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#d93ad123d2	17714	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#d93ad123d2	17714	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 17723: (95, [85, 86, 87]); adjacent check 17717 True	true	
 tests/features.py#3964920480	17724	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 17737: np.float64(0.0909729452454826); adjacent check 17733 True	false	production delivers np.float64(0.0909729452454826)
 tests/features.py#0bd727a8f1	17741	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 17746: 7.082905316656928; adjacent check 17738 True	true	
 tests/features.py#a80d99867f	17751	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -1378,7 +1378,7 @@ tests/features.py#e54e5e4683	19625	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#8096aef4be	19644	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d0d7815858	19682	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#533cecc08c	19731	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#6930485c78	19747	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#6930485c78	19747	claim	dev/audit/rounds/round12/D5/s7/constants.py	P().dhw_max_temp==55 and const.DEFAULT_DHW_LEGIONELLA_TEMP==60 and 58>P().dhw_max_temp -> True	true	
 tests/features.py#ca738431b6	19773	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#56c4c2f7f4	19794	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#f440a4f527	19803	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -1511,7 +1511,7 @@ tests/features.py#b37ce0645f	23345	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#a960ce3900	23375	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#789fcf6327	23404	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#953c8d2c11	23410	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#28bba7e765	23422	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#28bba7e765	23422	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 23473: [96.93465699682844, 73.87961250362586, 53.94281614558582, 50.0, 46.43194350065459, 26.120387496374146, 3.06534300317155, 1.0]; adjacent check 23456 True	true	
 tests/features.py#6f97d9eb8a.10	23430	no-claim			-	
 tests/features.py#e251fd83c1	23433	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#c94610f4ab	23521	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -1892,7 +1892,7 @@ tests/features.py#d076f7f28c	31594	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#85cc70ef47	31606	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#cc5c4c16a6	31616	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 31618: (3, 14); adjacent check None None	true	
 tests/features.py#cc0f3ba3c9	31637	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#e3db0456bf	31639	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#e3db0456bf	31639	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 31643: (True, False); adjacent check 31719 True	true	
 tests/features.py#4cf8361d15	31688	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#bf98d0e33f	31728	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#ba1192d16c	31738	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -1949,7 +1949,7 @@ tests/features.py#a9e316cb3f	33298	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#8297ea1e29	33363	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#bdc0a725ba	33430	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#729b2d2eac	33467	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#dd1415cad4	33504	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#dd1415cad4	33504	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 33588: ({'stale': 1.0, 'unavailable': 1.0, 'missing_entity': 1.0, 'not_numeric': 1.0}, 0.4684444670347635); adjacent check 33589 True	true	
 tests/features.py#bc4cb47f62	33524	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#dfcafb7891	33529	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#04fd86388c	33574	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -1974,7 +1974,7 @@ tests/features.py#031826a9a7	33981	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#ab161a9fee	33987	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#5807aae72d	33989	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#64228e0872	33999	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#46a8a5ce69	34004	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#46a8a5ce69	34004	claim	dev/audit/rounds/round12/D5/s7/constants.py	'Pre-heating before colder weather' in read('custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js') -> True	true	
 tests/features.py#9f842d1935.29	34020	no-claim			-	
 tests/features.py#d8b6dcd6e4	34025	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 34034: ['cheap_price', 'cheap_price', 'cheap_price', 'cheap_price', 'scheduled', 'scheduled', 'scheduled', 'scheduled', 'scheduled', 'terminal_value']; adjacent check 34035 True	true	
 tests/features.py#89b377192d	34033	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -2085,7 +2085,7 @@ tests/features.py#c0d06223ec	36669	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#b6f1c61e11	36681	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#2be87f30e1	36694	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#f106c97263	36715	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#cf84909c70	36765	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#cf84909c70	36765	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 36772: Overlap(kind='hot_water', window='05:00-07:00', other='06:00-08:30', day='Mo', day_name='Monday'); adjacent check 36766 True	true	
 tests/features.py#72ce944855	36788	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#0fb3a4f56d	36823	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#c10f76a8b8	36846	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -2544,14 +2544,14 @@ tests/features.py#0354555a0e	49665	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#142223d3be	49688	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#aa0fb06c32	49702	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 49713: [0.050000000000000044, -0.1499999999999999, -0.55]; adjacent check 49709 True	true	
 tests/features.py#b8f4e4433a	49714	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#cb9a165933	49733	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#cb9a165933	49733	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 49757: [3.084395747614535, 3.084395747614535, 3.084395747614535, 3.084395747614535]; adjacent check 49782 True	true	
 tests/features.py#ffdc670f6a	49789	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#849d961006	49802	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#3bb5245e98	49815	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#3bb5245e98	49815	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 49757: 0.0; adjacent check 49827 True	true	
 tests/features.py#ec3850a7f1	49834	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d9729895d3	49849	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d3ed4c5c27	49871	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#41ea702e6b	49938	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#41ea702e6b	49938	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 49957: 0.0; adjacent check 49958 True	true	
 tests/features.py#b527b24541	49970	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d23e6647e6.8	49995	no-claim			-	
 tests/features.py#31f0684a89	50030	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -2910,7 +2910,7 @@ tests/features.py#d7c875488e	62028	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#6cb4836cec	62054	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#4cbbffd15b	62062	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d9ed38ad8b	62080	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#79382ee21d	62092	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#79382ee21d	62092	claim	dev/audit/rounds/round12/D5/s7/constants.py	'"tag": "2026.9.1"' in read('tools/devices/gen_device_fixtures.py') and '"commit": "4551357' in read('tools/devices/gen_device_fixtures.py') -> True	true	
 tests/features.py#9f842d1935.74	62102	no-claim			-	
 tests/features.py#a74e1f04da	62158	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#cb2f2e8a03	62181	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -3310,7 +3310,7 @@ tests/features.py#5f113b9c0a	73718	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#b1f221a911	73800	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#3bdcfd9ee0	73869	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#859d177fb1	73886	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#2efc45153c	73914	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#2efc45153c	73914	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 73921: (3, 0.001202161369221022); adjacent check 73927 True	true	
 tests/features.py#610c06dfb7	73971	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#767aeae4ff.8	73993	no-claim			-	
 tests/features.py#6f97d9eb8a.36	74000	no-claim			-	
@@ -3573,7 +3573,7 @@ tests/features.py#c0dce5dc2a	80911	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#d4fd41d0b0	80968	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d4fd41d0b0.1	80987	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#72be4931fd	80998	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#0956aa940e	81034	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#0956aa940e	81034	claim	dev/audit/rounds/round12/D5/s7/stale.py	C2 untracked file BLOCKED: states BLOCKED.md; production None	false	production None
 tests/features.py#feb5ecbf1c	81051	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#49c746b916	81058	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#78ec619da2	81070	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -3594,7 +3594,7 @@ tests/features.py#5c95b87406	81285	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#547c9240c4	81300	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d709f32ff8	81312	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#310e9f32f7	81325	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#47702a19cd	81341	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#47702a19cd	81341	claim	dev/audit/rounds/round12/D5/s7/stale.py	C2 untracked file BLOCKED: states BLOCKED.md; production None	false	production None
 tests/features.py#6f79244d28	81403	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#2484385e45	81431	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#ee5d53e512.46	81454	no-claim			-	
@@ -3737,7 +3737,7 @@ tests/features.py#db704763d9	85125	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#02b17e5e99	85157	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#ccb8548e9d	85166	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#61b73b1490	85199	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#6daeb760c9	85220	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#6daeb760c9	85220	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 85239: 'AttributeError'; adjacent check 85264 True	true	
 tests/features.py#6f97d9eb8a.42	85242	no-claim			-	
 tests/features.py#6f325c39a8	85248	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#43553c2d94	85273	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -4012,13 +4012,13 @@ tests/features.py#1855783ef2	93554	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#893a4f5ee6	93562	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d0530adbe4	93582	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#aa5cd5cefb	93592	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#be716a7feb	93596	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#be716a7feb	93596	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 93597: (3, 14); adjacent check 93613 True	true	
 tests/features.py#e1a77acf6c	93608	no-claim			-	
 tests/features.py#6dc83d38b7	93622	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#aa5cd5cefb.1	93631	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#6083c32ed3	93636	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#d08f7d1a79	93644	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#159e46ce20	93650	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#159e46ce20	93650	claim	dev/audit/rounds/round12/D5/s7/stale.py	C2 untracked file R10-CEILING-PROBE: states R10-CEILING-PROBE.md; production None	false	production None
 tests/features.py#3752584455.1	93662	no-claim			-	
 tests/features.py#4e05267bf4	93761	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#ad556b96ca	93776	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
@@ -4132,7 +4132,7 @@ tests/features.py#2ea17568cb	96490	claim	dev/audit/rounds/round12/D5/s7/battery.
 tests/features.py#9f842d1935.117	96510	no-claim			-	
 tests/features.py#2bcdc97954	96529	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#7041ac134e	96544	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
-tests/features.py#2bbbb80a2a	96561	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
+tests/features.py#2bbbb80a2a	96561	claim	dev/audit/rounds/round12/D5/s7/claims.py	line 96564: (90.0, [31.9, 32.0, 31.8, 31.6]); adjacent check 96570 True	true	
 tests/features.py#2a4fe264a8	96576	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#fefc42d8db	96590	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
 tests/features.py#a9b28fe646	96599	claim	dev/audit/rounds/round12/D5/s7/battery.py	paths, symbols and cited constants resolved; statement not executed	unverifiable	no executed check of the statement
