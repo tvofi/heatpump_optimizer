@@ -3,3 +3,4 @@
 1798052483 CKPT merged origin/main 9f0a815d3c as d77e7187a0; debug_collect 232 and structure green; gate next snapshot 213d077068b3
 1798052577 CKPT stamp decode routed to drift.stored_instant (main's new P2 owner); scoped scripts running snapshot e0f0f8fec888
 1798052905 HB alive
+1798052928 HB scoped lanes running
