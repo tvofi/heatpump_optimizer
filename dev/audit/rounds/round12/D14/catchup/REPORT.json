@@ -1,0 +1,578 @@
+{
+ "dimension": "D14",
+ "baseline_sha": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+ "exposure": "dev/audit/config/bugclasses.json and rotation.json (ledger instances), round 11's D14 reports for N-registry-leak, the round-12 finder-cut README, and GitHub's own records through r12_d14_gh_inputs.py plus the jobs, runs and pulls APIs. A lookup agent saw the finder-cut's REVERIFY.tsv and INTAKE.json and quoted three of their D14 lines (one title, on the replay unit invariant); no finding here rests on them. No other round-12 finder report was opened.",
+ "coverage": [
+  {
+   "step": "D14.M3",
+   "enumerator": "jq -r 'to_entries[]|select(.value.status? == \"open\" or .value.status? == \"prototype-only\")|.key' dev/audit/config/bugclasses.json ; jq -r 'to_entries[]|select(.value.status? == \"detector\" or .value.status? == \"barriered\")|.key' dev/audit/config/bugclasses.json ; jq -r 'to_entries[]|select(.value|type==\"object\")|select(.value.status==\"open\" and .value.kind==\"production\")|.key' dev/audit/config/bugclasses.json",
+   "universe": 108,
+   "examined": 37,
+   "not_reached": [
+    "P10: round 11's p10_kernels.py ran its static arm only (arms_run=0)",
+    "N-period-rollover: two of its seams driven (tariff.PeakTracker, DrawStats), no enumerator over every period aggregate",
+    "N-unordered-tiebreak: no detector run this pass",
+    "N-entry-data-placement: no detector run this pass",
+    "N-entity-metadata: no detector run this pass",
+    "N-unreleased-hold: no detector run this pass",
+    "N-partial-window-extrapolation: no detector run this pass",
+    "N-dead-input: no detector run this pass",
+    "N-table-value: no detector run this pass",
+    "N-wrong-law: no detector run this pass",
+    "N-objective-as-money: no detector run this pass",
+    "N-missing-unit-scale: no detector run this pass",
+    "N-partial-payload-parse: no detector run this pass",
+    "N-inverted-aggregate: no detector run this pass",
+    "N-event-misattribution: no detector run this pass",
+    "N-untranslated-splice: no detector run this pass",
+    "N-copy-style: no detector run this pass",
+    "N-comment-style: no detector run this pass",
+    "N-orphan-doc: no detector run this pass",
+    "N-instrument-locator: no detector run this pass",
+    "N-duplicated-rule: no detector run this pass",
+    "N-unbounded-retention: no detector run this pass",
+    "R9-ROW-STALE: detector not run this pass",
+    "P3: detector not run this pass",
+    "P4: detector not run this pass",
+    "P5: detector not run this pass",
+    "P6: detector not run this pass",
+    "P9: detector not run this pass",
+    "I1: detector not run this pass",
+    "I2: detector not run this pass",
+    "I3: detector not run this pass",
+    "I5: detector not run this pass",
+    "N-restart: detector not run this pass",
+    "N-shared-config: detector not run this pass",
+    "N-silent-stop: detector not run this pass",
+    "N-body-lint-bounce: detector not run this pass",
+    "N-train-only-predicate: detector not run this pass",
+    "N-no-expiry: detector not run this pass",
+    "N-log-flood: detector not run this pass",
+    "N-move-stale-path: detector not run this pass",
+    "N-confounded-learner: detector not run this pass",
+    "N-vocabulary-drift: detector not run this pass",
+    "N-unmetered-reference: detector not run this pass",
+    "R10-SELFTEST-RED-INTRODUCED: detector not run this pass",
+    "N-provisional-gate-red-read-final: detector not run this pass",
+    "R10-SELFTEST-TABLE-SHRINK: detector not run this pass",
+    "R11-SELFTEST-TABLE-ADDITIONS: detector not run this pass",
+    "R11-SELFTEST-LIVE-CAP-RACE: detector not run this pass",
+    "N-host-platform-unrun: detector not run this pass",
+    "N-unload-return: detector not run this pass",
+    "nightly-replay: P8",
+    "nightly-replay: P10",
+    "nightly-replay: N-name-sort",
+    "nightly-replay: N-reap-lock",
+    "nightly-replay: N-registry-leak",
+    "nightly-replay: N-future-clamp",
+    "nightly-replay: N-period-rollover",
+    "nightly-replay: N-entry-data-placement",
+    "nightly-replay: N-entity-metadata",
+    "nightly-replay: N-unreleased-hold",
+    "nightly-replay: N-partial-window-extrapolation",
+    "nightly-replay: N-dead-input",
+    "nightly-replay: N-wrong-law",
+    "nightly-replay: N-objective-as-money",
+    "nightly-replay: N-missing-unit-scale",
+    "nightly-replay: N-partial-payload-parse",
+    "nightly-replay: N-inverted-aggregate",
+    "nightly-replay: N-event-misattribution",
+    "nightly-replay: N-copy-style",
+    "nightly-replay: N-duplicated-rule",
+    "nightly-replay: N-unbounded-retention"
+   ],
+   "redispatched": [],
+   "evidence": "tools/audit/classes/*.py, the gate scripts named in REPORT.md and the harnesses here, each run at the baseline"
+  },
+  {
+   "step": "D14.M4",
+   "enumerator": "jq -r 'to_entries[]|select(.value.status? == \"open\" or .value.status? == \"prototype-only\")|.key' dev/audit/config/bugclasses.json ; jq -r 'to_entries[]|select(.value.status? == \"detector\" or .value.status? == \"barriered\")|.key' dev/audit/config/bugclasses.json ; jq -r 'to_entries[]|select(.value|type==\"object\")|select(.value.status==\"open\" and .value.kind==\"production\")|.key' dev/audit/config/bugclasses.json",
+   "universe": 108,
+   "examined": 12,
+   "not_reached": [
+    "P10: seams not dispositioned this pass",
+    "N-period-rollover: seams not dispositioned this pass",
+    "N-stamp-claim-conflict: seams not dispositioned this pass",
+    "N-unordered-tiebreak: seams not dispositioned this pass",
+    "N-entry-data-placement: seams not dispositioned this pass",
+    "N-entity-metadata: seams not dispositioned this pass",
+    "N-unreleased-hold: seams not dispositioned this pass",
+    "N-partial-window-extrapolation: seams not dispositioned this pass",
+    "N-dead-input: seams not dispositioned this pass",
+    "N-table-value: seams not dispositioned this pass",
+    "N-wrong-law: seams not dispositioned this pass",
+    "N-objective-as-money: seams not dispositioned this pass",
+    "N-missing-unit-scale: seams not dispositioned this pass",
+    "N-partial-payload-parse: seams not dispositioned this pass",
+    "N-inverted-aggregate: seams not dispositioned this pass",
+    "N-event-misattribution: seams not dispositioned this pass",
+    "N-untranslated-splice: seams not dispositioned this pass",
+    "N-copy-style: seams not dispositioned this pass",
+    "N-comment-style: seams not dispositioned this pass",
+    "N-orphan-doc: seams not dispositioned this pass",
+    "N-instrument-locator: seams not dispositioned this pass",
+    "N-duplicated-rule: seams not dispositioned this pass",
+    "N-unbounded-retention: seams not dispositioned this pass",
+    "R9-ROW-STALE: not swept",
+    "P1: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "P2: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "P3: not swept",
+    "P4: not swept",
+    "P5: not swept",
+    "P6: not swept",
+    "P7: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "P9: not swept",
+    "I1: not swept",
+    "I2: not swept",
+    "I3: not swept",
+    "I4: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "I5: not swept",
+    "N-future-instant: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "P11: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-restart: not swept",
+    "N-solve-recompute: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-structure-blind: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-shared-config: not swept",
+    "N-finally-return: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-step-grid: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-staleness: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-silent-zero: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-silent-stop: not swept",
+    "N-body-lint-bounce: not swept",
+    "N-train-only-predicate: not swept",
+    "N-no-expiry: not swept",
+    "N-log-flood: not swept",
+    "N-move-stale-path: not swept",
+    "N-confounded-learner: not swept",
+    "N-leaf-imports-solver: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-order-coupling: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-restore-race: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-vocabulary-drift: not swept",
+    "N-unmetered-reference: not swept",
+    "N-relay-handoff-starvation: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "R10-TOPIC-FAMILY: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "R10-SELFTEST-RED-INTRODUCED: not swept",
+    "N-provisional-gate-red-read-final: not swept",
+    "R10-SELFTEST-TABLE-SHRINK: not swept",
+    "R11-SELFTEST-TABLE-ADDITIONS: not swept",
+    "R11-SELFTEST-LIVE-CAP-RACE: not swept",
+    "N-host-platform-unrun: not swept",
+    "N-uncleared-issue: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-dropped-refresh: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-swallowed-failure: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-mode-coupled-write: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-stale-step-actuation: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-unbudgeted-background: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "N-unload-return: not swept",
+    "N-record-before-send: seam count equals or is under its class_ratchet.json record; seams not dispositioned one by one",
+    "nightly-replay: P8",
+    "nightly-replay: P10",
+    "nightly-replay: N-name-sort",
+    "nightly-replay: N-reap-lock",
+    "nightly-replay: N-registry-leak",
+    "nightly-replay: N-future-clamp",
+    "nightly-replay: N-period-rollover",
+    "nightly-replay: N-entry-data-placement",
+    "nightly-replay: N-entity-metadata",
+    "nightly-replay: N-unreleased-hold",
+    "nightly-replay: N-partial-window-extrapolation",
+    "nightly-replay: N-dead-input",
+    "nightly-replay: N-wrong-law",
+    "nightly-replay: N-objective-as-money",
+    "nightly-replay: N-missing-unit-scale",
+    "nightly-replay: N-partial-payload-parse",
+    "nightly-replay: N-inverted-aggregate",
+    "nightly-replay: N-event-misattribution",
+    "nightly-replay: N-copy-style",
+    "nightly-replay: N-duplicated-rule",
+    "nightly-replay: N-unbounded-retention"
+   ],
+   "redispatched": [],
+   "evidence": "classes whose every seam printed by the detector was driven or dispositioned"
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D14.M3",
+   "what": "classes with no detector run this pass are listed by name in the M3 coverage row; the nightly-replay axis (open production classes over replayed days) was not run"
+  },
+  {
+   "step": "D14.M4",
+   "what": "seams of the ratcheted barriered classes were counted, not dispositioned one by one; the per-class list is the M4 coverage row"
+  },
+  {
+   "step": "D14.M3",
+   "what": "barrier scripts without a green end in this container: features, entities, docclaims, archhead, fieldcov, scopes, absorb, optimality, unmetered"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D14-s1-81",
+   "scope": "D14-s1",
+   "step": "D14.M4",
+   "title": "Every reload keeps the torn-down coordinator alive: ArbiterState.wiring reaches its own weak key",
+   "severity": "medium",
+   "claim": "After N setup, solve and unload rounds of one entry, all N torn-down coordinators stay reachable (5 of 5), and each further reload keeps about 284 KiB more than the arm that clears ArbiterState.wiring.",
+   "mechanism": "pump_arbiter._STATES is keyed weakly by the coordinator, but the value's `wiring` is a SupplyWiring whose callables are methods of that coordinator, so the value holds its key and the entry never dies. early_cutoff.py states the rule beside its own registry and clears its wiring in its unload; arbiter_record.py's field comment says the wiring is dropped at unload, and no line does it. The other 17 weak-keyed registries only keep entries because this one holds the coordinator.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py",
+    "harness_path": "dev/audit/rounds/round12/D14/catchup/registry_sweep.py",
+    "value": 5,
+    "unit": "torn-down coordinators alive of 5",
+    "baseline_sha": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+    "machine": "Linux x86_64 cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat on the same container; count, contention-immune",
+    "tolerance": "exact",
+    "load1": 3.7,
+    "thread_factor": 1.011
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:note_supply",
+   "perturbation": {
+    "change": "--drop-wiring: ArbiterState.wiring set to None after each unload",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "coordinators (weakref) still alive after gc once N setup/solve/unload rounds of one entry end",
+   "phenomenon_property": "No value stored in a registry weakly keyed by an object may hold a strong path back to that object after its unload.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py --all-features --rounds 3",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py --drop-wiring",
+    "value": 0,
+    "note": "registry_seams also 0. --bytes at 4 rounds: 304 KiB a reload against 20 KiB here (tracemalloc). Fully featured config: 3 of 3 alive, 0 with the wiring cleared, so there is no second path. The same harness reads 0 at 92d38ecb and 5 at 20d2f3a9, the round-12 cut start."
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "N-registry-leak",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/arbiter_record.py"
+   ],
+   "proposed_fix_scope": "Drop held.wiring in the arbiter's unload path, as early_cutoff does. Barrier: the sweep's reload arm with torn_alive == 0 as a tests/ script; measured at about 12 s for 5 rounds.",
+   "expected_golden_drift": [],
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py --drop-wiring",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py --rounds 4 --bytes"
+   ]
+  },
+  {
+   "id": "D14-s1-82",
+   "scope": "D14-s1",
+   "step": "D14.M4",
+   "title": "bus.sh orphans reports 57 of 69 handoff refs that owe no pull request",
+   "severity": "low",
+   "claim": "Of the 69 ORPHAN lines bus.sh orphans printed on 2026-12-23, 50 name seat-return or probe topics (audit-r12-find/reverify-*, prepr-*), families that head none of the 800 newest pull requests, and 7 name an earlier attempt (-r<N>, or a fix/ prefix) whose base topic merged after the tip.",
+   "mechanism": "The OWED juncture is only `a handoff-body ref exists`, and those topics carry a body ref too; the DISCHARGED juncture matches the exact topic name, so a merge under fix/<topic> does not discharge <topic>-r3. orchestrator_tick.py prints at most CAP_ORPHANS=20 of the lines; which 20 was not measured.",
+   "evidence": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/orphan_precision.py --prs dev/audit/rounds/round12/D14/catchup/evidence/prs.json --lines dev/audit/rounds/round12/D14/catchup/evidence/orphans.out",
+    "harness_path": "dev/audit/rounds/round12/D14/catchup/orphan_precision.py",
+    "value": 57,
+    "unit": "ORPHAN lines of 69 that owe no pull request",
+    "baseline_sha": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+    "machine": "Linux x86_64 cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat on the same container; count, contention-immune",
+    "tolerance": "exact",
+    "load1": 2.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/bus.sh:orphans",
+   "perturbation": {
+    "change": "--perturb: each such topic passed to production's own --exclude-topic",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "ORPHAN lines whose topic family heads no pull request, or whose base topic merged after the tip commit",
+   "phenomenon_property": "An orphan report names only refs that owe a pull request no pull request has delivered.",
+   "seam_rule": "bash tools/audit/seat/bus.sh orphans",
+   "null_control": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/orphan_precision.py --prs dev/audit/rounds/round12/D14/catchup/evidence/prs.json --perturb",
+    "value": 12,
+    "note": "The 12 undecided lines (r12-eval-regret-installs, r12-fix-<PR>) stay reported in both arms. Live refs move; the replay over evidence/ is exact."
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "N-orphaned-handoff",
+   "files": [
+    "tools/audit/seat/bus.sh"
+   ],
+   "proposed_fix_scope": "One owner of `this topic owes a pull request` in topic_grammar.py (return and probe families, attempt suffixes), read by bus.sh orphans; r12_d14_gh_inputs.py collect_orphaned_handoff carries the same rule and count (69). Barrier: rows for the families in bus.sh --self-test, no new gate step.",
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D14-s1-83",
+   "scope": "D14-s1",
+   "step": "D14.M3",
+   "title": "r12_d14_gh_inputs.py reports 3729 ledger runner-minutes lost that all reached main",
+   "severity": "low",
+   "claim": "collect_dispatch_overreach reports lost_ledger_min=3729.25 for the seven full Nightly dispatches of 2026-12-18 and 19 whose mutation-ledger-push job was red, and in all seven that job had pushed `ci: record nightly kills` to main.",
+   "mechanism": "`landed` reads the job's conclusion. The job's last step, `Grade the survivor routing on main`, runs after the push so that a routing red never holds the kills back, and that step is the only red one in each of the seven.",
+   "evidence": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/lost_ledger.py",
+    "harness_path": "dev/audit/rounds/round12/D14/catchup/lost_ledger.py",
+    "value": 3729.25,
+    "unit": "runner-min",
+    "baseline_sha": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+    "machine": "Linux x86_64 cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat on the same container; count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.3,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/harnesses/r12_d14_gh_inputs.py:collect_dispatch_overreach",
+   "perturbation": {
+    "change": "--perturb: the job's conclusion replaced by its `Record the killed sites on main` step's",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "runner-min reported lost for runs whose push job has a `ci: record nightly kills` commit on main within its run time",
+   "phenomenon_property": "A reader that asks whether an effect happened reads the effect or the step that makes it, never the conclusion of a job holding later steps.",
+   "seam_rule": "grep -n 'mutation-ledger-push' -r dev/audit/harnesses tools tests",
+   "null_control": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/lost_ledger.py",
+    "value": 0,
+    "note": "null_green_lost: the two dispatches whose push job is green read 0 lost, and also have their commit on main"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "files": [
+    "dev/audit/harnesses/r12_d14_gh_inputs.py"
+   ],
+   "proposed_fix_scope": "Key `landed` on the push step's conclusion in the jobs payload already read. dev/audit/harnesses/r10_rca_flush_dispatch.py line 61, the class's recorded detector, has the same reading (read, not run).",
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D14-s1-84",
+   "scope": "D14-s1",
+   "step": "D14.M3",
+   "title": "r12_d14_gh_inputs.py reads check and run names the CI umbrella rewrites",
+   "severity": "low",
+   "claim": "Over 2026-12-16 to 23 the harness counts 183 of 183 main push runs as name mismatches though every one is ci.yml by its path, and 4 of 24 measured recarry merges as non-main reds or unproven only for `tests / nightly-status`, the main-graded check it means to leave out.",
+   "mechanism": "PUSH_WORKFLOWS expects run.name == `CI`, which ci.yml's run-name always replaces, and MAIN_GRADED_CHECKS holds the bare `nightly-status` while the umbrella publishes `tests / nightly-status`. This is the shape N-p2b-assembly-reader records for tests/ci_ratchet.py, which now reads .path.",
+   "evidence": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py",
+    "harness_path": "dev/audit/rounds/round12/D14/catchup/umbrella_names.py",
+    "value": 183,
+    "unit": "push runs of 183 counted mismatched on the right path",
+    "baseline_sha": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+    "machine": "Linux x86_64 cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat on the same container; count, contention-immune",
+    "tolerance": "exact",
+    "load1": 2.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/harnesses/r12_d14_gh_inputs.py:collect_p2b_assembly_reader",
+   "perturbation": {
+    "change": "--perturb: MAIN_GRADED_CHECKS gains the published name and each run carries its workflow's name",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "push runs flagged name_mismatch whose path is the workflow asked for; and merges counted non-main for nightly-status alone",
+   "phenomenon_property": "A reader of a workflow run or check keys on the workflow path or the published `<caller> / <job>` name, never on a name the umbrella rewrites.",
+   "seam_rule": "grep -nE 'MAIN_GRADED_CHECKS|PUSH_WORKFLOWS|expected_name' dev/audit/harnesses/r12_d14_gh_inputs.py",
+   "null_control": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/umbrella_names.py --null",
+    "value": 0,
+    "note": "false_non_main with the caller prefix removed: 0 of 24 merges (4 as published)"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "N-p2b-assembly-reader",
+   "files": [
+    "dev/audit/harnesses/r12_d14_gh_inputs.py"
+   ],
+   "proposed_fix_scope": "Compare path, and match main-graded checks on the last ` / ` segment; add a self-test row with the published names.",
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D14-s2-81",
+   "scope": "D14-s2",
+   "step": "D14.M3",
+   "title": "The ledger's recorded N-staleness detector command exits on an import error",
+   "severity": "low",
+   "claim": "Run as bugclasses.json records it (PYTHONPATH=tests/hastub), n_staleness.py exits 1 with ModuleNotFoundError: heatpump_optimizer; none of the 14 other self-contained recorded commands fails to import.",
+   "mechanism": "The script needs custom_components on PYTHONPATH. ratchet.py's run() adds it, so the gate reads the class; a seat that follows the ledger does not.",
+   "evidence": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py",
+    "harness_path": "dev/audit/rounds/round12/D14/catchup/ledger_commands.py",
+    "value": 1,
+    "unit": "recorded detector commands of 15 that fail to import",
+    "baseline_sha": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+    "machine": "Linux x86_64 cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat on the same container; count, contention-immune",
+    "tolerance": "exact",
+    "load1": 4.7,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/classes/n_staleness.py:real",
+   "perturbation": {
+    "change": "--perturb: custom_components added to each command's PYTHONPATH",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "recorded detector commands under tools/audit/classes and dev/audit/harnesses that exit non-zero on an import error",
+   "phenomenon_property": "Each class's recorded detector command runs from the repository root exactly as written.",
+   "seam_rule": "python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py",
+   "null_control": {
+    "command": "python3 -I dev/audit/rounds/round12/D14/catchup/ledger_commands.py --null",
+    "value": 0,
+    "note": "a class whose script needs no package import"
+   },
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "dev/audit/config/bugclasses.json",
+    "tools/audit/classes/n_staleness.py"
+   ],
+   "proposed_fix_scope": "Insert custom_components in sys.path in the script, or record the path in the ledger. No barrier: one instance.",
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D14-s2-82",
+   "scope": "D14-s2",
+   "step": "D14.M4",
+   "title": "A restart drops the curve learner's open day, so a near-miss morning counts as comfortable",
+   "severity": "low",
+   "claim": "With two comfortable days booked and a morning 0.1 K above the floor, a restart before evening lets the day count as the third comfortable one and the learned bias steps down 0.2 K; without the restart the streak resets and the bias stays 0.",
+   "mechanism": "_curve_day and _curve_day_worst live only in memory while the streak they feed is persisted, so after a restart the day's worst margin starts again from the next reading.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py",
+    "harness_path": "dev/audit/rounds/round12/D14/catchup/curve_restart.py",
+    "value": -0.2,
+    "unit": "K of learned bias against the unrestarted arm",
+    "baseline_sha": "ebace039ed00738ec1940886c6be4d438ae2c6af",
+    "machine": "Linux x86_64 cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat on the same container; count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.2,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._track_curve_comfort",
+   "perturbation": {
+    "change": "--perturb: the restart carries _curve_day and _curve_day_worst over",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "CurveLearner.bias after the next day's first cycle, restarted arm less continuous arm, same readings",
+   "phenomenon_property": "A per-day verdict folded into persisted evidence is persisted with that evidence, or a day cut by a restart gives none.",
+   "seam_rule": "grep -n '_curve_day' custom_components/heatpump_optimizer/coordinator.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/curve_restart.py --null",
+    "value": 0,
+    "note": "a morning as comfortable as the afternoon: both arms step -0.2 K"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "N-restart",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "proposed_fix_scope": "Store the open day beside the learner. Bounded: a floor touch with a bias applied still resets it at once, and the descent is capped per week.",
+   "expected_golden_drift": []
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "N-postreview-merge-red: no measured recarry merge turned a reviewed head with no red into one with a red",
+   "command": "python3 -I dev/audit/rounds/round12/D14/catchup/gh_census.py",
+   "value": "0 of 24 measured merges; 7 gained a red check on heads that already had another. 210 of 234 merges have no check run at one end and are unmeasured. --perturb 1"
+  },
+  {
+   "claim": "N-approval-rebuy: no merge verdict was bought again on a moved head with an unchanged diff",
+   "command": "python3 -I dev/audit/rounds/round12/D14/catchup/gh_census.py",
+   "value": "0 over 153 merged pull requests; --perturb 1. The harness's own total of 1 (#4800) follows a blocked verdict, not an approval"
+  },
+  {
+   "claim": "N-gate-yield: record-omission blocks are fewer than the largest engineering family",
+   "command": "python3 -I dev/audit/rounds/round12/D14/catchup/gh_census.py",
+   "value": "8 of 59 blocked verdicts, against 10 class-open blocks that name a code or test seam"
+  },
+  {
+   "claim": "N-dispatch-overreach: stamp.py's flush runs only the job it wants",
+   "command": "python3 -I dev/audit/rounds/round12/D14/catchup/gh_census.py",
+   "value": "12 record-beat runs, 15.9 runner-min in all, 1.8 at most; --perturb raises both"
+  },
+  {
+   "claim": "N-stamp-claim-conflict: the claimnotes driver merges a branch that adds a claim across a claim-deleting stamp",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/stamp_claim.py",
+   "value": "0 of 2 refused; 2 of 2 with _stamp_emptied_side answering None"
+  },
+  {
+   "claim": "N-period-rollover: the peak tracker keeps the closed month's last window, and a wrapping draw window is cut at midnight by its own parser",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/period_rollover.py",
+   "value": "january_statement=9.0 kW, peak_lost=0; --perturb 3.0 kW, 1"
+  },
+  {
+   "claim": "P8: every money surface names the price feed's currency",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/currency_precedence.py",
+   "value": "0 of 23 surfaces (SEK, HUF and --null); --perturb 8. Round 11 read 5"
+  },
+  {
+   "claim": "N-future-clamp: no store rewrites its own healthy future instant on load",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D14/catchup/future_clamp.py",
+   "value": "0 seams over 17 stores, 15 future leaves; --perturb 2"
+  },
+  {
+   "claim": "N-name-sort: no entity family splits in any language",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s1/name_sort.py",
+   "value": "0 over 17 families, 6 languages"
+  },
+  {
+   "claim": "N-reap-lock: stop never waits for the running solve",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s1/reap_lock.py",
+   "value": "0 seams, 4 route callers"
+  },
+  {
+   "claim": "Every class held by class_ratchet.json that was run is at or under its record",
+   "command": "python3 tools/audit/classes/<class>.py",
+   "value": "17 enumerators run; P1 38 under a record of 39, the rest equal (n_step_grid read without --no-card: 4, record 1 is for --no-card)"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D14/catchup/currency_precedence.py",
+  "dev/audit/rounds/round12/D14/catchup/curve_restart.py",
+  "dev/audit/rounds/round12/D14/catchup/future_clamp.py",
+  "dev/audit/rounds/round12/D14/catchup/gh_census.py",
+  "dev/audit/rounds/round12/D14/catchup/ledger_commands.py",
+  "dev/audit/rounds/round12/D14/catchup/livehead_merge.py",
+  "dev/audit/rounds/round12/D14/catchup/lost_ledger.py",
+  "dev/audit/rounds/round12/D14/catchup/orphan_precision.py",
+  "dev/audit/rounds/round12/D14/catchup/period_rollover.py",
+  "dev/audit/rounds/round12/D14/catchup/registry_sweep.py",
+  "dev/audit/rounds/round12/D14/catchup/stamp_claim.py",
+  "dev/audit/rounds/round12/D14/catchup/umbrella_names.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D14-s2",
+   "file": "dev/audit/harnesses/livehead_cancels.py",
+   "symbol": "N-livehead-operator-cancel",
+   "what": "livehead_merge.py reads 268 ci.yml attempts cancelled at a pull request's live head under the operator credential in 2026-12-16..23 (8613 min of run time, 223 of them created on 12-23, 142 heads); 47 of the 268 had no other run at that head that ran beside it or finished with a grade in the window. The sender is not shown: tools/audit/seat/ci_pause.py pauses live heads by design and its login was not established, and neither it nor cancel_superseded.py is in W. The detector cannot tell an in-tree pause from an outside cancel; ci_pause's paused.json would."
+  },
+  {
+   "owner_seat": "D14-s2",
+   "file": "dev/audit/rca/relay_handoff_lag.py",
+   "symbol": "lags",
+   "what": "Reads 22 handoffs since 2026-12-16 as later than 15 min (20 to 1533 min). Not shown to be relay delay: the lag is to the first later commit on the branch, which is any later merge where the tip itself was the head."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": ".github/workflows/nightly.yml",
+   "symbol": "on.workflow_dispatch.inputs.lanes",
+   "what": "The header tells a seat to verify a red with `gh workflow run nightly.yml --ref main`, and lanes offers only all or beat, so re-checking the 5 runner-min nightly-ha lane runs everything: 9 full dispatches in 2026-12-16..23 took 8137 runner-min (evidence/dispatches.json). The file is outside W."
+  },
+  {
+   "owner_seat": "D14-s2",
+   "file": "dev/audit/config/bugclasses.json",
+   "symbol": "N-stamp-claim-conflict.status",
+   "what": "Reads open; the refusal it records no longer happens (stamp_claim.py) and no barrier is named."
+  },
+  {
+   "owner_seat": "D14-s1",
+   "file": "dev/audit/rounds/round11/D14/s1",
+   "symbol": "future_clamp.py, registry_sweep.py, currency_precedence.py",
+   "what": "All three stop on a renamed symbol at this SHA, so the class each one covers had no working detector; repaired copies are in this directory."
+  }
+ ]
+}
