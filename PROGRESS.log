@@ -12,3 +12,4 @@
 1798002312 HB alive
 1798002912 HB alive
 1798003411 CKPT result pushed: VERDICT PASS on ciproxy/4841-c0ebda6c-cl snapshot b17c772b4173
+1798003415 DONE closures check for PR 4841 at c0ebda6c: VERDICT PASS, result pushed
