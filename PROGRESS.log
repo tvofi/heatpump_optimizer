@@ -1,3 +1,4 @@
 1798009595 INIT r12-ciproxy-4780-828f8f76
 1798009604 HB alive
 1798009981 HB alive
+1798013447 DONE ciproxy 4780 828f8f76: VERDICT FAIL (prepr and beatd rc=1, strace ptrace blocked); result pushed to ciproxy/4780-828f8f76
