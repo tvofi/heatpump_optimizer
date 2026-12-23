@@ -17,4 +17,4 @@ commands and rc:
 - tests/harness_headers.py: rc=0
 FAIL lines:
 (none)
-VERDICT: RUNNING tests/harness_headers.py rc=0
+VERDICT: FAIL
