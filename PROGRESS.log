@@ -3,3 +3,4 @@
 1798014500 CKPT pin shard 2/2 launched (pid running mutation_table --pin-killed, head 9b6c9be9) snapshot b97595000741
 1798015101 HB alive
 1798015705 HB alive
+1798016256 CKPT pin shard 2/2 PIN-DONE, status skip-measure-failed (baseline red in tests/features_model.py) snapshot a5a68f717a48
