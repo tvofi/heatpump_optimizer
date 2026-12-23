@@ -9,3 +9,4 @@
 1798010590 CKPT s4 voted; GCHV midnight window behaviour confirmed; s7 s9 running snapshot 69029dcddc15
 1798010922 HB alive
 1798011525 HB alive
+1798011579 DONE 68 of 68 votes on handoff/audit-r12-verify-d5-late: 45 verify, 23 weaken, 0 refute, 4 medium
