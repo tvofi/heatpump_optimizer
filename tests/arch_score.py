@@ -451,6 +451,9 @@ from homeassistant.helpers.event import async_track_state_change_event
 
 class Params:
     x = 0
+    y = []
+    z: list
+    w: float
 
 
 class _Bumper:
@@ -1138,6 +1141,15 @@ def _fresh(cfg):
     return cfg.x + 1
 
 
+def _lead(cfg, _b=None):
+    cfg.x = 1
+
+
+class _Tally:
+    def go(self, cfg):
+        self.n = 1
+
+
 def _first(_a, cfg):
     cfg.x = 1
 
@@ -1359,6 +1371,17 @@ def hub_reaches() -> None:
         ("a caller may hand on an argument before the callable", "self.hass.loop.run_in_executor({H}, _bump, object())", 1),
         ("a caller may hand on an argument before a callable keyword", "self.hass.run({H}, callback=_bump)", 1),
         ("a part of a hub handed over is written as the hub's", "self.hass.run(_bump, {H}.x)", 1),
+        ("a part of a hub before the callable", "json.dumps({H}.y, default=_bump)", 1),
+        ("an annotated part of a hub before the callable", "json.dumps({H}.z, default=_bump)", 1),
+        ("a number read off a hub is no part of it", "json.dumps({H}.x, default=_bump)", 0),
+        ("an annotated number read off a hub is no part of it", "json.dumps({H}.w, default=_bump)", 0),
+        ("a hub in a call in a container", "self.hass.run(_bump, [self.hass.wrap({H})])", 1),
+        ("a callable in a container held first", "jobs = [(_bump, 1)]\nself.hass.run(jobs, {H})", 1),
+        ("a callable returns a container of hubs", "self.hass.run(_bump, lambda: [{H}])", 1),
+        ("a method beside the callable returns the hub", "self.hass.run(_bump, self._ret_cfg)", 1),
+        ("a method's own object is not what it is handed", "self.hass.run(_Tally().go, {H})", 0),
+        ("an argument a partial has bound is not handed", "self.hass.run(functools.partial(_lead, object()), {H})", 0),
+        ("a hub before a callable of any arguments", "json.dumps({H}, default=_all)", 1),
         ("a copy handed over is not the hub", "import dataclasses\nself.hass.run(_bump, dataclasses.replace({H}, x=1))", 0),
         ("a shallow copy hands over what it holds", "import copy\nself.hass.run(_bump, copy.copy([{H}]))", 1),
         ("a package call hands over its value, not its arguments", "self.hass.run(_bump, _fresh({H}))", 0),
@@ -1377,8 +1400,11 @@ def hub_reaches() -> None:
         ("a walk down a hub's own chain ends", "def _down(cfg):\n    cfg.x = 1\n    _down(cfg.x)\n_down({H})", 1),
         ("the coordinator in a parameter annotated a number", "_num_on(self)", 1),
         ("the default of getattr is handed back", 'getattr(None, "q", {H}).x = 1', 1),
-        ("a fold hands on an item of a hub's own container", "functools.reduce(_two, {H}.x, None)", 1),
+        ("a fold hands on an item of a hub's own container", "functools.reduce(_two, {H}.y, None)", 1),
     ]
+    got = _sites(init="self._k = _Holder(self._opt_config)",
+                 cycle="threading.Thread(target=lambda h: h.apply(), args=(self._k,)).start()", extra=_REACHED)
+    R.check("hub_solve_writes a collaborator in a tuple of arguments is handed on as an item == 1", got == 1, f"got {got}")
     for label, prog, want in cases:
         got = sites(prog, HUB)
         R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")

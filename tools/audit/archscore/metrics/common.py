@@ -1475,11 +1475,21 @@ class Engine:
         got |= items(got)
         return got, self._hubs(got)
 
-    @staticmethod
-    def _hubs(roles) -> set:
-        """What of ``roles`` is a hub, a part of one or holds one, and an item of it."""
-        out = {r for r in (*roles, *items(roles)) if _reaches_hub(r) or (r[0] == "obj" and r[1][0] in HUBS)}
-        return out | {("obj", r[1] + ("[]",), None) for r in out if r[0] == "obj" and 1 < len(r[1]) < MAX_PATH}
+    def _hubs(self, roles) -> set:
+        """What of ``roles`` is a hub, a part of one or holds one, and an item of it. A field the hub's class
+        declares a number is no part: nothing is written through it."""
+        return {r for r in (*roles, *items(roles)) if _reaches_hub(r) or (
+            r[0] == "obj" and r[1][0] in HUBS and not self._number(r[1]))}
+
+    def _number(self, path: tuple[str, ...]) -> bool:
+        """Whether ``path`` starts at a field its hub's class annotates, or defaults to, a number."""
+        key = self.coord_attr_types.get(path[0]) or self.hub_types.get(path[0])
+        for s in (s for k in self.pkg.mro(key) for s in self.pkg.classes[k].node.body) if key in self.pkg.classes else ():
+            if isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and s.target.id == path[1]:
+                return is_scalar(s.annotation)
+            if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id == path[1] for t in s.targets):
+                return isinstance(s.value, ast.Constant) and isinstance(s.value.value, (int, float))
+        return False
 
     def _handed(self, call: ast.Call, env: dict, mod: str, cls) -> list[tuple[tuple, dict[str, frozenset]]]:
         """``(callable, what each of its parameters may hold)`` for each package callable a call outside the
@@ -1598,7 +1608,7 @@ class Engine:
                     cs += [(r, off) for r, off in self._callable_roles(n.func, env, fn.mod, fn.cls) if r[0] == "def"]
                     for role, off in cs:
                         reach(role, self._bound(self._node(role), off, n.args, n.keywords, env, fn.mod, fn.cls))
-                    for role, held_ in self._handed(n, env, fn.mod, fn.cls) if self.indirect and not cs else ():
+                    for role, held_ in () if cs else self._handed(n, env, fn.mod, fn.cls):
                         reach(role if role[0] == "def" else ("fn", role[1], role[2] and frozenset({role[2]})), held_)
                 elif id(n) not in called_funcs and isinstance(n, (ast.Attribute, ast.Name)):
                     for cq, selfroles in self.references(fn, n, env):
