@@ -16,7 +16,8 @@ to `main`, and pushes it as `ci: merge main`.
 
 IT PUSHES ONLY WHEN ALL OF THESE HOLD, and says which one failed otherwise:
   - the pull request is open, from this repository, and GitHub reports it
-    unmergeable (`mergeable: false`) -- never a clean, behind or unknown one;
+    unmergeable (`mergeable: false`, and `mergeable_state: dirty` where it gives
+    a state) -- never a clean, behind or unknown one;
   - its head does not already contain the `main` it would merge;
   - git's own text merge (every driver replaced by `git merge-file`, which is
     what GitHub runs) conflicts, and ONLY on paths `main`'s .gitattributes
@@ -34,6 +35,9 @@ IT PUSHES ONLY WHEN ALL OF THESE HOLD, and says which one failed otherwise:
     97e37098 on it twelve minutes later). Such a head absorbs main at its merge turn
     instead. A verdict naming an older head holds nothing at this one, so that
     head merges as before; an unread verdict leaves the head alone;
+  - `ci.yml` has no green and no active run at the head (`head_ci_state`; a run
+    held `action_required` is neither), and the listing was read whole: a push
+    there discards that run's result. An unread listing leaves the head alone;
   - no job of the mutation PIN CHAIN (`tests / mutation`, `tests /
     mutation-pins (*)`, `tests / mutation-autofix`: tests.yml's jobs as the
     umbrella ci.yml names them) is still queued or running at
