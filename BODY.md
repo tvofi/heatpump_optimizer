@@ -1,4 +1,6 @@
-Make `tests/structure.py` counters see every spelling their docstrings claim (Round 12 Wave 1 group `R12-SEAM-structure-counters`, `ADR-R12-014`). `custom_components/heatpump_optimizer/__init__.py` now derives `PLATFORM_LIST = [Platform(p) for p in PLATFORMS]` from `const.PLATFORMS` (removing the duplicate literal and dead `const.PLATFORMS` symbol). `tests/seam_map.json` maps `coordinator.predicted_next_room_temp` to `"core"` (exposed once `Package.external_bases` unwraps `ast.Subscript`). `tests/structure_budgets.json` is re-recorded to the exact measured counts at `8178ae9f363ace2c6a66a59ee2322d0c08012cb7` with reasons in the commit message. `tools/policy/fixtures/policy-rot/counts.md` changes `22 budgets` to `999 budgets` so check `counts` keeps firing after `dead_class_constants` raised `d.budgets` from `21` to `22`. `tools/audit/archscore/`, `VERSION`, `manifest.json`, and `RELEASE_NOTES.md` are untouched (`ADR-R12-021`, CLAUDE.md rule 4).
+Make `tests/structure.py`'s counters see every spelling their docstrings claim (group R12-SEAM-structure-counters, ADR-R12-014), with no budget raised.
+
+A counter that sees more reads more. Against main every existing row of `tests/structure_budgets.json` is equal or lower; three rows are new, recorded at what the tree holds (`dead_class_constants` 4, `dead_nested_functions` 0, `inherited_excess_loc` 889).
 
 Closes #4672
 Closes #4673
@@ -8,131 +10,139 @@ Closes #4684
 Closes #4685
 Closes #4577
 
-Refs #4677 (structure.py findings `D7-k1-28` and `D7-k1-29` fixed here; archscore-only finding `D7-k1-17` routed to `R12-ARCHSCORE-COUNTERS` per `ADR-R12-021`).
+Refs #4677: `D7-k1-28` and `D7-k1-29` are fixed here; `D7-k1-17` lives only in `tools/audit/archscore/`, which this group reads and never edits (ADR-R12-021).
 
-### Per-finding disposition (18 findings, 8 issues)
+### What each finding's counter now does
 
-| Issue | Finding | Status | Summary |
-|---|---|---|---|
-| #4672 | `D7-k1-1` | fixed | `HA_CONVENTION_NAMES` keyed on `ha_loaded_modules()`; HA methods keyed on HA base-class families (`is_ha_method_root`); `Package.base_keys`/`external_bases` unwrap `ast.Subscript`; `PLATFORM_LIST` derived from `const.PLATFORMS`. `dead_members(scope_ha=False)` default preserved for `tests/features.py` synthetic callers. |
-| #4672 | `D7-k3-4` | fixed | Added `dead_class_constants()` excluding transitive record bases (`TypedDict` subclasses, dataclasses, enums, `Protocol`, `NamedTuple`) and HA entity/flow class attrs; stopped rooting module `__getattr__` loads. |
-| #4672 | `D7-k1-9` | fixed (structure) | Unified `live_census()` reachability fixpoint over roots, top-level defs, nested defs, members, and class constants; class dunders edge from their enclosing class unit so dead self-referencing classes are caught. Archscore half carried (`ADR-R12-021`). |
-| #4672 | `D7-k1-2` | fixed | Lexical scoping (`_scope_bindings`, `_module_scope_loads`, `_local_import_loads`) in `bound_references()` and `unloaded_package_imports()`. |
-| #4672 | `D7-k1-7` | fixed | Dropped untyped edges off builtin literals, non-package imports, and builtin-typed locals; excluded `BUILTIN_ATTRS` from `unique_member()` so builtin-named methods stay in `name_kept_members` when untyped callers exist. |
-| #4672 | `D7-k1-11` | fixed (structure) | `_top_level_bindings()` walks unpacked/starred targets, `if`/`try`/`with` bodies outside `TYPE_CHECKING`/`__main__`, and module-level walrus expressions. Archscore half carried (`ADR-R12-021`). |
-| #4672 | `D7-k1-12` | fixed | Nested `def`/`async def` inside functions enumerated as `("nested", nid)` units in `live_census()`, propagating enclosing `nested_here` minus shadowed locals/globals (and lambda params). |
-| #4673 | `D7-k1-4` | fixed | `_import_edge_modules()` and `import_bindings()` handle absolute package imports (including package-root `ImportFrom` module aliases), `ast.Import`, `importlib.import_module`/`_lazy`/`_async_lazy` literal calls, and root-name imports. |
-| #4673 | `D7-k1-3` | fixed | `_explicit_string_refs()` limits string exemptions in `unloaded_package_imports()` to `__all__`, `getattr`/`hasattr`/`setattr`/`delattr` name args, `patch` targets, and forward-ref string annotations. |
-| #4676 | `D7-k1-5` | fixed | `CoordinatorRoles` binds `cast`, `AnnAssign`, tuple/list unpacking from `entry.runtime_data`, `partial`/`async_add_executor_job` unwrapping, and `<entity>.coordinator` where `<entity>` is typed to a `CoordinatorEntity` subclass. Untyped `list[Any]` / container-element loops remain outside `ReceiverTypes` scope. |
-| #4676 | `D7-k1-6` | fixed | `private_reach_sites()` exempts `_ctx` only as a read hop and charges Store/Del/`setattr`/`delattr` writes of `_ctx`. |
-| #4677 | `D7-k1-28` | fixed (structure) | `_OneSpelling` folds `object.__setattr__`, bound `__setattr__`/`__delattr__`, `__dict__`/`vars` `.update(...)` (kwargs, dict literals, pair lists/tuples), and `.setdefault(...)`; `coordinator_writers()` runs through `_OneSpelling`. Archscore half carried (`ADR-R12-021`). |
-| #4677 | `D7-k1-17` | carried | `hub_solve_writes` and `reflective_writes` on `vars(cfg).update(...)` live strictly in `tools/audit/archscore/`; never edited here (`ADR-R12-021`). |
-| #4677 | `D7-k1-29` | fixed | `_OneSpelling` folds `object.__getattribute__`, bound `__getattribute__`, and `operator.attrgetter`/`attrgetter` (including dotted/multi-arg specs). |
-| #4683 | `D7-k1-27` | fixed (structure) | `_class_mro_loc()` and `class_excess()` include distinct in-package base class spans across modules; `CoordinatorRoles` seeds and charges methods on in-package bases of `HeatPumpOptimizerCoordinator`. Archscore half carried (`ADR-R12-021`). |
-| #4684 | `D7-k1-30` | fixed | `const_names_read()` matches dot-bounded `custom_components.heatpump_optimizer.const`, `import ... as c`, unaliased dotted imports, and `from .const import *` expanded to `loads & const_public_names`. |
-| #4685 | `D7-k1-31` | fixed (structure) | `normalized_window()` rewrites valued `AnnAssign` to `Assign` and `function_windows()` drops bare `AnnAssign`. Archscore half carried (`ADR-R12-021`). |
-| #4577 | `D14-k2-D5` | fixed | `import_cycle_modules()` resolves absolute `from`/`import`, package-root `from custom_components.heatpump_optimizer import <mod>`, and literal `importlib.import_module`/`_lazy`/`_async_lazy` edges via `_import_edge_modules()`. |
+| Issue | Finding | `tests/structure.py` |
+|---|---|---|
+| #4672 | `D7-k1-1` | HA convention names are exempt only in modules HA loads, HA methods only on HA base-class families; `CoordinatorEntity[C]` types `self.coordinator` as `C` |
+| #4672 | `D7-k3-4` | new row `dead_class_constants`; a module `__getattr__`'s loads keep nothing live |
+| #4672 | `D7-k1-9` | one reachability fixpoint over symbols, members, nested functions and class constants |
+| #4672 | `D7-k1-2` | parameters and locals no longer count as loads of a module symbol of the same name |
+| #4672 | `D7-k1-7` | a load off a literal, a builtin-typed local or a non-package import reaches no member; a paired tuple store (`x.a, x.b = v, w`) types each attribute |
+| #4672 | `D7-k1-11` | unpacked, starred, conditional and walrus module bindings are in the census |
+| #4672 | `D7-k1-12` | new row `dead_nested_functions`: a nested function nothing live calls is counted, and keeps no member live |
+| #4673 | `D7-k1-4`, `D7-k1-3` | the import census reads absolute, `import`, `import_module` and package-root forms; a docstring or log string exempts no import |
+| #4676 | `D7-k1-5`, `D7-k1-6` | annotated, cast, unpacked and wrapped coordinator locals are followed; a write or delete of `_ctx` is charged |
+| #4677 | `D7-k1-28`, `D7-k1-29` | dunder, `vars()`, `.update` and `.setdefault` stores and `attrgetter` reads fold to one spelling |
+| #4683 | `D7-k1-27` | new row `inherited_excess_loc` prices in-package bases; the coordinator's roles follow its bases |
+| #4684 | `D7-k1-30` | absolute, aliased and star imports of `const` count |
+| #4685 | `D7-k1-31` | an annotated assignment matches the plain one |
+| #4577 | `D14-k2-D5` | import cycles are found through absolute and lazy edges |
 
-No configuration option or persisted-state axis changes (`__init__.py` only builds the unconditional `PLATFORM_LIST` constant from `const.PLATFORMS`; `const.py` is comment-only).
+### Dropped since the earlier build of this branch
+
+main's 0fb23b7499 removed `const.PLATFORMS` and the package root's `_lazy` facade, so this branch no longer touches `const.py` or `__init__.py`, and `dead_top_level_symbols` stays 0.
+
+### How the new counts were paid
+
+| Row | First reading of the merged counters | Now | main | Paid by |
+|---|---|---|---|---|
+| `class_excess_loc` | 17214 | 16375 | 16375 | bases priced in their own row (below); `coordinator.device_info`'s docstring loses its history |
+| `duplication_copies` | 5 | 3 | 3 | `config_flow._page_schema` drops an order list its dict already held; `price_model.prices_from_tibber_payload` is one filtered comprehension |
+| `name_kept_members` | 37 | 35 | 35 | the two receivers are now typed (`D7-k1-1`, `D7-k1-7` rows above) |
+| `archscore.coordinator_private_reach` (`tests/ci_budgets.json`) | 7 | 2 | 2 | one owner for the live mode (below) |
+| `max_class_loc` | 7428 | 7421 | 7428 | the docstring |
+| `module_excess_loc` | 21519 | 21507 | 21519 | the simplifications above |
+
+**The live mode.** The scorer reads `tests/structure.py`'s coordinator roles, so with `entity.coordinator` followed it sees seven reads of the `mode` passthrough where the CI budget allows two; `ci-ratchet` would have gone red on main. Three entity methods each repeated the rule "the live mode, never the payload's copy" with its comment. `HeatPumpOptimizerEntity._live_mode` owns it now, `climate.py` and `switch.py` read that, and the enable switch asks its own `is_on`. The column "main" is that row's budget; main's counter read 0.
+
+**A design choice for the reviewer.** #4683 asks for a class to be measured with its in-package bases. Folded into `class_excess_loc` that adds 889 lines no edit in this seam can pay, so it would raise that budget. Here those lines get a row of their own, `inherited_excess_loc` (889). The two rows sum to the excess of each class's whole in-package span, so a method moved to a mixin lowers one and raises the other, and neither may grow. `budget-raise-gate` does not count a new row as a raise. If the owner reads this as a raise in substance, the alternative is the folded form, `class_excess_loc` 16375 -> 17264. A base shared by several classes counts once for each, as #4683 asks: the 8 lines `_live_mode` adds to the common entity base cost 57 there.
+
+`dead_nested_functions` is a row and not part of `dead_top_level_symbols` because a nested function is no top-level symbol, and because the scorer adds that row into its `dead_members`: counted there, the recorded red-team fixture 04p read 18 -> 90 and `tests/arch_score.py` went red.
+
+`dead_class_constants` starts at 4: `ThermalModel._step_dhw_refused`, `_step_dhw_floor_injected`, `_step_dhw_draw_kw` and `_step_house`, which production writes and only tests read. Removing them takes the observables from the energy-balance tests, in `thermal_model.py`, outside this seam.
+
+### Supported setups
+
+The production edits change no behaviour on any setup (no hot water, one zone, several zones, combi tank, separate tanks, hybrid): none of them reads the setup. The mode reads are the same value from one place. The options pages and the Tibber parse were compared with main's over generated inputs (Figures); no case differs, so the matrix has no differing cell.
 
 ## Head
 
-babd894a7180bfca958b9c0283fa256c546baf0c
+d3c389fb881d16d847fec4b81c40e6d4901f87ac
 
-## Architecture score
-
-Architecture score: dS +0.0000 NULL
-
-Measured three-dot (`8178ae9f363ace2c6a66a59ee2322d0c08012cb7...babd894a7180bfca958b9c0283fa256c546baf0c`) using `<BASE>`'s `tools/audit/archscore/score.py` (which loads `<BASE>`'s `tests/structure.py`, per `ADR-R12-021`). Running the working-tree scorer against `8178ae9f363ace2c6a66a59ee2322d0c08012cb7` (before commit, with HEAD's `tests/structure.py`) printed `dS +0.4150 IMPROVES` (`dead_members 3 -> 2  +0.4150`), because `const.PLATFORMS` is dead on base under the fixed counter and live once `__init__.py` derives `PLATFORM_LIST = [Platform(p) for p in PLATFORMS]`. `tools/audit/archscore/` is untouched.
-
-## Raise justification
-
-Active mandate on `#3394`: comment `7761231887` (`MANDATE: agents may approve as tvofi, scope all, from 2026-12-16T06:14Z until 2027-01-15T06:14Z`). This fixer seat does not approve its own raise; `budget-raise-gate` remains pending owner/mandate review at this head.
-
-Payments tried: replaced duplicate `PLATFORM_LIST` literal in `__init__.py` with `[Platform(p) for p in PLATFORMS]` (taken; eliminates dead `const.PLATFORMS`, `dead_members 3 -> 2` under the fixed counter, `dS +0.0000 NULL` under `<BASE>`'s scorer); deleting `__init__._LAZY_ATTRS`/`_lazy` (rejected: required by `tests/nightly_ha.py`, `tests/features.py`, `tests/entities.py`, and `__init__.py` mutation ledger); refactoring the 11 classes crossing 300 LOC, `config_flow`/`thermal_model` class constants, two newly visible clone pairs, `coordinator.device_info`, or `duty_switch.split` (not taken: all live outside `R12-SEAM-structure-counters` scope).
-
-Five rows in `tests/structure_budgets.json` move upward or are added solely because the fixed `tests/structure.py` counters see previously blind spellings (`ADR-R12-014`); zero production code worsened (`dead_methods=0`, `import_cycle_modules=0`, `unloaded_package_imports=0`, `coordinator_private_reach=0`, `seam_cut_total=416`, `module_excess_loc=21584`, `coordinator_attrs=132`, `coordinator_multiassigned_attrs=99`, `const_modules_over_50=4`, `duplication` in-function `10`, all CC/LOC maxima unchanged):
-
-- `class_excess_loc` `16437 -> 17277 (+840)`: `+833` across 11 classes crossing 300 LOC once in-package MRO base spans are included (`D7-k1-27`: `climate.HeatPumpOptimizerClimate` 0->129, `config_flow.HeatPumpOptimizerConfigFlow` 381->519, `config_flow.HeatPumpOptimizerOptionsFlow` 339->572, `sensor.DHWCostSensor` 0->15, `sensor.DHWEnergySensor` 0->2, `sensor.DHWHeatingPlanSensor` 0->111, `sensor.DHWTemperatureSensor` 0->15, `sensor.MixedHotWaterSensor` 0->25, `sensor.ObservedCOPSensor` 0->12, `sensor.SpaceHeatingPlanSensor` 0->84, `sensor._PlanSensorBase` 0->69), plus `+7` helper LOC (`677 -> 684`) from `coordinator.predicted_next_room_temp` exposed once `Package.external_bases` unwraps `ast.Subscript`.
-- `dead_class_constants` new row `7` (`D7-k3-4`): `config_flow.HeatPumpOptimizerOptionsFlow.{_MENU_LABELS, _TOP_MENU, _OPTIONAL_ENTITY_KEYS}` and `thermal_model.ThermalModel.{_step_dhw_refused, _step_dhw_floor_injected, _step_dhw_draw_kw, _step_house}`.
-- `dead_top_level_symbols` `0 -> 2 (+2, D7-k3-4)`: `__init__._LAZY_ATTRS` and `__init__._lazy` are no longer kept live by module `__getattr__`.
-- `duplication_copies` `3 -> 5 (+2, D7-k1-31)`: `config_flow.py:2068 _page_schema == tariff.py:519 _one_per_day` and `price_model.py:773 prices_from_tibber_payload == scenario_savings.py:501 _collect_covered_hours`.
-- `name_kept_members` `37 -> 39 (+2)`: `coordinator.HeatPumpOptimizerCoordinator.device_info` (`DataUpdateCoordinator` is outside the `*Entity` family, `D7-k1-1`) and `duty_switch.DutySwitchLearner.split` (builtin attribute name excluded from `unique_member()`, `D7-k1-7`).
-
-Payments considered and why each was not taken:
-- `const.PLATFORMS` duplicate literal in `__init__.py` (in scope): **taken** — replaced literal `PLATFORM_LIST` with `[Platform(p) for p in PLATFORMS]`, eliminating the dead symbol (`dead_members 3 -> 2` under the fixed counter; `dS +0.0000 NULL` under `<BASE>`'s scorer).
-- Deleting `__init__._LAZY_ATTRS` / `__init__._lazy` (in scope, would pay `dead_top_level_symbols 2 -> 0`): **not taken** — `tests/nightly_ha.py:3170`, `tests/features.py:47344`, and `tests/entities.py:23153,23183` directly exercise `_lazy` / `__getattr__`, and `tests/mutation_ledger/killed_by/__init__.py/_lazy.RETURN_DEL.2594f5a5.json` pins `_lazy`. Deleting them breaks live test contracts.
-- Splitting or shrinking the 11 classes crossing 300 LOC in `climate.py`, `config_flow.py`, `sensor.py`, or relocating `coordinator.predicted_next_room_temp`: **not taken** — all files are outside `R12-SEAM-structure-counters` scope (`tests/structure.py`, `const.py`, `__init__.py`).
-- Deleting/refactoring `config_flow._MENU_LABELS`/`_TOP_MENU`/`_OPTIONAL_ENTITY_KEYS`, `thermal_model._step_*`, the two newly visible clone pairs (`config_flow.py`/`tariff.py`, `price_model.py`/`scenario_savings.py`), `coordinator.device_info`, or `duty_switch.split`: **not taken** — all live in files outside `R12-SEAM-structure-counters` scope; weakening the new counters to hide them would violate `ADR-R12-014`.
-
-Architecture score: dS +0.0000 NULL
+Merge base with main: 7aaeca63f4714c93fc586e68efb0b3bde8ec762a.
 
 ## Mutation proof
 
-`__init__.py` (`PLATFORM_LIST = [Platform(p) for p in PLATFORMS]`):
-`PROOF custom_components/heatpump_optimizer/__init__.py:133 STMT_DEL: killed by tests/structure.py, which the diff changed; green on the head and on an inert edit`
-(`PYTHONPATH=tests/hastub python3 tools/audit/seat/mutant_run.py --probe --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7...HEAD --mutant 'custom_components/heatpump_optimizer/__init__.py:133 STMT_DEL' --cmd 'python3 tests/structure.py'`; `mutant_run: per-mutant timeout 503s = max(60, 3 x max(tests/structure.py recorded 57s, this host's baseline 167.5s))`).
+By hand: each edit below reverts one predicate, and `r12_counter_self_check()` in `tests/structure.py` (20 checks, 0 failed unmutated) is run on the result. Each turns exactly one check red.
 
-Hand mutations on scratch copies of `tests/structure.py` (baseline unmutated `r12_counter_self_check()`: `18 checks, 0 failed`):
-- `M1` (`_import_edge_modules` revert `elif not src:` to `edges.add("__init__")`): `KILLED=True -> ['D7-k1-4/D14-k2-D5: import cycles and census see absolute, importlib/_lazy, and root-name imports']`
-- `M2` (`live_census` revert dunder edge to unconditional `roots.add(("member", mod, cname, mname))`): `KILLED=True -> ['D7-k1-9: mutually-referencing dead symbols and dead chains read dead']`
-- `M3` (`live_census` drop `if is_mod_getattr: return`): `KILLED=True -> ['D7-k3-4: module __getattr__ loads do not keep symbols live']`
-- `M4` (`_OneSpelling` disable `update`/`setdefault` folding): `KILLED=True -> ['D7-k1-28/D7-k1-29: coordinator_writers and _OneSpelling fold reflective stores and reads']`
-- `M5` (`const_names_read` disable `has_star` expansion): `KILLED=True -> ['D7-k1-30: const_names_read handles absolute, import-as, and star imports']`
-- `M6` (`normalized_window` disable `visit_AnnAssign`): `KILLED=True -> ['D7-k1-31: duplicate_clones treats AnnAssign identically to Assign']`
-- `M7` (`_class_mro_loc` drop `pkg.base_keys(key)` span sum): `KILLED=True -> ['D7-k1-27: class_excess and CoordinatorRoles include in-package base classes']`
-- `M8` (`private_reach_sites` drop `n.attr == STATE_CONTEXT_ATTR and is_write`): `KILLED=True -> ['D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx writes']`
-- `M8b` (`private_reach_sites` drop `attr == STATE_CONTEXT_ATTR and is_write` for `setattr`/`delattr`): `KILLED=True -> ['D7-k1-5/D7-k1-6: CoordinatorRoles sees 6 bindings and private_reach_sites flags _ctx writes']` (first run returned `KILLED=False`; added `set_ctx` using `setattr(c, '_ctx', None)` to `check_coord_roles_and_ctx()` and re-ran to kill it).
-- `M10` (`ha_loaded_modules` ignore `const_platforms`): `KILLED=True -> ['D7-k1-1: ha_loaded_modules resolves both Platform.* and const.PLATFORMS']`
+| Reverted | Check that goes red |
+|---|---|
+| absolute package edge resolves to `__init__` | `D7-k1-4/D14-k2-D5` |
+| `import_module` calls ignored | `D7-k1-4/D14-k2-D5` |
+| `update`/`setdefault` not folded | `D7-k1-28/D7-k1-29` |
+| `visit_AnnAssign` off | `D7-k1-31` |
+| `_ctx` write exempt (attribute form) | `D7-k1-5/D7-k1-6` |
+| `_ctx` write exempt (`setattr` form) | `D7-k1-5/D7-k1-6` |
+| `const.PLATFORMS` ignored | `D7-k1-1` (loaded modules) |
+| `CoordinatorEntity[C]` not typed | `D7-k1-1` (coordinator type) |
+| any subscripted base types `coordinator` | `D7-k1-1` (coordinator type) |
+| paired tuple store untyped | `D7-k1-7` (paired store) |
+| tuple store paired without the arity check | `D7-k1-7` (paired store) |
+| base spans not summed | `D7-k1-27` |
+| inherited row counts own lines twice | `D7-k1-27` |
+| module `__getattr__` loads count | `D7-k3-4` |
+| star import not expanded | `D7-k1-30` |
+
+Production, on the lines rewritten here:
+
+- `prices_from_tibber_payload`: dropping the `isinstance` filter raises `AttributeError` in the Tibber block of `tests/features.py`; dropping the `total` filter reds "every Tibber total the parse returns is a finite float; the rest drop"; dropping the `start` filter reds "#2233/#2236: a Tibber body with no usable row is a failure reason".
+- The live mode, on a prefix of `tests/entities.py` up to the away switch (1153 checks, 0 failed unmutated): reading the payload's copy reds 2 checks, among them "hvac_action follows the live mode, not the stale payload's"; returning nothing from `_live_mode` reds 10 or more; deleting the return in `is_on` reds 3; disabling the guard in `async_turn_on` reds 2; disabling the off guard in `hvac_action` reds 1. The four sites are pinned under `killed_by`.
+- `_page_schema`: reverting the bucket write (`mutant_run.py --probe`, `LINE_REVERT`) is killed by `tests/config_flow_steps.py`. The probe labels it `VACUOUS rule A` because this diff does not change that script; the kill is an existing test's.
+
+Six `killed_by` entries named lines this diff deleted or rewrote and are removed; four replace them. The ledger's completeness check reports 0 problems.
 
 ## Null control
 
-At base `8178ae9f363ace2c6a66a59ee2322d0c08012cb7` (unmodified `tests/structure.py`, `const.py`, `__init__.py`):
-- `PYTHONPATH=tests/hastub python3 tests/structure.py`: `ok 84 counting rules hold`, `STRUCTURE RATCHET PASSED` (`class_excess_loc=16437`, `dead_top_level_symbols=0`, `dead_methods=0`, `duplication_copies=3`, `name_kept_members=37`, `seam_cut_total=416`, `module_excess_loc=21584`, `coordinator_attrs=132`, `coordinator_multiassigned_attrs=99`, `const_modules_over_50=4`, `import_cycle_modules=0`, `unloaded_package_imports=0`, `coordinator_private_reach=0`).
-- `PLATFORM_LIST` equality against `[Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CLIMATE, Platform.SWITCH, Platform.DATETIME]`: verified equal in `tests/hastub` and identity-equal (`is Platform.X`) in real Home Assistant.
-- Synthetic `tests/structure.py` self-check before fixes: all 17 initial `r12_counter_self_check()` assertions printed `FAIL` (exit 1); after fixes: `ok 102 counting rules hold`.
+- The head's 20 self-checks run against main's counters: 20 fail. Some of these fail because main lacks the function they call, so the harness readings under Figures are the like-for-like comparison.
+- An unrelated subscripted base (`SensorEntity, Generic["C"]`) leaves `self.coordinator` untyped; an unrelated class adds 0 to `inherited_excess_loc`; an unpaired or starred tuple store types nothing.
+- Differential comparison of the two production functions reads identical against main; overwriting instead of reusing a page's bucket makes the same comparison differ.
 
 ## Figures
 
-- `tests/structure.py` self-check and ratchet at head (`PYTHONPATH=tests/hastub python3 tests/structure.py`): `ok 102 counting rules hold`; re-recorded 5 rows in `tests/structure_budgets.json` (`class_excess_loc` `16437 -> 17277`, `dead_class_constants` new `7`, `dead_top_level_symbols` `0 -> 2`, `duplication_copies` `3 -> 5`, `name_kept_members` `37 -> 39`); 16 unchanged rows match base.
-- `D14-k2-D5` (`PYTHONPATH=tests/hastub python3 $EXPORT/nsb_import_cycle.py`): base `none=0, relative=3, absolute_from=0, absolute_import=0, importlib=0`; head `none=0, relative=3, absolute_from=3, absolute_import=3, importlib=3`.
-- `D7-k1-30` (`PYTHONPATH=tests/hastub python3 $EXPORT/harnesses/a4/m1_const_fanout_hole.py`): base `baseline=50(4), relative=51(5), binding=51(5), absolute=50(4), star=1(4)`; head `baseline=50(4), relative=51(5), binding=51(5), absolute=51(5), star=51(5)`.
-- `D7-k1-29` (`PYTHONPATH=tests/hastub python3 $EXPORT/harnesses/a4/m1_seam_spelling_hole.py`): head `baseline=416, attr=420(+4), getattr=420(+4), dict_get=420(+4), obj_getattr=420(+4), dunder_getattr=420(+4), attrgetter=420(+4)`.
-- `D7-k1-28` (structure-only probe using `m1_lib.py` plants from `$EXPORT/harnesses/a4/m1_reflective_writes_hole.py`): head `baseline=132/99`, all 7 arms (`attr`, `setattr`, `obj_setattr`, `dict_item`, `vars_item`, `dict_update`, `vars_update`) `133(+1)/100(+1)`.
-- `D7-k1-31` (2-file pair comparison using `m1_dup_annotation_hole.py` plants against `8178ae9f36:tests/structure.py` and head): `plain` base `1/0`, head `1/0`; `annotated` base `0/0`, head `1/0`; `control_plain` base `2/3`, head `2/3`; `control_annotated` base `1/3`, head `2/3`.
-- `D7-k1-27` (structure-only comparison using `m1_mixin_hole.py` plants against `8178ae9f36:tests/structure.py` and head): `plain` base `+60/+60/+2/+2`, head `+60/+60/+2/+2`; `mixin_same` head `+61/+63/+2/+2`; `mixin_module` base `+0/+3/+0/+0`, head `+61/+3/+2/+2`; `opt_plain` base `+60`, head `+60`; `opt_mixin_module` base `+0`, head `+61`.
-- `D7-k1-1` & `D7-k3-4` (companion `M6_reach_head.py` patched to parse `ListComp` `PLATFORM_LIST` from `const.PLATFORMS`, plus combined plant comparison vs `8178ae9f36:tests/structure.py`): `M6_reach` base `unreachable_total=7, unreachable_ha_name_exempt_outside_entry=1`; head `unreachable_total=6, unreachable_ha_name_exempt_outside_entry=0` (`const.PLATFORMS` live). Combined plant: `async_setup_helpers` ctrl `True -> True`, module `async_setup_entry` `False -> True`, `CvIsOn.is_on` `False -> True`, dropping `datetime` from `const.PLATFORMS` removes `datetime` from `ha_loaded_modules()` and flags `datetime.py`'s `PARALLEL_UPDATES` and `async_setup_entry` dead. (`CvSetup.async_setup` is dead in a 1-file package, kept by real untyped `.async_setup` calls in `__init__.py` and `coordinator.py` in full-tree resolution.)
-- `D7-k1-9` (combined plant comparison vs `8178ae9f36:tests/structure.py`): `_depth_ctrl` `True -> True`, `_depth_a`/`_depth_b` `False -> True`, `a2_pair_pub_a`/`a2_pair_pub_b` `False -> True`, `StaleWindowCtrl` `True -> True`; self-referencing `StaleWindowSelf` with `__or__` caught by `check_reachability_fixpoint()` (`_SelfRef`) after fixing dunder rooting.
-- `D7-k1-2` (combined plant comparison vs `8178ae9f36:tests/structure.py`): param `headroom` `False -> True`, unused import `threshold` `False -> True`.
-- `D7-k1-7` (combined plant comparison vs `8178ae9f36:tests/structure.py`): `ExtCtrl.rounded_total` `True -> True`, `ExtGet.get` in `name_kept` `False -> True`, `clamp_power` `True -> True`, `clip` `False -> True`. (`ExtStrip.strip` stays name-kept in the full repo due to untyped `.strip()` calls; dead when all `.strip()` receivers are literals/typed `str`, verified by `r12_counter_self_check()`.)
-- `D7-k1-11` (combined plant comparison vs `8178ae9f36:tests/structure.py`): `A2_PUB_SINGLE` `True -> True`, `A2_PUB_U1`/`A2_PUB_U2` `False -> True`, `_A2_PRIV_SINGLE` `True -> True`, `_A2_PRIV_U1`/`_A2_PRIV_U2` `False -> True`.
-- `D7-k1-12` (combined plant + `Cusum` check vs `8178ae9f36:tests/structure.py`): `_a2_as_local_top` `True -> True`, `_a2_as_local_nested` `False -> True`, `_a2_span_nested` `False -> True`, `Cusum._a2_unused_span_ctrl` `True -> True`, `Cusum._a2_unused_span_hole` `False -> True`.
-- `D7-k1-4` (batched comparison vs `8178ae9f36:tests/structure.py`): `control_rel` both `[['plant_a', 'plant_b']]` + unused `threshold`; `abs_self` base `[]`/`[]`, head `[['plant_a', 'plant_b']]` + unused `threshold`; `importlib_call` base `[]`, head `[['plant_a', 'plant_b']]`; `pkg_root_name` base `[]`, head `[['__init__', 'plant_c']]`.
-- `D7-k1-3` (batched comparison vs `8178ae9f36:tests/structure.py`): `control` both `threshold`; `docstring` base `[]`, head `threshold`; `log_msg` base `[]`, head `threshold`.
-- `D7-k1-5` & `D7-k1-6` (batched comparison vs `8178ae9f36:tests/structure.py`): `control_direct` both `('_prices', 'read', '_rc')`; `partial` base `[]`, head `('_prices', 'read', '_rc')`; `executor` base `[]`, head `('_prices', 'read', '_rc')`; `ann_local` base `[]`, head `('_prices', 'read', 'rows')`; `cast_local` base `[]`, head `('_prices', 'read', 'rows')`; `tuple_unpack` base `[]`, head `('_prices', 'read', 'rows')`; `ent_param` (`HeatPumpOptimizerEntity`) base `[]`, head `('_prices', 'read', 'ent_param')`; `ent_untyped_Any` / `list[HeatPumpOptimizerEntity]` loop base `[]`, head `[]` (untyped / container elements are outside `ReceiverTypes`); `ctx_write` base `[]`, head `('_ctx', 'write', 'ctx_write')`; `ctx_del` base `[]`, head `('_ctx', 'write', 'ctx_del')`; `ctx_read_hop` both `('_prices', 'read', 'ctx_read_hop')`.
-- `tests/closure.py select --diff 8178ae9f363ace2c6a66a59ee2322d0c08012cb7`: `MODE: SCOPED -- 41 script(s) run, 3 scoped out.` (6 changed files).
-- `tests/closure.py no-copies`: `closure: no test file defines a symbol production also defines`.
-- `tools/audit/seat/tmp_paths.py --check`: `tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 8178ae9f363a`.
-- `tests/class_ratchet.py`: `RESULT classes=14 controls_run=11 void=2 failed=0`.
-- `tests/guard_pins.py`: `ALL 606 GUARD PIN CHECKS PASSED`.
-- `tools/audit/seat/features_block.py` (`tests/features.py` `structure.py` blocks): `ALL 39 FEATURES BLOCK PASSED` plus 3/3 `#361` `recorded_at` checks passed.
-- `tools/pr/ci_predict.py --base origin/main`: `CI PREDICT: no closures, fast, governance or instrument red predicted against 8178ae9f363a (a data-file read is not seen)`.
-- `node tools/policy/policy_lint.mjs` at `babd894a7180`: `TOTAL: 0 error(s) across 58 policy file(s)` and `FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/` (exit 0; previously `FIXTURE VACUOUS: check 'counts' produced 12 error(s) on the rot fixtures, 13 required` at `34dbfaaa74e4`).
-- `node tools/policy/rules_sync.mjs --check`: `RULES-SYNC ok: every generated rule is the generated form of its source`.
-- `node tools/policy/fragments_sync.mjs`: `FRAGMENTS ok: 13 canonical fragment(s)`.
-- `node tools/policy/policy_lint_mutants.mjs`: `MUTANTS ok: every check this clone could drive turns the acceptance red when it is emptied` (`record checkCounts` -> 0/13, `record CAP_RES` -> 2/13).
-- `python3 -I dev/audit/rounds/round6/D11/fix/codeowners_gap.py --check`: `RESULT uncovered_files=0 count`.
-- `PYTHONPATH=tests/hastub python3 tests/structure.py` at `babd894a7180`: `ok 102 counting rules hold`, `STRUCTURE RATCHET PASSED` (22/22 budget rows matching).
-- `tests/entities.py`, `tests/doc_claims.py`, `tests/arch_score.py`: started locally under shared VM load (`loadavg ~10-13`, 3 concurrent fixer jobs) and hit the 10-minute command timeout before completion (`arch_score.py` printed 38 `ok` lines and 0 failures before timeout); left to CI's full scoped gate.
+The finder's harnesses run from an export of `r12pre/find/D7-k1` (288181b434) and `r12pre/find/D14-k2`, copied untracked into a worktree of main 7aaeca63f4 and of 04295baafc. `tests/structure.py` differs between 04295baafc and the head only in the nested-function row, which no arm below reads.
+
+| Harness (sha1) | Arm | main | branch |
+|---|---|---|---|
+| `nsb_import_cycle.py` (da8bdeeb) cycle modules | none / relative | 0 / 3 | 0 / 3 |
+| | absolute from / absolute import / importlib | 0 / 0 / 0 | 3 / 3 / 3 |
+| `m1_const_fanout_hole.py` (bbe84b26) `const` names read | relative, binding | 51, 51 | 51, 51 |
+| | absolute / star | 50 / 1 | 51 / 51 |
+| `m1_seam_spelling_hole.py` (ed5decac) `seam_cut_total` | attr, getattr, dict get | +4 each | +4 each |
+| | the three dunder and `attrgetter` arms | +0 each | +4 each |
+| `m1_dup_annotation_hole.py` (51f751cf) `duplication_copies` | plain / annotated | +1 / +0 | +1 / +1 |
+| | control plain / control annotated | +1 / +0 | +1 / +1 |
+| `m1_reflective_writes_hole.py` (414c9d0c) coordinator attrs, multi-assigned | attr, setattr | +1, +1 | +1, +1 |
+| | the five dunder, `__dict__` and `vars` arms | +0, +0 | +1, +1 |
+| `m1_mixin_hole.py` (b479ae15) attrs, multi-assigned | plain | +2, +2 | +2, +2 |
+| | mixin, same module / own module | +0, +0 | +2, +2 |
+| same plants, `inherited_excess_loc` | plain / either mixin | no row | +0 / +68 |
+
+- `python3 tests/structure.py`: 104 counting rules hold; every row at its budget.
+- `python3 tools/audit/archscore/score.py --diff 7aaeca63f4 HEAD`: `Architecture score: dS +1.4150 IMPROVES` (`coordinator_private_reach` 7 -> 2) with this branch's counters on both trees; `dS +0.0000 NULL` with main's counters, which read neither
+- `python3 tests/ci_ratchet.py` graded over `tests/ci_budgets.json`: `archscore.coordinator_private_reach` reads 0 on main, 7 on this branch before `_live_mode` and 2 at the head, budget 2.
+- Differential run of the two rewritten functions, main against the branch: 617 Tibber payloads (every pair of 9 totals and 5 starts, plus malformed rows) and 23 options pages with and without the after-save field, identical output. Two of the 46 page renders raise the same error in both trees, for want of a fuller stub.
+- Seams of the class, by the harness list above: closed here for `tests/structure.py`; the scorer's halves are carried.
+
+- The scorer's vector on the tree and on the tree with fixture 04p planted (4 files perturbed): identical.
+
+Affected suites at the head, scoped by `python3 tests/closure.py select` (35 scripts run, 9 scoped out):
+
+- At the head: `arch_score.py`, `arch_score_head.py`, `class_ratchet.py`, `cycle_lane.py`, `doc_claims.py`, `entities.py`, `features.py` (6488 checks), `harness_headers.py`, `structure.py`, and the golden drift comparison against the merge base: all exit 0.
+- At 3c049b2df5, which the head's last two commits change only in `tests/structure.py`, its budget file and four ledger pins: the scoped scripts those files do not reach, 23 of them, all exit 0. `arch_score.py` was red there and is repaired by the head commit.
+- Not run here: `stress.py`, left to CI's gate; `golden.py`, which the drift comparison replaces.
+
+- Scoped prepr receipt: `PRE-PR: d3c389fb881d16d847fec4b81c40e6d4901f87ac 000000000000000000 rc=0 elapsed=117s`
 
 ## Red checks
 
-- `policy_lint` (repaired from `34dbfaaa74e4` `prepr.sh` refusal): adding `dead_class_constants` raised `tests/structure_budgets.json` from 21 to 22 metrics, matching the hardcoded `22 budgets` literal in `tools/policy/fixtures/policy-rot/counts.md:3` so check `counts` dropped from 13 to 12 errors; changed line 3 to `999 budgets` (matching the fixture's `999` cap lines) without weakening `counts` or lowering `REQUIRED_ROT.counts.count`. `prepr.sh` / `node tools/policy/policy_lint.mjs` is already the cheapest detector; now passes (`FIXTURE ok: 97 error(s) hold 285 pins across 12 check classes`).
-- `budget-raise-gate`: `tests/structure_budgets.json` records 5 upward/new rows purely from fixed counters seeing previously blind spellings (`ADR-R12-014`); no cheaper detector removes an intentional budget re-record, and approval is gated on owner/mandate review (`#3394` comment `7761231887`, `scope all`, active until `2027-01-15T06:14Z`). See `## Raise justification`.
+none
 
 ## Forward-carry
 
-n/a: `tools/audit/archscore/counters.py` and `tools/audit/archscore/metrics/common.py` hold `D7-k1-17` (`#4677`) and the archscore halves of `D7-k1-9`, `D7-k1-11`, `D7-k1-27`, `D7-k1-28`, and `D7-k1-31` (`ADR-R12-021`, assigned to `R12-ARCHSCORE-COUNTERS` on `handoff/audit-r12-roster`; `origin/handoff/audit-r11-roster`, which `roster_lib.round_ref()` selects until round 12 lands on `main`, does not list round-12 groups yet).
+n/a: the round-12 groups are not on the roster the carry audit reads yet, so no routed line resolves; both items are stated here. The scorer's half (`D7-k1-17` and the archscore halves of `D7-k1-9`, `D7-k1-11`, `D7-k1-27`, `D7-k1-28`, `D7-k1-31`) belongs to group R12-ARCHSCORE-COUNTERS. The seven round-12 register findings routed to this group (`D7-s1-01` to `D7-s1-06`, `D10-s3-02`) are neither built nor claimed: the register holds only their id, verdict and class, and no ref searched on origin holds their claim or harness, so none could be re-verified at main. They stay with R12-SEAM-structure-counters until that text is available.
 
 ## Friction
 
