@@ -1,0 +1,8 @@
+  universe: ['price_source', 'tibber_token', 'weather_entity'] in options: ['price_source', 'tibber_token', 'weather_entity'] data keys: ['name']
+RESULT required_universe=3
+RESULT required_in_options=3
+RESULT data_keys=1
+RESULT thread_factor=1.000
+RESULT load1=0.69
+RESULT swapins=0
+rc=0

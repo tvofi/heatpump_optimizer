@@ -1,0 +1,3 @@
+DISAGREE thermal_model wood_tank_volume stored=0 reader=500.0 EntryConfig=0.0
+DISAGREE thermal_model wood_tank_volume stored=0.0 reader=500.0 EntryConfig=0.0
+RESULT residual_disagreements=2 probes over 8 reads

@@ -1,0 +1,28 @@
+choice fields (11): ['dhw_disinfection_mode', 'heat_curve_target_kind', 'mixing_valve_write_target_kind', 'pump_duty_mode', 'room_source_a_kind', 'room_source_a_zone', 'room_source_b_kind', 'room_source_b_zone', 'scenario_source', 'scenario_template', 'space_setpoint_unit']
+fields whose parse raises on a list or dict: ['dhw_disinfection_mode', 'heat_curve_target_kind', 'pump_duty_mode', 'room_source_a_kind', 'room_source_a_zone', 'room_source_b_kind', 'room_source_b_zone', 'scenario_source', 'scenario_template', 'space_setpoint_unit']
+v1 dhw_disinfection_mode=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 dhw_disinfection_mode={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 heat_curve_target_kind=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 heat_curve_target_kind={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 pump_duty_mode=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 pump_duty_mode={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 room_source_a_kind=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 room_source_a_kind={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 room_source_a_zone=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 room_source_a_zone={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 room_source_b_kind=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 room_source_b_kind={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 room_source_b_zone=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 room_source_b_zone={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 scenario_source=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 scenario_source={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 scenario_template=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 scenario_template={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+v1 space_setpoint_unit=['x', 1]: setup:TypeError:cannot use 'list' as a set element (unhashable type: 'list')
+v1 space_setpoint_unit={'d': 1}: setup:TypeError:cannot use 'dict' as a set element (unhashable type: 'dict')
+RESULT unhashable_fields=10 fields
+RESULT migrated_true=132 runs
+RESULT failed_setups=120 runs
+RESULT control_failed_setups=0 runs
+RESULT load1=0.95
+rc=0

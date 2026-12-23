@@ -1,0 +1,4 @@
+Architecture score: dS +1.5177 IMPROVES
+  duplication_copies 8 -> 7  +1.5171
+  coord_footprint 2515 -> 2514  +0.0006
+rc=0

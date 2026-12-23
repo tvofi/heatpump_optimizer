@@ -1,0 +1,6 @@
+choice fields (11): ['dhw_disinfection_mode', 'heat_curve_target_kind', 'mixing_valve_write_target_kind', 'pump_duty_mode', 'room_source_a_kind', 'room_source_a_zone', 'room_source_b_kind', 'room_source_b_zone', 'scenario_source', 'scenario_template', 'space_setpoint_unit']
+RESULT unhashable_fields=10 fields
+RESULT migrated_true=132 runs
+RESULT failed_setups=120 runs
+RESULT control_failed_setups=0 runs
+RESULT load1=1.89

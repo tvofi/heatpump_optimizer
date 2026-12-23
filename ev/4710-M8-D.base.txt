@@ -1,0 +1,15 @@
+RESULT price_vat_disagreements=4 probes
+RESULT price_surcharge_disagreements=3 probes
+RESULT hybrid_design_spread_disagreements=8 probes
+RESULT hybrid_capacity_disagreements=1 probes
+RESULT wood_efficiency_disagreements=7 probes
+RESULT seams_enumerated=48 reads
+RESULT rules=5 rules
+RESULT probe_pairs=65 pairs
+RESULT disagreements=23 probes
+RESULT disagreements_json_storable=15 probes
+RESULT null_disagreements=0 probes
+RESULT thread_factor=1.000
+RESULT load1=0.69
+RESULT swapins=0 count
+rc=0

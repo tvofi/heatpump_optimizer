@@ -1,0 +1,19 @@
+Factory reset (settings) applied; restore_learned_snapshot undoes it
+settings reset: result=factory_reset_done; room-source keys read before=['room_source_a_flag_entity', 'room_source_a_surface_entity'] after=['room_source_a_flag_entity', 'room_source_a_surface_entity']; lost-but-still-assigned=[]
+settings reset: combi tank enabled True -> True; combi active True -> True
+null control: listed wiring key mixing_valve_mode manual -> manual
+RESULT null_wiring_lost=0
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+learners reset: result=factory_reset_done; configured coeff=0.08 coeff_learned=True; coefficient in use after reset=0.9 (learned before: 0.9, samples after=40)
+null control: voided learner cop_scale after reset=1.0 (learned 1.13)
+RESULT null_learned_survivors=0
+confirm unticked: type=menu step=menu_learning_system unloaded=[]
+RESULT unticked_changed=0
+RESULT wiring_lost=0
+RESULT learned_survivors=1
+RESULT thread_factor=1.000
+RESULT load1=1.03
+RESULT swapins=0
+rc=0
