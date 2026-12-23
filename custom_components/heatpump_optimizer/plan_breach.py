@@ -107,7 +107,7 @@ def publish_causes(result: Any, room_gaps: np.ndarray | None, tank_gaps: np.ndar
             info[_CAUSES[kind]] = causes
 
 
-def read(info: Mapping[str, object] | None, kind: str) -> FloorBreach | None:
+def breach_of(info: Mapping[str, object] | None, kind: str) -> FloorBreach | None:
     """The published breach of plan ``kind`` (``space``, ``dhw``), or ``None`` with no limit in force on it."""
     figure = (info or {}).get(_FIGURE[kind])
     if not isinstance(figure, (int, float)):

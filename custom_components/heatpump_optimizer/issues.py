@@ -105,7 +105,7 @@ def note_plan_breaches(hass: Any, entry: Any, info: Any) -> None:
     so one entry's recovered plan never clears another's notice.
     """
     for kind, issue in plan_breach.ISSUES.items():
-        breach = plan_breach.read(info, kind)
+        breach = plan_breach.breach_of(info, kind)
         key = plan_breach.notice(breach, kind)
         set_issue(
             hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,

@@ -5,7 +5,7 @@
 Metric: per cell of zones x valve x hot water x compressor x limit, the plan sensors' ``floor_breach_c`` and
 ``floor_breach_causes`` and the notices raised, off a real ``_async_update_data`` at -15 C.
 Expected: ``bad_cells`` 0; every no-limit cell publishes neither; a notice exists exactly where a figure is over 0.5.
-Perturbation: ``--drop`` empties ``plan_breach.read``; ``bad_cells`` then counts every breaching cell.
+Perturbation: ``--drop`` empties ``plan_breach.breach_of``; ``bad_cells`` then counts every breaching cell.
 Not run: a slab shunt (``const.TOPOLOGY_SLAB_SHUNT``), recorded as unmodelled and not selectable.
 """
 import os
@@ -102,7 +102,7 @@ def judge(limit, dhw, info, seen, notices):
 def cell(names):
     logging.disable(logging.CRITICAL)
     if "--drop" in sys.argv:
-        plan_breach.read = lambda *a: None
+        plan_breach.breach_of = lambda *a: None
     config = {}
     for axis, name in zip(AXES, names):
         config.update(AXES[axis][name])
