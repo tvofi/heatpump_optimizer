@@ -1,0 +1,50 @@
+[
+ {
+  "name": "stale_entity",
+  "file": "custom_components/heatpump_optimizer/heat_curve.py",
+  "old": "write=write_setpoint, cooling=True, stale=True)",
+  "new": "write=write_setpoint, cooling=True)"
+ },
+ {
+  "name": "stale_mqtt",
+  "file": "custom_components/heatpump_optimizer/heat_curve.py",
+  "old": "_mqtt_restorer, cooling=True, stale=True)",
+  "new": "_mqtt_restorer, cooling=True)"
+ },
+ {
+  "name": "no_commanded",
+  "file": "custom_components/heatpump_optimizer/heat_curve.py",
+  "old": "if not commanded(config) or (\n        mode_off",
+  "new": "if (\n        mode_off"
+ },
+ {
+  "name": "valve_dropped",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "bool(pending or valve_pending)",
+  "new": "bool(pending)"
+ },
+ {
+  "name": "tail_discarded",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "held.step_pending = await self._async_step_tail()",
+  "new": "await self._async_step_tail()"
+ },
+ {
+  "name": "climate_true",
+  "file": "custom_components/heatpump_optimizer/climate.py",
+  "old": "has_curve = heat_curve.commanded(self.coordinator.effective_config)",
+  "new": "has_curve = True"
+ },
+ {
+  "name": "land_guard",
+  "file": "custom_components/heatpump_optimizer/off_restore.py",
+  "old": "if (restorer is None or restorer.is_entity) and not delivers_to(",
+  "new": "if False and not delivers_to("
+ },
+ {
+  "name": "release_skip",
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "return not release  #",
+  "new": "return True  #"
+ }
+]

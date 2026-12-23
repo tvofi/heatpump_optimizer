@@ -1,0 +1,6 @@
+RESULT offset null: publish_answers=[True] first_sends=1 boundary_sends=0
+RESULT offset raise: publish_answers=[False, True] first_sends=0 boundary_sends=1
+RESULT offset drop: publish_answers=[False, True] first_sends=0 boundary_sends=1
+RESULT persistent null: publish_answers=[True] first_sends=1 boundary_sends=0
+RESULT persistent raise: publish_answers=[False, True] first_sends=0 boundary_sends=0
+RESULT persistent drop: publish_answers=[False, True] first_sends=0 boundary_sends=1

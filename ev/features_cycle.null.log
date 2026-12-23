@@ -1,0 +1,64 @@
+
+=== Feature modules: the cycle seam ===
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+-- #4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)
+Error updating Heat Pump Optimizer: injected read failure
+Traceback (most recent call last):
+  File "/root/null/custom_components/heatpump_optimizer/coordinator.py", line 5980, in _async_update_data
+    await self._async_read_inputs()
+  File "/root/null/tests/features_cycle.py", line 144, in _reads_fail
+    raise raiser
+RuntimeError: injected read failure
+Error updating Heat Pump Optimizer: injected read failure
+Traceback (most recent call last):
+  File "/root/null/custom_components/heatpump_optimizer/coordinator.py", line 5980, in _async_update_data
+    await self._async_read_inputs()
+  File "/root/null/tests/features_cycle.py", line 144, in _reads_fail
+    raise raiser
+RuntimeError: injected read failure
+Error updating Heat Pump Optimizer: injected read failure
+Traceback (most recent call last):
+  File "/root/null/custom_components/heatpump_optimizer/coordinator.py", line 5980, in _async_update_data
+    await self._async_read_inputs()
+  File "/root/null/tests/features_cycle.py", line 144, in _reads_fail
+    raise raiser
+RuntimeError: injected read failure
+  FAIL #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each  [('off', True, 'UpdateFailed', [], {'switch.hp': 'off', 'number.freq': '45', 'number.valve': '18', 'switch.vvc': 'off'})]
+  FAIL #4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands back the same three writes  [('off', True, 'UpdateFailed', [], {'switch.hp': 'off', 'number.freq': '45', 'number.valve': '18', 'switch.vvc': 'off'})]
+  ok   #4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the four entities and the supply stays off
+  ok   #4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+Error updating Heat Pump Optimizer: injected overlay failure
+Traceback (most recent call last):
+  File "/root/null/custom_components/heatpump_optimizer/coordinator.py", line 5995, in _async_update_data
+    await self._actuate_plan()
+  File "/root/null/custom_components/heatpump_optimizer/coordinator.py", line 6045, in _actuate_plan
+    self._overlay_boost()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/root/null/tests/features_cycle.py", line 219, in _raise
+    raise RuntimeError("injected overlay failure")
+RuntimeError: injected overlay failure
+  FAIL #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it  [[(1, None), (0, 'UpdateFailed')]]
+Traceback (most recent call last):
+  File "/root/null/tests/features_cycle.py", line 259, in <module>
+    _fh_answers = [_asyncio.run(_fh_answer_scn(fresh)) for fresh in (False, True)]
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/null/tests/features_cycle.py", line 254, in _fh_answer_scn
+    return await _fh_coordinator._async_hand_back(c)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.coordinator' has no attribute '_async_hand_back'

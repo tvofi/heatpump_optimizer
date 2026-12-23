@@ -1,0 +1,7 @@
+CELL no_surface_minimal: ok=True commanded=False ecl110_sensor_available=0 values={'climate.ecl110_displace': None, 'climate.ecl110_effective_displace': None, 'action.ecl110_displace': None} fabricated=0
+CELL switch_only: ok=True commanded=False ecl110_sensor_available=0 values={'climate.ecl110_displace': None, 'climate.ecl110_effective_displace': None, 'action.ecl110_displace': None} fabricated=0
+RESULT cells=2 count
+RESULT fabricated_fields=0 count
+RESULT thread_factor=1.000
+RESULT load1=1.86
+RESULT swapins=0

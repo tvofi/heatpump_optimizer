@@ -1,0 +1,10 @@
+Restore of switch.hp to 1.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+Restore of number.freq to 70.0 on unload failed: the entity is unavailable, so Home Assistant would drop the call
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+heatpump_optimizer_m6_uu_698980279804_pump_duty: stored instant 2026-01-10T06:31:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:01:00+00:00
+# armed after the unload and the window's expiry: ['compressor_frequency', 'pump_arbiter_row', 'pump_arbiter_supply']
+RESULT unavailable_unload_freq_after_off=70 Hz  baseline=70
+RESULT unavailable_unload_armed_after_unload=3 count
+RESULT thread_factor=1.000
+RESULT load1=1.81
+RESULT swapins=0
