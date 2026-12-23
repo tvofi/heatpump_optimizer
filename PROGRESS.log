@@ -1,3 +1,4 @@
 1798047604 INIT r12-fix-4854-rebuild-r1
 1798047625 HB alive
 1798047672 CKPT replayed onto da7d20be5e; running suites snapshot 6035d25aeea3
+1798047935 CKPT finders harnesses run at both ends snapshot e7a6d137fa5e
