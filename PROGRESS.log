@@ -2,3 +2,4 @@
 1797989178 HB alive
 1797989209 CKPT read design, WIP 707b8abf, diag: #4658 as designed fails tests/backtest.py; plan is to build the rest on main and leave #4658 pending a design ruling snapshot f4ded5f7c552
 1797989603 CKPT solver code rewritten on main without #4658; tests adapted snapshot cce670b744e9
+1797989782 HB alive
