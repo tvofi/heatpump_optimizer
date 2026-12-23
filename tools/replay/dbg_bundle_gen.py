@@ -199,7 +199,7 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
         "manifest": {
             "sections": dict(debugger.SECTION_VERSIONS),
             "trace": debugger.trace_summary(trace),
-            "issued_forecasts": issued_forecasts.summary(issued_fc),
+            "issued_forecasts": issued_forecasts.horizon_summary(issued_fc),
             "dropped": [],
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "generator": GENERATOR,

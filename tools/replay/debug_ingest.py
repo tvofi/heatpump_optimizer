@@ -337,6 +337,12 @@ def ingest(bundle: dict, *, corrupt: str = "") -> Results:
     return results
 
 
+def _typed(section: object, key: str, kind: type):
+    """``section[key]`` when it is a ``kind``; ``None`` for an absent or misshapen one."""
+    value = section.get(key) if isinstance(section, dict) else None
+    return value if isinstance(value, kind) else None
+
+
 def issued_forecasts_stage(bundle: dict, results: Results) -> None:
     """Stage 6: issued_forecasts; unfinished on v1 and v2 bundles."""
     print("stage 6: issued forecasts")
@@ -365,19 +371,21 @@ def issued_forecasts_stage(bundle: dict, results: Results) -> None:
     print(f"RESULT issued_forecasts_published_steps={published} unit=count")
     print(f"RESULT issued_forecasts_redacted_cells={redacted_cells} unit=count")
     results.check("issued-forecasts-decodes", rows_ok and not broken, "; ".join(broken[:3]))
-    manifest = bundle.get("manifest") or {}
-    manifest_fc = manifest.get("issued_forecasts") or {}
-    dropped = manifest.get("dropped") or []
+    manifest = _typed(bundle, "manifest", dict)
+    counted = _typed(_typed(manifest, "issued_forecasts", dict), "rows", int)
+    dropped = _typed(manifest, "dropped", list)
+    if dropped is None:
+        results.check("issued-forecasts-manifest", False, "the manifest lists no drops")
+        results.check("issued-forecasts-dropped-order", False, "the manifest lists no drops")
+        return
     fc_drop = [i for i, d in enumerate(dropped) if isinstance(d, str) and d.startswith("issued_forecasts: ")]
     tr_drop = [i for i, d in enumerate(dropped) if isinstance(d, str) and d.startswith("trace: ")]
-    if fc_drop:
-        manifest_ok = rows_ok and isinstance(manifest_fc.get("rows"), int) and len(rows) <= manifest_fc["rows"]
-    else:
-        manifest_ok = rows_ok and manifest_fc.get("rows") == len(rows)
+    manifest_ok = rows_ok and counted is not None and (
+        len(rows) <= counted if fc_drop else len(rows) == counted)
     results.check("issued-forecasts-manifest", manifest_ok,
-                  f"manifest={manifest_fc.get('rows')} rows={len(rows) if rows_ok else rows!r}")
+                  f"manifest={counted} rows={len(rows) if rows_ok else rows!r}")
     order_ok = (not fc_drop) or (
-        not (bundle.get("trace") or []) and (not tr_drop or max(tr_drop) < min(fc_drop))
+        bundle.get("trace") == [] and (not tr_drop or max(tr_drop) < min(fc_drop))
     )
     results.check("issued-forecasts-dropped-order", order_ok, f"dropped={dropped}")
 
@@ -399,7 +407,7 @@ def _mini_bundle() -> dict:
     }
     return {
         "schema": SCHEMA,
-        "manifest": {"cycles": 1, "integration_version": "gate", "days": 1,
+        "manifest": {"cycles": 1, "integration_version": "gate", "days": 1, "dropped": [],
                      "trace": {"minutes": 3, "missing_minutes": 1, "arbiter": "absent: gate"},
                      "issued_forecasts": {"rows": 1, "first_t": forecast["t"],
                                           "last_t": forecast["t"], "min_steps": 2, "max_steps": 2,

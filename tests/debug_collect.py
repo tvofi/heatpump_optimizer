@@ -3267,7 +3267,7 @@ _ifc_fc_rows = [
 def _ifc_fit_bundle(days=2, snaps=3, rows=None):
     b = _fit_bundle(days=days, snaps=snaps)
     b["issued_forecasts"] = list(_ifc_fc_rows if rows is None else rows)
-    b["manifest"]["issued_forecasts"] = _ifc.summary(b["issued_forecasts"])
+    b["manifest"]["issued_forecasts"] = _ifc.horizon_summary(b["issued_forecasts"])
     return b
 
 _ifc_atts = list(debugger._attempts(_ifc_fit_bundle(days=2, snaps=3), [_doc_of(T0), _doc_of(T0 + timedelta(hours=18))]))
@@ -3613,12 +3613,14 @@ _ifc_bad_rows = {
     "price_known token": {**_ifc_s1, "cols": {**_ifc_s1["cols"], "price_known": "2"}},
     "infinite cell": {**_ifc_s1, "cols": {**_ifc_s1["cols"], "wind_speeds": "inf"}},
 }
+_ifc_bad_rows.update({f"year {y}": {**_ifc_s1, "t": f"{y}-06-01T00:00:00+00:00"} for y in ("0001", 1999, 2101, 9999)})
 _ifc_admitted_bad = [name for name, row in _ifc_bad_rows.items()
                      if not (_ifc_raises(lambda r=row: _ifc.decode_row(r, price_sources=_PS))
                              and _ifc.repair_row(row, price_sources=_PS) is None)]
 R.check(
     "every malformed row is refused by decode_row with ValueError and dropped by repair_row",
-    _ifc_admitted_bad == [],
+    _ifc_admitted_bad == []
+    and all(_ifc.repair_row({**_ifc_s1, "t": f"{y}-06-01T00:00:00+00:00"}, price_sources=_PS) for y in (2000, 2100)),
     str(_ifc_admitted_bad),
 )
 
@@ -3669,7 +3671,7 @@ R.check(
 )
 
 # Manifest summary, price spread and the log line
-_ifc_sum = _ifc.summary([
+_ifc_sum = _ifc.horizon_summary([
     {"t": "2026-01-12T03:00:00+05:00", "n": 3, "cols": {"b": ""}},
     {"t": "2026-01-11T23:00:00+00:00", "n": True, "cols": None},
     {"t": "junk", "n": "9", "cols": {"a": ""}},
@@ -3679,9 +3681,9 @@ R.check(
     "the issued_forecasts summary orders stamps by instant and ignores unreadable stamps, counts and columns",
     _ifc_sum == {"rows": 4, "first_t": "2026-01-12T03:00:00+05:00", "last_t": "2026-01-11T23:00:00+00:00",
                  "min_steps": 3, "max_steps": 3, "columns": ["a", "b"]}
-    and _ifc.summary([]) == {"rows": 0, "first_t": None, "last_t": None, "min_steps": None,
+    and _ifc.horizon_summary([]) == {"rows": 0, "first_t": None, "last_t": None, "min_steps": None,
                              "max_steps": None, "columns": []}
-    and _ifc.summary([{}]) == {"rows": 1, "first_t": None, "last_t": None, "min_steps": None,
+    and _ifc.horizon_summary([{}]) == {"rows": 1, "first_t": None, "last_t": None, "min_steps": None,
                                "max_steps": None, "columns": []},
     str(_ifc_sum),
 )

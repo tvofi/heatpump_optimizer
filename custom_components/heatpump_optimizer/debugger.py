@@ -972,7 +972,7 @@ class DebugCollector:
             fc_spread = issued_forecasts.price_spread(self.issued_forecasts, price_sources=const.PRICE_SOURCES)
         except ValueError:
             fc_spread = None
-        fc_summary = {**issued_forecasts.summary(self.issued_forecasts), "price_spread": fc_spread}
+        fc_summary = {**issued_forecasts.horizon_summary(self.issued_forecasts), "price_spread": fc_spread}
         bundle = {
             "schema": BUNDLE_SCHEMA,
             "manifest": {

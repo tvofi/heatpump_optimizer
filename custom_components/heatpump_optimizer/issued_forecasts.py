@@ -46,6 +46,8 @@ _COL_DECIMALS: dict[str, int] = {
 _REQUIRED_TOP = frozenset({"t", "n", "step_minutes", "price_source", "cols"})
 _ALLOWED_TOP = _REQUIRED_TOP | frozenset({"weather_stale_h", "weather_fabricated"})
 _PRICE_KNOWN_TOKENS = frozenset({"0", "1"})
+#: A stamp outside these years is no clock's, and arithmetic on year 1 or 9999 overflows.
+_MIN_YEAR, _MAX_YEAR = 2000, 2100
 #: Keyed weakly by coordinator; a listener holds no reference back to its key.
 _LISTENERS: WeakKeyDictionary[Any, Callable[..., None] | None] = WeakKeyDictionary()
 
@@ -84,7 +86,10 @@ def _check_aware_dt(t: Any) -> datetime:
 def _parse_aware_iso(raw: Any) -> datetime:
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("issued forecast timestamp must be a non-empty string")
-    return _require_aware(datetime.fromisoformat(raw.strip()))
+    when = _require_aware(datetime.fromisoformat(raw.strip()))
+    if not _MIN_YEAR <= when.year <= _MAX_YEAR:
+        raise ValueError(f"issued forecast timestamp out of range: {raw!r}")
+    return when
 
 
 def _validate_meta(step_minutes: Any, price_source: Any, price_sources: Sequence[str]) -> None:
@@ -337,7 +342,7 @@ def repair_row(item: Any, *, price_sources: Sequence[str]) -> dict[str, Any] | N
     return {**item, "cols": dict(item["cols"])}
 
 
-def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def horizon_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Manifest summary for ``issued_forecasts`` (computed pre-cut)."""
     stamps: list[tuple[datetime, str]] = []
     steps: list[int] = []
