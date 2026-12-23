@@ -488,14 +488,14 @@ def entry_identity(user_input: Mapping[str, Any]) -> str:
 _IdentityWrite = TypedDict("_IdentityWrite", {"unique_id": str}, total=False)
 
 
-def _in_force(entry: Any) -> dict[str, Any]:
+def _in_force(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Any]:
     """An entry's configuration in force: setup data with saved options applied."""
     return {**entry.data, **entry.options}
 
 
 def identity_update(
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     *,
     data: Mapping[str, Any] | None = None,
     options: Mapping[str, Any] | None = None,
@@ -3390,17 +3390,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     above (#223); what stays here is what a table cannot hold -- each page's
     own validation, its error text and where it returns after a save.
     """
-
-    # Views of ``_MENU_NODES`` under the names the suite reads: every leaf
-    # page's fallback label, and the first menu.
-    _MENU_LABELS = {page.step: page.label for page in _OPTION_PAGES}
-    _TOP_MENU = tuple(settings_index.menu_children(_MENU_NODES, _INIT))
-
-    # Every entity slot offered with the two-armed default, and so exactly the
-    # slots some page's save may clear. Derived rather than listed: the
-    # hand-kept roster this replaces named ``away_return_entity``, which no
-    # option page has ever offered.
-    _OPTIONAL_ENTITY_KEYS = _FLOW_OPTIONAL_ENTITY_KEYS
 
     def __init__(self, config_entry: HeatPumpOptimizerConfigEntry) -> None:
         """Initialize options flow."""

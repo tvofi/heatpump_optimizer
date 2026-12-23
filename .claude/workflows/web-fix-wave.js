@@ -226,7 +226,7 @@ const VERDICT_CLASSES = [
   // to `other` (carry 5 of R11-CARRY-MACHINERY-CHECK, D13-s2-01: 9 of 12).
   // bus.sh's self-test refuses a MECHANICAL_CLASSES word missing here.
   'ci-red', 'ci-wait', 'ci-pending', 'ci-cancelled', 'red-unanswered', 'body',
-  'contract', 'carry', 'ungated',
+  'contract', 'carry', 'ungated', 'introduced-red', 'class-ratchet-red',
 ]
 // A class that means the fix is sound but the PROCESS owes an answer. The
 // root-cause seat runs beside a fix and never inside it (root-cause.md), so it
@@ -274,6 +274,31 @@ const VERDICT_CLAUSES = {
   'contract': null,
   'carry': null,
   'ungated': null,
+  'introduced-red': 'fix-review.md step 11',
+  'class-ratchet-red': null,
+}
+
+// Non-canonical spellings reviewers have written for `ci-red` and `conflict`
+// (P838, R11-FRICTION-RED-AT-REVIEW / HEAD-MOVED / UNTAUGHT). Kept out of
+// VERDICT_CLASSES so the prompt teaches only canonical words; parseVerdict folds
+// these on read while keeping the raw spelling in `why`. Every value is in
+// VERDICT_CLASSES and no key is in VERDICT_CLASSES (pinned by
+// check-wave-script.mjs). Keep every comment above the literal:
+// policy_lint.mjs:blockClassAliases reads the text between the braces.
+const VERDICT_ALIASES = {
+  'tests-red': 'ci-red',
+  'test-red': 'ci-red',
+  'red-check': 'ci-red',
+  'red-head': 'ci-red',
+  'ci-red-inherited': 'ci-red',
+  'code-red': 'ci-red',
+  'required-red': 'ci-red',
+  'inherited-red': 'ci-red',
+  'self-test-red': 'ci-red',
+  'ci-unread': 'ci-red',
+  'merge-conflict': 'conflict',
+  'main-conflict': 'conflict',
+  'merge-resolution': 'conflict',
 }
 
 // The SHA must be the full 40-hex head SHA, not an unconstrained \S+: an
@@ -330,13 +355,18 @@ function parseVerdict(review) {
   } else {
     // An untaught class word keeps its place in the why (prefixed) so the
     // repair round and the orchestrator see exactly what the reviewer wrote;
-    // only the ROUTE degrades, to `other`.
-    const taught = m[5] && VERDICT_CLASSES.includes(m[5])
+    // an alias folds to its canonical class, and any other word degrades to `other`.
+    // Guarded so VERDICT_ALIASES is consulted only when !taught.
+    const rawCls = m[5] ?? null
+    const taught = rawCls && VERDICT_CLASSES.includes(rawCls)
+    const aliased = rawCls && !taught && Object.prototype.hasOwnProperty.call(VERDICT_ALIASES, rawCls)
+      ? VERDICT_ALIASES[rawCls]
+      : null
     parsed = {
       verdict: 'blocked',
       head_sha: m[4],
-      class: taught ? m[5] : 'other',
-      why: m[5] && !taught ? `${m[5]}: ${m[6] ?? ''}`.trim() : (m[6] ?? m[7] ?? null),
+      class: taught ? rawCls : (aliased ?? 'other'),
+      why: rawCls && !taught ? `${rawCls}: ${m[6] ?? ''}`.trim() : (m[6] ?? m[7] ?? null),
     }
     if (parsed.why === '') parsed.why = null
   }

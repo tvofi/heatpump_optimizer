@@ -83,6 +83,7 @@ from .payload import (
     Pv,
     REASON_BOOST,
     REASON_COMFORT_MODE,
+    REASON_IDLE_CAPACITY,
     REASON_UNTAGGED,
     Scores,
     SolarForecastStep,
@@ -230,13 +231,15 @@ from .fabric_learning import (
     LEARNER_TRUST_REGION as _LEARNER_TRUST_REGION,
     carried_lower_zone, opening_lower_interval, slab_prior,
     fold_buffer_cooling,
-    fold_house_heat_loss,
+    fold_house_heat_loss_step,
     fold_internal_gains,
     heat_loss_anchors,
     house_loss_confidence,
     house_loss_terms as _house_loss_terms,
+    joint_gains_moments,
     learned_zone_temperature as _learned_zone_temperature,
     reanchor_learned,
+    reset_joint_gains_moments,
     zone_capacity as _zone_capacity,
 )
 from . import circulation
@@ -461,10 +464,7 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
     """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
     if not isinstance(raw, str):
         return kept
-    try:
-        return datetime.fromisoformat(raw)
-    except ValueError:
-        return None
+    return stored_instant(raw, naive_zone=None)
 
 
 def _stored_learner(stored: Mapping[str, Any], key: str | None, samples: str, apply: Callable[[float], None]) -> int | None:
@@ -611,7 +611,7 @@ def _comparable_ts(raw: Any, reference: datetime) -> datetime | None:
 #: R10 N-log-flood (#2226): the transition latch lives in ``log_latch.py``, a
 #: leaf module, so the pump arbiter and the input reader can route a persisting
 #: condition through it without importing this module (which imports them all).
-from .log_latch import forget_held, log_held  # noqa: E402
+from .log_latch import async_call_held, forget_held, log_held  # noqa: E402
 
 
 #: Each (fence message, cause) pair already surfaced once at WARNING.
@@ -890,12 +890,9 @@ def _outage_reading(
     hid, while a raw stamp ahead of ``now`` reads the same way (tvofi, card
     C13: #775's rule).
     """
-    try:  # None and "" fail the parse like any other garbage
-        last = datetime.fromisoformat(str(last_tick_iso))
-    except (TypeError, ValueError):
+    last = stored_instant(last_tick_iso, now.tzinfo)
+    if last is None:
         return None
-    if last.tzinfo is None and now.tzinfo is not None:
-        last = last.replace(tzinfo=now.tzinfo)
     gap_minutes = _utc_age_seconds(now, last) / 60.0
     if ahead or gap_minutes < 0.0:
         return "A heartbeat ahead of the clock"
@@ -1089,14 +1086,15 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
     if step is None or interval is None:
         return None
     room_kw = room_source.interval_kw(room_source.states_for(coord), (ctx := _ctx_of(coord))._config, ctx._thermal_params)
-    try:
-        return cast(tuple[float, float], await _await_off_loop(
+    return cast(tuple[float, float] | None, await async_call_held(
+        coord, "replay_failed:hybrid_source", "Hybrid source learning simulation failed: %s",
+        lambda: _await_off_loop(
             coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
             interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
-            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step, *((room_kw,) if room_kw is not None else ())))
-    except Exception as err:  # noqa: BLE001
-        _LOGGER.debug("Hybrid source learning simulation failed: %s", err)
-        return None
+            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step,
+            *((room_kw,) if room_kw is not None else ()),
+        ),
+    ))
 
 
 def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
@@ -1138,26 +1136,17 @@ async def _replay_interval(
     label: str,
     heat_kw: float | None,
 ) -> Any:
-    """Replay the elapsed interval through the model, or None if it failed.
-
-    Every fabric replay (both learners, the slab estimate, the lower zone's carry) runs one
-    interval from ``previous_state``, its outdoor reading included, through the same model;
-    ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`, or a
-    counter span's), and ``label`` names the caller in a failed simulation's debug line.
-    The inputs, the house meter among them, are read here, on the loop; :func:`_replay_step`
-    runs in the process worker.
-    """
+    """Replay the elapsed interval through the model off the loop, or None on failure (#4500)."""
     room_kw = room_source.interval_kw(room_source.states_for(coord), (ctx := _ctx_of(coord))._config, ctx._thermal_params)
-    try:
-        return await _await_off_loop(
+    return await async_call_held(
+        coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
+        lambda: _await_off_loop(
             coord.hass, _replay_step, coord._thermal_model, previous_state,
             previous_power, previous_state.outdoor_temperature, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
             heat_kw, coord._flow_bias.house_heat_kw, *((None, room_kw) if room_kw is not None else ()),
-        )
-    except Exception as err:  # noqa: BLE001
-        _LOGGER.debug("%s learning simulation failed: %s", label, err)
-        return None
+        ),
+    )
 
 
 async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
@@ -1511,6 +1500,10 @@ async def async_adopt_heat_loss_refit(coord: Any) -> bool:
     replaced, so nothing else moves. The restore restarts the evidence,
     which is what keeps the pairs this refit came from out of the next one.
     """
+    # #4554: wait for startup reads before writing learners, matching
+    # async_restore_learned_snapshot so an in-flight load cannot overwrite the refit.
+    for store in _restored_stores(coord):
+        await store.async_wait_for_read()
     refit = model_restart_advice(coord)["refit"]
     scale = refit["scale"] if refit else None
     if scale is None:
@@ -1520,9 +1513,9 @@ async def async_adopt_heat_loss_refit(coord: Any) -> bool:
         )
         return False
     previous = coord._house_heat_loss_scale
-    thermal = coord._thermal_learning_payload()
-    thermal["house_heat_loss_scale"] = scale
-    coord._apply_learner_payloads({"thermal_learning": thermal})
+    coord._apply_learner_payloads(
+        {"thermal_learning": {**coord._thermal_learning_payload(), "house_heat_loss_scale": scale}}
+    )
     _LOGGER.info(
         "House heat-loss scale restarted from the drift refit on request: "
         "%.3f -> %.3f (estimator band about +/-7-10%%)",
@@ -3175,7 +3168,7 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
     start = dt_util.now()
     rows = _plausible_forecast_rows(_forecast_in_model_units(state, [
         {
-            "datetime": (start + timedelta(hours=i)).isoformat(),
+            "datetime": utc_shift(start, timedelta(hours=i)).isoformat(),
             "temperature": temperature_c(attrs.get("temperature"), None),
             "wind_speed": attrs.get("wind_speed"),
             "precipitation": 0.0,
@@ -3265,6 +3258,7 @@ def _apply_result_payload(
                 {
                     "time": ts.isoformat(),
                     "power": p,
+                    "dhw_power": result.dhw_power_schedule[idx] if result.dhw_power_schedule and idx < len(result.dhw_power_schedule) else 0.0,
                     "setpoint": s,
                     "price": pr,
                     "room_temp": rt,
@@ -3286,11 +3280,7 @@ def _apply_result_payload(
                     result.room_temp_trajectory[1:],
                     upper_temps,
                     lower_temps,
-                    (
-                        result.solar_gain_trajectory
-                        if result.solar_gain_trajectory
-                        else [0.0] * len(result.timestamps)
-                    ),
+                    result.solar_gain_trajectory or [0.0] * n_steps,
                 ))
             ],
         }
@@ -4357,11 +4347,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     @property
     def prices(self) -> list[dict[str, Any]]:
         return self._prices
-
-    @property
-    def dhw_temperature(self) -> float | None:
-        """Current DHW temperature."""
-        return self._dhw_temperature
 
     def _model_corrections(self, now: datetime) -> dict[str, Any]:
         """The learned and measured corrections the model carries (#1736).
@@ -5530,6 +5515,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if HEAT_LOSS_LEARNERS[0] in learners:
             self._apply_house_heat_loss_scale(DEFAULT_HOUSE_HEAT_LOSS_SCALE)
             self._house_heat_loss_samples = 0
+            reset_joint_gains_moments(self)
         if HEAT_LOSS_LEARNERS[1] in learners:
             self._apply_lower_floor_loss_ratio(DEFAULT_LOWER_FLOOR_LOSS_RATIO)
             self._lower_floor_loss_samples = 0
@@ -5743,25 +5729,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if predicted_state is None:
             return log_skip(clean, "house heat loss", "the replay failed")
 
-        # Compare like with like. `observed` is the indoor sensor, which in
-        # two-zone mode is the *upper* floor -- while `room_temperature` on the
-        # prediction is the area-weighted average of both zones. Differencing
-        # those two conflates the zone split with the heat-loss error: measured
-        # against the real model, a 1.5 K difference between the floors injects
-        # a systematic +0.53 K into the residual, over half the rejection
-        # threshold. It does not average out, so it accumulated into the learned
-        # scale, and at a 3 K split it exceeded the threshold and the sample was
-        # thrown away instead.
+        # Compare like with like: in two-zone mode the indoor sensor is the upper floor, not the
+        # area-weighted average (+0.53 K systematic residual at a 1.5 K split).
         predicted_room = _learned_zone_temperature(predicted_state, params)
         residual = observed - predicted_room
         if not np.isfinite(residual):
             return clean
 
-        # #26: a window shows as SUSTAINED cold residuals, often ones the guard
-        # below throws away, so the detector is fed first, with the interval's
-        # heat and sun: a delivery or aperture bias scales with those, a window
-        # does not (#2241). On a trip every learner freezes until it recovers.
-        # Per cycle, never per span (#2261): a span's folds are the scale's.
+        # #26, #2241, #2261: feed the open-window detector per cycle before rejection guards, with heat and sun.
         vent_changed = span_heat_kw is None and self._vent_cusum.update(now, float(residual), (
             previous_power * dt_h, (previous_state.solar_radiation or 0.0) * dt_h / 1000.0))
         if vent_changed:
@@ -5781,20 +5756,22 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if _loss_residual_rejected(residual, "house heat loss"):
             return clean
 
-        # T4b (#36 #53, both gated): the same accepted residual, split by
-        # attribution so the two learners cannot fight over one sample —
-        # sunny intervals inform the solar aperture, dark ones the
-        # internal-gains profile.
+        # T4b (#36 #53): sunny intervals inform solar aperture; dark ones (#2223) feed internal gains.
         self._fold_solar_aperture(previous_state, residual, dt_h)
-        # #2223: dark only; a sunlit residual carries the aperture's error here.
         if is_sunlit_interval(previous_state.solar_radiation):
             return log_skip(clean, "house heat loss", "sunlit interval")
-        self._fold_internal_gains(previous_time, previous_state, residual, dt_h)
-
-        step = fold_house_heat_loss(self._house_heat_loss_scale, params, residual, delta_t, dt_h)
+        step = fold_house_heat_loss_step(
+            joint_gains_moments(self), self._house_heat_loss_scale, self._internal_gains_profile,
+            params, previous_time, residual, delta_t, dt_h,
+            joint_enabled=ctx._config.internal_gains_learning_enabled and self._learning_frozen(
+                CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY,
+                evidence=room_source.occupancy_evidence(room_source.states_for(self))) is None,
+            fallback=(lambda: self._fold_internal_gains(previous_time, previous_state, residual, dt_h),
+                      lambda: self._internal_gains_profile),
+        )
         if step is None:
             return clean
-        target_scale, new_scale = step
+        target_scale, new_scale, self._internal_gains_profile = step
         self._apply_house_heat_loss_scale(new_scale)
         self._house_heat_loss_samples += 1
         room_source.fold_coefficient(room_source.states_for(self), ctx._config, params, residual, _zone_capacity(params), dt_h)
@@ -6012,8 +5989,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._actuate_plan()
 
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
-            await _best_effort_cycle_step(lambda: room_record.async_note_cycle(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
-                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split")))), "Room history skipped: %s")
+            await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
+                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"))), lambda history: _await_off_loop(self.hass, room_record.identifiability_report, history)), "Room history skipped: %s")
             # Close the loop: pair the previous interval's prediction with what
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
@@ -6038,9 +6015,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 minutes=_ctx_of(self)._config.optimization_interval
             ))
 
-            payload = await _with_sensor_advisor(self, self._build_data_dict())
-            log_held(self.entry, _UPDATE_FAILED, False)
-            return payload
+            return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser — the Tibber outage latch — already
             # logged this failure once, at the severity its state machine
@@ -6049,7 +6024,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # day-long outage printed the same ERROR on every cycle.
             raise
         except Exception as err:
-            _fail_update_held(self, err)
+            _fail_update_held(err)
         finally:
             self._refresh_task = None
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
@@ -6081,7 +6056,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
         await self._update_current_state()
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
-        await self._fetch_tibber_prices()
+        recovered = await self._fetch_tibber_prices()
+        issues.log_price_recovered(recovered, self.last_update_success)
         await self._fetch_weather_forecast()
         # Open-Meteo irradiance, if selected. Deliberately after the weather
         # fetch: it overrides whatever irradiance the weather entity supplied.
@@ -6120,13 +6096,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            payload = self._build_data_dict()
-            log_held(self.entry, _UPDATE_FAILED, False)
-            return solve_gate.mark_first_solve_pending(payload, self.update_interval)
+            return solve_gate.mark_first_solve_pending(self._build_data_dict(), self.update_interval)
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once
         except Exception as err:
-            _fail_update_held(self, err)
+            _fail_update_held(err)
 
     def _solve_hubs(
         self, n_steps: int, *, banded: bool, band: draw_range.SolveBand | None = None
@@ -6219,25 +6193,22 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         space_pins, dhw_pins = self._manual_pins(solve_now, n)
         # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
         # power at what the fuse leaves after the rest of the house.
-        caps = None
-        if ctx._config.fuse_guard_enabled:
-            fuse_kw = self._fuse_kw()
-            if fuse_kw is not None:
-                caps = np.clip(fuse_kw - self._baseline_house_load(n), 0.0, None)
-        # #17 (gated): the learned capacity envelope composes through the
-        # SAME channel as the fuse guard — elementwise minimum, never a
-        # second cap mechanism — judged on this solve's own model.
-        env_caps = self._capacity_caps(
-            horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
-            params.min_electrical_power if config.clamp_planned_levels else None,
+        caps, cap_reasons = quiet_windows.tighten_caps(
+            np.clip(fuse_kw - self._baseline_house_load(n), 0.0, None)
+            if ctx._config.fuse_guard_enabled and (fuse_kw := self._fuse_kw()) is not None else None,
+            None,
+            self._capacity_caps(
+                horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
+                params.min_electrical_power if config.clamp_planned_levels else None),
+            REASON_IDLE_CAPACITY,
         )
-        if env_caps is not None:
-            caps = env_caps if caps is None else np.minimum(caps, env_caps)
         source, reading = hybrid_source.forecast(
             ctx._config, hybrid_source.flags_of(self), entry_reader(self.hass, ctx._config, now=dt_util.utcnow),
             n, cooling=bool(self._pump_signals.mode.cooling))
         hybrid_source.observe(self, reading=reading)
-        quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
+        quiet = quiet_windows.compose_with_silent(
+            caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
+            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons)
         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
@@ -6245,7 +6216,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source, room_heat_forecast),
             limits=SolveLimits(
-                space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps,
+                space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
                     rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_zone_enabled),
@@ -6283,11 +6254,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _LOGGER.debug("An optimization is already in flight; recording a re-run")
             return None
 
-        # Announce the flip: the Optimize Now button disables itself off this
-        # flag, and without a listener update the change is invisible until
-        # the next scheduled refresh — after the solve is already over.
-        self.async_update_listeners()
         try:
+            # Announce the flip (the Optimize Now button disables itself off it),
+            # inside the try: a listener loop with no per-listener fence lets one
+            # entity's raise out here, and the finally must still free the gate (#4360).
+            self.async_update_listeners()
             # One clock reading for the whole solve. The snapped anchor and
             # the forecast grid must derive from the same instant: two
             # separate ``dt_util.now()`` calls straddling a quarter boundary
@@ -6771,12 +6742,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return learning_freeze.reason(_freeze_facts(self), keys, sample, evidence)
 
-    async def _fetch_tibber_prices(self) -> None:
+    async def _fetch_tibber_prices(self) -> int | None:
         """Fetch electricity prices (Tibber or a price entity).
 
         A failed fetch raises :class:`UpdateFailed` (D10-07) only once the
         last published prices no longer cover now; entity sources never
-        start reauthentication.
+        start reauthentication. Returns the cleared outage cycle count, if any.
         """
         cfg = getattr(self, "_ctx", self)._config
         hass = self.hass
@@ -6792,10 +6763,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
-                return
-            self._prices = payload
-            self._tibber_fetch_recovered()
-            _LOGGER.debug("Fetched %d price entries", len(payload))
+            else:
+                self._prices = payload
+                _LOGGER.debug("Fetched %d price entries", len(payload))
+                return self._tibber_fetch_recovered()
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise
         except aiohttp.ClientError as err:
@@ -6804,6 +6775,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._tibber_fetch_failed(
                 fetch_error(err, f"Unexpected error fetching prices: {err}"), exc_info=True
             )
+        return None
 
     def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
         """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
@@ -6815,15 +6787,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._tibber_start_reauth()
             _raise_price_failed(reason, auth)
 
-    def _tibber_fetch_recovered(self) -> None:
-        """Clear the outage latch after a successful fetch."""
-        if self._tibber_outage_cycles:
-            _LOGGER.info("Tibber prices recovered after %d failed cycle(s)",
-                         self._tibber_outage_cycles)
+    def _tibber_fetch_recovered(self) -> int:
+        """Clear the outage latch after a successful fetch; return the failed cycle count."""
+        cycles = self._tibber_outage_cycles
+        if cycles:
             issues.clear_issue(self.hass, "price_feed_stale")
         self._tibber_outage_cycles = 0
-        # A later revocation of the (new) token deserves its own flow.
         self._tibber_reauth_started = False
+        return cycles
 
     def _tibber_start_reauth(self) -> None:
         """Offer the reauthentication flow once per refused token (D10-08).
@@ -6841,7 +6812,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         self._tibber_reauth_started = True
         entry.async_start_reauth(self.hass)
-        _LOGGER.warning(
+        _LOGGER.debug(
             "Tibber refused the configured token; reauthentication is "
             "required (Home Assistant will offer it under Repairs)"
         )
@@ -9037,16 +9008,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         if not getattr(self, "_ctx", self)._config.immersion_feedback_enabled:
             return 0.0
-        cutoff = now - timedelta(days=14)
+        cutoff = utc_shift(now, -timedelta(days=14))
         recent = 0
         for raw in self._immersion_events:
-            try:
-                when = datetime.fromisoformat(raw)
-            except (TypeError, ValueError):
+            when = stored_instant(raw, now.tzinfo)
+            if when is None:
                 continue
-            if when.tzinfo is None and now.tzinfo is not None:
-                when = when.replace(tzinfo=now.tzinfo)
-            if when >= cutoff:
+            if utc_elapsed_seconds(when, cutoff) >= 0.0:
                 recent += 1
         return 2.0 if recent >= 3 else 0.0
 
@@ -9332,6 +9300,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # not keep whatever drifted in since.
             self._capacity_envelope = {}
             self._internal_gains_profile = None
+            reset_joint_gains_moments(self)
             self._solar_aperture = {
                 "n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0,
                 "scale": 1.0,
@@ -9683,7 +9652,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 continue
             ts = _comparable_ts(entry.get("datetime"), now)
             distance = (
-                abs((ts - now).total_seconds())
+                abs(utc_elapsed_seconds(ts, now))
                 if ts is not None
                 else float("inf")
             )
@@ -11029,7 +10998,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             approach=draw_range.solve_approach(self._accuracy.draw, scratch_params, solve_at.timestamp()),
             forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float), source=source),
             limits=SolveLimits(
-                power_caps_extra=_quiet.caps,
+                power_caps_extra=_quiet.caps, power_caps_reasons=_quiet.cap_reasons,
                 # T5: same floors as the live plan, same reasoning —
                 # except the mold cap follows the SIMULATED target, so
                 # a what-if dragging the target down sees the floor
@@ -11072,20 +11041,14 @@ def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
     )
 
 
-#: The latch key of an unexpected exception in the update cycle, held on the
-#: config entry (D1-s3-06): each setup retry builds a new coordinator whose
-#: shutdown forgets ``hass``'s latches, and the entry outlives both.
-_UPDATE_FAILED = "update_failed"
+def _fail_update_held(err: Exception) -> NoReturn:
+    """Fail the update on an unexpected ``err``, leaving ERROR to Home Assistant (D1-s3-06, #4468).
 
-
-def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
-    """Fail the update on an unexpected ``err``, logged once per outage (D1-s3-06).
-
-    Both update paths logged ERROR with a traceback on every refresh of a
-    persisting failure, beside #216's latched UpdateFailed arm; now only when
-    it starts or its text changes (``log_held``), each path's success clears it.
+    Home Assistant's DataUpdateCoordinator logs the first UpdateFailed at ERROR
+    and recovery at INFO; writing ERROR here too emitted every failure and
+    recovery twice. The traceback is kept at DEBUG for diagnosis.
     """
-    log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
+    _LOGGER.debug("Error updating Heat Pump Optimizer: %s", err, exc_info=err)
     _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
 
 

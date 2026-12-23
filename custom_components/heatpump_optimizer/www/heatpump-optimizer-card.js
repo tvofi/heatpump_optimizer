@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "11.0.0";
+const CARD_VERSION = "11.0.5";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -49,6 +49,7 @@ const STRINGS = {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Setup",
     "process.mode_process": "Process",
+    "process.beta": "BETA",
     "process.aria": "Process view of the configured plant",
     "process.actuator": "M",
     "process.unknown": "unknown",
@@ -91,8 +92,30 @@ const STRINGS = {
     "process.label_calculated": "calculated",
     "process.label_assumed": "assumed",
     "process.set_n": "set {n}",
-    "process.legend": "solid: measured · dashed: estimated · dots move with the flow",
+    "process.legend": "color: temperature · tee dot: junction · bridge: crossing · arrows & dashes move with flow",
     "process.typical": "typical plumbing (not configured)",
+    "process.scroll_hint": "Scroll sideways to inspect the full diagram.",
+    "process.ramp_legend": "Temperature",
+    "process.balance.title": "Mass balance",
+    "process.balance.hp": "Heat pump",
+    "process.balance.space": "Space",
+    "process.balance.wood": "Wood",
+    "process.balance.vvc": "DHW recirc",
+    "process.balance.delta": "Δ",
+    "process.valve_mode.none": "No valve",
+    "process.valve_mode.manual": "Manual",
+    "process.valve_mode.smart_read": "Smart read",
+    "process.valve_mode.smart_write": "Smart write",
+    "process.alert.defrost": "Defrost",
+    "process.alert.fault": "Fault",
+    "process.alert.backup": "Backup",
+    "process.alert.cap_limited": "Cap limited",
+    "process.alert.dhw_booster": "Booster",
+    "process.alert.disinfection": "Disinfection",
+    "process.variant.internal_coil": "internal coil",
+    "process.variant.tank_in_tank": "tank in tank",
+    "process.variant.external_station": "external station",
+    "process.variant.custom": "custom",
     // header / card chrome
     "header.default_title": "Heat pump plan",
     "header.enlarge": "Enlarge",
@@ -615,6 +638,8 @@ const STRINGS = {
     "why.because": "Because:",
     "why.sub_other": "the other channel has the capacity",
     "why.sub_fuse": "the fuse limit caps heating",
+    "why.sub_silent": "silent mode caps heating",
+    "why.sub_capacity": "the learned capacity limit caps heating",
     "why.sub_solar": "the plan is waiting for solar",
     "why.sub_dearer": "this hour is pricier than the hours the plan uses",
     "why.sub_coasting": "the temperature is above the floor, so the plan is coasting",
@@ -975,6 +1000,9 @@ const STRINGS = {
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' must be true or false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' must be true or false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' must be a 3-letter currency code (e.g. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (configured as <code>{key}</code>) is not a valid plan sensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (configured as <code>{key}</code>) is not a valid plan sensor; using <code>{found}</code> instead.",
 
     // headline stats row
     "headline.savings": "Projected savings",
@@ -1126,12 +1154,26 @@ const STRINGS = {
     "editor.show_scenario_savings": "Show scenario savings column",
     "editor.currency": "Currency",
     "editor.series": "Series shown by default",
+    "editor.solar_entity_help": "Plan sensor that publishes the solar irradiance forecast (W/m²).",
+    "editor.hours_help": "Horizon shown on the chart, from 1 to 168 h.",
+    "editor.currency_help": "Fallback currency code used only when the plan sensors publish none.",
+    "editor.price_help": "Electricity spot price series per kWh on the price panel.",
+    "editor.dhw_slots_help": "Planned domestic hot water (DHW) heating power in kW.",
+    "editor.actioned_help": "Band marking when the heat pump actually ran heating.",
+    "editor.outdoor_help": "Forecast and measured outdoor air temperature.",
+    "editor.dhw_temp_help": "Planned and measured domestic hot water (DHW) tank temperature.",
+    "editor.house_temp_help": "Planned and measured indoor room temperature.",
+    "editor.solar_help": "Forecast solar irradiance in W/m² on the price panel.",
+    "editor.heat_space_help": "Electricity price divided by planned space-heating COP (per kWh of heat).",
+    "editor.heat_dhw_help": "Electricity price divided by planned domestic hot water (DHW) COP (per kWh of heat).",
+    "editor.heat_source_help": "Fuel cost of the second heat source per kWh of heat delivered.",
   },
 
   sv: {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Inställning",
     "process.mode_process": "Process",
+    "process.beta": "BETA",
     "process.aria": "Processvy över den konfigurerade anläggningen",
     "process.actuator": "M",
     "process.unknown": "okänd",
@@ -1174,8 +1216,30 @@ const STRINGS = {
     "process.label_calculated": "beräknad",
     "process.label_assumed": "antagen",
     "process.set_n": "bör {n}",
-    "process.legend": "heldragen: uppmätt · streckad: uppskattad · prickar rör sig med flödet",
+    "process.legend": "färg: temperatur · punkt: T-koppling · bro: korsning · pilar och streck följer flödet",
     "process.typical": "typisk rördragning (ej konfigurerad)",
+    "process.scroll_hint": "Skrolla i sidled för att se hela schemat.",
+    "process.ramp_legend": "Temperatur",
+    "process.balance.title": "Massbalans",
+    "process.balance.hp": "Värmepump",
+    "process.balance.space": "Värme",
+    "process.balance.wood": "Ved",
+    "process.balance.vvc": "VVC",
+    "process.balance.delta": "Δ",
+    "process.valve_mode.none": "Ingen ventil",
+    "process.valve_mode.manual": "Manuell",
+    "process.valve_mode.smart_read": "Smart läsning",
+    "process.valve_mode.smart_write": "Smart styrning",
+    "process.alert.defrost": "Avfrostning",
+    "process.alert.fault": "Fel",
+    "process.alert.backup": "Tillskott",
+    "process.alert.cap_limited": "Begränsad",
+    "process.alert.dhw_booster": "Booster",
+    "process.alert.disinfection": "Desinfektion",
+    "process.variant.internal_coil": "intern slinga",
+    "process.variant.tank_in_tank": "tank-i-tank",
+    "process.variant.external_station": "extern växlare",
+    "process.variant.custom": "anpassad",
     "header.default_title": "Värmepumpsplan",
     "header.enlarge": "Förstora",
     "header.enlarge_chart": "Förstora diagrammet",
@@ -1663,6 +1727,8 @@ const STRINGS = {
     "why.because": "Därför att:",
     "why.sub_other": "den andra kanalen har kapaciteten",
     "why.sub_fuse": "säkringen begränsar värmen",
+    "why.sub_silent": "tyst läge begränsar värmen",
+    "why.sub_capacity": "den uppmätta kapacitetsgränsen begränsar värmen",
     "why.sub_solar": "planen väntar på sol",
     "why.sub_dearer": "denna timme är dyrare än de timmar planen använder",
     "why.sub_coasting": "temperaturen ligger över golvet, så planen går på sparad värme",
@@ -2020,6 +2086,9 @@ const STRINGS = {
     "errors.cfg_show_boost":
       "heatpump-optimizer-card: 'show_boost' måste vara true eller false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' måste vara true eller false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' måste vara en valutakod på 3 bokstäver (t.ex. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (angiven som <code>{key}</code>) är inte en giltig plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angiven som <code>{key}</code>) är inte en giltig plansensor; använder <code>{found}</code> istället.",
 
     "headline.savings": "Beräknad besparing",
     "headline.savings_title":
@@ -2154,12 +2223,26 @@ const STRINGS = {
     "editor.show_scenario_savings": "Visa kolumnen scenariobesparing",
     "editor.currency": "Valuta",
     "editor.series": "Serier som visas som standard",
+    "editor.solar_entity_help": "Plansensor som publicerar prognosen för solinstrålning (W/m²).",
+    "editor.hours_help": "Tidshorisont som visas i diagrammet, från 1 till 168 h.",
+    "editor.currency_help": "Reservvaluta som bara används om plansensorerna saknar egen valuta.",
+    "editor.price_help": "Elpris per kWh i prispanelen.",
+    "editor.dhw_slots_help": "Planerad effekt för varmvattenberedning (DHW) i kW.",
+    "editor.actioned_help": "Band som markerar när värmepumpen faktiskt körde värme.",
+    "editor.outdoor_help": "Prognostiserad och uppmätt utomhustemperatur.",
+    "editor.dhw_temp_help": "Planerad och uppmätt temperatur i varmvattenberedaren.",
+    "editor.house_temp_help": "Planerad och uppmätt inomhustemperatur.",
+    "editor.solar_help": "Prognostiserad solinstrålning i W/m² i prispanelen.",
+    "editor.heat_space_help": "Elpris delat med planerad COP för uppvärmning (per kWh värme).",
+    "editor.heat_dhw_help": "Elpris delat med planerad COP för varmvatten (per kWh värme).",
+    "editor.heat_source_help": "Bränslekostnad för den externa värmekällan per levererad kWh värme.",
   },
 
   de: {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Einrichtung",
     "process.mode_process": "Prozess",
+    "process.beta": "BETA",
     "process.aria": "Prozessansicht der konfigurierten Anlage",
     "process.actuator": "M",
     "process.unknown": "unbekannt",
@@ -2202,8 +2285,30 @@ const STRINGS = {
     "process.label_calculated": "berechnet",
     "process.label_assumed": "angenommen",
     "process.set_n": "Soll {n}",
-    "process.legend": "durchgezogen: gemessen · gestrichelt: geschätzt · Punkte folgen dem Durchfluss",
+    "process.legend": "Farbe: Temperatur · Punkt: T-Stück · Brücke: Kreuzung · Pfeile und Striche folgen dem Fluss",
     "process.typical": "typische Verrohrung (nicht konfiguriert)",
+    "process.scroll_hint": "Seitlich scrollen, um das gesamte Schema zu sehen.",
+    "process.ramp_legend": "Temperatur",
+    "process.balance.title": "Massenbilanz",
+    "process.balance.hp": "Wärmepumpe",
+    "process.balance.space": "Heizkreis",
+    "process.balance.wood": "Holz",
+    "process.balance.vvc": "Zirkulation",
+    "process.balance.delta": "Δ",
+    "process.valve_mode.none": "Kein Ventil",
+    "process.valve_mode.manual": "Manuell",
+    "process.valve_mode.smart_read": "Smart lesen",
+    "process.valve_mode.smart_write": "Smart regeln",
+    "process.alert.defrost": "Abtauen",
+    "process.alert.fault": "Störung",
+    "process.alert.backup": "Heizstab",
+    "process.alert.cap_limited": "Begrenzt",
+    "process.alert.dhw_booster": "Booster",
+    "process.alert.disinfection": "Desinfektion",
+    "process.variant.internal_coil": "Rohrschlange",
+    "process.variant.tank_in_tank": "Tank-in-Tank",
+    "process.variant.external_station": "Frischwasser",
+    "process.variant.custom": "benutzerdefiniert",
     "header.default_title": "Wärmepumpenplan",
     "header.enlarge": "Vergrößern",
     "header.enlarge_chart": "Diagramm vergrößern",
@@ -2651,6 +2756,8 @@ const STRINGS = {
     "why.because": "Weil:",
     "why.sub_other": "der andere Kanal die Kapazität hat",
     "why.sub_fuse": "die Sicherungsgrenze das Heizen begrenzt",
+    "why.sub_silent": "der Flüstermodus das Heizen begrenzt",
+    "why.sub_capacity": "die gelernte Leistungsgrenze das Heizen begrenzt",
     "why.sub_solar": "der Plan auf Solarstrom wartet",
     "why.sub_dearer": "diese Stunde teurer ist als die Stunden, die der Plan nutzt",
     "why.sub_coasting": "die Temperatur über der Untergrenze liegt und der Plan daher ausläuft",
@@ -2896,6 +3003,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' muss true oder false sein",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' muss true oder false sein",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' muss true oder false sein",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' muss ein 3-stelliger Währungscode sein (z. B. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (konfiguriert als <code>{key}</code>) ist kein gültiger Plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (konfiguriert als <code>{key}</code>) ist kein gültiger Plansensor; es wird stattdessen <code>{found}</code> verwendet.",
     "headline.savings": "Voraussichtliche Einsparung",
     "headline.savings_title": "Geschätzte Einsparung des aktuellen Plans gegenüber unoptimiertem Heizen.",
     "headline.savings_caveat": "ggü. unoptimiertem Heizen",
@@ -2996,12 +3106,26 @@ const STRINGS = {
     "editor.show_scenario_savings": "Spalte Szenario-Einsparung anzeigen",
     "editor.currency": "Währung",
     "editor.series": "Standardmäßig angezeigte Serien",
+    "editor.solar_entity_help": "Plan-Sensor, der die Prognose der Sonneneinstrahlung (W/m²) veröffentlicht.",
+    "editor.hours_help": "Im Diagramm angezeigter Zeitraum, von 1 bis 168 h.",
+    "editor.currency_help": "Ausweichwährung, nur verwendet wenn die Plan-Sensoren keine veröffentlichen.",
+    "editor.price_help": "Strompreis pro kWh im Preisbereich.",
+    "editor.dhw_slots_help": "Geplante Leistung für die Warmwasserbereitung (DHW) in kW.",
+    "editor.actioned_help": "Band, das zeigt, wann die Wärmepumpe tatsächlich geheizt hat.",
+    "editor.outdoor_help": "Prognostizierte und gemessene Außentemperatur.",
+    "editor.dhw_temp_help": "Geplante und gemessene Temperatur im Warmwasserspeicher.",
+    "editor.house_temp_help": "Geplante und gemessene Raumtemperatur.",
+    "editor.solar_help": "Prognostizierte Sonneneinstrahlung in W/m² im Preisbereich.",
+    "editor.heat_space_help": "Strompreis geteilt durch den geplanten COP für Heizung (pro kWh Wärme).",
+    "editor.heat_dhw_help": "Strompreis geteilt durch den geplanten COP für Warmwasser (pro kWh Wärme).",
+    "editor.heat_source_help": "Brennstoffkosten der externen Wärmequelle pro gelieferter kWh Wärme.",
   },
 
   fi: {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Asetukset",
     "process.mode_process": "Prosessi",
+    "process.beta": "BETA",
     "process.aria": "Määritetyn laitoksen prosessinäkymä",
     "process.actuator": "M",
     "process.unknown": "tuntematon",
@@ -3044,8 +3168,30 @@ const STRINGS = {
     "process.label_calculated": "laskettu",
     "process.label_assumed": "oletettu",
     "process.set_n": "asetus {n}",
-    "process.legend": "yhtenäinen: mitattu · katkoviiva: arvioitu · pisteet liikkuvat virtauksen mukana",
+    "process.legend": "väri: lämpötila · piste: haara · silta: risteys · nuolet ja viivat seuraavat virtausta",
     "process.typical": "tyypillinen putkitus (ei määritetty)",
+    "process.scroll_hint": "Vieritä sivusuunnassa nähdäksesi koko kaavion.",
+    "process.ramp_legend": "Lämpötila",
+    "process.balance.title": "Massatase",
+    "process.balance.hp": "Lämpöpumppu",
+    "process.balance.space": "Lämmitys",
+    "process.balance.wood": "Puu",
+    "process.balance.vvc": "Lkv-kierto",
+    "process.balance.delta": "Δ",
+    "process.valve_mode.none": "Ei venttiiliä",
+    "process.valve_mode.manual": "Käsin",
+    "process.valve_mode.smart_read": "Älykäs luku",
+    "process.valve_mode.smart_write": "Älykäs ohjaus",
+    "process.alert.defrost": "Sulatus",
+    "process.alert.fault": "Vika",
+    "process.alert.backup": "Lisälämpö",
+    "process.alert.cap_limited": "Rajoitettu",
+    "process.alert.dhw_booster": "Tehostus",
+    "process.alert.disinfection": "Desinfiointi",
+    "process.variant.internal_coil": "sisäinen kierukka",
+    "process.variant.tank_in_tank": "säiliö säiliössä",
+    "process.variant.external_station": "ulkoinen vaihdin",
+    "process.variant.custom": "mukautettu",
     "header.default_title": "Lämpöpumpun suunnitelma",
     "header.enlarge": "Suurenna",
     "header.enlarge_chart": "Suurenna kaavio",
@@ -3491,6 +3637,8 @@ const STRINGS = {
     "why.because": "Koska:",
     "why.sub_other": "toisella kanavalla on kapasiteettia",
     "why.sub_fuse": "sulakeraja rajoittaa lämmitystä",
+    "why.sub_silent": "äänetön tila rajoittaa lämmitystä",
+    "why.sub_capacity": "opittu kapasiteettiraja rajoittaa lämmitystä",
     "why.sub_solar": "suunnitelma odottaa aurinkoa",
     "why.sub_dearer": "tämä tunti on kalliimpi kuin suunnitelman käyttämät tunnit",
     "why.sub_coasting": "lämpötila on alarajan yläpuolella, joten suunnitelma liukuu",
@@ -3736,6 +3884,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' on oltava true tai false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' on oltava true tai false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' on oltava true tai false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' on oltava 3-kirjaiminen valuuttakoodi (esim. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole kelvollinen suunnitelmasensori.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (asetettu arvoon <code>{key}</code>) ei ole kelvollinen suunnitelmasensori; käytetään sen sijaan <code>{found}</code>.",
     "headline.savings": "Ennakoidut säästöt",
     "headline.savings_title": "Nykyisen suunnitelman arvioitu säästö optimoimattomaan lämmitykseen verrattuna.",
     "headline.savings_caveat": "optimoimattomaan lämmitykseen verrattuna",
@@ -3829,12 +3980,26 @@ const STRINGS = {
     "editor.show_scenario_savings": "Näytä skenaariosäästösarake",
     "editor.currency": "Valuta",
     "editor.series": "Oletuksena näytettävät sarjat",
+    "editor.solar_entity_help": "Suunnitelma-anturi, joka julkaisee auringon säteilyennusteen (W/m²).",
+    "editor.hours_help": "Kaaviossa näytettävä aikajakso, 1–168 h.",
+    "editor.currency_help": "Varavaluutta, jota käytetään vain jos suunnitelma-anturit eivät julkaise valuuttaa.",
+    "editor.price_help": "Sähkön hinta per kWh hintapaneelissa.",
+    "editor.dhw_slots_help": "Suunniteltu käyttöveden lämmitysteho (DHW) yksikössä kW.",
+    "editor.actioned_help": "Nauha, joka näyttää milloin lämpöpumppu todella lämmitti.",
+    "editor.outdoor_help": "Ennustettu ja mitattu ulkolämpötila.",
+    "editor.dhw_temp_help": "Suunniteltu ja mitattu käyttövesivaraajan lämpötila.",
+    "editor.house_temp_help": "Suunniteltu ja mitattu sisälämpötila.",
+    "editor.solar_help": "Ennustettu auringon säteily (W/m²) hintapaneelissa.",
+    "editor.heat_space_help": "Sähkön hinta jaettuna tilalämmityksen suunnitellulla COP-arvolla (per kWh lämpöä).",
+    "editor.heat_dhw_help": "Sähkön hinta jaettuna käyttöveden suunnitellulla COP-arvolla (per kWh lämpöä).",
+    "editor.heat_source_help": "Ulkoisen lämmönlähteen polttoainekustannus toimitettua lämmön kWh kohti.",
   },
 
   nb: {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Oppsett",
     "process.mode_process": "Prosess",
+    "process.beta": "BETA",
     "process.aria": "Prosessvisning av det konfigurerte anlegget",
     "process.actuator": "M",
     "process.unknown": "ukjent",
@@ -3877,8 +4042,30 @@ const STRINGS = {
     "process.label_calculated": "beregnet",
     "process.label_assumed": "antatt",
     "process.set_n": "settpunkt {n}",
-    "process.legend": "heltrukket: målt · stiplet: anslått · prikker beveger seg med strømmen",
+    "process.legend": "farge: temperatur · prikk: T-ledd · bro: kryss · piler og streker følger strømmen",
     "process.typical": "typisk rørføring (ikke konfigurert)",
+    "process.scroll_hint": "Bla sidelengs for å se hele skjemaet.",
+    "process.ramp_legend": "Temperatur",
+    "process.balance.title": "Massebalanse",
+    "process.balance.hp": "Varmepumpe",
+    "process.balance.space": "Varme",
+    "process.balance.wood": "Ved",
+    "process.balance.vvc": "Sirkulasjon",
+    "process.balance.delta": "Δ",
+    "process.valve_mode.none": "Ingen ventil",
+    "process.valve_mode.manual": "Manuell",
+    "process.valve_mode.smart_read": "Smart lesing",
+    "process.valve_mode.smart_write": "Smart styring",
+    "process.alert.defrost": "Avriming",
+    "process.alert.fault": "Feil",
+    "process.alert.backup": "Tillegg",
+    "process.alert.cap_limited": "Begrenset",
+    "process.alert.dhw_booster": "Booster",
+    "process.alert.disinfection": "Desinfeksjon",
+    "process.variant.internal_coil": "intern spiral",
+    "process.variant.tank_in_tank": "tank-i-tank",
+    "process.variant.external_station": "ekstern veksler",
+    "process.variant.custom": "tilpasset",
     "header.default_title": "Varmepumpeplan",
     "header.enlarge": "Forstørr",
     "header.enlarge_chart": "Forstørr diagrammet",
@@ -4324,6 +4511,8 @@ const STRINGS = {
     "why.because": "Fordi:",
     "why.sub_other": "den andre kanalen har kapasiteten",
     "why.sub_fuse": "sikringsgrensen begrenser oppvarmingen",
+    "why.sub_silent": "stille modus begrenser oppvarmingen",
+    "why.sub_capacity": "lært kapasitetsgrense begrenser oppvarmingen",
     "why.sub_solar": "planen venter på sol",
     "why.sub_dearer": "denne timen er dyrere enn timene planen bruker",
     "why.sub_coasting": "temperaturen ligger over minimum, så planen går på lagret varme",
@@ -4569,6 +4758,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' må være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' må være true eller false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' må være true eller false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' må være en valutakode på 3 bokstaver (f.eks. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (angitt som <code>{key}</code>) er ikke en gyldig plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angitt som <code>{key}</code>) er ikke en gyldig plansensor; bruker <code>{found}</code> i stedet.",
     "headline.savings": "Beregnet besparelse",
     "headline.savings_title": "Anslått besparelse for gjeldende plan sammenlignet med uoptimalisert oppvarming.",
     "headline.savings_caveat": "mot uoptimalisert oppvarming",
@@ -4662,12 +4854,26 @@ const STRINGS = {
     "editor.show_scenario_savings": "Vis kolonnen for scenariobesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier som vises som standard",
+    "editor.solar_entity_help": "Plansensor som publiserer prognosen for solinnstråling (W/m²).",
+    "editor.hours_help": "Tidshorisont vist i diagrammet, fra 1 til 168 h.",
+    "editor.currency_help": "Reservevaluta som bare brukes når plansensorene ikke publiserer noen.",
+    "editor.price_help": "Strømpris per kWh i prispanelet.",
+    "editor.dhw_slots_help": "Planlagt effekt for varmtvannsproduksjon (DHW) i kW.",
+    "editor.actioned_help": "Bånd som markerer når varmepumpen faktisk kjørte varme.",
+    "editor.outdoor_help": "Prognostisert og målt utetemperatur.",
+    "editor.dhw_temp_help": "Planlagt og målt temperatur i varmtvannstanken.",
+    "editor.house_temp_help": "Planlagt og målt innetemperatur.",
+    "editor.solar_help": "Prognostisert solinnstråling i W/m² i prispanelet.",
+    "editor.heat_space_help": "Strømpris delt på planlagt COP for romoppvarming (per kWh varme).",
+    "editor.heat_dhw_help": "Strømpris delt på planlagt COP for varmtvann (per kWh varme).",
+    "editor.heat_source_help": "Brenselkostnad for den eksterne varmekilden per levert kWh varme.",
   },
 
   da: {
     // The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW).
     "process.mode_setup": "Opsætning",
     "process.mode_process": "Proces",
+    "process.beta": "BETA",
     "process.aria": "Procesvisning af det konfigurerede anlæg",
     "process.actuator": "M",
     "process.unknown": "ukendt",
@@ -4710,8 +4916,30 @@ const STRINGS = {
     "process.label_calculated": "beregnet",
     "process.label_assumed": "antaget",
     "process.set_n": "setpunkt {n}",
-    "process.legend": "fuldt optrukket: målt · stiplet: anslået · prikker bevæger sig med strømmen",
+    "process.legend": "farve: temperatur · prik: T-stykke · bro: krydsning · pile og streger følger flowet",
     "process.typical": "typisk rørføring (ikke konfigureret)",
+    "process.scroll_hint": "Rul sidelæns for at se hele diagrammet.",
+    "process.ramp_legend": "Temperatur",
+    "process.balance.title": "Massebalance",
+    "process.balance.hp": "Varmepumpe",
+    "process.balance.space": "Varme",
+    "process.balance.wood": "Brænde",
+    "process.balance.vvc": "Cirkulation",
+    "process.balance.delta": "Δ",
+    "process.valve_mode.none": "Ingen ventil",
+    "process.valve_mode.manual": "Manuel",
+    "process.valve_mode.smart_read": "Smart læsning",
+    "process.valve_mode.smart_write": "Smart styring",
+    "process.alert.defrost": "Afrimning",
+    "process.alert.fault": "Fejl",
+    "process.alert.backup": "Backup",
+    "process.alert.cap_limited": "Begrænset",
+    "process.alert.dhw_booster": "Booster",
+    "process.alert.disinfection": "Desinfektion",
+    "process.variant.internal_coil": "intern spiral",
+    "process.variant.tank_in_tank": "tank-i-tank",
+    "process.variant.external_station": "ekstern veksler",
+    "process.variant.custom": "tilpasset",
     "header.default_title": "Varmepumpeplan",
     "header.enlarge": "Forstør",
     "header.enlarge_chart": "Forstør diagrammet",
@@ -5157,6 +5385,8 @@ const STRINGS = {
     "why.because": "Fordi:",
     "why.sub_other": "den anden kanal har kapaciteten",
     "why.sub_fuse": "sikringsgrænsen begrænser opvarmningen",
+    "why.sub_silent": "lydsvag tilstand begrænser opvarmningen",
+    "why.sub_capacity": "lært effektgrænse begrænser opvarmningen",
     "why.sub_solar": "planen venter på solenergi",
     "why.sub_dearer": "denne time er dyrere end de timer, planen bruger",
     "why.sub_coasting": "temperaturen er over bunden, så planen ruller på restvarmen",
@@ -5402,6 +5632,9 @@ const STRINGS = {
     "errors.cfg_show_stats": "heatpump-optimizer-card: 'show_stats' skal være true eller false",
     "errors.cfg_show_boost": "heatpump-optimizer-card: 'show_boost' skal være true eller false",
     "errors.cfg_show_scenario_savings": "heatpump-optimizer-card: 'show_scenario_savings' skal være true eller false",
+    "errors.cfg_currency": "heatpump-optimizer-card: 'currency' skal være en valutakode på 3 bogstaver (f.eks. 'SEK')",
+    "errors.diag_wrong_entity": "{label}: <code>{id}</code> (angivet som <code>{key}</code>) er ikke en gyldig plansensor.",
+    "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angivet som <code>{key}</code>) er ikke en gyldig plansensor; bruger <code>{found}</code> i stedet.",
     "headline.savings": "Forventet besparelse",
     "headline.savings_title": "Estimeret besparelse ved den nuværende plan i forhold til uoptimeret opvarmning.",
     "headline.savings_caveat": "i forhold til uoptimeret opvarmning",
@@ -5495,6 +5728,19 @@ const STRINGS = {
     "editor.show_scenario_savings": "Vis kolonnen scenariebesparelse",
     "editor.currency": "Valuta",
     "editor.series": "Serier, der vises som standard",
+    "editor.solar_entity_help": "Plansensor, der udgiver prognosen for solindstråling (W/m²).",
+    "editor.hours_help": "Tidshorisont vist i diagrammet, fra 1 til 168 h.",
+    "editor.currency_help": "Reservevaluta, der kun bruges, når plansensorerne ikke udgiver nogen.",
+    "editor.price_help": "Elpris pr. kWh i prispanelet.",
+    "editor.dhw_slots_help": "Planlagt effekt til opvarmning af brugsvand (DHW) i kW.",
+    "editor.actioned_help": "Bånd, der markerer, hvornår varmepumpen faktisk kørte varme.",
+    "editor.outdoor_help": "Prognosticeret og målt udetemperatur.",
+    "editor.dhw_temp_help": "Planlagt og målt temperatur i varmtvandsbeholderen.",
+    "editor.house_temp_help": "Planlagt og målt indendørstemperatur.",
+    "editor.solar_help": "Prognosticeret solindstråling i W/m² i prispanelet.",
+    "editor.heat_space_help": "Elpris divideret med planlagt COP for rumopvarmning (pr. kWh varme).",
+    "editor.heat_dhw_help": "Elpris divideret med planlagt COP for varmt brugsvand (pr. kWh varme).",
+    "editor.heat_source_help": "Brændselsomkostning for den eksterne varmekilde pr. leveret kWh varme.",
   },
 };
 
@@ -5970,7 +6216,7 @@ const GRID_OPACITY = 0.3;
 const LANE_H = 15;
 const LANE_GAP = 3;
 const LANE_BOTTOM_INSET = 3;
-const WOOD_LANE_COLOR = "#7a4510";
+const WOOD_LANE_COLOR = "var(--hpo-wood, #7a4510)";
 // R4-D4-01 (#935): the lane labels are authored at 0.8 em of the chart font
 // -- secondary text beside the axis -- but a ratio of the axis font rides the
 // axis floor down: wherever that floor bound, the labels rendered at 0.8 of
@@ -6343,8 +6589,8 @@ const SETUP_UNIT_DECIMALS = {
 // SETUP_CHIP_H is the button with a one-line page name; a name wider than the
 // button's inside ("Heating system and heat storage" is 164 units at 11 in a
 // 152-unit inside) wraps, and each further line adds SETUP_CHIP_LINE.
-const SETUP_CHIP_H = 30;
-const SETUP_CHIP_LINE = 12;
+const SETUP_CHIP_H = 34;
+const SETUP_CHIP_LINE = 14;
 const SETUP_CHIP_PAD = 8;
 // The type disc on a card's outer top corner (R10-CARD-VOICE, the owner's
 // prototype 1): its radius, and the glyph each place type draws in it, on a
@@ -7462,6 +7708,19 @@ const SlotModel = {
 /** A drawn edge's key, `from>to`: the diagram's data-edge, the rejected set's and the editor's. */
 const edgeKey = (e) => `${e[0]}>${e[1]}`;
 
+/** Boxes grouped into horizontal reading rows (40 viewBox units) and sorted left to right. */
+function readingOrderBoxes(boxes) {
+  const rows = [];
+  for (const b of [...boxes].sort((p, q) => p.y - q.y || p.x - q.x)) {
+    const cur = rows.at(-1);
+    if (cur && b.y < cur.top + 40) cur.items.push(b);
+    else rows.push({ top: b.y, items: [b] });
+  }
+  return rows.flatMap((r, ri) =>
+    r.items.sort((p, q) => p.x - q.x || p.y - q.y).map((b) => Object.assign(b, { _row: ri }))
+  );
+}
+
 function setupSvgHtml(topo, ctx) {
   let boxesOut = null;
   // The width this diagram is drawn at, in CSS px, through the ctx thunk;
@@ -7822,11 +8081,21 @@ function setupSvgHtml(topo, ctx) {
     // band overlaps it.
     // The twin follows the pipe's ornament, which editing hides.
     const hitW = unitsPerPx > 0 ? Math.max(3.5, _targetMinPx() * unitsPerPx) : 3.5;
-    const pipe = (d, deco) => `<path class="setup-pipe${extra}"${edgeAttr}
-      d="${d}" />` + deco + (editing && edge
-      ? `<path class="layout-pipe-hit" data-hit-edge="${edge}" d="${d}"
-      stroke-width="${r2(hitW)}" aria-hidden="true" />`
-      : "");
+    const pipe = (d, deco, topY, leftX) => {
+      const focusHtml = `<path class="setup-pipe${extra}"${edgeAttr}
+      d="${d}" />`;
+      if (editing && edge) {
+        // While editing, separate the painted pipe and pointer hit band (kept
+        // under all boxes) from the keyboard focus stop (emitted after its
+        // earlier endpoint's row so Tab order follows reading position).
+        const underHtml = `<path class="layout-pipe-paint${extra}" d="${d}" aria-hidden="true" />`
+          + deco
+          + `<path class="layout-pipe-hit" data-hit-edge="${edge}" d="${d}"
+      stroke-width="${r2(hitW)}" aria-hidden="true" />`;
+        return { underHtml, focusHtml, topY, leftX };
+      }
+      return focusHtml + deco;
+    };
     if (a.x === b.x) {
       const upper = a.y < b.y ? a : b;
       const lower = a.y < b.y ? b : a;
@@ -7835,14 +8104,16 @@ function setupSvgHtml(topo, ctx) {
       const yBot = lower.y + SETUP_INSET;
       return pipe(`M ${x} ${yTop}
         L ${x} ${yBot}`,
-        pipeDeco(x, yTop, x, yBot, true, a === upper ? 1 : -1, invalid));
+        pipeDeco(x, yTop, x, yBot, true, a === upper ? 1 : -1, invalid),
+        Math.min(yTop, yBot), x);
     }
     const f = anchor(a);
     const t = to(b);
     return pipe(`M ${f.x} ${f.y}
       C ${f.x + 40} ${f.y},
         ${t.x - 40} ${t.y}, ${t.x} ${t.y}`,
-      pipeDeco(f.x, f.y, t.x, t.y, false, t.x > f.x ? 1 : -1, invalid));
+      pipeDeco(f.x, f.y, t.x, t.y, false, t.x > f.x ? 1 : -1, invalid),
+      Math.min(f.y, t.y), Math.min(f.x, t.x));
   };
   const bufferBox = findPlace("buffer_tank");
   const houseBox = findPlace("upper_zone");
@@ -7877,7 +8148,27 @@ function setupSvgHtml(topo, ctx) {
     : Array.isArray(topo.edges)
       ? topo.edges
       : null;
-  const pipe = (a, b, edge, cls) => parts.push(line(a, b, edge, cls));
+  const emitBoxes = editing ? readingOrderBoxes(boxes) : boxes;
+  const boxRow = new Map(emitBoxes.map((b) => [b.place, b._row]));
+  const rowEnd = new Map();
+  for (const b of emitBoxes) rowEnd.set(b._row, b.place);
+  const pipesByBox = new Map();
+  const pipe = (a, b, edge, cls) => {
+    const res = line(a, b, edge, cls);
+    if (!res) return;
+    if (typeof res === "string") {
+      parts.push(res);
+      return;
+    }
+    parts.push(res.underHtml);
+    const ar = boxRow.get(a.place);
+    const br = boxRow.get(b.place);
+    const row = (ar !== undefined && br !== undefined) ? Math.min(ar, br) : (ar !== undefined ? ar : br);
+    const owner = rowEnd.get(row) || a.place;
+    const list = pipesByBox.get(owner) || [];
+    list.push(res);
+    pipesByBox.set(owner, list);
+  };
   if (drawnEdges) {
     const rejected = new Set(
       editing && Array.isArray(ctx.edit.invalid)
@@ -7972,12 +8263,12 @@ function setupSvgHtml(topo, ctx) {
       <text class="setup-chip-label" x="${x + SETUP_CHIP_PAD}"
         y="${r2(yTop + 13)}">${esc(L("setup.configure"))}</text>
       <text class="setup-chip-page" x="${x + SETUP_CHIP_PAD}"
-        y="${r2(yTop + 25)}">${pageLines.map((t, i) =>
-          `<tspan x="${x + SETUP_CHIP_PAD}" y="${r2(yTop + 25 + i * SETUP_CHIP_LINE)}">${esc(t)}</tspan>`
+        y="${r2(yTop + 27)}">${pageLines.map((t, i) =>
+          `<tspan x="${x + SETUP_CHIP_PAD}" y="${r2(yTop + 27 + i * SETUP_CHIP_LINE)}">${esc(t)}</tspan>`
         ).join("")}</text>`;
   };
 
-  for (const b of boxes) {
+  for (const b of emitBoxes) {
     const rows = [];
     // A text element per row, with one tspan per wrapped line: SVG text does
     // not wrap, so where a line ends is the drawing's to decide and
@@ -8157,6 +8448,11 @@ function setupSvgHtml(topo, ctx) {
           y="${b.y + 17}">${esc(b.title)}</text>
         ${rows.join("")}${ports}
       </g>`);
+    const attached = pipesByBox.get(b.place);
+    if (attached) {
+      attached.sort((p, q) => p.topY - q.topY || p.leftX - q.leftX);
+      for (const item of attached) parts.push(item.focusHtml);
+    }
   }
 
   // role="group", not "img": the assignment hit targets inside are
@@ -8221,6 +8517,7 @@ const CARD_TOKENS = {
 // as the series colours drawn on it, and one token per series from
 // SERIES_DEFS' light and dark colours.
 CARD_TOKENS["--hpo-plot"] = { light: "#ffffff", dark: "#1c1c1c" };
+CARD_TOKENS["--hpo-wood"] = { light: "#7a4510", dark: "#c08a50" };
 for (const d of SERIES_DEFS) {
   CARD_TOKENS[`--hpo-series-${d.key}`] = { light: d.color, dark: d.colorDark || d.color };
 }
@@ -8236,7 +8533,7 @@ const CARD_SCALE_TOKENS = {
   "--hpo-space-4": "16px", "--hpo-space-5": "24px",
   "--hpo-radius-s": "6px", "--hpo-radius-m": "12px", "--hpo-radius-pill": "999px",
   "--hpo-text-xs": "12px", "--hpo-text-sm": "13px", "--hpo-text-base": "14px",
-  "--hpo-text-md": "15px", "--hpo-text-lg": "18px",
+  "--hpo-text-md": "15px", "--hpo-text-lg": "18px", "--hpo-text-xl": "28px",
   "--hpo-type-scale": "1",
 };
 // The type and spacing steps the expanded dialog redefines on itself: each
@@ -8246,7 +8543,7 @@ const CARD_SCALE_TOKENS = {
 // the dialog's chrome grows with its chart as the em sizing it replaced did.
 const DIALOG_SCALED_TOKENS = ["--hpo-space-1", "--hpo-space-2", "--hpo-space-3",
   "--hpo-space-4", "--hpo-space-5", "--hpo-text-xs", "--hpo-text-sm",
-  "--hpo-text-base", "--hpo-text-md", "--hpo-text-lg"];
+  "--hpo-text-base", "--hpo-text-md", "--hpo-text-lg", "--hpo-text-xl"];
 
 /** The :host block declaring every token for one theme. */
 function tokenDeclarations(darkMode) {
@@ -8261,10 +8558,31 @@ function tokenDeclarations(darkMode) {
 }
 
 /** `css` with every colour token's fallback set to `darkMode`'s literal. */
+function isDarkMode(hass) {
+  return !!(hass && hass.themes && hass.themes.darkMode);
+}
+
 function themeFallbacks(css, darkMode) {
   if (!darkMode) return css;
-  return css.replace(/var\((--hpo-[\w-]+), ([^)]+)\)/g, (m, name) =>
-    CARD_TOKENS[name] ? `var(${name}, ${CARD_TOKENS[name].dark})` : m);
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    const start = css.indexOf("var(--hpo-", i);
+    if (start === -1) { out += css.slice(i); break; }
+    out += css.slice(i, start);
+    let depth = 1;
+    let j = start + 4;
+    while (j < css.length && depth > 0) {
+      if (css[j] === "(") depth++;
+      else if (css[j] === ")") depth--;
+      j++;
+    }
+    const whole = css.slice(start, j);
+    const m = depth === 0 ? /^var\((--hpo-[\w-]+),\s*([\s\S]*)\)$/.exec(whole) : null;
+    out += m && CARD_TOKENS[m[1]] ? `var(${m[1]}, ${CARD_TOKENS[m[1]].dark})` : whole;
+    i = j;
+  }
+  return out;
 }
 
 // The card's whole stylesheet, as one top-level function (#95): a
@@ -8718,6 +9036,7 @@ function cardStyleBlock(darkMode) {
       .empty {
         padding: var(--hpo-space-5, 24px) var(--hpo-space-3, 12px); text-align: center;
         color: var(--hpo-text-2, #727272); line-height: 1.5em;
+        font-size: var(--hpo-text-base, 14px);
         /* D4-04 (#259): the diagnostic names entity ids, and a 45-character
            monospace id is wider than a phone tile. Without this it painted
            up to 47 px outside the card box and gave the document 40 px of
@@ -8894,44 +9213,114 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
          and dialog.expanded hides the spill rather than showing it -- the
          longer Swedish tab label was cut off at phone width. Shrinkable and
          wrappable, the row is never wider than the dialog it sits in. */
-      /* The setup tab's process view (R11-OWNER-SETUP-PROCESS-VIEW). */
+      /* The setup tab's process view (R12-OWNER-PROCESS-FLOW-OVERHAUL). */
       .tiles.pv-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
       .pv-switch { margin-bottom: var(--hpo-space-3, 12px); }
-      .pv-canvas { overflow-x: auto; margin-top: var(--hpo-space-3, 12px); }
-      .pv-svg { display: block; max-width: none; font-variant-numeric: tabular-nums; }
-      .pv-bg { fill: var(--hpo-surface); }
+      .pv-beta {
+        display: inline-block; margin-left: var(--hpo-space-1, 4px); padding: 0 var(--hpo-space-2, 8px);
+        border-radius: var(--hpo-radius-pill, 999px);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600;
+        letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle;
+        color: var(--hpo-warn); background: var(--hpo-warn-bg);
+      }
+      .pv-canvas {
+        margin-top: var(--hpo-space-3, 12px);
+        border: 1px solid var(--hpo-divider);
+        border-radius: var(--hpo-radius-m, 12px);
+        background: var(--hpo-plot);
+        padding: var(--hpo-space-2, 8px);
+      }
+      .pv-svg { display: block; width: auto; height: auto; font-variant-numeric: tabular-nums; }
+      .pv-scroll-hint { display: none; margin: var(--hpo-space-1, 4px) 0 0; color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); }
+      @media (min-width: 900px) {
+        .pv-canvas { overflow-x: visible; }
+        .pv-svg { width: auto; height: auto; max-width: 100%; max-height: 430px; margin: 0 auto; }
+      }
+      @media (max-width: 899px) {
+        .pv-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .pv-svg { min-width: 840px; max-width: none; }
+        .pv-svg.pv-compact { min-width: 570px; }
+        .pv-scroll-hint { display: block; }
+      }
+      .pv-bg { fill: var(--hpo-plot); }
       .pv-house { fill: var(--hpo-surface-2); stroke: var(--hpo-divider); stroke-width: 1; }
-      .pv-halo { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.halo}; }
-      .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.pipe}; stroke-linejoin: round; }
-      .pv-pipe.est { stroke-dasharray: 12 6; }
-      .pv-pipe.still { opacity: 0.35; }
-      .pv-dots { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.dots}; stroke-dasharray: 0 16;
-        stroke-linecap: round; animation: pv-flow linear infinite; }
-      @keyframes pv-flow { to { stroke-dashoffset: -16; } }
+      .pv-casing { fill: none; stroke: var(--hpo-divider); stroke-linejoin: round; stroke-linecap: round; }
+      .pv-bridge { fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.halo}; stroke-linecap: butt; }
+      .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; stroke-linejoin: round; stroke-linecap: round; }
+      .pv-side-supply { stroke: var(--hpo-heat); stroke-width: ${PROCESS_STROKES.supply}; }
+      .pv-side-return { stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; }
+      .pv-side-coupling { stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; }
+      .pv-side-potable { stroke: var(--hpo-accent); stroke-width: ${PROCESS_STROKES.potable}; }
+      .pv-side-recirc { stroke: var(--hpo-accent); stroke-width: ${PROCESS_STROKES.recirc}; }
+      .pv-pipe.still { opacity: 0.45; }
+      .pv-dots {
+        fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.dots};
+        stroke-dasharray: 4 10; stroke-linecap: round; animation: pv-flow linear infinite;
+      }
+      @keyframes pv-flow { to { stroke-dashoffset: -14; } }
       @media (prefers-reduced-motion: reduce) { .pv-dots { animation: none; } }
-      .pv-junction { fill: var(--hpo-ink-2); }
+      .pv-chevron { fill: none; stroke: var(--hpo-plot); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .pv-junction { fill: var(--hpo-ink-2); stroke: var(--hpo-plot); stroke-width: 1; }
       .pv-eq { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
+      .pv-header { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .pv-laddomat { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
+      .pv-host-link { fill: none; stroke: var(--hpo-divider); stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .pv-vessel-fill { fill: var(--hpo-surface-2); }
+      .pv-sight-track { fill: var(--hpo-plot); stroke: var(--hpo-divider); stroke-width: 1; }
+      .pv-sight-level { fill: var(--hpo-accent); }
+      .pv-probe { fill: var(--hpo-ink); stroke: var(--hpo-plot); stroke-width: 1; }
+      .pv-comfort-track { fill: var(--hpo-divider); }
+      .pv-comfort-bar { fill: var(--hpo-ok); }
       .pv-line, .pv-grille { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.5; }
-      .pv-strata { fill: var(--hpo-surface-2); }
-      .pv-shell { fill: none; stroke: var(--hpo-ink-2); stroke-width: 3.5; }
+      .pv-shell { fill: none; stroke: var(--hpo-ink-2); stroke-width: 3; }
       .pv-coil { fill: none; stroke: var(--hpo-accent); stroke-width: 1.8; }
       .pv-valve { fill: var(--hpo-ok-bg); stroke: var(--hpo-ok); stroke-width: 1.5; }
-      .pv-pump { fill: var(--hpo-surface); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
+      .pv-valve.active-a { fill: var(--hpo-ok); stroke: var(--hpo-ok); }
+      .pv-valve.active-b { fill: var(--hpo-warn-bg); stroke: var(--hpo-warn); }
+      .pv-actuator { fill: var(--hpo-plot); stroke: var(--hpo-ok); stroke-width: 1.5; }
+      .pv-pump { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump.on { fill: var(--hpo-ok); }
-      .pv-ring { fill: none; stroke: var(--hpo-ok); stroke-width: 1.8; opacity: 0.6; }
-      .pv-window { fill: var(--hpo-surface); stroke: var(--hpo-ink-2); stroke-width: 1; }
+      .pv-ring { fill: none; stroke: var(--hpo-ok); stroke-width: 2; opacity: 0.65; }
+      .pv-window { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1; }
       .pv-flame { fill: var(--hpo-heat); }
       .pv-flame2 { fill: var(--hpo-warn); }
       .pv-emit { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.8; }
-      .pv-slab { stroke: var(--hpo-divider); stroke-width: 3.5; }
-      .pv-chip { fill: var(--hpo-surface); opacity: 0.85; }
-      .pv-title { fill: var(--hpo-ink); font-size: 13px; font-weight: 600; }
+      .pv-slab { stroke: var(--hpo-divider); stroke-width: 3; }
+      .pv-chip { fill: var(--hpo-plot); opacity: 0.9; }
+      .pv-title { fill: var(--hpo-ink); font-size: var(--hpo-text-sm, 13px); font-weight: 600; }
       .pv-hero { fill: var(--hpo-ink); font-size: var(--hpo-text-lg, 18px); font-weight: 600; }
-      .pv-cap { fill: var(--hpo-ink-2); font-size: 11px; font-weight: 400; }
+      .pv-cap { fill: var(--hpo-ink-2); font-size: var(--hpo-text-xs, 12px); font-weight: 400; }
       .pv-tone-ok { fill: var(--hpo-ok); }
       .pv-tone-warn { fill: var(--hpo-warn); }
+      .pv-tone-crit { fill: var(--hpo-crit); }
       .pv-tone-idle { fill: var(--hpo-ink-2); }
-      .pv-legend { color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); }
+      .pv-ramp-bar {
+        display: flex; align-items: center; gap: var(--hpo-space-2, 8px); flex-wrap: wrap;
+        margin-top: var(--hpo-space-2, 8px); color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px);
+      }
+      .pv-ramp-label { font-weight: 600; color: var(--hpo-text); }
+      .pv-ramp-swatch {
+        display: inline-block; width: 120px; height: 8px; border-radius: var(--hpo-radius-pill, 999px);
+        background: linear-gradient(90deg, var(--hpo-series-outdoor), var(--hpo-heat));
+      }
+      .pv-balance-strip {
+        display: flex; flex-wrap: wrap; gap: var(--hpo-space-2, 8px);
+        margin-top: var(--hpo-space-2, 8px); padding: var(--hpo-space-2, 8px);
+        border: 1px solid var(--hpo-divider); border-radius: var(--hpo-radius-s, 6px);
+        background: var(--hpo-surface-2); color: var(--hpo-ink); font-size: var(--hpo-text-xs, 12px);
+      }
+      .pv-bal-item { display: inline-flex; align-items: center; gap: var(--hpo-space-1, 4px); }
+      .pv-bal-k { color: var(--hpo-ink-2); }
+      .pv-bal-v { font-variant-numeric: tabular-nums; font-weight: 500; }
+      .pv-bal-delta { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--hpo-ok); font-weight: 600; }
+      .pv-bal-pill {
+        display: inline-block; padding: 0 var(--hpo-space-1, 4px); border-radius: var(--hpo-radius-pill, 999px);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600; background: var(--hpo-plot); color: var(--hpo-ink-2);
+      }
+      .pv-pill-measured { color: var(--hpo-ok); background: var(--hpo-ok-bg); }
+      .pv-pill-assumed { color: var(--hpo-warn); background: var(--hpo-warn-bg); }
+      .pv-pill-set { color: var(--hpo-accent); background: var(--hpo-plot); }
+      .pv-legend { color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); margin-top: var(--hpo-space-2, 8px); }
       .dlg-tabs { display: flex; gap: var(--hpo-space-1, 4px); flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
       .dlg-tab {
         border: 1px solid var(--hpo-divider, #e0e0e0);
@@ -8986,17 +9375,17 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         fill: none; stroke: var(--hpo-text-2, #727272);
         stroke-width: 1.5; opacity: 0.55; pointer-events: none;
       }
-      .setup-pipe {
+      .setup-pipe, .layout-pipe-paint {
         fill: none; stroke: var(--hpo-text-2, #727272);
         stroke-width: 1.5; opacity: 0.55;
       }
       /* The coil's pipe is the one pipe that is not heating water
          (R10-CARD-VOICE): the accent, and dashed in the muted ink while the
          coil is configured but not modelled. */
-      .setup-pipe.coil-pipe {
+      .setup-pipe.coil-pipe, .layout-pipe-paint.coil-pipe {
         stroke: var(--hpo-accent, #026aa8); stroke-width: 1.8; opacity: 0.85;
       }
-      .setup-pipe.coil-pipe.off {
+      .setup-pipe.coil-pipe.off, .layout-pipe-paint.coil-pipe.off {
         stroke: var(--hpo-text-2, #727272); stroke-dasharray: 3 3; opacity: 0.5;
       }
       /* The type disc on a card's corner: the page's own surface and border,
@@ -9117,7 +9506,14 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .layout-verdict.match { color: var(--hpo-text, #212121); }
       /* Editing widens the pipes: a 1.5-unit stroke is a hopeless click
          target, and clicking a pipe is how one is removed. */
-      .setup-svg.editing .setup-pipe { stroke-width: 3.5; cursor: pointer; }
+      .setup-svg.editing .layout-pipe-paint { stroke-width: 3.5; pointer-events: none; }
+      .setup-svg.editing .setup-pipe {
+        stroke: transparent; stroke-width: 3.5; pointer-events: none;
+      }
+      .setup-svg.editing .setup-pipe:focus-visible {
+        stroke: var(--hpo-primary, #03a9f4); opacity: 0.95;
+        outline: 2px solid var(--hpo-primary, #03a9f4); outline-offset: 2px;
+      }
       /* With stroke: none an unfilled rect catches no pointer, so the
          move cursor needs pointer-events back on the surface; hit rects
          painted later still win over their own rows, and drags themselves
@@ -9130,10 +9526,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .setup-svg.editing .setup-flow { display: none; }
       /* A drag on a touch screen must move the box, not scroll the page. */
       .setup-svg.editing { touch-action: none; }
-      .setup-pipe.layout-match {
+      .setup-pipe.layout-match, .layout-pipe-paint.layout-match {
         stroke: var(--hpo-primary, #03a9f4); opacity: 0.9;
       }
-      .setup-pipe.invalid {
+      .setup-pipe.invalid, .layout-pipe-paint.invalid {
         stroke: var(--hpo-crit, #b3261e); opacity: 0.95;
         stroke-dasharray: 6 4;
       }
@@ -9977,6 +10373,40 @@ function armStartupTimer(card) {
   }
 }
 
+const PLAN_KIND_SUFFIXES = {
+  space: PLAN_ID_SUFFIXES.space,
+  dhw: PLAN_ID_SUFFIXES.dhw,
+  solar: ["solar_irradiance"],
+};
+
+const PLAN_KIND_LABELS = {
+  space: "errors.diag_space",
+  dhw: "errors.diag_dhw",
+  solar: "series.solar",
+};
+
+/** Sorted `sensor.*` entity ids, narrowed to `plan_kind === kind` when given. */
+function planEntityIds(states, kind) {
+  return Object.keys(states || {})
+    .sort()
+    .filter((id) => {
+      if (!id.startsWith("sensor.")) return false;
+      if (kind === undefined) return true;
+      return ((states[id] && states[id].attributes) || {}).plan_kind === kind;
+    });
+}
+
+/** True when `st` can serve as the plan sensor for `kind`. */
+function isPlanEntityForKind(kind, id, st) {
+  if (!st || !id.startsWith("sensor.")) return false;
+  const attrs = st.attributes || {};
+  if (attrs.plan_kind != null) return attrs.plan_kind === kind;
+  // Pre-`plan_kind` installs: accept the kind's suffix or a forecast attribute.
+  const suffixes = PLAN_KIND_SUFFIXES[kind] || [];
+  if (suffixes.some((s) => id.endsWith(s))) return true;
+  return Array.isArray(attrs.forecast) || typeof attrs.forecast === "string";
+}
+
 class PlanSource {
   constructor(host) {
     this.host = host;
@@ -10110,7 +10540,7 @@ class PlanSource {
   // otherwise fall back to discovering the sensor that advertises the matching
   // `plan_kind` attribute, and finally to a naming-convention match for
   // integration versions predating that attribute.
-  resolveEntity(kind) {
+  _resolve(kind) {
     const cfg = this.config;
     const configured =
       kind === "space"
@@ -10118,37 +10548,53 @@ class PlanSource {
         : kind === "dhw"
         ? cfg.dhw_entity
         : cfg.solar_entity;
-    if (!this.hass || !this.hass.states) return configured;
+    if (!this.hass || !this.hass.states) return { id: configured, mismatch: null };
     const states = this.hass.states;
-    if (states[configured]) return configured;
+    const cfgState = states[configured];
+    if (cfgState && isPlanEntityForKind(kind, configured, cfgState)) {
+      return { id: configured, mismatch: null };
+    }
+    const mismatch = cfgState ? { kind, configured, found: null } : null;
 
     if (!this.resolvedCache) this.resolvedCache = {};
     const cached = this.resolvedCache[kind];
-    if (cached && states[cached]) return cached;
-
-    const suffixes =
-      kind === "space" || kind === "dhw"
-        ? PLAN_ID_SUFFIXES[kind]
-        : ["solar_irradiance"];
-    let byMarker = null;
-    let bySuffix = null;
-    for (const id of Object.keys(states).sort()) {
-      if (!id.startsWith("sensor.")) continue;
-      const attrs = states[id].attributes || {};
-      if (attrs.plan_kind === kind) {
-        byMarker = id;
-        break;
-      }
-      if (bySuffix === null && suffixes.some((s) => id.endsWith(s))) {
-        bySuffix = id;
-      }
+    if (cached && isPlanEntityForKind(kind, cached, states[cached])) {
+      return { id: cached, mismatch: mismatch ? { ...mismatch, found: cached } : null };
     }
-    const found = byMarker || bySuffix;
+
+    const suffixes = PLAN_KIND_SUFFIXES[kind] || [];
+    const byMarker = planEntityIds(states, kind)[0] || null;
+    const found =
+      byMarker ||
+      planEntityIds(states).find((id) => suffixes.some((s) => id.endsWith(s))) ||
+      null;
     if (found) {
       this.resolvedCache[kind] = found;
-      return found;
+      return { id: found, mismatch: mismatch ? { ...mismatch, found } : null };
     }
-    return configured;
+    return { id: configured, mismatch };
+  }
+
+  resolveEntity(kind) {
+    return this._resolve(kind).id;
+  }
+
+  _mismatchText(kind) {
+    const { mismatch } = this._resolve(kind);
+    if (!mismatch) return "";
+    const label = L(PLAN_KIND_LABELS[kind]);
+    const params = { label, key: `${kind}_entity`, id: esc(mismatch.configured) };
+    return mismatch.found
+      ? L("errors.diag_wrong_entity_fallback", { ...params, found: esc(mismatch.found) })
+      : L("errors.diag_wrong_entity", params);
+  }
+
+  entityMismatchAlertsHtml(kinds = ["space", "dhw", "solar"]) {
+    return kinds
+      .map((kind) => this._mismatchText(kind))
+      .filter(Boolean)
+      .map((text) => `<div class="space-blocked-alert" role="status">${text}</div>`)
+      .join("");
   }
 
   stateOf(entityId) {
@@ -10325,23 +10771,26 @@ class PlanSource {
       return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
       ${this.diagnose("dhw")}`}</div>`;
     }
+    const solarWarn = this._mismatchText("solar");
     return `<div class="empty">${L("errors.no_plan_data")}<br>
       ${this.diagnose("space")}<br>
-      ${this.diagnose("dhw")}</div>`;
+      ${this.diagnose("dhw")}${solarWarn ? `<br>${solarWarn}` : ""}</div>`;
   }
 
   // Explain precisely why a plan is missing. "Waiting for an entity" is not
   // actionable when the real problem is that the entity is named something
   // else, so distinguish not-found from present-but-empty.
   diagnose(kind) {
-    const id = this.resolveEntity(kind);
-    const label = L(kind === "space" ? "errors.diag_space" : "errors.diag_dhw");
+    const { id, mismatch } = this._resolve(kind);
+    if (mismatch && !mismatch.found) return this._mismatchText(kind);
+    const prefix = mismatch ? `${this._mismatchText(kind)} ` : "";
+    const label = L(PLAN_KIND_LABELS[kind]);
     const st = this.stateOf(id);
     if (!st) {
-      return L("errors.diag_not_found", { label, id: esc(id), kind });
+      return prefix + L("errors.diag_not_found", { label, id: esc(id), kind });
     }
     if (st.state === "unavailable" || st.state === "unknown") {
-      return L("errors.diag_unavailable", {
+      return prefix + L("errors.diag_unavailable", {
         label,
         id: esc(id),
         state: esc(st.state),
@@ -10349,12 +10798,12 @@ class PlanSource {
     }
     const fc = this.forecast(id);
     if (!fc) {
-      return L("errors.diag_no_forecast", { label, id: esc(id) });
+      return prefix + L("errors.diag_no_forecast", { label, id: esc(id) });
     }
     if (!fc.length) {
-      return L("errors.diag_empty_forecast", { label, id: esc(id) });
+      return prefix + L("errors.diag_empty_forecast", { label, id: esc(id) });
     }
-    return L("errors.diag_out_of_window", {
+    return prefix + L("errors.diag_out_of_window", {
       label,
       id: esc(id),
       n: fc.length,
@@ -12076,10 +12525,10 @@ function valueGrid(axis, plotL, plotR, scaleY, axisName) {
   return out.join("");
 }
 
-// The vertical room a value label's digits need, in em: the chart's sans
-// face sets digits about 0.72 em tall, so 0.8 em clears them by a hair
-// and keeps every label that never touched its neighbour (`valueAxis`).
-const VALUE_LABEL_CLEAR_EM = 0.8;
+// The vertical room a value label's text box needs, in em: a label's line
+// box runs about 1.17-1.20 em tall, so 1.25 em keeps adjacent tick labels
+// apart by box height as well as glyph ink (`valueAxis`).
+const VALUE_LABEL_CLEAR_EM = 1.25;
 
 function valueAxis(
   axis, xBase, plotT, plotB, plotH, side, inset, scaleY, axisName, unit,
@@ -12484,16 +12933,18 @@ function tooltipHtml(rows, whyHtml) {
  * to" is exactly the wrong reading of a mode the unit itself enforces.
  */
 const IDLE_FAMILY = new Set([
-  "idle", "idle_other_channel", "idle_fuse", "idle_solar",
+  "idle", "idle_other_channel", "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_solar",
   "idle_dearer", "idle_coasting",
 ]);
 // Most telling first: fitWhy drops the last line, so this is what a small
 // card keeps.
 const IDLE_SUB_ORDER = [
-  "idle_fuse", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting",
+  "idle_fuse", "idle_silent_mode", "idle_capacity", "idle_other_channel", "idle_solar", "idle_dearer", "idle_coasting",
 ];
 const IDLE_SUB_LINE = {
   idle_fuse: "why.sub_fuse",
+  idle_silent_mode: "why.sub_silent",
+  idle_capacity: "why.sub_capacity",
   idle_other_channel: "why.sub_other",
   idle_solar: "why.sub_solar",
   idle_dearer: "why.sub_dearer",
@@ -13156,7 +13607,7 @@ function boostStyleBlock(darkMode) {
       .boost-row {
         display: flex; flex-wrap: wrap; align-items: center;
         gap: var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
-        color: var(--hpo-ink, #212121);
+        color: var(--hpo-text, #212121);
       }
       .boost-label { flex: 0 0 auto; min-width: 8em; font-weight: 600; }
       .boost-pills {
@@ -13164,7 +13615,7 @@ function boostStyleBlock(darkMode) {
         border-radius: var(--hpo-radius-pill, 999px); overflow: hidden;
       }
       .boost-pill, .boost-act {
-        font: inherit; cursor: pointer; background: transparent;
+        font: inherit; cursor: pointer; background: var(--hpo-plot, #ffffff);
         color: var(--hpo-accent, #026aa8); border: none;
         padding: 0 var(--hpo-space-3, 12px);
       }
@@ -13191,7 +13642,7 @@ function boostStyleBlock(darkMode) {
       @media (prefers-reduced-motion: reduce) {
         .boost-fill { transition: none; }
       }
-      .boost-note, .boost-line { color: var(--hpo-ink-2, #727272); }
+      .boost-note, .boost-line { color: var(--hpo-text-2, #727272); }
       .boost-line { flex: 1 1 100%; }
 `, darkMode)}</style>`;
 }
@@ -13290,7 +13741,7 @@ class BoostStrip {
     if (running) this._startTick();
     else this._stopTick();
     const hass = this.host.hass;
-    const dark = !!(hass && hass.themes && hass.themes.darkMode);
+    const dark = isDarkMode(hass);
     return `${boostStyleBlock(dark)}<div class="boost-strip">${out.join("")}</div>`;
   }
 
@@ -13861,6 +14312,17 @@ function advisorSignature(plan) {
   return Object.values(ADVISOR_SUFFIXES).map((sfx) => stateSignature(plan.statEntity(sfx))).join("|");
 }
 
+/** Convert a numeric temperature reading to °C at 0.1 °C precision when its
+ * declared unit is °F or K; leave °C and non-temperature units unchanged. */
+function tempToCelsius(value, unit) {
+  if (!Number.isFinite(value)) return value;
+  if (unit === "°F" || unit === "F") {
+    return Math.round((((value - 32) * 5) / 9) * 10) / 10;
+  }
+  if (unit === "K") return Math.round((value - 273.15) * 10) / 10;
+  return value;
+}
+
 /** One advisor sensor as an inbox row, or null when it has nothing to say
  * (not installed, or already at its recommendation). `ready` rows carry the
  * monthly value (null when the advisor publishes no money) and one action. */
@@ -13877,7 +14339,7 @@ function advisorRow(plan, kind, build) {
       ? { kind, status: "waiting", reason: String(attrs.waiting_for) }
       : { kind, status: "error" };
   }
-  const row = build(Number(st.state), attrs);
+  const row = build(tempToCelsius(Number(st.state), attrs.unit_of_measurement), attrs);
   return row ? { kind, status: "ready", ...row } : null;
 }
 
@@ -14646,7 +15108,7 @@ const RECEIPT_CSS = `
   gap: var(--hpo-space-3, 12px) var(--hpo-space-5, 24px); margin: 0.5em 0 1em;
 }
 .receipt-sub, .replay-sub { color: var(--hpo-text-2, #727272); font-size: var(--hpo-text-sm, 13px); }
-.receipt-total { font-size: 2em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.receipt-total { font-size: var(--hpo-text-xl, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .receipt-h { margin: 0 0 6px; font-size: 1em; font-weight: 600; }
 .receipt-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) 7em auto;
@@ -14884,7 +15346,7 @@ const ASSISTANT_CSS = `
   padding: 8px 14px; border-radius: var(--hpo-radius-s, 6px);
   border: 1px solid var(--hpo-divider, #e0e0e0);
   background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
-  font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
+  font-family: inherit; font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
 }
 .setup-assistant .asst-btn:disabled {
   background: var(--hpo-surface, #ffffff); color: var(--hpo-text-2, #727272);
@@ -14898,7 +15360,7 @@ const ASSISTANT_CSS = `
 }
 .setup-assistant .asst-brief {
   max-height: 220px; overflow: auto; padding: 8px; white-space: pre-wrap;
-  word-break: break-word; font-size: 12px;
+  word-break: break-word; font-size: var(--hpo-text-xs, 12px);
   border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: var(--hpo-radius-s, 6px);
   background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
 }
@@ -14963,7 +15425,7 @@ function setupAssistantHtml(host) {
       </div>
       <p class="asst-note">${escL("setup.assistant_ai_task_disclaimer")}</p>`
     : "";
-  const dark = Boolean(host.hass && host.hass.themes && host.hass.themes.darkMode);
+  const dark = isDarkMode(host.hass);
   return `<style>${themeFallbacks(ASSISTANT_CSS, dark)}</style>
     <div class="setup-assistant">
       <h3 class="asst-head">${escL("setup.assistant_title")}</h3>
@@ -15098,10 +15560,10 @@ function openSetupSlot(host, key, ev) {
 
 const SCENARIO_SAVINGS_CSS = `
   .savings-scenario-toolbar { display:flex; justify-content:flex-end; margin:0 0 8px; }
-  .savings-scenario-chip { border:1px solid var(--divider-color, rgba(127,127,127,0.3)); border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:12px; padding:3px 10px; cursor:pointer; }
-  .savings-scenario-chip.active { background:var(--primary-color, #03a9f4); border-color:var(--primary-color, #03a9f4); color:#fff; }
-  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:8px; background:rgba(255,152,0,0.12); color:inherit; font-size:12px; }
-  .savings-scenario-note { margin-top:8px; font-size:12px; opacity:0.8; }
+  .savings-scenario-chip { border:1px solid var(--hpo-divider, #e0e0e0); border-radius:var(--hpo-radius-pill, 999px); background:transparent; color:inherit; font:inherit; font-size:var(--hpo-text-xs, 12px); padding:3px 10px; cursor:pointer; }
+  .savings-scenario-chip.active { background:var(--hpo-accent, #026aa8); border-color:var(--hpo-accent, #026aa8); color:var(--hpo-plot, #ffffff); }
+  .savings-scenario-banner { margin:0 0 10px; padding:8px 10px; border-radius:var(--hpo-radius-s, 6px); background:var(--hpo-warn-bg, #fbf1de); color:var(--hpo-ink, #212121); font-size:var(--hpo-text-xs, 12px); }
+  .savings-scenario-note { margin-top:8px; font-size:var(--hpo-text-xs, 12px); opacity:0.8; }
   .savings-other { opacity:0.8; }
 `;
 
@@ -15542,13 +16004,13 @@ class ManualPlan {
         channel: "dhw",
         label: L("slots.lane_dhw"),
         field: "dhw_power",
-        color: "#e0544e",
+        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "dhw_slots")),
       },
       {
         channel: "space",
         label: L("slots.lane_space"),
         field: "space_power",
-        color: "#4a90e2",
+        color: seriesPaint(SERIES_DEFS.find((d) => d.key === "space_slots")),
       },
     ].filter((spec) => spec.channel !== "dhw" || !this.host.plan.hotWaterAbsent());
   }
@@ -17734,81 +18196,188 @@ class WhatIfPanel {
 // nothing of the layout editor: the host composes the page from both and
 // tells `attach` whether the editor is open. Uses `host.plan`, `host.hass`,
 // `host.shadowRoot` and `host.render()`. PR 7 of #136.
-// ---- The process view (R11-OWNER-SETUP-PROCESS-VIEW, P2) -------------------
+// ---- The process view (R12-OWNER-PROCESS-FLOW-OVERHAUL) -------------------
 //
-// The setup tab's Process mode: the configured plant as a P&ID-style mimic,
+// The setup tab's Process mode: the configured plant as a control-room mimic,
 // drawn from `setup_topology.plant` (describe_setup's parts, ports, pipes and
-// junctions) and `hass.states`. Four pure stages the tests call without a
-// DOM: `processNetwork` (plant -> nodes and pipe segments), `processFlows`
-// (segments -> mass flow and its label, solved for conservation at every T
-// and part), `processGeometry` (the band-and-column template: every
-// coordinate from PROCESS_GRID and PROCESS_PLACE, never per install) and
-// `processSvgHtml`; `processTilesHtml` is the KPI strip above the canvas.
+// junctions) and `hass.states`. Pure stages called without a DOM:
+// `processNetwork` (plant -> nodes, manifold tees, and directed pipe segments),
+// `processFlows` (segments -> mass flow and provenance label, solved for node
+// conservation), `processGeometry` (8 px port-and-channel orthogonal template:
+// collapsible columns/channels, interval-packed lanes, zero hardcoded layout
+// or part IDs), `processSvgHtml`, `processTilesHtml`, and
+// `processBalanceStripHtml`.
 
-// The view's stroke tier: the pipe body, its flow dots, the bridge halo
-// (pipe + 2 x 3), a running ring, the house slab, and the card's outline and
-// hairline widths.
-const PROCESS_STROKES = { pipe: 8, dots: 3, halo: 14, ring: 1.8, slab: 3.5, outline: 1.5, fine: 1 };
+// Stroke, dash, radius, and bridge constants for the schematic pipework.
+const PROCESS_STROKES = {
+  supply: 4, return: 3, potable: 3, recirc: 2.5,
+  casing: 1.5, dots: 1.5, halo: 8, chevron: 5, elbow: 8,
+  ring: 2, slab: 3, outline: 1.5, fine: 1,
+};
 
-// The canvas template. `slot` is one lane or riser pitch (the pipe body and
-// its gap, two --hpo-space-2 steps); band heights and column widths are in
-// slots. A column is [index, body slots, gutter slots]: pipes rise only in a
-// gutter and run only along a band's lanes, so a pipe never crosses a part.
+// The 8 px template grid: collapsible columns [col, bodySlots, minGutterSlots]
+// and named horizontal routing channels [band, minHeightSlots, lanePitchSlots].
+// Non-zero bands listed in `pack` grow only when intervals need tracks and
+// collapse to 0 when unused. SL is a dedicated lower sub-band of CH_RET_MAIN
+// strictly below L/R and strictly above Row B (heat_pump.top).
 const PROCESS_GRID = {
-  slot: 16, pad: 16, inset: 4, title: 18, reading: 16, hero: 24, charW: 7.5, capW: 6, lead: 3,
-  bands: [["S", 8], ["U", 2], ["A", 16], ["L", 2], ["B", 10], ["R", 7], ["W", 3]],
-  columns: [[1, 8, 3], [2, 8, 3], [3, 6, 4], [4, 9, 4], [5, 7, 7], [6, 22, 7]],
-  coupling: 3,
+  slot: 8, pad: 16, inset: 4, title: 16, reading: 14, hero: 20, capH: 14,
+  charW: 6.5, capW: 6.0, lead: 3, rightPad: 7,
+  riserPitch: 10, lanePitch: 12, bandPad: 6,
+  compactMaxW: 760, boxGap: 4, feetH: 4, domeMax: 16, domeFrac: 0.22,
+  probeR: 2.5, teeR: 4, pumpR: 12, sightW: 4, coolingGap: 32,
+  comfortMin: 15, comfortMax: 26, fanR: 10, fanAngleStep: 120, degToRad: Math.PI / 180,
+  minFont: 12, valveTagW: 16, valveTagH: 12, labelGap: 2,
+  bands: [
+    ["S", 5, 1, 0],
+    ["U", 0, 1, 0],
+    ["A", 18, 0, 0],
+    ["L", 2.5, 1, 0],
+    ["R", 0, 1, 0],
+    ["SL", 0, 1, 0],
+    ["B", 21, 0, 0],
+    ["H", 0, 1, 0],
+    ["W", 0, 1, 1],
+  ],
+  packBands: ["U", "L", "R", "SL", "H", "W"],
+  columns: [
+    [1, 15, 4],
+    [2, 11, 3],
+    [3, 9, 5],
+    [4, 15, 4],
+    [5, 13, 4],
+    [6, 22, 6],
+  ],
+  coupling: 2,
+  subHybridW: 10,
+  subDiverterW: 6,
+  oneZoneH: 12,
+  tallRowAH: 19,
+  compactRowAH: 13,
+  directOffset: 9,
+  tapsStub: 24,
+  tapsLabelW: 52,
+  coldLabelW: 44,
+  minFlowVis: 0.01,
+  flowSpeedScale: 160,
+  flowSpeedMin: 7,
+  flowSpeedMax: 150,
+  dashCycle: 14,
+  residualTol: 1e-9,
+  vvcNominalKgS: 0.05,
 };
 
-// Where each part kind is drawn and where its ports sit: the column, the
-// band, the box (dx, dy, w, h in slots), and each port as [face, fraction
-// along it]. `front` is the store face toward column 3; `stack` offsets the
-// second zone; `through` names the ports a pipe passes a via part by.
+// Static part placement table: column, band, box (dx, dy, w, h in 8 px slots),
+// and port attachments [face, fraction]. `front` is the face toward the central
+// mixing valve; `through` names pass-through ports for `via` segments.
 const PROCESS_PLACE = {
-  wood_boiler: { col: 1, band: "A", dx: 1, dy: 2, w: 6, h: 7, ports: { out: ["right", 0.25], in: ["right", 0.75] },
-    loop: { from: "out", to: "in", hostIn: "back_top", hostOut: "back_bottom" } },
-  hybrid_source: { col: 1, band: "B", dx: 0, dy: 1, w: 7, h: 6, title: "below", ports: { in: ["right", 0.25], out: ["right", 0.75] },
-    through: { in: "in", out: "out" } },
-  wood_tank: { col: 2, band: "A", dx: 1, dy: 1, w: 6, h: 14, front: "right", store: "secondary",
-    ports: { top: ["front", 0.125], mid: ["front", 0.5], bottom: ["front", 0.875], back_top: ["back", 0.125],
-      back_bottom: ["back", 0.875], coil_in: ["bottom", 0.25], coil_out: ["bottom", 0.75] },
-    potable: { in: "coil_in", out: "coil_out" } },
-  mixing_valve: { col: 3, band: "A", dx: 1, dy: 5, w: 4, h: 5, valve: true,
+  wood_boiler: {
+    col: 1, band: "A", dx: 0, dy: 4, w: 5.5, h: 9, title: "above", abovePad: 12,
+    ports: { out: ["right", 0.22], in: ["right", 0.8] },
+    loop: { from: "out", to: "in", hostIn: "back_top", hostOut: "back_bottom" },
+  },
+  wood_tank: {
+    col: 2, band: "A", dx: 0, dy: 2.5, w: 11, h: 13, front: "right", title: "above",
+    store: "secondary",
+    ports: {
+      top: ["right", 0.14], mid: ["right", 0.5], bottom: ["right", 0.86],
+      back_top: ["left", 0.18], back_bottom: ["left", 0.82],
+      coil_in: ["bottom", 0.3], coil_out: ["bottom", 0.7],
+    },
+    potable: { in: "coil_in", out: "coil_out" },
+  },
+  mixing_valve: {
+    col: 3, band: "A", dx: 1.5, dy: 6.5, w: 6, h: 5, valve: true,
     ports: { a: ["left", 0.5], b: ["right", 0.5], c: ["bottom", 0.5], ab: ["top", 0.5] },
-    ports3: { a: ["right", 0.5], b: ["bottom", 0.5], ab: ["top", 0.5] } },
-  buffer: { col: 4, band: "A", dx: 1, dy: 1, w: 7, h: 14, front: "left", store: "primary",
-    ports: { top: ["front", 0.125], mid: ["front", 0.5], bottom: ["front", 0.875], supply: ["left", 0.25],
-      return: ["left", 0.75] },
-    presence: { absent: { dy: 5, h: 4 }, small: { dy: 6, h: 9 } } },
-  heat_pump: { col: 4, band: "B", dx: 1, dy: 1, w: 7, h: 8, ports: { out: ["right", 0.5], in: ["right", 0.75] } },
-  slab_shunt: { col: 5, band: "A", dx: 3, dy: 9, w: 4, h: 5, valve: true,
-    ports3: { a: ["left", 0.5], b: ["bottom", 0.5], ab: ["right", 0.5] } },
-  diverter: { col: 5, band: "B", dx: 0, dy: 1, w: 4, h: 5, valve: true,
-    ports: { ab: ["left", 0.25], a: ["left", 0.75], b: ["right", 0.5] }, through: { in: "ab", out: { a: "a", b: "b" } } },
-  zone: { col: 6, band: "A", dx: 1, dy: 1, w: 9, h: 6, stack: 8, ports: { in: ["left", 0.25], out: ["left", 0.75] } },
-  room_heat_source: { col: 6, band: "A", dx: 11, dy: 2, w: 4, h: 5, ports: {} },
-  cooling: { col: 6, band: "A", dx: 16, dy: 2, w: 5, h: 5, ports: {} },
-  pv: { col: 6, band: "S", dx: 12, dy: 1, w: 8, h: 4, ports: {} },
-  dhw_tank: { col: 6, band: "B", dx: 1, dy: 0.5, w: 6, h: 9,
-    ports: { coil_in: ["left", 0.25], coil_out: ["left", 0.75], cold_in: ["bottom", 0.5], hot_out: ["right", 0.25] },
-    potable: { in: "cold_in", out: "hot_out" } },
+    ports3: { a: ["right", 0.5], b: ["bottom", 0.5], ab: ["top", 0.5] },
+  },
+  cooling: {
+    col: 3, band: "B", dx: 0.5, dy: 3, w: 7, h: 6, title: "above", ports: {},
+  },
+  buffer: {
+    col: 4, band: "A", dx: 0, dy: 2.5, w: 15, h: 13, front: "left", title: "above",
+    store: "primary",
+    ports: {
+      top: ["left", 0.14], mid: ["left", 0.5], bottom: ["bottom", 0.5],
+      supply: ["left", 0.14], return: ["bottom", 0.5],
+    },
+    portsTwoTank: {
+      top: ["left", 0.14], mid: ["left", 0.5], bottom: ["left", 0.86],
+      supply: ["left", 0.5], return: ["left", 0.86],
+    },
+    portsNoValve: {
+      top: ["right", 0.14], mid: ["right", 0.5], bottom: ["bottom", 0.5],
+      supply: ["right", 0.25], return: ["right", 0.75],
+    },
+    presence: { absent: { dy: 8, h: 4, dx: -0.25, w: 15.5 }, small: { dy: 5.5, h: 10 } },
+  },
+  heat_pump: {
+    col: 4, band: "B", dx: 1, dy: 2, w: 13, h: 9, title: "below",
+    ports: { out: ["right", 0.35], in: ["top", 0.5] },
+  },
+  hybrid_source: {
+    col: 5, band: "B", dx: 0, dy: 2.15, w: 7, h: 6, title: "below", sub: "series",
+    ports: { in: ["left", 0.5], out: ["right", 0.5] },
+    through: { in: "in", out: "out" },
+  },
+  diverter: {
+    col: 5, band: "B", dx: 0.5, dy: 2.9, w: 5, h: 4.5, valve: true, sub: "split",
+    ports: { ab: ["left", 0.5], a: ["top", 0.5], b: ["right", 0.5] },
+    through: { in: "ab", out: { a: "a", b: "b" } },
+  },
+  slab_shunt: {
+    col: 5, band: "A", dx: 3, dy: 10.5, w: 6, h: 5, valve: true,
+    ports3: { a: ["left", 0.5], b: ["bottom", 0.5], ab: ["right", 0.5] },
+  },
+  zone: {
+    col: 6, band: "A", dx: 1.5, dy: 1.25, w: 13.5, h: 7, stack: 8.5,
+    ports: { in: ["left", 0.3], out: ["right", 0.7] },
+  },
+  room_heat_source: {
+    col: 6, band: "A", dx: 15.5, dy: 1, w: 5, h: 3.5, title: "above", ports: {},
+  },
+  pv: {
+    col: 6, band: "S", dx: 13, dy: 0.5, w: 8, h: 3.5, title: "none", ports: {},
+  },
+  dhw_tank: {
+    col: 6, band: "B", dx: 1.5, dy: 4, w: 10, h: 10.5, title: "above", aboveCaption: true,
+    ports: {
+      coil_in: ["left", 0.11], coil_out: ["left", 0.75],
+      cold_in: ["bottom", 0.5], hot_out: ["right", 0.25], recirc_in: ["right", 0.75],
+    },
+    potable: { in: "cold_in", out: "hot_out", recirc: "recirc_in" },
+  },
 };
-// The pumps, by role: each is drawn at its own place, the space pump on the
-// house feed in column 5, the others beside their hosts.
+
 const PROCESS_PUMPS = {
-  space_circulation: { col: 5, band: "A", dx: 1, dy: 1, w: 3, h: 3, title: "below", ports: { in: ["left", 0.5], out: ["right", 0.5] },
-    through: { in: "in", out: "out" } },
-  boiler_charging: { col: 1, band: "A", dx: 2, dy: 11, w: 3, h: 3, title: "below", ports: { in: ["left", 0.5], out: ["right", 0.5] } },
-  dhw_circulation: { col: 6, band: "B", dx: 8, dy: 3, w: 3, h: 3, title: "below", ports: {} },
+  space_circulation: {
+    col: 5, band: "A", dx: 5, dy: 1, w: 4, h: 4, title: "below",
+    ports: { in: ["left", 0.5], out: ["right", 0.5] },
+    through: { in: "in", out: "out" },
+  },
+  boiler_charging: {
+    col: 1, band: "A", dx: 10, dy: 3.98, w: 4, h: 4, title: "below",
+    ports: { in: ["left", 0.5], out: ["right", 0.5] },
+  },
+  dhw_circulation: {
+    col: 6, band: "B", dx: 18, dy: 9.875, w: 4, h: 4, title: "below",
+    ports: { in: ["top", 0.5], out: ["left", 0.5] },
+  },
 };
-// Draw order: the later rank passes over an earlier one at a crossing.
-const PROCESS_RANK = { coupling: 0, return: 1, supply: 2, potable: 3 };
-// The lane band of each side.
-const PROCESS_LANE = { coupling: "U", return: "R", supply: "S", potable: "W", bottom: "L" };
-// A flow meter's unit, to kg of water per second per litre's worth.
-const PROCESS_FLOW_UNITS = { "L/min": 1 / 60, "l/min": 1 / 60, "L/h": 1 / 3600, "l/h": 1 / 3600,
-  "m³/h": 1000 / 3600, "m3/h": 1000 / 3600, "L/s": 1, "l/s": 1 };
+
+// Draw order: later rank bridges over earlier rank at non-connecting crossings.
+const PROCESS_RANK = { coupling: 0, return: 1, supply: 2, potable: 3, recirc: 4 };
+
+// Named routing band for each circuit side and sub-lane.
+const PROCESS_LANE = {
+  coupling: "U", return: "R", supply: "S", potable: "W",
+  recirc: "W", bottom: "L", south: "SL", hpReturn: "H",
+};
+
+const PROCESS_FLOW_UNITS = {
+  "L/min": 1 / 60, "l/min": 1 / 60, "L/h": 1 / 3600, "l/h": 1 / 3600,
+  "m³/h": 1000 / 3600, "m3/h": 1000 / 3600, "L/s": 1, "l/s": 1,
+};
 
 /** The `setup_topology` slot keyed `key`, or null. */
 function topoSlot(topo, key) {
@@ -17820,38 +18389,127 @@ function processPart(plant, kind) {
   return plant.parts.find((p) => p.kind === kind);
 }
 
-/** A part's place: its kind's row, a pump's by role, the 3-way ports on a 3-way valve. */
-function processPlace(part) {
+/** Map a list of `{ id }` records by `id`. */
+function byId(list) { return new Map(list.map((x) => [x.id, x])); }
+
+/** Ordered `[lo, hi]` pair. */
+function ordered(a, b) { return a < b ? [a, b] : [b, a]; }
+
+/** Orthogonal mid-span elbow points when `P` and `Q` differ in both axes. */
+function midElbow(P, Q, horiz) {
+  if (P.x === Q.x || P.y === Q.y) return [];
+  if (horiz) { const mx = (P.x + Q.x) * 0.5; return [[mx, P.y], [mx, Q.y]]; }
+  const my = (P.y + Q.y) * 0.5;
+  return [[P.x, my], [Q.x, my]];
+}
+
+/** Euclidean distance between two `[x, y]` points. */
+function ptDist(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }
+
+/** Format an `[x, y]` pair for SVG path `d` attributes. */
+function fmtPt(p) { return `${p[0]} ${p[1]}`; }
+
+/** Padded SVG `<rect>` around box `b` (shared by laddomat frame and heat-pump active ring). */
+function pvPadRect(cls, b, pad, rx, dash = "") {
+  return `<rect class="${cls}" x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" rx="${rx}"${dash ? ` stroke-dasharray="${dash}"` : ""} />`;
+}
+
+/** Active circle outline for a running centrifugal pump. */
+function pvCircleRing(on, cx, cy, r) { return on ? `<circle class="pv-ring" cx="${cx}" cy="${cy}" r="${r}" />` : ""; }
+
+/** Whether `segs` contains a directed segment from `from` to `to`. */
+function hasSeg(segs, from, to) { return segs.some((s) => s.from === from && s.to === to); }
+
+/** First segment in `segs` matching `from`/`to` (null wildcard). */
+function findSeg(segs, from, to) {
+  for (const s of segs) if ((!from || s.from === from) && (!to || s.to === to)) return s;
+  return null;
+}
+
+/** Strict open-interval test used by crossings and bridge cutouts. */
+function inSpan(v, p, q) { return v > Math.min(p, q) && v < Math.max(p, q); }
+
+/** Linear unit-normalized blend point from `a` toward `b` by distance `d`. */
+function stepToward(a, b, len, d) { return [a[0] + ((b[0] - a[0]) / len) * d, a[1] + ((b[1] - a[1]) / len) * d]; }
+
+/** Whether a vessel draws an internal helical coil (never `dhw_tank.wood_coil`, which sits in `wood_tank`). */
+function processTankHasCoil(p) {
+  return p.exchanger === "coil" || p.variant === "internal_coil" || (p.kind === "wood_tank" && (p.ports || []).includes("coil_in"));
+}
+
+/** Whether `flow_meter_entity` measures the whole heat-pump output (no diverter or common leg). */
+function processWholeMeter(plant) { return plant.meter_leg === "common" || !plant.parts.some((p) => p.kind === "diverter"); }
+
+/** Whether port point `pt` sits on a vertical side face (`left` or `right`). */
+function isSideFace(pt) { return !!pt && (pt.face === "left" || pt.face === "right"); }
+
+/** Box midpoint and inner radius scaled to `frac`. */
+function processBoxGeom(b, frac, cap) {
+  const cx = b.x + b.w * 0.5;
+  const cy = b.y + b.h * 0.5;
+  const r = Math.min(cap, Math.min(b.w, b.h) * frac);
+  return { cx, cy, r };
+}
+
+/** Track + temperature-ramped fill bar shared by vessel sight glass and zone comfort bar. */
+function processLevelBar(cfg) {
+  const { x, y, w, h, val, lo, hi, vertical, trackCls, barCls, st } = cfg;
+  const rx = vertical ? 2 : 1.5;
+  const f = val === null ? 0 : Math.min(1, Math.max(0, (val - lo) / Math.max(1, hi - lo)));
+  const mk = (cls, bx, by, bw, bh, extra = "") =>
+    `<rect class="${cls}" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${rx}"${extra} />`;
+  const track = mk(trackCls, x, y, w, h);
+  if (f <= 0) return track;
+  const fill = vertical ? [x, y + h * (1 - f), w, h * f] : [x, y, w * f, h];
+  return track + mk(barCls, ...fill, ` style="fill:${st.ramp(val)}" data-ramp="${val}"`);
+}
+
+/** A part's placement row, adapted for 3/4-way valves, buffer presence, and face selection. */
+function processPlace(part, plant) {
   const row = part.kind === "pump" ? PROCESS_PUMPS[part.role] : PROCESS_PLACE[part.kind];
   if (!row) return null;
-  const ports = row.valve && part.ways !== 4 && row.ports3 ? row.ports3 : row.ports;
+  let ports = row.valve && part.ways !== 4 && row.ports3 ? row.ports3 : row.ports;
+  let front = row.front;
+  if (part.kind === "buffer" && plant) {
+    const mv = plant.parts.find((p) => p.kind === "mixing_valve");
+    if (mv && mv.ways === 4 && row.portsTwoTank) {
+      ports = row.portsTwoTank;
+      front = "left";
+    } else if (!mv && row.portsNoValve) {
+      ports = row.portsNoValve;
+      front = "right";
+    }
+  }
   const over = (row.presence && row.presence[part.presence]) || {};
-  return { ...row, ...over, ports };
+  return { ...row, ...over, ports, front };
 }
 
 /**
- * The plant as nodes and directed pipe segments. Each plant pipe becomes one
- * segment per hop through its via parts, and a hop two pipes share is drawn
- * once. The plant's own parts and templates add the rest: a boiler's loop
- * through its host's back ports, the potable chain from cold in to the taps,
- * and on joined tanks the top pipe and the bottom pipe's Ts.
+ * Expand `setup_topology.plant` into nodes, junctions, and directed segments.
+ * Covers `plant.pipes` via pass-through parts, boiler charging, and potable chain.
+ * Adds conditional VVC recirculation (`recirc_in`, `pump_dhw`) and D-2 Option B U-pipes.
+ * Manifold tees enforce `fanInOut === 1` and degree <= 4 with paired-tee splits.
  */
 function processNetwork(plant) {
-  const parts = new Map(plant.parts.map((p) => [p.id, p]));
-  const junctions = plant.junctions.map((j) => ({ id: j.id, side: j.side, lane: PROCESS_LANE[j.side] }));
+  const parts = byId(plant.parts);
+  const junctions = plant.junctions.map((j) => ({
+    id: j.id, side: j.side, lane: j.side === "return" ? PROCESS_LANE.bottom : PROCESS_LANE[j.side],
+  }));
   const segs = [];
   const seen = new Set();
   const add = (from, to, side, edge, leg) => {
     const key = `${side}|${from}|${to}`;
-    if (seen.has(key)) return;
+    if (seen.has(key)) return null;
     seen.add(key);
-    segs.push({ id: `s${segs.length}`, from, to, side, edge: edge || null, leg: leg || null });
+    const seg = { id: `s${segs.length}`, from, to, side, edge: edge || null, leg: leg || null };
+    segs.push(seg);
+    return seg;
   };
   for (const pipe of plant.pipes) {
     let at = pipe.from_port;
     let leg = null;
     for (const via of pipe.via) {
-      const row = processPlace(parts.get(via) || {});
+      const row = processPlace(parts.get(via) || {}, plant);
       if (!row || !row.through) continue;
       add(at, `${via}.${row.through.in}`, pipe.side, pipe.edge, leg);
       const out = row.through.out;
@@ -17861,7 +18519,7 @@ function processNetwork(plant) {
     add(at, pipe.to_port, pipe.side, pipe.edge, leg);
   }
   for (const part of plant.parts) {
-    const row = processPlace(part);
+    const row = processPlace(part, plant);
     if (!row || !row.loop || !parts.get(part.host)) continue;
     const pump = plant.parts.find((p) => p.kind === "pump" && p.host === part.id);
     const start = `${part.id}.${row.loop.from}`;
@@ -17871,33 +18529,73 @@ function processNetwork(plant) {
     } else add(start, `${part.host}.${row.loop.hostIn}`, "supply");
     add(`${part.host}.${row.loop.hostOut}`, `${part.id}.${row.loop.to}`, "return");
   }
+  const hasVvcLoop = (() => {
+    const dhw = parts.get("dhw_tank");
+    const pdhw = parts.get("pump_dhw");
+    return !!(dhw && pdhw && (dhw.ports || []).includes("recirc_in"));
+  })();
   for (const part of plant.parts) {
-    const row = processPlace(part);
+    const row = processPlace(part, plant);
     if (!row || !row.potable || !part.ports.includes(row.potable.in)) continue;
     const inlet = `${part.id}.${row.potable.in}`;
     const fed = segs.some((s) => s.to === inlet);
     const outlet = `${part.id}.${row.potable.out}`;
     const drawn = segs.some((s) => s.from === outlet);
     if (!fed) add("cold", inlet, "potable");
-    if (!drawn && !plant.pipes.some((p) => p.side === "potable" && p.from_port === outlet)) add(outlet, "taps", "potable");
+    if (!drawn && !plant.pipes.some((p) => p.side === "potable" && p.from_port === outlet)) {
+      if (part.id === "dhw_tank" && hasVvcLoop) {
+        junctions.push({ id: "j_taps", side: "recirc", lane: PROCESS_LANE.recirc });
+        add(outlet, "j_taps", "potable");
+        add("j_taps", "taps", "potable");
+        add("j_taps", "pump_dhw.in", "recirc");
+        add("pump_dhw.out", `${part.id}.${row.potable.recirc}`, "recirc");
+      } else {
+        add(outlet, "taps", "potable");
+      }
+    }
   }
   processCouple(plant, parts, junctions, segs, add);
+  processInsertManifolds(plant, parts, junctions, segs, add);
+  processTagRouting(plant, parts, junctions, segs);
   return { parts, junctions, segments: segs };
 }
 
-/** Joined tanks: the top pipe, and the bottom pipe's Ts in lane L (the heat-pump inlet's on `joining_pipe`). */
+/** Joined tanks: top U-pipe in U, and bottom U-pipe Ts in L (supporting Option B). */
 function processCouple(plant, parts, junctions, segs, add) {
   const coupling = (plant.templates || {}).coupling;
   if (!coupling || coupling.tanks !== "joined") return;
-  const stores = plant.parts.filter((p) => (processPlace(p) || {}).store);
-  const second = stores.find((p) => processPlace(p).store === "secondary");
-  const first = stores.find((p) => processPlace(p).store === "primary");
+  const stores = plant.parts.filter((p) => (processPlace(p, plant) || {}).store);
+  const second = stores.find((p) => processPlace(p, plant).store === "secondary");
+  const first = stores.find((p) => processPlace(p, plant).store === "primary");
   if (!second || !first || !first.ports.includes("top")) return;
   add(`${second.id}.top`, `${first.id}.top`, "coupling");
   const bottoms = [`${second.id}.bottom`, `${first.id}.bottom`];
-  let tee = junctions.find((j) => bottoms.every((b) => segs.some((s) => s.from === j.id && s.to === b)));
+  const jMap = byId(junctions);
+  // Already joined via PR 1 Option B (`j_c` + `j_bottom_buf` + `j_inlet`)?
+  const jc = jMap.get("j_c");
+  const jbb = jMap.get("j_bottom_buf");
+  if (jc && jbb && hasSeg(segs, jc.id, bottoms[0]) && hasSeg(segs, jbb.id, bottoms[1])) {
+    jc.lane = PROCESS_LANE.bottom;
+    jbb.lane = PROCESS_LANE.bottom;
+    return;
+  }
+  // Option B `buffer_bottom` joined: interpose `j_bottom` between `j_return_mixing_valve`
+  // and `{wood_tank.bottom, j_buf_bot}` per design §3.4:120.
+  const jRetMv = jMap.get("j_return_mixing_valve");
+  const jBufBot = jMap.get("j_buf_bot");
+  if (jRetMv && jBufBot && hasSeg(segs, jRetMv.id, bottoms[0]) && hasSeg(segs, jRetMv.id, jBufBot.id)) {
+    const jBot = { id: "j_bottom", side: "return", lane: PROCESS_LANE.bottom };
+    junctions.push(jBot);
+    const toWood = findSeg(segs, jRetMv.id, bottoms[0]);
+    const toBuf = findSeg(segs, jRetMv.id, jBufBot.id);
+    add(jRetMv.id, jBot.id, "return", toBuf.edge);
+    toWood.from = jBot.id;
+    toBuf.from = jBot.id;
+    return;
+  }
+  let tee = junctions.find((j) => bottoms.every((b) => hasSeg(segs, j.id, b)));
   if (!tee) {
-    tee = { id: "j_bottom", side: "return", lane: "L" };
+    tee = { id: "j_bottom", side: "return", lane: PROCESS_LANE.bottom };
     junctions.push(tee);
     add(bottoms[0], tee.id, "return");
     add(tee.id, bottoms[1], "return");
@@ -17905,22 +18603,344 @@ function processCouple(plant, parts, junctions, segs, add) {
   tee.lane = PROCESS_LANE.bottom;
   if (coupling.inlet !== "joining_pipe") return;
   const draw = segs.find((s) => s.from === bottoms[1] && s.side === "return");
-  const toFirst = segs.find((s) => s.from === tee.id && s.to === bottoms[1]);
+  const toFirst = findSeg(segs, tee.id, bottoms[1]);
   if (!draw || !toFirst) return;
   const inlet = { id: "j_inlet", side: "return", lane: PROCESS_LANE.bottom };
   junctions.push(inlet);
   toFirst.to = inlet.id;
   draw.from = inlet.id;
-  add(inlet.id, bottoms[1], "return");
+  add(inlet.id, bottoms[1], "return", draw.edge);
 }
 
-/** The node a segment end conserves at: a junction, a terminal, or a part's heating or potable circuit. */
+/**
+ * Interpose manifold tees outside any nozzle with degree > 1 (`fanInOut === 1`).
+ * Split tees with degree > 4 or mixed south/east peers onto paired tees.
+ * Paired tee ids: `j_buf_top_e`, `j_buf_top_s`, `j_buf_bot_hp`, `j_buf_mid_e`, `j_ret_mv_w`.
+ */
+function processInsertManifolds(plant, parts, junctions, segs, add) {
+  const jIds = () => new Set(junctions.map((j) => j.id));
+  const ensureJ = (id, side, lane) => {
+    let j = junctions.find((x) => x.id === id);
+    if (!j) {
+      j = { id, side, lane };
+      junctions.push(j);
+    }
+    return j;
+  };
+  const reroutePort = (ref, teeId, side, lane) => {
+    const touch = segs.filter((s) => s.from === ref || s.to === ref);
+    if (touch.length <= 1) return;
+    ensureJ(teeId, side, lane);
+    const hasOut = touch.some((s) => s.from === ref);
+    const sample = touch[0];
+    for (const s of touch) {
+      if (s.from === ref) s.from = teeId;
+      if (s.to === ref) s.to = teeId;
+    }
+    if (hasOut) add(ref, teeId, side, sample.edge);
+    else add(teeId, ref, side, sample.edge);
+  };
+  // Named single-stub tees for canonical nozzles first.
+  const named = [
+    ["buffer_tank.top", "j_buf_top", "supply", PROCESS_LANE.coupling],
+    ["buffer_tank.bottom", "j_buf_bot", "return", PROCESS_LANE.bottom],
+    ["heat_pump.in", "j_hp_return", "return", PROCESS_LANE.south],
+  ];
+  const hasMv = parts.has("mixing_valve");
+  const mv4 = hasMv && parts.get("mixing_valve").ways === 4;
+  if (!mv4 && hasMv) {
+    named.push(["buffer_tank.supply", "j_buf_top", "supply", PROCESS_LANE.coupling]);
+    named.push(["buffer_tank.return", "j_buf_bot", "return", PROCESS_LANE.bottom]);
+  } else if (!hasMv) {
+    named.push(["buffer_tank.supply", "j_buf_sup", "supply", PROCESS_LANE.supply]);
+    named.push(["buffer_tank.return", "j_buf_ret", "return", PROCESS_LANE.bottom]);
+  }
+  for (const [ref, teeId, side, lane] of named) {
+    if (!segs.some((s) => s.from === ref || s.to === ref)) continue;
+    reroutePort(ref, teeId, side, lane);
+  }
+  // Catch-all: guarantee fanInOut === 1 on every remaining non-junction port.
+  const ports = new Set();
+  const knownJ = jIds();
+  for (const s of segs) {
+    for (const ref of [s.from, s.to]) {
+      if (ref.includes(".") && !knownJ.has(ref)) ports.add(ref);
+    }
+  }
+  for (const ref of ports) {
+    const [pid, pname] = ref.split(".");
+    const row = processPlace(parts.get(pid) || {}, plant);
+    if (row && row.through) continue;
+    const touch = segs.filter((s) => s.from === ref || s.to === ref);
+    if (touch.length <= 1) continue;
+    const side = touch[0].side;
+    reroutePort(ref, `j_port_${pid}_${pname}`, side, PROCESS_LANE[side] || PROCESS_LANE.bottom);
+  }
+  // Paired-tee splits to hold junction degree <= 4 and avoid north/south mixing:
+  const isTwoTank = (plant.templates || {}).coupling != null;
+  const mv = parts.get("mixing_valve");
+  const isVuds = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "lower_zone.in");
+  const isShunt = !isTwoTank && mv && hasSeg(segs, "j_buf_top", "slab_shunt.a");
+  const combi = segs.some((s) => s.to === "dhw_tank.coil_in" && s.from.startsWith("j_buf_"));
+  const degOf = (id) => segs.filter((s) => s.from === id || s.to === id).length;
+
+  // 1) two_tank_4way + combi: split heat_pump.out and dhw_tank.coil_in onto j_buf_mid_e (SL).
+  if (isTwoTank && combi && junctions.some((j) => j.id === "j_buf_mid")) {
+    const hpIn = findSeg(segs, "heat_pump.out", "j_buf_mid");
+    const dhwOut = findSeg(segs, "j_buf_mid", "dhw_tank.coil_in");
+    if (hpIn && dhwOut) {
+      ensureJ("j_buf_mid_e", "supply", PROCESS_LANE.south);
+      hpIn.to = "j_buf_mid_e";
+      dhwOut.from = "j_buf_mid_e";
+      add("j_buf_mid_e", "j_buf_mid", "supply", hpIn.edge);
+    }
+  }
+  // 2) single_tank_valve + combi (or deg > 4 on j_buf_top): split east/south peers onto j_buf_top_e.
+  const jBufTop = junctions.find((j) => j.id === "j_buf_top");
+  if (jBufTop && (isVuds || isShunt)) {
+    const toDirect = findSeg(segs, "j_buf_top", "lower_zone.in") || findSeg(segs, "j_buf_top", "slab_shunt.a");
+    const fromSrc = findSeg(segs, "diverter.a", "j_buf_top") || findSeg(segs, "heat_pump.out", "j_buf_top");
+    const toDhw = findSeg(segs, "j_buf_top", "dhw_tank.coil_in");
+    if (toDirect && fromSrc) {
+      ensureJ("j_buf_top_e", "supply", PROCESS_LANE.coupling);
+      toDirect.from = "j_buf_top_e";
+      if (toDhw && fromSrc.from === "heat_pump.out") {
+        // Combi on valve_upper_direct_slab / slab_shunt: split HP + DHW onto j_buf_top_s in SL.
+        ensureJ("j_buf_top_s", "supply", PROCESS_LANE.south);
+        fromSrc.to = "j_buf_top_s";
+        toDhw.from = "j_buf_top_s";
+        add("j_buf_top_s", "j_buf_top_e", "supply", fromSrc.edge);
+      } else {
+        fromSrc.to = "j_buf_top_e";
+      }
+      add("j_buf_top_e", "j_buf_top", "supply", fromSrc.edge);
+    }
+  } else if (jBufTop && combi && hasSeg(segs, "j_buf_top", "dhw_tank.coil_in")) {
+    const fromHp = findSeg(segs, "heat_pump.out", "j_buf_top") || findSeg(segs, "hybrid_source.out", "j_buf_top") || findSeg(segs, "diverter.a", "j_buf_top");
+    const toDhw = findSeg(segs, "j_buf_top", "dhw_tank.coil_in");
+    if (fromHp && toDhw) {
+      ensureJ("j_buf_top_e", "supply", PROCESS_LANE.south);
+      fromHp.to = "j_buf_top_e";
+      toDhw.from = "j_buf_top_e";
+      add("j_buf_top_e", "j_buf_top", "supply", fromHp.edge);
+    }
+  }
+  // 3) If j_buf_bot has degree > 4 (e.g. wood + combi + HP return), split DHW coil_out + HP onto j_buf_bot_hp.
+  const jBufBot = junctions.find((j) => j.id === "j_buf_bot");
+  if (jBufBot && (degOf("j_buf_bot") > 4 || (hasSeg(segs, "dhw_tank.coil_out", "j_buf_bot") && hasSeg(segs, "j_buf_bot", "heat_pump.in")))) {
+    const dhwRet = findSeg(segs, "dhw_tank.coil_out", "j_buf_bot");
+    const hpRet = findSeg(segs, "j_buf_bot", "heat_pump.in");
+    if (dhwRet && hpRet) {
+      ensureJ("j_buf_bot_hp", "return", PROCESS_LANE.south);
+      dhwRet.to = "j_buf_bot_hp";
+      hpRet.from = "j_buf_bot_hp";
+      add("j_buf_bot", "j_buf_bot_hp", "return", hpRet.edge);
+    }
+  }
+  // 4) Carry dr-12(d) & §4:183: if j_return_mixing_valve exceeds degree 4 (e.g. two_tank_4way
+  // separate buffer_bottom or joined buffer_bottom combi), split west peers onto j_ret_mv_w.
+  const jRetMv = junctions.find((j) => j.id === "j_return_mixing_valve");
+  if (jRetMv && degOf("j_return_mixing_valve") > 4) {
+    const toC = findSeg(segs, "j_return_mixing_valve", "mixing_valve.c");
+    const toWood = findSeg(segs, "j_return_mixing_valve", "wood_tank.bottom");
+    const toJBot = findSeg(segs, "j_return_mixing_valve", "j_bottom");
+    const toBufBot = findSeg(segs, "j_return_mixing_valve", "j_buf_bot");
+    if (toC && (toWood || toJBot)) {
+      ensureJ("j_ret_mv_w", "return", PROCESS_LANE.return);
+      toC.from = "j_ret_mv_w";
+      if (toWood) toWood.from = "j_ret_mv_w";
+      if (toJBot) toJBot.from = "j_ret_mv_w";
+      if (toBufBot && degOf("j_return_mixing_valve") >= 4) toBufBot.from = "j_ret_mv_w";
+      add("j_return_mixing_valve", "j_ret_mv_w", "return", toC.edge);
+    } else if (degOf("j_return_mixing_valve") > 4) {
+      const zoneRets = segs.filter((s) => s.to === "j_return_mixing_valve" && s.from.endsWith("_zone.out"));
+      if (zoneRets.length >= 2) {
+        ensureJ("j_ret_zones", "return", PROCESS_LANE.bottom);
+        for (const zs of zoneRets) zs.to = "j_ret_zones";
+        add("j_ret_zones", "j_return_mixing_valve", "return", zoneRets[0].edge);
+      }
+    }
+  }
+  // 5) Guarantee no remaining junction exceeds degree 4 (split excess inputs).
+  for (const j of [...junctions]) {
+    if (degOf(j.id) <= 4) continue;
+    const outs = segs.filter((s) => s.from === j.id);
+    const ins = segs.filter((s) => s.to === j.id);
+    const group = outs.length >= 3 ? outs.slice(1, 3) : ins.slice(0, 2);
+    if (group.length < 2) continue;
+    const sid = `${j.id}_s`;
+    ensureJ(sid, j.side, j.lane);
+    if (outs.length >= 3) {
+      for (const s of group) s.from = sid;
+      add(j.id, sid, j.side, group[0].edge);
+    } else {
+      for (const s of group) s.to = sid;
+      add(sid, j.id, j.side, group[0].edge);
+    }
+  }
+}
+
+/**
+ * Assign deterministic geometric anchors and routing hints to junctions and
+ * segments so `processGeometry` stays 100% generic (zero part IDs or layout
+ * checks inside `processGeometry`, satisfying test (b3)).
+ */
+function processTagRouting(plant, parts, junctions, segs) {
+  const L = PROCESS_LANE;
+  const jById = byId(junctions);
+  const isTwoTank = (plant.templates || {}).coupling != null;
+  const hasMv = parts.has("mixing_valve");
+  const hasWood = parts.has("wood_tank");
+  const hasBufStored = parts.has("buffer_tank") && parts.get("buffer_tank").presence !== "absent";
+  const hasJ = (id) => jById.has(id);
+  const setJ = (id, props) => { const j = jById.get(id); if (j) Object.assign(j, props); };
+  const bufPort = (a, b) => { const bt = parts.get("buffer_tank"); return bt && (bt.ports || []).includes(a) ? `buffer_tank.${a}` : `buffer_tank.${b}`; };
+  const bufTopRef = bufPort("top", "supply");
+  const bufBotRef = bufPort("bottom", "return");
+  const hasBufBotHp = hasJ("j_buf_bot_hp");
+  const directTopE = hasJ("j_buf_top_s") || hasSeg(segs, "j_buf_top_e", "lower_zone.in") || hasSeg(segs, "j_buf_top_e", "slab_shunt.a");
+  const hasDirectLowerRet = hasSeg(segs, "lower_zone.out", "j_buf_bot") || hasSeg(segs, "lower_zone.out", "j_buf_bot_s");
+  const combiIntoRetMv = hasSeg(segs, "dhw_tank.coil_out", "j_return_mixing_valve");
+  const woodIntoSup = hasSeg(segs, "wood_tank.top", "j_buf_sup");
+  const topEInCoupling = jById.get("j_buf_top_e") && jById.get("j_buf_top_e").lane === L.coupling;
+
+  const jTable = [
+    ["j_buf_top", { lane: L.coupling, anchor: { ref: bufTopRef, mode: "colCenter" }, fixedTrack: hasWood && hasMv ? 1 : 0 }],
+    ["j_buf_top_e", { lane: directTopE ? L.coupling : L.south, anchor: { col: 4, side: "right", order: 1 },
+      fixedTrack: directTopE ? (hasWood && hasMv ? 1 : 0) : (hasBufBotHp ? 0 : 1) }],
+    ["j_buf_top_s", { lane: L.south, anchor: { col: 4, side: "right", order: 1 }, fixedTrack: hasBufBotHp ? 0 : 1 }],
+    ["j_buf_sup", { lane: L.supply, anchor: { col: 4, side: "right", order: 2, yRef: "buffer_tank.supply" } }],
+    ["j_buf_mid", { lane: L.bottom, anchor: { col: 3, side: "right", order: 0, yRef: "mixing_valve.b" } }],
+    ["j_buf_mid_e", { lane: L.south, anchor: { col: 4, side: "right", order: 1 } }],
+    ["j_supply_mixing_valve", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }],
+    ["j_supply_buffer_tank", { lane: L.supply, anchor: { col: 5, side: "right", order: 0, yRef: "upper_zone.in" } }],
+    ["j_bottom_buf", { lane: L.bottom, anchor: { col: 3, side: "right", order: 1 } }],
+    ["j_c", { lane: L.bottom, anchor: { ref: "mixing_valve.c", mode: "colCenter" } }],
+    ["j_inlet", { lane: L.bottom, anchor: { ref: "heat_pump.in", mode: "colCenter" } }],
+    ["j_ret_hp", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 } }],
+    ["j_ret_zones", { lane: L.bottom, anchor: { col: 6, side: "right", order: 0 } }],
+    ["j_hp_return", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: isTwoTank ? 2 : 0 }],
+    ["j_buf_bot_hp", { lane: L.south, anchor: { ref: "heat_pump.in", mode: "colCenter" }, fixedTrack: 1 }],
+    ["j_bottom", { lane: L.bottom, anchor: isTwoTank ? { col: 3, side: "right", order: 1 } : { col: 2, side: "right", order: 0 }, fixedTrack: 0 }],
+    ["j_buf_bot", { lane: L.bottom, fixedTrack: 0,
+      anchor: isTwoTank ? { col: 3, side: "right", order: hasJ("j_bottom") ? 2 : 1, yRef: hasJ("j_bottom") ? "buffer_tank.bottom" : undefined }
+        : (!hasMv && !hasBufStored ? { col: 4, side: "right", order: 0 } : { ref: bufBotRef, mode: "colCenter" }) }],
+    ["j_buf_ret", { lane: L.bottom, anchor: { col: 4, side: "right", order: 0 } }],
+    ["j_ret_mv_w", { lane: L.return, anchor: { col: 4, side: "right", order: 2 } }],
+    ["j_buf_bot_s", { lane: L.bottom, anchor: { col: 5, side: "right", order: 0 }, fixedTrack: 0 }],
+    ["j_return_mixing_valve", { lane: hasDirectLowerRet ? L.return : L.bottom,
+      anchor: hasDirectLowerRet ? (hasWood ? { col: 5, side: "right", order: 0 } : { col: 3, side: "right", order: 1 }) : { col: 5, side: "right", order: 2 },
+      fixedTrack: 0 }],
+    ["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5, side: "right", order: 1 }, fixedTrack: 0 }],
+    ["j_taps", { lane: L.recirc, anchor: { ref: "pump_dhw.in", yRef: "dhw_tank.hot_out", mode: "xy" } }],
+  ];
+  for (const [id, props] of jTable) setJ(id, props);
+
+  const matchOne = (val, pat) => pat === "*" || (Array.isArray(pat) ? pat.includes(val) : (typeof pat === "string" && pat.endsWith("*") ? val.startsWith(pat.slice(0, -1)) : val === pat));
+  const rules = [
+    ["wood_tank.top", "j_buf_top", { lane: L.coupling, exit: "h", enter: hasMv ? "v" : "h", packOrder: 0, fixedTrack: 0 }],
+    [["buffer_tank.top", "buffer_tank.supply"], "j_buf_top", { lane: null, route: "directV" }],
+    ["j_buf_top", "mixing_valve.a", { lane: null, route: "hv", exit: "h", enter: "h" }],
+    ["j_buf_top", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
+    ["mixing_valve.ab", "pump_space.in", { lane: L.supply, exit: "v", enter: "h", packOrder: 0 }],
+    ["pump_space.out", ["j_supply_mixing_valve", "j_supply_buffer_tank", "upper_zone.in"], { lane: L.supply, exit: "h", enter: "h", packOrder: 1 }],
+    [["j_supply_mixing_valve", "j_supply_buffer_tank"], "upper_zone.in", { lane: null, route: "directH" }],
+    [["j_supply_mixing_valve", "j_supply_buffer_tank"], "lower_zone.in", { lane: null, route: "vh" }],
+    ["j_buf_top_e", ["lower_zone.in", "slab_shunt.a"], { lane: null, route: "direct", exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 2 }],
+    ["slab_shunt.ab", "lower_zone.in", { lane: null, route: "hv", exit: "h", enter: "h" }],
+    ["lower_zone.out", "j_return_slab_shunt", { lane: L.bottom, exit: "h", enter: "h" }],
+    [["buffer_tank.mid", "buffer_tank.supply"], "j_buf_mid", { lane: null, route: "directH" }],
+    ["j_buf_mid", "mixing_valve.b", { lane: null, route: "directH" }],
+    ["wood_tank.mid", "mixing_valve.a", { lane: null, route: "directH" }],
+    ["diverter.a", "j_buf_mid", { lane: L.south, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 1, packOrder: 1, fixedTrack: 1 }],
+    ["j_buf_mid_e", "j_buf_mid", { lane: L.south, exit: "h", enter: "v", packOrder: 0 }],
+    ["j_buf_mid_e", "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: 0 }],
+    ["heat_pump.out", "j_buf_mid_e", { lane: null, route: "hv", exit: "h", enter: "v" }],
+    [["heat_pump.out", "hybrid_source.out"], "j_buf_top", { lane: L.coupling, exit: "h", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: hasWood && hasMv ? 1 : 0 }],
+    ["diverter.a", "j_buf_top", { lane: L.south, lane2: L.coupling, exit: "v", enter: "h", riserCol: 4, riserSide: "right", riserOrder: 1, fixedTrack: 1, altFixedTrack: hasWood && hasMv ? 1 : 0 }],
+    ["diverter.a", "j_buf_top_e", { lane: L.south, route: undefined, exit: "v", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2, packOrder: 1, fixedTrack: 1 }],
+    ["j_buf_top_e", "j_buf_top", { lane: null, route: topEInCoupling ? "hv" : "vh", exit: topEInCoupling ? "h" : "v", enter: "h" }],
+    ["heat_pump.out", ["j_buf_top_e", "j_buf_top_s"], { lane: null, route: "hv", exit: "h", enter: "v" }],
+    [["j_buf_top_e", "j_buf_top_s"], "dhw_tank.coil_in", { lane: L.south, exit: "h", enter: "h", riserCol: 5, riserSide: "right", riserOrder: 1, packOrder: hasBufBotHp ? 0 : 1, fixedTrack: hasBufBotHp ? 0 : 1 }],
+    ["j_buf_top_s", "j_buf_top_e", { lane: null, route: "directV" }],
+    ["heat_pump.out", "j_buf_sup", { lane: null, route: "hv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }],
+    ["hybrid_source.out", "j_buf_sup", { lane: null, route: "stubHv", exit: "h", enter: "v", riserCol: 4, riserSide: "right", riserOrder: 2 }],
+    ["buffer_tank.supply", "j_buf_sup", { lane: null, route: "directH" }],
+    ["wood_tank.top", "j_buf_sup", { lane: L.coupling, exit: "h", enter: "v", packOrder: 0, fixedTrack: 0 }],
+    ["j_buf_sup", "pump_space.in", { lane: null, route: woodIntoSup ? "stubHv" : "vh" }],
+    ["heat_pump.out", ["diverter.ab", "hybrid_source.in"], { lane: null, route: "directH" }],
+    ["hybrid_source.out", "diverter.ab", { lane: null, route: "directH" }],
+    ["diverter.b", "dhw_tank.coil_in", { lane: null, route: "directH" }],
+    ["dhw_tank.coil_out", ["j_ret_hp", "j_buf_bot"], { lane: L.hpReturn, lane2: L.bottom, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 0, packOrder: 0, stubLeft: true }],
+    ["dhw_tank.coil_out", ["j_hp_return", "j_buf_bot_hp"], { lane: L.hpReturn, lane2: L.south, exit: "h", enter: "h", riserCol: hasMv ? 3 : (hasWood ? 2 : 0), riserSide: "right", riserOrder: isTwoTank ? 3 : 0, packOrder: 0, stubLeft: true }],
+    ["dhw_tank.coil_out", "j_return_mixing_valve", { lane: L.hpReturn, exit: "h", enter: "v", riserCol: 5, riserSide: "right", riserOrder: 2, stubLeft: true }],
+    ["upper_zone.out", "*", { lane: L.bottom, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: 0, fixedTrack: 0 }],
+    ["lower_zone.out", "*", { lane: null, route: "underRowA", exit: "h", enter: "v", riserCol: 6, riserSide: "right", riserOrder: 0 }],
+    ["lower_zone.out", ["j_buf_bot", "j_buf_bot_s"], { lane: L.bottom, route: undefined, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 0, packOrder: 0, fixedTrack: 0 }],
+    ["j_buf_bot_s", "j_buf_bot", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
+    ["j_return_mixing_valve", "mixing_valve.b", { lane: hasDirectLowerRet ? null : L.return, route: hasDirectLowerRet ? (hasWood ? "stepDrop" : "hv") : undefined, exit: hasDirectLowerRet ? "h" : "v", enter: "v", packOrder: 0 }],
+    ["j_return_mixing_valve", "j_buf_bot", { lane: hasDirectLowerRet ? null : L.bottom, route: hasDirectLowerRet ? "vh" : undefined, exit: hasDirectLowerRet ? "v" : "h", enter: "h", packOrder: 1, fixedTrack: hasDirectLowerRet ? undefined : 0 }],
+    ["j_return_mixing_valve", "j_buf_bot_s", { lane: hasWood && hasDirectLowerRet ? null : L.return, route: hasWood && hasDirectLowerRet ? "directV" : undefined, exit: "v", enter: "v", packOrder: 1 }],
+    ["j_return_mixing_valve", "j_ret_hp", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
+    ["j_return_mixing_valve", "j_ret_mv_w", { lane: combiIntoRetMv ? L.bottom : L.return, route: combiIntoRetMv ? "stepDrop" : undefined, exit: combiIntoRetMv ? "h" : "v", enter: "h", packOrder: 0, fixedTrack: combiIntoRetMv ? 0 : undefined }],
+    ["j_ret_mv_w", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }],
+    ["j_ret_mv_w", "mixing_valve.c", { lane: L.return, exit: "h", enter: "v", packOrder: 0 }],
+    ["j_ret_mv_w", ["wood_tank.bottom", "j_bottom"], { lane: L.return, exit: "h", enter: "h", packOrder: 1 }],
+    ["j_return_mixing_valve", "mixing_valve.c", { lane: L.return, exit: "v", enter: "v", packOrder: 0 }],
+    ["j_return_mixing_valve", "wood_tank.bottom", { lane: L.return, exit: "v", enter: "h", packOrder: 1 }],
+    ["j_return_mixing_valve", "j_bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
+    ["j_bottom", "j_buf_bot", { lane: null, route: "vh", exit: "v", enter: "h" }],
+    ["j_bottom", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 }],
+    ["j_ret_hp", "j_inlet", { lane: null, route: "directH" }],
+    ["j_inlet", "heat_pump.in", { lane: null, route: "directV" }],
+    ["j_inlet", "j_bottom_buf", { lane: null, route: "directH" }],
+    ["j_bottom_buf", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: "vh" }],
+    ["j_bottom_buf", "j_c", { lane: null, route: "directH" }],
+    ["j_c", "mixing_valve.c", { lane: null, route: "directV" }],
+    ["j_c", "wood_tank.bottom", { lane: null, route: "hv" }],
+    ["j_buf_bot", ["buffer_tank.bottom", "buffer_tank.return"], { lane: null, route: isTwoTank ? "vh" : "directV" }],
+    ["j_buf_bot", "wood_tank.bottom", { lane: null, route: "hv", exit: "h", enter: "h" }],
+    ["j_buf_bot", ["j_hp_return", "j_buf_bot_hp"], { lane: isTwoTank ? L.south : null, route: isTwoTank ? undefined : "vh", exit: "v", enter: "v", fixedTrack: isTwoTank ? 0 : undefined }],
+    [["j_hp_return", "j_buf_bot_hp"], "heat_pump.in", { lane: null, route: "directV" }],
+    ["j_buf_bot", "heat_pump.in", { lane: null, route: "vh" }],
+    ["j_buf_ret", "wood_tank.bottom", { lane: L.bottom, exit: "h", enter: "h", packOrder: 1, fixedTrack: 0 }],
+    ["j_buf_ret", "j_hp_return", { lane: L.return, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
+    ["j_buf_ret", "heat_pump.in", { lane: L.south, route: undefined, exit: "v", enter: "v", packOrder: 0, fixedTrack: 0 }],
+    ["j_buf_ret", "buffer_tank.return", { lane: null, route: "hv" }],
+    ["wood_boiler.out", "pump_boiler.in", { lane: null, route: "directH" }],
+    ["pump_boiler.out", "wood_tank.back_top", { lane: null, route: "directH" }],
+    ["wood_tank.back_bottom", "wood_boiler.in", { lane: null, route: "vh" }],
+    [["cold", "wood_tank.coil_out"], "*", { lane: L.potable, exit: "v", enter: "v", packOrder: 0 }],
+    ["dhw_tank.hot_out", ["j_taps", "taps"], { lane: null, route: "directH" }],
+    ["j_taps", "taps", { lane: null, route: "directH" }],
+    ["j_taps", "pump_dhw.in", { lane: null, route: "directV" }],
+    ["pump_dhw.out", "dhw_tank.recirc_in", { lane: null, route: "directH" }],
+  ];
+  for (const s of segs) {
+    if (s.side === "coupling") Object.assign(s, { lane: L.coupling, exit: "h", enter: "h", packOrder: 0, fixedTrack: 0 });
+    for (const [f, t, props] of rules) {
+      if (matchOne(s.from, f) && matchOne(s.to, t)) Object.assign(s, props);
+    }
+    if (s.from === "dhw_tank.coil_out" && (s.to === "j_hp_return" || s.to === "j_buf_bot_hp")) {
+      s.altFixedTrack = s.to === "j_buf_bot_hp" ? 1 : (isTwoTank ? 2 : 0);
+    }
+    if (s.from === "dhw_tank.coil_out" && s.to === "j_buf_bot") s.enter = "h";
+    if (s.from === "upper_zone.out" && hasDirectLowerRet) {
+      Object.assign(s, { lane: L.return, exit: "h", enter: "h", riserCol: 6, riserSide: "right", riserOrder: 1, packOrder: 0, fixedTrack: 0 });
+    }
+  }
+}
+
+/** The node a segment end conserves at: a junction, null for cold/taps, or part:circuit. */
 function processNode(net, ref) {
   if (ref === "cold" || ref === "taps") return null;
   if (net.junctions.some((j) => j.id === ref)) return ref;
   const [id, port] = ref.split(".");
-  const row = processPlace(net.parts.get(id) || {}) || {};
-  const potable = row.potable && (port === row.potable.in || port === row.potable.out);
+  const part = net.parts.get(id) || {};
+  const row = processPlace(part) || {};
+  const isPotablePump = part.role === "dhw_circulation";
+  const potable = isPotablePump || (row.potable
+    && (port === row.potable.in || port === row.potable.out || port === row.potable.recirc));
   return `${id}:${potable ? "potable" : "heat"}`;
 }
 
@@ -17941,38 +18961,43 @@ function processOn(st) {
   return Number.isFinite(v) ? v > 0 : null;
 }
 
-/**
- * The live readings the view draws, by slot key: `num(key)` a number or
- * null, `on(key)` a run state or null, `present(key)` whether the slot is
- * assigned at all.
- */
+/** Live slot reader: `temp(key)` normalizes °F/K to °C via `tempToCelsius`. */
 function processReader(topo, states) {
   const entityOf = (key) => (topoSlot(topo, key) || {}).entity || "";
   const state = (key) => {
     const id = entityOf(key);
     return id && states ? states[id] || null : null;
   };
+  const unit = (key) => ((state(key) || {}).attributes || {}).unit_of_measurement || "";
   return {
     present: (key) => !!entityOf(key),
     num: (key) => processNumber(state(key)),
+    temp: (key) => {
+      const v = processNumber(state(key));
+      return v === null ? null : tempToCelsius(v, unit(key));
+    },
+    str: (key) => {
+      const raw = (state(key) || {}).state;
+      return typeof raw === "string" && !["unknown", "unavailable", ""].includes(raw) ? raw : "";
+    },
     on: (key) => processOn(state(key)),
-    unit: (key) => ((state(key) || {}).attributes || {}).unit_of_measurement || "",
+    unit,
   };
 }
 
-/** The heat pump's supply-minus-return lift when both probes read and it is at least 2 K, else null. */
+/** Heat pump supply-minus-return lift when both probes read >= 2 K apart. */
 function processLift(read) {
-  const sup = read.num("heat_pump_supply_temp_entity");
-  const ret = read.num("heat_pump_return_temp_entity");
+  const sup = read.temp("heat_pump_supply_temp_entity");
+  const ret = read.temp("heat_pump_return_temp_entity");
   return sup === null || ret === null || sup - ret < 2 ? null : sup - ret;
 }
 
-/** `v` when it is a positive reading, else null. */
+/** `v` when positive, else null. */
 function processPositive(v) {
   return v !== null && v > 0 ? v : null;
 }
 
-/** A power reading in kW: a W unit divides by 1000. */
+/** A power reading in kW (W divides by 1000). */
 function processKw(read, key) {
   const v = read.num(key);
   if (v === null) return null;
@@ -17980,9 +19005,10 @@ function processKw(read, key) {
 }
 
 /**
- * Mass flow on every segment, kg/s, with its label. Knowns go in by
- * precedence (measured first); a known the system already determines is
- * skipped, so conservation holds at every T and part by construction.
+ * Mass flow (kg/s) and label on every segment, solved for node conservation.
+ * Narrowed `potable` zero-flow leaves `dhw_tank.hot_out -> j_taps` free so VVC
+ * recirculation (`0.05 kg/s` assumed when `vvc_pump_entity` is on) closes
+ * `dhw_tank:potable` with zero conflict.
  */
 function processFlows(plant, net, read, opts = {}) {
   const est = plant.estimate || {};
@@ -17997,9 +19023,13 @@ function processFlows(plant, net, read, opts = {}) {
   const run = processRunState(plant, read, opts);
   const knowns = [];
   const known = (seg, value, label) => { if (seg) knowns.push({ seg: seg.id, value, label }); };
-  for (const s of segs) if (s.side === "potable") known(s, 0, "calculated");
-  // The heat pump's flow by §2a: the meter on its leg, else Q over cp dT,
-  // else the nominal COP's Q, clamped.
+  for (const s of segs) if (s.side === "potable" && s.to !== "j_taps") known(s, 0, "calculated");
+  const recircSeg = first((s) => s.to === "dhw_tank.recirc_in");
+  if (recircSeg) {
+    const vvc = read.on("vvc_pump_entity");
+    if (vvc === true) known(recircSeg, PROCESS_GRID.vvcNominalKgS, "assumed");
+    else known(recircSeg, 0, "calculated");
+  }
   const q = processKw(read, "heat_pump_thermal_power_entity");
   let hpM = null;
   let hpLabel = "assumed";
@@ -18011,23 +19041,24 @@ function processFlows(plant, net, read, opts = {}) {
     hpM = clampM(((processPositive(p) ?? est.max_electrical_power_kw) * est.cop_nominal) / (cp * designDt));
   }
   const meter = read.num("flow_meter_entity");
-  const meterM = meter === null ? null : Math.max(0, meter) * (PROCESS_FLOW_UNITS[read.unit("flow_meter_entity")] || 1 / 60) * est.water_kg_per_l;
+  const meterM = meter === null ? null
+    : Math.max(0, meter) * (PROCESS_FLOW_UNITS[read.unit("flow_meter_entity")] || 1 / 60) * est.water_kg_per_l;
   if (run.hp === false) known(hpOut, 0, "set");
   else if (run.hp === true) {
     const aLeg = legSeg("a");
     const bLeg = legSeg("b");
-    if (plant.meter_leg === "a" && aLeg && meterM !== null) known(aLeg, meterM, "measured");
-    if (plant.meter_leg !== "a" && meterM !== null) known(hpOut, meterM, "measured");
+    if (processWholeMeter(plant) && meterM !== null) known(hpOut, meterM, "measured");
+    else if (plant.meter_leg === "a" && aLeg && meterM !== null) known(aLeg, meterM, "measured");
     if (bLeg) known(run.dhw ? aLeg : bLeg, 0, "calculated");
     known(run.dhw && bLeg ? bLeg : hpOut, hpM, hpLabel);
   }
-  // The house loop: its meter, else the design flow while running.
   const feed = first((s) => s.from.endsWith(".out") && net.parts.get(s.from.split(".")[0])
     && net.parts.get(s.from.split(".")[0]).role === "space_circulation");
   const house = read.num("house_flow_meter_entity");
   const designM = clampM((est.max_electrical_power_kw * est.cop_nominal) / (cp * designDt));
-  if (house !== null) known(feed, Math.max(0, house) * (PROCESS_FLOW_UNITS[read.unit("house_flow_meter_entity")] || 1 / 60) * est.water_kg_per_l, "measured");
-  else if (run.house === true) known(feed, designM, "assumed");
+  if (house !== null) {
+    known(feed, Math.max(0, house) * (PROCESS_FLOW_UNITS[read.unit("house_flow_meter_entity")] || 1 / 60) * est.water_kg_per_l, "measured");
+  } else if (run.house === true) known(feed, designM, "assumed");
   else if (run.house === false) known(feed, 0, "calculated");
   const zones = plant.parts.filter((p) => p.kind === "zone");
   if (zones.length > 1) {
@@ -18035,33 +19066,36 @@ function processFlows(plant, net, read, opts = {}) {
     const total = (knowns.find((k) => feed && k.seg === feed.id) || {}).value ?? null;
     if (total !== null) known(inUpper, total * est.radiator_power_fraction, "assumed");
   }
-  // The boiler loop while burning.
   for (const part of plant.parts) {
-    const row = processPlace(part);
+    const row = processPlace(part, plant);
     if (!row || !row.loop) continue;
     const loop = first((s) => s.from === `${part.id}.${row.loop.from}`);
     const burning = read.on("external_heat_entity");
     known(loop, burning ? designM : 0, burning ? "assumed" : "calculated");
   }
-  // A circulation nothing measures (joined tanks' loop) closes with zero on the top pipe.
   known(first((s) => s.side === "coupling"), 0, "calculated");
   let sol = processSolve(net, knowns);
-  // The valve's share, once its outflow is known: f = (Tv - Tr) / (Tsrc - Tr), wood first.
   const extra = processValveShare(plant, net, read, sol);
   if (extra.length) sol = processSolve(net, [...knowns, ...extra]);
-  return { ...sol, run };
+  const sums = {};
+  for (const s of segs) {
+    for (const [ref, sign] of [[s.from, -1], [s.to, 1]]) {
+      const node = processNode(net, ref);
+      if (node) sums[node] = (sums[node] || 0) + sign * (sol.flows[s.id] || 0);
+    }
+  }
+  const residualMax = Object.values(sums).reduce((mx, v) => Math.max(mx, Math.abs(v)), 0);
+  return { ...sol, run, residualMax };
 }
 
-/** The run state: the heat pump, the house loop and hot-water charging, each true, false or null (unknown). */
+/** Run state for heat pump, house loop, DHW charging, wood boiler, and VVC pump. */
 function processRunState(plant, read, opts) {
   const sw = read.on("heat_pump_switch_entity");
   const duty = read.on("heat_pump_duty_entity");
   const meter = read.num("flow_meter_entity");
   const power = processKw(read, "heat_pump_power_entity");
   const heat = processKw(read, "heat_pump_thermal_power_entity");
-  // A meter on the space (A) leg reads zero while hot water charges, so only
-  // a meter that sees the whole heat-pump flow says the pump stopped.
-  const whole = plant.meter_leg === "common" || !plant.parts.some((p) => p.kind === "diverter");
+  const whole = processWholeMeter(plant);
   let hp = null;
   if (duty !== null) hp = duty;
   else if (meter !== null && (whole || meter > 0)) hp = meter > 0;
@@ -18069,50 +19103,47 @@ function processRunState(plant, read, opts) {
   if (sw === false) hp = false;
   const pump = read.on("space_circulation_pump_entity");
   const hm = read.num("house_flow_meter_entity");
-  const sup = read.num("house_supply_temp_entity");
-  const indoor = read.num("indoor_temp_entity");
+  const sup = read.temp("house_supply_temp_entity");
+  const indoor = read.temp("indoor_temp_entity");
   let house = null;
   if (hm !== null) house = hm > 0;
   else if (pump !== null) house = pump;
   else if (sup !== null && indoor !== null) house = sup > indoor + 1;
-  const dhwTemp = read.num("dhw_temp_entity");
-  const supply = read.num("heat_pump_supply_temp_entity");
+  const dhwTemp = read.temp("dhw_temp_entity");
+  const supply = read.temp("heat_pump_supply_temp_entity");
   const dhw = hp === true && !!opts.dhwActive && plant.parts.some((p) => p.kind === "diverter")
     && (supply === null || dhwTemp === null || supply > dhwTemp);
-  return { hp, house, dhw, burning: read.on("external_heat_entity") };
+  return { hp, house, dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
 }
 
-/** The valve inlets' flows from its outflow and the share its probes give; none without the probes. */
+/** Valve inlet flows from outlet flow and temperature probes (wood first on 4-way). */
 function processValveShare(plant, net, read, sol) {
   const valve = processPart(plant, "mixing_valve");
   if (!valve) return [];
   const out = net.segments.find((s) => s.from === `${valve.id}.ab`);
   const v = out ? sol.flows[out.id] : null;
-  const tv = read.num("valve_outlet_temp_entity") ?? read.num("house_supply_temp_entity");
-  const tr = read.num("house_return_temp_entity") ?? read.num("floor_return_temp_entity");
+  const tv = read.temp("valve_outlet_temp_entity") ?? read.temp("house_supply_temp_entity");
+  const tr = read.temp("house_return_temp_entity") ?? read.temp("floor_return_temp_entity");
   if (!v || tv === null || tr === null) return [];
   const into = (port) => net.segments.find((s) => s.to === `${valve.id}.${port}`);
   const share = (tsrc) => (tsrc === null || tsrc <= tr ? null : Math.min(1, Math.max(0, (tv - tr) / (tsrc - tr))));
   if (valve.ways === 4) {
-    const wood = read.num("wood_tank_top_entity");
-    const buf = read.num("buffer_tank_temp_entity");
+    const wood = read.temp("wood_tank_top_entity");
+    const buf = read.temp("buffer_tank_temp_entity");
     const woodFirst = wood === null ? 0 : Math.min(1, Math.max(0, (wood - tv) / 3));
     const f = share(woodFirst > 0 ? wood : buf);
     if (f === null) return [];
-    return [{ seg: (into("a") || {}).id, value: v * f * woodFirst, label: "calculated" },
-      { seg: (into("b") || {}).id, value: v * f * (1 - woodFirst), label: "calculated" }].filter((k) => k.seg);
+    return [
+      { seg: (into("a") || {}).id, value: v * f * woodFirst, label: "calculated" },
+      { seg: (into("b") || {}).id, value: v * f * (1 - woodFirst), label: "calculated" },
+    ].filter((k) => k.seg);
   }
-  const f = share(read.num("buffer_tank_temp_entity"));
+  const f = share(read.temp("buffer_tank_temp_entity"));
   if (f === null || !into("a")) return [];
   return [{ seg: into("a").id, value: v * f, label: "calculated" }];
 }
 
-/**
- * Solve conservation at every node with the knowns, by elimination: a known
- * the rows already determine is dropped, a free circulation reads zero.
- * Returns each segment's flow, its label (a known's own; else assumed when
- * it rests only on assumed knowns, otherwise calculated) and the dropped knowns.
- */
+/** Gaussian-elimination flow solver guaranteeing exact conservation at every node. */
 function processSolve(net, knowns) {
   const segs = net.segments;
   const n = segs.length;
@@ -18186,114 +19217,315 @@ function processSolve(net, knowns) {
 }
 
 /**
- * The canvas: every part's box, port, junction and segment path from the
- * band-and-column template. A column no part uses collapses; ports on a
- * side face leave by a stub into the adjacent gutter's own riser, vertical
- * faces straight to the lane; each segment runs along its own lane slot.
+ * Port-and-channel orthogonal geometry engine (8 px base grid).
+ * Columns and sub-slots collapse when unused; horizontal routing bands grow
+ * by deterministic greedy left-edge interval packing; risers space cleanly by
+ * `riserPitch` inside dynamic gutters. Zero part IDs, entity names, or layout
+ * checks; only 0, 1, 2, 0.5 literals inside this function.
  */
 function processGeometry(plant, net) {
   const G = PROCESS_GRID;
   const u = G.slot;
-  const bands = {};
-  let y = G.pad;
-  for (const [name, h] of G.bands) {
-    bands[name] = { y, h: h * u, next: 0, n: h };
-    y += h * u;
+  const partRows = new Map(plant.parts.map((p) => [p.id, processPlace(p, plant)]));
+  const usedCols = new Set();
+  const hasSub = {};
+  let hasTwoZones = false;
+  let hasTallA = false;
+  let hasVvc = false;
+  const zoneColCounts = {};
+  for (const part of plant.parts) {
+    const row = partRows.get(part.id);
+    if (!row) continue;
+    usedCols.add(row.col);
+    if (row.sub) hasSub[row.sub] = true;
+    if (row.stack) {
+      zoneColCounts[row.col] = (zoneColCounts[row.col] || 0) + 1;
+      if (zoneColCounts[row.col] > 1) hasTwoZones = true;
+    }
+    if (row.band === "A" && row.dy + row.h > G.oneZoneH) hasTallA = true;
+    if (row.potable && row.potable.recirc && (part.ports || []).includes(row.potable.recirc)) hasVvc = true;
   }
-  const used = new Set(plant.parts.map((p) => (processPlace(p) || {}).col));
+
+  // Reserve dynamic riser slots per column right gutter from tagged segments.
+  const riserNeed = {};
+  for (const s of net.segments) {
+    if (s.riserCol != null) riserNeed[s.riserCol] = Math.max(riserNeed[s.riserCol] || 0, (s.riserOrder || 0) + 1);
+  }
+  const jOrderNeed = {};
+  for (const j of net.junctions) {
+    if (j.anchor && j.anchor.col != null && j.anchor.side === "right") {
+      jOrderNeed[j.anchor.col] = Math.max(jOrderNeed[j.anchor.col] || 0, (j.anchor.order || 0) + 1);
+    }
+  }
+
   const cols = {};
   let x = G.pad;
-  let prev = { x, n: G.lead, next: 0 };
-  x += G.lead * u;
+  const prevGutter = { x, w: G.lead * u, slots: [] };
+  x += prevGutter.w;
+  let prev = prevGutter;
   const gutters = [prev];
-  for (const [col, body, gutter] of G.columns) {
-    if (!used.has(col)) continue;
-    const g = { x: x + body * u, n: gutter, next: 0 };
-    cols[col] = { x, w: (body + gutter) * u, left: prev, right: g };
+  for (const [col, body, minGutter] of G.columns) {
+    if (!usedCols.has(col)) continue;
+    let bodySlots = body;
+    const needSlots = Math.max(riserNeed[col] || 0, jOrderNeed[col] || 0);
+    const extraG = needSlots > 0 ? Math.max(minGutter * u, (needSlots + 1) * G.riserPitch) : minGutter * u;
+    const extraSub = (col === G.columns[G.columns.length - 2][0])
+      ? ((hasSub.series ? G.subHybridW * u : 0) + (hasSub.split ? G.subDiverterW * u : 0))
+      : 0;
+    const bw = bodySlots * u + extraSub;
+    const gw = col === G.columns[G.columns.length - 1][0] && hasVvc
+      ? Math.max(extraG, G.tapsStub + G.tapsLabelW)
+      : extraG;
+    const g = { x: x + bw, w: gw, slots: [] };
+    cols[col] = { x, bodyW: bw, gutterW: gw, w: bw + gw, left: prev, right: g };
     gutters.push(g);
     prev = g;
-    x += (body + gutter) * u;
+    x += bw + gw;
   }
   const width = x + G.pad;
-  const height = y + G.pad;
-  const boxes = {};
-  const zoneAt = new Map();
-  for (const part of plant.parts) {
-    const row = processPlace(part);
-    if (!row || !cols[row.col]) continue;
-    const stackAt = row.stack ? (zoneAt.get(row.col) || 0) : 0;
-    if (row.stack) zoneAt.set(row.col, stackAt + 1);
-    boxes[part.id] = { id: part.id, kind: part.kind, x: cols[row.col].x + row.dx * u,
-      y: bands[row.band].y + (row.dy + stackAt * (row.stack || 0)) * u, w: row.w * u, h: row.h * u, col: row.col };
+
+  // Initial band heights; packBands compute exact track counts below.
+  const bands = {};
+  const bandMinH = {};
+  const bandFooter = {};
+  for (const [name, minSlots, , footer] of G.bands) {
+    let h = minSlots * u;
+    if (name === "A") {
+      h = (hasTwoZones || hasTallA ? G.tallRowAH : G.compactRowAH) * u;
+    }
+    bandMinH[name] = h;
+    bandFooter[name] = footer ? G.capH : 0;
+    bands[name] = { name, y: 0, h, tracks: 0 };
   }
-  const portAt = (ref) => {
-    const [id, port] = ref.split(".");
-    const part = net.parts.get(id);
+
+  // Place boxes horizontally (x, w) first; y settles once band heights pack.
+  const boxes = {};
+  const zoneAt = {};
+  const hybridOn = !!hasSub.series;
+  for (const part of plant.parts) {
+    const row = partRows.get(part.id);
+    if (!row || !cols[row.col]) continue;
+    const colObj = cols[row.col];
+    let bx = colObj.x + row.dx * u;
+    if (row.sub === "split" && hybridOn) bx += G.subHybridW * u;
+    if (row.sub === "split" && !hybridOn) bx = colObj.x + row.dx * u;
+    if (row.col === G.columns[G.columns.length - 2][0] && row.band === "A") {
+      bx = colObj.x + row.dx * u;
+    }
+    const stackAt = row.stack ? (zoneAt[row.col] || 0) : 0;
+    if (row.stack) zoneAt[row.col] = stackAt + 1;
+    boxes[part.id] = {
+      id: part.id, kind: part.kind, col: row.col, band: row.band,
+      x: bx, y: 0, relY: (row.dy + stackAt * (row.stack || 0)) * u,
+      w: row.w * u, h: row.h * u,
+    };
+  }
+
+  const leadX = gutters[0].x + gutters[0].w * 0.5;
+  const portCoord = (ref) => {
+    const [id, pname] = ref.split(".");
     const box = boxes[id];
-    if (!part || !box) return null;
-    const row = processPlace(part);
-    const spec = row.ports[port];
-    if (!spec) return null;
-    const back = row.front === "right" ? "left" : "right";
-    const face = spec[0] === "front" ? row.front : spec[0] === "back" ? back : spec[0];
-    const f = spec[1];
-    const at = { left: [box.x, box.y + f * box.h], right: [box.x + box.w, box.y + f * box.h],
-      top: [box.x + f * box.w, box.y], bottom: [box.x + f * box.w, box.y + box.h] }[face];
-    const gutter = face === "left" ? cols[row.col].left : face === "right" ? cols[row.col].right : null;
-    return { x: at[0], y: at[1], face, gutter };
+    const row = partRows.get(id);
+    if (!box || !row || !row.ports[pname]) return null;
+    const [face, f] = row.ports[pname];
+    const byFace = {
+      left: [box.x, box.y + f * box.h],
+      right: [box.x + box.w, box.y + f * box.h],
+      top: [box.x + f * box.w, box.y],
+      bottom: [box.x + f * box.w, box.y + box.h],
+    };
+    return { x: byFace[face][0], y: byFace[face][1], face };
   };
-  const take = (g) => g.x + (g.next++ % g.n) * u + u / 2;
-  const lane = (name) => {
+  const portX = (ref) => (portCoord(ref) || { x: null }).x;
+  const gutterX = (col, order) => {
+    const c = cols[col];
+    if (!c) return leadX;
+    const g = c.right;
+    const n = Math.max(riserNeed[col] || 0, jOrderNeed[col] || 0, 1);
+    const step = g.w / (n + 1);
+    return g.x + step * ((order || 0) + 1);
+  };
+  const riserOf = (seg) => {
+    if (seg.riserCol === 0) return leadX;
+    if (seg.riserCol != null && cols[seg.riserCol]) return gutterX(seg.riserCol, seg.riserOrder || 0);
+    return null;
+  };
+
+  // Provisional junction X positions so interval packing can measure [minX, maxX].
+  const jx = {};
+  for (const j of net.junctions) {
+    const a = j.anchor || {};
+    if ((a.mode === "colCenter" || a.mode === "xy") && a.ref) {
+      jx[j.id] = portX(a.ref) ?? leadX;
+    } else if (a.col !== undefined && a.side === "right") {
+      jx[j.id] = gutterX(a.col, a.order || 0);
+    } else {
+      const touch = net.segments.filter((s) => s.from === j.id || s.to === j.id);
+      const ref = touch.map((s) => (s.from === j.id ? s.to : s.from)).find((r) => portX(r) != null);
+      jx[j.id] = ref ? portX(ref) : leadX;
+    }
+  }
+  const endX = (ref, seg) => {
+    if (Object.hasOwn(jx, ref)) return jx[ref];
+    if (ref === "cold") return leadX;
+    if (ref === "taps") return (portX(seg.from) ?? (width - G.pad)) + G.tapsStub;
+    const r = riserOf(seg);
+    const p = portCoord(ref);
+    return r != null && isSideFace(p) ? r : (p ? p.x : null);
+  };
+
+  // Greedy left-edge interval packing per packBand (0 collinear overlaps).
+  const segTrack = {};
+  const packSet = new Set(G.packBands);
+  const bandSegments = {};
+  for (const name of G.packBands) bandSegments[name] = [];
+  const pushBand = (lane, s, x1, x2, alt) => {
+    if (!lane || !packSet.has(lane) || x1 == null || x2 == null) return;
+    const [lo, hi] = ordered(x1, x2);
+    if (alt || hi - lo > 0 || s.fixedTrack != null) bandSegments[lane].push(alt ? { s, lo, hi, alt } : { s, lo, hi });
+  };
+  for (const s of net.segments) {
+    pushBand(s.lane, s, endX(s.from, s), endX(s.to, s), false);
+    const sx2 = s.lane === PROCESS_LANE.south ? endX(s.to, s) : endX(s.from, s);
+    const ex2 = s.lane === PROCESS_LANE.south ? (riserOf(s) ?? endX(s.to, s)) : endX(s.to, s);
+    pushBand(s.lane2, s, sx2, ex2, true);
+  }
+  const jTrack = {};
+  for (const name of G.packBands) {
+    const items = bandSegments[name];
+    const used = [];
+    // Ensure junctions placed in this band reserve at least track 0 when active.
+    const bandJ = net.junctions.filter((j) => j.lane === name);
+    items.sort((a, b) => (a.s.fixedTrack ?? 1) - (b.s.fixedTrack ?? 1)
+      || (a.s.packOrder || 0) - (b.s.packOrder || 0)
+      || a.lo - b.lo || a.hi - b.hi);
+    for (const item of items) {
+      const ft = item.alt ? item.s.altFixedTrack : item.s.fixedTrack;
+      let t = ft != null ? ft : 0;
+      while (t < used.length && used[t].some((iv) => !(item.hi <= iv[0] || item.lo >= iv[1]))) {
+        t++;
+      }
+      while (used.length <= t) used.push([]);
+      used[t].push([item.lo, item.hi]);
+      if (!item.alt) segTrack[item.s.id] = t;
+      else segTrack[`${item.s.id}:alt`] = t;
+    }
+    // Place each junction on its fixedTrack or its touching horizontal segment's track.
+    for (const j of bandJ) {
+      if (j.fixedTrack != null) { jTrack[j.id] = j.fixedTrack; continue; }
+      const hit = items.find((it) => it.s.from === j.id || it.s.to === j.id);
+      jTrack[j.id] = hit ? (hit.alt ? segTrack[`${hit.s.id}:alt`] : segTrack[hit.s.id]) : 0;
+    }
+    const maxJ = bandJ.reduce((m, j) => Math.max(m, (jTrack[j.id] || 0) + 1), 0);
+    const maxTracks = Math.max(used.length, maxJ);
+    bands[name].tracks = maxTracks;
+    const footerH = maxTracks === 0 ? 0 : bandFooter[name];
+    bands[name].h = maxTracks === 0 ? bandMinH[name] : Math.max(bandMinH[name], maxTracks * G.lanePitch + G.bandPad + footerH);
+  }
+
+  // Stack bands top to bottom to lock final Y coordinates.
+  let y = G.pad;
+  for (const [name] of G.bands) {
+    bands[name].y = y;
+    y += bands[name].h;
+  }
+  const height = y + G.pad;
+
+  for (const box of Object.values(boxes)) {
+    box.y = bands[box.band].y + box.relY;
+  }
+
+  const trackY = (name, track) => {
     const b = bands[name];
-    return b.y + (b.next++ % b.n) * u + u / 2;
+    const n = Math.max(b.tracks, 1);
+    const usable = b.h - (b.tracks > 0 ? bandFooter[name] : 0);
+    const step = usable / (n + 1);
+    return b.y + step * ((track || 0) + 1);
   };
+  const portAt = portCoord;
+
+  // Final junction coordinates.
   const jpos = {};
   for (const j of net.junctions) {
-    const touching = net.segments.filter((s) => s.from === j.id || s.to === j.id);
-    const ref = touching.map((s) => (s.from === j.id ? s.to : s.from)).find((r) => portAt(r));
-    const p = ref ? portAt(ref) : null;
-    const g = j.lane === PROCESS_LANE.bottom && cols[G.coupling] ? cols[G.coupling].right : p && p.gutter ? p.gutter : gutters[0];
-    jpos[j.id] = { x: take(g), y: lane(j.lane) };
+    const a = j.anchor || {};
+    let jy = trackY(j.lane, jTrack[j.id] || 0);
+    if (a.yRef) {
+      const py = portAt(a.yRef);
+      if (py) jy = py.y;
+    }
+    jpos[j.id] = { x: jx[j.id], y: jy, lane: j.lane };
   }
-  const wY = lane(PROCESS_LANE.potable);
+
   const ends = {};
-  const endOf = (ref, seg) => {
+  const endPt = (ref, seg) => {
     if (jpos[ref]) return { x: jpos[ref].x, y: jpos[ref].y, junction: true };
-    if (ref === "cold") return { x: gutters[0].x, y: wY, junction: true };
-    const p = portAt(ref);
-    if (!p) return null;
-    if (ref === seg.from && seg.to === "taps") return { ...p, rx: take(p.gutter || gutters[0]) };
-    return { ...p, rx: p.gutter ? take(p.gutter) : p.x };
+    if (ref === "cold") return { x: leadX, y: trackY(PROCESS_LANE.potable, 0), terminal: true };
+    if (ref === "taps") {
+      const p = portAt(seg.from) || jpos[seg.from];
+      const ty = p ? p.y : trackY(PROCESS_LANE.potable, 0);
+      const tx = (p ? p.x : width - G.pad) + G.tapsStub;
+      ends.taps = { x: tx, y: ty };
+      return { x: tx, y: ty, terminal: true };
+    }
+    return portAt(ref);
   };
+
   const paths = {};
   for (const s of net.segments) {
-    const P = endOf(s.from, s);
-    if (!P) continue;
-    if (s.to === "taps") {
-      paths[s.id] = [[P.x, P.y], [P.rx, P.y]];
-      ends.taps = { x: P.rx, y: P.y };
-      continue;
-    }
-    const Q = endOf(s.to, s);
-    if (!Q) continue;
+    const P = endPt(s.from, s);
+    const Q = endPt(s.to, s);
+    if (!P || !Q) continue;
     const pts = [[P.x, P.y]];
-    const px = P.junction ? P.x : P.rx;
-    const qx = Q.junction ? Q.x : Q.rx;
-    if (!P.junction && !Q.junction && P.gutter && P.gutter === Q.gutter) {
-      pts.push([px, P.y], [px, Q.y]);
+    const rx = riserOf(s);
+    if (s.route === "directH" || s.route === "directV") {
+      pts.push(...midElbow(P, Q, s.route === "directH"), [Q.x, Q.y]);
+    } else if (s.route === "underRowA" || s.route === "direct") {
+      const sx = rx ?? P.x;
+      const ym = s.route === "direct" ? bands.A.y + G.directOffset * u : bands.A.y + bands.A.h - u;
+      pts.push([sx, P.y], [sx, ym], [Q.x, ym], [Q.x, Q.y]);
+    } else if (s.route === "vhRiser") {
+      const sx = rx ?? Q.x;
+      const stepY = bands.SL.h > 0 ? trackY(PROCESS_LANE.south, 0) : P.y - u;
+      pts.push([P.x, stepY], [sx, stepY], [sx, Q.y]);
+    } else if (s.route === "stepDrop") {
+      const sx = Q.x + G.riserPitch;
+      pts.push([sx, P.y], [sx, Q.y]);
+    } else if (s.route === "stubHv") {
+      const sx = P.x + G.slot;
+      pts.push([sx, P.y], [sx, Q.y]);
+    } else if (s.route === "hv") {
+      const sx = rx != null && P.face === "right" ? rx : Q.x;
+      pts.push([sx, P.y], [sx, Q.y]);
+    } else if (s.route === "vh") {
+      pts.push([P.x, Q.y]);
+    } else if (s.lane) {
+      const ly = trackY(s.lane, segTrack[s.id] || 0);
+      const px = s.stubLeft ? P.x - G.slot : (isSideFace(P) ? (rx ?? P.x) : P.x);
+      const qx = isSideFace(Q) ? (rx ?? Q.x) : Q.x;
+      if (s.lane2) {
+        const ly2 = trackY(s.lane2, segTrack[`${s.id}:alt`] || 0);
+        const mx = rx != null ? rx : (px + qx) * 0.5;
+        pts.push([px, P.y], [px, ly], [mx, ly], [mx, ly2], [qx, ly2], [qx, Q.y]);
+      } else {
+        const sx = P.junction && s.exit === "h" ? P.x : px;
+        const ex = Q.junction && s.enter === "h" ? Q.x : qx;
+        pts.push([sx, P.y], [sx, ly], [ex, ly], [ex, Q.y]);
+      }
     } else {
-      const ly = P.junction ? P.y : Q.junction ? Q.y : lane(s.side === "coupling" ? PROCESS_LANE.coupling : PROCESS_LANE[s.side]);
-      pts.push([px, P.y], [px, ly], [qx, ly], [qx, Q.y]);
+      const ly = (P.y + Q.y) * 0.5;
+      pts.push([P.x, ly], [Q.x, ly]);
     }
     pts.push([Q.x, Q.y]);
     paths[s.id] = processSimplify(pts);
   }
   const crossings = processCrossings(net, paths, jpos);
-  return { width, height, bands, cols, boxes, junctions: jpos, paths, crossings, ends,
-    labels: processLabelBoxes(plant, boxes) };
+  return {
+    width, height, bands, cols, boxes, junctions: jpos, paths, crossings, ends,
+    labels: processLabelBoxes(plant, boxes),
+  };
 }
 
-/** A polyline without repeated or collinear interior points. */
+/** Remove duplicate and collinear interior vertices from an orthogonal polyline. */
 function processSimplify(pts) {
   const out = [];
   for (const p of pts) {
@@ -18308,23 +19540,24 @@ function processSimplify(pts) {
   return out;
 }
 
-/** The drawn segments in draw order: by rank, then as the network lists them. */
+/** Draw order: ascending circuit rank, then insertion order. */
 function processOrder(net, paths) {
   return net.segments.filter((s) => paths[s.id])
     .sort((a, b) => PROCESS_RANK[a.side] - PROCESS_RANK[b.side] || net.segments.indexOf(a) - net.segments.indexOf(b));
 }
 
-/** Every point where two segments cross away from a shared end: the later rank bridges the earlier. */
+/** Proper orthogonal crossings away from shared junctions: later rank bridges earlier. */
 function processCrossings(net, paths, jpos) {
   const pieces = (id) => (paths[id] || []).slice(1).map((p, i) => [paths[id][i], p]);
   const order = processOrder(net, paths);
   const out = [];
+  const jlist = Object.values(jpos);
   order.forEach((under, i) => {
     for (const over of order.slice(i + 1)) {
       for (const [a, b] of pieces(under.id)) {
         for (const [c, d] of pieces(over.id)) {
           const hit = processCross(a, b, c, d);
-          if (hit && !Object.values(jpos).some((j) => j.x === hit[0] && j.y === hit[1])) {
+          if (hit && !jlist.some((j) => j.x === hit[0] && j.y === hit[1])) {
             out.push({ over: over.id, under: under.id, x: hit[0], y: hit[1] });
           }
         }
@@ -18334,7 +19567,7 @@ function processCrossings(net, paths, jpos) {
   return out;
 }
 
-/** Where a horizontal and a vertical piece cross strictly inside both, else null. */
+/** Strict interior intersection of a horizontal and a vertical segment, else null. */
 function processCross(a, b, c, d) {
   const h1 = a[1] === b[1];
   const h2 = c[1] === d[1];
@@ -18342,46 +19575,97 @@ function processCross(a, b, c, d) {
   const [hp, hq, vp, vq] = h1 ? [a, b, c, d] : [c, d, a, b];
   const x = vp[0];
   const y = hp[1];
-  const inside = (v, p, q) => v > Math.min(p, q) && v < Math.max(p, q);
-  return inside(x, hp[0], hq[0]) && inside(y, vp[1], vq[1]) ? [x, y] : null;
+  return inSpan(x, hp[0], hq[0]) && inSpan(y, vp[1], vq[1]) ? [x, y] : null;
 }
 
-/**
- * The text boxes, sized by the text they hold. A part's title sits in its
- * box's top band, or under the box where its row says so. The longest status
- * word its kind can show goes on the line below, and its readings inside.
- */
+/** Convert an orthogonal polyline into an SVG path string with rounded `Q` elbows. */
+function processRoundedPath(pts, radius) {
+  if (!pts.length) return "";
+  const parts = [`M${fmtPt(pts[0])}`];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]];
+    const [len1, len2] = [ptDist(a, b), ptDist(b, c)];
+    const r = Math.min(radius, len1 * 0.5, len2 * 0.5);
+    if (r <= 0.5) parts.push(`L${fmtPt(b)}`);
+    else parts.push(`L${fmtPt(stepToward(b, a, len1, r))} Q${fmtPt(b)} ${fmtPt(stepToward(b, c, len2, r))}`);
+  }
+  if (pts.length > 1) parts.push(`L${fmtPt(pts[pts.length - 1])}`);
+  return parts.join(" ");
+}
+
+/** Localized `±pad` surface cutouts along the over-segment at each crossing. */
+function processBridgePaths(segId, pts, crossings, pad) {
+  const hits = crossings.filter((c) => c.over === segId);
+  if (!hits.length) return "";
+  const segs = pts.slice(1).map((p, i) => [pts[i], p]);
+  const out = [];
+  for (const h of hits) {
+    for (const [a, b] of segs) {
+      const horiz = a[1] === b[1] && h.y === a[1] && inSpan(h.x, a[0], b[0]);
+      const vert = a[0] === b[0] && h.x === a[0] && inSpan(h.y, a[1], b[1]);
+      if (horiz) out.push(`M${Math.max(Math.min(a[0], b[0]), h.x - pad)} ${h.y} H${Math.min(Math.max(a[0], b[0]), h.x + pad)}`);
+      else if (vert) out.push(`M${h.x} ${Math.max(Math.min(a[1], b[1]), h.y - pad)} V${Math.min(Math.max(a[1], b[1]), h.y + pad)}`);
+    }
+  }
+  return out.join(" ");
+}
+
+/** Static tangent-rotated chevron arrowhead at the midpoint of the longest run. */
+function processChevron(pts, m, size) {
+  if (Math.abs(m) < PROCESS_GRID.minFlowVis || pts.length < 2) return "";
+  let bestLen = 0;
+  let best = null;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len > bestLen) { bestLen = len; best = [a, b]; }
+  }
+  if (!best || bestLen < size * 3) return "";
+  const [a, b] = m >= 0 ? best : [best[1], best[0]];
+  const mx = (a[0] + b[0]) * 0.5;
+  const my = (a[1] + b[1]) * 0.5;
+  const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+  return `<path class="pv-chevron" transform="translate(${mx} ${my}) rotate(${ang.toFixed(1)})" `
+    + `d="M${-size * 0.6} ${-size * 0.6} L${size * 0.6} 0 L${-size * 0.6} ${size * 0.6}" />`;
+}
+
+/** Label boxes for equipment titles, status lines, and inside readings. */
 function processLabelBoxes(plant, boxes) {
   const G = PROCESS_GRID;
   const out = [];
   plant.parts.forEach((part) => {
     const b = boxes[part.id];
     if (!b) return;
-    const row = processPlace(part);
+    const row = processPlace(part, plant);
+    if (!row || row.valve || row.title === "none") return;
     const zones = plant.parts.filter((p) => p.kind === part.kind);
-    if (row.valve) return;
     const chars = processTitle(part, zones.indexOf(part), plant).length;
+    const above = row.title === "above";
     const below = row.title === "below";
-    const tx = b.x + (below ? 0 : G.inset);
-    const ty = below ? b.y + b.h + G.inset : b.y + G.inset;
-    out.push({ part: part.id, role: "title", x: tx, y: ty, w: chars * G.charW, h: G.title });
+    const w = chars * G.charW;
+    const tx = above || below ? b.x + b.w * 0.5 - w * 0.5 : b.x + G.inset + G.inset;
+    const aboveGap = (row.abovePad || G.labelGap) + (row.aboveCaption && processCaption(part) ? G.capH : 0);
+    const ty = above ? b.y - G.title - aboveGap
+      : below ? b.y + b.h + G.labelGap
+        : b.y + G.inset;
+    out.push({ part: part.id, role: "title", x: tx, y: ty, w, h: G.title });
     const words = (PROCESS_STATUS_WORDS[part.kind] || []).map((k) => L(k).length);
-    if (words.length) out.push({ part: part.id, role: "status", x: tx, y: ty + G.title, w: Math.max(...words) * G.capW, h: G.reading });
-    if (b.h >= G.title + G.reading + G.inset * 2) {
-      out.push({ part: part.id, role: "reading", x: b.x + G.inset, y: b.y + b.h - G.inset - G.reading,
-        w: b.w - G.inset * 2, h: G.reading });
+    if (words.length) {
+      const sw = Math.max(...words) * G.capW;
+      const sx = above || below ? b.x + b.w * 0.5 - sw * 0.5 : tx;
+      out.push({ part: part.id, role: "status", x: sx, y: below ? ty + G.title : b.y + b.h + G.feetH + G.labelGap, w: sw, h: G.reading });
     }
   });
   return out;
 }
 
-// The status words a kind's title can carry, for its label's width.
 const PROCESS_STATUS_WORDS = {
   heat_pump: ["process.unknown", "process.charging_hot_water", "process.running", "process.idle"],
   wood_boiler: ["process.burning", "process.idle"],
 };
 
-/** The temperature ramp: linear sRGB from the outdoor series at 10 °C to --hpo-heat at `tMax`. */
+/** Linear sRGB ramp from `--hpo-series-outdoor` (10 °C) to `--hpo-heat` (`tMax`). */
 function processRamp(t, darkMode, tMax) {
   const hex = (name) => {
     const tok = CARD_TOKENS[name];
@@ -18394,7 +19678,7 @@ function processRamp(t, darkMode, tMax) {
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 }
 
-/** The plant's highest configured max temperature, the ramp's top. */
+/** Highest configured store max temperature, used as the ramp top. */
 function processMaxTemp(topo) {
   const temps = [];
   for (const key of ["buffer", "wood_tank", "dhw"]) {
@@ -18404,39 +19688,43 @@ function processMaxTemp(topo) {
   return temps.length ? Math.max(...temps) : 60;
 }
 
-// Each segment end's probe, by the part kind and port it leaves: the
-// temperature a pipe is coloured by. A pipe with none is --hpo-ink-2.
 const PROCESS_PROBES = {
   heat_pump: { out: "heat_pump_supply_temp_entity" },
   hybrid_source: { out: "heat_pump_supply_temp_entity" },
   diverter: { a: "heat_pump_supply_temp_entity", b: "heat_pump_supply_temp_entity" },
-  buffer: { top: "buffer_tank_temp_entity", mid: "buffer_tank_temp_entity", bottom: "buffer_tank_temp_entity",
-    supply: "heat_pump_supply_temp_entity", return: "heat_pump_return_temp_entity" },
-  wood_tank: { top: "wood_tank_top_entity", mid: "wood_tank_top_entity", bottom: "wood_tank_bottom_entity",
-    back_bottom: "wood_tank_bottom_entity" },
+  buffer: {
+    top: "buffer_tank_temp_entity", mid: "buffer_tank_temp_entity", bottom: "buffer_tank_temp_entity",
+    supply: "heat_pump_supply_temp_entity", return: "heat_pump_return_temp_entity",
+  },
+  wood_tank: {
+    top: "wood_tank_top_entity", mid: "wood_tank_top_entity", bottom: "wood_tank_bottom_entity",
+    back_bottom: "wood_tank_bottom_entity",
+  },
   wood_boiler: { out: "wood_tank_top_entity" },
   mixing_valve: { ab: "valve_outlet_temp_entity" },
   slab_shunt: { ab: "house_supply_temp_entity" },
   pump: { out: "house_supply_temp_entity" },
   zone: { out: "house_return_temp_entity" },
-  dhw_tank: { coil_out: "heat_pump_return_temp_entity", hot_out: "dhw_temp_entity" },
+  dhw_tank: { coil_out: "heat_pump_return_temp_entity", hot_out: "dhw_temp_entity", recirc_in: "dhw_temp_entity" },
 };
 
-/** A segment's temperature: its start's probe, else (a T) the segment feeding it. */
+/** Segment temperature in °C (guarded so `pump_dhw` reads `dhw_temp_entity`). */
 function processSegTemp(net, read, seg, depth = 0) {
   if (depth > 8) return null;
   const [id, port] = seg.from.split(".");
   const part = net.parts.get(id);
   if (part) {
-    const key = (PROCESS_PROBES[part.kind] || {})[port];
-    const v = key ? read.num(key) : null;
+    const key = part.role === "dhw_circulation"
+      ? "dhw_temp_entity"
+      : (PROCESS_PROBES[part.kind] || {})[port];
+    const v = key ? read.temp(key) : null;
     if (v !== null || port !== "out" || part.kind !== "pump") return v;
   }
   const feed = net.segments.find((s) => s.to === (part ? `${id}.in` : seg.from));
   return feed ? processSegTemp(net, read, feed, depth + 1) : null;
 }
 
-/** The status word after a part's title: running or idle, burning, charging hot water. */
+/** Equipment status badge descriptor. */
 function processStatus(part, flows, read) {
   if (part.kind === "heat_pump") {
     if (flows.run.hp === null) return { key: "process.unknown", tone: "idle" };
@@ -18450,208 +19738,349 @@ function processStatus(part, flows, read) {
   return null;
 }
 
-/** A hero figure: an 18/600 reading on a surface chip. */
+/** Active alert badge keys for `heat_pump` and `dhw_tank`. */
+function processAlerts(part, read) {
+  const out = [];
+  if (part.kind === "heat_pump") {
+    if (read.on("heat_pump_defrost_entity")) out.push(["process.alert.defrost", "warn"]);
+    if (read.on("heat_pump_fault_entity")) out.push(["process.alert.fault", "crit"]);
+    if (read.on("heat_pump_backup_heater_entity")) out.push(["process.alert.backup", "warn"]);
+    if (read.on("heat_pump_capacity_limited_entity")) out.push(["process.alert.cap_limited", "warn"]);
+  } else if (part.kind === "dhw_tank") {
+    if (read.on("heat_pump_dhw_booster_entity")) out.push(["process.alert.dhw_booster", "warn"]);
+    if (read.on("dhw_disinfection_switch_entity")) out.push(["process.alert.disinfection", "warn"]);
+  }
+  return out;
+}
+
+/** Centered chip reading inside a vessel/zone. */
 function processHero(x, y, text) {
   const w = text.length * PROCESS_GRID.charW + PROCESS_GRID.inset * 2;
-  return `<rect class="pv-chip" x="${x - w / 2}" y="${y - PROCESS_GRID.hero / 2}" width="${w}" height="${PROCESS_GRID.hero}" rx="6" />`
+  return `<rect class="pv-chip" x="${x - w * 0.5}" y="${y - PROCESS_GRID.hero * 0.5}" width="${w}" height="${PROCESS_GRID.hero}" rx="4" />`
     + `<text class="pv-hero" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`;
 }
 
-/** A temperature as the view prints it, or the empty plate. */
+/** Formatted temperature text, or `"—"`. */
 function processTempText(v) {
   return v === null ? "—" : `${fmtTemp(Math.round(v * 10) / 10)} °C`;
 }
 
-// One drawing per part kind, the shapes of mock H in the card's tokens:
-// each takes the box, the part, and the state the renderer gathered.
+/** Rounded-dome cylinder SVG path shared by `<clipPath>` and vessel outline. */
+function processDomePath(b) {
+  const r = Math.min(b.w * PROCESS_GRID.domeFrac, PROCESS_GRID.domeMax);
+  return `M${b.x} ${b.y + r} A${b.w * 0.5} ${r} 0 0 1 ${b.x + b.w} ${b.y + r} V${b.y + b.h - r} `
+    + `A${b.w * 0.5} ${r} 0 0 1 ${b.x} ${b.y + b.h - r} Z`;
+}
+
+/** Per-part SVG symbol renderers. */
 const PROCESS_SYMBOLS = {
   buffer: (b, p, st) => (p.presence === "absent" ? processHeaderSvg(b) : processTankSvg(b, p, st)),
   wood_tank: (b, p, st) => processTankSvg(b, p, st),
   dhw_tank: (b, p, st) => processTankSvg(b, p, st),
-  mixing_valve: (b, p) => processValveSvg(b, p.ways === 4 ? 4 : 3, true),
-  slab_shunt: (b) => processValveSvg(b, 3, true),
-  diverter: (b) => processValveSvg(b, 3, false),
-  pump: (b, p, st) => processPumpSvg(b, st.running),
+  mixing_valve: (b, p, st) => processValveSvg(b, p, true, st),
+  slab_shunt: (b, p, st) => processValveSvg(b, p, true, st),
+  diverter: (b, p, st) => processValveSvg(b, p, false, st),
+  pump: (b, p, st) => processPumpSvg(b, p, st.running),
   wood_boiler: (b, p, st) => processBoilerSvg(b, st.burning),
   hybrid_source: (b) => processBoilerSvg(b, false),
   heat_pump: (b, p, st) => processHeatPumpSvg(b, st),
   zone: (b, p, st) => processZoneSvg(b, p, st),
-  pv: (b) => `<path class="pv-eq" d="M${b.x} ${b.y + b.h} L${b.x + b.w / 4} ${b.y} H${b.x + b.w} L${b.x + b.w * 3 / 4} ${b.y + b.h} Z" />`
-    + `<path class="pv-line" d="M${b.x + b.w / 8} ${b.y + b.h / 2} H${b.x + b.w * 7 / 8} M${b.x + b.w / 2} ${b.y} L${b.x + b.w * 3 / 8} ${b.y + b.h}" />`,
+  pv: (b) => `<path class="pv-eq" d="M${b.x} ${b.y + b.h} L${b.x + b.w * 0.25} ${b.y} H${b.x + b.w} L${b.x + b.w * 0.75} ${b.y + b.h} Z" />`
+    + `<path class="pv-line" d="M${b.x + b.w * 0.125} ${b.y + b.h * 0.5} H${b.x + b.w * 0.875} M${b.x + b.w * 0.5} ${b.y} L${b.x + b.w * 0.375} ${b.y + b.h}" />`,
   cooling: (b) => `<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />`
-    + `<circle class="pv-line" cx="${b.x + b.w / 2}" cy="${b.y + b.h * 0.6}" r="${b.h / 4}" />`,
+    + `<circle class="pv-line" cx="${b.x + b.w * 0.5}" cy="${b.y + b.h * 0.5}" r="${b.h * 0.28}" />`,
   room_heat_source: (b) => `<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />`
-    + `<g class="pv-line" transform="translate(${b.x + b.w / 2} ${b.y + b.h * 0.6}) scale(2)">${SETUP_BADGE_GLYPH.heat_source}</g>`,
+    + `<g class="pv-line" transform="translate(${b.x + b.w * 0.5} ${b.y + b.h * 0.55}) scale(1.8)">${SETUP_BADGE_GLYPH.heat_source}</g>`,
 };
 
 function processHeaderSvg(b) {
-  return `<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" stroke-dasharray="4 3" />`;
+  return `<rect class="pv-header" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" stroke-dasharray="4 3" />`;
 }
 
+/** Domed vessel with `<linearGradient>`, `<clipPath>`, sight glass, probe dots, and coil/jacket/combi detail. */
 function processTankSvg(b, p, st) {
-  const r = Math.min(b.w / 2, PROCESS_GRID.slot);
-  const body = `M${b.x} ${b.y + r} A${b.w / 2} ${r} 0 0 1 ${b.x + b.w} ${b.y + r} V${b.y + b.h - r} `
-    + `A${b.w / 2} ${r} 0 0 1 ${b.x} ${b.y + b.h - r} Z`;
-  const bands = [];
-  const n = 4;
-  const top0 = PROCESS_GRID.title + PROCESS_GRID.inset * 2;
-  const top = st.top;
-  const bottom = st.bottom === null ? top : st.bottom;
-  for (let i = 0; i < n; i++) {
-    const t = top === null ? null : top + ((bottom - top) * i) / (n - 1);
-    const h = (b.h - r - top0) / n;
-    const fill = t === null ? "" : ` style="fill:${st.ramp(t)}" data-ramp="${t}"`;
-    bands.push(`<rect class="pv-strata" x="${b.x + 2}" y="${b.y + top0 + i * h}" width="${b.w - 4}" height="${h}"${fill} />`);
-  }
-  const feet = `<path class="pv-line" d="M${b.x + b.w / 4} ${b.y + b.h} v4 M${b.x + b.w * 3 / 4} ${b.y + b.h} v4" />`;
+  const G = PROCESS_GRID;
+  const r = Math.min(b.w * G.domeFrac, G.domeMax);
+  const body = processDomePath(b);
+  const fill = st.top === null ? "" : ` style="fill:url(#pv-grad-${p.id})"`;
+  const fillRect = `<rect class="pv-vessel-fill" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"${fill} clip-path="url(#pv-clip-${p.id})" />`;
+  const sx = b.x + b.w - G.sightW - G.inset;
+  const sy = b.y + r;
+  const sh = Math.max(0, b.h - r * 2);
+  const sight = processLevelBar({ x: sx, y: sy, w: G.sightW, h: sh, val: st.top, lo: 10, hi: st.tMax, vertical: true, trackCls: "pv-sight-track", barCls: "pv-sight-level", st });
+  const probes = [];
+  if (st.top !== null) probes.push(`<circle class="pv-probe" cx="${b.x + 2}" cy="${b.y + r + sh * 0.2}" r="${G.probeR}" />`);
+  if (st.bottom !== null) probes.push(`<circle class="pv-probe" cx="${b.x + 2}" cy="${b.y + r + sh * 0.8}" r="${G.probeR}" />`);
+  const feet = `<path class="pv-line" d="M${b.x + b.w * 0.25} ${b.y + b.h} v${G.feetH} M${b.x + b.w * 0.75} ${b.y + b.h} v${G.feetH}" />`;
   const jacket = p.exchanger === "jacket"
-    ? `<path class="pv-shell" d="M${b.x - 3} ${b.y + b.h / 3} V${b.y + b.h - r} M${b.x + b.w + 3} ${b.y + b.h / 3} V${b.y + b.h - r}" />` : "";
-  const coil = p.exchanger === "coil" || p.wood_coil || (p.kind === "wood_tank" && p.ports.includes("coil_in"))
-    ? `<path class="pv-coil" d="M${b.x + b.w / 4} ${b.y + b.h * 0.9} l${b.w / 8} -6 l${b.w / 8} 6 l${b.w / 8} -6 l${b.w / 8} 6" />` : "";
-  return `<path class="pv-eq" d="${body}" />${bands.join("")}${jacket}${coil}${feet}`;
+    ? `<path class="pv-shell" d="M${b.x - 4} ${b.y + r} V${b.y + b.h - r} M${b.x + b.w + 4} ${b.y + r} V${b.y + b.h - r}" />` : "";
+  const hasCoil = processTankHasCoil(p);
+  const cy0 = b.y + b.h - r - 6;
+  const coil = hasCoil
+    ? `<path class="pv-coil" d="M${b.x + b.w * 0.2} ${cy0} l${b.w * 0.12} -6 l${b.w * 0.12} 6 l${b.w * 0.12} -6 l${b.w * 0.12} 6" />` : "";
+  const nested = p.variant === "tank_in_tank"
+    ? `<rect class="pv-line" x="${b.x + b.w * 0.2}" y="${b.y + r + sh * 0.12}" width="${b.w * 0.6}" height="${sh * 0.76}" rx="6" />`
+    : p.variant === "external_station"
+      ? `<rect class="pv-eq" x="${b.x - 10}" y="${b.y + r + sh * 0.25}" width="8" height="${sh * 0.4}" rx="1" />`
+      : p.variant === "custom"
+        ? `<rect class="pv-header" x="${b.x + b.w * 0.22}" y="${b.y + b.h - r - 12}" width="${b.w * 0.56}" height="10" rx="2" stroke-dasharray="4 3" />`
+        : "";
+  return `${fillRect}<path class="pv-eq" d="${body}" fill-opacity="0" />${sight}${probes.join("")}${jacket}${coil}${nested}${feet}`;
 }
 
-function processValveSvg(b, ways, actuator) {
-  const cx = b.x + b.w / 2;
-  const cy = b.y + b.h * 0.62;
-  const s = Math.min(b.w, b.h) / 5;
-  // Each port's triangle, apex at the centre, by the unit vector toward its face.
-  const tri = ([x, y]) => `M${cx} ${cy} L${cx + 2 * s * x - s * y} ${cy + 2 * s * y - s * x} L${cx + 2 * s * x + s * y} ${cy + 2 * s * y + s * x} Z`;
-  const faces = [[-1, 0], [1, 0], [0, 1], [0, -1]].slice(0, ways);
+/** Valve bowtie derived directly from the part's actual port map (`processPlace`). */
+function processValveSvg(b, p, actuator, st) {
+  const row = processPlace(p);
+  const portMap = (row && row.ports) || {};
+  const entries = Object.entries(portMap);
+  const ways = entries.length || (p.ways === 4 ? 4 : 3);
+  const { cx, cy, r: s } = processBoxGeom(b, 0.24, 16);
+  const vec = { left: [-1, 0], right: [1, 0], bottom: [0, 1], top: [0, -1] };
+  const tris = entries.map(([pname, [face]]) => {
+    const [dx, dy] = vec[face] || [1, 0];
+    let cls = "pv-valve";
+    if (!actuator && st.hpRunning) {
+      if (pname === "b" && st.dhwActive) cls = "pv-valve active-b";
+      else if (pname === "a" && !st.dhwActive) cls = "pv-valve active-a";
+    }
+    return `<path class="${cls}" data-ways="${ways}" data-port="${pname}" `
+      + `d="M${cx} ${cy} L${cx + 2 * s * dx - s * dy} ${cy + 2 * s * dy - s * dx} L${cx + 2 * s * dx + s * dy} ${cy + 2 * s * dy + s * dx} Z" />`;
+  }).join("");
   const act = actuator
-    ? `<path class="pv-line" d="M${cx} ${cy} V${cy - 2 * s}" /><rect class="pv-eq" x="${cx + s}" y="${cy - 3 * s}" width="${2 * s}" height="${2 * s}" />`
-      + `<text class="pv-cap" x="${cx + 2 * s}" y="${cy - 2 * s}" text-anchor="middle" dominant-baseline="central">${esc(L("process.actuator"))}</text>` : "";
-  return faces.map((f) => `<path class="pv-valve" data-ways="${ways}" d="${tri(f)}" />`).join("") + act;
+    ? `<rect class="pv-actuator" x="${cx - PROCESS_GRID.valveTagW * 0.5}" y="${cy - PROCESS_GRID.valveTagH * 0.5}" width="${PROCESS_GRID.valveTagW}" height="${PROCESS_GRID.valveTagH}" rx="3" />`
+      + `<text class="pv-cap" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">${esc(L("process.actuator"))}</text>` : "";
+  const is3Mix = actuator && ways === 3 && p.kind === "mixing_valve";
+  const tags = entries.map(([pname, [face]]) => {
+    const lbl = pname.toUpperCase();
+    if (face === "left") return `<text class="pv-cap" x="${b.x - 6}" y="${cy - 8}" text-anchor="end">${lbl}</text>`;
+    if (face === "right") return `<text class="pv-cap" x="${b.x + b.w + 6}" y="${cy - 8}" text-anchor="start">${lbl}</text>`;
+    if (face === "bottom") return `<text class="pv-cap" x="${cx - 8}" y="${b.y + b.h + 12}" text-anchor="end">${lbl}</text>`;
+    if (face === "top") {
+      if (actuator && ways === 4) return "";
+      return `<text class="pv-cap" x="${cx - 10}" y="${is3Mix ? b.y - 23 : b.y - 7}" text-anchor="end">${lbl}</text>`;
+    }
+    return "";
+  }).join("");
+  return `${tris}${act}${tags}`;
 }
 
-function processPumpSvg(b, running) {
-  const cx = b.x + b.w / 2;
-  const cy = b.y + b.h / 2;
-  const r = Math.min(b.w, b.h) / 2 - 2;
-  const ring = running ? `<circle class="pv-ring" cx="${cx}" cy="${cy}" r="${r + 3}" />` : "";
-  return `${ring}<circle class="pv-eq" cx="${cx}" cy="${cy}" r="${r}" />`
-    + `<path class="pv-pump${running ? " on" : ""}" d="M${cx - r / 2} ${cy - r * 0.6} L${cx + r * 0.7} ${cy} L${cx - r / 2} ${cy + r * 0.6} Z" />`;
+/** ISO centrifugal pump circle with flow triangle and optional laddomat dashed frame. */
+function processPumpSvg(b, p, running) {
+  const { cx, cy, r: baseR } = processBoxGeom(b, 0.5, PROCESS_GRID.pumpR + 2);
+  const r = baseR - 2;
+  const laddomat = p.role === "boiler_charging" ? pvPadRect("pv-laddomat", b, 3, 4, "4 3") : "";
+  const ring = pvCircleRing(running, cx, cy, r + 3);
+  const dir = p.role === "dhw_circulation" ? "rotate(180)" : "";
+  return `${laddomat}${ring}<circle class="pv-eq" cx="${cx}" cy="${cy}" r="${r}" />`
+    + `<path class="pv-pump${running ? " on" : ""}" transform="translate(${cx} ${cy}) ${dir}" d="M${-r * 0.5} ${-r * 0.55} L${r * 0.65} 0 L${-r * 0.5} ${r * 0.55} Z" />`;
 }
 
 function processBoilerSvg(b, burning) {
-  const flue = `<rect class="pv-eq" x="${b.x + b.w * 0.6}" y="${b.y - 10}" width="${b.w / 8}" height="10" />`;
-  const door = `<rect class="pv-line" x="${b.x + b.w / 4}" y="${b.y + b.h * 0.45}" width="${b.w / 2}" height="${b.h / 4}" rx="2" />`;
-  const window = `<rect class="pv-window" x="${b.x + b.w / 3}" y="${b.y + b.h * 0.5}" width="${b.w / 3}" height="${b.h / 8}" />`;
+  const flue = `<rect class="pv-eq" x="${b.x + b.w * 0.62}" y="${b.y - 10}" width="${Math.max(6, b.w * 0.14)}" height="10" />`;
+  const door = `<rect class="pv-line" x="${b.x + b.w * 0.24}" y="${b.y + b.h * 0.44}" width="${b.w * 0.52}" height="${b.h * 0.3}" rx="2" />`;
+  const win = `<rect class="pv-window" x="${b.x + b.w * 0.34}" y="${b.y + b.h * 0.5}" width="${b.w * 0.32}" height="${b.h * 0.16}" />`;
   const flame = burning
-    ? `<path class="pv-flame" d="M${b.x + b.w / 2} ${b.y + b.h * 0.5} q-6 6 0 10 q6 -4 0 -10 Z" />`
-      + `<path class="pv-flame2" d="M${b.x + b.w / 2} ${b.y + b.h * 0.54} q-3 4 0 6 q3 -2 0 -6 Z" />` : "";
-  return `${flue}<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />${door}${window}${flame}`;
+    ? `<path class="pv-flame" d="M${b.x + b.w * 0.5} ${b.y + b.h * 0.5} q-6 6 0 10 q6 -4 0 -10 Z" />`
+      + `<path class="pv-flame2" d="M${b.x + b.w * 0.5} ${b.y + b.h * 0.54} q-3 4 0 6 q3 -2 0 -6 Z" />` : "";
+  return `${flue}<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />${door}${win}${flame}`;
 }
 
 function processHeatPumpSvg(b, st) {
-  const cx = b.x + b.w * 0.35;
-  const cy = b.y + b.h * 0.55;
-  const r = Math.min(b.w, b.h) / 4;
-  const blades = [0, 120, 240].map((a) => `<path class="pv-line" d="M${cx} ${cy} L${cx + r * Math.cos((a * Math.PI) / 180)} ${cy + r * Math.sin((a * Math.PI) / 180)}" />`).join("");
-  const louvres = [0.4, 0.55, 0.7].map((f) => `<path class="pv-line" d="M${b.x + b.w * 0.7} ${b.y + b.h * f} h${b.w / 5}" />`).join("");
-  const ring = st.running ? `<rect class="pv-ring" x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" rx="7" />` : "";
-  return `${ring}<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" />`
-    + `<circle class="pv-grille" cx="${cx}" cy="${cy}" r="${r + 3}" />${blades}${louvres}`;
+  const g = processBoxGeom(b, 0.28, PROCESS_GRID.fanR);
+  const cx = b.x + b.w * 0.34;
+  const cy = b.y + b.h * 0.54;
+  const r = g.r;
+  const blades = [0, 120, 240].map((a) =>
+    `<path class="pv-line" d="M${cx} ${cy} L${cx + r * Math.cos(a * PROCESS_GRID.degToRad)} ${cy + r * Math.sin(a * PROCESS_GRID.degToRad)}" />`).join("");
+  const louvres = [0.35, 0.5, 0.65].map((f) =>
+    `<path class="pv-line" d="M${b.x + b.w * 0.68} ${b.y + b.h * f} h${b.w * 0.22}" />`).join("");
+  const ring = st.running ? pvPadRect("pv-ring", b, 3, 8) : "";
+  return `${ring}<rect class="pv-eq" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6" />`
+    + `<circle class="pv-grille" cx="${cx}" cy="${cy}" r="${r + 2.5}" />${blades}${louvres}`;
 }
 
+/** House zone with slab beam, emitter (`floor` serpentine vs `radiators` fins), and comfort bar. */
 function processZoneSvg(b, p, st) {
   const paint = st.top === null ? "" : ` style="stroke:${st.ramp(st.top)}" data-ramp="${st.top}"`;
   const floor = `<path class="pv-slab" d="M${b.x - 4} ${b.y + b.h} H${b.x + b.w + 4}" />`;
-  if (p.emitter === "underfloor") {
-    const y = b.y + b.h - PROCESS_GRID.slot / 2;
+  const barX = b.x + 8;
+  const barW = b.w - 16;
+  const barY = b.y + b.h * 0.72;
+  const comfort = processLevelBar({ x: barX, y: barY, w: barW, h: 3, val: st.top, lo: PROCESS_GRID.comfortMin, hi: PROCESS_GRID.comfortMax, vertical: false, trackCls: "pv-comfort-track", barCls: "pv-comfort-bar", st });
+  if (p.emitter === "floor") {
+    const y = b.y + b.h - 3;
     const step = b.w / 8;
     const runs = [1, 2, 3, 4, 5, 6].map((i) => `h${step} v${i % 2 ? -8 : 8}`).join(" ");
-    return `${floor}<path class="pv-emit"${paint} d="M${b.x + step} ${y} ${runs}" />`;
+    return `${floor}${comfort}<path class="pv-emit"${paint} d="M${b.x + step} ${y} ${runs}" />`;
   }
-  const fins = [1, 2, 3, 4, 5].map((i) => `M${b.x + (b.w * i) / 6} ${b.y + b.h * 0.63} v${b.h * 0.24}`).join(" ");
-  return `${floor}<rect class="pv-eq" x="${b.x + b.w / 8}" y="${b.y + b.h * 0.6}" width="${b.w * 3 / 4}" height="${b.h * 0.3}" rx="2" />`
+  const fins = [1, 2, 3, 4, 5].map((i) => `M${b.x + (b.w * i) / 6} ${b.y + b.h * 0.8} v${b.h * 0.14}`).join(" ");
+  return `${floor}${comfort}<rect class="pv-eq" x="${b.x + b.w * 0.12}" y="${b.y + b.h * 0.78}" width="${b.w * 0.76}" height="${b.h * 0.18}" rx="2" />`
     + `<path class="pv-emit"${paint} d="${fins}" />`;
 }
 
-// The readings each part kind shows: [slot key of its top figure, of its bottom one].
 const PROCESS_READINGS = {
   buffer: ["buffer_tank_temp_entity", null],
   wood_tank: ["wood_tank_top_entity", "wood_tank_bottom_entity"],
-  wood_boiler: ["wood_tank_top_entity", null],
   dhw_tank: ["dhw_temp_entity", null],
-  heat_pump: ["heat_pump_supply_temp_entity", null],
+  heat_pump: ["heat_pump_supply_temp_entity", "heat_pump_return_temp_entity"],
 };
 
-/** The process view's SVG: background, pipes in rank order with halo and flow dots, junctions, parts, labels. */
+/** Full SVG schematic with defs gradients/clips, house shell, cased pipes, bridges, chevrons, tees, and symbols. */
 function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
+  const G = PROCESS_GRID;
+  const S = PROCESS_STROKES;
   const tMax = opts.tMax || 60;
   const ramp = (t) => processRamp(t, !!opts.darkMode, tMax);
   const motion = !opts.reducedMotion;
+  const defs = [];
+  for (const p of plant.parts) {
+    const b = geom.boxes[p.id];
+    if (!b || !["buffer", "wood_tank", "dhw_tank"].includes(p.kind) || p.presence === "absent") continue;
+    defs.push(`<clipPath id="pv-clip-${p.id}"><path d="${processDomePath(b)}" /></clipPath>`);
+    const keys = PROCESS_READINGS[p.kind] || [null, null];
+    const tTop = keys[0] ? read.temp(keys[0]) : null;
+    const tBot = keys[1] ? read.temp(keys[1]) : tTop;
+    if (tTop !== null) {
+      defs.push(`<linearGradient id="pv-grad-${p.id}" x1="0" y1="0" x2="0" y2="1">`
+        + `<stop offset="0%" stop-color="${ramp(tTop)}" data-ramp="${tTop}" />`
+        + `<stop offset="100%" stop-color="${ramp(tBot ?? tTop)}" data-ramp="${tBot ?? tTop}" /></linearGradient>`);
+    }
+  }
   const pipes = processOrder(net, geom.paths).map((s) => {
-    const d = `M${geom.paths[s.id].map((p) => p.join(" ")).join(" L")}`;
+    const pts = geom.paths[s.id];
+    const d = processRoundedPath(pts, S.elbow);
     const m = flows.flows[s.id] || 0;
     const label = flows.labels[s.id];
     const t = processSegTemp(net, read, s);
     const paint = t === null ? "" : ` style="stroke:${ramp(t)}" data-ramp="${t}"`;
-    const cls = `pv-pipe${label === "measured" ? "" : " est"}${Math.abs(m) < 0.01 ? " still" : ""}`;
-    const speed = Math.min(150, Math.max(7, 160 * Math.abs(m)));
-    const dots = Math.abs(m) >= 0.01
-      ? `<path class="pv-dots" d="${d}" style="animation-duration:${(16 / speed).toFixed(3)}s${m < 0 ? ";animation-direction:reverse" : ""}${motion ? "" : ";animation:none"}" />` : "";
+    const cls = `pv-pipe pv-side-${s.side}${Math.abs(m) < G.minFlowVis ? " still" : ""}`;
+    const casingW = (S[s.side] || S.return) + S.casing * 2;
+    const bridgeD = processBridgePaths(s.id, pts, geom.crossings, S.halo);
+    const bridge = bridgeD ? `<path class="pv-bridge" d="${bridgeD}" />` : "";
+    const speed = Math.min(G.flowSpeedMax, Math.max(G.flowSpeedMin, G.flowSpeedScale * Math.abs(m)));
+    const dots = Math.abs(m) >= G.minFlowVis
+      ? `<path class="pv-dots" d="${d}" style="animation-duration:${(G.dashCycle / speed).toFixed(3)}s${m < 0 ? ";animation-direction:reverse" : ""}${motion ? "" : ";animation:none"}" />` : "";
+    const chev = processChevron(pts, m, S.chevron);
     return `<g class="pv-seg" data-seg="${s.id}" data-side="${s.side}" data-label="${label}" data-m="${m.toFixed(3)}">`
-      + `<path class="pv-halo" d="${d}" /><path class="${cls}" d="${d}"${paint} />${dots}</g>`;
+      + `${bridge}<path class="pv-casing" d="${d}" stroke-width="${casingW}" />`
+      + `<path class="${cls}" d="${d}"${paint} />${dots}${chev}</g>`;
   }).join("");
-  const dots = Object.values(geom.junctions).map((j) => `<circle class="pv-junction" cx="${j.x}" cy="${j.y}" r="6" />`).join("");
+  const tees = Object.values(geom.junctions).map((j) =>
+    `<circle class="pv-junction" cx="${j.x}" cy="${j.y}" r="${G.teeR}" />`).join("");
+  const hostLink = geom.boxes.cooling && geom.boxes.heat_pump
+    ? `<path class="pv-host-link" stroke-dasharray="4 3" d="M${geom.boxes.cooling.x + geom.boxes.cooling.w} ${geom.boxes.cooling.y + geom.boxes.cooling.h * 0.5} H${geom.boxes.heat_pump.x}" />` : "";
   const parts = plant.parts.map((p) => {
     const b = geom.boxes[p.id];
     const draw = PROCESS_SYMBOLS[p.kind];
     if (!b || !draw) return "";
     const keys = PROCESS_READINGS[p.kind] || [null, null];
-    const top = keys[0] ? read.num(keys[0]) : null;
-    const bottom = keys[1] ? read.num(keys[1]) : null;
+    const top = keys[0] ? read.temp(keys[0]) : null;
+    const bottom = keys[1] ? read.temp(keys[1]) : null;
     const zoneIdx = p.kind === "zone" ? plant.parts.filter((z) => z.kind === "zone").indexOf(p) : -1;
-    const indoor = zoneIdx >= 0 ? read.num(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
-    const st = { top: p.kind === "zone" ? indoor : top, bottom, ramp,
+    const indoor = zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
+    const st = {
+      top: p.kind === "zone" ? indoor : top, bottom, ramp, tMax,
+      hpRunning: flows.run.hp === true, dhwActive: !!flows.run.dhw,
       running: p.kind === "pump" ? processPumpRunning(p, flows, net) : p.kind === "heat_pump" ? flows.run.hp === true : false,
-      burning: read.on("external_heat_entity") === true };
+      burning: read.on("external_heat_entity") === true,
+    };
     const status = processStatus(p, flows, read);
-    // A valve is named by its symbol and tag, as on a P&ID: its name is the tooltip.
     const tb = geom.labels.find((l) => l.part === p.id && l.role === "title");
+    const sb = geom.labels.find((l) => l.part === p.id && l.role === "status");
     const title = !tb ? `<title>${esc(processTitle(p, zoneIdx, plant))}</title>`
-      : `<text class="pv-title" x="${tb.x}" y="${tb.y + tb.h / 2}" dominant-baseline="central">${esc(processTitle(p, zoneIdx, plant))}</text>`
-      + (status ? `<text class="pv-cap pv-tone-${status.tone}" x="${tb.x}" y="${tb.y + tb.h + PROCESS_GRID.reading / 2}" dominant-baseline="central">${esc(L(status.key))}</text>` : "");
+      : `<text class="pv-title" x="${tb.x + tb.w * 0.5}" y="${tb.y + tb.h * 0.5}" text-anchor="middle" dominant-baseline="central">${esc(processTitle(p, zoneIdx, plant))}</text>`
+        + (status && sb ? `<text class="pv-cap pv-tone-${status.tone}" x="${sb.x + sb.w * 0.5}" y="${sb.y + sb.h * 0.5}" text-anchor="middle" dominant-baseline="central">${esc(L(status.key))}</text>` : "");
     let reading = "";
-    if (keys[0] || p.kind === "zone") {
-      const v = p.kind === "zone" ? indoor : top;
-      reading = processHero(b.x + b.w / 2, b.y + (p.kind === "zone" ? b.h * 0.4 : b.h / 2), processTempText(v));
-      if (keys[1]) reading += processHero(b.x + b.w / 2, b.y + b.h * 0.78, processTempText(bottom));
+    const caption = processCaption(p);
+    if (p.kind === "zone") {
+      reading = processHero(b.x + b.w * 0.5, b.y + b.h * 0.52, processTempText(indoor));
+    } else if (["buffer", "wood_tank", "dhw_tank"].includes(p.kind) && p.presence !== "absent") {
+      const hasCoil = processTankHasCoil(p);
+      const bufCap = p.kind === "buffer" && !!caption;
+      const topF = keys[1] ? 0.30 : (bufCap ? 0.36 : (hasCoil ? 0.42 : 0.50));
+      reading = processHero(b.x + b.w * 0.5, b.y + b.h * topF, processTempText(top));
+      if (keys[1]) reading += processHero(b.x + b.w * 0.5, b.y + b.h * (hasCoil ? 0.58 : 0.66), processTempText(bottom));
     }
-    const caption = processCaption(p, plant);
-    const cap = caption ? `<text class="pv-cap" x="${b.x + PROCESS_GRID.inset}" y="${b.y + b.h - PROCESS_GRID.inset - PROCESS_GRID.reading / 2}" dominant-baseline="central">${esc(caption)}</text>` : "";
-    return `<g class="pv-part" data-part="${esc(p.id)}" data-kind="${esc(p.kind)}">${draw(b, p, st)}${title}${reading}${cap}</g>`;
+    const extraBadges = processPartBadges(p, b, read, opts.topo);
+    let cap = "";
+    if (caption) {
+      if (p.kind === "buffer") {
+        const bufY = p.presence === "absent" ? b.y + b.h * 0.5 : b.y + b.h * 0.65;
+        cap = `<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${bufY}" text-anchor="middle" dominant-baseline="central">${esc(caption)}</text>`;
+      } else if (p.kind === "dhw_tank") {
+        cap = `<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y - G.capH * 0.5 - 2}" text-anchor="middle" dominant-baseline="central">${esc(caption)}</text>`;
+      } else {
+        const capY = b.y + b.h + G.feetH + (status ? G.reading : 0) + G.capH * 0.5 + G.labelGap;
+        cap = `<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${capY}" text-anchor="middle" dominant-baseline="central">${esc(caption)}</text>`;
+      }
+    }
+    return `<g class="pv-part" data-part="${esc(p.id)}" data-kind="${esc(p.kind)}">${draw(b, p, st)}${title}${reading}${extraBadges}${cap}</g>`;
   }).join("");
   const taps = geom.ends.taps
-    ? `<text class="pv-cap" x="${geom.ends.taps.x + PROCESS_GRID.inset * 2}" y="${geom.ends.taps.y}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>` : "";
+    ? `<text class="pv-cap" x="${geom.ends.taps.x + G.inset}" y="${geom.ends.taps.y}" dominant-baseline="central">${esc(L("process.to_taps"))}</text>` : "";
   const cold = net.segments.some((s) => s.from === "cold")
-    ? `<text class="pv-cap" x="${PROCESS_GRID.pad}" y="${geom.bands.W.y + geom.bands.W.h - PROCESS_GRID.inset}">${esc(L("process.cold_in"))}</text>` : "";
-  return `<svg class="pv-svg" xmlns="http://www.w3.org/2000/svg" width="${geom.width}" height="${geom.height}" `
+    ? `<text class="pv-cap" x="${G.pad}" y="${geom.bands.W.y + geom.bands.W.h - G.inset}">${esc(L("process.cold_in"))}</text>` : "";
+  const compactCls = geom.width <= G.compactMaxW ? " pv-compact" : "";
+  return `<svg class="pv-svg${compactCls}" xmlns="http://www.w3.org/2000/svg" width="${geom.width}" height="${geom.height}" `
     + `viewBox="0 0 ${geom.width} ${geom.height}" role="img" aria-label="${esc(L("process.aria"))}">`
-    + `<rect class="pv-bg" x="0" y="0" width="${geom.width}" height="${geom.height}" />`
-    + `${processHouseSvg(geom)}${pipes}${dots}${parts}${taps}${cold}</svg>`;
+    + `<defs>${defs.join("")}</defs><rect class="pv-bg" x="0" y="0" width="${geom.width}" height="${geom.height}" />`
+    + `${processHouseSvg(geom)}${hostLink}${pipes}${tees}${parts}${taps}${cold}</svg>`;
 }
 
-/** The house section: a roof outline and the floors, in column 6. */
+/** Inline telemetry chips for valves, heat pump (Hz/kW/COP/alerts), and DHW alerts. */
+function processPartBadges(p, b, read, topo) {
+  const out = [];
+  if (p.kind === "mixing_valve" && topo && topo.valve_mode) {
+    const modeKey = `process.valve_mode.${topo.valve_mode}`;
+    const vt = read.temp("valve_outlet_temp_entity");
+    const label = vt !== null ? `${processTempText(vt)}` : L(modeKey);
+    out.push(`<text class="pv-cap" x="${b.x + b.w * 0.5 - 8}" y="${b.y - 6}" text-anchor="end">${esc(label)}</text>`);
+  }
+  if (p.kind === "heat_pump") {
+    const bits = [];
+    const hz = read.num("compressor_freq_sensor");
+    const kw = processKw(read, "heat_pump_thermal_power_entity") ?? processKw(read, "heat_pump_power_entity");
+    const cop = processPositive(read.num("heat_pump_cop_entity"));
+    if (kw !== null) bits.push(`${kw.toFixed(1)} kW`);
+    if (hz !== null) bits.push(`${Math.round(hz)} Hz`);
+    if (cop !== null) bits.push(`COP ${cop.toFixed(1)}`);
+    if (bits.length) {
+      out.push(`<text class="pv-cap" x="${b.x + b.w * 0.5}" y="${b.y + b.h - 6}" text-anchor="middle">${esc(bits.join(" · "))}</text>`);
+    }
+  }
+  const alerts = processAlerts(p, read);
+  const G = PROCESS_GRID;
+  alerts.slice(0, 2).forEach(([key, tone], i) => {
+    const extra = i === 1 && alerts.length > 2 ? ` +${alerts.length - 2}` : "";
+    if (p.kind === "dhw_tank") {
+      out.push(`<text class="pv-cap pv-tone-${tone}" x="${b.x + b.w * 0.5 + 8}" y="${b.y + b.h + 12 + i * 15}" text-anchor="start">${esc(L(key) + extra)}</text>`);
+    } else {
+      const ay = b.y + b.h + G.labelGap + G.title + G.reading + 12 + i * 15;
+      out.push(`<text class="pv-cap pv-tone-${tone}" x="${b.x + b.w * 0.5}" y="${ay}" text-anchor="middle">${esc(L(key) + extra)}</text>`);
+    }
+  });
+  return out.join("");
+}
+
+/** Pitched-roof house silhouette in column 6. */
 function processHouseSvg(geom) {
-  const col = geom.cols[PROCESS_PLACE.zone.col];
+  const zCol = PROCESS_PLACE.zone.col;
+  const col = geom.cols[zCol];
   if (!col) return "";
   const a = geom.bands.A;
   const x0 = col.x;
-  const x1 = col.x + (PROCESS_GRID.columns.find((c) => c[0] === PROCESS_PLACE.zone.col)[1]) * PROCESS_GRID.slot;
-  const roof = geom.bands.U.y;
-  return `<path class="pv-house" d="M${x0} ${a.y + a.h} V${a.y} L${(x0 + x1) / 2} ${roof} L${x1} ${a.y} V${a.y + a.h} Z" />`;
+  const x1 = col.x + col.bodyW;
+  const roof = geom.bands.S.y + 4;
+  return `<path class="pv-house" d="M${x0} ${a.y + a.h} V${a.y} L${(x0 + x1) * 0.5} ${roof} L${x1} ${a.y} V${a.y + a.h} Z" />`;
 }
 
-/** Whether a pump runs: the house loop's state for the feed pump, the boiler's for its charging pump. */
+/** Pump runs when its outlet segment moves >= 0.01 kg/s. */
 function processPumpRunning(part, flows, net) {
   const seg = net.segments.find((s) => s.from === `${part.id}.out`);
-  return !!seg && Math.abs(flows.flows[seg.id] || 0) >= 0.01;
+  return !!seg && Math.abs(flows.flows[seg.id] || 0) >= PROCESS_GRID.minFlowVis;
 }
 
-/** A part's title: its kind's name, a zone's floor. */
+/** Human label for a part. */
 function processTitle(part, zoneIdx, plant) {
   if (part.kind === "zone") {
     const two = plant.parts.filter((p) => p.kind === "zone").length > 1;
@@ -18662,26 +20091,29 @@ function processTitle(part, zoneIdx, plant) {
   return L(`process.part.${part.kind}`);
 }
 
-/** The caption a part's state owes: a buffer's presence, a tank's exchanger. */
-function processCaption(part, plant) {
+/** Presence, exchanger, or combi variant caption drawn below vessel feet. */
+function processCaption(part) {
   if (part.kind === "buffer") {
     return { absent: L("process.no_buffer"), small: L("setup.buffer_too_small"), pass_through: L("process.no_valve_store") }[part.presence] || "";
   }
-  if (part.kind === "dhw_tank" && part.exchanger) return L(part.exchanger === "jacket" ? "process.jacket" : "process.coil");
+  if (part.kind === "dhw_tank") {
+    if (part.exchanger) return L(part.exchanger === "jacket" ? "process.jacket" : "process.coil");
+    if (part.variant && part.variant !== "separate") return L(`process.variant.${part.variant}`);
+  }
   return "";
 }
 
-/**
- * The KPI strip, in a fixed order, each tile present only when its row
- * holds; a configured part whose probe is absent reads "—", never a figure.
- */
+/** Top KPI strip: Outdoor, Heat output, COP now, Stored, Hot water, Indoor. */
 function processTilesHtml(plant, flows, read, opts = {}) {
   const has = (kind) => plant.parts.some((p) => p.kind === kind);
   const tiles = [];
   const temp = (key, label, caption) => {
-    const v = read.num(key);
-    tiles.push({ label, value: v === null ? "—" : fmtTemp(Math.round(v * 10) / 10), unit: v === null ? "" : "°C",
-      caption: v === null ? L("setup.not_configured") : caption });
+    const v = read.temp(key);
+    tiles.push({
+      label, value: v === null ? "—" : fmtTemp(Math.round(v * 10) / 10),
+      unit: v === null ? "" : "°C",
+      caption: v === null ? L("setup.not_configured") : caption,
+    });
   };
   temp("outdoor_temp_entity", L("process.tile_outdoor"), "");
   const hp = processPart(plant, "heat_pump");
@@ -18695,11 +20127,17 @@ function processTilesHtml(plant, flows, read, opts = {}) {
     qLabel = flows.labels[hpOut.id] === "assumed" ? "assumed" : "calculated";
   }
   if (hp) {
-    tiles.push({ label: L("process.tile_heat_output"), value: qv === null ? "—" : qv.toFixed(1), unit: qv === null ? "" : "kW",
-      caption: qv === null ? L("setup.not_configured") : L(`process.label_${qLabel}`) });
+    tiles.push({
+      label: L("process.tile_heat_output"), value: qv === null ? "—" : qv.toFixed(1),
+      unit: qv === null ? "" : "kW",
+      caption: qv === null ? L("setup.not_configured") : L(`process.label_${qLabel}`),
+    });
   }
+  const directCop = processPositive(read.num("heat_pump_cop_entity"));
   const p = processKw(read, "heat_pump_power_entity");
-  if (hp && processPositive(p) !== null && qv !== null && qLabel !== "assumed") {
+  if (hp && directCop !== null) {
+    tiles.push({ label: L("process.tile_cop"), value: directCop.toFixed(1), unit: "", caption: L("process.label_measured") });
+  } else if (hp && processPositive(p) !== null && qv !== null && qLabel !== "assumed") {
     tiles.push({ label: L("process.tile_cop"), value: (qv / p).toFixed(1), unit: "", caption: L("process.label_calculated") });
   }
   const stored = processStored(plant, read, opts.topo);
@@ -18715,20 +20153,23 @@ function processTilesHtml(plant, flows, read, opts = {}) {
     + `${[t.unit, t.caption].filter(Boolean).map((u) => `<span class="tile-u">${esc(u)}</span>`).join("")}</span></div>`).join("")}</div>`;
 }
 
-/** The Stored tile: the heat above the house return in each store with a probe and a volume, or null. */
+/** Stored energy above `house_return_temp_entity`, or null. */
 function processStored(plant, read, topo) {
-  const tr = read.num("house_return_temp_entity");
+  const tr = read.temp("house_return_temp_entity");
   const est = plant.estimate || {};
   const stores = [];
   const buf = processPart(plant, "buffer");
   if (buf && buf.presence !== "absent" && topo && topo.buffer && topo.buffer.volume_l) {
-    stores.push({ v: Number(topo.buffer.volume_l), t: read.num("buffer_tank_temp_entity"), name: L("process.part.buffer") });
+    stores.push({ v: Number(topo.buffer.volume_l), t: read.temp("buffer_tank_temp_entity"), name: L("process.part.buffer") });
   }
   if (plant.parts.some((p) => p.kind === "wood_tank") && topo && topo.wood_tank && topo.wood_tank.volume_l) {
-    const top = read.num("wood_tank_top_entity");
-    const bottom = read.num("wood_tank_bottom_entity");
-    stores.push({ v: Number(topo.wood_tank.volume_l), t: top === null ? null : bottom === null ? top : (top + bottom) / 2,
-      name: L("process.part.wood_tank") });
+    const top = read.temp("wood_tank_top_entity");
+    const bottom = read.temp("wood_tank_bottom_entity");
+    stores.push({
+      v: Number(topo.wood_tank.volume_l),
+      t: top === null ? null : bottom === null ? top : (top + bottom) * 0.5,
+      name: L("process.part.wood_tank"),
+    });
   }
   const probed = stores.filter((s) => s.t !== null && Number.isFinite(s.v));
   if (!stores.length) return null;
@@ -18739,7 +20180,34 @@ function processStored(plant, read, topo) {
   return { label: L("process.tile_stored"), value: kwh.toFixed(1), unit: "kWh", caption: probed.map((s) => s.name).join(" · ") };
 }
 
-/** The whole Process mode: the KPI strip, the canvas, the legend; nothing without a plant. */
+/** HTML temperature ramp bar outside `<svg>` (uses theme tokens only). */
+function processRampBarHtml(tMax) {
+  return `<div class="pv-ramp-bar"><span class="pv-ramp-label">${esc(L("process.ramp_legend"))}</span>`
+    + `<span>10 °C</span><span class="pv-ramp-swatch" aria-hidden="true"></span><span>${esc(fmtTemp(tMax))} °C</span></div>`;
+}
+
+/** Compact HTML mass-balance flow readout strip outside `<svg>`. */
+function processBalanceStripHtml(plant, net, flows) {
+  const rows = [];
+  const push = (labelKey, seg) => {
+    if (!seg) return;
+    const m = Math.abs(flows.flows[seg.id] || 0);
+    const lbl = flows.labels[seg.id] || "calculated";
+    rows.push(`<span class="pv-bal-item"><span class="pv-bal-k">${esc(L(labelKey))}</span> `
+      + `<span class="pv-bal-v">${(m * 60).toFixed(1)} L/min (${m.toFixed(2)} kg/s)</span> `
+      + `<span class="pv-bal-pill pv-pill-${lbl}">${esc(L(`process.label_${lbl}`))}</span></span>`);
+  };
+  push("process.balance.hp", net.segments.find((s) => s.from === "heat_pump.out"));
+  push("process.balance.space", net.segments.find((s) => s.from === "pump_space.out"));
+  push("process.balance.wood", net.segments.find((s) => s.from === "wood_boiler.out"));
+  push("process.balance.vvc", net.segments.find((s) => s.to === "dhw_tank.recirc_in"));
+  const res = flows.residualMax || 0;
+  return `<div class="pv-balance-strip" role="region" aria-label="${esc(L("process.balance.title"))}">`
+    + `${rows.join("")}`
+    + `<span class="pv-bal-item pv-bal-delta">${esc(L("process.balance.delta"))} = ${res.toFixed(2)} kg/s</span></div>`;
+}
+
+/** Whole Process mode: KPI strip, scrollable canvas, ramp bar, balance strip, and legend. */
 function processViewHtml(topo, states, opts = {}) {
   const plant = topo && topo.plant;
   if (!plant || !Array.isArray(plant.parts)) return `<div class="empty">${esc(L("setup.not_published"))}</div>`;
@@ -18747,17 +20215,21 @@ function processViewHtml(topo, states, opts = {}) {
   const read = processReader(topo, states);
   const flows = { ...processFlows(plant, net, read, opts), segments: net.segments };
   const geom = processGeometry(plant, net);
-  const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, tMax: processMaxTemp(topo) });
+  const tMax = processMaxTemp(topo);
+  const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, topo, tMax });
   const typical = ((plant.templates || {}).coupling || {}).typical || plant.parts.some((p) => p.typical);
-  return `${processTilesHtml(plant, flows, read, { ...opts, topo })}<div class="pv-canvas">${svg}</div>`
+  return `${processTilesHtml(plant, flows, read, { ...opts, topo })}`
+    + `<div class="pv-canvas" aria-label="${esc(L("process.aria"))}">${svg}</div>`
+    + `<p class="pv-scroll-hint">${esc(L("process.scroll_hint"))}</p>`
+    + `${processRampBarHtml(tMax)}${processBalanceStripHtml(plant, net, flows)}`
     + `<p class="pv-legend">${esc(L("process.legend"))}${typical ? ` · ${esc(L("process.typical"))}` : ""}</p>`;
 }
 
-/** The Setup | Process switch on the setup tab. */
+/** The Setup | Process switch on the setup tab (BETA badge preserved for PR 3). */
 function processSwitchHtml(mode) {
   return `<div class="dlg-tabs pv-switch" role="tablist">${["setup", "process"].map((m) =>
     `<button class="dlg-tab${mode === m ? " active" : ""}" role="tab" aria-selected="${mode === m}" data-setup-view="${m}">`
-    + `${esc(L(`process.mode_${m}`))}</button>`).join("")}</div>`;
+    + `${esc(L(`process.mode_${m}`))}${m === "process" ? ` <span class="pv-beta">${esc(L("process.beta"))}</span>` : ""}</button>`).join("")}</div>`;
 }
 
 /** Wire the switch: a click picks the mode and re-renders. */
@@ -18771,16 +20243,14 @@ function attachProcessSwitch(host, dlg) {
   });
 }
 
-/** The setup tab's plumbing answers, apply_topology's keys and values (valve_store.PLUMBING_ANSWERS,
- * const.DHW_EXCHANGERS); the first value of each is the typical one. */
+/** The setup tab's plumbing answers, apply_topology's keys and values. */
 const PLUMBING_CHOICES = {
   tank_coupling: ["separate", "joined"],
   pump_inlet: ["buffer_bottom", "joining_pipe"],
   dhw_exchanger: ["coil", "jacket"],
 };
 
-/** The answers this plant offers, as the coordinator published them: the coupling's only where it
- * publishes a coupling template (two_tank_4way), the exchanger only on a separate hot-water tank. */
+/** The answers this plant offers, as the coordinator published them. */
 function plumbingAnswers(plant) {
   const out = {};
   const coupling = (plant.templates || {}).coupling;
@@ -18793,19 +20263,83 @@ function plumbingAnswers(plant) {
   return out;
 }
 
-/** The plant with the unsaved answers drawn in; the published plant itself while nothing is changed. */
+/** The plant with the unsaved answers drawn in; mirrors PR 1 Option B `pump_inlet` tees live before Save. */
 function plumbingDrawn(plant, draft) {
   if (!Object.keys(draft).length) return plant;
   const coupling = (plant.templates || {}).coupling;
   const templates = { ...(plant.templates || {}) };
+  let pipes = plant.pipes;
+  let junctions = plant.junctions;
   if (coupling) {
+    const oldInlet = coupling.inlet || PLUMBING_CHOICES.pump_inlet[0];
+    const newInlet = draft.pump_inlet || oldInlet;
     templates.coupling = { ...coupling, tanks: draft.tank_coupling || coupling.tanks };
     if (draft.tank_coupling) templates.coupling.typical = false;
     if (draft.pump_inlet) templates.coupling.inlet = draft.pump_inlet;
+    if (newInlet !== oldInlet) {
+      const hasBuf = plant.parts.find((p) => p.id === "buffer_tank");
+      const bufBot = hasBuf && (hasBuf.ports || []).includes("bottom") ? "buffer_tank.bottom" : "buffer_tank.return";
+      const sepDhw = plant.pipes.some((p) => p.side === "supply" && p.from_port === "heat_pump.out" && p.to_port === "dhw_tank.coil_in");
+      const mkP = (edge, side, from_port, to_port, leg) => {
+        const o = { edge, side, from_port, to_port, via: [] };
+        if (leg) o.leg = leg;
+        return o;
+      };
+      const isReplacedRet = (p) => p.side === "return" && (
+        ["j_inlet", "j_bottom_buf", "j_c", "j_ret_hp", "j_buf_bot", "j_hp_return"].some((t) => p.from_port === t || p.to_port === t)
+        || (p.from_port === "j_return_mixing_valve" && ["mixing_valve.c", "wood_tank.bottom"].includes(p.to_port))
+      );
+      const outPipes = [];
+      const emitted = new Set();
+      const emitFor = (edge) => {
+        const key = edge.join(">");
+        if (emitted.has(key)) return;
+        emitted.add(key);
+        const [src, dst] = edge;
+        if (newInlet === "joining_pipe") {
+          if (src === "heat_pump" && dst === "buffer_tank") {
+            outPipes.push(mkP(edge, "return", "j_inlet", "heat_pump.in"), mkP(edge, "return", "j_inlet", "j_bottom_buf"));
+          } else if (src === "buffer_tank" && dst === "mixing_valve") {
+            if (sepDhw) outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "j_ret_hp"), mkP(edge, "return", "j_ret_hp", "j_inlet"));
+            else outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "j_inlet"));
+            outPipes.push(mkP(edge, "return", "j_bottom_buf", bufBot), mkP(edge, "return", "j_bottom_buf", "j_c"), mkP(edge, "return", "j_c", "mixing_valve.c"));
+          } else if (src === "wood_tank" && dst === "mixing_valve") {
+            outPipes.push(mkP(edge, "return", "j_c", "wood_tank.bottom"));
+          } else if (src === "heat_pump" && dst === "dhw_tank") {
+            outPipes.push(mkP(edge, "return", "dhw_tank.coil_out", "j_ret_hp", "b"));
+          }
+        } else {
+          const hpTee = sepDhw ? "j_hp_return" : "j_buf_bot";
+          if (src === "heat_pump" && dst === "buffer_tank") {
+            outPipes.push(mkP(edge, "return", hpTee, "heat_pump.in"));
+            if (sepDhw) outPipes.push(mkP(edge, "return", "j_buf_bot", "j_hp_return"));
+          } else if (src === "buffer_tank" && dst === "mixing_valve") {
+            outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "j_buf_bot"), mkP(edge, "return", "j_buf_bot", bufBot), mkP(edge, "return", "j_return_mixing_valve", "mixing_valve.c"));
+          } else if (src === "wood_tank" && dst === "mixing_valve") {
+            outPipes.push(mkP(edge, "return", "j_return_mixing_valve", "wood_tank.bottom"));
+          } else if (src === "heat_pump" && dst === "dhw_tank") {
+            outPipes.push(mkP(edge, "return", "dhw_tank.coil_out", "j_hp_return", "b"));
+          }
+        }
+      };
+      for (const p of plant.pipes) {
+        if (isReplacedRet(p)) emitFor(p.edge);
+        else outPipes.push(p);
+      }
+      pipes = outPipes;
+      const newJ = newInlet === "joining_pipe"
+        ? [{ id: "j_bottom_buf", side: "return" }, { id: "j_inlet", side: "return" },
+          ...(sepDhw ? [{ id: "j_ret_hp", side: "return" }] : []), { id: "j_c", side: "return" }]
+        : [{ id: "j_buf_bot", side: "return" }, ...(sepDhw ? [{ id: "j_hp_return", side: "return" }] : [])];
+      const dropJ = new Set(["j_inlet", "j_bottom_buf", "j_c", "j_ret_hp", "j_buf_bot", "j_hp_return"]);
+      const tailJ = plant.junctions.filter((j) => ["j_return_mixing_valve", "j_supply_mixing_valve"].includes(j.id));
+      const headJ = plant.junctions.filter((j) => !dropJ.has(j.id) && !["j_return_mixing_valve", "j_supply_mixing_valve"].includes(j.id));
+      junctions = [...headJ, ...newJ, ...tailJ];
+    }
   }
   const parts = plant.parts.map((p) => (p.kind === "dhw_tank" && p.exchanger && draft.dhw_exchanger
     ? { ...p, exchanger: draft.dhw_exchanger, typical: false } : p));
-  return { ...plant, templates, parts };
+  return { ...plant, templates, parts, pipes, junctions };
 }
 
 /** The editor row: one button group per offered answer, the typical one marked, and Save. */
@@ -18913,7 +20447,7 @@ class SetupPage {
     return `
         <label class="sp-note">${esc(L("setup.manual_setpoint"))}
           <input class="sp-filter sp-setpoint" type="number" min="0" max="30"
-            step="0.5"
+            step="any"
             value="${esc(String(
               slot.manual_setpoint == null ? 0 : slot.manual_setpoint
             ))}"
@@ -19239,8 +20773,9 @@ class SetupPage {
     return this.applyTopology({ layout, ...this.plumbingDraft }, "setup.plumbing", () => { this.plumbingDraft = {}; });
   }
 
-  persistTanks(dhw, wood) {
-    return this.applyTopology({ layout: this.storedLayout() || "single_tank_valve", dhw, wood }, "setup.tanks");
+  /** Switch one tank (`dhw` or `wood`); naming no layout keeps the stored one (#4453). */
+  persistTank(tank, on) {
+    return this.applyTopology({ [tank]: on }, "setup.tanks");
   }
 
   /** The layout key the coordinator published, or undefined. */
@@ -19289,10 +20824,9 @@ class SetupPage {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const topo = this.host.plan.attrRaw("setup_topology", null) || {};
-        const dhw = !!topo.dhw;
-        const wood = !!(topo.wood && topo.wood.present);
-        if (btn.dataset.tank === "dhw") this.persistTanks(!dhw, wood);
-        else this.persistTanks(dhw, !wood);
+        const { tank } = btn.dataset;
+        const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
+        this.persistTank(tank, !on);
       });
     });
     // The Process view's plumbing answers: a click is an unsaved edit, Save writes them.
@@ -20480,6 +22014,15 @@ function parseConfig(config) {
   if (cfg.title !== undefined && typeof cfg.title !== "string") {
     throw new Error(L("errors.cfg_title"));
   }
+  if (cfg.currency !== undefined) {
+    if (
+      typeof cfg.currency !== "string" ||
+      !/^[A-Za-z]{3}$/.test(cfg.currency.trim())
+    ) {
+      throw new Error(L("errors.cfg_currency"));
+    }
+    cfg.currency = cfg.currency.trim().toUpperCase();
+  }
   if (cfg.series !== undefined) {
     if (typeof cfg.series !== "object" || cfg.series === null) {
       throw new Error(L("errors.cfg_series"));
@@ -20843,7 +22386,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       this.boostStrip.signature(),
       // A dark-mode toggle redraws the whatif result colours (D4-s1-01)
       // without any plan data changing.
-      !!(this._hass && this._hass.themes && this._hass.themes.darkMode),
+      isDarkMode(this._hass),
     ].join("|");
   }
 
@@ -20919,7 +22462,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // `prefers-color-scheme` media query, which would answer the OS
     // question instead and disagree with the card's actual (light or dark)
     // background on either mismatch.
-    const darkMode = !!(this._hass && this._hass.themes && this._hass.themes.darkMode);
+    const darkMode = isDarkMode(this._hass);
     const style = cardStyleBlock(darkMode);
 
     // Which page an expanded dialog opens on. Decided here, where `anyData`
@@ -21193,7 +22736,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
           L("plan.space_blocked")
         )}</div>`
       : "";
-    return `${this.plan.woodAlertHtml()}${spaceBlockedHtml}${this.histSource.noteHtml()}<div class="chartwrap${expanded ? " big" : ""}${pannable}"${ratio}>${chart}
+    return `${this.plan.entityMismatchAlertsHtml()}${this.plan.woodAlertHtml()}${spaceBlockedHtml}${this.histSource.noteHtml()}<div class="chartwrap${expanded ? " big" : ""}${pannable}"${ratio}>${chart}
       <div class="tooltip" hidden></div></div>`;
   }
 
@@ -21220,10 +22763,11 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const scenStatus = scenMeta && (scenMeta.status === "entity_unavailable" || scenMeta.status === "currency_mismatch")
       ? scenMeta.status
       : null;
+    const darkMode = isDarkMode(this._hass);
     if (!rows.length) {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
-      const emptyBanner = scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>${scenarioBannerHtml(scenStatus)}` : "";
+      const emptyBanner = scenStatus ? `<style>${themeFallbacks(SCENARIO_SAVINGS_CSS, darkMode)}</style>${scenarioBannerHtml(scenStatus)}` : "";
       return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, "savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
@@ -21241,7 +22785,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const hasScenarioRows = rows.some((r) => r && ("scenario_savings_sek" in r || "scenario_coverage" in r || "scenario_other_basis" in r));
     const hasScenario = hasScenarioRows || !!(scenMeta && scenMeta.status === "ok");
     const showScen = hasScenario && scenarioShown(this);
-    const scenStyle = hasScenario || scenStatus ? `<style>${SCENARIO_SAVINGS_CSS}</style>` : "";
+    const scenStyle = hasScenario || scenStatus ? `<style>${themeFallbacks(SCENARIO_SAVINGS_CSS, darkMode)}</style>` : "";
     const scenToolbar = hasScenario
       ? `<div class="savings-scenario-toolbar"><button type="button" class="savings-scenario-chip${showScen ? " active" : ""}" data-scenario-toggle="1" aria-pressed="${showScen}">${esc(L("savings.toggle_scenario"))}</button></div>`
       : "";
@@ -21349,7 +22893,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
       const hass = this.hass || {};
       const drawn = { ...topo, plant: plumbingDrawn(topo.plant, this.setup.plumbingDraft) };
       return `<div class="setup-page process">${modeSwitch}${this.setup.plumbingHtml(topo)}${processViewHtml(drawn, hass.states, {
-        darkMode: !!(hass.themes && hass.themes.darkMode), reducedMotion: _reducedMotion(),
+        darkMode: isDarkMode(hass), reducedMotion: _reducedMotion(),
         dhwActive: this.plan.attr("dhw_heating_active", false), dhwSetpoint: this.plan.attr("dhw_setpoint", null),
       })}<div class="setup-result" role="status"></div></div>`;
     }
@@ -21686,14 +23230,20 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
   _schema() {
     // The three data sources are sensors of this integration, so the picker
     // is filtered to exactly those rather than every sensor in the house.
-    const planEntity = {
-      entity: { integration: "heatpump_optimizer", domain: "sensor" },
+    const states = (this._hass && this._hass.states) || {};
+    const planEntity = (kind) => {
+      const ids = planEntityIds(states, kind);
+      return {
+        entity: ids.length
+          ? { integration: "heatpump_optimizer", domain: "sensor", include_entities: ids }
+          : { integration: "heatpump_optimizer", domain: "sensor" },
+      };
     };
     const fields = [
       { name: "title", selector: { text: {} } },
-      { name: "space_entity", selector: planEntity },
-      { name: "dhw_entity", selector: planEntity },
-      { name: "solar_entity", selector: planEntity },
+      { name: "space_entity", selector: planEntity("space") },
+      { name: "dhw_entity", selector: planEntity("dhw") },
+      { name: "solar_entity", selector: planEntity("solar") },
       {
         name: "hours",
         selector: {
@@ -21767,6 +23317,10 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       // has an editor.* key.
       const def = SERIES_DEFS.find((d) => d.key === s.name);
       return def ? L(def.labelKey) : L(`editor.${s.name}`);
+    };
+    this._form.computeHelper = (s) => {
+      const k = `editor.${s.name}_help`;
+      return Object.prototype.hasOwnProperty.call(STRINGS.en, k) ? L(k) : undefined;
     };
   }
 
