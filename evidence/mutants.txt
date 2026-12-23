@@ -1,0 +1,41 @@
+c5a8801ae565233a86f25244cf84690123a0d684
+### head
+block 34864 35184
+ok   every pinned grader given a token runs its own copy under the Actions token on the pull request 
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+ok   and any edit to the arm's job, or to what reaches it, disarms it (null control) 
+RESULT failed=0
+### M1 tests.yml back to 10
+block 34864 35184
+FAIL every pinned grader given a token runs its own copy under the Actions token on the pull request | seams=['.claude/workflows/budget_raise_gate.py', '.claude/workflows/field_coverage.mjs', '.claude/workflows/policy_lint.mjs', '.claude/workflows/policy_lint_envmatrix.mjs', 'tests/nightly_status.py', 'tools/audit/seat/gh_read_run.py', 'tools/ci/codescan_wait.p
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+FAIL and any edit to the arm's job, or to what reaches it, disarms it (null control) | mismatch at head: graders-head-copy.timeout-minutes (10 != 20); still armed under: []
+RESULT failed=2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+### M2 canon back to 10
+block 34864 35184
+FAIL every pinned grader given a token runs its own copy under the Actions token on the pull request | seams=['.claude/workflows/budget_raise_gate.py', '.claude/workflows/field_coverage.mjs', '.claude/workflows/policy_lint.mjs', '.claude/workflows/policy_lint_envmatrix.mjs', 'tests/nightly_status.py', 'tools/audit/seat/gh_read_run.py', 'tools/ci/codescan_wait.p
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+FAIL and any edit to the arm's job, or to what reaches it, disarms it (null control) | mismatch at head: graders-head-copy.timeout-minutes (20 != 10); still armed under: []
+RESULT failed=2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+### M3 governance.yml back to 10 (expected unpinned)
+block 34864 35184
+ok   every pinned grader given a token runs its own copy under the Actions token on the pull request 
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+ok   and any edit to the arm's job, or to what reaches it, disarms it (null control) 
+RESULT failed=0
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+### M4 governance.yml timeout deleted (expected unpinned)
+block 34864 35184
+ok   every pinned grader given a token runs its own copy under the Actions token on the pull request 
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+ok   and any edit to the arm's job, or to what reaches it, disarms it (null control) 
+RESULT failed=0
+ 1 file changed, 1 deletion(-)
+### base null control
+block 34864 35184
+ok   every pinned grader given a token runs its own copy under the Actions token on the pull request 
+ok   and the arm fires on exactly the pathspec policy-docs restores from the base 
+ok   and any edit to the arm's job, or to what reaches it, disarms it (null control) 
+RESULT failed=0

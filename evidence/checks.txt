@@ -1,0 +1,55 @@
+cancelled tests / closures 158149333572 2026-12-22T23:57:38Z 2026-12-23T01:37:57Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333572
+failure gate 158151425496 2026-12-23T00:00:36Z 2026-12-23T00:01:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158151425496
+failure gate 158221560173 2026-12-23T02:30:52Z 2026-12-23T02:32:05Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158221560173
+skipped codeql 158148697089 2026-12-22T23:54:32Z 2026-12-22T23:54:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148697089
+skipped governance / record 158148543602 2026-12-22T23:54:17Z 2026-12-22T23:54:16Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148543602
+skipped governance 158148695761 2026-12-22T23:54:32Z 2026-12-22T23:54:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148695761
+skipped hassfest 158148696397 2026-12-22T23:54:32Z 2026-12-22T23:54:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148696397
+skipped kernel-points 158148543184 2026-12-22T23:54:17Z 2026-12-22T23:54:16Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148543184
+skipped kernel-points 158148696201 2026-12-22T23:54:32Z 2026-12-22T23:54:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148696201
+skipped pr-contract 158151427334 2026-12-22T23:59:17Z 2026-12-22T23:59:17Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158151427334
+skipped sweep-self 158152779736 2026-12-23T00:01:33Z 2026-12-23T00:01:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158152779736
+skipped sweep-self 158237288102 2026-12-23T02:32:05Z 2026-12-23T02:32:05Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158237288102
+skipped tests / ci-ratchet 158208111174 2026-12-23T01:37:58Z 2026-12-23T01:37:58Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158208111174
+skipped tests / claims-autofix 158165631982 2026-12-23T00:23:00Z 2026-12-23T00:22:59Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158165631982
+skipped tests / closures-autofix 158208110933 2026-12-23T01:37:58Z 2026-12-23T01:37:58Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158208110933
+skipped tests / mutation-autofix 158150418296 2026-12-22T23:57:31Z 2026-12-22T23:57:31Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158150418296
+skipped tests / mutation-pins 158150417122 2026-12-22T23:57:31Z 2026-12-22T23:57:30Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158150417122
+skipped tests / nightly-ha 158149336629 2026-12-22T23:55:38Z 2026-12-22T23:55:37Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149336629
+skipped tests / replay 158149337263 2026-12-22T23:55:38Z 2026-12-22T23:55:37Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149337263
+skipped tests 158148696302 2026-12-22T23:54:32Z 2026-12-22T23:54:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148696302
+skipped validate 158148696314 2026-12-22T23:54:32Z 2026-12-22T23:54:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148696314
+success CodeQL 158149048192 2026-12-22T23:55:08Z 2026-12-22T23:55:11Z https://github.com/tvofi/heatpump_optimizer/runs/158149048192
+success arch-score / arch-score 158148541166 2026-12-22T23:55:59Z 2026-12-22T23:58:15Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148541166
+success arch-score / arch-score 158148692842 2026-12-22T23:56:57Z 2026-12-22T23:59:16Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148692842
+success budget-raise-gate / budget-raise-gate 158148540970 2026-12-22T23:55:57Z 2026-12-22T23:57:27Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540970
+success budget-raise-gate / budget-raise-gate 158148692869 2026-12-22T23:56:05Z 2026-12-22T23:57:18Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158148692869
+success cancel-superseded 158147921539 2026-12-22T23:53:21Z 2026-12-22T23:53:38Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158147921539
+success cancel-superseded 158147930965 2026-12-22T23:53:21Z 2026-12-22T23:53:38Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158147930965
+success codeql / Analyze (actions) 158148540888 2026-12-22T23:54:24Z 2026-12-22T23:55:17Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540888
+success codeql / Analyze (javascript-typescript) 158148540913 2026-12-22T23:54:38Z 2026-12-22T23:55:58Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540913
+success codeql / Analyze (python) 158148541004 2026-12-22T23:54:37Z 2026-12-22T23:57:06Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148541004
+success governance / env-matrix 158148540745 2026-12-22T23:54:37Z 2026-12-23T00:03:08Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540745
+success governance / instrument-self-tests 158148540782 2026-12-22T23:54:23Z 2026-12-23T00:30:00Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540782
+success governance / policy-docs 158148540763 2026-12-22T23:54:22Z 2026-12-23T00:00:29Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540763
+success governance / wave-script 158148540803 2026-12-22T23:54:22Z 2026-12-22T23:55:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540803
+success hassfest / hassfest 158148540737 2026-12-22T23:55:24Z 2026-12-22T23:55:52Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540737
+success pr-contract / pr-contract 158208109482 2026-12-23T02:00:52Z 2026-12-23T02:03:18Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158208109482
+success prelude 158147921191 2026-12-22T23:53:20Z 2026-12-22T23:54:16Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158147921191
+success prelude 158147931531 2026-12-22T23:53:28Z 2026-12-22T23:54:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202240945/job/158147931531
+success tests / arch-instrument 158149333486 2026-12-22T23:58:54Z 2026-12-23T00:22:57Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333486
+success tests / briefs 158148541001 2026-12-22T23:55:19Z 2026-12-22T23:57:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148541001
+success tests / browser 158149333481 2026-12-22T23:57:14Z 2026-12-23T00:02:37Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333481
+success tests / closure-scope 158148540714 2026-12-22T23:54:38Z 2026-12-22T23:55:37Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540714
+success tests / coverage 158149333402 2026-12-22T23:57:38Z 2026-12-23T00:39:13Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333402
+success tests / coverage-ratchet 158175187897 2026-12-23T00:39:21Z 2026-12-23T00:39:36Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158175187897
+success tests / fast (3.14, 1/4) 158149333552 2026-12-22T23:58:23Z 2026-12-23T00:00:51Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333552
+success tests / fast (3.14, 2/4) 158149333590 2026-12-22T23:57:24Z 2026-12-23T00:22:59Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333590
+success tests / fast (3.14, 3/4) 158149333568 2026-12-22T23:58:07Z 2026-12-23T00:22:43Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333568
+success tests / fast (3.14, 4/4) 158149333549 2026-12-22T23:57:29Z 2026-12-23T00:16:25Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333549
+success tests / graders-head-copy 158175187863 2026-12-23T00:39:20Z 2026-12-23T00:40:32Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158175187863
+success tests / lane-proofs 158175187853 2026-12-23T00:39:20Z 2026-12-23T00:39:26Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158175187853
+success tests / mutation 158148540808 2026-12-22T23:55:40Z 2026-12-22T23:57:30Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540808
+success tests / nightly-status 158148540942 2026-12-22T23:56:05Z 2026-12-22T23:56:20Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540942
+success tests / typing 158149333367 2026-12-22T23:57:09Z 2026-12-22T23:58:48Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158149333367
+success validate / validate-hacs 158148540545 2026-12-22T23:55:07Z 2026-12-22T23:55:47Z https://github.com/tvofi/heatpump_optimizer/actions/runs/51202238782/job/158148540545
