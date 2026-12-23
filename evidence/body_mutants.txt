@@ -1,4 +1,0 @@
-rank-reversed rc 1 mutant_router self-test: 15 checks, 2 failed ['FAIL multi-module alpha keeps top-5 ranked guard/branch/boundary/clamp first', 'FAIL multi-module beta keeps all 3 ranked correctly']
-filter-disabled rc 1 mutant_router self-test: 15 checks, 2 failed ['FAIL --changed-files filters cleanly to beta only', 'FAIL --changed-files null control (empty list) yields 0 briefs']
-malformed-swallowed rc 1 mutant_router self-test: 15 checks, 2 failed ['FAIL malformed text line fails closed (rc=2, no silent zero)', 'FAIL malformed JSON shape fails closed (rc=2)']
-equiv-ignored rc 1 mutant_router self-test: 15 checks, 1 failed ['FAIL dedups twin txt+json, drops ledger killed_by/equivalent and stale entries']
