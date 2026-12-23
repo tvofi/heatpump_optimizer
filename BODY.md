@@ -39,6 +39,8 @@ Carries D17-s3-02, D10-s2-02, D17-s3-03, D17-s3-05 and D1-s3-79 are not in this 
 
 `347318b4ecc36463d040d7f74faf83f777be532c`
 
+`PRE-PR: 347318b4ecc36463d040d7f74faf83f777be532c 0000000000000000000 rc=0` (scoped: `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`; the suites the gate scope selects were run separately)
+
 ## Mutation proof
 
 `mutant_run.py --probe --diff origin/main...HEAD`:
