@@ -93,12 +93,50 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "unrestored-save-return-in-try"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unrestored-save-return"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unrestored-save-except"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unload-order"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "cancel-no-await"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "eager-task-register"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 5
   },
@@ -113,12 +151,29 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "discarded-save-held"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "mutate-before-send-guard"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "mutate-before-send-gated"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 3
   },
@@ -133,12 +188,50 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "per-call-store-return"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "per-call-store-local"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "load-no-release-guard-assign"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "load-no-release-guard-callback"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "load-then-cleanup-save"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "unlocked-load-assign"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 17
   },
@@ -315,12 +408,22 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "await-process"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "await-optimize"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 1
   },

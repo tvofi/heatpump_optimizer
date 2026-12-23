@@ -6,7 +6,7 @@ _await_process or _await_optimize without calling admit_background(...) or
 holding an in-flight lock/flag guard.
 
 Usage:
-  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_unbudgeted_background.py [--pkg DIR] [--null | --perturb | --controls]
+  PYTHONPATH=tests/hastub python3 tools/audit/classes/n_unbudgeted_background.py [--pkg DIR] [--null | --perturb SHAPE | --controls]
 """
 from __future__ import annotations
 
@@ -76,11 +76,28 @@ class Coord:
         if not solve_gate.admit_background(solve_gate.gate_for(self)):
             return None
         return await _await_process(self.hass, work)
+
+    async def refresh_locked(self):
+        async with self.gate:
+            return await _await_optimize(self.hass, work)
+
+    async def refresh_flagged(self):
+        if self._solve_in_flight:
+            return None
+        return await _await_optimize(self.hass, work)
 '''
-PLANT = '''
-    async def diagnose_bad(self):
-        return await _await_process(self.hass, diagnose)
-'''
+PLANTS: dict[str, str] = {
+    "await-process": '''
+
+async def diagnose_bad(self):
+    return await _await_process(self.hass, diagnose)
+''',
+    "await-optimize": '''
+
+async def optimize_bad(self):
+    return await _await_optimize(self.hass, solve)
+''',
+}
 
 
 def main(argv: list[str]) -> int:
@@ -90,7 +107,13 @@ def main(argv: list[str]) -> int:
         return ratchet.main(["--controls", "N-unbudgeted-background"])
     if "--null" in argv or "--perturb" in argv:
         d = Path(tempfile.mkdtemp(prefix="unbudgeted-bg-"))
-        (d / "m.py").write_text(CLEAN + (PLANT if "--perturb" in argv else ""), encoding="utf-8")
+        plant = ""
+        if "--perturb" in argv:
+            shape = "".join(argv[argv.index("--perturb") + 1:][:1])
+            if shape not in PLANTS:
+                raise SystemExit(f"--perturb needs a known shape, one of: {', '.join(PLANTS)}")
+            plant = PLANTS[shape]
+        (d / "m.py").write_text(CLEAN + plant, encoding="utf-8")
         pkg = d
     else:
         pkg = Path(argv[argv.index("--pkg") + 1]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")
