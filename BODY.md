@@ -1,8 +1,8 @@
-Brings `dev/programme/RULINGS.md` up to date: the current-mandate bullet names comment 7761231887 (scope all, until 2027-01-15T06:14Z) in place of 6893738184, which expired 2026-12-15 and moves to the closing list; the owner's entries of 2026-12-23 are added. A record batch change: it lands with the next batch at a stamp.
+Brings `dev/programme/RULINGS.md` up to date: the current-mandate bullet names comment 7995383668 (scope all, until 2027-01-15T06:14Z); 7761231887, and 6893738184 which expired 2026-12-15, move to the closing list; the owner's entries of 2026-12-23 are added. A record batch change: it lands with the next batch at a stamp.
 
 ## Head
 
-ae0bd9aee241363cd4b660d28694224d97750568
+3a8d67c275bd8489c244e053658d923605e9962f
 
 ## Mutation proof
 
