@@ -18,6 +18,8 @@ Publish: an orphan commit holding verdict.md and ev/ (no host paths) to refs/hea
 `Fix review: merge <head40>` or `Fix review: blocked <head40> <class>: <why>`. Then post DONE and end your session. Signing is a separate job.
 
 
+The pull request is open: #4897, head 9b1737721e70e5b8b0a98a4bd69ba80608e42673 (the handoff caae4689 plus the opening's delivery row). Review that head and name it in the verdict.
+
 A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA its verdict names; no other ev/ file may differ from it only by case (the bus refuses both faults). Every finding item of the verdict, notes included, carries a line 'Carry: <group>', 'Carry: #<issue>' or 'Carry: dismissed: <reason of two words or more>' ('Carry: none' is refused).
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
