@@ -1,3 +1,4 @@
 1798042846 INIT r12-des-4859-start-trim
 1798042863 HB alive
 1798042955 CKPT harness written; head and main baselines run
+1798043195 CKPT variants measured; latch variant and sweep running snapshot e10d40e5a296
