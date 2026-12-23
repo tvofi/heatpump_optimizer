@@ -1,0 +1,208 @@
+## base a_solar_sensor_horizon.py
+RESULT no_forecast_night_steps_with_sensor_sun=28 steps  # of 28 night steps, night max=600.0 W/m2, forecast_held=False
+RESULT null_forecast_present_night_steps_with_sensor_sun=0 steps  # of 28 night steps, night max=0.0 W/m2, forecast_held=True
+RESULT sensor_unset_night_steps_with_sensor_sun=0 steps  # of 28 night steps, night max=0.0 W/m2, forecast_held=False
+## head a_solar_sensor_horizon.py
+RESULT no_forecast_night_steps_with_sensor_sun=0 steps  # of 28 night steps, night max=0.0 W/m2, forecast_held=False
+RESULT null_forecast_present_night_steps_with_sensor_sun=0 steps  # of 28 night steps, night max=0.0 W/m2, forecast_held=True
+RESULT sensor_unset_night_steps_with_sensor_sun=0 steps  # of 28 night steps, night max=0.0 W/m2, forecast_held=False
+## base export_price_age.py
+RESULT future_live=1
+RESULT accepted_stale=1 states
+RESULT fresh_live=1
+RESULT unavailable_live=0
+## head export_price_age.py
+RESULT future_live=0
+RESULT accepted_stale=0 states
+RESULT fresh_live=1
+RESULT unavailable_live=0
+## base fee_unavailable.py
+RESULT booked_fee_live=0.8000 SEK
+RESULT booked_fee_unavailable=0.0000 SEK
+RESULT booked_fee_unknown=0.0000 SEK
+RESULT published_current_grid_fee_live=0.4000 SEK/kWh
+RESULT published_current_grid_fee_unavailable=0.0000 SEK/kWh
+## head fee_unavailable.py
+TypeError: type NoneType doesn't define __round__ method
+## base flag_held_on.py
+RESULT undistorted_on_change=12 of 18 cells
+RESULT carve_missed_on_change=8 of 12 cells
+RESULT undistorted_polling=0 of 18 cells
+RESULT carve_missed_polling=0 of 12 cells
+## head flag_held_on.py
+RESULT undistorted_on_change=12 of 18 cells
+RESULT carve_missed_on_change=8 of 12 cells
+RESULT undistorted_polling=0 of 18 cells
+RESULT carve_missed_polling=0 of 12 cells
+## base freq_stale.py
+RESULT folds_live=1 samples
+RESULT reported_live=1 bool
+RESULT latch_tripped_live=0 bool
+RESULT folds_dead=1 samples
+RESULT reported_dead=1 bool
+RESULT latch_tripped_dead=1 bool
+RESULT folds_future=1 samples
+RESULT reported_future=1 bool
+RESULT latch_tripped_future=1 bool
+## head freq_stale.py
+RESULT folds_live=1 samples
+RESULT reported_live=1 bool
+RESULT latch_tripped_live=0 bool
+RESULT folds_dead=0 samples
+RESULT reported_dead=0 bool
+RESULT latch_tripped_dead=0 bool
+RESULT folds_future=0 samples
+RESULT reported_future=0 bool
+RESULT latch_tripped_future=0 bool
+## base meter_age_bypass.py
+RESULT reader_ok_stale=0 count
+RESULT silent_cap_stale_kw=3.0
+RESULT running_class_stale=True
+RESULT stale_seams_delivering=2 count
+RESULT reader_ok_fresh=1 count
+RESULT silent_cap_fresh_kw=3.0
+RESULT fresh_seams_delivering=2 count
+## head meter_age_bypass.py
+RESULT reader_ok_stale=0 count
+RESULT silent_cap_stale_kw=None
+RESULT running_class_stale=None
+RESULT stale_seams_delivering=0 count
+RESULT reader_ok_fresh=1 count
+RESULT silent_cap_fresh_kw=None
+RESULT fresh_seams_delivering=1 count
+## base return_watch_scope.py
+RESULT watchdog_flags_CONF_SOLAR_RADIATION_ENTITY=1
+RESULT watched_CONF_SOLAR_RADIATION_ENTITY=1
+RESULT requests_CONF_SOLAR_RADIATION_ENTITY=1 requests
+RESULT room_source_unknown_CONF_SOLAR_RADIATION_ENTITY=0
+RESULT watchdog_flags_CONF_ROOM_SOURCE_A_POWER_ENTITY=0
+RESULT watched_CONF_ROOM_SOURCE_A_POWER_ENTITY=0
+RESULT requests_CONF_ROOM_SOURCE_A_POWER_ENTITY=0 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_A_POWER_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_B_POWER_ENTITY=0
+RESULT watched_CONF_ROOM_SOURCE_B_POWER_ENTITY=0
+RESULT requests_CONF_ROOM_SOURCE_B_POWER_ENTITY=0 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_B_POWER_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=0
+RESULT watched_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=0
+RESULT requests_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=0 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=0
+RESULT watched_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=0
+RESULT requests_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=0 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_A_FLAG_ENTITY=0
+RESULT watched_CONF_ROOM_SOURCE_A_FLAG_ENTITY=0
+RESULT requests_CONF_ROOM_SOURCE_A_FLAG_ENTITY=0 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_A_FLAG_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_B_FLAG_ENTITY=0
+RESULT watched_CONF_ROOM_SOURCE_B_FLAG_ENTITY=0
+RESULT requests_CONF_ROOM_SOURCE_B_FLAG_ENTITY=0 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_B_FLAG_ENTITY=1
+RESULT watchdog_flags_CONF_VALVE_OUTLET_TEMP_ENTITY=0
+RESULT watched_CONF_VALVE_OUTLET_TEMP_ENTITY=0
+RESULT requests_CONF_VALVE_OUTLET_TEMP_ENTITY=0 requests
+RESULT room_source_unknown_CONF_VALVE_OUTLET_TEMP_ENTITY=0
+RESULT watchdog_flags_CONF_WOOD_TANK_TOP_ENTITY=0
+RESULT watched_CONF_WOOD_TANK_TOP_ENTITY=0
+RESULT requests_CONF_WOOD_TANK_TOP_ENTITY=0 requests
+RESULT room_source_unknown_CONF_WOOD_TANK_TOP_ENTITY=0
+RESULT unwatched=8 slots
+RESULT unflagged=8 slots
+## head return_watch_scope.py
+RESULT watchdog_flags_CONF_SOLAR_RADIATION_ENTITY=1
+RESULT watched_CONF_SOLAR_RADIATION_ENTITY=1
+RESULT requests_CONF_SOLAR_RADIATION_ENTITY=1 requests
+RESULT room_source_unknown_CONF_SOLAR_RADIATION_ENTITY=0
+RESULT watchdog_flags_CONF_ROOM_SOURCE_A_POWER_ENTITY=1
+RESULT watched_CONF_ROOM_SOURCE_A_POWER_ENTITY=1
+RESULT requests_CONF_ROOM_SOURCE_A_POWER_ENTITY=1 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_A_POWER_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_B_POWER_ENTITY=1
+RESULT watched_CONF_ROOM_SOURCE_B_POWER_ENTITY=1
+RESULT requests_CONF_ROOM_SOURCE_B_POWER_ENTITY=1 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_B_POWER_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=1
+RESULT watched_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=1
+RESULT requests_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=1 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_A_SURFACE_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=1
+RESULT watched_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=1
+RESULT requests_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=1 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_B_SURFACE_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_A_FLAG_ENTITY=1
+RESULT watched_CONF_ROOM_SOURCE_A_FLAG_ENTITY=1
+RESULT requests_CONF_ROOM_SOURCE_A_FLAG_ENTITY=1 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_A_FLAG_ENTITY=1
+RESULT watchdog_flags_CONF_ROOM_SOURCE_B_FLAG_ENTITY=1
+RESULT watched_CONF_ROOM_SOURCE_B_FLAG_ENTITY=1
+RESULT requests_CONF_ROOM_SOURCE_B_FLAG_ENTITY=1 requests
+RESULT room_source_unknown_CONF_ROOM_SOURCE_B_FLAG_ENTITY=1
+RESULT watchdog_flags_CONF_VALVE_OUTLET_TEMP_ENTITY=1
+RESULT watched_CONF_VALVE_OUTLET_TEMP_ENTITY=1
+RESULT requests_CONF_VALVE_OUTLET_TEMP_ENTITY=1 requests
+RESULT room_source_unknown_CONF_VALVE_OUTLET_TEMP_ENTITY=0
+RESULT watchdog_flags_CONF_WOOD_TANK_TOP_ENTITY=1
+RESULT watched_CONF_WOOD_TANK_TOP_ENTITY=1
+RESULT requests_CONF_WOOD_TANK_TOP_ENTITY=1 requests
+RESULT room_source_unknown_CONF_WOOD_TANK_TOP_ENTITY=0
+RESULT unwatched=0 slots
+RESULT unflagged=0 slots
+## base room_source_power_onchange.py
+RESULT unknown_published_a=13 cycles
+RESULT frozen_a=13 cycles
+RESULT unknown_published_a_null=0 cycles
+RESULT frozen_a_null=0 cycles
+RESULT unknown_published_b=13 cycles
+RESULT frozen_b=13 cycles
+RESULT unknown_published_b_null=0 cycles
+RESULT frozen_b_null=0 cycles
+RESULT unknown_published_surface_a=13 cycles
+RESULT frozen_surface_a=13 cycles
+RESULT unknown_published_surface_a_null=0 cycles
+RESULT unknown_published_surface_b=13 cycles
+RESULT frozen_surface_b=13 cycles
+RESULT unknown_published_surface_b_null=0 cycles
+## head room_source_power_onchange.py
+RESULT unknown_published_a=0 cycles
+RESULT frozen_a=0 cycles
+RESULT unknown_published_a_null=0 cycles
+RESULT frozen_a_null=0 cycles
+RESULT unknown_published_b=0 cycles
+RESULT frozen_b=0 cycles
+RESULT unknown_published_b_null=0 cycles
+RESULT frozen_b_null=0 cycles
+RESULT unknown_published_surface_a=3 cycles
+RESULT frozen_surface_a=3 cycles
+RESULT unknown_published_surface_a_null=0 cycles
+RESULT unknown_published_surface_b=3 cycles
+RESULT frozen_surface_b=3 cycles
+RESULT unknown_published_surface_b_null=0 cycles
+## base solar_holdover.py
+RESULT held_published_unavailable=25 cycles
+RESULT sunlit_dark_unavailable=25 cycles
+RESULT held_published_stale=25 cycles
+RESULT sunlit_dark_stale=25 cycles
+RESULT held_published_null=0 cycles
+RESULT sunlit_dark_null=0 cycles
+## head solar_holdover.py
+RESULT held_published_unavailable=0 cycles
+RESULT sunlit_dark_unavailable=0 cycles
+RESULT held_published_stale=0 cycles
+RESULT sunlit_dark_stale=0 cycles
+RESULT held_published_null=0 cycles
+RESULT sunlit_dark_null=0 cycles
+## base weather_fabricated_default.py
+RESULT n_steps=96 steps
+RESULT invented_steps=92 steps
+RESULT horizon_mean_c=4.17 C
+RESULT stale_hours=0.0 h
+RESULT invented_steps_null=0 steps
+RESULT horizon_mean_c_null=-14.04 C
+## head weather_fabricated_default.py
+RESULT n_steps=96 steps
+RESULT invented_steps=0 steps
+RESULT horizon_mean_c=-15.00 C
+RESULT stale_hours=0.0 h
+RESULT invented_steps_null=0 steps
+RESULT horizon_mean_c_null=-14.04 C

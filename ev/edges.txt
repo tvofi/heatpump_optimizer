@@ -1,0 +1,80 @@
+== base
+inlet 50F 10.0
+inlet 200F None
+inlet 283K 10.0
+inlet quiet 3d None
+inlet polled 25h None
+inlet future None
+inlet nan None
+inlet W unit 8.0
+fee ('0.4', 'SEK/kWh') 0.4
+fee ('40', 'öre/kWh') 0.4
+fee ('400', 'SEK/MWh') 0.4
+fee ('0.4', None) 0.4
+fee ('0', 'SEK/kWh') 0.0
+fee ('-0.1', 'SEK/kWh') -0.1
+fee ('unavailable', None) None
+fee ('inf', None) None
+fee ('abc', None) None
+fee ('0.4', 'kWh') 0.4
+fee ('0.4', 'MWh') 0.4
+fee quiet 40d 0.4
+fee polled 27h 0.4
+fee polled 27h wd off 0.4
+fee future 0.4
+freq number (45.0, 20.0, 90.0, 'number')
+freq both (50.0, 20.0, 90.0, 'number')
+freq number+sensor dead (50.0, 20.0, 90.0, 'number')
+freq sensor missing (None, 20.0, 90.0, 'number')
+freq rpm->kHz (50.0, 30.0, 120.0, 'sensor')
+freq quiet (0.0, 30.0, 120.0, 'sensor')
+meter 1.2kW 2 poll=False 1.2
+meter 1200W 2 poll=False 1.2
+meter 1.2kW 180 poll=True 1.2
+meter 0kW 2 poll=False None
+meter 1.2kW 180 poll=False 1.2
+meter config id list None
+fault flag past True True None
+fault flag future True True None
+
+== head
+inlet 50F 10.0
+inlet 200F None
+inlet 283K 10.0
+inlet quiet 3d 8.0
+inlet polled 25h None
+Input dhw_inlet_entity (s.i) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+inlet future None
+inlet nan None
+inlet W unit 8.0
+fee ('0.4', 'SEK/kWh') 0.4
+fee ('40', 'öre/kWh') 0.4
+fee ('400', 'SEK/MWh') 0.4
+fee ('0.4', None) 0.4
+fee ('0', 'SEK/kWh') 0.0
+fee ('-0.1', 'SEK/kWh') -0.1
+fee ('unavailable', None) None
+fee ('inf', None) None
+fee ('abc', None) None
+fee ('0.4', 'kWh') 0.4
+fee ('0.4', 'MWh') 400.0
+fee quiet 40d 0.4
+fee polled 27h None
+fee polled 27h wd off 0.4
+Input grid_fee_entity (s.f) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+fee future None
+freq number (45.0, 20.0, 90.0, 'number')
+freq both (50.0, 20.0, 90.0, 'number')
+freq number+sensor dead (None, 20.0, 90.0, 'number')
+freq sensor missing (None, 20.0, 90.0, 'number')
+freq rpm->kHz (50.0, 30.0, 120.0, 'sensor')
+freq quiet (0.0, 30.0, 120.0, 'sensor')
+meter 1.2kW 2 poll=False 1.2
+meter 1200W 2 poll=False 1.2
+meter 1.2kW 180 poll=True None
+meter 0kW 2 poll=False None
+meter 1.2kW 180 poll=False 1.2
+meter config id list None
+fault flag past True True None
+Input heat_pump_fault_entity (b.f) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+fault flag future True False stale

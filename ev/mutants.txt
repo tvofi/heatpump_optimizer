@@ -1,0 +1,37 @@
+null-comment SURVIVED features_inputs rc=0  | features_cycle rc=0 
+fab-solar-len KILLED features_inputs rc=0  | features_cycle rc=1 ['FAIL an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)  [']
+fee-health-read KILLED features_inputs rc=1 ['FAIL MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite  [']
+inlet-no-reader SURVIVED features_inputs rc=0  | features_cycle rc=0 
+whatif-reader KILLED features_inputs rc=1 ["FAIL a 180 min stale meter caps neither solve and a 2 min one caps both at the silent floor  [{'stale': [None, None], 'fresh': [3.0, None]}]"]
+savings-fee KILLED features_inputs rc=1 ['FAIL MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite  [', 'FAIL ledger and scenario_savings refuse explicit None/NaN grid_fee before booking (incl. SCENARIO_HOURS_META), while absent grid_fee defaults to 0.0  ']
+compose-fwd KILLED features_inputs rc=1 ['FAIL quiet_windows (all 5 helpers) and running_signal refuse a 180 min stale polled meter and keep a 2 min fresh meter  [stale=(None,None,None,None), ', "FAIL a 180 min stale meter caps neither solve and a 2 min one caps both at the silent floor  [{'stale': [None, None], 'fresh': [None, None]}]"]
+run-freq SURVIVED features_inputs rc=0  | features_cycle rc=0 
+t-freq SURVIVED features_inputs rc=0  | features_cycle rc=0 
+t-roomB KILLED features_inputs rc=1 ['FAIL room-source power keys are inf on-change, surface keys are QUIET_STORE_MAX_AGE_MINUTES, and polling remains 60.0; electric-heat flags stay 30.0 (']
+ext-order KILLED features_inputs rc=1 ['FAIL _update_current_state passes reader to _update_external_heat_detection before storing _input_health and arming _input_returns  [missing_health=[]']
+solar-hold KILLED features_inputs rc=1 ['FAIL a lost pyranometer with no fallback clears the irradiance, never holds it  [published 650.0, gain 3.185, state 650.0]', 'FAIL D12 rows: Open-Meteo answering fills the lost sensor, Open-Meteo silent clears it too, a live sensor is read, and an install with no source keeps']
+solar-horizon KILLED features_inputs rc=0  | features_cycle rc=1 ['FAIL without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)  [series [600.0, 600.0, 600.0, 600.0, 600.0, 600.0, 600.0']
+price-ok KILLED features_inputs rc=1 ['FAIL _pv_export_price reads live when fresh, falls back to static pv_export_price on stale polling, future, or unavailable  [fresh=0.83, stale=0.83, f', 'FAIL MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite  [']
+ext-reader KILLED features_inputs rc=1 ["FAIL _update_current_state passes reader to _update_external_heat_detection before storing _input_health and arming _input_returns  [missing_health=['"]
+freq-coord-reader KILLED features_inputs rc=1 ["FAIL stale and future compressor freq readings yield None while preserving the number entity's range; fresh sensor reports  [stale=(None, 20.0, 90.0, "]
+scenario-fee KILLED features_inputs rc=1 ['FAIL ledger and scenario_savings refuse explicit None/NaN grid_fee before booking (incl. SCENARIO_HOURS_META), while absent grid_fee defaults to 0.0  ']
+cws-fwd KILLED features_inputs rc=1 ['FAIL quiet_windows (all 5 helpers) and running_signal refuse a 180 min stale polled meter and keep a 2 min fresh meter  [stale=(None,None,None,None), ', "FAIL a 180 min stale meter caps neither solve and a 2 min one caps both at the silent floor  [{'stale': [None, None], 'fresh': [None, None]}]"]
+future-gate KILLED features_inputs rc=1 ['FAIL future stamps with last_reported == last_updated or absent last_reported are refused as stale (quiet=False) even on math.inf on-change and UNBOUN', "FAIL StateLookupHass supports WeakKeyDictionary tables and evicts without a reference cycle  [StateLookupHass=<class 'heatpump_optimizer.inputs.StateL"]
+t-export KILLED features_inputs rc=1 ['FAIL _pv_export_price reads live when fresh, falls back to static pv_export_price on stale polling, future, or unavailable  [fresh=0.83, stale=0.1, fu']
+t-surfB KILLED features_inputs rc=1 ['FAIL room-source power keys are inf on-change, surface keys are QUIET_STORE_MAX_AGE_MINUTES, and polling remains 60.0; electric-heat flags stay 30.0 (']
+fab-5C KILLED features_inputs rc=0  | features_cycle rc=1 ['FAIL an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)  [']
+fee-zero KILLED features_inputs rc=1 ['FAIL MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite  [', "FAIL no DHW, one zone: lost inputs read missing, live ones read, unset ones keep their numbers  [{'lost': (None, 0.0, 1.0, 0.1, 'seasonal', None, True"]
+inlet-ok KILLED features_inputs rc=1 ['FAIL _dhw_inlet_c uses InputReader: quiet >24h kept, dead polled >24h refused, future refused, None entity returns None  [table=1440.0]']
+solve-reader KILLED features_inputs rc=1 ["FAIL a 180 min stale meter caps neither solve and a 2 min one caps both at the silent floor  [{'stale': [None, None], 'fresh': [None, 3.0]}]"]
+fee-ledger-nan KILLED features_inputs rc=1 ['FAIL MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite  [', "FAIL no DHW, one zone: lost inputs read missing, live ones read, unset ones keep their numbers  [{'lost': (None, None, None, 0.1, 'seasonal', None, Fa"]
+freq-ok KILLED features_inputs rc=1 ["FAIL stale and future compressor freq readings yield None while preserving the number entity's range; fresh sensor reports  [stale=(55.0, 20.0, 90.0, "]
+run-meter KILLED features_inputs rc=1 ['FAIL quiet_windows (all 5 helpers) and running_signal refuse a 180 min stale polled meter and keep a 2 min fresh meter  [stale=(None,None,None,True), ']
+t-inlet KILLED features_inputs rc=1 ['FAIL _dhw_inlet_c uses InputReader: quiet >24h kept, dead polled >24h refused, future refused, None entity returns None  [table=1440.0]']
+t-fee SURVIVED features_inputs rc=0  | features_cycle rc=0 
+range-inlet KILLED features_inputs rc=1 ['FAIL _dhw_inlet_c uses InputReader: quiet >24h kept, dead polled >24h refused, future refused, None entity returns None  [table=1440.0]']
+
+the survivors, on other scripts
+inlet-no-reader features.py rc 1 [] ['1 of 6487 FEATURE CHECKS FAILED']
+t-freq n_staleness RESULT seams=46 flagged=15 (record 14)
+t-fee n_staleness RESULT seams=46 flagged=15 (record 14)
+run-freq features.py rc 1 [] ['1 of 6487 FEATURE CHECKS FAILED']

@@ -1,0 +1,31 @@
+== head fee_unavailable_none_safe
+RESULT booked_fee_live=0.8000 SEK
+RESULT booked_fee_unavailable=0.0000 SEK
+RESULT booked_fee_unknown=0.0000 SEK
+RESULT published_current_grid_fee_live=0.4000 SEK/kWh
+RESULT published_current_grid_fee_unavailable=nan SEK/kWh
+== head fault_future
+b.f has reported a fault since 2026-12-23T21:11:27.770272+00:00: the optimizer stops actuating the pump until it clears
+RESULT raised stamp 1 min old [False, True, True]
+Input heat_pump_fault_entity (b.f) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+RESULT raised stamp 60 min ahead, on change [False, False, False]
+b.f has reported a fault since 2026-12-23T21:12:27.770272+00:00: the optimizer stops actuating the pump until it clears
+RESULT raised changed 60 min ahead, re-polled [False, True, True]
+b.f has reported a fault since 2026-12-23T19:42:27.770272+00:00: the optimizer stops actuating the pump until it clears
+Input heat_pump_fault_entity (b.f) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+RESULT held, then off with a stamp ahead, then off once the clock passes: True True False
+== base fee_unavailable_none_safe
+RESULT booked_fee_live=0.8000 SEK
+RESULT booked_fee_unavailable=0.0000 SEK
+RESULT booked_fee_unknown=0.0000 SEK
+RESULT published_current_grid_fee_live=0.4000 SEK/kWh
+RESULT published_current_grid_fee_unavailable=0.0000 SEK/kWh
+== base fault_future
+b.f has reported a fault since 2026-12-23T21:11:28.676916+00:00: the optimizer stops actuating the pump until it clears
+RESULT raised stamp 1 min old [False, True, True]
+b.f has reported a fault since 2026-12-23T21:12:28.676916+00:00: the optimizer stops actuating the pump until it clears
+RESULT raised stamp 60 min ahead, on change [False, True, True]
+b.f has reported a fault since 2026-12-23T21:12:28.676916+00:00: the optimizer stops actuating the pump until it clears
+RESULT raised changed 60 min ahead, re-polled [False, True, True]
+b.f has reported a fault since 2026-12-23T19:42:28.676916+00:00: the optimizer stops actuating the pump until it clears
+RESULT held, then off with a stamp ahead, then off once the clock passes: True False False
