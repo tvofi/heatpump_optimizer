@@ -8,12 +8,15 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.helpers import issue_registry as ir
 
 from . import plan_breach
 from .const import DOMAIN
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 # Manifest ``documentation`` — the URL every repair notice links to (#558 F2).
 DOCUMENTATION_URL = "https://github.com/tvofi/heatpump_optimizer"
@@ -70,15 +73,16 @@ def clear_issue(hass: Any, issue_id: str) -> None:
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
 
 
-def note_plan_breaches(hass: Any, entry: Any, data: Any) -> None:
+def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any) -> None:
     """Raise or clear this entry's notices that its plan goes under a floor (D6-s6-01).
 
     ``data`` is the published payload, the plan sensors' own source;
-    ``None`` clears both (the entry unloads). The ids carry the entry,
+    ``None`` clears both (the entry unloads), and so does a payload of a
+    mode that does not solve (``plan_breach.breach_of``). The ids carry the entry,
     so one entry's recovered plan never clears another's notice.
     """
     for kind, issue in plan_breach.ISSUES.items():
-        breach = plan_breach.breach_of((data or {}).get("predictive_info"), kind)
+        breach = plan_breach.breach_of(data, kind)
         key = plan_breach.notice(breach, kind)
         set_issue(
             hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
