@@ -5,4 +5,5 @@ Part a = quarter 1 of 4 of GATE_SCOPE=full ./tests/run.sh, serial order, 11 of 4
 Commands and rc:
 rc=0 tests/env_drift.py --claims-only origin/main
 rc=0 tests/closure.py selftest
-VERDICT: RUNNING quarter1 tests/closure.py selftest
+rc=0 tests/features.py
+VERDICT: RUNNING quarter1 tests/features.py
