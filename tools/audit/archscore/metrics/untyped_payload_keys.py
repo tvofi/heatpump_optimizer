@@ -106,28 +106,18 @@ def _alias_bindings(stmts):
         s = todo.pop()
         if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
             continue
-        if isinstance(s, ast.Assign):
-            for t in s.targets:
-                yield from _unpack_bindings(t, s.value)
-        elif isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and s.value is not None:
-            yield s.target.id, s.value
-        elif isinstance(s, _TYPE_ALIAS):
+        if isinstance(s, _TYPE_ALIAS):
             yield s.name.id, s.value
+        for n in ast.walk(s) if not hasattr(s, "body") else [s]:
+            for t, v, ops in C.node_bindings(n):
+                if isinstance(t, ast.Name) and v is not None and not ops:
+                    yield t.id, v
         for attr in ("body", "orelse", "finalbody"):
             sub = getattr(s, attr, None)
             if isinstance(sub, list) and sub and isinstance(sub[0], ast.stmt):
                 todo.extend(sub)
         for h in getattr(s, "handlers", ()) or ():
             todo.extend(h.body)
-
-
-def _unpack_bindings(target: ast.AST, value: ast.AST):
-    if isinstance(target, ast.Name):
-        yield target.id, value
-    elif isinstance(target, (ast.Tuple, ast.List)) and isinstance(value, (ast.Tuple, ast.List)) \
-            and len(target.elts) == len(value.elts):
-        for t, v in zip(target.elts, value.elts):
-            yield from _unpack_bindings(t, v)
 
 
 def _import_any_aliases(pkg: C.Pkg) -> set[tuple[str, str]]:
@@ -248,6 +238,10 @@ class Flow:
         self.td = typed_dicts(pkg)
         self.memo: dict[tuple, tuple[dict, set]] = {}
         self.envs: dict[str, dict] = {}
+        #: The keys being built that a cycle cut short, and the modules and binding lists read so far.
+        self.cut: set = set()
+        self.modules: dict[str, C.Fn] = {}
+        self._binds: dict[str, list] = {}
         self._callsite_args: dict[tuple[str, str], list[tuple[C.Fn, ast.AST]]] | None = None
 
     def env(self, fn: C.Fn) -> dict:
@@ -368,32 +362,14 @@ class Flow:
             dyn.add(where)
             return keys, dyn
         if isinstance(e, ast.Name):
-            return self.var_keys(fn, e.id, stack)
+            return self.name_keys(fn, e, stack, where)
         if isinstance(e, ast.Attribute) and e.attr == "data" \
                 and C.COORD in self.eng.ev(e.value, self.env(fn), fn.mod, fn.cls):
             return keys, dyn
         if isinstance(e, ast.Call):
             f = e.func
             if isinstance(f, ast.Name) and f.id == "dict":
-                for a in e.args:
-                    if isinstance(a, (ast.List, ast.Tuple)):
-                        for elt in a.elts:
-                            if isinstance(elt, (ast.List, ast.Tuple)) and len(elt.elts) == 2 \
-                                    and isinstance(elt.elts[0], ast.Constant) and isinstance(elt.elts[0].value, str):
-                                keys.setdefault(elt.elts[0].value, (False, where))
-                            else:
-                                dyn.add(where)
-                    else:
-                        sk, sd = self.expr_keys(fn, a, stack)
-                        self.merge(keys, sk, set(), where)
-                        dyn |= sd
-                for kw in e.keywords:
-                    if kw.arg:
-                        keys.setdefault(kw.arg, (False, where))
-                    else:
-                        sk, sd = self.expr_keys(fn, kw.value, stack)
-                        self.merge(keys, sk, set(), where)
-                        dyn |= sd
+                self.merged_keys(fn, e.args, e.keywords, stack, keys, dyn, where)
                 return keys, dyn
             if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) \
                     and f.value.id == "dict" and f.attr == "fromkeys":
@@ -430,137 +406,160 @@ class Flow:
         dyn.add(where)
         return keys, dyn
 
-    def returned_keys(self, qual: str, stack: frozenset = frozenset()) -> tuple[dict, set]:
-        key = ("ret", qual)
+    def merged_keys(self, fn: C.Fn, args: list, kws: list, stack: frozenset, keys: dict, dyn: set, where: str) -> None:
+        """What ``dict(..)`` and ``d.update(..)`` take: mappings, displays of pairs, keywords and spreads."""
+        for a in args:
+            if isinstance(a, (ast.List, ast.Tuple)):
+                for elt in a.elts:
+                    if isinstance(elt, (ast.List, ast.Tuple)) and len(elt.elts) == 2:
+                        self._key(elt.elts[0], keys, dyn, where)
+                    else:
+                        dyn.add(where)
+            else:
+                self._follow(self.expr_keys(fn, a, stack), keys, dyn)
+        for kw in kws:
+            if kw.arg:
+                keys.setdefault(kw.arg, (False, where))
+            else:
+                self._follow(self.expr_keys(fn, kw.value, stack), keys, dyn)
+
+    def _follow(self, got: tuple[dict, set], keys: dict, dyn: set) -> None:
+        self.merge(keys, got[0], set(), "")
+        dyn |= got[1]
+
+    @staticmethod
+    def _key(k: ast.AST | None, keys: dict, dyn: set, where: str) -> None:
+        """One emitted key: its name where it is a literal, a dynamic site where it is not."""
+        if isinstance(k, ast.Constant) and isinstance(k.value, str):
+            keys.setdefault(k.value, (False, where))
+        else:
+            dyn.add(where)
+
+    def bound_keys(self, fn: C.Fn, value: ast.AST | None, ops: tuple[str, ...], stack: frozenset,
+                   where: str) -> tuple[dict, set]:
+        """The keys a binding gives its target: the value's own, or -- for a ``for`` over a package generator
+        or a ``with`` on a package context manager -- what that function yields. Any other binding form is a
+        dynamic site: the target is a dict nobody has read, not an empty one."""
+        if value is not None and ops in ((), ("aug",)):
+            return self.expr_keys(fn, value, stack)
+        if isinstance(value, ast.Call) and ops in (("item",), ("enter",)):
+            quals = [q for q, _s, _o in self.eng.callees(fn, value, self.env(fn))]
+            cm = {"contextmanager", "asynccontextmanager"}
+            if quals and all(bool(C._decorator_names(self.pkg.funcs[q].node) & cm) == (ops == ("enter",))
+                             and any(isinstance(n, ast.Yield) for n in self.body_nodes(self.pkg.funcs[q]))
+                             for q in quals):
+                keys: dict = {}
+                dyn: set = set()
+                for q in quals:
+                    self._follow(self.returned_keys(q, stack, yields=True), keys, dyn)
+                return keys, dyn
+        return {}, {where}
+
+    def _where(self, fn: C.Fn, n: ast.AST) -> str:
+        return f"{self.pkg.mods[fn.mod].rel.rsplit('/', 1)[-1]}:{getattr(n, 'lineno', 0)}"
+
+    def _memoised(self, key: tuple, stack: frozenset, build) -> tuple[dict, set]:
+        """``build(stack with key)``, memoised unless a cycle back to a key still being built cut it short: a
+        cut answer is right only inside that key's own."""
         if key in self.memo:
             return self.memo[key]
         if key in stack or len(stack) > 12:
+            self.cut.add(key if key in stack else None)
             return {}, set()
-        stack = stack | {key}
+        if not stack:
+            self.cut = set()
+        got = build(stack | {key})
+        self.cut.discard(key)
+        if not self.cut:
+            self.memo[key] = got
+        return got
+
+    def returned_keys(self, qual: str, stack: frozenset = frozenset(), yields: bool = False) -> tuple[dict, set]:
         fn = self.pkg.funcs[qual]
-        typed = self.contract(fn, fn.node.returns)
-        keys: dict = {}
-        dyn: set = set()
+
+        def build(stack: frozenset) -> tuple[dict, set]:
+            typed = self.contract(fn, fn.node.returns)
+            keys: dict = {}
+            dyn: set = set()
+            for n in self.body_nodes(fn):
+                if isinstance(n, ast.Yield if yields else ast.Return) and n.value is not None:
+                    self._follow(self.expr_keys(fn, n.value, stack), keys, dyn)
+            return {k: (t or k in typed, o) for k, (t, o) in keys.items()}, dyn
+        return self._memoised(("yield" if yields else "ret", qual), stack, build)
+
+    def name_keys(self, fn: C.Fn, e: ast.Name, stack: frozenset, where: str) -> tuple[dict, set]:
+        """A name read as a dict: a local or parameter of ``fn``, else a module-level name, followed in the
+        module that binds it. A name neither binds is a dynamic site."""
+        a = getattr(fn.node, "args", None)
+        params = {p.arg for p in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg) if p} if a else set()
+        if e.id in params or any(isinstance(t, ast.Name) and t.id == e.id for t, _v, _o, _n in self.binds(fn)):
+            return self.var_keys(fn, e.id, stack)
+        r = self.pkg.resolve_name(fn.mod, e.id)
+        if not r or r[0] != "var":
+            return {}, {where}
+        mod, name = r[1]
+        qual = f"{mod}:<module>"
+        if qual not in self.modules:
+            self.modules[qual] = C.Fn(qual, mod, None, self.pkg.mods[mod].tree, [], "function")
+            self.envs[qual] = {}
+        return self.var_keys(self.modules[qual], name, stack)
+
+    def binds(self, fn: C.Fn) -> list[tuple[ast.AST, ast.AST | None, tuple[str, ...], ast.AST]]:
+        """Every binding of ``fn``'s own scope, with the node that makes it; a comprehension's is its own."""
+        if fn.qual not in self._binds:
+            self._binds[fn.qual] = [(t, v, ops, n) for n in self.body_nodes(fn) if not isinstance(n, ast.comprehension)
+                                    for t, v, ops in C.node_bindings(n)]
+        return self._binds[fn.qual]
+
+    def writes(self, fn: C.Fn, is_it, stack: frozenset, keys: dict, dyn: set) -> None:
+        """The keys ``fn`` writes into the dict ``is_it`` recognises: item stores through any target, every
+        spelling of ``update`` / ``setdefault`` / ``__setitem__``, and a package function it is passed to."""
+        for t, _v, _ops, n in self.binds(fn):
+            if isinstance(t, ast.Subscript) and is_it(t.value):
+                self._key(t.slice, keys, dyn, self._where(fn, n))
+        local = {t.id: v for t, v, ops, _n in self.binds(fn) if isinstance(t, ast.Name) and not ops}
+        imports = self.eng._imports(fn.mod)
         for n in self.body_nodes(fn):
-            if isinstance(n, ast.Return) and n.value is not None:
-                sk, sd = self.expr_keys(fn, n.value, stack)
-                self.merge(keys, sk, typed, "")
-                dyn |= sd
-        keys = {k: (t or k in typed, o) for k, (t, o) in keys.items()}
-        self.memo[key] = (keys, dyn)
-        return keys, dyn
+            if not isinstance(n, ast.Call):
+                continue
+            hit = C.mutation_of(C.unaliased(n, local), imports)
+            if hit is not None and is_it(hit[0]):
+                _recv, method, args = hit
+                if method in ("setdefault", "__setitem__"):
+                    self._key(args[0] if args else None, keys, dyn, self._where(fn, n))
+                elif method == "update":
+                    self.merged_keys(fn, args, n.keywords, stack, keys, dyn, self._where(fn, n))
+                continue
+            argpos = [i for i, x in enumerate(n.args) if is_it(x)]
+            kwpos = [kw.arg for kw in n.keywords if kw.arg and is_it(kw.value)]
+            for q, _s, off in self.eng.callees(fn, n, self.env(fn)) if argpos or kwpos else ():
+                params = self.pkg.funcs[q].params
+                for p in [params[i + off] for i in argpos if i + off < len(params)] + [k for k in kwpos if k in params]:
+                    self._follow(self.var_keys(self.pkg.funcs[q], p, stack), keys, dyn)
 
     def var_keys(self, fn: C.Fn, var: str, stack: frozenset) -> tuple[dict, set]:
-        key = ("var", fn.qual, var)
-        if key in self.memo:
-            return self.memo[key]
-        if key in stack or len(stack) > 12:
-            return {}, set()
-        stack = stack | {key}
-        keys: dict = {}
-        dyn: set = set()
-        typed: set[str] = set()
-        a = fn.node.args
-        for p in a.posonlyargs + a.args + a.kwonlyargs:
-            if p.arg == var:
-                typed |= self.contract(fn, p.annotation)
-        fname = self.pkg.mods[fn.mod].rel.rsplit("/", 1)[-1]
-
-        def is_var(x):
+        def is_var(x) -> bool:
             return isinstance(x, ast.Name) and x.id == var
 
-        def contains_var(t) -> bool:
-            if is_var(t):
-                return True
-            if isinstance(t, (ast.Tuple, ast.List)):
-                return any(contains_var(x) for x in t.elts)
-            return False
-
-        def bind_rhs(t, v, line):
-            nonlocal dyn
-            if is_var(t):
-                sk, sd = self.expr_keys(fn, v, stack)
-                self.merge(keys, sk, set(), "")
-                dyn |= sd
-            elif isinstance(t, (ast.Tuple, ast.List)) and contains_var(t):
-                if isinstance(v, (ast.Tuple, ast.List)) and len(t.elts) == len(v.elts):
-                    for te, ve in zip(t.elts, v.elts):
-                        bind_rhs(te, ve, line)
-                else:
-                    dyn.add(f"{fname}:{line}")
-
-        def store(t, line):
-            if isinstance(t, (ast.Tuple, ast.List)):
-                for x in t.elts:
-                    store(x, line)
-            elif isinstance(t, ast.Subscript) and is_var(t.value):
-                s = t.slice
-                if isinstance(s, ast.Constant) and isinstance(s.value, str):
-                    keys.setdefault(s.value, (False, f"{fname}:{line}"))
-                else:
-                    dyn.add(f"{fname}:{line}")
-
-        for n in self.body_nodes(fn):
-            if isinstance(n, ast.AnnAssign) and is_var(n.target):
-                typed |= self.contract(fn, n.annotation)
-                if n.value is not None:
-                    sk, sd = self.expr_keys(fn, n.value, stack)
-                    self.merge(keys, sk, set(), "")
-                    dyn |= sd
-            elif isinstance(n, ast.Assign):
-                for t in n.targets:
-                    if is_var(t):
-                        sk, sd = self.expr_keys(fn, n.value, stack)
-                        self.merge(keys, sk, set(), "")
-                        dyn |= sd
-                    else:
-                        bind_rhs(t, n.value, n.lineno)
-                        store(t, n.lineno)
-            elif isinstance(n, ast.NamedExpr) and is_var(n.target):
-                sk, sd = self.expr_keys(fn, n.value, stack)
-                self.merge(keys, sk, set(), "")
-                dyn |= sd
-            elif isinstance(n, ast.AugAssign) and is_var(n.target) and isinstance(n.op, ast.BitOr):
-                sk, sd = self.expr_keys(fn, n.value, stack)
-                self.merge(keys, sk, set(), "")
-                dyn |= sd
-            elif isinstance(n, ast.Call):
-                f = n.func
-                if isinstance(f, ast.Attribute) and is_var(f.value) and f.attr in ("update", "setdefault"):
-                    if f.attr == "setdefault":
-                        if n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str):
-                            keys.setdefault(n.args[0].value, (False, f"{fname}:{n.lineno}"))
-                        else:
-                            dyn.add(f"{fname}:{n.lineno}")
-                        continue
-                    for arg in n.args:
-                        sk, sd = self.expr_keys(fn, arg, stack)
-                        self.merge(keys, sk, set(), "")
-                        dyn |= sd
-                    for kw in n.keywords:
-                        if kw.arg:
-                            keys.setdefault(kw.arg, (False, f"{fname}:{n.lineno}"))
-                    continue
-                # the variable passed into a package function that writes it
-                argpos = [i for i, x in enumerate(n.args) if is_var(x)]
-                kwpos = [kw.arg for kw in n.keywords if kw.arg and is_var(kw.value)]
-                if not argpos and not kwpos:
-                    continue
-                for q, _s, off in self.eng.callees(fn, n, self.env(fn)):
-                    callee = self.pkg.funcs[q]
-                    for i in argpos:
-                        if i + off < len(callee.params):
-                            sk, sd = self.var_keys(callee, callee.params[i + off], stack)
-                            self.merge(keys, sk, set(), "")
-                            dyn |= sd
-                    for k in kwpos:
-                        if k in callee.params:
-                            sk, sd = self.var_keys(callee, k, stack)
-                            self.merge(keys, sk, set(), "")
-                            dyn |= sd
-        keys = {k: (t or k in typed, o) for k, (t, o) in keys.items()}
-        self.memo[key] = (keys, dyn)
-        return keys, dyn
+        def build(stack: frozenset) -> tuple[dict, set]:
+            keys: dict = {}
+            dyn: set = set()
+            typed: set[str] = set()
+            a = getattr(fn.node, "args", None)
+            for p in (*a.posonlyargs, *a.args, *a.kwonlyargs) if a else ():
+                if p.arg == var:
+                    typed |= self.contract(fn, p.annotation)
+            for n in self.body_nodes(fn):
+                if isinstance(n, ast.AnnAssign) and is_var(n.target):
+                    typed |= self.contract(fn, n.annotation)
+            for t, v, ops, n in self.binds(fn):
+                if is_var(t):
+                    self._follow(self.bound_keys(fn, v, ops, stack, self._where(fn, n)), keys, dyn)
+                elif isinstance(t, ast.Name) and is_var(v) and not ops:  # another name for the same dict
+                    self._follow(self.var_keys(fn, t.id, stack), keys, dyn)
+            self.writes(fn, is_var, stack, keys, dyn)
+            return {k: (t or k in typed, o) for k, (t, o) in keys.items()}, dyn
+        return self._memoised(("var", fn.qual, var), stack, build)
 
     def _build_callsite_args(self, penv: dict[str, dict]) -> dict[tuple[str, str], list[tuple[C.Fn, ast.AST]]]:
         out: dict[tuple[str, str], list[tuple[C.Fn, ast.AST]]] = {}
@@ -609,21 +608,35 @@ class Flow:
 
         for fn in self.pkg.funcs.values():
             env = self.eng._local_env(fn.node, penv.get(fn.qual, self.seed(fn)), fn.cls, fn.mod)
+
+            def is_data(t: ast.AST) -> bool:
+                return isinstance(t, ast.Attribute) and t.attr == "data" \
+                    and C.COORD in self.eng.ev(t.value, env, fn.mod, fn.cls)
+
+            for t, v, ops, n in self.binds(fn):
+                if not is_data(t):
+                    continue
+                if v is not None and ops in ((), ("aug",)):
+                    harvest(fn, v)
+                else:
+                    dyn.add(self._where(fn, n))
+            written: dict = {}
+            self.writes(fn, is_data, frozenset(), written, dyn)
+            self.merge(keys, written, contract_keys, "")
             for n in self.body_nodes(fn):
-                if isinstance(n, (ast.Assign, ast.AnnAssign)):
-                    targets = n.targets if isinstance(n, ast.Assign) else [n.target]
-                    if n.value is not None and any(
-                        isinstance(t, ast.Attribute) and t.attr == "data"
-                        and C.COORD in self.eng.ev(t.value, env, fn.mod, fn.cls)
-                        for t in targets
-                    ):
-                        harvest(fn, n.value)
-                elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) \
-                        and n.func.attr == "async_set_updated_data" \
-                        and C.COORD in self.eng.ev(n.func.value, env, fn.mod, fn.cls):
+                if not isinstance(n, ast.Call):
+                    continue
+                f = n.func
+                arg = None
+                if isinstance(f, ast.Attribute) and f.attr == "async_set_updated_data" \
+                        and C.COORD in self.eng.ev(f.value, env, fn.mod, fn.cls):
                     arg = n.args[0] if n.args else next((k.value for k in n.keywords if k.arg == "data"), None)
-                    if arg is not None:
-                        harvest(fn, arg)
+                elif isinstance(f, ast.Name) and f.id == "setattr" and len(n.args) == 3 \
+                        and isinstance(n.args[1], ast.Constant) and n.args[1].value == "data" \
+                        and C.COORD in self.eng.ev(n.args[0], env, fn.mod, fn.cls):
+                    arg = n.args[2]
+                if arg is not None:
+                    harvest(fn, arg)
         return keys, dyn
 
 

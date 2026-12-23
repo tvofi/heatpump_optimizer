@@ -388,6 +388,34 @@ def closure(edges: dict[str, set[str]], m: str) -> set[str]:
     return seen
 
 
+#: The expressions that hand a value they hold on to whatever holds them, using none of it themselves.
+_CARRY = (ast.Tuple, ast.List, ast.Set, ast.Dict, ast.Starred, ast.IfExp, ast.BoolOp, ast.Await, ast.NamedExpr,
+          ast.Attribute, ast.Subscript, ast.UnaryOp, ast.BinOp, ast.Compare)
+
+
+def _discarded(call: ast.Call, parent: dict[int, ast.AST], read: set[str]) -> bool:
+    """Nothing reads the module ``call`` imports: each expression it passes through only carries it, and it
+    ends in an expression statement, or bound to names the module never reads. A call, a ``return``, a
+    condition or any other statement it reaches is a use."""
+    held = {id(call)}
+    n: ast.AST = call
+    while True:
+        up = parent.get(id(n))
+        names = []
+        for target, value, _ops in C.node_bindings(up):
+            if value is not None and any(id(x) in held for x in C.walk(value)):
+                if not isinstance(target, ast.Name):
+                    return False
+                names.append(target.id)
+        if any(x != "_" and x in read for x in names):
+            return False
+        if isinstance(up, ast.Expr) or (names and isinstance(up, ast.stmt)):
+            return True
+        if not isinstance(up, _CARRY):
+            return False
+        n = up
+
+
 def unused_boundary_imports(pkg: C.Pkg) -> list[str]:
     """``module: name`` for each boundary import (static or constant-name dynamic) that the module
     never reads (a loaded name, or a name a string annotation's expression spells)."""
@@ -419,19 +447,8 @@ def unused_boundary_imports(pkg: C.Pkg) -> list[str]:
             for n in C.walk(mod.tree):
                 if id(n) not in dynamic:
                     continue
-                p = parent.get(id(n))
-                name = dynamic[id(n)]
-                if isinstance(p, ast.Expr):
-                    out.append(f"{m}: {name}")
-                elif isinstance(p, ast.Assign) and p.value is n \
-                        and all(isinstance(t, ast.Name) and (t.id == "_" or t.id not in read) for t in p.targets):
-                    out.append(f"{m}: {name}")
-                elif isinstance(p, ast.AnnAssign) and p.value is n and isinstance(p.target, ast.Name) \
-                        and (p.target.id == "_" or p.target.id not in read):
-                    out.append(f"{m}: {name}")
-                elif isinstance(p, ast.NamedExpr) and p.value is n \
-                        and (p.target.id == "_" or p.target.id not in read):
-                    out.append(f"{m}: {name}")
+                if _discarded(n, parent, read):
+                    out.append(f"{m}: {dynamic[id(n)]}")
     return out
 
 

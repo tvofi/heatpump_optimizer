@@ -130,88 +130,59 @@ def _consumed(pkg: C.Pkg, mod: str, call: ast.Call, parent: dict[int, ast.AST], 
     return how == "out" or (how == "returned" and _consumed(pkg, mod, up, parent, _depth + 1))
 
 
-def _local_callback_tables(fn_node: ast.AST) -> tuple[dict[str, ast.AST], dict[str, list[ast.AST]]]:
-    """Nested function defs and simple name assignments inside ``fn_node``."""
-    defs: dict[str, ast.AST] = {}
-    assigns: dict[str, list[ast.AST]] = {}
-    for n in C.walk(fn_node):
-        if n is fn_node:
-            continue
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            defs.setdefault(n.name, n)
-        elif isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
-            assigns.setdefault(n.targets[0].id, []).append(n.value)
-        elif isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.value is not None:
-            assigns.setdefault(n.target.id, []).append(n.value)
-    return defs, assigns
-
-
-def _callback_methods(expr: ast.AST, self_name: str, methods: dict[str, str],
-                      defs: dict[str, ast.AST], assigns: dict[str, list[ast.AST]],
-                      seen: frozenset[str] = frozenset()) -> set[str]:
-    """Coordinator method quals named or called by callback expression ``expr``."""
-    if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name) \
-            and expr.value.id == self_name and expr.attr in methods:
-        return {methods[expr.attr]}
-    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id == "getattr" \
-            and len(expr.args) >= 2 and isinstance(expr.args[0], ast.Name) \
-            and expr.args[0].id == self_name and isinstance(expr.args[1], ast.Constant) \
-            and isinstance(expr.args[1].value, str) and expr.args[1].value in methods:
-        return {methods[expr.args[1].value]}
-    if isinstance(expr, ast.Lambda):
-        return _scan_callback_body(expr.body, self_name, methods, defs, assigns, seen)
-    if isinstance(expr, ast.Name) and expr.id not in seen:
-        nxt = seen | {expr.id}
-        out: set[str] = set()
-        if expr.id in defs:
-            for stmt in defs[expr.id].body:
-                out |= _scan_callback_body(stmt, self_name, methods, defs, assigns, nxt)
-        for rhs in assigns.get(expr.id, ()):
-            out |= _callback_methods(rhs, self_name, methods, defs, assigns, nxt)
-        return out
-    return set()
-
-
-def _scan_callback_body(node: ast.AST, self_name: str, methods: dict[str, str],
-                        defs: dict[str, ast.AST], assigns: dict[str, list[ast.AST]],
-                        seen: frozenset[str]) -> set[str]:
+def _callbacks(eng: C.Engine, roles, env: dict, mod: str, cls, seen: frozenset = frozenset()) -> set[str]:
+    """The coordinator methods that calling a value with ``roles`` runs: a bound method, whatever holds it (a
+    ``partial``, a container, a wrapper object's attribute), and each one a lambda or nested ``def`` names."""
     out: set[str] = set()
-    for n in C.walk(node):
-        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) \
-                and n.value.id == self_name and n.attr in methods:
-            out.add(methods[n.attr])
-        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "getattr" \
-                and len(n.args) >= 2 and isinstance(n.args[0], ast.Name) \
-                and n.args[0].id == self_name and isinstance(n.args[1], ast.Constant) \
-                and isinstance(n.args[1].value, str) and n.args[1].value in methods:
-            out.add(methods[n.args[1].value])
-        elif isinstance(n, ast.Name) and n.id not in seen and (n.id in defs or n.id in assigns):
-            out |= _callback_methods(n, self_name, methods, defs, assigns, seen)
+    for r in roles:
+        if r[0] in ("part", "elem"):
+            out |= _callbacks(eng, [r[1]], env, mod, cls, seen)
+        elif r[0] == "inst":
+            out |= _callbacks(eng, [x for _attr, x in r[2]], env, mod, cls, seen)
+        elif r[0] == "fn" and r[2] == C.COORD:
+            out.add(r[1])
+        elif r[0] == "def" and r[1] not in seen:
+            node = eng.defs[r[1]][0]
+            inner = eng._child_env(node, env, mod, cls, {})
+            for n in C.walk(node):
+                if isinstance(n, (ast.Attribute, ast.Name, ast.Call)) and isinstance(getattr(n, "ctx", ast.Load()), ast.Load):
+                    out |= _callbacks(eng, eng.ev(n, inner, mod, cls), inner, mod, cls, seen | {r[1]})
     return out
 
 
 def event_roots(pkg: C.Pkg) -> list[str]:
-    """Coordinator methods handed (directly, via ``getattr``, local alias, lambda, or nested def)
-    as an argument of a call that does not resolve to a package function: what the package hands
-    to Home Assistant to call back."""
+    """Coordinator methods a coordinator method hands to a call that does not resolve to a package function:
+    what the package hands to Home Assistant to call back. The engine says what an argument holds, so the
+    spelling between the method and the call -- an alias, ``getattr``, a lambda, a nested ``def``, a wrapper
+    object, a container -- is no way around it."""
     if not EVENT_ROOTS or pkg.coord_key not in pkg.classes:
         return []
+    eng = C.engine(pkg, indirect=True)
     methods = pkg.classes[pkg.coord_key].methods
     out: set[str] = set()
     for fn in pkg.funcs.values():
         if fn.cls != pkg.coord_key or fn.kind != "method" or not fn.params:
             continue
         parent = {id(c): n for n in C.walk(fn.node) for c in ast.iter_child_nodes(n)}
-        defs, assigns = _local_callback_tables(fn.node)
-        for n in C.walk(fn.node):
+        for n, env in eng.scoped(fn, eng._local_env(fn.node, eng.seed_env(fn), fn.cls, fn.mod)):
             if not isinstance(n, ast.Call):
                 continue
             callee = pkg.resolve_expr_static(fn.mod, n.func)
+            if callee and callee[0] == "class":  # its constructor may subscribe what it is handed
+                init = pkg.member(callee[1], "__init__")
+                callee, skip = ("func", init), 1
+            else:
+                skip = 0
             target = pkg.funcs.get(callee[1]) if callee and callee[0] == "func" else None
-            if callee and callee[0] in ("func", "class") and (target is None or not PASS_ON):
+            if callee and callee[0] == "func" and (target is None or not PASS_ON):
                 continue
-            for pos, a in [*enumerate(n.args), *((k.arg, k.value) for k in n.keywords)]:
-                hits = _callback_methods(a, fn.params[0], methods, defs, assigns)
+            for pos, a in [*enumerate(n.args, skip), *((k.arg, k.value) for k in n.keywords)]:
+                if isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id == fn.params[0]:
+                    hits = {methods[a.attr]} if a.attr in methods else set()
+                elif not PASS_ON and isinstance(a, ast.Call) and pkg.resolve_expr_static(fn.mod, a.func):
+                    hits = set()
+                else:
+                    hits = _callbacks(eng, eng.ev(a, env, fn.mod, fn.cls), env, fn.mod, fn.cls)
                 if not hits:
                     continue
                 if target is None:
@@ -249,7 +220,7 @@ def _sites(eng: C.Engine, root_qual: str) -> set[tuple]:
 def measure(root: Path) -> dict:
     t0 = time.perf_counter()
     pkg = C.load(str(root))
-    eng = C.engine(pkg)
+    eng = C.engine(pkg, indirect=True)
     per_root = {}
     allsites: set[tuple] = set()
     for q in roots(pkg):
