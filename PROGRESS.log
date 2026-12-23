@@ -4,3 +4,4 @@
 1798060100 HB alive
 1798060473 HB 11 mutants judged, async_peek BOOLOP hangs finite_boundary (times out 1200 s); seeking another killer
 1798060705 HB alive
+1798061283 DONE DONE 158caf4b40e7469e52db6f72a826b28ad74af7d2 on refs/heads/handoff/r12-fix-4897-pins: 12/12 pinned, 0 survivors (11 finite_boundary, async_peek BOOLOP by features_surface because finite_boundary hangs on it to the 1200 s timeout, so the body's line for store.py:1191 needs that driver). Ledger only. Re-merged with PR head 6d8afe23f7 and main: 0 new unpinned, normalize no-op, structure ok. tests/entities.py (the scope's one script, ~65 min) NOT run here, left to CI.
