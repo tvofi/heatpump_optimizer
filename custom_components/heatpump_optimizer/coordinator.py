@@ -295,7 +295,7 @@ from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
     CHANNEL_DHW, CHANNEL_SPACE, ManualOverride, ManualPlanError,
-    apply_fixed_pin, published_state as manual_published_state,
+    apply_fixed_pin,
 )
 from .price_model import (
     PriceShapeLearner,
@@ -4193,13 +4193,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
         }[self._mode]
-        row = apply_fixed_pin(
-            row, self._mode, self._manual_override, plan_step_start(now := dt_util.now()),
-            ctx._opt_config.dt_hours, self._ecl110_displace_min,
-            self._delivered_floor(now) if self._manual_override is not None and self._mode in (MODE_COMFORT, MODE_BOOST) else None,
-            pump_schedule.zone_temps(ctx._current_state, ctx._thermal_params.two_zone_enabled),
-            bool(ctx._thermal_params.dhw_enabled and ctx._current_state.dhw_temperature < ctx._thermal_params.dhw_min_temp),
-        )
+        if self._mode != MODE_OFF and (override := self._manual_override) is not None:
+            now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
+            row = apply_fixed_pin(row, override.judge_now(
+                plan_step_start(now), ctx._opt_config.dt_hours, self._delivered_floor(now),
+                pump_schedule.zone_temps(state, params.two_zone_enabled),
+                state.dhw_temperature < params.dhw_min_temp if params.dhw_enabled else None,
+            ), self._ecl110_displace_min)
         p_max = self._thermal_model.params.max_electrical_power
         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
                                     "price": self._get_current_price()})
@@ -8319,14 +8319,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _manual_plan_state(self) -> ManualPlan | None:
-        """The override state plan sensors expose, or ``None`` when inactive or in off mode."""
-        ctx, now = _ctx_of(self), dt_util.now()
-        return manual_published_state(
-            self._mode, self._manual_override, plan_step_start(now), ctx._opt_config.dt_hours,
-            self._delivered_floor(now) if self._manual_override is not None and self._mode in (MODE_COMFORT, MODE_BOOST) else None,
-            pump_schedule.zone_temps(ctx._current_state, ctx._thermal_params.two_zone_enabled),
-            bool(ctx._thermal_params.dhw_enabled and ctx._current_state.dhw_temperature < ctx._thermal_params.dhw_min_temp),
-        )
+        """The override the plan sensors expose, judged at the solve anchor the pins were built on.
+
+        Raw ``now`` read an override expiring mid-step as inactive while the live plan still forced it.
+        """
+        override = self._manual_override
+        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self._mode)
 
     async def async_apply_manual_plan(
         self, override: ManualOverride

@@ -25,13 +25,13 @@ Three things carry subtle intent and are worth stating once here:
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, NamedTuple
 
 from .drift import utc_instant, utc_shift
-from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
+from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_OFF
 from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
 
 # Pin encoding shared with the optimizer's bounds construction. The optimizer
@@ -167,15 +167,23 @@ def _slots_to_payload(slots: list[Slot] | None) -> list[dict[str, str]] | None:
     return [{"start": s.isoformat(), "end": e.isoformat()} for s, e in slots]
 
 
+class FixedPins(NamedTuple):
+    """Step 0's pins in a mode that skips the solve, as the live floors leave them."""
+
+    space: float | None = None
+    dhw: float | None = None
+    dhw_due: bool = False  # the tank is under its minimum, whatever its pin says
+
+
 @dataclass
 class ManualOverride:
     """A hand-arranged plan in force until ``expires_at``.
 
     ``space_slots`` / ``dhw_slots`` follow the omitted-vs-empty rule: ``None``
     leaves the channel automatic, ``[]`` forces it off for the whole period.
-    ``released_*`` are populated after a solve to record which forced-off steps
-    safety had to override, purely so the UI can show it; they are never
-    persisted because they are re-derived on every solve.
+    ``released_*`` record which forced-off steps safety had to override, purely
+    so the UI can show it; they are never persisted because every solve, and
+    every comfort or boost action (:meth:`judge_now`), re-derives them.
     """
 
     space_slots: list[Slot] | None
@@ -183,7 +191,7 @@ class ManualOverride:
     expires_at: datetime
     created_at: datetime | None = None
     #: Per-channel step indices whose "off" pin was released for safety, with
-    #: the reason. Transient: set by the coordinator after each solve.
+    #: the reason. Transient: set after each solve and by ``judge_now``.
     released_space: list[ReleasedStep] = field(default_factory=list)
     released_dhw: list[ReleasedStep] = field(default_factory=list)
 
@@ -244,6 +252,46 @@ class ManualOverride:
         if pins is None:
             return 0
         return sum(1 for p in pins if p == PIN_ON)
+
+    def judge_now(
+        self,
+        solve_now: datetime,
+        dt_hours: float,
+        space_floor: float,
+        zones: Sequence[float],
+        dhw_below_min: bool | None,
+    ) -> FixedPins:
+        """Step 0's pins in comfort or boost, recording what safety released.
+
+        ``dhw_below_min`` is ``None`` for a house with no hot water.
+        """
+        step = timedelta(hours=dt_hours)
+        space, dhw = (
+            None if pins is None else pins[0]
+            for pins in (self.channel_pins(c, [solve_now], step) for c in (CHANNEL_SPACE, CHANNEL_DHW))
+        )
+        cold_room = space == PIN_OFF and any(t < space_floor for t in zones)
+        cold_tank = dhw == PIN_OFF and bool(dhw_below_min)
+        self.released_space = [{"step": 0, "reason": "safety"}] if cold_room else []
+        self.released_dhw = [{"step": 0, "reason": "safety"}] if cold_tank else []
+        return FixedPins(
+            space=None if cold_room else space,
+            dhw=None if cold_tank or dhw_below_min is None else dhw,
+            dhw_due=bool(dhw_below_min),
+        )
+
+    def state_at(self, solve_now: datetime, mode: str) -> ManualPlan | None:
+        """The state the plan sensors expose, or ``None`` once expired or with the optimizer off."""
+        if mode == MODE_OFF or self.is_expired(solve_now):
+            return None
+        return {
+            "active": True,
+            "expires_at": self.expires_at.isoformat(),
+            "space_slots": self.normalized_slots(CHANNEL_SPACE),
+            "dhw_slots": self.normalized_slots(CHANNEL_DHW),
+            "released_space": list(self.released_space),
+            "released_dhw": list(self.released_dhw),
+        }
 
     def normalized_slots(self, channel: str) -> list[dict[str, str]] | None:
         return _slots_to_payload(self.slots_for(channel))
@@ -356,91 +404,36 @@ def build_override(
     )
 
 
-def boost_duty(action: Mapping[str, Any] | None) -> str:
-    """Duty served in MODE_BOOST after any manual plan pin-off (#4452)."""
-    a = action or {}
-    if not a.get("heat_pump_on") and a.get("space_reason") == REASON_MANUAL:
-        return "idle"
-    return "space" if a.get("dhw_reason") == REASON_MANUAL else "both"
+def apply_fixed_pin(row: dict[str, Any], pins: FixedPins, displace_min: float) -> dict[str, Any]:
+    """A comfort or boost row under step 0's pins.
 
-
-def _fixed_decision(
-    mode: str,
-    override: ManualOverride | None,
-    solve_now: datetime,
-    dt_hours: float,
-    space_floor: float | None,
-    zones: list[float] | tuple[float, ...],
-    dhw_below_min: bool,
-) -> tuple[float | None, float | None, bool, bool]:
-    """Step 0's ``(space_pin, dhw_pin, space_released, dhw_released)`` in comfort or boost."""
-    if mode not in (MODE_COMFORT, MODE_BOOST) or override is None or override.is_expired(solve_now):
-        return None, None, False, False
-    step_length = timedelta(hours=dt_hours)
-    space = override.channel_pins(CHANNEL_SPACE, [solve_now], step_length)
-    dhw = override.channel_pins(CHANNEL_DHW, [solve_now], step_length)
-    sp = None if space is None else space[0]
-    dp = None if dhw is None else dhw[0]
-    sr = sp == PIN_OFF and space_floor is not None and any(t < space_floor for t in zones)
-    dr = dp == PIN_OFF and bool(dhw_below_min)
-    return sp, dp, sr, dr
-
-
-def apply_fixed_pin(
-    row: dict[str, Any],
-    mode: str,
-    override: ManualOverride | None,
-    solve_now: datetime,
-    dt_hours: float,
-    displace_min: float,
-    space_floor: float | None,
-    zones: list[float] | tuple[float, ...],
-    dhw_below_min: bool,
-) -> dict[str, Any]:
-    """Apply step 0's manual pins to a comfort or boost fixed-mode action."""
-    sp, dp, sr, dr = _fixed_decision(mode, override, solve_now, dt_hours, space_floor, zones, dhw_below_min)
+    Space held off leaves the pump running only for a tank under its minimum
+    or a hot-water slot pinned on: the hot-water step the solve would publish.
+    """
     out = dict(row)
-    if sp == PIN_OFF and not sr:
+    if pins.space == PIN_OFF:
+        hot_water = pins.dhw_due or pins.dhw == PIN_ON
         out.update(
-            power_normalized=0.0, heat_pump_on=False,
+            power_normalized=0.0, heat_pump_on=hot_water,
             displace_value=displace_min, space_reason=REASON_MANUAL,
-            dhw_reason=REASON_MANUAL,
         )
-    else:
-        if sp == PIN_ON:
-            out["space_reason"] = REASON_MANUAL
-        if dp == PIN_OFF and not dr:
+        if hot_water:
+            out["mode"] = "hot_water"
+        else:
             out["dhw_reason"] = REASON_MANUAL
+        return out
+    if pins.space == PIN_ON:
+        out["space_reason"] = REASON_MANUAL
+    if pins.dhw == PIN_OFF:
+        out["dhw_reason"] = REASON_MANUAL
     return out
 
 
-def _released_step0(released: bool) -> list[ReleasedStep]:
-    return [{"step": 0, "reason": "safety"}] if released else []
-
-
-def published_state(
-    mode: str,
-    override: ManualOverride | None,
-    solve_now: datetime,
-    dt_hours: float,
-    space_floor: float | None,
-    zones: list[float] | tuple[float, ...],
-    dhw_below_min: bool,
-) -> ManualPlan | None:
-    """The override state exposed on plan sensors, or ``None`` when inactive or in off mode."""
-    if mode == MODE_OFF or override is None or override.is_expired(solve_now):
-        return None
-    if mode in (MODE_COMFORT, MODE_BOOST):
-        _sp, _dp, sr, dr = _fixed_decision(mode, override, solve_now, dt_hours, space_floor, zones, dhw_below_min)
-        released_space, released_dhw = _released_step0(sr), _released_step0(dr)
-    else:
-        released_space = list(override.released_space)
-        released_dhw = list(override.released_dhw)
-    return {
-        "active": True,
-        "expires_at": override.expires_at.isoformat(),
-        "space_slots": override.normalized_slots(CHANNEL_SPACE),
-        "dhw_slots": override.normalized_slots(CHANNEL_DHW),
-        "released_space": released_space,
-        "released_dhw": released_dhw,
-    }
+def fixed_duty(mode: str, action: Mapping[str, Any] | None) -> str | None:
+    """The duty a comfort or boost action serves; ``None`` is the baseline (#4452)."""
+    a = action or {}
+    if a.get("space_reason") == REASON_MANUAL and not a.get("power_normalized"):
+        return "dhw" if a.get("heat_pump_on") else "idle"
+    if a.get("dhw_reason") == REASON_MANUAL:
+        return "space"
+    return "both" if mode == MODE_BOOST else None

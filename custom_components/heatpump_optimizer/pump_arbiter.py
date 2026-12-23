@@ -172,6 +172,7 @@ from .const import (
     FLOW_HEAT_C_MAX,
     MODE_AUTO,
     MODE_BOOST,
+    MODE_COMFORT,
     MODE_ECONOMY,
     MODE_OFF,
     PUMP_DUTY_MODES,
@@ -1380,8 +1381,8 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     wants the other duty too. The global boost mode plans no hot water, so
     it is ``both``: the heating flow, not the baseline's hold.
     """
-    if inp.mode == MODE_BOOST:
-        return manual_plan.boost_duty(inp.action)
+    if inp.mode in (MODE_BOOST, MODE_COMFORT):
+        return manual_plan.fixed_duty(inp.mode, inp.action)
     if inp.mode not in (MODE_AUTO, MODE_ECONOMY):
         return None
     experiment = _experiment_kw(inp)
