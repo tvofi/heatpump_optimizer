@@ -4969,7 +4969,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "80d94119ea65f630997a2ce6c6a209600090c0c2",
+    "commit": "145018f7004e16daae0ccbbf437614e32c9e4591",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
@@ -5819,10 +5819,11 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "1b5f7b041518a02209b651ae805b4b95d662b7b5",
+    "commit": "974945da633ec9a7a9bd6b3a193a42d4682ea448",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
+    "pr": 4894
    }
   },
   {
@@ -8947,7 +8948,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "ea1c5325e21dffadca1f80ff5b648130a806c64d",
+    "commit": "839de51dda98db4e11e1cb7cbe9beda43af40586",
     "last_step": null,
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
     "pr": 4867
