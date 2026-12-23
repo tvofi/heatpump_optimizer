@@ -15,9 +15,6 @@
 1798039794 HB waiting for NONCE
 1798040407 HB waiting for NONCE
 1798041019 HB waiting for NONCE
-1798041115 HB alive
-1798041448 CKPT tests, ratchet and harnesses running at both ends; readers dispatched snapshot 67aba330dbb1
-1798041720 HB alive
-1798042325 HB alive
-1798042424 CKPT 4854: class ratchet red is the PR's own, confirming on merged main; 4859: unfloored taper reproduced snapshot 83ec41b7892e
-1798042612 CKPT 4859 harnesses, mutants and stress rows re-derived; waiting on the physics probe and 4854 entities snapshot 0f878a2871ff
+1798041633 HB waiting for NONCE
+1798042249 HB waiting for NONCE
+1798042863 HB waiting for NONCE
