@@ -1,0 +1,7 @@
+privacy-check rc=0 wall=1s cmd: python3 -I tools/audit/seat/ref_privacy.py --check
+agree-py-selftest rc=0 wall=0s cmd: python3 -I tools/policy/agreement_py.py --self-test
+agree-mjs-selftest rc=0 wall=0s cmd: node tools/policy/agreement.mjs --self-test
+privacy-selftest rc=0 wall=14s cmd: python3 -I tools/audit/seat/ref_privacy.py --self-test
+agree-run rc=0 wall=16s cmd: python3 -I tools/policy/agreement_py.py --run
+structure rc=0 wall=30s cmd: python3 tests/structure.py
+lint-selftest rc=0 wall=59s cmd: node tools/policy/policy_lint.mjs --self-test

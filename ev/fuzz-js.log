@@ -1,0 +1,2 @@
+RESULT fuzz-js N=127738 slow(>=250ms)=0 worst=[[16.397,"Co-Authored-By:","_:Y/cursor"],[4.896,"Co-Authored-By:noreply@","claude-code@aT"],[4.285,"","P5"]]
+rc=0 wall=51s cmd: node fuzz.mjs <scratch>/head/tools/policy/policy_lint.mjs

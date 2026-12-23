@@ -1,0 +1,7 @@
+session-link 172 172
+session-trailer 11 11
+co-author-trailer 882 882
+generated-footer 203 203
+RESULT parity cases=1268 differ=0
+RESULT blind-spot shape: run of "foo" costs 0.50s at 40000 chars; probe slow list = ([], {'blind': 166})
+RESULT blind-spot growth ms: [(10000, 27), (20000, 100), (40000, 395), (80000, 1673)]

@@ -1,0 +1,7 @@
+"%" 1000 1.8ms 
+"%" 2000 0.0ms 
+"%" 4000 0.0ms 
+"%" 8000 0.1ms 
+"%" 20000 0.2ms 
+"%" 60000 0.6ms 
+rc=0 wall=0s cmd: node redos.mjs <scratch>/head/tools/policy/policy_lint.mjs %

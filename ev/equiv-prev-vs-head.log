@@ -1,0 +1,2 @@
+RESULT equiv N=1970500 hits=508454 differ=0
+rc=0 wall=30s cmd: python3 equiv.py <scratch>/prev/tools/audit/seat/ref_privacy.py <scratch>/head/tools/audit/seat/ref_privacy.py 77

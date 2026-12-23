@@ -1,0 +1,7 @@
+"[" 1000 2.8ms 
+"[" 2000 2.3ms 
+"[" 4000 9.0ms 
+"[" 8000 35.3ms 
+"[" 20000 234.6ms 
+"[" 60000 2179.3ms 
+rc=0 wall=2s cmd: node redos.mjs <scratch>/prev/tools/policy/policy_lint.mjs [

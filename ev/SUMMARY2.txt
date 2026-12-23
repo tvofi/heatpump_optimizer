@@ -1,0 +1,13 @@
+mutant-py-whitespace rc=1 wall=7s cmd: python3 -I tools/audit/seat/ref_privacy.py --self-test
+mutant-py-lookbehind rc=1 wall=9s cmd: python3 -I tools/audit/seat/ref_privacy.py --self-test
+equiv-prev-vs-head rc=0 wall=30s cmd: python3 equiv.py <scratch>/prev/tools/audit/seat/ref_privacy.py <scratch>/head/tools/audit/seat/ref_privacy.py 77
+fuzz-py rc=0 wall=51s cmd: python3 fuzz.py <scratch>/head/tools/audit/seat/ref_privacy.py 5
+mutant-js-lookbehind rc=1 wall=64s cmd: node tools/policy/policy_lint.mjs --self-test
+mutant-js-whitespace rc=1 wall=80s cmd: node tools/policy/policy_lint.mjs --self-test
+timing-head rc=0 wall=1s cmd: python3 redos.py <scratch>/head/tools/audit/seat/ref_privacy.py
+timing-js-head-percent rc=0 wall=0s cmd: node redos.mjs <scratch>/head/tools/policy/policy_lint.mjs %
+timing-js-head-lbrack rc=0 wall=0s cmd: node redos.mjs <scratch>/head/tools/policy/policy_lint.mjs [
+timing-js-prev-lbrack rc=0 wall=2s cmd: node redos.mjs <scratch>/prev/tools/policy/policy_lint.mjs [
+timing-prev rc=0 wall=22s cmd: python3 redos.py <scratch>/prev/tools/audit/seat/ref_privacy.py
+fuzz-js rc=0 wall=51s cmd: node fuzz.mjs <scratch>/head/tools/policy/policy_lint.mjs
+fuzz-py-null-prev rc=0 wall=50s cmd: python3 fuzz.py <scratch>/prev/tools/audit/seat/ref_privacy.py 5
