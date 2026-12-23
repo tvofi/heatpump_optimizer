@@ -3,3 +3,4 @@
 1798036037 CKPT merged worktree built; run.sh, self-test replay and structure/lint checks running snapshot 6a950f392ed4
 1798036471 HB alive
 1798037076 HB alive
+1798037121 CKPT gate run.sh still running (arch_score_head); replay + cdef done snapshot 25fe4ee59e86
