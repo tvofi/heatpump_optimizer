@@ -18,3 +18,4 @@
 1798041673 HB alive
 1798041763 CKPT probes and finder harness re-run at both ends; tests and mutants running snapshot 5b4076d9754d
 1798042278 HB alive
+1798042735 CKPT all but tests/entities.py finished; verdict being written snapshot cd4fcbf7d0f7
