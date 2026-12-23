@@ -1440,6 +1440,7 @@
    "custom_components/heatpump_optimizer/icon.png",
    "custom_components/heatpump_optimizer/icons.json",
    "custom_components/heatpump_optimizer/inputs.py",
+   "custom_components/heatpump_optimizer/issued_forecasts.py",
    "custom_components/heatpump_optimizer/issues.py",
    "custom_components/heatpump_optimizer/learner_progress.py",
    "custom_components/heatpump_optimizer/learning_freeze.py",
