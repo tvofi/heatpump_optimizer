@@ -1,0 +1,6 @@
+$ python3 -I tools/audit/seat/review_packet.py render --pr 4863 --head 1cd150a9b167dc00f9f3209c9f2031834d5a283d --out ~/review-packet.md
+review_packet: REFUSE head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4863's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).
+review_packet: REFUSE red-unanswered: concluded red check `arch-score / arch-score` is not named in ## Red checks
+review_packet: REFUSE required-red: required context `gate` concluded failure at 1cd150a9b167dc00f9f3209c9f2031834d5a283d (merge_train.py classify --pr reads RED classify unreadable (rc 2): REFUSE head: could not read #4863's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).)
+review-packet: ~/review-packet.md
+rc=1
