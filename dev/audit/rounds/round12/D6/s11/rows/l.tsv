@@ -1,0 +1,107 @@
+dd2f36aa49	claim	simulate_generic	true	-
+fab7d265f2	claim	block_length	true	-
+0af3751e31	claim	no_tank_boost	true	-
+aa76ba4498	claim	simulate_no_plan_multi	false	multi-entry: ids of every failing entry are named under the first one's reason (services.py:473-517,658); in a fixed mode (off) refreshes never solve, so waiting does not produce a plan (solve_gate.py:214-231; probe simulate_wait_fixed_mode)
+24284f0ac1	claim	simulate_no_prices_multi	false	multi-entry: an entry that failed on another error is named as short of prices (services.py:518-525, 663)
+847f6d6435	claim	windows_overlap	true	-
+cadc5333be	claim	runopt_solve_failed_auth	false	a refused Tibber token (tibber_auth_failed) returns reason solve_failed with no solve run (solve_gate.py:226-230, services.py:735-741)
+edafca0840	claim	boost_bounds	true	-
+8efd81fc0b	claim	presence_tank	true	-
+e2b74aa59c	claim	plumbing_layout	true	-
+00d70521da	claim	no_refit	true	-
+6bccfe9ddb	claim	restore_undo_refused	false	also raised when a factory-reset undo point qualifies but Home Assistant refuses the unload (coordinator.py:9479-9480,1616-1629; services.py:1535-1545)
+9dff8bf0ab	claim	diagnose	true	-
+7a88e5693d	claim	no_entry_texts	true	-
+5a1949f91f	claim	no_entry_texts	true	-
+43b07485a5	claim	runopt_no_prices	false	multi-entry: any one no_prices names every not-run entry, including solve_failed ones, as short of price steps (services.py:725-734)
+b4f19331d2	claim	return_time	true	-
+7d213cd02b	claim	zone_refusals	true	-
+90b8ad00f0	claim	zone_refusals	true	-
+53cc7db00f	claim	assign_missing	true	-
+af70f3be17	claim	layout_requirement	true	-
+05d4586509	claim	expires_at	true	-
+7f2bb39d79	claim	factory_reset_refused	true	-
+b5f65e3014	claim	deadband	true	-
+ac477a95b6	claim	runopt_log	true	-
+ad5221b932	claim	mode_log	true	-
+b03bed6a4b	claim	params_log	true	-
+664ce4ad24	claim	topology_log	true	-
+f92c8d97d8	claim	schedule_log_and_nothing	true	-
+2ebbab409c	claim	manual_log	true	-
+272de6fa48	claim	away_field	true	-
+2df6ca0bdd	claim	no_entry_texts	true	-
+94cd62e3e1	claim	all_needs_block	true	-
+cbad867306	claim	no_tank_boost	true	-
+b0e695e922	claim	exchanger_tank	true	-
+e071f9f6dd	claim	schedule_log_and_nothing	true	-
+7bceaa2f36	claim	diagnose	true	-
+7773aecf67	claim	multi_entry_assistant	true	-
+a3a65545f5	claim	one_source	true	-
+e495facdcf	claim	reply_limits	true	-
+bcabf571e7	claim	reply_limits	true	-
+f2ba024d06	claim	brief_failed	true	-
+4e3855e601	claim	ai_task	true	-
+28563cd1a5	claim	ai_task	true	-
+b34365ad45	claim	sweep_held_count	false	at an optimization interval over 30 min levels are skipped yet counted as held: 3 commanded, 'held 5 of 5' (sysid.py:1668-1698; CYCLE_HOURS fixed at 0.5, sysid.py:~125; interval 10-120, config_flow.py:1806)
+b46087b64d	claim	cadence_and_slab_mode	true	-
+4bd54853da	claim	sweep_unit_minutes	false	levels last one coordinator cycle = the optimization_interval (10-120 min), not a fixed 30: at 60 min each command lasts 60 min (sysid.py:1459-1461; coordinator.py:3649; config_flow.py:1806)
+c1c6f93926	claim	probe_ran_long_interval	false	reports the planned step_hours, not the time run: at a 90-min interval 3.0 h of commands publish 'ran 2.0 h' (sysid.py:1693-1694)
+a67212eb28	claim	heat_mode_text	true	-
+30c0881291	claim	unadoptable_text	true	-
+10b2b64828	claim	adoption_texts	true	-
+0759b364f9	claim	flat_price	true	-
+69cadaa1a8	claim	armed_reason	true	-
+36d8bfb590	claim	flat_price	true	-
+304f06a75c	claim	water_too_warm	false	also published when the configured heating ceiling leaves under 8 K over the 35 C fallback set-point with no water temperature read at all (ceiling 40, no inlet sensor: band 5 K) (sysid.py:1585-1588; pump_arbiter.py:895-898,1291-1296)
+d7417b8f15	claim	valve_text	true	-
+33eda40b7e	claim	arm_causes	true	-
+2e17022d80	no-claim	-	-	-
+12f9d0c848	no-claim	-	-	-
+e209132ecb	claim	gate_reasons	true	-
+f3a5420345	claim	arm_causes	true	-
+91a477e34d	claim	arm_causes	true	-
+9a249a6d46	claim	running_and_cannot	true	-
+04e5649e39	claim	arm_causes	true	-
+2a0529e8f8	claim	arm_causes	true	-
+6f7e0197e7	claim	running_and_cannot	true	-
+c9a1bc8197	claim	running_and_cannot	true	-
+74e1e5e3c0	claim	gate_reasons	true	-
+20460f0e39	claim	gate_reasons	true	-
+2a9740da65	claim	no_band	true	-
+1813fd7565	claim	sweep_few_hours	true	-
+31fe697593	claim	cadence_and_slab_mode	true	-
+5b8e8df80d	claim	adoption_texts	true	-
+2b0111baad	claim	adoption_texts	true	-
+906e39ad76	claim	adoption_texts	true	-
+14461702a4	claim	armed_reason	true	-
+c6d1e0f778	claim	drift_abort	true	-
+c725dc2da6	no-claim	-	-	-
+2fa951a49f	claim	step_logs	true	-
+2805945620	claim	arm_logs	true	-
+196dcc43e3	claim	slab_refusals	true	-
+61b31956c6	claim	slab_refusals	true	-
+66057e0b91	claim	slab_refusals	true	-
+6fc5ef196b	claim	no_probe_no_sweep_step	true	-
+724640ea70	claim	no_probe_no_sweep_step	true	-
+70e3f9575d	claim	arm_logs	true	-
+3e01335d66	claim	arm_logs	true	-
+5071d2adcf	claim	gate_reasons	true	-
+9af4193fcb	claim	gate_reasons	true	-
+2492229c2b	claim	sizer_log	true	-
+cfa7ca6f90	claim	step_logs	true	-
+5b8d4d629a	claim	drift_abort	true	-
+51519819de	claim	complete_log	true	-
+5b33f544cd	claim	fit_failed_and_raised	true	-
+55a3042822	claim	too_few	true	-
+4bf7d18eab	claim	too_few	true	-
+b3eee817f6	claim	identify_reasons	true	-
+9b8b40c23a	claim	cadence_and_slab_mode	true	-
+4c4d39d135	claim	fit_failed_and_raised	true	-
+d660c620a4	claim	no_step_fits	true	-
+1e470caf5e	claim	fit_failed_and_raised	true	-
+dee3a89b30	claim	identify_reasons	true	-
+82ef4e3671	claim	drift_collapsed_without_drift	false	harness-only identify() path (production never enters it): fires with zero sensor drift when only the last settle power disagrees (sysid.py:2592-2612)
+e0186539ac	claim	overlap_str	true	-
+7252203cb5	claim	quiet_reasons	true	-
+def3319179	claim	quiet_reasons	true	-
+0769175075	claim	dhw_fallback_always	false	with the DHW schedule enabled (default) the planner falls back to windows learned from usage, e.g. 06-10 and 17-22, not always-available (thermal_model.py:1154-1162; dhw_planner.py:482-519; const.py:1708)
