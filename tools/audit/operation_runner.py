@@ -602,12 +602,12 @@ class Package:
         offset = 1 if self.enclosing_class(fn) and pos[:1] == ["self"] else 0
         rebound = params & _stored_names(*node.body)
         for caller, call in self.calls[fn] if depth < 4 and not rebound else ():
-            given: dict[str, ast.AST] = {}
-            if call is not None and not any(isinstance(a, ast.Starred) for a in call.args) and all(k.arg for k in call.keywords):
-                given = dict(zip(pos[offset:], call.args)) | {k.arg: k.value for k in call.keywords if k.arg}
+            # A reference handed on uncalled, or a call unpacking its arguments, supplies nothing readable.
+            plain = call is not None and not any(isinstance(a, ast.Starred) for a in call.args) and all(k.arg for k in call.keywords)
+            given = dict(zip(pos[offset:], call.args)) | {k.arg: k.value for k in call.keywords} if plain else {}
             for vals, via in self.argument_values(caller, [given.get(u) if u else None for u in used], depth + 1):
                 row = [
-                    self._const(fn, e) if u is None else v if u in given else self._const(fn, defaults.get(u) if call is not None else None)
+                    self._const(fn, e) if u is None else v if u in given else self._const(fn, defaults.get(u) if plain else None)
                     for e, u, v in zip(exprs, used, vals)
                 ]
                 out.append((row, [(caller, call.func if call is not None else None), *via]))
@@ -1453,6 +1453,78 @@ _UNRELATED = (
 )
 
 
+_LIB = (
+    "from .deep import target as alias\n"
+    "class Base:\n"
+    "    def inherited(self): pass\n"
+    "class Thing(Base):\n"
+    "    def __init__(self): pass\n"
+    "    def go(self): pass\n"
+    "    class Inner:\n"
+    "        def go(self): pass\n"
+    "class Holder:\n"
+    "    def __init__(self, flag):\n"
+    "        self.thing = None\n"
+    "        self.thing = Thing()\n"
+    "        self.either = Thing() if flag else None\n"
+    "        self.mixed = Thing()\n"
+    "        self.typed: Thing = flag\n"
+    "    def rebind(self):\n"
+    "        self.mixed = Base()\n"
+    "    def helper(self): pass\n"
+    "    def uses_self(self): self.helper()\n"
+    "def make() -> Thing: pass\n"
+    "def plain(): pass\n"
+)
+# Each function's one reference and the function it runs; None is a name nothing in the package settles.
+_RESOLVES = {
+    "def by_module(): lib.plain()": "lib.plain",
+    "def by_name(): plain()": "lib.plain",
+    "def by_alias(): renamed()": "lib.plain",
+    "def by_reexport(): lib.alias()": "deep.target",
+    "def by_absolute(): whole.plain()": "lib.plain",
+    "def by_foreign(): json.dumps()": None,
+    "def by_foreign_from(): dirname()": None,
+    "def by_missing(): lib.nothing()": None,
+    "def by_local_import():\n    from . import deep\n    deep.target()": "deep.target",
+    "def by_constructor(): lib.Thing()": "lib.Thing.__init__",
+    "def by_instance(): lib.Thing().go()": "lib.Thing.go",
+    "def by_base(): lib.Thing().inherited()": "lib.Base.inherited",
+    "def by_inner(): lib.Thing.Inner().go()": "lib.Thing.Inner.go",
+    "def by_return(): lib.make().go()": "lib.Thing.go",
+    "def by_variable():\n    x = lib.Thing()\n    x.go()": "lib.Thing.go",
+    "def by_walrus():\n    if (x := lib.make()): x.go()": "lib.Thing.go",
+    "def by_parameter(x: lib.Thing): x.go()": "lib.Thing.go",
+    "def by_quoted(x: 'lib.Thing'): x.go()": "lib.Thing.go",
+    "def by_optional(x: lib.Thing | None): x.go()": "lib.Thing.go",
+    "def by_union(x: lib.Thing | lib.Base): x.go()": None,
+    "def by_broken(x: 'lib Thing'): x.go()": None,
+    "def by_untyped(x): x.go()": None,
+    "def by_attribute(h: lib.Holder): h.thing.go()": "lib.Thing.go",
+    "def by_typed_attribute(h: lib.Holder): h.mixed.go()": None,
+    "def by_conditional_attribute(h: lib.Holder): h.either.go()": None,
+    "def by_closure():\n    x = lib.Thing()\n    def nested(): x.go()\n    return 1": None,
+    "def by_two(x):\n    y = lib.Thing()\n    y = lib.make\n    y.go()": None,
+    "def by_loop(xs):\n    y = lib.Thing()\n    for y in xs: pass\n    y.go()": None,
+    "def by_shadow(plain): plain()": None,
+    "def by_itself():\n    x = x\n    x.go()": None,
+    "def by_lazy(): _async_lazy(None, 'deep').target()": "deep.target",
+    "def by_lazy_missing(): _async_lazy(None, 'gone').target()": None,
+}
+# Each call of `arm(a, b=.., *, c=..)` and the values the call supplies for (a, b, c).
+_SUPPLIES = {
+    "arm('p')": ("p", "d", "e"),
+    "arm('p', 'q', c='r')": ("p", "q", "r"),
+    "arm(b='q', a=K)": ("k", "q", "e"),
+    "arm(lib_k.K)": ("k", "d", "e"),
+    "arm(K2)": ("k", "d", "e"),
+    "arm(other())": (None, "d", "e"),
+    "arm(*rest)": (None, None, None),
+    "arm('p', **rest)": (None, None, None),
+    "pass_on(arm)": (None, None, None),
+}
+
+
 def _refuses(call: Any, *args: Any) -> bool:
     try:
         call(*args)
@@ -1564,6 +1636,51 @@ def self_test() -> tuple[int, list[str]]:
         arm("a write owns its direct caller's key, not one a sibling arms", {r["release_owner"] for r in plant(*nearer)["records"] if r["kind"] == "write"},
             {"off_restore:demo_actuator"})
         arm("a finding's own symbol reads gap in the ledger", {r["verdict"] for r in plant(_FLIP)["records"] if r["state"] in running}, {"gap"})
+
+        for name, text, want in (
+            ("a call that returns its response", "async def ask(hass):\n    await hass.services.async_call('ai', 'go', {}, return_response=True)\n", "non_actuator"),
+            ("one of two calls that does", "async def ask(hass):\n    await hass.services.async_call('ai', 'go', {}, return_response=True)\n"
+             "    await hass.services.async_call('ai', 'go', {}, return_response=False)\n", "actuator"),
+        ):
+            arm(f"classify: {name}", {rec["classification"] for rec in plant(files={"ask.py": text})["records"] if rec["module"].endswith(".ask")}, {want})
+        call = "async def {}(hass):\n    await hass.services.async_call('x', 'y', {{}})\n"
+        named = plant(files={"inputs.py": call.format("write_setpoint"), "pump_mode.py": call.format("write_mode"),
+                             "repairs.py": "class ARepairFlow:\n    async def go(self, hass):\n        await hass.services.async_call('x', 'y', {})\n"})
+        arm("classify: the shared sink, the recovery writer and a repair flow own no hold",
+            {(rec["classification"], rec["release_owner"], rec["verdict"]) for rec in named["records"] if not rec["module"].endswith(".actuator")},
+            {("shared_sink", "callers:off_restore", "pass"), ("recovery_write", "none:recovery_write", "pass"), ("user_repair", "none:user_repair", "pass")})
+
+        # What a name resolves to, and what a call supplies.
+        root = base / "resolve"
+        shutil.copytree(clean, root)
+        head = ("import json\nimport custom_components.heatpump_optimizer.lib as whole\nfrom os.path import dirname\n"
+                "from . import lib\nfrom .lib import plain\nfrom .lib import plain as renamed\nfrom .loader import _async_lazy\n")
+        for name, text in {"deep.py": "def target(): pass\n", "lib.py": _LIB, "loader.py": "def _async_lazy(hass, module): pass\n",
+                           "use.py": head + "\n".join(_RESOLVES) + "\n",
+                           "lib_k.py": "K = 'k'\n",
+                           "supply.py": "from . import lib_k\nfrom .lib_k import K\nK2 = K\ndef other(): return 'x'\ndef pass_on(f): pass\n"
+                           "def arm(a, b='d', *, c='e'): pass\n" + "\n".join(f"def s{i}(rest): {c}" for i, c in enumerate(_SUPPLIES)) + "\n"
+                           "class M:\n    def arm(self, a): pass\n    def go(self): self.arm('p')\n"
+                           "def outer(x): arm(x)\ndef top(): outer('deep')\ndef moved(a):\n    a = other()\n    return a\ndef callsmoved(): moved('p')\n"}.items():
+            (root / PKG / name).write_text(text)
+        pkg = Package(root)
+        loader = "loader._async_lazy"
+        for text, want in _RESOLVES.items():
+            fn = ("heatpump_optimizer.use", text[4:text.index("(")])
+            got = {f"{c[0].rsplit('.', 1)[-1]}.{c[1]}" for c, _n in pkg.edges[fn]} - {loader}
+            ends = want.rsplit(".", 1)[-1] if want else "go"
+            arm(f"resolve: {fn[1]}", sorted(c for c in got if c.rsplit(".", 1)[-1] == ends), [want] if want else [])
+        arm("resolve: a closure's name", [c for c, _n in pkg.edges[("heatpump_optimizer.use", "by_closure.nested")]], [("heatpump_optimizer.lib", "Thing.go")])
+        arm("resolve: self's method", [c for c, _n in pkg.edges[("heatpump_optimizer.lib", "Holder.uses_self")]], [("heatpump_optimizer.lib", "Holder.helper")])
+        exprs = [ast.Name(id=n, ctx=ast.Load()) for n in "abc"]
+        supplied = {via[0][0][1]: tuple(None if v is _UNKNOWN else v for v in vals)
+                    for vals, via in pkg.argument_values(("heatpump_optimizer.supply", "arm"), exprs) if len(via) == 1}
+        for i, (text, want) in enumerate(_SUPPLIES.items()):
+            arm(f"supply: {text}", supplied.get(f"s{i}"), want)
+        through = [([v for v in vals], [c[1] for c, _n in via]) for vals, via in pkg.argument_values(("heatpump_optimizer.supply", "arm"), exprs[:1]) if len(via) == 2]
+        arm("supply: a value passed on by a caller", through, [(["deep"], ["outer", "top"])])
+        arm("supply: a method's own argument, past self", [vals for vals, _v in pkg.argument_values(("heatpump_optimizer.supply", "M.arm"), exprs[:1])], [["p"]])
+        arm("supply: a parameter rebound in the body is unknown", [vals[0] is _UNKNOWN for vals, _v in pkg.argument_values(("heatpump_optimizer.supply", "moved"), exprs[:1])], [True])
 
         # A key passed as a parameter.
         pumps = {"pumps.py": _PUMPS, "driver.py": _PUMP_DRIVER}
@@ -1681,6 +1798,13 @@ def self_test() -> tuple[int, list[str]]:
             "a line below 1": {"call_sites": [{**site, "line": 0}]},
         }.items():
             arm(f"refuse: {name}", _refuses(validate_symbol_ledger, {**clean_seed, "records": [{**first, **record}]}, clean), True)
+        least = {**first, "module": "m", "qualname": "q", "release_owner": "o", "call_sites": [{**site, "call_index": 0, "line": 1}]}
+        arm("null: the least value each bound admits", _refuses(_check_schema, least, schema()["properties"]["records"]["items"], "record"), False)
+        cell = format_symbol_cell("write", "m", "q", "idle", "switch")
+        arm("a symbol cell parses back", parse_symbol_cell(cell), {"kind": "write", "module": "m", "qualname": "q", "domain": "switch", "state": "idle"})
+        arm("neither cell form parses the other", (parse_legacy_cell(cell), parse_symbol_cell("write a.py:3 q domain=switch | idle")), (None, None))
+        arm("a finding prints its code, symbol and state", HoldFinding("c", "m", "q", "idle", "d").format(), "UNRELEASED [c] m::q | idle: d")
+        arm("a site names its symbol", SymbolSite("write", "m", "q", "m.py", None, ()).symbol, "m::q")
         arm("null: the record those were planted in validates", _refuses(validate_symbol_ledger, {**clean_seed, "records": [first]}, clean), False)
         for field in first:
             if field in schema()["properties"]["records"]["items"]["required"]:
