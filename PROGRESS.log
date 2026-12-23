@@ -12,3 +12,4 @@
 1798041979 HB waiting for the nonce
 1798042584 HB waiting for the nonce
 1798043190 INBOX acked through 1
+1798043199 DONE verdict blocked at probe/pre-4879-211b9612; stopped on CMD 1, no nonce signed
