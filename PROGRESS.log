@@ -14,3 +14,4 @@
 1798024714 HB alive
 1798025308 HB alive
 1798025314 INBOX acked through 2
+1798025323 DONE stopped unsigned: head moved off d7bd2488 (restacked to 0cef5d1f, CMD 2); unsigned merge verdict for d7bd2488 stays at probe/pre-4842-d7bd2488
