@@ -7,3 +7,4 @@
 1798009299 CKPT code committed; running the predicted checks snapshot 82527eef5ce7
 1798009650 CKPT mutations red, null clean; drafting the body, then scoped prepr snapshot 3a5e7ee88e7b
 1798009864 HB alive
+1798010257 CKPT prepr clean at a4a6824624; entities.py running at the head before the handoff push snapshot e4741fa37684
