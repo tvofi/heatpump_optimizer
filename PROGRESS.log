@@ -15,3 +15,4 @@
 1798030104 CKPT two regressions the scoped run caught are repaired; full scoped run restarted snapshot 4c8d2eb46895
 1798030109 HB alive
 1798030712 HB alive
+1798030881 CKPT all mutants killed, predictor clean, no conflict with main; scoped run going snapshot 87886c616d73
