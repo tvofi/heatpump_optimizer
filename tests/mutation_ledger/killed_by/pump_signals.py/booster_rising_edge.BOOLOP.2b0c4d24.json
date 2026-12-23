@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:booster_rising_edge BOOLOP 2b0c4d24",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return _booster_flag(old_raw) is False and _booster_flag(new_raw) is True",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return _booster_flag(old_raw) is False or _booster_flag(new_raw) is True`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
-}
