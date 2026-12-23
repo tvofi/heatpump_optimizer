@@ -1,0 +1,9 @@
+ dev/audit/config/class_ratchet.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+## A config-only
+rc=124
+## B hastub-only
+PREDICT tests / fast (3.14) CLASS RATCHET N-staleness: enumerator printed no flagged= line (silent enumerator, rc=1)
+CI PREDICT: a CLASS RATCHET refusal is repaired by closing the new seam (or verifying why the enumerator flagged it): `PYTHONPATH=tests/hastub python3 tests/class_ratchet.py <CLASS>`
+CI PREDICT: 1 predicted red(s) on tests / fast (3.14) against efb26448b4d2 -- repair before the handoff; the lines above name each arm's repair
+rc=1

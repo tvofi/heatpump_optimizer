@@ -1,0 +1,5 @@
+PREDICT tests / fast (3.14) CLASS RATCHET N-finally-return: seams=1 above recorded 0 (#3788) -- close the new seam, or name why it is not one
+NOTE    CLASS RATCHET DROP N-swallowed-failure: seams_not_carried_not_narrow_parse=54 below recorded 56: re-record count=54 in dev/audit/config/class_ratchet.json
+CI PREDICT: a CLASS RATCHET refusal is repaired by closing the new seam (or verifying why the enumerator flagged it): `PYTHONPATH=tests/hastub python3 tests/class_ratchet.py <CLASS>`
+CI PREDICT: 1 predicted red(s) on tests / fast (3.14) against efb26448b4d2 -- repair before the handoff; the lines above name each arm's repair
+rc=1

@@ -1,0 +1,5 @@
+## only class-ratchet, bare python
+NOTE    CLASS RATCHET DROP N-swallowed-failure: seams_not_carried_not_narrow_parse=54 below recorded 56: re-record count=54 in dev/audit/config/class_ratchet.json
+NOTE    CLASS RATCHET UNAVAILABLE N-staleness: not measured, this python3 has no voluptuous; CI's `fast` measures it
+CI PREDICT: no closures, fast, governance or instrument red predicted against efb26448b4d2 (a data-file read is not seen)
+rc=0 secs=59.246696052

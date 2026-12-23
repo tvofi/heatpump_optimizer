@@ -1,0 +1,4 @@
+merge base d7de0b05fb22, head 857c7d280ed7
+Architecture score: dS +0.0000 NULL
+PASS: dS +0.0000 NULL, no gate metric rose
+rc=0
