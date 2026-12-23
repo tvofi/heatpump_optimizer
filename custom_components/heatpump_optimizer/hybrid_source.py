@@ -78,6 +78,7 @@ STATE_ACTIVE = "active"
 STATE_STANDBY = "standby"
 STATE_NO_COST = "no_cost"
 STATE_REFUSED = "refused"
+STATE_AVAILABILITY_UNKNOWN = "availability_unknown"
 #: SensorDeviceClass.ENUM options for HybridSourceSensor; order is fixed.
 STATES: tuple[str, ...] = (
     STATE_ACTIVE,
@@ -87,7 +88,7 @@ STATES: tuple[str, ...] = (
     REASON_MANUAL,
     REASON_COOLING,
     REASON_OFF,
-    REASON_UNKNOWN,
+    STATE_AVAILABILITY_UNKNOWN,
     REASON_STALE,
     STATE_REFUSED,
 )
@@ -553,7 +554,9 @@ def coordinator_payload(
 
 def sensor_value(data: Mapping[str, Any]) -> str | None:
     block = data.get("hybrid_source")
-    return str(block["status"]) if isinstance(block, Mapping) and block.get("status") else None
+    if not isinstance(block, Mapping) or not (status := block.get("status")):
+        return None
+    return STATE_AVAILABILITY_UNKNOWN if status == REASON_UNKNOWN else str(status)
 
 
 def sensor_attrs(data: Mapping[str, Any]) -> dict[str, Any]:

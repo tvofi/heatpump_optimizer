@@ -1640,8 +1640,8 @@ def hysteresis_checks() -> None:
           lambda: verdict(planned="both") == "idle-instead")
     check("a hot water step that ran the space pump on a warm tank is space-instead",
           lambda: verdict(ran=True) == "space-instead")
-    check("with no power meter and no tank rise a planned step is unknown, a both step too",
-          lambda: verdict(measured=False) == "unknown" and verdict(measured=False, planned="both") == "unknown")
+    check("with no power meter and no tank rise a planned step is unmeasured, a both step too",
+          lambda: verdict(measured=False) == "unmeasured" and verdict(measured=False, planned="both") == "unmeasured")
     check("null control: with no power meter a tank rise reads as hot water delivered",
           lambda: duty_ledger.step_verdict({**row, "measured": False}, 53.0)["verdict"] == "delivered")
 
@@ -1703,8 +1703,8 @@ def hysteresis_checks() -> None:
                                 ran=None, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
         return held.log[-1]
 
-    check("with no meter reading a flat-tank step is unknown; null control, a tank rise reads hot water delivered",
-          lambda: unmetered([(0, 45.0), (7, 45.0), (15, 45.0)])["verdict"] == "unknown"
+    check("with no meter reading a flat-tank step is unmeasured; null control, a tank rise reads hot water delivered",
+          lambda: unmetered([(0, 45.0), (7, 45.0), (15, 45.0)])["verdict"] == "unmeasured"
           and unmetered([(0, 45.0), (7, 45.0), (15, 46.0)])["verdict"] == "delivered")
     idle = [(0, 45.0, False, 0.0), (5, 45.0, False, 0.0), (14, 45.0, False, 0.0), (15, 45.0, False, 0.0)]
     cut = [(t0 + timedelta(minutes=4), "supply", False, "early_cutoff"), (t0 - timedelta(minutes=1), "supply", True, "plan"),
@@ -2011,15 +2011,15 @@ def _dhw_evidence() -> None:
     check("row 3: assumed_state select, tank both ends: flat closes no-rise with actual unread, rose delivered",
           lambda: got(step(assumed=True, tank=flat)) == (None, "no-rise")
           and got(step(assumed=True, tank=rose)) == ("dhw", "delivered"))
-    check("row 4: assumed_state select showing DHW, tank one end: the write no longer decides, unknown, "
+    check("row 4: assumed_state select showing DHW, tank one end: the write no longer decides, unmeasured, "
           "a both step too, and no hot-water minutes are counted from the echo",
-          lambda: [got(step(p, assumed=True)) for p in ("dhw", "both")] == [(None, "unknown")] * 2
+          lambda: [got(step(p, assumed=True)) for p in ("dhw", "both")] == [(None, "unmeasured")] * 2
           and step(assumed=True)["dhw_min"] == 0)
-    check("row 10 assumed: Heating + DHW on a both step, tank one end: unknown",
-          lambda: got(step("both", select="Heating + DHW", assumed=True)) == (None, "unknown"))
-    check("row 4 a missing tank reading at the open closes unknown too; unmeasured stays unknown",
-          lambda: got(step(assumed=True, tank=(None, 40.0))) == (None, "unknown")
-          and got(step(assumed=True, kw=None)) == (None, "unknown"))
+    check("row 10 assumed: Heating + DHW on a both step, tank one end: unmeasured",
+          lambda: got(step("both", select="Heating + DHW", assumed=True)) == (None, "unmeasured"))
+    check("row 4 a missing tank reading at the open closes unmeasured too; unmetered stays unmeasured",
+          lambda: got(step(assumed=True, tank=(None, 40.0))) == (None, "unmeasured")
+          and got(step(assumed=True, kw=None)) == (None, "unmeasured"))
     # Rows 4s, 4i, 4b: a second null control, no climate evidence on an assumed_state select changes no
     # space, idle or baseline step.
     check("row 4s: assumed_state select, space step ran: delivered on a Heating echo (one end, flat, both "
@@ -2038,11 +2038,11 @@ def _dhw_evidence() -> None:
           "a readback select keeps them",
           lambda: step("space", assumed=True)["dhw_min"] == 0 and step("idle", assumed=True)["dhw_min"] == 0
           and step("space")["dhw_min"] == 15)
-    check("row 4b: assumed_state select: an unplanned step is baseline, an idle pump idle-based, unmeasured unknown",
+    check("row 4b: assumed_state select: an unplanned step is baseline, an idle pump idle-based, unmetered unmeasured",
           lambda: got(step(None, assumed=True)) == ("dhw", "baseline")
           and got(step("space", assumed=True, kw=0.0)) == ("idle", "idle-instead")
           and got(step("dhw", assumed=True, kw=0.0, tank=(30.0, None))) == ("idle", "idle-instead")
-          and got(step("space", assumed=True, kw=None)) == (None, "unknown"))
+          and got(step("space", assumed=True, kw=None)) == (None, "unmeasured"))
     # Rows 5, 6, 8, 11: the DHW climate's evidence.
     check("row 5: a DHW climate off with no action overrules a select showing DHW: space-instead, either select",
           lambda: [got(step(assumed=a, dhw=("off", None))) for a in (False, True)] == [("space", "space-instead")] * 2)
@@ -2057,7 +2057,7 @@ def _dhw_evidence() -> None:
           lambda: [got(step(dhw=d)) for d in (("unavailable", "heating"), ("heat", None))]
           == [("dhw", "delivered")] * 2
           and [got(step(assumed=True, dhw=d)) for d in (("unavailable", "heating"), ("heat", None))]
-          == [(None, "unknown")] * 2)
+          == [(None, "unmeasured")] * 2)
     check("row 11: a climate heating on a space step the select shows as Heating is dhw-instead",
           lambda: got(step("space", select="Heating", dhw=("heat", "heating"))) == ("dhw", "dhw-instead"))
     check("null control for row 11: with a number as the DHW set-point the same space step on a Heating select is delivered",
@@ -2091,7 +2091,7 @@ def _dhw_evidence() -> None:
           lambda: [got(step(duty=d, duty_age_min=a, **e)) for d, a in (("hot_water", 120), ("heating", 120),
                                                                          ("unavailable", 0), ("pumping", 0))
                    for e in evidences]
-          == [("dhw", "delivered"), (None, "unknown"), ("space", "space-instead")] * 4)
+          == [("dhw", "delivered"), (None, "unmeasured"), ("space", "space-instead")] * 4)
     check("row 15 null control: the sensor fresh at 29 min is read, stale past its 30 min age is not",
           lambda: got(step(duty="heating", duty_age_min=29)) == ("space", "space-instead")
           and got(step(duty="heating", duty_age_min=31)) == ("dhw", "delivered"))
@@ -2223,6 +2223,33 @@ def _ledger_kept() -> None:
         "minor step past the format before the ledger was kept, which carried none",
         (_dl_built.get("version"), _dl_built.get("minor_version")) == (1, 2),
         f"{_dl_built=}",
+    )
+    # R12-SEAM-entity-metadata (#4363, dr-3): pre-upgrade persisted "unknown" rows load as "unmeasured"
+    # without quarantine, preserving start/bounded validation.
+    _dl_legacy_row = _dl_row(_dl_past, "unknown")
+    _dl_legacy_raw = {"written": {}, "log": [
+        _dl_legacy_row, _dl_row(_dl_past + timedelta(minutes=7), "unknown"), _dl_row(_dl_past, "pending")]}
+    _dl_dt.freeze(_dl_now)
+    try:
+        _dl_legacy_ahead = _dl_reload({"written": {}, "log": [_dl_row(_dl_now + timedelta(minutes=15), "unknown")]})
+    finally:
+        _dl_dt.freeze(None)
+    _dl_legacy = _dl_reload(_dl_legacy_raw)
+    _dl_legacy_entry = FakeEntry(data={**_LC_DATA, "pump_duty_mode": "observe"})
+    _dl_legacy_coord = Coord(FakeHass({}), _dl_legacy_entry)
+    _dl_legacy_coord.last_update_success = True
+    _dl_rec.STATES[_dl_legacy_coord] = _dl_legacy
+    _dl_legacy_sensor = _dl_sensor.DutyStepSensor(_dl_legacy_coord, _dl_legacy_entry)
+    R.check(
+        "R12-SEAM-entity-metadata: legacy persisted 'unknown' verdict loads as 'unmeasured' without quarantine, "
+        "and start/bounded/invalid-verdict validation stays enforced",
+        len(_dl_legacy.log) == 1
+        and _dl_legacy.log[0]["verdict"] == "unmeasured"
+        and _dl_legacy_row["verdict"] == "unknown"
+        and list(_dl_legacy_ahead.log) == []
+        and _dl_legacy_sensor.state == "unmeasured"
+        and _dl_legacy_sensor.extra_state_attributes["counts"] == {"unmeasured": 1},
+        f"{list(_dl_legacy.log)=} {list(_dl_legacy_ahead.log)=}",
     )
     # A close is timely on a pass from the step's end through CLOSE_GRACE past it, both edges
     # included: the row's tank at close is that pass's reading. Null control: one second past

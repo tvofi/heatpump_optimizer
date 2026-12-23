@@ -68753,8 +68753,8 @@ _pa_nometer._current_state.dhw_temperature = 45.0
 _pa_run(_pa_nometer, 1)
 _pa_run(_pa_nometer, 16)
 R.check(
-    "without a power meter or a tank rise the ledger says unknown, not delivered",
-    [r["verdict"] for r in _pa.diagnostics_view(_pa_nometer)["ledger"]["steps"]] == ["unknown"],
+    "without a power meter or a tank rise the ledger says unmeasured, not delivered",
+    [r["verdict"] for r in _pa.diagnostics_view(_pa_nometer)["ledger"]["steps"]] == ["unmeasured"],
     f"{_pa.diagnostics_view(_pa_nometer)['ledger']}",
 )
 
@@ -68769,7 +68769,7 @@ R.check(
 
 # A step observed while the coordinator is not driving a plan (manual mode,
 # a stale plan, system ID) has no planned duty at all --
-# distinct from "unknown", which is an observed step the plan DID cover.
+# distinct from "unmeasured", which is an observed step the plan DID cover.
 _pa_baseline = _PaCoord(_PA_TUYA, duties="s", duty="observe")
 _pa_baseline._current_state.dhw_temperature = 45.0
 _pa_baseline.stale = True
@@ -68777,7 +68777,7 @@ _pa_run(_pa_baseline, 1)
 _pa_baseline.stale = False
 _pa_run(_pa_baseline, 16)
 R.check(
-    "a step observed with no plan behind it logs as baseline, not unknown",
+    "a step observed with no plan behind it logs as baseline, not unmeasured",
     _pa.diagnostics_view(_pa_baseline)["ledger"]["steps"][0]["verdict"] == "baseline",
     f"{_pa.diagnostics_view(_pa_baseline)['ledger']}",
 )
