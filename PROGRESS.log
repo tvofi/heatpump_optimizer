@@ -30,3 +30,4 @@
 1798033517 HB alive
 1798033523 INBOX acked through 3
 1798033802 INBOX acked through 4
+1798033805 DONE CMD 3 done: ev/HEAD.txt added on top of the round-2 seat's signed verdict (a2e3fd4fd5d33decca6526c07e27a8340325f8f2) at probe/rev-4874-b04ac1be, verdict.md unchanged. This seat's own merge verdict: probe/pre-4874-0279b5fc
