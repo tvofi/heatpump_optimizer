@@ -1062,6 +1062,8 @@ def self_test() -> int:
             ("prefix boundary", ["tools-other/x.py", "tests-other/x.py"], "none", []),
             ("tools/", ["tools/ci/gate.py"], "picked", ["H"]),
             ("tests/", ["tests/entities.py"], "picked", ["H"]),
+            ("product + tools/", ["custom_components/heatpump_optimizer/const.py", "tools/ci/gate.py"], "picked", ["H"]),
+            ("product + tests/", ["custom_components/heatpump_optimizer/const.py", "tests/entities.py"], "picked", ["H"]),
             ("empty list (fail closed)", [], "picked", ["H"]),
             ("unread list (fail closed)", None, "picked", ["H"]),
     ):

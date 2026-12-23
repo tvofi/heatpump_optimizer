@@ -1,6 +1,7 @@
 # The merge-main bot (R9-CI-2b; tvofi, 2026-10-08): after every push to main,
 # merge main into each open pull request GitHub reports DIRTY whose only
-# conflicts the repository's merge drivers resolve, and push it as
+# conflicts the repository's merge drivers resolve and whose head has no green
+# or active `CI` run, no verdict and no running pin chain, and push it as
 # `ci: merge main`. GitHub runs no merge driver, so without this a merge that
 # touched tests/closures.json (or another `.gitattributes` `merge=` file) left
 # every pull request that touched it too DIRTY, and a DIRTY pull request runs
@@ -17,9 +18,10 @@
 # CLOSURES_PUSH_TOKEN when set, else GITHUB_TOKEN, whose pull_request runs
 # GitHub holds `action_required`. Those are approved as the Actions-only App,
 # and a branch whose pushed SHA had no `CI` run approved -- absent secrets, a
-# refused approval, none held in the poll window -- gets one dispatch of the
-# umbrella (`ci.yml -f pr= -f base=`, R10-CI-LAYOUT P2b unit U10): one full run
-# per pushed head (CI-1, owner 2026-11-21). `pushed.txt` carries the branch,
+# refused approval, none held in the poll window -- and that has no green or
+# active `CI` run (`ci-present.txt`) gets one dispatch of the umbrella
+# (`ci.yml -f pr= -f base=`, R10-CI-LAYOUT P2b unit U10): one full run per
+# pushed head (CI-1, owner 2026-11-21). `pushed.txt` carries the branch,
 # the pushed SHA, the PR number and its base ref, which the umbrella's prelude
 # verifies; `approved.txt` the `branch sha` pairs whose CI run was approved.
 #
