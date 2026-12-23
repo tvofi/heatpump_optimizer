@@ -1,3 +1,4 @@
 1797995701 INIT r12-ciproxy-4857-07d9785d
 1797995734 CKPT merged tree built; run.sh and static checks started snapshot 56e4fd86cfa9
 1797995751 HB alive
+1797996344 CKPT corpus-mirror self-test red; replay continuing snapshot c45562142b4d
