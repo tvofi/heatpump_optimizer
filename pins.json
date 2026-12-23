@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/away.py:solve_bands GUARD_OFF 028cf3ee": {
+    "killed_by": "tests/features.py",
+    "old": "    if widen_by:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=7."
+  },
+  "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations RETURN_DEL bcb32d24": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    return found",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now CMP_BOUND 8e5a6472": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "        cold_room = space == PIN_OFF and (not zones or any(t < space_floor for t in zones))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`cold_room = space == PIN_OFF and (not zones or any(t <= space_floor for t in zones))`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds BOOLOP 4d16fd5d": {
+    "killed_by": "tests/plan_view.py",
+    "old": "        if not day and self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not day or self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
