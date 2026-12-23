@@ -1027,6 +1027,8 @@ def self_test(mutants: bool = True) -> int:
             (bad_dir / "sessions" / session_key("tampered")).mkdir(parents=True)
             (bad_dir / "sessions" / session_key("tampered") / "tokens.tsv").write_text(bad_cases["space_in_model"])
             (bad_dir / "sessions" / session_key("tampered") / "yield.json").write_text('{"schema":1,"bad":true}\n')
+            (bad_dir / "sessions" / "cs-raw").mkdir(parents=True)
+            (bad_dir / "sessions" / "cs-raw" / "tokens.tsv").write_text(hdr + good_row)
             subprocess.run(["git", "-C", str(bad_dir), "add", "-A"], check=True)
             subprocess.run(["git", "-C", str(bad_dir), "commit", "-qm", "tamper"], check=True)
             subprocess.run(["git", "-C", str(bad_dir), "push", "-q", "origin", CLOUD_TELEMETRY_REF], check=True)
@@ -1036,6 +1038,9 @@ def self_test(mutants: bool = True) -> int:
                 n_t, st_t = -1, "raised"
             check("tampered cloud-telemetry entries are skipped without corrupting valid rows",
                   st_t == "ok" and n_t == n_post and len(json.loads(ct_yield.read_text())) == 2)
+
+            check("a remote entry filed under a raw session id is not read, a hashed one is",
+                  set(fetch_cloud_telemetry(host_wt)[0]) == {ckey, zkey, session_key("tampered")})
 
             # Offline/unreadable remote keeps previously collected cloud rows and cloud-yield.json
             off_wt = Path(tmp) / "off_wt"

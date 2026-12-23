@@ -1018,6 +1018,9 @@ def self_test(mutants: bool = True) -> int:
                 return True
             return False
 
+        batch = cloud_counts([cproj], repo)
+        check("cloud_counts over several sessions carries a hashed batch key, naming none of them",
+              batch["sessions"] == 2 and batch["session_key"] == token_ledger.session_key("cloud-batch"))
         check("cloud_counts refuses unknown session_id",
               _cc_refuses(cloud_counts, [cproj], repo, session_id="missing-id"))
         bad_yields = [
