@@ -3735,6 +3735,7 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
+<<<<<<< ours
 R.section("R12-SEAM-inputs-guards: post-conversion finiteness, zero-step grid, absent read_state text, recorded begin")
 from heatpump_optimizer import inputs as _ig_in  # noqa: E402
 
@@ -4073,5 +4074,63 @@ R.check(
     _r12rh_noc_before is None and isinstance(_r12rh_noc_after, dict),
     f"before={_r12rh_noc_before!r} after={type(_r12rh_noc_after).__name__}",
 )
+=======
+R.section("#4496: an unreadable room history is read again, never saved over")
+# A first read that raises leaves the room record unloaded, so the next cycle
+# reads again and keeps the stored ring. The fault is raised above the store's
+# own guard (which refuses the save independently), so this pins the loader alone.
+import asyncio as _rf_aio  # noqa: E402
+import json as _rf_json  # noqa: E402
+
+from homeassistant.exceptions import HomeAssistantError as _RfHaError  # noqa: E402
+from homeassistant.helpers import storage as _rf_storage  # noqa: E402
+from heatpump_optimizer import room_history as _rf_rh  # noqa: E402
+from heatpump_optimizer import room_record as _rf_rr  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _RfReading  # noqa: E402
+from heatpump_optimizer.store import QuarantiningStore as _RfQStore  # noqa: E402
+
+_RF_T0 = datetime(2026, 1, 5, tzinfo=timezone.utc)
+_RF_M0 = int(_RF_T0.timestamp()) // 60
+_rf_house = _rf_rh.House(-2.0, 30.0, 2.0, True)
+_rf_two, _rf_period = _rf_rh.History(), None
+for _rf_k in range(5):
+    _rf_period, _ = _rf_rh.note(_rf_two, _rf_period, _RF_M0 + 30 * _rf_k, [_RfReading("climate.a", 20.0)], _rf_house)
+_rf_storage._DISK["heatpump_optimizer_rf_fail_room_history"] = _rf_json.dumps(_rf_rh.stored(_rf_two))
+
+
+class _RfOwner:
+    hass = FakeHass({})
+    entry = type("E", (), {"entry_id": "rf_fail"})()
+
+
+_rf_owner = _RfOwner()
+_rf_real_load, _rf_armed = _RfQStore.async_load, [True]
+
+
+async def _rf_flaky(self):
+    if _rf_armed and self._store_key.endswith("rf_fail_room_history"):
+        _rf_armed.clear()
+        raise _RfHaError("Error while loading: [Errno 5] Input/output error")
+    return await _rf_real_load(self)
+
+
+_RfQStore.async_load = _rf_flaky
+try:
+    _rf_aio.run(_rf_rr.async_note_cycle(_rf_owner, _RF_T0 + timedelta(days=1), [_RfReading("climate.a", 20.0)], _rf_house))
+    _rf_after1 = _rf_rr.record_of(_rf_owner).loaded
+    _rf_aio.run(_rf_rr.async_note_cycle(
+        _rf_owner, _RF_T0 + timedelta(days=1, minutes=30), [_RfReading("climate.a", 20.0)], _rf_house))
+finally:
+    _RfQStore.async_load = _rf_real_load
+R.check(
+    "a first read that raised leaves the room record unloaded; the next cycle reads again and keeps the stored rows (#4496)",
+    _rf_after1 is False and _rf_rr.record_of(_rf_owner).loaded
+    and len(_rf_two.times) == 4
+    and _rf_rr.record_of(_rf_owner).history.times[:len(_rf_two.times)] == _rf_two.times,
+    f"loaded after the failed read={_rf_after1} rows={len(_rf_rr.record_of(_rf_owner).history.times)} "
+    f"stored={len(_rf_two.times)}",
+)
+_rf_storage._DISK.pop("heatpump_optimizer_rf_fail_room_history", None)
+>>>>>>> theirs
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

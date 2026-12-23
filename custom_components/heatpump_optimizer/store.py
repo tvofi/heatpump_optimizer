@@ -85,6 +85,13 @@ else:
 #: no store of the key may save over it (#1869).
 _NEWER_ON_DISK: set[str] = set()
 
+#: Store keys whose last load raised: an unreadable file, which Home Assistant
+#: re-raises as ``HomeAssistantError`` (only corrupt JSON is moved aside and
+#: reads as none). The loader starts from its defaults in memory, and a save of
+#: those would replace the intact document, so none lands until a read does
+#: (#4496). Keyed, as ``_NEWER_ON_DISK`` is.
+_UNREAD: set[str] = set()
+
 
 #: No writer stores a number this large (an epoch in ms is 1.8e12), so one that
 #: is -- ``2**64``, ``1e300``, a key of that size -- is a corrupt leaf, and is
@@ -209,6 +216,9 @@ class Domain(NamedTuple):
     a multiset (a percentile, mean or ranking). A load that drops one bad
     element then keeps its neighbours, though they move. A list its loader
     pairs by index with a sibling list names it: zipped with `<sibling>`.
+    ``required``: the consumer that indexes the field, for one a record must
+    carry: ``admitted`` refuses a record lacking it, or stored as other than
+    the mapping that holds it (#4480).
     """
 
     kind: str
@@ -220,6 +230,7 @@ class Domain(NamedTuple):
     unread: str = ""
     ahead_h: float = 0.0
     order_free: str = ""
+    required: str = ""
 
 
 def _parses(value: Any, parse: Any, size: int) -> bool:
@@ -316,6 +327,8 @@ _COMPARISON = "the contract comparison is one computed result: one unreadable fi
 _BOOK_PAIR = "an unreadable half reads its accumulator pair as the absent-data zeros"
 _ADVICE = "the fuse advice is one computation, recomputed at its next run: one unreadable field drops it"
 _TILE_DAY = "a tile day's sum and count are one record: an unreadable cell drops the day"
+_TILE_READ = "price_tiles._within and published index every day row's day, sum and count"
+_LINE_READ = "ledger.billed_total indexes a receipt line's sek"
 _DRAW_KEY = "the configuration keys the record: unreadable, the samples and the latch are dropped with it"
 #: ``DrawRange.from_dict`` keeps a record and drops an unreadable row: one
 #: sample (drawn, asked) or one ceiling reading (drawn, when) is read whole,
@@ -561,6 +574,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"month_reports/*/{k}/~": _TEXT for k in ("lines", "reasons")},
         **{f"month_reports/*/{k}/*/{e}": _R._replace(whole=_RECEIPT)
            for k in ("lines", "reasons") for e in ("kwh", "sek")},
+        "month_reports/*/lines/*/sek": _R._replace(whole=_RECEIPT, required=_LINE_READ),
         "month_reports/*/total_kwh": _R._replace(whole=_RECEIPT),
         "month_reports/*/total_sek": Domain("real", unread=_RESTATED),
         "month_reports/*/compressor_starts": _COUNT,
@@ -598,9 +612,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "price_tiles/~": Domain("choice", choices=TILE_NAMES),
         "price_tiles/*/overrides/~": _TEXT, "price_tiles/*/overrides/*": _R,
         # A day row is one record; price_tiles.restore drops it alone.
-        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY),
-        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY),
-        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY),
+        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY, required=_TILE_READ),
+        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY, required=_TILE_READ),
+        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY, required=_TILE_READ),
         "price_tiles/*/min_room_temperature": _N, "price_tiles/*/computed_at": _AT,
     },
     "dhw_profile": {
@@ -896,14 +910,32 @@ def _declared(domain: Domain | None, value: Any, key: bool) -> bool:
     return domain is not None and in_domain(domain, value, key)
 
 
+def _incomplete(node: Mapping[str, Any], value: Any) -> bool:
+    """Whether ``value``, walked against trie ``node``, holds a record lacking
+    a field declared ``required``, or a non-mapping where such a record belongs."""
+    needed = {k for k, child in node.items() if isinstance(child, dict)
+              and isinstance(child.get(""), Domain) and child[""].required}
+    if needed and not (isinstance(value, dict) and needed <= value.keys()):
+        return True
+    if isinstance(value, dict):
+        nested = [(_child(node, k, "*"), v) for k, v in value.items()]
+    elif isinstance(value, list):
+        nested = [(_child(node, str(i), "#"), v) for i, v in enumerate(value)]
+    else:
+        nested = []
+    return any(_incomplete(child, v) for child, v in nested)
+
+
 def admitted(name: str, payload: Any) -> bool:
     """Whether every field of ``payload`` -- store ``name``'s payload, or a
-    fragment of it from its root -- is declared and inside its declaration.
+    fragment of it from its root -- is declared and inside its declaration,
+    and every record in it carries each field declared ``required``.
 
     For a loader whose stored record is opaque to it (a presentation dict
     it republishes whole) and that drops the record rather than repair it.
     """
-    return all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
+    return (all(_declared(d, v, k) for _p, k, d, v in stored_fields(name, payload))
+            and not _incomplete(_tries().get(name, {}), payload))
 
 
 def off_domain(key: str, payload: Any) -> list[str]:
@@ -1028,15 +1060,9 @@ class QuarantiningStore(Store[_StorePayload]):
         task = asyncio.current_task()
         self._readers = self._readers | {task}
         _NEWER_ON_DISK.discard(self._store_key)
+        _UNREAD.discard(self._store_key)
         try:
-            try:
-                data = _sanitize(await super().async_load())
-            except _DOWNGRADE:
-                _NEWER_ON_DISK.add(self._store_key)
-                self._surface_version(
-                    "store_version_newer", "it was saved by a newer release than this one"
-                )
-                raise
+            data = _sanitize(await super().async_load())
             where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
             node = _tries().get(store_name(where) or "", {})
             data = _unflag_numbers(data, node)
@@ -1046,7 +1072,23 @@ class QuarantiningStore(Store[_StorePayload]):
                 self.bounded = hits
                 data = _bound_instants(data, bound, where, self._naive_zone, hits, (), node)
             _log_off_domain(self, data)
+            log_held(self._issue_hass, f"store_unread_{self._store_key}", False)
             return cast(_StorePayload | None, data)
+        except _DOWNGRADE:
+            _NEWER_ON_DISK.add(self._store_key)
+            self._surface_version("store_version_newer", "it was saved by a newer release than this one")
+            raise
+        except NotImplementedError:  # read, at a version no migration reads: a reset, saved
+            raise
+        except Exception as err:
+            _UNREAD.add(self._store_key)
+            # Latched on hass: a loader that reads again each cycle warns once.
+            log_held(
+                self._issue_hass, f"store_unread_{self._store_key}", True,
+                "%s: could not be read (%s); its loader starts afresh and the stored "
+                "document is not saved over until a read lands", self._store_key, err,
+            )
+            raise
         finally:
             self._readers = self._readers - {task}
             reading.set_result(None)
@@ -1100,13 +1142,17 @@ class QuarantiningStore(Store[_StorePayload]):
         (#1869). A reading task does not wait: Home Assistant saves a
         migration's result from inside the load, and waiting there would wait
         on itself (#1740) -- or on a second load, which Home Assistant parks
-        on the first (#1869).
+        on the first (#1869). Nor a document the last load could not read at
+        all: the loader's defaults are not the state on disk (#4496).
         """
         self._digest = None
         if asyncio.current_task() not in self._readers:
             await self.async_wait_for_read()
         if self._store_key in _NEWER_ON_DISK:  # kept for the release that wrote it
             _LOGGER.debug("%s: a newer release's document is kept; not saved", self._store_key)
+            return
+        if self._store_key in _UNREAD:  # kept until a read lands
+            _LOGGER.debug("%s: the last read failed; the stored document is kept", self._store_key)
             return
         await super().async_save(data)
 
