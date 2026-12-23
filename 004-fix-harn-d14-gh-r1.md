@@ -12,6 +12,10 @@ You repair the handoff handoff/r12-harn-d14-gh, 8930832a1d5eca088c6b8ddc6dc7abf2
 (`git fetch --unshallow origin; git fetch origin handoff/r12-harn-d14-gh probe/pre-harn-d14-gh-8930832a`); every finding is yours to resolve or to answer with evidence, the block first
 as a class (enumerate it, fix every member), then each note with its Carry line. If a finding needs tvofi's choice, stop on that one and say so in the body.
 
+Update: the handoff is now open as PR #4883, head 6af6a86f5ed09186d52fa1d949eabdca273768b5 (the reviewed commit plus a main merge and the
+delivery row). Start from pull/4883/head, not from the handoff ref. It touches dev/governance, which is policy: keep the policy change to what the
+fix needs.
+
 Failing test first, mutation proof, the finder's harness at both ends, a null control for every quantified claim. Merge current origin/main first: main's
 class-ratchet red (N-swallowed-failure 56 > 54) was repaired by 0c3dbf01. No budget raise. Scoped only: export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1
 before any prepr or handoff push. Open no pull request and push no PR branch.
