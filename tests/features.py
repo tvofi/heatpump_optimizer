@@ -85801,7 +85801,7 @@ def _fd_sf_run():
         _fd_cm.log_held(_fd_sf, "solve_failure", False)
         _fd_cm._note_solve_failure(_fd_sf, RuntimeError("fd solve"))
         _fd_cm.log_held(_fd_sf.hass, "fd_hass_condition", True, "Probe %s", "hass-owned")
-        _fd_cm.forget_held(_fd_sf.hass)
+        _fd_cm.forget_entry(_fd_sf.hass, _fd_sf.entry)
         _fd_cm.log_held(_fd_sf.hass, "fd_hass_condition", True, "Probe %s", "hass-owned")
     finally:
         logger.removeHandler(tb)
@@ -95090,7 +95090,7 @@ def _rp3_run(shutdown):
     finally:
         logger.removeHandler(capture)
         logger.setLevel(real_level)
-        _coord_mod.forget_held(_rp3.hass)
+        _coord_mod.forget_entry(_rp3.hass, _rp3.entry)
     return [lv for lv, msg in capture.records if "Probe hass-owned" in msg]
 
 
