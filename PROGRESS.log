@@ -11,3 +11,4 @@
 1798040724 CKPT run.sh rc=0; structure/lint/closure rc=0; five waiter self-tests rc=1 under investigation snapshot edf0fffe7de8
 1798040816 HB alive
 1798041420 HB alive
+1798041493 CKPT rerun of launch + five waiter self-tests in progress (scope file fixed) snapshot 105687239182
