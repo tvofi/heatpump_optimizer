@@ -1,0 +1,12 @@
+arm old (8 h, over the 6 h limit):
+   message: The indoor_temp_entity input has not updated for 480 min (limit 360 min).
+   events: [{'entry_id': 'test_entry', 'input': 'indoor_temp_entity', 'age_minutes': 480.0, 'max_age_minutes': 360.0}]
+arm ahead (+10 min):
+Input indoor_temp_entity (sensor.indoor) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+   message: The indoor_temp_entity input reports a time ahead of the clock (limit 360 min).
+   events: [{'entry_id': 'test_entry', 'input': 'indoor_temp_entity', 'age_minutes': None, 'max_age_minutes': 360.0}]
+RESULT events_old=1
+RESULT rendered_old=1
+RESULT events_ahead=1
+RESULT rendered_ahead=1
+RESULT load1=1.96

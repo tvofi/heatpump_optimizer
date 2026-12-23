@@ -1,0 +1,32 @@
+RESULT inputs[charge_ev_from_grid_headroom.yaml]=4 inputs
+RESULT inputs[economy_mode_on_price_peak.yaml]=5 inputs
+RESULT inputs[notifications.yaml]=8 inputs
+RESULT inputs[notify_on_manual_plan.yaml]=2 inputs
+RESULT inputs[notify_wood_cheaper_window.yaml]=7 inputs
+DETAIL integration_entity_selectors_unfiltered: charge_ev_from_grid_headroom.yaml:headroom_sensor (domain=sensor, no integration filter)
+DETAIL integration_entity_selectors_unfiltered: economy_mode_on_price_peak.yaml:price_sensor (domain=sensor, no integration filter)
+DETAIL number_inputs_without_unit: economy_mode_on_price_peak.yaml:price_high
+DETAIL number_inputs_without_unit: economy_mode_on_price_peak.yaml:price_back_down
+DETAIL integration_entity_selectors_unfiltered: notify_on_manual_plan.yaml:plan_sensor (domain=sensor, no integration filter)
+DETAIL integration_entity_selectors_unfiltered: notify_wood_cheaper_window.yaml:wood_sensor (domain=binary_sensor, no integration filter)
+RESULT integration_entities_registered=84 entities
+RESULT integration_sensor_entities=62 entities
+RESULT integration_sensors_with_plan_kind=3 entities
+RESULT inputs_total=26 count
+RESULT inputs_missing_name=0 count
+RESULT inputs_missing_description=0 count
+RESULT inputs_no_default_safe=0 count
+RESULT entity_default_unknown=0 count
+RESULT entity_default_domain_mismatch=0 count
+RESULT integration_entity_selectors_unfiltered=4 count
+RESULT attr_refs_unknown=0 count
+RESULT event_types_unknown=0 count
+RESULT event_data_keys_unknown=0 count
+RESULT service_unknown=0 count
+RESULT select_options_mismatch=0 count
+RESULT inputs_in_sections=0 count
+RESULT number_inputs_without_unit=2 count
+RESULT thread_factor=1.000
+RESULT load1=1.10
+RESULT swapins=0
+rc=0
