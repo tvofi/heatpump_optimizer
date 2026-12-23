@@ -620,7 +620,7 @@ eq("C29", "docs/architecture.md:module map",
    "carry the same count")
 
 PAGES = {}
-for _step in OPTIONS._MENU_LABELS:
+for _step in [p.step for p in config_flow._OPTION_PAGES]:
     _h = getattr(OPTIONS, f"async_step_{_step}", None)
     if _h is None:
         continue
