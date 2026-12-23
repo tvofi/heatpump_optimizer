@@ -110,9 +110,9 @@ R.section("R9-P3: one floor per thermal parameter, read off the package source")
 
 # Class P3 (a capacity floor or divisor applied inconsistently across sibling
 # formulas) recurred in seven of nine audit rounds. Each fix enumerated its
-# siblings with a rule keyed on its own instance's text (a grep for
-# max(...thermal_mass...), a humidity keyword) that lived in the pull request's
-# body, so a sibling of another spelling was in no rule: round 9's on/off
+# siblings with a rule keyed on its own instance's text, such as a grep for
+# max(...thermal_mass...) or a humidity keyword. That rule lived in the pull
+# request's body, so a sibling of another spelling was in none: round 9's on/off
 # power_normalized (four inline copies of one floored range, one unclipped)
 # and the halved two-zone floor price. This is arm (a), over the source; arm (b),
 # over the behaviour, is in tests/features.py.
