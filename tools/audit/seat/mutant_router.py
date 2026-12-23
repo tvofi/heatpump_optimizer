@@ -21,6 +21,8 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import ast
+import contextlib
 import io
 import json
 import re
@@ -37,6 +39,7 @@ if str(HERE) not in sys.path:
 if str(ROOT / "tests") not in sys.path:
     sys.path.insert(0, str(ROOT / "tests"))
 
+import mutant_run  # noqa: E402  the --diff operators' owner
 import mutation_table  # noqa: E402  shared survivor/anchor grammar owner
 import survivor_list  # noqa: E402  shared triaged-equivalent line grammar
 
@@ -626,6 +629,38 @@ def _capture(argv: list[str]) -> tuple[int, str, str]:
     return rc, out.getvalue(), err.getvalue()
 
 
+def _render(node: ast.expr, values: dict[str, str]) -> str:
+    """One print argument with every field filled: from `values` by its source text, else `1`."""
+    if isinstance(node, ast.JoinedStr):
+        return "".join(_render(v, values) for v in node.values)
+    if isinstance(node, ast.FormattedValue):
+        return _render(node.value, values)
+    if isinstance(node, ast.BinOp):
+        return _render(node.left, values) + _render(node.right, values)
+    if isinstance(node, ast.IfExp):
+        return _render(node.body, values)
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    return values.get(ast.unparse(node), "1")
+
+
+def _printed_lines(src: str, funcs: tuple[str, ...], start: str, values: dict[str, str]) -> list[str]:
+    """Every line `funcs` print from literal text, `main`'s from the one holding `start` on."""
+    out: list[str] = []
+    for fn in ast.parse(src).body:
+        if not isinstance(fn, ast.FunctionDef) or fn.name not in funcs:
+            continue
+        prints = sorted((n for n in ast.walk(fn) if isinstance(n, ast.Call) and n.args
+                         and isinstance(n.func, ast.Name) and n.func.id == "print"
+                         and isinstance(n.args[0], (ast.JoinedStr, ast.Constant, ast.BinOp))),
+                        key=lambda n: n.lineno)
+        texts = [_render(n.args[0], values) for n in prints]
+        if fn.name == "main":
+            texts = texts[next(i for i, t in enumerate(texts) if start in t):]
+        out += [ln for t in texts for ln in t.splitlines() if ln.strip()]
+    return out
+
+
 def _self_test() -> int:
     fails: list[str] = []
     ran: list[str] = []
@@ -700,7 +735,7 @@ def _self_test() -> int:
         multi_f.write_text(
             "\n".join([
                 f"{mod_a}:1 CONST",
-                f"{mod_a}:9 RETURN_DEL",
+                f"{mod_a}:10 RETURN_DEL",
                 f"{mod_a}:5 RAISE_DEL",
                 f"{mod_a}:7 CLAMP_DROP",
                 f"{mod_a}:8 CMP_BOUND",
@@ -819,6 +854,110 @@ def _self_test() -> int:
           rc == 0 and err == "" and len(surv) == 1 and surv[0]["anchor"] == g_anchor
           and surv[0]["owner"] == "debt:D3-s1" and data["summary"]["deduped"] == 1
           and data["summary"]["equivalent"] == 2 and data["summary"]["stale"] == 3)
+
+        # (g) One line, two operators: a triage of one hides only that one.
+        def routed(text: str, *extra: str) -> tuple[int, dict, list[tuple]]:
+            f = tmp / "case.txt"
+            f.write_text(text, encoding="utf-8")
+            rc, out, _ = _capture([str(f), "--repo-root", str(repo), "--format", "json", *extra])
+            got = json.loads(out) if rc == 0 else {}
+            return rc, got.get("summary", {}), [
+                (x["line"], x["kind"], x["old"]) for b in got.get("briefs", []) for x in b["survivors"]]
+
+        two = (f"  LIVES {mod_a}:8 GUARD_OFF\n  LIVES {mod_a}:8 CMP_BOUND\n"
+               f"    {mod_a}:8 GUARD_OFF: if x < LIMIT:\n"
+               f"    {mod_a}:8 CMP_BOUND: if x < LIMIT:")
+        line8 = alpha_src.splitlines()[7]
+        _, summ, got = routed(two + "\n")
+        t("null control: two untriaged operators on one line are both active",
+          got == [(8, "GUARD_OFF", line8), (8, "CMP_BOUND", line8)] and summ["equivalent"] == 0)
+        _, summ, got = routed(two + "  [triaged equivalent]\n")
+        t("a triaged CMP_BOUND leaves GUARD_OFF on the same line active",
+          got == [(8, "GUARD_OFF", line8)] and summ["equivalent"] == 1)
+
+        # (h) The producers' own stdout. This block is CI mutation job 158269738454's, verbatim.
+        rc, summ, got = routed(
+            "MUTATION TABLE -- scope changed: no production code line added or modified against the base\n"
+            "  no production file in scope; nothing to mutate\n\n"
+            "MUTATION TABLE PASSED (empty scope)\n")
+        t("mutation_table.py's captured empty-scope stdout routes to 0 briefs", rc == 0 and got == [])
+
+        values = {"mut['file']": mod_a, "mut['line']": "8", "mut['kind']": "GUARD_OFF",
+                  "mark": "LIVES", "note": "", "rel": mod_a, "n": "8", "op": "GUARD_OFF",
+                  "new": "if False:", "verdict": "killed by x"}
+        values |= {f"triage_key({m})": f"{mod_a}:8 GUARD_OFF" for m in ("mut", "m", "null", "site")}
+        mt_src = (ROOT / "tests" / "mutation_table.py").read_text(encoding="utf-8")
+        mr_src = (HERE / "mutant_run.py").read_text(encoding="utf-8")
+        table_lines = _printed_lines(mt_src, ("main", "sampled_pool", "budget_refusal"),
+                                     "MUTATION TABLE -- scope", values)
+        diff_lines = _printed_lines(mr_src, ("run_diff",), "", values)
+        # A run that reached no verdict, or whose mode prints no site rows, stays refused.
+        no_verdict = {"MUTATION TABLE REFUSED": 0, "PIN KILLED REFUSED": 0, "ANCHOR REFUSED": 0,
+                      "ANCHOR -- ": 0, "    - ": 0, "  killed by x: ": 0, "BASELINE FAILS": 0, "MUTANT ": 0}
+        wrong = []
+        for text in table_lines + diff_lines:
+            head = next((h for h in no_verdict if text.startswith(h)), None)
+            if head is not None:
+                no_verdict[head] += 1
+            if (routed(text + "\n")[0] == 0) != (head is None):
+                wrong.append(text)
+        t(f"every line the table and --diff modes print is read, a run without a verdict refused {wrong[:3]}",
+          wrong == [] and len(table_lines) > 40 and len(diff_lines) >= 4 and all(no_verdict.values()))
+
+        # The report lines the pin and budget helpers build, from the helpers themselves.
+        g8 = a_sites[(8, "GUARD_OFF")]
+        verdicts = [(g8, "LIVES"), (a_sites[(8, "CMP_BOUND")], "SKIP-BUDGET"),
+                    (a_sites[(6, "GUARD_OFF")], "SKIP-BUDGET-TAIL"),
+                    (a_sites[(3, "GUARD_OFF")], "SKIP-TIMED-OUT in tests/x.py")]
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            mutation_table.budget_refusal(verdicts)
+        pins = {m["anchor"]: {"killed_by": "tests/x.py", "old": m["old"]} for m, _ in verdicts}
+        reports = (said.getvalue() + "\n".join(mutation_table.pin_results(verdicts, {}, {}, list(a_sites.values()))[1])
+                   + "\nMUTATION TABLE PASSED" + mutation_table.partial_note(verdicts) + "\n")
+        rc, summ, got = routed(reports)
+        t("the helpers' pin and budget report is read, its three unmeasured sites counted",
+          rc == 0 and got == [(8, "GUARD_OFF", line8)] and summ.get("unmeasured") == 3)
+
+        # (i) A pin this very run did not reproduce does not hide its survivor.
+        pin_f = ledger / "killed_by" / "g8.json"
+        pin_f.write_text(json.dumps({"anchor": g8["anchor"], **pins[g8["anchor"]]}), encoding="utf-8")
+        live = f"  LIVES {mod_a}:8 GUARD_OFF\n"
+        t("null control: a pinned site is not a survivor", routed(live)[2] == [])
+        rc, _, got = routed("\n".join(mutation_table.pin_reverification(verdicts, {}, pins)) + "\n" + live)
+        t("a pinned site the run reports PIN NOT REPRODUCED stays active",
+          rc == 0 and got == [(8, "GUARD_OFF", line8)])
+        pin_f.unlink()
+
+        # (j) mutant_run --diff prints the mutated line: read as that, never as the source line.
+        mutated = dict(mutant_run.mutate_line(line8))
+        diff8 = "".join(f"SURVIVED {mod_a}:8 {k}  {mutated[k].strip()}\n" for k in ("GUARD_OFF", "CMP_BOUND"))
+        _, summ, got = routed(diff8)
+        t("--diff rows show the source line", got == [(8, "GUARD_OFF", line8), (8, "CMP_BOUND", line8)])
+        _, _, got = routed(diff8 + live)
+        t("a --diff row and its table twin are one survivor", len(got) == 2)
+        tri_f = ledger / "survivor_triage" / "g8.json"
+        tri_f.write_text(json.dumps({"anchor": g8["anchor"], "verdict": "equivalent", "old": g8["old"]}),
+                         encoding="utf-8")
+        _, summ, got = routed(diff8)
+        t("a ledger-equivalent site is excluded from --diff input too",
+          got == [(8, "CMP_BOUND", line8)] and summ["equivalent"] == 1)
+        tri_f.write_text(json.dumps({"anchor": g8["anchor"], "verdict": "gap", "old": g8["old"]}), encoding="utf-8")
+        t("null control: a `gap` triage excludes nothing", len(routed(diff8)[2]) == 2)
+        tri_f.unlink()
+        ret = f"SURVIVED {mod_a}:4 CONST_SWAP  y = 1\n"
+        t("an operator only mutant_run draws keeps its source line", routed(ret)[2] == [(4, "CONST_SWAP", "        y = 0")])
+
+        # (k) A line record whose operator has no such site on that line is stale.
+        for name, text in (("a table operator", f"{mod_a}:4 GUARD_OFF\n"),
+                           ("a --diff row of another text", f"SURVIVED {mod_a}:8 CMP_BOUND  if x <= OTHER:\n"),
+                           ("a line past the end", f"SURVIVED {mod_a}:11 STMT_DEL  pass\n")):
+            _, summ, got = routed(text)
+            t(f"stale: {name}", got == [] and summ.get("stale") == 1)
+        t("null control: --no-stale-check keeps it", len(routed(f"{mod_a}:4 GUARD_OFF\n", "--no-stale-check")[2]) == 1)
+        t("a spec-mode survivor names no site, so it is refused", routed("SURVIVED ret_hi\n")[0] == 2)
+        t("every operator either producer draws has a rank",
+          set(mutation_table.LISTED) | set(mutant_run.OPERATORS) <= set(KIND_RISK))
 
     # (f) Anchor producer contracts so silent format drift turns this self-test red.
     mt_src = (ROOT / "tests" / "mutation_table.py").read_text(encoding="utf-8")
