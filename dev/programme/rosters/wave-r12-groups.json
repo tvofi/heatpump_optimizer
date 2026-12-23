@@ -3370,7 +3370,15 @@
    "severity": "medium",
    "size": "L",
    "issues": [
+    3313,
+    3314,
+    3369,
+    3637,
+    3656,
+    3706,
     3758,
+    3922,
+    3961,
     4507,
     4508,
     4509,
@@ -3448,7 +3456,8 @@
    "brief": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 12 issues (0 merged in), 16 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
    "source": "audit",
    "carry": [
-    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 24 (0-based): From r11-carry-merge-train-p2, body item 70f7e7b6: Carry 0's benchmark run, which now has its recorder: on the host holding the train log, `merge_train.py green-at <file> <the window's merged PRs>` and then `merge_throughput.py flow --bench-green <file> --bench-since .. --train-log ..`. Per the design it runs once over round 11's window, and its result is triaged at round end. It reads only where the train log lives (ruling C9)."
+    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 24 (0-based): From r11-carry-merge-train-p2, body item 70f7e7b6: Carry 0's benchmark run, which now has its recorder: on the host holding the train log, `merge_train.py green-at <file> <the window's merged PRs>` and then `merge_throughput.py flow --bench-green <file> --bench-since .. --train-log ..`. Per the design it runs once over round 11's window, and its result is triaged at round end. It reads only where the train log lives (ruling C9).",
+    "From R12-TRIAGE-FRICTION (merged as #4884), the eight open friction issues and what each still owes, per dev/programme/triage/r12-friction-status.md: #3313 and #3314 landed via R12-INSTR-PREPR-SIMPLIFY, verify the counts with round-12 --stats; #3369, #3637 and #3922 close once --stats confirms the folded words; #3656 needs the 20-dispatch shadow watcher in the reviewer harness and the RULINGS.md note reconciled; #3706 closes on the approved policy of #4884; #3961 needs the one-week carry-shadow.jsonl rows evaluated and closed with the figure."
    ],
    "wave": 12,
    "resume": {
@@ -6664,16 +6673,7 @@
    "class": "instrument",
    "severity": "medium",
    "size": "S",
-   "issues": [
-    3313,
-    3314,
-    3369,
-    3637,
-    3656,
-    3706,
-    3922,
-    3961
-   ],
+   "issues": [],
    "fixes": [],
    "findings": [],
    "merged": {},
