@@ -3,3 +3,4 @@
 1798055584 CKPT merged origin/main d92805c8; dropped two duplicate barriers (#4550 and #4557 arms, class ratchet owns them) snapshot 5c695eb339dc
 1798056065 HB alive
 1798056668 HB alive
+1798056916 CKPT changed blocks green on merged tree; JS arm added to n_finally_return; triaging 5 other entities reds snapshot 05d557a54ca6
