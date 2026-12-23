@@ -4,3 +4,4 @@
 1798067119 CKPT design: open-function/pool rule replaces _handed; prototyping snapshot 27a50aa45137
 1798067395 CKPT prototype reads 9 on the tree; making the two exact forms exact snapshot 6de115d80bd7
 1798067458 HB alive
+1798067706 CKPT global pool rejected (2 false sites on the tree); per-call conservation instead snapshot 38d666cedbf5
