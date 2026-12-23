@@ -16,3 +16,4 @@
 1797994637 CKPT gate rc 0, selftests 0 failed, app-approval alone rc 0; closures 45/45 recorded, check rc 1 on entities.py inert reads only, suspected racy index of my fresh worktree; re-recording entities.py twice on a settled index (worktree and plain clone) snapshot b3ce02dd4511
 1797994789 HB alive
 1797995394 HB alive
+1797995399 INBOX acked through 2
