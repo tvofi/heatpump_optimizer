@@ -4913,7 +4913,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "4be447b997eb4ed15da2a274957a7c49b31ef61d",
+    "commit": "9d6a1e5c622b443bae9488e5c7e483a8c3714ecf",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
@@ -5861,7 +5861,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "69d561b4f4270b7181dc5a446749ea82dfa682ca",
+    "commit": "aea9c5549a56811615a936bce65be300f09cb12a",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator"
@@ -5908,7 +5908,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "a3eadba0e68d839495e7eaaa19d39dfd0843f6ac",
+    "commit": "3e44afd799e948c29efa20a7ebd4e6bf3b013cea",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator"
@@ -6006,7 +6006,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "8930832a1d5eca088c6b8ddc6dc7abf2ba619aa7",
+    "commit": "6af6a86f5ed09186d52fa1d949eabdca273768b5",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 4: owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator"
@@ -6683,7 +6683,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "6d9c9e71511efcb65b234f193fb652fd23cd5af4",
+    "commit": "ab2570b5d14d0e76701ec6b04f3f8a1792284975",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "revision 4: catch-up finder pass"
