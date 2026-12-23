@@ -74,6 +74,18 @@ def startable_steps(
     return ok
 
 
+def charge_open(was_open: bool, tank_c: float | None, start_below_c: float | None, under_way: bool) -> bool:
+    """:func:`startable_steps` for the step being served: a run opens on a tank below its start
+    temperature or on a charge ``under_way``, stays open to its end, and is open where either is unread."""
+    return was_open or under_way or tank_c is None or start_below_c is None or tank_c < start_below_c
+
+
+def without_run(dhw: list[float], i: int) -> list[float]:
+    """``dhw`` with the run covering step ``i`` zero from there to its end."""
+    end = next((k for k in range(i, len(dhw)) if not dhw[k] > 0.0), len(dhw))
+    return [*dhw[:i], *([0.0] * (end - i)), *dhw[end:]]
+
+
 def drop_unstartable(
     plan: np.ndarray,
     start_below: np.ndarray,

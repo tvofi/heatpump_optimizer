@@ -56,7 +56,7 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
-from . import dhw_approach, duty_legs, pump_mode, pump_signals, running_signal
+from . import dhw_start, dhw_approach, duty_legs, pump_mode, pump_signals, running_signal
 from .const import CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN
 from .inputs import source_polls
 from .drift import stored_instant, utc_elapsed_seconds
@@ -485,6 +485,10 @@ class DutySwitchLearner:
 
 # -- the Home Assistant edge: subscription, store, per-coordinator record -----
 
+#: A tank this far below its highest reading since a charge began is not being charged, K.
+CHARGE_FALL_K = 1.0
+
+
 @dataclass
 class _Record:
     """One pump's learner, its running signal and store."""
@@ -524,6 +528,11 @@ class _Record:
     approach_min: float = 0.0
     served_dhw_min: float = 0.0
     combi: bool = False
+    #: The planned hot-water step judged last, and whether its run is open (:func:`run_open`); memory only.
+    dhw_run: tuple[datetime, bool] | None = None
+    #: Whether a charge reads as running (:func:`note_charge`; ``None`` outside Control) and the tank's highest reading in it.
+    charge: bool | None = None
+    charge_peak_c: float | None = None
 
     def drop_episodes(self) -> None:
         """Drop the open switch and approach episodes uncounted."""
@@ -787,6 +796,46 @@ def running_now(rec: _Record, action: Any) -> bool:
     return running
 
 
+def note_charge(rec: _Record, read: bool | None, mode: Any, mode_read: bool, off: bool,
+                tank_c: float | None, below_c: float | None, top_c: float) -> None:
+    """Whether a hot-water charge runs now, from readings only: never the plan or its draw.
+
+    The pump's own report (``read``) decides. Without one, a pump switched ``off``, a stopped class
+    or a mode without hot water runs none; a running class in a mode read back as hot water only is
+    one. Otherwise the pump's thermostat rule: a tank read below its start began one, which lasts to
+    the set-point ``top_c`` or a tank :data:`CHARGE_FALL_K` below its highest reading since.
+    """
+    pending, running = rec.signal.tracker.pending, running_signal.running_now(rec.signal)
+    running = pending[0] if pending is not None else running
+    if read is None and (off or running is False or (mode.known and not mode.dhw)):
+        read = False
+    elif read is None and running and mode_read and mode.known and not mode.space_heat:
+        read = True
+    began = tank_c is not None and below_c is not None and tank_c < below_c
+    peak = tank_c if began or read else rec.charge_peak_c
+    lasts = tank_c is not None and peak is not None and (began or peak - CHARGE_FALL_K < tank_c < top_c)
+    rec.charge = lasts if read is None else read
+    rec.charge_peak_c = max(peak, tank_c) if rec.charge and peak is not None and tank_c is not None else None
+
+
+def drop_run(rec: _Record) -> None:
+    """Forget the run and the charge: no Control pass judges them now."""
+    rec.dhw_run = rec.charge = rec.charge_peak_c = None
+
+
+def run_open(rec: _Record, step: datetime, dhw_kw: float, tank_c: float | None, below_c: float | None) -> bool:
+    """Whether the planned hot-water run covering ``step`` is one the pump serves (``dhw_start.charge_open``).
+
+    Judged at each step's first read, latched for the step, on :func:`note_charge`'s reading.
+    """
+    if not dhw_kw > 0.0:
+        rec.dhw_run = None
+        return True
+    if rec.dhw_run is None or rec.dhw_run[0] != step:
+        rec.dhw_run = step, dhw_start.charge_open(rec.dhw_run is not None and rec.dhw_run[1], tank_c, below_c, rec.charge is True)
+    return rec.dhw_run[1]
+
+
 def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
                  observed: tuple[str, datetime | None] | None = None) -> dict[str, Any]:
     """A scheduled solve's ``SolveInputs`` fields ``state``, with its charge flag, and
@@ -802,10 +851,15 @@ def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
     role's duty and start (``pump_signals.observed_duty``); its duty decides
     where the role reads one.
     """
+    held_open = rec.dhw_run is not None and rec.dhw_run[1]
+    if rec.dhw_run is not None and not held_open:
+        action = {**action, "dhw_power": 0.0}  # a run the arbiter does not serve draws nothing
     running = running_now(rec, action)
     pending = rec.signal.tracker.pending
     newest = running if pending is None or pending[0] is None else pending[0]
     state = pump_signals.with_dhw_under_way(state, signals, newest, action, observed[0] if observed else None)
+    if observed is None and rec.charge is not None:  # under Control: the arbiter's reading, or the run it serves
+        state = replace(state, dhw_charge_under_way=rec.charge or (held_open and newest))
     rec.solved_charge = state.dhw_charge_under_way
     return {"state": state, "compressor_running": running}
 
