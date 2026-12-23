@@ -23,3 +23,4 @@
 1798039928 CKPT pinning killed mutants; features and entities finishing snapshot 467c4585a026
 1798039939 HB alive
 1798040543 HB alive
+1798040792 CKPT independent read found six holes in the failed-read block; fixed and tested; final run next snapshot 2e334248f871
