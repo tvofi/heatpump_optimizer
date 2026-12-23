@@ -5,3 +5,4 @@
 1798053027 INBOX acked through 1
 1798053211 HB alive
 1798053288 CKPT fix committed on caae4689 (w1b absent after 10 min) snapshot d7ddf2c1a584
+1798053308 CKPT commit made; scoped scripts running snapshot 1fb3d69f2b67
