@@ -82,6 +82,10 @@ def main():
                 if (word == "HOLDS") != (v == "true") and v in ("true", "false", "stale") or word in ("MISSING", "ERROR"):
                     if v != "unverifiable": notes.append((g, h, probe, v, word))
                     if word in ("MISSING", "ERROR"): v, truth = "unverifiable", f"probe {word.lower()}"
+            if probe == "zone_only_fields" and v == "false" and "heat_loss" not in where:      # false of the floor losses alone
+                probe, v = "other_zone_fields_inert_on_one_zone", "true"
+                word, obs = seen.get(("z", probe), ("MISSING", ""))
+                cmd, res = f"PYTHONPATH=tests/hastub python3 {D}probes_z.py {probe}", f"{word} {obs}"[:300]
             if probe in WIZARD_ONLY and v == "false" and not where.startswith("config."):
                 probe, v = "package_registers_scaled", "true"
                 word, obs = seen.get((g, probe), ("MISSING", ""))
