@@ -3,3 +3,4 @@
 1798011134 HB alive
 1798011334 CKPT merge built; delta proof holds; static checks run; mutation drive running snapshot 181ac85027c3
 1798011440 HB alive
+1798017707 DONE ciproxy 4860: VERDICT FAIL (entities rc=1, env homeassistant absent); mutation rc=0 partial; pushed ciproxy/4860-3b9ca3e4
