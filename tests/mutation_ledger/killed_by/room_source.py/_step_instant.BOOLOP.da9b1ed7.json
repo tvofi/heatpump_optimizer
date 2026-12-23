@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_step_instant BOOLOP da9b1ed7",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        release = spec.rated_kw if (flg is not None and flg.flag) else 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`release = spec.rated_kw if (flg is not None or flg.flag) else 0.0`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

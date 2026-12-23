@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/away.py:solve_bands BOOLOP 8e29ea14",
-  "killed_by": "tests/features.py",
-  "old": "    if _setback_target(state) is not None and state is not None:",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`if _setback_target(state) is not None or state is not None:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
-}
