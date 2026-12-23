@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/away.py:interpret_presence RETURN_DEL 398a9ff7": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return parse_bool(value, strict=True)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_measured_production RETURN_DEL afce2121": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return _live_reader(self).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY, entity_id=config.production_entity, sign=\"clamp\")",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_pump_off BOOLOP 30ce8263": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    off = state is not None and parse_bool(state) is False",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`off = state is not None or parse_bool(state) is False`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/supply_hold.py:switch_reads_on RETURN_DEL 089a4a20": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None if state is None else parse_bool(state)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
