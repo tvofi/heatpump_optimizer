@@ -358,7 +358,41 @@ def entry_store(hass):
     return store.QuarantiningStore(hass, 1, "probe")
 
 
+async def seams():
+    """D1-s1-71's other three: a boost save, a fault-log save and an arbiter pass, each begun just before the unload."""
+    from heatpump_optimizer import boost, fault_log
+    hass, entry, inst = await loaded()
+    coord, late, done = entry.runtime_data, [], []
+
+    def slowed(name, real):
+        first = [1]
+
+        async def go(*a, **k):
+            if not first:
+                return await real(*a, **k)  # the unload's own flush is not slowed
+            first.clear()
+            await asyncio.sleep(0.4)
+            late.append((name, bool(done)))
+            return await real(*a, **k)
+        return go
+    boost.persist = slowed("boost", boost.persist)
+    fault_log._save = slowed("fault_log", fault_log._save)
+    pump_arbiter.apply = slowed("arbiter", pump_arbiter.apply)
+    boost._schedule_persist(coord)
+    fault_log._RECORDS[entry].saved_at = None
+    fault_log._request_save(fault_log._RECORDS[entry])
+    old = hass.states.get("number.dhw_sp")
+    hass.fire_state("number.dhw_sp", rl.FakeState("44", last_updated=dt_util.utcnow(), attributes=dict(old.attributes)))
+    await asyncio.sleep(0)
+    await rl.unload_instance(hass, entry, inst)
+    done.append(1)
+    await asyncio.sleep(1.0)
+    print("DETAIL", late)
+    print(f"RESULT seams_acting_after_unload={len({n for n, after in late if after})} of 3")
+
+
 ARMS = {
+    "seams": seams,
     "load_save": load_save,
     "steady": steady, "failed": failed,
     "null": null, "own_reload": own_reload,
