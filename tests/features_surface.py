@@ -4055,6 +4055,78 @@ R.check(
     f"got={_t4453_got!r}",
 )
 
+# The card's tank bar names no layout: each toggle keeps the stored choice, so
+# switching a tank off and on again returns every setup to where it started.
+_t4453_two_tank = {**_t4453_base, "wood_furnace_enabled": True}
+_t4453_setups = {
+    "no hot water": {**_FL_LC_DATA, "dhw_enabled": False},
+    "one zone": {**_FL_LC_DATA, "two_zone_mode": "off", "mixing_valve_mode": "manual"},
+    "several zones": {**_t4453_base, "wood_furnace_enabled": False, "topology_layout": "valve_upper_direct_slab"},
+    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "dhw_combi_tank_enabled": True, "mixing_valve_mode": "manual"},
+    "separate tanks, layout derived": _t4453_two_tank,
+    "separate tanks, layout stored": {**_t4453_two_tank, "topology_layout": "two_tank_4way"},
+    "hybrid": {**_t4453_two_tank, "hybrid_source_enabled": True, "topology_layout": "single_tank_valve"},
+}
+
+
+def _t4453_bar(data, field):
+    """The model's layout before, and after the bar's ``field`` goes the other way and back;
+    beside the stored layout keys the two calls left in the options."""
+    entry = _CrEntry(data=data, options={})
+    hass = _CrNS(config_entries=_CrNS(
+        async_update_entry=lambda e, options: setattr(e, "options", dict(options))))
+    seen = [_cr_svc.ThermalParameters.from_config(dict(data))]
+    on = seen[0].dhw_enabled if field == "dhw" else data.get("wood_furnace_enabled", True)
+    _cr_svc._loaded_entries = lambda hass, target_entry=None: [entry]
+    try:
+        for value in (not on, on):
+            call = _cr_svc.SERVICE_SCHEMA_APPLY_TOPOLOGY({field: value})
+            _cr_aio.run(_cr_svc.handle_apply_topology(hass, _CrNS(data=call)))
+            seen.append(_cr_svc.ThermalParameters.from_config({**data, **entry.options}))
+    except (_cr_svc.vol.Invalid, _CrSVE, KeyError) as err:
+        return f"refused: {type(err).__name__} {err}"
+    finally:
+        _cr_svc._loaded_entries = _t4453_saved_le
+    return seen[0].topology_layout, seen[-1].topology_layout, entry.options.get("topology_layout")
+
+
+_t4453_trips = {(name, field): _t4453_bar(data, field)
+                for name, data in _t4453_setups.items() for field in ("dhw", "wood")}
+R.check(
+    "#4453: a tank toggle naming no layout is accepted on every supported setup, writes no layout, "
+    "and off-and-on again returns the layout the setup started from",
+    all(isinstance(t, tuple) and t[0] == t[1] and t[2] is None for t in _t4453_trips.values()),
+    f"{_t4453_trips!r}",
+)
+R.check(
+    "#4453: the setups above reach more than one layout (the round trip is not vacuous)",
+    len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) >= 3,
+    f"{_t4453_trips!r}",
+)
+# A plumbing answer with no layout named is judged on the layout the toggles leave.
+_t4453_plumb = []
+for _t_data, _t_call in (
+    (_t4453_two_tank, {"tank_coupling": "joined"}),
+    (_t4453_two_tank, {"tank_coupling": "joined", "wood": False}),
+    (_t4453_two_tank, {}),
+):
+    _t_wrote = []
+    _t_hass = _CrNS(config_entries=_CrNS(async_update_entry=lambda e, options, _w=_t_wrote: _w.append(options)))
+    _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_CrEntry(data=_t_data, options={}): [_e]
+    try:
+        _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
+        _t4453_plumb.append(len(_t_wrote))
+    except (_CrSVE, KeyError) as _t_err:
+        _t4453_plumb.append(getattr(_t_err, "translation_key", type(_t_err).__name__))
+    finally:
+        _cr_svc._loaded_entries = _t4453_saved_le
+R.check(
+    "#4453: with no layout named, a plumbing answer is accepted on the two-tank layout in force, "
+    "refused once the same call's toggle leaves it, and a call naming nothing writes nothing",
+    _t4453_plumb == [1, "apply_topology_plumbing_layout", 0],
+    f"{_t4453_plumb!r}",
+)
+
 # -- #4694: services.py uses _float_range and shared hour/fraction validators --
 _s4694_tree = _cr_ast.parse((_CR_PKG / "services.py").read_text(encoding="utf-8"))
 _s4694_inline = [

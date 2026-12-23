@@ -3423,7 +3423,7 @@
       "fields": {
         "layout": {
           "name": "Anordnung",
-          "description": "Der Katalogschlüssel des Layouts - zum Beispiel two_tank_4way oder valve_upper_direct_slab."
+          "description": "Der Katalogschlüssel des Layouts - zum Beispiel two_tank_4way oder valve_upper_direct_slab. Weglassen, um das gespeicherte Layout beizubehalten."
         },
         "positions": {
           "name": "Kastenpositionen",

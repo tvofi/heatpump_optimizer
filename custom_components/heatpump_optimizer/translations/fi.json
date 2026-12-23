@@ -3423,7 +3423,7 @@
       "fields": {
         "layout": {
           "name": "Asettelu",
-          "description": "Asettelun luettelotunnus - esimerkiksi two_tank_4way tai valve_upper_direct_slab."
+          "description": "Asettelun luettelotunnus - esimerkiksi two_tank_4way tai valve_upper_direct_slab. Jätä pois, jos haluat säilyttää tallennetun asettelun."
         },
         "positions": {
           "name": "Laatikoiden sijainnit",

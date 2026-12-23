@@ -3423,7 +3423,7 @@
       "fields": {
         "layout": {
           "name": "Layout",
-          "description": "The catalog key of the layout - for example two_tank_4way or valve_upper_direct_slab."
+          "description": "The catalog key of the layout - for example two_tank_4way or valve_upper_direct_slab. Omit to keep the stored layout."
         },
         "positions": {
           "name": "Box positions",
