@@ -1,0 +1,32 @@
+"""Reviewer's production mutants: does r12_d2_m5_booking.py see a booking defect in _accumulate_energy?"""
+import queue,subprocess,os,sys,pathlib
+from concurrent.futures import ThreadPoolExecutor
+S=pathlib.Path(os.environ['HOME'])/'wt-head'; D=pathlib.Path(os.environ['HOME'])/'mut'
+C='custom_components/heatpump_optimizer/coordinator.py'; L='custom_components/heatpump_optimizer/ledger.py'
+M=[('null',C,None,None),
+('energy_scaled',C,'energy = max(0.0, actual * elapsed_hours)\n        ctx','energy = 1.01 * max(0.0, actual * elapsed_hours)\n        ctx'),
+('no_carve',C,'metered = energy - resistive_kwh','metered = energy'),
+('split_const',C,'space_energy = energy - dhw_energy','space_energy = energy'),
+('dhw_share_zero',C,'dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw))','dhw_share = 0.0'),
+('recount_dropped',C,'dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))','dhw_energy = energy * dhw_share'),
+('nan_price_zero',C,'price = float("nan") if known_price is None else float(known_price)','price = 0.0 if known_price is None else float(known_price)'),
+('fee_metered',C,'self._ledger.add(when, "grid_fee", kwh=energy','self._ledger.add(when, "grid_fee", kwh=metered'),
+('reason_total',C,'metered_space = metered - metered_dhw','metered_space = energy - metered_dhw'),
+('fallback_dropped',C,'            actual = planned_space + planned_dhw\n        energy = max','            actual = 0.0\n        energy = max'),
+('plan_not_meter',C,'        energy = max(0.0, actual * elapsed_hours)\n        ctx','        energy = max(0.0, (planned_space + planned_dhw) * elapsed_hours)\n        ctx'),
+]
+Q=queue.Queue()
+for i in range(4): Q.put(pathlib.Path(os.environ['HOME'])/f'mw{i}')
+def go(m):
+    n,f,a,b=m; d=Q.get(); src=(S/f).read_text()
+    try:
+        if a:
+            assert src.count(a)==1,(n,src.count(a)); (d/f).write_text(src.replace(a,b))
+        r=subprocess.run([sys.executable,'dev/audit/harnesses/r12_d2_m5_booking.py','--only-layout','two_tank_4way','--only-emitter','floor'],cwd=d,capture_output=True,text=True,env={**os.environ,'PYTHONPATH':'tests/hastub:custom_components:tests','PYTHONDONTWRITEBYTECODE':'1'})
+    finally:
+        (d/f).write_text(src); Q.put(d)
+    nz=[x for x in r.stdout.split('\n')[0].split() if x.startswith(('err_','unpriced','reason_')) and float(x.split('=')[1])>1e-9]
+    v='KILLED' if r.returncode==1 and 'identity_failures=1' in r.stdout else 'survived' if r.returncode==0 else 'ERROR '+r.stderr[-300:]
+    return f"{n}: exit={r.returncode} {v} {' '.join(nz)}"
+with ThreadPoolExecutor(4) as e:
+    for x in e.map(go,M): print(x,flush=True)

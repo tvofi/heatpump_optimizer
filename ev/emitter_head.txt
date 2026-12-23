@@ -1,0 +1,2 @@
+{"floor": {"lower_floor_emitter": "floor", "upper_floor_emitter": "floor"}, "radiators": {"lower_floor_emitter": "radiators", "upper_floor_emitter": "radiators"}}
+exit=0

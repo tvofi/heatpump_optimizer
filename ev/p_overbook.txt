@@ -1,0 +1,15 @@
+CELL booked-against-metered layout=two_tank_4way emitter=floor resolved_layout=two_tank_4way two_zone=True slab_mass=10.85 slab_u=0.70 rad_frac=0.00 status=optimal metered_kwh=2015.506 space_kwh=1846.652 dhw_kwh=168.479 plan_space_kwh=2571.387 cal=0.733178 err_total=0.000e+00 err_metered=0.000e+00 err_reasons=1.501e-11 err_space=8.484e+00 err_plan_space=7.347e+02 err_cost=0.000e+00 err_fee=0.000e+00 err_resistive=1.110e-16 err_settled_h=0.000e+00 reason_idle=0.000e+00 zero_kwh=0.000e+00 unpriced_cost=0.000e+00 unpriced_led=0.000e+00 err_untagged=0.000e+00 FAIL
+RESULT cells=1 count
+RESULT identity_failures=1 count
+RESULT layout_failures=0 count
+RESULT emitter_distinction_failures=0 count
+RESULT max_err_total=0.000e+00
+RESULT max_err_split=8.868e-12
+RESULT max_err_metered=0.000e+00
+RESULT max_err_reasons=1.501e-11
+RESULT max_err_space=8.484e+00
+RESULT max_err_plan_space=7.347e+02
+RESULT thread_factor=1.0007
+RESULT load1=1.65
+RESULT swapins=0
+exit=1

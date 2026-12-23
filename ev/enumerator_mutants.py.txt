@@ -1,0 +1,13 @@
+import os,subprocess,sys,pathlib
+from concurrent.futures import ThreadPoolExecutor
+F='tools/audit/enumerate.py'; H=pathlib.Path(os.environ['HOME']); src=(H/'wt-head'/F).read_text()
+M=[('levels_guard_off','if set(levels) != set(EMITTER_CONFIGS):','if False:'),
+('const_guard_off','            raise Refuse(f"const.py: missing string constant {sym}")','            continue'),
+('cfg_guard_off','if set(cfg) != set(keys) or any(cfg[k] != lvl for k in keys):','if False:'),
+('copy_dropped','return {lvl: dict(EMITTER_CONFIGS[lvl])','return {lvl: EMITTER_CONFIGS[lvl]')]
+def go(a):
+    i,(n,x,y)=a; assert src.count(x)==1,n; d=H/f'mw{i}'; (d/F).write_text(src.replace(x,y))
+    r=subprocess.run([sys.executable,'-I',F,'--self-test'],cwd=d,capture_output=True,text=True); (d/F).write_text(src)
+    return f"{n}: exit={r.returncode} "+' | '.join(l for l in (r.stdout+r.stderr).splitlines() if 'FAIL' in l or 'passed' in l or 'Error' in l)[:400]
+with ThreadPoolExecutor(4) as e:
+    for x in e.map(go,enumerate(M)): print(x)

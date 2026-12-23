@@ -1,0 +1,9 @@
+usage: enumerate.py [-h] [--repo REPO] [--cells] [--pairs]
+                    [--kind {service,config-step,config-field,options-step,option,entity,blueprint}]
+                    [--ledger LEDGER] [--status STATUS]
+                    [--plane {price-weather}] [--state STATE] [--by-file]
+                    [--ast] [--self-test] [--production] [--briefs]
+                    [--markdown] [--installs]
+                    [{d0-grid,d0-modules,d1-excepts,d1-inputs,d1-lifecycle,d1-parsers,d1-solve-state,d1-stores,d12-cells,d12-installs,d14-classes,d15-installs,d16-writes,d17-features,d2-identities,d3-sites,d8-cells,d9-attributes,d9-collections,d9-solves}]
+enumerate.py: error: unrecognized arguments: --emitter-configs
+exit=2

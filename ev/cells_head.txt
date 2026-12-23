@@ -1,0 +1,588 @@
+M1 batch-parity | input=coil
+M1 batch-parity | input=dhw
+M1 batch-parity | input=external_heat
+M1 batch-parity | input=pv
+M1 batch-parity | input=space_only
+M1 batch-parity | input=valve
+M1 batch-parity | input=wood
+M1 buffer-cap-rate | layout=no_valve
+M1 buffer-cap-rate | layout=single_tank_valve
+M1 buffer-cap-rate | layout=slab_shunt
+M1 buffer-cap-rate | layout=two_tank_4way
+M1 buffer-cap-rate | layout=valve_upper_direct_slab
+M1 dt-invariance | golden=away_setback
+M1 dt-invariance | golden=building_preset
+M1 dt-invariance | golden=capacity_curve
+M1 dt-invariance | golden=capacity_tariff
+M1 dt-invariance | golden=capacity_tariff_15min
+M1 dt-invariance | golden=confidence_margins
+M1 dt-invariance | golden=cool_rainy_summer
+M1 dt-invariance | golden=cop_scale_learned
+M1 dt-invariance | golden=cycling_cost
+M1 dt-invariance | golden=dhw_cold_tank
+M1 dt-invariance | golden=dhw_large_tank
+M1 dt-invariance | golden=dhw_learned_windows
+M1 dt-invariance | golden=dhw_schedule_off
+M1 dt-invariance | golden=direct_flow_carnot
+M1 dt-invariance | golden=everything_on
+M1 dt-invariance | golden=external_heat_active
+M1 dt-invariance | golden=extreme_prices
+M1 dt-invariance | golden=flat_prices
+M1 dt-invariance | golden=fuse_guard
+M1 dt-invariance | golden=horizon_48h
+M1 dt-invariance | golden=horizon_6h
+M1 dt-invariance | golden=legionella_due
+M1 dt-invariance | golden=legionella_due_low_setpoint
+M1 dt-invariance | golden=legionella_off
+M1 dt-invariance | golden=mild_windy_rain
+M1 dt-invariance | golden=narrow_band
+M1 dt-invariance | golden=negative_prices
+M1 dt-invariance | golden=peak_masked
+M1 dt-invariance | golden=precip_snow
+M1 dt-invariance | golden=price_risk
+M1 dt-invariance | golden=shoulder
+M1 dt-invariance | golden=shoulder_two_zone
+M1 dt-invariance | golden=start_above_band
+M1 dt-invariance | golden=start_below_band
+M1 dt-invariance | golden=summer_dhw_only
+M1 dt-invariance | golden=tariff_plus_two_zone
+M1 dt-invariance | golden=valve_storage
+M1 dt-invariance | golden=valve_storage_flat_prices
+M1 dt-invariance | golden=valve_storage_low_target
+M1 dt-invariance | golden=valve_storage_small_tank
+M1 dt-invariance | golden=valve_storage_smart_write
+M1 dt-invariance | golden=valve_upper_direct_slab
+M1 dt-invariance | golden=wide_band
+M1 dt-invariance | golden=winter_single_dhw
+M1 dt-invariance | golden=winter_single_no_dhw
+M1 dt-invariance | golden=winter_two_zone_dhw
+M1 dt-invariance | golden=winter_two_zone_no_dhw
+M1 dt-invariance | golden=wood_coil
+M1 dt-invariance | golden=wood_two_tank
+M1 dt-invariance | golden=wood_two_tank_smart_write
+M1 energy-conservation | golden=away_setback
+M1 energy-conservation | golden=building_preset
+M1 energy-conservation | golden=capacity_curve
+M1 energy-conservation | golden=capacity_tariff
+M1 energy-conservation | golden=capacity_tariff_15min
+M1 energy-conservation | golden=confidence_margins
+M1 energy-conservation | golden=cool_rainy_summer
+M1 energy-conservation | golden=cop_scale_learned
+M1 energy-conservation | golden=cycling_cost
+M1 energy-conservation | golden=dhw_cold_tank
+M1 energy-conservation | golden=dhw_large_tank
+M1 energy-conservation | golden=dhw_learned_windows
+M1 energy-conservation | golden=dhw_schedule_off
+M1 energy-conservation | golden=direct_flow_carnot
+M1 energy-conservation | golden=everything_on
+M1 energy-conservation | golden=external_heat_active
+M1 energy-conservation | golden=extreme_prices
+M1 energy-conservation | golden=flat_prices
+M1 energy-conservation | golden=fuse_guard
+M1 energy-conservation | golden=horizon_48h
+M1 energy-conservation | golden=horizon_6h
+M1 energy-conservation | golden=legionella_due
+M1 energy-conservation | golden=legionella_due_low_setpoint
+M1 energy-conservation | golden=legionella_off
+M1 energy-conservation | golden=mild_windy_rain
+M1 energy-conservation | golden=narrow_band
+M1 energy-conservation | golden=negative_prices
+M1 energy-conservation | golden=peak_masked
+M1 energy-conservation | golden=precip_snow
+M1 energy-conservation | golden=price_risk
+M1 energy-conservation | golden=shoulder
+M1 energy-conservation | golden=shoulder_two_zone
+M1 energy-conservation | golden=start_above_band
+M1 energy-conservation | golden=start_below_band
+M1 energy-conservation | golden=summer_dhw_only
+M1 energy-conservation | golden=tariff_plus_two_zone
+M1 energy-conservation | golden=valve_storage
+M1 energy-conservation | golden=valve_storage_flat_prices
+M1 energy-conservation | golden=valve_storage_low_target
+M1 energy-conservation | golden=valve_storage_small_tank
+M1 energy-conservation | golden=valve_storage_smart_write
+M1 energy-conservation | golden=valve_upper_direct_slab
+M1 energy-conservation | golden=wide_band
+M1 energy-conservation | golden=winter_single_dhw
+M1 energy-conservation | golden=winter_single_no_dhw
+M1 energy-conservation | golden=winter_two_zone_dhw
+M1 energy-conservation | golden=winter_two_zone_no_dhw
+M1 energy-conservation | golden=wood_coil
+M1 energy-conservation | golden=wood_two_tank
+M1 energy-conservation | golden=wood_two_tank_smart_write
+M1 power-monotone | golden=away_setback
+M1 power-monotone | golden=building_preset
+M1 power-monotone | golden=capacity_curve
+M1 power-monotone | golden=capacity_tariff
+M1 power-monotone | golden=capacity_tariff_15min
+M1 power-monotone | golden=confidence_margins
+M1 power-monotone | golden=cool_rainy_summer
+M1 power-monotone | golden=cop_scale_learned
+M1 power-monotone | golden=cycling_cost
+M1 power-monotone | golden=dhw_cold_tank
+M1 power-monotone | golden=dhw_large_tank
+M1 power-monotone | golden=dhw_learned_windows
+M1 power-monotone | golden=dhw_schedule_off
+M1 power-monotone | golden=direct_flow_carnot
+M1 power-monotone | golden=everything_on
+M1 power-monotone | golden=external_heat_active
+M1 power-monotone | golden=extreme_prices
+M1 power-monotone | golden=flat_prices
+M1 power-monotone | golden=fuse_guard
+M1 power-monotone | golden=horizon_48h
+M1 power-monotone | golden=horizon_6h
+M1 power-monotone | golden=legionella_due
+M1 power-monotone | golden=legionella_due_low_setpoint
+M1 power-monotone | golden=legionella_off
+M1 power-monotone | golden=mild_windy_rain
+M1 power-monotone | golden=narrow_band
+M1 power-monotone | golden=negative_prices
+M1 power-monotone | golden=peak_masked
+M1 power-monotone | golden=precip_snow
+M1 power-monotone | golden=price_risk
+M1 power-monotone | golden=shoulder
+M1 power-monotone | golden=shoulder_two_zone
+M1 power-monotone | golden=start_above_band
+M1 power-monotone | golden=start_below_band
+M1 power-monotone | golden=summer_dhw_only
+M1 power-monotone | golden=tariff_plus_two_zone
+M1 power-monotone | golden=valve_storage
+M1 power-monotone | golden=valve_storage_flat_prices
+M1 power-monotone | golden=valve_storage_low_target
+M1 power-monotone | golden=valve_storage_small_tank
+M1 power-monotone | golden=valve_storage_smart_write
+M1 power-monotone | golden=valve_upper_direct_slab
+M1 power-monotone | golden=wide_band
+M1 power-monotone | golden=winter_single_dhw
+M1 power-monotone | golden=winter_single_no_dhw
+M1 power-monotone | golden=winter_two_zone_dhw
+M1 power-monotone | golden=winter_two_zone_no_dhw
+M1 power-monotone | golden=wood_coil
+M1 power-monotone | golden=wood_two_tank
+M1 power-monotone | golden=wood_two_tank_smart_write
+M1 store-bounds | golden=away_setback
+M1 store-bounds | golden=building_preset
+M1 store-bounds | golden=capacity_curve
+M1 store-bounds | golden=capacity_tariff
+M1 store-bounds | golden=capacity_tariff_15min
+M1 store-bounds | golden=confidence_margins
+M1 store-bounds | golden=cool_rainy_summer
+M1 store-bounds | golden=cop_scale_learned
+M1 store-bounds | golden=cycling_cost
+M1 store-bounds | golden=dhw_cold_tank
+M1 store-bounds | golden=dhw_large_tank
+M1 store-bounds | golden=dhw_learned_windows
+M1 store-bounds | golden=dhw_schedule_off
+M1 store-bounds | golden=direct_flow_carnot
+M1 store-bounds | golden=everything_on
+M1 store-bounds | golden=external_heat_active
+M1 store-bounds | golden=extreme_prices
+M1 store-bounds | golden=flat_prices
+M1 store-bounds | golden=fuse_guard
+M1 store-bounds | golden=horizon_48h
+M1 store-bounds | golden=horizon_6h
+M1 store-bounds | golden=legionella_due
+M1 store-bounds | golden=legionella_due_low_setpoint
+M1 store-bounds | golden=legionella_off
+M1 store-bounds | golden=mild_windy_rain
+M1 store-bounds | golden=narrow_band
+M1 store-bounds | golden=negative_prices
+M1 store-bounds | golden=peak_masked
+M1 store-bounds | golden=precip_snow
+M1 store-bounds | golden=price_risk
+M1 store-bounds | golden=shoulder
+M1 store-bounds | golden=shoulder_two_zone
+M1 store-bounds | golden=start_above_band
+M1 store-bounds | golden=start_below_band
+M1 store-bounds | golden=summer_dhw_only
+M1 store-bounds | golden=tariff_plus_two_zone
+M1 store-bounds | golden=valve_storage
+M1 store-bounds | golden=valve_storage_flat_prices
+M1 store-bounds | golden=valve_storage_low_target
+M1 store-bounds | golden=valve_storage_small_tank
+M1 store-bounds | golden=valve_storage_smart_write
+M1 store-bounds | golden=valve_upper_direct_slab
+M1 store-bounds | golden=wide_band
+M1 store-bounds | golden=winter_single_dhw
+M1 store-bounds | golden=winter_single_no_dhw
+M1 store-bounds | golden=winter_two_zone_dhw
+M1 store-bounds | golden=winter_two_zone_no_dhw
+M1 store-bounds | golden=wood_coil
+M1 store-bounds | golden=wood_two_tank
+M1 store-bounds | golden=wood_two_tank_smart_write
+M1 switch-back-slab | layout=no_valve combi_tank=external_station
+M1 switch-back-slab | layout=no_valve combi_tank=internal_coil
+M1 switch-back-slab | layout=no_valve combi_tank=tank_in_tank
+M1 switch-back-slab | layout=single_tank_valve combi_tank=external_station
+M1 switch-back-slab | layout=single_tank_valve combi_tank=internal_coil
+M1 switch-back-slab | layout=single_tank_valve combi_tank=tank_in_tank
+M1 switch-back-slab | layout=slab_shunt combi_tank=external_station
+M1 switch-back-slab | layout=slab_shunt combi_tank=internal_coil
+M1 switch-back-slab | layout=slab_shunt combi_tank=tank_in_tank
+M1 switch-back-slab | layout=two_tank_4way combi_tank=external_station
+M1 switch-back-slab | layout=two_tank_4way combi_tank=internal_coil
+M1 switch-back-slab | layout=two_tank_4way combi_tank=tank_in_tank
+M1 switch-back-slab | layout=valve_upper_direct_slab combi_tank=external_station
+M1 switch-back-slab | layout=valve_upper_direct_slab combi_tank=internal_coil
+M1 switch-back-slab | layout=valve_upper_direct_slab combi_tank=tank_in_tank
+M2 capacity-envelope | climate=shoulder compressor_modulation=auto
+M2 capacity-envelope | climate=shoulder compressor_modulation=modulating
+M2 capacity-envelope | climate=shoulder compressor_modulation=on_off
+M2 capacity-envelope | climate=summer_cool compressor_modulation=auto
+M2 capacity-envelope | climate=summer_cool compressor_modulation=modulating
+M2 capacity-envelope | climate=summer_cool compressor_modulation=on_off
+M2 capacity-envelope | climate=summer_warm compressor_modulation=auto
+M2 capacity-envelope | climate=summer_warm compressor_modulation=modulating
+M2 capacity-envelope | climate=summer_warm compressor_modulation=on_off
+M2 capacity-envelope | climate=winter_cold compressor_modulation=auto
+M2 capacity-envelope | climate=winter_cold compressor_modulation=modulating
+M2 capacity-envelope | climate=winter_cold compressor_modulation=on_off
+M2 capacity-envelope | climate=winter_mild compressor_modulation=auto
+M2 capacity-envelope | climate=winter_mild compressor_modulation=modulating
+M2 capacity-envelope | climate=winter_mild compressor_modulation=on_off
+M2 carnot-band | climate=shoulder
+M2 carnot-band | climate=summer_cool
+M2 carnot-band | climate=summer_warm
+M2 carnot-band | climate=winter_cold
+M2 carnot-band | climate=winter_mild
+M2 cop-monotone | climate=shoulder
+M2 cop-monotone | climate=summer_cool
+M2 cop-monotone | climate=summer_warm
+M2 cop-monotone | climate=winter_cold
+M2 cop-monotone | climate=winter_mild
+M2 derate-unit-interval | climate=shoulder
+M2 derate-unit-interval | climate=summer_cool
+M2 derate-unit-interval | climate=summer_warm
+M2 derate-unit-interval | climate=winter_cold
+M2 derate-unit-interval | climate=winter_mild
+M2 priced-inputs-surface | space_setpoint_unit=flow compressor_modulation=auto
+M2 priced-inputs-surface | space_setpoint_unit=flow compressor_modulation=modulating
+M2 priced-inputs-surface | space_setpoint_unit=flow compressor_modulation=on_off
+M2 priced-inputs-surface | space_setpoint_unit=indoor compressor_modulation=auto
+M2 priced-inputs-surface | space_setpoint_unit=indoor compressor_modulation=modulating
+M2 priced-inputs-surface | space_setpoint_unit=indoor compressor_modulation=on_off
+M2 priced-inputs-surface | space_setpoint_unit=return compressor_modulation=auto
+M2 priced-inputs-surface | space_setpoint_unit=return compressor_modulation=modulating
+M2 priced-inputs-surface | space_setpoint_unit=return compressor_modulation=on_off
+M3 gradient-fd | golden=away_setback
+M3 gradient-fd | golden=building_preset
+M3 gradient-fd | golden=capacity_curve
+M3 gradient-fd | golden=capacity_tariff
+M3 gradient-fd | golden=capacity_tariff_15min
+M3 gradient-fd | golden=confidence_margins
+M3 gradient-fd | golden=cool_rainy_summer
+M3 gradient-fd | golden=cop_scale_learned
+M3 gradient-fd | golden=cycling_cost
+M3 gradient-fd | golden=dhw_cold_tank
+M3 gradient-fd | golden=dhw_large_tank
+M3 gradient-fd | golden=dhw_learned_windows
+M3 gradient-fd | golden=dhw_schedule_off
+M3 gradient-fd | golden=direct_flow_carnot
+M3 gradient-fd | golden=everything_on
+M3 gradient-fd | golden=external_heat_active
+M3 gradient-fd | golden=extreme_prices
+M3 gradient-fd | golden=flat_prices
+M3 gradient-fd | golden=fuse_guard
+M3 gradient-fd | golden=horizon_48h
+M3 gradient-fd | golden=horizon_6h
+M3 gradient-fd | golden=legionella_due
+M3 gradient-fd | golden=legionella_due_low_setpoint
+M3 gradient-fd | golden=legionella_off
+M3 gradient-fd | golden=mild_windy_rain
+M3 gradient-fd | golden=narrow_band
+M3 gradient-fd | golden=negative_prices
+M3 gradient-fd | golden=peak_masked
+M3 gradient-fd | golden=precip_snow
+M3 gradient-fd | golden=price_risk
+M3 gradient-fd | golden=shoulder
+M3 gradient-fd | golden=shoulder_two_zone
+M3 gradient-fd | golden=start_above_band
+M3 gradient-fd | golden=start_below_band
+M3 gradient-fd | golden=summer_dhw_only
+M3 gradient-fd | golden=tariff_plus_two_zone
+M3 gradient-fd | golden=valve_storage
+M3 gradient-fd | golden=valve_storage_flat_prices
+M3 gradient-fd | golden=valve_storage_low_target
+M3 gradient-fd | golden=valve_storage_small_tank
+M3 gradient-fd | golden=valve_storage_smart_write
+M3 gradient-fd | golden=valve_upper_direct_slab
+M3 gradient-fd | golden=wide_band
+M3 gradient-fd | golden=winter_single_dhw
+M3 gradient-fd | golden=winter_single_no_dhw
+M3 gradient-fd | golden=winter_two_zone_dhw
+M3 gradient-fd | golden=winter_two_zone_no_dhw
+M3 gradient-fd | golden=wood_coil
+M3 gradient-fd | golden=wood_two_tank
+M3 gradient-fd | golden=wood_two_tank_smart_write
+M3 penalty-scaling | golden=away_setback
+M3 penalty-scaling | golden=building_preset
+M3 penalty-scaling | golden=capacity_curve
+M3 penalty-scaling | golden=capacity_tariff
+M3 penalty-scaling | golden=capacity_tariff_15min
+M3 penalty-scaling | golden=confidence_margins
+M3 penalty-scaling | golden=cool_rainy_summer
+M3 penalty-scaling | golden=cop_scale_learned
+M3 penalty-scaling | golden=cycling_cost
+M3 penalty-scaling | golden=dhw_cold_tank
+M3 penalty-scaling | golden=dhw_large_tank
+M3 penalty-scaling | golden=dhw_learned_windows
+M3 penalty-scaling | golden=dhw_schedule_off
+M3 penalty-scaling | golden=direct_flow_carnot
+M3 penalty-scaling | golden=everything_on
+M3 penalty-scaling | golden=external_heat_active
+M3 penalty-scaling | golden=extreme_prices
+M3 penalty-scaling | golden=flat_prices
+M3 penalty-scaling | golden=fuse_guard
+M3 penalty-scaling | golden=horizon_48h
+M3 penalty-scaling | golden=horizon_6h
+M3 penalty-scaling | golden=legionella_due
+M3 penalty-scaling | golden=legionella_due_low_setpoint
+M3 penalty-scaling | golden=legionella_off
+M3 penalty-scaling | golden=mild_windy_rain
+M3 penalty-scaling | golden=narrow_band
+M3 penalty-scaling | golden=negative_prices
+M3 penalty-scaling | golden=peak_masked
+M3 penalty-scaling | golden=precip_snow
+M3 penalty-scaling | golden=price_risk
+M3 penalty-scaling | golden=shoulder
+M3 penalty-scaling | golden=shoulder_two_zone
+M3 penalty-scaling | golden=start_above_band
+M3 penalty-scaling | golden=start_below_band
+M3 penalty-scaling | golden=summer_dhw_only
+M3 penalty-scaling | golden=tariff_plus_two_zone
+M3 penalty-scaling | golden=valve_storage
+M3 penalty-scaling | golden=valve_storage_flat_prices
+M3 penalty-scaling | golden=valve_storage_low_target
+M3 penalty-scaling | golden=valve_storage_small_tank
+M3 penalty-scaling | golden=valve_storage_smart_write
+M3 penalty-scaling | golden=valve_upper_direct_slab
+M3 penalty-scaling | golden=wide_band
+M3 penalty-scaling | golden=winter_single_dhw
+M3 penalty-scaling | golden=winter_single_no_dhw
+M3 penalty-scaling | golden=winter_two_zone_dhw
+M3 penalty-scaling | golden=winter_two_zone_no_dhw
+M3 penalty-scaling | golden=wood_coil
+M3 penalty-scaling | golden=wood_two_tank
+M3 penalty-scaling | golden=wood_two_tank_smart_write
+M3 predicted-cost-sum | golden=away_setback
+M3 predicted-cost-sum | golden=building_preset
+M3 predicted-cost-sum | golden=capacity_curve
+M3 predicted-cost-sum | golden=capacity_tariff
+M3 predicted-cost-sum | golden=capacity_tariff_15min
+M3 predicted-cost-sum | golden=confidence_margins
+M3 predicted-cost-sum | golden=cool_rainy_summer
+M3 predicted-cost-sum | golden=cop_scale_learned
+M3 predicted-cost-sum | golden=cycling_cost
+M3 predicted-cost-sum | golden=dhw_cold_tank
+M3 predicted-cost-sum | golden=dhw_large_tank
+M3 predicted-cost-sum | golden=dhw_learned_windows
+M3 predicted-cost-sum | golden=dhw_schedule_off
+M3 predicted-cost-sum | golden=direct_flow_carnot
+M3 predicted-cost-sum | golden=everything_on
+M3 predicted-cost-sum | golden=external_heat_active
+M3 predicted-cost-sum | golden=extreme_prices
+M3 predicted-cost-sum | golden=flat_prices
+M3 predicted-cost-sum | golden=fuse_guard
+M3 predicted-cost-sum | golden=horizon_48h
+M3 predicted-cost-sum | golden=horizon_6h
+M3 predicted-cost-sum | golden=legionella_due
+M3 predicted-cost-sum | golden=legionella_due_low_setpoint
+M3 predicted-cost-sum | golden=legionella_off
+M3 predicted-cost-sum | golden=mild_windy_rain
+M3 predicted-cost-sum | golden=narrow_band
+M3 predicted-cost-sum | golden=negative_prices
+M3 predicted-cost-sum | golden=peak_masked
+M3 predicted-cost-sum | golden=precip_snow
+M3 predicted-cost-sum | golden=price_risk
+M3 predicted-cost-sum | golden=shoulder
+M3 predicted-cost-sum | golden=shoulder_two_zone
+M3 predicted-cost-sum | golden=start_above_band
+M3 predicted-cost-sum | golden=start_below_band
+M3 predicted-cost-sum | golden=summer_dhw_only
+M3 predicted-cost-sum | golden=tariff_plus_two_zone
+M3 predicted-cost-sum | golden=valve_storage
+M3 predicted-cost-sum | golden=valve_storage_flat_prices
+M3 predicted-cost-sum | golden=valve_storage_low_target
+M3 predicted-cost-sum | golden=valve_storage_small_tank
+M3 predicted-cost-sum | golden=valve_storage_smart_write
+M3 predicted-cost-sum | golden=valve_upper_direct_slab
+M3 predicted-cost-sum | golden=wide_band
+M3 predicted-cost-sum | golden=winter_single_dhw
+M3 predicted-cost-sum | golden=winter_single_no_dhw
+M3 predicted-cost-sum | golden=winter_two_zone_dhw
+M3 predicted-cost-sum | golden=winter_two_zone_no_dhw
+M3 predicted-cost-sum | golden=wood_coil
+M3 predicted-cost-sum | golden=wood_two_tank
+M3 predicted-cost-sum | golden=wood_two_tank_smart_write
+M3 savings-identity | layout=no_valve mixing_valve_mode=manual month=buffer_above_curve
+M3 savings-identity | layout=no_valve mixing_valve_mode=manual month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=no_valve mixing_valve_mode=manual month=whole
+M3 savings-identity | layout=no_valve mixing_valve_mode=none month=buffer_above_curve
+M3 savings-identity | layout=no_valve mixing_valve_mode=none month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=no_valve mixing_valve_mode=none month=whole
+M3 savings-identity | layout=no_valve mixing_valve_mode=smart_read month=buffer_above_curve
+M3 savings-identity | layout=no_valve mixing_valve_mode=smart_read month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=no_valve mixing_valve_mode=smart_read month=whole
+M3 savings-identity | layout=no_valve mixing_valve_mode=smart_write month=buffer_above_curve
+M3 savings-identity | layout=no_valve mixing_valve_mode=smart_write month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=no_valve mixing_valve_mode=smart_write month=whole
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=manual month=buffer_above_curve
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=manual month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=manual month=whole
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=none month=buffer_above_curve
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=none month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=none month=whole
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=smart_read month=buffer_above_curve
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=smart_read month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=smart_read month=whole
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=smart_write month=buffer_above_curve
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=smart_write month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=single_tank_valve mixing_valve_mode=smart_write month=whole
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=manual month=buffer_above_curve
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=manual month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=manual month=whole
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=none month=buffer_above_curve
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=none month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=none month=whole
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=smart_read month=buffer_above_curve
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=smart_read month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=smart_read month=whole
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=smart_write month=buffer_above_curve
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=smart_write month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=slab_shunt mixing_valve_mode=smart_write month=whole
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=manual month=buffer_above_curve
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=manual month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=manual month=whole
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=none month=buffer_above_curve
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=none month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=none month=whole
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=smart_read month=buffer_above_curve
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=smart_read month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=smart_read month=whole
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=smart_write month=buffer_above_curve
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=smart_write month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=two_tank_4way mixing_valve_mode=smart_write month=whole
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=manual month=buffer_above_curve
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=manual month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=manual month=whole
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=none month=buffer_above_curve
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=none month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=none month=whole
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=smart_read month=buffer_above_curve
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=smart_read month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=smart_read month=whole
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=smart_write month=buffer_above_curve
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=smart_write month=upgraded_mid_month_from_previous_release
+M3 savings-identity | layout=valve_upper_direct_slab mixing_valve_mode=smart_write month=whole
+M3 terminal-credit | golden=away_setback
+M3 terminal-credit | golden=building_preset
+M3 terminal-credit | golden=capacity_curve
+M3 terminal-credit | golden=capacity_tariff
+M3 terminal-credit | golden=capacity_tariff_15min
+M3 terminal-credit | golden=confidence_margins
+M3 terminal-credit | golden=cool_rainy_summer
+M3 terminal-credit | golden=cop_scale_learned
+M3 terminal-credit | golden=cycling_cost
+M3 terminal-credit | golden=dhw_cold_tank
+M3 terminal-credit | golden=dhw_large_tank
+M3 terminal-credit | golden=dhw_learned_windows
+M3 terminal-credit | golden=dhw_schedule_off
+M3 terminal-credit | golden=direct_flow_carnot
+M3 terminal-credit | golden=everything_on
+M3 terminal-credit | golden=external_heat_active
+M3 terminal-credit | golden=extreme_prices
+M3 terminal-credit | golden=flat_prices
+M3 terminal-credit | golden=fuse_guard
+M3 terminal-credit | golden=horizon_48h
+M3 terminal-credit | golden=horizon_6h
+M3 terminal-credit | golden=legionella_due
+M3 terminal-credit | golden=legionella_due_low_setpoint
+M3 terminal-credit | golden=legionella_off
+M3 terminal-credit | golden=mild_windy_rain
+M3 terminal-credit | golden=narrow_band
+M3 terminal-credit | golden=negative_prices
+M3 terminal-credit | golden=peak_masked
+M3 terminal-credit | golden=precip_snow
+M3 terminal-credit | golden=price_risk
+M3 terminal-credit | golden=shoulder
+M3 terminal-credit | golden=shoulder_two_zone
+M3 terminal-credit | golden=start_above_band
+M3 terminal-credit | golden=start_below_band
+M3 terminal-credit | golden=summer_dhw_only
+M3 terminal-credit | golden=tariff_plus_two_zone
+M3 terminal-credit | golden=valve_storage
+M3 terminal-credit | golden=valve_storage_flat_prices
+M3 terminal-credit | golden=valve_storage_low_target
+M3 terminal-credit | golden=valve_storage_small_tank
+M3 terminal-credit | golden=valve_storage_smart_write
+M3 terminal-credit | golden=valve_upper_direct_slab
+M3 terminal-credit | golden=wide_band
+M3 terminal-credit | golden=winter_single_dhw
+M3 terminal-credit | golden=winter_single_no_dhw
+M3 terminal-credit | golden=winter_two_zone_dhw
+M3 terminal-credit | golden=winter_two_zone_no_dhw
+M3 terminal-credit | golden=wood_coil
+M3 terminal-credit | golden=wood_two_tank
+M3 terminal-credit | golden=wood_two_tank_smart_write
+M4 capacity-peak-once | price_shape=flat
+M4 capacity-peak-once | price_shape=shoulder
+M4 capacity-peak-once | price_shape=summer_negative
+M4 capacity-peak-once | price_shape=summer_typical
+M4 capacity-peak-once | price_shape=winter_extreme
+M4 capacity-peak-once | price_shape=winter_moderate
+M4 capacity-peak-once | price_shape=winter_narrow
+M4 capacity-peak-once | price_shape=winter_typical
+M4 currency-pv-export | price_source=entity
+M4 currency-pv-export | price_source=tibber
+M4 dst-and-month-days | day=23h
+M4 dst-and-month-days | day=25h
+M4 dst-and-month-days | day=month_boundary
+M4 grid-fee-windows | grid_fee_mode=entity
+M4 grid-fee-windows | grid_fee_mode=none
+M4 grid-fee-windows | grid_fee_mode=rules
+M4 price-folding | price_shape=flat resolution=15min
+M4 price-folding | price_shape=flat resolution=hourly
+M4 price-folding | price_shape=shoulder resolution=15min
+M4 price-folding | price_shape=shoulder resolution=hourly
+M4 price-folding | price_shape=summer_negative resolution=15min
+M4 price-folding | price_shape=summer_negative resolution=hourly
+M4 price-folding | price_shape=summer_typical resolution=15min
+M4 price-folding | price_shape=summer_typical resolution=hourly
+M4 price-folding | price_shape=winter_extreme resolution=15min
+M4 price-folding | price_shape=winter_extreme resolution=hourly
+M4 price-folding | price_shape=winter_moderate resolution=15min
+M4 price-folding | price_shape=winter_moderate resolution=hourly
+M4 price-folding | price_shape=winter_narrow resolution=15min
+M4 price-folding | price_shape=winter_narrow resolution=hourly
+M4 price-folding | price_shape=winter_typical resolution=15min
+M4 price-folding | price_shape=winter_typical resolution=hourly
+M5 booked-against-metered | layout=no_valve emitter=floor
+M5 booked-against-metered | layout=no_valve emitter=radiators
+M5 booked-against-metered | layout=single_tank_valve emitter=floor
+M5 booked-against-metered | layout=single_tank_valve emitter=radiators
+M5 booked-against-metered | layout=slab_shunt emitter=floor
+M5 booked-against-metered | layout=slab_shunt emitter=radiators
+M5 booked-against-metered | layout=two_tank_4way emitter=floor
+M5 booked-against-metered | layout=two_tank_4way emitter=radiators
+M5 booked-against-metered | layout=valve_upper_direct_slab emitter=floor
+M5 booked-against-metered | layout=valve_upper_direct_slab emitter=radiators
+M5 covariate-moved | covariate=flow
+M5 covariate-moved | covariate=indoor
+M5 covariate-moved | covariate=outdoor
+M5 covariate-moved | covariate=tank
+M5 cross-covariate | noise=drifting
+M5 cross-covariate | noise=quantised_0.1C
+M5 cross-covariate | noise=white
+M5 draw-range-censored | samples=censored_at_minimum_power
+M5 draw-range-censored | samples=uncensored
+M5 learner-clamps | evidence=on_clamp
+M5 learner-clamps | evidence=zero
+M5 power-entity-own-estimate | power_source=metered
+M5 power-entity-own-estimate | power_source=pump_estimate
+M5 sysid-bias | noise=drifting
+M5 sysid-bias | noise=quantised_0.1C
+M5 sysid-bias | noise=white
+M5 tank-fall-after-charge | combi_tank=external_station
+M5 tank-fall-after-charge | combi_tank=internal_coil
+M5 tank-fall-after-charge | combi_tank=tank_in_tank
+exit=0

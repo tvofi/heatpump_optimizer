@@ -1,0 +1,11 @@
+null: exit=0 survived 
+energy_scaled: exit=1 KILLED err_total=2.016e+01 err_metered=2.015e+01 err_space=1.838e+01 err_cost=2.679e+01 err_fee=2.015e+01 err_untagged=1.000e-03
+no_carve: exit=1 KILLED err_metered=2.875e-01
+split_const: exit=1 KILLED err_space=1.770e+02
+dhw_share_zero: exit=1 KILLED err_space=1.770e+02
+recount_dropped: exit=0 survived 
+nan_price_zero: exit=1 KILLED err_space=3.750e-01
+fee_metered: exit=1 KILLED err_fee=2.875e-01
+reason_total: exit=1 KILLED err_reasons=2.875e-01
+fallback_dropped: exit=1 KILLED err_total=5.000e-01 err_metered=5.000e-01 err_space=5.000e-01 err_cost=3.350e-01 err_fee=5.000e-01
+plan_not_meter: exit=1 KILLED err_total=1.325e+00 err_metered=1.325e+00 err_space=7.125e-01 err_cost=8.877e-01 err_fee=1.325e+00 err_untagged=1.000e-01
