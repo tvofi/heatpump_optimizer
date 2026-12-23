@@ -316,8 +316,10 @@ _TOOL_BOT_NAME = (
     r"(?:claude|copilot|cursor|codex|devin|jules|gemini|antigravity"
     r"|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\[bot\]"
 )
+#: The lookbehind names the local part's own characters, so a run is entered once,
+#: at its start; _TOOL_EMAIL's narrower one leaves `%`, `[` and `]` runs quadratic.
 _TOOL_EMAIL_AGENT_DOMAIN = (
-    r"[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
+    r"(?<![A-Za-z0-9._%+\[\]-])[A-Za-z0-9._%+\[\]-]+@(?:[A-Za-z0-9-]+\.)*"
     r"(?:aider\.chat|cline\.bot|roocode\.com|opencode\.ai|ampcode\.com|devin\.ai|sweep\.dev)"
 )
 _TOOL_EMAIL_VENDOR = (
@@ -393,6 +395,81 @@ def attribution(text: str) -> list[str]:
     """The attribution classes `text` carries, in a fixed order."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u2028", "\n").replace("\u2029", "\n")
     return [c for c, r in _ATTRIBUTION if r.search(text)]
+
+
+def _repeated_classes(src: str):
+    """Every repeated character class of `src`, as (the shortest text reaching it, the class),
+    and every class and literal character it reads. ValueError on syntax this does not read,
+    so a new construct reddens the probe rather than leaving it unprobed."""
+    contexts, classes, literals, pos = [], [], set(), 0
+
+    def branch(lead: str) -> str:
+        nonlocal pos
+        text = lead
+        while pos < len(src) and src[pos] not in "|)":
+            if src[pos] == "(":
+                opened = re.compile(r"\((?:\?(?::|=|!|<!|<=))?").match(src, pos).group()
+                pos += len(opened)
+                atom = group(text)[len(text):]
+                if opened not in ("(", "(?:"):
+                    atom = ""
+                cls = None
+            else:
+                token = re.compile(r"\[\^?(?:\\.|[^\]\\])+\]|\\[^A-Za-z0-9]|[^\\\[.{}*+?]").match(src, pos)
+                if token is None:
+                    raise ValueError(f"unread syntax at {src[pos:pos + 12]!r}")
+                token = token.group()
+                pos += len(token)
+                cls = token if token[0] == "[" else None
+                if cls:
+                    classes.append(cls)
+                    atom = next(c for c in _PROBE_CHARS if re.match(cls, c))
+                else:
+                    atom = "" if token in "^$" else token[-1]
+                    literals.update(atom)
+            quant = src[pos:pos + 1]
+            if quant and quant in "*+?":
+                pos += 1
+                if cls and quant != "?":
+                    contexts.append((text, cls))
+                if quant != "+":
+                    atom = ""
+            text += atom
+        return text
+
+    def group(lead: str) -> str:
+        nonlocal pos
+        found = [branch(lead)]
+        while src[pos:pos + 1] == "|":
+            pos += 1
+            found.append(branch(lead))
+        pos += 1
+        return min(found, key=len)
+
+    group("")
+    if pos != len(src) + 1:
+        raise ValueError(f"unbalanced group at {pos}")
+    return contexts, classes, literals
+
+
+_PROBE_CHARS = "a" + "".join(map(chr, range(33, 127))).replace("a", "") + " \t\u00e9"
+
+
+def backtracking_cases(src: str) -> list[tuple[str, str]]:
+    """(lead, unit) pairs whose `lead + unit * n` drives every repeated class of `src`: each
+    character the class accepts, that character's kind against every other kind, and the lead
+    itself. A kind is the characters the expression's classes and punctuation cannot tell apart."""
+    contexts, classes, literals = _repeated_classes(src)
+    kinds: dict = {}
+    for c in _PROBE_CHARS:
+        kinds.setdefault((c in literals and not c.isalnum() and c,
+                          *(bool(re.match(k, c, re.I | re.A)) for k in classes)), c)
+    cases: dict = {}
+    for lead, cls in contexts:
+        accepts = [c for c in _PROBE_CHARS if re.match(cls, c, re.I | re.A)]
+        units = accepts + [x + y for x in kinds.values() if x in accepts for y in kinds.values() if x != y]
+        cases.update(dict.fromkeys((lead, u) for u in units + [lead] * bool(lead)))
+    return list(cases)
 
 
 def email_leaks(email: str, ident: Identity) -> list[str]:
@@ -883,6 +960,47 @@ def scrub(text: str, ident: Identity) -> str:
 # ---------------------------------------------------------------------------
 # Self-test: synthetic identity only; the host's own name is never planted.
 
+_PROBE_LEN, _PROBE_CPU_S = 40000, 0.5
+
+
+def _raises(exc, fn, *args) -> bool:
+    try:
+        fn(*args)
+    except exc:
+        return True
+    return False
+
+
+def _slow_cases(patterns) -> tuple[list, dict]:
+    """The first case of each (name, compiled pattern) that costs _PROBE_CPU_S of CPU, and the cases run per name."""
+    import signal
+    import time
+
+    def expire(_sig, _frame):
+        raise TimeoutError
+
+    slow, probed = [], {}
+    prev = signal.signal(signal.SIGVTALRM, expire)
+    try:
+        for name, rx in patterns:
+            cases = backtracking_cases(rx.pattern)
+            probed[name] = len(cases)
+            for lead, unit in cases:
+                text = lead + (unit * _PROBE_LEN)[:_PROBE_LEN] + "!"
+                start = time.process_time()
+                signal.setitimer(signal.ITIMER_VIRTUAL, _PROBE_CPU_S)
+                try:
+                    rx.search(text)
+                except TimeoutError:
+                    slow.append((name, lead, unit, round(time.process_time() - start, 2)))
+                    break
+                finally:
+                    signal.setitimer(signal.ITIMER_VIRTUAL, 0)
+    finally:
+        signal.signal(signal.SIGVTALRM, prev)
+    return slow, probed
+
+
 def self_test() -> int:
     import inspect
     import tempfile
@@ -1143,32 +1261,21 @@ def self_test() -> int:
        and attribution("body\n\n" + gen_by + "python3 tools/audit/seat/state_docs.py --roster-ref") == [])
     ok("a trailer split across CR never borrows a tool email from the next line",
        attribution(coauth + " Alice <alice@example.com>\rcursoragent@cursor.com") == [])
-    import signal as _signal
-    import time as _time
-    redos_bad = []
-    for label, ws, suf in (("spaces", " ", ""), ("tabs", "\t", ""), ("spaces+email", " ", "a@b.com")):
-        sample = coauth + ws * 20000 + suf
-        has_alrm = hasattr(_signal, "SIGALRM")
-        prev_h = _signal.getsignal(_signal.SIGALRM) if has_alrm else None
-        if has_alrm:
-            def _redos_alarm(_s: int, _f: object) -> None:
-                raise TimeoutError("timed out")
-            _signal.signal(_signal.SIGALRM, _redos_alarm)
-            _signal.setitimer(_signal.ITIMER_REAL, 5.0)
-        c0 = _time.process_time()
-        try:
-            got = attribution(sample)
-        except TimeoutError:
-            redos_bad.append((label, "timeout"))
-        else:
-            cpu_s = _time.process_time() - c0
-            if got != [] or cpu_s >= 1.0:
-                redos_bad.append((label, got, round(cpu_s, 3)))
-        finally:
-            if has_alrm:
-                _signal.setitimer(_signal.ITIMER_REAL, 0.0)
-                _signal.signal(_signal.SIGALRM, prev_h)
-    ok("co-author-trailer stays linear on 20000 whitespace chars after colon (no ReDoS)", not redos_bad, str(redos_bad))
+    ok("the probe's walk reaches every repeated class and refuses syntax it does not read (policy_lint.mjs pins the same)",
+       _repeated_classes(r"^x(?:b[x-z]+|c)?(?<!q)[0-9]?(?=[%_]*)@[e%]+$")
+       == ([("xb", "[x-z]"), ("x", "[%_]"), ("x@", "[e%]")], ["[x-z]", "[0-9]", "[%_]", "[e%]"], set("xbcq@"))
+       and backtracking_cases(r"^x:[ %]*@") == [("x:", u) for u in ("%", " ", "%a", "%:", "%@", "x:")]
+       and backtracking_cases(r"[!]*") == [("", "!"), ("", "!a")] and not _raises(ValueError, _repeated_classes, "a")
+       and all(_raises(ValueError, _repeated_classes, bad) for bad in ("a{2}", "a+?", "a++", r"\w+", "a.b", "(a", "a)")))
+    slow, probed = _slow_cases(_ATTRIBUTION)
+    ok("every attribution class is probed for backtracking, one lead per repeated class",
+       set(probed) == {c for c, _p in ATTRIBUTION} and min(probed.values()) > 0, str(probed))
+    ok(f"attribution stays linear on {_PROBE_LEN} characters of every repeated class (no ReDoS)", not slow, str(slow))
+    # The two shapes this expression has had: a class shared across an alternation, and a
+    # local part wider than the lookbehind guarding it. The probe must name both.
+    ok("the backtracking probe names a planted quadratic pattern (null control)",
+       [s[0] for s in _slow_cases((("shared", re.compile(r"^x:[ \t]*(?:[ \t]*y|[^\r\n]*z)", re.M)),
+                                   ("wider", re.compile(r"^x:[^\r\n]*(?<![a-z])[a-z%]+@", re.M))))[0]] == ["shared", "wider"])
     ok("the guard refuses a Cursor co-author trailer and session link in a message and body (P805)",
        refusal("fix/x", (("the message", "fix: x\n\n" + coauth.lower() + " Cursor <cursoragent@cursor.com>"),), fid)
        == "co-author-trailer in the message"
