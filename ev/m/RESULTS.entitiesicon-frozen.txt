@@ -1,0 +1,1 @@
+icon-frozen [entities] KILLED rc=1 10s :: FAIL every stateful binary_sensor declares a state icon map in icons.json (#4740, #4474)  [gaps=['input_problem'] null=['external_heat_source', 'input

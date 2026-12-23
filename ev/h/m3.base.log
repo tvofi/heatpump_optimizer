@@ -1,0 +1,35 @@
+CELL coord_minimal entities=84 families=17
+CELL coord_dhw entities=84 families=17
+CELL coord_two_zone entities=84 families=17
+CELL coord_grid_fee entities=84 families=17
+CELL coord_all_features entities=84 families=17
+PV forecast sensor(s) sensor.pv_forecast fell back to modelled PV on uncovered steps (missing_entity)
+CELL coord_pv_forecast_sensor entities=84 families=17
+DUPGLOBAL coord_max da 'ekstra varmekilde' x2 ['sensor.heat_pump_optimizer_hybrid_source', 'switch.heat_pump_optimizer_hybrid_source']
+DUPGLOBAL coord_max de 'zweite wärmequelle' x2 ['sensor.heat_pump_optimizer_hybrid_source', 'switch.heat_pump_optimizer_hybrid_source']
+DUPGLOBAL coord_max en 'second heat source' x2 ['sensor.heat_pump_optimizer_hybrid_source', 'switch.heat_pump_optimizer_hybrid_source']
+DUPGLOBAL coord_max fi 'toinen lämmönlähde' x2 ['sensor.heat_pump_optimizer_hybrid_source', 'switch.heat_pump_optimizer_hybrid_source']
+DUPGLOBAL coord_max nb 'ekstra varmekilde' x2 ['sensor.heat_pump_optimizer_hybrid_source', 'switch.heat_pump_optimizer_hybrid_source']
+DUPGLOBAL coord_max sv 'extra värmekälla' x2 ['sensor.heat_pump_optimizer_hybrid_source', 'switch.heat_pump_optimizer_hybrid_source']
+CELL coord_max entities=91 families=19
+RESULT cells_examined=1122 count
+RESULT cells_no_en_text=6 count
+RESULT dup_entity_id=0 count
+RESULT dup_name_global_da=1 count
+RESULT dup_name_global_de=1 count
+RESULT dup_name_global_en=1 count
+RESULT dup_name_global_fi=1 count
+RESULT dup_name_global_nb=1 count
+RESULT dup_name_global_sv=1 count
+RESULT dup_state_text=0 count
+RESULT family_split_da=0 count
+RESULT family_split_de=0 count
+RESULT family_split_en=0 count
+RESULT family_split_fi=0 count
+RESULT family_split_nb=0 count
+RESULT family_split_sv=0 count
+RESULT id_family_split=0 count
+RESULT option_untranslated=0 count
+RESULT state_orphan=0 count
+RESULT untranslated=0 count
+RESULT load1=0.95

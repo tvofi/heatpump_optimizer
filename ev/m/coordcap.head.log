@@ -1,0 +1,6 @@
+coord_minimal moved strings/values: [('thermal_battery', 69.2, 69.8), ('thermal_battery_energy', 65.93, 65.0)]
+coord_dhw moved strings/values: [('thermal_battery', 69.9, 70.5), ('thermal_battery_energy', 68.25, 67.32)]
+coord_two_zone moved strings/values: [('thermal_battery', 74.2, 74.9), ('thermal_battery_energy', 69.93, 69.0)]
+coord_grid_fee moved strings/values: [('thermal_battery', 69.2, 69.8), ('thermal_battery_energy', 65.93, 65.0)]
+coord_all_features moved strings/values: [('thermal_battery', 69.9, 70.5), ('thermal_battery_energy', 68.25, 67.32)]
+coord_pv_forecast_sensor moved strings/values: []
