@@ -3211,6 +3211,25 @@ R.check(
     str((_ifc_n1, _ifc_n2, _ifc_after_restart, _ifc_b["manifest"].get("issued_forecasts"))),
 )
 
+
+async def _ifc_setup_wires():
+    storage._DISK.clear()
+    entry = types.SimpleNamespace(
+        entry_id="ifcset", options={CONF_DEBUG_COLLECT: True}, data={}, version=1, minor_version=1,
+        async_on_unload=lambda undo: None,
+        async_create_background_task=lambda hass, coro, name=None: coro.close(),
+    )
+    coord = _coord(async_add_listener=lambda heard: (lambda: None))
+    await debugger.async_setup_debugger(FakeHass(), entry, coord)
+    collector, listener = debugger.collector_for(coord), _ifc.listener_for(coord)
+    await debugger.async_unload_debugger(coord)
+    return collector is not None and listener == collector.record_solve
+
+R.check(
+    "the entry's own setup, with the option on, makes its collector the issued-forecast listener",
+    asyncio.run(_ifc_setup_wires()),
+)
+
 # Synthetic 7-arg ForecastArrays (empty humidity/raw_precip/raw_solar/grid_fee/snowfall)
 async def _ifc_7arg():
     col = debugger.DebugCollector(FakeHass(), "s7", lambda coro: coro.close())
