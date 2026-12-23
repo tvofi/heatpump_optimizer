@@ -4,6 +4,8 @@ Comms (owner ruling): `git fetch origin cb841675c324d4c231eabb7ad5134e326f97adbf
 
 ---
 
+HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session refuses repeated check-type calls, so never poll. Write ONE script that does everything: checkout, merge as this brief says, every command with its rc, then writes RESULT.md (head=, target=, main=<sha>, tree=, each command and rc, FAIL lines, VERDICT line), commits and pushes it to your result ref. Publish at the end also after a failure or a time limit, through a `trap` on EXIT/TERM, naming which scripts finished and which did not run (never FAIL for one that did not run). Start the script once in the background (run_in_background), then END YOUR TURN; the completion notice wakes you. No sleep/tail loop. Never set FRUGAL_ALLOW_INLINE.
+
 # main-47d1ccda-g: full cloud test of main, part g (release candidate; highest priority after #4897)
 
 tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except the one result ref. `git fetch --unshallow --tags origin; git fetch origin main`; detached checkout of 47d1ccda4ec6353cfe235dab2b845db5c85165de (exactly this commit, merge nothing).
