@@ -1,0 +1,37 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/__init__.py:208 GUARD_OFF: if choices:
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:199 RETURN_DEL: return None if parsed is None else not parsed
+    ADDED UNPINNED custom_components/heatpump_optimizer/away.py:207 RETURN_DEL: return parse_bool(value, strict=True)
+    ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3655 BOOLOP: if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENT
+    ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3655 GUARD_OFF: if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENT
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2812 RETURN_DEL: return entry_reader(coord.hass, ctx._config, now=dt_util.utcnow)
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9539 RETURN_DEL: return _live_reader(self).read_state_power_kw(CONF_PV_PRODUCTION_ENTITY,
+    ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:121 BOOLOP: return value if isinstance(value, str) and value in self.allowed else de
+    ADDED UNPINNED custom_components/heatpump_optimizer/hybrid_source.py:219 BOOLOP: costs = (finite_float(reading.value) if reading is not None and reading.
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:2232 BOOLOP: off = state is not None and parse_bool(state) is False
+    ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:445 CMP_BOUND: if fraction is None or fraction >= 1.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/quiet_windows.py:445 GUARD_OFF: if fraction is None or fraction >= 1.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:154 GUARD_OFF: if parsed is None or parsed is value:
+    ADDED UNPINNED custom_components/heatpump_optimizer/supply_hold.py:162 RETURN_DEL: return None if state is None else parse_bool(state)
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:186 CMP_BOUND: and cfg.wood_price_sek_m3 > 0.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/wood_fuel.py:187 CMP_BOUND*2: and 10.0 <= cfg.wood_furnace_efficiency <= 95.0
+MUTATION TABLE REFUSED -- 665 unpinned site(s) against 654 at the ratchet base c2f41ca8ac4ee9382702b0d19c31ab8dfb575871, 17 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:155 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:164 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/__init__.py:208 GUARD_OFF: if choices:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:251 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:274 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:282 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:288 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:342 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:384 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:392 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:396 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:437 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:648 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:648 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/away.py:41 GUARD_OFF: if TYPE_CHECKING:
+    custom_components/heatpump_optimizer/away.py:63 CONST: RECOVERY_MARGIN_HOURS = 1.0
