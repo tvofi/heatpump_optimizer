@@ -1,0 +1,9 @@
+main a1bc021e sites=10783 unpinned=632
+main + #4897 sites=10825 unpinned=632
+added over main: 0
+RAISE_DEL number 1 in async_load: ok=26 FAIL=2 7s     FAIL a downgrade leaves the store as UnsupportedStorageVersionError (#1740)  [escaped=returned]
+RAISE_DEL number 2 in async_load: ok=27 FAIL=1 8s     FAIL after a read landed, the next failure raises to its loader and is told once more; a version no migration reads raises too
+RAISE_DEL number 3 in async_load: ok=27 FAIL=1 7s     FAIL after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, whatever other r
+RAISE_DEL number 4 in async_load: ok=26 FAIL=2 8s     FAIL after a read landed, the next failure raises to its loader and is told once more; a version no migration reads raises too
+GUARD_OFF in _async_read: ok=26 FAIL=2 4s     FAIL no stored epoch stamp reaches a loader ahead of the clock, and every one is declared (#4482)  [late=['ledger:ledger/month
+GUARD_OFF save-back in async_load: ok=27 FAIL=1 8s     FAIL a bounded instant is saved back, so no later boot re-opens its window; an ahead_told store is kept (#4481)  [unsaved=['th
