@@ -3118,9 +3118,9 @@ def _version_names() -> list[tuple[str, str | None]]:
 def _kept_document_arm(by_name) -> None:
     """Who may lift the block a failed read sets on a store's document (#4496).
 
-    Only a read its owner installs, or a user's reset or undo. Driven on the
-    production routes: the fuse advisor's own read of the ledger, the factory
-    reset's read and rewrite of the learned stores, and a cancelled retry.
+    Only a read its owner installs, or a user's undo. Driven on the
+    production routes: the fuse advisor's own read of the ledger, landed and
+    failed, the factory reset (refused) and its undo, and a cancelled retry.
     """
     from types import SimpleNamespace
     from heatpump_optimizer import coordinator as cm
@@ -3171,8 +3171,16 @@ def _kept_document_arm(by_name) -> None:
             return {"accuracy": {"mode": "auto"}}
 
         coord.hass.config_entries = SimpleNamespace(async_unload=_yes, async_setup=_yes)
+        before = dict(_storage._DISK)
+        try:
+            asyncio.run(cm.async_factory_reset(coord, cm.FACTORY_RESET_SCOPES[-1]))
+            refused = ""
+        except HomeAssistantError as exc:
+            refused = str(exc)
+        got["a reset with a store unread is refused whole, naming it"] = (
+            key in refused and _storage._DISK == before and not coord._snapshot_ring.snapshots)
         asyncio.run(cm._async_rewrite_entry(coord, _written, None))
-        got["the reset's own write lands"] = _storage._DISK[key] == json.dumps({"mode": "auto"})
+        got["an undo's own write lands"] = _storage._DISK[key] == json.dumps({"mode": "auto"})
 
         coord, key, stored = _unread("accuracy")
         store = coord._accuracy_store
@@ -3182,6 +3190,15 @@ def _kept_document_arm(by_name) -> None:
         asyncio.run(store.async_save_if_changed({"a": 1}))
         got["a payload a blocked save refused is written once a read lands"] = (
             blocked and _storage._DISK[key] == json.dumps({"a": 1}))
+
+        coord, key, stored = _unread("ledger")
+        asyncio.run(LOADERS["ledger"](coord))
+        failing.add(key)
+        advice = cm._stored_fuse_advisor(coord._ledger_store)
+        got["a failed read that installs nothing blocks no healthy store"] = asyncio.run(advice) is None
+        failing.clear()
+        asyncio.run(coord._ledger_store.async_save({"a": 1}))
+        got["a failed read that installs nothing blocks no healthy store"] &= _storage._DISK[key] == json.dumps({"a": 1})
 
         coord, key, stored = _unread("accuracy")
         store = coord._accuracy_store
@@ -3201,8 +3218,8 @@ def _kept_document_arm(by_name) -> None:
         _BaseStore.async_load = real
         _storage._DISK.clear()
         _store._UNREAD.clear()
-    R.check("after a failed read only the owner's own landed read, or a user's reset, may replace the stored document (#4496)",
-            all(got.values()) and len(got) == 5, str({k: v for k, v in got.items() if not v}))
+    R.check("after a failed read only the owner's own landed read, or a user's undo, may replace the stored document (#4496)",
+            all(got.values()) and len(got) == 7, str({k: v for k, v in got.items() if not v}))
 
     # A healthy undo point holds a promise due later: its document's own lead applies there too.
     key = by_name["snapshots"][0]

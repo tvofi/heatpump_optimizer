@@ -1584,7 +1584,7 @@ async def async_factory_reset(coord: Any, scope: str) -> bool:
     point; then, unloaded so no save in flight writes the old state back, the heat-loss pair's
     void path, the rest written, the entry set up again. False, only the undo point, if refused."""
     for store in (*_restored_stores(coord), coord._snapshot_store):
-        await store.async_wait_for_read()
+        await store.async_require_read()
     entry, documents = coord.entry, await _async_store_documents(coord)
     coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),
                               coord._inputs_unhealthy() is None,
