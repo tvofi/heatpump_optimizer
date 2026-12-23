@@ -5,3 +5,4 @@
 1798063961 HB alive
 1798064142 CKPT red cloud run reproduced: harness_headers CPU bound; control on plain main running snapshot baf559de1c40
 1798064493 HB verdict drafted; final figures being checked
+1798064515 DONE returned: Fix review merge e00b0b95, probe/pre-4779-e00b0b95 at db92f9ad
