@@ -96,7 +96,6 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     )
     _attr_preset_modes = [PRESET_AUTO, PRESET_COMFORT, PRESET_ECONOMY, PRESET_BOOST]
     _attr_target_temperature_step = 0.5
-    _enable_turn_on_off_backwards_compat = False
 
     def __init__(
         self,

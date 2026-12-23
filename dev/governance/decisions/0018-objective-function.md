@@ -195,15 +195,83 @@ class.
 | `operation` | 1 | section 1: cells where the write, its hold and its release equal the plan's target | share; write and hold sites times plan states | 1; up | none. The actuator-write dimension's cell ledger, each row counted only on the read's own witness: `python3 -I tools/audit/product_reads.py operation --ledger <ledger>`; R11-PRE-PRODUCT-READS |
 | `generality` | 1 | section 1: share of population cells examined; beside it defects the owner's install could not have shown | share; the levels and pairs `check_scopes.py --population` prints | 1 and 0; up and down | the denominator: that command. The examined count: D12's cell ledger, read by `python3 -I tools/audit/product_reads.py generality --ledger <ledger>`; R11-PRE-PRODUCT-READS |
 | `unowned` | 1 | escapes and owner reports in the window that belong to no dimension | items per round | 0; down | none; read off `escapes` once it records its owner: R11-PRE-ROUND-METRICS |
-| `escapes` | 1 | objective bugs in a released product version, reported in the window by anyone but the round's finder seats, each with who found it and the owning dimension (`none` is a value) | bugs per round; beside it the removed count (verified findings whose group merged) and removed / (removed + escapes), whole and per dimension | 0; down | none. R11-PRE-ROUND-METRICS records found-by and owner and prints the series. `scorecard.py` line `E` is a proxy with no window and no owner |
+| `escapes` | 1 | objective bugs in a released product version, reported in the window by anyone but the round's finder seats (amended below for an owner-ruled pre-round intake sweep), each with who found it and the owning dimension (`none` is a value) | bugs per round; beside it the removed count (verified findings whose group merged) and removed / (removed + escapes), whole and per dimension | 0; down | none. R11-PRE-ROUND-METRICS records found-by and owner and prints the series. `scorecard.py` line `E` is a proxy with no window and no owner |
 | `injected` | 1 | objective bugs whose cause is a pull request merged in this window or the previous one, named on the fixing group | bugs per 100 production merges | 0; down | none; same two groups. Proxy: production hotfix merges over production merges (`scorecard.py` line `H`) |
 | `product_green` | 1 | share of main's concluded `CI` push runs in the window whose `gate` job succeeded | share; concluded runs, the cancelled count beside it | `thresholds.product_green_floor`; up | `scorecard.py report` line `A_gate`, which reads the last 20 and has no input producer: R11-PRE-ROUND-METRICS feeds it and adds the window |
-| `coverage` | 1 | per dimension, the least examined / universe over its steps, each universe printed by a named command; a step reporting none, and a dimension not run, count 0 | share; the dimension count | 1 in every dimension; up | none. R11-READS-RESIDUE (the denominator rule) |
+| `coverage` | 1 | per dimension, the least examined / universe over its steps, each universe printed by a named command; a step reporting none, and a dimension not run, count 0 (amended below for a trimmed round) | share; the dimension count | 1 in every dimension; up | none. R11-READS-RESIDUE (the denominator rule) |
 | `unexamined` | 1 | production merges after the baseline that no finder pass examined before the round's close (a feature, an outside change, a fix's own diff) | share; production merges in the window | 0; down | none. R11-PRE-ROUND-METRICS, from the roster's group kinds |
 | `first_pass` | 2 | share of merged pull requests whose first verdict was `merge` | share; reviewed merges in the window | 1; up | `tools/audit/seat/flow_metrics.py --window`; `review_strength.py --window` |
 | `lead_time` | 2 | hours from a production group's roster entry to its merge on main, p50 and p90; the clock starts at the entry because a seat chooses its first commit | hours; production groups merged in the window | no target; down | none (`flow_metrics.py` prints merge hours only). R11-PRE-ROUND-METRICS |
 | `closure_slip` | 2 | days the forecast closure moved later per day of plan history after the register | days per day; beside it round start to closure in days, and the groups deferred out | `thresholds.closure_slip_ceiling`; down | none: the history exists only inside rendered plan pages. R11-PRE-ROUND-METRICS |
 | `tokens_per_change` | 3 | every usage field of every seat (orchestrator, local, cloud) summed over the window, over production merges; one unledgered seat class makes the term NO-READ, never a partial | tokens per production merge; beside it the round total and the coordination share | no target; down | none. R11-PRE-TOKEN-LEDGER |
+
+**`escapes` amendment — pre-round intake sweep attribution (card `E12-TRIM-INTAKE-ATTRIBUTION`).**
+Findings produced by a pre-round intake sweep that the owner ruled to be the next
+round's examination are attributed to that next round's finder passes, not to
+the closing round's `escapes`, `unowned`, or `removed / (removed + escapes)`.
+For round 12, the `r12pre` intake sweep (`refs/heads/r12pre/find/*` at
+`20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674`; 365 findings in
+`dev/audit/rounds/round12/finder-cut/INTAKE.json`: 1 critical, 16 high, 123
+medium, 225 low, across 44 class roll-ups) counts as round 12's finds, not
+round 11's `escapes` or `unowned`. The by-hand escapes ledger checked by
+`dev/audit/rounds/round11/evaluation/escapes.py` carries the `reporting_pass`
+column (`-` for no sweep pass, or a case-sensitive pass token matching
+`PASS_RE` such as `r12pre`); the script refuses a missing column, a row whose
+field count differs from the header, an invalid `reporting_pass`, a `-` entry
+in `--next-round-passes`, or an `owner`/`outside` row carrying a next-round
+pass. Rows with `window=in` and `reporting_pass` in `--next-round-passes`
+(default `r12pre`; empty string `""` for the unamended literal reading) leave
+`window=in`, `UNOWNED`, `REPORTERS`, and `RCA_TRACKED` and print under
+`window=next_round` and `NEXT_ROUND_FINDS`. Section 5 names moving reports out
+of `escapes` as its cheapest false move; relabelling a pre-round sweep's
+reporting seats is that move, authorized solely by this amendment under card
+`E12-TRIM-INTAKE-ATTRIBUTION` (`dev/audit/yardstick/round12/EVALUATION.json`,
+owner ruling `tvofi: "R12 finds"`, 2026-12-20, `gates_finders: false`; mandate
+`7761231887`, relayed per `ADR-R12-024` on `plan/r12`), never by an
+evaluation's reading. Null control: an intake finding whose cause merged after
+the last release in the closing window (`window=unreleased`) is no escape under
+either reading (`NEXT_ROUND_UNRELEASED`), so this amendment moves only findings
+in code already released in the closing window; any row with no owner-ruled
+intake pass in `reporting_pass` stays in `escapes` under the literal rule.
+
+**`coverage` amendment — carrying unchanged cells under a trimmed scope (card `E12-TRIM-COVERAGE`, option (b)).**
+Under a trimmed round scope, the universe stays `dev/audit/config/scopes.json`'s
+and each step's named enumerator command; narrowing the universe remains
+section 5's cheapest false move on `coverage`. For round 12, the 16 trimmed
+dimensions (`D0`, `D1`'s delta arm, `D2`, `D3`, `D4`, `D5`, `D6`, `D7`, `D8`,
+`D9`, `D10`, `D12`, `D14`, `D15`, `D16`, `D17`; whole-scope dimensions `D11`,
+`D13`, and `DX0` are not credited) may count a cell outside `W` as examined if
+and only if: (1) the `r12pre` intake sweep at
+`20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674` actually ran that dimension and
+recorded that cell as examined (a dimension the sweep did not run, such as
+`DX0`, and a cell recorded `not_reached`, such as `D15`'s `install-1` across
+`refs/heads/r12pre/find/D15-k1..k3` where no real bundle was supplied, are not
+credited); (2) the cell's file has not changed since
+`20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674` (`git diff --name-status -M
+20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674..<BASE>`); and (3) no file its
+`tests/closures.json` closure reads at `<BASE>` has changed (modified, added,
+renamed, or deleted) since `20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674` (note
+that `dev/audit/rounds/round12/finder-cut/cut.py` drops deletions when forming
+`W`, so a cell whose file or closure read was deleted is neither in `W` nor
+credited). Round 11's `coverage` is untouched. For a credited cell outside
+`W`, section 4's `p` is the `r12pre` intake sweep's `p` at
+`20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674`; for an uncredited cell outside `W`,
+`p` is 0. This amendment lands under card `E12-TRIM-COVERAGE` option (b)
+(`dev/audit/yardstick/round12/EVALUATION.json`, owner ruling `tvofi: "Credit
+the intake sweep"`, 2026-12-20, `gates_finders: false`; mandate `7761231887`,
+relayed per `ADR-R12-024` on `plan/r12`). Structural null controls apply across
+all 16 credited dimensions and the 3 uncredited ones: a cell changed or
+closure-invalidated since `20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674`, a
+dimension the sweep did not run (`DX0`), a `not_reached` cell (`D15`'s
+`install-1`), and whole-scope dimensions (`D11`, `D13`, `DX0`) are not
+credited. Empirical re-examination null control: `D1` only — its full-scope
+control arm (`D1-s1`..`D1-s3` twin seats under round 11's `D1.md`) re-examines
+cells outside `W`, so any finding it makes outside `W` is a bug the trimmed
+pass missed and must be reported against the credited `D1` cells at round 12's
+close; the other 15 credited dimensions (`D0`, `D2`, `D3`, `D4`, `D5`, `D6`,
+`D7`, `D8`, `D9`, `D10`, `D12`, `D14`, `D15`, `D16`, `D17`) have no empirical
+re-examination null control in round 12, and section 5's planted-defect control
+remains `NO-READ` (`R11-PRE-ROUND-METRICS`).
 
 **Comparing two rounds, or a change's before and after.** A term **moved**
 only beyond its band: for a count, a difference above twice the square root of
@@ -434,7 +502,7 @@ ranking a change.
 
 | term | the cheapest false move | what catches it |
 |---|---|---|
-| `escapes` | rule a report not objective, or own it by `none`; release less often | beside: the owner's reports count unless the owner rules otherwise; `none` is a `change` verdict on the dimension list; releases per day. NO-READ: the overlap estimate, R11-PRE-ROUND-METRICS |
+| `escapes` | rule a report not objective, or own it by `none`; release less often | beside: the owner's reports count unless the owner rules otherwise; `none` is a `change` verdict on the dimension list; releases per day. NO-READ: the overlap estimate, R11-PRE-ROUND-METRICS; owner-ruled pre-round intake attribution is amended explicitly in section 2 (card `E12-TRIM-INTAKE-ATTRIBUTION`), never by an evaluation |
 | `regret` | choose easy grid cells; score against the optimizer's own model of itself | live: the oracle's inputs exclude the integration's model by definition (section 1), and the flat-price null; the grid's denominator is `enumerate.py d0-grid` and the model gap from a bundle is `regret_oracle.py installs`, R11-PRE-PRODUCT-READS |
 | `operation` | drive only the idle plan; edit the documented target to match the code | the plan states are part of the cell, and the target is the plan's computed value, which no document edit moves; a row counts only when the read moved its site in a pass of the cell's plan state, `python3 -I tools/audit/product_reads.py operation --ledger <ledger>`, R11-PRE-PRODUCT-READS |
 | `generality` | narrow the supported population; count a stub run as an install; examine a cell with a run that asserts nothing | live: the population is `check_scopes.py --population` over the code's own tuples, so narrowing it is a product change. a level row counts only when the read's own run with that level switched moves its asserting test, `python3 -I tools/audit/product_reads.py generality --ledger <ledger>`, R11-PRE-PRODUCT-READS; planted configuration defects, R11-PRE-ROUND-METRICS |
@@ -443,7 +511,7 @@ ranking a change.
 | `first_pass` | approve weakly; settle a block outside the verdict bus | beside: real-catch incidence (`review_strength.py --window`). NO-READ: `injected` and `escapes`, its two catchers; until both are read `first_pass` ranks nothing (section 2) |
 | `injected` | leave the cause unnamed; the fixing group names a cause that spares its own predecessor | beside: the cause is checked in review; the hotfix proxy. NO-READ: the cause recorded by the root-cause seat, which is not the fixer, R11-READS-RESIDUE |
 | `product_green` | cancel a red run; move a check out of `gate` | beside: the cancelled count is in the denominator's row. NO-READ: `gate`'s check count per window, R11-PRE-ROUND-METRICS |
-| `coverage` | declare a smaller universe; re-run a command that prints a narrow universe; report examined unread | live: `check_scopes.py` refuses a tracked path in no universe. NO-READ: planted defects spread over the natural universe, not the declared one, R11-PRE-ROUND-METRICS |
+| `coverage` | declare a smaller universe; re-run a command that prints a narrow universe; report examined unread | live: `check_scopes.py` refuses a tracked path in no universe. NO-READ: planted defects spread over the natural universe, not the declared one, R11-PRE-ROUND-METRICS; carrying unchanged cells across a baseline under a trim is amended explicitly in section 2 (card `E12-TRIM-COVERAGE`, option (b)), leaving the universe unchanged |
 | `lead_time` | enter the group late, when its fixer is ready; split a group; skip review | beside: merged production lines per group. NO-READ: the clock read from the commit that added the group to the roster, never from a field the orchestrator fills, and the gap from the finding's judged date to that commit beside it, R11-PRE-ROUND-METRICS |
 | `closure_slip` | pad the first forecast; defer scope | beside: round start to closure and the deferred count |
 | `tokens_per_change` | split a change; run work in an unledgered seat | beside: the round total. NO-READ: the ledger, where an unledgered class makes the term NO-READ, R11-PRE-TOKEN-LEDGER |

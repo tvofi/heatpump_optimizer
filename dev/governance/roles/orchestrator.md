@@ -190,22 +190,20 @@ established fact, with nothing gating it. A real finding you must not touch goes
 ## 9. The record, and the one living handover
 
 `delivery-status-tracking.mdc`, at **each merge**: `postmerge.py`'s #3394 line and roster `resume`,
-no per-PR row from you (card C5); a verdict's paperwork notes are yours to resolve at that merge.
-**The handover is one file and it is not optional** (`writing-for-agents.md`).
-**Rotate** at a ledger-clean point, never mid-task, as `dev/audit/README.md`
-sets. **A round closes only with its objective record** under
-`dev/audit/yardstick/` (tvofi, 2026-11-15, E11-N-OBJECTIVE-RECORD).
+no per-PR row (card C5); resolve verdict paperwork notes at merge. For any group
+`loop_ledger.py` owes (escape: `found_by`, `owned_by`, `caused_by`; other hotfix:
+`found_by`, `caused_by`; with `rca`: `caused_by`, `family`, `cm_kind`), write them via
+`roster_edit.py set-field` (E12-N-CONVERGENCE-FIELDS).
+**One living handover** (`writing-for-agents.md`), rotated ledger-clean per
+`dev/audit/README.md`. **A round closes only with its objective record** under
+`dev/audit/yardstick/` (tvofi, 2026-11-15, E11-N-OBJECTIVE-RECORD) and
+`loop_ledger.py --require-recorded --round <N>` clean (refuses any unrecorded owing group).
 
-Failure shapes already produced, all yours:
+Known failure shapes:
 
-- **A completeness check over "open" sets is blind to what lands.** Merged pull
-  requests leave every open listing the moment they merge; twenty had no
-  disposition while the check reported clean.
-- **A range in prose is not a disposition.** `#470–#500` reads as complete.
-- **The document you measure is inside the set the check scans.** Citing an issue
-  number as *evidence* in the plan gives it a disposition under a `grep`-based
-  check and moves it out of the miss set. Measure against a fixed baseline and
-  read every count as a lower bound.
+- **Open-set checks miss merges:** merged PRs vanish from open listings (twenty had no disposition while clean).
+- **A prose range (`#470–#500`) is no disposition.**
+- **Self-scanning:** citing an issue as evidence in a scanned plan hides it from `grep` checks; measure from a fixed baseline (lower bound).
 
 ## 10. Carrying findings is your obligation twice over
 

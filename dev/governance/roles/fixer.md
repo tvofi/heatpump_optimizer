@@ -305,7 +305,7 @@ or closes it; `bus.sh dispatch` refuses both.
 
 **Never for a mechanical-only gap** (tvofi, 2026-11-09): `bus.sh dispatch` reads the
 latest block's class and dispatches with no `## Re-cut` when it is `red-unanswered`,
-`body`, `contract`, `conflict`, `head-moved`, `carry`, `carry-missing`, `ungated` or
+`body`, `contract`, `conflict`, `head-moved`, `carry`, `carry-missing`, `ungated`, `introduced-red`, `class-ratchet-red` or
 CI-only (`ci-red`, `ci-wait`, `ci-pending`, `ci-cancelled`): mechanical, it does not
 count toward the three-round rule. A judgement class, an unknown one or an unreadable
 log refuses.

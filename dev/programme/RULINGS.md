@@ -380,6 +380,35 @@ orchestrator's.
   at the beginning of the release notes."; "the incorrect config flow text and
   the release notes omission are defects in themselves".
 
+## Round 12 readiness rulings, 2026-12-22
+
+Words not kept are marked "as recorded". Rulings 1-4 below were recorded from
+tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
+`4f281710fdc67ab6955f682228f8e12f40150be7`):
+
+- 2026-12-22 (as recorded), `head_ready.py` row `inherited-named`: auto-waive
+  in-tree at `review` and `verdict`, keeping `train` and `merge` refusing
+  (`(NOT_READY, "red-inherited")`) and preserving precedence for any unnamed
+  inherited red, `unread` red, `pending` checks, or `approval`. Implemented in
+  PR 2.
+- 2026-12-22 (as recorded), `ciproxy` `PASS` receipt survival across
+  `ci: re-record closures`: fail-closed diff-scope-unchanged (`selected(head) ⊆
+  selected(anc)` and `MODE: FULL` did not appear anew, via
+  `review_carry.py --mode ciproxy`). Implemented in PR 2.
+- 2026-12-22 (as recorded), P835 and P837 graduation: staged shadow-first
+  graduation approved (P835 early `ci-red` return after 20-dispatch shadow;
+  P837 carry-shadow routing after 1-week shadow; file-disjointness carry
+  remains refused). Implemented in PR 2.
+- 2026-12-22 (as recorded), `probe/ci-*` trust/signing identity: dedicated
+  `$HPO_IDENTITY_DIR/identity-ciproxy.pem` slot (fail-closed in code when
+  absent; listed in `tools/audit/seat/owner_only.py` `IDENTITY_FILES`), reusing
+  existing `identity-approver.pem` key material locally once PR 2 lands.
+  Implemented in PR 2.
+- Note on `.github/CODEOWNERS`: PR 1 of `R12-DESIGN-REVIEW-READINESS` touches
+  three code-owned paths (`dev/governance/roles/fixer.md`,
+  `tools/audit/carry_audit.py`, and `.claude/workflows/web-fix-wave.js`), which
+  require `@tvofi` approving review under `main-protect` code-owner review.
+
 ## Superseded, spent or expired
 
 - 2026-11-15, tvofi on the orchestrator's list: "Retire your candidates". Each

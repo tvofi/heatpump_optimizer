@@ -24,6 +24,8 @@ for _path in (ROOT / "tests" / "hastub", ROOT / "custom_components"):
         sys.path.insert(0, str(_path))
 
 from heatpump_optimizer import const as c  # noqa: E402
+from heatpump_optimizer import mixing_valve  # noqa: E402
+from heatpump_optimizer import process_plant  # noqa: E402
 from heatpump_optimizer import topology  # noqa: E402
 
 BUFFER = {
@@ -54,6 +56,20 @@ TOGGLES = {
     "meter sees dhw": {c.CONF_HEAT_METER_SEES_DHW: True},
     "rooms": {c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
     "wood coil": {c.CONF_DHW_WOOD_COIL_ENABLED: True},
+    "dhw jacket": {c.CONF_DHW_ENABLED: True, process_plant.CONF_DHW_EXCHANGER: "jacket"},
+    "valve smart_read": {c.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_SMART_READ},
+    "valve smart_write": {c.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_SMART_WRITE},
+    "vvc pump": {c.CONF_VVC_PUMP_ENTITY: "switch.vvc"},
+    "cop sensor": {c.CONF_COP_ENTITY: "sensor.cop"},
+    **{
+        f"emitters {upper}/{lower}": {c.CONF_UPPER_EMITTER: upper, c.CONF_LOWER_EMITTER: lower}
+        for upper, lower in (
+            ("radiators", "floor"),
+            ("floor", "radiators"),
+            ("floor", "floor"),
+            ("radiators", "radiators"),
+        )
+    },
     **{
         f"tanks {tanks}, inlet {inlet}{', wood coil' if coil else ''}": {
             c.CONF_TANK_COUPLING: tanks, c.CONF_PUMP_INLET: inlet, **({c.CONF_DHW_WOOD_COIL_ENABLED: True} if coil else {})}
