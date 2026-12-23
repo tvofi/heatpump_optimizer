@@ -1,0 +1,11 @@
+1 1798030230 NOTE Your brief is replaced. Do this instead:
+1. Remove SWEEP_BASE_FACTOR 1.05, SWEEP_BASE_TARGET and their env override. No tuning study, no ten pairs.
+2. First establish what the whole-sweep check still sees that the same-host channels do not (main's tests/stress.py already judges the median
+   whole-solve CPU against the baseline captured beside the run, solve_cpu_median at SWEEP_SOLVE_CPU_FACTOR = DETECTION_TARGET ** 0.5, about 1.41x, and the
+   evaluation, simulate and kernel channels against the same baseline). The reading to test: only aggregate cost in scenarios the branch re-planned, which
+   judge_work and the median leave out. If that holds, keep ONE whole-sweep check, judged against the same-host baseline at the existing
+   SWEEP_SOLVE_CPU_FACTOR, with the fixed ratio 68.54 only as fallback when there is no baseline. If it sees nothing of its own, delete it and say so.
+3. Controls: #4301's and #4349's recorded figures pass, the probe's 1.0659x and 1.0508x pass, a planted slowdown above the factor fails.
+4. The body states the deviation from P845's binding: its control "a planted 10% slowdown reads fail" is not met, because two of three runs at this head
+   read 5 to 7% with no product change in the diff. Do not claim a 10% detection.
+5. P807(a) and P807(b) stay as they are.
