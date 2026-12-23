@@ -15,9 +15,32 @@ error: failed to push some refs to 'https://github.com/tvofi/heatpump_optimizer'
 PUBLISH FAILED for: VERDICT: RUNNING head-run1
 EXIT before final publish; finished:; not run: run1 run2 run3
 EXIT before final publish; finished: run1; not run: run2 run3
+To https://github.com/tvofi/heatpump_optimizer
+ ! [rejected]              8621f5539f947f9cb1510d54ada53e1931b9bede -> ciproxy/main-47d1ccda-g (non-fast-forward)
+error: failed to push some refs to 'https://github.com/tvofi/heatpump_optimizer'
+hint: Updates were rejected because a pushed branch tip is behind its remote
+hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+hint: before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+PUBLISH FAILED for: main-47d1ccda-g: stress.py partial result
+run1 (head) rc=143
+stage base-run2 start 2026-12-23T23:42:57Z
+To https://github.com/tvofi/heatpump_optimizer
+ ! [rejected]              3e355d8ae38868cd5b77b6ff387bfab5d855d864 -> ciproxy/main-47d1ccda-g (non-fast-forward)
+error: failed to push some refs to 'https://github.com/tvofi/heatpump_optimizer'
+hint: Updates were rejected because a pushed branch tip is behind its remote
+hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+hint: before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+PUBLISH FAILED for: VERDICT: RUNNING base-run2
+published 37fdf193f4a8b0c80b10a22619328e8c06d66705: main-47d1ccda-g: stress.py partial result
+run2 (base v11.0.5) rc=143
+stage head-run3 start 2026-12-23T23:42:59Z
 
 ## FAIL lines
 PUBLISH FAILED for: VERDICT: RUNNING head-run1
+PUBLISH FAILED for: main-47d1ccda-g: stress.py partial result
+PUBLISH FAILED for: VERDICT: RUNNING base-run2
 
 ## Ratios and per-scenario reds
 ### commands.log
@@ -39,9 +62,5 @@ PUBLISH FAILED for: VERDICT: RUNNING head-run1
   ok   ...and a reading over the factor whose re-measured medians sit over it still fails, so a genuinely slower kernel is caught through the same path (round-5 D9-07's intent)
   ok   the basin tolerance sits between float drift and the smallest measured flip
   ok   a simulate allowance excuses its scenario while the baseline predates the change
-  ok   ...and the hook is restored, so nothing downstream is left wrapped
-  ok   every call-graph leaf of the simulation surface is metered, or reached only through metered seams (round-6 D9-02)
-  ok   ...and dropping a metered seam from the hook set moves its leaves to uncovered (green is not unconditional)
-  ok   ...and a leaf primitive added to the model is reported even with the DHW seam metered (it is a closure, not one seam)
 
-VERDICT: FAIL (incomplete: finished: run1not run: run2 run3)
+VERDICT: RUNNING head-run3
