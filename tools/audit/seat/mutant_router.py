@@ -11,16 +11,20 @@ Closes the orphan `survivors.txt` consumer gap (R11-RCA-CLASS-I1) without
 automating survivor triage (`ci-autofix.md`): it reads the driver outputs
 (`survivors.txt`, `mutation_table.py` text/JSON, `mutant_run.py --diff`),
 drops equivalents, already-pinned rows and stale entries, deduplicates twins,
+counts the sites a run left unmeasured (budget, timeout, fork cap, hand-owed),
 ranks riskier sites (guards, branches, boundaries, clamps) first, and emits
 at most `--top` (default 5) surviving mutants per owning module.
 
 Exit codes:
   0  routed cleanly (including empty/clean input with 0 briefs)
-  2  unreadable input, invalid arguments, or malformed line/JSON (fail closed)
+  2  unreadable input, invalid arguments, malformed line/JSON, or a run that
+     reached no verdict (REFUSED, INCONCLUSIVE, BASELINE FAILS) (fail closed)
 """
 from __future__ import annotations
 
 import argparse
+import ast
+import contextlib
 import io
 import json
 import re
@@ -37,14 +41,16 @@ if str(HERE) not in sys.path:
 if str(ROOT / "tests") not in sys.path:
     sys.path.insert(0, str(ROOT / "tests"))
 
+import mutant_run  # noqa: E402  the --diff operators' owner
 import mutation_table  # noqa: E402  shared survivor/anchor grammar owner
-import survivor_list  # noqa: E402  shared triaged-equivalent line grammar
+import survivor_list  # noqa: E402  the triaged-equivalent line's owner
 
 DEFAULT_TOP = 5
 
-# Severity/risk ordering: guards and branches first, then boundaries/clamps,
+# Severity/risk ordering: the fix's own revert, then guards and branches first, then boundaries/clamps,
 # control-flow deletions, constants, and any unknown operator last.
 KIND_RISK: dict[str, tuple[int, str]] = {
+    "LINE_REVERT": (110, "revert"),  # the fix itself, undone, and nothing noticed
     "GUARD_OFF": (100, "guard"),
     "EXCEPT_OFF": (95, "branch"),
     "WHILE_OFF": (92, "branch"),
@@ -54,45 +60,71 @@ KIND_RISK: dict[str, tuple[int, str]] = {
     "RAISE_DEL": (70, "control"),
     "RETURN_DEL": (60, "control"),
     "CALL_DEL": (55, "control"),
+    "STMT_DEL": (50, "control"),
     "CONST": (40, "constant"),
+    "CONST_SWAP": (40, "constant"),
 }
 UNKNOWN_RISK = (10, "other")
 
-# Accepted input grammars (reusing mutation_table / survivor_list shapes).
-_SURVIVOR_TXT_RE = re.compile(r"^([^\s:]+):(\d+) ([A-Z_]+)$")
-_LIVES_RE = re.compile(r"^  LIVES ([^\s:]+):(\d+) ([A-Z_]+)(?:\s.*)?$")
-_UNPINNED_LIVES_RE = re.compile(r"^  UNPINNED ([^\s:]+):(\d+) ([A-Z_]+) -- lives$")
-_SURVIVED_DIFF_RE = re.compile(r"^SURVIVED ([^\s:]+):(\d+) ([A-Z_]+)(?:\s+(.*))?$")
-_TRIAGED_DETAIL_RE = re.compile(r"^    ([^\s:]+):(\d+) ([A-Z_]+): .*\[triaged equivalent\]$")
+# Accepted input grammars. A row names one site; every other line is the producer's own prose.
+_SITE = r"(?P<file>[^\s:]+):(?P<line>\d+) (?P<kind>[A-Z_]+)"
+_SURVIVOR_RES = (
+    re.compile(rf"^{_SITE}$"),                          # survivors.txt
+    re.compile(rf"^  LIVES {_SITE}$"),                  # mutation_table.py
+    re.compile(rf"^  UNPINNED {_SITE} -- lives$"),      # --pin-killed, --drain
+    re.compile(rf"^SURVIVED {_SITE}  (?P<new>.*)$"),    # mutant_run.py --diff
+)
+# A site the run judged neither way: counted, so a cut run never reads as a clean one.
+_UNMEASURED_RES = (
+    re.compile(rf"^  SKIP  {_SITE}  -- "),
+    re.compile(rf"^  UNPINNED {_SITE} -- skip-"),
+    re.compile(rf"^  (?:NOT RUN|TAIL CUT) {_SITE} -- "),
+    re.compile(rf"^(?:FORKCAP|HAND-OWED) {_SITE}  "),
+)
+_NOT_REPRODUCED_RE = re.compile(r"^  PIN NOT REPRODUCED (.+?): pinned to ")
 _ANCHOR_KEY_RE = re.compile(
     r"^([^\s:]+\.py):([\w.<>]+) ([A-Z_]+) ([0-9a-f]{8}(?:#\d+)?)$"
 )
-_KNOWN_SKIP_RES = (
-    re.compile(r"^  ok\s+\S+:\d+ \S+\s+-- killed\b"),
-    re.compile(r"^  pinned\s+\S+:\d+ \S+\s+-- killed by "),
-    re.compile(r"^  UNPINNED \S+:\d+ \S+\s+-- (?!lives$).+"),
-    re.compile(r"^  \d+ survivor\(s\) of \d+ evaluated\b"),
-    re.compile(r"^    \S+:\d+ [A-Z_]+: "),
-    re.compile(r"^PIN KILLED: "),
-    re.compile(r"^KILLED \S+"),
-    re.compile(r"^SURVIVED NULL$"),
-)
+_PROSE_RE = re.compile("|".join((
+    # verdict lines and the survivor list's detail rows
+    r"  ok    \S+:\d+ [A-Z_]+  -- killed\b", r"  (?:pinned  |UNPINNED) \S+:\d+ [A-Z_]+ -- killed by ",
+    r"    \S+:\d+ [A-Z_]+: ", r"  \S+ survivor\(s\) of ", r"  - \S+ of mutants survived against a cap of ",
+    r"MUTATION TABLE (?:-- scope |PASSED\b|BREACHED$)", r"PIN KILLED(?: --|:) ", r"PIN SHARD ", r"pin drivers: ",
+    r"PIN RE-VERIFICATION: ", r"  pin not re-verified ", r"DRAIN\b", r"  plan: ",
+    r"REFUSED to record: ", r"RECORDED max_survivor_fraction", r"  for the commit message: ",
+    r"KILLED \S+$", r"SURVIVED NULL$",
+    # scope, pool and driver preamble
+    r"  \S+ unpinned site\(s\) of ", r"  \S+ mutant\(s\) (?:over|rewrite) ", r"  \S+ drawn site\(s\) hold ",
+    r"  no production file in scope;", r"  no mutant is both ", r"  no recorded closure reaches ",
+    r"  \S+:\d+ [A-Z_]+: passed over, pinned to ", r"  ref-driven drivers compare against ",
+    r"  SKIP \S+ \(", r"  baseline \S+: rc=", r"  null control\b", r"  REACH SKIP: ", r"  pool_seconds: ",
+    r"  \S+: (?:baseline and null control deferred|LAZY AND NEVER RUN|DEFERRED AND NEVER RUN) ",
+)))
+_NO_VERDICT_RE = re.compile(
+    r"(?:MUTATION TABLE|PIN KILLED|ANCHOR) (?:REFUSED|INCONCLUSIVE)|BASELINE FAILS")
 
 
 @dataclass
 class MutantRecord:
     module: str
     kind: str
-    key: str
     line: int | None = None
     anchor: str | None = None
-    old: str | None = None
+    old: str | None = None       # the source line, never the mutated one
+    mutated: str | None = None   # what mutant_run.py --diff put there, stripped
     owner: str | None = None
     since: str | None = None
-    run: str | None = None
-    head: str | None = None
     equivalent: bool = False
     sources: list[str] = field(default_factory=list)
+
+    @property
+    def site(self) -> str:
+        """The producers' display key, `mutation_table.triage_key`'s."""
+        return mutation_table.triage_key({"file": self.module, "line": self.line, "kind": self.kind})
+
+    @property
+    def key(self) -> str:
+        return self.anchor or self.site
 
     @property
     def risk(self) -> int:
@@ -101,6 +133,16 @@ class MutantRecord:
     @property
     def tier(self) -> str:
         return KIND_RISK.get(self.kind, UNKNOWN_RISK)[1]
+
+
+@dataclass
+class Inputs:
+    """What the input files say, before the tree and the ledger are read."""
+    records: list[MutantRecord] = field(default_factory=list)
+    triaged: set[str] = field(default_factory=set)          # sites a run marked equivalent
+    not_reproduced: set[str] = field(default_factory=set)   # anchors whose pin a run did not reproduce
+    unmeasured: set[str] = field(default_factory=set)       # sites a run left unjudged
+    malformed: list[str] = field(default_factory=list)
 
 
 def _norm_path(raw: str) -> str:
@@ -117,300 +159,161 @@ def _parse_anchor(anchor: str) -> tuple[str, str, str] | None:
     return _norm_path(m.group(1)), m.group(3), m.group(0)
 
 
-def _add_source(rec: MutantRecord, source: str) -> None:
-    if source and source not in rec.sources:
-        rec.sources.append(source)
+def _site(m: re.Match) -> str:
+    return f"{_norm_path(m['file'])}:{int(m['line'])} {m['kind']}"
 
 
-def parse_text(text: str, source: str) -> tuple[list[MutantRecord], set[str], list[str]]:
-    """Parse survivors.txt, mutation_table text, or mutant_run --diff output.
-
-    Returns (records, triaged_keys, malformed_messages).
-    """
-    records: list[MutantRecord] = []
-    triaged_keys: set[str] = set()
-    malformed: list[str] = []
-
-    # Collect triaged equivalent site keys via survivor_list's shared regex.
-    for site in survivor_list.TRIAGED.findall(text):
-        triaged_keys.add(_norm_path(site))
-    # Collect --pin-killed survivors via mutation_table's owner parser.
-    pin_lives = {
-        _norm_path(item.split(" ", 1)[0]) + " " + item.split(" ", 1)[1]
-        for item in mutation_table.survivor_sites(text)
-    }
-
+def parse_text(text: str, source: str, into: Inputs) -> None:
+    """Read survivors.txt, mutation_table text, or mutant_run --diff output."""
+    into.triaged.update(
+        f"{_norm_path(site)} {kind}" for site, kind in survivor_list.TRIAGED.findall(text))
     for lineno, raw in enumerate(text.splitlines(), 1):
-        if not raw.strip() or raw.lstrip().startswith("#"):
+        if not raw.strip() or raw.startswith("#"):
             continue
-        if m := _TRIAGED_DETAIL_RE.match(raw):
-            mod, ln, kind = _norm_path(m.group(1)), int(m.group(2)), m.group(3)
-            key = f"{mod}:{ln} {kind}"
-            triaged_keys.add(f"{mod}:{ln}")
-            records.append(MutantRecord(
-                module=mod, kind=kind, key=key, line=ln, equivalent=True,
-                sources=[source],
-            ))
-            continue
-        if m := _SURVIVOR_TXT_RE.match(raw):
-            mod, ln, kind = _norm_path(m.group(1)), int(m.group(2)), m.group(3)
-            records.append(MutantRecord(
-                module=mod, kind=kind, key=f"{mod}:{ln} {kind}", line=ln,
-                sources=[source],
-            ))
-            continue
-        if m := _UNPINNED_LIVES_RE.match(raw):
-            mod, ln, kind = _norm_path(m.group(1)), int(m.group(2)), m.group(3)
-            key = f"{mod}:{ln} {kind}"
-            if key in pin_lives:
-                records.append(MutantRecord(
-                    module=mod, kind=kind, key=key, line=ln, sources=[source],
-                ))
-            continue
-        if m := _LIVES_RE.match(raw):
-            mod, ln, kind = _norm_path(m.group(1)), int(m.group(2)), m.group(3)
-            records.append(MutantRecord(
-                module=mod, kind=kind, key=f"{mod}:{ln} {kind}", line=ln,
-                sources=[source],
-            ))
-            continue
-        if m := _SURVIVED_DIFF_RE.match(raw):
-            mod, ln, kind = _norm_path(m.group(1)), int(m.group(2)), m.group(3)
-            old = m.group(4).strip() if m.group(4) else None
-            records.append(MutantRecord(
-                module=mod, kind=kind, key=f"{mod}:{ln} {kind}", line=ln,
-                old=old, sources=[source],
-            ))
-            continue
-        if parsed := _parse_anchor(raw.strip()):
+        if m := next((m for rx in _SURVIVOR_RES if (m := rx.match(raw))), None):
+            into.records.append(MutantRecord(
+                module=_norm_path(m["file"]), kind=m["kind"], line=int(m["line"]),
+                mutated=m.groupdict().get("new"), sources=[source]))
+        elif m := next((m for rx in _UNMEASURED_RES if (m := rx.match(raw))), None):
+            into.unmeasured.add(_site(m))
+        elif m := _NOT_REPRODUCED_RE.match(raw):
+            into.not_reproduced.add(m[1])
+        elif parsed := _parse_anchor(raw):
             mod, kind, anchor = parsed
-            records.append(MutantRecord(
-                module=mod, kind=kind, key=anchor, anchor=anchor,
-                sources=[source],
-            ))
-            continue
-        if any(rx.match(raw) for rx in _KNOWN_SKIP_RES):
-            continue
-        malformed.append(f"MALFORMED {source}:{lineno}: {raw}")
-
-    return records, triaged_keys, malformed
+            into.records.append(MutantRecord(module=mod, kind=kind, anchor=anchor, sources=[source]))
+        elif not _PROSE_RE.match(raw):
+            what = "NO VERDICT" if _NO_VERDICT_RE.match(raw) else "MALFORMED"
+            into.malformed.append(f"{what} {source}:{lineno}: {raw}")
 
 
-def parse_json(text: str, source: str) -> tuple[list[MutantRecord], list[str]]:
-    """Parse mutation_table survived.json or mutation_survivors.json."""
+def parse_json(text: str, source: str, into: Inputs) -> None:
+    """Read mutation_table survived.json or mutation_survivors.json."""
     try:
         data = json.loads(text)
     except ValueError as exc:
-        return [], [f"MALFORMED {source}: invalid JSON: {exc}"]
+        into.malformed.append(f"MALFORMED {source}: invalid JSON: {exc}")
+        return
     if not isinstance(data, dict):
-        return [], [f"MALFORMED {source}: expected JSON object keyed by anchor"]
-
-    records: list[MutantRecord] = []
-    malformed: list[str] = []
-    for anchor, val in sorted(data.items()):
-        parsed = _parse_anchor(str(anchor))
+        into.malformed.append(f"MALFORMED {source}: expected JSON object keyed by anchor")
+        return
+    for key, val in sorted(data.items()):
+        entry = {"old": val} if isinstance(val, str) else val
+        parsed = _parse_anchor(key)
         if parsed is None:
-            malformed.append(f"MALFORMED {source}: bad anchor key {anchor!r}")
-            continue
-        mod, kind, clean_anchor = parsed
-        if isinstance(val, str):
-            records.append(MutantRecord(
-                module=mod, kind=kind, key=clean_anchor, anchor=clean_anchor,
-                old=val, sources=[source],
-            ))
-        elif isinstance(val, dict):
-            old = val.get("old")
-            if old is not None and not isinstance(old, str):
-                malformed.append(f"MALFORMED {source}: {anchor} has non-string 'old'")
-                continue
-            verdict = val.get("verdict")
-            records.append(MutantRecord(
-                module=mod, kind=kind, key=clean_anchor, anchor=clean_anchor,
-                old=old,
-                owner=val.get("owner") if isinstance(val.get("owner"), str) else None,
-                since=val.get("since") if isinstance(val.get("since"), str) else None,
-                run=str(val["run"]) if val.get("run") is not None else None,
-                head=val.get("head") if isinstance(val.get("head"), str) else None,
-                equivalent=(verdict == "equivalent"),
-                sources=[source],
-            ))
+            into.malformed.append(f"MALFORMED {source}: bad anchor key {key!r}")
+        elif not isinstance(entry, dict) or any(
+                not isinstance(entry.get(k, ""), str) for k in ("old", "owner", "since")):
+            into.malformed.append(
+                f"MALFORMED {source}: {key} value must be a string, or an object "
+                "whose old, owner and since are strings")
         else:
-            malformed.append(f"MALFORMED {source}: {anchor} value must be string or object")
-    return records, malformed
+            mod, kind, anchor = parsed
+            into.records.append(MutantRecord(
+                module=mod, kind=kind, anchor=anchor, old=entry.get("old"),
+                owner=entry.get("owner"), since=entry.get("since"),
+                equivalent=entry.get("verdict") == "equivalent", sources=[source]))
 
 
-def load_ledger(ledger_dir: Path) -> tuple[dict[str, dict], dict[str, dict]]:
-    """Load (killed_by, survivor_triage) rows from ledger_dir."""
-    out: dict[str, dict[str, dict]] = {"killed_by": {}, "survivor_triage": {}}
-    if not ledger_dir.is_dir():
-        return out["killed_by"], out["survivor_triage"]
-    for name in ("killed_by", "survivor_triage"):
-        sub = ledger_dir / name
-        if not sub.is_dir():
-            continue
-        for p in sorted(sub.rglob("*.json")):
+class Sources:
+    """The checkout's own lines and mutation sites, each file read once."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self._files: dict[str, tuple[list[str], list[dict]]] = {}
+
+    def _read(self, module: str) -> tuple[list[str], list[dict]]:
+        if module not in self._files:
             try:
-                entry = json.loads(p.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
-            if isinstance(entry, dict) and isinstance(entry.get("anchor"), str):
-                out[name][entry["anchor"]] = entry
-    return out["killed_by"], out["survivor_triage"]
+                src = (self.root / module).read_text(encoding="utf-8")
+                # `src` is what is parsed; the path only names the sites, and the ledger's
+                # anchors are relative to the table's own root whichever checkout is read.
+                sites = mutation_table.anchor_sites(src, list(mutation_table.candidates(
+                    mutation_table.ROOT / module, mutation_table.LISTED, src)))
+                self._files[module] = (src.splitlines(), sites)
+            except (OSError, UnicodeDecodeError, SyntaxError):
+                self._files[module] = ([], [])
+        return self._files[module]
 
-
-def _file_sites(path: Path, cache: dict[Path, tuple[list[str], dict[tuple[int, str], dict], dict[str, list[dict]]] | None]):
-    if path in cache:
-        return cache[path]
-    if not path.is_file():
-        cache[path] = None
-        return None
-    try:
-        src = path.read_text(encoding="utf-8")
-        lines = src.splitlines()
-        sites = mutation_table.anchor_sites(
-            src, list(mutation_table.candidates(path, mutation_table.LISTED, src))
-        )
-    except (OSError, UnicodeDecodeError, SyntaxError):
-        cache[path] = None
-        return None
-    by_line_kind: dict[tuple[int, str], dict] = {}
-    by_anchor: dict[str, list[dict]] = {}
-    for s in sites:
-        by_line_kind.setdefault((s["line"], s["kind"]), s)
-        by_anchor.setdefault(s["anchor"], []).append(s)
-    cache[path] = (lines, by_line_kind, by_anchor)
-    return cache[path]
-
-
-def _entry_matches(ledger_entry: dict | None, old: str | None) -> bool:
-    if not isinstance(ledger_entry, dict):
-        return False
-    if old is None:
+    def locate(self, rec: MutantRecord) -> bool:
+        """Fill `rec`'s line, source text and anchor from the tree; False where the tree no longer has it."""
+        lines, sites = self._read(rec.module)
+        if rec.line is not None and not 1 <= rec.line <= len(lines):
+            return False
+        if rec.mutated is not None:
+            # mutant_run draws from the text, the table from the AST: a mutant is one of the
+            # table's sites only where both make the same edit, and only then does its row bind.
+            rec.old = lines[rec.line - 1]
+            drawn = [(k, new.strip()) for k, new in mutant_run.mutate_line(rec.old)]
+            if rec.kind in {k for k, _ in drawn} | set(mutation_table.LISTED) \
+                    and (rec.kind, rec.mutated) not in drawn:
+                return False
+            sites = [s for s in sites if mutant_run._code(s["new"]) == mutant_run._code(rec.mutated)]
+        site = next((s for s in sites if s["kind"] == rec.kind
+                     and rec.anchor in (None, s["anchor"]) and rec.line in (None, s["line"])), None)
+        if site is not None:
+            rec.line, rec.old, rec.anchor = site["line"], site["old"], site["anchor"]
+            return True
+        if rec.anchor is not None or (rec.mutated is None and rec.kind in mutation_table.LISTED):
+            return False
+        rec.old = lines[rec.line - 1]
         return True
-    return ledger_entry.get("old") == old
 
 
-def _enrich_and_classify(
-    rec: MutantRecord,
-    repo_root: Path,
-    killed_by: dict[str, dict],
-    triage: dict[str, dict],
-    triaged_sites: set[str],
-    cache: dict,
-    check_stale: bool,
-) -> str:
-    """Return 'keep', 'equivalent', or 'stale', enriching rec in place."""
-    if rec.equivalent:
+def _classify(rec: MutantRecord, inputs: Inputs, ledger: dict[str, dict]) -> str:
+    """'keep', 'equivalent', or 'stale' (pinned since), by the runs' marks and the ledger's rows."""
+    # A --diff mutant with no anchor is not the edit the table's mark speaks of.
+    marked = rec.site in inputs.triaged and (rec.mutated is None or rec.anchor is not None)
+    if rec.equivalent or marked:
         return "equivalent"
-    if rec.line is not None and f"{rec.module}:{rec.line}" in triaged_sites:
+    mut = {"anchor": rec.anchor, "old": rec.old}
+    if mutation_table.triaged_equivalent(ledger["survivor_triage"], mut):
         return "equivalent"
-
-    if check_stale:
-        info = _file_sites(repo_root / rec.module, cache)
-        if info is None:
-            return "stale"
-        lines, by_line_kind, by_anchor = info
-        if rec.anchor is not None:
-            matched = by_anchor.get(rec.anchor)
-            if not matched:
-                return "stale"
-            if rec.old is not None and not any(s["old"] == rec.old for s in matched):
-                return "stale"
-            if rec.old is None:
-                rec.old = matched[0]["old"]
-            if rec.line is None:
-                rec.line = matched[0]["line"]
-        elif rec.line is not None:
-            if not (1 <= rec.line <= len(lines)):
-                return "stale"
-            site = by_line_kind.get((rec.line, rec.kind))
-            if site is not None:
-                rec.anchor = site["anchor"]
-                if rec.old is None:
-                    rec.old = site["old"]
-                elif rec.old != site["old"] and site["old"].strip() != rec.old.strip():
-                    # diff-mode records carry the mutated line, not old; keep only
-                    # when old line wasn't contradicted by JSON.
-                    pass
-
-    if rec.anchor is not None:
-        t_entry = triage.get(rec.anchor)
-        if t_entry and t_entry.get("verdict") == "equivalent" and _entry_matches(t_entry, rec.old):
-            return "equivalent"
-        if _entry_matches(killed_by.get(rec.anchor), rec.old):
-            return "stale"
+    if rec.anchor not in inputs.not_reproduced and mutation_table.disposition_matches(
+            ledger["killed_by"].get(rec.anchor), mut):
+        return "stale"
     return "keep"
 
 
 def _merge_record(dst: MutantRecord, src: MutantRecord) -> None:
-    if dst.line is None and src.line is not None:
-        dst.line = src.line
-    if dst.anchor is None and src.anchor is not None:
-        dst.anchor = src.anchor
-    if dst.old is None and src.old is not None:
-        dst.old = src.old
-    if dst.owner is None and src.owner is not None:
-        dst.owner = src.owner
-    if dst.since is None and src.since is not None:
-        dst.since = src.since
-    elif dst.since and src.since and src.since < dst.since:
-        dst.since = src.since
-    if dst.run is None and src.run is not None:
-        dst.run = src.run
-    if dst.head is None and src.head is not None:
-        dst.head = src.head
-    for s in src.sources:
-        _add_source(dst, s)
+    for name in ("line", "old", "mutated", "owner"):
+        if getattr(dst, name) is None:
+            setattr(dst, name, getattr(src, name))
+    dst.since = min(filter(None, (dst.since, src.since)), default=None)
+    dst.sources += [s for s in src.sources if s not in dst.sources]
 
 
 def route(
-    records: list[MutantRecord],
-    triaged_sites: set[str],
+    inputs: Inputs,
     *,
-    changed_files: set[str] | None = None,
-    top: int = DEFAULT_TOP,
-    repo_root: Path = ROOT,
-    ledger_dir: Path | None = None,
-    check_stale: bool = True,
-    warnings: list[str] | None = None,
+    changed_files: set[str] | None,
+    top: int,
+    repo_root: Path,
+    ledger_dir: Path | None,
+    check_stale: bool,
 ) -> dict[str, Any]:
     """Deduplicate, filter, rank, and emit top-N briefs per owning module."""
-    if top < 1:
-        raise ValueError("--top must be >= 1")
     norm_changed = (
         {_norm_path(f) for f in changed_files if _norm_path(f)}
         if changed_files is not None else None
     )
-    killed_by, triage = load_ledger(
+    ledger = mutation_table.read_rows(
         ledger_dir if ledger_dir is not None else repo_root / "tests" / "mutation_ledger"
     )
-    cache: dict = {}
-    counts = {
-        "deduped": 0,
-        "equivalent": 0,
-        "stale": 0,
-        "filtered_out": 0,
-    }
+    sources = Sources(repo_root)
+    counts = dict.fromkeys(("deduped", "equivalent", "stale", "filtered_out"), 0)
     kept: dict[str, MutantRecord] = {}
-    for rec in records:
-        status = _enrich_and_classify(
-            rec, repo_root, killed_by, triage, triaged_sites, cache, check_stale
-        )
-        if status == "equivalent":
-            counts["equivalent"] += 1
-            continue
-        if status == "stale":
-            counts["stale"] += 1
-            continue
-        if norm_changed is not None and rec.module not in norm_changed:
+    for rec in inputs.records:
+        status = ("stale" if check_stale and not sources.locate(rec)
+                  else _classify(rec, inputs, ledger))
+        if status != "keep":
+            counts[status] += 1
+        elif norm_changed is not None and rec.module not in norm_changed:
             counts["filtered_out"] += 1
-            continue
-        dedup_key = rec.anchor if rec.anchor is not None else rec.key
-        if dedup_key in kept:
-            _merge_record(kept[dedup_key], rec)
+        elif rec.key in kept:
+            _merge_record(kept[rec.key], rec)
             counts["deduped"] += 1
         else:
-            kept[dedup_key] = rec
+            kept[rec.key] = rec
 
     by_module: dict[str, list[MutantRecord]] = {}
     for rec in kept.values():
@@ -424,7 +327,7 @@ def route(
             key=lambda r: (
                 -r.risk,
                 r.since or "9999-99-99",
-                r.line if r.line is not None else 10**9,
+                r.line or 0,
                 r.kind,
                 r.key,
             ),
@@ -446,6 +349,7 @@ def route(
                     "tier": r.tier,
                     "risk": r.risk,
                     "old": r.old,
+                    "mutated": r.mutated,
                     "owner": r.owner,
                     "since": r.since,
                     "sources": list(r.sources),
@@ -454,7 +358,6 @@ def route(
             ],
         })
     briefs.sort(key=lambda b: (-b["max_risk"], -b["total_survivors"], b["module"]))
-    warn_list = list(warnings or [])
     return {
         "summary": {
             "modules": len(briefs),
@@ -464,10 +367,11 @@ def route(
             "equivalent": counts["equivalent"],
             "stale": counts["stale"],
             "filtered_out": counts["filtered_out"],
-            "malformed": len(warn_list),
+            "unmeasured": len(inputs.unmeasured),
+            "malformed": len(inputs.malformed),
             "top_per_module": top,
         },
-        "warnings": warn_list,
+        "warnings": list(inputs.malformed),
         "briefs": briefs,
     }
 
@@ -480,13 +384,11 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"{s['emitted_survivors']}/{s['active_survivors']} survivor(s) shown)",
     ]
     notes = [
-        f"{k}={s[k]}" for k in ("deduped", "equivalent", "stale", "filtered_out", "malformed")
+        f"{k}={s[k]}" for k in ("deduped", "equivalent", "stale", "filtered_out", "unmeasured", "malformed")
         if s[k]
     ]
     if notes:
         lines.append("Counts: " + ", ".join(notes))
-    if not result["briefs"]:
-        return "\n".join(lines) + "\n"
     for brief in result["briefs"]:
         lines.append("")
         shown = len(brief["survivors"])
@@ -498,43 +400,28 @@ def render_markdown(result: dict[str, Any]) -> str:
                 parts.append(f"owner=`{item['owner']}`")
             if item["since"]:
                 parts.append(f"since={item['since']}")
-            if item["old"]:
-                snippet = item["old"].strip().replace("`", "'")
-                if len(snippet) > 80:
-                    snippet = snippet[:77] + "..."
-                parts.append(f"`{snippet}`")
+            for label, text in (("", item["old"]), ("mutated to ", item["mutated"])):
+                if text:
+                    snippet = text.strip().replace("`", "'")
+                    if len(snippet) > 80:
+                        snippet = snippet[:77] + "..."
+                    parts.append(f"{label}`{snippet}`")
             lines.append(" | ".join(parts))
         if brief["omitted_survivors"]:
             lines.append(f"- ... {brief['omitted_survivors']} lower-ranked survivor(s) omitted")
     return "\n".join(lines) + "\n"
 
 
-def _read_inputs(paths: list[str]) -> tuple[list[MutantRecord], set[str], list[str], str | None]:
-    records: list[MutantRecord] = []
-    triaged_sites: set[str] = set()
-    malformed: list[str] = []
+def _read_inputs(paths: list[str]) -> tuple[Inputs, str | None]:
+    inputs = Inputs()
     for p in paths:
         try:
-            if p == "-":
-                text = sys.stdin.read()
-                src_name = "<stdin>"
-            else:
-                path = Path(p)
-                text = path.read_text(encoding="utf-8")
-                src_name = p
+            text = sys.stdin.read() if p == "-" else Path(p).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            return [], set(), [], f"mutant_router: unreadable input {p}: {exc}"
-        stripped = text.lstrip()
-        if p.endswith(".json") or stripped.startswith("{") or stripped.startswith("["):
-            recs, bad = parse_json(text, src_name)
-            records.extend(recs)
-            malformed.extend(bad)
-        else:
-            recs, triaged, bad = parse_text(text, src_name)
-            records.extend(recs)
-            triaged_sites.update(triaged)
-            malformed.extend(bad)
-    return records, triaged_sites, malformed, None
+            return inputs, f"mutant_router: unreadable input {p}: {exc}"
+        is_json = p.endswith(".json") or text.lstrip().startswith(("{", "["))
+        (parse_json if is_json else parse_text)(text, "<stdin>" if p == "-" else p, inputs)
+    return inputs, None
 
 
 def _read_changed_files(path: str) -> tuple[set[str] | None, str | None]:
@@ -550,7 +437,7 @@ def _read_changed_files(path: str) -> tuple[set[str] | None, str | None]:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description=__doc__, add_help=True)
+    p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs", nargs="*", help="survivors.txt, JSON, or driver log files ('-' for stdin)")
     p.add_argument("--changed-files", help="newline-delimited list of touched repo paths")
     p.add_argument("--format", choices=("md", "json"), default="md")
@@ -564,11 +451,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _run_cli(argv: list[str]) -> int:
-    parser = _build_parser()
-    try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return int(exc.code) if isinstance(exc.code, int) else 2
+    args = _build_parser().parse_args(argv)
     if args.self_test:
         return _self_test()
     if not args.inputs:
@@ -583,15 +466,15 @@ def _run_cli(argv: list[str]) -> int:
         if err:
             print(err, file=sys.stderr)
             return 2
-    records, triaged, malformed, err = _read_inputs(args.inputs)
+    inputs, err = _read_inputs(args.inputs)
     if err:
         print(err, file=sys.stderr)
         return 2
-    for msg in malformed:
+    for msg in inputs.malformed:
         print(msg, file=sys.stderr)
-    if malformed and not args.warn_malformed:
+    if inputs.malformed and not args.warn_malformed:
         print(
-            f"mutant_router: refused {len(malformed)} malformed line(s) "
+            f"mutant_router: refused {len(inputs.malformed)} malformed line(s) "
             "(pass --warn-malformed to emit briefs for valid rows anyway)",
             file=sys.stderr,
         )
@@ -599,14 +482,12 @@ def _run_cli(argv: list[str]) -> int:
     repo_root = Path(args.repo_root)
     ledger_dir = Path(args.ledger_dir) if args.ledger_dir else None
     result = route(
-        records,
-        triaged,
+        inputs,
         changed_files=changed,
         top=args.top,
         repo_root=repo_root,
         ledger_dir=ledger_dir,
         check_stale=not args.no_stale_check,
-        warnings=malformed,
     )
     if args.format == "json":
         print(json.dumps(result, indent=2, sort_keys=True))
@@ -617,13 +498,41 @@ def _run_cli(argv: list[str]) -> int:
 
 def _capture(argv: list[str]) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
-    old_out, old_err = sys.stdout, sys.stderr
-    try:
-        sys.stdout, sys.stderr = out, err
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         rc = _run_cli(argv)
-    finally:
-        sys.stdout, sys.stderr = old_out, old_err
     return rc, out.getvalue(), err.getvalue()
+
+
+def _render(node: ast.expr, values: dict[str, str]) -> str:
+    """One print argument with every field filled: from `values` by its source text, else `1`."""
+    if isinstance(node, ast.JoinedStr):
+        return "".join(_render(v, values) for v in node.values)
+    if isinstance(node, ast.FormattedValue):
+        return _render(node.value, values)
+    if isinstance(node, ast.BinOp):
+        return _render(node.left, values) + _render(node.right, values)
+    if isinstance(node, ast.IfExp):
+        return _render(node.body, values)
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    return values.get(ast.unparse(node), "1")
+
+
+def _printed_lines(src: str, funcs: tuple[str, ...], start: str, values: dict[str, str]) -> list[str]:
+    """Every line `funcs` print from literal text, `main`'s from the one holding `start` on."""
+    out: list[str] = []
+    for fn in ast.parse(src).body:
+        if not isinstance(fn, ast.FunctionDef) or fn.name not in funcs:
+            continue
+        prints = sorted((n for n in ast.walk(fn) if isinstance(n, ast.Call) and n.args
+                         and isinstance(n.func, ast.Name) and n.func.id == "print"
+                         and isinstance(n.args[0], (ast.JoinedStr, ast.Constant, ast.BinOp))),
+                        key=lambda n: n.lineno)
+        texts = [_render(n.args[0], values) for n in prints]
+        if fn.name == "main":
+            texts = texts[next(i for i, t in enumerate(texts) if start in t):]
+        out += [ln for t in texts for ln in t.splitlines() if ln.strip()]
+    return out
 
 
 def _self_test() -> int:
@@ -700,7 +609,7 @@ def _self_test() -> int:
         multi_f.write_text(
             "\n".join([
                 f"{mod_a}:1 CONST",
-                f"{mod_a}:9 RETURN_DEL",
+                f"{mod_a}:10 RETURN_DEL",
                 f"{mod_a}:5 RAISE_DEL",
                 f"{mod_a}:7 CLAMP_DROP",
                 f"{mod_a}:8 CMP_BOUND",
@@ -773,7 +682,7 @@ def _self_test() -> int:
         a_sites = {
             (s["line"], s["kind"]): s
             for s in mutation_table.anchor_sites(
-                alpha_src, list(mutation_table.candidates(repo / mod_a, mutation_table.LISTED, alpha_src))
+                alpha_src, list(mutation_table.candidates(ROOT / mod_a, mutation_table.LISTED, alpha_src))
             )
         }
         g_anchor = a_sites[(3, "GUARD_OFF")]["anchor"]
@@ -819,6 +728,186 @@ def _self_test() -> int:
           rc == 0 and err == "" and len(surv) == 1 and surv[0]["anchor"] == g_anchor
           and surv[0]["owner"] == "debt:D3-s1" and data["summary"]["deduped"] == 1
           and data["summary"]["equivalent"] == 2 and data["summary"]["stale"] == 3)
+
+        # (g) One line, two operators: a triage of one hides only that one.
+        def routed(text: str, *extra: str) -> tuple[int, dict, list[tuple]]:
+            f = tmp / "case.txt"
+            f.write_text(text, encoding="utf-8")
+            rc, out, _ = _capture([str(f), "--repo-root", str(repo), "--format", "json", *extra])
+            got = json.loads(out) if rc == 0 else {}
+            return rc, got.get("summary", {}), [
+                (x["line"], x["kind"], x["old"]) for b in got.get("briefs", []) for x in b["survivors"]]
+
+        two = (f"  LIVES {mod_a}:8 GUARD_OFF\n  LIVES {mod_a}:8 CMP_BOUND\n"
+               f"    {mod_a}:8 GUARD_OFF: if x < LIMIT:\n"
+               f"    {mod_a}:8 CMP_BOUND: if x < LIMIT:")
+        line8 = alpha_src.splitlines()[7]
+        _, summ, got = routed(two + "\n")
+        t("null control: two untriaged operators on one line are both active",
+          got == [(8, "GUARD_OFF", line8), (8, "CMP_BOUND", line8)] and summ["equivalent"] == 0)
+        _, summ, got = routed(two + "  [triaged equivalent]\n")
+        t("a triaged CMP_BOUND leaves GUARD_OFF on the same line active",
+          got == [(8, "GUARD_OFF", line8)] and summ["equivalent"] == 1)
+
+        # (h) The producers' own stdout. This block is CI mutation job 158269738454's, verbatim.
+        rc, summ, got = routed(
+            "MUTATION TABLE -- scope changed: no production code line added or modified against the base\n"
+            "  no production file in scope; nothing to mutate\n\n"
+            "MUTATION TABLE PASSED (empty scope)\n")
+        t("mutation_table.py's captured empty-scope stdout routes to 0 briefs", rc == 0 and got == [])
+
+        values = {"mut['file']": mod_a, "mut['line']": "8", "mut['kind']": "GUARD_OFF",
+                  "mark": "LIVES", "note": "", "rel": mod_a, "n": "8", "op": "GUARD_OFF",
+                  "new": "if False:", "verdict": "killed by x", "partial_note(results)": ""}
+        values |= {f"triage_key({m})": f"{mod_a}:8 GUARD_OFF" for m in ("mut", "m", "null", "site")}
+        mt_src = (ROOT / "tests" / "mutation_table.py").read_text(encoding="utf-8")
+        mr_src = (HERE / "mutant_run.py").read_text(encoding="utf-8")
+        table_lines = _printed_lines(mt_src, ("main", "sampled_pool", "budget_refusal"),
+                                     "MUTATION TABLE -- scope", values)
+        diff_lines = _printed_lines(mr_src, ("run_diff",), "", values)
+        # A run that reached no verdict, or whose mode prints no site rows, stays refused.
+        no_verdict = {"MUTATION TABLE REFUSED": 0, "PIN KILLED REFUSED": 0, "ANCHOR REFUSED": 0,
+                      "ANCHOR -- ": 0, "    - ": 0, "  killed by x: ": 0, "BASELINE FAILS": 0, "MUTANT ": 0}
+        wrong = []
+        for text in table_lines + diff_lines:
+            head = next((h for h in no_verdict if text.startswith(h)), None)
+            if head is not None:
+                no_verdict[head] += 1
+            if (routed(text + "\n")[0] == 0) != (head is None):
+                wrong.append(text)
+        t(f"every line the table and --diff modes print is read, a run without a verdict refused {wrong[:3]}",
+          wrong == [] and len(table_lines) > 40 and len(diff_lines) >= 4 and all(no_verdict.values()))
+
+        # The report lines the pin and budget helpers build, from the helpers themselves.
+        g8 = a_sites[(8, "GUARD_OFF")]
+        verdicts = [(g8, "LIVES"), (a_sites[(8, "CMP_BOUND")], "SKIP-BUDGET"),
+                    (a_sites[(6, "GUARD_OFF")], "SKIP-BUDGET-TAIL"),
+                    (a_sites[(3, "GUARD_OFF")], "SKIP-TIMED-OUT in tests/x.py")]
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            mutation_table.budget_refusal(verdicts)
+        pins = {m["anchor"]: {"killed_by": "tests/x.py", "old": m["old"]} for m, _ in verdicts}
+        reports = (said.getvalue() + "\n".join(mutation_table.pin_results(verdicts, {}, {}, list(a_sites.values()))[1])
+                   + "\nMUTATION TABLE PASSED" + mutation_table.partial_note(verdicts) + "\n")
+        rc, summ, got = routed(reports)
+        t("the helpers' pin and budget report is read, its three unmeasured sites counted",
+          rc == 0 and got == [(8, "GUARD_OFF", line8)] and summ.get("unmeasured") == 3)
+
+        # (i) A pin this very run did not reproduce does not hide its survivor.
+        pin_f = ledger / "killed_by" / "g8.json"
+        pin_f.write_text(json.dumps({"anchor": g8["anchor"], **pins[g8["anchor"]]}), encoding="utf-8")
+        live = f"  LIVES {mod_a}:8 GUARD_OFF\n"
+        t("null control: a pinned site is not a survivor", routed(live)[2] == [])
+        rc, _, got = routed("\n".join(mutation_table.pin_reverification(verdicts, {}, pins)) + "\n" + live)
+        t("a pinned site the run reports PIN NOT REPRODUCED stays active",
+          rc == 0 and got == [(8, "GUARD_OFF", line8)])
+        pin_f.unlink()
+
+        # (j) mutant_run --diff prints the mutated line: read as that, never as the source line.
+        mutated = dict(mutant_run.mutate_line(line8))
+        diff8 = "".join(f"SURVIVED {mod_a}:8 {k}  {mutated[k].strip()}\n" for k in ("GUARD_OFF", "CMP_BOUND"))
+        _, summ, got = routed(diff8)
+        t("--diff rows show the source line", got == [(8, "GUARD_OFF", line8), (8, "CMP_BOUND", line8)])
+        _, _, got = routed(diff8 + live)
+        t("a --diff row and its table twin are one survivor", len(got) == 2)
+        tri_f = ledger / "survivor_triage" / "g8.json"
+        tri_f.write_text(json.dumps({"anchor": g8["anchor"], "verdict": "equivalent", "old": g8["old"]}),
+                         encoding="utf-8")
+        _, summ, got = routed(diff8)
+        t("a ledger-equivalent site is excluded from --diff input too",
+          got == [(8, "CMP_BOUND", line8)] and summ["equivalent"] == 1)
+        tri_f.write_text(json.dumps({"anchor": g8["anchor"], "verdict": "gap", "old": g8["old"]}), encoding="utf-8")
+        t("null control: a `gap` triage excludes nothing", len(routed(diff8)[2]) == 2)
+        tri_f.unlink()
+        ret = f"SURVIVED {mod_a}:4 CONST_SWAP  y = 1\n"
+        t("an operator only mutant_run draws keeps its source line", routed(ret)[2] == [(4, "CONST_SWAP", "        y = 0")])
+
+        # The text's first `<` ends a comparison begun a line up; the table draws only the second.
+        mod_e = "custom_components/heatpump_optimizer/epsilon.py"
+        eps = "def k(a, b, c, d):\n    return (a\n            < b and c < d)\n"
+        (repo / mod_e).write_text(eps, encoding="utf-8")
+        site = next(s for s in mutation_table.anchor_sites(eps, list(mutation_table.candidates(
+            ROOT / mod_e, mutation_table.LISTED, eps))) if s["kind"] == "CMP_BOUND")
+        tri_f.write_text(json.dumps({"anchor": site["anchor"], "verdict": "equivalent", "old": site["old"]}),
+                         encoding="utf-8")
+        t("null control: the table's own row there is equivalent", routed(f"  LIVES {mod_e}:3 CMP_BOUND\n")[2] == [])
+        t("a --diff edit the table does not make is not excused by the table's triage",
+          routed(f"SURVIVED {mod_e}:3 CMP_BOUND  <= b and c < d)\n")[2]
+          == [(3, "CMP_BOUND", "            < b and c < d)")])
+        tri_f.unlink()
+
+        # (k) A line record whose operator has no such site on that line is stale.
+        for name, text in (("a table operator", f"{mod_a}:4 GUARD_OFF\n"),
+                           ("a --diff row of another text", f"SURVIVED {mod_a}:8 CMP_BOUND  if x <= OTHER:\n"),
+                           ("a line past the end", f"SURVIVED {mod_a}:11 STMT_DEL  pass\n")):
+            _, summ, got = routed(text)
+            t(f"stale: {name}", got == [] and summ.get("stale") == 1)
+        t("null control: --no-stale-check keeps it", len(routed(f"{mod_a}:4 GUARD_OFF\n", "--no-stale-check")[2]) == 1)
+        t("null control: an operator no producer here draws cannot be judged stale",
+          routed(f"{mod_a}:4 OTHER_OP\n")[2] == [(4, "OTHER_OP", "        y = 0")])
+        t("a spec-mode survivor names no site, so it is refused", routed("SURVIVED ret_hi\n")[0] == 2)
+        t("every operator either producer draws has a rank",
+          set(mutation_table.LISTED) | set(mutant_run.OPERATORS) <= set(KIND_RISK))
+
+        # (l) The rendered brief, whole: rank, tie-breaks, merged fields, cut text and counts.
+        long_src = "def h(v):\n    if v == " + "1" * 72 + ":\n        v = 0\n    if v == " + "1" * 71 + ":\n        v = 1\n    return v\n"
+        mod_d = "custom_components/heatpump_optimizer/delta.py"
+        (repo / mod_d).write_text(long_src, encoding="utf-8")
+        (tmp / "old.json").write_text(json.dumps({
+            g8["anchor"]: {"old": g8["old"], "owner": "debt:D3-s2", "since": "2026-12-12"},
+            a_sites[(6, "GUARD_OFF")]["anchor"]: a_sites[(6, "GUARD_OFF")]["old"]}), encoding="utf-8")
+        (tmp / "new.json").write_text(json.dumps({
+            g8["anchor"]: {"old": g8["old"], "since": "2026-12-11"}}), encoding="utf-8")
+        brief_f = tmp / "brief.txt"
+        brief_f.write_text(f"  LIVES {mod_d}:4 GUARD_OFF\n  LIVES {mod_d}:2 GUARD_OFF\n" + diff8
+                           + f"  LIVES {mod_a}:3 GUARD_OFF\n"
+                           f"  SKIP  {mod_a}:10 RETURN_DEL  -- skip-budget\n", encoding="utf-8")
+        rc, out, _ = _capture([str(brief_f), str(tmp / "old.json"), str(tmp / "new.json"), "--repo-root", str(repo)])
+        want = f"""# Mutant Survivor Briefs (2 module(s), 6/6 survivor(s) shown)
+Counts: deduped=2, unmeasured=1
+
+## `{mod_a}` (4/4 shown)
+- [P100 guard] `{mod_a}:8` `GUARD_OFF` | owner=`debt:D3-s2` | since=2026-12-11 | `if x < LIMIT:` | mutated to `if False:`
+- [P100 guard] `{mod_a}:3` `GUARD_OFF` | `if x is None:`
+- [P100 guard] `{mod_a}:6` `GUARD_OFF` | `if x and y:`
+- [P85 boundary] `{mod_a}:8` `CMP_BOUND` | `if x < LIMIT:` | mutated to `if x <= LIMIT:`
+
+## `{mod_d}` (2/2 shown)
+- [P100 guard] `{mod_d}:2` `GUARD_OFF` | `if v == {"1" * 69}...`
+- [P100 guard] `{mod_d}:4` `GUARD_OFF` | `if v == {"1" * 71}:`
+"""
+        t("the markdown brief is exactly this", rc == 0 and out == want)
+        _, out, _ = _capture([str(brief_f), str(tmp / "old.json"), "--repo-root", str(repo), "--format", "json"])
+        t("a merged survivor names each source once",
+          json.loads(out)["briefs"][0]["survivors"][0]["sources"] == [str(brief_f), str(tmp / "old.json")])
+        t("a text line holding an anchor is a survivor", routed(g8["anchor"] + "\n")[2] == [(8, "GUARD_OFF", line8)])
+        t("KIND_RISK's order", sorted(KIND_RISK, key=lambda k: -KIND_RISK[k][0]) == [
+            "LINE_REVERT", "GUARD_OFF", "EXCEPT_OFF", "WHILE_OFF", "BOOLOP", "CMP_BOUND", "CLAMP_DROP",
+            "RAISE_DEL", "RETURN_DEL", "CALL_DEL", "STMT_DEL", "CONST", "CONST_SWAP"]
+          and UNKNOWN_RISK[0] < KIND_RISK["CONST"][0])
+
+        # (m) Every refusal: rc 2, nothing on stdout, and the reason named.
+        def refused(argv: list[str], why: str) -> bool:
+            rc, out, err = _capture([*argv, "--repo-root", str(repo)])
+            return rc == 2 and out == "" and why in err
+
+        t("a malformed line is named by file and line", refused([str(bad_f)], f"MALFORMED {bad_f}:2: garbage line here"))
+        for name, text, why in (
+                ("invalid JSON", "{", "invalid JSON"),
+                ("a bad anchor key", '{"x": "y"}', "bad anchor key 'x'"),
+                ("a non-object value", json.dumps({g8["anchor"]: 3}), "value must be a string, or an object"),
+                ("a non-string owner", json.dumps({g8["anchor"]: {"owner": 3}}), "value must be a string, or an object")):
+            bad_json.write_text(text, encoding="utf-8")
+            t(f"refused: {name}", refused([str(bad_json)], why))
+        for name, argv, why in (
+                ("no input", [], "at least one INPUT"),
+                ("--top 0", [str(empty_f), "--top", "0"], "--top must be >= 1"),
+                ("an unreadable input", [str(tmp / "none")], "unreadable input"),
+                ("an unreadable --changed-files", [str(empty_f), "--changed-files", str(tmp / "none")],
+                 "unreadable --changed-files")):
+            t(f"refused: {name}", refused(argv, why))
+        t("null control: --top 1 is accepted, and cuts to one",
+          len(routed(diff8, "--top", "1")[2]) == 1)
 
     # (f) Anchor producer contracts so silent format drift turns this self-test red.
     mt_src = (ROOT / "tests" / "mutation_table.py").read_text(encoding="utf-8")

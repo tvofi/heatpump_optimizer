@@ -8398,6 +8398,7 @@
     "tests/closures.json",
     "tests/mutation_table.py",
     "tools/audit/seat/mutant_router.py",
+    "tools/audit/seat/mutant_run.py",
     "tools/audit/seat/survivor_list.py"
    ],
    "probes": [
