@@ -6670,9 +6670,14 @@ R.check(
     f"{_bp_report([45.0, 40.0], [50.0, 44.6, 40.0])} {_bp_report([45.0, 40.0], [50.0, 46.0, 41.0])}",
 )
 
+_bp_ranks: list = []
+
+
 def _bp_solve(plant, priced=True):
     """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
-    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
+    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price.
+    ``_bp_ranks`` is left holding each call's walk, objective plus breach cost, and priced shortfall."""
+    _bp_ranks.clear()
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
         _dsp_om.OptimizationConfig(clamp_planned_levels=True))
@@ -6682,11 +6687,14 @@ def _bp_solve(plant, priced=True):
         got = real_lo(o, through, branch)
         req = np.asarray(got.kept[1], dtype=float)
         calls.append((np.asarray(got.walk[4], dtype=float), float(np.max(req - got.walk[4][1:req.size + 1]))))
+        breach = _bp_dp.hot_water_breach_cost(req, got.walk[4], prices) * o.config.price_weight
+        _bp_ranks.append((calls[-1][0], float(got.objective_value) + got.dhw_breach_cost, breach))
         return got
     opt._optimize_with_dhw = lambda h, planner: real_owd(_sa_dc.replace(h, branch_descents=True), planner)
     state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
-    inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
-                          outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
+    prices = 0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n)
+    inputs = solve_inputs(initial_state=state, prices=prices, outdoor_temps=np.full(n, 0.0),
+                          start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
     with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lowest), \
             _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
                                 else (lambda *a: 0.0)):
@@ -6695,22 +6703,35 @@ def _bp_solve(plant, priced=True):
     return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
 
 
-# #4183's combi house: the fixed valve target's solve falls 14.988 K under its requirement, the smart-write
-# hold candidate's 18.874 K, and on electricity alone the hold candidate ranked lower and shipped. Priced,
-# the published plan is the one least under it. The fixture must separate the two (a precondition it
-# asserts); null: the price zeroed ships the hold candidate again.
+# #4183's combi house: the fixed valve target's solve and the smart-write hold candidate's both fall under
+# their requirement, and on electricity alone the hold candidate ranked lower and shipped. Priced, the
+# published plan is the candidate lowest on what production ranks, objective plus priced shortfall
+# (``_better_objective``), and the one of least priced shortfall; the worst single step does not rank them.
+# The fixture must separate the two (a precondition it asserts); null: the price zeroed publishes a
+# candidate of more priced shortfall.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
              "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
-_bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
-_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
-_bp_least = min((short for _, short in _bp_c1), default=None)
+_, _, _bp_cr1 = _bp_solve(_bp_combi)
+_bp_k1 = list(_bp_ranks)
+_, _, _bp_cr0 = _bp_solve(_bp_combi, priced=False)
+
+
+def _bp_shipped(result, ranks):
+    """(rank total, priced shortfall) of each candidate in ``ranks`` whose tank walk ``result`` published."""
+    tank = np.asarray(result.dhw_temp_trajectory, dtype=float)
+    return [(total, breach) for walk, total, breach in ranks if np.array_equal(walk, tank)]
+
+
+_bp_w1, _bp_w0 = _bp_shipped(_bp_cr1, _bp_k1), _bp_shipped(_bp_cr0, _bp_ranks)
+_bp_low = min((b for _, _, b in _bp_k1), default=0.0)
 R.check(
     "combi store at 0 C: the published plan is the candidate least under its hot-water requirement "
-    "(null: unpriced, the hold candidate further under it ships)",
-    len(_bp_c1) >= 2 and max(s for _, s in _bp_c1) - _bp_least > 0.05
-    and len(_bp_s1) == 1 and _bp_s1[0] <= _bp_least + 0.05
-    and len(_bp_s0) == 1 and _bp_s0[0] > _bp_least + 0.05,
-    f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
+    "(null: unpriced, a candidate further under it ships)",
+    len(_bp_k1) >= 2 and max(b for _, _, b in _bp_k1) - _bp_low > 1.0
+    and len(_bp_w1) == 1 and _bp_w1[0][0] <= min(t for _, t, _ in _bp_k1) + 1e-9 and _bp_w1[0][1] <= _bp_low + 1e-9
+    and len(_bp_w0) == 1 and _bp_w0[0][1] > _bp_low + 1.0,
+    f"(total, priced shortfall): calls {[(round(t, 3), round(b, 3)) for _, t, b in _bp_k1]} "
+    f"published {_bp_w1} unpriced {_bp_w0}",
 )
 
 # The D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement. There the

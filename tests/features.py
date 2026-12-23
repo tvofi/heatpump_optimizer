@@ -72347,6 +72347,8 @@ def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
         horizon_hours=24, time_step_minutes=15,
         target_temp=cfg["target_temperature"],
         min_temp=cfg["min_temperature"], max_temp=cfg["max_temperature"],
+        # No setback: #4451's one-sided night pull leaves this objective as it was.
+        comfort_temp_day=21.0, comfort_temp_night=21.0,
     ))
     if seed is not None:
         opt._prev_shipped_plan = np.asarray(seed, dtype=float)
@@ -72360,7 +72362,8 @@ def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
     )
     inputs = solve_inputs(
         initial_state=state,
-        prices=_f21_prices("winter_typical", t0),
+        # winter_extreme: without a setback the typical day's gain is zero.
+        prices=_f21_prices("winter_extreme", t0),
         outdoor_temps=out,
         wind_speeds=wind,
         precipitation=rain,
@@ -97881,7 +97884,8 @@ def _dsp_opt(pair=(0.0, 0.0), off=(0.0, 0.0), *, clamp=False, p_min=1.5, p_max=5
     params.buffer_tank_volume = 750.0
     params.min_electrical_power, params.max_electrical_power = p_min, p_max
     params.dhw_enabled = True
-    cfg = _DspCfg(clamp_planned_levels=clamp, cycling_cost=cyc)
+    # No setback (night = day): #4451's one-sided night pull leaves this objective as it was.
+    cfg = _DspCfg(clamp_planned_levels=clamp, cycling_cost=cyc, comfort_temp_night=21.0)
     if pair is not None:
         cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, off
         cfg.duty_switch_unlatched = unlatched
@@ -99140,7 +99144,8 @@ R.check(
         _dsp_fx_batch(np.stack([_dsp_fx.space, _dsp_fx.space]), _dsp_fx.dhw, None, _dsp_fx_avail)[1]
     ) == _dsp_fx_score,
 )
-_dsp_quiet = _dsp_solve(_DSP_PAIR, _DSP_OFF, legionella_h=200.0)
+# 3 degC and 100 h: with no setback the 2 degC, 200 h day makes a priced switch.
+_dsp_quiet = _dsp_solve(_DSP_PAIR, _DSP_OFF, legionella_h=100.0, out_mean=3.0)
 R.check(
     "a priced install whose plan holds no priced switch builds no candidate",
     _dsp_dl.switch_weight(_dsp_quiet.space, _dsp_quiet.dhw, _DSP_PAIR, 5.5) == 0.0
@@ -99623,9 +99628,9 @@ def _dsp_arm(arm, **kw):
         _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn = _dsp_real_plans, _dsp_real_term
 
 
-# The cold day is -1 degC since R11-OUTSIDE-HONEST-DHW-RUNS: with the hot water
-# committed as runs both descents ship one plan at -4 degC.
-_dsp_cold = {arm: _dsp_arm(arm, out_mean=-1.0) for arm in ("both", "no operand")}
+# The cold day is -10 degC: with no setback (night = day, _dsp_opt) both
+# descents ship one plan at -1 degC.
+_dsp_cold = {arm: _dsp_arm(arm, out_mean=-10.0) for arm in ("both", "no operand")}
 R.check(
     "the relaxed descent still leaves a priced switch: with the switch operand "
     "taken out of the relaxed closure the cold day's plan scores higher on the "
