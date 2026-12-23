@@ -1,4 +1,0 @@
-$ node tools/policy/rules_sync.mjs --check
-
-RULES-SYNC ok: every generated rule is the generated form of its source
-rc=0
