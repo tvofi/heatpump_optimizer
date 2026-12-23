@@ -1638,7 +1638,7 @@
     "custom_components/heatpump_optimizer/climate.py",
     "custom_components/heatpump_optimizer/disinfection.py"
    ],
-   "brief": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4400 (READY), prework/r12/4406 (READY), prework/r12/4407 (READY), prework/r12/4398 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4765, #3749 (R12-N-unreleased-hold), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4744 (R12-N12-unverified-write), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029).",
+   "brief": "A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and retries, the W3 latch releases, displace consumers are handed back when the plan lets go, a cycle failing in its reads hands back a stale plan's writes, a step-tail write is retried in its step, displace attributes publish only with a heat-curve surface, disinfection does not re-send off to a switch read back off, and a failing write logs once. Prework: prework/r12/4400, 4406, 4407 READY are the start, in that order (heat_curve.py and off_restore.py are shared); prework/r12/4398 (no STATUS line) is re-verified before use. 9 issues (0 merged in), 13 finding ids, size L; class tags N-log-flood, N-unreleased-hold, N12-unverified-write. Plan: ADR-R12-008 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Prework branches: prework/r12/4400 (READY), prework/r12/4406 (READY), prework/r12/4407 (READY), prework/r12/4398 (no STATUS line); a READY branch is the fixer's starting point (ADR-R12-020), re-based and re-verified at the R12 baseline; a branch with no STATUS line is read as an unreviewed delta. Revision 5: closes class roll-up(s) #4765, #3749 (R12-N-unreleased-hold), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 5: closes class roll-up(s) #4744 (R12-N12-unverified-write), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Late finding D6-s6-02 (high, verified, handoff/audit-r12-verify-d6-late) is the defect of #4399: a stale plan leaves the heat curve displaced. The body names both, a persistent-entity arm joins the #4399 test, and harnesses/s6lead/v_stale.py reads 0 at the head.",
    "source": "audit",
    "carry": [],
    "wave": 12,
@@ -3766,7 +3766,8 @@
     "R12-SEAM-entity-metadata",
     "R12-SEAM-card-data",
     "R12-NZONE-CONFIG-FLOW",
-    "R12-NZONE-CARD-DOCS"
+    "R12-NZONE-CARD-DOCS",
+    "R12-SEAM-plan-breach-surface"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.js",
@@ -5283,10 +5284,10 @@
    "wave": 12,
    "cards": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "refused",
     "branch": null,
     "commit": null,
-    "last_step": null,
+    "last_step": "closed 2026-12-22 as not needed: no D5 seat exceeds 4500 units (highest D5-s7 4460); reading in handoff-body/r12-instr-d5-seat-contingent 4b227acddd",
     "next_step": "measure at the <BASE> candidate; build only if a D5 seat is over 4500 units",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
    }
@@ -6444,7 +6445,8 @@
     "R12-SEAM-solver-objective",
     "R12-SEAM-solver-publish",
     "R12-SEAM-store",
-    "R12-SEAM-test-barriers"
+    "R12-SEAM-test-barriers",
+    "R12-SEAM-plan-breach-surface"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4772 R12-N12-reset-scope, #4755 R12-N12-feature-ungated, #4753 R12-P8, #4751 R12-N-restore-race, #4750 R12-N-confounded-learner, #4749 R12-N12-scope-mismatch, #4746 R12-N-log-flood, #4745 R12-N-dead-input, #4743 R12-N-swallowed-failure, #4742 R12-N-no-expiry, #4736 R12-P1, #4734 R12-N-duplicated-rule, #4732 R12-P2; with round 11's handed class issue of the same class where one exists (#3762, #3784, #3748, #3757, #3787, #3744). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518 on origin/main 7cb371d3e1) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
@@ -6546,7 +6548,8 @@
     "R12-TEXT-dev-docs",
     "R12-TEXT-docs-mechanics",
     "R12-TEXT-docs-setup",
-    "R12-TEXT-product-strings"
+    "R12-TEXT-product-strings",
+    "R12-SEAM-plan-breach-surface"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges.",
@@ -8931,6 +8934,145 @@
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
     "pr": 4867
    }
+  },
+  {
+   "group": "R12-SEAM-plan-breach-surface",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "findings": [
+    "D6-s6-01"
+   ],
+   "merged": {},
+   "classes": [],
+   "seam": "entity and service surface",
+   "hot_files": [
+    "coordinator.py",
+    "payload.py",
+    "sensor.py",
+    "issues.py",
+    "strings.json",
+    "configuration.md",
+    "features.py",
+    "translations"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "The plan says so when a cap keeps the house below its comfort floor. optimizer._publish_breach_reports already computes power_cap_breach_c, and dhw_floor_breach_c for a blocked hot-water channel, but the live payload, the entities and the notices drop both. Carry them through the typed payload to the plan sensor's attributes, and raise one repair through issues.set_issue above 0.5 C, cleared when the plan recovers, keyed per entry, translated in all six languages. Cover every cause that method reports: the fuse cap, a mode block and a quiet Off window. Order: no after edge; it merges after #4851 and #4860, which share its files.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/payload.py",
+    "custom_components/heatpump_optimizer/sensor.py",
+    "custom_components/heatpump_optimizer/issues.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "docs/configuration.md",
+    "tests/features.py"
+   ],
+   "brief": "R12-SEAM-plan-breach-surface (plan/r12 revision 14 deviation, ADR-R12-011). Finding: D6-s6-01 (high, verified; evidence and harness: handoff/audit-r12-verify-d6-late fe0be59819, VERIFY.json and harnesses/s6lead/v_fuse.py). The plan says so when a cap keeps the house below its comfort floor. optimizer._publish_breach_reports already computes power_cap_breach_c, and dhw_floor_breach_c for a blocked hot-water channel, but the live payload, the entities and the notices drop both. Carry them through the typed payload to the plan sensor's attributes, and raise one repair through issues.set_issue above 0.5 C, cleared when the plan recovers, keyed per entry, translated in all six languages. Cover every cause that method reports: the fuse cap, a mode block and a quiet Off window. Order: no after edge; it merges after #4851 and #4860, which share its files. Failing test first: one whole coordinator cycle in a cell of v_fuse.py that breaches (4 of its 10 do); the published data and the notice both name it. Today 0 of 4. Null controls: guard off, no key and no notice; guard on without a breach, no notice; a recovered solve clears it. Golden fixtures stay unchanged, because the keys exist only while a cap or block is in force. Combination matrix (D12): one and two zones; no valve, a throttling valve, a slab shunt; hot water on and off; modulating and on/off compressor; each against fuse cap, mode block, quiet Off and no cap. A second config entry must not clear the first one's notice. Re-measure at your merge base.",
+   "source": "audit",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "in-progress",
+    "branch": null,
+    "commit": null,
+    "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-plan-breach-surface-c1 1f98d4285a",
+    "next_step": "dispatch fixer.md; merge after #4851 and #4860",
+    "pr": null,
+    "note": "overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-cycle, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-test-barriers, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-NZONE-CARD-DOCS): late finding D6-s6-01 (ADR-R12-011): a new surface, merges after #4851 and #4860 which share its files"
+   },
+   "gates_finders": false,
+   "prework": {}
+  },
+  {
+   "group": "R12-SEAM-climate-state",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [
+    "D8-s1-02",
+    "D17-s3-04",
+    "D8-s1-03",
+    "D8-s1-04",
+    "D8-s2-01",
+    "D10-s1-07",
+    "D8-s1-05",
+    "D8-s1-06"
+   ],
+   "merged": {},
+   "classes": [
+    "N-entity-metadata",
+    "N-name-sort",
+    "P2"
+   ],
+   "seam": "entity and service surface",
+   "hot_files": [
+    "climate.py",
+    "features_surface.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "climate.py publishes from one derived view of the published action and mode, never from a stale attribute copy: hvac_action, heat_pump_on, dhw flags, displace and setpoint read the payload with the coordinator fallback, and a no-DHW topology publishes no DHW setpoint. Carries the D8/D17 climate-state findings and the entity naming/unique-id items on the same entity.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/climate.py",
+    "tests/features_surface.py"
+   ],
+   "brief": "R12-SEAM-climate-state (plan/r12 revision 11). Seam: entity and service surface. Findings: D8-s1-02, D17-s3-04, D8-s1-03, D8-s1-04, D8-s2-01, D10-s1-07, D8-s1-05, D8-s1-06 (round-12 register, cited by id). Shape: see the group's architect_note and PLAN.md revision 11. Files the fix is expected to touch: custom_components/heatpump_optimizer/climate.py, tests/features_surface.py. Re-measure every figure at your merge base. Finding text (revision 14): the round-12 claim, evidence and harness of D8-s1-02, D17-s3-04, D8-s1-03, D8-s1-04, D8-s2-01, D10-s1-07, D8-s1-05, D8-s1-06 are not on origin, which holds only id, class, severity and verdict. The round-11 files on main under the same ids (D8-s1-02, D8-s1-03, D8-s2-01) are different findings: never build from them. An id without readable text stays an open carry of round 12: name it as unbuilt in the body, and do not guess it, close it or call it dismissed.",
+   "source": "audit",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "in-progress",
+    "branch": null,
+    "commit": null,
+    "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-climate-state-c1 305eb0a704",
+    "next_step": "dispatch fixer.md",
+    "pr": null,
+    "note": "overlap admitted (R12-SEAM-store, R12-TEXT-product-strings): plan/r12 revision 11 group, fixer claimed; shares climate.py and test files by design"
+   },
+   "prework": {
+    "4480": "no STATUS line",
+    "4496": "READY"
+   },
+   "gates_finders": false
   }
  ]
 }
