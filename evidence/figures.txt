@@ -1,0 +1,28 @@
+737178297131261524cbab59dab8ccee152af554
+  ok   --install-shims fixes the host-wide log home, not the caller's HPO_STATE_DIR
+seat_venv self-test: 32 checks, 0 failed
+
+310 passed, 0 failed
+
+STRUCTURE RATCHET PASSED
+      SKIP  tests/structure.py  (closure: 132 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 50 files, no changed file is in its measured closure)
+      SKIP  tests/wood_advisor.py  (closure: 141 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+  ok   the pinned census passed under HPO_TYPING_PYTHON
+
+ALL 12 typing-ruler source checks PASSED
+claims hygiene: origin/main ok
+syntax ok
+########## scoped gate ##########
+  MODE: SCOPED -- 4 script(s) run, 40 scoped out.
+  changed files (4), measured against the recorded closures in tests/closures.json:
+      dev/programme/delivery/4844.md
+      tests/requirements-typing.txt
+      tools/audit/prepare_baseline.sh
+      tools/audit/seat/cloud-setup.sh
+

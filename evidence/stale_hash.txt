@@ -1,0 +1,2 @@
+summary tree=worktree files=5 exposed=0
+self-test OK
