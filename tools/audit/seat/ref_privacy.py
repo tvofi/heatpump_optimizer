@@ -1437,8 +1437,8 @@ def self_test() -> int:
         g("worktree", "add", "-q", "-b", "fix-10", wt2)
         planted_msg = "notes from " + wt2
         g("commit", "-q", "--allow-empty", "-m", planted_msg, cwd=wt2)
-        # The content arms: a file naming the planted home; a word of a list; a commit that took the path out again.
-        plants = {"path": "cd " + home + "/x\n", "word": "see ZZ-41\n", "past": "clean now\n"}
+        # The content arms: a file naming the planted home; a commit that took the path out again.
+        plants = {"path": "cd " + home + "/x\n", "past": "clean now\n"}
         for name, text in plants.items():
             w = os.path.join(td, "c", name)
             g("worktree", "add", "-q", "-b", name, w)
@@ -1450,21 +1450,15 @@ def self_test() -> int:
         scratch_dir, saves, state = (os.path.join(td, x) for x in ("scr", "saves", "st"))
         os.makedirs(scratch_dir)
         Path(scratch_dir, "notes").write_text(home + "\n")
-        Path(td, "words").write_text("ZZ-41\n")
-        Path(td, "lists").write_text(os.path.join(td, "words") + "\n")
         wt_cmd = ["bash", str(ROOT / "tools/audit/seat/wt_sync.sh"), "--state", state, "--scratch", scratch_dir, "--saves", saves]
-        r = subprocess.run([*wt_cmd, "--words-from", os.path.join(td, "no-such")], cwd=main, env=env, capture_output=True, text=True)
-        none = subprocess.run(["git", "--git-dir", bare, "for-each-ref", "refs/heads/wip-sync"], env=env, capture_output=True, text=True).stdout
-        ok("wt_sync with a word list that is not there pushes nothing", none == "" and "pushed=0" in Path(state, "status").read_text(),
-           none + r.stderr[-300:])
-        r = subprocess.run([*wt_cmd, "--words-from", os.path.join(td, "lists")], cwd=main, env=env, capture_output=True, text=True)
+        r = subprocess.run(wt_cmd, cwd=main, env=env, capture_output=True, text=True)
         kept = Path(state, "refused.txt").read_text()
         ok("wt_sync refuses each content plant, keeps it in a bundle and names its class", all(
             re.search(rf"^WT-REFUSED ext-{n}-\w+ guard rc=3 .*{c}", kept, re.M) for n, c in
-            (("path", "home-directory"), ("past", "home-directory"), ("word", "listed-word")))
-            and len(list(Path(state, "bundles").glob("*.bundle"))) == 4, kept)
+            (("path", "home-directory"), ("past", "home-directory")))
+            and len(list(Path(state, "bundles").glob("*.bundle"))) == 3, kept)
         everything = subprocess.run(["git", "--git-dir", bare, "log", "--all", "-p", "--format=%B"], env=env, capture_output=True, text=True).stdout
-        ok("and nothing on the remote holds the planted home or the word", home not in everything and "ZZ-41" not in everything)
+        ok("and nothing on the remote holds the planted home", home not in everything)
         ok("the scratch directory is archived here and never pushed",
            len(list(Path(saves).glob("scratch-*.tgz"))) == 1 and "notes" not in everything, r.stdout)
         refs = subprocess.run(["git", "--git-dir", bare, "for-each-ref", "refs/heads/wip-sync",
@@ -1954,7 +1948,7 @@ def main(argv: list[str]) -> int:
             held = content_guard.refusal(cwd or ".", rev, over=over, strict=strict)
             if held:
                 print("\n".join(held), file=sys.stderr)
-                print("ref_privacy: REFUSE: the content above would publish this host, a credential or a listed word; nothing "
+                print("ref_privacy: REFUSE: the content above would publish this host or a credential; nothing "
                       "pushed. Rewrite the lines (`ref_privacy.py scrub --write <file>` for this host's spans) and take them "
                       "out of every unmerged commit, not only the last", file=sys.stderr)
                 return 2 if held[0].startswith("CONTENT unreadable") else 3

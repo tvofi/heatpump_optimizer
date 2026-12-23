@@ -4,9 +4,8 @@
   commits hold and the remote does not, a line a later commit takes out
   included, for branches and tags alike. What the remote holds is read from the
   tracking refs of branches it still has (`git ls-remote --heads`), so a branch
-  deleted there vouches for nothing. Refuses a line that names a host, holds a credential, or a word of
-  a withheld list (`--words FILE`, `$HPO_WITHHELD_WORDS`; the word is never
-  printed); `--strict` adds addresses and unread archives. Callers:
+  deleted there vouches for nothing. Refuses a line that names a host or holds a credential;
+  `--strict` adds addresses and unread archives. Callers:
   `ref_privacy.py guard --commits` (so `body_push.sh`, `handoff_push.sh`,
   `app_push.sh`, `wt_sync.sh`, `bus.sh`), `ref_privacy.py --check` in CI, and
   `state_docs.py` and `roster_edit.py` before their push. `--pre-push` is git's

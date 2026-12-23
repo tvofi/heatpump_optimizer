@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read every ref that arrived on origin since the last pass, and name those whose content publishes a host or a credential.
 
-    python3 -I tools/audit/seat/origin_scan.py scan --state DIR [-C <repo>] [--remote origin] [--words FILE]... [--budget 240]
+    python3 -I tools/audit/seat/origin_scan.py scan --state DIR [-C <repo>] [--remote origin] [--budget 240]
     python3 -I tools/audit/seat/origin_scan.py seed --state DIR [-C <repo>] [--remote origin]
     python3 -I tools/audit/seat/origin_scan.py accept --state DIR --ref <ref> --why <text>
     python3 -I tools/audit/seat/origin_scan.py --self-test
@@ -72,7 +72,7 @@ def save(state: Path, d: dict) -> None:
     os.replace(tmp, state / "origin-scan.json")
 
 
-def scan(repo: str, remote: str, state: Path, words, budget: float, out=print) -> int:
+def scan(repo: str, remote: str, state: Path, budget: float, out=print) -> int:
     t0 = time.monotonic()
     d = load(state)
     try:
@@ -109,7 +109,7 @@ def scan(repo: str, remote: str, state: Path, words, budget: float, out=print) -
                 continue
             try:
                 known = [main, *[s for s in {d["seen"].get(ref)} if s and git(repo, "cat-file", "-t", s, check=False).strip() == "commit"]]
-                hits = cg.judge_push(repo, [got], known, ident, words)
+                hits = cg.judge_push(repo, [got], known, ident)
             except (cg.Unread, OSError, ValueError, IndexError, subprocess.TimeoutExpired) as e:
                 unread[ref] = str(e) if isinstance(e, cg.Unread) else e.__class__.__name__
                 continue
@@ -149,13 +149,12 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--state", required=True, type=Path)
     ap.add_argument("-C", dest="repo", default=".")
     ap.add_argument("--remote", default="origin")
-    ap.add_argument("--words", action="append", default=[])
     ap.add_argument("--budget", type=float, default=240)
     ap.add_argument("--ref")
     ap.add_argument("--why")
     a = ap.parse_args(argv)
     if a.cmd == "scan":
-        return scan(a.repo, a.remote, a.state, [*a.words, *cg.env_words()], a.budget)
+        return scan(a.repo, a.remote, a.state, a.budget)
     d = load(a.state)
     if a.cmd == "seed":
         d["seen"] = listed(a.repo, a.remote)
@@ -197,7 +196,7 @@ def self_test() -> int:
 
         def run(**k):
             got = []
-            rc = scan(here, k.get("remote", "origin"), state, k.get("words", ()), k.get("budget", 60), got.append)
+            rc = scan(here, k.get("remote", "origin"), state, k.get("budget", 60), got.append)
             return rc, got
 
         commit("a", path + "/old\n")
@@ -236,10 +235,10 @@ def self_test() -> int:
         ok("... and the next pass has them", {ln.split()[1] for ln in run()[1]}, {"refs/heads/late", "refs/heads/z"})
         ok("nothing is left behind here", git(here, "for-each-ref", SCRATCH + "n/"), "")
         got = []
-        ok("a remote that does not answer is not a clean pass", (scan(here, t + "/none", state, (), 60, got.append), got[0].split()[0]), (2, "ORIGIN-UNREAD"))
+        ok("a remote that does not answer is not a clean pass", (scan(here, t + "/none", state, 60, got.append), got[0].split()[0]), (2, "ORIGIN-UNREAD"))
         main(["seed", "--state", str(Path(t, "s2"))] + ["-C", here])
         got = []
-        ok("seeded refs are not read again", (scan(here, "origin", Path(t, "s2"), (), 60, got.append), got), (0, []))
+        ok("seeded refs are not read again", (scan(here, "origin", Path(t, "s2"), 60, got.append), got), (0, []))
     print(f"SELF-TEST {'FAIL ' + str(bad) if bad else 'PASS'}")
     return 1 if bad else 0
 

@@ -1,24 +1,23 @@
 #!/bin/bash
 # Snapshot every worktree whose state is not already on origin (unpushed commits, or uncommitted/untracked files) to
 # origin/wip-sync/<slug>, without touching the worktree or its index, and keep a scratch directory's archives on this disk.
-# Usage: tools/audit/seat/wt_sync.sh [--state <dir>] [--budget <s>] [--words-from <file>] [--scratch <dir> --saves <dir>]
+# Usage: tools/audit/seat/wt_sync.sh [--state <dir>] [--budget <s>] [--scratch <dir> --saves <dir>]
 #   run from any checkout of the repo; loop it detached, e.g. every 15 min. A session crash loses only what no ref holds.
 # SCRATCH (scripts, notes, bodies) is never pushed: <saves>/scratch-<UTC>.tgz when its content changed, the newest KEEP stay.
 # WORKTREES go on from the one after the last one handled (<state>/cursor), so a pass that ends at --budget (default 240 s)
 # resumes instead of starting over. The slug is ref_privacy.py's (#2310) and its guard, --strict, reads the names, the
 # messages and the content of everything the push publishes. A refused worktree is kept in <state>/bundles/<slug>.bundle and
-# named in <state>/refused.txt. --words-from names a file of paths, each a content_guard.py --words list; one that is
-# missing or empty refuses every worktree.
+# named in <state>/refused.txt.
 # <state> defaults to wt-sync in the repository's git directory. <state>/status, for loop_effect.py:
 #   <epoch> scratch=ok|FAILED|none walked=<n> of=<n> pushed=<n> refused=<n> failed=<n>
 set -uo pipefail
 RP="$(cd "$(dirname "$0")" && pwd)/ref_privacy.py"; KEEP=8
 R=$(git rev-parse --path-format=absolute --git-common-dir)/..; R=$(cd "$R" && pwd)
-S="" V="" ST="$(git rev-parse --path-format=absolute --git-common-dir)/wt-sync" IDS="" BUDGET=240
+S="" V="" ST="$(git rev-parse --path-format=absolute --git-common-dir)/wt-sync" BUDGET=240
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || { echo "wt_sync: $1 needs a value" >&2; exit 2; }
   case $1 in --scratch) S=$(cd "$2" && pwd) || exit 2 ;; --saves) V=$2 ;; --state) ST=$2 ;; --budget) BUDGET=$2 ;;
-    --words-from) IDS=$2 ;; *) echo "wt_sync: unknown argument $1" >&2; exit 2 ;; esac; shift 2
+    *) echo "wt_sync: unknown argument $1" >&2; exit 2 ;; esac; shift 2
 done
 [ -z "$S" ] || [ -n "$V" ] || { echo "wt_sync: --scratch needs --saves: a scratch directory is archived here, never pushed" >&2; exit 2; }
 [ -z "$S" ] || case "$V/" in "$S"/*) echo "wt_sync: --saves is inside --scratch" >&2; exit 2 ;; esac
@@ -41,10 +40,6 @@ save_scratch() {
   scratch=ok
 }
 
-if [ -n "$IDS" ]; then
-  WORDS=$(grep -v '^$' "$IDS" 2>/dev/null | paste -sd: -)
-  export HPO_WITHHELD_WORDS="${WORDS:-$IDS.missing}"
-fi
 refuse() { # <worktree> <slug> <commit> <why>
   local b=$ST/bundles/$2.bundle
   [ -d "$1" ] || { echo "gone $2: its seat removed the worktree during the pass, nothing is left to save"; return; }

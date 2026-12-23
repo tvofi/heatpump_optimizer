@@ -82,7 +82,7 @@ ROWS (the job table's `interval_s` in brackets):
                      the handoff tips (fetched to `refs/gantt/`) and the
                      overlay's `fire_ledger`; its GANTT-SLIP, GANTT-BASELINE and
                      GANTT-ACK-STALE lines.
-  origin-scan   [900]  origin_scan.py `scan` (+ `withheld_words`, a file of word-list paths): its `ORIGIN-LEAK` and
+  origin-scan   [900]  origin_scan.py `scan`: its `ORIGIN-LEAK` and
                        `ORIGIN-UNREAD` lines, one per ref on origin whose content names a host or holds a credential
   verdict-audit [1800] verdict_audit.py `--repo` (+ `fire_ledger`, `train_glob`,
                      `unheld_skip`); its UNHELD lines.
@@ -576,13 +576,7 @@ def verdict_audit(ctx: Ctx) -> None:
 
 def origin_scan(ctx: Ctx) -> None:
     """origin_scan.py: one line per ref that arrived on origin and publishes a host or a credential, whoever pushed it."""
-    args, lists = ["scan", "--state", str(ctx.state / "beatd")], ctx.overlay.get("withheld_words")
-    try:
-        for f in Path(lists).read_text().splitlines() if lists else []:
-            args += ["--words", f] if f.strip() else []
-    except OSError as e:
-        return write_job(ctx, "origin-scan", [f"ORIGIN-UNREAD all the withheld-word list: {e.__class__.__name__}"])
-    rc, out, err = ctx.py("tools/audit/seat/origin_scan.py", *args)
+    rc, out, err = ctx.py("tools/audit/seat/origin_scan.py", "scan", "--state", str(ctx.state / "beatd"))
     lines = [ln for ln in out.splitlines() if ln.startswith("ORIGIN-")]
     if rc not in (0, 1, 2) or (rc and not lines):
         lines = [f"ORIGIN-UNREAD all rc={rc}: {(err.strip().splitlines() or [''])[-1][:160]}"]
