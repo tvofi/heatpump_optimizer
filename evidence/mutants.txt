@@ -1,0 +1,20 @@
+M ratchet.count rc guard: ERROR TimeoutExpired(['/opt/hpo/venv-ci/bin/python3', 'tests/class_ratchet.py'], 150)
+M ratchet.self_test null rc: ERROR TimeoutExpired(['/opt/hpo/venv-ci/bin/python3', 'tests/class_ratchet.py'], 150)
+M step_grid returncode guard: rc=0 SURVIVED | ok   N-step-grid: seams_total=1 at its recorded 1 | RESULT classes=1 controls_run=1 void=2 failed=0
+M step_grid lambda taint: rc=1 KILLED | FAIL N-step-grid: seams_total=2 above its recorded 1 (#3783): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+M leaf import_errors exit: rc=0 SURVIVED | ok   N-leaf-imports-solver: leaf_seams=0 at its recorded 0 | RESULT classes=1 controls_run=0 void=2 failed=0
+M p11 delivers_to: rc=1 KILLED | FAIL P11: flagged=4 above its recorded 2 (#3800): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+M p11 read-only domains: rc=0 SURVIVED | ok   P11: flagged=2 at its recorded 2 | RESULT classes=1 controls_run=1 void=2 failed=0
+M staleness one key: rc=1 KILLED | FAIL N-staleness: flagged=19 above its recorded 18 (#3774): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+M uncleared AnnAssign/attr: rc=1 KILLED | FAIL N-uncleared-issue: seams=11 above its recorded 10 (#3796): a new seam of the class; close it, or name why it is not one | RESULT classes=1 controls_run=1 void=2 failed=1
+M stale_step plan_step_index: rc=0 SURVIVED | ok   N-stale-step-actuation: seams=30 at its recorded 30 | RESULT classes=1 controls_run=1 void=2 failed=0
+M enumerate sections: rc=1 KILLED | SELF-TEST FAILED: d17-features  planted: got 9, want 10; d17-features  one item deleted: got 8, want 9
+M enumerate d1solve refuse: rc=0 SURVIVED | SELF-TEST passed (167 arms)
+M product_reads HOLD store: rc=1 KILLED | SELF-TEST FAILED
+M order: unload-order shape off: rc=0 SURVIVED | ok   N-order-coupling: seams=4 below its recorded 5: re-record count=4 in class_ratchet.json | RESULT classes=1 controls_run=1 void=2 failed=0
+M order: cancel-no-await shape off: rc=0 SURVIVED | ok   N-order-coupling: seams=4 below its recorded 5: re-record count=4 in class_ratchet.json | RESULT classes=1 controls_run=1 void=2 failed=0
+M order: eager-task shape off: rc=0 SURVIVED | ok   N-order-coupling: seams=4 below its recorded 5: re-record count=4 in class_ratchet.json | RESULT classes=1 controls_run=1 void=2 failed=0
+M record: mutate-before-send off: rc=0 SURVIVED | ok   N-record-before-send: seams=1 below its recorded 3: re-record count=1 in class_ratchet.json | RESULT classes=1 controls_run=1 void=2 failed=0
+M restore: release-guard shape off: rc=0 SURVIVED | ok   N-restore-race: seams=11 below its recorded 17: re-record count=11 in class_ratchet.json | RESULT classes=1 controls_run=1 void=2 failed=0
+M restore: note shape off: rc=0 SURVIVED | ok   N-restore-race: seams=16 below its recorded 17: re-record count=16 in class_ratchet.json | RESULT classes=1 controls_run=1 void=2 failed=0
+M unbudgeted: guard off: rc=1 KILLED | FAIL N-unbudgeted-background: seams=2 above its recorded 1 (#0): a new seam of the class; close it, or name why it is not one | FAIL N-unbudgeted-background: null control read 1, not 0 | RESULT classes=1 controls_run=1 void=2 failed=2
