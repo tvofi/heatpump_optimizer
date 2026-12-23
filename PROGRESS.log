@@ -1,2 +1,3 @@
 1798020161 INIT r12-pre-4853
 1798020189 HB alive
+1798020744 CKPT finders harnesses run at both ends; supply-switch regression confirmed; mutants and drift running snapshot 4481ea34a648
