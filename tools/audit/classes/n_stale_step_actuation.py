@@ -21,6 +21,7 @@ import tempfile
 CUT_ATTRS = {"_current_action"}
 CUT_CALLS = {"get_current_action"}
 CUT_SELF_CALLS = {"_action"}
+STEP_CALLS = {"plan_step_index", "covering_index", "_step_index"}
 # Calls that leave the process toward a device or a Home Assistant entity.
 WRITE_PRIMS = {"async_call", "async_publish", "publish", "select_option",
                "set_value", "write_setpoint", "_async_set_pump", "switch_supply",
@@ -69,7 +70,7 @@ def scan(root):
                         rec["cut"].append(sub.lineno)
                     if n in WRITE_PRIMS:
                         rec["writes"] = True
-                    if n == "_step_index":
+                    if n in STEP_CALLS:
                         rec["step"] = True
                     if n:
                         rec["calls"].add(n)
@@ -108,13 +109,13 @@ def scan(root):
 CLEAN = (
     "class A:\n"
     "    async def tick(self, now):\n"
-    "        i = _step_index(self.plan, now)\n"
+    "        i = plan_step_index(self.plan, now)\n"
     "        await self.hass.services.async_call('number', 'set_value', {'value': self.plan.freq[i]})\n"
     "    def payload(self):\n"
     "        return dict(self._current_action)\n"
 )
 # The one-line re-introduction: the write reads the solve's cut instead of the covering step.
-PLANT = ("        i = _step_index(self.plan, now)\n", "        i = self._current_action['i']\n")
+PLANT = ("        i = plan_step_index(self.plan, now)\n", "        i = self._current_action['i']\n")
 
 
 def fixture(perturb):

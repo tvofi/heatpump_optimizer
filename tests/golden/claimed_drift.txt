@@ -65,11 +65,17 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.4
+# claims-for: 11.0.5
 #
-# v11.0.4: Process flow card CSS and contrast fixes. The stamp empties the list; the
+# v11.0.5: Fixes for notifications, services, repairs and unusable input values. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
+cool_rainy_summer  # one slab temperature by 1e-6: #4450
+dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
+horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
+start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
+valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -865,9 +871,3 @@
 # move under OpenBLAS's Haswell and SkylakeX kernels alike. capacity_tariff and
 # valve_storage_small_tank move under SkylakeX and Nehalem and not under
 # Haswell, so neither is named here; no coordinator capture moves.
-away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
-cool_rainy_summer  # one slab temperature by 1e-6: #4450
-dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
-horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
-start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
-valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450
