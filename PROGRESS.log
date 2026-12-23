@@ -13,3 +13,4 @@
 1798001637 HB alive
 1798002240 HB alive
 1798002244 CKPT pin shard 2of4 PIN-DONE pushed to pins/4853-f8c046b0/2of4 snapshot 87c87dbe60d7
+1798002246 DONE pin shard 2of4 for PR 4853 done: PIN-DONE b1f57827 pushed to refs/heads/pins/4853-f8c046b0/2of4
