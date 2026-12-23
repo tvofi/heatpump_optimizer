@@ -1,0 +1,4 @@
+RESULT raw values 30 flag differs on []
+RESULT edge pairs 900 differ 0
+RESULT claim differs latch=False booster=False started=True old=(False, False) new=(True, False)
+RESULT claim differs latch=True booster=False started=True old=(False, False) new=(True, False)

@@ -1,0 +1,4 @@
+MUTANT custom_components/heatpump_optimizer/pump_signals.py:watch_booster GUARD_OFF 674f2de8 by tests/features.py rc=1 fails=2 ['FAIL null control: a healthy setup still registers both listeners and the MQTT subscription, and the guard still fires ('] 
+MUTANT custom_components/heatpump_optimizer/pump_signals.py:claim_cycle_booster_edge GUARD_OFF 482e42b4 by tests/features.py rc=1 fails=0 [] ["TypeError: 'NoneType' object is not subscriptable"]
+TIMEOUT custom_components/heatpump_optimizer/pump_signals.py:watch_booster GUARD_OFF 674f2de8
+DONE

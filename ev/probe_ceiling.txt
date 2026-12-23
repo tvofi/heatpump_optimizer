@@ -1,0 +1,6 @@
+RESULT store_only_all_floor kept=0 max_kw=6.00 reason=awaiting_probe
+RESULT cfg_low_8of12 kept=12 max_kw=6.00 reason=contradicted
+RESULT cfg_low_11of12 kept=12 max_kw=1.50 reason=measured_below_configured
+RESULT cfg_low_all_floor kept=12 max_kw=1.50 reason=measured_below_configured
+RESULT partial_all_1.8 kept=12 max_kw=1.80 reason=measured_below_configured
+RESULT uncensored kept=12 max_kw=5.00 reason=measured_below_configured
