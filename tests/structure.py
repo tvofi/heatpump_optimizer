@@ -6271,7 +6271,7 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
             return {c for _r, c, _m in live_census(
                 trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset({"sensor"}))[2]}
         return (kept('CoordinatorEntity["C"]') == set() and kept("CoordinatorEntity[C]") == set()
-                and kept("CoordinatorEntity") == {"C", "Other"})
+                and kept("CoordinatorEntity") == {"C", "Other"} and kept('SensorEntity, Generic["C"]') == {"C", "Other"})
 
     run_ok("D7-k1-1: CoordinatorEntity[C] types self.coordinator", check_entity_coordinator_type)
 
