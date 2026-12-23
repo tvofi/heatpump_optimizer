@@ -6372,10 +6372,9 @@ for _tz_on in (False, True):
 
 # #4650 (D2-k1-4): unvalved direct plants respect flow_heat_c in scalar and batch steps.
 for _tz_on in (False, True):
-    _dc_p = _hm_tm.ThermalParameters.from_config({
-        "mixing_valve_mode": "none", "two_zone_enabled": _tz_on,
-        "heat_pump_max_power": 12.0, "flow_heat_c": 55.0,
-    })
+    _dc_p = replace(_hm_tm.ThermalParameters.from_config({
+        "mixing_valve_mode": "none", "heat_pump_max_power": 12.0, "flow_heat_c": 55.0,
+    }), two_zone_enabled=_tz_on)
     _dc_m = _hm_tm.ThermalModel(_dc_p)
     _dc_st = _hm_tm.ThermalState(
         room_temperature=52.0, slab_temperature=54.5,
@@ -6719,10 +6718,10 @@ for _tz_on in (False, True):
             for _flow in (35.0, 55.0):
                 if _dhw == "combi" and _valve == "none":
                     continue  # a combi store is the tank behind a valve; from_config refuses the pair
-                _p = _hm_tm.ThermalParameters.from_config({
-                    "two_zone_enabled": _tz_on, "mixing_valve_mode": _valve, "flow_heat_c": _flow, "heat_pump_max_power": 9.0,
+                _p = replace(_hm_tm.ThermalParameters.from_config({
+                    "mixing_valve_mode": _valve, "flow_heat_c": _flow, "heat_pump_max_power": 9.0,
                     "buffer_tank_volume": 300.0, "buffer_max_temperature": 65.0, "dhw_enabled": _dhw != "none",
-                    "dhw_combi_tank_enabled": _dhw == "combi", "dhw_inlet_temperature": 10.0, "tank_room_temperature": 15.0})
+                    "dhw_combi_tank_enabled": _dhw == "combi", "dhw_inlet_temperature": 10.0, "tank_room_temperature": 15.0}), two_zone_enabled=_tz_on)
                 _m, _n = _hm_tm.ThermalModel(_p), 192
                 _st = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0,
                                           lower_floor_temperature=21.0, buffer_tank_temperature=30.0, dhw_temperature=30.0)
@@ -6763,6 +6762,59 @@ R.check("4769 sweep: a wood tank stays between inlet and its 95 C ceiling, and e
         _sw_wm.params.dhw_coil_active and float(np.max(_sw_wood)) == 95.0 and float(np.min(_sw_wood)) >= _cl_p_big.dhw_inlet_reference - 1e-9
         and not _sw_cop and _sw_n == 360,
         repr((float(np.max(_sw_wood)), float(np.min(_sw_wood)), _sw_n, _sw_cop[:5])))
+
+# What each path must not do, counted: at derate 0 no part-load factor is
+# taken, a step with no hot-water flux asks no combi bound, and one step takes
+# one COP. A light slab subdivides the same in the batch as in the scalar step.
+_ct_calls = []
+_ct_real = {n: getattr(_hm_tm, n) for n in ("partload_factor", "combi_net_floored_kw")}
+for _n in _ct_real:
+    setattr(_hm_tm, _n, lambda *a, _n=_n, **k: _ct_calls.append(_n) or _ct_real[_n](*a, **k))
+try:
+    _ct_m = _hm_tm.ThermalModel(_cb_p)
+    _ct_m.simulate_trajectory(_cs_st, np.ones(2), _hm_tm.WeatherSeries(outdoor_temps=np.zeros(2), buffer_exo_kw=np.zeros(2)))
+    _ct_m.simulate_trajectory_batch(_cs_st, np.ones((1, 2)), _hm_tm.WeatherSeries(outdoor_temps=np.zeros(2), buffer_exo_kw=np.zeros(2)))
+    _hm_tm.heat_per_cop_kw(_pf_p0, 3.0), _hm_tm.delivered_heat_kw(_pf_p0, 3.0, 3.0)
+    _ct_idle = list(_ct_calls)
+    _hm_tm.delivered_heat_kw(_pf_p, 3.0, 3.0)
+finally:
+    for _n, _f in _ct_real.items():
+        setattr(_hm_tm, _n, _f)
+_ct_cop = []
+for _v in ("none", "manual"):
+    _ct_v = _hm_tm.ThermalModel(replace(_cb_p, mixing_valve_mode=_v, buffer_tank_volume=750.0, slab_thermal_mass=40.0, room_thermal_mass=20.0))
+    _ct_n, _real = [], _ct_v.compute_cop
+    _ct_v.compute_cop = lambda *a, _r=_real, _c=_ct_n, **k: _c.append(1) or _r(*a, **k)
+    _ct_v.simulate_step(_cs_st, 2.0, 0.0)
+    _ct_cop.append((_ct_v._substeps_and_loss(0.0, 0.0, 0.25)[0], len(_ct_n)))
+_lt_m = _hm_tm.ThermalModel(replace(_dc_p, two_zone_enabled=False, slab_thermal_mass=0.6))
+_lt_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(8))
+_lt = _lt_m.simulate_trajectory(_cs_st, np.full(8, 3.0), _lt_w)[1], _lt_m.simulate_trajectory_batch(_cs_st, np.full((1, 8), 3.0), _lt_w)["slab"][0]
+R.check("no derate takes no factor, no flux asks no bound, a step takes one COP, and a light unvalved slab reads alike in the batch",
+        _ct_idle == [] and _ct_calls == ["partload_factor"] and _ct_cop == [(1, 1), (1, 1)] and np.array_equal(*_lt),
+        repr((_ct_idle, _ct_calls, _ct_cop, _lt[0][-1], _lt[1][-1])))
+R.check("a space-off step publishes its bare COP whatever hot water draws",
+        _hpr.space_heat_cops(_NS_P6(space_cop=[3.0], power_schedule=[0.0], dhw_power_schedule=[4.0]), _pf_p, _hm_tm.partload_factor) == [3.0])
+R.check("a wood tank's batch track is the scalar walk's",
+        np.array_equal(_sw_wm.simulate_trajectory(_wt_st := _hm_tm.ThermalState(wood_tank_temperature=60.0), np.ones(6), _wt_w := _hm_tm.WeatherSeries(
+            outdoor_temps=np.zeros(6), external_heat_kw=np.full(6, 5.0)))[6],
+            _sw_wm.simulate_trajectory_batch(_wt_st, np.ones((1, 6)), _wt_w)["wood"][0]))
+R.check("the combi's floor is the lower of inlet and room: a room under the inlet lets the tank give more",
+        round(float(_pl_vs.combi_net_floored_kw(_cb_warm, 11.0, -99.0, 0.25)), 9) == round(0.3 - 12.0, 9))
+_fs = _hm_tm.flow_setpoint_for_level
+R.check("flow_setpoint_for_level: idle, a missing or non-finite figure and a thin band hold the ceiling; between them it slides; "
+        "a floor above the ceiling never lifts it",
+        [_fs(0.0, 1.0, 5.0, 55.0, 35.0), _fs(None, 1.0, 5.0, 55.0, 35.0), _fs(3.0, None, 5.0, 55.0, 35.0), _fs(3.0, 1.0, None, 55.0, 35.0),
+         _fs(3.0, 1.0, 5.0, 55.0, None), _fs(0.5, 1.0, 5.0, 55.0, 35.0), _fs(3.0, 1.0, 5.0, 55.0, 35.0), _fs(9.0, 1.0, 5.0, 55.0, 35.0),
+         _fs(3.0, 1.0, 5.0, 55.0, 60.0)] == [55.0, 55.0, 55.0, 55.0, 55.0, 35.0, 45.0, 55.0, 55.0]
+        and math.isinf(_fs(3.0, 1.0, 5.0, math.inf, 35.0)))
+_tp_p = replace(_iv_p, pump_max_outlet_c=56.0, charge_offset_dhw_k=8.0)
+_tp_cap = float(_hm_tm.dhw_cap_per_cop_kw(_tp_p, 54.0))
+R.check("near the outlet's ceiling the taper binds the forward law, its per-COP reading, and the top-up, which never turns negative",
+        float(_hm_tm.dhw_heat_kw(_tp_p, 3.0, 54.0, 5.0)) == 3.0 * _tp_cap < 3.0 * 5.0 * 0.8
+        and float(_hm_tm.dhw_heat_per_cop_kw(_tp_p, 54.0, 5.0, 3.0)) == _tp_cap
+        and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 0.2, 9.0, 3.0)) - (_tp_cap - 0.2)) < 1e-9
+        and abs(float(_hm_tm.dhw_added_power_kw(_tp_p, 54.0, 4.0, 1.0, 3.0))) < 1e-9, repr(_tp_cap))
 
 # #4549 (D14-k1-5): one owner per whole-body copy.
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)

@@ -138,9 +138,7 @@ def carnot_cop(supply_c: float, outdoor_c: float) -> float:
 def derated_cop(cop: Any, factor: Any) -> Any:
     """``cop * factor`` floored at the resistive bound 1.0 wherever ``cop >= 1.0``."""
     prod = cop * factor
-    if np.ndim(prod) == 0:
-        return max(prod, 1.0) if cop >= 1.0 else prod
-    return np.where(np.asarray(cop) >= 1.0, np.maximum(prod, 1.0), prod)
+    return np.where(np.asarray(cop) >= 1.0, np.maximum(prod, 1.0), prod)[()]
 
 
 def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[float]]) -> str | None:
