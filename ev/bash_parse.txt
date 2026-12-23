@@ -1,0 +1,5 @@
+tools/pr/app_approve.sh (blob b431ebc51fad), bash -n
+bash 3.2.57 (macOS):  line 537: syntax error near unexpected token `)', rc 2
+bash 5.3.20:          rc 0
+review_carry.py blob 0c8706787131. Both blobs are the same at cfd6c77fc547 (merge base), da7d20be5edd and main d92805c8.
+git diff --name-only cfd6c77fc547 ba97b02c -- tools: empty

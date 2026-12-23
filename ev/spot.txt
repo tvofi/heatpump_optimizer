@@ -1,0 +1,26 @@
+head ba97b02c870c43faed4157113d0d4d571c276afa (same tree as measured)
+unmutated
+  features rc 0 ALL 5 SLICE PASSED
+  model rc 0 ALL 4 SLICE PASSED
+  flow rc 0 0 of 26 failed
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1458 RETURN_DEL fully_metered: pass
+  features rc 1 2 of 5 SLICE FAILED
+  FAIL the probe reports a fully metered install only when power and frequency are both present  [bare InstallCapability(writes=frozenset(), measured_power=False, frequency=False, measured_h
+  FAIL a declared on/off compressor clamps on every write surface, metered or not  [[True, True, True, True]]
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1640 RETURN_DEL levels_clamped: pass
+  features rc 1 2 of 5 SLICE FAILED
+  FAIL from_mapping clamps only the unmetered write surface, and an explicit false opts out
+  FAIL a declared on/off compressor clamps on every write surface, metered or not  [[None, None, None, None]]
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1503 BOOLOP probe_install: freq_ctrl = freq_entity or cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == "control"
+  model rc 1 1 of 4 SLICE FAILED
+  FAIL the plan writes the frequency only with both a frequency entity and the control mode  [{'entity, control': ['frequency'], 'entity, default mode': ['frequency'], 'control, no entity': 
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1702 BOOLOP heat_loss_basis: return const.HEAT_LOSS_BASES[2 if earned or cap.metered_heat_basis else 1 if cap.measured_power else 0]
+  model rc 1 1 of 4 SLICE FAILED
+  FAIL estimated thermal source does not earn measured_heat or void metered evidence (#4671)  [est='measured_heat' auto='measured_heat']
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1388 BOOLOP metered_heat_basis: return self.measured_heat or not self.heat_estimated
+  model rc 1 1 of 4 SLICE FAILED
+  FAIL estimated thermal source does not earn measured_heat or void metered evidence (#4671)  [est='measured_heat' auto='measured_heat']
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1231 GUARD_OFF dhw_windows_save_updates: if False:
+  flow rc 1 1 of 26 failed
+  FAIL a window saved over hot water enabled by its keys writes no switch (#4433) options={'dhw_windows': '05:30-07:00', 'dhw_enabled': True}
+  FAIL a window saved over hot water enabled by its keys writes no switch (#4433)  [options={'dhw_windows': '05:30-07:00', 'dhw_enabled': True}]
