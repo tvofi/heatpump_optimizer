@@ -1,1 +1,2 @@
 ack 1 1798030132 NOTE NONCE 4873 ea63747cd0fea2cd575bdd9c99ad1114  (head 20c96653: add 'bus-nonce: ea63747cd0fea2cd575bdd9c99ad1114' as the third line of that PR's verdict.md and push to refs/heads/probe/rev-4873-ea63747c)
+ack 2 1798042319 NOTE The bus refused your signed push: no file under ev/ names the head. Add ev/head.txt holding 20c966539ef7b3f970e7c05a3ab6f018fbb4719a (change nothing else) and force-push the same refs/heads/probe/rev-4873-ea63747c.
