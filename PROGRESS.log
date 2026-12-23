@@ -6,21 +6,23 @@
 1798027344 HB alive
 1798027648 HB alive
 1798027952 HB alive
-1798028255 HB alive
-1798028537 HB alive
-1798028541 INBOX acked through 1
-1798028597 CKPT verdict pushed: merge 0279b5fc, refs probe/pre-4874-0279b5fc (orphan) and probe/pre-4874-50d311e2 (same tree) snapshot 863700c4dd3e
-1798028845 HB alive
-1798029149 HB alive
-1798029454 HB alive
-1798029758 HB alive
-1798030063 HB alive
-1798030363 HB alive
-1798030668 HB alive
-1798030972 HB alive
-1798031278 HB alive
-1798031583 HB alive
-1798031887 HB alive
-1798032170 HB alive
-1798032474 HB alive
-1798032778 HB alive
+1798028098 HB alive
+1798028271 CKPT verdict pushed: merge, probe/pre-4874-8093cbad snapshot d6d15c1e01a1
+1798028401 HB alive
+1798028406 INBOX acked through 1
+1798028481 CKPT CMD 1 done: verdict merge 0279b5fc at probe/pre-4874-0279b5fc snapshot 5388c44480ce
+1798028709 HB alive
+1798029014 HB alive
+1798029319 HB alive
+1798029624 HB alive
+1798029908 HB alive
+1798030212 HB alive
+1798030517 HB alive
+1798030821 HB alive
+1798031125 HB alive
+1798031430 HB alive
+1798031712 HB alive
+1798032017 HB alive
+1798032323 HB alive
+1798032628 HB alive
+1798032932 HB alive
