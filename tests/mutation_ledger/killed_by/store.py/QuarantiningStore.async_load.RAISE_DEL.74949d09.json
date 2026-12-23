@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_load RAISE_DEL 74949d09",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "            raise",
-  "reason": "RAISE_DEL (`pass`) fails tests/finite_boundary.py's check 'a downgrade leaves the store as UnsupportedStorageVersionError (#1740)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
-}

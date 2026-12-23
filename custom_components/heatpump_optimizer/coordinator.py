@@ -91,7 +91,7 @@ from .payload import (
     SpacePlan,
     ThermalView,
 )
-from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, peek, save_held
+from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, save_held
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
 from homeassistant.util import dt as dt_util
 
@@ -1553,7 +1553,7 @@ _FACTORY_VOID: Final[tuple[tuple[str, tuple[str, ...] | None], ...]] = (
 async def _async_store_documents(coord: Any) -> dict[str, Any]:
     """Each learned store's document by name, the learners flushed to them first."""
     await _async_save_restored(coord)
-    return {name: await peek(store) for (name, _), store in zip(_FACTORY_VOID, _restored_stores(coord))}
+    return {name: await store.async_peek() for (name, _), store in zip(_FACTORY_VOID, _restored_stores(coord))}
 
 
 def voided_documents(stored: Mapping[str, Any]) -> dict[str, Any]:
@@ -3138,7 +3138,7 @@ async def _stored_fuse_advisor(
     (round-9 D14-s1-01). ``None`` -- absent data -- displaces nothing live.
     """
     try:
-        stored = await peek(store) or {}
+        stored = await store.async_peek() or {}
         if not admitted("ledger", {"fuse_advisor": stored["fuse_advisor"]}):
             return None  # outside its writer's domain (F9.3): absent, not installed
         advisor: FuseAdvisor = stored["fuse_advisor"]
