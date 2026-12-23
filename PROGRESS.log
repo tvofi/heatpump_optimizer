@@ -1,2 +1,3 @@
 1798052287 INIT r12-fin-regret-installs
 1798052301 HB alive
+1798052483 CKPT merged origin/main 9f0a815d3c as d77e7187a0; debug_collect 232 and structure green; gate next snapshot 213d077068b3
