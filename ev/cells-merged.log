@@ -1,0 +1,645 @@
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | both
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | full
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | idle
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | observe
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | off
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | partial
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | restart
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:2228 _await_off_loop | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | both
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | full
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | idle
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | observe
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | off
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | partial
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | restart
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:2233 _await_off_loop | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | both
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | full
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | idle
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | observe
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | off
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | partial
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | restart
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:2398 _await_optimize | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | both
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | full
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | idle
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | observe
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | off
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | partial
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | restart
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:2418 _await_optimize | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | both
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | full
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | idle
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | observe
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | off
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | partial
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | restart
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:6355 HeatPumpOptimizerCoordinator.async_run_optimization | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | both
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | full
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | idle
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | observe
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | off
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | partial
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | restart
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:675 _note_solve_failure | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | both
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | full
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | idle
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | observe
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | off
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | partial
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | restart
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:6959 HeatPumpOptimizerCoordinator._solar_location | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | both
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | full
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | idle
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | observe
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | off
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | partial
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | restart
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:6975 HeatPumpOptimizerCoordinator._fetch_solar_forecast | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | both
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | full
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | idle
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | observe
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | off
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | partial
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | restart
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:7024 HeatPumpOptimizerCoordinator._price_series | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | both
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | full
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | idle
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | observe
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | off
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | partial
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | restart
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:7040 HeatPumpOptimizerCoordinator._price_series | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | both
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | full
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | idle
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | observe
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | off
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | partial
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | restart
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:7102 HeatPumpOptimizerCoordinator._weather_series | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | both
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | full
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | idle
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | observe
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | off
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | partial
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | restart
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:7566 HeatPumpOptimizerCoordinator._command_valve_target | upgrade
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | baseline
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | boost-partial
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | both
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | dhw-only
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | disinfection
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | full
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | idle
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | min-cold-tank
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | observe
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | off
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | partial
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | restart
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | unavailable
+hold custom_components/heatpump_optimizer/coordinator.py:7581 HeatPumpOptimizerCoordinator._command_valve_target | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | both
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | full
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | off
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:396 write_displace | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | both
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | full
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | off
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:398 write_displace | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | both
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | full
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | off
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:399 write_displace | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | both
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | full
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | off
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:406 write_displace | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | both
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | full
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | off
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:413 write_displace | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | both
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | full
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | off
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:429 _send | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | both
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | full
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | off
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:431 _send | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | both
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | full
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | off
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:534 write_persistent | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | both
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | full
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | off
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:561 write_persistent | upgrade
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | baseline
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | boost-partial
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | both
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | dhw-only
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | disinfection
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | full
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | idle
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | min-cold-tank
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | observe
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | off
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | partial
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | restart
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | unavailable
+hold custom_components/heatpump_optimizer/heat_curve.py:581 _write_persistent_target | upgrade
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | baseline
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | boost-partial
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | both
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | dhw-only
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | disinfection
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | full
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | idle
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | min-cold-tank
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | observe
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | off
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | partial
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | restart
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | unavailable
+hold custom_components/heatpump_optimizer/inputs.py:1213 InputReader._age_gate | upgrade
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | baseline
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | boost-partial
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | both
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | dhw-only
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | disinfection
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | full
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | idle
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | min-cold-tank
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | observe
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | off
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | partial
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | restart
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | unavailable
+hold custom_components/heatpump_optimizer/log_latch.py:87 async_call_held | upgrade
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | baseline
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | boost-partial
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | both
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | dhw-only
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | disinfection
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | full
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | idle
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | min-cold-tank
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | observe
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | off
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | partial
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | restart
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | unavailable
+hold custom_components/heatpump_optimizer/log_latch.py:89 async_call_held | upgrade
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | baseline
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | boost-partial
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | both
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | dhw-only
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | disinfection
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | full
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | idle
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | min-cold-tank
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | observe
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | off
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | partial
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | restart
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | unavailable
+hold custom_components/heatpump_optimizer/off_restore.py:315 _captured | upgrade
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | baseline
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | boost-partial
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | both
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | dhw-only
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | disinfection
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | full
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | idle
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | min-cold-tank
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | observe
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | off
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | partial
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | restart
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | unavailable
+hold custom_components/heatpump_optimizer/off_restore.py:354 _land | upgrade
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | baseline
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | boost-partial
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | both
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | dhw-only
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | disinfection
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | full
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | idle
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | min-cold-tank
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | observe
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | off
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | partial
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | restart
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | unavailable
+hold custom_components/heatpump_optimizer/off_restore.py:416 _restore_key | upgrade
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | baseline
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | boost-partial
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | both
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | dhw-only
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | disinfection
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | full
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | idle
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | min-cold-tank
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | observe
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | off
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | partial
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | restart
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | unavailable
+hold custom_components/heatpump_optimizer/off_restore.py:419 _restore_key | upgrade
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | boost-partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | disinfection
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | observe
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | off
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | unavailable
+hold custom_components/heatpump_optimizer/pump_arbiter.py:531 _space_limit_c | upgrade
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | boost-partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | disinfection
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | observe
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | off
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | unavailable
+hold custom_components/heatpump_optimizer/pump_arbiter.py:556 _space_target | upgrade
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | boost-partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | disinfection
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | observe
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | off
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | unavailable
+hold custom_components/heatpump_optimizer/pump_arbiter.py:568 _space_target | upgrade
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | baseline
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | boost-partial
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | both
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | dhw-only
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | disinfection
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | full
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | idle
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | min-cold-tank
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | observe
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | off
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | partial
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | restart
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | unavailable
+hold custom_components/heatpump_optimizer/pv_forecast.py:254 read_forecast | upgrade
+hold custom_components/heatpump_optimizer/store.py:975 save_held | baseline
+hold custom_components/heatpump_optimizer/store.py:975 save_held | boost-partial
+hold custom_components/heatpump_optimizer/store.py:975 save_held | both
+hold custom_components/heatpump_optimizer/store.py:975 save_held | dhw-only
+hold custom_components/heatpump_optimizer/store.py:975 save_held | disinfection
+hold custom_components/heatpump_optimizer/store.py:975 save_held | full
+hold custom_components/heatpump_optimizer/store.py:975 save_held | idle
+hold custom_components/heatpump_optimizer/store.py:975 save_held | min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:975 save_held | observe
+hold custom_components/heatpump_optimizer/store.py:975 save_held | off
+hold custom_components/heatpump_optimizer/store.py:975 save_held | partial
+hold custom_components/heatpump_optimizer/store.py:975 save_held | restart
+hold custom_components/heatpump_optimizer/store.py:975 save_held | unavailable
+hold custom_components/heatpump_optimizer/store.py:975 save_held | upgrade
+hold custom_components/heatpump_optimizer/store.py:977 save_held | baseline
+hold custom_components/heatpump_optimizer/store.py:977 save_held | boost-partial
+hold custom_components/heatpump_optimizer/store.py:977 save_held | both
+hold custom_components/heatpump_optimizer/store.py:977 save_held | dhw-only
+hold custom_components/heatpump_optimizer/store.py:977 save_held | disinfection
+hold custom_components/heatpump_optimizer/store.py:977 save_held | full
+hold custom_components/heatpump_optimizer/store.py:977 save_held | idle
+hold custom_components/heatpump_optimizer/store.py:977 save_held | min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:977 save_held | observe
+hold custom_components/heatpump_optimizer/store.py:977 save_held | off
+hold custom_components/heatpump_optimizer/store.py:977 save_held | partial
+hold custom_components/heatpump_optimizer/store.py:977 save_held | restart
+hold custom_components/heatpump_optimizer/store.py:977 save_held | unavailable
+hold custom_components/heatpump_optimizer/store.py:977 save_held | upgrade
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | baseline
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | boost-partial
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | both
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | dhw-only
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | disinfection
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | full
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | idle
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | min-cold-tank
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | observe
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | off
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | partial
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | restart
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | unavailable
+write custom_components/heatpump_optimizer/assistant_flow.py:141 async_answer_from_ai_task domain=? | upgrade
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | baseline
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | boost-partial
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | both
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | dhw-only
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | disinfection
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | full
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | idle
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | min-cold-tank
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | observe
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | off
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | partial
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | restart
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | unavailable
+write custom_components/heatpump_optimizer/circulation.py:47 _send domain=homeassistant | upgrade
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | baseline
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | boost-partial
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | both
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | dhw-only
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | disinfection
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | full
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | idle
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | min-cold-tank
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | observe
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | off
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | partial
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | restart
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | unavailable
+write custom_components/heatpump_optimizer/coordinator.py:10580 HeatPumpOptimizerCoordinator._command_frequency domain=number | upgrade
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | baseline
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | boost-partial
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | both
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | dhw-only
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | disinfection
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | full
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | idle
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | min-cold-tank
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | observe
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | off
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | partial
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | restart
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | unavailable
+write custom_components/heatpump_optimizer/coordinator.py:3503 _disinfection_switch domain=? | upgrade
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | baseline
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | boost-partial
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | both
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | dhw-only
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | disinfection
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | full
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | idle
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | min-cold-tank
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | observe
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | off
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | partial
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | restart
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | unavailable
+write custom_components/heatpump_optimizer/heat_curve.py:256 publish_ecl110_topics domain=mqtt | upgrade
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | baseline
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | boost-partial
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | both
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | dhw-only
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | disinfection
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | full
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | idle
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | min-cold-tank
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | observe
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | off
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | partial
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | restart
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | unavailable
+write custom_components/heatpump_optimizer/heat_curve.py:274 publish_ecl110_topics domain=mqtt | upgrade
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | baseline
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | boost-partial
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | both
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | dhw-only
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | disinfection
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | full
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | idle
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | min-cold-tank
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | observe
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | off
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | partial
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | restart
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | unavailable
+write custom_components/heatpump_optimizer/inputs.py:844 write_setpoint domain=? | upgrade
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | baseline
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | boost-partial
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | both
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | dhw-only
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | disinfection
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | full
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | idle
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | min-cold-tank
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | observe
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | off
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | partial
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | restart
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | unavailable
+write custom_components/heatpump_optimizer/pump_arbiter.py:1650 _write domain=? | upgrade
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | baseline
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | boost-partial
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | both
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | dhw-only
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | disinfection
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | full
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | idle
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | min-cold-tank
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | observe
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | off
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | partial
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | restart
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | unavailable
+write custom_components/heatpump_optimizer/pump_arbiter.py:2001 _send_supply domain=? | upgrade
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | baseline
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | boost-partial
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | both
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | dhw-only
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | disinfection
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | full
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | idle
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | min-cold-tank
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | observe
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | off
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | partial
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | restart
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | unavailable
+write custom_components/heatpump_optimizer/pump_mode.py:378 write_mode domain=? | upgrade
+rc=0 secs=1

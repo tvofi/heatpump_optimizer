@@ -1,0 +1,2 @@
+REFUSE: /tmp/tmp.GYOluBtL2E/off1.tsv:3: 'write custom_components/heatpump_optimizer/pump_arbiter.py:1648 _write domain=? | idle' is no item of this universe as printed
+rc=2
