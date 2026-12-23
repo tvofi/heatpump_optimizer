@@ -8,3 +8,4 @@
 1798065353 INBOX acked through 1
 1798065956 HB alive
 1798066362 DONE DONE 168acf8e0e219c4e108ffa2458fdaa1f0499846e handoff/r12-fix-4897-merge; scoped scripts green, stress.py left to CI
+1798066380 HB note: main is now ebace039ed00 and #4853 6366e0810626, both past the briefed parents
