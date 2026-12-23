@@ -2919,7 +2919,7 @@ def _view(name: str) -> property:
 
 def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> float | None:
     """The live fee entity's value per kWh, in its own unit (#1513)."""
-    return _entity_price(hass, config, CONF_GRID_FEE_ENTITY)
+    return _entity_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))
 
 
 def _current_grid_fee_value(schedule: GridFeeSchedule, when: datetime, entity_value: float | None) -> float | None:
@@ -2927,11 +2927,8 @@ def _current_grid_fee_value(schedule: GridFeeSchedule, when: datetime, entity_va
     return None if schedule.mode == MODE_ENTITY and entity_value is None else schedule.current_fee(when, entity_value)
 
 
-def _entity_price(hass: HomeAssistant, config: Mapping[str, Any] | EntryConfig, key: str, *, reader: InputReader | None = None) -> float | None:
-    """A configured price entity's state in major currency per kWh, or ``None``."""
-    ec = config if isinstance(config, EntryConfig) else EntryConfig.from_mapping(config)
-    r = reader if reader is not None else entry_reader(hass, ec, now=dt_util.utcnow)
-    reading = r.read(key)
+def _entity_price(reading: InputReading) -> float | None:
+    """A price entity's reading in major currency per kWh, or ``None``."""
     return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
 
 
@@ -9510,7 +9507,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
         ctx = getattr(self, "_ctx", self)
-        live = _entity_price(self.hass, ctx._config, CONF_PV_EXPORT_PRICE_ENTITY) if ctx._config.pv_export_price_entity else None
+        live = _entity_price(entry_reader(self.hass, ctx._config, now=dt_util.utcnow).read(CONF_PV_EXPORT_PRICE_ENTITY)) if ctx._config.pv_export_price_entity else None
         if live is not None:
             return live
         return self.effective_config.pv_export_price

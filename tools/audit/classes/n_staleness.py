@@ -44,7 +44,7 @@ QUIET = {
     "CONF_ROOM_SOURCE_A_POWER_ENTITY": INF, "CONF_ROOM_SOURCE_B_POWER_ENTITY": INF,
     "CONF_ROOM_SOURCE_A_SURFACE_ENTITY": 360.0, "CONF_ROOM_SOURCE_B_SURFACE_ENTITY": 360.0,
     "CONF_DHW_INLET_ENTITY": INF,
-    "CONF_COMPRESSOR_FREQ_ENTITY": INF, "CONF_COMPRESSOR_FREQ_SENSOR": INF,
+    "CONF_COMPRESSOR_FREQ_ENTITY": INF,
     "CONF_PV_EXPORT_PRICE_ENTITY": INF, "CONF_GRID_FEE_ENTITY": INF,
     "DHW_INLET_MAX_AGE_MINUTES": 720.0,
     "MODE_LAST_GOOD_MAX_AGE_MINUTES": INF,
@@ -92,7 +92,7 @@ def judge(seams):
 
 def real():
     from heatpump_optimizer import const
-    names = {getattr(const, n): n for n in dir(const) if n.startswith("CONF_") and n.endswith(("_ENTITY", "_SENSOR"))}
+    names = {getattr(const, n): n for n in dir(const) if n.startswith("CONF_") and n.endswith("_ENTITY")}
     pkg = pathlib.Path(const.__file__).parent
     return table_seams(const.INPUT_ON_CHANGE_MAX_AGE_MINUTES, names) + constant_seams(pkg), names, const
 

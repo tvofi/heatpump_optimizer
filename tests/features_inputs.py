@@ -3737,7 +3737,8 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
-R.section("#4491: a lost irradiance source clears the value derived from it, never holds it")
+R.section("R12-SEAM-inputs-freshness: every live input passes InputReader, and a lost one reads missing")
+# --- #4491: a lost irradiance source clears the value derived from it, never holds it
 # A refused input reading clears the value derived from it. A lost pyranometer
 # with nothing to fall back on held its last 650 W/m2 as the published
 # measurement (the Solar Irradiance sensor, MEASUREMENT) and as the learners'
@@ -3814,7 +3815,7 @@ R.check(
     f"{_sl_row!r}",
 )
 
-R.section("inputs.py:1211: future stamps are refused on math.inf on-change and UNBOUNDED reads")
+# --- inputs.py:1211: future stamps are refused on math.inf on-change and UNBOUNDED reads
 from heatpump_optimizer import inputs as _fr_in  # noqa: E402
 from heatpump_optimizer.log_latch import _HELD_CONDITIONS as _fr_held  # noqa: E402
 
@@ -3887,7 +3888,7 @@ R.check(
     f"StateLookupHass={_fr_shim_cls!r}, ok={_fr_shim_ok}",
 )
 
-R.section("#4493 (Option B): room-source on-change bounds and electric-heat flags held at 30 min")
+# --- #4493 (Option B): room-source on-change bounds and electric-heat flags held at 30 min
 R.check(
     "room-source power keys are inf on-change, surface keys are QUIET_STORE_MAX_AGE_MINUTES, "
     "and polling remains 60.0; electric-heat flags stay 30.0 (Option B)",
@@ -3910,7 +3911,7 @@ R.check(
     f"rs={ {k: _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(k) for k in (_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY, _in_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY)} }",
 )
 
-R.section("#4563: DHW inlet probe reads through InputReader with table limit and range")
+# --- #4563: DHW inlet probe reads through InputReader with table limit and range
 from heatpump_optimizer.coordinator import _dhw_inlet_c as _di_fn  # noqa: E402
 from homeassistant.util import dt as _di_dt  # noqa: E402
 
@@ -3943,7 +3944,7 @@ R.check(
     f"table={_in_const.INPUT_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY)!r}",
 )
 
-R.section("#4495: export price entity goes through InputReader")
+# --- #4495: export price entity goes through InputReader
 _ep_dt = _di_dt
 _ep_dt.freeze(_FR_NOW)
 try:
@@ -3972,7 +3973,7 @@ R.check(
     f"fresh={_ep_fresh}, stale={_ep_stale}, fut={_ep_fut}, unav={_ep_unav}",
 )
 
-R.section("#4487: grid_fee MODE_ENTITY unavailable/stale returns None and refuses savings/scenario booking")
+# --- #4487: grid_fee MODE_ENTITY unavailable/stale returns None and refuses savings/scenario booking
 from heatpump_optimizer.ledger import MonthlyLedger as _gf_Ledger  # noqa: E402
 from heatpump_optimizer import scenario_savings as _gf_scen  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _gf_EC  # noqa: E402
@@ -4063,7 +4064,7 @@ R.check(
     f"ledger=({_gf_s_none},{_gf_s_nan},{_gf_s_abs}), sc_meta_none={list(_gf_sc_meta_none)}, sc_meta_abs={list(_gf_sc_meta_abs)}",
 )
 
-R.section("#4488: freq_control.resolve_reading and coordinator._freq_entity_reading go through InputReader")
+# --- #4488: freq_control.resolve_reading and coordinator._freq_entity_reading go through InputReader
 from heatpump_optimizer import freq_control as _fc_mod  # noqa: E402
 
 _fc_num_stale = FakeState("40.0", attributes={"min": 20.0, "max": 90.0},
@@ -4103,7 +4104,7 @@ R.check(
     f"stale={_fc_c_stale}, fresh={_fc_c_fresh}, fut={_fc_c_fut}, num_stale={_fc_c_num_stale}",
 )
 
-R.section("#4490: quiet_windows and running_signal gate meter and freq reads via InputReader")
+# --- #4490: quiet_windows and running_signal gate meter and freq reads via InputReader
 from heatpump_optimizer import quiet_windows as _qw_mod  # noqa: E402
 from heatpump_optimizer import running_signal as _rs_mod  # noqa: E402
 from heatpump_optimizer import wear as _w_mod  # noqa: E402
@@ -4148,7 +4149,7 @@ R.check(
     f"stale=({_qw_kw_s},{_qw_mc_s},{_qw_sc_s},{_rs_s_cls}), fresh=({_qw_kw_f},{_qw_mc_f},{_qw_sc_f},{_rs_f_cls})",
 )
 
-R.section("#4490: the scheduled solve and the what-if solve cap a silent step on a live meter only")
+# --- #4490: the scheduled solve and the what-if solve cap a silent step on a live meter only
 from types import SimpleNamespace as _qs_NS  # noqa: E402
 
 _qs_hz = _qs_NS(prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=np.full(4, 80.0), series=lambda *a, **k: None)
@@ -4170,7 +4171,7 @@ R.check(
     _qs_got == {"stale": [None, None], "fresh": [3.0, 3.0]}, f"{_qs_got}",
 )
 
-R.section("#4494: _update_current_state records external-heat slots in _input_health and _input_returns")
+# --- #4494: _update_current_state records external-heat slots in _input_health and _input_returns
 _rw_cfg = {
     "tibber_token": "x", "weather_entity": "weather.home",
     _in_const.CONF_SOLAR_RADIATION_ENTITY: "sensor.ghi",
@@ -4212,7 +4213,7 @@ R.check(
     f"missing_health={sorted(_rw_expected - _rw_health_keys)}, watched={sorted(_rw_watched)}",
 )
 
-R.section("D12 matrix: every group input lost, live and unconfigured, on each supported setup")
+# --- D12 matrix: every group input lost, live and unconfigured, on each supported setup
 # The reads sit at the input boundary, above the plant: each setup owes the same
 # missing-value contract. Null control: a setup naming none of the keys keeps its numbers.
 from heatpump_optimizer import coordinator as _sm_mod  # noqa: E402
