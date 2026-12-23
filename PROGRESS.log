@@ -5,3 +5,4 @@
 1798019260 HB alive
 1798019536 CKPT 21 mutants run; two fallback mutants under check snapshot 722514737fa9
 1798019845 DONE verdict merge pushed to probe/rev-4851-59b65eee, pending-ci: gate
+1798019855 CKPT verdict drafted: merge; resolving a carry destination snapshot 5317a489ee1c
