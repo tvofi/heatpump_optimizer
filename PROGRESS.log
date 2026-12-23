@@ -3,3 +3,4 @@
 1798028794 CKPT step2 setup done: merge driver ok, imports ok, tree matches; starting part d run.sh 4/4 snapshot ce7eb06a442a
 1798028925 HB alive
 1798029229 HB alive
+1798029645 CKPT part d pushed: VERDICT FAIL (class_ratchet only, batch-only) snapshot ade2d6914780
