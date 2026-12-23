@@ -1,0 +1,22 @@
+== mj
+meteorjson
+b'{"a":1}'
+nan ValueError orjson rejects non-finite floats
+inf ValueError orjson rejects non-finite floats
+{1} TypeError orjson rejects set
+== oj
+orjson
+b'{"a":1}'
+nan ValueError orjson rejects non-finite floats
+inf ValueError orjson rejects non-finite floats
+{1} TypeError orjson rejects set
+import _meteorjson_orjson; _meteorjson_orjson.install()
+_meteorjson_orjson
+meteorjson
+meteorjson-3.13.0.dist-info
+meteorjson_orjson-0.1.0.dist-info
+meteorjson_orjson_startup.pth
+meteorjson_orjson_startup.start
+orjson-stubs
+pip
+pip-26.2.1.dist-info

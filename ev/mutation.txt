@@ -1,0 +1,36 @@
+737178297131261524cbab59dab8ccee152af554
+body-mutant M1+fixed label       venv=mj      rc=0 
+body-mutant M1+fixed label       venv=badshim rc=0 
+body-mutant M1+fixed label       venv=mjonly  rc=2 refusing: <tmp>/v_mjonly/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+body-mutant M1+fixed label       venv=oj      rc=0 
+body-mutant M1+fixed label       venv=bare    rc=2 refusing: <tmp>/v_bare/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+base-script                      venv=mj      rc=2 refusing: <tmp>/v_mj/bin/python has orjson 3.13.0, tests/requirements-typing.txt pins nothing
+base-script                      venv=badshim rc=2 refusing: <tmp>/v_badshim/bin/python has orjson 3.13.0, tests/requirements-typing.txt pins nothing
+base-script                      venv=mjonly  rc=2 refusing: <tmp>/v_mjonly/bin/python has orjson none, tests/requirements-typing.txt pins nothing
+base-script                      venv=oj      rc=2 refusing: <tmp>/v_oj/bin/python has orjson 3.13.0, tests/requirements-typing.txt pins nothing
+base-script                      venv=bare    rc=2 refusing: <tmp>/v_bare/bin/python has orjson none, tests/requirements-typing.txt pins nothing
+head                             venv=mj      rc=0 
+head                             venv=badshim rc=2 refusing: <tmp>/v_badshim/bin/python resolves import orjson to meteorjson 3.13.0 (meteorjson-orjson 0.0.9), tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+head                             venv=mjonly  rc=2 refusing: <tmp>/v_mjonly/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+head                             venv=oj      rc=2 refusing: <tmp>/v_oj/bin/python resolves import orjson to orjson 3.13.0, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+head                             venv=bare    rc=2 refusing: <tmp>/v_bare/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M1 identity guard -> True        venv=mj      rc=0 
+M1 identity guard -> True        venv=badshim rc=2 refusing: <tmp>/v_badshim/bin/python resolves import orjson to meteorjson 3.13.0 (meteorjson-orjson 0.0.9), tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M1 identity guard -> True        venv=mjonly  rc=2 refusing: <tmp>/v_mjonly/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M1 identity guard -> True        venv=oj      rc=2 refusing: <tmp>/v_oj/bin/python resolves import orjson to orjson 3.13.0 (meteorjson-orjson none), tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M1 identity guard -> True        venv=bare    rc=2 refusing: <tmp>/v_bare/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M2 have/want compare dropped     venv=mj      rc=0 
+M2 have/want compare dropped     venv=badshim rc=0 
+M2 have/want compare dropped     venv=mjonly  rc=0 
+M2 have/want compare dropped     venv=oj      rc=0 
+M2 have/want compare dropped     venv=bare    rc=0 
+M3 shim version not read         venv=mj      rc=0 
+M3 shim version not read         venv=badshim rc=0 
+M3 shim version not read         venv=mjonly  rc=2 refusing: <tmp>/v_mjonly/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M3 shim version not read         venv=oj      rc=2 refusing: <tmp>/v_oj/bin/python resolves import orjson to orjson 3.13.0, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M3 shim version not read         venv=bare    rc=2 refusing: <tmp>/v_bare/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M4 empty-pin guards dropped      venv=mj      rc=0 
+M4 empty-pin guards dropped      venv=badshim rc=2 refusing: <tmp>/v_badshim/bin/python resolves import orjson to meteorjson 3.13.0 (meteorjson-orjson 0.0.9), tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M4 empty-pin guards dropped      venv=mjonly  rc=2 refusing: <tmp>/v_mjonly/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M4 empty-pin guards dropped      venv=oj      rc=2 refusing: <tmp>/v_oj/bin/python resolves import orjson to orjson 3.13.0, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
+M4 empty-pin guards dropped      venv=bare    rc=2 refusing: <tmp>/v_bare/bin/python resolves import orjson to none, tests/requirements-typing.txt pins meteorjson 3.13.0 and meteorjson-orjson 0.1.0
