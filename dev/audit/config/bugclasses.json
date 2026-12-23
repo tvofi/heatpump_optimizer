@@ -8190,7 +8190,7 @@
     "rca_planned": [],
     "trigger": {
       "per_round": true,
-      "cross_round": false,
+      "cross_round": true,
       "barriered_any": true,
       "class_rca_on_record": false
     },
