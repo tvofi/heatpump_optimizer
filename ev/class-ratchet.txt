@@ -1,0 +1,13 @@
+class_ratchet.py, the only failed script of tests / fast (3.14, 2/4), job 158627987380
+2026-12-23T13:25:18.8199420Z   [13:25:18] FAILED python3 tests/class_ratchet.py (80s)
+2026-12-23T13:25:19.2821848Z FAIL N-swallowed-failure: seams_not_carried_not_narrow_parse=56 above its recorded 54 (#3784): a new seam of the class; close it, or name why it is not one
+
+main e24da1b7f0, job 158601551859:
+2026-12-23T13:31:29.4453076Z   [13:31:29] FAILED python3 tests/class_ratchet.py (61s)
+2026-12-23T13:31:29.8081264Z FAIL N-swallowed-failure: seams_not_carried_not_narrow_parse=56 above its recorded 54 (#3784): a new seam of the class; close it, or name why it is not one
+
+own run at head:
+FAIL N-swallowed-failure: seams_not_carried_not_narrow_parse=56 above its recorded 54 (#3784): a new seam of the class; close it, or name why it is not one
+
+own run at main:
+FAIL N-swallowed-failure: seams_not_carried_not_narrow_parse=56 above its recorded 54 (#3784): a new seam of the class; close it, or name why it is not one

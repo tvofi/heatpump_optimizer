@@ -1,0 +1,13 @@
+head 519e4a06fd007c92a10cb3c2b0c7d8459a03be6b
+tree of head and of 711a6b59b8ce89b7348d5ad0addf336e883a4b08: 42aaa359a61cac8d8a66d62c2cbae1622b635f75 (both)
+merge base 6df3e8c1f8f201efe03a0ff954c7e231290290c3, main e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea; git merge-tree exit 0
+
+head jinja2 3.1.6 exit 0 renders 9 autoescape [True] bare plant 'a &lt; b' special in values [] in texts ["'"]
+merge-base jinja2 3.1.6 exit 0 renders 9 autoescape [False] bare plant 'a < b' special in values [] in texts ["'"]
+main jinja2 3.1.6 exit 0 renders 9 autoescape [False] bare plant 'a < b' special in values [] in texts ["'"]
+head vs merge-base: identical 9/9; planted `a < b` in the data differs 9/9
+head vs main: identical 9/9; planted `a < b` in the data differs 9/9
+
+slice: 23 of 7058 top-level statements
+  ok   The notifications blueprint renders the wood-not-counted sentence when saving_wood_cost is not_counted, the estimated sentence when estimated and stated, and neither otherwise (#4460)
+  ok   The notifications blueprint renders input_stale for a future timestamp (null age), a normal stale age, zero age, and a non-numeric age without raising (#4461)

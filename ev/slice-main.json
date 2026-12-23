@@ -1,0 +1,58 @@
+{
+ "jinja2": "3.1.6",
+ "exit": 0,
+ "renders": [
+  {
+   "autoescape": false,
+   "text": "Heating and hot water cost 1116 SEK. The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing."
+  },
+  {
+   "autoescape": false,
+   "text": "Heating and hot water cost 1116 SEK, 70 SEK (5 %) less than a plain thermostat would have. The saving subtracts an estimated firewood cost."
+  },
+  {
+   "autoescape": false,
+   "text": "Heating and hot water cost 1116 SEK, 279 SEK (20 %) less than a plain thermostat would have."
+  },
+  {
+   "autoescape": false,
+   "text": "Heating and hot water cost 1116 SEK."
+  },
+  {
+   "autoescape": false,
+   "text": "Heating and hot water cost 1116 SEK."
+  },
+  {
+   "autoescape": false,
+   "text": "The indoor_temp_entity input has not updated for 480 min (limit 360 min)."
+  },
+  {
+   "autoescape": false,
+   "text": "The indoor_temp_entity input reports a time ahead of the clock (limit 360 min)."
+  },
+  {
+   "autoescape": false,
+   "text": "The indoor_temp_entity input has not updated for ? min (limit 360 min)."
+  },
+  {
+   "autoescape": false,
+   "text": "The indoor_temp_entity input has not updated for 0 min (limit 360 min)."
+  }
+ ],
+ "planted": [
+  "Heating and hot water cost 1116 a < b.",
+  "Heating and hot water cost 1116 a < b, 70 a < b (5 %) less than a plain thermostat would have.",
+  "Heating and hot water cost 1116 a < b, 279 a < b (20 %) less than a plain thermostat would have.",
+  "Heating and hot water cost 1116 a < b.",
+  "Heating and hot water cost 1116 a < b.",
+  "The a < b input has not updated for 480 min (limit 360 min).",
+  "The a < b input reports a time ahead of the clock (limit 360 min).",
+  "The a < b input has not updated for ? min (limit 360 min).",
+  "The a < b input has not updated for 0 min (limit 360 min)."
+ ],
+ "plant_bare": "a < b",
+ "special_chars_in_string_values": [],
+ "special_chars_in_texts": [
+  "'"
+ ]
+}
