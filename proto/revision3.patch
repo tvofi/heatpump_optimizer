@@ -1,0 +1,178 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 9953cbc2a9..81d443d29e 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -3522,7 +3522,7 @@ def _price_entity_state(hass: Any, config: Mapping[str, Any]) -> Any:
+     return hass.states.get(entity_id)
+ 
+ 
+-def _disinfection_switch(hass: HomeAssistant, config: dict[str, Any]) -> DisinfectionSwitch:
++def _disinfection_switch(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: dict[str, Any]) -> DisinfectionSwitch:
+     """The pump's disinfection switch, wired to this Home Assistant (#1067).
+ 
+     Its writes are ``hass.services.async_call`` and each one is judged by the
+@@ -3533,6 +3533,7 @@ def _disinfection_switch(hass: HomeAssistant, config: dict[str, Any]) -> Disinfe
+         config,
+         hass.services.async_call,
+         lambda entity_id: getattr(hass.states.get(entity_id), "state", None),
++        functools.partial(off_restore.guarded, hass, entry, "disinfection"),
+     )
+ 
+ 
+@@ -3929,7 +3930,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             lambda: _ctx_of(self)._thermal_params,
+             ctx._config,
+             action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
+-            disinfect=_disinfection_switch(hass, ctx._config),
++            disinfect=_disinfection_switch(hass, entry, ctx._config),
+             dhw_blocked=lambda: self._pump_signals.makes_no_dhw,
+         )
+ 
+diff --git a/custom_components/heatpump_optimizer/disinfection.py b/custom_components/heatpump_optimizer/disinfection.py
+index 50bef8189f..a49ff1401e 100644
+--- a/custom_components/heatpump_optimizer/disinfection.py
++++ b/custom_components/heatpump_optimizer/disinfection.py
+@@ -51,6 +51,7 @@ import asyncio
+ import logging
+ from collections.abc import Awaitable, Callable, Mapping
+ from datetime import datetime, timedelta
++from functools import partial
+ from typing import Any
+ 
+ from .const import (
+@@ -81,6 +82,11 @@ WRITE_TIMEOUT_S: float = 10.0
+ ON_ATTEMPTS_PER_BOOST: int = 2
+ 
+ 
++async def _unguarded(write: Callable[[], Awaitable[bool]]) -> bool:
++    """The default guard: the write runs."""
++    return await write()
++
++
+ async def _no_persist() -> None:
+     """The default persistence hook: nothing to save to."""
+ 
+@@ -89,8 +95,11 @@ class DisinfectionSwitch:
+     """Reads, and in control mode writes, the pump's disinfection switch."""
+ 
+     def __init__(
+-        self, config: Mapping[str, Any], service: ServiceCall, read_state: ReadState
++        self, config: Mapping[str, Any], service: ServiceCall, read_state: ReadState,
++        guard: Callable[[Callable[[], Awaitable[bool]]], Awaitable[bool]] = _unguarded,
+     ) -> None:
++        #: Runs a cycle's write where an unload waits for it, or refuses it unstarted.
++        self._guard = guard
+         #: The live effective configuration, read on every call.
+         self._config = config
+         self._service = service
+@@ -161,6 +170,10 @@ class DisinfectionSwitch:
+             return True
+         if self.on_attempts >= ON_ATTEMPTS_PER_BOOST:
+             return False
++        return await self._guard(lambda: self._claim_on(entity_id))
++
++    async def _claim_on(self, entity_id: str) -> bool:
++        """The ON, its record saved first and withdrawn if the write fails."""
+         self.on_attempts += 1
+         claimed = entity_id not in self.owned
+         if claimed:
+@@ -200,7 +213,7 @@ class DisinfectionSwitch:
+             if flag is not None:
+                 self._unreadable_since.pop(owned, None)
+                 if flag:
+-                    await self._write(owned, "turn_off")
++                    await self._guard(partial(self._write, owned, "turn_off"))
+                     continue
+                 self.owned.remove(owned)
+                 continue
+diff --git a/custom_components/heatpump_optimizer/heat_curve.py b/custom_components/heatpump_optimizer/heat_curve.py
+index bb61d8f951..10f3f21415 100644
+--- a/custom_components/heatpump_optimizer/heat_curve.py
++++ b/custom_components/heatpump_optimizer/heat_curve.py
+@@ -311,6 +311,8 @@ async def publish(
+     if fault_hold.holding(entry, hass, config, off=mode_off, released=released):
+         return False
+     async with off_restore.writing(hass, entry, MQTT_CONSUMER):  # armed and sent before any restore of it
++        if not await off_restore.may_write(hass, entry):
++            return False
+         await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER)  # no topic: no restorer, a no-op
+         await publish_ecl110_topics(
+             hass,
+diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+index 9a36868641..98ab776c4e 100644
+--- a/custom_components/heatpump_optimizer/off_restore.py
++++ b/custom_components/heatpump_optimizer/off_restore.py
+@@ -293,6 +293,19 @@ async def in_flight(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, ke
+         return await write
+ 
+ 
++async def may_write(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> bool:
++    """Inside a block: whether the entry still commands; asked by a write that arms no restore."""
++    return not ((await _armed_record(hass, entry)).closing or entry_tasks.abandoned())
++
++
++async def guarded(
++    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, write: Callable[[], Awaitable[bool]],
++) -> bool:
++    """A write that arms no restore, in flight like any other; False, never started, once the entry lets go."""
++    async with writing(hass, entry, key):
++        return await may_write(hass, entry) and await write()
++
++
+ async def _landed(held: _Held, key: str) -> None:
+     """Wait until no write is in flight on ``key``."""
+     while marks := held.writing.get(key):
+@@ -432,6 +445,8 @@ async def async_restore(
+     unwritten: its entity is no longer the optimizer's to write.
+     """
+     held = await _armed_record(hass, entry)
++    if held.closing and reason != "unload":
++        return 0  # the unload restores what is armed itself
+     before, sent = dict(held.armed), 0
+     keys = before.keys() | held.writing.keys()  # a write in flight may not have armed yet
+     for key in [k for k in _STALE if k in keys] + [k for k in keys if k not in _STALE]:
+@@ -441,7 +456,8 @@ async def async_restore(
+         try:
+             await _landed(held, key)
+             if key in held.armed:
+-                sent += await _restore_key(hass, entry, config, held, key, reason, let_go)
++                async with writing(hass, entry, key):  # an unload waits for this restore too
++                    sent += await _restore_key(hass, entry, config, held, key, reason, let_go)
+         finally:
+             held.busy.discard(key)
+     held.restores += sent
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index 9a693a5bac..6ba7e0f8f0 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -2014,7 +2014,7 @@ async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on:
+     """
+     try:
+         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
+-            if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
++            if await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
+                 await _send_supply(hass, entity_id, on)
+                 if (coord := getattr(entry, "runtime_data", None)) is not None:
+                     duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
+diff --git a/custom_components/heatpump_optimizer/supply_hold.py b/custom_components/heatpump_optimizer/supply_hold.py
+index b1139327d3..6e71485802 100644
+--- a/custom_components/heatpump_optimizer/supply_hold.py
++++ b/custom_components/heatpump_optimizer/supply_hold.py
+@@ -317,10 +317,13 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
+     if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
+             or (last is not None and now - last < timedelta(minutes=RETRY_MINUTES)) or fault_hold.consult(entry, inp, now):
+         return False
+-    held.cooling_returned = now
+-    _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
+-                    live.label, key)
+-    return await pump_mode.write_mode(inp.hass, entity, key)
++
++    async def write() -> bool:
++        held.cooling_returned = now
++        _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
++                        live.label, key)
++        return await pump_mode.write_mode(inp.hass, entity, key)
++    return await off_restore.guarded(inp.hass, entry, "pump_mode", write)
+ 
+ 
+ def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:
