@@ -12,3 +12,4 @@
 1798043421 CKPT verdict merge names bd5117ce; waiting for NONCE snapshot 41be1c513dc7
 1798043508 HB alive
 1798044027 INBOX acked through 2
+1798044038 DONE verdict merge bd5117ce at probe/pre-4854-dc5608aa; signing left to its own job
