@@ -4,7 +4,8 @@ failure is recorded below WARNING or not at all, and does not leave the handler.
 
 Universe: `tools/audit/enumerate.py d1-excepts` (every except handler in the package).
 Seam (static, AST of the handler body, nested defs excluded):
-  - no `raise` in the handler, and
+  - no `raise` in the handler, and its body can end without raising: a call of a module function
+    counts as a raise when that function's own body cannot end any other way (`cannot_end`), and
   - the highest record it makes is below WARNING: direct `_LOGGER.<level>` calls, `log_held(...)`
     (a latched WARNING), `_LOGGER.exception`, and one level of package helpers the handler calls by
     name whose own body logs at WARNING+ (e.g. `self._weather_fetch_failed`) count as records.
@@ -15,7 +16,9 @@ the fault-free control across the armed phases) or the local arm (m5_table.tsv).
 
 Command: PYTHONPATH=tests/hastub python3 <this> [--null] [--perturb] [--json OUT]
   --null     a fixture module: a handler logging at WARNING, one re-raising, one returning the
-             error, one narrow parse fallback -> seams that are not 'carried'/'parse' = 0
+             error, one narrow parse fallback, four that end in a call that always raises
+             -> seams that are not 'carried'/'parse' = 0
+  --returning  a fixture module of handlers that end in a call that can return: every one counts
   --perturb  a scratch copy of the package with one planted broad handler recording at debug
              appended to coordinator.py: every count 1 more
 """
@@ -55,13 +58,115 @@ async def d(hass):
         await hass.services.async_call("a", "b", {})
     except Exception as err:
         return f"failed: {err}"
+def _fail(err):
+    _LOGGER.debug("failing: %s", err)
+    raise RuntimeError(str(err)) from err
+def _fail_by_way_of(err):
+    if isinstance(err, OSError):
+        _fail(err)
+    else:
+        raise RuntimeError("other") from err
+async def _fail_async(err):
+    _fail(err)
+async def e(store):
+    try:
+        await store.async_save({})
+    except Exception as err:
+        _fail(err)
+async def f(store):
+    try:
+        await store.async_save({})
+    except Exception as err:
+        _LOGGER.debug("x %s", err)
+        _fail_by_way_of(err)
+async def g(store):
+    try:
+        await store.async_save({})
+    except Exception as err:
+        await _fail_async(err)
+async def h(store):
+    try:
+        await store.async_save({})
+    except Exception as err:
+        return _fail(store)
 '''
+# Handlers that end in a call that can return, one helper per way to get there: a raise under a
+# condition, one branch of two, a return before the raise, a raise caught inside, a suppressing `with`,
+# a loop left early, a generator, a wrapped function, a coroutine never awaited, a recursion with no
+# raise of its own, a name bound again later, a name bound locally, a function this module does not
+# define. And one handler that can go on with its loop before it reaches the call.
+RETURNING_SRC = '''
+import contextlib
+import logging
+from elsewhere import imported_fail
+_LOGGER = logging.getLogger(__name__)
+def _raises(err):
+    raise RuntimeError(str(err)) from err
+def maybe(err):
+    if isinstance(err, OSError):
+        raise err
+def half(err):
+    if isinstance(err, OSError):
+        raise err
+    else:
+        _LOGGER.debug("half")
+def early(err):
+    if err is None:
+        return
+    raise err
+def caught(err):
+    try:
+        raise err
+    except OSError:
+        _LOGGER.debug("caught")
+def suppressed(err):
+    with contextlib.suppress(OSError):
+        raise err
+def looped(err):
+    while True:
+        if err is None:
+            break
+        raise err
+def generated(err):
+    yield err
+    raise err
+@contextlib.contextmanager
+def wrapped(err):
+    raise err
+async def unawaited(err):
+    raise err
+def again(err):
+    again(err)
+def rebound(err):
+    raise err
+rebound = print
+async def goes_on(stores):
+    for store in stores:
+        try:
+            await store.async_save({})
+        except Exception as err:
+            if store is None:
+                continue
+            _raises(err)
+''' + "".join(f'''
+async def use_{name}(store{", _raises=print" if name == "_raises" else ""}):
+    try:
+        await store.async_save({{}})
+    except Exception as err:
+        {name}(err)
+''' for name in ("maybe", "half", "early", "caught", "suppressed", "looped", "generated", "wrapped", "unawaited",
+                 "again", "rebound", "_raises", "imported_fail"))
+FIXTURES = {"--null": NULL_SRC, "--returning": RETURNING_SRC}
+
+
+def fixture():
+    return next((src for flag, src in FIXTURES.items() if flag in sys.argv), None)
 
 
 def handlers():
-    if "--null" in sys.argv:
+    if fixture() is not None:
         return [("fixture.py", n.lineno, "broad" if n.type is None or getattr(n.type, "id", "") == "Exception" else "narrow", "?")
-                for n in ast.walk(ast.parse(NULL_SRC)) if isinstance(n, ast.ExceptHandler)]
+                for n in ast.walk(ast.parse(fixture())) if isinstance(n, ast.ExceptHandler)]
     out = subprocess.run([sys.executable, ENUMERATE, "d1-excepts"], capture_output=True,
                          text=True, check=True, cwd=ROOT).stdout.split("\n")
     rows = []
@@ -76,7 +181,7 @@ def handlers():
 
 def source(f):
     if f == "fixture.py":
-        return NULL_SRC
+        return fixture()
     s = open(os.path.join(ROOT, f), encoding="utf-8").read()
     return s
 
@@ -131,6 +236,69 @@ def called_names(nodes):
     return out
 
 
+def raising_call(expr, defs, local, seen):
+    """Whether `expr` is a call of a function of this module that can only raise, read from its body.
+    A name bound more than once, or by the caller itself, is not resolved, and neither is a method, an
+    import or a decorated function: an unresolved call can return, so its handler still counts."""
+    awaited = isinstance(expr, ast.Await)
+    call = expr.value if awaited else expr
+    if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)):
+        return False
+    name = call.func.id
+    fn = defs.get(name)
+    if fn is None or name in local or name in seen or fn.decorator_list or awaited != isinstance(fn, ast.AsyncFunctionDef):
+        return False
+    if any(isinstance(n, (ast.Yield, ast.YieldFrom)) for n in walk_no_defs(fn.body)):
+        return False
+    return cannot_end(fn.body, defs, bound_names(fn), seen | {name})
+
+
+def cannot_end(body, defs, local, seen=frozenset()):
+    """Whether every way through `body` raises. Any statement this does not model can end."""
+    for s in body:
+        if isinstance(s, ast.Raise):
+            return True
+        if isinstance(s, (ast.Expr, ast.Return)) and s.value is not None and raising_call(s.value, defs, local, seen):
+            return True
+        if isinstance(s, ast.If) and s.orelse and cannot_end(s.body, defs, local, seen) and cannot_end(s.orelse, defs, local, seen):
+            return True
+        if any(isinstance(n, (ast.Return, ast.Break, ast.Continue)) for n in walk_no_defs([s])):
+            return False
+    return False
+
+
+def bound_names(fn):
+    """Every name `fn` binds for itself: parameters, assignments, imports, nested definitions."""
+    a = fn.args
+    out = {x.arg for x in a.posonlyargs + a.args + a.kwonlyargs + [y for y in (a.vararg, a.kwarg) if y]}
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            out.add(n.id)
+        elif isinstance(n, ast.alias):
+            out.add((n.asname or n.name).split(".")[0])
+        elif n is not fn and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            out.add(n.name)
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            out.add(n.name)
+    return out
+
+
+def module_functions(tree):
+    """name -> def, for the module's own functions whose name nothing else in the module binds."""
+    defs, bound = {}, []
+    for n in walk_no_defs(tree.body):
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound.append(n.name)
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            bound.append(n.id)
+        elif isinstance(n, ast.alias):
+            bound.append((n.asname or n.name).split(".")[0])
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and bound.count(n.name) == 1:
+            defs[n.name] = n
+    return defs
+
+
 def _rank_keys(ids_funcs):
     """(file, func, rank of the handler's line within its function): the finder's arms ran at 92d38ecb,
     whose line numbers differ from this tree; the rank within a function is stable."""
@@ -177,7 +345,7 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import ratchet
         sys.exit(ratchet.main(["--controls", "N-swallowed-failure"]))
-    trees, funcs = {}, {}
+    trees, funcs, module = {}, {}, {}
     seams = []
     global RANK, ROOT
     if "--perturb" in sys.argv:
@@ -190,12 +358,17 @@ def main():
         if f not in trees:
             trees[f] = ast.parse(source(f))
             funcs[f] = {}
+            module[f] = module_functions(trees[f])
             for n in ast.walk(trees[f]):
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     funcs[f].setdefault(n.name, []).append(n)
         try_node, h = next((t, hh) for t in ast.walk(trees[f]) if isinstance(t, ast.Try)
                            for hh in t.handlers if hh.lineno == ln or (hh.body and hh.body[0].lineno == ln))
         if any(isinstance(n, ast.Raise) for n in walk_no_defs(h.body)):
+            continue
+        around = [fn for fn in ast.walk(trees[f]) if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+                  and fn.lineno <= h.lineno <= fn.end_lineno]
+        if cannot_end(h.body, module[f], set().union(*map(bound_names, around))):
             continue
         lv = log_level(h.body)
         for name in called_names(h.body):  # one level of package helpers

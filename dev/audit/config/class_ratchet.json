@@ -478,12 +478,20 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "tree"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--returning"
+     ],
+     "expect": 14
+    }
+   ],
    "gate_self_test": true,
    "count": 54
   },
