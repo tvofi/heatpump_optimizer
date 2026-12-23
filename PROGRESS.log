@@ -5,3 +5,4 @@
 1798023162 CKPT merged main (conflict in structure_budgets.json); scoped gate running snapshot 74b3e6dd7b54
 1798023347 HB alive
 1798023625 CKPT plan-identity guard pinned; gate restarting at final head snapshot b72a81995714
+1798023750 CKPT moving the R12-SEAM-cycle section out of the frozen features.py (ciproxy red) snapshot c22c58c41f63
