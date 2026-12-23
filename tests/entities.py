@@ -48689,7 +48689,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
         # #4483: one line per load, named by what it scrubbed or refused; #4482: the
         # rows a landed first read dropped, which no later cycle reads again.
-        ("store.py", "_scrubbed"): 2, ("room_record.py", "async_note_cycle"): 1,
+        ("store.py", "_scrubbed"): 2, ("room_record.py", "_load"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
         # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
         ("flow_meter.py", "house_meter_page"): 1,
@@ -50961,6 +50961,7 @@ _R11_CL_REGISTRY = {
     ('snapshots.py', 'SnapshotRing.start_day'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('snapshots.py', 'SnapshotRing.take'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('solve_gate.py', 'async_optimize_now'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('store.py', 'QuarantiningStore.async_load'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save_if_changed'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sysid.py', 'SystemIdentification.book_measured'): ('non_parameter', _R11_CL_WHY["sysid"]),

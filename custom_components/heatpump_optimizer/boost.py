@@ -207,6 +207,9 @@ class BoostState:
     #: #3862: the user's "External heat block override" switch. Persisted, no
     #: timeout; ``external_heat.blocking`` applies it.
     ignore_extheat_block: bool = False
+    #: An end lay past its own length from the clock and was shortened: what
+    #: is held is no longer what the store holds (#4481). Never persisted.
+    held_to_length: bool = False
 
     def settle(self, end: datetime, since: datetime | None) -> None:
         """Start the tail a space boost live from ``since`` until ``end`` owes.
@@ -324,6 +327,7 @@ class BoostState:
             # a duration, not an instant (D1-s3-05), so it is held to that
             # length from now rather than for the step as well.
             slots[channel] = utc_shift(now, lead)
+            self.held_to_length = True
 
     def expire(self, now: datetime) -> None:
         for channel, end in list(self.until.items()):
@@ -773,13 +777,9 @@ async def restore(coord: Any) -> None:
         return
     now = dt_util.now()
     held = held_for(coord)
-    shortened = False
     for channel in CHANNELS:
         payload = raw.get(channel)
-        if isinstance(payload, Mapping):
-            parsed = _parse_until(payload.get("until"))
-        else:
-            parsed = None
+        parsed = _parse_until(payload.get("until")) if isinstance(payload, Mapping) else None
         # Both sides through as_utc (#1299's rule): the loader keeps a naive
         # stamp naive when no zone is configured (F3.1's recorded decision),
         # and comparing it straight against an aware now is the TypeError the
@@ -788,7 +788,6 @@ async def restore(coord: Any) -> None:
         if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
             length = _restored_length(channel, payload)
             held.restore_boost(channel, parsed, length, now)
-            shortened |= held.until.get(channel) != parsed
         block = raw.get(f"block_{channel}")
         if isinstance(block, Mapping):
             parsed_block = _parse_until(block.get("until"))
@@ -797,12 +796,11 @@ async def restore(coord: Any) -> None:
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
                 _restore_block(held, channel, parsed_block, block, now)
-                shortened |= held.blocked.get(channel) != parsed_block
     held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
-    if shortened:
-        # The stored end lies past the window it was pressed for: a later boot
+    if held.held_to_length:
+        # A stored end lies past the window it was pressed for: a later boot
         # would open that window afresh from the same stamp (#4481).
         await persist(coord)
 

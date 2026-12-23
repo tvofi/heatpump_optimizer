@@ -614,9 +614,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # A line and a meta mean are each one record (ledger._clean_month).
         "ledger/months/*/lines/*/kwh": _R._replace(whole=_LINE), "ledger/months/*/lines/*/sek": _R._replace(whole=_LINE),
         "ledger/months/*/meta/~": _TEXT, "ledger/months/*/meta/*/sum": _R._replace(whole=_MEAN),
-        "ledger/months/*/meta/*/count": Domain("int", 1, whole=_MEAN),
         "ledger/months/*/meta/scenario_live_start/sum": _EPOCH._replace(whole=_MEAN),
-        "ledger/months/*/meta/scenario_live_start/count": Domain("int", 1, whole=_MEAN),
+        **{f"ledger/months/*/meta/{mean}/count": Domain("int", 1, whole=_MEAN) for mean in ("*", "scenario_live_start")},
         "starts/lifetime": _COUNT, "starts/months/~": _MONTH,
         "starts/months/*": Domain("int", 1), "starts/running": _FLAG,
         # A receipt's reconciling set is one record (ledger.stored_reports);
