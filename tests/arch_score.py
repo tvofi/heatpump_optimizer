@@ -385,6 +385,437 @@ def smoke() -> None:
             R.check(f"{c['id']} applies to the pinned tree", ok, detail)
 
 
+def unread_private_global_spellings() -> None:
+    """#4675 (D7-k1-10): C7 catches self-loading and class-body private registries."""
+    from archscore import counters
+
+    def count(src: str) -> int:
+        return counters.unread_private_globals({"m": ast.parse(src)})
+
+    cases = [
+        ("seen: module tuple never loaded", "_KEEP = (lambda o: o._x,)\n", 1),
+        ("hole: module list self-loading via .append", "_KEEP: list = []\n_KEEP.append(lambda o: o._x)\n", 1),
+        ("hole: module list via unbound list.append", "_KEEP: list = []\nlist.append(_KEEP, lambda o: o._x)\n", 1),
+        ("hole: module dict self-loading via subscript store", "_KEEP: dict = {}\n_KEEP['k'] = lambda o: o._x\n", 1),
+        ("hole: class-body staticmethod registry", "class C:\n    _keep = staticmethod(lambda o: o._x)\n", 1),
+        ("hole: class-body self-loading list registry",
+         "class C:\n    _keep: list = []\n    _keep.append(lambda o: o._x)\n", 1),
+        ("null: module list read by a call", "_KEEP = []\n_KEEP.append(1)\nf(_KEEP)\n", 0),
+        ("null: module list read via returning pop()", "_KEEP = [1]\nx = _KEEP.pop()\n", 0),
+        ("null: class attribute read via self", "class C:\n    _x = 1\n    def f(self):\n        return self._x\n", 0),
+        ("null: HA entity class attr _attr_device_class", "class C:\n    _attr_device_class = 'temp'\n", 0),
+        ("hole: non-HA _attr_keep_alive in class body",
+         "class C:\n    _attr_keep_alive = staticmethod(lambda o: o._x)\n", 1),
+        ("hole: _attr_device_class at module scope", "_attr_device_class = (lambda o: o._x,)\n", 1),
+        ("null: class-body typed scalar default written on self",
+         "class C:\n    _step: float = 0.0\n    def f(self):\n        self._step = 1.0\n", 0),
+        ("null: class-body typed negative scalar default written on self",
+         "class C:\n    _step: float = -1.0\n    def f(self):\n        self._step = 1.0\n", 0),
+        ("null: class-body typed class default written on arg",
+         "class Step:\n    pass\nclass C:\n    _step: Step = Step()\ndef f(m):\n    m._step = Step()\n", 0),
+        ("null: class-body typed class default with constant args/kwargs",
+         "class Step:\n    pass\nclass C:\n    _step: Step = Step(0, k=-1)\ndef f(m):\n    m._step = Step()\n", 0),
+        ("hole: class-body typed class default with lambda arg",
+         "class Step:\n    pass\nclass C:\n    _step: Step = Step(lambda o: o._x)\ndef f(m):\n    m._step = Step()\n", 1),
+        ("hole: class-body typed class default with lambda kwarg",
+         "class Step:\n    pass\nclass C:\n    _step: Step = Step(k=lambda o: o._x)\ndef f(m):\n    m._step = Step()\n", 1),
+        ("hole: class-body typed scalar never written as instance attr",
+         "class C:\n    _DEAD: float = 0.0\n", 1),
+        ("hole: class-body typed keepalive tuple even when self._keep written",
+         "class C:\n    _keep: tuple = (lambda o: o._x,)\n    def f(self):\n        self._keep = ()\n", 1),
+        ("hole: class-body typed staticmethod even when self._keep written",
+         "class C:\n    _keep: object = staticmethod(lambda o: o._x)\n    def f(self):\n        self._keep = None\n", 1),
+        ("hole: class-body typed self-loading list even when self._keep written",
+         "class C:\n    _keep: list = []\n    _keep.append(lambda o: o._x)\n    def f(self):\n        self._keep = []\n", 1),
+        ("hole: class-body untyped Assign even when self._keep written",
+         "class C:\n    _keep = 0.0\n    def f(self):\n        self._keep = 1.0\n", 1),
+        ("hole: class-body typed call to function even when self._keep written",
+         "def _helper():\n    return 1\nclass C:\n    _keep: int = _helper()\n    def f(self):\n        self._keep = 0\n", 1),
+        ("null: class-body typed bare annotation written on self",
+         "class C:\n    _step: float\n    def f(self):\n        self._step = 1.0\n", 0),
+        ("hole: class-body typed bare annotation never written",
+         "class C:\n    _DEAD: float\n", 1),
+        ("hole: module-level AnnAssign even if attr written in fn",
+         "_KEEP: float = 0.0\ndef f(m):\n    m._KEEP = 1.0\n", 1),
+    ]
+    for label, src, want in cases:
+        got = count(src)
+        R.check(f"unread_private_globals {label} == {want}", got == want, f"got {got}")
+
+
+_HUB_R12_PKG = """import contextlib
+import functools
+from homeassistant.helpers.event import async_track_state_change_event
+
+
+class Params:
+    x = 0
+
+
+class _Bumper:
+    def apply(self, cfg):
+        cfg.x = 1
+
+
+class _Holder:
+    def __init__(self, cfg):
+        self.cfg = cfg
+
+    def apply(self):
+        self.cfg.x = 1
+
+
+def _bump(cfg):
+    cfg.x = 1
+
+
+class HeatPumpOptimizerCoordinator:
+    def __init__(self, hass):
+        self.hass = hass
+        self._opt_config = Params()
+        self._thermal_params = Params()
+        self._current_state = Params()
+        {INIT}
+
+    def _on_ev(self, event):
+        {EVENT}
+
+    def _ret_cfg(self):
+        return self._opt_config
+
+    @contextlib.contextmanager
+    def _cm_cfg(self):
+        yield self._opt_config
+
+    @contextlib.asynccontextmanager
+    def _acm_cfg(self):
+        yield self._opt_config
+
+    def _sub_gen(self):
+        yield self._opt_config
+
+    @contextlib.contextmanager
+    def _cm_from(self):
+        yield from self._sub_gen()
+
+    async def _async_update_data(self):
+        {CYCLE}
+        return {}
+"""
+
+
+def hub_r12_spellings() -> None:
+    """#4678 (D7-k1-13..16): indirect calls, local collaborators/containers, generators, wrapped event roots."""
+    from archscore.metrics import common, hub_solve_writes as H
+
+    def sites(cycle: str = "pass", event: str = "pass", init: str = "pass") -> int:
+        with tempfile.TemporaryDirectory(prefix="archscore-hub-r12-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            src = _HUB_R12_PKG.replace("{CYCLE}", cycle).replace("{EVENT}", event).replace("{INIT}", init)
+            (pkg / "coordinator.py").write_text(src)
+            common.reset_caches()
+            common.load.cache_clear()
+            return H.measure(Path(tmp))["value"]
+
+    cases = [
+        ("seen: direct helper call", dict(cycle="_bump(self._opt_config)"), 1),
+        ("D7-k1-13: async_add_executor_job",
+         dict(cycle="await self.hass.async_add_executor_job(_bump, self._opt_config)"), 1),
+        ("D7-k1-13: run_in_executor",
+         dict(cycle="await self.hass.loop.run_in_executor(None, _bump, self._opt_config)"), 1),
+        ("D7-k1-13: functools.partial call",
+         dict(cycle="functools.partial(_bump, self._opt_config)()"), 1),
+        ("D7-k1-13: nested def",
+         dict(cycle="def _inner(cfg):\n            cfg.x = 1\n        _inner(self._opt_config)"), 1),
+        ("D7-k1-14: constructed in place",
+         dict(cycle="_Bumper().apply(self._opt_config)"), 1),
+        ("D7-k1-14: local holder inline",
+         dict(cycle="_Holder(self._opt_config).apply()"), 1),
+        ("D7-k1-14: local holder variable",
+         dict(cycle="h = _Holder(self._opt_config)\n        h.apply()"), 1),
+        ("D7-k1-14: element of a list loop",
+         dict(cycle="hubs = [self._opt_config]\n        for cfg in hubs:\n            cfg.x = 1"), 1),
+        ("D7-k1-14: dict value subscript",
+         dict(cycle='d = {"c": self._opt_config}\n        d["c"].x = 1'), 1),
+        ("D7-k1-14 null: container mutation is not a hub write",
+         dict(cycle="hubs = [self._opt_config]\n        hubs.append(1)"), 0),
+        ("D7-k1-15 seen: return helper",
+         dict(cycle="cfg = self._ret_cfg()\n        cfg.x = 1"), 1),
+        ("D7-k1-15: contextmanager yield",
+         dict(cycle="with self._cm_cfg() as cfg:\n            cfg.x = 1"), 1),
+        ("D7-k1-15: asynccontextmanager yield",
+         dict(cycle="async with self._acm_cfg() as cfg:\n            cfg.x = 1"), 1),
+        ("D7-k1-15: contextmanager yield from",
+         dict(cycle="with self._cm_from() as cfg:\n            cfg.x = 1"), 1),
+        ("D7-k1-16 seen: event by reference",
+         dict(init="async_track_state_change_event(self.hass, [], self._on_ev)",
+              event="self._current_state.x = 1"), 1),
+        ("D7-k1-16: event wrapped in lambda",
+         dict(init="async_track_state_change_event(self.hass, [], lambda e: self._on_ev(e))",
+              event="self._current_state.x = 1"), 1),
+        ("D7-k1-16: event wrapped in nested def",
+         dict(init="def _cb(e):\n            self._on_ev(e)\n        async_track_state_change_event(self.hass, [], _cb)",
+              event="self._current_state.x = 1"), 1),
+        ("D7-k1-16: event via getattr",
+         dict(init='async_track_state_change_event(self.hass, [], getattr(self, "_on_ev"))',
+              event="self._current_state.x = 1"), 1),
+        ("D7-k1-16: event via local alias",
+         dict(init="cb = self._on_ev\n        async_track_state_change_event(self.hass, [], cb)",
+              event="self._current_state.x = 1"), 1),
+        ("D7-k1-16 null: unrelated lambda",
+         dict(init="async_track_state_change_event(self.hass, [], lambda e: None)",
+              event="self._current_state.x = 1"), 0),
+    ]
+    for label, kw, want in cases:
+        got = sites(**kw)
+        R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")
+
+
+def payload_r12_spellings() -> None:
+    """#4679 (D7-k1-18, 19, 26): unfollowed exprs, aliased Any, off-cycle publishers."""
+    from archscore.metrics import common, untyped_payload_keys as U
+
+    def measure(coord_src: str, payload_src: str = "", other_src: str = "") -> dict:
+        with tempfile.TemporaryDirectory(prefix="archscore-pay-r12-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "coordinator.py").write_text(coord_src)
+            if payload_src:
+                (pkg / "payload.py").write_text(payload_src)
+            if other_src:
+                (pkg / "other.py").write_text(other_src)
+            common.reset_caches()
+            common.load.cache_clear()
+            return U.measure(Path(tmp))
+
+    base_coord = (
+        "import copy\n"
+        "from types import MappingProxyType\n"
+        "def _view():\n"
+        "    d = {'p': 1}\n"
+        "    return {RET}\n"
+        "class HeatPumpOptimizerCoordinator:\n"
+        "    async def _async_update_data(self):\n"
+        "        data = {}\n"
+        "        {MERGE}\n"
+        "        return data\n"
+    )
+    expr_cases = [
+        ("seen: return d", "d", "data = {**data, **_view()}", 1),
+        ("seen: data |= view", "d", "data |= _view()", 1),
+        ("D7-k1-18: d.copy()", "d.copy()", "data = {**data, **_view()}", 1),
+        ("D7-k1-18: copy.deepcopy(d)", "copy.deepcopy(d)", "data = {**data, **_view()}", 1),
+        ("D7-k1-18: MappingProxyType(d)", "MappingProxyType(d)", "data = {**data, **_view()}", 1),
+        ("D7-k1-18: dict of pairs", "dict([('p', 1)])", "data = {**data, **_view()}", 1),
+        ("D7-k1-18: data = data | view", "d", "data = data | _view()", 1),
+        ("D7-k1-18: tuple-bound view", "d", "extra, _n = _view(), 0\n        data = {**data, **extra}", 1),
+        ("D7-k1-18: walrus view", "d", "data = {**data, **(extra := _view())}", 1),
+    ]
+    for label, ret, merge, want in expr_cases:
+        got = measure(base_coord.replace("{RET}", ret).replace("{MERGE}", merge))["value"]
+        R.check(f"untyped_payload_keys {label} == {want}", got == want, f"got {got}")
+
+    # Fail-closed check for an unfollowed external expression
+    unfollowed = measure(
+        "class HeatPumpOptimizerCoordinator:\n"
+        "    async def _async_update_data(self):\n"
+        "        return _external_unknown()\n"
+    )
+    R.check("untyped_payload_keys D7-k1-18: unfollowed expr fails closed into dynamic_key_sites",
+            bool(unfollowed["details"]["dynamic_key_sites"]), f"got {unfollowed['details']}")
+
+    alias_coord = (
+        "from .payload import Payload\n"
+        "class HeatPumpOptimizerCoordinator:\n"
+        "    async def _async_update_data(self) -> Payload:\n"
+        "        return {'p': 1}\n"
+    )
+    alias_cases = [
+        ("seen: bare Any", "from typing import Any, TypedDict\nclass Payload(TypedDict):\n    p: Any\n", "", 1),
+        ("seen: module alias", "from typing import Any, TypedDict\n_A = Any\nclass Payload(TypedDict):\n    p: _A\n", "", 1),
+        ("seen null: typed int", "from typing import TypedDict\nclass Payload(TypedDict):\n    p: int\n", "", 0),
+        ("D7-k1-19: import alias Any",
+         "from typing import Any as AnyValue, TypedDict\nclass Payload(TypedDict):\n    p: AnyValue\n", "", 1),
+        ("D7-k1-19: typing_extensions Any alias",
+         "from typing import TypedDict\nfrom typing_extensions import Any as AnyExt\n"
+         "class Payload(TypedDict):\n    p: AnyExt\n", "", 1),
+        ("D7-k1-19: builtins object alias",
+         "from builtins import object as AnyObj\nfrom typing import TypedDict\n"
+         "class Payload(TypedDict):\n    p: AnyObj\n", "", 1),
+        ("D7-k1-19: package re-export of import alias",
+         "from typing import TypedDict\nfrom .other import AnyValue\nclass Payload(TypedDict):\n    p: AnyValue\n",
+         "from typing import Any as AnyValue\n", 1),
+        ("D7-k1-19: if-nested alias",
+         "from typing import Any, TypedDict\nif True:\n    _IfAny = Any\nclass Payload(TypedDict):\n    p: _IfAny\n",
+         "", 1),
+        ("D7-k1-19: tuple-bound alias",
+         "from typing import Any, TypedDict\n_TA, _TB = Any, int\nclass Payload(TypedDict):\n    p: _TA\n", "", 1),
+    ]
+    for label, psrc, osrc, want in alias_cases:
+        got = measure(alias_coord, psrc, osrc)["value"]
+        R.check(f"untyped_payload_keys {label} == {want}", got == want, f"got {got}")
+
+    pub_cases = [
+        ("D7-k1-26: _publish_uncycled helper",
+         "async def _publish_uncycled(coord, data):\n    coord.data = data\n"
+         "class HeatPumpOptimizerCoordinator:\n"
+         "    async def _async_update_data(self):\n        return {}\n"
+         "    async def notify(self):\n        await _publish_uncycled(self, {**self.data, 'p': 1})\n", "", 1),
+        ("D7-k1-26: async_set_updated_data",
+         "class HeatPumpOptimizerCoordinator:\n"
+         "    async def _async_update_data(self):\n        return {}\n"
+         "    def notify(self):\n        self.async_set_updated_data({**self.data, 'p': 1})\n", "", 1),
+        ("D7-k1-26: direct self.data store",
+         "class HeatPumpOptimizerCoordinator:\n"
+         "    async def _async_update_data(self):\n        return {}\n"
+         "    def notify(self):\n        self.data = {**self.data, 'p': 1}\n", "", 1),
+        ("D7-k1-26 null: typed off-cycle publish",
+         "from .payload import Payload\n"
+         "class HeatPumpOptimizerCoordinator:\n"
+         "    async def _async_update_data(self) -> Payload:\n        return {}\n"
+         "    def notify(self):\n        self.async_set_updated_data({'p': 1})\n",
+         "from typing import TypedDict\nclass Payload(TypedDict):\n    p: int\n", 0),
+    ]
+    for label, csrc, psrc, want in pub_cases:
+        got = measure(csrc, psrc)["value"]
+        R.check(f"untyped_payload_keys {label} == {want}", got == want, f"got {got}")
+
+
+def family_r12_spellings() -> None:
+    """#4680 (D7-k1-20, 21): all shipped catalogues + non-literal overrides + refusal on unreadable table."""
+    from archscore import counters
+    from archscore.metrics import family_splits as F
+
+    def mk_tree(tmp: Path, names: dict[str, dict[str, str]], const_src: str) -> Path:
+        pkg = tmp / "custom_components" / "heatpump_optimizer"
+        tr = pkg / "translations"
+        tr.mkdir(parents=True)
+        for lang in ("da", "de", "en", "fi", "nb", "sv"):
+            lang_names = names.get(lang, {"fam_a": "Fam Alpha", "fam_b": "Fam Beta"})
+            (tr / f"{lang}.json").write_text(json.dumps({"entity": {"sensor": {
+                k: {"name": v} for k, v in lang_names.items()
+            }}}))
+        (pkg / "const.py").write_text(const_src)
+        return tmp
+
+    clean_const = "ENTITY_FAMILY_OVERRIDES: dict[str, str] = {}\n"
+    with tempfile.TemporaryDirectory(prefix="archscore-fam-r12-") as t:
+        base = mk_tree(Path(t) / "base", {}, clean_const)
+        R.check("family_splits null: unsplit across six catalogues == 0", F.measure(base)["value"] == 0)
+        for lang in ("sv", "de", "fi", "nb", "da"):
+            names = {
+                other: (
+                    {"fam_a": "Aaa Alpha", "fam_b": "Fam Beta", "other": "Cab Mid"}
+                    if other == lang
+                    else {"fam_a": "Fam Alpha", "fam_b": "Fam Beta", "other": "Zzz"}
+                )
+                for other in ("da", "de", "en", "fi", "nb", "sv")
+            }
+            got = F.measure(mk_tree(Path(t) / f"split_{lang}", names, clean_const))["value"]
+            R.check(f"family_splits D7-k1-20: split in {lang}.json == 1", got == 1, f"got {got}")
+
+        ov_cases = [
+            ("seen: literal dict", "ENTITY_FAMILY_OVERRIDES = {'fam_a': 'm7'}\n", 1),
+            ("D7-k1-21: **dict.fromkeys spread",
+             "ENTITY_FAMILY_OVERRIDES = {**dict.fromkeys(('fam_a',), 'm7')}\n", 1),
+            ("D7-k1-21: MappingProxyType",
+             "from types import MappingProxyType\nENTITY_FAMILY_OVERRIDES = MappingProxyType({'fam_a': 'm7'})\n", 1),
+            ("D7-k1-21: dict of pairs",
+             "ENTITY_FAMILY_OVERRIDES = dict([('fam_a', 'm7')])\n", 1),
+            ("D7-k1-21: dict union",
+             "ENTITY_FAMILY_OVERRIDES = {} | {'fam_a': 'm7'}\n", 1),
+        ]
+        for idx, (label, csrc, want) in enumerate(ov_cases):
+            got = counters.family_orphan_overrides(mk_tree(Path(t) / f"ov_{idx}", {}, csrc))
+            R.check(f"family_orphan_overrides {label} == {want}", got == want, f"got {got}")
+
+        for idx, bad_src in enumerate([
+            "ENTITY_FAMILY_OVERRIDES = make_overrides()\n",
+            "ENTITY_FAMILY_OVERRIDES = {}\nENTITY_FAMILY_OVERRIDES['fam_a'] = 'm7'\n",
+        ]):
+            try:
+                F.overrides(mk_tree(Path(t) / f"bad_{idx}", {}, bad_src))
+                raised = False
+            except ValueError:
+                raised = True
+            R.check(f"family_splits.overrides D7-k1-21: unreadable spelling #{idx} raises ValueError", raised)
+
+
+def unused_boundary_r12_spellings() -> None:
+    """#4681 (D7-k1-22, 23): dynamic boundary imports and annotation-only string reads."""
+    from archscore.metrics import common, layering
+
+    def count(src: str) -> int:
+        with tempfile.TemporaryDirectory(prefix="archscore-lay-r12-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "pure.py").write_text(src)
+            common.reset_caches()
+            common.load.cache_clear()
+            return layering.measure(Path(tmp))["unused_boundary_imports"]
+
+    cases = [
+        ("seen: unread import homeassistant", "import homeassistant\n", 1),
+        ("D7-k1-22: discarded import_module", 'import importlib\nimportlib.import_module("homeassistant")\n', 1),
+        ("D7-k1-22: discarded import_module name=",
+         'import importlib\nimportlib.import_module(name="homeassistant")\n', 1),
+        ("D7-k1-22: discarded import_module const",
+         'import importlib\n_M = "homeassistant"\nimportlib.import_module(_M)\n', 1),
+        ("D7-k1-22: unread bound import_module",
+         'import importlib\n_ha = importlib.import_module("homeassistant")\n', 1),
+        ("D7-k1-22 null: used bound import_module",
+         'import importlib\n_ha = importlib.import_module("homeassistant")\nX = _ha.const\n', 0),
+        ("D7-k1-23: string constant outside annotation",
+         'import homeassistant\n_S = "homeassistant.helpers.storage"\n', 1),
+        ("D7-k1-23: dict key string outside annotation",
+         'import homeassistant\n_D = {"homeassistant": 1}\n', 1),
+        ("D7-k1-23 null: arg string annotation",
+         'import homeassistant\ndef f(x: "homeassistant.core.HomeAssistant") -> None:\n    pass\n', 0),
+        ("D7-k1-23 null: subscript string annotation",
+         'import homeassistant\ndef f(x: list["homeassistant"]) -> None:\n    pass\n', 0),
+        ("D7-k1-23 null: AnnAssign string annotation",
+         'import homeassistant\nx: "homeassistant" = None\n', 0),
+    ]
+    for label, src, want in cases:
+        got = count(src)
+        R.check(f"unused_boundary_imports {label} == {want}", got == want, f"got {got}")
+
+
+def card_dead_r12_spellings() -> None:
+    """#4682 (D7-k1-24, 25): self-references excluded and ES2022 private / class-field arrow definitions."""
+    def dead(js: str) -> list[str]:
+        return card.dead_definitions(card.tokenize(js))
+
+    cases = [
+        ("seen: normal dead member", "class C { _u(x) { return x + 1; } } new C();\n", ["_u"]),
+        ("seen: getter", "class C { get m() { return 1; } } new C();\n", ["m"]),
+        ("seen: static method", "class C { static s() { return 1; } } new C();\n", ["s"]),
+        ("seen: top-level const", "const M7 = 1;\n", ["M7"]),
+        ("D7-k1-24: recursive member", "class C { _u(n) { return n > 0 ? this._u(n - 1) : 0; } } new C();\n", ["_u"]),
+        ("D7-k1-24: self-rescheduling member",
+         "class C { _t() { this._tm = setTimeout(() => this._t(), 1000); } } new C();\n", ["_t"]),
+        ("D7-k1-24: recursive top-level function",
+         "function f(n) { return n > 0 ? f(n - 1) : 0; }\n", ["f"]),
+        ("D7-k1-24: recursive top-level arrow",
+         "const g = (n) => n > 0 ? g(n - 1) : 0;\n", ["g"]),
+        ("D7-k1-24 null: called outside body",
+         "class C { _u(n) { return n > 0 ? this._u(n - 1) : 0; } render() { return this._u(2); } } new C();\n", []),
+        ("D7-k1-25: ES2022 private method", "class C { #p(x) { return x + 1; } } new C();\n", ["#p"]),
+        ("D7-k1-25: private method distinct from live public",
+         "class C { #p(x) { return x; } pub() { return this.p; } } new C();\n", ["#p", "pub"]),
+        ("D7-k1-25: class-field arrow", "class C { _a = (x) => { return x + 1; }; } new C();\n", ["_a"]),
+        ("D7-k1-25: class-field single-arg arrow", "class C { _a = x => x + 1; } new C();\n", ["_a"]),
+        ("D7-k1-25: class-field function", "class C { _f = function(x) { return x; }; } new C();\n", ["_f"]),
+        ("D7-k1-25: method after semicolon-less field", "class C { x = 1 _m() { return 1; } } new C();\n", ["_m"]),
+        ("D7-k1-25 null: used private method",
+         "class C { #p(x) { return x; } render() { return this.#p(1); } } new C();\n", []),
+    ]
+    for label, js, want in cases:
+        got = dead(js)
+        R.check(f"card_dead_definitions {label} == {want}", got == want, f"got {got}")
+
+
 def main() -> int:
     only_smoke = "--smoke" in sys.argv
     stored = "--stored" in sys.argv or only_smoke
@@ -403,6 +834,12 @@ def main() -> int:
     hub_spellings()
     card_rule_spellings()
     card_template_spellings()
+    unread_private_global_spellings()
+    hub_r12_spellings()
+    payload_r12_spellings()
+    family_r12_spellings()
+    unused_boundary_r12_spellings()
+    card_dead_r12_spellings()
 
     jobs = min(4, os.cpu_count() or 1)
     collected = calibrate.collect(stored, jobs)
