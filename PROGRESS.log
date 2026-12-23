@@ -24,3 +24,4 @@
 1798004908 CKPT stress: main 63.34x here, fix running snapshot 1e99a0d8701b
 1798005142 HB alive
 1798005745 HB alive
+1798006201 CKPT all green at fdfa7ee3; main moved, one append conflict merged, rerunning what it reaches snapshot 19d948eb387e
