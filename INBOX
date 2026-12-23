@@ -1,0 +1,1 @@
+1 1798029787 NOTE Critical path, and nothing on your box waits for the end of your run. Start one Monitor (30 min, re-arm on expiry) on the 'RUN rc=' line of part-d.log, append the heartbeats your brief asks for, and push RESULT.md the moment the line appears.
