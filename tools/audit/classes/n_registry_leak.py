@@ -37,7 +37,11 @@ import ast
 import sys
 import tempfile
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pkg_types import FuncDef, Module, Package, Types, dotted  # noqa: E402
 
 PKG_DEFAULT = "custom_components/heatpump_optimizer"
 STRONG_CALLS = frozenset({"dict", "set", "list", "defaultdict", "OrderedDict", "deque"})
@@ -45,6 +49,7 @@ WEAK_CALLS = frozenset({"WeakKeyDictionary", "WeakValueDictionary", "WeakSet"})
 MUT_METHODS = frozenset({"setdefault", "add", "append", "update", "__setitem__", "extend", "insert"})
 CLEAN_METHODS = frozenset({"pop", "clear", "discard", "remove", "popitem"})
 LIFECYCLE_IDS = frozenset({"entry_id", "eid", "entry", "coord", "coordinator", "hass", "self", "_store_key"})
+ENTRY_NAMES = frozenset({"entry", "config_entry"})
 UNLOAD_ROOTS = frozenset({"async_unload_entry", "async_remove_entry", "async_shutdown", "_release_registrations"})
 
 
@@ -153,12 +158,8 @@ def _nested_functions(fn: ast.AST) -> list[ast.FunctionDef | ast.AsyncFunctionDe
     return out
 
 
-def scan(pkg: Path) -> tuple[int, int, list[str]]:
-    """Return (strong_lifecycle_registries, weak_registries, seams)."""
-    trees = {p: ast.parse(p.read_text(encoding="utf-8"), filename=str(p)) for p in sorted(pkg.rglob("*.py"))}
-    root = pkg.parent.parent if len(pkg.parents) >= 2 and pkg.parent.name == "custom_components" else pkg.parent
-
-    # Build package-wide reverse call graph and unload-registered callbacks.
+def unload_reach(trees: dict[Path, ast.Module]) -> Callable[[str], bool]:
+    """Whether a function runs at unload: a root, an unload hook, or called within 3 hops of one."""
     fn_calls: dict[str, set[str]] = defaultdict(set)
     unload_hooks: set[str] = set(UNLOAD_ROOTS)
 
@@ -204,9 +205,286 @@ def scan(pkg: Path) -> tuple[int, int, list[str]]:
             frontier = nxt
         return False
 
-    weak_count = 0
+    return _reachable_from_unload
+
+
+
+# -- weak-keyed registries -----------------------------------------------------
+
+class Reach:
+    """Whether a value a weak-keyed registry stores can reach the registry's own key.
+
+    A coordinator is reached by a value of its class, one of its bound methods,
+    or a function, lambda or ``partial`` that closes over either; a config entry
+    is also reached by itself. Followed through dataclass and instance fields
+    (every write to the field in the package), arguments (every call site) and
+    containers. ``hass`` is not a pin of a registry, being alive with or without
+    it, and a config entry is not a pin of a coordinator: Home Assistant deletes
+    ``runtime_data`` at a successful unload.
+    """
+
+    def __init__(self, pkg: Package) -> None:
+        self.pkg = pkg
+        self.sites: dict[int, list[ast.Call]] = defaultdict(list)     # function or class -> its calls
+        self.writes: dict[tuple[int, str], list[ast.expr]] = defaultdict(list)
+        for node in pkg.home:
+            if isinstance(node, ast.Call):
+                for t in pkg.infer(node.func):
+                    if t[0] in ("fn", "bound", "cls"):
+                        self.sites[t[1]].append(node)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+                for tg in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                    for target, value in _pairs(tg, node.value):
+                        if isinstance(target, ast.Attribute):
+                            for t in pkg.infer(target.value):
+                                if t[0] == "cls":
+                                    self.writes[t[1], target.attr].append(value)
+        for node in pkg.home:   # x.field.append(v), and the like
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in MUT_METHODS
+                    and isinstance(node.func.value, ast.Attribute)):
+                for t in pkg.infer(node.func.value.value):
+                    if t[0] == "cls":
+                        self.writes[t[1], node.func.value.attr].extend(node.args)
+        self.entry_key = False
+        self.busy: set = set()
+
+    def is_key(self, types: Types) -> bool:
+        return any(t[0] in ("cls", "bound") and any(c.name.endswith("Coordinator") for c in self.pkg.bases(t[-1])) for t in types)
+
+    def types(self, types: Types, trail: str) -> str | None:
+        """The path to the key through a value of these types, or None."""
+        if self.is_key(types):
+            return trail + " -> the coordinator"
+        for t in sorted(types, key=repr):
+            if t[0] == "cls":
+                got = self.instance(t[1], trail)
+            elif t[0] == "tup":
+                got = next((g for x in t[1] if (g := self.types(x, trail))), None)
+            elif t[0] in ("seq", "map"):
+                got = self.types(t[-1], trail)
+            elif t[0] == "bound":
+                got = self.instance(t[2], trail)
+            else:
+                got = None
+            if got:
+                return got
+        return None
+
+    def instance(self, cid: int, trail: str) -> str | None:
+        if ("i", cid) in self.busy:
+            return None
+        self.busy.add(("i", cid))
+        try:
+            for c in self.pkg.bases(cid):
+                attrs = {**self.pkg.fields[id(c)], **self.pkg.self_writes[id(c)],
+                         **{a: None for k, a in self.writes if k == id(c)}}
+                for attr in attrs:
+                    if (got := self.field(cid, id(c), attr, f"{trail} -> {c.name}.{attr}")):
+                        return got
+            return None
+        finally:
+            self.busy.discard(("i", cid))
+
+    def field(self, cid: int, owner: int, attr: str, trail: str) -> str | None:
+        for value in self.field_values(owner, attr) + (self.field_values(cid, attr) if cid != owner else []):
+            if (got := self.expr(value, trail)):
+                return got
+        return None
+
+    def field_values(self, cid: int, attr: str) -> list[ast.expr]:
+        """Every expression the package stores in the field: writes, and constructor arguments of a dataclass."""
+        out, order = list(self.writes[cid, attr]), list(self.pkg.fields[cid])
+        if attr in order:
+            for call in self.sites[cid]:
+                out += [k.value for k in call.keywords if k.arg == attr]
+                i = order.index(attr)
+                if i < len(call.args):
+                    out.append(call.args[i])
+        return out
+
+    def expr(self, node: ast.AST, trail: str) -> str | None:
+        """The path to the key through the value of one expression, or None."""
+        if ("e", id(node)) in self.busy or isinstance(node, ast.Constant):
+            return None
+        self.busy.add(("e", id(node)))
+        try:
+            return self._expr(node, trail)
+        finally:
+            self.busy.discard(("e", id(node)))
+
+    def _expr(self, node: ast.AST, trail: str) -> str | None:
+        pkg = self.pkg
+        types = pkg.infer(node)
+        if self.is_key(types):
+            return f"{trail} = {_short(node)}"
+        if self.entry_key and isinstance(node, (ast.Name, ast.Attribute)) and dotted(node).rsplit(".", 1)[-1] in ENTRY_NAMES:
+            return f"{trail} = {_short(node)}"
+        if isinstance(node, ast.Lambda):
+            return self.closure(node, trail)
+        if isinstance(node, ast.Name):
+            for t in types:
+                if t[0] == "fn" and not isinstance(pkg.home[pkg._fn(t[1])].scope(pkg._fn(t[1])), ast.Module):
+                    return self.closure(pkg._fn(t[1]), trail)
+            return self.types(types, trail) or self.name(node, trail)
+        if isinstance(node, ast.Call):
+            called = pkg.infer(node.func)
+            if any(t[0] in ("fn", "bound") for t in called):
+                return self.types(types, trail)
+            if any(t[0] == "cls" for t in called):
+                return self.types(types, trail)
+            if _call_name(node) in ("float", "int", "str", "bool", "len", "isoformat", "get"):
+                return self.types(types, trail)
+            # An unread callee may keep any argument: partial(...), async_track_...(hass, [...], callback).
+            return next((g for a in [*node.args, *(k.value for k in node.keywords)] if (g := self.expr(a, trail))), None) or self.types(types, trail)
+        if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+            return next((g for e in node.elts if (g := self.expr(e, trail))), None)
+        if isinstance(node, ast.Dict):
+            return next((g for e in node.values if (g := self.expr(e, trail))), None)
+        if isinstance(node, (ast.IfExp, ast.BoolOp, ast.Await, ast.Starred, ast.NamedExpr)):
+            kids = [node.body, node.orelse] if isinstance(node, ast.IfExp) else node.values if isinstance(node, ast.BoolOp) else [node.value]
+            return next((g for e in kids if (g := self.expr(e, trail))), None)
+        return self.types(types, trail)
+
+    def name(self, node: ast.Name, trail: str) -> str | None:
+        """A local or parameter of no telling type: what is bound to it, here or at the call sites."""
+        mod = self.pkg.home[node]
+        scope = mod.scope(node)
+        while scope is not mod.tree:
+            if (id(scope), node.id) in self.busy:
+                return None
+            binds = mod.binds.get(scope, {}).get(node.id, [])
+            args = [*scope.args.posonlyargs, *scope.args.args, *scope.args.kwonlyargs] if isinstance(scope, FuncDef) else []
+            if binds or any(a.arg == node.id for a in args):
+                self.busy.add((id(scope), node.id))
+                try:
+                    for _stmt, _path, how in binds:
+                        value = how[1] if how[0] == "value" else how[2] if how[0] == "anno" else None
+                        if value is not None and (got := self.expr(value, trail)):
+                            return got
+                    return next((g for v in self.arguments(scope, node.id) if (g := self.expr(v, trail))), None) if args else None
+                finally:
+                    self.busy.discard((id(scope), node.id))
+            scope = mod.scope(scope)
+        return None
+
+    def arguments(self, fn: ast.AST, name: str) -> list[ast.expr]:
+        """What every call site passes for parameter `name`."""
+        order = [a.arg for a in [*fn.args.posonlyargs, *fn.args.args]]
+        method = bool(order) and order[0] in ("self", "cls")
+        out = []
+        for call in self.sites[id(fn)]:
+            out += [k.value for k in call.keywords if k.arg == name]
+            if name in order and 0 <= (i := order.index(name) - method) < len(call.args):
+                out.append(call.args[i])
+        return out
+
+    def closure(self, fn: ast.AST, trail: str) -> str | None:
+        """What a nested function or lambda keeps: each outer local it reads."""
+        own = {a.arg for a in [*fn.args.posonlyargs, *fn.args.args, *fn.args.kwonlyargs]}
+        body = fn.body if isinstance(fn.body, list) else [fn.body]
+        own |= {n.id for b in body for n in ast.walk(b) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+        for b in body:
+            for n in ast.walk(b):
+                if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in own:
+                    if (got := self.expr(n, f"{trail} (closure)")):
+                        return got
+        return None
+
+
+def _short(node: ast.AST) -> str:
+    return " ".join(ast.unparse(node).split())[:60]
+
+
+def _pairs(target: ast.expr, value: ast.expr) -> list[tuple[ast.expr, ast.expr]]:
+    if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple) and len(target.elts) == len(value.elts):
+        return list(zip(target.elts, value.elts))
+    return [(target, value)] if not isinstance(target, ast.Tuple) else [(t, value) for t in target.elts]
+
+
+def scan_weak(pkg: Package, reachable: Callable[[str], bool]) -> tuple[int, list[str]]:
+    """(weak-keyed registries read, the seams among them)."""
+    reach, count, seams = Reach(pkg), 0, []
+    for mod in pkg.modules.values():
+        for stmt in mod.tree.body:
+            value = getattr(stmt, "value", None)
+            if not (isinstance(stmt, (ast.Assign, ast.AnnAssign)) and isinstance(value, ast.Call) and _call_name(value) in WEAK_CALLS):
+                continue
+            count += 1
+            name = dotted(stmt.targets[0] if isinstance(stmt, ast.Assign) else stmt.target)
+            if _call_name(value) == "WeakSet":   # holds no value
+                continue
+            keys, stored, popped = _uses(pkg, mod, name)
+            reach.entry_key = any(dotted(k).rsplit(".", 1)[-1] in ENTRY_NAMES for k in keys) or (
+                isinstance(stmt, ast.AnnAssign) and "ConfigEntry" in ast.unparse(stmt.annotation))
+            if any(reachable(f) for f in popped):
+                continue
+            held = pkg.item(pkg.anno(stmt.annotation, mod), None) if isinstance(stmt, ast.AnnAssign) else frozenset()
+            for v in stored:
+                held |= pkg.infer(v)
+            pins, classes = [], [t[1] for t in held if t[0] == "cls"]
+            for cid in classes:
+                for c in pkg.bases(cid):
+                    attrs = dict.fromkeys([*pkg.fields[id(c)], *pkg.self_writes[id(c)], *(a for k, a in reach.writes if k == id(c))])
+                    pins += [got for a in attrs if not _reset_at_unload(pkg, id(c), a, reachable)
+                             and (got := reach.field(cid, id(c), a, f"{c.name}.{a}"))]
+            if not classes:
+                pins = [got for v in stored if (got := reach.expr(v, name))][:1]
+            if pins:
+                seams.append(f"weak {mod.rel}:{stmt.lineno} {name} (the value reaches its key: {'; '.join(pins)})")
+    return count, seams
+
+
+def _uses(pkg: Package, home: Module, name: str) -> tuple[list[ast.expr], list[ast.expr], set[str]]:
+    """The keys a registry is written with, the values stored, and the functions that remove from it."""
+    keys, stored, popped = [], [], set()
+    for mod in pkg.modules.values():
+        for n in ast.walk(mod.tree):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and _is_registry(home, mod, n.func.value, name):
+                if n.func.attr in CLEAN_METHODS:
+                    popped.add(pkg.qualname(n).rsplit(".", 1)[-1])
+                elif n.func.attr == "setdefault" and len(n.args) == 2:
+                    keys.append(n.args[0])
+                    stored.append(n.args[1])
+            elif isinstance(n, ast.Delete) and any(isinstance(t, ast.Subscript) and _is_registry(home, mod, t.value, name) for t in n.targets):
+                popped.add(pkg.qualname(n).rsplit(".", 1)[-1])
+            elif isinstance(n, ast.Assign):
+                for t in n.targets:
+                    if isinstance(t, ast.Subscript) and _is_registry(home, mod, t.value, name):
+                        keys.append(t.slice)
+                        stored.append(n.value)
+    return keys, stored, popped
+
+
+def _is_registry(home: Module, mod: Module, node: ast.expr, name: str) -> bool:
+    """Whether `node`, read in `mod`, is the registry `name` of module `home`: bare, imported or through the module."""
+    if isinstance(node, ast.Name):
+        return node.id == name if mod is home else mod.imports.get(node.id) == (home.name, name)
+    return (isinstance(node, ast.Attribute) and node.attr == name and isinstance(node.value, ast.Name)
+            and mod.imports.get(node.value.id) == ("", home.name))
+
+
+def _reset_at_unload(pkg: Package, cid: int, attr: str, reachable: Callable[[str], bool]) -> bool:
+    """Whether a function that runs at unload writes ``None`` to the field, or clears it."""
+    for node in pkg.home:
+        target = None
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and node.value.value is None:
+            target = next((t for t in node.targets if isinstance(t, ast.Attribute) and t.attr == attr), None)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "clear":
+            target = node.func.value if isinstance(node.func.value, ast.Attribute) and node.func.value.attr == attr else None
+        if (target is not None and any(t[0] == "cls" and t[1] == cid for t in pkg.infer(target.value))
+                and reachable(pkg.qualname(node).rsplit(".", 1)[-1])):
+            return True
+    return False
+
+
+def scan(pkg: Path) -> tuple[int, int, list[str]]:
+    """Return (strong_lifecycle_registries, weak_registries, seams)."""
+    trees = {p: ast.parse(p.read_text(encoding="utf-8"), filename=str(p)) for p in sorted(pkg.rglob("*.py"))}
+    root = pkg.parent.parent if len(pkg.parents) >= 2 and pkg.parent.name == "custom_components" else pkg.parent
+
+    _reachable_from_unload = unload_reach(trees)
     strong_count = 0
-    seams: list[str] = []
+    weak_count, seams = scan_weak(Package.read(pkg), _reachable_from_unload)
 
     # 1. Strong module-level registries keyed by coordinator/hass/entry/store IDs.
     for p, t in trees.items():
@@ -222,8 +500,7 @@ def scan(pkg: Path) -> tuple[int, int, list[str]]:
             if not tgt or val is None:
                 continue
             if isinstance(val, ast.Call) and _call_name(val) in WEAK_CALLS:
-                weak_count += 1
-                continue
+                continue   # scan_weak's
             if isinstance(val, (ast.Dict, ast.Set, ast.List, ast.DictComp, ast.SetComp, ast.ListComp)) or (
                 isinstance(val, ast.Call) and _call_name(val) in STRONG_CALLS
             ):
@@ -413,7 +690,6 @@ PERTURBS = {
 
 def main(argv: list[str]) -> int:
     if "--controls" in argv:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
         import ratchet
         return ratchet.main(["--controls", "N-registry-leak"])
     ap = argparse.ArgumentParser()
