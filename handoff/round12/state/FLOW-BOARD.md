@@ -1,6 +1,6 @@
 # Flow board
 
-Window ends 2026-12-23T18:48:39+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-23T19:12:36+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r12-roster`, bus `origin/review/*`
 
