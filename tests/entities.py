@@ -35125,7 +35125,9 @@ def _raf_job_ok(job: str) -> bool:
         and "--automerge-check --hold" in job
         and _raf_batch_gated(job)
         and _raf_review_gated(job)
-        and _raf_merge_pinned(job))
+        and _raf_merge_pinned(job)
+        and 0 < job.find('if [ "$code" = 200 ]; then') < job.find('record_beat.py "$NUM"')
+        and 'GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_beat.py "$NUM"' in job)
 
 
 R.check(
@@ -35162,7 +35164,9 @@ R.check(
         "if guard --require-green", "guard --require-green", 1))
     and not _raf_job_ok(_RAF_JOB.replace('{"sha": sys.argv[1], ', '{', 1))
     and not _raf_job_ok(_RAF_JOB.replace(' --event "$EVENT"', '', 1))
-    and not _raf_job_ok(_RAF_JOB.replace(_RAF_BATCH, "--row-numbers", 1)),
+    and not _raf_job_ok(_RAF_JOB.replace(_RAF_BATCH, "--row-numbers", 1))
+    and not _raf_job_ok(_RAF_JOB.replace(
+        'GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_beat.py "$NUM"', "", 1)),
     "stripping the ref guard, the ci: subject, the guarded add, or the "
     "lease's anchor -- or replacing the lease with an unanchored "
     "--force-with-lease or a bare --force, or dropping the self-row write "
@@ -35170,7 +35174,8 @@ R.check(
     "ahead of the review, or posting it with the author's token, or the "
     "merge's green gate or its sha pin, or unwrapping the `--require-green` "
     "call so `bash -e` aborts the step before its `case`, or dropping the "
-    "batch gate or the event it reads -- must "
+    "batch gate or the event it reads, or dropping the post-merge record_beat "
+    "call -- must "
     "each turn the pin red -- "
     "or the pin matched a comment, not the wiring",
 )

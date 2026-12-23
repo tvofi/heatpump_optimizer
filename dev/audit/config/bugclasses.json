@@ -3563,7 +3563,9 @@
       "trigger": "round-8 hygiene",
       "date": "2026-09-24",
       "status": "partial",
-      "parts_missing": [],
+      "parts_missing": [
+        "process_state"
+      ],
       "process_state": "unlettered (detector tested only on its source window)",
       "countermeasure": "one-per-shape synthetic fixture",
       "landed": "ca8204f4 (#1566)",
@@ -3579,7 +3581,9 @@
       "trigger": "class",
       "date": "2026-09-24",
       "status": "partial",
-      "parts_missing": [],
+      "parts_missing": [
+        "process_state"
+      ],
       "process_state": "unlettered ('class never named')",
       "countermeasure": "shared finite-budget barrier per ratchet",
       "landed": "be9a9d58 (#1595)",
@@ -4177,7 +4181,8 @@
       "date": "2026-09-27",
       "status": "partial",
       "parts_missing": [
-        "cost_test"
+        "cost_test",
+        "process_state"
       ],
       "process_state": "unlettered",
       "countermeasure": "coverage rule moved into env_drift --claims-only (stamp self-check)",
@@ -4235,7 +4240,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(d) landing; (c) recurrence; (a) ledger",
       "countermeasure": "refuse barrier; certificate is the detector (owner refusals #1293/#1294 on record)",
       "landed": null,
       "doc": [
@@ -4251,7 +4256,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) landing; (c) barrier",
       "countermeasure": "build: tracer config arm + straddle arm (F1.1 barrier catches 1 of 3 historical members)",
       "landed": null,
       "doc": [
@@ -4267,7 +4272,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) canonical-function process followed on wrong fact",
       "countermeasure": "build: carry the feed currency from ingest + EUR-feed check; refuse #1657's resolver metric",
       "landed": null,
       "doc": [
@@ -4283,7 +4288,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(a) landing; (c) recognition; (a) deferred re-take",
       "countermeasure": "build: model-kernel calls outside the process worker = 0 (2304 on the loop at main)",
       "landed": null,
       "doc": [
@@ -4299,7 +4304,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) each landing; (c) class",
       "countermeasure": "build: nightly strace comparison; refuse an over-scope barrier",
       "landed": null,
       "doc": [
@@ -4315,7 +4320,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) each fix; (a) R8 unclassified",
       "countermeasure": "build: reachability liveness + self-check + unmeasured-shape count",
       "landed": null,
       "doc": [
@@ -4331,7 +4336,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(a) x5; (c) instance unit; (d) 404 PRs",
       "countermeasure": "build: fold_ledger.py + round-record PR, register --check, in-tree RCA docs; policy parts to the owner; refuse rebuilding 9 lost records",
       "landed": null,
       "doc": [
@@ -4347,7 +4352,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) RC1 prepr local run and graders-head-copy obeyed",
       "countermeasure": "build: governance step in graders-head-copy running the PR's own policy_lint/field_coverage under GITHUB_TOKEN",
       "landed": null,
       "doc": [
@@ -4363,7 +4368,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) finder harness obeyed at both ends",
       "countermeasure": "confirmed: #1590's typing check fails at ba938dc3 and passes at main; gap: qs_py_typed_files has no check",
       "landed": null,
       "doc": [
@@ -4379,7 +4384,7 @@
       "date": "2026-09-28",
       "status": "done",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) rule obeyed; zero headroom by construction",
       "countermeasure": "band confirmed (#1124, 97d9bdb3); per-file band refused until 3 per-file frictions in one window",
       "landed": "97d9bdb3 (#1124)",
       "doc": [
@@ -4395,7 +4400,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(c) escape (nightly-ha A5 blocking-I/O only); (b) missing RCA",
       "countermeasure": "instrument first: nightly-ha loop heartbeat across options round-trips; cause not established",
       "landed": null,
       "doc": [
@@ -4411,7 +4416,7 @@
       "date": "2026-09-28",
       "status": "prototype-only",
       "parts_missing": [],
-      "process_state": "see doc",
+      "process_state": "(a) each split landing; (c) fix and pinning; (c) class recognition",
       "countermeasure": "build: declare families in const.py (key lead token + override table) and one contiguity check in tests/entities.py; owner rules on the away and sv compressor splits",
       "landed": null,
       "doc": [
@@ -4426,8 +4431,10 @@
       "trigger": "owed (register v2)",
       "date": "2026-09-28",
       "status": "prototype-only",
-      "parts_missing": [],
-      "process_state": "see doc",
+      "parts_missing": [
+        "process_state"
+      ],
+      "process_state": "see doc (as recorded in prior #1041 RCA; RCA-BULK-3.md section 5)",
       "countermeasure": "refusal overturned: land merge_shape_guard (in agreement.mjs); lint/helper refusals confirmed",
       "landed": null,
       "doc": [
@@ -6109,6 +6116,54 @@
       "in_tree_home": "dev/audit/rca/R11-FRICTION-FIXER-MD.md",
       "doc": [
         "dev/audit/rca/R11-FRICTION-FIXER-MD.md"
+      ]
+    },
+    "R12-FRICTION-seat-identity": {
+      "class": null,
+      "level": "friction",
+      "subject": "#4606 recurring friction seat-identity and fixer-identity: user.name contradiction between cloud-dispatch helpers (hpo-fixer) and local/privacy helpers (tvofi) with shared noreply email",
+      "trigger": "recurring friction (>=3 PRs in window: 4 seat-identity, 3 fixer-identity; agg.txt 7 + 4)",
+      "date": "2026-12-21",
+      "status": "proposed",
+      "parts_missing": [],
+      "process_state": "(c) both instructions existed and were followed, disagreeing on user.name (hpo-fixer vs tvofi)",
+      "countermeasure": "pending owner confirmation: reconcile canonical user.name across cloud_dispatch.py, cloud-setup.sh, agy_cloud_dispatch.py, hpo_exec.sh, and ref_privacy.py",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R12-FRICTION-seat-identity.md",
+      "doc": [
+        "dev/audit/rca/R12-FRICTION-seat-identity.md"
+      ]
+    },
+    "R12-FRICTION-frugal-routing": {
+      "class": null,
+      "level": "friction",
+      "subject": "#4606 recurring friction frugal-routing: external session-harness inline-read guard outside this repository",
+      "trigger": "recurring friction (>=3 PRs in window: 3; agg.txt 5)",
+      "date": "2026-12-21",
+      "status": "refused",
+      "parts_missing": [],
+      "process_state": "(d) external session-harness inline-read cap outside the repository changed the read precondition",
+      "countermeasure": "refused: no in-repo countermeasure possible; the guard is configured outside this repository",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R12-FRICTION-frugal-routing.md",
+      "doc": [
+        "dev/audit/rca/R12-FRICTION-frugal-routing.md"
+      ]
+    },
+    "R12-FRICTION-prepr-closures": {
+      "class": null,
+      "level": "friction",
+      "subject": "#4606 recurring friction prepr-closures: scoped prepr skips local closures under the 2026-11-15 owner ruling while closures-autofix covers CI",
+      "trigger": "recurring friction (>=3 PRs in window: 3; agg.txt 8)",
+      "date": "2026-12-21",
+      "status": "refused",
+      "parts_missing": [],
+      "process_state": "(c) fixer.md step 5 scoped-prepr ruling (2026-11-15) was followed intentionally and still logged as friction",
+      "countermeasure": "refused: keep scoped prepr (PREPR_SKIP_CLOSURES=1) per the 2026-11-15 owner ruling; closures-autofix covers CI",
+      "landed": null,
+      "in_tree_home": "dev/audit/rca/R12-FRICTION-prepr-closures.md",
+      "doc": [
+        "dev/audit/rca/R12-FRICTION-prepr-closures.md"
       ]
     }
   },
