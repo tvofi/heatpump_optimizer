@@ -1,0 +1,2 @@
+review_packet: UNAVAILABLE: gh api repos/tvofi/heatpump_optimizer/commits/e7631e9abd6111489b7ffb28b6cbf780dff93cce/check-runs?per_page=100&page=1: gh: API rate limit exceeded for user ID 70032254. If you reach out to GitHub Support for help, please include the request ID 2171:3A458C:197931:49BAC2:6B2B698F and timestamp 2026-12-23 06:26:24 UTC. F
+rc 3

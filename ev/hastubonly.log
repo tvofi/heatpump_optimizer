@@ -1,0 +1,7 @@
+CI PREDICT: no closures, fast, governance or instrument red predicted against e7631e9abd61 (a data-file read is not seen)
+predict rc 0
+FAIL N-staleness: the enumerator printed no flagged= line (a silent enumerator is no pass)
+CONTROL N-staleness null --null: flagged=0 (want 0)
+CONTROL N-staleness perturb --perturb: flagged=1 (want 1)
+RESULT classes=1 controls_run=1 void=2 failed=1
+gate rc 1
