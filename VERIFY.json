@@ -98,6 +98,586 @@
   "duplicate_of": null
  },
  {
+  "id": "D6-s6-03",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "14 of 15 cells",
+  "my_number": "9 of 9 notice ids left after a fresh instance ran 3 healthy cycles; control 0",
+  "metric_definition": "notice ids left in the registry after a fresh coordinator runs healthy cycles",
+  "method": "h_reload.py (seeded notices, ha_setup_entry)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/exec_reload_notice.py price1 dhw1",
+   "result": "notices_left=14 (load1 printed in logs)",
+   "perturbation_result": "--clear -> 0"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "solve_failures, cleared unconditionally, is gone; finder live arm cleared"
+   },
+   {
+    "attack": "real HA",
+    "outcome": "unload deletes no issue (no delete call on the unload path); non-persistent issues go on restart"
+   },
+   {
+    "attack": "severity",
+    "outcome": "stale warning notice until restart: bounded, medium kept"
+   }
+  ],
+  "sentences_total": 22,
+  "sentences_hold": 22,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "all 22 rows"
+  ],
+  "owner_module": "coordinator.py, legionella.py, supply_hold.py, pump_arbiter.py",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-04",
+  "seat": "s6",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": "10 of 10 cells",
+  "my_number": "real solve: DHW 6.342->7.243 kWh, predicted cost 30.390->31.546, 13 steps",
+  "metric_definition": "change of a full optimize() when only the supply sensor is assigned, flow_curve_cop off",
+  "method": "h_misc.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/supply_sensor_effect.py",
+   "result": "cells_moved=10 of 10, -23.9..-10.7 %",
+   "perturbation_result": "--no-prior -> 0"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "real HA",
+    "outcome": "reached through ThermalParameters.from_config and optimize(), not only marginal_cop"
+   },
+   {
+    "attack": "severity",
+    "outcome": "the plan change is the intended charging model; only the help sentence is stale"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "translations (de.json); thermal_model.py is as intended",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-05",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "17.1 kWh solar overstated; 6.0 kWh weather",
+  "my_number": "real optimize(): 3.03 kWh told solar vs <=1.20 coverable; 20.5 kWh 'before colder weather' at constant -3",
+  "metric_definition": "kWh named in the sentence against what the solved plan supports",
+  "method": "h_narr.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/narrative_claims.py",
+   "result": "solar_overstated=17.10, weather_false=6.00",
+   "perturbation_result": "--exact -> 0"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "private-function drive",
+    "outcome": "finder calls the classifier with a hand-made power array; reproduced through optimize()"
+   },
+   {
+    "attack": "null control",
+    "outcome": "calm / no sun: neither sentence"
+   }
+  ],
+  "sentences_total": 12,
+  "sentences_hold": 12,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "behaviour",
+  "behaviour_rows": [
+   "all 12 rows"
+  ],
+  "owner_module": "narrative.py, optimizer.py (classify_space_steps)",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-06",
+  "seat": "s6",
+  "vote": "weaken",
+  "severity": "medium",
+  "finder_number": "6 documented steps refused",
+  "my_number": "5 of 6 (the two-tank step is a necessary condition in the text)",
+  "metric_definition": "steps a sentence gives as sufficient that the real options flow leaves off or refuses",
+  "method": "h_flow.py (options flow submits)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/conditions.py",
+   "result": "refused_total=6, null 0",
+   "perturbation_result": "--edit -> 5"
+  },
+  "attacks": [
+   {
+    "attack": "real HA",
+    "outcome": "dhw, zones and fee cases reproduced through the options flow"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "'erst, wenn' states necessity, so two-tank rows are true"
+   },
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   }
+  ],
+  "sentences_total": 7,
+  "sentences_hold": 5,
+  "sentences_not_hold": [
+   {
+    "where": "de.json:config/step/quick_setup/data_description/wood_buffer_tank",
+    "quote": "Mit dem Zwei-Speicher-Modell plant der Optimierer erst, wenn ein Fühler zugewiesen und in den Optionen auch ein drosselndes Mischventil eingerichtet ist; ohne eines erfasst dies nur den Speicher.",
+    "why": "states a necessary condition ('erst, wenn'), which is true; one-zone house with probe+valve still not two-tank (modelled=False) but the sentence claims no sufficiency"
+   },
+   {
+    "where": "de.json:options/step/quick_setup/data_description/wood_buffer_tank",
+    "quote": "Mit dem Zwei-Speicher-Modell plant der Optimierer erst, sobald ein Fühler zugewiesen und in den Optionen auch ein drosselndes Mischventil eingerichtet ist; ohne eines erfasst dies nur den Speicher.",
+    "why": "states a necessary condition ('erst, wenn'), which is true; one-zone house with probe+valve still not two-tank (modelled=False) but the sentence claims no sufficiency"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "both",
+  "behaviour_rows": [
+   "bfa9ebdd3a/31450a4121 fee rules"
+  ],
+  "owner_module": "grid_fee.py (parse_rules); translations for the rest",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-07",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "medium",
+  "finder_number": "5 degC",
+  "my_number": "5 degC at max55/60; 15 degC at max50/65; 0 at max70",
+  "metric_definition": "stated target minus written value",
+  "method": "h_misc.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/exec_setpoint.py",
+   "result": "max55 written 55, notice cleared",
+   "perturbation_result": "max70 -> 0"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "real HA",
+    "outcome": "number entity max below the disinfection temperature is an ordinary device limit"
+   },
+   {
+    "attack": "severity",
+    "outcome": "notice clears while the value is under the floor"
+   }
+  ],
+  "sentences_total": 2,
+  "sentences_hold": 2,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "both",
+  "behaviour_rows": [
+   "both rows: notice clears"
+  ],
+  "owner_module": "setpoint_check.py, repairs.py",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-08",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "27 min",
+  "my_number": "29/22/13 min (off at 1/8/17); never within 72 with an idle plan; 5 vs 30 min rewrite",
+  "metric_definition": "minutes from manual off to next turn_on; minutes between mode rewrites",
+  "method": "h_timing.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/exec_fault.py",
+   "result": "plan_on_off_to_on=27",
+   "perturbation_result": "DEFAULT_OPTIMIZATION_INTERVAL=15 -> 12"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "grid artefact",
+    "outcome": "three off times; delay follows the cycle phase"
+   },
+   {
+    "attack": "null control",
+    "outcome": "no fault: same delay, so it is the cycle, not the fault hold"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_hold": 3,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "translations (de.json)",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-09",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "13 writes",
+  "my_number": "13 per 60 min under off and observe; 3 without switch or idle; 0 without no_cooling_circuit",
+  "metric_definition": "select_option calls per 60 min",
+  "method": "h_timing.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/exec_return.py",
+   "result": "13",
+   "perturbation_result": "null_select_heating -> 0"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "real HA",
+    "outcome": "needs the non-default no_cooling_circuit option"
+   }
+  ],
+  "sentences_total": 3,
+  "sentences_hold": 3,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "translations (de.json)",
+  "note": "",
+  "duplicate_of": "D6-s11-05"
+ },
+ {
+  "id": "D6-s6-10",
+  "seat": "s6",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": "6 names",
+  "my_number": "5 of 6 cited names match no label (7 sentences)",
+  "metric_definition": "cited names that neither equal a label nor identify one",
+  "method": "h_misc.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/german_names.py",
+   "result": "cited_absent=6",
+   "perturbation_result": "--rename -> 0"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "fair reading",
+    "outcome": "'schliesst Warmwasser ein' is the end of the intended toggle label"
+   },
+   {
+    "attack": "loose",
+    "outcome": "'Typ Verschiebung' vs option 'Offset (...)' counted as holding, loosely; that sentence has no false ledger row"
+   }
+  ],
+  "sentences_total": 7,
+  "sentences_hold": 6,
+  "sentences_not_hold": [
+   {
+    "where": "de.json:options/step/entities_metering/sections/compressor/data_description/flow_meter_entity",
+    "quote": "Mit Umschaltventil: nach dem Ventil auf der Heizungsseite einbauen (empfohlen: er sieht nie Warmwasser) oder davor, dann „schließt Warmwasser ein“ einschalten.",
+    "why": "quoted words are the distinctive end of the toggle label 'Der Waermewert (...) schliesst Warmwasser ein'; findable by it (the COP label ends alike)"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "translations (de.json)",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-11",
+  "seat": "s6",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": "7 templates",
+  "my_number": "3 of 7 (da x2, fi x1)",
+  "metric_definition": "templates whose floor noun departs from that language's own word for the limit",
+  "method": "h_narr.py templates plus translation word counts",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/floor_words.py",
+   "result": "physical_floor=7, en/de 0",
+   "perturbation_result": "--fix -> 0"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "null control",
+    "outcome": "English uses the same figurative 'floor' the finder accepts"
+   },
+   {
+    "attack": "fair reading",
+    "outcome": "sv and nb UI already say komfortgolv/komfortgulv"
+   }
+  ],
+  "sentences_total": 7,
+  "sentences_hold": 3,
+  "sentences_not_hold": [
+   {
+    "where": "narrative.py",
+    "quote": "att lyfta golvet för ett rum under sin måltemperatur tog {kwh} kWh ({cost} {currency})",
+    "why": "sv/nb UI already calls the limit komfortgolvet/komfortgulvet (6+6 uses): a short form a reader accepts, as with English 'floor'"
+   },
+   {
+    "where": "narrative.py",
+    "quote": "viloläge i {hours} h, över golvet och i medgång",
+    "why": "sv/nb UI already calls the limit komfortgolvet/komfortgulvet (6+6 uses): a short form a reader accepts, as with English 'floor'"
+   },
+   {
+    "where": "narrative.py",
+    "quote": "å løfte gulvet for et rom under måltemperaturen tok {kwh} kWh ({cost} {currency})",
+    "why": "sv/nb UI already calls the limit komfortgolvet/komfortgulvet (6+6 uses): a short form a reader accepts, as with English 'floor'"
+   },
+   {
+    "where": "narrative.py",
+    "quote": "hviler i {hours} h, over gulvet og går på lagret varme",
+    "why": "sv/nb UI already calls the limit komfortgolvet/komfortgulvet (6+6 uses): a short form a reader accepts, as with English 'floor'"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "text",
+  "behaviour_rows": [],
+  "owner_module": "narrative.py",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-12",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "0 entities",
+  "my_number": "0 of 68 sensor/binary_sensor entities carry a sentinel",
+  "metric_definition": "entities carrying the switch block",
+  "method": "h_misc.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/disinfection_switch_surface.py",
+   "result": "0 of 84",
+   "perturbation_result": "--publish -> 1"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "real HA",
+    "outcome": "entities built by the platforms' async_setup_entry"
+   }
+  ],
+  "sentences_total": 1,
+  "sentences_hold": 1,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "both",
+  "behaviour_rows": [
+   "040b77bcb7: state visible nowhere"
+  ],
+  "owner_module": "sensor.py (or the text)",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-13",
+  "seat": "s6",
+  "vote": "weaken",
+  "severity": "low",
+  "finder_number": "92 refuted de.json units (36 listed)",
+  "my_number": "37 of 45 remaining de sentences hold",
+  "metric_definition": "de sentences not in another finding that executed or source behaviour refutes",
+  "method": "h_de.py, h_comfort.py (methods marked 'source:' in rows.tsv are source reads)",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/run_ledger.py",
+   "result": "refuted de.json=92, total 133, contradicted 0",
+   "perturbation_result": "--edit SOLAR_APERTURE_MIN=0.3334 -> de 90 (the two rows I call rounding)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "pedantry",
+    "outcome": "8 sentences read fairly"
+   },
+   {
+    "attack": "coverage",
+    "outcome": "45 rows checked here against 36 listed in REPORT.md: 9 refuted rows are unlisted there"
+   }
+  ],
+  "sentences_total": 45,
+  "sentences_hold": 37,
+  "sentences_not_hold": [
+   {
+    "where": "de.json:config/step/user/data_description/tibber_token",
+    "quote": "Wird verwendet, um deine stündlichen Strompreise abzufragen.",
+    "why": "quarter-hour query is used, but 'hourly electricity prices' is a loose everyday name; nothing a reader does depends on it"
+   },
+   {
+    "where": "de.json:options/step/entities/sections/credentials/data_description/tibber_token",
+    "quote": "Dient zum Lesen deiner stündlichen Strompreise.",
+    "why": "quarter-hour query is used, but 'hourly electricity prices' is a loose everyday name; nothing a reader does depends on it"
+   },
+   {
+    "where": "de.json:options/step/learning/data_description/system_identification_enabled",
+    "quote": "Der Maximaltest und der Durchlauf fahren die Wärmepumpe bis zu zweieinhalb Stunden an die Enden ihres Leistungsbereichs und pausieren währenddessen das Warmwasser.",
+    "why": "only the sweep, only with the tank below the pump's start temperature, serves hot water: a safety exception a reader accepts"
+   },
+   {
+    "where": "de.json:options/step/learning_features/sections/model/data_description/solar_aperture_learning_enabled",
+    "quote": "Dies vergleicht Vorhersagen für sonnige Stunden mit dem tatsächlichen Verlauf und skaliert den solaren Wärmeeintrag entsprechend, zwischen einem Drittel und dem Doppelten des konfigurierten Werts.",
+    "why": "0.3 against 'a third' is rounding"
+   },
+   {
+    "where": "de.json:options/step/assistant/data_description/system_identification_enabled",
+    "quote": "Der Maximaltest und der Durchlauf fahren die Wärmepumpe bis zu zweieinhalb Stunden an die Enden ihres Leistungsbereichs und pausieren währenddessen das Warmwasser.",
+    "why": "only the sweep, only with the tank below the pump's start temperature, serves hot water: a safety exception a reader accepts"
+   },
+   {
+    "where": "de.json:options/step/assistant/data_description/solar_aperture_learning_enabled",
+    "quote": "Dies vergleicht Vorhersagen für sonnige Stunden mit dem tatsächlichen Verlauf und skaliert den solaren Wärmeeintrag entsprechend, zwischen einem Drittel und dem Doppelten des konfigurierten Werts.",
+    "why": "0.3 against 'a third' is rounding"
+   },
+   {
+    "where": "de.json:issues/comfort_band_contradiction/description",
+    "quote": "Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann.",
+    "why": "generic key is never shown with a finding (variant_key picks a variant); the min_above_target case has 35 of 97 steps below min"
+   },
+   {
+    "where": "de.json:services/set_boost/fields/block/description",
+    "quote": "Ein einzelner Kanal ist die Zwei-Stunden-Sperre des Schalters; der Kanal all mit Dauer (15 bis 480 Minuten) oder Verlängerung sperrt Raumheizung, Kühlung und Warmwasser gemeinsam.",
+    "why": "extending a block that does not exist blocking nothing is what 'extension' means"
+   }
+  ],
+  "sentences_not_checked": [],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "both",
+  "behaviour_rows": [
+   "71b6952d01 config_flow._apply_dso_catalog: saved edits overwritten (medium)",
+   "3c9b07e634 pump_schedule: cold listed room does not hold the pump on (medium)",
+   "d1c133c39e coordinator: outage window adds nothing once a peak is recorded (low)",
+   "bf3a81d696 entry_config: settings reset drops fault text entities (low)",
+   "d3c93f42e3 pump_arbiter: no low-limit clamp in the start hold (low, source only)"
+  ],
+  "owner_module": "see behaviour_rows",
+  "note": "on main, ledger row de.json#c6d70b7807 (recorded true) now evaluates False: outside this finding, not examined",
+  "duplicate_of": null
+ },
+ {
+  "id": "D6-s6-14",
+  "seat": "s6",
+  "vote": "verify",
+  "severity": "low",
+  "finder_number": "21 literals",
+  "my_number": "20 of 21 confirmed, 1 not checked",
+  "metric_definition": "literals false on an emitting path",
+  "method": "h_py.py",
+  "rerun": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round12/D6/s6/run_ledger.py",
+   "result": "refuted outside narrative/de = 21",
+   "perturbation_result": "--edit DEFAULT_MAIN_FUSE_A=16 -> 20 (total 132)"
+  },
+  "attacks": [
+   {
+    "attack": "contention",
+    "outcome": "count, immune"
+   },
+   {
+    "attack": "class",
+    "outcome": "the two entry_config reason strings are read by no code, so are not log/error/settings strings"
+   },
+   {
+    "attack": "severity",
+    "outcome": "most are debug or warning log text"
+   }
+  ],
+  "sentences_total": 21,
+  "sentences_hold": 20,
+  "sentences_not_hold": [],
+  "sentences_not_checked": [
+   {
+    "where": "optimizer.py",
+    "quote": "Buffer cap tightened %d step(s); re-solving",
+    "why": "source only: %d is count_nonzero(refused>1e-9), not the caps lowered; no run where the two differ"
+   }
+  ],
+  "still_at_main": "yes",
+  "still_at_main_detail": "finder harness and h_*.py give the same values on main d61fb33c; quoted sentences present",
+  "kind": "text",
+  "behaviour_rows": [
+   "b634c4688d off_restore: unreadable circulation pump is switched on by restore (source only)",
+   "c399bf3d9b is the log only; the cap itself works"
+  ],
+  "owner_module": "coordinator.py, config_flow.py, dhw_planner.py, entry_config.py, off_restore.py, optimizer.py",
+  "note": "",
+  "duplicate_of": null
+ },
+ {
   "id": "D6-s8-01",
   "seat": "s8",
   "vote": "weaken",
@@ -433,7 +1013,7 @@
    "price_notice_clears_after_reload"
   ],
   "owner_module": "coordinator.py, legionella.py, supply_hold.py",
-  "duplicate_of": null
+  "duplicate_of": "D6-s6-03"
  },
  {
   "id": "D6-s11-02",
@@ -519,7 +1099,7 @@
    "fee_one_per_line"
   ],
   "owner_module": "grid_fee.py",
-  "duplicate_of": null
+  "duplicate_of": "D6-s8-03"
  },
  {
   "id": "D6-s11-04",

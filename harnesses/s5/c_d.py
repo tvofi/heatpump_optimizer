@@ -180,3 +180,35 @@ b.plan_evidence=lambda c,r: ([],[]); b.write_job=lambda c,n,l: got.extend(l)
 b.plan_beat(X()); print(calls, got)
 """
     r = py(code); return "state_docs" not in r and "PLAN UNAVAILABLE" in r, f"replan failure: {r[:130]}"
+# corrected checks (override the first versions above)
+@c(12)
+def _():
+    d = tempfile.mkdtemp(); Path(d + "/b").write_text("hi\n"); got = {}
+    for a, extra in (("mallory", ""), ("dependabot[bot]", ""), ("bankaifan", "--outside-author bankaifan"), ("app/hpo-author", "")):
+        o = sh(f"node tools/policy/policy_lint.mjs --pr-body {d}/b --head {'0'*40} --author '{a}' {extra} 2>&1", cwd=gitcopy())[1]
+        assert "pr-body" in o or "DEPENDABOT" in o or a == "app/hpo-author", o[:200]
+        got[a] = o.count("the pull request author is")
+    shutil.rmtree(d)
+    return list(got.values()) == [1, 0, 0, 0], f"'author is' refusals: {got}"
+@c(35)
+def _():
+    import ast
+    names = set()
+    for x in ast.walk(ast.parse(R("tests/optimality.py"))):
+        if isinstance(x, (ast.FunctionDef, ast.ClassDef)): names.add(x.name)
+        if isinstance(x, ast.alias): names.add(x.asname or x.name)
+        if isinstance(x, ast.Name) and isinstance(x.ctx, ast.Store): names.add(x.id)
+    return "evaluate" not in names, f"tests/optimality.py binds setup={'setup' in names}, evaluate={'evaluate' in names}"
+@c(131)
+def _():
+    d = py("import pathlib\nfrom archscore import vector as v\nprint(v.measure(pathlib.Path('.').resolve(),only={'structure'}).get('duplication_copies'))", t=200).splitlines()[-1]
+    b = jload("tests/structure_budgets.json")["duplication_copies"]
+    return d not in ("87",) and b != 59 and d.isdigit(), f"score duplication_copies={d}, ratchet budget={b} (doc: 59 read 87 'at origin/main')"
+@c(180)
+def _():
+    l = [x for x in R("tools/audit/seat/cloud_relay.sh").splitlines() if "review_carry.py" in x and "--verdict-only" in x and "HPO_RELAY_CARRY" in x and not x.lstrip().startswith("#")]
+    return len(l) > 0, f"cloud_relay.sh call sites of review_carry --verdict-only: {len(l)}"
+@c(188)
+def _():
+    r = py("import sweep_gantt as s, datetime as d\nn=d.datetime.now(d.timezone.utc)\nlive,acc=s.read_acks(['2026-11-01T17:30Z LATE:G accept until=2099-01-01T00:00Z why'],n)\nprint(s.stale_acks(acc), live)")
+    return "carries no value=" in r, f"the documented form 'accept until=...': {r[:120]}"

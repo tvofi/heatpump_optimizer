@@ -1,6 +1,6 @@
 # D6 round 12, seats s4 to s11: verification
 
-Baseline 3b7bae2f, re-checked at main d61fb33c. 21 of 99 findings voted: {'verify': 14, 'weaken': 7}.
+Baseline 3b7bae2f, re-checked at main d61fb33c. 33 of 99 findings voted: {'verify': 21, 'weaken': 12}.
 
 Checkpoint: work in progress.
 
@@ -52,18 +52,18 @@ Sentences: how many of the grouped sentences are indeed false.
 | D6-s5-39 | pending | | | | | | tools/audit/seat/sweep_template.md: 6 sentences the tree contradicts |
 | D6-s6-01 | verify | high | 1 of 1 | yes | both |  | Fuse guard plans the house below its comfort floor and no entity says so, though the text promises it |
 | D6-s6-02 | verify | high | 1 of 1 | yes | both |  | A stale plan leaves the heat curve displaced; the text says the pump is back on its own curve |
-| D6-s6-03 | pending | | | | | | Repair notices that say they clear by themselves stay after the reload that fixing the cause needs |
-| D6-s6-04 | pending | | | | | | Assigning the supply temperature sensor changes the hot-water plan; the text says it only records |
-| D6-s6-05 | pending | | | | | | Plan narrative names solar cover and coming cold the plan does not contain |
-| D6-s6-06 | pending | | | | | | Texts give steps that turn a feature on, or a rule syntax, that the code then refuses |
-| D6-s6-07 | pending | | | | | | The hot-water set-point repair says it writes 60 °C and writes the entity maximum, then clears |
-| D6-s6-08 | pending | | | | | | Texts state one-minute and five-minute retries that follow the 30-minute cycle on many installs |
-| D6-s6-09 | pending | | | | | | Duty Off and Observe texts say the mode is never written; it is with No cooling circuit on |
-| D6-s6-10 | pending | | | | | | German texts send the user to controls and sensors under names no label has |
-| D6-s6-11 | pending | | | | | | Narrative renders the comfort floor as the physical floor in Swedish, Norwegian, Danish and Finnish |
-| D6-s6-12 | pending | | | | | | The disinfection switch state the text places on the hot-water sensor is on no entity |
-| D6-s6-13 | pending | | | | | | Other German UI sentences the code refutes (ledger) |
-| D6-s6-14 | pending | | | | | | Log, error and settings strings that state a cause or consequence the code path does not have |
+| D6-s6-03 | verify | medium | 22 of 22 | yes | behaviour |  | Repair notices that say they clear by themselves stay after the reload that fixing the cause needs |
+| D6-s6-04 | weaken | low | 1 of 1 | yes | text |  | Assigning the supply temperature sensor changes the hot-water plan; the text says it only records |
+| D6-s6-05 | verify | medium | 12 of 12 | yes | behaviour |  | Plan narrative names solar cover and coming cold the plan does not contain |
+| D6-s6-06 | weaken | medium | 5 of 7 | yes | both |  | Texts give steps that turn a feature on, or a rule syntax, that the code then refuses |
+| D6-s6-07 | verify | medium | 2 of 2 | yes | both |  | The hot-water set-point repair says it writes 60 °C and writes the entity maximum, then clears |
+| D6-s6-08 | verify | low | 3 of 3 | yes | text |  | Texts state one-minute and five-minute retries that follow the 30-minute cycle on many installs |
+| D6-s6-09 | verify | low | 3 of 3 | yes | text | D6-s11-05 | Duty Off and Observe texts say the mode is never written; it is with No cooling circuit on |
+| D6-s6-10 | weaken | low | 6 of 7 | yes | text |  | German texts send the user to controls and sensors under names no label has |
+| D6-s6-11 | weaken | low | 3 of 7 | yes | text |  | Narrative renders the comfort floor as the physical floor in Swedish, Norwegian, Danish and Finnish |
+| D6-s6-12 | verify | low | 1 of 1 | yes | both |  | The disinfection switch state the text places on the hot-water sensor is on no entity |
+| D6-s6-13 | weaken | low | 37 of 45 | yes | both |  | Other German UI sentences the code refutes (ledger) |
+| D6-s6-14 | verify | low | 20 of 21 | yes | text |  | Log, error and settings strings that state a cause or consequence the code path does not have |
 | D6-s7-01 | pending | | | | | | D0.md: 1 claim the tree contradicts |
 | D6-s7-02 | pending | | | | | | D1.md: 1 claim the tree contradicts |
 | D6-s7-03 | pending | | | | | | D11.md: 1 claim the tree contradicts |
@@ -95,9 +95,9 @@ Sentences: how many of the grouped sentences are indeed false.
 | D6-s9-01 | weaken | medium | 53 of 57 | yes | both |  | da.json: 57 stated facts contradict the code, 21 of them shown by driving production |
 | D6-s9-02 | weaken | low | 8 of 9 | yes | text |  | docs/index.html: 9 stated facts contradict the code, 6 of them shown by driving production |
 | D6-s10-01 | pending | | | | | | fi.json carries 67 texts that production contradicts or that lost facts the English states |
-| D6-s11-01 | verify | medium | 20 of 20 | yes | behaviour |  | Five repair notices that say they clear by themselves stay up after the entry reloads |
+| D6-s11-01 | verify | medium | 20 of 20 | yes | behaviour | D6-s6-03 | Five repair notices that say they clear by themselves stay up after the entry reloads |
 | D6-s11-02 | verify | medium | 6 of 6 | yes | behaviour |  | A one-zone plant's weather curve is computed from the 'only for two-zone systems' floor losses |
-| D6-s11-03 | verify | medium | 1 of 1 | yes | behaviour |  | Two transfer-fee rules on two lines are refused when the second starts with its hours |
+| D6-s11-03 | verify | medium | 1 of 1 | yes | behaviour | D6-s8-03 | Two transfer-fee rules on two lines are refused when the second starts with its hours |
 | D6-s11-04 | verify | low | 2 of 2 | yes | behaviour |  | The layout refusals put English label and requirement text into the Norwegian message |
 | D6-s11-05 | weaken | low | 5 of 5 | yes | text |  | Pump duty control Off and Observe 'never write' the operating mode, but it is rewritten |
 | D6-s11-06 | verify | medium | 3 of 3 | yes | behaviour |  | Hot-water windows can be saved over a stored off window that the text says cannot overlap |
