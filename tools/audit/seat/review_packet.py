@@ -893,7 +893,7 @@ def open_class_digest(touched: "set[str] | list[str]", bugclasses: dict,
         line = prefix + desc
         lines.append(line)
         used += 1 + len(line.encode("utf-8"))
-    return _trim_utf8("\n".join(lines), max_bytes)
+    return "\n".join(lines)
 
 
 def open_class_digest_at(root: Path, touched: set[str], head: str | None = None) -> str:
@@ -919,6 +919,12 @@ def open_class_digest_at(root: Path, touched: set[str], head: str | None = None)
     if not isinstance(data, dict):
         return ""
     return open_class_digest(touched, data)
+
+
+def class_facts(root: Path, touched: set[str], head: str | None = None) -> dict:
+    """The two class sections `build` renders, read at `head`."""
+    return {"class_ratchet": class_ratchet_at(root, touched, head=head)["summary"],
+            "open_class_digest": open_class_digest_at(root, touched, head=head)}
 
 
 def handoff_refusals(structure: str | None, hot: list[str], unnamed: list[int],
@@ -1063,8 +1069,6 @@ def gather(a) -> dict:
     host += ref_privacy.content_refusals(ref_privacy.added_lines(base, head, repo()), ident)
     open_prs, boarded = hot_prs(touched)
     hot, hot_adv = hot_reading(hot_file_refusals(touched, open_prs, boarded or set(), a.pr), boarded)
-    cr = class_ratchet_at(repo(), touched, head=head)
-    oc_digest = open_class_digest_at(repo(), touched, head=head)
     return {
         "pr": a.pr, "head": head, "base": base, "body": body, **ci,
         "branch": branch, "unlanded": unlanded, "head_named": named,
@@ -1077,8 +1081,7 @@ def gather(a) -> dict:
         "harness_base": run_harness(data, base, a.harness_arg) if data else "not run",
         "harness_head": run_harness(data, head, a.harness_arg) if data else "not run",
         "ledger_diff": git("diff", f"{base}...{head}", "--", LEDGER),
-        "class_ratchet": cr["summary"],
-        "open_class_digest": oc_digest,
+        **class_facts(repo(), touched, head),
         **scope_facts(a.pr, getattr(a, "reviewed_head", None), base, head),
     }
 
@@ -1135,6 +1138,7 @@ def handoff(a) -> int:
     cr = class_ratchet_at(repo(), touched)
     refusals = handoff_refusals(structure_at_merge(a.main, head), hot, unnamed, unlanded, base, cr["refusals"])
     cr_adv = [f"class-ratchet: {d}" for d in cr["drops"]]
+    cr_adv += [f"class-ratchet: {u}" for u in cr["unavailable"]]
     for x in hot_adv + roster_adv + cr_adv:
         print(f"review_packet: ADVISORY {x}", file=sys.stderr)
     for x in refusals:
@@ -2056,9 +2060,16 @@ def _self_test() -> int:
           and "ok N-dropped-refresh: open=0 (recorded 0)" in t_oc
           and t_oc == build({**clean, "class_ratchet": ["ok N-dropped-refresh: open=0 (recorded 0)"],
                              "open_class_digest": d_hit})[2])
-    check("gather wires class_ratchet_at and open_class_digest_at",
-          "class_ratchet_at(repo(), touched, head=head)" in g_src
-          and "open_class_digest_at(repo(), touched, head=head)" in g_src)
+    check("gather splats class_facts and writes neither of its keys itself",
+          "**class_facts(repo(), touched, head)," in g_src
+          and '"class_ratchet":' not in g_src and '"open_class_digest":' not in g_src)
+    tight = [open_class_digest({"custom_components/heatpump_optimizer/f.py"}, huge_bc, n) for n in range(1, 700)]
+    check("open_class_digest: every cap from 1 to 699 bytes holds, and one long enough drops whole rows",
+          all(len(d.encode("utf-8")) <= n for n, d in enumerate(tight, 1))
+          and 0 < sum(ln.startswith("- ") for ln in tight[-1].splitlines()) < 8)
+    init_bc = {"N-init": {"kind": "production", "status": "open", "total": 1, "mechanism": "in __init__.py"}}
+    check("open_class_digest: a touched __init__.py is no seam hit",
+          "- N-init (" in open_class_digest({"custom_components/heatpump_optimizer/__init__.py"}, init_bc))
 
     # Real throwaway git repo covering null control 1 (non-prod), null control 2 (clean prod),
     # positive control (planted +1 seam), drop advisory, and head != checked-out HEAD.
@@ -2196,6 +2207,10 @@ def _self_test() -> int:
         check("gather helpers archive target head when HEAD != --head",
               any(ln.startswith("RISE N-dropped-refresh: open=1 above recorded 0") for ln in cr_arch["summary"])
               and "N-fixture-only" in oc_arch)
+        facts_arch = class_facts(t, {f"{pkg_rel}/coordinator.py"}, pos_head)
+        check("class_facts carries the summary and the digest of the named head",
+              facts_arch == {"class_ratchet": cr_arch["summary"], "open_class_digest": oc_arch}
+              and bool(cr_arch["summary"] and oc_arch))
 
     print(f"review_packet self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
