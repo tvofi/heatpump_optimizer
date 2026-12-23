@@ -37337,8 +37337,9 @@ def _mm_defects(text: str) -> "list[str]":
     if len(reads) != 2 or any(len(r.split()) != 4 for r in reads):
         out.append(f"pushed.txt readers {reads} do not read four fields")
     # CI-1 + owner 2026-12-22: approve first, then check existing green/active CI runs, then
-    # dispatch (each even past a failed earlier step), skipping heads already approved or with a
-    # green/active CI run at the same SHA; the approve step records only a CI run's approval.
+    # dispatch (each even past a failed earlier step). Heads already approved, or with a
+    # green/active CI run at the same SHA, are skipped. The approve step records only a CI
+    # run's approval.
     steps = [st for j in jobs.values() for st in j.get("steps") or []]
     names = [str(st.get("name", "")) for st in steps]
     ap = next((i for i, n in enumerate(names) if n.startswith("Approve the runs")), None)
