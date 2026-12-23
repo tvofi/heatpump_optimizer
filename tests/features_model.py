@@ -6672,6 +6672,13 @@ for _tz_on in (False, True):
                 and (np.array_equal(_beside, _alone) if _d == 0.0 else _beside[1] < _alone[1])):
             _lv_bad.append((_tz_on, _d))
 R.check("the space solve's simulations derate at space + hot water, scalar, batch and published walk to the bit", not _lv_bad, repr(_lv_bad))
+_cl_m = _hm_tm.ThermalModel(replace(_cb_p, min_electrical_power=1.0, max_electrical_power=5.0, cop_partload_derate=0.2))
+_cl_w = _hm_tm.WeatherSeries(outdoor_temps=np.zeros(1))
+_cl_flux = [_hm_tm.combi_dhw_net_kw(_cl_m, _cl_m.params.dhw_store, 45.0, 3.0, 1.0, 0.0, dt_hours=0.25, level_kw=_l) for _l in (4.4, None)]
+_cl_got = _cl_m.simulate_trajectory_with_dhw(_cs_st, np.array([1.4]), np.array([3.0]), _cl_w, dhw_draw_rates=np.ones(1))[5][1]
+_cl_want = _cl_m.simulate_step(_cs_st, 1.4, 0.0, dt_hours=0.25, buffer_exo_kw=_cl_flux[0], level_kw=4.4).buffer_tank_temperature
+R.check("a combi store's hot-water charge beside space heat is derated at the level of both",
+        _cl_got == _cl_want and _cl_flux[0] < _cl_flux[1], repr((_cl_got, _cl_want, _cl_flux)))
 # The buffer-cap repair replays and cuts at that level too: with hot water
 # beside it a step's space heat is smaller, so the tank refuses less.
 _bc_p = replace(_hm_tm.ThermalParameters.from_config({
