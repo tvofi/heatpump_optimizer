@@ -227,13 +227,48 @@
     {
      "args": [
       "--perturb",
+      "weak-bound-method"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-list"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-closure"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-partial"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "weak-key-itself"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
       "hass-data"
      ],
      "base": "null"
     }
    ],
    "gate_self_test": true,
-   "count": 0
+   "count": 1
   },
   "N-restore-race": {
    "issue": 4751,
@@ -751,7 +786,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 93
+   "count": 80
   },
   "P11": {
    "issue": 3800,
@@ -950,10 +985,59 @@
       "gte"
      ],
      "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "helper-return"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "subscript"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "subscript-span"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "attribute"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "min-elements"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "sorted-key"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "max-args"
+     ],
+     "base": "null"
     }
    ],
    "gate_self_test": true,
-   "count": 22
+   "count": 31
   }
  },
  "void": {
