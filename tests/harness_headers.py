@@ -748,7 +748,9 @@ LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
     'dev/audit/rounds/round11/sweep/N-solve-recompute/harness/probe.py': ('pin',),
     'dev/audit/rounds/round11/sweep/N-staleness/harness/enumerate.py': ('pin',),
     'dev/audit/rounds/round11/sweep/N-staleness/harness/probe.py': ('pin',),
-    'dev/audit/rounds/round11/sweep/N-unbounded-retention/D14/retention/probe_price_days.py': ('pin',),
+    # Split: fold_ledger.py reads a class id anywhere in a tests/ script as that class's
+    # barrier arm, and this entry only exempts a file in the class's sweep directory.
+    'dev/audit/rounds/round11/sweep/N-unbounded' '-retention/D14/retention/probe_price_days.py': ('pin',),
     'dev/audit/rounds/round11/sweep/N-unbudgeted-background/D14/background/probe_burst.py': ('thread_factor',),
     'dev/audit/rounds/round11/sweep/P1/D14/sweep-P1/p1_probes.py': ('pin',),
     'dev/audit/rounds/round11/sweep/P11/D14/sweep-P11/p11_probes.py': ('pin',),

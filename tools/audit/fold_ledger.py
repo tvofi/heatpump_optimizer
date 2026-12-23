@@ -964,6 +964,13 @@ def self_test():
     rc, out = rca_case({**ok_e, "process_state": None, "parts_missing": ["process_state"]}, "# rca\n")
     expect("RCA-SHAPE refuses a truncated in_tree_home doc lacking cause/countermeasure",
            rc == 1 and "RCA-SHAPE: _rca[R1]" in out)
+    # one planted document per guard: a document lacking both parts lets either guard mask the other
+    rc, out = rca_case(ok_e, "# rca\nProcess state: (c).\nCountermeasure: refusal.\n")
+    expect("RCA-SHAPE refuses an in_tree_home doc that names no cause",
+           rc == 1 and "names no cause" in out and "names no countermeasure" not in out)
+    rc, out = rca_case(ok_e, "# rca\nCause: x.\nProcess state: (c).\n")
+    expect("RCA-SHAPE refuses an in_tree_home doc that names no countermeasure or refusal",
+           rc == 1 and "names no countermeasure or refusal" in out and "names no cause" not in out)
     _self_test_yield(expect)
     return 1 if fails else 0
 
