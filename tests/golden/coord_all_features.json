@@ -1648,16 +1648,6 @@
       "meter_leg": "a",
       "parts": [
        {
-        "cooling_modes": [
-         "cool",
-         "cooldhw",
-         "cooling",
-         "coolinganddhw",
-         "coolingandhotwater",
-         "coolingdhw",
-         "coolinghotwater",
-         "coolonly"
-        ],
         "id": "heat_pump",
         "kind": "heat_pump",
         "ports": [
@@ -2945,16 +2935,6 @@
       "meter_leg": "a",
       "parts": [
        {
-        "cooling_modes": [
-         "cool",
-         "cooldhw",
-         "cooling",
-         "coolinganddhw",
-         "coolingandhotwater",
-         "coolingdhw",
-         "coolinghotwater",
-         "coolonly"
-        ],
         "id": "heat_pump",
         "kind": "heat_pump",
         "ports": [
