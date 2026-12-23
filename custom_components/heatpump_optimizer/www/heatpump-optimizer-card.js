@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "11.0.3";
+const CARD_VERSION = "11.0.5";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -8564,8 +8564,25 @@ function isDarkMode(hass) {
 
 function themeFallbacks(css, darkMode) {
   if (!darkMode) return css;
-  return css.replace(/var\((--hpo-[\w-]+), ([^)]+)\)/g, (m, name) =>
-    CARD_TOKENS[name] ? `var(${name}, ${CARD_TOKENS[name].dark})` : m);
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    const start = css.indexOf("var(--hpo-", i);
+    if (start === -1) { out += css.slice(i); break; }
+    out += css.slice(i, start);
+    let depth = 1;
+    let j = start + 4;
+    while (j < css.length && depth > 0) {
+      if (css[j] === "(") depth++;
+      else if (css[j] === ")") depth--;
+      j++;
+    }
+    const whole = css.slice(start, j);
+    const m = depth === 0 ? /^var\((--hpo-[\w-]+),\s*([\s\S]*)\)$/.exec(whole) : null;
+    out += m && CARD_TOKENS[m[1]] ? `var(${m[1]}, ${CARD_TOKENS[m[1]].dark})` : whole;
+    i = j;
+  }
+  return out;
 }
 
 // The card's whole stylesheet, as one top-level function (#95): a
@@ -9210,10 +9227,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         margin-top: var(--hpo-space-3, 12px);
         border: 1px solid var(--hpo-divider);
         border-radius: var(--hpo-radius-m, 12px);
-        background: var(--hpo-surface);
+        background: var(--hpo-plot);
         padding: var(--hpo-space-2, 8px);
       }
-      .pv-svg { display: block; width: 100%; height: auto; font-variant-numeric: tabular-nums; }
+      .pv-svg { display: block; width: auto; height: auto; font-variant-numeric: tabular-nums; }
       .pv-scroll-hint { display: none; margin: var(--hpo-space-1, 4px) 0 0; color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); }
       @media (min-width: 900px) {
         .pv-canvas { overflow-x: visible; }
@@ -9225,10 +9242,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         .pv-svg.pv-compact { min-width: 570px; }
         .pv-scroll-hint { display: block; }
       }
-      .pv-bg { fill: var(--hpo-surface); }
+      .pv-bg { fill: var(--hpo-plot); }
       .pv-house { fill: var(--hpo-surface-2); stroke: var(--hpo-divider); stroke-width: 1; }
       .pv-casing { fill: none; stroke: var(--hpo-divider); stroke-linejoin: round; stroke-linecap: round; }
-      .pv-bridge { fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.halo}; stroke-linecap: butt; }
+      .pv-bridge { fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.halo}; stroke-linecap: butt; }
       .pv-pipe { fill: none; stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; stroke-linejoin: round; stroke-linecap: round; }
       .pv-side-supply { stroke: var(--hpo-heat); stroke-width: ${PROCESS_STROKES.supply}; }
       .pv-side-return { stroke: var(--hpo-ink-2); stroke-width: ${PROCESS_STROKES.return}; }
@@ -9237,21 +9254,21 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-side-recirc { stroke: var(--hpo-accent); stroke-width: ${PROCESS_STROKES.recirc}; }
       .pv-pipe.still { opacity: 0.45; }
       .pv-dots {
-        fill: none; stroke: var(--hpo-surface); stroke-width: ${PROCESS_STROKES.dots};
+        fill: none; stroke: var(--hpo-plot); stroke-width: ${PROCESS_STROKES.dots};
         stroke-dasharray: 4 10; stroke-linecap: round; animation: pv-flow linear infinite;
       }
       @keyframes pv-flow { to { stroke-dashoffset: -14; } }
       @media (prefers-reduced-motion: reduce) { .pv-dots { animation: none; } }
-      .pv-chevron { fill: none; stroke: var(--hpo-surface); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-      .pv-junction { fill: var(--hpo-ink-2); stroke: var(--hpo-surface); stroke-width: 1; }
+      .pv-chevron { fill: none; stroke: var(--hpo-plot); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .pv-junction { fill: var(--hpo-ink-2); stroke: var(--hpo-plot); stroke-width: 1; }
       .pv-eq { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-header { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
       .pv-laddomat { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
       .pv-host-link { fill: none; stroke: var(--hpo-divider); stroke-width: 1.5; stroke-dasharray: 4 3; }
       .pv-vessel-fill { fill: var(--hpo-surface-2); }
-      .pv-sight-track { fill: var(--hpo-surface); stroke: var(--hpo-divider); stroke-width: 1; }
+      .pv-sight-track { fill: var(--hpo-plot); stroke: var(--hpo-divider); stroke-width: 1; }
       .pv-sight-level { fill: var(--hpo-accent); }
-      .pv-probe { fill: var(--hpo-ink); stroke: var(--hpo-surface); stroke-width: 1; }
+      .pv-probe { fill: var(--hpo-ink); stroke: var(--hpo-plot); stroke-width: 1; }
       .pv-comfort-track { fill: var(--hpo-divider); }
       .pv-comfort-bar { fill: var(--hpo-ok); }
       .pv-line, .pv-grille { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.5; }
@@ -9260,16 +9277,16 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-valve { fill: var(--hpo-ok-bg); stroke: var(--hpo-ok); stroke-width: 1.5; }
       .pv-valve.active-a { fill: var(--hpo-ok); stroke: var(--hpo-ok); }
       .pv-valve.active-b { fill: var(--hpo-warn-bg); stroke: var(--hpo-warn); }
-      .pv-actuator { fill: var(--hpo-surface); stroke: var(--hpo-ok); stroke-width: 1.5; }
-      .pv-pump { fill: var(--hpo-surface); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
+      .pv-actuator { fill: var(--hpo-plot); stroke: var(--hpo-ok); stroke-width: 1.5; }
+      .pv-pump { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump.on { fill: var(--hpo-ok); }
       .pv-ring { fill: none; stroke: var(--hpo-ok); stroke-width: 2; opacity: 0.65; }
-      .pv-window { fill: var(--hpo-surface); stroke: var(--hpo-ink-2); stroke-width: 1; }
+      .pv-window { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1; }
       .pv-flame { fill: var(--hpo-heat); }
       .pv-flame2 { fill: var(--hpo-warn); }
       .pv-emit { fill: none; stroke: var(--hpo-ink-2); stroke-width: 1.8; }
       .pv-slab { stroke: var(--hpo-divider); stroke-width: 3; }
-      .pv-chip { fill: var(--hpo-surface); opacity: 0.9; }
+      .pv-chip { fill: var(--hpo-plot); opacity: 0.9; }
       .pv-title { fill: var(--hpo-ink); font-size: var(--hpo-text-sm, 13px); font-weight: 600; }
       .pv-hero { fill: var(--hpo-ink); font-size: var(--hpo-text-lg, 18px); font-weight: 600; }
       .pv-cap { fill: var(--hpo-ink-2); font-size: var(--hpo-text-xs, 12px); font-weight: 400; }
@@ -9298,11 +9315,11 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-bal-delta { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--hpo-ok); font-weight: 600; }
       .pv-bal-pill {
         display: inline-block; padding: 0 var(--hpo-space-1, 4px); border-radius: var(--hpo-radius-pill, 999px);
-        font-size: var(--hpo-text-xs, 12px); font-weight: 600; background: var(--hpo-surface); color: var(--hpo-ink-2);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600; background: var(--hpo-plot); color: var(--hpo-ink-2);
       }
       .pv-pill-measured { color: var(--hpo-ok); background: var(--hpo-ok-bg); }
       .pv-pill-assumed { color: var(--hpo-warn); background: var(--hpo-warn-bg); }
-      .pv-pill-set { color: var(--hpo-accent); background: var(--hpo-surface); }
+      .pv-pill-set { color: var(--hpo-accent); background: var(--hpo-plot); }
       .pv-legend { color: var(--hpo-text-2); font-size: var(--hpo-text-xs, 12px); margin-top: var(--hpo-space-2, 8px); }
       .dlg-tabs { display: flex; gap: var(--hpo-space-1, 4px); flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
       .dlg-tab {
@@ -13590,7 +13607,7 @@ function boostStyleBlock(darkMode) {
       .boost-row {
         display: flex; flex-wrap: wrap; align-items: center;
         gap: var(--hpo-space-2, 8px); font-size: var(--hpo-text-sm, 13px);
-        color: var(--hpo-ink, #212121);
+        color: var(--hpo-text, #212121);
       }
       .boost-label { flex: 0 0 auto; min-width: 8em; font-weight: 600; }
       .boost-pills {
@@ -13598,7 +13615,7 @@ function boostStyleBlock(darkMode) {
         border-radius: var(--hpo-radius-pill, 999px); overflow: hidden;
       }
       .boost-pill, .boost-act {
-        font: inherit; cursor: pointer; background: transparent;
+        font: inherit; cursor: pointer; background: var(--hpo-plot, #ffffff);
         color: var(--hpo-accent, #026aa8); border: none;
         padding: 0 var(--hpo-space-3, 12px);
       }
@@ -13625,7 +13642,7 @@ function boostStyleBlock(darkMode) {
       @media (prefers-reduced-motion: reduce) {
         .boost-fill { transition: none; }
       }
-      .boost-note, .boost-line { color: var(--hpo-ink-2, #727272); }
+      .boost-note, .boost-line { color: var(--hpo-text-2, #727272); }
       .boost-line { flex: 1 1 100%; }
 `, darkMode)}</style>`;
 }
@@ -20756,8 +20773,9 @@ class SetupPage {
     return this.applyTopology({ layout, ...this.plumbingDraft }, "setup.plumbing", () => { this.plumbingDraft = {}; });
   }
 
-  persistTanks(dhw, wood) {
-    return this.applyTopology({ layout: this.storedLayout() || "single_tank_valve", dhw, wood }, "setup.tanks");
+  /** Switch one tank (`dhw` or `wood`); naming no layout keeps the stored one (#4453). */
+  persistTank(tank, on) {
+    return this.applyTopology({ [tank]: on }, "setup.tanks");
   }
 
   /** The layout key the coordinator published, or undefined. */
@@ -20806,10 +20824,9 @@ class SetupPage {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const topo = this.host.plan.attrRaw("setup_topology", null) || {};
-        const dhw = !!topo.dhw;
-        const wood = !!(topo.wood && topo.wood.present);
-        if (btn.dataset.tank === "dhw") this.persistTanks(!dhw, wood);
-        else this.persistTanks(dhw, !wood);
+        const { tank } = btn.dataset;
+        const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
+        this.persistTank(tank, !on);
       });
     });
     // The Process view's plumbing answers: a click is an unsaved edit, Save writes them.

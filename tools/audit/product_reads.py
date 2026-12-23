@@ -58,7 +58,7 @@ OPTION_KEYS = {"layout": ("CONF_TOPOLOGY_LAYOUT",), "pump_duty_mode": ("CONF_PUM
 PROFILE_AXES = {"price_shape": "prices", "climate": "weather"}
 RERUN_SOURCES = ("simulation", "property-test")
 UNHELD_ENTITY = "sensor.product_reads_unheld"
-HOLD_MODULES = ("pump_arbiter", "off_restore", "coordinator", "inputs", "heat_curve")
+HOLD_MODULES = ("pump_arbiter", "off_restore", "coordinator", "inputs", "heat_curve", "store", "log_latch", "pv_forecast")
 
 
 class Refuse(Exception):
@@ -1004,6 +1004,13 @@ def self_test():
     op_arms, op_fails = operation_runner.self_test()
     arms += op_arms
     fails.extend(op_fails)
+    repo_root = Path(__file__).resolve().parents[2]
+    hold_mods = sorted({
+        line.split(" ", 2)[1].split(":", 1)[0].rsplit("/", 1)[-1].removesuffix(".py")
+        for line in census.d16(repo_root) if line.startswith("hold ")
+    })
+    arm("every module with a log_held site in d16-writes is in HOLD_MODULES",
+        sorted(set(hold_mods) - set(HOLD_MODULES)), [])
     if fails:
         print("SELF-TEST FAILED\n  " + "\n  ".join(fails))
         return 1

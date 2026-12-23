@@ -140,6 +140,10 @@ NOT_A_TEST = {
     # The comment ratchet (R11-SEAM-comments-tests): an arm of doc_claims.py,
     # which imports and runs it. Measured through doc_claims.py's closure.
     "comment_ratchet.py",
+    # Physics metamorphic oracles (B3.3): run in a subprocess by
+    # features_model.py (like dst_checks.py), kept NOT_A_TEST so
+    # script_runs_per_push stays flat. Measured through features_model.py.
+    "physics_metamorphic.py",
     # The lane-skip decision instrument (R9-CI-SKIP): it reads this table to
     # decide whether `fast`/`coverage`/`browser` may report `skipped`, so it
     # is driven by the workflow's decision steps, never by the suite. NOT
@@ -223,6 +227,11 @@ NOT_A_TEST = {
     # which is never scoped. NOT inert: entities.py, layout.py and
     # doc_claims.py import it, so an edit to it selects them.
     "throwaway_git.py",
+    # Deterministic all-pairs generality covering-array runner (R12-OWNER-GENERALITY-MATRIX,
+    # decision 0018): run on demand with --emit-ledger / --all / --self-test, never wired as
+    # a suite lane that raises ci_budgets.json. Not INERT because doc_claims.py's comment
+    # ratchet and class_ratchet.py read every tests/*.py file.
+    "generality_matrix.py",
 }
 # dst_checks.py is a test, but features.py runs it in a subprocess; it is
 # recorded so its closure can be folded into features.py's, never selected.

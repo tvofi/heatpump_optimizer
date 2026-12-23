@@ -20,7 +20,9 @@ blueprint:
       default: sensor.heat_pump_optimizer_cost_power_headroom
       selector:
         entity:
-          domain: sensor
+          filter:
+            integration: heatpump_optimizer
+            domain: sensor
     start_above_kw:
       name: Start charging above
       description: >-
