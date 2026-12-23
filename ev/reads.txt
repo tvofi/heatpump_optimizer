@@ -1,0 +1,8 @@
+I2 reads= ['README.md', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'dev/audit/config/bundles.json', 'tests/*', 'tools/*'] | opened 429  | specs matching nothing opened: []
+N-instrument-locator reads= ['.claude/*', 'custom_components/heatpump_optimizer/www/*', 'dev/*', 'docs/*', 'tests/*', 'tools/*'] | opened 319  | specs matching nothing opened: []
+N-objective-as-money reads= ['custom_components/heatpump_optimizer/optimizer.py'] | opened 2  | specs matching nothing opened: []
+N-orphan-doc reads= ['README.md', 'docs/*'] | opened 12  | specs matching nothing opened: []
+N-vocabulary-drift reads= ['tools/audit/seat/roster_lib.py', '.claude/workflows/web-fix-wave.js', 'tools/audit/seat/bus.sh', 'tools/policy/policy_lint.mjs'] | opened 5  | specs matching nothing opened: []
+UNSELECTED 0
+control, reads=[VERSION] on I2 -> 427 unselected
+control, reads=[VERSION] on I2 -> 427 unselected
