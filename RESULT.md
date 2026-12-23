@@ -8,4 +8,4 @@ SHARD 2/4: 11 TEST SCRIPT(S) PASSED HERE; the other shards' jobs report theirs
 VERDICT: PASS
 
 Notes: shard 2/4 log contains 68 lines matching FAIL inside scripts that exit 0 (e.g. a3:roster, a16:debug_inline probes, layout REPORT mode); the runner's own verdict is ALL TEST SCRIPTS PASSED. Not individually verified as expected negative-control output. Comms addendum not run (inbox would obey remote SKIP commands); noted, not a blocker.
-METER started=2026-12-23T10:15:18Z finished=2026-12-23T10:37:19Z wall_s=1321 logs_bytes=428555 model=claude-haiku-5-5
+METER started=2026-12-23T10:15:18Z finished=2026-12-23T10:37:19Z wall_s=1321 logs_bytes=428555 model=withheld
