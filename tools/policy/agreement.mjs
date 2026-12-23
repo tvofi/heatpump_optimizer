@@ -607,6 +607,8 @@ const SHARED_GRAMMARS = {
   "fast\\)\\s+(SCRIPTS=.*?) ;;": "identical:coverage_tree.sh's `fast)` SCRIPTS extractor, entities.py _cir_once_count and the disclosed copy in U5b's script_runs.py null control",
   // R10-HOTFIX-SAV-ESTIMATE: the blueprint's receipt reuses the card's wood note.
   '"savings\\.wood_note": "([^"]+)"': "identical:the card's en savings.wood_note extractor, entities.py's blueprint receipt pin and the render harness r10_sav_receipt_render.py",
+  // R12-TRIAGE-FRICTION: policy_lint.mjs fetchPullsBySha skips stamp commits ending in (#N).
+  "v\\d+\\.\\d+\\.\\d+: stamp\\b": "identical:the release stamp subject prefix, stamp.py STAMP_SUBJECT_RE and policy_lint.mjs STAMP_SUBJECT_RE",
 }
 
 const isGovernanceCode = (f) => /\.(py|mjs|js|cjs)$/.test(f)
