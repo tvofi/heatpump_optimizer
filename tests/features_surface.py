@@ -4062,7 +4062,8 @@ _t4453_setups = {
     "no hot water": {**_FL_LC_DATA, "dhw_enabled": False},
     "one zone": {**_FL_LC_DATA, "two_zone_mode": "off", "mixing_valve_mode": "manual"},
     "several zones": {**_t4453_base, "wood_furnace_enabled": False, "topology_layout": "valve_upper_direct_slab"},
-    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "dhw_combi_tank_enabled": True, "mixing_valve_mode": "manual"},
+    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+                   "buffer_tank_volume": 500, "mixing_valve_mode": "manual"},
     "separate tanks, layout derived": _t4453_two_tank,
     "separate tanks, layout stored": {**_t4453_two_tank, "topology_layout": "two_tank_4way"},
     "hybrid": {**_t4453_two_tank, "hybrid_source_enabled": True, "topology_layout": "single_tank_valve"},
@@ -4099,8 +4100,10 @@ R.check(
     f"{_t4453_trips!r}",
 )
 R.check(
-    "#4453: the setups above reach more than one layout (the round trip is not vacuous)",
-    len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) >= 3,
+    "#4453: the setups above reach four layouts and one active combi tank (the round trip is not vacuous)",
+    len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) == 4
+    and [n for n, d in _t4453_setups.items()
+         if _cr_svc.ThermalParameters.from_config(dict(d)).combi_tank_active] == ["combi tank"],
     f"{_t4453_trips!r}",
 )
 # A plumbing answer with no layout named is judged on the layout the toggles leave.
