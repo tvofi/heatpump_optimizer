@@ -1,0 +1,11 @@
+not_counted: saving_sek=None includes_wood=True wood_cost=not_counted
+   message: Heating and hot water cost 1116 SEK. The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.
+estimated: saving_sek=70.16 includes_wood=True wood_cost=estimated
+   message: Heating and hot water cost 1116 SEK, 70 SEK (5 %) less than a plain thermostat would have. The saving subtracts an estimated firewood cost.
+nowood: saving_sek=279.0 includes_wood=False wood_cost=ABSENT
+   message: Heating and hot water cost 1116 SEK, 279 SEK (20 %) less than a plain thermostat would have.
+RESULT not_counted_note=1
+RESULT estimated_note=1
+RESULT nowood_any_wood_note=0
+RESULT load1=1.01
+rc=0

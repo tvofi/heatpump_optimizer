@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/root/rev/bp_woodnote.py", line 65, in <module>
+    assert GUARD in MSG, "guard text moved"
+           ^^^^^^^^^^^^
+AssertionError: guard text moved
+rc=1

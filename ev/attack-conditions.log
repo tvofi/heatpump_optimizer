@@ -1,0 +1,7 @@
+entity created with override -> [True, True]
+unavailable (no attribute) -> same override -> [True, True]
+release only -> [True, False]
+replaced -> [True, True]
+replaced, same expiry, other slots -> [True, False]
+override -> unavailable -> [False]
+ends -> [False]

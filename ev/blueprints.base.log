@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/root/rev/blueprints.py", line 118, in <module>
+    ENTS = real_entities()
+  File "/root/rev/blueprints.py", line 96, in real_entities
+    for plat in const.PLATFORMS:
+                ^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.const' has no attribute 'PLATFORMS'
+rc=1
