@@ -30492,7 +30492,7 @@ R.check(
 for _pf in ("sensor.py", "binary_sensor.py", "button.py", "climate.py", "switch.py", "datetime.py"):
     R.check(
         f"the {_pf[:-3]} platform imports the shared base from .entity",
-        re.search(r"from \.entity import (HeatPumpOptimizerEntity|KeyedEntity)\b", (ROOT / _pf).read_text()) is not None,  # KeyedEntity is that base, keyed
+        re.search(r"from \.entity import (HeatPumpOptimizerEntity|KeyedHeatPumpOptimizerEntity)\b", (ROOT / _pf).read_text()) is not None,  # KeyedHeatPumpOptimizerEntity is that base, keyed
         f"{_pf} does not import HeatPumpOptimizerEntity from .entity",
     )
 
@@ -30500,7 +30500,7 @@ from heatpump_optimizer import binary_sensor as _ke_bs, button as _ke_btn  # noq
 
 R.check(
     "the binary_sensor and button bases take their identity from the one keyed initialiser (#4549)",
-    all(issubclass(b, _entity_mod.KeyedEntity) and "__init__" not in vars(b)
+    all(issubclass(b, _entity_mod.KeyedHeatPumpOptimizerEntity) and "__init__" not in vars(b)
         for b in (_ke_bs._OptimizerBinarySensorBase, _ke_btn._OptimizerButtonBase)),
 )
 

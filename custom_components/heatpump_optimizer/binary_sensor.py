@@ -30,7 +30,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-from .entity import KeyedEntity, PayloadFlagMixin
+from .entity import KeyedHeatPumpOptimizerEntity, PayloadFlagMixin
 from .payload import Payload
 from .const import finite_float
 
@@ -59,7 +59,7 @@ async def async_setup_entry(
     )
 
 
-class _OptimizerBinarySensorBase(KeyedEntity, BinarySensorEntity):
+class _OptimizerBinarySensorBase(KeyedHeatPumpOptimizerEntity, BinarySensorEntity):
     """Shared plumbing so the entities land on the existing device."""
 
     _platform_domain = "binary_sensor"

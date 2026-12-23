@@ -384,7 +384,7 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         return self.coordinator.data or Payload()
 
 
-class KeyedEntity(HeatPumpOptimizerEntity):
+class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
     """A device entity whose identity is its key, for the platform bases."""
 
     def __init__(

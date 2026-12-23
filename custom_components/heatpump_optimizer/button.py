@@ -38,7 +38,7 @@ from .coordinator import (
     ProcessWorkerUnavailable,
 )
 from .solve_gate import async_optimize_now
-from .entity import KeyedEntity, off_the_action
+from .entity import KeyedHeatPumpOptimizerEntity, off_the_action
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,7 +71,7 @@ async def async_setup_entry(
     async_add_entities(buttons)
 
 
-class _OptimizerButtonBase(KeyedEntity, ButtonEntity):
+class _OptimizerButtonBase(KeyedHeatPumpOptimizerEntity, ButtonEntity):
     """Shared plumbing so the buttons land on the existing device."""
 
     _platform_domain = "button"
