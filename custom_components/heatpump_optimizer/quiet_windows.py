@@ -575,11 +575,10 @@ def configured_specs(
     so one that has not reported yet (state ``unknown``) is not dropped:
     unknown is not off.
     """
+    parsed = EntryConfig.from_mapping(config)
     out: dict[str, str] = {
-        "quiet_silent_windows_spec": str(
-            config.get(CONF_QUIET_SILENT_WINDOWS) or ""
-        ),
-        "quiet_off_windows_spec": str(config.get(CONF_QUIET_OFF_WINDOWS) or ""),
+        "quiet_silent_windows_spec": parsed.quiet_silent_windows,
+        "quiet_off_windows_spec": parsed.quiet_off_windows,
     }
     if silent_unenforceable(config, get_state):
         out["quiet_silent_not_enforced"] = "true"
