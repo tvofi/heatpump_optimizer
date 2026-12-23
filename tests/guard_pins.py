@@ -2310,8 +2310,9 @@ def _sidA1_slab_outcome(ua, room_cap, gains):
     """_slab_outcome on a converged point (log UA, log C_r, G), slab pair (8, 0.5)."""
     s = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig())
     x = np.array([np.log(ua), np.log(room_cap), gains])
-    path_error = lambda v: np.linspace(-0.01, 0.01, _sidA1_ROOMS.size) * (1.0 + v[0] ** 2) + 1e-3 * v[2]  # noqa: E731
-    return s._slab_outcome(x, _sidA1_ROOMS, path_error, 8.0, 0.5, lambda a, b: path_error)
+    dts = np.full(_sidA1_ROOMS.size - 1, 0.25)
+    path_error = lambda v: np.linspace(-0.01, 0.01, dts.size) * (1.0 + v[0] ** 2) + 1e-3 * v[2]  # noqa: E731
+    return s._slab_outcome(x, _sidA1_ROOMS, dts, path_error, 8.0, 0.5, lambda *a, **k: path_error)
 
 
 def _sidA1_one_state_halfwidth():
@@ -2706,9 +2707,10 @@ def _sidB_822c0c64():
 
 
 def _sidB_adc459d2():
-    # Settle interval exactly 2.0 h is inside the closed upper edge: the real declared-night halfwidth
-    # (log 0.1116 > bar 0.0953 on this plant) is consulted and the night refused.
-    why, consulted = _sidB_unadopt(2.0)
+    # Settle interval exactly 2.0 h is inside the closed upper edge: the declared-night halfwidth
+    # is consulted and refuses a night past the bar (mirror of _sidB_822c0c64; after #4699 fixed
+    # the steady-state hold, this plant's unstubbed halfwidth sits below the bar).
+    why, consulted = _sidB_unadopt(2.0, hw=1.0)
     return consulted == 1 and why is not None and "adoption bar" in why
 
 
@@ -5340,9 +5342,12 @@ def _sysid_noise_pins() -> dict[str, bool]:
     # White noise (unquantised readings, so the d^2/12 floor is ~0): only the
     # residual's variance can refuse it. Seed 17 is a white_0.02 night whose UA
     # misses its own interval at weight 0.
-    res_w, dec_w, ua_w = _sysid_noise_night(quantised=False, white_seed=17)
-    with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
-        res_w0, dec_w0, _u = _sysid_noise_night(quantised=False, white_seed=17)
+    # Isolate _reading_noise_attenuation from _slab_drift_bias_halfwidth: seed 17's
+    # initial reading spike also trips the AR(1)-adjusted drift check (#4666).
+    with mock.patch.object(sysid_mod, "_slab_drift_bias_halfwidth", lambda *a: 0.0):
+        res_w, dec_w, ua_w = _sysid_noise_night(quantised=False, white_seed=17)
+        with mock.patch.object(sysid_mod, "READING_NOISE_WEIGHT", 0.0):
+            res_w0, dec_w0, _u = _sysid_noise_night(quantised=False, white_seed=17)
     hw_w0 = sysid_mod.slab_ua_adoption_halfwidth(
         res_w0.ua_profile_halfwidth, res_w0.ua_prior_halfwidth, res_w0.ua_told_halfwidth, 0.0)
     out["a 0.02 degC white-noise night the term refuses misses its interval at weight 0"] = (
@@ -7796,26 +7801,27 @@ def _sidM_one_state_zero_variance():
 
 
 def _sidM_night_hold_tie():
-    # 950dc213: a rollout whose 1 kW response is exactly 1e-12 K holds at 0 kW, as one with
-    # no response at all does. The first two _valve_drive calls (the 0 and 1 kW probes) are
-    # replaced; the rest of the night runs the real rollout. The mutant divides by 1e-12.
+    # #4699 replaces the one-step rollout fallback (0 kW hold on slab plants) with
+    # _held_equilibrium's steady-state hold power: check that _declared_night_halfwidth
+    # passes max(ua0 * (baseline - outdoor) - g, 0.0) into _simulate_slab_path.
     s = sysid_mod
-    real = s._valve_drive
+    seen_powers = []
+    real_sim = s._simulate_slab_path
 
-    def night(r0, r1):
-        probes = [r0, r1]
+    def spy_sim(*args, **kw):
+        seen_powers.append(np.asarray(args[6], float))
+        return real_sim(*args, **kw)
 
-        def drive(*a, **k):
-            if probes:
-                return SimpleNamespace(upper_floor_temperature=probes.pop(0))
-            return real(*a, **k)
-
-        with mock.patch.object(s, "_valve_drive", drive):
-            return s._declared_night_halfwidth(
-                s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, -2.0, 0.5), 2, 1.0)
-
-    tie, flat = night(0.0, 1e-12), night(0.0, 0.0)
-    return math.isfinite(flat) and tie == flat
+    with mock.patch.object(s, "_simulate_slab_path", spy_sim):
+        hw = s._declared_night_halfwidth(
+            s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, -2.0, 0.5), 2, 1.0)
+    expected_hold = max(0.2 * (20.0 - (-2.0)) - s.SysIdConfig().gains_prior_kw, 0.0)
+    return (
+        math.isfinite(hw)
+        and bool(seen_powers)
+        and math.isclose(seen_powers[0][0], expected_hold)
+        and seen_powers[0][0] > 0.0
+    )
 
 
 def _sidM_sizer_cop_floor():
@@ -7991,7 +7997,7 @@ def _sidM_pins() -> dict[str, bool]:
         "f262c256 slab refusal UA and room-mass floors": _money_safe(_sidM_slab_refusal_floors),
         "ebe7af8b slab gains band is inclusive": _money_safe(_sidM_slab_gains_band_edges),
         "7e1c5191 zero UA variance is a zero half-width": _money_safe(_sidM_one_state_zero_variance),
-        "950dc213 a 1e-12 K night response holds at 0 kW": _money_safe(_sidM_night_hold_tie),
+        "#4699 _declared_night_halfwidth uses steady-state hold": _money_safe(_sidM_night_hold_tie),
         "1d68a67f sizer COP floor": _money_safe(_sidM_sizer_cop_floor),
         "3896349a sizer bound is inclusive": _money_safe(_sidM_sizer_bound_inclusive),
         "508ee035 sizer bisection stops at 0.01 kW": _money_safe(_sidM_sizer_bisection_resolution),
@@ -8160,7 +8166,55 @@ def main() -> int:
         R.check(f"R11-MUTPIN-optimizer {name}", ok)
     for name, ok in _nightly_survivor_pins().items():
         R.check(f"R11-HOTFIX-nightly-2survivors {name}", ok)
+    for name, ok in _cop_observed_refusal_pins().items():
+        R.check(f"R12-SEAM-learners-sysid #4717 {name}", ok)
     return R.close("GUARD PIN CHECKS")
+
+
+def _cop_observed_refusal_pins() -> dict[str, bool]:
+    """#4717 (D3-k1-7): _fold_cop_evidence refuses zero, NaN, and <= 0.1 observed COP."""
+    from heatpump_optimizer import const
+
+    def run_intervals(heat_kw: float, count: int = 1):
+        c = _mpc_coord(**{
+            const.CONF_THERMAL_POWER_ENTITY: "sensor.heat",
+            const.CONF_POWER_ENTITY: "sensor.power",
+        })
+        health: list[float] = []
+        c._observe_cop_health = lambda obs, *_a: health.append(obs)
+        refusals = [
+            c._fold_cop_evidence(2.0, 2.0, heat_kw, (3.0, False, None))
+            for _ in range(count)
+        ]
+        return refusals, c._cop_scale, len(health)
+
+    r_zero, s_zero, h_zero = run_intervals(0.0, 10)
+    r_nan, s_nan, h_nan = run_intervals(float("nan"), 1)
+    r_low, s_low, h_low = run_intervals(0.15, 1)
+    r_edge, s_edge, h_edge = run_intervals(0.2, 1)
+    r_above, s_above, _h_above = run_intervals(0.22, 1)
+    r_ok, s_ok, h_ok = run_intervals(6.0, 1)
+    refused = coordinator_mod.COP_REFUSED_OBSERVED
+    return {
+        "zero heat over 10 intervals returns COP_REFUSED_OBSERVED with scale and health untouched": (
+            all(r == refused for r in r_zero) and s_zero == 1.0 and h_zero == 0
+        ),
+        "NaN heat returns COP_REFUSED_OBSERVED with scale and health untouched": (
+            r_nan == [refused] and s_nan == 1.0 and h_nan == 0
+        ),
+        "sub-threshold heat (observed COP 0.075) is refused": (
+            r_low == [refused] and s_low == 1.0 and h_low == 0
+        ),
+        "boundary heat (observed COP exactly 0.1) is refused": (
+            r_edge == [refused] and s_edge == 1.0 and h_edge == 0
+        ),
+        "just above boundary (observed COP 0.11) is accepted": (
+            r_above == [None] and s_above != 1.0
+        ),
+        "healthy heat (observed COP 3.0) is accepted and reaches health watch": (
+            r_ok == [None] and s_ok == 1.0 and h_ok == 1
+        ),
+    }
 
 
 if __name__ == "__main__":

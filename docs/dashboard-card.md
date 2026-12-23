@@ -1015,6 +1015,11 @@ light and dark mode.
 
 ### The process view
 
+**BETA:** The Process (Process Flow) schematic view is currently **BETA** and
+is scheduled for a visual and hydraulic redesign in Round 12 covering mockup
+fidelity, pipework routing, closed-circuit hydraulics, and full telemetry
+density.
+
 A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
 default and unchanged. **Process** draws the same configured plant as a
 process mimic: tanks as domed vessels with temperature bands, the heat pump,
@@ -1027,20 +1032,23 @@ joined by a top and a bottom pipe are drawn joined only when you set that
 plumbing, and while any plumbing answer is unset and drawn in its typical
 form the legend adds "typical plumbing (not configured)".
 
-Pipes are coloured by the temperature their sensor reads (grey without one).
-A solid pipe is measured by a flow meter; a dashed pipe is estimated: from the heat pump's thermal power, its electrical
-power and nominal COP, by balancing the flows at each junction, or, where
-nothing measures it, from a design flow, the radiators' share of the heat or
-the valve's mixing share. Moving dots show the flow direction and
-speed and stop when nothing flows; with reduced motion turned on in your
-system they stay still. A strip of figures above the plant shows outdoor
-temperature, heat output, the COP right now (only where heat output is not a
-guess), the heat stored above the house return, hot water with its set-point,
-and indoor temperature. A sensor you have not assigned shows "—" and "not
-configured", never a made-up value; the stored-heat tile is left out without
-a house return sensor or a store with a volume, and the COP tile without an
-electrical power sensor. On a phone the plant keeps its size and
-scrolls sideways.
+Pipes are drawn as thin solid cased lines coloured by the temperature their
+sensor reads (neutral grey without one), with rounded elbows, tee dots at
+connecting junctions, and localized bridge cutouts at non-connecting crossings.
+Subtle animated dashes and static chevron arrowheads show flow direction and
+speed and stop when nothing flows; with reduced motion turned on in your system
+the dashes stay still. A strip of figures above the plant shows outdoor
+temperature, heat output, the COP right now (from a direct COP sensor when
+assigned, or calculated where heat output is not assumed), the heat stored
+above the house return, hot water with its set-point, and indoor temperature.
+A temperature ramp bar and compact mass-balance readout strip below the diagram
+show the flow provenance (`measured`, `set`, `assumed`, or `calculated`) and
+confirm tee conservation. A sensor you have not assigned shows "—" and "not
+configured", never a made-up value; the stored-heat tile is left out without a
+house return sensor or a store with a volume, and the COP tile without a COP
+or electrical power sensor. On desktop the diagram scales cleanly to fit the
+dialog; on tablet and phone viewports it keeps a legible minimum width and
+scrolls sideways with a scroll hint.
 
 Administrators also see an **AI setup assistant** section below the diagram:
 **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`),
@@ -1217,12 +1225,12 @@ series:                                  # optional, initial per-series visibili
 |----------------|---------|--------------------------------|-------------|
 | `type`         | string  | —                              | Must be `custom:heatpump-optimizer-card`. |
 | `title`        | string  | localized                      | Card header text. Left out, it is the built-in default for the frontend language (`Heat pump plan`, `Värmepumpsplan`, `Wärmepumpenplan`). An explicit empty string renders no header text. |
-| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`, `heat_source_price`). |
-| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). |
-| `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). |
+| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`, `heat_source_price`). If set to an existing sensor that is not a space plan sensor, the card warns naming `space_entity` and falls back to discovery when available. |
+| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). If set to an existing sensor that is not a DHW plan sensor, the card warns naming `dhw_entity` and falls back to discovery when available. |
+| `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). If set to an existing sensor that is not a solar plan sensor, the card warns naming `solar_entity` and falls back to discovery when available. |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
-| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
+| `currency`     | string  | plan sensor's, else HA's, else `SEK` | Three-letter ISO-4217 currency code (case-insensitive, normalized to uppercase; invalid values are refused by `setConfig`). Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
 | `show_scenario_savings` | boolean | `true` (when scenario enabled) | Default visibility of the optional **Scenario savings** column on the Savings page; omitted from the visual editor unless scenario savings is active or explicitly configured. |

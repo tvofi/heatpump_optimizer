@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime
 from typing import Any, NamedTuple
-from weakref import WeakSet
+from weakref import WeakKeyDictionary, WeakSet
 
 import numpy as np
 
@@ -205,6 +205,11 @@ def fold_buffer_cooling(
     return observed, (1.0 - alpha) * rate + alpha * observed
 
 
+def _internal_gains_ceiling(params: ThermalParameters) -> float:
+    """Upper clip bound on learned internal gains from the configured baseline."""
+    return INTERNAL_GAINS_MAX_FACTOR * max(float(params.internal_gains), 0.05)
+
+
 def fold_internal_gains(
     profile: list[float] | None,
     params: ThermalParameters,
@@ -235,9 +240,7 @@ def fold_internal_gains(
     # alpha/(alpha+ridge) of the true gain; the step's expectation is zero
     # only at a zero residual. The clip and the convergence gate tether it.
     g = folded[hour] + INTERNAL_GAINS_ALPHA * y
-    folded[hour] = float(
-        np.clip(g, 0.0, INTERNAL_GAINS_MAX_FACTOR * max(g0, 0.05))
-    )
+    folded[hour] = float(np.clip(g, 0.0, _internal_gains_ceiling(params)))
     return folded
 
 
@@ -256,6 +259,123 @@ def fold_house_heat_loss(
         trust_region=LEARNER_TRUST_REGION,
         alpha=HOUSE_LOSS_ALPHA,
     )
+
+
+#: Exponential forget factor for the joint ``(dT, z)`` OLS moments (#4667, #4668).
+#: Effective sample count is ``1 / (1 - decay) = 2000`` (~21 days at 15-min steps),
+#: spanning a multi-day weather swing while attenuating white sensor noise before
+#: applying the internal-gains clip.
+JOINT_GAINS_DECAY = 0.9995
+#: Minimum accumulated effective dark samples before joint OLS replaces the two
+#: independent 1-D EWMAs (above the convergence gate's ~114 samples, preserving #2223).
+JOINT_GAINS_MIN_SAMPLES = 192.0
+#: Minimum variance of indoor-outdoor ``dT`` (K^2, i.e. sd >= 2.0 K) required for
+#: ``UA`` and ``G`` to separate cleanly in the joint regression.
+JOINT_GAINS_MIN_DT_VAR = 4.0
+
+
+class JointGainsMoments:
+    """Decayed sufficient statistics of ``z = G_true - UA_true * dT`` per coordinator."""
+
+    __slots__ = ("n", "x", "xx", "y", "xy")
+
+    def __init__(self) -> None:
+        self.n = self.x = self.xx = self.y = self.xy = 0.0
+
+
+_JOINT_MOMENTS: WeakKeyDictionary[Any, JointGainsMoments] = WeakKeyDictionary()
+
+
+def joint_gains_moments(owner: Any) -> JointGainsMoments:
+    """Return the per-coordinator joint ``(dT, z)`` accumulator, creating it on first use."""
+    return _JOINT_MOMENTS.setdefault(owner, JointGainsMoments())
+
+
+def reset_joint_gains_moments(owner: Any) -> None:
+    """Clear joint ``(dT, z)`` moments when the heat-loss learner is reset or replaced."""
+    _JOINT_MOMENTS.pop(owner, None)
+
+
+def fold_joint_heat_loss_and_gains(
+    moments: JointGainsMoments,
+    scale: float,
+    profile: list[float] | None,
+    params: ThermalParameters,
+    previous_time: datetime | None,
+    residual: float,
+    delta_t: float,
+    dt_h: float,
+) -> tuple[float, list[float] | None] | None:
+    """Record one dark interval into frame-invariant ``(dT, z)`` OLS moments (#4667, #4668).
+
+    Because ``r * C / dt = (G_true - g_cur) - (UA_true - ua_cur) * dT``, the
+    reconstructed quantity ``z = r * C / dt - ua_cur * dT + g_cur`` estimates
+    ``G_true - UA_true * dT`` independent of the current iterates ``(scale, g_cur)``.
+    Returns ``(new_scale, new_profile)`` once enough samples and ``dT`` spread
+    have accumulated, or ``None`` to leave the independent folds in charge.
+    """
+    if previous_time is None or dt_h <= 1e-6 or not np.isfinite(residual):
+        return None
+    base_u, capacity = house_loss_terms(params)
+    if base_u <= 1e-6 or capacity <= 1e-6:
+        return None
+    hour = int(previous_time.hour) % 24
+    g0 = float(params.internal_gains)
+    g_cur = float(profile[hour]) if profile is not None else g0
+    z = residual * capacity / dt_h - base_u * scale * delta_t + g_cur
+    if not np.isfinite(z):
+        return None
+    w = JOINT_GAINS_DECAY
+    moments.n = w * moments.n + 1.0
+    moments.x = w * moments.x + delta_t
+    moments.xx = w * moments.xx + delta_t * delta_t
+    moments.y = w * moments.y + z
+    moments.xy = w * moments.xy + delta_t * z
+    if moments.n < JOINT_GAINS_MIN_SAMPLES:
+        return None
+    mx, my = moments.x / moments.n, moments.y / moments.n
+    var_x = moments.xx / moments.n - mx * mx
+    if var_x < JOINT_GAINS_MIN_DT_VAR:
+        return None
+    cov_xy = moments.xy / moments.n - mx * my
+    ua_hat = -cov_xy / var_x
+    g_hat = my + ua_hat * mx
+    if not (np.isfinite(ua_hat) and np.isfinite(g_hat)):
+        return None
+    target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
+    new_scale = float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale))
+    g_hi = _internal_gains_ceiling(params)
+    g_level = float(np.clip(g_hat, 0.0, g_hi))
+    if profile is None:
+        new_profile = [g_level] * 24
+    else:
+        shift = g_level - float(np.mean(profile))
+        new_profile = [float(np.clip(v + HOUSE_LOSS_ALPHA * shift, 0.0, g_hi)) for v in profile]
+    return new_scale, new_profile
+
+
+def fold_house_heat_loss_step(
+    moments: JointGainsMoments,
+    scale: float,
+    profile: list[float] | None,
+    params: ThermalParameters,
+    previous_time: datetime | None,
+    residual: float,
+    delta_t: float,
+    dt_h: float,
+    *,
+    joint_enabled: bool,
+    fallback: tuple[Any, Any],
+) -> tuple[float, float, list[float] | None] | None:
+    """Fold one dark interval via joint ``(dT, z)`` OLS when enabled and ready, else legacy folds (#4667, #4668)."""
+    if joint_enabled and (joint := fold_joint_heat_loss_and_gains(
+        moments, scale, profile, params, previous_time, residual, delta_t, dt_h,
+    )) is not None:
+        return joint[0], joint[0], joint[1]
+    fallback[0]()
+    updated_profile = fallback[1]()
+    step = fold_house_heat_loss(scale, params, residual, delta_t, dt_h)
+    return None if step is None else (step[0], step[1], updated_profile)
 
 
 def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
