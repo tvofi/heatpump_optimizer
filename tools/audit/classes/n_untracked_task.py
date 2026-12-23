@@ -301,12 +301,12 @@ def _registry_owner(mods: dict[str, Module], path: list[tuple[Module, ast.AST]],
         local = next((t.id for t in targets if isinstance(t, ast.Name)), "")
     fn = next(iter(mod.scopes(call)))
     if local:
-        if any(isinstance(n, ast.Global) and local in n.names for n in _own(fn)):
-            kept.add(local)
+        module_level = {name for n in _own(fn) if isinstance(n, ast.Global) for name in n.names}
+        kept |= {local} & module_level
         for n in _own(fn):
             tgts, val = _binding(n)
             if isinstance(val, ast.Name) and val.id == local:
-                kept |= {_slot(t) for t in tgts if not isinstance(t, ast.Name)}
+                kept |= {_slot(t) for t in tgts if not isinstance(t, ast.Name) or t.id in module_level}
             if not (isinstance(n, ast.Call) and n.args):
                 continue
             if (isinstance(n.func, ast.Attribute) and n.func.attr in {"add", "append"}
@@ -371,11 +371,24 @@ CLEAN = '''
 import asyncio
 from functools import partial
 
+from . import store
+from .store import close_imported
+
 _TASKS = {}
+_REGISTERED = {}
+_CURRENT = None
 
 
 async def async_unload_entry(hass, entry):
+    partial(print, entry)()
     _close(entry)
+    close_imported()
+    store.close_module()
+    await (await _async_lazy(hass, "store")).close_lazy()
+    lazy = await _async_lazy(hass, "store")
+    lazy.close_lazy_name()
+    if _CURRENT is not None:
+        await _CURRENT
     await entry.runtime_data.async_shutdown()
 
 
@@ -394,6 +407,22 @@ def by_entry(hass, entry, work, watch):
 
 def by_global(hass, entry, work):
     _TASKS[entry.entry_id] = hass.async_create_task(work())
+
+
+def by_module_name(hass, work):
+    global _CURRENT
+    task: object = hass.async_create_task(work())
+    _CURRENT = task
+
+
+def by_global_statement(hass, work):
+    global _CURRENT
+    _CURRENT = hass.async_create_task(work())
+
+
+def by_registered_drain(hass, entry, work):
+    _REGISTERED[entry.entry_id] = hass.async_create_task(work())
+    entry.async_on_unload(lambda: _REGISTERED.pop(entry.entry_id).cancel())
 
 
 def by_registered_cancel(hass, entry, work):
@@ -419,12 +448,40 @@ class Coord:
     def by_registry(self, work):
         self._spawn(work())
 
+    def by_attribute(self, work):
+        task = self.hass.async_create_task(work())
+        self._one = task
+        self._many.append(self.hass.async_create_task(work()))
+
+    def _stop(self, again=True):
+        for task in self._many:
+            task.cancel()
+        if again:
+            self._stop(False)
+
     async def async_shutdown(self):
+        self._stop()
+        await self._one
         pending = [t for t in self._background if not t.done()]
         if pending:
             await asyncio.wait(pending, timeout=5.0)
         self._background.clear()
 '''
+# One registry per way the unload path reaches another module.
+STORE = "".join(f"""
+_{way.upper()} = {{}}
+
+
+def by_{way}(hass, key, work):
+    _{way.upper()}[key] = hass.async_create_task(work())
+
+
+{"async " if way == "lazy" else ""}def close_{way}():
+    for task in _{way.upper()}.values():
+        task.cancel()
+
+""" for way in ("imported", "module", "lazy", "lazy_name"))
+# Each is appended to m.py; ELSEWHERE names the shapes that bring, or are, a module of their own.
 PLANTS: dict[str, str] = {
     "hass-task": "def bad(hass, work):\n    hass.async_create_task(work())\n",
     "hass-background-task": "def bad(hass, work):\n    hass.async_create_background_task(work(), name='w')\n",
@@ -438,6 +495,26 @@ PLANTS: dict[str, str] = {
     "lambda": "def bad(hass, watch):\n    watch(lambda coro: hass.async_create_task(coro))\n",
     "handed-on": "def bad(hass, watch):\n    watch(spawn=hass.async_create_task)\n",
     "getattr": "def bad(hass, work):\n    getattr(hass, 'async_create_task')(work())\n",
+    # Two calls of one alias are two sites: a third would hide behind a count of the reference.
+    "alias-twice": "def bad(hass, work):\n    spawn = hass.async_create_task\n    spawn = spawn\n    spawn(work())\n    spawn(work())\n",
+    "partial-alias-twice": "def bad(hass, work):\n    spawn = partial(hass.async_create_task)\n    spawn(work())\n    spawn(work())\n",
+    "attribute-alias-twice": '''class Alias:
+    def __init__(self, hass):
+        self._go = hass.async_create_task
+
+    def bad(self, work):
+        self._go(work())
+        self._go(work())
+''',
+    # The alias, which nothing in its own module calls, and the call in the module importing it.
+    "exported-alias": "from .bad import GO\n\n\ndef bad(work):\n    GO(work())\n",
+    "subpackage": "def bad(hass, work):\n    hass.async_create_task(work())\n",
+    # Called like the entry, but the receiver is something else.
+    "not-the-entry": "def bad(hass, coord, work):\n    coord.async_create_task(hass, work())\n",
+    "local-registry": "def bad(hass, work):\n    pending = set()\n    pending.add(hass.async_create_task(work()))\n",
+    # What the receiver does with either is not read, so neither is owned.
+    "entry-handed-on": "def bad(entry, watch):\n    watch(spawn=entry.async_create_task)\n",
+    "spawner-kept": "def bad(hass, key):\n    _TASKS[key] = partial(hass.async_create_task)\n",
     # Named like the entry, but it is hass.
     "entry-namesake": "def bad(hass, work):\n    entry = hass\n    entry.async_create_task(hass, work())\n",
     # The registry the unload empties without cancelling.
@@ -471,6 +548,8 @@ async def async_setup(rec):
     await rec.ending
 ''',
 }
+ELSEWHERE = {"exported-alias": ("bad.py", "import asyncio\n\nGO = asyncio.create_task\n"),
+             "subpackage": ("sub/bad.py", PLANTS["subpackage"])}
 
 
 def main(argv: list[str]) -> int:
@@ -480,13 +559,17 @@ def main(argv: list[str]) -> int:
         return ratchet.main(["--controls", "N-untracked-task"])
     if "--null" in argv or "--perturb" in argv:
         d = Path(tempfile.mkdtemp(prefix="untracked-task-"))
-        plant = ""
+        files = {"m.py": CLEAN, "store.py": STORE}
         if "--perturb" in argv:
             shape = "".join(argv[argv.index("--perturb") + 1:][:1])
             if shape not in PLANTS:
                 raise SystemExit(f"--perturb needs a known shape, one of: {', '.join(PLANTS)}")
-            plant = f"\n\n{PLANTS[shape]}"
-        (d / "m.py").write_text(CLEAN + plant, encoding="utf-8")
+            if shape != "subpackage":
+                files["m.py"] += f"\n\n{PLANTS[shape]}"
+            files.update([ELSEWHERE[shape]] if shape in ELSEWHERE else [])
+        for name, text in files.items():
+            (d / name).parent.mkdir(exist_ok=True)
+            (d / name).write_text(text, encoding="utf-8")
         pkg = d
     else:
         pkg = Path(argv[argv.index("--pkg") + 1]) if "--pkg" in argv else Path("custom_components/heatpump_optimizer")
