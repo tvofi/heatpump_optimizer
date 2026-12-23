@@ -1,6 +1,6 @@
 # R12-SEAM-cycle-lifecycle, revision 2: armed writes land, then the unload ends the rest and restores
 
-Read at main 6502411cdb45, `plan/r12` 07d450e763c2, the verdict 437c2d0b8ea8 and the finding texts at 8b5cf8ff2e7f, 29e929663c and c7f13c7dc5. The prototype is on `handoff-wip/r12-design-cycle-lifecycle-r2-proto` at 7c1e52ad6de5, with its probes in `proto/`. Round 1's prototype was never pushed; this one is rebuilt, and every reading below was taken again.
+Read at main 6502411cdb45, `plan/r12` 07d450e763c2, the verdict 437c2d0b8ea8 and the finding texts at 8b5cf8ff2e7f, 29e929663c and c7f13c7dc5. The prototype is on `handoff-wip/r12-design-cycle-lifecycle-r2-proto` at 3c8c20786cf5, with its probes in `proto/`. Round 1's prototype was never pushed; this one is rebuilt, and every reading below was taken again.
 
 **Owner.** The coordinator owns the entry's lifecycle (ADR-R12-038). `off_restore.py` owns which writes are in flight (ADR-R12-008). A new leaf module, entry_tasks, holds the registry. New names carry no code marks until they exist in the tree.
 
@@ -135,10 +135,10 @@ D1-s1-04's figures are the finding's at main and the removal here, not a run.
 
 **Failing tests first**, in `tests/features_surface.py`, on a fake `hass` that runs its tasks: one per row, starting with sync_switch, then load_save, circ, and a setup beside a task that never ends. **Mutation targets**: the order of wait and cancel in end; the closing test and the abandoned test in `async_arm`; the stop mark on refusal; the blocking send; the bound in settled; the single sweep.
 
-**Existing scripts on the prototype.** Read on the prototype with its doubles updated. Green: finite boundary and debug collection. Still running when this was pushed: features, actuation, golden, manual plan and cycle; the next commit on this ref gives them. One check red in each of two scripts, both for the fixer in part 1:
+**Existing scripts on the prototype.** With the hand-built doubles in the suites moved to the new calls (the edits are in the prototype), these pass whole: features (6488 checks), actuation, golden, plan, cycle, manual plan, finite boundary, inputs and debug collection. The features double that builds a reloaded coordinator by hand must also run `async_setup` in `off_restore.py`, as every real setup does. Inputs ran on the form before loads were awaited. One check is red in each of two scripts, both for the fixer in part 1:
   - `tests/features_surface.py`, 1 of 855: R11-SCEN-COV-3 loads the ledger twice and expects the second to cancel the first's backfill. The coordinator loads it once per run, so the pin goes with the table.
   - `tests/guard_pins.py`, 1 of 614: pin 69b933a6 on the wedged-task warning, whose text and count change.
-  - Not run: `tests/entities.py`, which will ask for the module map and importer list in `docs/architecture.md`, and `tests/doc_claims.py`. No golden moved and nothing is claimed.
+  - Not run: `tests/entities.py`, which will ask for the module map and importer list in `docs/architecture.md` and still names the removed backfill table, and `tests/doc_claims.py`. No golden moved and nothing is claimed.
 
 ## 6. Setups
 
