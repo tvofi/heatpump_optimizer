@@ -6,3 +6,4 @@
 1798045751 CKPT shard 1/6 rc=1 (stress 70.89x vs 68.54x budget); stress re-run alone launched snapshot bfdd66a138f3
 1798046127 HB alive
 1798046335 CKPT stress re-run alone still running at 17:18, memory section snapshot cd6da81b4211
+1798046570 CKPT stress re-run alone rc=1 (71.10x vs 68.54x); BASE stress run launched snapshot e13cafbd2a87
