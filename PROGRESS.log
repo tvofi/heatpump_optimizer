@@ -10,3 +10,4 @@
 1798028052 HB alive
 1798028511 CKPT 9 sites pinned, 0 survivors; env_drift clean snapshot 14c0eb3730fe
 1798028656 HB alive
+1798028689 CKPT class_ratchet N-swallowed-failure red is main's own (56 on origin/main); waiting for the scoped run snapshot 20264712df1c
