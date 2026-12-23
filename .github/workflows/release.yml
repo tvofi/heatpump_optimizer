@@ -305,7 +305,7 @@ jobs:
           # self-test drives this step against a stub gh.
           attempts=5
           for attempt in $(seq 1 "${attempts}"); do
-            assets="$(gh release view "${TAG}" --json assets --jq '.assets[].name')"
+            assets="$(gh release view "${TAG}" --json assets --jq '.assets[].name')" || assets=""
             if printf '%s\n' "${assets}" | grep -Fqx "${ASSET}" \
                 && printf '%s\n' "${assets}" | grep -Fqx "${ASSET}.sigstore.json"; then
               gh release edit "${TAG}" --draft=false
