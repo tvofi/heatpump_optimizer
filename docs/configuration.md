@@ -1822,7 +1822,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
 | `apply_schedule` | 10 optional schedule fields + `entry_id` | optional |
 | `assign_entity` | `key`, `entity_id` (both required) + `manual_setpoint`, `entry_id` | optional |
-| `apply_topology` | `layout` (required), `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `dhw_exchanger`, `entry_id` | optional |
+| `apply_topology` | `layout`, `positions`, `dhw`, `wood`, `tank_coupling`, `pump_inlet`, `dhw_exchanger`, `entry_id` | optional |
 | `apply_manual_plan` | `space_slots`, `dhw_slots`, `expires_at`, `entry_id` | optional |
 | `clear_manual_plan` | `entry_id` | optional |
 | `restore_learned_snapshot` | `entry_id`, `source` (`snapshot` or `refit`, default `snapshot`) | optional |
@@ -1961,7 +1961,10 @@ sensor on the card's Setup tab calls; it writes exactly what the options pages
 write.
 
 **`apply_topology`** stores the hydronic layout the setup editor snapped to:
-`layout` is one of the four selectable catalog keys above, and `positions` is an
+`layout` is one of the four selectable catalog keys above; leave it out to keep
+the stored choice, as the setup tab's tank buttons do, so switching a tank off
+and on again brings back the same layout. A layout you name is checked against
+the system as this same call's `dhw` and `wood` leave it. `positions` is an
 optional `{place: [x, y]}` map of cosmetic box coordinates. `dhw` and `wood`
 are optional booleans that set the hot-water and wood-furnace toggles alongside
 the layout. `tank_coupling` and `pump_inlet` are the two-tank plumbing answers

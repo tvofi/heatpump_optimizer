@@ -3682,8 +3682,12 @@ check("the hand-scheduled reason has a label",
     tankCalls.length === 1 && tankCalls[0][0] === "heatpump_optimizer"
     && tankCalls[0][1] === "apply_topology"
     && tankCalls[0][2].dhw === false
-    && tankCalls[0][2].wood === true,
+    && !("wood" in tankCalls[0][2]),
     JSON.stringify(tankCalls));
+  // #4453: the published layout is judged against the toggled state, so sending
+  // it had wood-off refused on a two-tank install.
+  check("a tank toggle names no layout, so the stored one is kept",
+    tankCalls.length === 1 && !("layout" in tankCalls[0][2]), JSON.stringify(tankCalls));
   check("live values are read straight from hass states",
     /21\.3 °C/.test(setupPage) && /47\.5 °C/.test(setupPage));
   // R10-UX-SETUP: one precision per unit. Home Assistant formats every entity
@@ -15435,7 +15439,7 @@ check("without an indoor reading the corner now label is absent",
   });
   c.hass = svHass();
   c.hass = svHass();
-  await c.setup.persistTanks(true, false);
+  await c.setup.persistTank("dhw", true);
   const note = String(c.setup.note || "");
   check("failure text: a layout save failing under sv shows the sv exception and no en.json text",
     note.includes(svText) && !note.includes(enText) && loads.join() === "exceptions/heatpump_optimizer",
