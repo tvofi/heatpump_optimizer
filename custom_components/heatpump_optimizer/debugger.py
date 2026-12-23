@@ -738,9 +738,8 @@ def fit_download(bundle: dict[str, Any], build: Callable[[datetime], dict[str, A
 
     Payload snapshots thinned to the first and the newest go before a shorter
     replay window, each window down ``REPLAY_SPANS`` before the trace's oldest
-    blocks, then ``issued_forecasts`` oldest rows, and those before dropping the
-    replay half itself (resetting both trace and ``issued_forecasts`` to full
-    first). The cycle rows, the stores and the manifest are never cut; when even
+    blocks, then ``issued_forecasts`` oldest rows. Only then does the replay half
+    itself go, with both of those whole again to start with. The cycle rows, the stores and the manifest are never cut; when even
     the deepest cut is over the cap, it is returned and ``capped`` makes it the summary.
     """
     docs = [] if build is None else [build(since) for since in dict.fromkeys(

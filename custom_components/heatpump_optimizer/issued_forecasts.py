@@ -325,15 +325,6 @@ def repair_row(item: Any, *, price_sources: Sequence[str]) -> dict[str, Any] | N
 
 def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Manifest summary for ``issued_forecasts`` (computed pre-cut)."""
-    if not rows:
-        return {
-            "rows": 0,
-            "first_t": None,
-            "last_t": None,
-            "min_steps": None,
-            "max_steps": None,
-            "columns": [],
-        }
     stamps: list[tuple[datetime, str]] = []
     steps: list[int] = []
     cols: set[str] = set()

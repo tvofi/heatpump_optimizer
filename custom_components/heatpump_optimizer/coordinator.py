@@ -1669,8 +1669,7 @@ def _unpack_priced(priced: tuple[np.ndarray, ...]) -> tuple[np.ndarray, np.ndarr
 
 def _pad_horizon(n_steps: int, *series_list: list[float]) -> None:
     for series in series_list:
-        if len(series) < n_steps:
-            series.extend([series[-1] if series else 0.0] * (n_steps - len(series)))
+        series.extend([series[-1] if series else 0.0] * (n_steps - len(series)))
 
 
 class ForecastArrays(NamedTuple):
