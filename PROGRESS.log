@@ -1,3 +1,4 @@
 1798046215 INIT r12-ciproxy-batch-w1b-g
 1798046340 CKPT part g shard 5/6 running snapshot ca62ebf49792
 1798047878 CKPT part g run done; extracting results snapshot 86e9ffd94149
+1798047942 DONE part g PASS pushed to ciproxy/batch-r12-w1b-da7d20be-g
