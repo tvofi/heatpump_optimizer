@@ -71,7 +71,12 @@
    "enumerator": "tools/audit/classes/n_instrument_locator.py",
    "args": [],
    "reads": [
-    "tools/audit/text_ledger.py"
+    ".claude/*",
+    "custom_components/heatpump_optimizer/www/*",
+    "dev/*",
+    "docs/*",
+    "tests/*",
+    "tools/*"
    ],
    "key": "mislocated",
    "seam": "^SEAM (.+)$",
