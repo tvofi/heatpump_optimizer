@@ -29,7 +29,7 @@ from .ledger import (
 from .payload import SavingsMonth
 from .plan_step import covering_index
 from .price_model import PriceFailure, apply_price_adjustments, prices_from_entity_attributes
-from .thermal_model import ThermalModel
+from .thermal_model import ThermalModel, power_for_heat_kw
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig
@@ -139,6 +139,20 @@ def _meta_sum(month_data: Mapping[str, Any], key: str) -> float:
     return c.finite_float(entry.get("sum"), 0.0) if isinstance(entry, dict) else 0.0
 
 
+def currency_mismatch(declared: str | None, feed: str, factor: Any) -> bool:
+    """True when ``declared`` differs from ``feed`` while ``factor`` is left at 1.0."""
+    f = c.finite_float(factor)
+    return declared is not None and declared != feed and f is not None and abs(f - 1.0) < 1e-12
+
+
+def _entity_currency_status(declared: str | None, feed: str, factor: Any) -> str:
+    """Validate scenario currency factor and check for an unconverted mismatch."""
+    f = c.finite_float(factor)
+    if f is None or f <= 0.0:
+        return "entity_unavailable"
+    return "currency_mismatch" if currency_mismatch(declared, feed, f) else "ok"
+
+
 def _entity_price_check(
     attrs: Mapping[str, Any] | None,
     unit_hint: str | None,
@@ -153,11 +167,9 @@ def _entity_price_check(
     if isinstance(rows, PriceFailure) or not rows:
         return None, "entity_unavailable"
     ent_cur = declared_currency(unit_hint or attrs.get("unit_of_measurement"), attrs)
-    factor = float(cfg.scenario_currency_factor)
-    if factor <= 0 or not math.isfinite(factor):
-        return None, "entity_unavailable"
-    if ent_cur is not None and ent_cur != feed_currency and abs(factor - 1.0) < 1e-12:
-        return None, "currency_mismatch"
+    cur_status = _entity_currency_status(ent_cur, feed_currency, cfg.scenario_currency_factor)
+    if cur_status != "ok":
+        return None, cur_status
     return rows, "ok"
 
 
@@ -428,7 +440,7 @@ def _thermostat_weight(
     t_target = opt_config.get_comfort_temp(h_local.hour + h_local.minute / 60.0)
     cop_h = max(float(thermal_model.compute_cop(t_out)), 1e-3)
     demand_th = max(0.0, u_calm * (t_target - t_out) - p.internal_gains)
-    return min(p.max_electrical_power, max(0.0, demand_th / cop_h))
+    return min(p.max_electrical_power, max(0.0, power_for_heat_kw(p, cop_h, demand_th)))
 
 
 def _hourly_entity_status(cfg: EntryConfig, hourly: Mapping[str, Any], feed_currency: str) -> str:
@@ -438,13 +450,9 @@ def _hourly_entity_status(cfg: EntryConfig, hourly: Mapping[str, Any], feed_curr
     )
     if not needs_entity:
         return "ok"
-    factor = float(cfg.scenario_currency_factor)
-    if factor <= 0 or not math.isfinite(factor):
-        return "entity_unavailable"
-    scen_cur = hourly.get("scenario_currency")
-    if scen_cur is not None and scen_cur != feed_currency and abs(factor - 1.0) < 1e-12:
-        return "currency_mismatch"
-    return "ok"
+    return _entity_currency_status(
+        hourly.get("scenario_currency"), feed_currency, cfg.scenario_currency_factor
+    )
 
 
 def _pre_cutoff_hours(m_start_utc: datetime, cutoff_utc: datetime) -> list[int]:

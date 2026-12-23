@@ -2120,6 +2120,278 @@ def test_notify_blueprint_once_per_override(R: Results) -> None:
     )
 
 
+def test_kernel_time_overflow_guards(R: Results) -> None:
+    """Kill mutation survivors in R12-SEAM-kernel-time manual_plan guards."""
+    from heatpump_optimizer.manual_plan import (
+        MANUAL_PLAN_WINDOW_HOURS,
+        _coerce_awareness,
+        _parse_dt,
+    )
+
+    edge_lo = "0001-01-01T00:00:00+05:00"
+    edge_hi = "9999-12-31T23:00:00-05:00"
+    ref = _TEST_CLOCK
+
+    def _err(fn, *args, **kwargs):
+        try:
+            fn(*args, **kwargs)
+        except ManualPlanError as exc:
+            return exc
+        return None
+
+    e_coerce = _err(_coerce_awareness, datetime.fromisoformat(edge_lo), ref)
+    e_type = _err(_parse_dt, 123, ref)
+    e_from = _err(ManualOverride.from_dict, {"expires_at": edge_lo})
+    e_exp = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=None,
+        expires_at=datetime.fromisoformat(edge_hi),
+        now=ref,
+    )
+    far_start = ref + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS + 1)
+    far_end = far_start + timedelta(hours=1)
+    e_cap = _err(
+        build_override,
+        dhw_slots=None,
+        space_slots=[{"start": far_start.isoformat(), "end": far_end.isoformat()}],
+        expires_at=ref + timedelta(hours=2),
+        now=ref,
+    )
+    R.check(
+        "overflow and beyond-window manual_plan guards raise ManualPlanError",
+        (e_coerce is not None and e_coerce.reason == "invalid_datetime")
+        and (e_type is not None and e_type.reason == "invalid_datetime" and "expected an ISO 8601 datetime" in str(e_type))
+        and (e_from is not None and e_from.reason == "invalid_datetime")
+        and (e_exp is not None and e_exp.reason == "invalid_expires_at")
+        and (e_cap is not None and e_cap.reason == "slot_beyond_window"),
+        f"coerce={e_coerce!r} type={e_type!r} from={e_from!r} exp={e_exp!r} cap={e_cap!r}",
+    )
+
+
+def test_fixed_modes(R: Results) -> None:
+    """P2 census (#4452): every mode skipping the solve honours or hides manual pins."""
+    from dataclasses import replace as _replace
+    from types import SimpleNamespace
+    from heatpump_optimizer import boost, pump_arbiter
+    from heatpump_optimizer.coordinator import plan_step_start
+    from heatpump_optimizer.const import (
+        MODE_AUTO, MODE_BOOST, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, OPERATION_MODES,
+    )
+    R.section("Manual plan pins in fixed modes (#4452)")
+    R.check(
+        "fixed_mode_manual_pins census: every operation mode is classified solving or fixed",
+        set(OPERATION_MODES) == {MODE_AUTO, MODE_ECONOMY, MODE_COMFORT, MODE_BOOST, MODE_OFF},
+        f"{OPERATION_MODES!r}",
+    )
+    now = dt_util.now()
+    expires = now + timedelta(hours=4)
+
+    def _coord(mode, *, room=21.0, dhw=50.0, space_slots=None, dhw_slots=None, dhw_enabled=True):
+        c = _mk_coordinator()
+        c._mode = mode
+        c._opt_config.min_temp = 19.0
+        c._thermal_params = _replace(c._thermal_params, dhw_enabled=dhw_enabled, dhw_min_temp=42.0)
+        c._current_state = _replace(
+            c._current_state, room_temperature=room, dhw_temperature=dhw, outdoor_temperature=0.0,
+        )
+        c._manual_override = build_override(
+            space_slots=space_slots, dhw_slots=dhw_slots, expires_at=expires, now=now,
+        )
+        return c
+
+    # Comfort and boost: space pinned off above floor stops pump and reports no release.
+    off_above = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=21.0, space_slots=[])
+        c._manual_override.released_space = [{"step": 0, "reason": "safety"}]  # stale auto release
+        act = c._fixed_mode_action()
+        c._current_action = act
+        st = c._manual_plan_state()
+        duty = pump_arbiter._planned_duty(c, c.arbiter_inputs(), now)
+        off_above[mode] = (
+            act["heat_pump_on"], act["power"], {act["space_reason"], act["dhw_reason"]}, st, duty)
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost honour space pinned off above floor without stale release",
+        all(
+            on is False and pwr == 0.0 and rsn == {REASON_MANUAL}
+            and st is not None and st["active"] is True and st["released_space"] == []
+            and (m != MODE_BOOST or duty == "idle")
+            for m, (on, pwr, rsn, st, duty) in off_above.items()
+        ),
+        f"{off_above!r}",
+    )
+
+    # Comfort and boost: space pinned off below delivered floor releases step 0 for safety.
+    off_below = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=18.0, space_slots=[])
+        act = c._fixed_mode_action()
+        st = c._manual_plan_state()
+        off_below[mode] = (act["heat_pump_on"], act["power"] > 0.0, st)
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost release space pin-off below comfort floor",
+        all(
+            on is True and pos and st is not None
+            and st["released_space"] == [{"step": 0, "reason": "safety"}]
+            for on, pos, st in off_below.values()
+        ),
+        f"{off_below!r}",
+    )
+
+    # Comfort and boost: space pinned on marks REASON_MANUAL and stays running.
+    pinned_on = {}
+    for mode in (MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, room=21.0, space_slots=[_slot(0, 1, base=now)])
+        act = c._fixed_mode_action()
+        pinned_on[mode] = (act["heat_pump_on"], act["space_reason"])
+    R.check(
+        "fixed_mode_manual_pins: comfort and boost mark active space pin-on as manual_plan",
+        all(on is True and rsn == REASON_MANUAL for on, rsn in pinned_on.values()),
+        f"{pinned_on!r}",
+    )
+
+    # Boost: DHW pinned off above tank min runs space only; below tank min releases DHW.
+    b_dhw_ok = _coord(MODE_BOOST, room=21.0, dhw=50.0, dhw_slots=[])
+    b_dhw_ok._current_action = b_dhw_ok._fixed_mode_action()
+    b_dhw_ok_duty = pump_arbiter._planned_duty(b_dhw_ok, b_dhw_ok.arbiter_inputs(), now)
+    b_dhw_ok_st = b_dhw_ok._manual_plan_state()
+    b_dhw_cold = _coord(MODE_BOOST, room=21.0, dhw=38.0, dhw_slots=[])
+    b_dhw_cold._current_action = b_dhw_cold._fixed_mode_action()
+    b_dhw_cold_duty = pump_arbiter._planned_duty(b_dhw_cold, b_dhw_cold.arbiter_inputs(), now)
+    b_dhw_cold_st = b_dhw_cold._manual_plan_state()
+    R.check(
+        "fixed_mode_manual_pins: boost honours dhw pin-off above min and releases below min",
+        b_dhw_ok._current_action["heat_pump_on"] is True
+        and b_dhw_ok._current_action["dhw_reason"] == REASON_MANUAL
+        and b_dhw_ok_duty == "space" and b_dhw_ok_st is not None and b_dhw_ok_st["released_dhw"] == []
+        and b_dhw_cold_duty == "both" and b_dhw_cold_st is not None
+        and b_dhw_cold_st["released_dhw"] == [{"step": 0, "reason": "safety"}],
+        f"ok=({b_dhw_ok_duty}, {b_dhw_ok_st}) cold=({b_dhw_cold_duty}, {b_dhw_cold_st})",
+    )
+
+    # Space pinned off: a tank under its minimum, or a hot-water slot pinned on,
+    # still runs as hot water only; a house with no tank stays off. Two zones:
+    # either floor under the comfort floor releases the space pin.
+    def _served(mode, *, two_zone=False, upper=21.0, combi=False, **kw):
+        c = _coord(mode, **kw)
+        if combi:
+            c._thermal_params = _replace(c._thermal_params, **COMBI)
+            assert c._thermal_params.combi_tank_active
+        c._thermal_params = _replace(c._thermal_params, two_zone_enabled=two_zone)
+        c._current_state = _replace(
+            c._current_state, upper_floor_temperature=upper, lower_floor_temperature=21.0)
+        c._current_action = act = c._fixed_mode_action()
+        st = c._manual_plan_state()
+        assert (act["mode"] == "hot_water") == (act.get("dhw_power", 0.0) > 0.1) == act.get("dhw_heating_active", False)
+        return (act["heat_pump_on"], act["power"] > 0.0, act["mode"],
+                pump_arbiter._planned_duty(c, c.arbiter_inputs(), now),
+                len(st["released_space"]), len(st["released_dhw"]))
+
+    COMBI = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+                 combi_dhw_effectiveness=0.8, mixing_valve_mode="manual")
+    on_now = [_slot(0, 1, base=now)]
+    floor = _coord(MODE_COMFORT)._delivered_floor(now)
+    hot, idle = (True, False, "hot_water", "dhw"), (False, False)
+    for mode, free in ((MODE_COMFORT, None), (MODE_BOOST, "both")):
+        cells = {
+            "tank cold, hot water free": (_served(mode, dhw=38.0, space_slots=[]), (*hot, 0, 0)),
+            "tank cold, both pinned off": (_served(mode, dhw=38.0, space_slots=[], dhw_slots=[]), (*hot, 0, 1)),
+            "tank warm, both pinned off": (_served(mode, space_slots=[], dhw_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "tank warm, hot water pinned on": (_served(mode, space_slots=[], dhw_slots=on_now), (*hot, 0, 0)),
+            "no hot water, stale tank and pin": (
+                _served(mode, dhw=38.0, space_slots=[], dhw_slots=on_now, dhw_enabled=False),
+                (*idle, "off", "idle", 0, 0)),
+            "space pinned on": (_served(mode, space_slots=on_now), (True, True, mode, free, 0, 0)),
+            "hot water pinned off": (_served(mode, dhw_slots=[]), (True, True, mode, "space", 0, 0)),
+            "hot water pinned off, no hot water": (
+                _served(mode, dhw_slots=[], dhw_enabled=False), (True, True, mode, free, 0, 0)),
+            "two zones, upper floor cold": (
+                _served(mode, two_zone=True, upper=18.0, space_slots=[]), (True, True, mode, free, 1, 0)),
+            # The store at 45 C is over the 42 C tap minimum and too cool to deliver it.
+            "combi store too cool for the tap minimum": (
+                _served(mode, combi=True, dhw=45.0, space_slots=[]), (*hot, 0, 0)),
+            "separate tank at the same reading": (
+                _served(mode, dhw=45.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "room and tank exactly on their floors": (
+                _served(mode, room=floor, dhw=42.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "two zones warm": (_served(mode, two_zone=True, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+            "one zone ignores the upper floor": (
+                _served(mode, upper=18.0, space_slots=[]), (*idle, "off", "idle", 0, 0)),
+        }
+        wrong = {k: v for k, v in cells.items() if v[0] != v[1]}
+        R.check(
+            f"fixed_mode_manual_pins: {mode} serves each setup's pinned step 0 ({len(cells)} cells)",
+            not wrong, f"(got, want) {wrong!r}",
+        )
+
+    # What the arbiter writes for a pinned duty: comfort keeps its own hold, the
+    # power feedback loop stays a plan's, and a held space pin never lapses to
+    # the baseline with the hot-water lease (null arms: Auto, and no pin).
+    plan = SimpleNamespace(timestamps=[plan_step_start(now)], power_schedule=[2.0], room_temp_trajectory=[25.0],
+                           solve_band=dict(planned_min_kw=0.5, planned_max_kw=3.0))
+    fb = {"space_setpoint_power_feedback": True, "heat_pump_power_entity": "sensor.p",
+          "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+    arb = {}
+    for mode in (MODE_AUTO, MODE_COMFORT, MODE_BOOST):
+        c = _coord(mode, dhw=38.0, space_slots=[])
+        c._current_action = act = c._fixed_mode_action() if mode != MODE_AUTO else {}
+        inp = _replace(c.arbiter_inputs(), plan=plan, config={**c._config, **fb})
+        c.hass.states._states["number.flow"] = FakeState("35", attributes={"min": 20.0, "max": 60.0, "step": 0.5})
+        held = pump_arbiter.ArbiterState()
+        lapsed = []
+        for action in (act, {}):
+            held.dhw_since = now - timedelta(hours=2)
+            lapsed.append(pump_arbiter._leased(_replace(inp, action=action), held, "dhw", now))
+        arb[mode] = (
+            (pump_arbiter._flow_target(inp, "space", now) or 0.0) > (pump_arbiter._flow_target(inp, None, now) or 99.0),
+            pump_arbiter._feedback_on(inp, "space", now, boost.BoostState()), *lapsed)
+    R.check(
+        "fixed_mode_manual_pins: the arbiter serves a pin on comfort's hold, outside the feedback loop and the lease",
+        arb == {MODE_AUTO: (True, True, None, None), MODE_COMFORT: (False, False, "dhw", None),
+                MODE_BOOST: (True, False, "dhw", None)},
+        f"{arb!r}",
+    )
+    blind = _coord(MODE_COMFORT, space_slots=[])
+    pins = blind._manual_override.judge_now(now, 0.25, 19.0, [], False)
+    R.check("fixed_mode_manual_pins: an unread room releases a space pin-off",
+            pins.space is None and blind._manual_override.released_space == [{"step": 0, "reason": "safety"}],
+            f"{pins!r}")
+
+    # The power guard's floor hold reads the same tank rule: a combi store under
+    # the temperature that delivers the tap minimum, a separate tank under it.
+    holds = {}
+    for combi, dhw in ((True, 45.0), (True, 60.0), (False, 42.0), (False, 41.0)):
+        c = _coord(MODE_AUTO, dhw=dhw)
+        if combi:
+            c._thermal_params = _replace(c._thermal_params, **COMBI)
+        holds[combi, dhw] = c._guard_floor_hold()
+    R.check(
+        "the power guard's floor hold judges a combi store against its delivered tap minimum",
+        holds == {(True, 45.0): True, (True, 60.0): False, (False, 42.0): False, (False, 41.0): True},
+        f"{holds!r}",
+    )
+
+    # Off mode: never runs heat pump and hides manual_plan.
+    c_off = _coord(MODE_OFF, room=21.0, space_slots=[_slot(0, 1, base=now)])
+    off_act = c_off._fixed_mode_action()
+    R.check(
+        "fixed_mode_manual_pins: off mode stays off and reports no active manual_plan",
+        off_act["heat_pump_on"] is False and off_act["power"] == 0.0 and c_off._manual_plan_state() is None,
+        f"act={off_act!r} state={c_off._manual_plan_state()!r}",
+    )
+
+    # Auto mode null control: preserves solve-recorded releases.
+    c_auto = _coord(MODE_AUTO, room=21.0, space_slots=[])
+    c_auto._manual_override.released_space = [{"step": 0, "reason": "safety"}]
+    auto_st = c_auto._manual_plan_state()
+    R.check(
+        "fixed_mode_manual_pins: auto mode null control keeps solve-recorded releases",
+        auto_st is not None and auto_st["released_space"] == [{"step": 0, "reason": "safety"}],
+        f"auto_st={auto_st!r}",
+    )
+
+
 def main() -> int:
     _dt_stub.freeze(_TEST_CLOCK)
     try:
@@ -2150,6 +2422,8 @@ def _run() -> int:
     test_reload_handover_republish_ages(R)
     test_first_solve_marker(R)
     test_reads_publish_before_slow_solve(R)
+    test_kernel_time_overflow_guards(R)
+    test_fixed_modes(R)
     return R.close("manual plan checks")
 
 

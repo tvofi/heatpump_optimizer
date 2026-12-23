@@ -30,7 +30,7 @@ from .payload import Payload
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
-    from .coordinator import HeatPumpOptimizerCoordinator
+    from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 
 
 def commanded_power_kw(action: Any) -> float | None:
@@ -343,7 +343,7 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
 
     def _pin_identity(
         self,
-        entry: Any,
+        entry: HeatPumpOptimizerConfigEntry,
         key: str,
         translation_key: str | None = None,
         object_id: str | None = None,
@@ -382,6 +382,21 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
     def _data(self) -> Payload:
         """The coordinator's published payload, empty before the first refresh."""
         return self.coordinator.data or Payload()
+
+
+class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
+    """A device entity whose identity is its key, for the platform bases."""
+
+    def __init__(
+        self,
+        coordinator: HeatPumpOptimizerCoordinator,
+        entry: Any,
+        key: str,
+        translation_key: str,
+    ) -> None:
+        super().__init__(coordinator)
+        self._key = key
+        self._pin_identity(entry, key, translation_key)
 
 
 def publish_then_refresh(

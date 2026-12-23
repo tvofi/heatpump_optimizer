@@ -17,3 +17,6 @@
   registry does not name, and a `guarded` entry that calls no guard. When:
   before every push an instrument composes; a new pusher registers in `PUSHERS`
   in the same diff. Refusal: a push that would publish the host never runs.
+  `--self-test` times ATTRIBUTION on cases walked out of each expression's own
+  repeated classes; regex syntax that walk does not read refuses, so extend
+  `_repeated_classes` with it, and `policy_lint.mjs`'s `backtrackingCases`.

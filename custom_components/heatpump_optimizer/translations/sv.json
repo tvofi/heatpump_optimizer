@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurera valfri scenariobesparing"
         },
         "data_description": {
-          "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas namn använder det fasta enhetsnamnet Heat Pump Optimizer.",
+          "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas visningsnamn använder den här postens titel (standard Heat Pump Optimizer); använd olika titlar om du lägger till flera poster (Home Assistant lägger till _2 på den andra postens entitets-ID:n).",
           "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
           "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos.",
           "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
@@ -2173,6 +2173,7 @@
       "cop_map_outdoor_range": "Utetemperaturer i kartan måste ligga mellan -40 och 40 °C.",
       "cop_map_supply_range": "Framledningstemperaturer i kartan måste ligga mellan 20 och 80 °C.",
       "cop_map_cop_range": "COP-värden i kartan måste ligga mellan 1,0 och 10,0.",
+      "cop_map_above_carnot": "Ett COP-värde i kartan överskrider Carnot-gränsen för sin framlednings- och utetemperatur.",
       "grid_fee_rules_negative": "En avgiftsregel har en negativ avgift. En överföringsavgift är en kostnad, så varje avgift måste vara noll eller högre – ett minustecken här får planen att behandla de timmarna som subventionerade.",
       "grid_fee_rules_implausible": "En avgiftsregel har en avgift över {fee_bound} {currency}/kWh. Överföringsavgifter ligger på några tiondelar per kWh, så ett så stort värde är nästan alltid öre inskrivet där hela {currency} avsågs – 25 i stället för 0,25.",
       "invalid_peak_months": "Månaderna kunde inte läsas. Använd intervall som \"Nov-Mar\" eller enstaka månader som \"Jul\".",
@@ -2473,7 +2474,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Den inlärda modellen återställdes från en ögonblicksbild",
-      "description": "Optimerarens prognoser drev utanför bandet i flera dagar trots att alla indata såg friska ut, så den inlärda modellen rullades automatiskt tillbaka till den senaste kända bra veckokopian. Inget krävs av dig; meddelandet finns för att ändringen ska synas. Var driften verklig — nya radiatorer, ändrad isolering — lär sig modellen helt enkelt om från den återställda punkten. Förblir prognoserna fel erbjuder Råd om omstart av modellen en omanpassad skala för husets värmeförlust efter tre lugna dagar med underlag, med en osäkerhet på ungefär ±7-10 %; ingenting tillämpas förrän du godtar den."
+      "description": "Optimerarens prognoser drev utanför bandet i flera dagar trots att alla indata såg friska ut, så den inlärda modellen rullades automatiskt tillbaka till den senaste kända bra veckokopian. Kontrollera att givarna läser rimligt och bekräfta att inget i huset eller värmesystemet har ändrats. Var driften verklig — nya radiatorer, ändrad isolering — lär sig modellen helt enkelt om från den återställda punkten. Förblir prognoserna fel bör du granska Råd om omstart av modellen, som erbjuder en omanpassad skala för husets värmeförlust efter tre lugna dagar med underlag, med en osäkerhet på ungefär ±7-10 %; ingenting tillämpas förrän du godtar den."
     },
     "freq_watchdog": {
       "title": "Frekvensstyrningen har ställts ner",
@@ -2776,7 +2777,7 @@
           "device-fault": "Enhetsfel",
           "frost-hold": "Frostskydd",
           "incomplete": "Ofullständigt",
-          "unknown": "Okänt",
+          "unmeasured": "Omätt",
           "baseline": "Grundläge"
         }
       },
@@ -2800,8 +2801,7 @@
           "normal": "Normal effekt",
           "off": "Av",
           "pre_heat": "Hög effekt",
-          "system_identification": "Systemidentifiering",
-          "unknown": "Okänt"
+          "system_identification": "Systemidentifiering"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2847,7 @@
           "boost": "Forcering",
           "comfort": "Komfort",
           "economy": "Ekonomi",
-          "off": "Av",
-          "unknown": "Okänt"
+          "off": "Av"
         }
       },
       "optimization_schedule": {
@@ -2906,7 +2905,13 @@
         "name": "Prognosnoggrannhet"
       },
       "predictive_optimization_insight": {
-        "name": "Prediktiv optimeringsinsikt"
+        "name": "Prediktiv optimeringsinsikt",
+        "state": {
+          "no_forecast": "Ingen prognos",
+          "normal": "Normal drift",
+          "pre_heating": "Förvärmning",
+          "solar_anticipation": "Solprognos"
+        }
       },
       "recommended_power": {
         "name": "Rekommenderad effekt"
@@ -3004,7 +3009,7 @@
         "name": "Inomhustemperatur (prognos)"
       },
       "hybrid_source": {
-        "name": "Extra värmekälla",
+        "name": "Extra värmekälla: status",
         "state": {
           "active": "Aktiv",
           "standby": "Vilande",
@@ -3013,7 +3018,7 @@
           "manual": "Manuell styrning",
           "cooling": "Kylläge",
           "off": "Av för säsongen",
-          "unknown": "Tillgänglighet okänd",
+          "availability_unknown": "Tillgänglighet okänd",
           "stale": "Tillgänglighet inaktuell",
           "refused": "Ej kompatibel med systemlayout"
         },
@@ -3423,7 +3428,7 @@
       "fields": {
         "layout": {
           "name": "Systemlayout",
-          "description": "Layoutens katalognyckel — till exempel two_tank_4way eller valve_upper_direct_slab."
+          "description": "Layoutens katalognyckel — till exempel two_tank_4way eller valve_upper_direct_slab. Utelämna för att behålla den sparade layouten."
         },
         "positions": {
           "name": "Rutornas placering",
@@ -3507,7 +3512,7 @@
     },
     "apply_manual_plan": {
       "name": "Tillämpa manuell plan",
-      "description": "Lås exakt när värme och varmvatten körs de kommande 20 timmarna. Till skillnad från apply_schedule, som bara flyttar den ram optimeringen fortsätter fatta beslut inom, låser det här de faktiska körtiderna tills åsidosättningen löper ut. Säkerheten går ändå först: om beredaren faller under sin lägstanivå, en legionellacykel är på tur, eller huset sjunker under sitt komfortgolv, släpps den låsta frånslagningen och systemet kör ändå.",
+      "description": "Lås exakt när värme och varmvatten körs de kommande 20 timmarna. Till skillnad från apply_schedule, som bara flyttar den ram optimeringen fortsätter fatta beslut inom, låser det här de faktiska körtiderna tills åsidosättningen löper ut. Säkerheten går ändå först: om beredaren faller under sin lägstanivå, en legionellacykel är på tur, eller huset sjunker under sitt komfortgolv, släpps den låsta frånslagningen och systemet kör ändå. I komfort- och boostläge håller låsningarna fortfarande pumpen avstängd om inte ett säkerhetsgolv släpper steget; i avstängt läge är optimeringen inaktiv och ingen aktiv åsidosättning rapporteras.",
       "fields": {
         "space_slots": {
           "name": "Tider för värme",
