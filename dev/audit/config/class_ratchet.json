@@ -33,14 +33,22 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--reintroduce"
-    ],
-    "base": "tree"
-   },
-   "gate_self_test": false,
-   "count": 1
+   "perturb": [
+    {
+     "args": [
+      "--reintroduce"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--js"
+     ],
+     "expect": 14
+    }
+   ],
+   "gate_self_test": true,
+   "count": 0
   },
   "N-leaf-imports-solver": {
    "issue": 3789,

@@ -3931,7 +3931,7 @@ _P2_CYCLE = {
 #: Every step the cycle fences at this tree (#1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_cycle",
+    "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
     "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
     "self._command_frequency", "self._command_valve_target",
