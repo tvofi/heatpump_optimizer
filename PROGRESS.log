@@ -1,2 +1,3 @@
 1798051749 INIT r12-ciproxy-batch-w2b-a
 1798051770 HB alive
+1798051774 CKPT part a started: run.sh shard 1/6 running snapshot cc40b2073ab8
