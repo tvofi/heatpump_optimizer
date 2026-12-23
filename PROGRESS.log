@@ -10,3 +10,4 @@
 1798020695 HB alive
 1798021299 HB alive
 1798021336 DONE verdict merge pushed, pending-ci gate
+1798021491 DONE verdict corrected: blocked merge-conflict on features_frozen_budgets.json (main moved, #4860)
