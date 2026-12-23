@@ -1,0 +1,15 @@
+  .claude/workflows/web-fix-wave.js {'unverifiable': 27, '-': 2, 'false': 1}
+  tests/gate_lock.py {'unverifiable': 112, 'false': 1, '-': 6}
+  tests/golden.py {'unverifiable': 68, '-': 22, 'false': 1}
+  tests/guard_pins.py {'unverifiable': 269, 'true': 378, 'false': 8, '-': 76}
+  tools/plan/replan.py {'false': 3, 'unverifiable': 208, '-': 16}
+  tools/policy/check-wave-script.mjs {'unverifiable': 107}
+  tools/policy/policy_lint.mjs {'false': 23, 'unverifiable': 439, '-': 26}
+  tools/pr/ci_predict.py {'false': 2, 'unverifiable': 131, '-': 5}
+RESULT true=378 units
+RESULT false=39 units
+RESULT unverifiable=1361 units
+RESULT no_claim=153 units
+RESULT thread_factor=1.001
+RESULT load1=1.31
+RESULT swapins=0

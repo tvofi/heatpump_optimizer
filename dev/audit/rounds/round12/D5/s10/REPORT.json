@@ -1,0 +1,1349 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+ "report_path": "dev/audit/rounds/round12/D5/s10/REPORT.md",
+ "exposure": "Comments in the eight files cite earlier finding ids and issue numbers. dev/audit/config/bugclasses.json was opened for class ids and lists earlier rounds' finding ids as class instances. The task's redispatched list names files earlier seats left. No register, plan, issue or pull request was read.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline .claude/workflows/web-fix-wave.js tests/gate_lock.py tests/golden.py tests/guard_pins.py tools/plan/replan.py tools/policy/check-wave-script.mjs tools/policy/policy_lint.mjs tools/pr/ci_predict.py",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The enumerator prints nothing: none of the eight files is a Markdown or HTML document, so the step has no reader path, heading, link or document paragraph here. Redispatched items name files outside this round's eight, so none was run."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline .claude/workflows/web-fix-wave.js tests/gate_lock.py tests/golden.py tests/guard_pins.py tools/plan/replan.py tools/policy/check-wave-script.mjs tools/policy/policy_lint.mjs tools/pr/ci_predict.py",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "The enumerator prints nothing: none of the eight files is a Markdown or HTML document, so the step has no reader path, heading, link or document paragraph here. Redispatched items name files outside this round's eight, so none was run."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py outline .claude/workflows/web-fix-wave.js tests/gate_lock.py tests/golden.py tests/guard_pins.py tools/plan/replan.py tools/policy/check-wave-script.mjs tools/policy/policy_lint.mjs tools/pr/ci_predict.py",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The enumerator prints nothing: none of the eight files is a Markdown or HTML document, so the step has no reader path, heading, link or document paragraph here. Redispatched items name files outside this round's eight, so none was run."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 .claude/workflows/web-fix-wave.js tests/gate_lock.py tests/golden.py tests/guard_pins.py tools/plan/replan.py tools/policy/check-wave-script.mjs tools/policy/policy_lint.mjs tools/pr/ci_predict.py",
+   "universe": 1931,
+   "examined": 570,
+   "not_reached": [
+    ".claude/workflows/web-fix-wave.js (27 of 30 units: prose statement not executed)",
+    "tests/gate_lock.py (112 of 119 units: prose statement not executed)",
+    "tests/golden.py (68 of 91 units: prose statement not executed)",
+    "tests/guard_pins.py (269 of 731 units: prose statement not executed)",
+    "tools/plan/replan.py (208 of 227 units: prose statement not executed)",
+    "tools/policy/check-wave-script.mjs (107 of 107 units: prose statement not executed)",
+    "tools/policy/policy_lint.mjs (439 of 488 units: prose statement not executed)",
+    "tools/pr/ci_predict.py (131 of 138 units: prose statement not executed)"
+   ],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "LEDGER.tsv rows all 1931 units and text_ledger.py check --plant accepts it (unrowed 0, plant refused; check.out). Examined: 378 docstrings of guard pins whose function ran and held, 39 contradicted, 153 pragmas, banners or labels. The other 1361 units went through battery.py's path, symbol, flag and length checks and were read against the code by delegated readers, but their statements were not executed; LEDGER.tsv names each. C101 is in scope and only partly done, so it stays not_reached; every other redispatched item names files outside this round's eight."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M4",
+   "what": "C1: 1361 units whose prose statement was read and checked for paths, symbols, flags and length but not executed; LEDGER.tsv rows them unverifiable. Largest: policy_lint.mjs, guard_pins.py, replan.py."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C3 ran as a word-overlap check only and C4 (history over half) was not measured for any unit. Issue numbers were not resolved, as the seat reads no GitHub."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Redispatched C4-C100, C102-C200, C203, C204, C206, C207, C209 and C211 name files outside this round's eight and were not run; C101 is part done (2 units contradicted, 5 pragmas or labels, the rest not executed)."
+  },
+  {
+   "step": "D5.M1",
+   "what": "Redispatched C1 and C202 name documents outside this round's eight files; not run."
+  },
+  {
+   "step": "D5.M3",
+   "what": "Redispatched C2, C3, C201, C205, C208 and C210 name documents and docstrings outside this round's eight files; not run."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s10-01",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "policy_lint.mjs: 14 comment statements the code or tree contradicts, and usage lines that cannot start",
+   "severity": "low",
+   "claim": "Fourteen statements in policy_lint.mjs's comments are contradicted by the value its own code or the tree yields (criterion C1), and 11 of the 12 usage lines in its header name a path node cannot load (C2).",
+   "mechanism": "Lists, counts and the file's own location changed and the comments did not. Counts: 3 regexes against 6, 11 block classes against 28, 1 exclusion against 5, 3 extensionless files against 8, 5 rule copies against 10. Behaviour: a failed fetch does overwrite the window cache, a commit SHA is interpolated into a URL, the licence arm reads the commits file, the scan keeps any extension it does not list. Locations: the `red` step is in pr-contract.yml, fixer.md names no token file, CLAUDE.md does not carry the quoted sentence. usage_banner.py: 11 of 12 usage lines dead, and the header's six and three check classes are 15 and 4 in --list. battery.py: 12 mentions in 10 units of a path that moved.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub node dev/audit/rounds/round12/D5/s10/lint_claims.mjs",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/lint_claims.mjs",
+    "value": 14,
+    "unit": "statements",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:fetchWindowShared",
+   "perturbation": {
+    "change": "In memory, cut RECORD_CLASS_RES, VERDICT_CLASSES and POLICY_DIR_EXCLUDE to the stated lengths and write the cache only on a complete fetch",
+    "expected_direction": "down",
+    "observed_value": 9
+   },
+   "metric_definition": "Comment statements still present in the file whose fact the code or tree yields a different value for",
+   "phenomenon_property": "A comment in policy_lint.mjs states a count, a location or a behaviour, and the code beneath it or the file it names yields another",
+   "seam_rule": "PYTHONPATH=tests/hastub node dev/audit/rounds/round12/D5/s10/lint_claims.mjs; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/usage_banner.py; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tools/policy/policy_lint.mjs"
+   ],
+   "proposed_fix_scope": "Correct or drop the 14 statements, the header's usage paths and two class counts, and the 12 moved paths; prefer no count where the list is in view",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub node dev/audit/rounds/round12/D5/s10/lint_claims.mjs",
+    "PYTHONPATH=tests/hastub node dev/audit/rounds/round12/D5/s10/lint_claims.mjs --perturb"
+   ],
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D5-s10-02",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "replan.py states a six-slot, five-group, one-network-path model; the code runs 20, 3 and two paths",
+   "severity": "low",
+   "claim": "Five statements in replan.py's comments and module docstring are contradicted by cli_caps and main at the baseline (criterion C1).",
+   "mechanism": "The default caps moved to 20 slots, 20 seats and a stamp every 3 production fixes; the module docstring, the stamp-cadence comment and check_plan's comment still say six, eight and five. --measure-sizes reaches size_durations.run, which calls gh, so --measure-ci is not the one network path.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/claims.py",
+    "value": 5,
+    "unit": "statements in replan.py",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/plan/replan.py:cli_caps",
+   "perturbation": {
+    "change": "In memory, DEFAULT_CAPS reads slots 6, seats 8, stamp_every 5",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "Statements in replan.py whose number or path differs from what cli_caps and main return",
+   "phenomenon_property": "A comment restates a default cap or an I/O property of replan.py instead of naming the constant that holds it",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tools/plan/replan.py"
+   ],
+   "proposed_fix_scope": "Name DEFAULT_CAPS in the docstring and comments instead of its numbers; name both network paths",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py --perturb"
+   ],
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D5-s10-03",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "ci_predict.py's docstring miscounts its arms, says it runs no test, and misstates which red sets rc",
+   "severity": "low",
+   "claim": "Four statements in ci_predict.py's docstring and JOB comment are contradicted by its own arms, is_red and gate.REQUIRED (criterion C1).",
+   "mechanism": "`Two more run CI's own command` introduces four arms. `Nothing here runs a test` but for AGREEMENT and four opt-in arms leaves out the default `mutants` arm, which starts up to four --self-test runs. A NO NULL CONTROL line of `mutation` sets rc 1 although the text excepts every mutation red. gate.REQUIRED also lacks the instrument job, not `ledger` alone.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/claims.py",
+    "value": 4,
+    "unit": "statements in ci_predict.py",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/pr/ci_predict.py:is_red",
+   "perturbation": {
+    "change": "In memory, is_red calls no mutation line red and REQUIRED gains the instrument job",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "Statements in ci_predict.py contradicted by JOB, is_red, arm_runs, mutant_preds or gate.REQUIRED",
+   "phenomenon_property": "An arm was added to ci_predict.py and the sentence that counts or bounds the arms was not updated",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tools/pr/ci_predict.py"
+   ],
+   "proposed_fix_scope": "Rewrite the arms paragraph from ARMS and GATED_ARMS, name the null-control exception, and list instrument beside ledger",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py --perturb"
+   ],
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D5-s10-04",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "web-fix-wave.js names the wrong check as refusing a missing stage word",
+   "severity": "low",
+   "claim": "The STAGE_ALIASES comment says check-wave-script.mjs refuses a registered stage word missing from the script; for 13 of the 18 registered words it passes (criterion C1).",
+   "mechanism": "The registry comparison lives in roster_lib.py's self-test, which refuses all 18; check-wave-script.mjs drives only a few words' behaviour and says so in its own comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/stages.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/stages.py",
+    "value": 13,
+    "unit": "registered words",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 2.57,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": ".claude/workflows/web-fix-wave.js:KNOWN_STAGES",
+   "perturbation": {
+    "change": "Give check-wave-script.mjs the registry comparison the comment describes, in a temp copy",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Registered stage words whose removal from KNOWN_STAGES check-wave-script.mjs exits 0 on",
+   "phenomenon_property": "A comment names an enforcement point that does not refuse the state it describes",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/stages.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    ".claude/workflows/web-fix-wave.js"
+   ],
+   "proposed_fix_scope": "Name tools/audit/seat/roster_lib.py's self-test in the comment",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/stages.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/stages.py --perturb"
+   ],
+   "expected_golden_drift": [],
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/stages.py",
+    "value": 0,
+    "note": "unedited copy: both programs exit 0"
+   }
+  },
+  {
+   "id": "D5-s10-05",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "guard_pins.py cites seven topology.py lines that hold other code, and a planner statement that is absent",
+   "severity": "low",
+   "claim": "Seven line citations into topology.py point at lines that hold none of the code they quote, and one docstring attributes to dhw_planner.py a statement it does not make (criteria C1, C2).",
+   "mechanism": "topology.py grew by about 420 lines above the cited code, so line 766 is now 1191 and 1037 is now 1484; the pins themselves still pass. `_mpo_dhw_floor_level` says dhw_planner.py calls the 0.1 kW floor an infeasibility; the word does not occur there.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/claims.py",
+    "value": 8,
+    "unit": "statements in guard_pins.py",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/topology.py:render_text_summary",
+   "perturbation": {
+    "change": "In memory, look each citation up at the line that now holds the quoted code",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "Citations in guard_pins.py whose quoted code or statement is not at the place named",
+   "phenomenon_property": "A comment cites production code by line number, which any edit above it invalidates",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/guard_pins.py"
+   ],
+   "proposed_fix_scope": "Drop the line numbers, keeping the function and the quoted condition; reword the planner attribution",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py --perturb"
+   ],
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D5-s10-06",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "gate_lock.py says an out-of-range priority reads as 0; above the range it reads as the maximum",
+   "severity": "low",
+   "claim": "_read_priority's docstring says it returns 0 for anything outside 0..PRIORITY_MAX, and _read_priority('9') returns 2 (criterion C1).",
+   "mechanism": "The return clamps with max and min, so an integer above the range becomes PRIORITY_MAX, the owner's top band, and only a negative or unparseable value becomes 0. The docstring's second sentence describes the clamp; its first contradicts it.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/claims.py",
+    "value": 1,
+    "unit": "statement in gate_lock.py",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.88,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/gate_lock.py:_read_priority",
+   "perturbation": {
+    "change": "In memory, _read_priority returns 0 for a value above the range",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Statements in gate_lock.py contradicted by _read_priority's return",
+   "phenomenon_property": "A docstring's summary line states a fallback the function applies to part of the input only",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/gate_lock.py"
+   ],
+   "proposed_fix_scope": "Say that an integer is clamped into the range and anything else reads as 0",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/claims.py --perturb"
+   ],
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D5-s10-07",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "golden.py's strict-mode comment gives a scenario total and a moving fixture that no longer hold",
+   "severity": "low",
+   "claim": "The comment justifying the drift default says strict reports 34 of 55 changed with config_flow among them; there are 57 scenarios and config_flow passes strict (criterion C1).",
+   "mechanism": "The figures were recorded once and the matrix grew. The full strict run on this machine printed 56 of 57 changed, config_flow the one that held.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/golden_claims.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/golden_claims.py",
+    "value": 2,
+    "unit": "statements",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.43,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/golden.py:check_all",
+   "perturbation": {
+    "change": "In memory, two scenarios fewer and a config-flow capture that differs from the fixture",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Statements of the comment contradicted by the scenario tables' length and check_all's return",
+   "phenomenon_property": "A comment carries a dated count of a growing table as a present-tense fact",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/golden_claims.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/golden.py"
+   ],
+   "proposed_fix_scope": "State that strict comparison moves most fixtures on another machine, without the total or the config_flow example",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/golden_claims.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/golden_claims.py --perturb"
+   ],
+   "expected_golden_drift": []
+  },
+  {
+   "id": "D5-s10-08",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "240 comment and docstring units in the eight files hold a sentence over 40 words",
+   "severity": "low",
+   "claim": "335 sentences in 240 of the 1931 units exceed the 40-word bound of criterion C5; the longest is 133 words, in ci_predict.py's module docstring.",
+   "mechanism": "Paragraph-long sentences accumulate clauses with each change. 153 of the 240 units are in policy_lint.mjs. A blank line, a list item or an aligned row ends a sentence in this count, so a list is not read as one sentence.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py",
+    "harness_path": "dev/audit/rounds/round12/D5/s10/battery.py",
+    "value": 240,
+    "unit": "units",
+    "baseline_sha": "3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+    "machine": "4-core Linux x86_64, Python 3.14.7, node 22",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 0.36,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units",
+   "perturbation": {
+    "change": "Add one sentence over 40 words to the first unit of each file, in memory: sentences 335 to 343, units 240 to 243",
+    "expected_direction": "up",
+    "observed_value": 243
+   },
+   "metric_definition": "Units with at least one sentence of more than 40 words, a list item or blank line ending a sentence",
+   "phenomenon_property": "A comment unit holds a sentence a reader must parse past 40 words to reach its fact",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py --detail <file>",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    ".claude/workflows/web-fix-wave.js",
+    "tests/gate_lock.py",
+    "tests/golden.py",
+    "tests/guard_pins.py",
+    "tools/plan/replan.py",
+    "tools/policy/check-wave-script.mjs",
+    "tools/policy/policy_lint.mjs",
+    "tools/pr/ci_predict.py"
+   ],
+   "proposed_fix_scope": "Split the long sentences where a file is next edited, the module docstrings of ci_predict.py and replan.py and policy_lint.mjs first",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py --perturb"
+   ],
+   "expected_golden_drift": [],
+   "leave_one_out": {
+    "cells": 8,
+    "min": 2,
+    "max": 153,
+    "drop_most_favourable": 87
+   }
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every call, dotted name and flag the 1931 units name occurs elsewhere in the tree",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py",
+   "value": "C2_symbol=0, C2_flag=0"
+  },
+  {
+   "claim": "No unit restates its next statement word for word, two section banners and a regex fragment aside",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D5/s10/battery.py",
+   "value": "C3=3, all three artefacts of the extractor"
+  },
+  {
+   "claim": "Paths m5_sysid.py, codeowners_gap.py and two pins run.sh absent from the export are tracked at the baseline under dev/audit/rounds/; the export strips them (harness gap)",
+   "command": "git ls-tree -r --name-only 3b7bae2f984dbdc4b29666e326816db30af4c2ce",
+   "value": "4 of 4 tracked"
+  },
+  {
+   "claim": "guard_pins.py's checks hold",
+   "command": "PYTHONPATH=tests/hastub python3 tests/guard_pins.py",
+   "value": "ALL 614 GUARD PIN CHECKS PASSED, rc 0"
+  },
+  {
+   "claim": "check-wave-script.mjs passes at the baseline, so its old-path reads resolve through the move map",
+   "command": "node tools/policy/check-wave-script.mjs",
+   "value": "310 passed, 0 failed"
+  },
+  {
+   "claim": "replan.py's self-test holds",
+   "command": "python3 tools/plan/replan.py --self-test",
+   "value": "self-test: 0 failed"
+  },
+  {
+   "claim": "ci_predict.py's self-test holds",
+   "command": "python3 tools/pr/ci_predict.py --self-test",
+   "value": "ci_predict self-test: 0 failed"
+  },
+  {
+   "claim": "golden.py's `defaulting to the fork point` note is true: env_drift.py resolves the ref to a merge base",
+   "command": "grep -n 'def fork_point' tests/env_drift.py",
+   "value": "1 definition, the merge base of HEAD and the ref"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round12/D5/s10/battery.py",
+  "dev/audit/rounds/round12/D5/s10/claims.py",
+  "dev/audit/rounds/round12/D5/s10/golden_claims.py",
+  "dev/audit/rounds/round12/D5/s10/ledger.py",
+  "dev/audit/rounds/round12/D5/s10/lint_claims.mjs",
+  "dev/audit/rounds/round12/D5/s10/stages.py",
+  "dev/audit/rounds/round12/D5/s10/usage_banner.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/policy/policy_lint.mjs",
+   "symbol": "string literal: re-open it via tools/audit/app_push.sh",
+   "what": "A printed refusal names a path that moved to tools/pr/app_push.sh; string literals are D6's units."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/policy/check-wave-script.mjs",
+   "symbol": "string literal: class_guess is exactly the tools/audit/bugclasses.json ids",
+   "what": "A check's printed name gives the pre-move path of dev/audit/config/bugclasses.json."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/policy/policy_lint.mjs",
+   "symbol": "fetchWindowShared",
+   "what": "A failed window fetch replaces a complete per-pull-request cache with an empty one; the comment half is finding 01, the behaviour belongs to a robustness seat."
+  }
+ ]
+}
