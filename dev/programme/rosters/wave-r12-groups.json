@@ -4617,7 +4617,8 @@
    "source": "audit",
    "carry": [
     "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 16 (0-based): From #3942 (r11-closeout-cleanup), body item 3e628f26: Round-1 reviewer follow-up: `dev/programme/HANDOVER.md`'s closeout dry-run enumerator omits `--orch-root`, which this head requires; outside this repair's three-site brief.",
-    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (5) only (0-based). Re-measure at your own base; drop what main already answers. (5) PR 3608, item 595a0eab: dev/programme/HANDOVER.md carries running-session state that writing-for-agents.md keeps on the record issue, and a quoted ruling to confirm."
+    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (5) only (0-based). Re-measure at your own base; drop what main already answers. (5) PR 3608, item 595a0eab: dev/programme/HANDOVER.md carries running-session state that writing-for-agents.md keeps on the record issue, and a quoted ruling to confirm.",
+    "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (6) only (0-based). Re-measure at your own base; drop what main already answers. (6) PR 3690, items 48e005c9 and abc1a7ec: the evaluation's D16 escape-row count and the round-start card record owe a correction in the next evaluation revision. Re-measure each at your own base; drop what main already answers."
    ],
    "wave": 12,
    "resume": {
