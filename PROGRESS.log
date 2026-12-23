@@ -8,3 +8,4 @@
 1798045945 CKPT body drafted, scoped prepr and gate running snapshot 0c0fa5c27c64
 1798046823 HB alive
 1798047426 HB alive
+1798047524 HB waiting on entities.py in the scoped gate (recorded 3937 s)
