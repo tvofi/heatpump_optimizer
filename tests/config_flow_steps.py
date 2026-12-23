@@ -7699,6 +7699,21 @@ async def options_modbus_prefill():
             _hw_on is _hw_want,
             f"options={_hw_entry.options} dhw_enabled={_hw_on}",
         )
+    # Hot water already on by its keys: a new window is stored alone. Writing the
+    # switch too would keep hot water on after the keys that enabled it are cleared.
+    _hp_entry = FakeEntry(data={**{k: v for k, v in _G7_ENTRY.items() if k != const.CONF_DHW_ENABLED},
+                                const.CONF_DHW_TANK_VOLUME: 200.0})
+    _hp_hass = FakeHass(states=_g7_states())
+    _hp_hass.config_entries.entries.append(_hp_entry)
+    _hp_flow = options_over(_hp_entry, _hp_hass)
+    await _hp_flow.async_step_hot_water(None)
+    await submit(_hp_flow, "hot_water", {const.CONF_DHW_WINDOWS: "05:30-07:00", const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
+    check(
+        "opt_hot_water", "happy", "a window saved over hot water enabled by its keys writes no switch (#4433)",
+        _hp_entry.options.get(const.CONF_DHW_WINDOWS) == "05:30-07:00"
+        and const.CONF_DHW_ENABLED not in _hp_entry.options,
+        f"options={_hp_entry.options}",
+    )
 
     # A prefix other than the default is written with what it found, and a
     # close-save closes.
